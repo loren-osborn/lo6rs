@@ -56,6 +56,7 @@ public:
     virtual void validate(const void*) const = 0;
     virtual std::any copy_value(const void*) const = 0;
     virtual void assign_value(void*,const std::any&) const = 0;
+    virtual void restore_value(void*,const std::any&) const = 0;
     virtual void write(std::ostream&,const void*,const serialization::Format&,const serialization::Context&) const = 0;
     virtual void read(std::istream&,void*,const serialization::Format&,const serialization::Context&) const = 0;
 };
@@ -77,6 +78,7 @@ public:
         else throw std::logic_error("reference is not copyable");
     }
     std::any copy_value(const void* p) const override { if constexpr(std::is_copy_constructible_v<T>) return std::any(*static_cast<const T*>(p)); else throw std::logic_error("value is not copyable"); }
+    void restore_value(void* p,const std::any& a) const override { if constexpr(std::is_copy_assignable_v<T>) *static_cast<T*>(p)=std::any_cast<const T&>(a); else throw std::logic_error("value is not copy assignable"); }
     void assign_value(void* p,const std::any& a) const override { if constexpr(std::is_copy_assignable_v<T>) { auto& v=std::any_cast<const T&>(a); validate(&v); *static_cast<T*>(p)=v; } else throw std::logic_error("value is not copy assignable"); }
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
         if constexpr(serialization::FullySerializable<T>) { validate(p); serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,*static_cast<const T*>(p),c); }
@@ -100,6 +102,7 @@ public:
     std::any copy_reference(const std::any&,bool) const override { throw std::logic_error("void reference"); }
     std::any copy_value(const void*) const override { return {}; }
     void assign_value(void*,const std::any&) const override { throw std::logic_error("void is not assignable"); }
+    void restore_value(void*,const std::any&) const override { throw std::logic_error("void is not assignable"); }
     void write(std::ostream&,const void*,const serialization::Format&,const serialization::Context&) const override { throw serialization::Error("void cannot be serialized"); }
     void read(std::istream&,void*,const serialization::Format&,const serialization::Context&) const override { throw serialization::Error("void cannot be deserialized"); }
 };
@@ -317,7 +320,23 @@ public:
     std::any invoke(CObject& obj,const std::vector<std::any>& args) const { if(args.size()!=params_.size()) throw std::invalid_argument("wrong method argument count"); return invoke_(obj,args); }
     std::any invoke(const CObject& obj,const std::vector<std::any>& args) const { if(!const_) throw std::invalid_argument("nonconst method on const receiver"); if(args.size()!=params_.size()) throw std::invalid_argument("wrong method argument count"); return invoke_(obj,args); }
 };
-struct CSerializedField { std::string property, human; };
+struct CSerializedField {
+    std::string property, human;
+    TypePtr type;
+    std::function<void(std::ostream&,const CObject&,const serialization::Format&,const serialization::Context&)> custom_write;
+    std::function<std::function<void()>(std::istream&,CObject&,const serialization::Format&,const serialization::Context&)> custom_stage;
+    CSerializedField(std::string p,std::string h):property(std::move(p)),human(std::move(h)){}
+    template<class C,class T,class Get,class Set> requires std::derived_from<C,CObject> && std::default_initializable<T> && std::copy_constructible<T>
+    static CSerializedField adapt(std::string human,TypedType<T> type,Get getter,Set setter) {
+        static_assert(serialization::FullySerializable<T>, "compatibility field must support all configured formats");
+        static_assert(std::is_invocable_r_v<T,Get,const C&> && std::is_invocable_v<Set,C&,T>, "invalid compatibility accessor");
+        if(!type)throw std::invalid_argument("null compatibility field type");
+        CSerializedField field{"",std::move(human)};field.type=type;
+        field.custom_write=[type,getter](std::ostream& s,const CObject& o,const serialization::Format& f,const serialization::Context& c){ T v=std::invoke(getter,dynamic_cast<const C&>(o));type->write(s,&v,f,c); };
+        field.custom_stage=[type,setter](std::istream& s,CObject& o,const serialization::Format& f,const serialization::Context& c)->std::function<void()>{T v{};type->read(s,&v,f,c);auto* target=&dynamic_cast<C&>(o);return [setter,target,v=std::move(v)]{std::invoke(setter,*target,v);};};
+        return field;
+    }
+};
 struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; };
 class CClassInfo {
     Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_; std::vector<CMethod> methods_;
@@ -350,14 +369,14 @@ public:
         for(std::size_t i=0;i<fields.size();++i) {
             auto& f=fields[i]; bool found=false;
             for(auto& p:properties_) if(p.name().programmatic==f.property) found=true;
-            if(!found||f.human.empty()) throw std::invalid_argument("invalid profile field");
-            for(std::size_t j=0;j<i;++j) if(fields[j].human==f.human||fields[j].property==f.property) throw std::invalid_argument("duplicate profile field");
+            if((!found && !(f.custom_write&&f.custom_stage&&f.type))||f.human.empty()) throw std::invalid_argument("invalid profile field");
+            for(std::size_t j=0;j<i;++j) if(fields[j].human==f.human||(!f.property.empty()&&fields[j].property==f.property)) throw std::invalid_argument("duplicate profile field");
         }
         profiles_.push_back({std::move(name),std::move(fields)});
     }
     template<class C,class T> void add_property(Name n, T C::* member, TypedType<T> type) {
         static_assert(serialization::FullySerializable<T>, "serializable property must implement both directions of every configured format");
-        static_assert(std::is_move_assignable_v<T>, "serializable property must be assignable");
+        static_assert(std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>, "serializable property must support copy snapshots and assignment");
         for(auto p:properties()) if(p->name().programmatic==n.programmatic || p->name().human==n.human) throw std::invalid_argument("duplicate property name");
         properties_.emplace_back(std::move(n),member,std::move(type));
     }
