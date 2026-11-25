@@ -29,13 +29,18 @@ struct Context {
     std::unordered_map<const CClassInfo*,std::string> profiles;
     std::unordered_map<const CObject*,std::string> object_ids;
     std::unordered_map<std::string,CObject*> objects;
+    std::unordered_map<std::string,const CObject*> const_objects;
     std::function<std::string(const CObject&)> discover_object;
     std::function<bool(const CClassInfo&)> allow_graph_class;
     std::size_t max_graph_bytes = 64u << 20;
     void select(const CClassInfo&,std::string);
     void bind(std::string id,CObject& obj) {
-        if(id.empty() || objects.contains(id) || object_ids.contains(&obj)) throw Error("duplicate or empty object identity");
+        if(id.empty() || objects.contains(id) || const_objects.contains(id) || object_ids.contains(&obj)) throw Error("duplicate or empty object identity");
         objects.emplace(id,&obj); object_ids.emplace(&obj,std::move(id));
+    }
+    void bind(std::string id,const CObject& obj) {
+        if(id.empty() || objects.contains(id) || const_objects.contains(id) || object_ids.contains(&obj)) throw Error("duplicate or empty object identity");
+        const_objects.emplace(id,&obj); object_ids.emplace(&obj,std::move(id));
     }
 };
 namespace detail {

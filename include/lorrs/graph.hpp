@@ -18,7 +18,7 @@ inline void graph_string(std::ostream& s,const std::string& str,const Format& f,
 inline std::string graph_string(std::istream& s,const Format& f,const Context& c){return read_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr),f,s,c);}
 inline void graph_budget(std::size_t& remaining,std::size_t bytes){if(bytes>remaining)throw Error("graph byte budget exceeded");remaining-=bytes;}
 inline std::string graph_id(std::size_t i){return std::to_string(i+1);}
-inline void graph_context(const Context& c){if(!c.objects.empty()||!c.object_ids.empty()||c.discover_object)throw Error("graph requires an independent identity context");}
+inline void graph_context(const Context& c){if(!c.objects.empty()||!c.const_objects.empty()||!c.object_ids.empty()||c.discover_object)throw Error("graph requires an independent identity context");}
 struct GraphRecord {std::string cls,body;};
 }
 inline void write_graph(std::ostream& s,const CObject& root,const Format& f,const Context& options={}){

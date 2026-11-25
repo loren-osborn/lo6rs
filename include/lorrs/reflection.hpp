@@ -181,7 +181,10 @@ struct Codec<T*,F> {
     }
     static T* read(std::istream& s,const Context& c) {
         auto id=Codec<std::string,F>::read(s,c); if(id.empty()) return nullptr;
-        auto i=c.objects.find(id); if(i==c.objects.end()) throw Error("unresolved object reference: "+id);
+        auto i=c.objects.find(id); if(i==c.objects.end()) {
+            if constexpr(std::is_const_v<T>){if(auto j=c.const_objects.find(id);j!=c.const_objects.end()){auto p=dynamic_cast<T*>(j->second);if(!p)throw Error("incompatible object reference");return p;}}
+            throw Error("unresolved or read-only object reference: "+id);
+        }
         auto p=dynamic_cast<T*>(i->second); if(!p) throw Error("incompatible object reference"); return p;
     }
 };

@@ -21,13 +21,13 @@ void QtBackend::present(Session& s){
     auto* status=new QLabel(&dialog);layout->addWidget(status);
     auto* command=new QLineEdit(&dialog);command->setPlaceholderText(qtext(CommandModel::help));layout->addWidget(command);
     auto* buttons=new QHBoxLayout;layout->addLayout(buttons);
-    auto refresh=[&]{QSignalBlocker block(tree);tree->clear();graph->clear();title->setText(qtext(s.selected().class_info().name().human));
-        for(auto& f:s.fields()){auto* item=new QTreeWidgetItem(tree);item->setText(0,qtext(f.name.human));item->setData(0,Qt::UserRole,qtext(f.name.programmatic));try{item->setText(1,qtext(s.text(f.name.programmatic)));item->setFlags(item->flags()|Qt::ItemIsEditable);}catch(const std::exception&){item->setText(1,"<unavailable>");}}
+    auto refresh=[&]{QSignalBlocker block(tree);tree->clear();graph->clear();title->setText(qtext(s.inspect().class_info().name().human));
+        for(auto& f:s.fields()){auto* item=new QTreeWidgetItem(tree);item->setText(0,qtext(f.name.human));item->setData(0,Qt::UserRole,qtext(f.name.programmatic));try{item->setText(1,qtext(s.text(f.name.programmatic)));if(!s.read_only())item->setFlags(item->flags()|Qt::ItemIsEditable);}catch(const std::exception&){item->setText(1,"<unavailable>");}}
         for(auto& row:model.rows())graph->addItem(qtext(row));};
     auto execute=[&](std::string text){auto result=model.execute(text);status->setText(qtext(result.message));if(!result.keep_open){dialog.accept();return;}refresh();};
     QObject::connect(tree,&QTreeWidget::itemChanged,&dialog,[&](QTreeWidgetItem* item,int col){auto key=item->data(0,Qt::UserRole).toString().toStdString();
         QSignalBlocker block(tree);
-        if(col!=1){item->setText(0,qtext(s.selected().class_info().property(key).name().human));return;}
+        if(col!=1){item->setText(0,qtext(s.inspect().class_info().property(key).name().human));return;}
         auto value=item->text(1).toStdString();try{s.edit_text(key,value);status->clear();}catch(const std::exception& e){status->setText(qtext(e.what()));}
         try{item->setText(1,qtext(s.text(key)));}catch(const std::exception&){item->setText(1,"<unavailable>");}
         graph->clear();for(auto& row:model.rows())graph->addItem(qtext(row));});
