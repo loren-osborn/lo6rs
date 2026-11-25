@@ -536,6 +536,7 @@ public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
             auto builder=std::make_unique<::lorrs::CClassInfo>(::lorrs::Name{PROGRAMMATIC,HUMAN}, &lorrs_parent::static_class_info());
 #define LORRS_PROPERTY(MEMBER,HUMAN,...) builder->add_property(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, (__VA_ARGS__))
 #define LORRS_METHOD(MEMBER,HUMAN,...) builder->add_method(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, __VA_ARGS__)
+#define LORRS_METHOD_NAMED(PROGRAMMATIC,HUMAN,POINTER,...) builder->add_method(::lorrs::Name{PROGRAMMATIC,HUMAN}, (POINTER), __VA_ARGS__)
 #define LORRS_PROFILE(PROGRAMMATIC,HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__)
 #define LORRS_PROFILE_NAMED(PROGRAMMATIC,HUMAN,CLASS_PROGRAMMATIC,CLASS_HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__, ::lorrs::Name{CLASS_PROGRAMMATIC,CLASS_HUMAN})
 #define LORRS_END_CLASS() builder->set_factory<lorrs_self>(); ::lorrs::detail::register_class(*builder); return builder; }(); return *info; }

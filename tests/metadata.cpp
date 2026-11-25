@@ -10,7 +10,9 @@ LORRS_BEGIN_CLASS(Sample,"Sample")
 LORRS_END_CLASS()
 int main(){try{
  Sample a,b;a.peer=&b;editor::Session s;s.bind("a",a);s.bind("b",std::as_const(b));s.select(a);s.follow("peer");CHECK(s.read_only());CHECK(&s.inspect()==&b);THROWS(s.edit("health",5));CHECK(s.back());CHECK(!s.read_only());s.edit_text("peer","\"b\"");CHECK(a.peer==&b);
- metadata::Snapshot snapshot;editor::Session m;snapshot.attach(m);CHECK(m.read_only());CHECK(&m.inspect()==&snapshot.root());CHECK(m.text("human").find("LORRS Metadata")!=std::string::npos);
+ resources::ResourceManager manager;auto base=manager.add<int>({"base","Base Resource"},1,[]{return std::make_unique<int>(1);});auto child=manager.add<int>({"child","Child Resource"},2,[]{return std::make_unique<int>(2);},{base.id()});auto lease=manager.acquire(child);
+ metadata::Snapshot snapshot(&manager);editor::Session m;snapshot.attach(m);CHECK(m.read_only());CHECK(&m.inspect()==&snapshot.root());CHECK(m.text("human").find("LORRS Metadata")!=std::string::npos);
+ auto* resource_nodes=snapshot.root().children.at(3);CHECK(resource_nodes->kind=="registry"&&resource_nodes->children.size()==2);CHECK(resource_nodes->children[1]->references.at(0)==resource_nodes->children[0]);CHECK(resource_nodes->children[0]->details.at(2)=="external retain count: 0");
  auto* classes=snapshot.root().children.at(0);const metadata::Node* sample=nullptr;for(auto p:classes->children)if(p->programmatic=="Sample")sample=p;CHECK(sample);CHECK(sample->children.size()>=2);
  const metadata::Node* peer=nullptr;for(auto p:sample->children)if(p->programmatic=="peer")peer=p;CHECK(peer&&peer->children.size()==1);CHECK(peer->children[0]->references.at(0)==sample);
  m.follow_path("children",{0});CHECK(&m.inspect()==classes);CHECK(m.back());THROWS(m.edit("human",std::string("modified")));

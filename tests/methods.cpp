@@ -5,6 +5,7 @@ using namespace lorrs;
 #define THROWS(x) do {bool caught=false;try{(void)(x);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
 struct Actor : CObject {
  int health=75; Actor* target=nullptr;
+ int scale(int x) {return x*2;} double scale(double x) const {return x*0.5;}
  int damage(int amount) { health-=amount;return health; }
  int get_health() const { return health; }
  void set_target(Actor* a) { target=a; }
@@ -21,6 +22,8 @@ struct Hero : Actor { LORRS_DECLARE_CLASS(Hero,Actor); };
 struct Other : CObject { LORRS_DECLARE_CLASS(Other,CObject); };
 LORRS_BEGIN_CLASS(Actor,"Actor")
  LORRS_PROPERTY(health,"Health",integer_type<int>(0,100));
+ LORRS_METHOD_NAMED("scale_int","Scale Integer",static_cast<int(Actor::*)(int)>(&Actor::scale),integer_type<int>(),integer_type<int>());
+ LORRS_METHOD_NAMED("scale_float","Scale Float",static_cast<double(Actor::*)(double) const>(&Actor::scale),float_type<double>(),float_type<double>());
  LORRS_METHOD(damage,"Damage",integer_type<int>(),integer_type<int>(0,100));
  LORRS_METHOD(get_health,"Get Health",integer_type<int>());
  LORRS_METHOD(set_target,"Set Target",void_type(),object_pointer_type<Actor>());
@@ -36,6 +39,7 @@ LORRS_BEGIN_CLASS(Hero,"Hero") LORRS_END_CLASS()
 LORRS_BEGIN_CLASS(Other,"Other") LORRS_END_CLASS()
 int main(){try {
  Hero h; Actor a; Other other;
+ CHECK(std::any_cast<int>(h.class_info().method("scale_int").invoke(h,{5}))==10);CHECK(std::any_cast<double>(h.class_info().method("scale_float").invoke(std::as_const(h),{4.0}))==2.0);THROWS(h.class_info().method("scale_int").invoke(h,{5.0}));
  auto& dmg=h.class_info().method("damage"); CHECK(dmg.name().human=="Damage"); CHECK(dmg.parameters().size()==1);
  CHECK(std::any_cast<int>(dmg.invoke(h,{std::any(5)}))==70); CHECK(h.health==70);
  THROWS(dmg.invoke(h,{std::any(-1)})); THROWS(dmg.invoke(h,{std::any(1.0)})); THROWS(dmg.invoke(h,{})); THROWS(dmg.invoke(other,{std::any(1)})); CHECK(h.health==70);

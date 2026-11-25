@@ -1,5 +1,6 @@
 #pragma once
 #include <lorrs/editor.hpp>
+#include <lorrs/resources.hpp>
 namespace lorrs::metadata {
 // Ordinary reflected, inspectable snapshot nodes, not writable registry entries.
 struct Node final : CObject {
@@ -34,9 +35,12 @@ class Snapshot {
         if(auto e=t.element_type())type(*e,n);
     }
 public:
-    Snapshot(){auto& root=make("lorrs","LORRS Metadata","registry");auto& classes=make("classes","Classes","registry",&root);auto& lists=make("lists","Lists","registry",&root);auto& formats=make("formats","Serialization Formats","registry",&root);
+    explicit Snapshot(const resources::ResourceManager* resource_manager=nullptr){auto& root=make("lorrs","LORRS Metadata","registry");auto& classes=make("classes","Classes","registry",&root);auto& lists=make("lists","Lists","registry",&root);auto& formats=make("formats","Serialization Formats","registry",&root);
         for(auto cls:class_registry())classes_.emplace(cls,&make(cls->name(),"class",classes));
-        // List accessors may lazily create lists. Snapshot current registry entries.
+        // Resolve lazily constructed list accessors before taking the registry snapshot.
+        auto prepare=[&](auto&& self,const CType& t)->void{(void)t.target_list();if(auto e=t.element_type())self(self,*e);};
+        for(auto cls:class_registry()){for(auto& p:cls->own_properties())prepare(prepare,p.type());for(auto& m:cls->own_methods()){prepare(prepare,m.return_type());for(auto& a:m.parameters())prepare(prepare,*a.type);}for(auto& p:cls->profiles())for(auto& f:p.fields)if(f.type)prepare(prepare,*f.type);}
+        // Snapshot current registry entries.
         auto registered_lists=list_registry();for(auto list:registered_lists)lists_.emplace(list,&make(list->name(),"list",lists));
         for(auto cls:class_registry()){auto& n=*classes_.at(cls);n.details.push_back(cls->constructible()?"constructible":"not constructible");if(auto p=cls->parent())n.references.push_back(classes_.at(p));
             for(auto& prop:cls->own_properties()){auto& p=make(prop.name(),"property",n);type(prop.type(),p);}
@@ -45,6 +49,7 @@ public:
         }
         for(auto list:registered_lists){auto& n=*lists_.at(list);type(list->element_type(),n);for(auto id:list->ids()){auto& item=make(list->item_name(id),"list entry",n);item.details.push_back("index: "+std::to_string(id));}}
         for(auto f:serialization::formats())make(std::string(f->id),std::string(f->label),"format",&formats);
+        if(resource_manager){auto& resources=make("resources","Resources","registry",&root);auto info=resource_manager->snapshot();std::vector<Node*> entries;for(auto& r:info){auto& n=make(r.name,"resource",resources);n.details={"bytes: "+std::to_string(r.bytes),"retain count: "+std::to_string(r.retain_count),"external retain count: "+std::to_string(r.external_count),r.resident?"resident":"not resident",r.queued?"queued":"not queued"};entries.push_back(&n);}for(auto& r:info)for(auto d:r.dependencies)entries.at(r.id.slot)->references.push_back(entries.at(d.slot));}
     }
     const Node& root() const {return *nodes_.front();}
     void attach(editor::Session& session,std::string prefix="metadata") const {for(std::size_t i=0;i<nodes_.size();++i)session.bind(prefix+"/"+std::to_string(i),std::as_const(*nodes_[i]));session.select(root());}
