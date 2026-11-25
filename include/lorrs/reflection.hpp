@@ -172,7 +172,7 @@ template<class T,class F> requires std::derived_from<std::remove_const_t<T>,CObj
 struct Codec<T*,F> {
     static void write(std::ostream& s,T* const& p,const Context& c) {
         std::string id;
-        if(p) { auto i=c.object_ids.find(p); if(i==c.object_ids.end()) throw Error("unregistered object reference"); id=i->second; }
+        if(p) { auto i=c.object_ids.find(p); if(i!=c.object_ids.end()) id=i->second; else if(c.discover_object) id=c.discover_object(*p); else throw Error("unregistered object reference"); }
         Codec<std::string,F>::write(s,id,c);
     }
     static T* read(std::istream& s,const Context& c) {
