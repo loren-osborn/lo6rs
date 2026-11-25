@@ -39,6 +39,12 @@ public:
         for(auto cls:class_registry())if(cls->name().programmatic==class_name){auto obj=cls->create();owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
         throw std::out_of_range("unknown class");
     }
+    // Copies reflected values, not unregistered state or referred-to objects.
+    CObject& duplicate(std::string id){auto& source=inspect();auto obj=source.class_info().create();for(auto p:source.class_info().properties()){auto v=p->type().copy_value(p->address(source));p->type().assign_value(p->address(*obj),v);}owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
+    std::vector<std::pair<std::int32_t,Name>> list_choices(std::string_view n) const {auto& t=property(n).type();if(t.kind()!=TypeKind::list_item)throw std::invalid_argument("not a list reference");auto list=t.target_list();std::vector<std::pair<std::int32_t,Name>> result;for(auto id:list->ids())result.emplace_back(id,list->item_name(id));return result;}
+    void choose_list_item(std::string_view n,std::int32_t id){auto& p=property(n);commit(p,p.type().list_value(id));}
+    std::vector<std::string> object_choices(std::string_view n) const {auto& t=property(n).type();if(t.kind()!=TypeKind::pointer||!t.class_accessor())throw std::invalid_argument("not an object reference");std::vector<std::string> result;for(auto& [id,v]:objects_)if(v.alive()&&(!v.read_only()||t.pointee_const())&&v.read().class_info().is_a(*t.referenced_class()))result.push_back(id);std::sort(result.begin(),result.end());return result;}
+    void choose_object(std::string_view n,std::optional<std::string_view> id){auto& p=property(n);if(!id){commit(p,p.type().object_value(nullptr));return;}auto& v=objects_.at(std::string(*id));commit(p,p.type().object_value(&v.read(),v.read_only()));}
     void select_view(ObjectView view){(void)view.read();if(selected_.alive())navigation_.push_back(selected_);selected_=view;}
     void select(CObject& o){select_view(ObjectView(o));}
     void select(const CObject& o){select_view(ObjectView(o));}
@@ -90,7 +96,7 @@ public:
         std::string methods="Methods:";for(auto m:session_.inspect().class_info().methods())methods+=" "+m->name().programmatic;lines.push_back(std::move(methods));
         return lines;
     }
-    static constexpr std::string_view help="set NAME VALUE | follow NAME [INDEX ...] | select ID | create CLASS ID | call NAME ARGS | back | undo | redo | list | quit";
+    static constexpr std::string_view help="set NAME VALUE | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
     CommandResult execute(std::string_view line){
         try {std::istringstream cmd{std::string(line)};std::string op,n;cmd>>op;
             if(op=="quit")return {false,{}};
@@ -98,6 +104,7 @@ public:
             else if(op=="follow"){cmd>>n;std::vector<std::size_t> path;for(std::string token;cmd>>token;){std::size_t index{};auto r=std::from_chars(token.data(),token.data()+token.size(),index);if(r.ec!=std::errc{}||r.ptr!=token.data()+token.size())throw std::invalid_argument("invalid path index");path.push_back(index);}session_.follow_path(n,path);}
             else if(op=="select"){cmd>>n;session_.select(n);}
             else if(op=="create"){std::string id;cmd>>n>>id;session_.create(n,id);}
+            else if(op=="duplicate"){cmd>>n;session_.duplicate(n);}
             else if(op=="call"){cmd>>n;return {true,session_.invoke_text(n,cmd)};}
             else if(op=="back")session_.back();else if(op=="undo")session_.undo();else if(op=="redo")session_.redo();else if(op=="list"||op.empty()){}else return {true,"Unknown command"};
             return {true,{}};

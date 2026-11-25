@@ -40,6 +40,11 @@ public:
     virtual const void* item_address(std::int32_t) const=0;
     virtual const CType& element_type() const noexcept=0;
     virtual std::int32_t find_id(std::string_view,bool human=false) const=0;
+    virtual bool editable() const noexcept {return false;}
+    std::any copy_item(std::int32_t id) const {return element_type().copy_value(item_address(id));}
+    virtual std::int32_t insert_value(Name,const std::any&){throw std::logic_error("read-only list");}
+    virtual void assign_item(std::int32_t,const std::any&){throw std::logic_error("read-only list");}
+    virtual void erase_id(std::int32_t){throw std::logic_error("read-only list");}
 };
 // Read-only registry adapters. Their IDs are enumeration positions, not
 // persistent reference identities; clients must not retain addresses across
@@ -67,11 +72,11 @@ namespace detail {inline const auto* const class_list_registration=&class_list()
 template<class T,class Tag=T> class CList final : public CListBase {
     struct Entry { Name name; T value; };
     std::vector<std::unique_ptr<Entry>> entries_;
-    std::size_t count_{}; TypedType<T> element_;
+    std::size_t count_{}; TypedType<T> element_; bool generic_edits_;
     const Entry& entry(std::int32_t i) const { if(!valid_id(i)) throw std::out_of_range("invalid list index"); return *entries_[static_cast<std::size_t>(i)]; }
 public:
     using index_type=ListIndex<Tag>;
-    explicit CList(Name n,TypedType<T> element=value_type<T>()):CListBase(std::move(n)),element_(std::move(element)) { if(!element_) throw std::invalid_argument("null list element descriptor"); }
+    explicit CList(Name n,TypedType<T> element=value_type<T>(),bool generic_edits=true):CListBase(std::move(n)),element_(std::move(element)),generic_edits_(generic_edits) { if(!element_) throw std::invalid_argument("null list element descriptor"); }
     std::size_t size() const noexcept override { return count_; }
     std::vector<std::int32_t> ids() const override { std::vector<std::int32_t> r; for(std::size_t i=0;i<entries_.size();++i) if(entries_[i]) r.push_back(static_cast<std::int32_t>(i)); return r; }
     bool valid_id(std::int32_t i) const noexcept override { return i>=0&&static_cast<std::size_t>(i)<entries_.size()&&bool(entries_[static_cast<std::size_t>(i)]); }
@@ -88,6 +93,10 @@ public:
         if(entries_.size()>=static_cast<std::size_t>(INT32_MAX)) throw std::overflow_error("list index exhausted");
         element_->validate(&value); auto i=static_cast<std::int32_t>(entries_.size()); entries_.push_back(std::make_unique<Entry>(Entry{std::move(n),std::move(value)})); ++count_; return index_type{i};
     }
+    bool editable() const noexcept override {return generic_edits_&&std::is_copy_constructible_v<T>&&std::is_copy_assignable_v<T>;}
+    std::int32_t insert_value(Name n,const std::any& v) override {if(!editable())throw std::logic_error("read-only list");if constexpr(std::is_copy_constructible_v<T>)return insert(std::move(n),std::any_cast<const T&>(v)).value();else throw std::logic_error("noncopyable list value");}
+    void assign_item(std::int32_t id,const std::any& v) override {if(!editable())throw std::logic_error("read-only list");element_->assign_value(&at(index_type{id}),v);}
+    void erase_id(std::int32_t id) override {if(!editable())throw std::logic_error("read-only list");erase(index_type{id});}
     void erase(index_type i) { if(!valid(i)) throw std::out_of_range("invalid list index"); entries_[static_cast<std::size_t>(i.value())].reset(); --count_; }
 };
 template<class T,class Tag> class CListItemType final : public NativeType<ListIndex<Tag>> {

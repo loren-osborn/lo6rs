@@ -99,7 +99,7 @@ template<class T,class Tag=T> class ResourceCatalog {
     ResourceManager& manager_; CList<ResourceHandle<T>,Tag> list_;
 public:
     using Index=ListIndex<Tag>;
-    ResourceCatalog(ResourceManager& manager,Name name):manager_(manager),list_(std::move(name)){}
+    ResourceCatalog(ResourceManager& manager,Name name):manager_(manager),list_(std::move(name),value_type<ResourceHandle<T>>(),false){}
     CList<ResourceHandle<T>,Tag>& list() noexcept {return list_;}
     const CList<ResourceHandle<T>,Tag>& list() const noexcept {return list_;}
     const ResourceHandle<T>& handle(Index i) const {return list_.at(i);}
