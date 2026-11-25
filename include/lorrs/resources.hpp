@@ -4,6 +4,10 @@
 #include <cassert>
 namespace lorrs::resources {
 struct ResourceId { std::uint64_t domain{}; std::size_t slot{}; bool operator==(const ResourceId&) const=default; };
+struct ResourceInfo {
+    ResourceId id;Name name;std::type_index type;std::size_t bytes,retain_count,external_count;
+    bool resident,queued;std::vector<ResourceId> dependencies;
+};
 template<class T> class ResourceHandle {
     ResourceId id_;
     explicit ResourceHandle(ResourceId i):id_(i){}
@@ -87,6 +91,14 @@ public:
     std::size_t count(ResourceId id) const {return state_->node(id).count;}
     bool resident(ResourceId id) const {return bool(state_->node(id).payload);}
     const Name& name(ResourceId id) const {return state_->node(id).name;}
+    // O(V+E) diagnostic snapshot; it never loads or retains a resource.
+    std::vector<ResourceInfo> snapshot() const {
+        if(state_->mutating)throw std::logic_error("resource snapshot during mutation");
+        std::vector<ResourceInfo> result;result.reserve(state_->nodes.size());
+        for(std::size_t i=0;i<state_->nodes.size();++i){auto& n=*state_->nodes[i];std::vector<ResourceId> deps;for(auto d:n.deps)deps.push_back({state_->domain,d});result.push_back({{state_->domain,i},n.name,n.type,n.bytes,n.count,n.count,bool(n.payload),n.queued,std::move(deps)});}
+        for(auto& n:result)if(n.resident)for(auto d:n.dependencies){auto& dependency=result[d.slot];if(!dependency.external_count)throw std::logic_error("inconsistent resource count");--dependency.external_count;}
+        return result;
+    }
     std::size_t resident_bytes() const noexcept {return state_->bytes;}
     bool evict_one(){return state_->evict_one();}
     std::size_t evict_until(std::size_t budget){std::size_t n=0;while(resident_bytes()>budget&&evict_one())++n;return n;}
