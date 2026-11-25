@@ -1,0 +1,16 @@
+#pragma once
+#include <lorrs/editor.hpp>
+namespace lorrs::editor {
+// Requires a host-owned ImGui context and active frame. Call present() once per
+// frame. The host owns platform events, rendering, and frame synchronization.
+class ImGuiBackend final : public Backend {
+    std::unordered_map<std::string,std::array<char,4096>> fields_;
+    std::array<char,4096> command_{};
+    std::string active_,status_;
+    const CObject* selection_{};
+    bool open_=true;
+public:
+    void present(Session&) override;
+    bool open() const noexcept {return open_;}
+};
+}

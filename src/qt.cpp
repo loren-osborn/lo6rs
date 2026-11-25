@@ -1,0 +1,38 @@
+#include <lorrs/backends/qt.hpp>
+#include <QApplication>
+#include <QDialog>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPushButton>
+#include <QSignalBlocker>
+#include <QTreeWidget>
+#include <QVBoxLayout>
+namespace lorrs::editor {
+namespace {QString qtext(std::string_view s){return QString::fromUtf8(s.data(),static_cast<int>(s.size()));}}
+void QtBackend::present(Session& s){
+    if(!qobject_cast<QApplication*>(QCoreApplication::instance()))throw std::logic_error("Qt backend needs QApplication");
+    CommandModel model(s);QDialog dialog;dialog.setWindowTitle("LORRS Object Graph");dialog.resize(700,460);
+    auto* layout=new QVBoxLayout(&dialog);auto* title=new QLabel(&dialog);layout->addWidget(title);
+    auto* panes=new QHBoxLayout;layout->addLayout(panes);
+    auto* graph=new QListWidget(&dialog);panes->addWidget(graph,1);
+    auto* tree=new QTreeWidget(&dialog);tree->setObjectName("lorrsProperties");tree->setColumnCount(2);tree->setHeaderLabels({"Property","Value"});panes->addWidget(tree,2);
+    auto* status=new QLabel(&dialog);layout->addWidget(status);
+    auto* command=new QLineEdit(&dialog);command->setPlaceholderText(qtext(CommandModel::help));layout->addWidget(command);
+    auto* buttons=new QHBoxLayout;layout->addLayout(buttons);
+    auto refresh=[&]{QSignalBlocker block(tree);tree->clear();graph->clear();title->setText(qtext(s.selected().class_info().name().human));
+        for(auto& f:s.fields()){auto* item=new QTreeWidgetItem(tree);item->setText(0,qtext(f.name.human));item->setData(0,Qt::UserRole,qtext(f.name.programmatic));try{item->setText(1,qtext(s.text(f.name.programmatic)));item->setFlags(item->flags()|Qt::ItemIsEditable);}catch(const std::exception&){item->setText(1,"<unavailable>");}}
+        for(auto& row:model.rows())graph->addItem(qtext(row));};
+    auto execute=[&](std::string text){auto result=model.execute(text);status->setText(qtext(result.message));if(!result.keep_open){dialog.accept();return;}refresh();};
+    QObject::connect(tree,&QTreeWidget::itemChanged,&dialog,[&](QTreeWidgetItem* item,int col){auto key=item->data(0,Qt::UserRole).toString().toStdString();
+        QSignalBlocker block(tree);
+        if(col!=1){item->setText(0,qtext(s.selected().class_info().property(key).name().human));return;}
+        auto value=item->text(1).toStdString();try{s.edit_text(key,value);status->clear();}catch(const std::exception& e){status->setText(qtext(e.what()));}
+        try{item->setText(1,qtext(s.text(key)));}catch(const std::exception&){item->setText(1,"<unavailable>");}
+        graph->clear();for(auto& row:model.rows())graph->addItem(qtext(row));});
+    QObject::connect(command,&QLineEdit::returnPressed,&dialog,[&]{auto text=command->text().toStdString();command->clear();execute(std::move(text));});
+    for(auto [label,cmd]:{std::pair{"Back","back"},std::pair{"Undo","undo"},std::pair{"Redo","redo"},std::pair{"Close","quit"}}){auto* button=new QPushButton(label,&dialog);buttons->addWidget(button);QObject::connect(button,&QPushButton::clicked,&dialog,[&,cmd]{execute(cmd);});}
+    refresh();dialog.exec();
+}
+}

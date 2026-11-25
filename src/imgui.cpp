@@ -1,0 +1,22 @@
+#include <lorrs/backends/imgui.hpp>
+#include <imgui.h>
+namespace lorrs::editor {
+void ImGuiBackend::present(Session& s){
+    if(!ImGui::GetCurrentContext())throw std::logic_error("ImGui backend needs a host context");if(!open_)return;
+    if(selection_!=&s.selected()){selection_=&s.selected();fields_.clear();active_.clear();}
+    CommandModel model(s);auto run=[&](std::string_view cmd){auto result=model.execute(cmd);status_=std::move(result.message);open_=result.keep_open;};
+    if(ImGui::Begin("LORRS Object Graph",&open_)){
+        ImGui::TextUnformatted(s.selected().class_info().name().human.c_str());std::string next_active;
+        for(auto& f:s.fields()){
+            ImGui::PushID(f.name.programmatic.c_str());ImGui::TextUnformatted(f.name.human.c_str());ImGui::SameLine();auto& buffer=fields_[f.name.programmatic];
+            bool available=true;try{if(active_!=f.name.programmatic){auto text=s.text(f.name.programmatic);if(text.size()>=buffer.size())available=false;else{buffer.fill(0);std::copy(text.begin(),text.end(),buffer.begin());}}}catch(const std::exception&){available=false;}
+            if(available){if(ImGui::InputText("##value",buffer.data(),buffer.size(),ImGuiInputTextFlags_EnterReturnsTrue)){try{s.edit_text(f.name.programmatic,buffer.data());status_.clear();}catch(const std::exception& e){status_=e.what();}}if(ImGui::IsItemActive())next_active=f.name.programmatic;}else ImGui::TextUnformatted("<unavailable>");ImGui::PopID();
+        }
+        active_=std::move(next_active);ImGui::Separator();
+        for(auto& line:model.rows())ImGui::TextUnformatted(line.c_str());
+        if(ImGui::Button("Back"))run("back");ImGui::SameLine();if(ImGui::Button("Undo"))run("undo");ImGui::SameLine();if(ImGui::Button("Redo"))run("redo");
+        if(ImGui::InputText("Command",command_.data(),command_.size(),ImGuiInputTextFlags_EnterReturnsTrue)){run(command_.data());command_.fill(0);}ImGui::TextUnformatted(status_.c_str());
+    }
+    ImGui::End();
+}
+}
