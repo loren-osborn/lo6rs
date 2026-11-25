@@ -38,9 +38,11 @@ public:
     virtual const CListBase* target_list() const { return nullptr; }
     virtual std::int32_t list_index(const std::any&) const { throw std::logic_error("not a list item type"); }
     virtual std::any list_value(std::int32_t) const { throw std::logic_error("not a list item type"); }
-    virtual CObject* object_target(const void*) const { return nullptr; }
-    virtual CObject* object_from_value(const std::any&) const { throw std::logic_error("not an object pointer type"); }
-    virtual std::any object_value(CObject*) const { throw std::logic_error("not an object pointer type"); }
+    virtual const CObject* object_target(const void*) const { return nullptr; }
+    virtual const CObject* object_from_value(const std::any&) const { throw std::logic_error("not an object pointer type"); }
+    virtual std::any object_value(const CObject*,bool=false) const { throw std::logic_error("not an object pointer type"); }
+    virtual const CObject* object_reference_from_value(const std::any&,bool) const { throw std::logic_error("not an object reference type"); }
+    virtual bool pointee_const() const noexcept { return false; }
     virtual std::any copy_reference(const std::any&,bool) const = 0;
     virtual std::any read_default(std::istream&,const serialization::Format&,const serialization::Context&) const = 0;
     virtual void write_value(std::ostream&,const std::any&,const serialization::Format&,const serialization::Context&) const = 0;
@@ -149,16 +151,19 @@ public:
     static const CClassInfo& static_class_info();
 };
 class ObjectView {
-    CObject* ptr_{}; std::weak_ptr<int> life_;
+    const CObject* ptr_{}; std::weak_ptr<int> life_; bool read_only_{};
 public:
     ObjectView()=default;
     explicit ObjectView(CObject& obj):ptr_(&obj),life_(obj.lifetime()){}
+    explicit ObjectView(const CObject& obj):ptr_(&obj),life_(obj.lifetime()),read_only_(true){}
     bool alive() const noexcept { return ptr_&&!life_.expired(); }
-    CObject* identity() const noexcept { return ptr_; }
-    CObject& get() const { if(!alive()) throw std::runtime_error("object no longer alive");return *ptr_; }
+    const CObject* identity() const noexcept { return ptr_; }
+    bool read_only() const noexcept { return read_only_; }
+    const CObject& read() const {if(!alive())throw std::runtime_error("object no longer alive");return *ptr_;}
+    CObject& get() const {if(read_only_)throw std::invalid_argument("read-only object");return const_cast<CObject&>(read());}
 };
 namespace serialization {
-template<class T,class F> requires std::derived_from<T,CObject>
+template<class T,class F> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
 struct Codec<T*,F> {
     static void write(std::ostream& s,T* const& p,const Context& c) {
         std::string id;
@@ -185,22 +190,28 @@ public:
 template<std::floating_point T> TypedType<T> float_type(T min=std::numeric_limits<T>::lowest(),T max=std::numeric_limits<T>::max()) { return std::make_shared<CFloatType<T>>(min,max); }
 inline TypedType<void> void_type() { return value_type<void>(); }
 inline TypedType<bool> boolean_type() { return value_type<bool>(); }
-template<class T> requires std::derived_from<T,CObject>
+template<class T> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
 class CObjectPointerType final : public NativeType<T*> {
-    ClassAccessor accessor_=&T::static_class_info; bool nullable_;
+    using Base=std::remove_const_t<T>;
+    ClassAccessor accessor_=&Base::static_class_info; bool nullable_;
 public:
     explicit CObjectPointerType(bool nullable):nullable_(nullable) {}
     TypeKind kind() const noexcept override { return TypeKind::pointer; }
     ClassAccessor class_accessor() const noexcept override { return accessor_; }
     bool nullable() const noexcept override { return nullable_; }
     const void* dereference(const void* p) const override { return *static_cast<T* const*>(p); }
-    CObject* object_target(const void* p) const override { return *static_cast<T* const*>(p); }
-    CObject* object_from_value(const std::any& a) const override { return std::any_cast<T*>(a); }
-    std::any object_value(CObject* obj) const override { auto p=dynamic_cast<T*>(obj); if(obj&&!p) throw std::invalid_argument("incompatible object type"); validate(&p); return p; }
+    const CObject* object_target(const void* p) const override { return *static_cast<T* const*>(p); }
+    const CObject* object_from_value(const std::any& a) const override { return std::any_cast<T*>(a); }
+    bool pointee_const() const noexcept override { return std::is_const_v<T>; }
+    std::any object_value(const CObject* obj,bool read_only=false) const override {
+        if(obj&&read_only&&!std::is_const_v<T>)throw std::invalid_argument("read-only object cannot convert to mutable pointer");
+        auto p=dynamic_cast<const Base*>(obj); if(obj&&!p)throw std::invalid_argument("incompatible object type");
+        T* result; if constexpr(std::is_const_v<T>)result=p;else result=const_cast<Base*>(p);validate(&result);return result;
+    }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CObjectPointerType*>(&r); return p&&p->nullable_==nullable_; }
     void validate(const void* p) const override { if(!nullable_&&!*static_cast<T* const*>(p)) throw std::invalid_argument("null object reference"); }
 };
-template<class T> requires std::derived_from<T,CObject>
+template<class T> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
 TypedType<T*> object_pointer_type(bool nullable=true) { return std::make_shared<CObjectPointerType<T>>(nullable); }
 template<class T,std::size_t N> class CArrayType final : public NativeType<std::array<T,N>> {
     TypedType<T> element_;
@@ -269,7 +280,7 @@ public:
     }
 };
 enum class Passing { value, mutable_reference, const_reference };
-struct ObjectRef { CObject* object{}; bool read_only{}; };
+struct ObjectRef { const CObject* object{}; bool read_only{}; };
 struct Parameter { TypePtr type; Passing passing; };
 namespace detail {
 template<class T> constexpr Passing passing = std::is_lvalue_reference_v<T> ? (std::is_const_v<std::remove_reference_t<T>>?Passing::const_reference:Passing::mutable_reference):Passing::value;
@@ -281,19 +292,25 @@ public:
     ArgumentHolder(const std::any& a,const CType& type) {
         static_assert(!std::is_rvalue_reference_v<A>, "rvalue reference methods are not supported");
         if constexpr(passing<A> == Passing::mutable_reference) {
-            auto p=std::any_cast<std::reference_wrapper<T>>(&a); if(!p) throw std::invalid_argument("mutable argument requires a native reference"); mutable_ptr_=&p->get(); ptr_=mutable_ptr_;
+            if(auto p=std::any_cast<std::reference_wrapper<T>>(&a))mutable_ptr_=&p->get();
+            else if constexpr(std::derived_from<T,CObject>){auto r=std::any_cast<ObjectRef>(&a);if(!r||r->read_only||!r->object)throw std::invalid_argument("mutable object reference required");auto p=dynamic_cast<const T*>(r->object);if(!p)throw std::invalid_argument("incompatible object reference");mutable_ptr_=const_cast<T*>(p);}
+            else throw std::invalid_argument("mutable argument requires a native reference");
+            ptr_=mutable_ptr_;
         } else {
             if(auto p=std::any_cast<T>(&a)) ptr_=p;
             else if(auto p=std::any_cast<std::reference_wrapper<T>>(&a)) ptr_=&p->get();
             else if(auto p=std::any_cast<std::reference_wrapper<const T>>(&a)) ptr_=&p->get();
+            else if constexpr(passing<A> == Passing::const_reference && std::derived_from<T,CObject>) {
+                auto r=std::any_cast<ObjectRef>(&a);if(!r||!r->object)throw std::invalid_argument("object reference required");ptr_=dynamic_cast<const T*>(r->object);if(!ptr_)throw std::invalid_argument("incompatible object reference");
+            }
             else if constexpr(std::is_pointer_v<T> && std::derived_from<std::remove_cv_t<std::remove_pointer_t<T>>,CObject>) {
                 if(auto r=std::any_cast<ObjectRef>(&a)) {
                     if(r->read_only && !std::is_const_v<std::remove_pointer_t<T>>) throw std::invalid_argument("const object argument");
-                    auto p=dynamic_cast<T>(r->object); if(r->object&&!p) throw std::invalid_argument("incompatible object argument"); own_.emplace(p);
+                    auto p=dynamic_cast<T>(const_cast<CObject*>(r->object)); if(r->object&&!p) throw std::invalid_argument("incompatible object argument"); own_.emplace(p);
                 } else throw std::invalid_argument("argument native type mismatch");
             } else throw std::invalid_argument("argument native type mismatch");
         }
-        type.validate(ptr_?ptr_:&*own_);
+        if constexpr(!(std::is_lvalue_reference_v<A> && std::derived_from<T,CObject>)) type.validate(ptr_?ptr_:&*own_);
     }
     decltype(auto) get() { if constexpr(passing<A> == Passing::mutable_reference) return *mutable_ptr_; else if constexpr(passing<A> == Passing::const_reference) return static_cast<const T&>(ptr_?*ptr_:*own_); else return T(ptr_?*ptr_:*own_); }
 };
@@ -308,7 +325,7 @@ class CMethod {
         auto holders=std::tuple<detail::ArgumentHolder<A>...>{detail::ArgumentHolder<A>(args[I],*params[I].type)...};
         auto run=[&](auto&... h)->decltype(auto) { if constexpr(Const) return std::invoke(fn,static_cast<Receiver&>(receiver),h.get()...); else return std::invoke(fn,const_cast<Receiver&>(receiver),h.get()...); };
         if constexpr(std::is_void_v<R>) { std::apply(run,holders); return {}; }
-        else if constexpr(std::is_lvalue_reference_v<R>) { auto& r=std::apply(run,holders); result->validate(&r); return std::ref(r); }
+        else if constexpr(std::is_lvalue_reference_v<R>) { auto& r=std::apply(run,holders); if constexpr(!std::derived_from<detail::storage_t<R>,CObject>)result->validate(&r); return std::ref(r); }
         else { static_assert(!std::is_rvalue_reference_v<R>); auto r=std::apply(run,holders); result->validate(&r); return std::any(std::move(r)); }
     }
     template<class C,class R,bool Const,class... A,class Fn> static CMethod build(Name n,Fn fn,TypedType<detail::storage_t<R>> r,TypedType<detail::storage_t<A>>... a) {

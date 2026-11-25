@@ -50,7 +50,7 @@ public:
         try {e->assign_value(type.element_address(ptr,index),next);type.validate(ptr);auto after=type.copy_value(ptr);undo_.push_back({selected_,&p,std::move(before),std::move(after)});redo_.clear();}
         catch(...){type.restore_value(ptr,before);throw;}
     }
-    void follow(std::string_view n){auto& p=property(n);auto target=p.type().object_target(p.address(selected()));if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){select(v.get());return;}throw std::invalid_argument("reference is not a bound live object");}
+    void follow(std::string_view n){auto& p=property(n);if(p.type().pointee_const())throw std::invalid_argument("read-only reference navigation is not supported by this editor");auto target=p.type().object_target(p.address(selected()));if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){select(v.get());return;}throw std::invalid_argument("reference is not a bound live object");}
     bool undo(){if(undo_.empty())return false;auto& c=undo_.back();auto& o=c.object.get();redo_.reserve(redo_.size()+1);c.property->type().assign_value(c.property->address(o),c.before);redo_.push_back(std::move(c));undo_.pop_back();return true;}
     bool redo(){if(redo_.empty())return false;auto& c=redo_.back();auto& o=c.object.get();undo_.reserve(undo_.size()+1);c.property->type().assign_value(c.property->address(o),c.after);undo_.push_back(std::move(c));redo_.pop_back();return true;}
     std::any invoke(std::string_view n,const std::vector<std::any>& args){auto& o=selected();return o.class_info().method(n).invoke(o,args);}
