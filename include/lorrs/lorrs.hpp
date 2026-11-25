@@ -1,0 +1,7 @@
+#pragma once
+// Convenience header. Toolkit and JavaScript-engine adapters are opt-in.
+#include <lorrs/serialization.hpp>
+#include <lorrs/lists.hpp>
+#include <lorrs/resources.hpp>
+#include <lorrs/editor.hpp>
+#include <lorrs/scripting.hpp>
