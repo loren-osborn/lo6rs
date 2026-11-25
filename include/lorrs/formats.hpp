@@ -1,0 +1,154 @@
+#pragma once
+#include <array>
+#include <bit>
+#include <charconv>
+#include <cmath>
+#include <concepts>
+#include <cstdint>
+#include <istream>
+#include <limits>
+#include <ostream>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <tuple>
+#include <typeindex>
+#include <type_traits>
+#include <unordered_map>
+#include <vector>
+
+namespace lorrs { class CClassInfo; class CObject; }
+namespace lorrs::serialization {
+struct Error : std::runtime_error { using std::runtime_error::runtime_error; };
+struct Context {
+    std::size_t max_string = 1u << 20;
+    std::size_t max_collection = 1u << 20;
+    std::size_t max_depth = 128;
+    std::unordered_map<const CClassInfo*,std::string> profiles;
+    std::unordered_map<const CObject*,std::string> object_ids;
+    std::unordered_map<std::string,CObject*> objects;
+    void select(const CClassInfo&,std::string);
+    void bind(std::string id,CObject& obj) {
+        if(id.empty() || objects.contains(id) || object_ids.contains(&obj)) throw Error("duplicate or empty object identity");
+        objects.emplace(id,&obj); object_ids.emplace(&obj,std::move(id));
+    }
+};
+namespace detail {
+inline void put(std::ostream& s, char c) { s.put(c); if(!s) throw Error("write failed"); }
+inline char get(std::istream& s) { char c; if(!s.get(c)) throw Error("unexpected end of input"); return c; }
+inline void literal(std::ostream& s,std::string_view x) { s.write(x.data(),static_cast<std::streamsize>(x.size())); if(!s) throw Error("write failed"); }
+inline void expect(std::istream& s,char c) { s>>std::ws; if(get(s)!=c) throw Error("unexpected text delimiter"); }
+inline void quoted_write(std::ostream& s,std::string_view v) {
+    put(s,'"'); for(char c:v) { switch(c) { case '\\': literal(s,"\\\\"); break; case '"': literal(s,"\\\""); break; case '\n': literal(s,"\\n"); break; case '\r': literal(s,"\\r"); break; case '\t': literal(s,"\\t"); break; default: { auto u=static_cast<unsigned char>(c); if(u<32 || u==127) { constexpr char hex[]="0123456789abcdef"; literal(s,"\\x"); put(s,hex[u>>4]); put(s,hex[u&15]); } else put(s,c); } } } put(s,'"');
+}
+inline std::string quoted_read(std::istream& s,std::size_t max) {
+    expect(s,'"'); std::string v; auto digit=[](char c)->int { if(c>='0'&&c<='9') return c-'0'; if(c>='a'&&c<='f') return c-'a'+10; if(c>='A'&&c<='F') return c-'A'+10; throw Error("bad hex escape"); };
+    for(;;) { char c=get(s); if(c=='"') return v; if(c=='\\') { switch(c=get(s)) { case 'n': c='\n'; break; case 'r': c='\r'; break; case 't': c='\t'; break; case '\\': case '"': break; case 'x': { int hi=digit(get(s)); c=static_cast<char>(hi*16+digit(get(s))); break; } default: throw Error("unknown escape"); } } else if(static_cast<unsigned char>(c)<32) throw Error("unescaped control character"); if(v.size()>=max) throw Error("string limit exceeded"); v.push_back(c); }
+}
+inline std::string token(std::istream& s) { s>>std::ws; std::string v; while(true) { int c=s.peek(); if(c==EOF||c==' '||c=='\t'||c=='\r'||c=='\n'||c==';'||c=='}'||c==']'||c==',') break; if(v.size()==128) throw Error("numeric token too long"); v.push_back(get(s)); } if(v.empty()) throw Error("missing numeric token"); return v; }
+template<class T> void number_write(std::ostream& s,T value) { char b[128]; auto r=std::to_chars(b,b+sizeof b,value); if(r.ec!=std::errc{}) throw Error("numeric conversion failed"); literal(s,{b,static_cast<std::size_t>(r.ptr-b)}); }
+template<class T> T number_read(std::istream& s) { auto v=token(s); T t{}; auto r=std::from_chars(v.data(),v.data()+v.size(),t); if(r.ec!=std::errc{}||r.ptr!=v.data()+v.size()) throw Error("invalid numeric value"); return t; }
+template<std::unsigned_integral U> void fixed_write(std::ostream& s,U u) { for(std::size_t i=0;i<sizeof(U);++i) { put(s,static_cast<char>(u&0xffu)); u=static_cast<U>(u>>8); } }
+template<std::unsigned_integral U> U fixed_read(std::istream& s) { U v{}; for(std::size_t i=0;i<sizeof(U);++i) v=static_cast<U>(v | (static_cast<U>(static_cast<unsigned char>(get(s)))<<(8*i))); return v; }
+template<std::unsigned_integral U> void var_write(std::ostream& s,U v) { while(v>=128) { put(s,static_cast<char>((v&127)|128)); v=static_cast<U>(v>>7); } put(s,static_cast<char>(v)); }
+template<std::unsigned_integral U> U var_read(std::istream& s) { U v{}; constexpr unsigned bits=std::numeric_limits<U>::digits; for(unsigned shift=0;shift<bits;shift+=7) { auto b=static_cast<unsigned char>(get(s)); auto chunk=static_cast<U>(b&127); if(chunk>(std::numeric_limits<U>::max()>>shift)) throw Error("varint overflow"); v=static_cast<U>(v|(chunk<<shift)); if(!(b&128)) { if(shift && !chunk) throw Error("noncanonical varint"); return v; } } throw Error("varint overflow"); }
+}
+struct Text {
+    static constexpr std::string_view id="text", label="Readable Text";
+    static void begin_write(std::ostream& s) { detail::literal(s,"{\n"); }
+    static void end_write(std::ostream& s) { detail::literal(s,"}\n"); }
+    static void field_write(std::ostream& s,std::string_view n) { detail::literal(s,"  "); detail::quoted_write(s,n); detail::literal(s," = "); }
+    static void field_end_write(std::ostream& s) { detail::literal(s,";\n"); }
+    static void begin_read(std::istream& s) { detail::expect(s,'{'); }
+    static void end_read(std::istream& s) { detail::expect(s,'}'); }
+    static void field_read(std::istream& s,std::string_view n) { if(detail::quoted_read(s,4096)!=n) throw Error("unexpected field (expected "+std::string(n)+")"); detail::expect(s,'='); }
+    static void field_end_read(std::istream& s) { detail::expect(s,';'); }
+    template<class T> static void scalar_write(std::ostream& s,T v) { if constexpr(std::same_as<T,bool>) detail::literal(s,v?"true":"false"); else detail::number_write(s,v); }
+    template<class T> static T scalar_read(std::istream& s) { if constexpr(std::same_as<T,bool>) { auto v=detail::token(s); if(v=="true") return true; if(v=="false") return false; throw Error("invalid boolean"); } else return detail::number_read<T>(s); }
+    static void string_write(std::ostream& s,std::string_view v) { detail::quoted_write(s,v); }
+    static std::string string_read(std::istream& s,std::size_t max) { return detail::quoted_read(s,max); }
+    static void sequence_begin_write(std::ostream& s,std::size_t n) { detail::put(s,'['); detail::number_write(s,n); detail::put(s,';'); }
+    static void sequence_item_write(std::ostream& s) { detail::put(s,';'); }
+    static void sequence_end_write(std::ostream& s) { detail::put(s,']'); }
+    static std::size_t sequence_begin_read(std::istream& s) { detail::expect(s,'['); auto n=detail::number_read<std::size_t>(s); detail::expect(s,';'); return n; }
+    static void sequence_item_read(std::istream& s) { detail::expect(s,';'); }
+    static void sequence_end_read(std::istream& s) { detail::expect(s,']'); }
+};
+struct Binary {
+    static constexpr std::string_view id="binary", label="Packed Binary";
+    static void begin_write(std::ostream&) {} static void end_write(std::ostream&) {}
+    static void field_write(std::ostream&,std::string_view) {} static void field_end_write(std::ostream&) {}
+    static void begin_read(std::istream&) {} static void end_read(std::istream&) {}
+    static void field_read(std::istream&,std::string_view) {} static void field_end_read(std::istream&) {}
+    template<class T> static void scalar_write(std::ostream& s,T v) {
+        if constexpr(std::same_as<T,bool>) detail::put(s,v?1:0);
+        else if constexpr(std::integral<T>) detail::fixed_write(s,std::bit_cast<std::make_unsigned_t<T>>(v));
+        else if constexpr(sizeof(T)==4) { static_assert(std::numeric_limits<T>::is_iec559); detail::fixed_write(s,std::bit_cast<std::uint32_t>(v)); }
+        else { static_assert(sizeof(T)==8 && std::numeric_limits<T>::is_iec559); detail::fixed_write(s,std::bit_cast<std::uint64_t>(v)); }
+    }
+    template<class T> static T scalar_read(std::istream& s) {
+        if constexpr(std::same_as<T,bool>) { auto b=detail::get(s); if(b!=0&&b!=1) throw Error("invalid boolean"); return b!=0; }
+        else if constexpr(std::integral<T>) return std::bit_cast<T>(detail::fixed_read<std::make_unsigned_t<T>>(s));
+        else if constexpr(sizeof(T)==4) return std::bit_cast<T>(detail::fixed_read<std::uint32_t>(s));
+        else return std::bit_cast<T>(detail::fixed_read<std::uint64_t>(s));
+    }
+    static void sequence_begin_write(std::ostream& s,std::size_t n) { if(n>UINT32_MAX) throw Error("sequence too large"); scalar_write(s,static_cast<std::uint32_t>(n)); }
+    static std::size_t sequence_begin_read(std::istream& s) { return scalar_read<std::uint32_t>(s); }
+    static void sequence_item_write(std::ostream&) {} static void sequence_end_write(std::ostream&) {}
+    static void sequence_item_read(std::istream&) {} static void sequence_end_read(std::istream&) {}
+    static void string_write(std::ostream& s,std::string_view v) { sequence_begin_write(s,v.size()); detail::literal(s,v); }
+    static std::string string_read(std::istream& s,std::size_t max) { auto n=sequence_begin_read(s); if(n>max) throw Error("string limit exceeded"); std::string v(n,'\0'); if(n&&!s.read(v.data(),static_cast<std::streamsize>(n))) throw Error("truncated string"); return v; }
+};
+struct Wire : Binary {
+    static constexpr std::string_view id="wire", label="Network Wire";
+    template<class T> static void scalar_write(std::ostream& s,T v) {
+        if constexpr(std::integral<T> && !std::same_as<T,bool>) { using U=std::make_unsigned_t<T>; U u=static_cast<U>(v); if constexpr(std::is_signed_v<T>) u=static_cast<U>(static_cast<U>(u<<1)^static_cast<U>(v<0?std::numeric_limits<U>::max():0)); detail::var_write(s,u); }
+        else Binary::scalar_write(s,v);
+    }
+    template<class T> static T scalar_read(std::istream& s) {
+        if constexpr(std::integral<T> && !std::same_as<T,bool>) { using U=std::make_unsigned_t<T>; U u=detail::var_read<U>(s); if constexpr(std::is_signed_v<T>) u=static_cast<U>((u>>1)^static_cast<U>(u&1?std::numeric_limits<U>::max():0)); return std::bit_cast<T>(u); }
+        else return Binary::scalar_read<T>(s);
+    }
+    static void sequence_begin_write(std::ostream& s,std::size_t n) { if(n>UINT32_MAX) throw Error("sequence too large"); scalar_write(s,static_cast<std::uint32_t>(n)); }
+    static std::size_t sequence_begin_read(std::istream& s) { return scalar_read<std::uint32_t>(s); }
+    static void string_write(std::ostream& s,std::string_view v) { sequence_begin_write(s,v.size()); detail::literal(s,v); }
+    static std::string string_read(std::istream& s,std::size_t max) { auto n=sequence_begin_read(s); if(n>max) throw Error("string limit exceeded"); std::string v(n,'\0'); if(n&&!s.read(v.data(),static_cast<std::streamsize>(n))) throw Error("truncated string"); return v; }
+};
+template<class T,class F> struct Codec;
+template<class T,class F> requires ((std::integral<T> && sizeof(T)<=8) || (std::floating_point<T> && (sizeof(T)==4||sizeof(T)==8)))
+struct Codec<T,F> { static void write(std::ostream& s,const T& v,const Context&) { F::template scalar_write<T>(s,v); } static T read(std::istream& s,const Context&) { return F::template scalar_read<T>(s); } };
+template<class F> struct Codec<std::string,F> { static void write(std::ostream& s,const std::string& v,const Context& c) { if(v.size()>c.max_string) throw Error("string limit exceeded"); F::string_write(s,v); } static std::string read(std::istream& s,const Context& c) { return F::string_read(s,c.max_string); } };
+template<class T,class F> concept SerializableIn = requires(std::ostream& o,std::istream& i,const T& t,const Context& c) { { Codec<T,F>::write(o,t,c) } -> std::same_as<void>; { Codec<T,F>::read(i,c) } -> std::same_as<T>; };
+template<class T,class F> requires std::is_enum_v<T> && SerializableIn<std::underlying_type_t<T>,F>
+struct Codec<T,F> { using U=std::underlying_type_t<T>; static void write(std::ostream& s,const T& v,const Context& c) { Codec<U,F>::write(s,static_cast<U>(v),c); } static T read(std::istream& s,const Context& c) { return static_cast<T>(Codec<U,F>::read(s,c)); } };
+template<class T,std::size_t N,class F> requires SerializableIn<T,F> && std::default_initializable<T>
+struct Codec<std::array<T,N>,F> { static void write(std::ostream& s,const std::array<T,N>& v,const Context& c) { if(N>c.max_collection) throw Error("collection limit exceeded"); F::sequence_begin_write(s,N); for(auto& x:v) { Codec<T,F>::write(s,x,c); F::sequence_item_write(s); } F::sequence_end_write(s); } static std::array<T,N> read(std::istream& s,const Context& c) { if(N>c.max_collection||F::sequence_begin_read(s)!=N) throw Error("array size mismatch"); std::array<T,N> v{}; for(auto& x:v) { x=Codec<T,F>::read(s,c); F::sequence_item_read(s); } F::sequence_end_read(s); return v; } };
+template<class T,class F> requires SerializableIn<T,F> && (!std::same_as<T,bool>)
+struct Codec<std::vector<T>,F> { static void write(std::ostream& s,const std::vector<T>& v,const Context& c) { if(v.size()>c.max_collection) throw Error("collection limit exceeded"); F::sequence_begin_write(s,v.size()); for(auto& x:v) { Codec<T,F>::write(s,x,c); F::sequence_item_write(s); } F::sequence_end_write(s); } static std::vector<T> read(std::istream& s,const Context& c) { auto n=F::sequence_begin_read(s); if(n>c.max_collection) throw Error("collection limit exceeded"); std::vector<T> v; v.reserve(n); for(std::size_t i=0;i<n;++i) { v.push_back(Codec<T,F>::read(s,c)); F::sequence_item_read(s); } F::sequence_end_read(s); return v; } };
+struct Format {
+    std::type_index type; std::string_view id,label;
+    void (*begin_write)(std::ostream&); void (*end_write)(std::ostream&); void (*field_write)(std::ostream&,std::string_view); void (*field_end_write)(std::ostream&);
+    void (*begin_read)(std::istream&); void (*end_read)(std::istream&); void (*field_read)(std::istream&,std::string_view); void (*field_end_read)(std::istream&);
+};
+template<class F> const Format& format() { static const Format result{typeid(F),F::id,F::label,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read}; return result; }
+} // namespace lorrs::serialization
+// Optional header must define lorrs::serialization::ConfiguredFormats as a tuple of format types.
+#ifdef LORRS_FORMAT_CONFIG
+#include LORRS_FORMAT_CONFIG
+#else
+namespace lorrs::serialization { using ConfiguredFormats=std::tuple<Text,Binary,Wire>; }
+#endif
+namespace lorrs::serialization {
+template<class T,class... F> consteval bool supports(std::tuple<F...>*) { return (SerializableIn<T,F> && ...); }
+template<class T> concept FullySerializable = supports<T>(static_cast<ConfiguredFormats*>(nullptr));
+template<class... F> auto make_formats(std::tuple<F...>*) { return std::array<const Format*,sizeof...(F)>{&format<F>()...}; }
+inline const auto& formats() { static const auto f=make_formats(static_cast<ConfiguredFormats*>(nullptr)); return f; }
+template<class T,class... F> void write_dispatch(std::tuple<F...>*,const Format& f,std::ostream& s,const T& v,const Context& c) {
+    bool matched=((f.type==typeid(F)?(Codec<T,F>::write(s,v,c),true):false)||...); if(!matched) throw Error("format not configured");
+}
+template<class T,class... F> T read_dispatch(std::tuple<F...>*,const Format& f,std::istream& s,const Context& c) {
+    // Direct return via a temporary optional avoids requiring a default constructor.
+    std::optional<T> result; bool matched=((f.type==typeid(F)?(result.emplace(Codec<T,F>::read(s,c)),true):false)||...); if(!matched) throw Error("format not configured"); return std::move(*result);
+}
+}

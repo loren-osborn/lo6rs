@@ -1,4 +1,5 @@
-#include <lorrs/reflection.hpp>
+#include <lorrs/serialization.hpp>
+#include <sstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -20,6 +21,7 @@ LORRS_BEGIN_CLASS(Derived, "Derived Object")
 LORRS_END_CLASS()
 LORRS_BEGIN_CLASS(Base, "Base Object")
     LORRS_PROPERTY(health, "Current Health", integer_type<int>(0, 100));
+    LORRS_PROFILE("legacy", "Legacy Base", {{"health", "Hit Points"}});
 LORRS_END_CLASS()
 void reflection_tests() {
     auto& d = Derived::static_class_info(); auto& b = Base::static_class_info();
@@ -39,4 +41,28 @@ void reflection_tests() {
     auto x=integer_type<int>(0,100), y=integer_type<int>(0,200);
     CHECK(x->native_type() == y->native_type()); CHECK(!y->equals(*x)); CHECK(x->equals(*integer_type<int>(0,100)));
 }
-int main() { try { reflection_tests(); std::cout << "reflection: PASS\n"; } catch(const std::exception& e) { std::cerr << e.what() << '\n'; return 1; } }
+void serialization_tests() {
+    Derived src; src.health=42; src.name="A \"guard\"\n";
+    for(auto* f: serialization::formats()) {
+        std::stringstream ss; serialization::Context ctx;
+        serialization::write_object(ss,src,*f,ctx);
+        Derived dst; dst.health=1; dst.name="other";
+        serialization::read_object(ss,dst,*f,ctx);
+        CHECK(dst.health==42); CHECK(dst.name==src.name);
+        if(f==&serialization::format<serialization::Text>()) {
+            CHECK(ss.str().find("Current Health")!=std::string::npos);
+            CHECK(ss.str().find("Display Name")!=std::string::npos);
+            CHECK(ss.str().find("\"health\"")==std::string::npos);
+        }
+    }
+    serialization::Context legacy; legacy.select(Base::static_class_info(),"legacy");
+    std::stringstream ss;
+    serialization::write_object(ss,src,serialization::format<serialization::Text>(),legacy);
+    CHECK(ss.str().find("Hit Points")!=std::string::npos);
+    CHECK(ss.str().find("Current Health")==std::string::npos);
+    Derived dst; serialization::read_object(ss,dst,serialization::format<serialization::Text>(),legacy); CHECK(dst.health==42);
+    std::istringstream bad("{ \"Current Health\" = 999; \"Display Name\" = \"x\"; }");
+    THROWS(serialization::read_object(bad,dst,serialization::format<serialization::Text>(),{})); CHECK(dst.health==42);
+    THROWS(legacy.select(Base::static_class_info(),"missing"));
+}
+int main() { try { reflection_tests(); serialization_tests(); std::cout << "reflection: PASS\n"; } catch(const std::exception& e) { std::cerr << e.what() << '\n'; return 1; } }

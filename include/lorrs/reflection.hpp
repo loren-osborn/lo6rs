@@ -1,4 +1,5 @@
 #pragma once
+#include <lorrs/formats.hpp>
 #include <algorithm>
 #include <concepts>
 #include <cstddef>
@@ -28,6 +29,8 @@ public:
     virtual std::size_t alignment() const noexcept = 0;
     virtual bool equals(const CType&) const noexcept = 0;
     virtual void validate(const void*) const = 0;
+    virtual void write(std::ostream&,const void*,const serialization::Format&,const serialization::Context&) const = 0;
+    virtual void read(std::istream&,void*,const serialization::Format&,const serialization::Context&) const = 0;
 };
 using TypePtr = std::shared_ptr<const CType>;
 template<class T> class NativeType : public CType {
@@ -38,6 +41,14 @@ public:
     std::size_t alignment() const noexcept override { return alignof(T); }
     bool equals(const CType& rhs) const noexcept override { return typeid(*this)==typeid(rhs); }
     void validate(const void*) const override {}
+    void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        if constexpr(serialization::FullySerializable<T>) { validate(p); serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,*static_cast<const T*>(p),c); }
+        else throw serialization::Error("type has no serialization contract");
+    }
+    void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        if constexpr(serialization::FullySerializable<T> && std::is_move_assignable_v<T>) { auto v=serialization::read_dispatch<T>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c); validate(&v); *static_cast<T*>(p)=std::move(v); }
+        else throw serialization::Error("type has no deserialization contract");
+    }
 };
 template<class T> using TypedType = std::shared_ptr<const NativeType<T>>;
 template<std::integral T> requires (!std::same_as<T,bool>)
@@ -89,8 +100,10 @@ public:
         type_->validate(&value); *static_cast<T*>(address(obj))=value;
     }
 };
+struct CSerializedField { std::string property, human; };
+struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; };
 class CClassInfo {
-    Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_;
+    Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_;
 public:
     CClassInfo(Name name, const CClassInfo* parent) : name_(std::move(name)), parent_(parent) {}
     const Name& name() const noexcept { return name_; }
@@ -106,7 +119,24 @@ public:
         for(auto p:properties()) if(p->name().programmatic==name) return *p;
         throw std::out_of_range("unknown property: "+std::string(name));
     }
+    const auto& profiles() const noexcept { return profiles_; }
+    const CCompatibilityProfile& profile(std::string_view name) const {
+        for(auto& p:profiles_) if(p.name.programmatic==name) return p;
+        throw std::out_of_range("unknown compatibility profile");
+    }
+    void add_profile(Name name,std::vector<CSerializedField> fields) {
+        for(auto& p:profiles_) if(p.name.programmatic==name.programmatic) throw std::invalid_argument("duplicate profile");
+        for(std::size_t i=0;i<fields.size();++i) {
+            auto& f=fields[i]; bool found=false;
+            for(auto& p:properties_) if(p.name().programmatic==f.property) found=true;
+            if(!found||f.human.empty()) throw std::invalid_argument("invalid profile field");
+            for(std::size_t j=0;j<i;++j) if(fields[j].human==f.human||fields[j].property==f.property) throw std::invalid_argument("duplicate profile field");
+        }
+        profiles_.push_back({std::move(name),std::move(fields)});
+    }
     template<class C,class T> void add_property(Name n, T C::* member, TypedType<T> type) {
+        static_assert(serialization::FullySerializable<T>, "serializable property must implement both directions of every configured format");
+        static_assert(std::is_move_assignable_v<T>, "serializable property must be assignable");
         for(auto p:properties()) if(p->name().programmatic==n.programmatic || p->name().human==n.human) throw std::invalid_argument("duplicate property name");
         properties_.emplace_back(std::move(n),member,std::move(type));
     }
@@ -141,4 +171,5 @@ public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
         static const auto info=[] { \
             auto builder=std::make_unique<::lorrs::CClassInfo>(::lorrs::Name{PROGRAMMATIC,HUMAN}, &lorrs_parent::static_class_info());
 #define LORRS_PROPERTY(MEMBER,HUMAN,...) builder->add_property(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, (__VA_ARGS__))
+#define LORRS_PROFILE(PROGRAMMATIC,HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__)
 #define LORRS_END_CLASS() ::lorrs::detail::register_class(*builder); return builder; }(); return *info; }
