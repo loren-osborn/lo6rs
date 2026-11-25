@@ -1,6 +1,8 @@
 #pragma once
 #include <lorrs/formats.hpp>
 #include <algorithm>
+#include <any>
+#include <span>
 #include <concepts>
 #include <cstddef>
 #include <functional>
@@ -41,6 +43,8 @@ public:
     virtual std::size_t alignment() const noexcept = 0;
     virtual bool equals(const CType&) const noexcept = 0;
     virtual void validate(const void*) const = 0;
+    virtual std::any copy_value(const void*) const = 0;
+    virtual void assign_value(void*,const std::any&) const = 0;
     virtual void write(std::ostream&,const void*,const serialization::Format&,const serialization::Context&) const = 0;
     virtual void read(std::istream&,void*,const serialization::Format&,const serialization::Context&) const = 0;
 };
@@ -53,6 +57,8 @@ public:
     std::size_t alignment() const noexcept override { return alignof(T); }
     bool equals(const CType& rhs) const noexcept override { return typeid(*this)==typeid(rhs); }
     void validate(const void*) const override {}
+    std::any copy_value(const void* p) const override { if constexpr(std::is_copy_constructible_v<T>) return std::any(*static_cast<const T*>(p)); else throw std::logic_error("value is not copyable"); }
+    void assign_value(void* p,const std::any& a) const override { if constexpr(std::is_copy_assignable_v<T>) { auto& v=std::any_cast<const T&>(a); validate(&v); *static_cast<T*>(p)=v; } else throw std::logic_error("value is not copy assignable"); }
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
         if constexpr(serialization::FullySerializable<T>) { validate(p); serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,*static_cast<const T*>(p),c); }
         else throw serialization::Error("type has no serialization contract");
@@ -61,6 +67,20 @@ public:
         if constexpr(serialization::FullySerializable<T> && std::is_move_assignable_v<T>) { auto v=serialization::read_dispatch<T>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c); validate(&v); *static_cast<T*>(p)=std::move(v); }
         else throw serialization::Error("type has no deserialization contract");
     }
+};
+template<> class NativeType<void> final : public CType {
+public:
+    using native=void;
+    TypeKind kind() const noexcept override { return TypeKind::void_type; }
+    std::type_index native_type() const noexcept override { return typeid(void); }
+    std::size_t size() const noexcept override { return 0; }
+    std::size_t alignment() const noexcept override { return 1; }
+    bool equals(const CType& r) const noexcept override { return r.kind()==TypeKind::void_type; }
+    void validate(const void*) const override {}
+    std::any copy_value(const void*) const override { return {}; }
+    void assign_value(void*,const std::any&) const override { throw std::logic_error("void is not assignable"); }
+    void write(std::ostream&,const void*,const serialization::Format&,const serialization::Context&) const override { throw serialization::Error("void cannot be serialized"); }
+    void read(std::istream&,void*,const serialization::Format&,const serialization::Context&) const override { throw serialization::Error("void cannot be deserialized"); }
 };
 template<class T> using TypedType = std::shared_ptr<const NativeType<T>>;
 template<std::integral T> requires (!std::same_as<T,bool>)
@@ -113,6 +133,7 @@ public:
     void validate(const void* v) const override { auto x=*static_cast<const T*>(v); if(!(x>=min_&&x<=max_)) throw std::out_of_range("float outside semantic range"); }
 };
 template<std::floating_point T> TypedType<T> float_type(T min=std::numeric_limits<T>::lowest(),T max=std::numeric_limits<T>::max()) { return std::make_shared<CFloatType<T>>(min,max); }
+inline TypedType<void> void_type() { return value_type<void>(); }
 inline TypedType<bool> boolean_type() { return value_type<bool>(); }
 template<class T> requires std::derived_from<T,CObject>
 class CObjectPointerType final : public NativeType<T*> {
@@ -177,10 +198,72 @@ public:
         type_->validate(&value); *static_cast<T*>(address(obj))=value;
     }
 };
+enum class Passing { value, mutable_reference, const_reference };
+struct ObjectRef { CObject* object{}; bool read_only{}; };
+struct Parameter { TypePtr type; Passing passing; };
+namespace detail {
+template<class T> constexpr Passing passing = std::is_lvalue_reference_v<T> ? (std::is_const_v<std::remove_reference_t<T>>?Passing::const_reference:Passing::mutable_reference):Passing::value;
+template<class T> using storage_t=std::remove_cvref_t<T>;
+template<class A> class ArgumentHolder {
+    using T=storage_t<A>;
+    std::optional<T> own_; const T* ptr_{}; T* mutable_ptr_{};
+public:
+    ArgumentHolder(const std::any& a,const CType& type) {
+        static_assert(!std::is_rvalue_reference_v<A>, "rvalue reference methods are not supported");
+        if constexpr(passing<A> == Passing::mutable_reference) {
+            auto p=std::any_cast<std::reference_wrapper<T>>(&a); if(!p) throw std::invalid_argument("mutable argument requires a native reference"); mutable_ptr_=&p->get(); ptr_=mutable_ptr_;
+        } else {
+            if(auto p=std::any_cast<T>(&a)) ptr_=p;
+            else if(auto p=std::any_cast<std::reference_wrapper<T>>(&a)) ptr_=&p->get();
+            else if(auto p=std::any_cast<std::reference_wrapper<const T>>(&a)) ptr_=&p->get();
+            else if constexpr(std::is_pointer_v<T> && std::derived_from<std::remove_cv_t<std::remove_pointer_t<T>>,CObject>) {
+                if(auto r=std::any_cast<ObjectRef>(&a)) {
+                    if(r->read_only && !std::is_const_v<std::remove_pointer_t<T>>) throw std::invalid_argument("const object argument");
+                    auto p=dynamic_cast<T>(r->object); if(r->object&&!p) throw std::invalid_argument("incompatible object argument"); own_.emplace(p);
+                } else throw std::invalid_argument("argument native type mismatch");
+            } else throw std::invalid_argument("argument native type mismatch");
+        }
+        type.validate(ptr_?ptr_:&*own_);
+    }
+    decltype(auto) get() { if constexpr(passing<A> == Passing::mutable_reference) return *mutable_ptr_; else if constexpr(passing<A> == Passing::const_reference) return static_cast<const T&>(ptr_?*ptr_:*own_); else return T(ptr_?*ptr_:*own_); }
+};
+}
+class CMethod {
+    Name name_; TypePtr result_; Passing result_passing_; std::vector<Parameter> params_; bool const_;
+    std::function<std::any(const CObject&,std::span<const std::any>)> invoke_;
+    template<class C,class R,bool Const,class... A,class Fn,std::size_t... I>
+    static std::any call(Fn fn,const CObject& obj,std::span<const std::any> args,const TypePtr& result,const std::vector<Parameter>& params,std::index_sequence<I...>) {
+        using Receiver=std::conditional_t<Const,const C,C>;
+        auto& receiver=dynamic_cast<const C&>(obj);
+        auto holders=std::tuple<detail::ArgumentHolder<A>...>{detail::ArgumentHolder<A>(args[I],*params[I].type)...};
+        auto run=[&](auto&... h)->decltype(auto) { if constexpr(Const) return std::invoke(fn,static_cast<Receiver&>(receiver),h.get()...); else return std::invoke(fn,const_cast<Receiver&>(receiver),h.get()...); };
+        if constexpr(std::is_void_v<R>) { std::apply(run,holders); return {}; }
+        else if constexpr(std::is_lvalue_reference_v<R>) { auto& r=std::apply(run,holders); result->validate(&r); return std::ref(r); }
+        else { static_assert(!std::is_rvalue_reference_v<R>); auto r=std::apply(run,holders); result->validate(&r); return std::any(std::move(r)); }
+    }
+    template<class C,class R,bool Const,class... A,class Fn> static CMethod build(Name n,Fn fn,TypedType<detail::storage_t<R>> r,TypedType<detail::storage_t<A>>... a) {
+        static_assert(std::derived_from<C,CObject>);
+        if(!r || ((!a)||...)) throw std::invalid_argument("null method type descriptor");
+        std::vector<Parameter> params{{a,detail::passing<A>}...};
+        auto invoke=[fn,r,params](const CObject& obj,std::span<const std::any> args){return call<C,R,Const,A...>(fn,obj,args,r,params,std::index_sequence_for<A...>{});};
+        return {std::move(n),std::move(r),detail::passing<R>,std::move(params),Const,std::move(invoke)};
+    }
+    CMethod(Name n,TypePtr r,Passing rp,std::vector<Parameter> p,bool c,decltype(invoke_) fn):name_(std::move(n)),result_(std::move(r)),result_passing_(rp),params_(std::move(p)),const_(c),invoke_(std::move(fn)){}
+public:
+    template<class C,class R,class... A> static CMethod create(Name n,R(C::*fn)(A...),std::type_identity_t<TypedType<detail::storage_t<R>>> r,std::type_identity_t<TypedType<detail::storage_t<A>>>... a) { return build<C,R,false,A...>(std::move(n),fn,std::move(r),std::move(a)...); }
+    template<class C,class R,class... A> static CMethod create(Name n,R(C::*fn)(A...) const,std::type_identity_t<TypedType<detail::storage_t<R>>> r,std::type_identity_t<TypedType<detail::storage_t<A>>>... a) { return build<C,R,true,A...>(std::move(n),fn,std::move(r),std::move(a)...); }
+    const Name& name() const noexcept { return name_; }
+    const CType& return_type() const noexcept { return *result_; }
+    Passing return_passing() const noexcept { return result_passing_; }
+    const auto& parameters() const noexcept { return params_; }
+    bool is_const() const noexcept { return const_; }
+    std::any invoke(CObject& obj,const std::vector<std::any>& args) const { if(args.size()!=params_.size()) throw std::invalid_argument("wrong method argument count"); return invoke_(obj,args); }
+    std::any invoke(const CObject& obj,const std::vector<std::any>& args) const { if(!const_) throw std::invalid_argument("nonconst method on const receiver"); if(args.size()!=params_.size()) throw std::invalid_argument("wrong method argument count"); return invoke_(obj,args); }
+};
 struct CSerializedField { std::string property, human; };
 struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; };
 class CClassInfo {
-    Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_;
+    Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_; std::vector<CMethod> methods_;
 public:
     CClassInfo(Name name, const CClassInfo* parent) : name_(std::move(name)), parent_(parent) {}
     const Name& name() const noexcept { return name_; }
@@ -196,6 +279,10 @@ public:
         for(auto p:properties()) if(p->name().programmatic==name) return *p;
         throw std::out_of_range("unknown property: "+std::string(name));
     }
+    const auto& own_methods() const noexcept { return methods_; }
+    std::vector<const CMethod*> methods() const { auto v=parent_?parent_->methods():std::vector<const CMethod*>{}; for(auto& m:methods_) { auto it=std::find_if(v.begin(),v.end(),[&](auto p){return p->name().programmatic==m.name().programmatic;}); if(it!=v.end()) *it=&m; else v.push_back(&m); } return v; }
+    const CMethod& method(std::string_view n) const { for(auto p:methods()) if(p->name().programmatic==n) return *p; throw std::out_of_range("unknown method"); }
+    template<class Fn,class... D> void add_method(Name n,Fn fn,D... d) { for(auto& m:methods_) if(m.name().programmatic==n.programmatic) throw std::invalid_argument("duplicate method name"); methods_.push_back(CMethod::create(std::move(n),fn,std::move(d)...)); }
     const auto& profiles() const noexcept { return profiles_; }
     const CCompatibilityProfile& profile(std::string_view name) const {
         for(auto& p:profiles_) if(p.name.programmatic==name) return p;
@@ -248,5 +335,6 @@ public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
         static const auto info=[] { \
             auto builder=std::make_unique<::lorrs::CClassInfo>(::lorrs::Name{PROGRAMMATIC,HUMAN}, &lorrs_parent::static_class_info());
 #define LORRS_PROPERTY(MEMBER,HUMAN,...) builder->add_property(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, (__VA_ARGS__))
+#define LORRS_METHOD(MEMBER,HUMAN,...) builder->add_method(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, __VA_ARGS__)
 #define LORRS_PROFILE(PROGRAMMATIC,HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__)
 #define LORRS_END_CLASS() ::lorrs::detail::register_class(*builder); return builder; }(); return *info; }

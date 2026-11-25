@@ -1,0 +1,42 @@
+#include <lorrs/reflection.hpp>
+#include <iostream>
+using namespace lorrs;
+#define CHECK(x) do { if(!(x)) throw std::runtime_error(#x); } while(false)
+#define THROWS(x) do {bool caught=false;try{(void)(x);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
+struct Actor : CObject {
+ int health=75; Actor* target=nullptr;
+ int damage(int amount) { health-=amount;return health; }
+ int get_health() const { return health; }
+ void set_target(Actor* a) { target=a; }
+ Actor* get_target() const { return target; }
+ void increase(int& amount) { ++amount; }
+ const int& health_ref() const { return health; }
+ LORRS_DECLARE_CLASS(Actor,CObject);
+};
+struct Hero : Actor { LORRS_DECLARE_CLASS(Hero,Actor); };
+struct Other : CObject { LORRS_DECLARE_CLASS(Other,CObject); };
+LORRS_BEGIN_CLASS(Actor,"Actor")
+ LORRS_PROPERTY(health,"Health",integer_type<int>(0,100));
+ LORRS_METHOD(damage,"Damage",integer_type<int>(),integer_type<int>(0,100));
+ LORRS_METHOD(get_health,"Get Health",integer_type<int>());
+ LORRS_METHOD(set_target,"Set Target",void_type(),object_pointer_type<Actor>());
+ LORRS_METHOD(get_target,"Get Target",object_pointer_type<Actor>());
+ LORRS_METHOD(increase,"Increase",void_type(),integer_type<int>());
+ LORRS_METHOD(health_ref,"Health Ref",integer_type<int>());
+LORRS_END_CLASS()
+LORRS_BEGIN_CLASS(Hero,"Hero") LORRS_END_CLASS()
+LORRS_BEGIN_CLASS(Other,"Other") LORRS_END_CLASS()
+int main(){try {
+ Hero h; Actor a; Other other;
+ auto& dmg=h.class_info().method("damage"); CHECK(dmg.name().human=="Damage"); CHECK(dmg.parameters().size()==1);
+ CHECK(std::any_cast<int>(dmg.invoke(h,{std::any(5)}))==70); CHECK(h.health==70);
+ THROWS(dmg.invoke(h,{std::any(-1)})); THROWS(dmg.invoke(h,{std::any(1.0)})); THROWS(dmg.invoke(h,{})); THROWS(dmg.invoke(other,{std::any(1)})); CHECK(h.health==70);
+ const Hero& ch=h; THROWS(dmg.invoke(ch,{std::any(1)}));
+ CHECK(std::any_cast<int>(h.class_info().method("get_health").invoke(ch,{}))==70);
+ auto& set=h.class_info().method("set_target"); set.invoke(a,{ObjectRef{&h,false}}); CHECK(a.target==&h);
+ THROWS(set.invoke(a,{ObjectRef{&other,false}})); THROWS(set.invoke(a,{ObjectRef{&h,true}}));
+ auto& get=h.class_info().method("get_target"); CHECK(std::any_cast<Actor*>(get.invoke(a,{}))==&h);
+ auto& inc=h.class_info().method("increase"); int n=3; inc.invoke(h,{std::ref(n)}); CHECK(n==4); THROWS(inc.invoke(h,{std::any(4)}));
+ auto& ref=h.class_info().method("health_ref"); CHECK(ref.return_passing()==Passing::const_reference); CHECK(&std::any_cast<std::reference_wrapper<const int>>(ref.invoke(ch,{})).get()==&h.health);
+ std::cout<<"methods: PASS\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
