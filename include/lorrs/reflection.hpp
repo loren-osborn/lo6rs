@@ -24,6 +24,7 @@ struct Name {
     }
 };
 class CClassInfo;
+class CObject;
 class CListBase;
 using ClassAccessor = const CClassInfo& (*)();
 enum class TypeKind { value, integer, floating, pointer, reference, array, sequence, list_item, object, void_type };
@@ -35,6 +36,8 @@ public:
     virtual ClassAccessor class_accessor() const noexcept { return nullptr; }
     const CClassInfo* referenced_class() const { auto f=class_accessor(); return f?&f():nullptr; }
     virtual const CListBase* target_list() const { return nullptr; }
+    virtual CObject* object_target(const void*) const { return nullptr; }
+    virtual std::any read_value(std::istream&,const void*,const serialization::Format&,const serialization::Context&) const = 0;
     virtual const void* dereference(const void*) const { throw std::logic_error("not dereferenceable"); }
     virtual bool nullable() const noexcept { return false; }
     virtual bool is_const() const noexcept { return false; }
@@ -60,6 +63,10 @@ public:
     std::size_t alignment() const noexcept override { return alignof(T); }
     bool equals(const CType& rhs) const noexcept override { return typeid(*this)==typeid(rhs); }
     void validate(const void*) const override {}
+    std::any read_value(std::istream& s,const void* current,const serialization::Format& f,const serialization::Context& c) const override {
+        if constexpr(std::is_copy_constructible_v<T>) { T next=*static_cast<const T*>(current); read(s,&next,f,c); return std::any(std::move(next)); }
+        else throw std::logic_error("value is not copyable");
+    }
     std::any copy_value(const void* p) const override { if constexpr(std::is_copy_constructible_v<T>) return std::any(*static_cast<const T*>(p)); else throw std::logic_error("value is not copyable"); }
     void assign_value(void* p,const std::any& a) const override { if constexpr(std::is_copy_assignable_v<T>) { auto& v=std::any_cast<const T&>(a); validate(&v); *static_cast<T*>(p)=v; } else throw std::logic_error("value is not copy assignable"); }
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
@@ -80,6 +87,7 @@ public:
     std::size_t alignment() const noexcept override { return 1; }
     bool equals(const CType& r) const noexcept override { return r.kind()==TypeKind::void_type; }
     void validate(const void*) const override {}
+    std::any read_value(std::istream&,const void*,const serialization::Format&,const serialization::Context&) const override { throw std::logic_error("void cannot be read"); }
     std::any copy_value(const void*) const override { return {}; }
     void assign_value(void*,const std::any&) const override { throw std::logic_error("void is not assignable"); }
     void write(std::ostream&,const void*,const serialization::Format&,const serialization::Context&) const override { throw serialization::Error("void cannot be serialized"); }
@@ -105,10 +113,26 @@ template<std::integral T> requires (!std::same_as<T,bool>)
 TypedType<T> integer_type(T min=std::numeric_limits<T>::lowest(), T max=std::numeric_limits<T>::max()) { return std::make_shared<CIntegerType<T>>(min,max); }
 inline TypedType<std::string> string_type() { return std::make_shared<NativeType<std::string>>(); }
 class CObject {
+    mutable std::shared_ptr<int> life_;
 public:
-    virtual ~CObject() = default;
+    CObject()=default;
+    CObject(const CObject&) noexcept {}
+    CObject(CObject&&) noexcept {}
+    CObject& operator=(const CObject&) noexcept { return *this; }
+    CObject& operator=(CObject&&) noexcept { return *this; }
+    std::weak_ptr<int> lifetime() const { if(!life_) life_=std::make_shared<int>(0); return life_; }
+    virtual ~CObject() { life_.reset(); }
     virtual const CClassInfo& class_info() const = 0;
     static const CClassInfo& static_class_info();
+};
+class ObjectView {
+    CObject* ptr_{}; std::weak_ptr<int> life_;
+public:
+    ObjectView()=default;
+    explicit ObjectView(CObject& obj):ptr_(&obj),life_(obj.lifetime()){}
+    bool alive() const noexcept { return ptr_&&!life_.expired(); }
+    CObject* identity() const noexcept { return ptr_; }
+    CObject& get() const { if(!alive()) throw std::runtime_error("object no longer alive");return *ptr_; }
 };
 namespace serialization {
 template<class T,class F> requires std::derived_from<T,CObject>
@@ -147,6 +171,7 @@ public:
     ClassAccessor class_accessor() const noexcept override { return accessor_; }
     bool nullable() const noexcept override { return nullable_; }
     const void* dereference(const void* p) const override { return *static_cast<T* const*>(p); }
+    CObject* object_target(const void* p) const override { return *static_cast<T* const*>(p); }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CObjectPointerType*>(&r); return p&&p->nullable_==nullable_; }
     void validate(const void* p) const override { if(!nullable_&&!*static_cast<T* const*>(p)) throw std::invalid_argument("null object reference"); }
 };
