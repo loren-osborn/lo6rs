@@ -56,6 +56,7 @@ template<std::unsigned_integral U> U var_read(std::istream& s) { U v{}; constexp
 }
 struct Text {
     static constexpr std::string_view id="text", label="Readable Text";
+    static constexpr bool human_readable=true;
     static void begin_write(std::ostream& s) { detail::literal(s,"{\n"); }
     static void end_write(std::ostream& s) { detail::literal(s,"}\n"); }
     static void field_write(std::ostream& s,std::string_view n) { detail::literal(s,"  "); detail::quoted_write(s,n); detail::literal(s," = "); }
@@ -77,6 +78,7 @@ struct Text {
 };
 struct Binary {
     static constexpr std::string_view id="binary", label="Packed Binary";
+    static constexpr bool human_readable=false;
     static void begin_write(std::ostream&) {} static void end_write(std::ostream&) {}
     static void field_write(std::ostream&,std::string_view) {} static void field_end_write(std::ostream&) {}
     static void begin_read(std::istream&) {} static void end_read(std::istream&) {}
@@ -126,14 +128,19 @@ template<class T,std::size_t N,class F> requires SerializableIn<T,F> && std::def
 struct Codec<std::array<T,N>,F> { static void write(std::ostream& s,const std::array<T,N>& v,const Context& c) { if(N>c.max_collection) throw Error("collection limit exceeded"); F::sequence_begin_write(s,N); for(auto& x:v) { Codec<T,F>::write(s,x,c); F::sequence_item_write(s); } F::sequence_end_write(s); } static std::array<T,N> read(std::istream& s,const Context& c) { if(N>c.max_collection||F::sequence_begin_read(s)!=N) throw Error("array size mismatch"); std::array<T,N> v{}; for(auto& x:v) { x=Codec<T,F>::read(s,c); F::sequence_item_read(s); } F::sequence_end_read(s); return v; } };
 template<class T,class F> requires SerializableIn<T,F> && (!std::same_as<T,bool>)
 struct Codec<std::vector<T>,F> { static void write(std::ostream& s,const std::vector<T>& v,const Context& c) { if(v.size()>c.max_collection) throw Error("collection limit exceeded"); F::sequence_begin_write(s,v.size()); for(auto& x:v) { Codec<T,F>::write(s,x,c); F::sequence_item_write(s); } F::sequence_end_write(s); } static std::vector<T> read(std::istream& s,const Context& c) { auto n=F::sequence_begin_read(s); if(n>c.max_collection) throw Error("collection limit exceeded"); std::vector<T> v; v.reserve(n); for(std::size_t i=0;i<n;++i) { v.push_back(Codec<T,F>::read(s,c)); F::sequence_item_read(s); } F::sequence_end_read(s); return v; } };
+template<class T,class F> requires SerializableIn<T,F>
+struct Codec<std::optional<T>,F> {
+    static void write(std::ostream& s,const std::optional<T>& v,const Context& c){F::sequence_begin_write(s,v?1:0);if(v){Codec<T,F>::write(s,*v,c);F::sequence_item_write(s);}F::sequence_end_write(s);}
+    static std::optional<T> read(std::istream& s,const Context& c){auto n=F::sequence_begin_read(s);if(n>1)throw Error("invalid optional count");std::optional<T> v;if(n){v.emplace(Codec<T,F>::read(s,c));F::sequence_item_read(s);}F::sequence_end_read(s);return v;}
+};
 struct Format {
-    std::type_index type; std::string_view id,label;
+    std::type_index type; std::string_view id,label; bool human_readable;
     void (*begin_write)(std::ostream&); void (*end_write)(std::ostream&); void (*field_write)(std::ostream&,std::string_view); void (*field_end_write)(std::ostream&);
     void (*begin_read)(std::istream&); void (*end_read)(std::istream&); void (*field_read)(std::istream&,std::string_view); void (*field_end_read)(std::istream&);
     void (*sequence_begin_write)(std::ostream&,std::size_t); void (*sequence_item_write)(std::ostream&); void (*sequence_end_write)(std::ostream&);
     std::size_t (*sequence_begin_read)(std::istream&); void (*sequence_item_read)(std::istream&); void (*sequence_end_read)(std::istream&);
 };
-template<class F> const Format& format() { static const Format result{typeid(F),F::id,F::label,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read,F::sequence_begin_write,F::sequence_item_write,F::sequence_end_write,F::sequence_begin_read,F::sequence_item_read,F::sequence_end_read}; return result; }
+template<class F> const Format& format() { static const Format result{typeid(F),F::id,F::label,F::human_readable,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read,F::sequence_begin_write,F::sequence_item_write,F::sequence_end_write,F::sequence_begin_read,F::sequence_item_read,F::sequence_end_read}; return result; }
 } // namespace lorrs::serialization
 // Optional header must define lorrs::serialization::ConfiguredFormats as a tuple of format types.
 #ifdef LORRS_FORMAT_CONFIG

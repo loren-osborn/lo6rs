@@ -19,6 +19,7 @@
 namespace lorrs {
 struct Name {
     std::string programmatic, human;
+    bool operator==(const Name&) const=default;
     Name(std::string p, std::string h) : programmatic(std::move(p)), human(std::move(h)) {
         if (programmatic.empty() || human.empty()) throw std::invalid_argument("empty reflection name");
     }
@@ -27,10 +28,13 @@ class CClassInfo;
 class CObject;
 class CListBase;
 using ClassAccessor = const CClassInfo& (*)();
-enum class TypeKind { value, integer, floating, pointer, reference, array, sequence, list_item, object, void_type };
+enum class TypeKind { value, integer, floating, pointer, reference, array, sequence, list_item, object, optional, enumeration, void_type };
+struct NumericBounds { long double minimum,maximum; };
 class CType {
 public:
     virtual ~CType() = default;
+    virtual std::optional<NumericBounds> numeric_bounds() const noexcept {return std::nullopt;}
+    virtual std::vector<Name> choices() const {return {};}
     virtual TypeKind kind() const noexcept { return TypeKind::value; }
     virtual const CType* element_type() const noexcept { return nullptr; }
     virtual ClassAccessor class_accessor() const noexcept { return nullptr; }
@@ -124,6 +128,7 @@ class CIntegerType final : public NativeType<T> {
 public:
     CIntegerType(T min, T max) : min_(min), max_(max) { if (max < min) throw std::invalid_argument("inverted bounds"); }
     TypeKind kind() const noexcept override { return TypeKind::integer; }
+    std::optional<NumericBounds> numeric_bounds() const noexcept override {return NumericBounds{static_cast<long double>(min_),static_cast<long double>(max_)};}
     T minimum() const noexcept { return min_; }
     T maximum() const noexcept { return max_; }
     bool equals(const CType& rhs) const noexcept override {
@@ -183,6 +188,7 @@ template<std::floating_point T> class CFloatType final : public NativeType<T> {
 public:
     CFloatType(T min,T max):min_(min),max_(max) { if(!(min<=max)) throw std::invalid_argument("invalid floating bounds"); }
     TypeKind kind() const noexcept override { return TypeKind::floating; }
+    std::optional<NumericBounds> numeric_bounds() const noexcept override {return NumericBounds{static_cast<long double>(min_),static_cast<long double>(max_)};}
     T minimum() const noexcept { return min_; } T maximum() const noexcept { return max_; }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CFloatType*>(&r); return p&&p->min_==min_&&p->max_==max_; }
     void validate(const void* v) const override { auto x=*static_cast<const T*>(v); if(!(x>=min_&&x<=max_)) throw std::out_of_range("float outside semantic range"); }
@@ -255,6 +261,48 @@ public:
     }
 };
 template<class T> requires (!std::same_as<T,bool>) TypedType<std::vector<T>> sequence_type(TypedType<T> e) { return std::make_shared<CSequenceType<T>>(std::move(e)); }
+template<class T> class COptionalType final : public NativeType<std::optional<T>> {
+    TypedType<T> element_;
+    using Value=std::optional<T>;
+public:
+    explicit COptionalType(TypedType<T> e):element_(std::move(e)){if(!element_)throw std::invalid_argument("null optional element type");}
+    TypeKind kind() const noexcept override {return TypeKind::optional;}
+    const CType* element_type() const noexcept override {return element_.get();}
+    bool nullable() const noexcept override {return true;}
+    bool equals(const CType& rhs) const noexcept override {auto p=dynamic_cast<const COptionalType*>(&rhs);return p&&element_->equals(*p->element_);}
+    std::size_t element_count(const void* p) const override {return static_cast<const Value*>(p)->has_value()?1:0;}
+    const void* element_address(const void* p,std::size_t i) const override {if(i)throw std::out_of_range("optional index");return &static_cast<const Value*>(p)->value();}
+    void* element_address(void* p,std::size_t i) const override {if(i)throw std::out_of_range("optional index");return &static_cast<Value*>(p)->value();}
+    void validate(const void* p) const override {auto& v=*static_cast<const Value*>(p);if(v)element_->validate(&*v);}
+    void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        auto& v=*static_cast<const Value*>(p);validate(p);f.sequence_begin_write(s,v?1:0);if(v){element_->write(s,&*v,f,c);f.sequence_item_write(s);}f.sequence_end_write(s);
+    }
+    void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        auto n=f.sequence_begin_read(s);if(n>1)throw serialization::Error("invalid optional count");Value v;
+        if(n){if constexpr(std::default_initializable<T>){v.emplace();element_->read(s,&*v,f,c);f.sequence_item_read(s);}else throw serialization::Error("optional element has no default constructor");}
+        f.sequence_end_read(s);validate(&v);*static_cast<Value*>(p)=std::move(v);
+    }
+};
+template<class T> TypedType<std::optional<T>> optional_type(TypedType<T> e){return std::make_shared<COptionalType<T>>(std::move(e));}
+template<class T> requires std::is_enum_v<T> class CEnumType final : public NativeType<T> {
+    std::vector<std::pair<T,Name>> choices_;
+    const Name& name_of(T v) const {for(auto& [x,n]:choices_)if(x==v)return n;throw std::out_of_range("invalid enum value");}
+public:
+    explicit CEnumType(std::vector<std::pair<T,Name>> values):choices_(std::move(values)){
+        if(choices_.empty())throw std::invalid_argument("empty enumeration");for(std::size_t i=0;i<choices_.size();++i)for(std::size_t j=0;j<i;++j)if(choices_[i].first==choices_[j].first||choices_[i].second.programmatic==choices_[j].second.programmatic||choices_[i].second.human==choices_[j].second.human)throw std::invalid_argument("duplicate enum choice");
+    }
+    TypeKind kind() const noexcept override {return TypeKind::enumeration;}
+    std::vector<Name> choices() const override {std::vector<Name> n;for(auto& [v,name]:choices_)n.push_back(name);return n;}
+    bool equals(const CType& r) const noexcept override {auto p=dynamic_cast<const CEnumType*>(&r);return p&&p->choices_==choices_;}
+    void validate(const void* p) const override {(void)name_of(*static_cast<const T*>(p));}
+    void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        if(f.human_readable){auto& n=name_of(*static_cast<const T*>(p));serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,n.human,c);}else NativeType<T>::write(s,p,f,c);
+    }
+    void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        if(!f.human_readable){NativeType<T>::read(s,p,f,c);return;}auto n=serialization::read_dispatch<std::string>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c);for(auto& [v,name]:choices_)if(n==name.human){*static_cast<T*>(p)=v;return;}throw serialization::Error("unknown enum choice");
+    }
+};
+template<class T> requires std::is_enum_v<T> TypedType<T> enum_type(std::vector<std::pair<T,Name>> values){return std::make_shared<CEnumType<T>>(std::move(values));}
 class CProperty {
     Name name_; TypePtr type_;
     std::function<void*(CObject&)> mutable_;
@@ -287,7 +335,7 @@ template<class T> constexpr Passing passing = std::is_lvalue_reference_v<T> ? (s
 template<class T> using storage_t=std::remove_cvref_t<T>;
 template<class A> class ArgumentHolder {
     using T=storage_t<A>;
-    std::optional<T> own_; const T* ptr_{}; T* mutable_ptr_{};
+    std::conditional_t<std::is_abstract_v<T>,std::nullptr_t,std::optional<T>> own_{}; const T* ptr_{}; T* mutable_ptr_{};
 public:
     ArgumentHolder(const std::any& a,const CType& type) {
         static_assert(!std::is_rvalue_reference_v<A>, "rvalue reference methods are not supported");
@@ -312,7 +360,7 @@ public:
         }
         if constexpr(!(std::is_lvalue_reference_v<A> && std::derived_from<T,CObject>)) type.validate(ptr_?ptr_:&*own_);
     }
-    decltype(auto) get() { if constexpr(passing<A> == Passing::mutable_reference) return *mutable_ptr_; else if constexpr(passing<A> == Passing::const_reference) return static_cast<const T&>(ptr_?*ptr_:*own_); else return T(ptr_?*ptr_:*own_); }
+    decltype(auto) get() { if constexpr(passing<A> == Passing::mutable_reference) return *mutable_ptr_; else if constexpr(passing<A> == Passing::const_reference) {if constexpr(std::is_abstract_v<T>)return static_cast<const T&>(*ptr_);else return static_cast<const T&>(ptr_?*ptr_:*own_);} else return T(ptr_?*ptr_:*own_); }
 };
 }
 class CMethod {

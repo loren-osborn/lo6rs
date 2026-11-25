@@ -12,9 +12,10 @@ template<class F> struct Codec<Point,F> {
  static Point read(std::istream& s,const Context& c) { F::begin_read(s); F::field_read(s,"X"); auto x=Codec<int,F>::read(s,c); F::field_end_read(s); F::field_read(s,"Y"); auto y=Codec<int,F>::read(s,c); F::field_end_read(s); F::end_read(s); return {x,y}; }
 };
 }
+enum class Mood:int{calm=1,alert=4};
 struct Weapon;
 struct Actor : CObject {
-    Weapon* weapon=nullptr; Point point{2,3}; std::array<int,2> ratings{3,4};
+    Weapon* weapon=nullptr; Point point{2,3}; std::array<int,2> ratings{3,4}; std::optional<int> bonus{3}; Mood mood=Mood::alert;
     LORRS_DECLARE_CLASS(Actor,CObject);
 };
 struct Weapon : CObject { Actor* owner=nullptr; LORRS_DECLARE_CLASS(Weapon,CObject); };
@@ -23,6 +24,8 @@ LORRS_BEGIN_CLASS(Actor,"Actor")
     LORRS_PROPERTY(weapon,"Weapon", object_pointer_type<Weapon>());
     LORRS_PROPERTY(point,"Location", value_type<Point>());
     LORRS_PROPERTY(ratings,"Ratings", array_type<int,2>(integer_type<int>(0,10)));
+    LORRS_PROPERTY(bonus,"Bonus", optional_type<int>(integer_type<int>(0,5)));
+    LORRS_PROPERTY(mood,"Mood", enum_type<Mood>({{Mood::calm,{"calm","Calm"}},{Mood::alert,{"alert","Alert"}}}));
 LORRS_END_CLASS()
 LORRS_BEGIN_CLASS(Weapon,"Weapon")
     LORRS_PROPERTY(owner,"Owner",object_pointer_type<Actor>());
@@ -37,12 +40,14 @@ int main(){try {
     auto& ratings=a.class_info().property("ratings"); CHECK(ratings.type().kind()==TypeKind::array); CHECK(ratings.type().element_type()->equals(*integer_type<int>(0,10)));
     THROWS(ratings.set(a,std::array<int,2>{1,11})); CHECK(a.ratings[1]==4);
     CHECK((!array_type<int,2>(integer_type<int>(0,10))->equals(*array_type<int,2>(integer_type<int>(0,20)))));
+    auto& bonus=a.class_info().property("bonus");CHECK(bonus.type().kind()==TypeKind::optional);THROWS(bonus.set(a,std::optional<int>{8}));CHECK(a.bonus==3);
+    auto& mood=a.class_info().property("mood");CHECK(mood.type().kind()==TypeKind::enumeration);THROWS(mood.set(a,static_cast<Mood>(2)));CHECK(a.mood==Mood::alert);
     for(auto f:serialization::formats()) {
         serialization::Context write; write.bind("actor",a); write.bind("sword",w);
         std::stringstream ss; serialization::write_object(ss,a,*f,write); serialization::write_object(ss,w,*f,write);
         Actor dst; Sword dw; dst.point={}; serialization::Context read; read.bind("actor",dst); read.bind("sword",dw);
         serialization::read_object(ss,dst,*f,read); serialization::read_object(ss,dw,*f,read);
-        CHECK(dst.weapon==&dw); CHECK(dw.owner==&dst); CHECK(dst.point==a.point); CHECK(dst.ratings==a.ratings);
+        CHECK(dst.weapon==&dw); CHECK(dw.owner==&dst); CHECK(dst.point==a.point); CHECK(dst.ratings==a.ratings); CHECK(dst.bonus==a.bonus);CHECK(dst.mood==a.mood);if(f->id=="text")CHECK(ss.str().find("Alert")!=std::string::npos);
         std::stringstream invalid; serialization::write_object(invalid,a,*f,write);
         Actor wrong; serialization::Context wrong_ctx; wrong_ctx.bind("sword",wrong);
         THROWS(serialization::read_object(invalid,wrong,*f,wrong_ctx)); CHECK(wrong.weapon==nullptr);

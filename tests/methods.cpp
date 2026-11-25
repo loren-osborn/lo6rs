@@ -14,6 +14,7 @@ struct Actor : CObject {
  const Actor* const_target() const { return target; }
  int see(const Actor& a) const {return a.health;}
  Actor& self() {return *this;}
+ const CObject& root_ref() const {return *this;}
  LORRS_DECLARE_CLASS(Actor,CObject);
 };
 struct Hero : Actor { LORRS_DECLARE_CLASS(Hero,Actor); };
@@ -29,6 +30,7 @@ LORRS_BEGIN_CLASS(Actor,"Actor")
  LORRS_METHOD(const_target,"Const Target",object_pointer_type<const Actor>());
  LORRS_METHOD(see,"See",integer_type<int>(),object_type<Actor>());
  LORRS_METHOD(self,"Self",object_type<Actor>());
+ LORRS_METHOD(root_ref,"Root Ref",object_type<CObject>());
 LORRS_END_CLASS()
 LORRS_BEGIN_CLASS(Hero,"Hero") LORRS_END_CLASS()
 LORRS_BEGIN_CLASS(Other,"Other") LORRS_END_CLASS()
@@ -48,6 +50,7 @@ int main(){try {
  CHECK(std::any_cast<const Actor*>(h.class_info().method("const_target").invoke(a,{}))==&h);
  CHECK(std::any_cast<int>(h.class_info().method("see").invoke(ch,{ObjectRef{&h,true}}))==70);
  CHECK(&std::any_cast<std::reference_wrapper<Actor>>(h.class_info().method("self").invoke(h,{})).get()==&h);
+ CHECK(&std::any_cast<std::reference_wrapper<const CObject>>(h.class_info().method("root_ref").invoke(h,{})).get()==&h);
  auto exact=object_type<Actor>();THROWS(exact->validate(static_cast<Actor*>(&h)));
  std::cout<<"methods: PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

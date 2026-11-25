@@ -80,11 +80,11 @@ public:
     void validate(const void* p) const override { auto index=*static_cast<const Index*>(p); if(index.is_null()&&nullable_) return; if(!accessor_().valid(index)) throw std::out_of_range("invalid list reference"); }
     const void* dereference(const void* p) const override { validate(p); auto index=*static_cast<const Index*>(p); return index.is_null()?nullptr:&accessor_().at(index); }
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        validate(p); auto index=*static_cast<const Index*>(p); std::string name; if(!index.is_null()) { auto& n=accessor_().item_name(index.value()); name=f.id=="text"?n.human:n.programmatic; }
+        validate(p); auto index=*static_cast<const Index*>(p); std::string name; if(!index.is_null()) { auto& n=accessor_().item_name(index.value()); name=f.human_readable?n.human:n.programmatic; }
         serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,name,c);
     }
     void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        auto name=serialization::read_dispatch<std::string>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c); Index index; if(!name.empty()) index=Index{accessor_().find_id(name,f.id=="text")}; validate(&index); *static_cast<Index*>(p)=index;
+        auto name=serialization::read_dispatch<std::string>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c); Index index; if(!name.empty()) index=Index{accessor_().find_id(name,f.human_readable)}; validate(&index); *static_cast<Index*>(p)=index;
     }
 };
 template<class T,class Tag> TypedType<ListIndex<Tag>> list_item_type(CList<T,Tag>& (*accessor)(),bool nullable=true) { return std::make_shared<CListItemType<T,Tag>>(accessor,nullable); }
