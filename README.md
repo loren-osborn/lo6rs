@@ -13,6 +13,8 @@ ctest --test-dir build --output-on-failure
 ./build/lorrs_demo
 ./build/lorrs_demo --legacy
 ./build/lorrs_demo --editor stream
+./build/lorrs_graph_demo
+./build/lorrs_graph_demo --inspect
 ```
 
 Use `-DBUILD_TESTING=OFF` or `-DLORRS_BUILD_EXAMPLES=OFF` to omit those targets. With a multi-config generator use `--config Debug` and `ctest -C Debug` and the corresponding executable directory. Optional adapters are built separately:
@@ -54,7 +56,7 @@ lorrs::serialization::read_object(stream, b,
     lorrs::serialization::format<lorrs::serialization::Text>());
 ```
 
-See the complete built/tested [`examples/demo.cpp`](examples/demo.cpp) for custom value types, inherited properties, historical names, model catalogs, cooperative object references, all three stream formats, resource eviction and optional JavaScript/GUI use. The test files are also executable examples. This is a substantial development baseline, not a claim of historical Velocity file compatibility or a finished production library.
+See the complete built/tested [`examples/demo.cpp`](examples/demo.cpp) for custom value types, inherited properties, historical names, model catalogs, cooperative object references, all three stream formats, resource eviction and optional JavaScript/GUI use. The built/tested [`examples/graph.cpp`](examples/graph.cpp) demonstrates automatic graph reconstruction, reference identity, graph navigation and read-only metadata inspection. The test files are also executable examples. This is a substantial development baseline, not a claim of historical Velocity file compatibility or a finished production library.
 
 ## Documentation
 

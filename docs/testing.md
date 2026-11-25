@@ -39,3 +39,22 @@ ctest --test-dir build --output-on-failure
 ```
 
 For new changes prefer an ordinary compiler run, an optimized build, and sanitizer runs. Keep GUI-specific assertions in optional targets. In addition to headless tests, run the curses PTY test and SDK-specific GUI tests when available. Add historical file fixtures before making any claim of Velocity compatibility. See `status.md` for delivery verification and limitations.
+
+## Second development pass
+
+New failing tests drove the following green checkpoints after the original `a45003e` baseline. The engine-neutral collection and Duktape array changes were consolidated into one checkpoint because the intermediate variant expansion required an adapter update; that intermediate non-building optional configuration is not retained in the delivered branch. The earlier 22 commits are unchanged.
+
+| Commit | New capability |
+|---|---|
+| 4bc7b1a | Owned graph, dynamic class, cycles and shared references |
+| f9f642b | Recursive collection edits and structured values, including actual JavaScript arrays |
+| 13db009 | Const-reference navigation and reflected metadata projection |
+| dd67512 | Historical class identifiers and post-migration validation |
+| 4e116fc | Generic list mutation, typed reference choices and reflected-state duplication |
+| c3bcae5 | Weak interning, nested native pointers and negative serialization contract |
+| f30ded3 | Resource diagnostic snapshots and exact count comparisons |
+| 832fd48 | Explicit overload aliases and resource metadata projection |
+| f98c993 | Unescaped readable graph bodies and bounded nonseekable graph I/O |
+| b129f01 | Inline validation and rollback after throwing editor assignments |
+
+The new suites `graph`, `composition`, `metadata` and `list_editing` test positive and rejected cases. The native-pointer negative build contract verifies that raw addresses cannot be serialized without a codec. Existing compatibility, types, methods, resource, and Duktape suites also gained checks. Targeted red failures were observed before the corresponding implementation changes. Some optional SDK-dependent changes cannot be verified here, as before. The complete graph example is also an executable acceptance test.
