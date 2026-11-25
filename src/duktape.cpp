@@ -14,6 +14,7 @@ int duk_get_global_string(duk_context*,const char*); int duk_put_global_string(d
 int duk_push_c_function(duk_context*,duk_c_function,int); int duk_pcall(duk_context*,int);
 void duk_push_number(duk_context*,double); void duk_push_boolean(duk_context*,int); void duk_push_null(duk_context*);
 const char* duk_push_lstring(duk_context*,const char*,std::size_t); int duk_push_array(duk_context*); int duk_put_prop_index(duk_context*,int,unsigned int);
+int duk_is_array(duk_context*,int); std::size_t duk_get_length(duk_context*,int); int duk_get_prop_index(duk_context*,int,unsigned int); int duk_check_stack(duk_context*,int);
 int duk_get_top(duk_context*); void duk_set_top(duk_context*,int); void duk_pop(duk_context*);
 int duk_is_number(duk_context*,int); int duk_is_boolean(duk_context*,int); int duk_is_string(duk_context*,int); int duk_is_null(duk_context*,int); int duk_is_undefined(duk_context*,int);
 double duk_get_number(duk_context*,int); int duk_get_boolean(duk_context*,int); const char* duk_get_lstring(duk_context*,int,std::size_t*); const char* duk_safe_to_lstring(duk_context*,int,std::size_t*);
@@ -45,14 +46,16 @@ constexpr std::string_view bootstrap=R"JS(
         objects[id]=o;return Object.preventExtensions(o);
     }
     function list(id) { if(!lists[id]) lists[id]=Object.freeze(Object.create(null));return lists[id]; }
-    function pack(v) {
+    function pack(v,depth) {
+        depth=depth||0;if(depth>=64)throw new TypeError("array nesting limit");
         if(v===null||v===undefined)return ['null',null];
         var t=typeof v;if(t==='number'||t==='boolean'||t==='string')return [t,v];
         var i=objects.indexOf(v);if(i>=0)return ['object',i];
         i=lists.indexOf(v);if(i>=0)return ['list',i];
+        if(Array.isArray(v)){if(v.length>65536)throw new RangeError('array length limit');var a=[];for(var j=0;j<v.length;j++)a.push(pack(v[j],depth+1));return ['array',a];}
         throw new TypeError('not a reflected value');
     }
-    function unpack(r) { checked(r);if(r[0]==='object')return wrap(r[1]);if(r[0]==='list')return list(r[1]);return r[1]; }
+    function unpack(r) { checked(r);if(r[0]==='object')return wrap(r[1]);if(r[0]==='list')return list(r[1]);if(r[0]==='array')return r[1].map(unpack);return r[1]; }
     global.__lorrs_wrap=wrap;global.__lorrs_list=list;
 })(this,__lorrs_describe,__lorrs_get,__lorrs_set,__lorrs_invoke);
 )JS";
@@ -74,23 +77,26 @@ struct DuktapeEngine::Impl {
     ~Impl(){instances().erase(ctx);duk_destroy_heap(ctx);}
     void register_native(const char* n,duk_c_function fn){duk_push_c_function(ctx,fn,-1);duk_put_global_string(ctx,n);}
     std::size_t list_id(ListToken t){auto i=std::find(list_tokens.begin(),list_tokens.end(),t);if(i!=list_tokens.end())return static_cast<std::size_t>(i-list_tokens.begin());list_tokens.push_back(t);return list_tokens.size()-1;}
-    void push_value(duk_context* c,const Value& v){
+    void push_value(duk_context* c,const Value& v,std::size_t depth=0){
+        if(depth>=64||!duk_check_stack(c,8))throw std::invalid_argument("array nesting limit");
         auto a=duk_push_array(c);std::visit([&](const auto& x){using T=std::decay_t<decltype(x)>;
             if constexpr(std::same_as<T,std::monostate>){push_string(c,"null");duk_put_prop_index(c,a,0);duk_push_null(c);}
             else if constexpr(std::same_as<T,bool>){push_string(c,"boolean");duk_put_prop_index(c,a,0);duk_push_boolean(c,x);}
             else if constexpr(std::same_as<T,double>){push_string(c,"number");duk_put_prop_index(c,a,0);duk_push_number(c,x);}
             else if constexpr(std::same_as<T,std::string>){push_string(c,"string");duk_put_prop_index(c,a,0);push_string(c,x);}
             else if constexpr(std::same_as<T,ObjectToken>){push_string(c,"object");duk_put_prop_index(c,a,0);duk_push_number(c,static_cast<double>(x.id));}
-            else {push_string(c,"list");duk_put_prop_index(c,a,0);duk_push_number(c,static_cast<double>(list_id(x)));}
+            else if constexpr(std::same_as<T,ListToken>) {push_string(c,"list");duk_put_prop_index(c,a,0);duk_push_number(c,static_cast<double>(list_id(x)));}
+            else {if(x.size()>65536)throw std::invalid_argument("array length limit");push_string(c,"array");duk_put_prop_index(c,a,0);auto arr=duk_push_array(c);unsigned i=0;for(auto& item:x){push_value(c,item,depth+1);duk_put_prop_index(c,arr,i++);}}
         },v);duk_put_prop_index(c,a,1);
     }
-    Value read_value(duk_context* c,int i){auto tag=get_string(c,i);int j=i+1;
+    Value read_value(duk_context* c,int i,std::size_t depth=0){if(depth>=64||!duk_check_stack(c,8))throw std::invalid_argument("array nesting limit");auto tag=get_string(c,i);int j=i+1;
         if(tag=="null")return std::monostate{};
         if(tag=="boolean"&&duk_is_boolean(c,j))return bool(duk_get_boolean(c,j));
         if(tag=="number"&&duk_is_number(c,j))return duk_get_number(c,j);
         if(tag=="string")return get_string(c,j);
         if(tag=="object")return ObjectToken{get_id(c,j)};
         if(tag=="list")return list_tokens.at(get_id(c,j));
+        if(tag=="array"&&duk_is_array(c,j)){auto n=duk_get_length(c,j);if(n>65536)throw std::invalid_argument("array length limit");Array values;values.reserve(n);for(unsigned k=0;k<n;++k){StackRestore restore{c,duk_get_top(c)};auto pair=duk_get_top(c);duk_get_prop_index(c,j,k);if(!duk_is_array(c,pair)||duk_get_length(c,pair)!=2)throw std::invalid_argument("invalid array item");duk_get_prop_index(c,pair,0);duk_get_prop_index(c,pair,1);values.push_back(read_value(c,pair+1,depth+1));}return values;}
         throw std::invalid_argument("invalid script value");
     }
     template<class F> static duk_ret_t protect(duk_context* c,F fn){int top=duk_get_top(c);try {fn(*instances().at(c),top);return 1;}catch(const std::exception& e){duk_set_top(c,top);push_pair(c,"error",e.what());return 1;}catch(...){duk_set_top(c,top);push_pair(c,"error","native exception");return 1;}}

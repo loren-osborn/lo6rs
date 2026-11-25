@@ -54,6 +54,10 @@ public:
     virtual const void* dereference(const void*) const { throw std::logic_error("not dereferenceable"); }
     virtual bool nullable() const noexcept { return false; }
     virtual bool is_const() const noexcept { return false; }
+    virtual std::vector<std::any> elements(const std::any&) const {throw std::logic_error("not a collection");}
+    virtual std::any compose(const std::vector<std::any>&) const {throw std::logic_error("not a collection");}
+    virtual std::string enum_name(const std::any&) const {throw std::logic_error("not an enumeration");}
+    virtual std::any enum_value(std::string_view) const {throw std::logic_error("not an enumeration");}
     virtual std::size_t element_count(const void*) const { throw std::logic_error("not a collection"); }
     virtual const void* element_address(const void*,std::size_t) const { throw std::logic_error("not a collection"); }
     virtual void* element_address(void*,std::size_t) const { throw std::logic_error("not a collection"); }
@@ -226,6 +230,10 @@ public:
     TypeKind kind() const noexcept override { return TypeKind::array; }
     const CType* element_type() const noexcept override { return element_.get(); }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CArrayType*>(&r); return p&&element_->equals(*p->element_); }
+    std::vector<std::any> elements(const std::any& a) const override {using Storage=std::array<T,N>;auto& v=std::any_cast<const Storage&>(a);std::vector<std::any> result;auto n=element_count(&v);result.reserve(n);for(std::size_t i=0;i<n;++i)result.push_back(element_->copy_value(element_address(&v,i)));return result;}
+    std::any compose(const std::vector<std::any>& values) const override {using Storage=std::array<T,N>;if(values.size()!=N)throw std::invalid_argument("array size mismatch");
+        if constexpr(std::default_initializable<T> && std::is_copy_assignable_v<T>){Storage result{};for(std::size_t i=0;i<N;++i)element_->assign_value(&result[i],values[i]);return result;}
+        else throw std::logic_error("array elements cannot be assigned");}
     std::size_t element_count(const void*) const override { return N; }
     const void* element_address(const void* p,std::size_t i) const override { return &static_cast<const std::array<T,N>*>(p)->at(i); }
     void* element_address(void* p,std::size_t i) const override { return &static_cast<std::array<T,N>*>(p)->at(i); }
@@ -247,6 +255,8 @@ public:
     TypeKind kind() const noexcept override { return TypeKind::sequence; }
     const CType* element_type() const noexcept override { return element_.get(); }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CSequenceType*>(&r); return p&&element_->equals(*p->element_); }
+    std::vector<std::any> elements(const std::any& a) const override {using Storage=std::vector<T>;auto& v=std::any_cast<const Storage&>(a);std::vector<std::any> result;auto n=element_count(&v);result.reserve(n);for(std::size_t i=0;i<n;++i)result.push_back(element_->copy_value(element_address(&v,i)));return result;}
+    std::any compose(const std::vector<std::any>& values) const override {using Storage=std::vector<T>;Storage result;result.reserve(values.size());for(auto& value:values){auto& v=std::any_cast<const T&>(value);element_->validate(&v);result.push_back(v);}return result;}
     std::size_t element_count(const void* p) const override { return static_cast<const std::vector<T>*>(p)->size(); }
     const void* element_address(const void* p,std::size_t i) const override { return &static_cast<const std::vector<T>*>(p)->at(i); }
     void* element_address(void* p,std::size_t i) const override { return &static_cast<std::vector<T>*>(p)->at(i); }
@@ -270,6 +280,8 @@ public:
     const CType* element_type() const noexcept override {return element_.get();}
     bool nullable() const noexcept override {return true;}
     bool equals(const CType& rhs) const noexcept override {auto p=dynamic_cast<const COptionalType*>(&rhs);return p&&element_->equals(*p->element_);}
+    std::vector<std::any> elements(const std::any& a) const override {using Storage=std::optional<T>;auto& v=std::any_cast<const Storage&>(a);std::vector<std::any> result;auto n=element_count(&v);result.reserve(n);for(std::size_t i=0;i<n;++i)result.push_back(element_->copy_value(element_address(&v,i)));return result;}
+    std::any compose(const std::vector<std::any>& values) const override {using Storage=std::optional<T>;if(values.size()>1)throw std::invalid_argument("optional size mismatch");if(values.empty())return Storage{};auto& v=std::any_cast<const T&>(values.front());element_->validate(&v);return Storage{v};}
     std::size_t element_count(const void* p) const override {return static_cast<const Value*>(p)->has_value()?1:0;}
     const void* element_address(const void* p,std::size_t i) const override {if(i)throw std::out_of_range("optional index");return &static_cast<const Value*>(p)->value();}
     void* element_address(void* p,std::size_t i) const override {if(i)throw std::out_of_range("optional index");return &static_cast<Value*>(p)->value();}
@@ -294,6 +306,8 @@ public:
     }
     TypeKind kind() const noexcept override {return TypeKind::enumeration;}
     std::vector<Name> choices() const override {std::vector<Name> n;for(auto& [v,name]:choices_)n.push_back(name);return n;}
+    std::string enum_name(const std::any& a) const override {return name_of(std::any_cast<T>(a)).programmatic;}
+    std::any enum_value(std::string_view n) const override {for(auto& [v,name]:choices_)if(name.programmatic==n)return v;throw std::out_of_range("unknown enumeration name");}
     bool equals(const CType& r) const noexcept override {auto p=dynamic_cast<const CEnumType*>(&r);return p&&p->choices_==choices_;}
     void validate(const void* p) const override {(void)name_of(*static_cast<const T*>(p));}
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {

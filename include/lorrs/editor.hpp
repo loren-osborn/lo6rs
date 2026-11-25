@@ -44,12 +44,16 @@ public:
     std::string text(std::string_view n) const {auto& p=property(n);std::ostringstream s;p.type().write(s,p.address(selected()),serialization::format<serialization::Text>(),context());return s.str();}
     void edit(std::string_view n,std::any next){commit(property(n),std::move(next));}
     void edit_text(std::string_view n,std::string_view value) {auto& p=property(n);std::istringstream s{std::string(value)};auto next=p.type().read_value(s,p.address(selected()),serialization::format<serialization::Text>(),context());s>>std::ws;if(s.peek()!=EOF)throw serialization::Error("trailing edit input");commit(p,std::move(next));}
-    void edit_element(std::string_view n,std::size_t index,const std::any& next){
-        auto& p=property(n);auto& type=p.type();auto ptr=p.address(selected());auto e=type.element_type();if(!e)throw std::invalid_argument("not a collection");
-        auto before=type.copy_value(ptr);undo_.reserve(undo_.size()+1);
-        try {e->assign_value(type.element_address(ptr,index),next);type.validate(ptr);auto after=type.copy_value(ptr);undo_.push_back({selected_,&p,std::move(before),std::move(after)});redo_.clear();}
-        catch(...){type.restore_value(ptr,before);throw;}
+    void edit_path(std::string_view n,std::span<const std::size_t> path,const std::any& next){
+        auto& p=property(n);auto replace=[&](auto&& self,const CType& type,const std::any& value,std::span<const std::size_t> indices)->std::any{
+            if(indices.empty())return next;
+            auto e=type.element_type();if(!e)throw std::invalid_argument("not a collection");auto items=type.elements(value);auto& item=items.at(indices.front());item=self(self,*e,item,indices.subspan(1));return type.compose(items);
+        };commit(p,replace(replace,p.type(),p.type().copy_value(p.address(selected())),path));
     }
+    void edit_path(std::string_view n,std::initializer_list<std::size_t> path,const std::any& next){edit_path(n,std::span<const std::size_t>(path.begin(),path.size()),next);}
+    void edit_element(std::string_view n,std::size_t index,const std::any& next){edit_path(n,{index},next);}
+    void insert_element(std::string_view n,std::size_t index,const std::any& next){auto& p=property(n);auto items=p.type().elements(p.type().copy_value(p.address(selected())));if(index>items.size())throw std::out_of_range("collection index");items.insert(items.begin()+index,next);commit(p,p.type().compose(items));}
+    void erase_element(std::string_view n,std::size_t index){auto& p=property(n);auto items=p.type().elements(p.type().copy_value(p.address(selected())));if(index>=items.size())throw std::out_of_range("collection index");items.erase(items.begin()+index);commit(p,p.type().compose(items));}
     void follow(std::string_view n){auto& p=property(n);if(p.type().pointee_const())throw std::invalid_argument("read-only reference navigation is not supported by this editor");auto target=p.type().object_target(p.address(selected()));if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){select(v.get());return;}throw std::invalid_argument("reference is not a bound live object");}
     bool undo(){if(undo_.empty())return false;auto& c=undo_.back();auto& o=c.object.get();redo_.reserve(redo_.size()+1);c.property->type().assign_value(c.property->address(o),c.before);redo_.push_back(std::move(c));undo_.pop_back();return true;}
     bool redo(){if(redo_.empty())return false;auto& c=redo_.back();auto& o=c.object.get();undo_.reserve(undo_.size()+1);c.property->type().assign_value(c.property->address(o),c.after);undo_.push_back(std::move(c));redo_.pop_back();return true;}
