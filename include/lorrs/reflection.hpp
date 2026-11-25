@@ -414,3 +414,6 @@ public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
 #define LORRS_METHOD(MEMBER,HUMAN,...) builder->add_method(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, __VA_ARGS__)
 #define LORRS_PROFILE(PROGRAMMATIC,HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__)
 #define LORRS_END_CLASS() ::lorrs::detail::register_class(*builder); return builder; }(); return *info; }
+// Explicit archive anchor when a class's translation unit would otherwise be
+// discarded by a static-library linker. Place once at namespace scope.
+#define LORRS_LINK_CLASS(CLASS) namespace { [[maybe_unused]] const auto* const LORRS_DETAIL_JOIN(lorrs_anchor_,__LINE__)=&CLASS::static_class_info(); }

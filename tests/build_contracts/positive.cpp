@@ -1,0 +1,16 @@
+#include "registered.hpp"
+#include <sstream>
+#include <iostream>
+// The only reference to this otherwise-unused archive member is a link anchor.
+LORRS_LINK_CLASS(sample::ArchiveOnly);
+int main(){using namespace lorrs;auto& all=class_registry();
+ // Do not call accessors before checking startup registration.
+ auto p=std::find_if(all.begin(),all.end(),[](auto c){return c->name().programmatic=="sample::Parent";});
+ auto d=std::find_if(all.begin(),all.end(),[](auto c){return c->name().programmatic=="sample::Child";});
+ auto a=std::find_if(all.begin(),all.end(),[](auto c){return c->name().programmatic=="sample::ArchiveOnly";});
+ if(p==all.end()||d==all.end()||a==all.end()||p>=d||(*d)->parent()!=*p)return 1;
+ sample::Child source,dest;source.value.value=123;dest.value.value=0;
+ if(serialization::formats().size()!=4)return 2;
+ for(auto f:serialization::formats()){std::stringstream ss;serialization::write_object(ss,source,*f);serialization::read_object(ss,dest,*f);if(dest.value.value!=123)return 3;}
+ std::cout<<"multi-TU, archive anchor and fourth format: PASS\n";
+}
