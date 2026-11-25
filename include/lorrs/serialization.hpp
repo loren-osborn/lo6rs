@@ -40,7 +40,7 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     // Parsing is non-mutating. Protect registered members from a failing migration setter.
     std::vector<std::pair<const CProperty*,std::any>> snapshots;
     for(auto p:o.class_info().properties())snapshots.emplace_back(p,p->type().copy_value(p->address(o)));
-    try {for(auto& apply:staged)apply();}
+    try {for(auto& apply:staged)apply();for(auto p:o.class_info().properties())p->type().validate(p->address(o));}
     catch(...) {
         try {for(auto& [p,v]:snapshots)p->type().restore_value(p->address(o),v);}
         catch(...) {throw Error("rollback failed: native assignment threw");}

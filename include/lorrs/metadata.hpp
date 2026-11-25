@@ -41,7 +41,7 @@ public:
         for(auto cls:class_registry()){auto& n=*classes_.at(cls);n.details.push_back(cls->constructible()?"constructible":"not constructible");if(auto p=cls->parent())n.references.push_back(classes_.at(p));
             for(auto& prop:cls->own_properties()){auto& p=make(prop.name(),"property",n);type(prop.type(),p);}
             for(auto& method:cls->own_methods()){auto& m=make(method.name(),"method",n);m.details.push_back(method.is_const()?"const":"mutable");auto& r=make("return","Return","result",&m);type(method.return_type(),r);std::size_t i=0;for(auto& arg:method.parameters()){auto name=std::to_string(i++);auto& a=make("arg"+name,"Argument "+name,"parameter",&m);type(*arg.type,a);}}
-            for(auto& profile:cls->profiles()){auto& p=make(profile.name,"compatibility profile",n);for(auto& field:profile.fields){auto& f=make(field.property.empty()?field.human:field.property,field.human,"serialized field",&p);if(field.type)type(*field.type,f);}}
+            for(auto& profile:cls->profiles()){auto& p=make(profile.name,"compatibility profile",n);if(profile.serialized_class_name)p.details.push_back("serialized class: "+profile.serialized_class_name->human+" / "+profile.serialized_class_name->programmatic);for(auto& field:profile.fields){auto& f=make(field.property.empty()?field.human:field.property,field.human,"serialized field",&p);if(field.type)type(*field.type,f);}}
         }
         for(auto list:registered_lists){auto& n=*lists_.at(list);type(list->element_type(),n);for(auto id:list->ids()){auto& item=make(list->item_name(id),"list entry",n);item.details.push_back("index: "+std::to_string(id));}}
         for(auto f:serialization::formats())make(std::string(f->id),std::string(f->label),"format",&formats);

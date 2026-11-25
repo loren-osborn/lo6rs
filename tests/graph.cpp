@@ -14,6 +14,7 @@ LORRS_BEGIN_CLASS(Node,"Graph Node")
 LORRS_END_CLASS()
 LORRS_BEGIN_CLASS(Special,"Special Node")
  LORRS_PROPERTY(label,"Label",string_type());
+ LORRS_PROFILE_NAMED("legacy","Legacy", "old_special", "Old Special", {{"label","Old Label"}});
 LORRS_END_CLASS()
 int main(){try{
  Node root; Special child; root.n=3;child.n=7;root.next=&child;root.edges={&child,&root,nullptr};child.next=&root;
@@ -21,6 +22,7 @@ int main(){try{
   std::stringstream s;write_graph(s,root,*f);auto bytes=s.str();if(f->human_readable)CHECK(bytes.find("Special Node")!=std::string::npos);
   auto graph=read_graph(s,*f);CHECK(graph.size()==2);auto& r=dynamic_cast<Node&>(graph.root());auto* c=dynamic_cast<Special*>(r.next);CHECK(c&&c->n==7&&c->label=="special");CHECK(r.n==3&&r.edges.size()==3&&r.edges[0]==c&&r.edges[1]==&r&&r.edges[2]==nullptr&&c->next==&r);
   std::stringstream again;write_graph(again,r,*f);CHECK(again.str()==bytes);
+  Context legacy;legacy.select(Special::static_class_info(),"legacy");std::stringstream old;write_graph(old,root,*f,legacy);if(f->human_readable)CHECK(old.str().find("Old Special")!=std::string::npos);std::istringstream old_without_profile(old.str());THROWS(read_graph(old_without_profile,*f));auto old_graph=read_graph(old,*f,legacy);CHECK(dynamic_cast<Special&>(*dynamic_cast<Node&>(old_graph.root()).next).label=="special");
   Context limit;limit.max_collection=1;std::stringstream out;THROWS(write_graph(out,root,*f,limit));std::stringstream in(bytes);THROWS(read_graph(in,*f,limit));
   std::stringstream truncated(bytes.substr(0,bytes.size()/2));THROWS(read_graph(truncated,*f));
   Context policy;policy.allow_graph_class=[](const CClassInfo& cls){return &cls!=&Special::static_class_info();};std::stringstream denied(bytes);THROWS(read_graph(denied,*f,policy));

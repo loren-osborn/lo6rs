@@ -431,7 +431,7 @@ struct CSerializedField {
         return field;
     }
 };
-struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; };
+struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; std::optional<Name> serialized_class_name; };
 class CClassInfo {
     Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_; std::vector<CMethod> methods_; std::function<std::unique_ptr<CObject>()> factory_;
 public:
@@ -461,7 +461,7 @@ public:
         for(auto& p:profiles_) if(p.name.programmatic==name) return p;
         throw std::out_of_range("unknown compatibility profile");
     }
-    void add_profile(Name name,std::vector<CSerializedField> fields) {
+    void add_profile(Name name,std::vector<CSerializedField> fields,std::optional<Name> serialized_class_name={}) {
         for(auto& p:profiles_) if(p.name.programmatic==name.programmatic) throw std::invalid_argument("duplicate profile");
         for(std::size_t i=0;i<fields.size();++i) {
             auto& f=fields[i]; bool found=false;
@@ -469,7 +469,7 @@ public:
             if((!found && !(f.custom_write&&f.custom_stage&&f.type))||f.human.empty()) throw std::invalid_argument("invalid profile field");
             for(std::size_t j=0;j<i;++j) if(fields[j].human==f.human||(!f.property.empty()&&fields[j].property==f.property)) throw std::invalid_argument("duplicate profile field");
         }
-        profiles_.push_back({std::move(name),std::move(fields)});
+        profiles_.push_back({std::move(name),std::move(fields),std::move(serialized_class_name)});
     }
     template<class C,class T> void add_property(Name n, T C::* member, TypedType<T> type) {
         static_assert(serialization::FullySerializable<T>, "serializable property must implement both directions of every configured format");
@@ -510,6 +510,7 @@ public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
 #define LORRS_PROPERTY(MEMBER,HUMAN,...) builder->add_property(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, (__VA_ARGS__))
 #define LORRS_METHOD(MEMBER,HUMAN,...) builder->add_method(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, __VA_ARGS__)
 #define LORRS_PROFILE(PROGRAMMATIC,HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__)
+#define LORRS_PROFILE_NAMED(PROGRAMMATIC,HUMAN,CLASS_PROGRAMMATIC,CLASS_HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__, ::lorrs::Name{CLASS_PROGRAMMATIC,CLASS_HUMAN})
 #define LORRS_END_CLASS() builder->set_factory<lorrs_self>(); ::lorrs::detail::register_class(*builder); return builder; }(); return *info; }
 // Explicit archive anchor when a class's translation unit would otherwise be
 // discarded by a static-library linker. Place once at namespace scope.
