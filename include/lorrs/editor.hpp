@@ -9,6 +9,7 @@ struct Field { Name name; const CType* type; std::any value; };
 class Session {
     ObjectView selected_; std::vector<ObjectView> navigation_;
     std::unordered_map<std::string,ObjectView> objects_;
+    std::vector<std::unique_ptr<CObject>> owned_;
     struct Change { ObjectView object; const CProperty* property; std::any before,after; };
     std::vector<Change> undo_,redo_;
     Backend* backend_{};
@@ -30,6 +31,11 @@ public:
         for(auto& [key,v]:objects_)if(v.alive()&&v.identity()==&o)throw std::invalid_argument("object already bound");
         objects_.insert_or_assign(std::move(id),ObjectView(o));
     }
+    std::vector<std::string> object_names() const {std::vector<std::string> result;for(auto& [id,v]:objects_)if(v.alive())result.push_back(id);std::sort(result.begin(),result.end());return result;}
+    CObject& create(std::string_view class_name,std::string id){
+        for(auto cls:class_registry())if(cls->name().programmatic==class_name){auto obj=cls->create();owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
+        throw std::out_of_range("unknown class");
+    }
     void select(CObject& o){if(selected_.alive())navigation_.push_back(selected_);selected_=ObjectView(o);}
     void select(std::string_view id){select(objects_.at(std::string(id)).get());}
     CObject& selected() const {return selected_.get();}
@@ -42,27 +48,55 @@ public:
         auto& p=property(n);auto& type=p.type();auto ptr=p.address(selected());auto e=type.element_type();if(!e)throw std::invalid_argument("not a collection");
         auto before=type.copy_value(ptr);undo_.reserve(undo_.size()+1);
         try {e->assign_value(type.element_address(ptr,index),next);type.validate(ptr);auto after=type.copy_value(ptr);undo_.push_back({selected_,&p,std::move(before),std::move(after)});redo_.clear();}
-        catch(...){type.assign_value(ptr,before);throw;}
+        catch(...){type.restore_value(ptr,before);throw;}
     }
     void follow(std::string_view n){auto& p=property(n);auto target=p.type().object_target(p.address(selected()));if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){select(v.get());return;}throw std::invalid_argument("reference is not a bound live object");}
     bool undo(){if(undo_.empty())return false;auto& c=undo_.back();auto& o=c.object.get();redo_.reserve(redo_.size()+1);c.property->type().assign_value(c.property->address(o),c.before);redo_.push_back(std::move(c));undo_.pop_back();return true;}
     bool redo(){if(redo_.empty())return false;auto& c=redo_.back();auto& o=c.object.get();undo_.reserve(undo_.size()+1);c.property->type().assign_value(c.property->address(o),c.after);undo_.push_back(std::move(c));redo_.pop_back();return true;}
     std::any invoke(std::string_view n,const std::vector<std::any>& args){auto& o=selected();return o.class_info().method(n).invoke(o,args);}
+    std::string invoke_text(std::string_view n,std::istream& input){
+        auto& m=selected().class_info().method(n);std::vector<std::any> args;auto c=context();auto& f=serialization::format<serialization::Text>();
+        for(auto& p:m.parameters()){if(p.passing==Passing::mutable_reference)throw std::invalid_argument("text method editor cannot supply native mutable reference");args.push_back(p.type->read_default(input,f,c));}
+        input>>std::ws;if(input.peek()!=EOF)throw std::invalid_argument("trailing method input");auto result=invoke(n,args);
+        if(m.return_passing()!=Passing::value)result=m.return_type().copy_reference(result,m.return_passing()==Passing::const_reference);
+        std::ostringstream out;m.return_type().write_value(out,result,f,c);return out.str();
+    }
 };
-// A deterministic textual backend and reference UI. GUI adapters can present
-// the same operations without depending on any native widget abstractions.
+// Shared semantic commands. A terminal backend can expose the command model;
+// graphical backends may also perform typed edits using their own widgets.
+struct CommandResult { bool keep_open=true; std::string message; };
+class CommandModel {
+    Session& session_;
+public:
+    explicit CommandModel(Session& s):session_(s){}
+    std::vector<std::string> rows() const {
+        std::vector<std::string> lines{session_.selected().class_info().name().human};
+        for(auto& f:session_.fields()) {std::string line=f.name.programmatic+" ("+f.name.human+") = ";try{line+=session_.text(f.name.programmatic);}catch(const std::exception&){line+="<unavailable>";}lines.push_back(std::move(line));}
+        std::string objects="Objects:";for(auto& id:session_.object_names())objects+=" "+id;lines.push_back(std::move(objects));
+        for(auto list:list_registry()){std::string row="List "+list->name().human+":";for(auto id:list->ids())row+=" "+list->item_name(id).human;lines.push_back(std::move(row));}
+        std::string methods="Methods:";for(auto m:session_.selected().class_info().methods())methods+=" "+m->name().programmatic;lines.push_back(std::move(methods));
+        return lines;
+    }
+    static constexpr std::string_view help="set NAME VALUE | follow NAME | select ID | create CLASS ID | call NAME ARGS | back | undo | redo | list | quit";
+    CommandResult execute(std::string_view line){
+        try {std::istringstream cmd{std::string(line)};std::string op,n;cmd>>op;
+            if(op=="quit")return {false,{}};
+            if(op=="set"){cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_text(n,value);}
+            else if(op=="follow"){cmd>>n;session_.follow(n);}
+            else if(op=="select"){cmd>>n;session_.select(n);}
+            else if(op=="create"){std::string id;cmd>>n>>id;session_.create(n,id);}
+            else if(op=="call"){cmd>>n;return {true,session_.invoke_text(n,cmd)};}
+            else if(op=="back")session_.back();else if(op=="undo")session_.undo();else if(op=="redo")session_.redo();else if(op=="list"||op.empty()){}else return {true,"Unknown command"};
+            return {true,{}};
+        }catch(const std::exception& e){return {true,std::string("Error: ")+e.what()};}
+    }
+};
 class StreamBackend : public Backend {
     std::istream& in_;std::ostream& out_;
 public:
     StreamBackend(std::istream& in,std::ostream& out):in_(in),out_(out){}
     void present(Session& s) override {
-        for(std::string line;;){
-            out_<<s.selected().class_info().name().human<<'\n';
-            for(auto& f:s.fields()){out_<<f.name.programmatic<<" ("<<f.name.human<<") = ";try{out_<<s.text(f.name.programmatic);}catch(const std::exception&){out_<<"<unavailable>";}out_<<'\n';}
-            out_<<"Commands: set NAME VALUE | follow NAME | back | undo | redo | quit\n";
-            if(!std::getline(in_,line)||line=="quit")return;
-            try {std::istringstream cmd(line);std::string op,n;cmd>>op;if(op=="set"){cmd>>n;std::string value;std::getline(cmd>>std::ws,value);s.edit_text(n,value);}else if(op=="follow"){cmd>>n;s.follow(n);}else if(op=="back")s.back();else if(op=="undo")s.undo();else if(op=="redo")s.redo();else out_<<"Unknown command\n";}catch(const std::exception& e){out_<<"Error: "<<e.what()<<'\n';}
-        }
+        CommandModel model(s);for(std::string line;;){for(auto& row:model.rows())out_<<row<<'\n';out_<<CommandModel::help<<'\n';if(!std::getline(in_,line))return;auto result=model.execute(line);if(!result.keep_open)return;if(!result.message.empty())out_<<result.message<<'\n';}
     }
 };
 } // namespace lorrs::editor

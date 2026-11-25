@@ -42,6 +42,8 @@ public:
     virtual CObject* object_from_value(const std::any&) const { throw std::logic_error("not an object pointer type"); }
     virtual std::any object_value(CObject*) const { throw std::logic_error("not an object pointer type"); }
     virtual std::any copy_reference(const std::any&,bool) const = 0;
+    virtual std::any read_default(std::istream&,const serialization::Format&,const serialization::Context&) const = 0;
+    virtual void write_value(std::ostream&,const std::any&,const serialization::Format&,const serialization::Context&) const = 0;
     virtual std::any read_value(std::istream&,const void*,const serialization::Format&,const serialization::Context&) const = 0;
     virtual const void* dereference(const void*) const { throw std::logic_error("not dereferenceable"); }
     virtual bool nullable() const noexcept { return false; }
@@ -69,6 +71,11 @@ public:
     std::size_t alignment() const noexcept override { return alignof(T); }
     bool equals(const CType& rhs) const noexcept override { return typeid(*this)==typeid(rhs); }
     void validate(const void*) const override {}
+    std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c) const override {
+        if constexpr(std::default_initializable<T> && std::is_copy_constructible_v<T>) { T next{};read(s,&next,f,c);return std::any(std::move(next)); }
+        else throw std::logic_error("type has no default value");
+    }
+    void write_value(std::ostream& s,const std::any& a,const serialization::Format& f,const serialization::Context& c) const override { if constexpr(std::is_copy_constructible_v<T>) write(s,&std::any_cast<const T&>(a),f,c);else throw std::logic_error("type has no copyable value"); }
     std::any read_value(std::istream& s,const void* current,const serialization::Format& f,const serialization::Context& c) const override {
         if constexpr(std::is_copy_constructible_v<T>) { T next=*static_cast<const T*>(current); read(s,&next,f,c); return std::any(std::move(next)); }
         else throw std::logic_error("value is not copyable");
@@ -98,6 +105,8 @@ public:
     std::size_t alignment() const noexcept override { return 1; }
     bool equals(const CType& r) const noexcept override { return r.kind()==TypeKind::void_type; }
     void validate(const void*) const override {}
+    std::any read_default(std::istream&,const serialization::Format&,const serialization::Context&) const override { throw std::logic_error("void cannot be read"); }
+    void write_value(std::ostream&,const std::any&,const serialization::Format&,const serialization::Context&) const override {}
     std::any read_value(std::istream&,const void*,const serialization::Format&,const serialization::Context&) const override { throw std::logic_error("void cannot be read"); }
     std::any copy_reference(const std::any&,bool) const override { throw std::logic_error("void reference"); }
     std::any copy_value(const void*) const override { return {}; }
@@ -126,14 +135,15 @@ template<std::integral T> requires (!std::same_as<T,bool>)
 TypedType<T> integer_type(T min=std::numeric_limits<T>::lowest(), T max=std::numeric_limits<T>::max()) { return std::make_shared<CIntegerType<T>>(min,max); }
 inline TypedType<std::string> string_type() { return std::make_shared<NativeType<std::string>>(); }
 class CObject {
+    friend class ObjectView;
     mutable std::shared_ptr<int> life_;
+    std::weak_ptr<int> lifetime() const { if(!life_) life_=std::make_shared<int>(0); return life_; }
 public:
     CObject()=default;
     CObject(const CObject&) noexcept {}
     CObject(CObject&&) noexcept {}
     CObject& operator=(const CObject&) noexcept { return *this; }
     CObject& operator=(CObject&&) noexcept { return *this; }
-    std::weak_ptr<int> lifetime() const { if(!life_) life_=std::make_shared<int>(0); return life_; }
     virtual ~CObject() { life_.reset(); }
     virtual const CClassInfo& class_info() const = 0;
     static const CClassInfo& static_class_info();
@@ -339,10 +349,13 @@ struct CSerializedField {
 };
 struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; };
 class CClassInfo {
-    Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_; std::vector<CMethod> methods_;
+    Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_; std::vector<CMethod> methods_; std::function<std::unique_ptr<CObject>()> factory_;
 public:
     CClassInfo(Name name, const CClassInfo* parent) : name_(std::move(name)), parent_(parent) {}
     const Name& name() const noexcept { return name_; }
+    template<class C> void set_factory() { if constexpr(std::derived_from<C,CObject> && std::default_initializable<C> && !std::is_abstract_v<C>) factory_=[]()->std::unique_ptr<CObject>{return std::make_unique<C>();}; }
+    bool constructible() const noexcept { return bool(factory_); }
+    std::unique_ptr<CObject> create() const { if(!factory_)throw std::logic_error("class has no default factory");return factory_(); }
     const CClassInfo* parent() const noexcept { return parent_; }
     bool is_a(const CClassInfo& other) const noexcept { for(auto p=this;p;p=p->parent_) if(p==&other) return true; return false; }
     const std::vector<CProperty>& own_properties() const noexcept { return properties_; }
@@ -413,7 +426,7 @@ public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
 #define LORRS_PROPERTY(MEMBER,HUMAN,...) builder->add_property(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, (__VA_ARGS__))
 #define LORRS_METHOD(MEMBER,HUMAN,...) builder->add_method(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, __VA_ARGS__)
 #define LORRS_PROFILE(PROGRAMMATIC,HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__)
-#define LORRS_END_CLASS() ::lorrs::detail::register_class(*builder); return builder; }(); return *info; }
+#define LORRS_END_CLASS() builder->set_factory<lorrs_self>(); ::lorrs::detail::register_class(*builder); return builder; }(); return *info; }
 // Explicit archive anchor when a class's translation unit would otherwise be
 // discarded by a static-library linker. Place once at namespace scope.
 #define LORRS_LINK_CLASS(CLASS) namespace { [[maybe_unused]] const auto* const LORRS_DETAIL_JOIN(lorrs_anchor_,__LINE__)=&CLASS::static_class_info(); }
