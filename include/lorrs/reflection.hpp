@@ -289,7 +289,8 @@ template<class T> requires std::is_enum_v<T> class CEnumType final : public Nati
     const Name& name_of(T v) const {for(auto& [x,n]:choices_)if(x==v)return n;throw std::out_of_range("invalid enum value");}
 public:
     explicit CEnumType(std::vector<std::pair<T,Name>> values):choices_(std::move(values)){
-        if(choices_.empty())throw std::invalid_argument("empty enumeration");for(std::size_t i=0;i<choices_.size();++i)for(std::size_t j=0;j<i;++j)if(choices_[i].first==choices_[j].first||choices_[i].second.programmatic==choices_[j].second.programmatic||choices_[i].second.human==choices_[j].second.human)throw std::invalid_argument("duplicate enum choice");
+        if(choices_.empty())throw std::invalid_argument("empty enumeration");
+        for(std::size_t i=0;i<choices_.size();++i)for(std::size_t j=0;j<i;++j)if(choices_[i].first==choices_[j].first||choices_[i].second.programmatic==choices_[j].second.programmatic||choices_[i].second.human==choices_[j].second.human)throw std::invalid_argument("duplicate enum choice");
     }
     TypeKind kind() const noexcept override {return TypeKind::enumeration;}
     std::vector<Name> choices() const override {std::vector<Name> n;for(auto& [v,name]:choices_)n.push_back(name);return n;}
@@ -370,6 +371,7 @@ class CMethod {
     static std::any call(Fn fn,const CObject& obj,std::span<const std::any> args,const TypePtr& result,const std::vector<Parameter>& params,std::index_sequence<I...>) {
         using Receiver=std::conditional_t<Const,const C,C>;
         auto& receiver=dynamic_cast<const C&>(obj);
+        (void)args; (void)params;
         auto holders=std::tuple<detail::ArgumentHolder<A>...>{detail::ArgumentHolder<A>(args[I],*params[I].type)...};
         auto run=[&](auto&... h)->decltype(auto) { if constexpr(Const) return std::invoke(fn,static_cast<Receiver&>(receiver),h.get()...); else return std::invoke(fn,const_cast<Receiver&>(receiver),h.get()...); };
         if constexpr(std::is_void_v<R>) { std::apply(run,holders); return {}; }
