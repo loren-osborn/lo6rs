@@ -130,8 +130,10 @@ struct Format {
     std::type_index type; std::string_view id,label;
     void (*begin_write)(std::ostream&); void (*end_write)(std::ostream&); void (*field_write)(std::ostream&,std::string_view); void (*field_end_write)(std::ostream&);
     void (*begin_read)(std::istream&); void (*end_read)(std::istream&); void (*field_read)(std::istream&,std::string_view); void (*field_end_read)(std::istream&);
+    void (*sequence_begin_write)(std::ostream&,std::size_t); void (*sequence_item_write)(std::ostream&); void (*sequence_end_write)(std::ostream&);
+    std::size_t (*sequence_begin_read)(std::istream&); void (*sequence_item_read)(std::istream&); void (*sequence_end_read)(std::istream&);
 };
-template<class F> const Format& format() { static const Format result{typeid(F),F::id,F::label,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read}; return result; }
+template<class F> const Format& format() { static const Format result{typeid(F),F::id,F::label,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read,F::sequence_begin_write,F::sequence_item_write,F::sequence_end_write,F::sequence_begin_read,F::sequence_item_read,F::sequence_end_read}; return result; }
 } // namespace lorrs::serialization
 // Optional header must define lorrs::serialization::ConfiguredFormats as a tuple of format types.
 #ifdef LORRS_FORMAT_CONFIG

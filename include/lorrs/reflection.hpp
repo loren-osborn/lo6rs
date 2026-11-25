@@ -24,6 +24,7 @@ struct Name {
     }
 };
 class CClassInfo;
+class CListBase;
 using ClassAccessor = const CClassInfo& (*)();
 enum class TypeKind { value, integer, floating, pointer, reference, array, sequence, list_item, object, void_type };
 class CType {
@@ -33,6 +34,8 @@ public:
     virtual const CType* element_type() const noexcept { return nullptr; }
     virtual ClassAccessor class_accessor() const noexcept { return nullptr; }
     const CClassInfo* referenced_class() const { auto f=class_accessor(); return f?&f():nullptr; }
+    virtual const CListBase* target_list() const { return nullptr; }
+    virtual const void* dereference(const void*) const { throw std::logic_error("not dereferenceable"); }
     virtual bool nullable() const noexcept { return false; }
     virtual bool is_const() const noexcept { return false; }
     virtual std::size_t element_count(const void*) const { throw std::logic_error("not a collection"); }
@@ -143,6 +146,7 @@ public:
     TypeKind kind() const noexcept override { return TypeKind::pointer; }
     ClassAccessor class_accessor() const noexcept override { return accessor_; }
     bool nullable() const noexcept override { return nullable_; }
+    const void* dereference(const void* p) const override { return *static_cast<T* const*>(p); }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CObjectPointerType*>(&r); return p&&p->nullable_==nullable_; }
     void validate(const void* p) const override { if(!nullable_&&!*static_cast<T* const*>(p)) throw std::invalid_argument("null object reference"); }
 };
@@ -159,6 +163,14 @@ public:
     const void* element_address(const void* p,std::size_t i) const override { return &static_cast<const std::array<T,N>*>(p)->at(i); }
     void* element_address(void* p,std::size_t i) const override { return &static_cast<std::array<T,N>*>(p)->at(i); }
     void validate(const void* p) const override { for(auto& x:*static_cast<const std::array<T,N>*>(p)) element_->validate(&x); }
+    void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        validate(p); if(N>c.max_collection) throw serialization::Error("collection limit exceeded"); f.sequence_begin_write(s,N);
+        for(auto& x:*static_cast<const std::array<T,N>*>(p)) { element_->write(s,&x,f,c); f.sequence_item_write(s); } f.sequence_end_write(s);
+    }
+    void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        if constexpr(std::default_initializable<T> && std::is_move_assignable_v<T>) { if(N>c.max_collection || f.sequence_begin_read(s)!=N) throw serialization::Error("array size mismatch"); std::array<T,N> next{}; for(auto& x:next) { element_->read(s,&x,f,c); f.sequence_item_read(s); } f.sequence_end_read(s); validate(&next); *static_cast<std::array<T,N>*>(p)=std::move(next); }
+        else throw serialization::Error("array elements must be default constructible and assignable");
+    }
 };
 template<class T,std::size_t N> TypedType<std::array<T,N>> array_type(TypedType<T> e) { return std::make_shared<CArrayType<T,N>>(std::move(e)); }
 template<class T> requires (!std::same_as<T,bool>) class CSequenceType final : public NativeType<std::vector<T>> {
@@ -172,6 +184,14 @@ public:
     const void* element_address(const void* p,std::size_t i) const override { return &static_cast<const std::vector<T>*>(p)->at(i); }
     void* element_address(void* p,std::size_t i) const override { return &static_cast<std::vector<T>*>(p)->at(i); }
     void validate(const void* p) const override { for(auto& x:*static_cast<const std::vector<T>*>(p)) element_->validate(&x); }
+    void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        validate(p); auto& v=*static_cast<const std::vector<T>*>(p); if(v.size()>c.max_collection) throw serialization::Error("collection limit exceeded"); f.sequence_begin_write(s,v.size());
+        for(auto& x:v) { element_->write(s,&x,f,c); f.sequence_item_write(s); } f.sequence_end_write(s);
+    }
+    void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
+        if constexpr(std::default_initializable<T> && std::is_move_assignable_v<T>) { auto n=f.sequence_begin_read(s); if(n>c.max_collection) throw serialization::Error("collection limit exceeded"); std::vector<T> next(n); for(auto& x:next) { element_->read(s,&x,f,c); f.sequence_item_read(s); } f.sequence_end_read(s); validate(&next); *static_cast<std::vector<T>*>(p)=std::move(next); }
+        else throw serialization::Error("sequence elements must be default constructible and assignable");
+    }
 };
 template<class T> requires (!std::same_as<T,bool>) TypedType<std::vector<T>> sequence_type(TypedType<T> e) { return std::make_shared<CSequenceType<T>>(std::move(e)); }
 class CProperty {
