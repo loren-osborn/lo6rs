@@ -68,8 +68,11 @@ public:
     T& get() const { if(!state_)throw std::logic_error("empty resource lease");return *static_cast<T*>(state_->node(id_).payload.get()); }
     T& operator*() const {return get();} T* operator->() const {return &get();}
 };
+template<class T,class Tag> class ResourceCatalog;
 class ResourceManager {
+    template<class T,class Tag> friend class ResourceCatalog;
     std::shared_ptr<detail::State> state_=std::make_shared<detail::State>();
+    void rollback_add(ResourceId id) noexcept { assert(id.domain==state_->domain&&id.slot+1==state_->nodes.size()); auto& n=*state_->nodes.back();assert(!n.payload&&!n.count);state_->nodes.pop_back(); }
 public:
     ResourceManager()=default; ResourceManager(const ResourceManager&)=delete;ResourceManager& operator=(const ResourceManager&)=delete;
     template<class T,class Loader> requires std::invocable<Loader&> && std::same_as<std::invoke_result_t<Loader&>,std::unique_ptr<T>>
@@ -88,5 +91,23 @@ public:
     bool evict_one(){return state_->evict_one();}
     std::size_t evict_until(std::size_t budget){std::size_t n=0;while(resident_bytes()>budget&&evict_one())++n;return n;}
     std::size_t drain(){std::size_t n=0;while(evict_one())++n;return n;}
+};
+// Named catalog entries remain present when payloads are evicted. A property
+// can use list_item_type() with an accessor returning list(), while a native
+// user explicitly acquires a lease through this catalog.
+template<class T,class Tag=T> class ResourceCatalog {
+    ResourceManager& manager_; CList<ResourceHandle<T>,Tag> list_;
+public:
+    using Index=ListIndex<Tag>;
+    ResourceCatalog(ResourceManager& manager,Name name):manager_(manager),list_(std::move(name)){}
+    CList<ResourceHandle<T>,Tag>& list() noexcept {return list_;}
+    const CList<ResourceHandle<T>,Tag>& list() const noexcept {return list_;}
+    const ResourceHandle<T>& handle(Index i) const {return list_.at(i);}
+    template<class Loader> Index add(Name name,std::size_t bytes,Loader loader,std::vector<ResourceId> dependencies={}) {
+        Name qualified{list_.name().programmatic+"::"+name.programmatic,list_.name().human+" / "+name.human};
+        auto h=manager_.add<T>(std::move(qualified),bytes,std::move(loader),std::move(dependencies));
+        try {return list_.insert(std::move(name),h);}catch(...){manager_.rollback_add(h.id());throw;}
+    }
+    Lease<T> acquire(Index i){return manager_.acquire(handle(i));}
 };
 } // namespace lorrs::resources

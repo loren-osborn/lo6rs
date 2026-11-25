@@ -4,6 +4,7 @@
 using namespace lorrs; using namespace lorrs::resources;
 #define CHECK(...) do { if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
+struct TextureTag{};
 int main(){try {
  ResourceManager rm; int loads=0, destroys=0;
  struct Payload { int* destroyed; explicit Payload(int* d):destroyed(d){} ~Payload(){++*destroyed;} };
@@ -15,6 +16,12 @@ int main(){try {
  auto fail=rm.add<int>({"fail","Fail"},2,[]{throw std::runtime_error("loader failed");return std::make_unique<int>(1);},{texture.id()});
  THROWS(rm.acquire(fail)); CHECK(rm.count(fail.id())==0); CHECK(rm.count(texture.id())==0); CHECK(!rm.resident(fail.id())); CHECK(!rm.resident(texture.id()));
  ResourceManager other; THROWS(other.acquire(soldier)); THROWS(rm.add<int>({"dup","Dup"},1,[]{return std::make_unique<int>(1);},{ResourceId{99,99}}));
+ // Catalog exposes stable list-item identity independently of loaded payloads.
+ ResourceManager catalog_manager; ResourceCatalog<int,TextureTag> catalog(catalog_manager,{"textures","Textures"});
+ auto key=catalog.add({"brick","Brick"},4,[]{return std::make_unique<int>(9);});
+ CHECK(catalog.list().find("brick")==key);CHECK(!catalog_manager.resident(catalog.handle(key).id()));
+ {auto lease=catalog.acquire(key);CHECK(*lease==9);CHECK(catalog_manager.resident(catalog.handle(key).id()));}
+ CHECK(catalog_manager.resident(catalog.handle(key).id()));catalog_manager.drain();CHECK(!catalog_manager.resident(catalog.handle(key).id()));CHECK(catalog.list().valid(key));
  // Model-based test: when the cache is drained, live resources equal the reachability closure of leases.
  ResourceManager graph; std::vector<ResourceHandle<int>> handles; std::vector<std::vector<int>> edges; std::mt19937 rng(42);
  for(int i=0;i<30;++i){std::vector<ResourceId> deps; std::vector<int> ids; for(int j=0;j<i;++j) if(rng()%13==0){deps.push_back(handles[j].id());ids.push_back(j);} edges.push_back(ids); handles.push_back(graph.add<int>({std::to_string(i),"Resource "+std::to_string(i)},1,[i]{return std::make_unique<int>(i);},deps));}
