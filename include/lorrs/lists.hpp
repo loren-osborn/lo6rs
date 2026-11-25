@@ -74,6 +74,8 @@ public:
     TypeKind kind() const noexcept override { return TypeKind::list_item; }
     bool nullable() const noexcept override { return nullable_; }
     const CListBase* target_list() const override { return &accessor_(); }
+    std::int32_t list_index(const std::any& a) const override { auto v=std::any_cast<Index>(a);validate(&v);return v.value(); }
+    std::any list_value(std::int32_t id) const override { Index v{id};validate(&v);return v; }
     bool equals(const CType& rhs) const noexcept override { auto p=dynamic_cast<const CListItemType*>(&rhs); return p&&p->accessor_==accessor_&&p->nullable_==nullable_; }
     void validate(const void* p) const override { auto index=*static_cast<const Index*>(p); if(index.is_null()&&nullable_) return; if(!accessor_().valid(index)) throw std::out_of_range("invalid list reference"); }
     const void* dereference(const void* p) const override { validate(p); auto index=*static_cast<const Index*>(p); return index.is_null()?nullptr:&accessor_().at(index); }

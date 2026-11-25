@@ -36,7 +36,12 @@ public:
     virtual ClassAccessor class_accessor() const noexcept { return nullptr; }
     const CClassInfo* referenced_class() const { auto f=class_accessor(); return f?&f():nullptr; }
     virtual const CListBase* target_list() const { return nullptr; }
+    virtual std::int32_t list_index(const std::any&) const { throw std::logic_error("not a list item type"); }
+    virtual std::any list_value(std::int32_t) const { throw std::logic_error("not a list item type"); }
     virtual CObject* object_target(const void*) const { return nullptr; }
+    virtual CObject* object_from_value(const std::any&) const { throw std::logic_error("not an object pointer type"); }
+    virtual std::any object_value(CObject*) const { throw std::logic_error("not an object pointer type"); }
+    virtual std::any copy_reference(const std::any&,bool) const = 0;
     virtual std::any read_value(std::istream&,const void*,const serialization::Format&,const serialization::Context&) const = 0;
     virtual const void* dereference(const void*) const { throw std::logic_error("not dereferenceable"); }
     virtual bool nullable() const noexcept { return false; }
@@ -67,6 +72,10 @@ public:
         if constexpr(std::is_copy_constructible_v<T>) { T next=*static_cast<const T*>(current); read(s,&next,f,c); return std::any(std::move(next)); }
         else throw std::logic_error("value is not copyable");
     }
+    std::any copy_reference(const std::any& a,bool constant) const override {
+        if constexpr(std::is_copy_constructible_v<T>) { if(constant) return std::any(std::any_cast<std::reference_wrapper<const T>>(a).get()); return std::any(std::any_cast<std::reference_wrapper<T>>(a).get()); }
+        else throw std::logic_error("reference is not copyable");
+    }
     std::any copy_value(const void* p) const override { if constexpr(std::is_copy_constructible_v<T>) return std::any(*static_cast<const T*>(p)); else throw std::logic_error("value is not copyable"); }
     void assign_value(void* p,const std::any& a) const override { if constexpr(std::is_copy_assignable_v<T>) { auto& v=std::any_cast<const T&>(a); validate(&v); *static_cast<T*>(p)=v; } else throw std::logic_error("value is not copy assignable"); }
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
@@ -88,6 +97,7 @@ public:
     bool equals(const CType& r) const noexcept override { return r.kind()==TypeKind::void_type; }
     void validate(const void*) const override {}
     std::any read_value(std::istream&,const void*,const serialization::Format&,const serialization::Context&) const override { throw std::logic_error("void cannot be read"); }
+    std::any copy_reference(const std::any&,bool) const override { throw std::logic_error("void reference"); }
     std::any copy_value(const void*) const override { return {}; }
     void assign_value(void*,const std::any&) const override { throw std::logic_error("void is not assignable"); }
     void write(std::ostream&,const void*,const serialization::Format&,const serialization::Context&) const override { throw serialization::Error("void cannot be serialized"); }
@@ -172,6 +182,8 @@ public:
     bool nullable() const noexcept override { return nullable_; }
     const void* dereference(const void* p) const override { return *static_cast<T* const*>(p); }
     CObject* object_target(const void* p) const override { return *static_cast<T* const*>(p); }
+    CObject* object_from_value(const std::any& a) const override { return std::any_cast<T*>(a); }
+    std::any object_value(CObject* obj) const override { auto p=dynamic_cast<T*>(obj); if(obj&&!p) throw std::invalid_argument("incompatible object type"); validate(&p); return p; }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CObjectPointerType*>(&r); return p&&p->nullable_==nullable_; }
     void validate(const void* p) const override { if(!nullable_&&!*static_cast<T* const*>(p)) throw std::invalid_argument("null object reference"); }
 };
