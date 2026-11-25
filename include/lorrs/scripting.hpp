@@ -40,7 +40,7 @@ class Session {
         if(t.kind()==TypeKind::array||t.kind()==TypeKind::sequence){auto a=std::get_if<Array>(&value);if(!a)throw std::invalid_argument("expected array");std::vector<std::any> items;for(auto& v:*a)items.push_back(native(*t.element_type(),v));return t.compose(items);}
         if(t.kind()==TypeKind::optional){if(std::holds_alternative<std::monostate>(value))return t.compose({});return t.compose({native(*t.element_type(),value)});}
         if(t.kind()==TypeKind::enumeration){auto p=std::get_if<std::string>(&value);if(!p)throw std::invalid_argument("expected enumeration name");return t.enum_value(*p);}
-        if(t.kind()==TypeKind::pointer){if(std::holds_alternative<std::monostate>(value))return t.object_value(nullptr);auto p=std::get_if<ObjectToken>(&value);if(!p)throw std::invalid_argument("expected object token");return t.object_value(&object(*p),view(*p).read_only());}
+        if(t.kind()==TypeKind::pointer){if(!t.class_accessor())throw std::invalid_argument("native pointer is not scriptable");if(std::holds_alternative<std::monostate>(value))return t.object_value(nullptr);auto p=std::get_if<ObjectToken>(&value);if(!p)throw std::invalid_argument("expected object token");return t.object_value(&object(*p),view(*p).read_only());}
         if(t.kind()==TypeKind::list_item){if(std::holds_alternative<std::monostate>(value))return t.list_value(-1);auto p=std::get_if<ListToken>(&value);if(!p||p->list!=t.target_list())throw std::invalid_argument("incompatible list reference");return t.list_value(p->index);}
         if(t.native_type()==typeid(bool)){auto p=std::get_if<bool>(&value);if(!p)throw std::invalid_argument("expected boolean");return *p;}
         if(t.native_type()==typeid(std::string)){auto p=std::get_if<std::string>(&value);if(!p)throw std::invalid_argument("expected string");return *p;}
@@ -54,7 +54,7 @@ class Session {
         if(t.kind()==TypeKind::array||t.kind()==TypeKind::sequence){Array result;for(auto& v:t.elements(a))result.push_back(script(*t.element_type(),v));return result;}
         if(t.kind()==TypeKind::optional){auto items=t.elements(a);return items.empty()?Value(std::monostate{}):script(*t.element_type(),items.front());}
         if(t.kind()==TypeKind::enumeration)return t.enum_name(a);
-        if(t.kind()==TypeKind::pointer){auto o=t.object_from_value(a);return o?Value(find(o,t.pointee_const())):Value(std::monostate{});}
+        if(t.kind()==TypeKind::pointer){if(!t.class_accessor())throw std::invalid_argument("native pointer is not scriptable");auto o=t.object_from_value(a);return o?Value(find(o,t.pointee_const())):Value(std::monostate{});}
         if(t.kind()==TypeKind::list_item){auto id=t.list_index(a);return id<0?Value(std::monostate{}):Value(ListToken{t.target_list(),id});}
         if(t.native_type()==typeid(bool))return std::any_cast<bool>(a);
         if(t.native_type()==typeid(std::string))return std::any_cast<std::string>(a);

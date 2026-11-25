@@ -8,6 +8,7 @@
 #include <functional>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -126,6 +127,15 @@ public:
     void read(std::istream&,void*,const serialization::Format&,const serialization::Context&) const override { throw serialization::Error("void cannot be deserialized"); }
 };
 template<class T> using TypedType = std::shared_ptr<const NativeType<T>>;
+// Intern immutable descriptors by semantic equality, without extending their lifetimes.
+template<class T> TypedType<T> canonical_type(TypedType<T> candidate) {
+    if(!candidate)throw std::invalid_argument("null type descriptor");
+    static std::mutex mutex;static std::vector<std::weak_ptr<const NativeType<T>>> pool;
+    std::lock_guard lock(mutex);
+    for(auto i=pool.begin();i!=pool.end();){if(auto p=i->lock()){if(p->equals(*candidate))return p;++i;}else i=pool.erase(i);}
+    pool.push_back(candidate);return candidate;
+}
+template<class D,class... A> auto make_type(A&&... args){return canonical_type<typename D::native>(std::make_shared<D>(std::forward<A>(args)...));}
 template<std::integral T> requires (!std::same_as<T,bool>)
 class CIntegerType final : public NativeType<T> {
     T min_, max_;
@@ -143,8 +153,8 @@ public:
     }
 };
 template<std::integral T> requires (!std::same_as<T,bool>)
-TypedType<T> integer_type(T min=std::numeric_limits<T>::lowest(), T max=std::numeric_limits<T>::max()) { return std::make_shared<CIntegerType<T>>(min,max); }
-inline TypedType<std::string> string_type() { return std::make_shared<NativeType<std::string>>(); }
+TypedType<T> integer_type(T min=std::numeric_limits<T>::lowest(), T max=std::numeric_limits<T>::max()) { return make_type<CIntegerType<T>>(min,max); }
+inline TypedType<std::string> string_type() { return make_type<NativeType<std::string>>(); }
 class CObject {
     friend class ObjectView;
     mutable std::shared_ptr<int> life_;
@@ -189,7 +199,7 @@ struct Codec<T*,F> {
     }
 };
 }
-template<class T> TypedType<T> value_type() { return std::make_shared<NativeType<T>>(); }
+template<class T> TypedType<T> value_type() { return make_type<NativeType<T>>(); }
 template<std::floating_point T> class CFloatType final : public NativeType<T> {
     T min_,max_;
 public:
@@ -200,7 +210,7 @@ public:
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CFloatType*>(&r); return p&&p->min_==min_&&p->max_==max_; }
     void validate(const void* v) const override { auto x=*static_cast<const T*>(v); if(!(x>=min_&&x<=max_)) throw std::out_of_range("float outside semantic range"); }
 };
-template<std::floating_point T> TypedType<T> float_type(T min=std::numeric_limits<T>::lowest(),T max=std::numeric_limits<T>::max()) { return std::make_shared<CFloatType<T>>(min,max); }
+template<std::floating_point T> TypedType<T> float_type(T min=std::numeric_limits<T>::lowest(),T max=std::numeric_limits<T>::max()) { return make_type<CFloatType<T>>(min,max); }
 inline TypedType<void> void_type() { return value_type<void>(); }
 inline TypedType<bool> boolean_type() { return value_type<bool>(); }
 template<class T> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
@@ -225,7 +235,24 @@ public:
     void validate(const void* p) const override { if(!nullable_&&!*static_cast<T* const*>(p)) throw std::invalid_argument("null object reference"); }
 };
 template<class T> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
-TypedType<T*> object_pointer_type(bool nullable=true) { return std::make_shared<CObjectPointerType<T>>(nullable); }
+TypedType<T*> object_pointer_type(bool nullable=true) { return make_type<CObjectPointerType<T>>(nullable); }
+// Native pointers have no persistent identity by default. They are usable in
+// method reflection, but not serializable properties unless a codec exists.
+template<class T> requires ((std::is_object_v<T>||std::is_void_v<T>)&&!std::is_volatile_v<T>)
+class CNativePointerType final : public NativeType<T*> {
+    TypedType<std::remove_const_t<T>> element_;bool nullable_;
+public:
+    CNativePointerType(TypedType<std::remove_const_t<T>> e,bool nullable):element_(std::move(e)),nullable_(nullable){if(!element_)throw std::invalid_argument("null pointee descriptor");}
+    TypeKind kind() const noexcept override{return TypeKind::pointer;}
+    const CType* element_type() const noexcept override{return element_.get();}
+    bool nullable() const noexcept override{return nullable_;}
+    bool pointee_const() const noexcept override{return std::is_const_v<T>;}
+    bool equals(const CType& r) const noexcept override{auto p=dynamic_cast<const CNativePointerType*>(&r);return p&&p->nullable_==nullable_&&element_->equals(*p->element_);}
+    void validate(const void* p) const override{if(!nullable_&&!*static_cast<T* const*>(p))throw std::invalid_argument("null native pointer");}
+    const void* dereference(const void* p) const override{validate(p);return *static_cast<T* const*>(p);}
+};
+template<class T> requires ((std::is_object_v<T>||std::is_void_v<T>)&&!std::is_volatile_v<T>)
+TypedType<T*> native_pointer_type(TypedType<std::remove_const_t<T>> e,bool nullable=true){return make_type<CNativePointerType<T>>(std::move(e),nullable);}
 template<class T,std::size_t N> class CArrayType final : public NativeType<std::array<T,N>> {
     TypedType<T> element_;
 public:
@@ -250,7 +277,7 @@ public:
         else throw serialization::Error("array elements must be default constructible and assignable");
     }
 };
-template<class T,std::size_t N> TypedType<std::array<T,N>> array_type(TypedType<T> e) { return std::make_shared<CArrayType<T,N>>(std::move(e)); }
+template<class T,std::size_t N> TypedType<std::array<T,N>> array_type(TypedType<T> e) { return make_type<CArrayType<T,N>>(std::move(e)); }
 template<class T> requires (!std::same_as<T,bool>) class CSequenceType final : public NativeType<std::vector<T>> {
     TypedType<T> element_;
 public:
@@ -273,7 +300,7 @@ public:
         else throw serialization::Error("sequence elements must be default constructible and assignable");
     }
 };
-template<class T> requires (!std::same_as<T,bool>) TypedType<std::vector<T>> sequence_type(TypedType<T> e) { return std::make_shared<CSequenceType<T>>(std::move(e)); }
+template<class T> requires (!std::same_as<T,bool>) TypedType<std::vector<T>> sequence_type(TypedType<T> e) { return make_type<CSequenceType<T>>(std::move(e)); }
 template<class T> class COptionalType final : public NativeType<std::optional<T>> {
     TypedType<T> element_;
     using Value=std::optional<T>;
@@ -298,7 +325,7 @@ public:
         f.sequence_end_read(s);validate(&v);*static_cast<Value*>(p)=std::move(v);
     }
 };
-template<class T> TypedType<std::optional<T>> optional_type(TypedType<T> e){return std::make_shared<COptionalType<T>>(std::move(e));}
+template<class T> TypedType<std::optional<T>> optional_type(TypedType<T> e){return make_type<COptionalType<T>>(std::move(e));}
 template<class T> requires std::is_enum_v<T> class CEnumType final : public NativeType<T> {
     std::vector<std::pair<T,Name>> choices_;
     const Name& name_of(T v) const {for(auto& [x,n]:choices_)if(x==v)return n;throw std::out_of_range("invalid enum value");}
@@ -320,7 +347,7 @@ public:
         if(!f.human_readable){NativeType<T>::read(s,p,f,c);return;}auto n=serialization::read_dispatch<std::string>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c);for(auto& [v,name]:choices_)if(n==name.human){*static_cast<T*>(p)=v;return;}throw serialization::Error("unknown enum choice");
     }
 };
-template<class T> requires std::is_enum_v<T> TypedType<T> enum_type(std::vector<std::pair<T,Name>> values){return std::make_shared<CEnumType<T>>(std::move(values));}
+template<class T> requires std::is_enum_v<T> TypedType<T> enum_type(std::vector<std::pair<T,Name>> values){return make_type<CEnumType<T>>(std::move(values));}
 class CProperty {
     Name name_; TypePtr type_;
     std::function<void*(CObject&)> mutable_;

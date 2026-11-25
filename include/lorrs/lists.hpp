@@ -119,5 +119,5 @@ public:
         auto name=serialization::read_dispatch<std::string>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c); Index index; if(!name.empty()) index=Index{accessor_().find_id(name,f.human_readable)}; validate(&index); *static_cast<Index*>(p)=index;
     }
 };
-template<class T,class Tag> TypedType<ListIndex<Tag>> list_item_type(CList<T,Tag>& (*accessor)(),bool nullable=true) { return std::make_shared<CListItemType<T,Tag>>(accessor,nullable); }
+template<class T,class Tag> TypedType<ListIndex<Tag>> list_item_type(CList<T,Tag>& (*accessor)(),bool nullable=true) { return make_type<CListItemType<T,Tag>>(accessor,nullable); }
 } // namespace lorrs

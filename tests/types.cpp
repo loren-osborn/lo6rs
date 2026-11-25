@@ -53,6 +53,10 @@ int main(){try {
         THROWS(serialization::read_object(invalid,wrong,*f,wrong_ctx)); CHECK(wrong.weapon==nullptr);
         std::stringstream missing; THROWS(serialization::write_object(missing,a,*f,{}));
     }
+    auto canonical=integer_type<int>(0,10);CHECK(canonical==integer_type<int>(0,10));CHECK(canonical!=integer_type<int>(0,20));
+    auto nested=sequence_type<std::optional<int>>(optional_type<int>(canonical));CHECK(nested==sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0,10))));
+    auto ptype=native_pointer_type<int>(canonical);auto cptype=native_pointer_type<const int>(canonical);CHECK(ptype->kind()==TypeKind::pointer&&ptype->element_type()==canonical.get());CHECK(!ptype->pointee_const()&&cptype->pointee_const());CHECK(!ptype->equals(*cptype));
+    int v=4;int* ptr=&v;auto pp=native_pointer_type<int*>(ptype,false);int** pptr=&ptr;CHECK(pp->dereference(&pptr)==&ptr);CHECK(pp->element_type()==ptype.get());pptr=nullptr;THROWS(pp->validate(&pptr));
     auto nullable=object_pointer_type<Weapon>(); auto nonnull=object_pointer_type<Weapon>(false); CHECK(!nullable->equals(*nonnull));
     Weapon* null=nullptr; THROWS(nonnull->validate(&null));
     std::cout<<"compositional types: PASS\n";

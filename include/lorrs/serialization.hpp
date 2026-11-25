@@ -65,5 +65,5 @@ public:
     void validate(const void* p) const override {if(typeid(*static_cast<const T*>(p))!=typeid(T))throw std::invalid_argument("inline object must have exact type");}
 };
 template<class T> requires std::derived_from<T,CObject>
-TypedType<T> object_type(){return std::make_shared<CObjectType<T>>();}
+TypedType<T> object_type(){return make_type<CObjectType<T>>();}
 }
