@@ -58,3 +58,15 @@ New failing tests drove the following green checkpoints after the original `a450
 | b129f01 | Inline validation and rollback after throwing editor assignments |
 
 The new suites `graph`, `composition`, `metadata` and `list_editing` test positive and rejected cases. The native-pointer negative build contract verifies that raw addresses cannot be serialized without a codec. Existing compatibility, types, methods, resource, and Duktape suites also gained checks. Targeted red failures were observed before the corresponding implementation changes. Some optional SDK-dependent changes cannot be verified here, as before. The complete graph example is also an executable acceptance test.
+
+### Second-pass verification
+
+Verified implementation tree at `d0903ef` (the following commit records these results only):
+
+| Configuration | CTest result |
+|---|---|
+| GCC 14.2, Duktape and ncurses enabled using the available Debian runtimes | 26/26 passed |
+| Clang 17 Debug, `-fsanitize=address,undefined -fno-omit-frame-pointer`, same optional adapters | 26/26 passed |
+| Independently cloned candidate bundle, GCC 14.2 Release, IPO/LTO, function/data sections and linker garbage collection, dependency-free default configuration | 23/23 passed |
+
+The Release build emitted unused-variable/parameter warnings in `ResourceManager::rollback_add` where assertions compile out. No Qt/ImGui SDK, macOS or Windows verification is claimed. The candidate bundle passed `git bundle verify` and `git fsck --full`. The final bundle contains the same tested implementation and this documentation-only verification record.
