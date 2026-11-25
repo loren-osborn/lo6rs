@@ -62,7 +62,7 @@ public:
     TypeKind kind() const noexcept override {return TypeKind::object;}
     ClassAccessor class_accessor() const noexcept override {return &T::static_class_info;}
     const CObject* object_reference_from_value(const std::any& a,bool constant) const override {if(constant)return &std::any_cast<std::reference_wrapper<const T>>(a).get();return &std::any_cast<std::reference_wrapper<T>>(a).get();}
-    void validate(const void* p) const override {if(typeid(*static_cast<const T*>(p))!=typeid(T))throw std::invalid_argument("inline object must have exact type");}
+    void validate(const void* p) const override {auto& object=*static_cast<const T*>(p);if(typeid(object)!=typeid(T))throw std::invalid_argument("inline object must have exact type");for(auto prop:object.class_info().properties())prop->type().validate(prop->address(object));}
 };
 template<class T> requires std::derived_from<T,CObject>
 TypedType<T> object_type(){return make_type<CObjectType<T>>();}

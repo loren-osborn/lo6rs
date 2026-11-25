@@ -7,7 +7,7 @@ using namespace lorrs;
 struct Position:CObject{int x=1,y=2;LORRS_DECLARE_CLASS(Position,CObject);};
 struct Character:CObject{float health=75.0f;int max=100;Position pos;LORRS_DECLARE_CLASS(Character,CObject);};
 LORRS_BEGIN_CLASS(Position,"Position")
- LORRS_PROPERTY(x,"X",integer_type<int>());LORRS_PROPERTY(y,"Y",integer_type<int>());
+ LORRS_PROPERTY(x,"X",integer_type<int>(0,100));LORRS_PROPERTY(y,"Y",integer_type<int>());
  LORRS_PROFILE("old","Old Position",{{"y","Old Y"},{"x","Old X"}});
 LORRS_END_CLASS()
 LORRS_BEGIN_CLASS(Character,"Character")
@@ -28,6 +28,7 @@ int main(){try{
   if(f->id=="text"){CHECK(ss.str().find("Hit Points")!=std::string::npos);CHECK(ss.str().find("Old Y")<ss.str().find("Old X"));CHECK(ss.str().find("Maximum")==std::string::npos);}
   std::stringstream current;serialization::write_object(current,src,*f);serialization::read_object(current,dst,*f);CHECK(dst.max==90);
  }
+ Position invalid_position;invalid_position.x=101;Character checked;THROWS(checked.class_info().property("pos").set(checked,invalid_position));CHECK(checked.pos.x==1);
  Character dst;dst.health=60;dst.max=50;dst.pos.x=11;
  std::istringstream invalid("{\"Health\" = 20; \"Maximum\" = 40; \"Location\" = {\"X\" = 1; \"Y\" = oops;};}");
  THROWS(serialization::read_object(invalid,dst,serialization::format<serialization::Text>()));CHECK(dst.health==60&&dst.max==50&&dst.pos.x==11);

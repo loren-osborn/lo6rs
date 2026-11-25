@@ -15,11 +15,14 @@ class Session {
     Backend* backend_{};
     serialization::Context context() const { serialization::Context c; for(auto& [id,v]:objects_)if(v.alive()){if(v.read_only())c.bind(id,v.read());else c.bind(id,v.get());}return c; }
     const CProperty& property(std::string_view n) const {return inspect().class_info().property(n);}
+    static void assign_transaction(const CProperty& p,CObject& o,const std::any& next,const std::any& before){
+        try{p.type().assign_value(p.address(o),next);}catch(...){try{p.type().restore_value(p.address(o),before);}catch(...){throw std::runtime_error("editor rollback failed: native assignment threw");}throw;}
+    }
     void commit(const CProperty& p,std::any next) {
         auto& o=selected(); auto before=p.type().copy_value(p.address(o));
         // Reserve before mutation to avoid an allocation failure after an edit.
         undo_.reserve(undo_.size()+1);
-        p.type().assign_value(p.address(o),next); undo_.push_back({selected_,&p,std::move(before),std::move(next)});redo_.clear();
+        assign_transaction(p,o,next,before); undo_.push_back({selected_,&p,std::move(before),std::move(next)});redo_.clear();
     }
 public:
     explicit Session(Backend* backend=nullptr):backend_(backend){}
@@ -70,8 +73,8 @@ public:
     void follow_path(std::string_view n,std::span<const std::size_t> path){auto& p=property(n);auto type=&p.type();auto value=p.address(inspect());for(auto index:path){if(!type->element_type())throw std::invalid_argument("not a collection");value=type->element_address(value,index);type=type->element_type();}auto target=type->object_target(value);if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){if(read_only()||type->pointee_const()||v.read_only())select(v.read());else select_view(v);return;}throw std::invalid_argument("reference is not a bound live object");}
     void follow_path(std::string_view n,std::initializer_list<std::size_t> path){follow_path(n,std::span<const std::size_t>(path.begin(),path.size()));}
     void follow(std::string_view n){follow_path(n,{});}
-    bool undo(){if(undo_.empty())return false;auto& c=undo_.back();auto& o=c.object.get();redo_.reserve(redo_.size()+1);c.property->type().assign_value(c.property->address(o),c.before);redo_.push_back(std::move(c));undo_.pop_back();return true;}
-    bool redo(){if(redo_.empty())return false;auto& c=redo_.back();auto& o=c.object.get();undo_.reserve(undo_.size()+1);c.property->type().assign_value(c.property->address(o),c.after);undo_.push_back(std::move(c));redo_.pop_back();return true;}
+    bool undo(){if(undo_.empty())return false;auto& c=undo_.back();auto& o=c.object.get();redo_.reserve(redo_.size()+1);auto current=c.property->type().copy_value(c.property->address(o));assign_transaction(*c.property,o,c.before,current);redo_.push_back(std::move(c));undo_.pop_back();return true;}
+    bool redo(){if(redo_.empty())return false;auto& c=redo_.back();auto& o=c.object.get();undo_.reserve(undo_.size()+1);auto current=c.property->type().copy_value(c.property->address(o));assign_transaction(*c.property,o,c.after,current);undo_.push_back(std::move(c));redo_.pop_back();return true;}
     std::any invoke(std::string_view n,const std::vector<std::any>& args){auto& o=inspect();auto& m=o.class_info().method(n);return read_only()?m.invoke(o,args):m.invoke(selected(),args);}
     std::string invoke_text(std::string_view n,std::istream& input){
         auto& m=inspect().class_info().method(n);std::vector<std::any> args;auto c=context();auto& f=serialization::format<serialization::Text>();

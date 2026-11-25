@@ -3,6 +3,10 @@
 using namespace lorrs; using namespace lorrs::editor;
 #define CHECK(...) do { if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
+struct Fragile {int value=1;Fragile()=default;explicit Fragile(int n):value(n){}Fragile(const Fragile&)=default;Fragile& operator=(const Fragile& r){value=r.value;if(value==13)throw std::runtime_error("assignment failed");return *this;}};
+namespace lorrs::serialization {template<class F> struct Codec<Fragile,F>{static void write(std::ostream& s,const Fragile& v,const Context& c){Codec<int,F>::write(s,v.value,c);}static Fragile read(std::istream& s,const Context& c){return Fragile{Codec<int,F>::read(s,c)};}};}
+struct FragileNode:CObject {Fragile data;LORRS_DECLARE_CLASS(FragileNode,CObject);};
+LORRS_BEGIN_CLASS(FragileNode,"Fragile Node") LORRS_PROPERTY(data,"Data",value_type<Fragile>()); LORRS_END_CLASS()
 struct Node:CObject {int health=75;Node* other=nullptr; std::array<int,2> scores{1,2}; int increment(int x){return health+=x;} LORRS_DECLARE_CLASS(Node,CObject);};
 LORRS_BEGIN_CLASS(Node,"Node")
  LORRS_PROPERTY(health,"Health",integer_type<int>(0,100));
@@ -23,5 +27,6 @@ int main(){try {
  CHECK(s.create("Node","created").class_info().name().programmatic=="Node");CHECK(s.selected().class_info().name().human=="Node");CHECK(s.object_names().size()==3);
  std::istringstream input("set health 25\nundo\nredo\nquit\n");std::ostringstream output;StreamBackend stream(input,output);s.present(stream);CHECK(static_cast<Node&>(s.selected()).health==25);CHECK(output.str().find("Health")!=std::string::npos);
  auto dying=std::make_unique<Node>();s.select(*dying);s.edit("health",std::any(10));dying.reset();THROWS(s.selected());THROWS(s.undo());
+ FragileNode fragile;Session fs;fs.select(fragile);THROWS(fs.edit("data",Fragile{13}));CHECK(fragile.data.value==1);CHECK(!fs.undo());fs.edit("data",Fragile{4});CHECK(fragile.data.value==4);CHECK(fs.undo());CHECK(fragile.data.value==1);
  std::cout<<"editor: PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
