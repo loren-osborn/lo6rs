@@ -18,7 +18,10 @@ LORRS_END_CLASS()
 int main(){try {
  auto& list=models(); auto tree=list.insert({"tree","Tree"},"mesh-tree"); auto rock=list.insert({"rock","Rock"},"mesh-rock");
  CHECK(list.at(rock)=="mesh-rock"); CHECK(list.find("tree")==tree); CHECK(list.size()==2);
- CHECK(list_registry().size()==1); CHECK(list_registry()[0]==&list);
+ CHECK(std::find(list_registry().begin(),list_registry().end(),&list)!=list_registry().end());
+ CHECK(class_list().find_id("Entity")>=0);CHECK(class_list().item_name(class_list().find_id("Entity")).human=="Entity");
+ CHECK(list_list().find_id("models")>=0);CHECK(list_list().item_name(list_list().find_id("models")).human=="Models");
+ CHECK(list_list().find_id("lorrs.classes")>=0);CHECK(list_list().find_id("lorrs.lists")>=0);
  Entity e; e.model=rock; e.alternatives={tree,rock};
  auto& p=e.class_info().property("model"); CHECK(p.type().kind()==TypeKind::list_item); CHECK(p.type().nullable()); CHECK(p.type().target_list()==&list);
  CHECK(p.type().dereference(&e.model)==&list.at(rock));
