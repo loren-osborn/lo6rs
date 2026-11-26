@@ -40,6 +40,14 @@ private:
             candidate_head_=i;++candidates_;
         }
     }
+    void validate_payload_dependencies(const T& payload)const requires std::derived_from<T,CObject>{
+        visit_owned_resource_references(payload,[this](const CListBase& list,std::int32_t index){
+            auto* resource=dynamic_cast<const CResourceList*>(&list);
+            if(!resource)throw std::logic_error("resource reference visitor reported a non-resource list");
+            catalog_detail::check_dependency_between(*this,*resource);
+            if(!resource->valid_id(index)||!resource->count(index))throw std::logic_error("invalid retained resource dependency");
+        });
+    }
     T& load_resource(std::int32_t i){
         catalog_detail::check_dependency(*this);auto& e=live(i);
         if(e.purging||purging_)throw std::logic_error("dereference during purge");
@@ -50,6 +58,7 @@ private:
         struct LoadingFlag {bool& flag;explicit LoadingFlag(bool& f):flag(f){flag=true;}~LoadingFlag(){flag=false;}} flag(e.loading);
         catalog_detail::LoadingScope scope(this);
         auto next=e.load();if(!next)throw std::runtime_error("resource loader returned null");
+        if constexpr(std::derived_from<T,CObject>)validate_payload_dependencies(*next);
         e.object=std::move(next);update_candidate(i);
         return *e.object;
     }
@@ -111,6 +120,9 @@ public:
     void release(std::int32_t i) override {auto& e=live(i);e.count=catalog_detail::decrement_count(e.count);update_candidate(i);}
     T& get(std::int32_t i){return load_resource(i);}
     void preload(std::int32_t i) override{(void)get(i);}
+    // Inspect reflected owned references without loading or altering the payload.
+    // Useful after native edits made outside the loader's dependency scope.
+    void validate_dependencies(std::int32_t i)const requires std::derived_from<T,CObject>{auto& e=live(i);if(e.object)validate_payload_dependencies(*e.object);}
     std::size_t purge() override {
         if constexpr(Permanent)return 0;
         catalog_detail::PurgingScope guard;PurgeScope scope(purging_);
@@ -187,7 +199,7 @@ template<auto Accessor,bool Nullable=false,class OwnerTag=void> class ResourceIn
     std::int32_t index_=null_resource_index;
     static void retain(std::int32_t i){if(i==null_resource_index){if constexpr(!Nullable)throw std::invalid_argument("nonnullable resource index");}else Accessor().retain(i);}
     void release()noexcept{if(index_!=null_resource_index){try{Accessor().release(index_);}catch(...){std::terminate();}}}
-    static inline thread_local std::vector<const ResourceIndex*> active_;
+    static auto& active_setters(){static thread_local std::vector<const ResourceIndex*> active;return active;}
 public:
     static constexpr bool nullable=Nullable;static constexpr auto accessor=Accessor;using tag=typename List::tag;
     ResourceIndex():ResourceIndex(Nullable?null_resource_index:0){}
@@ -202,7 +214,7 @@ public:
     decltype(auto) get()const{return Accessor().get(index_);}
     decltype(auto) operator*()const{return get();}auto operator->()const{return &get();}
     template<class Callback> SetResourceResult try_set(std::int32_t next,Callback&& callback)noexcept {
-        auto old=index_;
+        auto old=index_;auto& active_=active_setters();
         bool retained=false,entered=false;
         try{if(old==next){if(old==null_resource_index){if constexpr(!Nullable)throw std::invalid_argument("nonnullable resource index");}else if(!Accessor().valid_id(old)||!Accessor().count(old))throw std::logic_error("invalid old resource retention");return {old,true,{}};}
             if(std::find(active_.begin(),active_.end(),this)!=active_.end())throw std::logic_error("reentrant resource setter");
