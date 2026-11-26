@@ -177,3 +177,14 @@ The subsequent resource/serialization hardening pass adds staged cyclic loading,
 Both inventories contained the same 50 names, including Duktape, the JavaScript demo, ncurses PTY, installed consumer and all compile/link rejection contracts. No test was disabled. The installation test uses a disposable prefix and builds a separate CMake project with the corresponding compiler and flags. Negative build contracts reject compiler crashes, abnormal exits and resource exhaustion even if the expected diagnostic appears elsewhere in the output; the diagnostic classifier has its own regression test. An intermediate Clang build experienced a frontend crash while development edits were ongoing; subsequent complete frozen-source builds and both full final suites succeeded. No compiler failure was accepted as a negative-test success.
 
 New implementation slices were driven by targeted failing tests followed by passing tests; the diagnostic-classifier regression additionally used a deliberate removal of the crash guard to demonstrate failure. Documentation, benchmark and behavior-preserving refactoring commits do not require artificial failing tests. See the Git history for checkpoints. See [catalogs.md](catalogs.md) for the standalone sparse-purge benchmark and its workload caveats. The Qt and ImGui SDK, macOS, Windows and historical file-fixture limitations remain unchanged. These final results are Debug configurations, not new full optimized Release verification.
+
+### Sparse cycles, editor navigation and bounded serialization pass
+
+The sparse resident-cycle collector, contained-object navigation, symmetric serialization limits and unknown-class authorization, and nested collection mutation were implemented through targeted red–green cycles. The new deterministic graph mutation test (1,500 inputs), dynamic catalog reachability oracle (2,500 operations), and real ncurses nested-collection PTY scenario are characterization tests; they passed against the implemented behavior without manufacturing failing states. The original scalar PTY scenario is retained.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug | 56/56 passed (27.75 s CTest elapsed) |
+| Clang 17 Debug, ASan/UBSan, leak detection, halt on undefined behavior | 56/56 passed (33.08 s CTest elapsed) |
+
+Both complete runs used Duktape and ncurses enabled, examples and installed consumer enabled, and the same 56 CTest names, checked through `ctest --show-only=json-v1`; no entries were disabled. These are full regression runs in the development build trees, not a new Release or native macOS/Windows verification. Qt and Dear ImGui development SDKs remain unavailable, including after attempts to download the official ImGui release. See [catalogs.md](catalogs.md) for the actual cycle purge comparison, including the dense-case tradeoff.

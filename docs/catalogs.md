@@ -120,3 +120,13 @@ The measured interval is explicit `purge()` including destruction; discovery,
 preload and count checks are outside it. Use identical builds and workloads for
 comparison. Dense resident sets may favor contiguous storage; this optimization
 is aimed at catalogs with relatively few resident resources.
+
+Measured locally on Linux with GCC 14.2, `-std=c++20 -O3 -DNDEBUG`, comparing the previous `d33f405` headers against this pass using the same benchmark source and actual purge workload:
+
+| Catalog entries | Resident ring | Repetitions | Previous mean (µs) | Sparse mean (µs) |
+|---:|---:|---:|---:|---:|
+| 100,000 | 32 | 200 | 3077.80 | 3.31 |
+| 100,000 | 0 | 200 | 3339.84 | 0.08 |
+| 10,000 | 10,000 | 10 | 1171.03 | 1509.84 |
+
+These are single-environment illustrative measurements, not general performance guarantees. The dense case is slower; the sparse representation avoids work proportional to historical catalog size at the cost of hashing resident edges. The independent `tests/catalog_mutations.cpp` reachability oracle additionally checks 2,500 randomized operations with changes to dependencies while resident, append/delete, retain/release and purge.
