@@ -1,0 +1,24 @@
+#pragma once
+#include <filesystem>
+#include <random>
+#include <stdexcept>
+#include <string>
+
+// Independent test processes (including different compiler builds) must not
+// share a fixed temporary directory or remove one another's fixtures.
+class TestDirectory {
+    std::filesystem::path path_;
+public:
+    explicit TestDirectory(const std::string& prefix){
+        std::random_device random;
+        for(unsigned i=0;i<100;++i){
+            auto path=std::filesystem::temp_directory_path()/(prefix+"-"+std::to_string(random())+"-"+std::to_string(random()));
+            if(std::filesystem::create_directory(path)){path_=std::move(path);return;}
+        }
+        throw std::runtime_error("cannot allocate test directory");
+    }
+    ~TestDirectory(){std::error_code ignored;std::filesystem::remove_all(path_,ignored);}
+    TestDirectory(const TestDirectory&)=delete;
+    TestDirectory& operator=(const TestDirectory&)=delete;
+    const std::filesystem::path& path()const noexcept{return path_;}
+};

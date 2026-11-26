@@ -1,0 +1,29 @@
+#include <lorrs/filesystem_catalog.hpp>
+#include "temp_directory.hpp"
+#include <fstream>
+#include <iostream>
+using namespace lorrs;using namespace lorrs::resources;
+#define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
+#define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
+struct Tag{using dependencies=Dependencies<>;};
+int main(){try{
+ TestDirectory directory("lorrs-discovery");auto root=directory.path();std::filesystem::create_directory(root/"sub");
+ auto file=[&](const auto& path,int number){std::ofstream out(root/path);out<<number;CHECK(bool(out));};
+ file("z.res",3);file("a.res",1);file("skip.txt",5);file("sub/b.res",2);
+ int loads=0;
+ auto name=[](const std::filesystem::path& relative)->std::optional<Name>{if(relative.extension()!=".res")return {};auto text=relative.generic_string();return Name{text,text};};
+ auto load=[&](const std::filesystem::path& path){++loads;std::ifstream in(path);int number;if(!(in>>number))throw std::runtime_error("bad resource");return std::make_unique<int>(number);};
+ StaticResourceList<int,Tag> list({"files","Files"});
+ auto ids=discover_directory(list,root,name,load,true);CHECK(ids==std::vector<std::int32_t>({0,1,2})&&loads==0);CHECK(list.find_id("a.res")==0&&list.find_id("sub/b.res")==1&&list.find_id("z.res")==2);CHECK(!list.resident(0)&&!list.resident(1)&&!list.resident(2));
+ list.seal();CHECK(list.get(1)==2&&loads==1);CHECK(list.purge()==1);CHECK(list.get(1)==2&&loads==2);THROWS(discover_directory(list,root,name,load,true));
+ DynamicResourceList<int,Tag> flat({"flat","Flat"});CHECK(discover_directory(flat,root,name,load).size()==2&&loads==2);THROWS(discover_directory(flat,root,name,load));CHECK(flat.size()==2);
+ DynamicResourceList<int,Tag> duplicate({"duplicates","Duplicates"});auto collision=[](const std::filesystem::path&)->std::optional<Name>{return Name{"same","Same"};};THROWS(discover_directory(duplicate,root,collision,load,true));CHECK(duplicate.size()==0&&loads==2);
+ auto human_collision=[](const std::filesystem::path& path)->std::optional<Name>{return Name{path.generic_string(),"Same"};};THROWS(discover_directory(duplicate,root,human_collision,load,true));CHECK(duplicate.size()==0);
+ auto invalid=[](const std::filesystem::path&)->std::optional<Name>{Name n{"valid","Valid"};n.human.clear();return n;};THROWS(discover_directory(duplicate,root,invalid,load));CHECK(duplicate.size()==0);
+ // Move-only decoder state is shared by all lazy loader closures.
+ DynamicResourceList<int,Tag> move_only({"move-only","Move only"});auto decoder=[n=std::make_unique<int>(0)](const std::filesystem::path&)mutable{return std::make_unique<int>(++*n);};CHECK(discover_directory(move_only,root,name,std::move(decoder)).size()==2);CHECK(move_only.get(0)==1&&move_only.get(1)==2);
+ THROWS(discover_directory(duplicate,root/"missing",name,load));THROWS(discover_directory(duplicate,root/"a.res",name,load));CHECK(duplicate.size()==0);
+ // File removal after discovery is a load failure, not an identity change.
+ std::filesystem::remove(root/"z.res");THROWS(flat.get(flat.find_id("z.res")));CHECK(!flat.resident(flat.find_id("z.res"))&&flat.size()==2);
+ std::cout<<"filesystem discovery PASS\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

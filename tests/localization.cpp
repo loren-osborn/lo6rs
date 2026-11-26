@@ -1,5 +1,6 @@
 #include <lorrs/lorrs.hpp>
 #include <iostream>
+#include "temp_directory.hpp"
 using namespace lorrs;using namespace lorrs::localization;using namespace lorrs::serialization;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
@@ -14,6 +15,6 @@ int main(){try{
  {ResourceOrigin origin("menus/loaded.menu");Menu m;std::istringstream input(R"({"Label" = {"Source" = "New Game"; "Context" = true;};})"); // invalid context must not yield a new key
  THROWS(read_object(input,m,format<Text>()));std::stringstream data;Menu source;source.label=LocalizedString("Resume","menu");write_object(data,source,format<Text>());read_object(data,m,format<Text>());CHECK(catalog.resource("menus/loaded.menu").contains(m.label));}
  auto files=catalog.source_files();CHECK(files.contains("executable.l10n"));CHECK(files.size()>=4);for(auto& [name,contents]:files){CHECK(name.find('/')==std::string::npos&&name.find("..") == std::string::npos&&!contents.empty());}
- auto directory=std::filesystem::temp_directory_path()/"lorrs-localization-test";std::filesystem::remove_all(directory);catalog.write_files(directory);for(auto& [name,contents]:files){std::ifstream in(directory/name,std::ios::binary);std::string actual((std::istreambuf_iterator<char>(in)),{});CHECK(actual==contents);}std::filesystem::remove_all(directory);
+ TestDirectory temporary("lorrs-localization-test");auto directory=temporary.path();catalog.write_files(directory);for(auto& [name,contents]:files){std::ifstream in(directory/name,std::ios::binary);std::string actual((std::istreambuf_iterator<char>(in)),{});CHECK(actual==contents);}
  std::cout<<"localization PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
