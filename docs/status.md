@@ -23,6 +23,10 @@ The core remains toolkit- and engine-independent and C++20. Initial single-threa
 
 See [testing.md](testing.md) for verified compiler/test configurations and [catalogs.md](catalogs.md) for the current retention semantics and migration notes.
 
+## ALife integration example
+
+[ALife](../example/alife/README.md) is a small deterministic terminal simulator with three seeded environments, two living classes, four terrain classes, reflected editable settings, separately persisted level baselines and generation-400 checkpoints. It uses named retaining level indices and reconstructs the evolving population with shared/weak identity. Its acceptance suite compares generation 500 against resumed generation 400 + 100 through Text, Binary and Wire; it also checks baseline identity, unchanged original files, shifted catalog indices, and error paths. It is not a full game engine or a new core-library feature. Targeted GCC Debug/Release and Clang ASan/UBSan/leak acceptance passed; the GNU Make target and new formatting-scope test passed. The full suite was not rerun (see [verification history](verification-history.md)).
+
 ## Integrated application and correctness checkpoint
 
 The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy residency, native custom value composition, shared and weak identity, specialized editing and unknown-field/class preservation together. It is an integrated command-line example, not a complete real game/editor. The name publication boundaries now reject invalidated names in both domains without changing the public `Name` fields. Failed graph reconstruction attempts all captured property restorations even if a native setter throws and reports rollback failure with the original exception nested. Native side effects and arbitrary failing owning-edge restorations remain outside a guaranteed transaction.

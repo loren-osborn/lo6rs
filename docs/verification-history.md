@@ -318,3 +318,18 @@ After the PMR completion checkpoint `d3573c5`, the project adopted the full name
 ## Integrated scene and correctness checkpoint (2026-11-26)
 
 At `9cfe945`, GCC 14.2 Debug (`-O0 -g0`) with Duktape/ncurses Debian ABI options passed 323/323 CTest entries (87.46 seconds for CTest, excluding compilation); no existing baseline test name was removed. The added entries were `lo6rs_name_validation_tests`, `lo6rs_graph_rollback_tests` and `lo6rs_scene_acceptance`. Clang 17 standalone ASan/UBSan and leak detection passed those same three suites. Both correctness tests reproduced failures before their fixes. This is not a new full Release, full Clang or platform/SDK verification checkpoint.
+
+## ALife example checkpoint
+
+Added `example/alife/` as a dependency-free representative application. Targeted
+GCC 14.2 Debug and Release CMake builds passed `lo6rs_alife_acceptance` and
+`lo6rs_make_launcher`. A separate optimized Clang 17 build with ASan, UBSan and
+leak detection passed the same ALife acceptance script, including the golden
+baseline/checkpoint comparisons and independent-process continuation tests. The
+actual `make alife` target and the new singular-example formatting-hook test
+also passed. All three committed checkpoints contain both species after 400
+steps; both species remain after 500. No core implementation headers changed.
+The dependency-free inventory registers 320 tests; the entire suite was not
+built or rerun, and the full formatting-tools invocation did not finish within
+its allotted time. The canonical formatter, optional SDKs and other platforms
+were not verified in this round.

@@ -12,3 +12,6 @@
 *.tpp text eol=lf
 .clang-format text eol=lf
 tools/scripts/pre-commit text eol=lf
+# Golden ALife files are byte-compared across processes.
+example/alife/samples/**/*.level text eol=lf
+example/alife/samples/**/*.save text eol=lf

@@ -81,6 +81,21 @@ else:
         self.assertEqual(ignored.read_bytes(), b"BAD\n")
         self.assertEqual(self.script("format", "format").stdout, b"")
 
+    def test_singular_example_directory_is_covered(self):
+        example = self.root / "example/alife/main.cpp"
+        example.parent.mkdir(parents=True)
+        example.write_bytes(b"BAD\n")
+        self.script("format", "check", ok=False)
+        self.script("format", "format")
+        self.assertEqual(example.read_bytes(), b"GOOD\n")
+        self.install()
+        example.write_bytes(b"BAD\n")
+        self.git("add", str(example))
+        self.git("commit", "-qm", "bad example", ok=False)
+        example.write_bytes(b"GOOD\n")
+        self.git("add", str(example))
+        self.git("commit", "-qm", "good example")
+
     def test_reject_bad_index_even_when_worktree_is_good(self):
         self.install()
         self.file.write_bytes(b"BAD\n")

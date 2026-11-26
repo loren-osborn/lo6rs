@@ -154,7 +154,7 @@ targets and hooks.
 | `make install-hooks` | `cmake --build build --target install-hooks` | Opt in to the local Git pre-commit hook |
 | `make uninstall-hooks` | `cmake --build build --target uninstall-hooks` | Remove the installed LO6RS hook only |
 
-Working-tree targets recursively cover `include/`, `src/`, `examples/`,
+Working-tree targets recursively cover `include/`, `src/`, `examples/`, `example/`,
 `benchmarks/`, and `tests/`, including new files and negative compilation
 fixtures. Symlinks are skipped; generated files should live outside those trees.
 Non-C/C++ files are excluded. The configuration is explicit and shared, not
