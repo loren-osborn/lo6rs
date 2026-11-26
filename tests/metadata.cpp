@@ -4,6 +4,7 @@ using namespace lorrs;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 struct Sample:CObject{int health=4;const Sample* peer=nullptr;LORRS_DECLARE_CLASS(Sample,CObject);};
+LORRS_DEFINE_UNKNOWN_OBJECT(Sample, UnknownSample, "Unknown Sample")
 LORRS_BEGIN_CLASS(Sample,"Sample")
  LORRS_PROPERTY(health,"Health",integer_type<int>(0,10));
  LORRS_PROPERTY(peer,"Peer",object_pointer_type<const Sample>());

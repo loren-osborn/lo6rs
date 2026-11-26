@@ -58,6 +58,7 @@ struct Actor : lorrs::CObject {
 };
 struct Hero : Actor { bool enabled=true; LORRS_DECLARE_CLASS(Hero,Actor); };
 }
+LORRS_DEFINE_UNKNOWN_OBJECT(demo::Actor, UnknownActor, "Unknown Actor")
 LORRS_BEGIN_CLASS(demo::Actor,"Actor")
     LORRS_PROPERTY(name,"Name",lorrs::string_type());
     LORRS_PROPERTY(health,"Current Health",lorrs::integer_type<int>(0,100));

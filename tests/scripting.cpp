@@ -7,6 +7,7 @@ using namespace lorrs; using namespace lorrs::scripting;
 struct Actor:CObject { int health=75; Actor* target=nullptr; std::string name="Guard"; int damage(int n){return health-=n;} void target_actor(Actor* a){target=a;} Actor* get_target()const{return target;} const Actor* const_target()const{return target;} int see(const Actor& a)const{return a.health;} Actor& self(){return *this;} LORRS_DECLARE_CLASS(Actor,CObject);};
 struct Hero:Actor {LORRS_DECLARE_CLASS(Hero,Actor);};
 struct Other:CObject {LORRS_DECLARE_CLASS(Other,CObject);};
+LORRS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
 LORRS_BEGIN_CLASS(Actor,"Actor")
  LORRS_PROPERTY(health,"Health",integer_type<int>(0,100));
  LORRS_PROPERTY(name,"Name",string_type());

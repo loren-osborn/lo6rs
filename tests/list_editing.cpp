@@ -8,6 +8,7 @@ CList<int,Tag>& catalog(){static CList<int,Tag> list({"catalog","Catalog"},integ
 struct Actor:CObject{Index item;Actor* peer=nullptr;const Actor* readonly=nullptr;int health=3;LORRS_DECLARE_CLASS(Actor,CObject);};
 struct Derived:Actor{LORRS_DECLARE_CLASS(Derived,Actor);};
 struct Other:CObject{LORRS_DECLARE_CLASS(Other,CObject);};
+LORRS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
 LORRS_BEGIN_CLASS(Actor,"Actor")
  LORRS_PROPERTY(item,"Item",list_item_type(&catalog));
  LORRS_PROPERTY(peer,"Peer",object_pointer_type<Actor>());

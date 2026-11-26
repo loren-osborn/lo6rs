@@ -8,6 +8,7 @@ namespace lorrs::serialization {template<class F> struct Codec<Fragile,F>{static
 struct FragileNode:CObject {Fragile data;LORRS_DECLARE_CLASS(FragileNode,CObject);};
 LORRS_BEGIN_CLASS(FragileNode,"Fragile Node") LORRS_PROPERTY(data,"Data",value_type<Fragile>()); LORRS_END_CLASS()
 struct Node:CObject {int health=75;Node* other=nullptr; std::array<int,2> scores{1,2}; int increment(int x){return health+=x;} LORRS_DECLARE_CLASS(Node,CObject);};
+LORRS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
 LORRS_BEGIN_CLASS(Node,"Node")
  LORRS_PROPERTY(health,"Health",integer_type<int>(0,100));
  LORRS_PROPERTY(other,"Other",object_pointer_type<Node>());

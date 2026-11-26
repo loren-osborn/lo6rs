@@ -5,6 +5,7 @@ using namespace lorrs;using namespace lorrs::serialization;
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 struct Node:CObject{int value=0;std::vector<std::shared_ptr<Node>> children;std::weak_ptr<Node> parent;LORRS_DECLARE_CLASS(Node,CObject);};
 struct Derived:Node{LORRS_DECLARE_CLASS(Derived,Node);};
+LORRS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
 LORRS_BEGIN_CLASS(Node,"Node")
  LORRS_PROPERTY(value,"Value",integer_type<int>());
  LORRS_PROPERTY(children,"Children",sequence_type<std::shared_ptr<Node>>(shared_object_type<Node>()));

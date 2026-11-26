@@ -44,6 +44,7 @@ struct GenericValue {
 struct GenericProperty {std::string key;GenericValue value;bool operator==(const GenericProperty&)const=default;};
 struct GenericData {
     std::string format;
+    std::optional<std::string> unknown_class_name;
     std::vector<GenericProperty> properties;
     std::vector<std::string> schema,order;
 };
@@ -57,6 +58,10 @@ struct Context {
     std::unordered_map<std::string,const CObject*> const_objects;
     std::function<std::string(const CObject&)> discover_object;
     std::function<bool(const CClassInfo&)> allow_graph_class;
+    std::function<bool(std::string_view,const CClassInfo&)> allow_unknown_graph_class;
+    const CClassInfo* unknown_root_base=nullptr;
+    std::function<const CClassInfo*(std::string_view)> unknown_base_for;
+    std::function<CObject*(std::string_view,const CClassInfo&)> resolve_object;
     std::size_t max_graph_bytes = 64u << 20;
     UnknownFieldPolicy unknown_fields=UnknownFieldPolicy::reject;
     UnknownFieldPolicy unknown_fallback=UnknownFieldPolicy::reject;

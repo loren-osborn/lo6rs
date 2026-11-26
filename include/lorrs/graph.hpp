@@ -39,18 +39,21 @@ public:
     LimitedInput(std::streambuf* source,std::size_t remaining):source_(source),remaining_(remaining){}
 };
 inline std::string graph_id(std::size_t i){return std::to_string(i+1);}
-inline void graph_context(const Context& c){if(!c.objects.empty()||!c.const_objects.empty()||!c.object_ids.empty()||c.discover_object)throw Error("graph requires an independent identity context");}
+inline void graph_context(const Context& c){if(!c.objects.empty()||!c.const_objects.empty()||!c.object_ids.empty()||c.discover_object||c.resolve_object)throw Error("graph requires an independent identity context");}
 inline const Name& graph_class_name(const CClassInfo& cls,const Context& c){if(auto i=c.profiles.find(&cls);i!=c.profiles.end()){auto& p=cls.profile(i->second);if(p.serialized_class_name)return *p.serialized_class_name;}return cls.name();}
 inline const CClassInfo* graph_class(std::string_view name,const Format& f,const Context& c){const CClassInfo* result=nullptr;for(auto p:class_registry()){auto& n=graph_class_name(*p,c);if((f.human_readable?n.human:n.programmatic)==name){if(result)throw Error("ambiguous serialized class name");result=p;}}return result;}
 struct GraphRecord {std::string cls,body;};
 }
-inline void write_graph(std::ostream& s,const CObject& root,const Format& f,const Context& options={}){
+inline void write_graph_impl(std::ostream& s,const CObject& root,const Format& f,const Context& options,const ObjectGraph* original){
     detail::check_format(f);detail::graph_context(options);
     Context c=options;std::vector<const CObject*> nodes;std::unordered_map<const CObject*,std::string> ids;
     c.discover_object=[&](const CObject& o){if(auto it=ids.find(&o);it!=ids.end())return it->second;if(nodes.size()>=c.max_collection)throw Error("graph node limit exceeded");auto id=detail::graph_id(nodes.size());nodes.push_back(&o);ids.emplace(&o,id);return id;};
+    if(original){for(std::size_t i=0;i<original->size();++i)c.discover_object(original->at(i));}
     c.discover_object(root);std::vector<detail::GraphRecord> records;auto remaining=c.max_graph_bytes;
     for(std::size_t i=0;i<nodes.size();++i){auto* node=nodes[i];auto& cls=node->class_info();if(!cls.constructible()||(c.allow_graph_class&&!c.allow_graph_class(cls)))throw Error("nonconstructible or rejected graph class");
-        auto& names=detail::graph_class_name(cls,c);auto name=f.human_readable?names.human:names.programmatic;if(detail::graph_class(name,f,c)!=&cls)throw Error("ambiguous or unregistered graph class");
+        auto& names=detail::graph_class_name(cls,c);auto name=f.human_readable?names.human:names.programmatic;
+        if(auto data=node->generic_data();data&&(!data->properties.empty()||data->unknown_class_name)){if(!original)throw Error("opaque graph fields require the original ObjectGraph identity order");if(data->unknown_class_name){if(data->format!=f.id)throw Error("unknown object requires original format");name=*data->unknown_class_name;if(c.allow_graph_class&&(!c.allow_unknown_graph_class||!c.allow_unknown_graph_class(name,cls)))throw Error("rejected unknown class");}}
+        else if(detail::graph_class(name,f,c)!=&cls)throw Error("ambiguous or unregistered graph class");
         if(name.size()>remaining||name.size()>c.max_string)throw Error("graph class name limit exceeded");
         remaining-=name.size();
         std::stringbuf buffer;detail::LimitedOutput bounded(&buffer,remaining);std::ostream payload(&bounded);write_object(payload,*node,f,c);records.push_back({std::move(name),buffer.str()});
@@ -63,22 +66,36 @@ inline void write_graph(std::ostream& s,const CObject& root,const Format& f,cons
     for(auto& record:records){detail::literal(out,record.body);f.sequence_item_write(out);}f.sequence_end_write(out);f.field_end_write(out);f.end_write(out);
     if(!out)throw Error("graph write failed or byte budget exceeded");
 }
+inline void write_graph(std::ostream& s,const CObject& root,const Format& f,const Context& options={}){write_graph_impl(s,root,f,options,nullptr);}
+inline void write_graph(std::ostream& s,const ObjectGraph& graph,const Format& f,const Context& options={}){write_graph_impl(s,graph.root(),f,options,&graph);}
 inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& options={}){
     detail::check_format(f);detail::graph_context(options);Context c=options;if(!s)throw Error("graph input stream is invalid");
     detail::LimitedInput bounded(s.rdbuf(),c.max_graph_bytes);std::istream in(&bounded);
     f.begin_read(in);f.field_read(in,"Classes");auto n=f.sequence_begin_read(in);if(!n||n>c.max_collection)throw Error("invalid graph node count");
-    ObjectGraph result;
-    for(std::size_t i=0;i<n;++i){auto name=detail::graph_string(in,f,c);auto cls=detail::graph_class(name,f,c);if(!cls||!cls->constructible()||(c.allow_graph_class&&!c.allow_graph_class(*cls)))throw Error("unknown, nonconstructible or rejected graph class: "+name);
-        std::shared_ptr<CObject> obj=cls->create();c.bind(detail::graph_id(i),*obj);result.nodes_.push_back(std::move(obj));f.sequence_item_read(in);
-    }
+    ObjectGraph result;result.nodes_.resize(n);std::vector<std::string> names(n);bool opaque=false;
+    struct Snapshot{CObject* object;const CProperty* property;std::any value;};std::vector<Snapshot> initial;
+    auto install=[&](std::size_t i,std::shared_ptr<CObject> obj){result.nodes_[i]=std::move(obj);for(auto p:result.nodes_[i]->class_info().properties())initial.push_back({result.nodes_[i].get(),p,p->type().copy_value(p->address(*result.nodes_[i]))});c.bind(detail::graph_id(i),*result.nodes_[i]);};
+    for(std::size_t i=0;i<n;++i){names[i]=detail::graph_string(in,f,c);auto cls=detail::graph_class(names[i],f,c);if(cls){if(!cls->constructible()||(c.allow_graph_class&&!c.allow_graph_class(*cls)))throw Error("nonconstructible or rejected graph class: "+names[i]);install(i,cls->create());}
+        else {if(c.unknown_classes!=UnknownClassPolicy::preserve||!f.read_generic)throw Error("unknown graph class: "+names[i]);opaque=true;}f.sequence_item_read(in);}
     f.sequence_end_read(in);f.field_end_read(in);f.field_read(in,"Objects");if(f.sequence_begin_read(in)!=n)throw Error("graph body count mismatch");
-    // Preserve construction-time state for graph-wide rollback, including
-    // breaking any newly introduced shared ownership cycles on parse failure.
-    struct Snapshot{CObject* object;const CProperty* property;std::any value;};
-    std::vector<Snapshot> initial;
-    for(auto& node:result.nodes_)for(auto p:node->class_info().properties())initial.push_back({node.get(),p,p->type().copy_value(p->address(*node))});
+    auto placeholder=[&](std::size_t i,const CClassInfo& expected)->CObject*{
+        if(result.nodes_[i]){if(!result.nodes_[i]->class_info().is_a(expected))throw Error("incompatible unknown object reference");return result.nodes_[i].get();}
+        auto base=c.unknown_base_for?c.unknown_base_for(names[i]):nullptr;if(!base)base=&expected;if(!base->is_a(expected))throw Error("incompatible unknown base hint");
+        if((c.allow_graph_class&&!c.allow_unknown_graph_class)||(c.allow_unknown_graph_class&&!c.allow_unknown_graph_class(names[i],*base)))throw Error("rejected unknown graph class: "+names[i]);
+        std::shared_ptr<CObject> obj=::lorrs::detail::make_unknown(*base);if(!obj->class_info().is_a(expected)||(c.allow_graph_class&&!c.allow_graph_class(obj->class_info())))throw Error("rejected unknown placeholder");
+        auto data=std::make_unique<GenericData>();data->format=f.id;data->unknown_class_name=names[i];obj->replace_generic_data(std::move(data));install(i,std::move(obj));return result.nodes_[i].get();
+    };
+    if(opaque)c.resolve_object=[&](std::string_view id,const CClassInfo& expected){std::size_t number{};auto parsed=std::from_chars(id.data(),id.data()+id.size(),number);if(parsed.ec!=std::errc{}||parsed.ptr!=id.data()+id.size()||!number||number>n||detail::graph_id(number-1)!=id)throw Error("invalid graph identity");return placeholder(number-1,expected);};
     try{
-        for(std::size_t i=0;i<n;++i){read_object(in,result.at(i),f,c);f.sequence_item_read(in);}
+        if(!opaque){for(std::size_t i=0;i<n;++i){read_object(in,result.at(i),f,c);f.sequence_item_read(in);}}
+        else {
+            std::vector<std::string> bodies;auto body_context=c;body_context.max_string=c.max_graph_bytes;for(std::size_t i=0;i<n;++i){bodies.push_back(f.read_generic(in,body_context).render());f.sequence_item_read(in);}
+            if(!result.nodes_[0])placeholder(0,c.unknown_root_base?*c.unknown_root_base:CObject::static_class_info());
+            std::vector<bool> done(n);auto parse=[&](std::size_t i){std::istringstream body(bodies[i]);read_object(body,result.at(i),f,c);body>>std::ws;if(body.peek()!=EOF)throw Error("trailing graph object data");done[i]=true;};
+            for(std::size_t i=0;i<n;++i)if(result.nodes_[i]&&!result.nodes_[i]->generic_data())parse(i);
+            for(;;){bool progress=false;for(std::size_t i=0;i<n;++i)if(!done[i]&&result.nodes_[i]){parse(i);progress=true;}if(!progress)break;}
+            for(std::size_t i=0;i<n;++i)if(!done[i]){if(!result.nodes_[i])placeholder(i,CObject::static_class_info());parse(i);}
+        }
         f.sequence_end_read(in);f.field_end_read(in);f.end_read(in);if(in.bad()||in.fail())throw Error("graph read failed or byte budget exceeded");
     }catch(...){for(auto i=initial.rbegin();i!=initial.rend();++i)i->property->restore(*i->object,i->value);throw;}
     return result;

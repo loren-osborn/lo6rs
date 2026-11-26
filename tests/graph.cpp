@@ -7,6 +7,7 @@ using namespace lorrs::serialization;
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 struct Node:CObject { int n=0; Node* next=nullptr; std::vector<Node*> edges; LORRS_DECLARE_CLASS(Node,CObject); };
 struct Special:Node { std::string label="special"; LORRS_DECLARE_CLASS(Special,Node); };
+LORRS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
 LORRS_BEGIN_CLASS(Node,"Graph Node")
  LORRS_PROPERTY(n,"Number",integer_type<int>(0,100));
  LORRS_PROPERTY(next,"Next",object_pointer_type<Node>());

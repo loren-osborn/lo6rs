@@ -20,6 +20,8 @@ struct Actor : CObject {
 };
 struct Weapon : CObject { Actor* owner=nullptr; LORRS_DECLARE_CLASS(Weapon,CObject); };
 struct Sword : Weapon { LORRS_DECLARE_CLASS(Sword,Weapon); };
+LORRS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
+LORRS_DEFINE_UNKNOWN_OBJECT(Weapon, UnknownWeapon, "Unknown Weapon")
 LORRS_BEGIN_CLASS(Actor,"Actor")
     LORRS_PROPERTY(weapon,"Weapon", object_pointer_type<Weapon>());
     LORRS_PROPERTY(point,"Location", value_type<Point>());
@@ -33,7 +35,7 @@ LORRS_END_CLASS()
 LORRS_BEGIN_CLASS(Sword,"Sword")
 LORRS_END_CLASS()
 int main(){try {
-    CHECK(class_registry().size()==4);
+    CHECK(class_registry().size()==6);
     Actor a; Sword w; a.weapon=&w; w.owner=&a;
     auto& p=a.class_info().property("weapon"); CHECK(p.type().kind()==TypeKind::pointer); CHECK(p.type().class_accessor()==&Weapon::static_class_info);
     CHECK(p.type().referenced_class()->is_a(Weapon::static_class_info()));

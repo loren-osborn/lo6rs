@@ -199,6 +199,7 @@ struct Codec<T*,F> {
         auto id=Codec<std::string,F>::read(s,c); if(id.empty()) return nullptr;
         auto i=c.objects.find(id); if(i==c.objects.end()) {
             if constexpr(std::is_const_v<T>){if(auto j=c.const_objects.find(id);j!=c.const_objects.end()){auto p=dynamic_cast<T*>(j->second);if(!p)throw Error("incompatible object reference");return p;}}
+            if(c.resolve_object){auto p=dynamic_cast<T*>(c.resolve_object(id,std::remove_const_t<T>::static_class_info()));if(!p)throw Error("incompatible object reference");return p;}
             throw Error("unresolved or read-only object reference: "+id);
         }
         auto p=dynamic_cast<T*>(i->second); if(!p) throw Error("incompatible object reference"); return p;
@@ -514,6 +515,18 @@ struct CSerializedField {
     }
 };
 struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; std::optional<Name> serialized_class_name; };
+namespace detail {
+using UnknownMaker=std::unique_ptr<CObject>(*)();
+template<class Base> struct UnknownFactory {static std::unique_ptr<CObject> make();};
+inline auto& unknown_factories(){static std::vector<std::pair<ClassAccessor,UnknownMaker>> v;return v;}
+template<class T> struct UnknownContract {static void require(){}};
+template<class T> struct UnknownContract<T*> {static void require(){using B=std::remove_cv_t<T>;if constexpr(std::derived_from<B,CObject> && !std::is_final_v<B>){auto accessor=&B::static_class_info;auto& v=unknown_factories();if(std::none_of(v.begin(),v.end(),[&](auto& x){return x.first==accessor;}))v.emplace_back(accessor,&UnknownFactory<B>::make);}}};
+template<class T> struct UnknownContract<std::shared_ptr<T>>:UnknownContract<T*>{};
+template<class T> struct UnknownContract<std::weak_ptr<T>>:UnknownContract<T*>{};
+template<class T,class A> struct UnknownContract<std::vector<T,A>>:UnknownContract<T>{};
+template<class T,std::size_t N> struct UnknownContract<std::array<T,N>>:UnknownContract<T>{};
+template<class T> struct UnknownContract<std::optional<T>>:UnknownContract<T>{};
+}
 class CClassInfo {
     Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_; std::vector<CMethod> methods_; std::function<std::unique_ptr<CObject>()> factory_;
 public:
@@ -557,12 +570,14 @@ public:
         static_assert(serialization::FullySerializable<T>, "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>, "serializable property must support copy snapshots and assignment");
         for(auto p:properties()) if(p->name().programmatic==n.programmatic || p->name().human==n.human) throw std::invalid_argument("duplicate property name");
+        detail::UnknownContract<T>::require();
         properties_.emplace_back(std::move(n),member,std::move(type));
     }
     template<class C,class T,class Setter> void add_managed_property(Name n,T C::* member,TypedType<T> type,Setter setter){
         static_assert(serialization::FullySerializable<T>,"serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter,C&,const T&>,"managed property requires copy snapshots and a typed setter");
         for(auto p:properties())if(p->name().programmatic==n.programmatic||p->name().human==n.human)throw std::invalid_argument("duplicate property name");
+        detail::UnknownContract<T>::require();
         properties_.emplace_back(std::move(n),member,std::move(type),std::move(setter));
     }
 };
@@ -604,3 +619,24 @@ public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
 // Explicit archive anchor when a class's translation unit would otherwise be
 // discarded by a static-library linker. Place once at namespace scope.
 #define LORRS_LINK_CLASS(CLASS) namespace { [[maybe_unused]] const auto* const LORRS_DETAIL_JOIN(lorrs_anchor_,__LINE__)=&CLASS::static_class_info(); }
+
+// One out-of-line factory definition per polymorphic deserialization target.
+#define LORRS_REGISTER_UNKNOWN(BASE,PLACEHOLDER) \
+    template<> std::unique_ptr<::lorrs::CObject> lorrs::detail::UnknownFactory<BASE>::make(){ \
+        static_assert(std::derived_from<PLACEHOLDER,BASE> && !std::same_as<PLACEHOLDER,BASE> && std::default_initializable<PLACEHOLDER> && !std::is_abstract_v<PLACEHOLDER>,"unknown placeholder must be a concrete compatible subclass"); \
+        return std::make_unique<PLACEHOLDER>(); }
+#define LORRS_DEFINE_UNKNOWN_OBJECT(BASE,PLACEHOLDER,HUMAN) \
+    struct PLACEHOLDER:BASE {LORRS_DECLARE_CLASS(PLACEHOLDER,BASE);}; \
+    LORRS_BEGIN_CLASS(PLACEHOLDER,HUMAN) LORRS_END_CLASS() \
+    LORRS_REGISTER_UNKNOWN(BASE,PLACEHOLDER)
+namespace lorrs {
+class CUnknownObject final:public CObject {
+public:
+    static const CClassInfo& static_class_info(){static const auto info=[] {auto p=std::make_unique<CClassInfo>(Name{"lorrs::CUnknownObject","Unknown Object"},&CObject::static_class_info());p->set_factory<CUnknownObject>();detail::register_class(*p);return p;}();return *info;}
+    const CClassInfo& class_info()const override{return static_class_info();}
+};
+namespace detail {
+template<> inline std::unique_ptr<CObject> UnknownFactory<CObject>::make(){return std::make_unique<CUnknownObject>();}
+inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base){if(&base==&CObject::static_class_info())return UnknownFactory<CObject>::make();for(auto [accessor,factory]:unknown_factories())if(&accessor()==&base)return factory();throw serialization::Error("no compatible unknown-object factory: "+base.name().programmatic);}
+}
+}

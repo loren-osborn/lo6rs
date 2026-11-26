@@ -15,6 +15,7 @@ struct WeightedNode : Node {
     LORRS_DECLARE_CLASS(WeightedNode,Node);
 };
 }
+LORRS_DEFINE_UNKNOWN_OBJECT(demo::Node, UnknownNode, "Unknown Node")
 LORRS_BEGIN_CLASS(demo::Node,"Graph Node")
     LORRS_PROPERTY(label,"Label",string_type());
     LORRS_PROPERTY(neighbours,"Neighbours",sequence_type<demo::Node*>(object_pointer_type<demo::Node>()));

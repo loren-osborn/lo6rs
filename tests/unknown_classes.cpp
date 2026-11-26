@@ -1,0 +1,24 @@
+#include <lorrs/lorrs.hpp>
+#include <iostream>
+using namespace lorrs;using namespace lorrs::serialization;
+#define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
+#define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
+struct Behavior:CObject {int rank=1;virtual int score() const=0;LORRS_DECLARE_CLASS(Behavior,CObject);};
+struct UnknownBehavior:Behavior {int score()const override{return -1;}LORRS_DECLARE_CLASS(UnknownBehavior,Behavior);};
+struct KnownBehavior:Behavior {std::string label="future";int score()const override{return rank;}LORRS_DECLARE_CLASS(KnownBehavior,Behavior);};
+struct World:CObject {std::vector<std::shared_ptr<Behavior>> behaviors;std::shared_ptr<Behavior> alias;LORRS_DECLARE_CLASS(World,CObject);};
+LORRS_REGISTER_UNKNOWN(Behavior,UnknownBehavior)
+LORRS_BEGIN_CLASS(Behavior,"Behavior") LORRS_PROPERTY(rank,"Rank",integer_type<int>());LORRS_END_CLASS()
+LORRS_BEGIN_CLASS(UnknownBehavior,"Unknown Behavior") LORRS_END_CLASS()
+LORRS_BEGIN_CLASS(KnownBehavior,"Known Behavior") LORRS_PROPERTY(label,"Label",string_type());LORRS_END_CLASS()
+LORRS_BEGIN_CLASS(World,"World") LORRS_PROPERTY(behaviors,"Behaviors",sequence_type<std::shared_ptr<Behavior>>(shared_object_type<Behavior>()));LORRS_PROPERTY(alias,"Alias",shared_object_type<Behavior>());LORRS_END_CLASS()
+int main(){try{
+ World w;auto b=std::make_shared<KnownBehavior>();b->rank=7;w.behaviors={b,b};w.alias=b;
+ std::stringstream s;write_graph(s,w,format<Text>());auto text=s.str();auto i=text.find("Known Behavior");CHECK(i!=std::string::npos);text.replace(i,14,"Future Behavior");
+ Context strict;std::istringstream bad(text);THROWS(read_graph(bad,format<Text>(),strict));
+ Context preserve;preserve.unknown_classes=UnknownClassPolicy::preserve;std::istringstream input(text);auto graph=read_graph(input,format<Text>(),preserve);auto& world=dynamic_cast<World&>(graph.root());auto p=std::dynamic_pointer_cast<UnknownBehavior>(world.alias);CHECK(p&&p->rank==7&&p->score()==-1);CHECK(world.behaviors[0]==p&&world.behaviors[1]==p);CHECK(p->generic_properties().size()==1&&p->generic_properties()[0].key=="Label");CHECK(p->generic_data()->unknown_class_name=="Future Behavior");
+ std::stringstream round;write_graph(round,graph,format<Text>(),preserve);CHECK(round.str()==text);std::stringstream binary;THROWS(write_graph(binary,graph,format<Binary>(),preserve));THROWS(write_graph(binary,graph.root(),format<Text>(),preserve));
+ Context denied=preserve;denied.allow_graph_class=[](auto&){return true;};std::istringstream untrusted(text);THROWS(read_graph(untrusted,format<Text>(),denied));
+ std::stringstream root;write_graph(root,*b,format<Text>());auto roottext=root.str();roottext.replace(roottext.find("Known Behavior"),14,"Future Behavior");std::istringstream ri(roottext);preserve.unknown_root_base=&Behavior::static_class_info();auto rg=read_graph(ri,format<Text>(),preserve);CHECK(dynamic_cast<UnknownBehavior*>(&rg.root()));std::stringstream rr;write_graph(rr,rg,format<Text>(),preserve);CHECK(rr.str()==roottext);
+ std::cout<<"unknown class preservation PASS\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
