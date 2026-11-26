@@ -130,3 +130,9 @@ another edit, clear history, or invoke a history operation during assignment or
 replay; such operations are rejected. Use an explicit transaction at the editor
 callback level to group independent edits. The regression test also exercises
 an undo or redo that fails after one change has already been replayed.
+
+## Explicit generic property membership
+
+In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `Session::add_generic_text(key, value)` and `Session::erase_generic(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object starts in the readable Text format, while preserved objects keep their existing opaque format. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
+
+Membership operations retain a copy of the generic-data structure in undo history, so ordering, schema, unknown-class identity and header spellings are restored. They participate in existing grouped transactions alongside ordinary property edits. As with other editor history, application-native changes outside the session are not independent transactional operations. Adding/removing opaque fields is explicit and never guesses, rewrites or follows embedded references. A graph with opaque identity tokens must continue using the original graph context. See `tests/unknown.cpp` and `tests/unknown_classes.cpp`.

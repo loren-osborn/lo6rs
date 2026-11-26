@@ -1,7 +1,14 @@
 #pragma once
 #include <lorrs/catalogs.hpp>
+#include <algorithm>
 #include <filesystem>
+#include <functional>
+#include <memory>
+#include <optional>
 #include <set>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace lorrs::resources {
 // Optional discovery policy, not a dependency of the core catalog API.

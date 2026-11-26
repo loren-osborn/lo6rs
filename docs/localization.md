@@ -29,3 +29,17 @@ extraction_catalog().write_files("translations/source");
 Nested scopes restore the enclosing origin. Pack reads suppress collection, so reading translations does not itself introduce new application keys. Identical keys within an origin are deduplicated; ordering is deterministic. The extraction catalog generates `executable.l10n`, one numbered `resource-N.l10n` for each origin, and `manifest.l10n` mapping those files to original resource paths. Numbered filenames avoid path traversal and filesystem-length problems; the manifest is authoritative. Use a dedicated output directory or clean stale generated files as needed. File writing reports errors but is not an atomic directory replacement. The extraction operation does not automatically load resource catalogs: an application can perform an explicit extraction pass to load all relevant resource files with their origin scopes. In non-extraction builds ordinary localized-string construction does not update the global source catalog. The editor UI itself need not be translated.
 
 See `tests/localization.cpp` and the compiled `examples/catalog.cpp`. No gettext dependency is required, and neither the pack grammar nor extraction filenames are a commitment to a historical Velocity file format.
+
+### File-backed resource extraction
+
+`discover_directory` from `<lorrs/filesystem_catalog.hpp>` supplies an absolute file path to the application's deferred decoder. For a localized resource loader, establish `ResourceOrigin` using an application-wide stable file identifier before constructing or deserializing its values. For example, capture the application's asset root and scope the relative path:
+
+```cpp
+[asset_root](const std::filesystem::path& path) {
+    lorrs::localization::ResourceOrigin origin(
+        path.lexically_relative(asset_root).generic_string());
+    return decode_resource(path);
+}
+```
+
+Use a common root or another unambiguous file identifier when multiple catalogs contain similarly named files. Discovery itself does not collect or load strings; an explicit editor extraction pass can preload the desired catalogs or files. `tests/filesystem_catalog.cpp` exercises this using a real file and verifies provenance and unchanged reference counts. The library does not choose which archives or resources to scan, and does not change language selection or serialization.

@@ -68,7 +68,7 @@ lorrs::serialization::read_object(stream, b,
 
 See the complete built/tested [`examples/demo.cpp`](examples/demo.cpp) for custom value types, inherited properties, historical names, model catalogs, cooperative object references, all three stream formats, resource eviction and optional JavaScript/GUI use. The built/tested [`examples/graph.cpp`](examples/graph.cpp) demonstrates automatic graph reconstruction, reference identity, graph navigation and read-only metadata inspection. The test files are also executable examples. This is a substantial development baseline, not a claim of historical Velocity file compatibility or a finished production library.
 
-The current resource API is demonstrated by [`examples/catalog.cpp`](examples/catalog.cpp): startup discovery, managed resource indices, shared object collections, demand loading, dependency-ordered explicit purge, and localized display strings. The earlier `ResourceManager` examples remain for compatibility and do not implement the newer retention semantics.
+The current resource API is demonstrated by [`examples/catalog.cpp`](examples/catalog.cpp): startup discovery, managed resource indices, shared object collections, demand loading, dependency-ordered explicit purge, and localized display strings. Optional `<lorrs/filesystem_catalog.hpp>` provides deterministic directory discovery with application-supplied naming and lazy decoders; see [catalogs.md](docs/catalogs.md). The earlier `ResourceManager` examples remain for compatibility and do not implement the newer retention semantics.
 
 ## Documentation
 

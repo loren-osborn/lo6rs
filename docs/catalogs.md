@@ -16,7 +16,7 @@ struct ModelsTag { using dependencies = Dependencies<ImagesTag>; };
 using Models = DynamicResourceList<Model, ModelsTag>;
 ```
 
-`Image` and `Model` are application types. Discover entries with `append(Name, loader)`; the loader returns `std::unique_ptr<Payload>`. `seal()` fixes a static catalog's membership. Dynamic catalogs continue to accept append and `erase(index)`, provided the target is unreferenced, not loading and not permanently resident. There is no implicit filesystem policy: the application controls discovery and loader paths. Duplicate programmatic or human names fail. Both name lookup tables use hash maps; `find_id(name, human)` does not load anything. Stable indices are allocated in insertion order; deletion leaves the reserved refcount tombstone and does not recycle the index. `extent()` includes tombstones, `size()` does not. `ids()` and range iteration over a catalog visit live **indices** in the catalog's ordering policy, not payloads or physical storage order. The default policy compares human names lexically as unsigned bytes. A custom strict weak ordering functor is a template parameter. Ties use assigned index. Both names are immutable for the lifetime of an entry. A rename is creation of a different named resource with a fresh index, explicit migration of any referring values, and optional deletion of the old resource once unreferenced. No index manifest is required across runs; persisted references resolve names using the current catalog, even when discovery order changes. Reusing a deleted name currently creates a fresh slot (the policy for allowing that long-term is still open).
+`Image` and `Model` are application types. Discover entries with `append(Name, loader)`; the loader returns `std::unique_ptr<Payload>`. `seal()` fixes a static catalog's membership. Dynamic catalogs continue to accept append and `erase(index)`, provided the target is unreferenced, not loading and not permanently resident. There is no implicit filesystem policy: the application controls discovery and loader paths. An optional directory discovery helper is described below. Duplicate programmatic or human names fail. Both name lookup tables use hash maps; `find_id(name, human)` does not load anything. Stable indices are allocated in insertion order; deletion leaves the reserved refcount tombstone and does not recycle the index. `extent()` includes tombstones, `size()` does not. `ids()` and range iteration over a catalog visit live **indices** in the catalog's ordering policy, not payloads or physical storage order. The default policy compares human names lexically as unsigned bytes. A custom strict weak ordering functor is a template parameter. Ties use assigned index. Both names are immutable for the lifetime of an entry. A rename is creation of a different named resource with a fresh index, explicit migration of any referring values, and optional deletion of the old resource once unreferenced. No index manifest is required across runs; persisted references resolve names using the current catalog, even when discovery order changes. Reusing a deleted name currently creates a fresh slot (the policy for allowing that long-term is still open).
 
 ## Retention is independent of loading
 
@@ -106,3 +106,27 @@ Measured locally on Linux with GCC 14.2, `-std=c++20 -O3 -DNDEBUG`, comparing th
 | 10,000 | 10,000 | 10 | 1171.03 | 1509.84 |
 
 These are single-environment illustrative measurements, not general performance guarantees. The dense case is slower; the sparse representation avoids work proportional to historical catalog size at the cost of hashing resident edges. The independent `tests/catalog_mutations.cpp` reachability oracle additionally checks 2,500 randomized operations with changes to dependencies while resident, append/delete, retain/release and purge.
+
+## File discovery and dependency audits
+
+Include `<lorrs/filesystem_catalog.hpp>` to discover actual directory entries without coupling the catalog to a filesystem-specific policy. The application maps a relative path to a `Name` or `std::nullopt` (skip), and provides the decoder that will run later:
+
+```cpp
+using namespace lorrs::resources;
+auto indices = discover_directory(images(), asset_directory,
+    [](const std::filesystem::path& relative) -> std::optional<lorrs::Name> {
+        if (relative.extension() != ".png") return std::nullopt;
+        auto name = relative.generic_string();
+        return lorrs::Name{name, name};
+    },
+    [](const std::filesystem::path& full_path) {
+        return decode_image(full_path); // unique_ptr<Image>, supplied by application
+    }, true); // recursive, optional (default false)
+images().seal();
+```
+
+The helper enumerates regular files without following directory or file symlinks and sorts relative paths by UTF-8 code-unit order before calling the name mapper. It preflights programmatic and human names against each other and existing entries before registration. Mapper errors, duplicate names and directory enumeration errors do not append any entries. The lazy decoder receives an absolute path and may hold move-only state (shared by the registered loader closures). No resource payload is loaded by discovery. The filesystem may change after enumeration; a later missing or unreadable file is an ordinary loader failure, not a change of catalog identity. Registration can still be partial if `append` itself fails for a later entry, for example through allocation failure or a throwing application comparator. This is not a transactional asset database; archive and virtual filesystem discovery can keep using explicit `append`.
+
+All reflected `CObject` payloads are checked for owned retaining resource references before the new payload is published, even if it was constructed outside the loader and moved in. The audit follows the same reflected containment structure as the default edge visitor, including inline objects, arrays, vectors and optionals. It never dereferences resource payloads, or follows arbitrary shared/raw pointers. `catalog.validate_dependencies(index)` performs the same audit on a resident reflected payload after native edits, or does nothing for a valid unloaded entry. It does not load a payload. An undeclared dependency rejects publication or audit; it does not evict completed prerequisites. Use explicit `OwnerTag` arguments for compile-time enforcement. An unreflected member, manually managed count, or later native mutation can still evade automatic enforcement; automatic detection of all such writes would require explicit owner tracking or restricting native C++ access, contrary to the current thin-index/native-member design. In particular, a decrement-only collector cannot assume that every transfer of ownership of an existing index generates a count change.
+
+See `tests/filesystem_catalog.cpp` and `tests/reflected_catalog.cpp` for directory filtering, deterministic order, no-loading behavior, duplicate/invalid-name errors, delayed decode failure, localization provenance, moved payloads, and a non-loading post-edit audit.

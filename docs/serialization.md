@@ -106,3 +106,7 @@ For manually manufactured generic data without an inferred base, the writer
 uses the placeholder's parent, or its class if it has no parent.
 Regression coverage is in `tests/serialization_limits.cpp` and
 `tests/unknown_classes.cpp`.
+
+### Graph construction preflight
+
+The reader verifies the entire known-class table (existence, constructibility and application allowlist), identity table and body-count header before calling any native class factory. This prevents earlier approved classes from being constructed merely because a later known class is forbidden, or because the body count is already invalid. Unknown-class placeholders are still authorized after structural inference. This is not a sandbox: arbitrary user constructors and codecs remain trusted code, and malformed object bodies can still be discovered after native factories have run. The existing byte, collection, and depth budgets continue to apply. `tests/graph.cpp` checks constructor side effects on rejected class tables and body counts.
