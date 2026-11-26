@@ -49,7 +49,12 @@ class Session {
     struct Change { ObjectView object; const CProperty* property; std::any before,after; std::string generic_key{}; };
     using Batch=std::vector<Change>;
     std::vector<Batch> undo_,redo_;
-    Batch pending_;bool grouping_=false;
+    Batch pending_;bool grouping_=false,applying_=false;
+    struct MutationScope {
+        bool& flag;
+        explicit MutationScope(bool& active):flag(active){if(flag)throw std::logic_error("reentrant editor mutation");flag=true;}
+        ~MutationScope(){flag=false;}
+    };
     Backend* backend_{};EditorRegistry* editors_{};std::any application_context_;
     serialization::Context context() const { serialization::Context c; for(auto& [id,v]:objects_)if(v.alive()){if(v.read_only())c.bind(id,v.read());else c.bind(id,v.get());}return c; }
     const CProperty& property(std::string_view n) const {return inspect().class_info().property(n);}
@@ -76,10 +81,11 @@ class Session {
         catch(...){try{for(auto i=applied.rbegin();i!=applied.rend();++i){auto& c=batch[i->index];auto current=snapshot(c);apply(c,i->previous,current);}}catch(...){throw std::runtime_error("editor batch rollback failed");}throw;}
     }
     template<class Apply> void record(Change change,Apply&& apply_edit){
+        MutationScope scope(applying_);
         if(grouping_){pending_.reserve(pending_.size()+1);std::invoke(std::forward<Apply>(apply_edit),std::as_const(change));pending_.push_back(std::move(change));}
         else {Batch batch;batch.reserve(1);undo_.reserve(undo_.size()+1);std::invoke(std::forward<Apply>(apply_edit),std::as_const(change));batch.push_back(std::move(change));undo_.push_back(std::move(batch));redo_.clear();}
     }
-    void require_no_group()const{if(grouping_)throw std::logic_error("operation not supported inside editor transaction");}
+    void require_no_group()const{if(applying_)throw std::logic_error("reentrant editor mutation");if(grouping_)throw std::logic_error("operation not supported inside editor transaction");}
     void commit(const CProperty& p,std::any next) {
         auto& o=selected(); auto before=p.type().copy_value(p.address(o));
         Change change{selected_,&p,std::move(before),std::move(next)};
@@ -108,7 +114,7 @@ public:
     template<class Edit> void transaction(Edit&& edit){
         require_no_group();undo_.reserve(undo_.size()+1);grouping_=true;
         try{std::invoke(std::forward<Edit>(edit),*this);}
-        catch(...){grouping_=false;try{apply_batch(pending_,false);}catch(...){pending_.clear();throw std::runtime_error("editor transaction rollback failed");}pending_.clear();throw;}
+        catch(...){grouping_=false;try{MutationScope scope(applying_);apply_batch(pending_,false);}catch(...){pending_.clear();throw std::runtime_error("editor transaction rollback failed");}pending_.clear();throw;}
         grouping_=false;if(!pending_.empty()){undo_.push_back(std::move(pending_));pending_.clear();redo_.clear();}
     }
     std::any& application_context()noexcept{return application_context_;}
@@ -180,8 +186,8 @@ public:
     void follow(std::string_view n){follow_path(n,{});}
     // History snapshots are owning values (including retaining resource indices).
     void clear_history(){require_no_group();undo_.clear();redo_.clear();}
-    bool undo(){require_no_group();if(undo_.empty())return false;redo_.reserve(redo_.size()+1);apply_batch(undo_.back(),false);redo_.push_back(std::move(undo_.back()));undo_.pop_back();return true;}
-    bool redo(){require_no_group();if(redo_.empty())return false;undo_.reserve(undo_.size()+1);apply_batch(redo_.back(),true);undo_.push_back(std::move(redo_.back()));redo_.pop_back();return true;}
+    bool undo(){require_no_group();MutationScope scope(applying_);if(undo_.empty())return false;redo_.reserve(redo_.size()+1);apply_batch(undo_.back(),false);redo_.push_back(std::move(undo_.back()));undo_.pop_back();return true;}
+    bool redo(){require_no_group();MutationScope scope(applying_);if(redo_.empty())return false;undo_.reserve(undo_.size()+1);apply_batch(redo_.back(),true);undo_.push_back(std::move(redo_.back()));redo_.pop_back();return true;}
     std::any invoke(std::string_view n,const std::vector<std::any>& args){require_no_group();auto& o=inspect();auto& m=o.class_info().method(n);return read_only()?m.invoke(o,args):m.invoke(selected(),args);}
     std::string invoke_text(std::string_view n,std::istream& input){
         auto& m=inspect().class_info().method(n);std::vector<std::any> args;auto c=context();auto& f=serialization::format<serialization::Text>();

@@ -124,3 +124,9 @@ owning values. `session.clear_history()` releases those references without
 changing any live property; it does not purge resources. Call it before a
 level-transition purge if previous editor history should no longer pin assets.
 See `tests/editor_transactions.cpp` and `tests/resource_properties.cpp`.
+
+A native property setter must not reenter the same editor session to perform
+another edit, clear history, or invoke a history operation during assignment or
+replay; such operations are rejected. Use an explicit transaction at the editor
+callback level to group independent edits. The regression test also exercises
+an undo or redo that fails after one change has already been replayed.
