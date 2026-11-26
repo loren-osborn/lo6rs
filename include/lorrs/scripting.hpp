@@ -66,7 +66,7 @@ public:
     ObjectToken bind(CObject& o){for(std::size_t i=0;i<objects_.size();++i)if(objects_[i].alive()&&objects_[i].identity()==&o&&!objects_[i].read_only())return {i};objects_.emplace_back(o);return {objects_.size()-1};}
     Description describe(ObjectToken t) const {Description d;auto& cls=object(t).class_info();for(auto p:cls.properties())d.properties.push_back(p->name());for(auto m:cls.methods())d.methods.push_back(m->name());return d;}
     Value get(ObjectToken t,std::string_view n) const {auto& o=object(t);auto& p=o.class_info().property(n);return script(p.type(),p.type().copy_value(p.address(o)));}
-    void set(ObjectToken t,std::string_view n,const Value& v) const {auto& o=view(t).get();auto& p=o.class_info().property(n);auto a=native(p.type(),v);p.type().assign_value(p.address(o),a);}
+    void set(ObjectToken t,std::string_view n,const Value& v) const {auto& o=view(t).get();auto& p=o.class_info().property(n);auto a=native(p.type(),v);p.assign(o,a);}
     Value invoke(ObjectToken t,std::string_view n,const std::vector<Value>& args) const {
         auto& o=object(t);auto& m=o.class_info().method(n);if(args.size()!=m.parameters().size())throw std::invalid_argument("wrong script argument count");std::vector<std::any> a;
         for(std::size_t i=0;i<args.size();++i){auto& p=m.parameters()[i];

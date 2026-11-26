@@ -33,7 +33,7 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     for(auto& field:fields) {
         f.field_read(s,field.name);
         if(field.adapter) staged.push_back(field.adapter->custom_stage(s,o,f,c));
-        else {auto p=field.property;auto v=p->type().read_value(s,p->address(o),f,c);staged.push_back([p,&o,v=std::move(v)]{p->type().assign_value(p->address(o),v);});}
+        else {auto p=field.property;auto v=p->type().read_value(s,p->address(o),f,c);staged.push_back([p,&o,v=std::move(v)]{p->assign(o,v);});}
         f.field_end_read(s);
     }
     f.end_read(s);
@@ -42,7 +42,7 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     for(auto p:o.class_info().properties())snapshots.emplace_back(p,p->type().copy_value(p->address(o)));
     try {for(auto& apply:staged)apply();for(auto p:o.class_info().properties())p->type().validate(p->address(o));}
     catch(...) {
-        try {for(auto& [p,v]:snapshots)p->type().restore_value(p->address(o),v);}
+        try {for(auto& [p,v]:snapshots)p->restore(o,v);}
         catch(...) {throw Error("rollback failed: native assignment threw");}
         throw;
     }

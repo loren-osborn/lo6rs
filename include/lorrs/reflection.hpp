@@ -352,6 +352,7 @@ class CProperty {
     Name name_; TypePtr type_;
     std::function<void*(CObject&)> mutable_;
     std::function<const void*(const CObject&)> const_;
+    std::function<void(CObject&,const std::any&)> setter_;
 public:
     template<class C, class T> requires std::derived_from<C,CObject> && (!std::is_const_v<T>)
     CProperty(Name name, T C::* member, TypedType<T> type) : name_(std::move(name)), type_(std::move(type)),
@@ -359,6 +360,12 @@ public:
         const_([member](const CObject& obj)->const void* { return std::addressof(dynamic_cast<const C&>(obj).*member); }) {
         if (!type_) throw std::invalid_argument("null type descriptor");
     }
+    template<class C,class T,class Setter> CProperty(Name name,T C::* member,TypedType<T> type,Setter setter)
+        :CProperty(std::move(name),member,std::move(type)) {
+        setter_=[setter=std::move(setter)](CObject& obj,const std::any& value){std::invoke(setter,dynamic_cast<C&>(obj),std::any_cast<const T&>(value));};
+    }
+    void assign(CObject& obj,const std::any& value) const {if(setter_)setter_(obj,value);else type_->assign_value(address(obj),value);}
+    void restore(CObject& obj,const std::any& value) const {if(setter_)setter_(obj,value);else type_->restore_value(address(obj),value);}
     const Name& name() const noexcept { return name_; }
     const CType& type() const noexcept { return *type_; }
     void* address(CObject& obj) const { return mutable_(obj); }
@@ -369,7 +376,7 @@ public:
     }
     template<class T> void set(CObject& obj, const T& value) const {
         if(type_->native_type()!=typeid(T)) throw std::invalid_argument("property native type mismatch");
-        type_->validate(&value); *static_cast<T*>(address(obj))=value;
+        assign(obj,std::any(value));
     }
 };
 enum class Passing { value, mutable_reference, const_reference };
@@ -503,6 +510,12 @@ public:
         static_assert(std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>, "serializable property must support copy snapshots and assignment");
         for(auto p:properties()) if(p->name().programmatic==n.programmatic || p->name().human==n.human) throw std::invalid_argument("duplicate property name");
         properties_.emplace_back(std::move(n),member,std::move(type));
+    }
+    template<class C,class T,class Setter> void add_managed_property(Name n,T C::* member,TypedType<T> type,Setter setter){
+        static_assert(serialization::FullySerializable<T>,"serializable property must implement both directions of every configured format");
+        static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter,C&,const T&>,"managed property requires copy snapshots and a typed setter");
+        for(auto p:properties())if(p->name().programmatic==n.programmatic||p->name().human==n.human)throw std::invalid_argument("duplicate property name");
+        properties_.emplace_back(std::move(n),member,std::move(type),std::move(setter));
     }
 };
 namespace detail {

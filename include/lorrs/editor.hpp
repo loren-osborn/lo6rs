@@ -16,7 +16,7 @@ class Session {
     serialization::Context context() const { serialization::Context c; for(auto& [id,v]:objects_)if(v.alive()){if(v.read_only())c.bind(id,v.read());else c.bind(id,v.get());}return c; }
     const CProperty& property(std::string_view n) const {return inspect().class_info().property(n);}
     static void assign_transaction(const CProperty& p,CObject& o,const std::any& next,const std::any& before){
-        try{p.type().assign_value(p.address(o),next);}catch(...){try{p.type().restore_value(p.address(o),before);}catch(...){throw std::runtime_error("editor rollback failed: native assignment threw");}throw;}
+        try{p.assign(o,next);}catch(...){try{p.restore(o,before);}catch(...){throw std::runtime_error("editor rollback failed: native assignment threw");}throw;}
     }
     void commit(const CProperty& p,std::any next) {
         auto& o=selected(); auto before=p.type().copy_value(p.address(o));
@@ -43,7 +43,7 @@ public:
         throw std::out_of_range("unknown class");
     }
     // Copies reflected values, not unregistered state or referred-to objects.
-    CObject& duplicate(std::string id){auto& source=inspect();auto obj=source.class_info().create();for(auto p:source.class_info().properties()){auto v=p->type().copy_value(p->address(source));p->type().assign_value(p->address(*obj),v);}owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
+    CObject& duplicate(std::string id){auto& source=inspect();auto obj=source.class_info().create();for(auto p:source.class_info().properties()){auto v=p->type().copy_value(p->address(source));p->assign(*obj,v);}owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
     std::vector<std::pair<std::int32_t,Name>> list_choices(std::string_view n) const {auto& t=property(n).type();if(t.kind()!=TypeKind::list_item)throw std::invalid_argument("not a list reference");auto list=t.target_list();std::vector<std::pair<std::int32_t,Name>> result;for(auto id:list->ids())result.emplace_back(id,list->item_name(id));return result;}
     void choose_list_item(std::string_view n,std::int32_t id){auto& p=property(n);commit(p,p.type().list_value(id));}
     std::vector<std::string> object_choices(std::string_view n) const {auto& t=property(n).type();if(t.kind()!=TypeKind::pointer||!t.class_accessor())throw std::invalid_argument("not an object reference");std::vector<std::string> result;for(auto& [id,v]:objects_)if(v.alive()&&(!v.read_only()||t.pointee_const())&&v.read().class_info().is_a(*t.referenced_class()))result.push_back(id);std::sort(result.begin(),result.end());return result;}

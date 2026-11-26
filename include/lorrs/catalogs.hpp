@@ -22,13 +22,11 @@ struct StringHash {
     using is_transparent=void;
     std::size_t operator()(std::string_view s) const noexcept{return std::hash<std::string_view>{}(s);}
 };
-class CResourceList {
-    Name name_;
+class CResourceList : public CListBase {
 public:
-    explicit CResourceList(Name n):name_(std::move(n)){}
+    explicit CResourceList(Name n):CListBase(std::move(n)){}
     virtual ~CResourceList()=default;
     CResourceList(const CResourceList&)=delete;CResourceList& operator=(const CResourceList&)=delete;
-    const Name& name() const noexcept{return name_;}
     virtual std::type_index tag_type() const noexcept=0;
     virtual bool permits(std::type_index) const noexcept=0;
     virtual std::size_t size() const noexcept=0;
@@ -36,8 +34,9 @@ public:
     virtual bool valid_id(std::int32_t) const noexcept=0;
     virtual const Name& item_name(std::int32_t) const=0;
     virtual std::int32_t find_id(std::string_view,bool human=false) const=0;
-    virtual const std::vector<std::int32_t>& ids() const noexcept=0;
-    auto begin() const noexcept{return ids().begin();}auto end() const noexcept{return ids().end();}
+    virtual const std::vector<std::int32_t>& ordered_ids() const noexcept=0;
+    std::vector<std::int32_t> ids() const override{return ordered_ids();}
+    auto begin() const noexcept{return ordered_ids().begin();}auto end() const noexcept{return ordered_ids().end();}
     virtual std::uint32_t count(std::int32_t) const=0;
     virtual bool resident(std::int32_t) const=0;
     virtual void retain(std::int32_t)=0;
@@ -63,7 +62,8 @@ private:
     struct Entry {Name name;std::uint32_t count{};std::unique_ptr<T> object;Loader load;bool loading{},purging{};};
     std::vector<std::unique_ptr<Entry>> entries_;
     using Hash=std::unordered_map<std::string,std::int32_t,StringHash,std::equal_to<>>;
-    Hash programmatic_,human_;std::vector<std::int32_t> order_;Order comparator_{};Edges edges_;bool sealed_{},purging_{};
+    Hash programmatic_,human_;std::vector<std::int32_t> order_;
+    TypedType<std::unique_ptr<T>> element_=value_type<std::unique_ptr<T>>();Order comparator_{};Edges edges_;bool sealed_{},purging_{};
     Entry& slot(std::int32_t i) const {if(i<0||static_cast<std::size_t>(i)>=entries_.size())throw std::out_of_range("invalid resource index");return *entries_[static_cast<std::size_t>(i)];}
     Entry& live(std::int32_t i) const {auto& e=slot(i);if(e.count==deleted_refcount)throw std::out_of_range("deleted resource index");return e;}
     bool before(std::int32_t a,std::int32_t b)const {auto& x=slot(a).name;auto& y=slot(b).name;if(comparator_(x,y))return true;if(comparator_(y,x))return false;return a<b;}
@@ -97,7 +97,9 @@ public:
     bool deleted(std::int32_t i)const{return slot(i).count==deleted_refcount;}
     const Name& item_name(std::int32_t i)const override{return live(i).name;}
     std::int32_t find_id(std::string_view s,bool human=false)const override{auto& h=human?human_:programmatic_;auto i=h.find(s);if(i==h.end())throw std::out_of_range("unknown resource name");return i->second;}
-    const std::vector<std::int32_t>& ids()const noexcept override{return order_;}
+    const std::vector<std::int32_t>& ordered_ids()const noexcept override{return order_;}
+    const CType& element_type()const noexcept override{return *element_;}
+    const void* item_address(std::int32_t i)const override{return &live(i).object;}
     std::uint32_t count(std::int32_t i)const override{return slot(i).count;}
     bool resident(std::int32_t i)const override{return bool(slot(i).object);}
     std::int32_t append(Name n,Loader load){
@@ -201,10 +203,37 @@ public:
 };
 inline std::int32_t require_resource_change(SetResourceResult result){if(!result.success)std::rethrow_exception(result.error);return result.index;}
 }
-// Callback discovery takes place in the containing class, preserving access to
-// private members. The value expression is evaluated exactly once.
-#define LORRS_TRY_SET_RESOURCE(MEMBER,VALUE) \
-    (this->MEMBER.try_set((VALUE),[this]<class R>(const R& ref,std::int32_t old,std::int32_t next){ \
-        [&]<class Owner>(Owner* owner){if constexpr(requires{owner->on_##MEMBER##_changing(ref,old,next);})owner->on_##MEMBER##_changing(ref,old,next);}(this); \
+// The same typed assignment machinery serves native and reflected writes.
+#define LORRS_DETAIL_RESOURCE_SET(OWNER,MEMBER,VALUE) \
+    ((OWNER)->MEMBER.try_set((VALUE),[lorrs_owner=(OWNER)]<class R>(const R& ref,std::int32_t old,std::int32_t next){ \
+        [&]<class Owner>(Owner* owner){if constexpr(requires{owner->on_##MEMBER##_changing(ref,old,next);})owner->on_##MEMBER##_changing(ref,old,next);}(lorrs_owner); \
     }))
+#define LORRS_TRY_SET_RESOURCE(MEMBER,VALUE) LORRS_DETAIL_RESOURCE_SET(this,MEMBER,VALUE)
 #define LORRS_SET_RESOURCE(MEMBER,VALUE) (::lorrs::resources::require_resource_change(LORRS_TRY_SET_RESOURCE(MEMBER,VALUE)))
+
+namespace lorrs::serialization {
+template<auto A,bool N,class O,class F> struct Codec<resources::ResourceIndex<A,N,O>,F> {
+    using Ref=resources::ResourceIndex<A,N,O>;
+    static void write(std::ostream& s,const Ref& r,const Context& c){std::string n;if(r){auto& name=r.name();n=F::human_readable?name.human:name.programmatic;}else if constexpr(!N)throw Error("empty nonnullable resource reference");Codec<std::string,F>::write(s,n,c);}
+    static Ref read(std::istream& s,const Context& c){auto n=Codec<std::string,F>::read(s,c);return Ref(n.empty()?resources::null_resource_index:A().find_id(n,F::human_readable));}
+};
+}
+namespace lorrs::resources {
+template<class Ref> class ResourceIndexType final:public NativeType<Ref>{
+public:
+    TypeKind kind()const noexcept override{return TypeKind::list_item;}
+    bool nullable()const noexcept override{return Ref::nullable;}
+    const CListBase* target_list()const override{return &Ref::accessor();}
+    void validate(const void* p)const override{auto i=static_cast<const Ref*>(p)->index();if(i==null_resource_index&&Ref::nullable)return;if(!Ref::accessor().valid_id(i))throw std::out_of_range("invalid resource reference");}
+    std::int32_t list_index(const std::any& a)const override{auto& r=std::any_cast<const Ref&>(a);validate(&r);return r.index();}
+    std::any list_value(std::int32_t i)const override{return Ref(i);}
+    const void* dereference(const void* p)const override{auto& r=*static_cast<const Ref*>(p);validate(&r);return r?&r.get():nullptr;}
+    std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c)const override{return serialization::read_dispatch<Ref>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c);}
+    std::any read_value(std::istream& s,const void*,const serialization::Format& f,const serialization::Context& c)const override{return read_default(s,f,c);}
+};
+template<class Ref> TypedType<Ref> resource_index_type(){return make_type<ResourceIndexType<Ref>>();}
+}
+#define LORRS_RESOURCE_PROPERTY(MEMBER,HUMAN) \
+    builder->add_managed_property(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, \
+        ::lorrs::resources::resource_index_type<decltype(lorrs_self::MEMBER)>(), \
+        [](lorrs_self& owner,const auto& next){::lorrs::resources::require_resource_change(LORRS_DETAIL_RESOURCE_SET(&owner,MEMBER,next));})

@@ -4,5 +4,6 @@
 #include <lorrs/graph.hpp>
 #include <lorrs/lists.hpp>
 #include <lorrs/resources.hpp>
+#include <lorrs/catalogs.hpp>
 #include <lorrs/editor.hpp>
 #include <lorrs/scripting.hpp>
