@@ -49,6 +49,8 @@ struct GenericData {
     std::optional<std::string> unknown_class_name;
     std::vector<GenericProperty> properties;
     std::vector<std::string> schema,order;
+    // Non-owning program-lifetime descriptor of the inferred placeholder base.
+    const CClassInfo* unknown_base=nullptr;
 };
 struct Context {
     std::size_t max_string = 1u << 20;

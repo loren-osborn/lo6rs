@@ -103,7 +103,7 @@ inline void write_graph_impl(std::ostream& s,const CObject& root,const Format& f
     c.discover_object(root);std::vector<detail::GraphRecord> records;auto remaining=c.max_graph_bytes;
     for(std::size_t i=0;i<nodes.size();++i){auto* node=nodes[i];auto& cls=node->class_info();if(!cls.constructible()||(c.allow_graph_class&&!c.allow_graph_class(cls)))throw Error("nonconstructible or rejected graph class");
         auto& names=detail::graph_class_name(cls,c);auto name=f.human_readable?names.human:names.programmatic;
-        if(auto data=node->generic_data();data&&(!data->properties.empty()||data->unknown_class_name)){if(!original)throw Error("opaque graph fields require the original ObjectGraph identity order");if(data->unknown_class_name){if(data->format!=f.id)throw Error("unknown object requires original format");name=*data->unknown_class_name;if(c.allow_graph_class&&(!c.allow_unknown_graph_class||!c.allow_unknown_graph_class(name,cls)))throw Error("rejected unknown class");}}
+        if(auto data=node->generic_data();data&&(!data->properties.empty()||data->unknown_class_name)){if(!original)throw Error("opaque graph fields require the original ObjectGraph identity order");if(data->unknown_class_name){if(data->format!=f.id)throw Error("unknown object requires original format");name=*data->unknown_class_name;auto& base=data->unknown_base?*data->unknown_base:(cls.parent()?*cls.parent():cls);if((c.allow_graph_class&&!c.allow_unknown_graph_class)||(c.allow_unknown_graph_class&&!c.allow_unknown_graph_class(name,base)))throw Error("rejected unknown class");}}
         else if(detail::graph_class(name,f,c)!=&cls)throw Error("ambiguous or unregistered graph class");
         if(name.size()>remaining||name.size()>c.max_string)throw Error("graph class name limit exceeded");
         remaining-=name.size();
@@ -135,7 +135,7 @@ inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& opt
         auto base=!inferred.empty()?inferred[i]:(c.unknown_base_for?c.unknown_base_for(names[i]):nullptr);if(!base)base=&expected;if(!base->is_a(expected))throw Error("incompatible unknown base hint");
         if((c.allow_graph_class&&!c.allow_unknown_graph_class)||(c.allow_unknown_graph_class&&!c.allow_unknown_graph_class(names[i],*base)))throw Error("rejected unknown graph class: "+names[i]);
         std::shared_ptr<CObject> obj=::lorrs::detail::make_unknown(*base);if(!obj->class_info().is_a(expected)||(c.allow_graph_class&&!c.allow_graph_class(obj->class_info())))throw Error("rejected unknown placeholder");
-        auto data=std::make_unique<GenericData>();data->format=f.id;data->unknown_class_name=names[i];obj->replace_generic_data(std::move(data));install(i,std::move(obj));return result.nodes_[i].get();
+        auto data=std::make_unique<GenericData>();data->format=f.id;data->unknown_class_name=names[i];data->unknown_base=base;obj->replace_generic_data(std::move(data));install(i,std::move(obj));return result.nodes_[i].get();
     };
     if(opaque)c.resolve_object=[&](std::string_view id,const CClassInfo& expected){return placeholder(detail::graph_index(id,n),expected);};
     try{

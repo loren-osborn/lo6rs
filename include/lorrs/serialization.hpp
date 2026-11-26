@@ -1,5 +1,6 @@
 #pragma once
 #include <lorrs/reflection.hpp>
+#include <unordered_set>
 namespace lorrs::serialization {
 inline void Context::select(const CClassInfo& cls,std::string name) { (void)cls.profile(name); profiles[&cls]=std::move(name); }
 namespace detail {
@@ -22,9 +23,17 @@ inline void write_object(std::ostream& s,const CObject& o,const Format& f,const 
     const auto* generic=o.generic_data();
     if(generic&&(!generic->properties.empty()||generic->unknown_class_name)){
         if(!f.write_generic||generic->format!=f.id)throw Error("opaque properties require their original named-field format");
-        for(auto& p:generic->properties){if(p.key.empty())throw Error("empty generic property name");for(auto& field:fields)if(field.name==p.key)throw Error("generic property collides with declared schema");for(auto declared:o.class_info().properties())if(declared->name().programmatic==p.key||declared->name().human==p.key)throw Error("generic property collides with declared property");}
+        std::unordered_set<std::string_view> keys;
+        for(auto& p:generic->properties){if(p.key.empty())throw Error("empty generic property name");if(!keys.insert(p.key).second)throw Error("duplicate generic property: "+p.key);for(auto& field:fields)if(field.name==p.key)throw Error("generic property collides with declared schema");for(auto declared:o.class_info().properties())if(declared->name().programmatic==p.key||declared->name().human==p.key)throw Error("generic property collides with declared property");}
     }
     if(generic&&generic->unknown_class_name){std::vector<std::string> expected;for(auto& field:fields)expected.emplace_back(field.name);if(generic->schema!=expected)throw Error("unknown object cannot change its original schema");}
+    // Validate the exact number of emitted fields before touching the stream.
+    // Unknown placeholders intentionally omit declared fields absent from the
+    // original document; ordinary objects always emit their selected schema.
+    std::size_t field_count=0;
+    auto count_field=[&](std::string_view name){if(field_count>=c.max_collection)throw Error("object field limit exceeded");++field_count;if(f.next_field&&name.size()>c.max_string)throw Error("field name limit exceeded");};
+    for(auto& field:fields)if(!generic||!generic->unknown_class_name||std::find(generic->order.begin(),generic->order.end(),field.name)!=generic->order.end())count_field(field.name);
+    if(generic)for(auto& p:generic->properties)count_field(p.key);
     auto write_field=[&](const detail::BoundField& field){f.field_write(s,field.name);if(field.adapter)field.adapter->custom_write(s,o,f,c);else field.property->type().write(s,field.property->address(o),f,c);f.field_end_write(s);};
     auto write_generic=[&](const GenericProperty& p){if(f.write_preserved_header&&!p.header_spelling.empty())f.write_preserved_header(s,p.key,p.header_spelling,c);else f.field_write(s,p.key);f.write_generic(s,p.value,c);f.field_end_write(s);};
     f.begin_write(s);
@@ -40,6 +49,8 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     std::vector<std::function<void()>> staged;staged.reserve(fields.size());
     auto stage=[&](const detail::BoundField& field){if(field.adapter)staged.push_back(field.adapter->custom_stage(s,o,f,c));else {auto p=field.property;auto v=p->type().read_value(s,p->address(o),f,c);staged.push_back([p,&o,v=std::move(v)]{p->assign(o,v);});}};
     auto unknown_class=o.generic_data()?o.generic_data()->unknown_class_name:std::optional<std::string>{};
+    auto unknown_base=o.generic_data()?o.generic_data()->unknown_base:nullptr;
+    if(!f.next_field&&fields.size()>c.max_collection)throw Error("object field limit exceeded");
     auto field_policy=unknown_class?UnknownFieldPolicy::preserve:c.unknown_fields;
     if(unknown_class&&!f.next_field)throw Error("unknown object requires a named-field format");
     std::unique_ptr<GenericData> generic;
@@ -59,7 +70,7 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
             f.field_end_read(s);
         }
         for(std::size_t i=0;i<fields.size();++i)if(!seen[i]&&!unknown_class)throw Error("missing serialized field: "+std::string(fields[i].name));
-        if(!unknown.empty()||unknown_class){generic=std::make_unique<GenericData>();generic->format=f.id;generic->unknown_class_name=unknown_class;generic->order=std::move(order);for(auto& field:fields)generic->schema.emplace_back(field.name);}
+        if(!unknown.empty()||unknown_class){generic=std::make_unique<GenericData>();generic->format=f.id;generic->unknown_class_name=unknown_class;generic->unknown_base=unknown_base;generic->order=std::move(order);for(auto& field:fields)generic->schema.emplace_back(field.name);}
     }else for(auto& field:fields){f.field_read(s,field.name);stage(field);f.field_end_read(s);}
     f.end_read(s);
     // Parse first, then commit. Generic values are installed only after the
