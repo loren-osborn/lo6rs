@@ -48,6 +48,9 @@ public:
     virtual std::int32_t list_index(const std::any&) const { throw std::logic_error("not a list item type"); }
     virtual std::any list_value(std::int32_t) const { throw std::logic_error("not a list item type"); }
     virtual const CObject* object_target(const void*) const { return nullptr; }
+    // Inline objects and smart pointers can be inspected without a separate
+    // application binding. Raw pointers need a known live identity.
+    virtual bool can_follow_unbound_object() const noexcept {return false;}
     virtual const CObject* object_from_value(const std::any&) const { throw std::logic_error("not an object pointer type"); }
     virtual std::any object_value(const CObject*,bool=false) const { throw std::logic_error("not an object pointer type"); }
     virtual const CObject* object_reference_from_value(const std::any&,bool) const { throw std::logic_error("not an object reference type"); }
@@ -288,6 +291,7 @@ public:
     bool equals(const CType& other)const noexcept override{auto p=dynamic_cast<const CSmartObjectType*>(&other);return p&&p->nullable_==nullable_;}
     const void* dereference(const void* p)const override{return object_target(p);}
     const CObject* object_target(const void* p)const override{return lock(*static_cast<const Storage*>(p)).get();}
+    bool can_follow_unbound_object()const noexcept override{return true;}
     const CObject* object_from_value(const std::any& v)const override{return lock(std::any_cast<const Storage&>(v)).get();}
     void validate(const void* p)const override{if(!nullable_&&!lock(*static_cast<const Storage*>(p)))throw std::invalid_argument("null or expired smart object reference");}
     std::any object_value(const CObject* o,bool read_only=false)const override{
