@@ -1,0 +1,88 @@
+#pragma once
+#include <lorrs/formats.hpp>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <set>
+#include <compare>
+namespace lorrs::localization {
+class LocalizedString;
+namespace detail {void collect(const LocalizedString&);}
+// The source key is independent of both the active language and presentation.
+class LocalizedString {
+    std::string source_;std::optional<std::string> context_;
+public:
+    LocalizedString()=default;
+    explicit LocalizedString(std::string source,std::optional<std::string> context={}):source_(std::move(source)),context_(std::move(context)){detail::collect(*this);}
+    const std::string& source()const noexcept{return source_;}
+    const std::optional<std::string>& context()const noexcept{return context_;}
+    auto operator<=>(const LocalizedString&)const=default;
+};
+}
+namespace lorrs::serialization {
+template<class F> struct Codec<localization::LocalizedString,F> {
+    static void write(std::ostream& out,const localization::LocalizedString& value,const Context& c){F::begin_write(out);F::field_write(out,"Source");Codec<std::string,F>::write(out,value.source(),c);F::field_end_write(out);F::field_write(out,"Context");Codec<std::optional<std::string>,F>::write(out,value.context(),c);F::field_end_write(out);F::end_write(out);}
+    static localization::LocalizedString read(std::istream& in,const Context& c){F::begin_read(in);F::field_read(in,"Source");auto source=Codec<std::string,F>::read(in,c);F::field_end_read(in);F::field_read(in,"Context");auto context=Codec<std::optional<std::string>,F>::read(in,c);F::field_end_read(in);F::end_read(in);return localization::LocalizedString(std::move(source),std::move(context));}
+};
+}
+namespace lorrs::localization {
+struct TranslationEntry {LocalizedString key;std::string translated;};
+}
+namespace lorrs::serialization {
+template<class F> struct Codec<localization::TranslationEntry,F> {
+    static void write(std::ostream& out,const localization::TranslationEntry& entry,const Context& c){F::begin_write(out);F::field_write(out,"Key");Codec<localization::LocalizedString,F>::write(out,entry.key,c);F::field_end_write(out);F::field_write(out,"Translation");Codec<std::string,F>::write(out,entry.translated,c);F::field_end_write(out);F::end_write(out);}
+    static localization::TranslationEntry read(std::istream& in,const Context& c){F::begin_read(in);F::field_read(in,"Key");auto key=Codec<localization::LocalizedString,F>::read(in,c);F::field_end_read(in);F::field_read(in,"Translation");auto value=Codec<std::string,F>::read(in,c);F::field_end_read(in);F::end_read(in);return {std::move(key),std::move(value)};}
+};
+}
+namespace lorrs::localization {
+// Scoped provenance is thread-local so nested file loads restore their caller's origin.
+namespace detail {inline thread_local std::optional<std::string> origin;inline thread_local bool suppress_collection=false;}
+class ResourceOrigin {
+    std::optional<std::string> previous_;
+public:
+    explicit ResourceOrigin(std::string name){if(name.empty())throw std::invalid_argument("empty resource origin");previous_=std::move(detail::origin);detail::origin=std::move(name);}
+    ~ResourceOrigin(){detail::origin=std::move(previous_);}
+    ResourceOrigin(const ResourceOrigin&)=delete;ResourceOrigin& operator=(const ResourceOrigin&)=delete;
+};
+class ExtractionCatalog {
+    std::set<LocalizedString> executable_;
+    std::map<std::string,std::set<LocalizedString>,std::less<>> resources_;
+public:
+    void record(const LocalizedString& text,const std::optional<std::string>& origin={}){if(origin)resources_[*origin].insert(text);else executable_.insert(text);}
+    const auto& executable()const noexcept{return executable_;}
+    const std::set<LocalizedString>& resource(std::string_view name)const{auto i=resources_.find(name);if(i==resources_.end())throw std::out_of_range("unknown localization origin");return i->second;}
+    // Use numbered files and an explicit manifest, avoiding unsafe or overly
+    // long filenames supplied by resource paths. Keys and origins are sorted.
+    std::map<std::string,std::string> source_files(const serialization::Context& c={})const{
+        using namespace serialization;std::map<std::string,std::string> out;
+        auto encode=[&](const auto& keys){std::ostringstream s;std::vector<LocalizedString> v(keys.begin(),keys.end());Codec<std::vector<LocalizedString>,Text>::write(s,v,c);return s.str();};
+        out.emplace("executable.l10n",encode(executable_));std::ostringstream manifest;Text::begin_write(manifest);std::size_t i=0;
+        for(auto& [origin,keys]:resources_){auto filename="resource-"+std::to_string(i++)+".l10n";out.emplace(filename,encode(keys));Text::field_write(manifest,filename);Codec<std::string,Text>::write(manifest,origin,c);Text::field_end_write(manifest);}Text::end_write(manifest);out.emplace("manifest.l10n",manifest.str());return out;
+    }
+    void write_files(const std::filesystem::path& directory,const serialization::Context& c={})const{auto files=source_files(c);std::filesystem::create_directories(directory);for(auto& [name,contents]:files){std::ofstream file(directory/name,std::ios::binary|std::ios::trunc);file.write(contents.data(),static_cast<std::streamsize>(contents.size()));file.close();if(!file)throw serialization::Error("cannot write localization source: "+name);}}
+};
+inline ExtractionCatalog& extraction_catalog(){static ExtractionCatalog value;return value;}
+namespace detail {
+inline void collect(const LocalizedString& key){
+#ifdef LORRS_COLLECT_LOCALIZATION
+    if(!suppress_collection)extraction_catalog().record(key,origin);
+#else
+    (void)key;
+#endif
+}
+struct SuppressExtraction {bool before=suppress_collection;SuppressExtraction(){suppress_collection=true;}~SuppressExtraction(){suppress_collection=before;}};
+}
+class LanguagePack {
+    std::map<LocalizedString,std::string> translations_;
+public:
+    void add(LocalizedString key,std::string translated){if(!translations_.emplace(std::move(key),std::move(translated)).second)throw std::invalid_argument("duplicate translation key");}
+    std::string translate(const LocalizedString& key)const{auto i=translations_.find(key);return i==translations_.end()?key.source():i->second;}
+    std::size_t size()const noexcept{return translations_.size();}
+    void write(std::ostream& out,const serialization::Format& f,const serialization::Context& c={})const{using namespace serialization;std::vector<TranslationEntry> entries;entries.reserve(size());for(auto& [key,value]:translations_)entries.push_back({key,value});write_dispatch(static_cast<ConfiguredFormats*>(nullptr),f,out,entries,c);}
+    void read(std::istream& in,const serialization::Format& f,const serialization::Context& c={}){using namespace serialization;detail::SuppressExtraction suppress;auto entries=read_dispatch<std::vector<TranslationEntry>>(static_cast<ConfiguredFormats*>(nullptr),f,in,c);LanguagePack next;for(auto& entry:entries)next.add(std::move(entry.key),std::move(entry.translated));translations_.swap(next.translations_);}
+};
+// Non-owning startup-selected pack; caller keeps it alive until deselection.
+inline const LanguagePack*& active_language(){static const LanguagePack* value=nullptr;return value;}
+inline void select_language(const LanguagePack* pack)noexcept{active_language()=pack;}
+inline std::string translate(const LocalizedString& key){auto pack=active_language();return pack?pack->translate(key):key.source();}
+}
