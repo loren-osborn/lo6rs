@@ -335,10 +335,10 @@ public:
     void* element_address(void* p,std::size_t i) const override { return &static_cast<std::array<T,N>*>(p)->at(i); }
     void validate(const void* p) const override { for(auto& x:*static_cast<const std::array<T,N>*>(p)) element_->validate(&x); }
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        validate(p); if(N>c.max_collection) throw serialization::Error("collection limit exceeded"); f.sequence_begin_write(s,N);
-        for(auto& x:*static_cast<const std::array<T,N>*>(p)) { element_->write(s,&x,f,c); f.sequence_item_write(s); } f.sequence_end_write(s);
+        auto child=c.nested();validate(p); if(N>c.max_collection) throw serialization::Error("collection limit exceeded"); f.sequence_begin_write(s,N);
+        for(auto& x:*static_cast<const std::array<T,N>*>(p)) { element_->write(s,&x,f,child); f.sequence_item_write(s); } f.sequence_end_write(s);
     }
-    std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c)const override{if(N>c.max_collection||f.sequence_begin_read(s)!=N)throw serialization::Error("array size mismatch");std::vector<std::any> values;values.reserve(N);for(std::size_t i=0;i<N;++i){values.push_back(element_->read_default(s,f,c));f.sequence_item_read(s);}f.sequence_end_read(s);return compose(values);}
+    std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c)const override{auto child=c.nested();if(N>c.max_collection||f.sequence_begin_read(s)!=N)throw serialization::Error("array size mismatch");std::vector<std::any> values;values.reserve(N);for(std::size_t i=0;i<N;++i){values.push_back(element_->read_default(s,f,child));f.sequence_item_read(s);}f.sequence_end_read(s);return compose(values);}
     std::any read_value(std::istream& s,const void*,const serialization::Format& f,const serialization::Context& c)const override{return read_default(s,f,c);}
     void restore_value(void* p,const std::any& value)const override{auto& next=std::any_cast<const std::array<T,N>&>(value);for(std::size_t i=0;i<N;++i)element_->restore_value(element_address(p,i),element_->copy_value(&next[i]));}
     void assign_value(void* p,const std::any& value)const override{auto& next=std::any_cast<const std::array<T,N>&>(value);validate(&next);auto before=this->copy_value(p);try{for(std::size_t i=0;i<N;++i)element_->assign_value(element_address(p,i),element_->copy_value(&next[i]));}catch(...){restore_value(p,before);throw;}}
@@ -362,11 +362,11 @@ public:
     void* element_address(void* p,std::size_t i) const override { return &static_cast<std::vector<T>*>(p)->at(i); }
     void validate(const void* p) const override { for(auto& x:*static_cast<const std::vector<T>*>(p)) element_->validate(&x); }
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        validate(p); auto& v=*static_cast<const std::vector<T>*>(p); if(v.size()>c.max_collection) throw serialization::Error("collection limit exceeded"); f.sequence_begin_write(s,v.size());
-        for(auto& x:v) { element_->write(s,&x,f,c); f.sequence_item_write(s); } f.sequence_end_write(s);
+        auto child=c.nested();validate(p); auto& v=*static_cast<const std::vector<T>*>(p); if(v.size()>c.max_collection) throw serialization::Error("collection limit exceeded"); f.sequence_begin_write(s,v.size());
+        for(auto& x:v) { element_->write(s,&x,f,child); f.sequence_item_write(s); } f.sequence_end_write(s);
     }
     void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        auto n=f.sequence_begin_read(s);if(n>c.max_collection)throw serialization::Error("collection limit exceeded");std::vector<T> next;next.reserve(n);for(std::size_t i=0;i<n;++i){next.emplace_back(std::any_cast<T>(element_->read_default(s,f,c)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);static_cast<std::vector<T>*>(p)->swap(next);
+        auto child=c.nested();auto n=f.sequence_begin_read(s);if(n>c.max_collection)throw serialization::Error("collection limit exceeded");std::vector<T> next;next.reserve(n);for(std::size_t i=0;i<n;++i){next.emplace_back(std::any_cast<T>(element_->read_default(s,f,child)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);static_cast<std::vector<T>*>(p)->swap(next);
     }
 };
 template<class T> requires (!std::same_as<T,bool>) TypedType<std::vector<T>> sequence_type(TypedType<T> e) { return make_type<CSequenceType<T>>(std::move(e)); }
@@ -387,9 +387,9 @@ public:
     void* element_address(void* p,std::size_t i) const override {if(i)throw std::out_of_range("optional index");return &static_cast<Value*>(p)->value();}
     void validate(const void* p) const override {auto& v=*static_cast<const Value*>(p);if(v)element_->validate(&*v);}
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        auto& v=*static_cast<const Value*>(p);validate(p);f.sequence_begin_write(s,v?1:0);if(v){element_->write(s,&*v,f,c);f.sequence_item_write(s);}f.sequence_end_write(s);
+        auto child=c.nested();auto& v=*static_cast<const Value*>(p);validate(p);if(v&&!c.max_collection)throw serialization::Error("collection limit exceeded");f.sequence_begin_write(s,v?1:0);if(v){element_->write(s,&*v,f,child);f.sequence_item_write(s);}f.sequence_end_write(s);
     }
-    std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c)const override{auto n=f.sequence_begin_read(s);if(n>1)throw serialization::Error("invalid optional count");Value next;if(n){next.emplace(std::any_cast<T>(element_->read_default(s,f,c)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);return next;}
+    std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c)const override{auto child=c.nested();auto n=f.sequence_begin_read(s);if(n>1||n>c.max_collection)throw serialization::Error("invalid optional count");Value next;if(n){next.emplace(std::any_cast<T>(element_->read_default(s,f,child)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);return next;}
     std::any read_value(std::istream& s,const void*,const serialization::Format& f,const serialization::Context& c)const override{return read_default(s,f,c);}
     void restore_value(void* p,const std::any& a)const override{auto& next=std::any_cast<const Value&>(a);auto& target=*static_cast<Value*>(p);if constexpr(detail::SafeCopyAssignment<Value>::value)target=next;else if constexpr(std::is_nothrow_move_constructible_v<T>){Value staged(next);target.reset();if(staged)target.emplace(std::move(*staged));}else throw std::logic_error("optional element requires safe replacement");}
     void assign_value(void* p,const std::any& a)const override{validate(&std::any_cast<const Value&>(a));restore_value(p,a);}
