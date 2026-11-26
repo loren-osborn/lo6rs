@@ -223,3 +223,16 @@ The staged-loading test was superseded, not disabled: its former API intentional
 | Clang 17 Linux Debug (`-fsanitize=address,undefined -fno-omit-frame-pointer`) | 66/66 |
 
 Both registered inventories contain 66 identical names, no disabled tests, Duktape, both ncurses PTY scenarios, the installed consumer and all deliberate compile/link rejection checks. No sanitizer errors were found in the Clang CTest log. This supersedes the earlier staged loading and rollback descriptions in the historical verification entries. True circular initialization is not supported; retain indices and defer dereferencing until initialization completes. Qt/ImGui SDK, native 32-bit, macOS, Windows, and historical Velocity-format verification remain outstanding. No new full optimized build was performed in this correction.
+
+## Dependency publication, graph preflight, generic editing and filesystem discovery
+
+The dependency-publication test first exposed a GCC thread-local template guard redefinition; after moving the active setter stack into a function-local thread-local, the runtime test reproduced the forbidden-reference publication bug and passed after validation was added. The graph constructor counter reproduced premature construction; the generic editor test reproduced the unsupported membership command; and the filesystem test initially failed to compile because its discovery API did not exist. All four slices passed after implementation. The localized-file extraction test is additional characterization coverage. Temporary filesystem test directories are isolated between concurrent runs.
+
+The final source at `95246a3` was rebuilt and the complete inventories compared using CTest JSON output. Both include the available Duktape and ncurses adapters (Debian ABI fallbacks), both PTY tests, examples, the installed consumer, the filesystem catalog suite and intentional compile/link rejection checks. No entries are disabled.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Linux Debug (`-O0 -g1`) | 67/67 passed (43.89 s CTest elapsed) |
+| Clang 17 Linux Debug (`-O0`, ASan/UBSan, leak detection, halt on UB) | 67/67 passed (53.44 s CTest elapsed) |
+
+No sanitizer diagnostics were reported. These are incremental development-tree rebuilds, not a new full Release verification. Qt/ImGui development headers and historical Velocity fixtures are still unavailable; native 32-bit, macOS and Windows execution remain unverified. Reflected publication validation cannot police arbitrary native writes; the explicit resident audit covers reflected edges only. See [status.md](status.md) for the remaining requirements, optional improvements and deferred decisions.
