@@ -5,51 +5,6 @@
 #include <tuple>
 
 namespace lorrs::resources {
-// Catalog policy is defined by a tag, independently of its payload type.
-template<class... Tags> struct Dependencies {};
-enum class SameList { prohibited, cyclic };
-template<class Tag> constexpr SameList same_list_policy = []{if constexpr(requires{Tag::same_list;})return Tag::same_list;else return SameList::prohibited;}();
-template<class T,class... U> constexpr bool contains_dependency(Dependencies<U...>){return (std::same_as<T,U>||...);}
-template<class From,class To> constexpr bool dependency_allowed = []{if constexpr(std::same_as<From,void>)return true;else if constexpr(std::same_as<From,To>)return same_list_policy<From>!=SameList::prohibited;else return contains_dependency<To>(typename From::dependencies{});}();
-inline constexpr auto deleted_refcount=std::numeric_limits<std::uint32_t>::max();
-inline constexpr std::int32_t null_resource_index=-1;
-struct Asciibetical {
-    bool operator()(const Name& a,const Name& b) const noexcept {
-        return std::lexicographical_compare(a.human.begin(),a.human.end(),b.human.begin(),b.human.end(),[](unsigned char x,unsigned char y){return x<y;});
-    }
-};
-struct StringHash {
-    using is_transparent=void;
-    std::size_t operator()(std::string_view s) const noexcept{return std::hash<std::string_view>{}(s);}
-};
-class CResourceList : public CListBase {
-public:
-    explicit CResourceList(Name n):CListBase(std::move(n)){}
-    virtual ~CResourceList()=default;
-    CResourceList(const CResourceList&)=delete;CResourceList& operator=(const CResourceList&)=delete;
-    virtual std::type_index tag_type() const noexcept=0;
-    virtual bool permits(std::type_index) const noexcept=0;
-    virtual std::size_t size() const noexcept=0;
-    virtual std::size_t extent() const noexcept=0;
-    virtual bool valid_id(std::int32_t) const noexcept=0;
-    virtual const Name& item_name(std::int32_t) const=0;
-    virtual std::int32_t find_id(std::string_view,bool human=false) const=0;
-    virtual const std::vector<std::int32_t>& ordered_ids() const noexcept=0;
-    std::vector<std::int32_t> ids() const override{return ordered_ids();}
-    auto begin() const noexcept{return ordered_ids().begin();}auto end() const noexcept{return ordered_ids().end();}
-    virtual std::uint32_t count(std::int32_t) const=0;
-    virtual bool resident(std::int32_t) const=0;
-    virtual void retain(std::int32_t)=0;
-    virtual void release(std::int32_t)=0;
-    virtual void preload(std::int32_t)=0;
-    virtual std::size_t purge()=0;
-};
-namespace catalog_detail {
-inline thread_local const CResourceList* active_loader=nullptr;
-struct LoadingScope {const CResourceList* previous;explicit LoadingScope(const CResourceList* list):previous(std::exchange(active_loader,list)){}~LoadingScope(){active_loader=previous;}};
-inline void check_dependency(const CResourceList& target){if(active_loader&&!active_loader->permits(target.tag_type()))throw std::logic_error("undeclared resource list dependency");}
-template<class... D> bool permits_tag(std::type_index t,Dependencies<D...>)noexcept{(void)t;return ((t==typeid(D))||...);}
-}
 // Visit must enumerate each actual, counted same-list reference in a payload
 // exactly once. No lookup or loading is performed by the visitor.
 template<class T,class Tag,bool Dynamic,class Order=Asciibetical,bool Permanent=false>

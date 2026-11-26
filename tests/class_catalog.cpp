@@ -1,0 +1,12 @@
+#include <lorrs/lorrs.hpp>
+#include <iostream>
+using namespace lorrs;using namespace lorrs::resources;
+#define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
+#define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
+struct Parent:CObject{LORRS_DECLARE_CLASS(Parent,CObject);};struct Child:Parent{LORRS_DECLARE_CLASS(Child,Parent);};
+LORRS_BEGIN_CLASS(Child,"Child") LORRS_END_CLASS()
+LORRS_BEGIN_CLASS(Parent,"Parent") LORRS_END_CLASS()
+struct OtherTag{using dependencies=Dependencies<ClassListTag>;};
+int main(){try{auto& list=class_list();static_assert(std::derived_from<std::remove_reference_t<decltype(list)>,CResourceList>);auto parent=list.find_id("Parent"),child=list.find_id("Child",true);CHECK(parent<child&&list.resident(child)&&list.count(child)==0);CHECK(list.ids().size()==list.extent());CHECK(&list.get(child)==&Child::static_class_info());CHECK(list.find_id("Child")==child);CHECK(list.permits(typeid(ClassListTag)));{ResourceIndex<class_list> ref(child);CHECK(list.count(child)==1&&&*ref==&Child::static_class_info());CHECK(list.purge()==0);}CHECK(list.count(child)==0&&list.resident(child));THROWS(list.release(child));THROWS(list.preload(-1));THROWS(list.find_id("not present"));
+ StaticResourceList<int,OtherTag> other({"other","Other"});other.append({"a","A"},[&]{ResourceIndex<class_list,false,OtherTag> r(child);return std::make_unique<int>(r.index());});other.seal();MasterResourceList master(other,list);CHECK(master.order()[0]==&list&&master.order()[1]==&other);other.preload(0);CHECK(master.purge()==1&&list.resident(child));std::cout<<"class catalog PASS\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
