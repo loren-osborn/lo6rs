@@ -74,6 +74,17 @@ public:
     virtual void read(std::istream&,void*,const serialization::Format&,const serialization::Context&) const = 0;
 };
 using TypePtr = std::shared_ptr<const CType>;
+namespace detail {
+template<class T> struct IsVector:std::false_type{};
+template<class T,class A> struct IsVector<std::vector<T,A>>:std::true_type{};
+template<class T> struct SafeCopyAssignment:std::bool_constant<std::is_copy_assignable_v<T>>{};
+template<class T,class A> struct SafeCopyAssignment<std::vector<T,A>>:SafeCopyAssignment<T>{};
+template<class T,std::size_t N> struct SafeCopyAssignment<std::array<T,N>>:SafeCopyAssignment<T>{};
+template<class T> struct SafeCopyAssignment<std::optional<T>>:SafeCopyAssignment<T>{};
+template<class T> struct IsStructuredCollection:std::false_type{};
+template<class T,std::size_t N> struct IsStructuredCollection<std::array<T,N>>:std::true_type{};
+template<class T> struct IsStructuredCollection<std::optional<T>>:std::true_type{};
+}
 template<class T> class NativeType : public CType {
 public:
     using native = T;
@@ -96,8 +107,8 @@ public:
         else throw std::logic_error("reference is not copyable");
     }
     std::any copy_value(const void* p) const override { if constexpr(std::is_copy_constructible_v<T>) return std::any(*static_cast<const T*>(p)); else throw std::logic_error("value is not copyable"); }
-    void restore_value(void* p,const std::any& a) const override { if constexpr(std::is_copy_assignable_v<T>) *static_cast<T*>(p)=std::any_cast<const T&>(a); else throw std::logic_error("value is not copy assignable"); }
-    void assign_value(void* p,const std::any& a) const override { if constexpr(std::is_copy_assignable_v<T>) { auto& v=std::any_cast<const T&>(a); validate(&v); *static_cast<T*>(p)=v; } else throw std::logic_error("value is not copy assignable"); }
+    void restore_value(void* p,const std::any& a) const override { if constexpr(detail::IsVector<T>::value){auto& target=*static_cast<T*>(p);T next(std::any_cast<const T&>(a),target.get_allocator());target.swap(next);}else if constexpr(detail::SafeCopyAssignment<T>::value) *static_cast<T*>(p)=std::any_cast<const T&>(a); else throw std::logic_error("value is not copy assignable"); }
+    void assign_value(void* p,const std::any& a) const override {auto& v=std::any_cast<const T&>(a);validate(&v);restore_value(p,a);}
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
         if constexpr(serialization::FullySerializable<T>) { validate(p); serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,*static_cast<const T*>(p),c); }
         else throw serialization::Error("type has no serialization contract");
@@ -312,8 +323,8 @@ public:
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CArrayType*>(&r); return p&&element_->equals(*p->element_); }
     std::vector<std::any> elements(const std::any& a) const override {using Storage=std::array<T,N>;auto& v=std::any_cast<const Storage&>(a);std::vector<std::any> result;auto n=element_count(&v);result.reserve(n);for(std::size_t i=0;i<n;++i)result.push_back(element_->copy_value(element_address(&v,i)));return result;}
     std::any compose(const std::vector<std::any>& values) const override {using Storage=std::array<T,N>;if(values.size()!=N)throw std::invalid_argument("array size mismatch");
-        if constexpr(std::default_initializable<T> && std::is_copy_assignable_v<T>){Storage result{};for(std::size_t i=0;i<N;++i)element_->assign_value(&result[i],values[i]);return result;}
-        else throw std::logic_error("array elements cannot be assigned");}
+        if constexpr(std::is_copy_constructible_v<T>){auto make=[&]<std::size_t... I>(std::index_sequence<I...>){return Storage{std::any_cast<const T&>(values[I])...};};auto result=make(std::make_index_sequence<N>{});validate(&result);return result;}
+        else throw std::logic_error("array elements cannot be copied");}
     std::size_t element_count(const void*) const override { return N; }
     const void* element_address(const void* p,std::size_t i) const override { return &static_cast<const std::array<T,N>*>(p)->at(i); }
     void* element_address(void* p,std::size_t i) const override { return &static_cast<std::array<T,N>*>(p)->at(i); }
@@ -322,9 +333,12 @@ public:
         validate(p); if(N>c.max_collection) throw serialization::Error("collection limit exceeded"); f.sequence_begin_write(s,N);
         for(auto& x:*static_cast<const std::array<T,N>*>(p)) { element_->write(s,&x,f,c); f.sequence_item_write(s); } f.sequence_end_write(s);
     }
+    std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c)const override{if(N>c.max_collection||f.sequence_begin_read(s)!=N)throw serialization::Error("array size mismatch");std::vector<std::any> values;values.reserve(N);for(std::size_t i=0;i<N;++i){values.push_back(element_->read_default(s,f,c));f.sequence_item_read(s);}f.sequence_end_read(s);return compose(values);}
+    std::any read_value(std::istream& s,const void*,const serialization::Format& f,const serialization::Context& c)const override{return read_default(s,f,c);}
+    void restore_value(void* p,const std::any& value)const override{auto& next=std::any_cast<const std::array<T,N>&>(value);for(std::size_t i=0;i<N;++i)element_->restore_value(element_address(p,i),element_->copy_value(&next[i]));}
+    void assign_value(void* p,const std::any& value)const override{auto& next=std::any_cast<const std::array<T,N>&>(value);validate(&next);auto before=this->copy_value(p);try{for(std::size_t i=0;i<N;++i)element_->assign_value(element_address(p,i),element_->copy_value(&next[i]));}catch(...){restore_value(p,before);throw;}}
     void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        if constexpr(std::default_initializable<T> && std::is_move_assignable_v<T>) { if(N>c.max_collection || f.sequence_begin_read(s)!=N) throw serialization::Error("array size mismatch"); std::array<T,N> next{}; for(auto& x:next) { element_->read(s,&x,f,c); f.sequence_item_read(s); } f.sequence_end_read(s); validate(&next); *static_cast<std::array<T,N>*>(p)=std::move(next); }
-        else throw serialization::Error("array elements must be default constructible and assignable");
+        auto value=read_default(s,f,c);assign_value(p,value);
     }
 };
 template<class T,std::size_t N> TypedType<std::array<T,N>> array_type(TypedType<T> e) { return make_type<CArrayType<T,N>>(std::move(e)); }
@@ -346,8 +360,7 @@ public:
         for(auto& x:v) { element_->write(s,&x,f,c); f.sequence_item_write(s); } f.sequence_end_write(s);
     }
     void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        if constexpr(std::default_initializable<T> && std::is_move_assignable_v<T>) { auto n=f.sequence_begin_read(s); if(n>c.max_collection) throw serialization::Error("collection limit exceeded"); std::vector<T> next(n); for(auto& x:next) { element_->read(s,&x,f,c); f.sequence_item_read(s); } f.sequence_end_read(s); validate(&next); *static_cast<std::vector<T>*>(p)=std::move(next); }
-        else throw serialization::Error("sequence elements must be default constructible and assignable");
+        auto n=f.sequence_begin_read(s);if(n>c.max_collection)throw serialization::Error("collection limit exceeded");std::vector<T> next;next.reserve(n);for(std::size_t i=0;i<n;++i){next.emplace_back(std::any_cast<T>(element_->read_default(s,f,c)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);static_cast<std::vector<T>*>(p)->swap(next);
     }
 };
 template<class T> requires (!std::same_as<T,bool>) TypedType<std::vector<T>> sequence_type(TypedType<T> e) { return make_type<CSequenceType<T>>(std::move(e)); }
@@ -369,10 +382,12 @@ public:
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
         auto& v=*static_cast<const Value*>(p);validate(p);f.sequence_begin_write(s,v?1:0);if(v){element_->write(s,&*v,f,c);f.sequence_item_write(s);}f.sequence_end_write(s);
     }
+    std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c)const override{auto n=f.sequence_begin_read(s);if(n>1)throw serialization::Error("invalid optional count");Value next;if(n){next.emplace(std::any_cast<T>(element_->read_default(s,f,c)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);return next;}
+    std::any read_value(std::istream& s,const void*,const serialization::Format& f,const serialization::Context& c)const override{return read_default(s,f,c);}
+    void restore_value(void* p,const std::any& a)const override{auto& next=std::any_cast<const Value&>(a);auto& target=*static_cast<Value*>(p);if constexpr(detail::SafeCopyAssignment<Value>::value)target=next;else if constexpr(std::is_nothrow_move_constructible_v<T>){Value staged(next);target.reset();if(staged)target.emplace(std::move(*staged));}else throw std::logic_error("optional element requires safe replacement");}
+    void assign_value(void* p,const std::any& a)const override{validate(&std::any_cast<const Value&>(a));restore_value(p,a);}
     void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        auto n=f.sequence_begin_read(s);if(n>1)throw serialization::Error("invalid optional count");Value v;
-        if(n){if constexpr(std::default_initializable<T>){v.emplace();element_->read(s,&*v,f,c);f.sequence_item_read(s);}else throw serialization::Error("optional element has no default constructor");}
-        f.sequence_end_read(s);validate(&v);*static_cast<Value*>(p)=std::move(v);
+        auto next=read_default(s,f,c);assign_value(p,next);
     }
 };
 template<class T> TypedType<std::optional<T>> optional_type(TypedType<T> e){return make_type<COptionalType<T>>(std::move(e));}
@@ -569,7 +584,8 @@ public:
     }
     template<class C,class T> void add_property(Name n, T C::* member, TypedType<T> type) {
         static_assert(serialization::FullySerializable<T>, "serializable property must implement both directions of every configured format");
-        static_assert(std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>, "serializable property must support copy snapshots and assignment");
+        static_assert(std::is_copy_constructible_v<T> && ((std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>) || detail::IsStructuredCollection<T>::value), "serializable property must support copy snapshots and assignment");
+        if constexpr(detail::IsStructuredCollection<T>::value && !detail::SafeCopyAssignment<T>::value){if(!type||(type->kind()!=TypeKind::array&&type->kind()!=TypeKind::optional))throw std::invalid_argument("nonassignable collection requires compositional descriptor");}
         for(auto p:properties()) if(p->name().programmatic==n.programmatic || p->name().human==n.human) throw std::invalid_argument("duplicate property name");
         detail::UnknownContract<T>::require();
         properties_.emplace_back(std::move(n),member,std::move(type));
