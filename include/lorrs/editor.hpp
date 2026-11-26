@@ -60,6 +60,20 @@ class Session {
         undo_.reserve(undo_.size()+1);
         assign_transaction(p,o,next,before); undo_.push_back({selected_,&p,std::move(before),std::move(next)});redo_.clear();
     }
+    template<class Edit> static std::any transform_path(const CType& type,const std::any& value,std::span<const std::size_t> path,const Edit& edit){
+        if(path.empty())return edit(type,value);
+        auto element=type.element_type();if(!element)throw std::invalid_argument("not a collection");
+        auto items=type.elements(value);auto& item=items.at(path.front());item=transform_path(*element,item,path.subspan(1),edit);return type.compose(items);
+    }
+    template<class Edit> void modify_path(std::string_view name,std::span<const std::size_t> path,const Edit& edit){
+        auto& p=property(name);auto value=p.type().copy_value(p.address(selected()));commit(p,transform_path(p.type(),value,path,edit));
+    }
+    std::pair<const CType*,const void*> locate_path(std::string_view name,std::span<const std::size_t> path)const{
+        auto& p=property(name);auto type=&p.type();auto value=p.address(inspect());
+        for(auto i:path){auto element=type->element_type();if(!element)throw std::invalid_argument("not a collection");value=type->element_address(value,i);type=element;}
+        return {type,value};
+    }
+    static void require_end(std::istream& in){in>>std::ws;if(in.peek()!=EOF)throw serialization::Error("trailing edit input");}
 public:
     explicit Session(Backend* backend=nullptr,EditorRegistry* editors=nullptr):backend_(backend),editors_(editors){}
     std::any& application_context()noexcept{return application_context_;}
@@ -110,16 +124,21 @@ public:
     std::string text(std::string_view n) const {auto& p=property(n);std::ostringstream s;p.type().write(s,p.address(inspect()),serialization::format<serialization::Text>(),context());return s.str();}
     void edit(std::string_view n,std::any next){commit(property(n),std::move(next));}
     void edit_text(std::string_view n,std::string_view value) {auto& p=property(n);std::istringstream s{std::string(value)};auto next=p.type().read_value(s,p.address(selected()),serialization::format<serialization::Text>(),context());s>>std::ws;if(s.peek()!=EOF)throw serialization::Error("trailing edit input");commit(p,std::move(next));}
-    void edit_path(std::string_view n,std::span<const std::size_t> path,const std::any& next){
-        auto& p=property(n);auto replace=[&](auto&& self,const CType& type,const std::any& value,std::span<const std::size_t> indices)->std::any{
-            if(indices.empty())return next;
-            auto e=type.element_type();if(!e)throw std::invalid_argument("not a collection");auto items=type.elements(value);auto& item=items.at(indices.front());item=self(self,*e,item,indices.subspan(1));return type.compose(items);
-        };commit(p,replace(replace,p.type(),p.type().copy_value(p.address(selected())),path));
-    }
+    void edit_path(std::string_view n,std::span<const std::size_t> path,const std::any& next){modify_path(n,path,[&](const CType&,const std::any&){return next;});}
     void edit_path(std::string_view n,std::initializer_list<std::size_t> path,const std::any& next){edit_path(n,std::span<const std::size_t>(path.begin(),path.size()),next);}
     void edit_element(std::string_view n,std::size_t index,const std::any& next){edit_path(n,{index},next);}
-    void insert_element(std::string_view n,std::size_t index,const std::any& next){auto& p=property(n);auto items=p.type().elements(p.type().copy_value(p.address(selected())));if(index>items.size())throw std::out_of_range("collection index");items.insert(items.begin()+index,next);commit(p,p.type().compose(items));}
-    void erase_element(std::string_view n,std::size_t index){auto& p=property(n);auto items=p.type().elements(p.type().copy_value(p.address(selected())));if(index>=items.size())throw std::out_of_range("collection index");items.erase(items.begin()+index);commit(p,p.type().compose(items));}
+    void insert_path(std::string_view n,std::span<const std::size_t> path,std::size_t index,const std::any& next){modify_path(n,path,[&](const CType& type,const std::any& value){auto items=type.elements(value);if(index>items.size())throw std::out_of_range("collection index");items.insert(items.begin()+index,next);return type.compose(items);});}
+    void insert_path(std::string_view n,std::initializer_list<std::size_t> path,std::size_t index,const std::any& next){insert_path(n,std::span<const std::size_t>(path.begin(),path.size()),index,next);}
+    void erase_path(std::string_view n,std::span<const std::size_t> path,std::size_t index){modify_path(n,path,[&](const CType& type,const std::any& value){auto items=type.elements(value);if(index>=items.size())throw std::out_of_range("collection index");items.erase(items.begin()+index);return type.compose(items);});}
+    void erase_path(std::string_view n,std::initializer_list<std::size_t> path,std::size_t index){erase_path(n,std::span<const std::size_t>(path.begin(),path.size()),index);}
+    void insert_element(std::string_view n,std::size_t index,const std::any& next){insert_path(n,{},index,next);}
+    void erase_element(std::string_view n,std::size_t index){erase_path(n,{},index);}
+    void edit_path_text(std::string_view n,std::span<const std::size_t> path,std::string_view text){
+        (void)selected();auto [type,value]=locate_path(n,path);std::istringstream in{std::string(text)};auto next=type->read_value(in,value,serialization::format<serialization::Text>(),context());require_end(in);edit_path(n,path,next);
+    }
+    void insert_path_text(std::string_view n,std::span<const std::size_t> path,std::size_t index,std::string_view text){
+        (void)selected();auto [type,value]=locate_path(n,path);(void)value;auto element=type->element_type();if(!element)throw std::invalid_argument("not a collection");std::istringstream in{std::string(text)};auto next=element->read_default(in,serialization::format<serialization::Text>(),context());require_end(in);insert_path(n,path,index,next);
+    }
     void follow_path(std::string_view n,std::span<const std::size_t> path){auto& p=property(n);auto type=&p.type();auto value=p.address(inspect());for(auto index:path){if(!type->element_type())throw std::invalid_argument("not a collection");value=type->element_address(value,index);type=type->element_type();}auto target=type->object_target(value);if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){if(read_only()||type->pointee_const()||v.read_only())select(v.read());else select_view(v);return;}if(type->can_follow_unbound_object()){if(read_only()||type->pointee_const())select(*target);else select(*const_cast<CObject*>(target));return;}throw std::invalid_argument("reference is not a bound live object");}
     void follow_path(std::string_view n,std::initializer_list<std::size_t> path){follow_path(n,std::span<const std::size_t>(path.begin(),path.size()));}
     void follow(std::string_view n){follow_path(n,{});}
@@ -139,6 +158,8 @@ public:
 struct CommandResult { bool keep_open=true; std::string message; };
 class CommandModel {
     Session& session_;Backend* backend_;
+    static std::size_t index_token(std::string_view token){std::size_t index{};auto r=std::from_chars(token.data(),token.data()+token.size(),index);if(r.ec!=std::errc{}||r.ptr!=token.data()+token.size())throw std::invalid_argument("invalid path index");return index;}
+    static std::vector<std::size_t> path_token(std::string_view token){std::vector<std::size_t> path;if(token==".")return path;while(true){auto slash=token.find('/');path.push_back(index_token(token.substr(0,slash)));if(slash==std::string_view::npos)return path;token.remove_prefix(slash+1);}}
 public:
     explicit CommandModel(Session& s,Backend* backend=nullptr):session_(s),backend_(backend){}
     std::vector<std::string> rows() const {
@@ -150,12 +171,17 @@ public:
         std::string methods="Methods:";for(auto m:session_.inspect().class_info().methods())methods+=" "+m->name().programmatic;lines.push_back(std::move(methods));
         return lines;
     }
-    static constexpr std::string_view help="set NAME VALUE | set-generic NAME VALUE | edit NAME | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
+    static constexpr std::string_view help="set NAME VALUE | set-generic NAME VALUE | set-at NAME PATH VALUE | insert-at NAME PATH INDEX VALUE | erase-at NAME PATH INDEX | edit NAME | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
     CommandResult execute(std::string_view line){
         try {std::istringstream cmd{std::string(line)};std::string op,n;cmd>>op;
             if(op=="quit")return {false,{}};
             if(op=="set"){cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_text(n,value);}
             else if(op=="set-generic"){cmd>>std::ws;if(cmd.peek()=='"')n=serialization::detail::quoted_read(cmd,4096);else cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_generic_text(n,value);}
+            else if(op=="set-at"||op=="insert-at"||op=="erase-at"){
+                std::string path,index,value;if(!(cmd>>n>>path))throw std::invalid_argument("missing collection path");auto indices=path_token(path);
+                if(op=="set-at"){std::getline(cmd>>std::ws,value);session_.edit_path_text(n,indices,value);}
+                else {if(!(cmd>>index))throw std::invalid_argument("missing collection index");auto i=index_token(index);if(op=="insert-at"){std::getline(cmd>>std::ws,value);session_.insert_path_text(n,indices,i,value);}else{cmd>>std::ws;if(cmd.peek()!=EOF)throw std::invalid_argument("trailing erase input");session_.erase_path(n,indices,i);}}
+            }
             else if(op=="edit"){cmd>>n;if(!backend_)throw std::logic_error("no interactive editor backend");session_.edit_interactively(n,*backend_);}
             else if(op=="follow"){cmd>>n;std::vector<std::size_t> path;for(std::string token;cmd>>token;){std::size_t index{};auto r=std::from_chars(token.data(),token.data()+token.size(),index);if(r.ec!=std::errc{}||r.ptr!=token.data()+token.size())throw std::invalid_argument("invalid path index");path.push_back(index);}session_.follow_path(n,path);}
             else if(op=="select"){cmd>>n;session_.select(n);}

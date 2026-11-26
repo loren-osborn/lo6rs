@@ -1,0 +1,27 @@
+#include <lorrs/lorrs.hpp>
+#include <iostream>
+using namespace lorrs;
+#define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
+#define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
+using Row=std::vector<int>;using Matrix=std::vector<Row>;
+struct Grid:CObject{Matrix rows{{1,2},{3,4}};std::array<Row,1> fixed{{{5,6}}};LORRS_DECLARE_CLASS(Grid,CObject);};
+LORRS_BEGIN_CLASS(Grid,"Grid")
+ LORRS_PROPERTY(rows,"Rows",sequence_type<Row>(sequence_type<int>(integer_type<int>(0,10))));
+ LORRS_PROPERTY(fixed,"Fixed",array_type<Row,1>(sequence_type<int>(integer_type<int>(0,10))));
+LORRS_END_CLASS()
+int main(){try{
+ Grid g;editor::Session s;s.select(g);editor::CommandModel commands(s);
+ s.insert_path("rows",{1},1,8);CHECK(g.rows==Matrix({{1,2},{3,8,4}}));
+ s.erase_path("rows",{0},0);CHECK(g.rows==Matrix({{2},{3,8,4}}));
+ CHECK(s.undo()&&g.rows[0]==Row({1,2}));CHECK(s.undo()&&g.rows[1]==Row({3,4}));CHECK(s.redo()&&g.rows[1]==Row({3,8,4}));
+ THROWS(s.insert_path("rows",{1},1,11));THROWS(s.erase_path("rows",{9},0));THROWS(s.erase_path("fixed",{},0));CHECK(g.rows==Matrix({{1,2},{3,8,4}}));
+ s.insert_path("fixed",{0},2,9);CHECK(g.fixed[0]==Row({5,6,9}));
+ CHECK(commands.execute("set-at rows 0/1 7").message.empty()&&g.rows[0]==Row({1,7}));
+ CHECK(commands.execute("insert-at rows 1 0 5").message.empty()&&g.rows[1]==Row({5,3,8,4}));
+ CHECK(commands.execute("erase-at rows 1 2").message.empty()&&g.rows[1]==Row({5,3,4}));
+ CHECK(commands.execute("insert-at rows . 2 [2;9;10;]").message.empty()&&g.rows[2]==Row({9,10}));
+ auto before=g.rows;for(auto bad:{"set-at rows 0//1 5","set-at rows 0/1 6 trailing","insert-at rows 1 -1 4","erase-at rows 0 9","erase-at rows 0 0 trailing","insert-at rows 0 0 12","set-at rows 0/0/0 4"}){CHECK(commands.execute(bad).message.starts_with("Error:"));CHECK(g.rows==before);}
+ CHECK(s.undo()&&g.rows.size()==2);CHECK(s.redo()&&g.rows==before);
+ s.select(std::as_const(g));CHECK(commands.execute("erase-at rows . 0").message.starts_with("Error:")&&g.rows==before);
+ std::cout<<"editor collections PASS\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
