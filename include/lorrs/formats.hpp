@@ -76,6 +76,8 @@ struct Context {
     UnknownFieldPolicy unknown_fallback=UnknownFieldPolicy::reject;
     UnknownClassPolicy unknown_classes=UnknownClassPolicy::reject;
     ObjectIdentityEncoding object_identity=ObjectIdentityEncoding::sequential;
+    // Internal graph-writing constraint; nested codecs inherit it.
+    bool require_original_graph_for_opaque=false;
     Context nested() const {if(max_depth<2)throw Error("serialization depth limit exceeded");auto child=*this;--child.max_depth;return child;}
     void select(const CClassInfo&,std::string);
     void bind(std::string id,CObject& obj) {

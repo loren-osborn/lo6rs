@@ -22,6 +22,7 @@ inline void write_object(std::ostream& s,const CObject& o,const Format& f,const 
     detail::check_format(f); if(!c.max_depth)throw Error("object depth limit exceeded"); auto fields=detail::fields(o.class_info(),c);
     const auto* generic=o.generic_data();
     if(generic&&(!generic->properties.empty()||generic->unknown_class_name)){
+        if(c.require_original_graph_for_opaque)throw Error("opaque graph fields require the original ObjectGraph identity order");
         if(!f.write_generic||generic->format!=f.id)throw Error("opaque properties require their original named-field format");
         std::unordered_set<std::string_view> keys;
         for(auto& p:generic->properties){if(p.key.empty())throw Error("empty generic property name");if(!keys.insert(p.key).second)throw Error("duplicate generic property: "+p.key);for(auto& field:fields)if(field.name==p.key)throw Error("generic property collides with declared schema");for(auto declared:o.class_info().properties())if(declared->name().programmatic==p.key||declared->name().human==p.key)throw Error("generic property collides with declared property");}

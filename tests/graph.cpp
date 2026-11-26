@@ -17,6 +17,10 @@ LORRS_BEGIN_CLASS(Special,"Special Node")
  LORRS_PROPERTY(label,"Label",string_type());
  LORRS_PROFILE_NAMED("legacy","Legacy", "old_special", "Old Special", {{"label","Old Label"}});
 LORRS_END_CLASS()
+struct Inline:CObject {int value=3;LORRS_DECLARE_CLASS(Inline,CObject);};
+struct Envelope:CObject {Inline nested;Node* reference=nullptr;LORRS_DECLARE_CLASS(Envelope,CObject);};
+LORRS_BEGIN_CLASS(Inline,"Inline") LORRS_PROPERTY(value,"Value",integer_type<int>());LORRS_END_CLASS()
+LORRS_BEGIN_CLASS(Envelope,"Envelope") LORRS_PROPERTY(nested,"Nested",object_type<Inline>());LORRS_PROPERTY(reference,"Reference",object_pointer_type<Node>());LORRS_END_CLASS()
 int main(){try{
  Node root; Special child; root.n=3;child.n=7;root.next=&child;root.edges={&child,&root,nullptr};child.next=&root;
  for(auto f:formats()){
@@ -32,5 +36,14 @@ int main(){try{
   // No factory runs for a known-invalid body-count header either.
   if(f->human_readable){auto bad=bytes;auto pos=bad.find("\"Objects\" = [2;");CHECK(pos!=std::string::npos);bad[pos+13]='1';std::istringstream invalid(bad);THROWS(read_graph(invalid,*f));CHECK(Node::constructions==constructed);}
  }
+ // A known graph class can contain an inline object with opaque references.
+ // Root-only traversal cannot discover a node reachable solely through them.
+ Envelope envelope;Node hidden;envelope.reference=&hidden;
+ std::stringstream serialized;write_graph(serialized,envelope,format<Text>());auto opaque=serialized.str();
+ auto position=opaque.find("\"Value\" = 3;");CHECK(position!=std::string::npos);opaque.insert(position+std::string("\"Value\" = 3;").size(),"\n\t\"Future reference\" = \"2\";");
+ position=opaque.find("\"Reference\" = \"2\"");CHECK(position!=std::string::npos);opaque.replace(position,std::string("\"Reference\" = \"2\"").size(),"\"Reference\" = \"\"");
+ Context preserve;preserve.unknown_fields=UnknownFieldPolicy::preserve;std::istringstream unknown(opaque);auto original=read_graph(unknown,format<Text>(),preserve);auto& restored=dynamic_cast<Envelope&>(original.root());CHECK(!restored.reference&&restored.nested.generic_properties().size()==1&&original.size()==2);
+ std::ostringstream incomplete;THROWS(write_graph(incomplete,restored,format<Text>(),preserve));CHECK(incomplete.str().empty());
+ std::stringstream complete;write_graph(complete,original,format<Text>(),preserve);auto reconstructed=read_graph(complete,format<Text>(),preserve);CHECK(reconstructed.size()==2&&dynamic_cast<Envelope&>(reconstructed.root()).nested.generic_properties()[0].value.render()=="\"2\"");
  std::cout<<"graph: PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

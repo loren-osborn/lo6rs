@@ -125,7 +125,7 @@ inline std::vector<const CClassInfo*> infer_unknown_bases(const std::vector<std:
 }
 inline void write_graph_impl(std::ostream& s,const CObject& root,const Format& f,const Context& options,const ObjectGraph* original){
     detail::check_format(f);detail::graph_context(options);
-    Context c=options;std::vector<const CObject*> nodes;std::vector<std::string> identity_order;std::unordered_map<const CObject*,std::string> ids;detail::AddressIdentity32 address_ids;
+    Context c=options;c.require_original_graph_for_opaque=!original;std::vector<const CObject*> nodes;std::vector<std::string> identity_order;std::unordered_map<const CObject*,std::string> ids;detail::AddressIdentity32 address_ids;
     auto append=[&](const CObject& o,std::string id){if(nodes.size()>=c.max_collection)throw Error("graph node limit exceeded");nodes.push_back(&o);identity_order.push_back(id);ids.emplace(&o,id);return id;};
     c.discover_object=[&](const CObject& o){if(auto it=ids.find(&o);it!=ids.end())return it->second;auto id=c.object_identity==ObjectIdentityEncoding::address32?std::to_string(address_ids.assign(reinterpret_cast<std::uintptr_t>(&o))):detail::graph_id(nodes.size());return append(o,std::move(id));};
     if(original){
