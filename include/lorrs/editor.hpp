@@ -46,7 +46,7 @@ class Session {
     ObjectView selected_; std::vector<ObjectView> navigation_;
     std::unordered_map<std::string,ObjectView> objects_;
     std::vector<std::shared_ptr<CObject>> owned_;
-    struct Change { ObjectView object; const CProperty* property; std::any before,after; std::string generic_key{}; };
+    struct Change { ObjectView object; const CProperty* property; std::any before,after; std::string generic_key{}; bool generic_structure=false; };
     using Batch=std::vector<Change>;
     std::vector<Batch> undo_,redo_;
     Batch pending_;bool grouping_=false,applying_=false;
@@ -61,13 +61,18 @@ class Session {
     static void assign_transaction(const CProperty& p,CObject& o,const std::any& next,const std::any& before){
         try{p.assign(o,next);}catch(...){try{p.restore(o,before);}catch(...){throw std::runtime_error("editor rollback failed: native assignment threw");}throw;}
     }
+    using GenericSnapshot=std::optional<serialization::GenericData>;
+    static GenericSnapshot generic_snapshot(const CObject& object){if(auto data=object.generic_data())return *data;return std::nullopt;}
+    static void replace_generic(CObject& object,const std::any& value){auto& data=std::any_cast<const GenericSnapshot&>(value);object.replace_generic_data(data?std::make_unique<serialization::GenericData>(*data):nullptr);}
     static std::any snapshot(const Change& c){
         auto& o=c.object.get();if(c.property)return c.property->type().copy_value(c.property->address(o));
+        if(c.generic_structure)return generic_snapshot(o);
         for(auto& field:o.generic_properties())if(field.key==c.generic_key)return field.value;
         throw std::out_of_range("unknown generic property");
     }
     static void apply(const Change& c,const std::any& value,const std::any& current){
         auto& o=c.object.get();if(c.property)assign_transaction(*c.property,o,value,current);
+        else if(c.generic_structure)replace_generic(o,value);
         else o.edit_generic_property(c.generic_key,std::any_cast<serialization::GenericValue>(value));
     }
     // Undo a batch in reverse edit order; redo in forward order. Preserve
@@ -107,6 +112,9 @@ class Session {
         return {type,value};
     }
     static void require_end(std::istream& in){in>>std::ws;if(in.peek()!=EOF)throw serialization::Error("trailing edit input");}
+    static const serialization::Format& generic_format(std::string_view id){for(auto f:serialization::formats())if(f->id==id&&f->read_generic&&f->write_generic)return *f;throw serialization::Error("generic editor unavailable for format");}
+    static serialization::GenericValue parse_generic(std::string_view value,const serialization::Format& f,const serialization::Context& c){std::istringstream in(std::string(value)+";");auto next=f.read_generic(in,c);f.field_end_read(in);if(in.peek()!=EOF)throw serialization::Error("trailing generic edit input");return next;}
+    void commit_generic_structure(GenericSnapshot before,GenericSnapshot after){auto& object=selected();Change change{selected_,nullptr,std::move(before),std::move(after),{},true};record(std::move(change),[&](const Change& edit){replace_generic(object,edit.after);});}
 public:
     explicit Session(Backend* backend=nullptr,EditorRegistry* editors=nullptr):backend_(backend),editors_(editors){}
     // Only reflected edits are transactional. User callbacks must not make
@@ -158,10 +166,24 @@ public:
     const auto& generic_fields()const{return inspect().generic_properties();}
     void edit_generic_text(std::string_view key,std::string_view value){
         auto& object=selected();auto data=object.generic_data();if(!data)throw std::out_of_range("unknown generic property");
-        auto f=std::find_if(serialization::formats().begin(),serialization::formats().end(),[&](auto format){return format->id==data->format;});if(f==serialization::formats().end()||!(*f)->read_generic)throw serialization::Error("generic editor unavailable for format");
+        auto& f=generic_format(data->format);
         auto item=std::find_if(data->properties.begin(),data->properties.end(),[&](auto& p){return p.key==key;});if(item==data->properties.end())throw std::out_of_range("unknown generic property");
-        auto c=context();std::istringstream in(std::string(value)+";");auto next=(*f)->read_generic(in,c);(*f)->field_end_read(in);if(in.peek()!=EOF)throw serialization::Error("trailing generic edit input");
+        auto next=parse_generic(value,f,context());
         Change change{selected_,nullptr,item->value,std::move(next),std::string(key)};record(std::move(change),[&](const Change& edit){object.edit_generic_property(key,std::any_cast<serialization::GenericValue>(edit.after));});
+    }
+    // Explicit structural edits do not infer or modify opaque object references.
+    void add_generic_text(std::string key,std::string_view value){
+        auto& object=selected();auto c=context();if(key.empty()||key.size()>c.max_string)throw std::invalid_argument("invalid generic property name");
+        for(auto p:object.class_info().properties())if(p->name().programmatic==key||p->name().human==key)throw std::invalid_argument("generic property collides with declared property");
+        auto before=generic_snapshot(object),after=before;
+        if(!after){after.emplace();after->format=serialization::Text::id;for(auto& field:serialization::detail::fields(object.class_info(),c))after->schema.emplace_back(field.name);after->order=after->schema;}
+        if(std::find(after->schema.begin(),after->schema.end(),key)!=after->schema.end()||std::find(after->order.begin(),after->order.end(),key)!=after->order.end()||std::any_of(after->properties.begin(),after->properties.end(),[&](auto& p){return p.key==key;}))throw std::invalid_argument("duplicate generic property name");
+        auto next=parse_generic(value,generic_format(after->format),c);after->order.push_back(key);after->properties.push_back({std::move(key),std::move(next)});commit_generic_structure(std::move(before),std::move(after));
+    }
+    void erase_generic(std::string_view key){
+        auto before=generic_snapshot(selected()),after=before;if(!after)throw std::out_of_range("unknown generic property");
+        auto item=std::find_if(after->properties.begin(),after->properties.end(),[&](auto& p){return p.key==key;});if(item==after->properties.end())throw std::out_of_range("unknown generic property");
+        after->properties.erase(item);std::erase(after->order,key);if(after->properties.empty()&&!after->unknown_class_name)after.reset();commit_generic_structure(std::move(before),std::move(after));
     }
     std::string text(std::string_view n) const {auto& p=property(n);std::ostringstream s;p.type().write(s,p.address(inspect()),serialization::format<serialization::Text>(),context());return s.str();}
     void edit(std::string_view n,std::any next){commit(property(n),std::move(next));}
@@ -215,12 +237,12 @@ public:
         std::string methods="Methods:";for(auto m:session_.inspect().class_info().methods())methods+=" "+m->name().programmatic;lines.push_back(std::move(methods));
         return lines;
     }
-    static constexpr std::string_view help="set NAME VALUE | set-generic NAME VALUE | set-at NAME PATH VALUE | insert-at NAME PATH INDEX VALUE | erase-at NAME PATH INDEX | edit NAME | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
+    static constexpr std::string_view help="set NAME VALUE | set-generic NAME VALUE | add-generic NAME VALUE | erase-generic NAME | set-at NAME PATH VALUE | insert-at NAME PATH INDEX VALUE | erase-at NAME PATH INDEX | edit NAME | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
     CommandResult execute(std::string_view line){
         try {std::istringstream cmd{std::string(line)};std::string op,n;cmd>>op;
             if(op=="quit")return {false,{}};
             if(op=="set"){cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_text(n,value);}
-            else if(op=="set-generic"){cmd>>std::ws;if(cmd.peek()=='"')n=serialization::detail::quoted_read(cmd,4096);else cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_generic_text(n,value);}
+            else if(op=="set-generic"||op=="add-generic"||op=="erase-generic"){cmd>>std::ws;if(cmd.peek()=='"')n=serialization::detail::quoted_read(cmd,4096);else cmd>>n;if(op=="erase-generic"){cmd>>std::ws;if(cmd.peek()!=EOF)throw std::invalid_argument("trailing erase input");session_.erase_generic(n);}else{std::string value;std::getline(cmd>>std::ws,value);if(op=="add-generic")session_.add_generic_text(std::move(n),value);else session_.edit_generic_text(n,value);}}
             else if(op=="set-at"||op=="insert-at"||op=="erase-at"){
                 std::string path,index,value;if(!(cmd>>n>>path))throw std::invalid_argument("missing collection path");auto indices=path_token(path);
                 if(op=="set-at"){std::getline(cmd>>std::ws,value);session_.edit_path_text(n,indices,value);}

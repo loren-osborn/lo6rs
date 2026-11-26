@@ -23,5 +23,22 @@ int main(){try{
  Sample lex;read(lexical,lex,preserve);std::stringstream lexical_out;write_object(lexical_out,lex,format<Text>());CHECK(lexical_out.str().find(R"("Ex\x74ra"  =	 [2;  1; 3;] 	;)")!=std::string::npos);
  auto poisoned=std::make_unique<GenericData>(*lex.generic_data());poisoned->properties[0].header_spelling="\"Other\" = ";lex.replace_generic_data(std::move(poisoned));std::stringstream bad_header;THROWS(write_object(bad_header,lex,format<Text>()));
  Sample copy=x;CHECK(copy.generic_properties()[0].value.render()=="[1; 10;]");read(R"({"A" = 1; "B" = 2;})",x,preserve);CHECK(x.generic_properties().empty());
+ // Generic field membership can be changed explicitly, including on a fresh object.
+ Sample fresh;editor::Session membership;membership.select(fresh);editor::CommandModel commands(membership);
+ CHECK(commands.execute("add-generic \"Future field\" [1; 2;]").message.empty());
+ CHECK(fresh.generic_properties().size()==1&&fresh.generic_properties()[0].key=="Future field");
+ CHECK(commands.execute("add-generic A 7").message.starts_with("Error:"));
+ CHECK(commands.execute("add-generic a 7").message.starts_with("Error:"));
+ CHECK(commands.execute("add-generic \"Future field\" 7").message.starts_with("Error:"));
+ CHECK(commands.execute("add-generic Inject 3; injected").message.starts_with("Error:"));
+ CHECK(commands.execute("erase-generic \"Future field\" trailing").message.starts_with("Error:"));
+ CHECK(commands.execute("erase-generic \"Future field\"").message.empty());CHECK(fresh.generic_properties().empty());
+ CHECK(membership.undo()&&fresh.generic_properties().size()==1);CHECK(membership.undo()&&!fresh.generic_data());
+ CHECK(membership.redo()&&fresh.generic_properties()[0].value.render()=="[1; 2;]");
+ std::stringstream new_field;write_object(new_field,fresh,format<Text>());Sample reopened;read(new_field.str(),reopened,preserve);CHECK(reopened.generic_properties().size()==1&&reopened.generic_properties()[0].key=="Future field"&&reopened.generic_properties()[0].value==fresh.generic_properties()[0].value);
+ CHECK(membership.redo()&&fresh.generic_properties().empty());
+ membership.transaction([](editor::Session& e){e.add_generic_text("First","1");e.add_generic_text("Second","2");e.edit_generic_text("First","3");e.erase_generic("Second");});CHECK(fresh.generic_properties().size()==1&&fresh.generic_properties()[0].value.render()=="3");CHECK(membership.undo()&&!fresh.generic_data());CHECK(membership.redo()&&fresh.generic_properties().size()==1);
+ THROWS(membership.transaction([](editor::Session& e){e.erase_generic("First");e.add_generic_text("a","5");}));CHECK(fresh.generic_properties().size()==1&&fresh.generic_properties()[0].key=="First");
+ membership.select(std::as_const(fresh));CHECK(commands.execute("add-generic X 1").message.starts_with("Error:"));
  std::cout<<"unknown fields PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
