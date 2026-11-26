@@ -7,6 +7,17 @@ import subprocess
 import sys
 import time
 
+scenario = sys.argv[2] if len(sys.argv) > 2 else "scalar"
+if scenario == "scalar":
+    commands = b"set value 42\nquit\n"
+    expected = b"NCURSES_VALUE=42"
+elif scenario == "collections":
+    commands = (b"set-at rows 0/1 7\ninsert-at rows 1 0 5\n"
+                b"erase-at rows 1 2\nundo\ninsert-at rows . 2 [2;9;10;]\nquit\n")
+    expected = b"NCURSES_COLLECTIONS=PASS"
+else:
+    raise ValueError(f"unknown terminal scenario: {scenario}")
+
 master, slave = pty.openpty()
 env = dict(os.environ, TERM="xterm", LINES="24", COLUMNS="80")
 proc = subprocess.Popen([sys.argv[1]], stdin=slave, stdout=slave, stderr=slave, env=env)
@@ -28,13 +39,13 @@ try:
                 break
             output.extend(chunk)
             if not sent and b"Command>" in output:
-                os.write(master, b"set value 42\nquit\n")
+                os.write(master, commands)
                 sent = True
         if proc.poll() is not None and not ready:
             break
     if proc.poll() is None:
         proc.wait(timeout=1)
-    assert sent and proc.returncode == 0 and b"NCURSES_VALUE=42" in output, bytes(output)
+    assert sent and proc.returncode == 0 and expected in output, bytes(output)
     print("ncurses PTY interaction: PASS")
 finally:
     os.close(master)
