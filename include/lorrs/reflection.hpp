@@ -212,10 +212,11 @@ struct Codec<T*,F> {
     static void write(std::ostream& s,T* const& p,const Context& c) {
         std::string id;
         if(p) { auto i=c.object_ids.find(p); if(i!=c.object_ids.end()) id=i->second; else if(c.discover_object) id=c.discover_object(*p); else throw Error("unregistered object reference"); }
-        Codec<std::string,F>::write(s,id,c);
+        if(p&&id.empty())throw Error("empty nonnull object identity");
+        detail::write_object_identity<F>(s,id,c);
     }
     static T* read(std::istream& s,const Context& c) {
-        auto id=Codec<std::string,F>::read(s,c); if(id.empty()) return nullptr;
+        auto id=detail::read_object_identity<F>(s,c); if(id.empty()) return nullptr;
         auto i=c.objects.find(id); if(i==c.objects.end()) {
             if constexpr(std::is_const_v<T>){if(auto j=c.const_objects.find(id);j!=c.const_objects.end()){auto p=dynamic_cast<T*>(j->second);if(!p)throw Error("incompatible object reference");return p;}}
             if(c.resolve_object){auto p=dynamic_cast<T*>(c.resolve_object(id,std::remove_const_t<T>::static_class_info()));if(!p)throw Error("incompatible object reference");return p;}

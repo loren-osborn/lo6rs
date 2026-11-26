@@ -26,6 +26,8 @@ namespace lorrs::serialization {
 struct Error : std::runtime_error { using std::runtime_error::runtime_error; };
 enum class UnknownFieldPolicy { reject, ignore, preserve, delegate };
 enum class UnknownClassPolicy { reject, preserve };
+// Explicitly select the identity representation independently of resource names.
+enum class ObjectIdentityEncoding { sequential, address32 };
 // A lossless token tree for an opaque value within a named-field format.
 // Structural delimiters are represented explicitly; leaf spellings are kept
 // verbatim rather than guessed to be a particular native type.
@@ -70,6 +72,7 @@ struct Context {
     UnknownFieldPolicy unknown_fields=UnknownFieldPolicy::reject;
     UnknownFieldPolicy unknown_fallback=UnknownFieldPolicy::reject;
     UnknownClassPolicy unknown_classes=UnknownClassPolicy::reject;
+    ObjectIdentityEncoding object_identity=ObjectIdentityEncoding::sequential;
     Context nested() const {if(max_depth<2)throw Error("serialization depth limit exceeded");auto child=*this;--child.max_depth;return child;}
     void select(const CClassInfo&,std::string);
     void bind(std::string id,CObject& obj) {
@@ -228,6 +231,22 @@ struct Codec<std::optional<T>,F> {
     static void write(std::ostream& s,const std::optional<T>& v,const Context& c){auto child=c.nested();if(v&&!c.max_collection)throw Error("collection limit exceeded");F::sequence_begin_write(s,v?1:0);if(v){Codec<T,F>::write(s,*v,child);F::sequence_item_write(s);}F::sequence_end_write(s);}
     static std::optional<T> read(std::istream& s,const Context& c){auto child=c.nested();auto n=F::sequence_begin_read(s);if(n>1||n>c.max_collection)throw Error("invalid optional count");std::optional<T> v;if(n){v.emplace(Codec<T,F>::read(s,child));F::sequence_item_read(s);}F::sequence_end_read(s);return v;}
 };
+namespace detail {
+inline std::uint32_t address_identity(std::string_view id){
+    if(id.empty())return 0;
+    std::uint32_t n{};auto parsed=std::from_chars(id.data(),id.data()+id.size(),n);
+    if(parsed.ec!=std::errc{}||parsed.ptr!=id.data()+id.size()||!n||std::to_string(n)!=id)throw Error("invalid 32-bit object identity");
+    return n;
+}
+template<class F> void write_object_identity(std::ostream& s,const std::string& id,const Context& c){
+    if(c.object_identity==ObjectIdentityEncoding::address32)Codec<std::uint32_t,F>::write(s,address_identity(id),c);
+    else Codec<std::string,F>::write(s,id,c);
+}
+template<class F> std::string read_object_identity(std::istream& s,const Context& c){
+    if(c.object_identity==ObjectIdentityEncoding::address32){auto n=Codec<std::uint32_t,F>::read(s,c);return n?std::to_string(n):std::string{};}
+    return Codec<std::string,F>::read(s,c);
+}
+}
 struct Format {
     std::type_index type; std::string_view id,label; bool human_readable;
     void (*begin_write)(std::ostream&); void (*end_write)(std::ostream&); void (*field_write)(std::ostream&,std::string_view); void (*field_end_write)(std::ostream&);
