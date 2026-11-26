@@ -7,7 +7,7 @@ LORRS is an independent C++20 library for native-object reflection, composable s
 | Guide | What you will learn |
 |---|---|
 | [Quick start](quickstart.md) | Two complete programs: native reflection/editing and lazy resource retention |
-| [Build and consumption](build.md) | Requirements, CMake options, installed package, compiler configurations |
+| [Build and consumption](build.md) | GNU Make launcher, CMake options, direct-source consumption, allocation boundaries, installed headers, compiler configurations |
 | [Architecture and reflection](architecture.md) | Native metadata, declaration macros, types, lists, registration, ownership |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |

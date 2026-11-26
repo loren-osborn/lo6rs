@@ -1,6 +1,6 @@
 # Current implementation status
 
-This is an independently implemented C++20 development baseline, not a completed production engine or a reproduction of Velocity. No original Velocity source or assets were used. APIs remain provisional. The [agreed design decisions](design-decisions-2026-11-25.md) are governing requirements, not a list of shipped features. The [roadmap](roadmap.md) maps requirements to evidence and remaining work. This status describes implementation at `a1c9f10` (104 commits; the latest code/test change before this documentation-only pass).
+This is an independently implemented C++20 development baseline, not a completed production engine or a reproduction of Velocity. No original Velocity source or assets were used. APIs remain provisional. The [agreed design decisions](design-decisions-2026-11-25.md) are governing requirements, not a list of shipped features. The [roadmap](roadmap.md) maps requirements to evidence and remaining work. This status describes the current source-embedding build-system checkpoint; earlier behavioral verification is retained in the verification history.
 
 ## Implemented capabilities and explicit boundaries
 
@@ -16,7 +16,7 @@ This is an independently implemented C++20 development baseline, not a completed
 | Localization | Source/context keys, language packs, source fallback, invariant serialization, opt-in extraction, separate executable/resource files and manifest, file-backed extraction example/test | Asset selection and application language selection remain application-defined; concurrent pack changes and atomic directory replacement not implemented |
 | JavaScript | Existing optional engine-neutral bridge and Duktape regression tests | Expansion deliberately deferred: script-defined classes, native virtual dispatch, arbitrary custom marshaling, dynamic generic properties, callbacks, engine choice and sandboxing |
 | Networking | Format extension contract and illustrative wire codec | Synchronization, negotiation, delta encoding and protocol design deferred |
-| Documentation and packaging | Current usage guides, complete quick-start examples, migration notes, typed placeholder instructions, compiled examples, relocatable core CMake package | Stable API, exhaustive signature-level reference, further tutorials, optional adapter packaging |
+| Documentation and packaging | Current usage guides, complete quick-start examples, migration notes, typed placeholder instructions, compiled examples, relocatable header-only core CMake package, GNU Make launcher, direct-source optional adapter targets, source-consumer test with host C++ allocation replacements | Stable API, exhaustive signature-level reference, further tutorials; arbitrary allocator policy and third-party allocation hooks not yet specified |
 
 The core remains toolkit- and engine-independent and C++20. Initial single-threaded contracts apply; no real-time or general thread-safety claims. Qt and Dear ImGui sources are experimental: SDKs were not available in this Linux environment. macOS and Windows have not been exercised. The standard MIT license is provisionally applied using the neutral notice `LORRS contributors`; the project owner can choose the exact copyright attribution before publication. This is not a third-party dependency-license audit or a guarantee of acceptance into ScummVM. Existing format fixtures and demos are internal encodings, not claimed to be compatible with actual Velocity titles.
 
@@ -26,13 +26,14 @@ See [testing.md](testing.md) for verified compiler/test configurations and [cata
 
 | Configuration | Result | Scope |
 |---|---:|---|
-| Linux GCC 14.2 Debug | 262/262 passed | Core, examples, Duktape, both ncurses PTY tests, installed consumer and negative build contracts |
-| Linux Clang 17 Debug + ASan/UBSan and leak detection | 262/262 passed | Identical inventory and optional adapters |
+| Linux GCC 14.2 Debug | 264/264 passed | Core, examples, Duktape, both ncurses PTY tests, installed and source consumers, GNU Make launcher and negative build contracts |
+| Linux Clang 17 Debug + ASan/UBSan and leak detection | 264/264 passed | Identical inventory and optional adapters |
 | Qt Widgets, ImGui | Not verified | Adapter source and SDK-gated tests exist; development SDKs unavailable |
 | Apple Clang/macOS, MSVC/Windows, native 32-bit | Not verified | Required platform/toolchain environments unavailable |
-| Full current Release run | Outstanding | Older Release/LTO checkpoints are historical only |
+| Release benchmarks | 2/2 smoke tests passed | Both benchmark targets built through GNU Make/CMake; result invariants, no timing thresholds |
+| Full current Release run | Outstanding | Benchmark smoke tests are not a complete Release regression |
 
-These are the recorded full incremental runs at `a1c9f10`; see [verification history](verification-history.md) for details. 69 original CTest entries are complemented by 193 individually runnable executions (111 distinct added scenarios, 41 parameterized across three formats). No disabled entries were reported. Counts measure registered test executions, not assertions, line/branch coverage, or exhaustive behavior. No measured coverage percentage is available. The documentation pass changes no production or test sources; it does not imply another full build.
+These are full incremental runs of the build-system checkpoint with the same options on both Linux compilers. The changed adapter targets were rebuilt and independently consumed from source; the existing unaffected core binaries were reused from the previous verified builds. A fresh GNU Make/CMake demonstration build, dependency-free source consumer, and opt-in Release benchmark smoke tests were also run. See [verification history](verification-history.md) for details. The previous 262 CTest entries are all retained, plus two new integration entries (source consumer and launcher). The source consumer runs two independent executables with different compile-time formats. Benchmark smoke tests are opt-in and not included in the 264-test count. No disabled entries were reported. Counts measure registered test executions, not assertions, line/branch coverage, or exhaustive behavior. No measured coverage percentage is available.
 
 ## What to use and what not to assume
 

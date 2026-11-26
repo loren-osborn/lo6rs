@@ -12,7 +12,7 @@ Write positive, boundary, rejection and recovery tests. Check that failed operat
 
 ## Build matrix and running tests
 
-See [build.md](build.md) for dependencies, core/adapter options and exact Linux commands. From a configured build:
+See [build.md](build.md) for the GNU Make launcher, dependencies, core/adapter options and exact Linux commands. `make test` configures, builds and tests in `build/`; from a configured build you can also invoke CMake and CTest directly:
 
 ```sh
 cmake --build build --parallel 2
@@ -21,12 +21,12 @@ ctest --test-dir build -N
 ctest --test-dir build -R '^lorrs_catalog' --output-on-failure
 ```
 
-For compiler parity, configure both compilers with the same feature options. Include Duktape and both Unix ncurses PTY tests when available. Run Clang with ASan/UBSan and leak detection; also run optimized builds and the actual GUI SDK tests when available. A default dependency-free run is useful but does not replace a full optional-adapter run. On Unix, enabling ncurses with testing requires Python 3; missing Python is a configuration error. Native macOS, MSVC, 32-bit and graphical SDK verification remain separate targets, not inferred from Linux results.
+For compiler parity, configure both compilers with the same feature options. Include Duktape and both Unix ncurses PTY tests when available. Run Clang with ASan/UBSan and leak detection; also run optimized builds and the actual GUI SDK tests when available. A default dependency-free run is useful but does not replace a full optional-adapter run. On Unix, enabling ncurses with testing requires Python 3; missing Python is a configuration error. Native macOS, MSVC, 32-bit and graphical SDK verification remain separate targets, not inferred from Linux results. The GNU Make launcher smoke test is registered when GNU Make is available; native CMake does not require Make. The source-consumer test checks isolation of embedded build defaults, absence of LORRS library artifacts, separate per-target configurations, and application-owned ordinary C++ allocations; on Make/Ninja generators it checks the actual adapter compiler invocations.
 
 Compare exact inventories (including disabled flags) before comparing counts:
 
 ```sh
-python3 - build-gcc build-clang <<'PYCODE'
+python3 - build/gcc build/clang <<'PYCODE'
 import json, subprocess, sys
 
 def inventory(build):
@@ -61,7 +61,7 @@ This comparison assumes the full Linux adapter configuration and examples enable
 | Subsystem suites | `tests/types.cpp`, `methods.cpp`, `catalogs.cpp`, `unknown.cpp`, `editor_transactions.cpp`, etc. | Compositional behavior, lifetimes, fixtures |
 | Independent models / mutations | `catalog_graph.cpp`, `catalog_candidates.cpp`, `catalog_mutations.cpp`, `graph_mutations.cpp`, `formats.cpp` | Deterministic randomized operations, reachability oracle, malformed inputs |
 | Build contracts | `tests/build_contracts/` | Type/codec/factory obligations, dependency DAG checks, separate TUs, static archives and configured formats |
-| Integration | `tests/duktape.cpp`, `ncurses.cpp`, `ncurses_collections.cpp`, `terminal_pty.py`, `tests/consumer/`, `examples/` | Actual optional adapter use, terminal interactions, installed package and end-to-end examples |
+| Integration | `tests/duktape.cpp`, `ncurses.cpp`, `ncurses_collections.cpp`, `terminal_pty.py`, `tests/consumer/`, `tests/source_consumer/`, `tests/make_launcher/`, `examples/` | Actual optional adapter use, terminal interactions, installed package, source consumer, GNU Make launcher and end-to-end examples |
 | SDK-gated | `tests/qt.cpp`, `tests/imgui.cpp` | Real GUI adapter smoke tests; unverified in the recorded environment |
 
 Intentional compile/link failures use excluded targets and `expect_failure.cmake`: the expected diagnostic must match, and compiler crashes or resource exhaustion must not count as a successful rejection. Keep such targets out of normal builds. The positive split-TU/archive contracts are essential counterparts. No measured line/branch coverage is claimed; test counts and randomized operation counts are not coverage percentages.

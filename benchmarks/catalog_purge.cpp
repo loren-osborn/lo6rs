@@ -1,4 +1,4 @@
-// Standalone microbenchmark; see docs/catalogs.md for build and interpretation.
+// Standalone microbenchmark; see docs/performance.md for build and interpretation.
 #include <lorrs/catalogs.hpp>
 #include <chrono>
 #include <iostream>

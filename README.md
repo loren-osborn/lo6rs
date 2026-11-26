@@ -8,18 +8,16 @@ An independent C++20 library for native-object reflection, semantic types, seria
 
 ## Build and try it
 
-Requires a C++20 compiler and CMake 3.20+.
+Requires a C++20 compiler and CMake 3.20+. GNU Make is the optional repository launcher.
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --parallel 2
-ctest --test-dir build --output-on-failure
+make test
 ./build/lorrs_catalog_demo
 ./build/lorrs_graph_demo
 ./build/lorrs_demo
 ```
 
-These commands use the dependency-free configuration. See [build and consumption](docs/build.md) for SDK options, multi-config generators, installing `lorrs::core`, and full matched GCC/Clang verification.
+These commands use the dependency-free configuration, with all generated build files under `build/`. The core is header-only and optional adapters compile directly into their consuming target; LORRS does not require a separate library binary. See [build and consumption](docs/build.md) for direct CMake commands, source embedding, application-owned memory management, SDK options, installing `lorrs::core`, and matched GCC/Clang verification.
 
 ## Start here
 

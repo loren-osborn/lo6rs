@@ -16,7 +16,7 @@ This is a planning document, not an API guide. The [agreed design specification]
 | §8: extensible wire codecs | `formats.hpp`; `tests/formats.cpp`, `build_contracts/` | Codec mechanism present; actual network protocol and synchronization deferred. |
 | §9: optional scripting; future script classes | `scripting.hpp`, `duktape.hpp`, `src/duktape.cpp`; `tests/scripting.cpp`, `duktape.cpp`, `contracts/presentation.cpp` | Native object bridge is experimental; script class registration, virtual dispatch and generic-property scripting not complete. Expansion deferred. |
 | §10: localization key, startup pack, separate origins and invariant saves | `localization.hpp`, `filesystem_catalog.hpp`; `tests/localization.cpp`, `filesystem_catalog.cpp`, `contracts/presentation.cpp` | Application selects language and resources for extraction; no automatic archive traversal or concurrent pack updates. |
-| §11–12: C++20, toolkit-neutral core, MIT, TDD and acceptance tests | `CMakeLists.txt`, `LICENSE`, `tests/`, [testing guide](testing.md) | Additional platform, Release and actual SDK verification; no real-time/thread-safe guarantee. |
+| §11–12: C++20, toolkit-neutral core, MIT, TDD and acceptance tests | `Makefile`, `CMakeLists.txt`, `LICENSE`, `tests/source_consumer/`, `tests/make_launcher/`, [testing guide](testing.md) | Additional platform, Release and actual SDK verification; explicit allocator injection beyond application global C++ replacements not specified; no real-time/thread-safe guarantee. |
 
 ## 2. Priorities for continued development
 
