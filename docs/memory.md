@@ -280,6 +280,32 @@ callbacks or user property types with LORRS-specific wrappers. Nor does the
 protocol itself provide a general `std::pmr::memory_resource` adapter or a
 memory-tracking implementation. See [roadmap.md](roadmap.md) for remaining work.
 
+## Potential PMR interoperability (not implemented)
+
+A standard `std::pmr::memory_resource` adapter could forward byte counts and
+alignments to the existing link-selected provider. Applications could explicitly
+supply that resource to `std::pmr::polymorphic_allocator` and PMR containers,
+without changing the provider contract or selecting a different allocator at
+runtime. LORRS should not change the process-wide PMR default as a side effect
+of initialization; that remains an application decision. An adapter intended for
+pre-main use would also have to remain valid throughout static destruction.
+
+PMR's uses-allocator construction can propagate a resource into nested
+allocator-aware values such as `std::pmr::vector<std::pmr::string>`. This does
+not change the allocation behavior of ordinary `std::string`, `std::any` or
+`std::function`. Allocator-aware string support and migration of library-owned
+storage would be separate work. Container copying, assignment and swapping need
+particular care with different PMR resources; a copy can select the current
+default resource instead of retaining the source's resource.
+
+PMR is complementary to the current stateless allocator, which does not need a
+per-instance resource pointer or virtual resource dispatch. A PMR adapter would
+normally attribute allocations to its forwarding function, since the standard
+resource interface has no source-location parameter. Standard pool/monotonic
+resources could use the provider-backed resource upstream, but the provider
+would then see backing blocks rather than individual suballocations. No PMR
+adapter or pool policy is claimed implemented at this checkpoint.
+
 ## Verification and troubleshooting
 
 Use the [GNU Make launcher](build.md#gnu-make-launcher-recommended), for example

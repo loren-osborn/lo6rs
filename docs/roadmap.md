@@ -16,7 +16,7 @@ This is a planning document, not an API guide. The [agreed design specification]
 | §8: extensible wire codecs | `formats.hpp`; `tests/formats.cpp`, `build_contracts/` | Codec mechanism present; actual network protocol and synchronization deferred. |
 | §9: optional scripting; future script classes | `scripting.hpp`, `duktape.hpp`, `src/duktape.cpp`; `tests/scripting.cpp`, `duktape.cpp`, `contracts/presentation.cpp` | Native object bridge is experimental; script class registration, virtual dispatch and generic-property scripting not complete. Expansion deferred. |
 | §10: localization key, startup pack, separate origins and invariant saves | `localization.hpp`, `filesystem_catalog.hpp`; `tests/localization.cpp`, `filesystem_catalog.cpp`, `contracts/presentation.cpp` | Application selects language and resources for extraction; no automatic archive traversal or concurrent pack updates. |
-| §11–12: C++20, toolkit-neutral core, MIT, TDD and acceptance tests | `Makefile`, `CMakeLists.txt`, `LICENSE`, `tests/source_consumer/`, `tests/make_launcher/`, [testing guide](testing.md) | Additional platform, Release and actual SDK verification; link-selected provider and adapters implemented (`memory.hpp`, `tests/memory/`); remaining ordinary library-owned storage, native type-erased allocations and unsupported SDK hooks must not be mistaken for provider coverage; no real-time/thread-safe guarantee. |
+| §11–12: C++20, toolkit-neutral core, MIT, TDD and acceptance tests | `Makefile`, `CMakeLists.txt`, `LICENSE`, `tests/source_consumer/`, `tests/make_launcher/`, [testing guide](testing.md) | Additional platform and actual SDK verification; link-selected provider and adapters implemented (`memory.hpp`, `tests/memory/`); remaining ordinary library-owned storage, native type-erased allocations and unsupported SDK hooks must not be mistaken for provider coverage; no real-time/thread-safe guarantee. |
 
 ## 2. Priorities for continued development
 
@@ -24,7 +24,7 @@ Work within the agreed contract before extending it. These are suggested priorit
 
 1. **Representative real application.** Exercise resource discovery, nested custom value types, ordinary shared objects, unknown fields/classes, specialized editing and persistence together. Existing `examples/catalog.cpp` and `examples/graph.cpp` are small executable acceptance examples, not a complete game/editor. A real application should identify missing capabilities through concrete failing behavioral tests.
 2. **Historical file compatibility.** Obtain representative, lawfully accessible files and relevant format documentation or independently inspect permitted parser implementations. Establish fixtures for names, version profiles, identity tokens, unknown properties and round trips before declaring any format compatible. The current Text/Binary/Wire codecs are only illustrative. Do not replace them with guessed historical grammar.
-3. **Verification on actual target toolchains.** Test matching full configurations in Release and Debug; exercise Qt and ImGui with real SDKs, then Apple Clang/macOS, MSVC/Windows and native 32-bit builds. Investigate failures, not just test counts. Document the platform-specific adapters and commands after verification.
+3. **Verification on actual target toolchains.** Maintain matching full configurations in Release and Debug (both passed at the current Linux checkpoint); exercise Qt and ImGui with real SDKs, then Apple Clang/macOS, MSVC/Windows and native 32-bit builds. Investigate failures, not just test counts. Document the platform-specific adapters and commands after verification.
 4. **Correctness-driven extension.** Test native value composition, ownership and editor lifetime edge cases as use cases arise. Improve opaque preservation only to the fidelity a format and its schema can support. Keep custom format selection, native member access, and the independent resource-retention model intact.
 
 ## 3. External blockers and completion criteria
@@ -35,7 +35,7 @@ Work within the agreed contract before extending it. These are suggested priorit
 | Qt / ImGui | Installed development SDKs and a usable host/event-loop environment | Compile/link adapter with actual SDK; pass integration tests and test relevant editing interactions. |
 | Native macOS, Windows and 32-bit | Access to corresponding toolchains and execution environments | Build and run actual platform inventories; report missing tests and ABI issues rather than extrapolating from Linux. |
 
-A current full optimized Linux run and measured code coverage are **verification work**, not blocked architectural features. Neither has been completed at the latest recorded checkpoint. Sanitizer and mutation tests do not establish security of arbitrary untrusted files or scripts.
+A current full optimized Linux run has passed on both available compilers. Measured code coverage remains **verification work**, not a blocked architectural feature. Sanitizer and mutation tests do not establish security of arbitrary untrusted files or scripts.
 
 ## 4. Unresolved semantics — ask only when they matter
 
