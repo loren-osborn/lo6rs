@@ -1,1133 +1,5229 @@
 {
-  "Classes" = [141;"ALife save";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Hunter";"Hunter";"Hunter";"Hunter";"Hunter";"Grazer";"Hunter";"Hunter";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Hunter";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";"Grazer";];
-  "Objects" = [141;{
-  "Level" = "meadow.level";
-  "Level fingerprint" = 8597653829645564664;
+  "Classes" = [461;"ALife save";"ALife level";"Wall";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Food patch";"Hazard";"Food patch";"Spring";"Hazard";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Spring";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Spring";"Food patch";"Food patch";"Hazard";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Hazard";"Spring";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Spring";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Spring";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Hazard";"Spring";"Food patch";"Spring";"Spring";"Food patch";"Food patch";"Spring";"Hazard";"Spring";"Food patch";"Food patch";"Food patch";"Food patch";"Spring";"Food patch";"Spring";"Hazard";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Spring";"Spring";"Food patch";"Food patch";"Food patch";"Food patch";"Spring";"Food patch";"Food patch";"Hazard";"Food patch";"Spring";"Food patch";"Spring";"Hazard";"Hazard";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Spring";"Spring";"Food patch";"Spring";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Hazard";"Hazard";"Food patch";"Hazard";"Food patch";"Food patch";"Spring";"Food patch";"Spring";"Spring";"Food patch";"Food patch";"Spring";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Spring";"Food patch";"Food patch";"Food patch";"Food patch";"Spring";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Food patch";"Spring";"Food patch";"Food patch";"Food patch";"Spring";"Food patch";];
+  "Identities" = [461;313539306;313589674;313534970;313656874;313622154;313588922;313664778;313615674;313662346;313586906;313616554;313674634;313656986;313655834;313616138;313615050;313594586;313673850;313678922;313594474;313662826;313617498;313617610;313673962;313664666;313585722;313655386;313661562;313671066;313655498;313595738;313622394;313618410;313617370;313615034;313662010;313656746;313659354;313675114;313618058;313656538;313616026;313616378;313663178;313657338;313617994;313679130;313659242;313678090;313595834;313614938;313664554;313614586;313670154;313659130;313658426;313679018;313615690;313662026;313595850;313661882;313595626;313594922;313615578;313662234;313662714;313620922;313663066;313657098;313658442;313655946;313670618;313673322;313661786;313662938;313674186;313670394;313618298;313617818;313665482;313656650;313662474;313673434;313614346;313674522;313678458;313663386;313595514;313674410;313665370;313673546;313620938;313662122;313665258;313674762;313617706;313614698;313665018;313675562;313586346;313672170;313615258;313663162;313616442;313679834;313675450;313663274;313670026;313661898;313674074;313620714;313675226;313679242;313656426;313617258;313656634;313658890;313617594;313620826;313616666;313675466;313656186;313669914;313655594;313616458;313670506;313615146;313665466;313665146;313615914;313656298;313661674;313675354;313658538;313675002;313620602;313678330;313670954;313655706;313674298;313614810;313595034;313677978;313534746;313534650;313534682;313586602;313586634;313586986;313587082;313586282;313586378;313579098;313579066;313579162;313579386;313579482;313579450;313578522;313578746;313578842;313578810;313578906;313578106;313578202;313578170;313578266;313578490;313577562;313577530;313577626;313577850;313577946;313577914;313581082;313581306;313581402;313581370;313594826;313594794;313593866;313594090;313594186;313594154;313594250;313597546;313597642;313597610;313597706;313597930;313597002;313596970;313597066;313597290;313597386;313597354;313596426;313596650;313596746;313596714;313596810;313596010;313596106;313596074;313596170;313596394;313591370;313591338;313591434;313591658;313591754;313591722;313590794;313574330;313573402;313573626;313573722;313573690;313573786;313577082;313577178;313577146;313577242;313577466;313576538;313576506;313576602;313576826;313576922;313576890;313575962;313576186;313576282;313576250;313576346;313575546;313587866;313588090;313588186;313588154;313583130;313583354;313583450;313583418;313583514;313582714;313582810;313582778;313582874;313583098;313582170;313582138;313582234;313582458;313582554;313582522;313581594;313581818;313581914;313581882;313581978;313585274;313585370;313585338;313585434;313585658;313584730;313584698;313584794;313585018;313585114;313580458;313579530;313579754;313579850;313579818;313579914;313575018;313575114;313575082;313575178;313575402;313574474;313574442;313574538;313574762;313574858;313574826;313573898;313574122;313574218;313574186;313563722;313563690;313563786;313564010;313564106;313564074;313563146;313563370;313563466;313563434;313563530;313558634;313558730;313558698;313558794;313559018;313558090;313558058;313558154;313558378;313558474;313558442;313557514;313557738;313557834;313557802;313557898;313557098;313557194;313557162;313557258;313557482;313560650;313560618;313560714;313560938;313561034;313561002;313560074;313560298;313560394;313560362;313560458;313559658;313559754;313559722;313559818;313560042;313559114;313559082;313559178;313559402;313559498;313559466;313570826;313571050;313571146;313571114;313571210;313570410;313570506;313570474;313570570;313570794;313569866;313569834;313569930;313570154;313570250;313570218;313569290;313569514;313569610;313569578;313569674;313572970;313573066;313573034;313573130;313573354;313572426;313572394;313572490;313572714;313572810;313572778;313571850;313572074;313572170;313572138;313572234;313571434;313571530;313571498;313571594;313571818;313569098;313569066;313569162;313568362;313568458;313568426;313568522;313568746;313567818;313567786;313567882;313585082;313584154;313584378;313584474;313584442;313584538;313583738;313583834;313583802;313583898;313584122;313562714;313562682;313562778;313563002;313563098;313563066;313562138;313562362;313562458;313562426;313562522;313561722;313561818;313561786;313561882;313562106;313561178;313561146;313561242;313561466;313561562;313561530;313564698;313564922;313565018;313564986;313565082;313564282;313564378;313564346;313564442;313609082;313609178;313609146;313608218;313608442;313608538;313608506;313608602;313620090;313620186;313620154;313620250;313620474;313619546;313619514;313619610;313619834;313619930;313619898;313618970;];
+  "Objects" = [461;{
+  "Original level" = {
+  "Title" = "Meadow";
+  "Width" = 32;
+  "Height" = 20;
+  "Initial grazers" = 45;
+  "Initial hunters" = 9;
+  "Hunter population limit" = 18;
+  "Ambient food" = 2;
+  "Prey energy" = 23;
+  "Mutation percent" = 8;
+  "Seed" = 20261127;
+  "Terrain" = [319;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 1;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 7;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 8;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 14;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 15;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 1;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 1;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 2;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 2;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 3;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 3;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 4;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 4;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 6;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 6;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 7;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 7;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 8;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 8;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 9;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 9;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 11;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 11;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 12;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 12;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 13;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 13;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 14;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 14;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 16;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 16;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 17;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 17;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 18;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 18;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 19;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 19;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 21;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 21;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 22;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 22;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 23;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 23;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 24;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 24;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 26;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 26;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 27;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 27;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 28;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 28;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 29;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 29;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 1;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 7;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 8;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 14;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 15;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 1;
+  "X" = 4;
+  "Y" = 1;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 6;
+  "Y" = 1;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 1;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 11;
+  "Y" = 1;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 13;
+  "Y" = 1;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 1;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 20;
+  "Y" = 1;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 22;
+  "Y" = 1;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 1;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 1;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 1;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 29;
+  "Y" = 1;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 30;
+  "Y" = 1;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 2;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 2;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 2;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 10;
+  "Y" = 2;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 11;
+  "Y" = 2;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 13;
+  "Y" = 2;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 15;
+  "Y" = 2;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 22;
+  "Y" = 2;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 2;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 2;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 27;
+  "Y" = 2;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 28;
+  "Y" = 2;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 2;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 30;
+  "Y" = 2;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 2;
+  "Y" = 3;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 3;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 3;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 9;
+  "Y" = 3;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 3;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 17;
+  "Y" = 3;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 20;
+  "Y" = 3;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 3;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 3;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 24;
+  "Y" = 3;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 3;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 3;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 4;
+  "Y" = 4;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 7;
+  "Y" = 4;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 4;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 15;
+  "Y" = 4;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 4;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 19;
+  "Y" = 4;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 20;
+  "Y" = 4;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 22;
+  "Y" = 4;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 4;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 4;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 26;
+  "Y" = 4;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 4;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 4;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 5;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 5;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 5;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 5;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 5;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 13;
+  "Y" = 5;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 5;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 5;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 5;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 5;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 22;
+  "Y" = 5;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 5;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 5;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 5;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 29;
+  "Y" = 5;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 6;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 6;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 4;
+  "Y" = 6;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 9;
+  "Y" = 6;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 10;
+  "Y" = 6;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 6;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 6;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 19;
+  "Y" = 6;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 6;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 6;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 6;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 6;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 6;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 6;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 6;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 2;
+  "Y" = 7;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 7;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 8;
+  "Y" = 7;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 9;
+  "Y" = 7;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 10;
+  "Y" = 7;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 7;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 7;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 7;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 22;
+  "Y" = 7;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 24;
+  "Y" = 7;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 7;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 27;
+  "Y" = 7;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 28;
+  "Y" = 7;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 7;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 30;
+  "Y" = 7;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 1;
+  "Y" = 8;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 8;
+  "Y" = 8;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 9;
+  "Y" = 8;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 13;
+  "Y" = 8;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 8;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 15;
+  "Y" = 8;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 8;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 17;
+  "Y" = 8;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 8;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 19;
+  "Y" = 8;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 8;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 8;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 2;
+  "Y" = 9;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 9;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 15;
+  "Y" = 9;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 9;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 9;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 9;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 9;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 1;
+  "Y" = 10;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 2;
+  "Y" = 10;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 10;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 13;
+  "Y" = 10;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 10;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 15;
+  "Y" = 10;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 17;
+  "Y" = 10;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 20;
+  "Y" = 10;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 10;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 25;
+  "Y" = 10;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 10;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 2;
+  "Y" = 11;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 11;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 5;
+  "Y" = 11;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 7;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 9;
+  "Y" = 11;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 11;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 11;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 19;
+  "Y" = 11;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 20;
+  "Y" = 11;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 11;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 11;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 11;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 11;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 11;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 12;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 12;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 9;
+  "Y" = 12;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 15;
+  "Y" = 12;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 12;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 19;
+  "Y" = 12;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 25;
+  "Y" = 12;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 12;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 12;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 30;
+  "Y" = 12;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 1;
+  "Y" = 13;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 5;
+  "Y" = 13;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 13;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 9;
+  "Y" = 13;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 12;
+  "Y" = 13;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 13;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 19;
+  "Y" = 13;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 20;
+  "Y" = 13;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 13;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 13;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 13;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 13;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 14;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 14;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 14;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 8;
+  "Y" = 14;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 14;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 14;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 13;
+  "Y" = 14;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 19;
+  "Y" = 14;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 27;
+  "Y" = 14;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 14;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 1;
+  "Y" = 15;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 4;
+  "Y" = 15;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 15;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 7;
+  "Y" = 15;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 15;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 9;
+  "Y" = 15;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 11;
+  "Y" = 15;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 13;
+  "Y" = 15;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 15;
+  "Y" = 15;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 16;
+  "Y" = 15;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 15;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 20;
+  "Y" = 15;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 15;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 15;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 15;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 16;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 5;
+  "Y" = 16;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 9;
+  "Y" = 16;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 16;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 16;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 16;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 15;
+  "Y" = 16;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 18;
+  "Y" = 16;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 22;
+  "Y" = 16;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 16;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 30;
+  "Y" = 16;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 17;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 5;
+  "Y" = 17;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 17;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 9;
+  "Y" = 17;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 17;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 17;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 17;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 15;
+  "Y" = 17;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 17;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 17;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 17;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 17;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 17;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 30;
+  "Y" = 17;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 18;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 18;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 22;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 30;
+  "Y" = 18;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;];
+}
+;
+  "Level" = 313589674;
+  "Landmark" = 313534970;
   "Generation" = 400;
-  "Next ID" = 1371;
-  "Random state" = 597108616;
-  "Creatures" = [140;"2";"3";"4";"5";"6";"7";"8";"9";"10";"11";"12";"13";"14";"15";"16";"17";"18";"19";"20";"21";"22";"23";"24";"25";"26";"27";"28";"29";"30";"31";"32";"33";"34";"35";"36";"37";"38";"39";"40";"41";"42";"43";"44";"45";"46";"47";"48";"49";"50";"51";"52";"53";"54";"55";"56";"57";"58";"59";"60";"61";"62";"63";"64";"65";"66";"67";"68";"69";"70";"71";"72";"73";"74";"75";"76";"77";"78";"79";"80";"81";"82";"83";"84";"85";"86";"87";"88";"89";"90";"91";"92";"93";"94";"95";"96";"97";"98";"99";"100";"101";"102";"103";"104";"105";"106";"107";"108";"109";"110";"111";"112";"113";"114";"115";"116";"117";"118";"119";"120";"121";"122";"123";"124";"125";"126";"127";"128";"129";"130";"131";"132";"133";"134";"135";"136";"137";"138";"139";"140";"141";];
-  "Tracked creature" = "2";
+  "Next ID" = 1319;
+  "Random state" = 69168476;
+  "Creatures" = [140;313656874;313622154;313588922;313664778;313615674;313662346;313586906;313616554;313674634;313656986;313655834;313616138;313615050;313594586;313673850;313678922;313594474;313662826;313617498;313617610;313673962;313664666;313585722;313655386;313661562;313671066;313655498;313595738;313622394;313618410;313617370;313615034;313662010;313656746;313659354;313675114;313618058;313656538;313616026;313616378;313663178;313657338;313617994;313679130;313659242;313678090;313595834;313614938;313664554;313614586;313670154;313659130;313658426;313679018;313615690;313662026;313595850;313661882;313595626;313594922;313615578;313662234;313662714;313620922;313663066;313657098;313658442;313655946;313670618;313673322;313661786;313662938;313674186;313670394;313618298;313617818;313665482;313656650;313662474;313673434;313614346;313674522;313678458;313663386;313595514;313674410;313665370;313673546;313620938;313662122;313665258;313674762;313617706;313614698;313665018;313675562;313586346;313672170;313615258;313663162;313616442;313679834;313675450;313663274;313670026;313661898;313674074;313620714;313675226;313679242;313656426;313617258;313656634;313658890;313617594;313620826;313616666;313675466;313656186;313669914;313655594;313616458;313670506;313615146;313665466;313665146;313615914;313656298;313661674;313675354;313658538;313675002;313620602;313678330;313670954;313655706;313674298;313614810;313595034;313677978;];
+  "Tracked creature" = 313656874;
+}
+;{
+  "Title" = "Meadow";
+  "Width" = 32;
+  "Height" = 20;
+  "Initial grazers" = 45;
+  "Initial hunters" = 9;
+  "Hunter population limit" = 18;
+  "Ambient food" = 2;
+  "Prey energy" = 23;
+  "Mutation percent" = 8;
+  "Seed" = 20261127;
+  "Terrain" = [319;313534970;313534746;313534650;313534682;313586602;313586634;313586986;313587082;313586282;313586378;313579098;313579066;313579162;313579386;313579482;313579450;313578522;313578746;313578842;313578810;313578906;313578106;313578202;313578170;313578266;313578490;313577562;313577530;313577626;313577850;313577946;313577914;313581082;313581306;313581402;313581370;313594826;313594794;313593866;313594090;313594186;313594154;313594250;313597546;313597642;313597610;313597706;313597930;313597002;313596970;313597066;313597290;313597386;313597354;313596426;313596650;313596746;313596714;313596810;313596010;313596106;313596074;313596170;313596394;313591370;313591338;313591434;313591658;313591754;313591722;313590794;313574330;313573402;313573626;313573722;313573690;313573786;313577082;313577178;313577146;313577242;313577466;313576538;313576506;313576602;313576826;313576922;313576890;313575962;313576186;313576282;313576250;313576346;313575546;313587866;313588090;313588186;313588154;313583130;313583354;313583450;313583418;313583514;313582714;313582810;313582778;313582874;313583098;313582170;313582138;313582234;313582458;313582554;313582522;313581594;313581818;313581914;313581882;313581978;313585274;313585370;313585338;313585434;313585658;313584730;313584698;313584794;313585018;313585114;313580458;313579530;313579754;313579850;313579818;313579914;313575018;313575114;313575082;313575178;313575402;313574474;313574442;313574538;313574762;313574858;313574826;313573898;313574122;313574218;313574186;313563722;313563690;313563786;313564010;313564106;313564074;313563146;313563370;313563466;313563434;313563530;313558634;313558730;313558698;313558794;313559018;313558090;313558058;313558154;313558378;313558474;313558442;313557514;313557738;313557834;313557802;313557898;313557098;313557194;313557162;313557258;313557482;313560650;313560618;313560714;313560938;313561034;313561002;313560074;313560298;313560394;313560362;313560458;313559658;313559754;313559722;313559818;313560042;313559114;313559082;313559178;313559402;313559498;313559466;313570826;313571050;313571146;313571114;313571210;313570410;313570506;313570474;313570570;313570794;313569866;313569834;313569930;313570154;313570250;313570218;313569290;313569514;313569610;313569578;313569674;313572970;313573066;313573034;313573130;313573354;313572426;313572394;313572490;313572714;313572810;313572778;313571850;313572074;313572170;313572138;313572234;313571434;313571530;313571498;313571594;313571818;313569098;313569066;313569162;313568362;313568458;313568426;313568522;313568746;313567818;313567786;313567882;313585082;313584154;313584378;313584474;313584442;313584538;313583738;313583834;313583802;313583898;313584122;313562714;313562682;313562778;313563002;313563098;313563066;313562138;313562362;313562458;313562426;313562522;313561722;313561818;313561786;313561882;313562106;313561178;313561146;313561242;313561466;313561562;313561530;313564698;313564922;313565018;313564986;313565082;313564282;313564378;313564346;313564442;313609082;313609178;313609146;313608218;313608442;313608538;313608506;313608602;313620090;313620186;313620154;313620250;313620474;313619546;313619514;313619610;313619834;313619930;313619898;313618970;];
+}
+;{
+  "X" = 0;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "ID" = 1066;
+  "X" = 9;
+  "Y" = 15;
+  "Energy" = 55;
+  "Age" = 80;
+  "Thrift" = 1;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1071;
+  "X" = 19;
+  "Y" = 8;
+  "Energy" = 100;
+  "Age" = 77;
+  "Thrift" = 1;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1081;
+  "X" = 22;
+  "Y" = 4;
+  "Energy" = 50;
+  "Age" = 74;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1094;
+  "X" = 15;
+  "Y" = 16;
+  "Energy" = 100;
+  "Age" = 68;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1097;
+  "X" = 14;
+  "Y" = 11;
+  "Energy" = 95;
+  "Age" = 67;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1101;
+  "X" = 19;
+  "Y" = 15;
+  "Energy" = 67;
+  "Age" = 65;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1102;
+  "X" = 21;
+  "Y" = 18;
+  "Energy" = 100;
+  "Age" = 65;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1108;
+  "X" = 14;
+  "Y" = 18;
+  "Energy" = 100;
+  "Age" = 63;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1110;
+  "X" = 17;
+  "Y" = 4;
+  "Energy" = 100;
+  "Age" = 62;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1112;
+  "X" = 16;
+  "Y" = 1;
+  "Energy" = 100;
+  "Age" = 61;
+  "Thrift" = 0;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1113;
+  "X" = 2;
+  "Y" = 11;
+  "Energy" = 31;
+  "Age" = 60;
+  "Thrift" = -1;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1114;
+  "X" = 2;
+  "Y" = 13;
+  "Energy" = 76;
+  "Age" = 60;
+  "Thrift" = 1;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1115;
+  "X" = 12;
+  "Y" = 12;
+  "Energy" = 98;
+  "Age" = 60;
+  "Thrift" = -1;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1116;
+  "X" = 5;
+  "Y" = 3;
+  "Energy" = 28;
+  "Age" = 60;
+  "Thrift" = 1;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1119;
+  "X" = 2;
+  "Y" = 8;
+  "Energy" = 96;
+  "Age" = 58;
+  "Thrift" = 1;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1121;
+  "X" = 21;
+  "Y" = 3;
+  "Energy" = 61;
+  "Age" = 57;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1125;
+  "X" = 13;
+  "Y" = 9;
+  "Energy" = 77;
+  "Age" = 55;
+  "Thrift" = 1;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1129;
+  "X" = 21;
+  "Y" = 11;
+  "Energy" = 100;
+  "Age" = 55;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1130;
+  "X" = 16;
+  "Y" = 9;
+  "Energy" = 100;
+  "Age" = 55;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1132;
+  "X" = 11;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 54;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1135;
+  "X" = 21;
+  "Y" = 6;
+  "Energy" = 78;
+  "Age" = 53;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1143;
+  "X" = 2;
+  "Y" = 3;
+  "Energy" = 100;
+  "Age" = 50;
+  "Thrift" = 1;
+  "Living type" = "grazer";
 }
 ;{
   "ID" = 1144;
-  "X" = 28;
+  "X" = 6;
   "Y" = 9;
-  "Energy" = 50;
-  "Age" = 64;
-  "Thrift" = 0;
+  "Energy" = 100;
+  "Age" = 50;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1145;
   "X" = 11;
-  "Y" = 17;
-  "Energy" = 50;
-  "Age" = 63;
-  "Thrift" = -1;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 50;
+  "Thrift" = 1;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1146;
+  "X" = 25;
+  "Y" = 13;
+  "Energy" = 100;
+  "Age" = 49;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1148;
   "X" = 22;
-  "Y" = 16;
+  "Y" = 8;
   "Energy" = 100;
-  "Age" = 62;
-  "Thrift" = -1;
+  "Age" = 49;
+  "Thrift" = 0;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1149;
+  "X" = 17;
+  "Y" = 1;
+  "Energy" = 100;
+  "Age" = 48;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1150;
+  "X" = 6;
+  "Y" = 13;
+  "Energy" = 100;
+  "Age" = 48;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1152;
+  "X" = 14;
+  "Y" = 10;
+  "Energy" = 100;
+  "Age" = 47;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1154;
-  "X" = 10;
-  "Y" = 3;
+  "X" = 12;
+  "Y" = 10;
   "Energy" = 100;
-  "Age" = 61;
-  "Thrift" = -1;
+  "Age" = 47;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1155;
+  "X" = 11;
+  "Y" = 11;
+  "Energy" = 96;
+  "Age" = 46;
+  "Thrift" = 0;
+  "Living type" = "hunter";
 }
 ;{
   "ID" = 1156;
-  "X" = 18;
-  "Y" = 17;
-  "Energy" = 90;
-  "Age" = 60;
-  "Thrift" = 1;
+  "X" = 15;
+  "Y" = 2;
+  "Energy" = 79;
+  "Age" = 46;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1157;
-  "X" = 19;
-  "Y" = 13;
+  "X" = 9;
+  "Y" = 6;
   "Energy" = 100;
-  "Age" = 60;
+  "Age" = 45;
   "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1158;
-  "X" = 24;
-  "Y" = 14;
-  "Energy" = 72;
-  "Age" = 60;
-  "Thrift" = 1;
+  "X" = 26;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 45;
+  "Thrift" = 0;
+  "Living type" = "grazer";
 }
 ;{
   "ID" = 1159;
-  "X" = 29;
-  "Y" = 9;
+  "X" = 16;
+  "Y" = 5;
   "Energy" = 100;
-  "Age" = 60;
-  "Thrift" = 1;
+  "Age" = 45;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1160;
-  "X" = 12;
-  "Y" = 10;
-  "Energy" = 98;
-  "Age" = 60;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1161;
-  "X" = 29;
-  "Y" = 1;
+  "X" = 16;
+  "Y" = 4;
   "Energy" = 100;
-  "Age" = 60;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1162;
-  "X" = 8;
-  "Y" = 2;
-  "Energy" = 18;
-  "Age" = 60;
-  "Thrift" = -1;
+  "Age" = 44;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1166;
-  "X" = 26;
-  "Y" = 10;
-  "Energy" = 13;
-  "Age" = 59;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1167;
-  "X" = 9;
-  "Y" = 13;
-  "Energy" = 96;
-  "Age" = 59;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1171;
-  "X" = 3;
-  "Y" = 17;
-  "Energy" = 98;
-  "Age" = 58;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1175;
-  "X" = 20;
-  "Y" = 15;
-  "Energy" = 47;
-  "Age" = 58;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1177;
-  "X" = 4;
-  "Y" = 9;
-  "Energy" = 52;
-  "Age" = 57;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1179;
-  "X" = 8;
-  "Y" = 12;
-  "Energy" = 100;
-  "Age" = 57;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1182;
-  "X" = 6;
-  "Y" = 2;
-  "Energy" = 100;
-  "Age" = 57;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1184;
-  "X" = 3;
-  "Y" = 6;
-  "Energy" = 100;
-  "Age" = 56;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1187;
-  "X" = 7;
-  "Y" = 15;
-  "Energy" = 100;
-  "Age" = 55;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1192;
-  "X" = 11;
-  "Y" = 14;
-  "Energy" = 100;
-  "Age" = 52;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1194;
   "X" = 25;
   "Y" = 6;
   "Energy" = 100;
-  "Age" = 51;
-  "Thrift" = -1;
+  "Age" = 42;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1195;
-  "X" = 2;
-  "Y" = 7;
+  "ID" = 1168;
+  "X" = 18;
+  "Y" = 8;
   "Energy" = 100;
-  "Age" = 51;
-  "Thrift" = -1;
+  "Age" = 41;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1196;
-  "X" = 24;
-  "Y" = 2;
+  "ID" = 1171;
+  "X" = 8;
+  "Y" = 12;
   "Energy" = 100;
-  "Age" = 50;
-  "Thrift" = -1;
+  "Age" = 40;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1198;
-  "X" = 1;
+  "ID" = 1174;
+  "X" = 14;
+  "Y" = 8;
+  "Energy" = 100;
+  "Age" = 38;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1175;
+  "X" = 7;
+  "Y" = 10;
+  "Energy" = 100;
+  "Age" = 38;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1176;
+  "X" = 19;
   "Y" = 6;
   "Energy" = 100;
-  "Age" = 50;
-  "Thrift" = -1;
+  "Age" = 38;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1199;
-  "X" = 8;
+  "ID" = 1177;
+  "X" = 19;
+  "Y" = 11;
+  "Energy" = 96;
+  "Age" = 38;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1179;
+  "X" = 10;
+  "Y" = 14;
+  "Energy" = 50;
+  "Age" = 36;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1180;
+  "X" = 25;
+  "Y" = 1;
+  "Energy" = 100;
+  "Age" = 36;
+  "Thrift" = -1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1182;
+  "X" = 20;
   "Y" = 4;
   "Energy" = 100;
-  "Age" = 50;
-  "Thrift" = -1;
+  "Age" = 35;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1201;
-  "X" = 13;
-  "Y" = 14;
+  "ID" = 1183;
+  "X" = 20;
+  "Y" = 15;
   "Energy" = 100;
-  "Age" = 49;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1202;
-  "X" = 4;
-  "Y" = 6;
-  "Energy" = 100;
-  "Age" = 49;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1205;
-  "X" = 6;
-  "Y" = 14;
-  "Energy" = 100;
-  "Age" = 48;
+  "Age" = 35;
   "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1206;
+  "ID" = 1185;
+  "X" = 28;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 35;
+  "Thrift" = 1;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1186;
+  "X" = 18;
+  "Y" = 2;
+  "Energy" = 100;
+  "Age" = 35;
+  "Thrift" = 1;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1187;
+  "X" = 21;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 34;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1188;
+  "X" = 29;
+  "Y" = 7;
+  "Energy" = 100;
+  "Age" = 34;
+  "Thrift" = 1;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1189;
+  "X" = 16;
+  "Y" = 8;
+  "Energy" = 100;
+  "Age" = 34;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1190;
+  "X" = 19;
+  "Y" = 3;
+  "Energy" = 100;
+  "Age" = 33;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1194;
   "X" = 20;
   "Y" = 3;
   "Energy" = 100;
-  "Age" = 48;
+  "Age" = 32;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1196;
+  "X" = 23;
+  "Y" = 3;
+  "Energy" = 100;
+  "Age" = 32;
   "Thrift" = -1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1197;
+  "X" = 17;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 31;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1198;
+  "X" = 4;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 30;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1199;
+  "X" = 28;
+  "Y" = 9;
+  "Energy" = 100;
+  "Age" = 30;
+  "Thrift" = -1;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1201;
+  "X" = 27;
+  "Y" = 3;
+  "Energy" = 100;
+  "Age" = 30;
+  "Thrift" = 1;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1203;
+  "X" = 6;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 29;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1204;
+  "X" = 1;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 29;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1207;
-  "X" = 13;
-  "Y" = 2;
-  "Energy" = 86;
-  "Age" = 48;
-  "Thrift" = -1;
+  "X" = 23;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 29;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1208;
+  "X" = 7;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 28;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1209;
-  "X" = 15;
-  "Y" = 5;
-  "Energy" = 69;
-  "Age" = 47;
-  "Thrift" = 1;
+  "X" = 24;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 28;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1210;
+  "X" = 24;
+  "Y" = 4;
+  "Energy" = 100;
+  "Age" = 28;
+  "Thrift" = 0;
+  "Living type" = "grazer";
 }
 ;{
   "ID" = 1213;
-  "X" = 24;
-  "Y" = 5;
-  "Energy" = 50;
-  "Age" = 46;
-  "Thrift" = -1;
+  "X" = 17;
+  "Y" = 16;
+  "Energy" = 100;
+  "Age" = 28;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1214;
-  "X" = 6;
-  "Y" = 9;
-  "Energy" = 100;
-  "Age" = 46;
-  "Thrift" = -1;
+  "X" = 14;
+  "Y" = 7;
+  "Energy" = 86;
+  "Age" = 28;
+  "Thrift" = 1;
+  "Living type" = "hunter";
 }
 ;{
   "ID" = 1215;
-  "X" = 15;
-  "Y" = 1;
+  "X" = 9;
+  "Y" = 7;
   "Energy" = 100;
-  "Age" = 46;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1216;
-  "X" = 22;
-  "Y" = 4;
-  "Energy" = 100;
-  "Age" = 46;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1219;
-  "X" = 8;
-  "Y" = 15;
-  "Energy" = 100;
-  "Age" = 45;
+  "Age" = 28;
   "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1217;
+  "X" = 25;
+  "Y" = 2;
+  "Energy" = 100;
+  "Age" = 27;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1220;
-  "X" = 1;
-  "Y" = 2;
+  "X" = 17;
+  "Y" = 17;
   "Energy" = 100;
-  "Age" = 45;
-  "Thrift" = -1;
+  "Age" = 27;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1222;
-  "X" = 10;
-  "Y" = 1;
+  "X" = 16;
+  "Y" = 11;
   "Energy" = 100;
-  "Age" = 45;
+  "Age" = 27;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1223;
+  "X" = 20;
+  "Y" = 11;
+  "Energy" = 100;
+  "Age" = 26;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1224;
+  "X" = 1;
+  "Y" = 6;
+  "Energy" = 100;
+  "Age" = 26;
   "Thrift" = -1;
+  "Living type" = "grazer";
 }
 ;{
   "ID" = 1225;
   "X" = 10;
   "Y" = 2;
   "Energy" = 100;
-  "Age" = 44;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1226;
-  "X" = 5;
-  "Y" = 10;
-  "Energy" = 99;
-  "Age" = 43;
+  "Age" = 26;
   "Thrift" = 1;
-}
-;{
-  "ID" = 1227;
-  "X" = 14;
-  "Y" = 16;
-  "Energy" = 100;
-  "Age" = 43;
-  "Thrift" = 1;
+  "Living type" = "grazer";
 }
 ;{
   "ID" = 1228;
-  "X" = 4;
-  "Y" = 1;
+  "X" = 24;
+  "Y" = 2;
   "Energy" = 100;
-  "Age" = 43;
+  "Age" = 26;
   "Thrift" = -1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1229;
-  "X" = 9;
-  "Y" = 6;
+  "X" = 19;
+  "Y" = 2;
   "Energy" = 100;
-  "Age" = 43;
-  "Thrift" = 1;
+  "Age" = 25;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1233;
+  "ID" = 1230;
   "X" = 1;
   "Y" = 5;
   "Energy" = 100;
-  "Age" = 41;
-  "Thrift" = -1;
+  "Age" = 25;
+  "Thrift" = 0;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1232;
+  "X" = 10;
+  "Y" = 16;
+  "Energy" = 100;
+  "Age" = 25;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1233;
+  "X" = 14;
+  "Y" = 16;
+  "Energy" = 100;
+  "Age" = 25;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1234;
+  "X" = 9;
+  "Y" = 3;
+  "Energy" = 100;
+  "Age" = 25;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1235;
+  "X" = 27;
+  "Y" = 6;
+  "Energy" = 76;
+  "Age" = 24;
+  "Thrift" = 1;
+  "Living type" = "hunter";
 }
 ;{
   "ID" = 1236;
-  "X" = 7;
-  "Y" = 3;
-  "Energy" = 100;
-  "Age" = 40;
+  "X" = 22;
+  "Y" = 16;
+  "Energy" = 74;
+  "Age" = 24;
   "Thrift" = -1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1237;
-  "X" = 28;
+  "ID" = 1240;
+  "X" = 23;
   "Y" = 11;
   "Energy" = 100;
-  "Age" = 40;
-  "Thrift" = 1;
+  "Age" = 24;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1239;
-  "X" = 26;
-  "Y" = 4;
-  "Energy" = 100;
-  "Age" = 39;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1241;
-  "X" = 15;
-  "Y" = 10;
-  "Energy" = 100;
-  "Age" = 39;
-  "Thrift" = 1;
+  "ID" = 1242;
+  "X" = 18;
+  "Y" = 13;
+  "Energy" = 98;
+  "Age" = 23;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1244;
-  "X" = 12;
-  "Y" = 3;
+  "X" = 25;
+  "Y" = 11;
   "Energy" = 100;
-  "Age" = 38;
-  "Thrift" = -1;
+  "Age" = 23;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1246;
-  "X" = 6;
-  "Y" = 5;
+  "ID" = 1245;
+  "X" = 7;
+  "Y" = 3;
   "Energy" = 100;
-  "Age" = 37;
-  "Thrift" = -1;
+  "Age" = 23;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1247;
-  "X" = 9;
-  "Y" = 7;
+  "X" = 14;
+  "Y" = 4;
   "Energy" = 100;
-  "Age" = 37;
-  "Thrift" = 1;
+  "Age" = 22;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1251;
-  "X" = 7;
+  "ID" = 1248;
+  "X" = 18;
   "Y" = 12;
   "Energy" = 100;
-  "Age" = 35;
-  "Thrift" = 1;
+  "Age" = 22;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1252;
-  "X" = 23;
-  "Y" = 6;
+  "ID" = 1249;
+  "X" = 22;
+  "Y" = 17;
   "Energy" = 100;
-  "Age" = 34;
-  "Thrift" = -1;
+  "Age" = 21;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1250;
+  "X" = 19;
+  "Y" = 5;
+  "Energy" = 89;
+  "Age" = 21;
+  "Thrift" = 0;
+  "Living type" = "grazer";
 }
 ;{
   "ID" = 1253;
-  "X" = 25;
-  "Y" = 13;
+  "X" = 16;
+  "Y" = 7;
   "Energy" = 100;
-  "Age" = 34;
+  "Age" = 20;
   "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1254;
+  "X" = 13;
+  "Y" = 11;
+  "Energy" = 100;
+  "Age" = 20;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1255;
-  "X" = 12;
-  "Y" = 8;
-  "Energy" = 86;
-  "Age" = 33;
+  "X" = 2;
+  "Y" = 16;
+  "Energy" = 69;
+  "Age" = 19;
   "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1256;
-  "X" = 5;
-  "Y" = 1;
-  "Energy" = 23;
-  "Age" = 33;
-  "Thrift" = -1;
+  "ID" = 1257;
+  "X" = 14;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 19;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1259;
-  "X" = 16;
-  "Y" = 12;
+  "X" = 11;
+  "Y" = 7;
   "Energy" = 100;
-  "Age" = 32;
-  "Thrift" = -1;
+  "Age" = 19;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1260;
+  "X" = 18;
+  "Y" = 16;
+  "Energy" = 77;
+  "Age" = 18;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1261;
+  "X" = 24;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 18;
+  "Thrift" = 0;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1262;
+  "X" = 15;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 18;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1263;
-  "X" = 16;
-  "Y" = 4;
-  "Energy" = 100;
-  "Age" = 32;
-  "Thrift" = -1;
+  "X" = 22;
+  "Y" = 2;
+  "Energy" = 88;
+  "Age" = 18;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1265;
-  "X" = 3;
-  "Y" = 5;
+  "X" = 19;
+  "Y" = 12;
   "Energy" = 100;
-  "Age" = 32;
-  "Thrift" = -1;
+  "Age" = 17;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1267;
-  "X" = 4;
-  "Y" = 5;
-  "Energy" = 64;
-  "Age" = 31;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1268;
-  "X" = 21;
-  "Y" = 15;
+  "X" = 20;
+  "Y" = 1;
   "Energy" = 100;
-  "Age" = 31;
-  "Thrift" = 0;
+  "Age" = 17;
+  "Thrift" = -1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1269;
-  "X" = 19;
-  "Y" = 8;
-  "Energy" = 100;
-  "Age" = 30;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1270;
-  "X" = 13;
-  "Y" = 10;
-  "Energy" = 37;
-  "Age" = 30;
-  "Thrift" = -1;
+  "X" = 8;
+  "Y" = 5;
+  "Energy" = 64;
+  "Age" = 15;
+  "Thrift" = 0;
+  "Living type" = "hunter";
 }
 ;{
   "ID" = 1271;
-  "X" = 4;
+  "X" = 15;
   "Y" = 15;
   "Energy" = 100;
-  "Age" = 30;
+  "Age" = 15;
   "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
   "ID" = 1272;
   "X" = 13;
-  "Y" = 4;
-  "Energy" = 76;
-  "Age" = 30;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1273;
-  "X" = 20;
-  "Y" = 13;
-  "Energy" = 100;
-  "Age" = 30;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1275;
-  "X" = 11;
-  "Y" = 7;
-  "Energy" = 100;
-  "Age" = 29;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1276;
-  "X" = 1;
-  "Y" = 8;
-  "Energy" = 100;
-  "Age" = 29;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1278;
-  "X" = 1;
-  "Y" = 16;
-  "Energy" = 100;
-  "Age" = 29;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1280;
-  "X" = 23;
-  "Y" = 17;
-  "Energy" = 100;
-  "Age" = 29;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1282;
-  "X" = 7;
-  "Y" = 1;
-  "Energy" = 100;
-  "Age" = 28;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1283;
-  "X" = 2;
-  "Y" = 9;
-  "Energy" = 100;
-  "Age" = 27;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1284;
-  "X" = 20;
-  "Y" = 4;
-  "Energy" = 100;
-  "Age" = 27;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1286;
-  "X" = 23;
-  "Y" = 11;
-  "Energy" = 100;
-  "Age" = 27;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1288;
-  "X" = 14;
-  "Y" = 11;
-  "Energy" = 100;
-  "Age" = 27;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1290;
-  "X" = 23;
-  "Y" = 13;
-  "Energy" = 100;
-  "Age" = 26;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1293;
-  "X" = 23;
-  "Y" = 3;
-  "Energy" = 100;
-  "Age" = 25;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1295;
-  "X" = 19;
-  "Y" = 12;
-  "Energy" = 100;
-  "Age" = 25;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1298;
-  "X" = 11;
-  "Y" = 16;
-  "Energy" = 100;
-  "Age" = 24;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1299;
-  "X" = 30;
-  "Y" = 17;
-  "Energy" = 80;
-  "Age" = 23;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1302;
-  "X" = 8;
-  "Y" = 17;
-  "Energy" = 100;
-  "Age" = 23;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1304;
-  "X" = 11;
-  "Y" = 5;
-  "Energy" = 100;
-  "Age" = 22;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1305;
-  "X" = 19;
-  "Y" = 6;
-  "Energy" = 100;
-  "Age" = 22;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1306;
-  "X" = 19;
-  "Y" = 4;
-  "Energy" = 100;
-  "Age" = 22;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1307;
-  "X" = 7;
-  "Y" = 2;
-  "Energy" = 100;
-  "Age" = 22;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1308;
-  "X" = 21;
-  "Y" = 16;
-  "Energy" = 100;
-  "Age" = 22;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1309;
-  "X" = 21;
-  "Y" = 6;
-  "Energy" = 100;
-  "Age" = 21;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1310;
-  "X" = 26;
-  "Y" = 9;
-  "Energy" = 100;
-  "Age" = 21;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1311;
-  "X" = 21;
-  "Y" = 5;
-  "Energy" = 100;
-  "Age" = 20;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1312;
-  "X" = 7;
-  "Y" = 17;
-  "Energy" = 100;
-  "Age" = 20;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1313;
-  "X" = 16;
-  "Y" = 1;
-  "Energy" = 100;
-  "Age" = 20;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1314;
-  "X" = 12;
-  "Y" = 14;
-  "Energy" = 100;
-  "Age" = 20;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1315;
-  "X" = 17;
-  "Y" = 2;
-  "Energy" = 35;
-  "Age" = 20;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1316;
-  "X" = 16;
-  "Y" = 13;
-  "Energy" = 100;
-  "Age" = 19;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1319;
-  "X" = 9;
-  "Y" = 2;
-  "Energy" = 23;
-  "Age" = 17;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1320;
-  "X" = 16;
-  "Y" = 6;
-  "Energy" = 100;
-  "Age" = 17;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1321;
-  "X" = 14;
-  "Y" = 8;
-  "Energy" = 100;
-  "Age" = 17;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1323;
-  "X" = 9;
-  "Y" = 9;
-  "Energy" = 100;
-  "Age" = 16;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1324;
-  "X" = 6;
-  "Y" = 6;
-  "Energy" = 35;
-  "Age" = 16;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1325;
-  "X" = 17;
-  "Y" = 8;
-  "Energy" = 100;
-  "Age" = 16;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1326;
-  "X" = 21;
-  "Y" = 12;
+  "Y" = 15;
   "Energy" = 100;
   "Age" = 15;
   "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1327;
-  "X" = 3;
-  "Y" = 3;
-  "Energy" = 100;
-  "Age" = 14;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1328;
-  "X" = 18;
+  "ID" = 1273;
+  "X" = 9;
   "Y" = 8;
   "Energy" = 100;
   "Age" = 14;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1329;
-  "X" = 13;
-  "Y" = 15;
-  "Energy" = 100;
-  "Age" = 14;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1330;
-  "X" = 14;
-  "Y" = 17;
-  "Energy" = 100;
-  "Age" = 14;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1331;
-  "X" = 7;
-  "Y" = 10;
-  "Energy" = 100;
-  "Age" = 12;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1332;
-  "X" = 21;
-  "Y" = 10;
-  "Energy" = 100;
-  "Age" = 12;
   "Thrift" = 0;
+  "Living type" = "hunter";
 }
 ;{
-  "ID" = 1333;
-  "X" = 24;
-  "Y" = 17;
-  "Energy" = 100;
-  "Age" = 12;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1334;
-  "X" = 25;
-  "Y" = 15;
-  "Energy" = 100;
-  "Age" = 12;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1335;
-  "X" = 20;
-  "Y" = 11;
-  "Energy" = 100;
-  "Age" = 11;
-  "Thrift" = 0;
-}
-;{
-  "ID" = 1336;
-  "X" = 6;
-  "Y" = 1;
-  "Energy" = 14;
-  "Age" = 11;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1337;
+  "ID" = 1274;
   "X" = 26;
+  "Y" = 9;
+  "Energy" = 48;
+  "Age" = 14;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1275;
+  "X" = 8;
+  "Y" = 18;
+  "Energy" = 100;
+  "Age" = 14;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1277;
+  "X" = 27;
+  "Y" = 8;
+  "Energy" = 100;
+  "Age" = 13;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1279;
+  "X" = 24;
+  "Y" = 6;
+  "Energy" = 100;
+  "Age" = 13;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1280;
+  "X" = 9;
+  "Y" = 2;
+  "Energy" = 62;
+  "Age" = 12;
+  "Thrift" = 1;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1281;
+  "X" = 5;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 12;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1282;
+  "X" = 29;
+  "Y" = 4;
+  "Energy" = 100;
+  "Age" = 12;
+  "Thrift" = -1;
+  "Living type" = "grazer";
+}
+;{
+  "ID" = 1284;
+  "X" = 14;
+  "Y" = 15;
+  "Energy" = 80;
+  "Age" = 10;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1285;
+  "X" = 16;
   "Y" = 12;
   "Energy" = 100;
   "Age" = 10;
-  "Thrift" = 1;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1338;
-  "X" = 1;
-  "Y" = 7;
+  "ID" = 1286;
+  "X" = 22;
+  "Y" = 1;
   "Energy" = 100;
   "Age" = 10;
-  "Thrift" = -1;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1340;
-  "X" = 18;
-  "Y" = 5;
+  "ID" = 1287;
+  "X" = 21;
+  "Y" = 1;
   "Energy" = 60;
   "Age" = 10;
-  "Thrift" = -1;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1341;
-  "X" = 20;
-  "Y" = 14;
-  "Energy" = 58;
-  "Age" = 10;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1342;
-  "X" = 29;
-  "Y" = 13;
-  "Energy" = 100;
+  "ID" = 1288;
+  "X" = 7;
+  "Y" = 18;
+  "Energy" = 87;
   "Age" = 9;
   "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1343;
+  "ID" = 1289;
   "X" = 21;
-  "Y" = 18;
-  "Energy" = 100;
-  "Age" = 8;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1345;
-  "X" = 5;
-  "Y" = 16;
+  "Y" = 10;
   "Energy" = 100;
   "Age" = 8;
   "Thrift" = -1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1346;
-  "X" = 29;
-  "Y" = 4;
-  "Energy" = 100;
-  "Age" = 8;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1347;
-  "X" = 22;
+  "ID" = 1290;
+  "X" = 13;
   "Y" = 17;
-  "Energy" = 52;
+  "Energy" = 68;
   "Age" = 8;
   "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1348;
+  "ID" = 1293;
+  "X" = 12;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 7;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1295;
+  "X" = 21;
+  "Y" = 14;
+  "Energy" = 66;
+  "Age" = 6;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+}
+;{
+  "ID" = 1297;
   "X" = 16;
-  "Y" = 17;
-  "Energy" = 97;
-  "Age" = 7;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1349;
-  "X" = 9;
-  "Y" = 3;
-  "Energy" = 64;
-  "Age" = 7;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1350;
-  "X" = 29;
-  "Y" = 7;
-  "Energy" = 70;
+  "Y" = 13;
+  "Energy" = 61;
   "Age" = 6;
   "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1351;
-  "X" = 21;
+  "ID" = 1298;
+  "X" = 23;
+  "Y" = 6;
+  "Energy" = 100;
+  "Age" = 6;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1300;
+  "X" = 6;
   "Y" = 11;
-  "Energy" = 95;
-  "Age" = 6;
+  "Energy" = 49;
+  "Age" = 5;
   "Thrift" = 1;
+  "Living type" = "hunter";
 }
 ;{
-  "ID" = 1352;
-  "X" = 24;
-  "Y" = 4;
+  "ID" = 1301;
+  "X" = 14;
+  "Y" = 14;
+  "Energy" = 32;
+  "Age" = 5;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1302;
+  "X" = 21;
+  "Y" = 2;
+  "Energy" = 55;
+  "Age" = 5;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1303;
+  "X" = 12;
+  "Y" = 2;
+  "Energy" = 79;
+  "Age" = 5;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1304;
+  "X" = 13;
+  "Y" = 14;
   "Energy" = 100;
   "Age" = 5;
-  "Thrift" = -1;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1354;
-  "X" = 7;
-  "Y" = 6;
-  "Energy" = 54;
+  "ID" = 1305;
+  "X" = 12;
+  "Y" = 16;
+  "Energy" = 77;
   "Age" = 4;
   "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1355;
-  "X" = 2;
+  "ID" = 1306;
+  "X" = 13;
   "Y" = 2;
-  "Energy" = 75;
+  "Energy" = 47;
   "Age" = 4;
-  "Thrift" = 1;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1356;
-  "X" = 29;
-  "Y" = 12;
-  "Energy" = 94;
-  "Age" = 4;
-  "Thrift" = 1;
-}
-;{
-  "ID" = 1357;
-  "X" = 2;
-  "Y" = 4;
-  "Energy" = 28;
+  "ID" = 1309;
+  "X" = 15;
+  "Y" = 10;
+  "Energy" = 83;
   "Age" = 3;
   "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1358;
-  "X" = 10;
-  "Y" = 4;
-  "Energy" = 21;
+  "ID" = 1310;
+  "X" = 16;
+  "Y" = 14;
+  "Energy" = 53;
   "Age" = 3;
-  "Thrift" = -1;
+  "Thrift" = 1;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1361;
-  "X" = 7;
-  "Y" = 18;
-  "Energy" = 55;
-  "Age" = 2;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1362;
-  "X" = 18;
-  "Y" = 4;
-  "Energy" = 60;
-  "Age" = 2;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1363;
-  "X" = 18;
-  "Y" = 15;
-  "Energy" = 56;
+  "ID" = 1311;
+  "X" = 15;
+  "Y" = 14;
+  "Energy" = 24;
   "Age" = 2;
   "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1364;
-  "X" = 3;
+  "ID" = 1312;
+  "X" = 22;
   "Y" = 7;
-  "Energy" = 64;
+  "Energy" = 47;
   "Age" = 2;
-  "Thrift" = 1;
+  "Thrift" = 0;
+  "Living type" = "scout";
 }
 ;{
-  "ID" = 1365;
+  "ID" = 1313;
+  "X" = 12;
+  "Y" = 14;
+  "Energy" = 69;
+  "Age" = 2;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1314;
+  "X" = 21;
+  "Y" = 15;
+  "Energy" = 72;
+  "Age" = 2;
+  "Thrift" = -1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1315;
+  "X" = 21;
+  "Y" = 4;
+  "Energy" = 50;
+  "Age" = 1;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1316;
+  "X" = 27;
+  "Y" = 10;
+  "Energy" = 38;
+  "Age" = 1;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1317;
+  "X" = 15;
+  "Y" = 12;
+  "Energy" = 55;
+  "Age" = 1;
+  "Thrift" = 1;
+  "Living type" = "scout";
+}
+;{
+  "ID" = 1318;
+  "X" = 22;
+  "Y" = 5;
+  "Energy" = 50;
+  "Age" = 0;
+  "Thrift" = 0;
+  "Living type" = "scout";
+}
+;{
+  "X" = 0;
+  "Y" = 1;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 2;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 3;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 4;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 5;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 7;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 8;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 14;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 15;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 16;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 17;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 18;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 1;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 1;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 2;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 2;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 3;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 3;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 4;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 4;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 6;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 6;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 7;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 7;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 8;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 8;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 9;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 9;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 11;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 11;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 12;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 12;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 13;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 13;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 14;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 14;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 16;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 16;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 17;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 17;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 18;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 18;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 19;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 19;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 21;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 21;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 22;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 22;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 23;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 23;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 24;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 24;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 26;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 26;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 27;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 27;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 28;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 28;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 29;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 29;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 1;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 2;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 3;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 4;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 5;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 7;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 8;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 14;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 15;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 16;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 17;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 18;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 4;
+  "Y" = 1;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 6;
+  "Y" = 1;
+  "Damage" = 7;
+}
+;{
+  "X" = 7;
+  "Y" = 1;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 11;
+  "Y" = 1;
+  "Healing" = 4;
+}
+;{
+  "X" = 13;
+  "Y" = 1;
+  "Damage" = 7;
+}
+;{
+  "X" = 16;
+  "Y" = 1;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 20;
+  "Y" = 1;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 22;
+  "Y" = 1;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 23;
+  "Y" = 1;
+  "Damage" = 4;
+}
+;{
+  "X" = 25;
+  "Y" = 1;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 27;
+  "Y" = 1;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 29;
+  "Y" = 1;
+  "Healing" = 5;
+}
+;{
+  "X" = 30;
+  "Y" = 1;
+  "Damage" = 2;
+}
+;{
+  "X" = 6;
+  "Y" = 2;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 7;
+  "Y" = 2;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 8;
+  "Y" = 2;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 10;
+  "Y" = 2;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 11;
+  "Y" = 2;
+  "Damage" = 4;
+}
+;{
+  "X" = 13;
+  "Y" = 2;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 15;
+  "Y" = 2;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 22;
+  "Y" = 2;
+  "Healing" = 5;
+}
+;{
+  "X" = 24;
+  "Y" = 2;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 25;
+  "Y" = 2;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 27;
+  "Y" = 2;
+  "Damage" = 4;
+}
+;{
+  "X" = 28;
+  "Y" = 2;
+  "Damage" = 5;
+}
+;{
+  "X" = 29;
+  "Y" = 2;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 30;
+  "Y" = 2;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 2;
+  "Y" = 3;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 3;
+  "Y" = 3;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 7;
+  "Y" = 3;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 9;
+  "Y" = 3;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 12;
+  "Y" = 3;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 17;
+  "Y" = 3;
+  "Damage" = 2;
+}
+;{
+  "X" = 20;
+  "Y" = 3;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 21;
+  "Y" = 3;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 23;
+  "Y" = 3;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 24;
+  "Y" = 3;
+  "Damage" = 6;
+}
+;{
+  "X" = 27;
+  "Y" = 3;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 28;
+  "Y" = 3;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 4;
+  "Y" = 4;
+  "Damage" = 3;
+}
+;{
+  "X" = 7;
+  "Y" = 4;
+  "Healing" = 2;
+}
+;{
+  "X" = 8;
+  "Y" = 4;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 15;
+  "Y" = 4;
+  "Damage" = 3;
+}
+;{
+  "X" = 17;
+  "Y" = 4;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 19;
+  "Y" = 4;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 20;
+  "Y" = 4;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 22;
+  "Y" = 4;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 24;
+  "Y" = 4;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 25;
+  "Y" = 4;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 26;
+  "Y" = 4;
+  "Healing" = 6;
+}
+;{
+  "X" = 27;
+  "Y" = 4;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 29;
+  "Y" = 4;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 1;
+  "Y" = 5;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 3;
+  "Y" = 5;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 6;
+  "Y" = 5;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 11;
+  "Y" = 5;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 12;
+  "Y" = 5;
+  "Damage" = 3;
+}
+;{
+  "X" = 13;
+  "Y" = 5;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 16;
+  "Y" = 5;
+  "Nutrition" = 8;
+}
+;{
   "X" = 17;
   "Y" = 5;
-  "Energy" = 39;
-  "Age" = 1;
-  "Thrift" = -1;
+  "Nutrition" = 10;
 }
 ;{
-  "ID" = 1367;
-  "X" = 11;
-  "Y" = 18;
-  "Energy" = 50;
-  "Age" = 0;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1368;
-  "X" = 8;
-  "Y" = 1;
-  "Energy" = 18;
-  "Age" = 0;
-  "Thrift" = -1;
-}
-;{
-  "ID" = 1369;
-  "X" = 23;
+  "X" = 18;
   "Y" = 5;
-  "Energy" = 50;
-  "Age" = 0;
-  "Thrift" = -1;
+  "Nutrition" = 10;
 }
 ;{
-  "ID" = 1370;
+  "X" = 21;
+  "Y" = 5;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 22;
+  "Y" = 5;
+  "Healing" = 3;
+}
+;{
+  "X" = 24;
+  "Y" = 5;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 26;
+  "Y" = 5;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 28;
+  "Y" = 5;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 29;
+  "Y" = 5;
+  "Damage" = 3;
+}
+;{
+  "X" = 1;
+  "Y" = 6;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 3;
+  "Y" = 6;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 4;
+  "Y" = 6;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 9;
+  "Y" = 6;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 10;
+  "Y" = 6;
+  "Damage" = 3;
+}
+;{
+  "X" = 14;
+  "Y" = 6;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 16;
+  "Y" = 6;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 19;
+  "Y" = 6;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 21;
+  "Y" = 6;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 23;
+  "Y" = 6;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 24;
+  "Y" = 6;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 25;
+  "Y" = 6;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 27;
+  "Y" = 6;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 28;
+  "Y" = 6;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 29;
+  "Y" = 6;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 2;
+  "Y" = 7;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 3;
+  "Y" = 7;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 8;
+  "Y" = 7;
+  "Damage" = 7;
+}
+;{
+  "X" = 9;
+  "Y" = 7;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 10;
+  "Y" = 7;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 11;
+  "Y" = 7;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 12;
+  "Y" = 7;
+  "Damage" = 2;
+}
+;{
+  "X" = 17;
+  "Y" = 7;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 22;
+  "Y" = 7;
+  "Damage" = 5;
+}
+;{
+  "X" = 24;
+  "Y" = 7;
+  "Healing" = 3;
+}
+;{
+  "X" = 25;
+  "Y" = 7;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 27;
+  "Y" = 7;
+  "Healing" = 3;
+}
+;{
+  "X" = 28;
+  "Y" = 7;
+  "Healing" = 2;
+}
+;{
+  "X" = 29;
+  "Y" = 7;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 30;
+  "Y" = 7;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 1;
+  "Y" = 8;
+  "Healing" = 5;
+}
+;{
+  "X" = 8;
+  "Y" = 8;
+  "Damage" = 3;
+}
+;{
+  "X" = 9;
+  "Y" = 8;
+  "Healing" = 4;
+}
+;{
   "X" = 13;
+  "Y" = 8;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 14;
+  "Y" = 8;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 15;
+  "Y" = 8;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 16;
+  "Y" = 8;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 17;
+  "Y" = 8;
+  "Healing" = 4;
+}
+;{
+  "X" = 18;
+  "Y" = 8;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 19;
+  "Y" = 8;
+  "Healing" = 6;
+}
+;{
+  "X" = 23;
+  "Y" = 8;
+  "Damage" = 4;
+}
+;{
+  "X" = 27;
+  "Y" = 8;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 2;
+  "Y" = 9;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 6;
+  "Y" = 9;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 15;
+  "Y" = 9;
+  "Damage" = 3;
+}
+;{
+  "X" = 16;
+  "Y" = 9;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 25;
+  "Y" = 9;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 26;
+  "Y" = 9;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 28;
+  "Y" = 9;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 1;
+  "Y" = 10;
+  "Healing" = 6;
+}
+;{
+  "X" = 2;
+  "Y" = 10;
+  "Healing" = 3;
+}
+;{
+  "X" = 7;
+  "Y" = 10;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 13;
+  "Y" = 10;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 14;
+  "Y" = 10;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 15;
+  "Y" = 10;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 17;
+  "Y" = 10;
+  "Healing" = 5;
+}
+;{
+  "X" = 20;
+  "Y" = 10;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 21;
+  "Y" = 10;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 25;
+  "Y" = 10;
+  "Damage" = 5;
+}
+;{
+  "X" = 29;
+  "Y" = 10;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 2;
   "Y" = 11;
-  "Energy" = 36;
-  "Age" = 0;
-  "Thrift" = -1;
+  "Healing" = 5;
+}
+;{
+  "X" = 3;
+  "Y" = 11;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 5;
+  "Y" = 11;
+  "Healing" = 6;
+}
+;{
+  "X" = 7;
+  "Y" = 11;
+  "Damage" = 7;
+}
+;{
+  "X" = 9;
+  "Y" = 11;
+  "Damage" = 2;
+}
+;{
+  "X" = 14;
+  "Y" = 11;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 16;
+  "Y" = 11;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 18;
+  "Y" = 11;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 19;
+  "Y" = 11;
+  "Damage" = 2;
+}
+;{
+  "X" = 20;
+  "Y" = 11;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 21;
+  "Y" = 11;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 23;
+  "Y" = 11;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 24;
+  "Y" = 11;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 25;
+  "Y" = 11;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 28;
+  "Y" = 11;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 7;
+  "Y" = 12;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 8;
+  "Y" = 12;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 9;
+  "Y" = 12;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 15;
+  "Y" = 12;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 16;
+  "Y" = 12;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 19;
+  "Y" = 12;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 25;
+  "Y" = 12;
+  "Damage" = 4;
+}
+;{
+  "X" = 26;
+  "Y" = 12;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 29;
+  "Y" = 12;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 30;
+  "Y" = 12;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 1;
+  "Y" = 13;
+  "Damage" = 5;
+}
+;{
+  "X" = 5;
+  "Y" = 13;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 6;
+  "Y" = 13;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 9;
+  "Y" = 13;
+  "Healing" = 3;
+}
+;{
+  "X" = 12;
+  "Y" = 13;
+  "Healing" = 3;
+}
+;{
+  "X" = 16;
+  "Y" = 13;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 19;
+  "Y" = 13;
+  "Healing" = 4;
+}
+;{
+  "X" = 20;
+  "Y" = 13;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 25;
+  "Y" = 13;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 27;
+  "Y" = 13;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 28;
+  "Y" = 13;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 29;
+  "Y" = 13;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 1;
+  "Y" = 14;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 3;
+  "Y" = 14;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 6;
+  "Y" = 14;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 8;
+  "Y" = 14;
+  "Damage" = 5;
+}
+;{
+  "X" = 11;
+  "Y" = 14;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 12;
+  "Y" = 14;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 13;
+  "Y" = 14;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 19;
+  "Y" = 14;
+  "Damage" = 7;
+}
+;{
+  "X" = 27;
+  "Y" = 14;
+  "Damage" = 7;
+}
+;{
+  "X" = 28;
+  "Y" = 14;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 1;
+  "Y" = 15;
+  "Damage" = 7;
+}
+;{
+  "X" = 4;
+  "Y" = 15;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 6;
+  "Y" = 15;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 7;
+  "Y" = 15;
+  "Healing" = 5;
+}
+;{
+  "X" = 8;
+  "Y" = 15;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 9;
+  "Y" = 15;
+  "Healing" = 6;
+}
+;{
+  "X" = 11;
+  "Y" = 15;
+  "Healing" = 4;
+}
+;{
+  "X" = 13;
+  "Y" = 15;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 15;
+  "Y" = 15;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 16;
+  "Y" = 15;
+  "Healing" = 4;
+}
+;{
+  "X" = 18;
+  "Y" = 15;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 20;
+  "Y" = 15;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 21;
+  "Y" = 15;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 24;
+  "Y" = 15;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 25;
+  "Y" = 15;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 1;
+  "Y" = 16;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 5;
+  "Y" = 16;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 9;
+  "Y" = 16;
+  "Healing" = 3;
+}
+;{
+  "X" = 11;
+  "Y" = 16;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 12;
+  "Y" = 16;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 14;
+  "Y" = 16;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 15;
+  "Y" = 16;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 18;
+  "Y" = 16;
+  "Healing" = 2;
+}
+;{
+  "X" = 22;
+  "Y" = 16;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 25;
+  "Y" = 16;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 30;
+  "Y" = 16;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 1;
+  "Y" = 17;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 5;
+  "Y" = 17;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 7;
+  "Y" = 17;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 9;
+  "Y" = 17;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 11;
+  "Y" = 17;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 12;
+  "Y" = 17;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 14;
+  "Y" = 17;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 15;
+  "Y" = 17;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 16;
+  "Y" = 17;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 17;
+  "Y" = 17;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 21;
+  "Y" = 17;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 23;
+  "Y" = 17;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 24;
+  "Y" = 17;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 30;
+  "Y" = 17;
+  "Healing" = 5;
+}
+;{
+  "X" = 7;
+  "Y" = 18;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 8;
+  "Y" = 18;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 21;
+  "Y" = 18;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 22;
+  "Y" = 18;
+  "Healing" = 5;
+}
+;{
+  "X" = 30;
+  "Y" = 18;
+  "Nutrition" = 6;
 }
 ;];
 }

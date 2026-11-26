@@ -3,7 +3,12 @@
 #include <lo6rs/filesystem_catalog.hpp>
 #include <algorithm>
 #include <charconv>
+#include <chrono>
+#include <mutex>
+#include <thread>
+#include <type_traits>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -26,6 +31,60 @@ namespace fs = std::filesystem;
 constexpr int max_population = 140;
 constexpr int max_generation = 1000000;
 
+struct LivingType : CObject {
+    bool predator = false;
+    int metabolism = 1, reproduction = 32, lifespan = 65;
+    LO6RS_DECLARE_CLASS(LivingType, CObject);
+};
+struct LivingTag { using dependencies = Dependencies<>; };
+using LivingTypes = StaticResourceList<LivingType, LivingTag>;
+LivingTypes& living_types() {
+    static LivingTypes catalog({"alife.living-types", "Living types"});
+    return catalog;
+}
+using LivingRef = ResourceIndex<living_types, true>;
+struct WallTag { using dependencies = Dependencies<LivingTag>; };
+using PassRef = ResourceIndex<living_types, false, WallTag>;
+struct WallType : CObject {
+    int max_hp = 100;
+    bool destructible = false;
+    std::vector<PassRef> passable;
+    LO6RS_DECLARE_CLASS(WallType, CObject);
+};
+using WallTypes = StaticResourceList<WallType, WallTag>;
+WallTypes& wall_types() {
+    static WallTypes catalog({"alife.wall-types", "Wall types"});
+    return catalog;
+}
+using WallRef = ResourceIndex<wall_types, true>;
+void init_prototypes(bool shifted = false) {
+    auto living = [](const char* name, bool predator, int metabolism, int birth, int life) {
+        living_types().append({name, name}, [=] {
+            auto p = std::make_unique<LivingType>();
+            p->predator = predator; p->metabolism = metabolism;
+            p->reproduction = birth; p->lifespan = life;
+            return p;
+        });
+    };
+    if (shifted) living("unused", false, 1, 32, 65);
+    living("grazer", false, 1, 32, 65);
+    living("hunter", true, 1, 45, 85);
+    living("scout", false, 1, 35, 75);
+    living_types().seal();
+    auto wall = [](const char* name, int hp, bool destructible, bool gate) {
+        wall_types().append({name, name}, [=] {
+            auto p = std::make_unique<WallType>();
+            p->max_hp = hp; p->destructible = destructible;
+            if (gate) p->passable.emplace_back(living_types().find_id("scout"));
+            return p;
+        });
+    };
+    if (shifted) wall("unused", 100, false, false);
+    wall("stone", 100, false, false);
+    wall("brittle", 4, true, false);
+    wall("gate", 20, false, true);
+    wall_types().seal();
+}
 struct Terrain : CObject {
     int x = 0, y = 0;
     virtual char glyph() const { return '?'; }
@@ -34,8 +93,18 @@ struct Terrain : CObject {
     LO6RS_DECLARE_CLASS(Terrain, CObject);
 };
 struct Wall : Terrain {
-    bool solid() const override { return true; }
-    char glyph() const override { return '#'; }
+    WallRef wall_type;
+    int hp = 100;
+    void set_type(int index) { LO6RS_SET_RESOURCE(wall_type, index); }
+    bool solid() const override { return !wall_type || !wall_type->destructible || hp > 0; }
+    bool permits(const LivingRef& type) const {
+        return !solid() || (wall_type && type && std::any_of(wall_type->passable.begin(),
+            wall_type->passable.end(), [&](const auto& ref) { return ref.index() == type.index(); }));
+    }
+    char glyph() const override {
+        return !solid() ? '.' : wall_type && wall_type->destructible ? '%' :
+            wall_type && !wall_type->passable.empty() ? '=' : '#';
+    }
     LO6RS_DECLARE_CLASS(Wall, Terrain);
 };
 struct Food : Terrain {
@@ -56,23 +125,44 @@ struct Spring : Terrain {
     char glyph() const override { return '~'; }
     LO6RS_DECLARE_CLASS(Spring, Terrain);
 };
-struct Level : CObject {
+struct LevelSettings : CObject {
     std::string title;
     int width = 32, height = 20;
     int grazer_start = 45, hunter_start = 9, hunter_limit = 18;
-    int grazer_cost = 1, hunter_cost = 2;
-    int grazer_birth = 32, hunter_birth = 45;
     int ambient_food = 2, prey_reward = 23;
     int mutation_rate = 8;
     std::uint32_t seed = 1;
+    LO6RS_DECLARE_CLASS(LevelSettings, CObject);
+};
+// The on-disk baseline has only inline values, no object identity table.
+struct TerrainSpec : CObject {
+    int kind = 0, x = 0, y = 0, parameter = 0;
+    WallRef wall_type;
+    TerrainSpec() = default;
+    TerrainSpec(const TerrainSpec&) = default;
+    TerrainSpec& operator=(const TerrainSpec& other) {
+        if (this != &other) {
+            LO6RS_SET_RESOURCE(wall_type, other.wall_type.index());
+            CObject::operator=(other);
+            kind = other.kind; x = other.x; y = other.y; parameter = other.parameter;
+        }
+        return *this;
+    }
+    void set_type(int index) { LO6RS_SET_RESOURCE(wall_type, index); }
+    LO6RS_DECLARE_CLASS(TerrainSpec, CObject);
+};
+struct Baseline : LevelSettings {
+    std::vector<TerrainSpec> terrain;
+    LO6RS_DECLARE_CLASS(Baseline, LevelSettings);
+};
+struct Level : LevelSettings {
     std::vector<std::shared_ptr<Terrain>> terrain;
-    LO6RS_DECLARE_CLASS(Level, CObject);
+    LO6RS_DECLARE_CLASS(Level, LevelSettings);
 };
 struct LevelAsset {
-    std::shared_ptr<const Level> data;
-    std::uint64_t fingerprint;
+    std::shared_ptr<const Baseline> data;
 };
-struct LevelTag { using dependencies = Dependencies<>; };
+struct LevelTag { using dependencies = Dependencies<WallTag, LivingTag>; };
 using Levels = StaticResourceList<LevelAsset, LevelTag>;
 Levels& levels() {
     static Levels catalog({"alife.levels", "ALife levels"});
@@ -82,25 +172,20 @@ using LevelRef = ResourceIndex<levels, true>;
 struct Creature : CObject {
     int id = 0, x = 0, y = 0, energy = 20, age = 0;
     int thrift = 0; // Heritable trait: lowers metabolism by one when positive.
-    virtual char glyph() const { return '?'; }
+    LivingRef living_type;
+    void set_type(int index) { LO6RS_SET_RESOURCE(living_type, index); }
+    char glyph() const { return living_type->predator ? 'H' :
+        living_type.index() == living_types().find_id("scout") ? 's' : 'g'; }
     LO6RS_DECLARE_CLASS(Creature, CObject);
 };
-struct Grazer : Creature {
-    char glyph() const override { return 'g'; }
-    LO6RS_DECLARE_CLASS(Grazer, Creature);
-};
-struct Hunter : Creature {
-    char glyph() const override { return 'H'; }
-    LO6RS_DECLARE_CLASS(Hunter, Creature);
-};
 struct Game : CObject {
-    LevelRef level;
-    std::uint64_t level_fingerprint = 0;
+    Baseline baseline; // original tree, independent of the mutable world
+    std::shared_ptr<Level> level;
+    std::shared_ptr<Terrain> landmark; // second owning path into the world (DAG)
     int generation = 0, next_id = 1;
     std::uint32_t rng = 1;
     std::vector<std::shared_ptr<Creature>> creatures;
     std::weak_ptr<Creature> tracked;
-    void set_level(int index) { LO6RS_SET_RESOURCE(level, index); }
     LO6RS_DECLARE_CLASS(Game, CObject);
 };
 } // namespace alife
@@ -108,11 +193,26 @@ struct Game : CObject {
 using namespace lo6rs;
 LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Terrain, UnknownALifeTerrain, "Unknown ALife terrain")
 LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Creature, UnknownALifeCreature, "Unknown ALife creature")
+LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Level, UnknownALifeLevel, "Unknown ALife level")
+LO6RS_BEGIN_CLASS(alife::LivingType, "Living type")
+    LO6RS_PROPERTY(predator, "Predator", boolean_type());
+    LO6RS_PROPERTY(metabolism, "Metabolism", integer_type<int>(1, 20));
+    LO6RS_PROPERTY(reproduction, "Reproduction threshold", integer_type<int>(12, 80));
+    LO6RS_PROPERTY(lifespan, "Lifespan", integer_type<int>(1, 1000));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::WallType, "Wall type")
+    LO6RS_PROPERTY(max_hp, "Maximum HP", integer_type<int>(1, 100));
+    LO6RS_PROPERTY(destructible, "Destructible", boolean_type());
+    LO6RS_PROPERTY(passable, "Passable living types", sequence_type<alife::PassRef>(resources::resource_index_type<alife::PassRef>()));
+LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Terrain, "ALife terrain")
     LO6RS_PROPERTY(x, "X", integer_type<int>(0, 63));
     LO6RS_PROPERTY(y, "Y", integer_type<int>(0, 63));
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(alife::Wall, "Wall") LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::Wall, "Wall")
+    LO6RS_RESOURCE_PROPERTY(wall_type, "Wall type");
+    LO6RS_PROPERTY(hp, "Current HP", integer_type<int>(1, 100));
+LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Food, "Food patch")
     LO6RS_PROPERTY(nutrition, "Nutrition", integer_type<int>(1, 30));
 LO6RS_END_CLASS()
@@ -122,21 +222,29 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Spring, "Spring")
     LO6RS_PROPERTY(healing, "Healing", integer_type<int>(1, 30));
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(alife::Level, "ALife level")
+LO6RS_BEGIN_CLASS(alife::LevelSettings, "ALife level settings")
     LO6RS_PROPERTY(title, "Title", string_type());
     LO6RS_PROPERTY(width, "Width", integer_type<int>(8, 64));
     LO6RS_PROPERTY(height, "Height", integer_type<int>(8, 64));
     LO6RS_PROPERTY(grazer_start, "Initial grazers", integer_type<int>(0, alife::max_population));
     LO6RS_PROPERTY(hunter_start, "Initial hunters", integer_type<int>(0, alife::max_population));
     LO6RS_PROPERTY(hunter_limit, "Hunter population limit", integer_type<int>(0, alife::max_population));
-    LO6RS_PROPERTY(grazer_cost, "Grazer metabolism", integer_type<int>(1, 20));
-    LO6RS_PROPERTY(hunter_cost, "Hunter metabolism", integer_type<int>(1, 20));
-    LO6RS_PROPERTY(grazer_birth, "Grazer reproduction threshold", integer_type<int>(12, 80));
-    LO6RS_PROPERTY(hunter_birth, "Hunter reproduction threshold", integer_type<int>(12, 80));
     LO6RS_PROPERTY(ambient_food, "Ambient food", integer_type<int>(0, 8));
     LO6RS_PROPERTY(prey_reward, "Prey energy", integer_type<int>(1, 50));
     LO6RS_PROPERTY(mutation_rate, "Mutation percent", integer_type<int>(0, 100));
     LO6RS_PROPERTY(seed, "Seed", integer_type<std::uint32_t>(1));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::TerrainSpec, "Terrain record")
+    LO6RS_PROPERTY(kind, "Kind", integer_type<int>(0, 3));
+    LO6RS_PROPERTY(x, "X", integer_type<int>(0, 63));
+    LO6RS_PROPERTY(y, "Y", integer_type<int>(0, 63));
+    LO6RS_PROPERTY(parameter, "Parameter", integer_type<int>(1, 100));
+    LO6RS_RESOURCE_PROPERTY(wall_type, "Wall type");
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::Baseline, "ALife baseline")
+    LO6RS_PROPERTY(terrain, "Terrain", sequence_type<alife::TerrainSpec>(object_type<alife::TerrainSpec>()));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::Level, "ALife level")
     LO6RS_PROPERTY(terrain, "Terrain", sequence_type<std::shared_ptr<alife::Terrain>>(shared_object_type<alife::Terrain>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Creature, "ALife creature")
@@ -146,12 +254,13 @@ LO6RS_BEGIN_CLASS(alife::Creature, "ALife creature")
     LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100));
     LO6RS_PROPERTY(age, "Age", integer_type<int>(0, alife::max_generation));
     LO6RS_PROPERTY(thrift, "Thrift", integer_type<int>(-1, 1));
+    LO6RS_RESOURCE_PROPERTY(living_type, "Living type");
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(alife::Grazer, "Grazer") LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(alife::Hunter, "Hunter") LO6RS_END_CLASS()
+
 LO6RS_BEGIN_CLASS(alife::Game, "ALife save")
-    LO6RS_RESOURCE_PROPERTY(level, "Level");
-    LO6RS_PROPERTY(level_fingerprint, "Level fingerprint", integer_type<std::uint64_t>());
+    LO6RS_PROPERTY(baseline, "Original level", object_type<alife::Baseline>());
+    LO6RS_PROPERTY(level, "Level", shared_object_type<alife::Level>(false));
+    LO6RS_PROPERTY(landmark, "Landmark", shared_object_type<alife::Terrain>());
     LO6RS_PROPERTY(generation, "Generation", integer_type<int>(0, alife::max_generation));
     LO6RS_PROPERTY(next_id, "Next ID", integer_type<int>(1));
     LO6RS_PROPERTY(rng, "Random state", integer_type<std::uint32_t>(1));
@@ -172,14 +281,16 @@ int random(std::uint32_t& state, int limit) {
     state ^= state << 5;
     return static_cast<int>(state % static_cast<std::uint32_t>(limit));
 }
-Context context(bool level) {
+Context context(bool canonical = false) {
     Context c;
     c.max_collection = 8192;
     c.max_graph_bytes = 8u << 20;
-    c.allow_graph_class = [level](const CClassInfo& t) {
-        if (level) return &t == &Level::static_class_info() || &t == &Wall::static_class_info() ||
-            &t == &Food::static_class_info() || &t == &Hazard::static_class_info() || &t == &Spring::static_class_info();
-        return &t == &Game::static_class_info() || &t == &Grazer::static_class_info() || &t == &Hunter::static_class_info();
+    c.object_identity = canonical ? ObjectIdentityEncoding::sequential : ObjectIdentityEncoding::address32;
+    c.allow_graph_class = [](const CClassInfo& t) {
+        return &t == &Level::static_class_info() || &t == &Wall::static_class_info() ||
+            &t == &Food::static_class_info() || &t == &Hazard::static_class_info() ||
+            &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
+            &t == &Creature::static_class_info();
     };
     return c;
 }
@@ -188,16 +299,23 @@ const Format& file_format(const fs::path& path) {
     if (path.extension() == ".wire") return format<Wire>();
     return format<Text>();
 }
-std::string encode(const CObject& object, const Format& f, bool level) {
+std::string encode(const CObject& object, const Format& f, bool level, bool canonical = false) {
     std::ostringstream out(std::ios::binary);
-    write_graph(out, object, f, context(level));
+    if (level) write_object(out, object, f, context());
+    else write_graph(out, object, f, context(canonical));
     return out.str();
 }
 template<class T> std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level) {
-    auto graph = read_graph(in, f, context(level));
+    std::shared_ptr<T> root;
+    if (level) {
+        root = memory::make_shared<T>();
+        read_object(in, *root, f, context());
+    } else {
+        auto graph = read_graph(in, f, context());
+        root = std::dynamic_pointer_cast<T>(graph.shared_root());
+    }
     if (&f == &format<Text>()) in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
-    auto root = std::dynamic_pointer_cast<T>(graph.shared_root());
     require(root != nullptr, "wrong document root");
     // No borrowed raw pointers in ALife; keep the root, not ObjectGraph's
     // additional ownership of every node. Dead creatures can then expire.
@@ -206,6 +324,7 @@ template<class T> std::shared_ptr<T> decode(std::istream& in, const Format& f, b
 template<class T> std::shared_ptr<T> load(const fs::path& path, bool level) {
     std::ifstream in(path, std::ios::binary);
     require(bool(in), "cannot open input: " + path.string());
+    require(fs::file_size(path) <= (8u << 20), "input too large");
     return decode<T>(in, file_format(path), level);
 }
 void save(const fs::path& path, const CObject& object, bool level) {
@@ -222,20 +341,26 @@ int cell(const Level& level, int x, int y) { return y * level.width + x; }
 bool inside(const Level& level, int x, int y) {
     return x >= 0 && x < level.width && y >= 0 && y < level.height;
 }
-using Grid = std::vector<const Terrain*>;
+using Grid = std::vector<Terrain*>;
 Grid grid(const Level& level) {
     require(level.width >= 8 && level.width <= 64 && level.height >= 8 && level.height <= 64,
         "invalid level dimensions");
     Grid result(static_cast<std::size_t>(level.width * level.height));
     for (const auto& t : level.terrain) {
         require(t && inside(level, t->x, t->y), "invalid terrain coordinate");
+        if (auto wall = dynamic_cast<Wall*>(t.get()))
+            require(wall->wall_type && wall->hp > 0 && wall->hp <= wall->wall_type->max_hp,
+                "invalid wall type or HP");
         auto& slot = result[cell(level, t->x, t->y)];
         require(!slot, "duplicate terrain cell");
         slot = t.get();
     }
     return result;
 }
-bool open(const Grid& terrain, int index) { return !terrain[index] || !terrain[index]->solid(); }
+bool open(const Grid& terrain, int index, const LivingRef* type = nullptr) {
+    if (auto wall = dynamic_cast<Wall*>(terrain[index]); wall && type) return wall->permits(*type);
+    return !terrain[index] || !terrain[index]->solid();
+}
 void validate(const Level& level) {
     auto terrain = grid(level);
     int capacity = 0;
@@ -243,15 +368,53 @@ void validate(const Level& level) {
     require(!level.title.empty() && level.seed != 0 && level.grazer_start >= 0 && level.hunter_start >= 0 &&
         level.hunter_start <= level.hunter_limit && level.grazer_start + level.hunter_start <= std::min(capacity, max_population), "invalid initial population or level settings");
 }
-std::uint64_t fingerprint(const Level& level) {
-    // FNV-1a over canonical binary reflection data. Detects accidentally
-    // modified baselines; not a cryptographic authenticity guarantee.
-    std::uint64_t hash = 14695981039346656037ull;
-    for (unsigned char byte : encode(level, format<Binary>(), true)) {
-        hash ^= byte;
-        hash *= 1099511628211ull;
+template<class T> std::shared_ptr<T> place(Level& level, int x, int y) {
+    auto t = memory::make_shared<T>();
+    t->x = x;
+    t->y = y;
+    if constexpr (std::is_same_v<T, Wall>) t->set_type(wall_types().find_id("stone"));
+    level.terrain.push_back(t);
+    return t;
+}
+Baseline baseline_from(const Level& level) {
+    Baseline result;
+    static_cast<LevelSettings&>(result) = level;
+    for (const auto& t : level.terrain) {
+        TerrainSpec record;
+        record.x = t->x; record.y = t->y;
+        if (auto wall = dynamic_cast<const Wall*>(t.get())) {
+            record.kind = 0; record.parameter = wall->hp;
+            record.set_type(wall->wall_type.index());
+        } else if (auto food = dynamic_cast<const Food*>(t.get())) {
+            record.kind = 1; record.parameter = food->nutrition;
+        } else if (auto hazard = dynamic_cast<const Hazard*>(t.get())) {
+            record.kind = 2; record.parameter = hazard->damage;
+        } else if (auto spring = dynamic_cast<const Spring*>(t.get())) {
+            record.kind = 3; record.parameter = spring->healing;
+        } else throw std::runtime_error("unknown terrain kind");
+        result.terrain.push_back(record);
     }
-    return hash;
+    return result;
+}
+std::shared_ptr<Level> materialize(const Baseline& baseline) {
+    auto level = memory::make_shared<Level>();
+    static_cast<LevelSettings&>(*level) = baseline;
+    for (const auto& record : baseline.terrain) {
+        require(record.kind >= 0 && record.kind <= 3, "invalid terrain kind");
+        if (record.kind == 0) {
+            require(bool(record.wall_type), "wall requires a prototype");
+            auto wall = place<Wall>(*level, record.x, record.y);
+            wall->set_type(record.wall_type.index()); wall->hp = record.parameter;
+        } else {
+            require(!record.wall_type && record.parameter >= 1 && record.parameter <= 30,
+                "invalid non-wall terrain parameter");
+            if (record.kind == 1) place<Food>(*level, record.x, record.y)->nutrition = record.parameter;
+            if (record.kind == 2) place<Hazard>(*level, record.x, record.y)->damage = record.parameter;
+            if (record.kind == 3) place<Spring>(*level, record.x, record.y)->healing = record.parameter;
+        }
+    }
+    validate(*level);
+    return level;
 }
 void discover(const fs::path& directory) {
     discover_directory(levels(), directory,
@@ -261,18 +424,11 @@ void discover(const fs::path& directory) {
             return Name{name, name};
         },
         [](const fs::path& path) {
-            auto level = load<Level>(path, true);
-            validate(*level);
-            return std::make_unique<LevelAsset>(LevelAsset{level, fingerprint(*level)});
+            auto level = load<Baseline>(path, true);
+            (void)materialize(*level);
+            return std::make_unique<LevelAsset>(LevelAsset{level});
         });
     levels().seal();
-}
-template<class T> std::shared_ptr<T> place(Level& level, int x, int y) {
-    auto t = memory::make_shared<T>();
-    t->x = x;
-    t->y = y;
-    level.terrain.push_back(t);
-    return t;
 }
 std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
     auto level = memory::make_shared<Level>();
@@ -283,7 +439,6 @@ std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
     level->mutation_rate = kind == 2 ? 15 : 8;
     level->hunter_start = kind == 0 ? 6 : 9;
     level->hunter_limit = kind == 0 ? 12 : kind == 1 ? 18 : 24;
-    level->hunter_cost = 1;
     // Alternating openings in vertical walls make a connected maze.
     for (int x = 0; x < level->width; ++x) {
         if (x == 0 || x == level->width - 1) {
@@ -294,7 +449,13 @@ std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
             if (kind == 0 && x % 5 == 0) {
                 int gap = (x / 5 % 2 ? 2 : level->height - 5) + random(rng, 2);
                 for (int y = 1; y < level->height - 1; ++y)
-                    if (y < gap || y >= gap + 3) place<Wall>(*level, x, y);
+                    if (y < gap || y >= gap + 3) {
+                        auto wall = place<Wall>(*level, x, y);
+                        if (y % 7 == 0 || y % 7 == 1) {
+                            wall->set_type(wall_types().find_id(y % 7 == 0 ? "brittle" : "gate"));
+                            wall->hp = wall->wall_type->max_hp;
+                        }
+                    }
             }
         }
     }
@@ -316,26 +477,29 @@ void generate_files(const fs::path& directory, std::uint32_t seed) {
     fs::create_directories(directory);
     for (int kind = 0; kind < 3; ++kind) {
         auto level = generate(kind, seed + static_cast<std::uint32_t>(kind));
-        save(directory / filenames[kind], *level, true);
+        save(directory / filenames[kind], baseline_from(*level), true);
     }
 }
 std::shared_ptr<Creature> create(bool hunter) {
-    if (hunter) return memory::make_shared<Hunter>();
-    return memory::make_shared<Grazer>();
+    auto c = memory::make_shared<Creature>();
+    c->set_type(living_types().find_id(hunter ? "hunter" : "grazer"));
+    return c;
 }
-bool hunter(const Creature& creature) { return dynamic_cast<const Hunter*>(&creature) != nullptr; }
+bool hunter(const Creature& creature) { return creature.living_type->predator; }
 std::shared_ptr<Game> new_game(std::string_view name) {
     auto game = memory::make_shared<Game>();
-    game->set_level(levels().find_id(name));
-    const auto& asset = *game->level;
-    const auto& level = *asset.data;
-    game->level_fingerprint = asset.fingerprint;
+    LevelRef source(levels().find_id(name));
+    game->baseline = *source->data;
+    game->level = materialize(game->baseline);
+    const auto& level = *game->level;
+    if (!level.terrain.empty()) game->landmark = level.terrain.front();
     game->rng = level.seed;
     auto terrain = grid(level);
     std::vector<int> free;
     for (int i = 0; i < static_cast<int>(terrain.size()); ++i) if (open(terrain, i)) free.push_back(i);
     for (int i = 0; i < level.grazer_start + level.hunter_start; ++i) {
         auto c = create(i >= level.grazer_start);
+        if (i < level.grazer_start && i % 5 == 0) c->set_type(living_types().find_id("scout"));
         auto index = random(game->rng, static_cast<int>(free.size()));
         int position = free[index];
         free[index] = free.back();
@@ -352,9 +516,9 @@ std::shared_ptr<Game> new_game(std::string_view name) {
 }
 void validate(const Game& game) {
     require(bool(game.level), "save has no level");
-    const auto& asset = *game.level;
-    require(game.level_fingerprint == asset.fingerprint, "baseline level fingerprint mismatch");
-    const auto& level = *asset.data;
+    (void)materialize(game.baseline);
+    const auto& level = *game.level;
+    require(!game.landmark || std::find(level.terrain.begin(), level.terrain.end(), game.landmark) != level.terrain.end(), "landmark not in world");
     auto terrain = grid(level);
     require(game.rng != 0 && game.generation >= 0 && game.generation <= max_generation &&
         game.next_id > 0 && game.creatures.size() <= max_population, "invalid game settings");
@@ -363,11 +527,11 @@ void validate(const Game& game) {
     bool found = !tracked;
     int hunters = 0;
     for (const auto& c : game.creatures) {
-        require(c && c->id > 0 && c->id < game.next_id && c->energy > 0 && c->energy <= 100 &&
+        require(c && c->living_type && c->id > 0 && c->id < game.next_id && c->energy > 0 && c->energy <= 100 &&
             c->age >= 0 && c->age <= game.generation && c->thrift >= -1 && c->thrift <= 1 &&
             inside(level, c->x, c->y), "invalid creature");
         int p = cell(level, c->x, c->y);
-        require(open(terrain, p) && ids.insert(c->id).second && positions.insert(p).second,
+        require(open(terrain, p, &c->living_type) && ids.insert(c->id).second && positions.insert(p).second,
             "duplicate or blocked creature");
         if (c == tracked) found = true;
         if (hunter(*c)) ++hunters;
@@ -392,11 +556,18 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         bool h = hunter(*c);
         int old = cell(level, c->x, c->y), best = old, best_score = -10000;
         int rotation = random(game.rng, 5);
+        bool attacked = false;
         for (int j = 0; j < 5; ++j) {
             int d = (j + rotation) % 5, x = c->x + dx[d], y = c->y + dy[d];
             if (!inside(level, x, y)) continue;
             int p = cell(level, x, y);
-            if (!open(terrain, p)) continue;
+            if (!open(terrain, p, &c->living_type)) {
+                auto wall = dynamic_cast<Wall*>(terrain[p]);
+                if (h && !attacked && wall && wall->wall_type->destructible) {
+                    --wall->hp; attacked = true;
+                }
+                if (!open(terrain, p, &c->living_type)) continue;
+            }
             auto other = occupied[p];
             // Food patches shelter grazers from predation. Hunters may
             // cross an unoccupied patch but cannot attack a grazer there.
@@ -423,25 +594,26 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         int effect = t ? t->effect() : 0;
         if (h && dynamic_cast<const Food*>(t)) effect = 0;
         c->energy = std::min(100, c->energy + effect + (h ? 0 : level.ambient_food) -
-            std::max(1, (h ? level.hunter_cost : level.grazer_cost) - c->thrift));
+            std::max(1, c->living_type->metabolism - c->thrift));
         ++c->age;
         // Finite lifespan ensures turnover, including in abundant environments.
-        if (c->age >= (h ? 85 : 65)) c->energy = 0;
+        if (c->age >= c->living_type->lifespan) c->energy = 0;
         if (c->energy <= 0) {
             --live;
             if (h) --hunters;
             continue;
         }
         occupied[best] = c.get();
-        if (c->energy < (h ? level.hunter_birth : level.grazer_birth) || live >= max_population ||
+        if (c->energy < c->living_type->reproduction || live >= max_population ||
             (h && hunters >= level.hunter_limit)) continue;
         int start = random(game.rng, 4);
         for (int j = 0; j < 4; ++j) {
             int d = 1 + (j + start) % 4, x = c->x + dx[d], y = c->y + dy[d];
             if (!inside(level, x, y)) continue;
             int p = cell(level, x, y);
-            if (!open(terrain, p) || occupied[p]) continue;
+            if (!open(terrain, p, &c->living_type) || occupied[p]) continue;
             auto child = create(h);
+            child->set_type(c->living_type.index());
             require(game.next_id < std::numeric_limits<int>::max(), "creature ID exhausted");
             child->id = game.next_id++;
             child->x = x;
@@ -464,9 +636,18 @@ void step(Game& game, const Level& level, const Grid& terrain) {
 void advance(Game& game, int count) {
     validate(game);
     require(count >= 0 && count <= max_generation - game.generation, "invalid generation count");
-    const auto& level = *game.level->data;
-    const auto terrain = grid(level);
-    for (int i = 0; i < count; ++i) step(game, level, terrain);
+    auto& level = *game.level;
+    for (int i = 0; i < count; ++i) {
+        step(game, level, grid(level));
+        std::erase_if(level.terrain, [&](const auto& t) {
+            auto wall = dynamic_cast<Wall*>(t.get());
+            if (wall && !wall->solid()) {
+                if (game.landmark == t) game.landmark.reset();
+                return true;
+            }
+            return false;
+        });
+    }
     validate(game);
 }
 void display(const Level& level, const Game* game = nullptr) {
@@ -482,7 +663,14 @@ void display(const Level& level, const Game* game = nullptr) {
     if (game) std::cout << " generation=" << game->generation << " grazers=" << grazers << " hunters=" << hunters
         << " births=" << game->next_id - 1 - level.grazer_start - level.hunter_start << " rng=" << game->rng;
     std::cout << '\n';
-    for (int y = 0; y < level.height; ++y) std::cout << cells.substr(y * level.width, level.width) << '\n';
+    std::cout << "   ";
+    for (int x = 0; x < level.width; ++x) std::cout << (x / 10 ? char('0' + x / 10) : ' ');
+    std::cout << "\n   ";
+    for (int x = 0; x < level.width; ++x) std::cout << x % 10;
+    std::cout << '\n';
+    for (int y = 0; y < level.height; ++y)
+        std::cout << (y < 10 ? " " : "") << y << ' ' << cells.substr(y * level.width, level.width) << '\n';
+    std::cout << std::flush;
 }
 int number(std::string_view value, int min, int max) {
     int result = 0;
@@ -497,7 +685,6 @@ void test_mechanics() {
     auto confined = [](Level& level, int first, int last) {
         level.width = level.height = 8;
         level.ambient_food = 0;
-        level.grazer_birth = level.hunter_birth = 80;
         for (int y = 0; y < 8; ++y)
             for (int x = 0; x < 8; ++x)
                 if (y != 3 || x < first || x > last) place<Wall>(level, x, y);
@@ -538,7 +725,7 @@ void test_mechanics() {
         Game game;
         spawn(game, true, 3, 20);
         step(game, level, grid(level));
-        require(game.creatures.front()->energy == 24, "spring behavior");
+        require(game.creatures.front()->energy == 25, "spring behavior");
     }
     {
         Level level;
@@ -551,7 +738,7 @@ void test_mechanics() {
         spawn(game, true, 4, 20);
         step(game, level, grid(level));
         require(game.creatures.size() == 1 && game.creatures.front()->id == 3 &&
-            game.creatures.front()->energy == 18, "dead prey consumed twice");
+            game.creatures.front()->energy == 19, "dead prey consumed twice");
     }
     {
         Level level;
@@ -566,17 +753,90 @@ void test_mechanics() {
     {
         Level level;
         confined(level, 2, 3);
-        level.grazer_birth = 12;
         Game game;
-        spawn(game, false, 2, 30);
+        spawn(game, false, 2, 36);
         step(game, level, grid(level));
         require(game.creatures.size() == 2 && game.creatures.back()->age == 0 &&
-            game.creatures[0]->energy + game.creatures[1]->energy == 29 &&
+            game.creatures[0]->energy + game.creatures[1]->energy == 35 &&
             game.creatures[0]->x != game.creatures[1]->x, "birth or turn ordering behavior");
     }
 }
+void test_prototype_retention() {
+    auto gate = wall_types().find_id("gate");
+    auto scout = living_types().find_id("scout");
+    require(!wall_types().resident(gate) && !living_types().resident(scout), "prototypes initially resident");
+    {
+        WallRef ref(gate);
+        require(wall_types().count(gate) == 1 && !wall_types().resident(gate), "prototype retention loaded payload");
+        require(ref->passable.front().index() == scout && wall_types().resident(gate), "lazy wall prototype load failed");
+        require(living_types().count(scout) == 1 && !living_types().resident(scout), "prototype dependency was not retained lazily");
+        require(wall_types().purge() == 0, "retained prototype purged");
+    }
+    require(wall_types().purge() == 1 && !wall_types().resident(gate) && living_types().count(scout) == 0,
+        "prototype purge failed to release typed dependency");
+}
+void test_prototypes() {
+    Level level;
+    auto a = place<Wall>(level, 1, 1);
+    auto b = place<Wall>(level, 2, 1);
+    a->set_type(wall_types().find_id("brittle"));
+    b->set_type(a->wall_type.index());
+    a->hp = 1; b->hp = b->wall_type->max_hp;
+    require(&a->wall_type.get() == &b->wall_type.get() && a->hp != b->hp,
+        "wall prototype sharing or instance HP lost");
+    auto gate = place<Wall>(level, 3, 1);
+    gate->set_type(wall_types().find_id("gate")); gate->hp = gate->wall_type->max_hp;
+    auto c = create(false), d = create(false);
+    d->set_type(living_types().find_id("scout"));
+    require(!gate->permits(c->living_type) && gate->permits(d->living_type), "typed wall passage");
+    auto another = create(false);
+    c->energy = 14; another->energy = 40;
+    require(&c->living_type.get() == &another->living_type.get() && c->energy != another->energy &&
+        c->living_type->lifespan != d->living_type->lifespan, "living prototype sharing or independent state lost");
+    // Exercise the actual movement kernel, not just the passage predicate.
+    for (bool scout : {false, true}) {
+        Level corridor;
+        corridor.width = corridor.height = 8;
+        corridor.ambient_food = 0;
+        for (int y = 0; y < 8; ++y) for (int x = 0; x < 8; ++x) {
+            if (x == 2 && y == 3) continue;
+            auto barrier = place<Wall>(corridor, x, y);
+            if (x == 3 && y == 3) {
+                barrier->set_type(wall_types().find_id("gate"));
+                barrier->hp = barrier->wall_type->max_hp;
+            }
+        }
+        Game simulation;
+        auto creature = create(false);
+        if (scout) creature->set_type(living_types().find_id("scout"));
+        creature->id = simulation.next_id++; creature->x = 2; creature->y = 3;
+        simulation.creatures.push_back(creature);
+        bool crossed = false;
+        for (int i = 0; i < 10; ++i) {
+            step(simulation, corridor, grid(corridor));
+            crossed |= creature->x == 3;
+        }
+        require(crossed == scout, "selective wall traversal failed in movement kernel");
+    }
+    // A controlled hunter next to a one-HP wall damages it and destroys it.
+    Game game;
+    game.level = memory::make_shared<Level>();
+    game.level->title = "test";
+    game.level->grazer_start = game.level->hunter_start = 0;
+    auto wall = place<Wall>(*game.level, 2, 1);
+    wall->set_type(wall_types().find_id("brittle")); wall->hp = 1;
+    game.landmark = wall;
+    game.baseline = baseline_from(*game.level);
+    auto h = create(true); h->id = game.next_id++; h->x = 1; h->y = 1;
+    game.creatures.push_back(h);
+    advance(game, 1);
+    require(game.level->terrain.empty() && !game.landmark && game.baseline.terrain.size() == 1,
+        "destroyed wall or original baseline not retained correctly");
+}
 void self_test(const fs::path& directory) {
+    test_prototype_retention();
     test_mechanics();
+    test_prototypes();
     discover(directory);
     for (const auto* name : filenames) {
         auto index = levels().find_id(name);
@@ -585,27 +845,27 @@ void self_test(const fs::path& directory) {
             LevelRef reference(index);
             require(!levels().resident(index) && levels().count(index) == 1, "retaining loaded the level");
             const auto& original = *reference->data;
-            auto initial = fingerprint(original);
+            auto initial = encode(original, format<Binary>(), true);
             require(levels().resident(index), "dereference did not load");
             // Round-trip each baseline through every configured illustrative codec.
             for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
                 auto bytes = encode(original, *f, true);
                 std::istringstream in(bytes, std::ios::binary);
-                auto copy = decode<Level>(in, *f, true);
-                validate(*copy);
-                require(fingerprint(*copy) == initial && encode(*copy, *f, true) == bytes, "level round trip differs");
+                auto copy = decode<Baseline>(in, *f, true);
+                (void)materialize(*copy);
+                require(encode(*copy, format<Binary>(), true) == initial && encode(*copy, *f, true) == bytes, "level round trip differs");
                 editor::Session editor;
                 editor.select(*copy);
                 auto previous = copy->mutation_rate;
                 editor.edit("mutation_rate", previous + 1);
                 require(copy->mutation_rate == previous + 1, "reflection edit failed");
                 editor.undo();
-                require(fingerprint(*copy) == initial, "undo failed");
+                require(encode(*copy, format<Binary>(), true) == initial, "undo failed");
                 editor.redo();
                 require(copy->mutation_rate == previous + 1, "redo failed");
             }
             auto game = new_game(name);
-            require(levels().count(index) == 2 && levels().purge() == 0, "retained level was purged");
+            require(levels().count(index) == 1 && levels().purge() == 0, "baseline lease was purged");
             // A weak reference to a live object must resolve to the exact
             // shared object from the population, not a duplicate allocation.
             auto before = encode(*game, format<Text>(), false);
@@ -613,6 +873,13 @@ void self_test(const fs::path& directory) {
             auto initial_copy = decode<Game>(initial_stream, format<Text>(), false);
             validate(*initial_copy);
             require(initial_copy->tracked.lock() == initial_copy->creatures.front(), "weak identity lost");
+            require(initial_copy->landmark == initial_copy->level->terrain.front(), "DAG identity lost");
+            require(encode(initial_copy->baseline, format<Binary>(), true) == initial, "original tree not embedded");
+            auto wall = std::dynamic_pointer_cast<Wall>(initial_copy->landmark);
+            editor::Session alias_editor; alias_editor.select(*wall);
+            alias_editor.edit("hp", 99);
+            require(static_cast<Wall&>(*initial_copy->level->terrain.front()).hp == 99, "DAG edit did not propagate");
+            alias_editor.undo();
             initial_copy.reset();
             advance(*game, 400);
             auto check_ecology = [&] {
@@ -625,7 +892,7 @@ void self_test(const fs::path& directory) {
             auto at400 = encode(*game, format<Binary>(), false);
             advance(*game, 100);
             check_ecology();
-            const auto expected = encode(*game, format<Binary>(), false);
+            const auto expected = encode(*game, format<Binary>(), false, true);
             for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
                 std::istringstream snapshot(at400, std::ios::binary);
                 auto checkpoint = decode<Game>(snapshot, format<Binary>(), false);
@@ -633,21 +900,126 @@ void self_test(const fs::path& directory) {
                 std::istringstream in(bytes, std::ios::binary);
                 auto resumed = decode<Game>(in, *f, false);
                 validate(*resumed);
-                require(encode(*resumed, *f, false) == bytes, "save round trip differs");
+                require(encode(*resumed, *f, false, true) == encode(*checkpoint, *f, false, true), "save round trip differs");
+                require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
                 advance(*resumed, 100);
-                require(encode(*resumed, format<Binary>(), false) == expected, "resumed simulation diverged");
+                require(encode(*resumed, format<Binary>(), false, true) == expected, "resumed simulation diverged");
             }
-            require(fingerprint(original) == initial, "simulation changed level");
-            display(original, game.get());
+            require(encode(original, format<Binary>(), true) == initial, "simulation changed level");
+            display(*game->level, game.get());
         }
         require(levels().count(index) == 0 && levels().purge() == 1 && !levels().resident(index), "unused level was not purged");
     }
     std::cout << "ALife reflection, retention and deterministic replay PASS\n";
 }
+// A deliberately small reflected object inspector. Session owns undo/redo;
+// application validation rejects edits that violate world-wide invariants.
+void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream& out) {
+    editor::Session session;
+    session.select(object);
+    auto prototype = [&](const CObject& value) {
+        editor::Session readonly;
+        readonly.select(value);
+        for (const auto& field : readonly.fields())
+            out << "  " << field.name.programmatic << " = " << readonly.text(field.name.programmatic) << '\n';
+    };
+    auto show = [&] {
+        out << "Editing " << object.class_info().name().human << '\n';
+        for (const auto& field : session.fields())
+            out << field.name.programmatic << " = " << session.text(field.name.programmatic) << '\n';
+        if (auto wall = dynamic_cast<Wall*>(&object)) {
+            out << "Prototype " << wall->wall_type.name().programmatic << " (shared, read-only)\n";
+            prototype(*wall->wall_type);
+            out << "Wall type choices:";
+            for (auto index : wall_types().ids()) out << ' ' << wall_types().item_name(index).human;
+            out << '\n';
+        }
+        if (auto c = dynamic_cast<Creature*>(&object)) {
+            out << "Prototype " << c->living_type.name().programmatic << " (shared, read-only)\n";
+            prototype(*c->living_type);
+            out << "Living type choices:";
+            for (auto index : living_types().ids()) out << ' ' << living_types().item_name(index).human;
+            out << '\n';
+        }
+        out << "set PROPERTY VALUE | undo | redo | list | back\n" << std::flush;
+    };
+    show();
+    for (std::string line; std::getline(in, line);) {
+        std::istringstream cmd(line); std::string op, name, value; cmd >> op;
+        if (op == "back" || op == "quit") return;
+        try {
+            if (op == "set") {
+                require(bool(cmd >> name), "missing property");
+                std::getline(cmd >> std::ws, value);
+                session.edit_text(name, value);
+                try { validate(game); }
+                catch (...) { session.undo(); throw; }
+            } else if (op == "undo") session.undo();
+            else if (op == "redo") {
+                if (session.redo()) {
+                    try { validate(game); } catch (...) { session.undo(); throw; }
+                }
+            } else if (op != "list") throw std::runtime_error("unknown editor command");
+        } catch (const std::exception& e) { out << "Error: " << e.what() << '\n'; }
+        show();
+    }
+}
+void play(Game& game) {
+    validate(game);
+    std::mutex mutex;
+    bool running = false;
+    // All world, catalog, and terminal-output access occurs under this lock.
+    // The worker never blocks on stdin, so EOF and quit join safely.
+    std::jthread worker([&](std::stop_token stop) {
+        while (!stop.stop_requested()) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            std::lock_guard lock(mutex);
+            if (!running || stop.stop_requested()) continue;
+            try {
+                advance(game, 1);
+                if (game.generation % 10 == 0) display(*game.level, &game);
+            } catch (const std::exception& e) { running = false; std::cout << "Error: " << e.what() << '\n'; }
+        }
+    });
+    auto help = [] { std::cout << "run | pause | step N | show | edit X Y [terrain|creature] | save FILE | quit\n" << std::flush; };
+    display(*game.level, &game); help();
+    for (std::string line; std::getline(std::cin, line);) {
+        std::lock_guard lock(mutex);
+        std::istringstream cmd(line); std::string op; cmd >> op;
+        try {
+            if (op == "quit") break;
+            if (op == "run") { running = true; std::cout << "Running\n"; }
+            else if (op == "pause") { running = false; std::cout << "Paused\n"; display(*game.level, &game); }
+            else if (op == "show") display(*game.level, &game);
+            else {
+                require(!running, "pause before editing, stepping or saving");
+                if (op == "step") {
+                    std::string n; cmd >> n; advance(game, number(n, 0, max_generation)); display(*game.level, &game);
+                } else if (op == "edit") {
+                    std::string xs, ys, kind; cmd >> xs >> ys >> kind;
+                    int x = number(xs, 0, game.level->width - 1), y = number(ys, 0, game.level->height - 1);
+                    require(kind.empty() || kind == "terrain" || kind == "creature", "unknown object layer");
+                    CObject* target = nullptr;
+                    if (kind != "terrain") for (const auto& c : game.creatures) if (c->x == x && c->y == y) target = c.get();
+                    if (!target && kind != "creature") for (const auto& t : game.level->terrain) if (t->x == x && t->y == y) target = t.get();
+                    require(target, "no object at cell");
+                    inspect_object(game, *target, std::cin, std::cout);
+                    display(*game.level, &game);
+                } else if (op == "save") {
+                    std::string path; std::getline(cmd >> std::ws, path); require(!path.empty(), "missing save path");
+                    validate(game); save(path, game, false);
+                } else if (op != "help") throw std::runtime_error("unknown play command");
+            }
+        } catch (const std::exception& e) { std::cout << "Error: " << e.what() << '\n'; }
+        help();
+    }
+    worker.request_stop();
+}
 } // namespace alife
 
 int main(int argc, char** argv) try {
     using namespace alife;
+    init_prototypes(std::getenv("ALIFE_SHIFT_PROTOTYPES") != nullptr);
     if (argc < 2) throw std::invalid_argument("expected command; see example/alife/README.md");
     std::string_view command = argv[1];
     if (command == "generate" && (argc == 3 || argc == 4)) {
@@ -657,39 +1029,52 @@ int main(int argc, char** argv) try {
     } else if (command == "level" && argc == 4) {
         discover(argv[2]);
         LevelRef reference(levels().find_id(argv[3]));
-        display(*reference->data);
+        display(*materialize(*reference->data));
     } else if (command == "tune" && argc == 6) {
-        auto level = load<Level>(argv[2], true);
-        validate(*level);
+        auto level = load<Baseline>(argv[2], true);
+        (void)materialize(*level);
         std::string_view property = argv[4];
         // Limit this simple CLI to settings that have native int semantics.
         constexpr std::string_view settings[] = {"grazer_start", "hunter_start", "hunter_limit",
-            "grazer_cost", "hunter_cost", "grazer_birth", "hunter_birth", "ambient_food",
+            "ambient_food",
             "prey_reward", "mutation_rate"};
         require(std::find(std::begin(settings), std::end(settings), property) != std::end(settings),
             "unknown or unsupported setting");
         editor::Session editor;
         editor.select(*level);
         editor.edit(std::string(property), number(argv[5], 0, max_population));
-        validate(*level);
+        (void)materialize(*level);
         save(argv[3], *level, true);
     } else if (command == "new" && argc == 6) {
         discover(argv[2]);
         auto game = new_game(argv[3]);
         advance(*game, number(argv[5], 0, max_generation));
         save(argv[4], *game, false);
-        display(*game->level->data, game.get());
-    } else if (command == "resume" && argc == 6) {
-        discover(argv[2]);
-        auto game = load<Game>(argv[3], false);
-        advance(*game, number(argv[5], 0, max_generation));
-        save(argv[4], *game, false);
-        display(*game->level->data, game.get());
-    } else if (command == "inspect" && argc == 4) {
-        discover(argv[2]);
-        auto game = load<Game>(argv[3], false);
+        display(*game->level, game.get());
+    } else if (command == "resume" && argc == 5) {
+        auto game = load<Game>(argv[2], false);
+        advance(*game, number(argv[4], 0, max_generation));
+        save(argv[3], *game, false);
+        display(*game->level, game.get());
+    } else if (command == "inspect" && argc == 3) {
+        auto game = load<Game>(argv[2], false);
         validate(*game);
-        display(*game->level->data, game.get());
+        display(*game->level, game.get());
+    } else if (command == "extract-level" && argc == 4) {
+        auto game = load<Game>(argv[2], false);
+        validate(*game);
+        save(argv[3], game->baseline, true);
+    } else if (command == "canonical" && argc == 3) {
+        auto game = load<Game>(argv[2], false);
+        validate(*game);
+        std::cout << encode(*game, format<Text>(), false, true);
+    } else if (command == "play" && argc == 3) {
+        auto game = load<Game>(argv[2], false);
+        play(*game);
+    } else if (command == "play-new" && argc == 4) {
+        discover(argv[2]);
+        auto game = new_game(argv[3]);
+        play(*game);
     } else {
         throw std::invalid_argument("invalid command or argument count; see example/alife/README.md");
     }

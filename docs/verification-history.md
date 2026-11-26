@@ -333,3 +333,32 @@ The dependency-free inventory registers 320 tests; the entire suite was not
 built or rerun, and the full formatting-tools invocation did not finish within
 its allotted time. The canonical formatter, optional SDKs and other platforms
 were not verified in this round.
+
+## ALife tree/graph, prototypes and interactive play checkpoint
+
+The revised demo writes standalone inline level trees and self-contained saves
+with an embedded original tree, a mutable world, address32 identities, shared
+terrain aliases and weak creature references. Named wall and living prototypes
+exercise retaining indices and cross-catalog dependencies. Interactive play
+uses the existing editor session with application validation and serialized
+access to LO6RS under a mutex. No core headers or public library interfaces
+changed. The six example fixtures were regenerated for the new schema.
+
+Fresh targeted CMake/GNU Make builds and the final acceptance script passed:
+
+- GCC 14.2 Debug: `lo6rs_alife_acceptance` (15.88 s).
+- GCC 14.2 Release via `make alife BUILD_DIR=build/alife-release CONFIG=Release`:
+  `lo6rs_alife_acceptance` and `lo6rs_make_launcher` (2/2, 6.38 s total).
+- Clang 17, `-O1 -g0 -fsanitize=address,undefined -fno-omit-frame-pointer`,
+  `ASAN_OPTIONS=detect_leaks=1:halt_on_error=1` and
+  `UBSAN_OPTIONS=halt_on_error=1`: `lo6rs_alife_acceptance` (21.22 s).
+
+The acceptance suite covers actual independent-process load/resume for all three
+codecs without the original levels, canonical replay equivalence, address32
+alias identity, original-tree extraction, shifted prototype indices, named
+prototype editing, dependency retention and purge, selective wall traversal,
+destruction, and live pause/edit/save with rejected invalid edits and undo/redo.
+All three representative generation-400 populations remain viable. The test
+inventory was not expanded; the existing ALife acceptance test was extended.
+The full library regression matrix, native macOS/Windows builds, thread sanitizer
+and repository-wide clang-format normalization were not rerun or established.
