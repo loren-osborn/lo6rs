@@ -46,8 +46,8 @@ For enums whose labels are known at compile time, include
 ```cpp
 enum class AnimationState { idle, walking };
 inline constexpr lorrs::StaticEnumLabels animation_labels(std::array{
-    lorrs::EnumLabel{AnimationState::idle, "idle", "Idle"},
-    lorrs::EnumLabel{AnimationState::walking, "walking", "Walking"}
+    LORRS_ENUM_LABEL(AnimationState, idle, "Idle"),
+    LORRS_ENUM_LABEL(AnimationState, walking, "Walking")
 });
 static_assert(animation_labels.find("Walking", true) == AnimationState::walking);
 ```
@@ -56,7 +56,9 @@ Register the corresponding member using `LORRS_PROPERTY(state, "Animation State"
 lorrs::enum_type(animation_labels))`. The `consteval` constructor rejects empty
 lists, empty names, duplicate enum values, and duplicate names in either naming
 domain. Declaration order is retained, including for non-contiguous enum values.
-`find` and `name` can be used during constant evaluation and return `std::optional`
+The macro captures the unqualified enumerator name; `EnumLabel` is also available
+for an explicitly supplied programmatic name. `find` and `name` can be used
+during constant evaluation and return `std::optional`
 for absent entries. Labels should refer to static-lifetime strings. Reflection
 copies the label strings into the ordinary immutable semantic enum descriptor,
 so text/binary serialization, editor validation and descriptor equality use the

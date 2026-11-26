@@ -7,8 +7,8 @@ using namespace lorrs;
 enum class Mode:int {idle=4, patrol=-3, attack=20};
 inline constexpr StaticEnumLabels labels(std::array{
     EnumLabel{Mode::patrol,"patrol","On Patrol"},
-    EnumLabel{Mode::idle,"idle","Idle"},
-    EnumLabel{Mode::attack,"attack","Attack"}
+    LORRS_ENUM_LABEL(Mode,idle,"Idle"),
+    LORRS_ENUM_LABEL(Mode,attack,"Attack")
 });
 static_assert(labels.size()==3&&labels.entries()[0].value==Mode::patrol);
 static_assert(labels.find("idle")==Mode::idle&&labels.find("On Patrol",true)==Mode::patrol);

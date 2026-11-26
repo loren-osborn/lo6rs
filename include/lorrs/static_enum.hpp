@@ -43,3 +43,7 @@ template<class E,std::size_t N> TypedType<E> enum_type(const StaticEnumLabels<E,
     return enum_type<E>(std::move(values));
 }
 } // namespace lorrs
+
+// Capture the unqualified enumerator symbol without repeating its spelling.
+#define LORRS_ENUM_LABEL(TYPE,MEMBER,HUMAN) \
+    ::lorrs::EnumLabel{TYPE::MEMBER,#MEMBER,HUMAN}
