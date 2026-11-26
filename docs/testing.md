@@ -188,3 +188,14 @@ The sparse resident-cycle collector, contained-object navigation, symmetric seri
 | Clang 17 Debug, ASan/UBSan, leak detection, halt on undefined behavior | 56/56 passed (33.08 s CTest elapsed) |
 
 Both complete runs used Duktape and ncurses enabled, examples and installed consumer enabled, and the same 56 CTest names, checked through `ctest --show-only=json-v1`; no entries were disabled. These are full regression runs in the development build trees, not a new Release or native macOS/Windows verification. Qt and Dear ImGui development SDKs remain unavailable, including after attempts to download the official ImGui release. See [catalogs.md](catalogs.md) for the actual cycle purge comparison, including the dense-case tradeoff.
+
+### Cross-catalog loading, compound editing and static enum declarations
+
+The cross-catalog transaction, compound editor history, history retention release, setter reentrancy guard and compile-time enum declaration slices were exercised through targeted red–green tests. The dependent-first rollback destruction assertion is additional characterization coverage. Both final complete builds succeeded on the frozen implementation at `d318a98`:
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug | 64/64 passed (35.46 s CTest elapsed) |
+| Clang 17 Debug, ASan/UBSan, leak detection, halt on undefined behavior | 64/64 passed (40.12 s CTest elapsed) |
+
+The inventories match exactly, with Duktape, ncurses, examples, installed consumer and intentional compile/link rejection contracts included; no tests are disabled. These are Linux Debug development-tree results, not a new full Release or native macOS/Windows run. Qt and Dear ImGui development headers remain unavailable. Cross-catalog rollback is limited to newly staged resources, and compound editor rollback to recorded reflected edits; arbitrary application callback side effects are not transactional. The historical file-fixture limitation remains.
