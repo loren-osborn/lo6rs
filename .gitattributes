@@ -1,0 +1,14 @@
+# Keep formatter inputs and the installed POSIX hook consistent on all hosts.
+*.c text eol=lf
+*.cc text eol=lf
+*.cpp text eol=lf
+*.cxx text eol=lf
+*.h text eol=lf
+*.hh text eol=lf
+*.hpp text eol=lf
+*.hxx text eol=lf
+*.inl text eol=lf
+*.ipp text eol=lf
+*.tpp text eol=lf
+.clang-format text eol=lf
+tools/scripts/pre-commit text eol=lf

@@ -9,7 +9,7 @@ CMAKE_ARGS ?=
 CTEST_ARGS ?=
 PREFIX ?= $(HOME)/.local
 
-.PHONY: all configure build test list-tests clean install help check-build-dir
+.PHONY: all configure build test list-tests clean install help check-build-dir format format-check install-hooks uninstall-hooks
 all: build
 
 # Restrict the launcher to the repository's build tree; native CMake remains
@@ -36,7 +36,10 @@ clean: check-build-dir
 install: build
 	$(CMAKE) --install "$(BUILD_DIR)" --config "$(CONFIG)" --prefix "$(PREFIX)"
 
+format format-check install-hooks uninstall-hooks: configure
+	+$(CMAKE) --build "$(BUILD_DIR)" --config "$(CONFIG)" --target $@
+
 help:
-	@printf '%s\n' 'make [all|configure|build|test|list-tests|clean|install]' \
+	@printf '%s\n' 'make [all|configure|build|test|list-tests|clean|install|format|format-check|install-hooks|uninstall-hooks]' \
 	  'BUILD_DIR=build[/profile] CONFIG=Debug JOBS=2' \
 	  'CMAKE_ARGS="-DOPTION=VALUE ..." CTEST_ARGS="-R pattern" PREFIX=...'

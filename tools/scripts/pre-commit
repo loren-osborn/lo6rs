@@ -1,0 +1,5 @@
+#!/bin/sh
+# LO6RS formatting hook: checks staged C++ bytes; never rewrites the index.
+set -eu
+root=$(git rev-parse --show-toplevel)
+exec "${LO6RS_PYTHON:-python3}" "$root/tools/scripts/format.py" staged

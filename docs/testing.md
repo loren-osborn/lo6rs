@@ -81,8 +81,8 @@ each of the three built-in codecs. This adds 193 registered tests:
 | `object` | 29 | 51 | Graph identity, ownership, inheritance, rollback of malformed reads, method validation, editor history and lifetime |
 | `presentation` | 17 | 23 | Translation keys and pack replacement, JavaScript numeric and object-token safety |
 
-Each `CASE(name)` or `FORMAT_CASE(name)` begins at column zero in its suite
-source. CMake registers it as `contract.<suite>.<name>` or as three entries
+Each `CASE(name)` or `FORMAT_CASE(name)` begins on its own line in its suite
+source (horizontal whitespace around the macro invocation is permitted). CMake registers it as `contract.<suite>.<name>` or as three entries
 with `.text`, `.binary`, and `.wire` suffixes. Adding a case triggers CMake
 reconfiguration; the test executable dispatches exactly one named case per
 process. No external testing framework is needed. The assertions remain active
@@ -129,3 +129,67 @@ alignment/zero requests, pool upstream allocation, failure and truncation, nativ
 codec equivalence (including custom specializations), reflected validation, editor
 undo/redo, localization and scripting. Do not test exact container allocation
 counts or assume a particular STL growth strategy. Pairing and valid observable state after failure are the contracts.
+
+## C++ formatting and Git hooks
+
+The canonical formatter is **clang-format 18.1.8**, with the repository-root
+`.clang-format` policy. The exact version prevents output drift between versions.
+Upgrade the version in `tools/scripts/format.py` and the policy in a dedicated
+formatting change. The policy uses four-space indentation, a 100-column target,
+attached braces and expanded nonempty functions/control flow. It preserves
+include order to avoid changing include dependencies. Long literals and other
+constructs may still exceed the target.
+
+Python 3 and the pinned clang-format executable are developer dependencies only;
+ordinary builds and source consumers do not need them. The script looks for
+`clang-format-18` and `clang-format` on `PATH`, accepting only the pinned version.
+Set `LO6RS_CLANG_FORMAT` to an executable path if needed (e.g.
+`export LO6RS_CLANG_FORMAT=/path/to/clang-format`). This setting applies to all
+targets and hooks.
+
+| GNU Make | Native CMake (after `cmake -S . -B build`) | Effect |
+|---|---|---|
+| `make format` | `cmake --build build --target format` | Rewrite C/C++ files in the working tree |
+| `make format-check` | `cmake --build build --target format-check` | Check working-tree files; exit nonzero on drift |
+| `make install-hooks` | `cmake --build build --target install-hooks` | Opt in to the local Git pre-commit hook |
+| `make uninstall-hooks` | `cmake --build build --target uninstall-hooks` | Remove the installed LO6RS hook only |
+
+Working-tree targets recursively cover `include/`, `src/`, `examples/`,
+`benchmarks/`, and `tests/`, including new files and negative compilation
+fixtures. Symlinks are skipped; generated files should live outside those trees.
+Non-C/C++ files are excluded. The configuration is explicit and shared, not
+inferred from nested configs. Targets exist only for standalone CMake projects,
+not embedded consumers, and do not run during ordinary builds or installs.
+
+The rollout requires an initial dedicated normalization commit: run `make format`,
+review the diff, run `make format-check`, build and compare regression inventories
+and results, and commit the formatting changes separately from behavioral changes.
+This tools-only checkpoint has not normalized the existing C++ sources because
+the canonical executable was unavailable. Install hooks after that baseline, so
+touching an old file does not force incidental normalization into feature commits.
+
+The installer copies `tools/scripts/pre-commit` into Git's actual hooks directory.
+Installation is opt-in and idempotent; no existing nonidentical hook or configured
+`core.hooksPath` is overwritten. If you use another hook manager, invoke
+`tools/scripts/pre-commit` from its pre-commit chain. Hooks are local metadata,
+not carried by a clone or bundle. Linked worktrees ordinarily share the hook
+directory; each active checkout must contain the tracked scripts. On Windows,
+the hook requires Git's POSIX shell and Python 3 (`LO6RS_PYTHON` overrides
+`python3` for the hook). Native Windows hook execution has not been verified.
+
+The hook checks the **staged blobs**, not working-tree files. Added, modified
+and renamed C/C++ files are checked in their entirety. Deleted files and unrelated
+documentation changes do not require a formatter. A change to `.clang-format`
+rechecks all applicable staged sources using the staged policy, even if the
+working-tree policy differs. Missing or wrong formatter versions, invalid
+configuration, formatter errors and formatting drift reject the commit. The hook
+never edits files or stages changes. For partial staging, format and review the
+intended hunks carefully, then stage them again. `git commit --no-verify` can
+bypass the local hook, so require `format-check` in CI on clean checkouts once
+the baseline lands; no hosted CI service is configured here.
+
+Run the workflow tests with `python3 tests/formatting/test_tools.py` or
+`ctest --test-dir build -R '^lo6rs_(formatting_tools|make_launcher)$' --output-on-failure`.
+Tests use real disposable Git repositories with a deterministic formatter double;
+they do not establish that the actual clang-format policy produces compilable
+C++ output. The normalization commit needs real formatter and regression runs.
