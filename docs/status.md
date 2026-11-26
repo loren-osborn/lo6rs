@@ -27,14 +27,14 @@ See [testing.md](testing.md) for verified compiler/test configurations and [cata
 
 | Configuration | Result | Scope |
 |---|---:|---|
-| Linux GCC 14.2 Debug | 264/264 passed | Core, examples, Duktape, both ncurses PTY tests, installed and source consumers, GNU Make launcher and negative build contracts |
-| Linux Clang 17 Debug + ASan/UBSan and leak detection | 264/264 passed | Identical inventory and optional adapters |
+| Linux GCC 14.2 Debug | 285/285 passed | Core, examples, Duktape, both ncurses PTY tests, installed and source consumers, GNU Make launcher and negative build contracts |
+| Linux Clang 17 Debug + ASan/UBSan and leak detection | 285/285 passed | Identical inventory and optional adapters |
 | Qt Widgets, ImGui | Not verified | Adapter source and SDK-gated tests exist; development SDKs unavailable |
 | Apple Clang/macOS, MSVC/Windows, native 32-bit | Not verified | Required platform/toolchain environments unavailable |
-| Release benchmarks | 2/2 smoke tests passed | Both benchmark targets built through GNU Make/CMake; result invariants, no timing thresholds |
+| Release benchmarks (previous checkpoint) | 2/2 smoke tests passed | Both benchmark targets built through GNU Make/CMake; result invariants, no timing thresholds |
 | Full current Release run | Outstanding | Benchmark smoke tests are not a complete Release regression |
 
-These are full incremental runs of the build-system checkpoint with the same options on both Linux compilers. The changed adapter targets were rebuilt and independently consumed from source; the existing unaffected core binaries were reused from the previous verified builds. A fresh GNU Make/CMake demonstration build, dependency-free source consumer, and opt-in Release benchmark smoke tests were also run. See [verification history](verification-history.md) for details. The previous 262 CTest entries are all retained, plus two new integration entries (source consumer and launcher). The source consumer runs two independent executables with different compile-time formats. Benchmark smoke tests are opt-in and not included in the 264-test count. No disabled entries were reported. Counts measure registered test executions, not assertions, line/branch coverage, or exhaustive behavior. No measured coverage percentage is available.
+These are complete runs from fresh Debug build directories, with Duktape and ncurses enabled on both Linux compilers. The 264 previous entries are retained and 21 new allocation-contract entries are registered. Exact test inventories match; no entries are disabled. GCC used `-g0` to limit build storage; Clang used `-gline-tables-only -fsanitize=address,undefined -fno-omit-frame-pointer`, with leak detection enabled and UBSan configured to halt on error. Both documented quickstarts and the link-selected provider example also compiled and ran on both compilers. A controlled optimized LTO linkage probe passed on both compilers; it is not a full Release regression. See [verification history](verification-history.md) and [memory management](memory.md). Counts measure registered test executions, not assertions, line/branch coverage, or exhaustive behavior. No measured coverage percentage is available.
 
 ## What to use and what not to assume
 
