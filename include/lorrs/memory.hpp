@@ -4,6 +4,8 @@
 #include <limits>
 #include <map>
 #include <memory>
+#include <memory_resource>
+#include <string>
 #include <new>
 #include <set>
 #include <source_location>
@@ -33,6 +35,28 @@ inline void default_deallocate(void* p,std::size_t,std::size_t alignment)noexcep
     else ::operator delete(p);
 }
 
+namespace detail {
+class ProviderResource final : public std::pmr::memory_resource {
+    void* do_allocate(std::size_t bytes,std::size_t alignment) override {
+        return memory::allocate(bytes,alignment);
+    }
+    void do_deallocate(void* p,std::size_t bytes,std::size_t alignment) override {
+        memory::deallocate(p,bytes,alignment);
+    }
+    bool do_is_equal(const std::pmr::memory_resource& other) const noexcept override {
+        return this==&other;
+    }
+};
+}
+// Construct in static storage on first use, without allocating or registering
+// a destructor. PMR clients may allocate before main and deallocate during
+// static teardown. Never change the application's process-wide PMR default.
+inline std::pmr::memory_resource* resource() noexcept {
+    alignas(detail::ProviderResource) static std::byte storage[sizeof(detail::ProviderResource)];
+    static auto* const instance=::new (static_cast<void*>(storage)) detail::ProviderResource;
+    return instance;
+}
+
 template<class T> struct Allocator {
     using value_type=T;
     using is_always_equal=std::true_type;
@@ -45,6 +69,7 @@ template<class T> struct Allocator {
     void deallocate(T* p,std::size_t n)noexcept{memory::deallocate(p,n*sizeof(T),alignof(T));}
     template<class U> constexpr bool operator==(const Allocator<U>&)const noexcept{return true;}
 };
+using String=std::basic_string<char,std::char_traits<char>,Allocator<char>>;
 template<class T> using Vector=std::vector<T,Allocator<T>>;
 template<class K,class V,class Compare=std::less<K>> using Map=std::map<K,V,Compare,Allocator<std::pair<const K,V>>>;
 template<class K,class Compare=std::less<K>> using Set=std::set<K,Compare,Allocator<K>>;

@@ -36,7 +36,7 @@ Use `<lorrs/lorrs.hpp>` for the common core or the narrow header for the capabil
 
 | Header in `include/lorrs/` | Entry points / responsibility |
 |---|---|
-| `memory.hpp` | Link-time allocation provider declarations, default macro, standard allocator and ownership adapters |
+| `memory.hpp` | Link-time allocation provider declarations, default macro, standard allocator, managed string, PMR resource and ownership adapters |
 | `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |
 | `formats.hpp`, `serialization.hpp` | Format tags, `Codec`, `Context`, stream I/O, reflected value and object codecs |
 | `graph.hpp` | `ObjectGraph`, `write_graph`, `read_graph` |

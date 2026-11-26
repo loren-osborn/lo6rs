@@ -60,6 +60,7 @@ This comparison assumes the full Linux adapter configuration and examples enable
 | Focused behavioral contracts | `tests/contracts/{codec,catalog,object,presentation}.cpp` | Individually runnable boundary and error cases |
 | Subsystem suites | `tests/types.cpp`, `methods.cpp`, `catalogs.cpp`, `unknown.cpp`, `editor_transactions.cpp`, etc. | Compositional behavior, lifetimes, fixtures |
 | Independent models / mutations | `catalog_graph.cpp`, `catalog_candidates.cpp`, `catalog_mutations.cpp`, `graph_mutations.cpp`, `formats.cpp` | Deterministic randomized operations, reachability oracle, malformed inputs |
+| Allocation and PMR | `tests/memory/` | Provider pairing, pre-main and teardown use, alternate provider linkage, failure injection, allocator-aware strings and nested PMR propagation, format/editor/localization behavior |
 | Build contracts | `tests/build_contracts/` | Type/codec/factory obligations, dependency DAG checks, separate TUs, static archives and configured formats |
 | Integration | `tests/duktape.cpp`, `ncurses.cpp`, `ncurses_collections.cpp`, `terminal_pty.py`, `tests/consumer/`, `tests/source_consumer/`, `tests/make_launcher/`, `examples/` | Actual optional adapter use, terminal interactions, installed package, source consumer, GNU Make launcher and end-to-end examples |
 | SDK-gated | `tests/qt.cpp`, `tests/imgui.cpp` | Real GUI adapter smoke tests; unverified in the recorded environment |
@@ -122,5 +123,9 @@ link tests intentionally omit or duplicate a provider. A single caller object
 is linked against default and custom providers without recompilation. The
 independent source-consumer test covers optional Duktape heap callbacks when
 that adapter is available. See [memory.md](memory.md) for the public contract.
-Do not test exact container allocation counts or assume a particular STL growth
-strategy. Pairing and valid observable state after failure are the contracts.
+The PMR suite checks pre-main and late static-teardown use, provider ownership
+of long strings and nested containers, resource identity and unchanged PMR default,
+alignment/zero requests, pool upstream allocation, failure and truncation, native
+codec equivalence (including custom specializations), reflected validation, editor
+undo/redo, localization and scripting. Do not test exact container allocation
+counts or assume a particular STL growth strategy. Pairing and valid observable state after failure are the contracts.

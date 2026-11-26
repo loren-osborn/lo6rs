@@ -2,7 +2,7 @@
 
 > **Current API guide.** Translation applies to application-facing strings, not reflection names or serialized output.
 
-`lorrs::localization::LocalizedString` stores a source string and optional context. It is an ordinary copyable native value with paired `Codec<LocalizedString,F>` for every configured format. A reflected member may use `value_type<LocalizedString>()`; the generic editor can edit the serialized source/context. Canonical class/property names and serialized values are never translated.
+`lorrs::localization::LocalizedString` stores a source string and optional context using `memory::String` (the standard string template with the link-selected allocator). The constructor accepts `std::string_view` and optional `std::string_view` and copies their contents. `source()` and `context()` return `const memory::String&` and `const std::optional<memory::String>&` respectively. This is a source-level change from the earlier `std::string` accessors: use `auto`, string views, or explicitly construct an owning `std::string` when required. Absent and empty context remain distinct. Language packs also store translations using the provider; `translate()` still returns `std::string` and file encodings are unchanged. See [memory management](memory.md#pmr-interoperability-and-strings). It is an ordinary copyable native value with paired `Codec<LocalizedString,F>` for every configured format. A reflected member may use `value_type<LocalizedString>()`; the generic editor can edit the serialized source/context. Canonical class/property names and serialized values are never translated.
 
 ```cpp
 using namespace lorrs::localization;

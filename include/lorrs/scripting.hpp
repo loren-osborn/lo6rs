@@ -43,7 +43,12 @@ class Session {
         if(t.kind()==TypeKind::pointer){if(!t.class_accessor())throw std::invalid_argument("native pointer is not scriptable");if(std::holds_alternative<std::monostate>(value))return t.object_value(nullptr);auto p=std::get_if<ObjectToken>(&value);if(!p)throw std::invalid_argument("expected object token");return t.object_value(&object(*p),view(*p).read_only());}
         if(t.kind()==TypeKind::list_item){if(std::holds_alternative<std::monostate>(value))return t.list_value(-1);auto p=std::get_if<ListToken>(&value);if(!p||p->list!=t.target_list())throw std::invalid_argument("incompatible list reference");return t.list_value(p->index);}
         if(t.native_type()==typeid(bool)){auto p=std::get_if<bool>(&value);if(!p)throw std::invalid_argument("expected boolean");return *p;}
-        if(t.native_type()==typeid(std::string)){auto p=std::get_if<std::string>(&value);if(!p)throw std::invalid_argument("expected string");return *p;}
+        if(t.native_type()==typeid(std::string)||t.native_type()==typeid(memory::String)||t.native_type()==typeid(std::pmr::string)){
+            auto p=std::get_if<std::string>(&value);if(!p)throw std::invalid_argument("expected string");
+            if(t.native_type()==typeid(memory::String))return memory::String(*p);
+            if(t.native_type()==typeid(std::pmr::string))return std::pmr::string(*p,memory::resource());
+            return *p;
+        }
         // Use native fundamental types, not typedef aliases, so all widths on supported toolchains work.
         auto convert=[&]<class... T>(std::tuple<T...>*){std::optional<std::any> result;((result?void():void(result=number_in<T>(t,value))),...);return result;};
         using Numbers=std::tuple<signed char,unsigned char,char,short,unsigned short,int,unsigned int,long,unsigned long,long long,unsigned long long,float,double>;
@@ -58,6 +63,8 @@ class Session {
         if(t.kind()==TypeKind::list_item){auto id=t.list_index(a);return id<0?Value(std::monostate{}):Value(ListToken{t.target_list(),id});}
         if(t.native_type()==typeid(bool))return std::any_cast<bool>(a);
         if(t.native_type()==typeid(std::string))return std::any_cast<std::string>(a);
+        if(t.native_type()==typeid(memory::String))return std::string(std::any_cast<const memory::String&>(a));
+        if(t.native_type()==typeid(std::pmr::string))return std::string(std::any_cast<const std::pmr::string&>(a));
         auto convert=[&]<class... T>(std::tuple<T...>*){std::optional<Value> result;((result?void():void(result=number_out<T>(t,a))),...);return result;};
         using Numbers=std::tuple<signed char,unsigned char,char,short,unsigned short,int,unsigned int,long,unsigned long,long long,unsigned long long,float,double>;
         auto v=convert(static_cast<Numbers*>(nullptr));if(v)return std::move(*v);throw std::invalid_argument("type has no JavaScript conversion");

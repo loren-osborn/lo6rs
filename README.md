@@ -17,7 +17,7 @@ make test
 ./build/lorrs_demo
 ```
 
-These commands use the dependency-free configuration, with all generated build files under `build/`. The core is header-only and optional adapters compile directly into their consuming target; LORRS does not require a separate library binary. Every consuming program supplies one allocation provider: expand `LORRS_DEFINE_DEFAULT_ALLOCATOR()` in one `.cpp` file or define the custom allocation functions. See [memory management](docs/memory.md) for the link-time contract. See [build and consumption](docs/build.md) for direct CMake commands, source embedding, application-owned memory management, SDK options, installing `lorrs::core`, and matched GCC/Clang verification.
+These commands use the dependency-free configuration, with all generated build files under `build/`. The core is header-only and optional adapters compile directly into their consuming target; LORRS does not require a separate library binary. Every consuming program supplies one allocation provider: expand `LORRS_DEFINE_DEFAULT_ALLOCATOR()` in one `.cpp` file or define the custom allocation functions. The same provider supports `memory::String`, standard allocator adapters and a borrowed `std::pmr::memory_resource` via `memory::resource()`. See [memory management](docs/memory.md) for the link-time contract and allocation boundaries. See [build and consumption](docs/build.md) for direct CMake commands, source embedding, application-owned memory management, SDK options, installing `lorrs::core`, and matched GCC/Clang verification.
 
 ## Start here
 

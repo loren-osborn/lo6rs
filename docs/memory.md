@@ -189,6 +189,8 @@ size or production overhead guarantee.
 | API in `lorrs::memory` | Use |
 |---|---|
 | `Allocator<T>` | Stateless standard-conforming allocator, including rebinding by `std::allocator_traits`. All instances are interchangeable because the linked provider never changes. |
+| `String` | `std::basic_string<char, std::char_traits<char>, Allocator<char>>`; stateless provider-backed character storage, normal copy/move semantics. |
+| `resource()` | Borrow the program-lifetime `std::pmr::memory_resource*` forwarding to the linked provider. No global PMR default change. |
 | `Vector<T>`, `Map<K,V,...>`, `Set<T,...>`, `UnorderedMap<K,V,...>`, `UnorderedSet<T,...>` | Ordinary STL containers using this allocator. These are type aliases, not custom collection implementations. |
 | `make_shared<T>(args...)` | Uses `std::allocate_shared` to allocate object and control block through the provider. Returns normal `std::shared_ptr<T>`. |
 | `share(std::unique_ptr<T>)` | Transfer a default-deleter unique pointer into a normal shared pointer with an allocator-aware control block. Existing object's original deletion behavior is preserved; allocation failure destroys the transferred object. |
@@ -255,7 +257,8 @@ The following coverage describes the current implementation, not aspirations.
 | Catalog/list entries and name hash tables, purge scratch structures, retained setter guards | Provider-aware storage; native payload loader retains its ownership contract |
 | Graph identity maps, nodes, worklists, context maps, serializer staging and layout maps | Provider-aware collections; graph and editor-created shared control blocks use `share` |
 | Editor registry, navigation and history, metadata snapshot nodes/maps, scripting session storage | Provider-aware principal ownership and working containers |
-| Localization key sets and translation maps | Provider-aware containers; contained native string allocations remain ordinary C++ |
+| Localization key sets and translation maps | Provider-aware containers, source text, optional context and stored translations; public translated `std::string` results, `TranslationEntry` translation strings and some provenance/file temporaries remain native C++. |
+| Allocator-aware reflected strings and PMR containers | `memory::String` or explicitly resource-bound `std::pmr::string`; built-in codecs read directly into managed character buffers; see [PMR interoperability](#pmr-interoperability-and-strings). |
 | Duktape adapter and Duktape heap | Provider-aware C++ state and explicit Duktape allocation/reallocation/free callbacks for each heap. Callbacks use an aligned size prefix, copy on reallocation, and translate allocation failure to a null result without throwing across the C ABI. |
 | Ordinary `std::string`, `std::any`, `std::function`, standard streams, standard exceptions and filesystem internals | Their own standard C++ allocation behavior. Some do not accept an allocator at all. |
 | Remaining ordinary STL containers in public results, native fields, callbacks and parts of library storage | Standard allocator unless explicitly using `memory::Allocator`; no transparent injection of allocator template arguments |
@@ -277,34 +280,131 @@ the macro and continue using those replacements.
 Further migration of library-owned storage and optional SDK heap integration
 remain separate work; this is not a reason to replace all native strings,
 callbacks or user property types with LORRS-specific wrappers. Nor does the
-protocol itself provide a general `std::pmr::memory_resource` adapter or a
-memory-tracking implementation. See [roadmap.md](roadmap.md) for remaining work.
+protocol itself provide a memory-tracking implementation. See [roadmap.md](roadmap.md) for remaining work.
 
-## Potential PMR interoperability (not implemented)
+## PMR interoperability and strings
 
-A standard `std::pmr::memory_resource` adapter could forward byte counts and
-alignments to the existing link-selected provider. Applications could explicitly
-supply that resource to `std::pmr::polymorphic_allocator` and PMR containers,
-without changing the provider contract or selecting a different allocator at
-runtime. LORRS should not change the process-wide PMR default as a side effect
-of initialization; that remains an application decision. An adapter intended for
-pre-main use would also have to remain valid throughout static destruction.
+`memory::resource()` returns a borrowed pointer to one process-lifetime
+`std::pmr::memory_resource` which forwards byte counts and alignments to the
+same link-selected allocation provider. It is initialized on first use in
+static storage, needs no heap allocation for the adapter itself, and remains
+valid through static destruction. The resource compares equal to itself; do
+not delete it. No call to `std::pmr::set_default_resource()` is made by LORRS.
+The provider still needs to be safe during startup and teardown.
 
-PMR's uses-allocator construction can propagate a resource into nested
-allocator-aware values such as `std::pmr::vector<std::pmr::string>`. This does
-not change the allocation behavior of ordinary `std::string`, `std::any` or
-`std::function`. Allocator-aware string support and migration of library-owned
-storage would be separate work. Container copying, assignment and swapping need
-particular care with different PMR resources; a copy can select the current
-default resource instead of retaining the source's resource.
+Here is a complete program using both standard allocator interfaces:
 
-PMR is complementary to the current stateless allocator, which does not need a
-per-instance resource pointer or virtual resource dispatch. A PMR adapter would
-normally attribute allocations to its forwarding function, since the standard
-resource interface has no source-location parameter. Standard pool/monotonic
-resources could use the provider-backed resource upstream, but the provider
-would then see backing blocks rather than individual suballocations. No PMR
-adapter or pool policy is claimed implemented at this checkpoint.
+```cpp
+#include <lorrs/memory.hpp>
+#include <memory_resource>
+#include <string>
+#include <vector>
+#include <stdexcept>
+
+LORRS_DEFINE_DEFAULT_ALLOCATOR()
+
+int main() {
+    // All dynamic character storage is allocated by the linked provider.
+    lorrs::memory::String title(256, 'x');
+    std::pmr::string text(256, 'y', lorrs::memory::resource());
+
+    // Uses-allocator construction propagates the resource into each string.
+    std::pmr::vector<std::pmr::string> labels(lorrs::memory::resource());
+    labels.emplace_back(256, 'z');
+    if (labels.front().get_allocator().resource() != lorrs::memory::resource())
+        throw std::runtime_error("unexpected allocation resource");
+
+    // Explicit allocator on copy: the implicit PMR copy constructor may use
+    // the current process-wide default resource instead of the source's.
+    auto copy = std::pmr::string(text, text.get_allocator());
+    if (copy != text || title.size() != 256)
+        throw std::runtime_error("unexpected string value");
+}
+```
+
+To use a custom provider, remove the default macro and link your own two
+provider definitions, exactly as above. PMR does not introduce another
+allocator selection mechanism. The C++ standard `memory_resource` interface
+has no source-location parameter, so diagnostics normally attribute these
+requests to LORRS's PMR forwarding function rather than the initiating PMR
+container operation. A pool or `std::pmr::monotonic_buffer_resource` may use
+`memory::resource()` upstream; the provider then tracks the backing blocks,
+not each pooled suballocation. A pool must outlive its clients. None is
+installed automatically.
+
+### Reflected strings and serialization
+
+A plain `std::string` remains a valid native type (`string_type()`). Its
+allocator is fixed in its type; setting the PMR default does **not** redirect
+plain `std::string`. Use the standard `memory::String` alias (no stateful
+resource pointer) or explicitly construct `std::pmr::string` with the provider
+resource. For example:
+
+```cpp
+#include <lorrs/lorrs.hpp>
+LORRS_DEFINE_DEFAULT_ALLOCATOR()
+
+struct Caption : lorrs::CObject {
+    lorrs::memory::String title;
+    std::pmr::string body{lorrs::memory::resource()};
+    LORRS_DECLARE_CLASS(Caption, lorrs::CObject);
+};
+LORRS_BEGIN_CLASS(Caption, "Caption")
+    LORRS_PROPERTY(title, "Title", lorrs::value_type<lorrs::memory::String>());
+    LORRS_PROPERTY(body, "Body", lorrs::value_type<std::pmr::string>());
+LORRS_END_CLASS()
+
+int main() {
+    Caption a, b;
+    a.title.assign(256, 't');
+    a.body.assign(256, 'b');
+    std::stringstream bytes;
+    auto& format = lorrs::serialization::format<lorrs::serialization::Text>();
+    lorrs::serialization::write_object(bytes, a, format);
+    lorrs::serialization::read_object(bytes, b, format);
+    return a.title == b.title && a.body == b.body ? 0 : 1;
+}
+```
+
+Both allocator-aware string types have the same built-in Text, Binary and
+Wire encoding as `std::string`, including length limits, embedded nulls,
+and escaping. Built-in readers fill the managed storage directly. Custom
+formats use their existing `Codec<std::string,F>` (including explicit
+specializations) with a native-string temporary on read and write; specialize `Codec` for your managed string
+if a custom format needs another representation or wants to avoid that
+allocation. Direct codec reads of `std::pmr::string` and reflection-created
+PMR string snapshots choose LORRS's resource explicitly. Assigning a decoded
+or edited value preserves the native destination's existing resource. The
+engine-neutral scripting bridge recognizes all three types and retains its
+ordinary `std::string` script-value boundary.
+
+**Copy and lifetime caveats:** A normal `std::pmr::string` copy constructor
+may use the process-wide default resource, including copies of a PMR string
+inside `std::any` made outside the explicit reflected snapshot path. The
+allocator in a destination PMR string is not propagated by assignment.
+Use `memory::String` when all copies should unconditionally use the linked
+provider and no runtime resource choice is necessary. General reflected PMR
+vectors and other stateful-allocator containers are not yet covered by the
+existing always-equal sequence descriptor; they work as ordinary C++ PMR
+containers and can use application-defined descriptors/codecs. Do not swap
+containers with unequal non-propagating allocators.
+
+`LocalizedString` now owns its source and optional context as `memory::String`
+values; `source()` and `context()` return const references to those types.
+The constructor accepts string views and copies them; no borrowed input
+lifetime is retained. Language packs own stored translations through the
+provider as well. `translate()` still returns an ordinary `std::string`, and
+the serialized key/translation representation is unchanged. See
+[localization.md](localization.md) for the accessor migration note.
+
+Plain `std::string` in existing reflection names, generic fields, public
+results and remaining internal temporaries has not all been migrated.
+Neither the adapter nor an allocator-aware container changes allocation
+inside `std::any`, `std::function`, or other non-allocator-aware types. A
+stateless managed string also avoids unnecessary PMR virtual dispatch and
+resource state when the linked provider is the only allocator needed. The
+application remains free to supply ordinary global new/delete replacements
+for native allocations; LORRS does not require or install them.
 
 ## Verification and troubleshooting
 
@@ -315,7 +415,7 @@ ownership, zero/overflow requests, over-aligned objects and throwing
 constructors, weak/shared ownership, control-block failure, native catalog
 lifetime, injected failures during insertion and editing, and reflected
 allocator-aware sequences across all configured illustrative formats. The
-same-caller fixture builds one object file and links two providers. Negative
+same-caller fixture builds one object file (including a pre-main PMR string) and links two providers. The PMR suite (`tests/memory/pmr.cpp`) checks provider ownership of long strings, nested propagation, alignment/zero requests, failure and truncation, unchanged global defaults, pools, all three format encodings, custom format compatibility, reflection, editing, localization and scripting. Negative
 build tests reject missing or duplicate provider definitions. The independent
 source-consumer test selects both default and custom providers in different
 executables, including adapter heap attribution when Duktape is enabled.

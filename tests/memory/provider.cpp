@@ -1,6 +1,7 @@
 #include <lorrs/memory.hpp>
 #include <array>
 #include <cstdlib>
+#include <cstdint>
 #include <type_traits>
 
 namespace {
@@ -22,6 +23,7 @@ State& state(){static State value;return value;}
 namespace probe {
 std::size_t count(){return state().allocations;}
 std::size_t outstanding(){return state().live;}
+bool owns(const void* p){auto address=reinterpret_cast<std::uintptr_t>(p);for(auto& r:state().records)if(r.p){auto base=reinterpret_cast<std::uintptr_t>(r.p);if(address>=base&&address-base<r.bytes)return true;}return false;}
 std::size_t initialization_count(){return initializations;}
 void fail(){state().remaining=0;}
 void fail_after(std::size_t n){state().remaining=n;}
