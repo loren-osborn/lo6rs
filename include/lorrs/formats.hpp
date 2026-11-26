@@ -9,6 +9,7 @@
 #include <functional>
 #include <limits>
 #include <ostream>
+#include <sstream>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -22,6 +23,30 @@
 namespace lorrs { class CClassInfo; class CObject; }
 namespace lorrs::serialization {
 struct Error : std::runtime_error { using std::runtime_error::runtime_error; };
+enum class UnknownFieldPolicy { reject, ignore, preserve, delegate };
+enum class UnknownClassPolicy { reject, preserve };
+// A lossless token tree for an opaque value within a named-field format.
+// Structural delimiters are represented explicitly; leaf spellings are kept
+// verbatim rather than guessed to be a particular native type.
+struct GenericValue {
+    enum class Kind { value, fragment, quoted, object, sequence, group };
+    Kind kind=Kind::value;
+    std::string spelling;
+    std::vector<GenericValue> children;
+    bool operator==(const GenericValue&)const=default;
+    void render_into(std::string& out)const {
+        char open=0,close=0;switch(kind){case Kind::object:open='{';close='}';break;case Kind::sequence:open='[';close=']';break;case Kind::group:open='(';close=')';break;default:break;}
+        if(open)out+=open;
+        out+=spelling;for(auto& child:children)child.render_into(out);if(close)out+=close;
+    }
+    std::string render()const{std::string out;render_into(out);return out;}
+};
+struct GenericProperty {std::string key;GenericValue value;bool operator==(const GenericProperty&)const=default;};
+struct GenericData {
+    std::string format;
+    std::vector<GenericProperty> properties;
+    std::vector<std::string> schema,order;
+};
 struct Context {
     std::size_t max_string = 1u << 20;
     std::size_t max_collection = 1u << 20;
@@ -33,6 +58,9 @@ struct Context {
     std::function<std::string(const CObject&)> discover_object;
     std::function<bool(const CClassInfo&)> allow_graph_class;
     std::size_t max_graph_bytes = 64u << 20;
+    UnknownFieldPolicy unknown_fields=UnknownFieldPolicy::reject;
+    UnknownFieldPolicy unknown_fallback=UnknownFieldPolicy::reject;
+    UnknownClassPolicy unknown_classes=UnknownClassPolicy::reject;
     void select(const CClassInfo&,std::string);
     void bind(std::string id,CObject& obj) {
         if(id.empty() || objects.contains(id) || const_objects.contains(id) || object_ids.contains(&obj)) throw Error("duplicate or empty object identity");
@@ -63,6 +91,27 @@ template<std::unsigned_integral U> U fixed_read(std::istream& s) { U v{}; for(st
 template<std::unsigned_integral U> void var_write(std::ostream& s,U v) { while(v>=128) { put(s,static_cast<char>((v&127)|128)); v=static_cast<U>(v>>7); } put(s,static_cast<char>(v)); }
 template<std::unsigned_integral U> U var_read(std::istream& s) { U v{}; constexpr unsigned bits=std::numeric_limits<U>::digits; for(unsigned shift=0;shift<bits;shift+=7) { auto b=static_cast<unsigned char>(get(s)); auto chunk=static_cast<U>(b&127); if(chunk>(std::numeric_limits<U>::max()>>shift)) throw Error("varint overflow"); v=static_cast<U>(v|(chunk<<shift)); if(!(b&128)) { if(shift && !chunk) throw Error("noncanonical varint"); return v; } } throw Error("varint overflow"); }
 }
+namespace detail {
+class GenericParser {
+    std::istream& in_;const Context& context_;std::size_t bytes_{},nodes_{};
+    char take(){if(bytes_>=context_.max_string)throw Error("opaque value byte limit exceeded");++bytes_;return get(in_);}
+    GenericValue node(GenericValue::Kind kind){if(nodes_>=context_.max_collection)throw Error("opaque value node limit exceeded");++nodes_;return {kind,{},{}};}
+    GenericValue group(GenericValue::Kind kind,char close,std::size_t depth){
+        if(depth>=context_.max_depth)throw Error("opaque value depth limit exceeded");
+        auto result=node(kind);
+        while(true){int ch=in_.peek();if(ch==EOF)throw Error("truncated opaque value");if(ch==close){if(close!=';')take();return result;}
+            if(ch=='}'||ch==']'||ch==')')throw Error("mismatched opaque delimiter");
+            if(ch=='{'||ch=='['||ch=='('){take();result.children.push_back(group(ch=='{'?GenericValue::Kind::object:ch=='['?GenericValue::Kind::sequence:GenericValue::Kind::group,ch=='{'?'}':ch=='['?']':')',depth+1));}
+            else if(ch=='"') {auto q=node(GenericValue::Kind::quoted);q.spelling+=take();for(;;){auto c=take();q.spelling+=c;if(c=='"')break;if(c=='\\')q.spelling+=take();}result.children.push_back(std::move(q));}
+            else {auto text=node(GenericValue::Kind::fragment);do{text.spelling+=take();ch=in_.peek();}while(ch!=EOF&&ch!=close&&ch!='{'&&ch!='['&&ch!='('&&ch!='}'&&ch!=']'&&ch!=')'&&ch!='"');result.children.push_back(std::move(text));}
+        }
+    }
+public:
+    GenericParser(std::istream& in,const Context& context):in_(in),context_(context){}
+    GenericValue parse(){in_>>std::ws;auto v=group(GenericValue::Kind::value,';',0);if(v.children.empty())throw Error("empty opaque value");return v;}
+};
+}
+
 struct Text {
     static constexpr std::string_view id="text", label="Readable Text";
     static constexpr bool human_readable=true;
@@ -74,6 +123,11 @@ struct Text {
     static void end_read(std::istream& s) { detail::expect(s,'}'); }
     static void field_read(std::istream& s,std::string_view n) { if(detail::quoted_read(s,4096)!=n) throw Error("unexpected field (expected "+std::string(n)+")"); detail::expect(s,'='); }
     static void field_end_read(std::istream& s) { detail::expect(s,';'); }
+    static std::optional<std::string> next_field(std::istream& s,const Context& c){s>>std::ws;if(s.peek()=='}')return std::nullopt;auto key=detail::quoted_read(s,c.max_string);if(key.empty())throw Error("empty field name");detail::expect(s,'=');return key;}
+    static GenericValue read_generic(std::istream& s,const Context& c){return detail::GenericParser(s,c).parse();}
+    static void write_generic(std::ostream& s,const GenericValue& value,const Context& c){
+        auto text=value.render();if(text.size()>c.max_string)throw Error("opaque value byte limit exceeded");std::istringstream check(text+";");(void)read_generic(check,c);field_end_read(check);if(check.peek()!=EOF)throw Error("invalid opaque value");detail::literal(s,text);
+    }
     template<class T> static void scalar_write(std::ostream& s,T v) { if constexpr(std::same_as<T,bool>) detail::literal(s,v?"true":"false"); else detail::number_write(s,v); }
     template<class T> static T scalar_read(std::istream& s) { if constexpr(std::same_as<T,bool>) { auto v=detail::token(s); if(v=="true") return true; if(v=="false") return false; throw Error("invalid boolean"); } else return detail::number_read<T>(s); }
     static void string_write(std::ostream& s,std::string_view v) { detail::quoted_write(s,v); }
@@ -148,8 +202,13 @@ struct Format {
     void (*begin_read)(std::istream&); void (*end_read)(std::istream&); void (*field_read)(std::istream&,std::string_view); void (*field_end_read)(std::istream&);
     void (*sequence_begin_write)(std::ostream&,std::size_t); void (*sequence_item_write)(std::ostream&); void (*sequence_end_write)(std::ostream&);
     std::size_t (*sequence_begin_read)(std::istream&); void (*sequence_item_read)(std::istream&); void (*sequence_end_read)(std::istream&);
+    std::optional<std::string> (*next_field)(std::istream&,const Context&){};
+    GenericValue (*read_generic)(std::istream&,const Context&){};
+    void (*write_generic)(std::ostream&,const GenericValue&,const Context&){};
 };
-template<class F> const Format& format() { static const Format result{typeid(F),F::id,F::label,F::human_readable,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read,F::sequence_begin_write,F::sequence_item_write,F::sequence_end_write,F::sequence_begin_read,F::sequence_item_read,F::sequence_end_read}; return result; }
+template<class F> const Format& format() { static const Format result=[] { Format result{typeid(F),F::id,F::label,F::human_readable,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read,F::sequence_begin_write,F::sequence_item_write,F::sequence_end_write,F::sequence_begin_read,F::sequence_item_read,F::sequence_end_read};
+    if constexpr(requires{&F::next_field;&F::read_generic;&F::write_generic;}){result.next_field=&F::next_field;result.read_generic=&F::read_generic;result.write_generic=&F::write_generic;}
+    return result;}(); return result; }
 } // namespace lorrs::serialization
 // Optional header must define lorrs::serialization::ConfiguredFormats as a tuple of format types.
 #ifdef LORRS_FORMAT_CONFIG

@@ -158,13 +158,19 @@ inline TypedType<std::string> string_type() { return make_type<NativeType<std::s
 class CObject : public std::enable_shared_from_this<CObject> {
     friend class ObjectView;
     mutable std::shared_ptr<int> life_;
+    std::unique_ptr<serialization::GenericData> generic_;
     std::weak_ptr<int> lifetime() const { if(!life_) life_=std::make_shared<int>(0); return life_; }
 public:
     CObject()=default;
-    CObject(const CObject&) noexcept : std::enable_shared_from_this<CObject>() {}
-    CObject(CObject&&) noexcept {}
-    CObject& operator=(const CObject&) noexcept { return *this; }
-    CObject& operator=(CObject&&) noexcept { return *this; }
+    CObject(const CObject& other) : std::enable_shared_from_this<CObject>(),generic_(other.generic_?std::make_unique<serialization::GenericData>(*other.generic_):nullptr) {}
+    CObject(CObject&& other) noexcept : generic_(std::move(other.generic_)) {}
+    CObject& operator=(const CObject& other) { if(this!=&other)generic_=other.generic_?std::make_unique<serialization::GenericData>(*other.generic_):nullptr;return *this; }
+    CObject& operator=(CObject&& other) noexcept { if(this!=&other)generic_=std::move(other.generic_);return *this; }
+    const serialization::GenericData* generic_data()const noexcept{return generic_.get();}
+    const std::vector<serialization::GenericProperty>& generic_properties()const noexcept{static const std::vector<serialization::GenericProperty> empty;return generic_?generic_->properties:empty;}
+    void replace_generic_data(std::unique_ptr<serialization::GenericData> data)noexcept{generic_=std::move(data);}
+    void edit_generic_property(std::string_view key,serialization::GenericValue value){if(generic_)for(auto& p:generic_->properties)if(p.key==key){p.value=std::move(value);return;}throw std::out_of_range("unknown generic property");}
+    virtual bool handle_unknown_property(std::string_view,const serialization::GenericValue&){return false;}
     virtual ~CObject() { life_.reset(); }
     virtual const CClassInfo& class_info() const = 0;
     static const CClassInfo& static_class_info();

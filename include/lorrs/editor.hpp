@@ -46,7 +46,7 @@ class Session {
     ObjectView selected_; std::vector<ObjectView> navigation_;
     std::unordered_map<std::string,ObjectView> objects_;
     std::vector<std::shared_ptr<CObject>> owned_;
-    struct Change { ObjectView object; const CProperty* property; std::any before,after; };
+    struct Change { ObjectView object; const CProperty* property; std::any before,after; std::string generic_key{}; };
     std::vector<Change> undo_,redo_;
     Backend* backend_{};EditorRegistry* editors_{};std::any application_context_;
     serialization::Context context() const { serialization::Context c; for(auto& [id,v]:objects_)if(v.alive()){if(v.read_only())c.bind(id,v.read());else c.bind(id,v.get());}return c; }
@@ -98,6 +98,14 @@ public:
     bool read_only() const noexcept {return selected_.read_only();}
     bool back(){while(!navigation_.empty()){auto v=navigation_.back();navigation_.pop_back();if(v.alive()){selected_=v;return true;}}return false;}
     std::vector<Field> fields() const {std::vector<Field> v;auto& o=inspect();for(auto p:o.class_info().properties())v.push_back({p->name(),&p->type(),p->type().copy_value(p->address(o))});return v;}
+    const auto& generic_fields()const{return inspect().generic_properties();}
+    void edit_generic_text(std::string_view key,std::string_view value){
+        auto& object=selected();auto data=object.generic_data();if(!data)throw std::out_of_range("unknown generic property");
+        auto f=std::find_if(serialization::formats().begin(),serialization::formats().end(),[&](auto format){return format->id==data->format;});if(f==serialization::formats().end()||!(*f)->read_generic)throw serialization::Error("generic editor unavailable for format");
+        auto item=std::find_if(data->properties.begin(),data->properties.end(),[&](auto& p){return p.key==key;});if(item==data->properties.end())throw std::out_of_range("unknown generic property");
+        auto c=context();std::istringstream in(std::string(value)+";");auto next=(*f)->read_generic(in,c);(*f)->field_end_read(in);if(in.peek()!=EOF)throw serialization::Error("trailing generic edit input");
+        Change change{selected_,nullptr,item->value,next,std::string(key)};undo_.reserve(undo_.size()+1);object.edit_generic_property(key,std::move(next));undo_.push_back(std::move(change));redo_.clear();
+    }
     std::string text(std::string_view n) const {auto& p=property(n);std::ostringstream s;p.type().write(s,p.address(inspect()),serialization::format<serialization::Text>(),context());return s.str();}
     void edit(std::string_view n,std::any next){commit(property(n),std::move(next));}
     void edit_text(std::string_view n,std::string_view value) {auto& p=property(n);std::istringstream s{std::string(value)};auto next=p.type().read_value(s,p.address(selected()),serialization::format<serialization::Text>(),context());s>>std::ws;if(s.peek()!=EOF)throw serialization::Error("trailing edit input");commit(p,std::move(next));}
@@ -114,8 +122,8 @@ public:
     void follow_path(std::string_view n,std::span<const std::size_t> path){auto& p=property(n);auto type=&p.type();auto value=p.address(inspect());for(auto index:path){if(!type->element_type())throw std::invalid_argument("not a collection");value=type->element_address(value,index);type=type->element_type();}auto target=type->object_target(value);if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){if(read_only()||type->pointee_const()||v.read_only())select(v.read());else select_view(v);return;}throw std::invalid_argument("reference is not a bound live object");}
     void follow_path(std::string_view n,std::initializer_list<std::size_t> path){follow_path(n,std::span<const std::size_t>(path.begin(),path.size()));}
     void follow(std::string_view n){follow_path(n,{});}
-    bool undo(){if(undo_.empty())return false;auto& c=undo_.back();auto& o=c.object.get();redo_.reserve(redo_.size()+1);auto current=c.property->type().copy_value(c.property->address(o));assign_transaction(*c.property,o,c.before,current);redo_.push_back(std::move(c));undo_.pop_back();return true;}
-    bool redo(){if(redo_.empty())return false;auto& c=redo_.back();auto& o=c.object.get();undo_.reserve(undo_.size()+1);auto current=c.property->type().copy_value(c.property->address(o));assign_transaction(*c.property,o,c.after,current);undo_.push_back(std::move(c));redo_.pop_back();return true;}
+    bool undo(){if(undo_.empty())return false;auto& c=undo_.back();auto& o=c.object.get();redo_.reserve(redo_.size()+1);if(c.property){auto current=c.property->type().copy_value(c.property->address(o));assign_transaction(*c.property,o,c.before,current);}else o.edit_generic_property(c.generic_key,std::any_cast<serialization::GenericValue>(c.before));redo_.push_back(std::move(c));undo_.pop_back();return true;}
+    bool redo(){if(redo_.empty())return false;auto& c=redo_.back();auto& o=c.object.get();undo_.reserve(undo_.size()+1);if(c.property){auto current=c.property->type().copy_value(c.property->address(o));assign_transaction(*c.property,o,c.after,current);}else o.edit_generic_property(c.generic_key,std::any_cast<serialization::GenericValue>(c.after));undo_.push_back(std::move(c));redo_.pop_back();return true;}
     std::any invoke(std::string_view n,const std::vector<std::any>& args){auto& o=inspect();auto& m=o.class_info().method(n);return read_only()?m.invoke(o,args):m.invoke(selected(),args);}
     std::string invoke_text(std::string_view n,std::istream& input){
         auto& m=inspect().class_info().method(n);std::vector<std::any> args;auto c=context();auto& f=serialization::format<serialization::Text>();
@@ -135,16 +143,18 @@ public:
     std::vector<std::string> rows() const {
         std::vector<std::string> lines{session_.inspect().class_info().name().human};
         for(auto& f:session_.fields()) {std::string line=f.name.programmatic+" ("+f.name.human+") = ";try{line+=session_.text(f.name.programmatic);}catch(const std::exception&){line+="<unavailable>";}lines.push_back(std::move(line));}
+        for(auto& field:session_.generic_fields())lines.push_back("Unknown "+field.key+" = "+field.value.render());
         std::string objects="Objects:";for(auto& id:session_.object_names())objects+=" "+id;lines.push_back(std::move(objects));
         for(auto list:list_registry()){std::string row="List "+list->name().human+":";for(auto id:list->ids())row+=" "+list->item_name(id).human;lines.push_back(std::move(row));}
         std::string methods="Methods:";for(auto m:session_.inspect().class_info().methods())methods+=" "+m->name().programmatic;lines.push_back(std::move(methods));
         return lines;
     }
-    static constexpr std::string_view help="set NAME VALUE | edit NAME | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
+    static constexpr std::string_view help="set NAME VALUE | set-generic NAME VALUE | edit NAME | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
     CommandResult execute(std::string_view line){
         try {std::istringstream cmd{std::string(line)};std::string op,n;cmd>>op;
             if(op=="quit")return {false,{}};
             if(op=="set"){cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_text(n,value);}
+            else if(op=="set-generic"){cmd>>std::ws;if(cmd.peek()=='"')n=serialization::detail::quoted_read(cmd,4096);else cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_generic_text(n,value);}
             else if(op=="edit"){cmd>>n;if(!backend_)throw std::logic_error("no interactive editor backend");session_.edit_interactively(n,*backend_);}
             else if(op=="follow"){cmd>>n;std::vector<std::size_t> path;for(std::string token;cmd>>token;){std::size_t index{};auto r=std::from_chars(token.data(),token.data()+token.size(),index);if(r.ec!=std::errc{}||r.ptr!=token.data()+token.size())throw std::invalid_argument("invalid path index");path.push_back(index);}session_.follow_path(n,path);}
             else if(op=="select"){cmd>>n;session_.select(n);}
