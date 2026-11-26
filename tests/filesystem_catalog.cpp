@@ -1,4 +1,5 @@
 #include <lorrs/filesystem_catalog.hpp>
+#include <lorrs/localization.hpp>
 #include "temp_directory.hpp"
 #include <fstream>
 #include <iostream>
@@ -25,5 +26,12 @@ int main(){try{
  THROWS(discover_directory(duplicate,root/"missing",name,load));THROWS(discover_directory(duplicate,root/"a.res",name,load));CHECK(duplicate.size()==0);
  // File removal after discovery is a load failure, not an identity change.
  std::filesystem::remove(root/"z.res");THROWS(flat.get(flat.find_id("z.res")));CHECK(!flat.resident(flat.find_id("z.res"))&&flat.size()==2);
+ // Resource provenance can be attached to an application file loader.
+ using namespace lorrs::localization;
+ DynamicResourceList<LocalizedString,Tag> strings({"localized","Localized"});
+ auto text_root=root/"sub";auto name_text=[](const std::filesystem::path& path)->std::optional<Name>{auto key=path.generic_string();return Name{key,key};};
+ discover_directory(strings,text_root,name_text,[&](const std::filesystem::path& path){ResourceOrigin origin("sub/"+path.filename().generic_string());std::ifstream input(path);std::string value;if(!(input>>value))throw std::runtime_error("missing source string");return std::make_unique<LocalizedString>(value,"resource");});
+ THROWS(extraction_catalog().resource("sub/b.res"));CHECK(!strings.resident(0)&&strings.count(0)==0);
+ strings.preload(0);CHECK(extraction_catalog().resource("sub/b.res").contains(strings.get(0)));CHECK(strings.count(0)==0);CHECK(strings.purge()==1);
  std::cout<<"filesystem discovery PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
