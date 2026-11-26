@@ -37,3 +37,31 @@ The default core is header-oriented and has no GUI or scripting dependency. Appl
 ## Resource-list and collection distinction
 
 The registered `CResourceList` interface supports static and dynamic catalogs and the permanently resident class registry. `MasterResourceList` is a separate read-only, dependency-ordered registered list. Per-instance `std::vector<T>` collections do not acquire resource catalog identity, sorting, or tombstone constraints. See the current [catalog guide](catalogs.md) for policy templates and `ResourceIndex`. Shared and weak object pointers preserve a single native control block; they do not share ownership of exclusive resource payloads. Reflected custom types can override editors by property/type and backend without changing their codecs.
+
+## Compile-time enum label lists
+
+For enums whose labels are known at compile time, include
+`<lorrs/static_enum.hpp>` and declare the immutable vocabulary explicitly:
+
+```cpp
+enum class AnimationState { idle, walking };
+inline constexpr lorrs::StaticEnumLabels animation_labels(std::array{
+    lorrs::EnumLabel{AnimationState::idle, "idle", "Idle"},
+    lorrs::EnumLabel{AnimationState::walking, "walking", "Walking"}
+});
+static_assert(animation_labels.find("Walking", true) == AnimationState::walking);
+```
+
+Register the corresponding member using `LORRS_PROPERTY(state, "Animation State",
+lorrs::enum_type(animation_labels))`. The `consteval` constructor rejects empty
+lists, empty names, duplicate enum values, and duplicate names in either naming
+domain. Declaration order is retained, including for non-contiguous enum values.
+`find` and `name` can be used during constant evaluation and return `std::optional`
+for absent entries. Labels should refer to static-lifetime strings. Reflection
+copies the label strings into the ordinary immutable semantic enum descriptor,
+so text/binary serialization, editor validation and descriptor equality use the
+existing implementations. This is an immutable compile-time vocabulary, not a
+resource catalog or an owning object collection. It does not auto-register a
+separate global list. The existing runtime `enum_type(vector)` API remains useful
+for application-defined vocabularies. See `tests/static_enum.cpp` and the
+negative build tests for invalid declarations.
