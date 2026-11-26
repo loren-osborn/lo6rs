@@ -18,5 +18,12 @@ int main(){try{
  std::weak_ptr<Node> observed;{auto owned=std::make_shared<Node>();observed=owned;std::vector<std::shared_ptr<Node>> list{owned};owned.reset();CHECK(!observed.expired());list.clear();CHECK(observed.expired());}
  auto strong=shared_object_type<Node>();auto weak=weak_object_type<Node>();auto a=strong->object_value(child.get());CHECK(std::any_cast<std::shared_ptr<Node>>(a)==child);auto old=child.use_count();auto w=weak->object_value(child.get());CHECK(child.use_count()==old&&std::any_cast<std::weak_ptr<Node>>(w).lock()==child);Node stack;THROWS(strong->object_value(&stack));THROWS(weak->object_value(&stack));
  editor::Session session;session.bind("root",*root);session.bind("child",*child);session.select(*child);session.follow("parent");CHECK(&session.inspect()==root.get());session.select(*child);session.choose_object("parent",std::string_view("child"));CHECK(child->parent.lock()==child);CHECK(session.undo()&&child->parent.lock()==root);
+ // Removing ordinary collection membership releases that owner. History
+ // deliberately retains snapshots until explicitly discarded; weak values
+ // and a navigation view must not add ownership themselves.
+ auto holder=std::make_shared<Node>();auto member=std::make_shared<Node>();std::weak_ptr<Node> lifetime=member;holder->children={member};holder->parent=member;
+ editor::Session list_editor;list_editor.select(*holder);list_editor.follow("parent");CHECK(member.use_count()==2);CHECK(list_editor.back());
+ list_editor.erase_element("children",0);CHECK(holder->children.empty()&&!lifetime.expired());CHECK(list_editor.undo()&&holder->children[0]==member);CHECK(list_editor.redo()&&holder->children.empty());
+ list_editor.clear_history();CHECK(member.use_count()==1);member.reset();CHECK(lifetime.expired()&&holder->parent.expired());THROWS(list_editor.follow("parent"));
  std::cout<<"smart objects PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

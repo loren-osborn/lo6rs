@@ -5,6 +5,21 @@ using namespace lorrs;using namespace lorrs::editor;
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 struct Sample:CObject{int x=1,y=2;LORRS_DECLARE_CLASS(Sample,CObject);};
 LORRS_BEGIN_CLASS(Sample,"Sample") LORRS_PROPERTY(x,"X",integer_type<int>(0,10));LORRS_PROPERTY(y,"Y",integer_type<int>(0,10));LORRS_END_CLASS()
+// Non-CObject value with its own complete, compositional codec. Its readable
+// syntax is deliberately not the syntax of a reflected CObject.
+struct Point {int x=0,y=0;bool operator==(const Point&)const=default;};
+namespace lorrs::serialization {
+template<class F>struct Codec<Point,F>{
+    static void write(std::ostream& s,const Point& p,const Context& c){Codec<int,F>::write(s,p.x,c);if constexpr(F::human_readable)detail::put(s,',');Codec<int,F>::write(s,p.y,c);}
+    static Point read(std::istream& s,const Context& c){auto x=Codec<int,F>::read(s,c);if constexpr(F::human_readable)detail::expect(s,',');return {x,Codec<int,F>::read(s,c)};}
+};
+}
+struct Inline:CObject {int value=1;LORRS_DECLARE_CLASS(Inline,CObject);};
+LORRS_BEGIN_CLASS(Inline,"Inline") LORRS_PROPERTY(value,"Value",integer_type<int>(0,10)); LORRS_END_CLASS()
+struct Scene:CObject {Point world{1,2},texture{3,4};Inline contained;LORRS_DECLARE_CLASS(Scene,CObject);};
+LORRS_BEGIN_CLASS(Scene,"Scene")
+ LORRS_PROPERTY(world,"World",value_type<Point>());LORRS_PROPERTY(texture,"Texture",value_type<Point>());LORRS_PROPERTY(contained,"Contained",object_type<Inline>());
+LORRS_END_CLASS()
 struct First:Backend{int prompts=0;std::optional<std::string> text="5";void present(Session&)override{}std::optional<std::string> prompt(const CProperty&,std::string_view)override{++prompts;return text;}};
 struct Second:First{};
 int main(){try{
@@ -18,5 +33,14 @@ int main(){try{
  THROWS(registry.property(p,record(2,2,true)));CHECK(session.undo()&&x.y==3);
  EditorRegistry empty;Session fallback(&a,&empty);fallback.select(x);CHECK(fallback.edit_interactively("y",a)&&x.y==5&&a.prompts==1);a.text="99";THROWS(fallback.edit_interactively("y",a));CHECK(x.y==5);a.text.reset();CHECK(!fallback.edit_interactively("y",a)&&x.y==5);fallback.select(static_cast<const Sample&>(x));THROWS(fallback.edit_interactively("y",a));
  std::istringstream commands("edit y\n6\nquit\n");std::ostringstream output;StreamBackend stream(commands,output);fallback.select(x);fallback.present(stream);CHECK(x.y==6&&output.str().find("Y [5]")!=std::string::npos);
+ // The same custom value type has different property-specific controls.
+ Scene scene;EditorRegistry points;Session scene_editor(&a,&points);scene_editor.select(scene);
+ const auto& world=scene.class_info().property("world");const auto& contained=scene.class_info().property("contained");
+ points.property_for<First>(world,[](Session& s,Backend&,const CProperty& f){auto picked=std::any_cast<Point>(&s.application_context());if(!picked)return false;s.edit(f.name().programmatic,*picked);return true;});
+ points.type(value_type<Point>(),[](Session& s,Backend&,const CProperty& f){s.edit(f.name().programmatic,Point{5,6});return true;});
+ points.property(contained,[](Session& s,Backend&,const CProperty& f){Inline next;next.value=8;s.edit(f.name().programmatic,next);return true;});
+ scene_editor.application_context()=Point{9,10};CHECK(scene_editor.edit_interactively("world")&&scene.world==Point{9,10});CHECK(scene_editor.edit_interactively("texture")&&scene.texture==Point{5,6});
+ scene_editor.application_context().reset();CHECK(scene_editor.edit_interactively("world")&&scene.world==Point{5,6});CHECK(scene_editor.edit_interactively("contained")&&scene.contained.value==8);CHECK(scene_editor.undo()&&scene.contained.value==1);
+ Session point_fallback(&a);point_fallback.select(scene);a.text="11,12";CHECK(point_fallback.edit_interactively("world")&&scene.world==Point{11,12});a.text="11;12";THROWS(point_fallback.edit_interactively("world"));CHECK(scene.world==Point{11,12});
  (void)q;std::cout<<"editor overrides PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
