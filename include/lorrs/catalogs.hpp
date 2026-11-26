@@ -113,20 +113,31 @@ template<class... Tags> consteval auto sort_tags(Dependencies<Tags...> all){
     return std::pair{order,k};
 }
 }
-template<class... Lists> class MasterResourceList {
+template<class... Lists> class MasterResourceList : public CListBase {
     using Tags=Dependencies<typename Lists::tag...>;
     static_assert(catalog_detail::UniqueTags<typename Lists::tag...>::value,"duplicate resource list tag");
     static constexpr auto sorted=catalog_detail::sort_tags(Tags{});
     static_assert(sorted.second==sizeof...(Lists),"cyclic resource list dependency");
     std::array<CResourceList*,sizeof...(Lists)> order_;
+    TypedType<CResourceList*> element_=value_type<CResourceList*>();
+    void check(std::int32_t i)const{if(!valid_id(i))throw std::out_of_range("invalid master catalog index");}
 public:
-    explicit MasterResourceList(Lists&... lists){std::array<CResourceList*,sizeof...(Lists)> all{&lists...};for(std::size_t i=0;i<all.size();++i){for(std::size_t j=0;j<i;++j)if(all[i]->tag_type()==all[j]->tag_type())throw std::invalid_argument("duplicate resource list tag");order_[i]=all[sorted.first[i]];}}
+    explicit MasterResourceList(Lists&... lists):MasterResourceList(Name{"lorrs.resources","Resource Lists"},lists...){}
+    explicit MasterResourceList(Name name,Lists&... lists):CListBase(std::move(name)){std::array<CResourceList*,sizeof...(Lists)> all{&lists...};for(std::size_t i=0;i<all.size();++i){for(std::size_t j=0;j<i;++j)if(all[i]->tag_type()==all[j]->tag_type())throw std::invalid_argument("duplicate resource list tag");order_[i]=all[sorted.first[i]];}}
+    std::size_t size()const noexcept override{return order_.size();}
+    bool valid_id(std::int32_t i)const noexcept override{return i>=0&&static_cast<std::size_t>(i)<size();}
+    std::vector<std::int32_t> ids()const override{std::vector<std::int32_t> out;out.reserve(size());for(std::size_t i=0;i<size();++i)out.push_back(static_cast<std::int32_t>(i));return out;}
+    const Name& item_name(std::int32_t i)const override{check(i);return order_[i]->name();}
+    const void* item_address(std::int32_t i)const override{check(i);return &order_[i];}
+    const CType& element_type()const noexcept override{return *element_;}
+    std::int32_t find_id(std::string_view n,bool human=false)const override{for(auto i:ids()){auto& name=item_name(i);if((human?name.human:name.programmatic)==n)return i;}throw std::out_of_range("unknown master catalog entry");}
     const auto& order()const noexcept{return order_;}
     auto begin()const noexcept{return order_.begin();}auto end()const noexcept{return order_.end();}
     auto rbegin()const noexcept{return order_.rbegin();}auto rend()const noexcept{return order_.rend();}
     void preload_all(){for(auto list:order_)for(auto id:list->ordered_ids())list->preload(id);}
     std::size_t purge(){std::size_t n=0;for(auto i=rbegin();i!=rend();++i)n+=(*i)->purge();return n;}
 };
+template<class... L> MasterResourceList(Name,L&...)->MasterResourceList<L...>;
 struct SetResourceResult{std::int32_t index;bool success;std::exception_ptr error;};
 template<auto Accessor,bool Nullable=false,class OwnerTag=void> class ResourceIndex {
     using List=std::remove_reference_t<decltype(Accessor())>;
