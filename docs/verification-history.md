@@ -314,3 +314,7 @@ After the PMR completion checkpoint `d3573c5`, the project adopted the full name
 - Standalone Clang 17 ASan/UBSan with leak detection and UBSan halt-on-error: both new/migrated `catalog_retention` and `metadata` test executables passed. This was a targeted run, not a full Clang matrix.
 - Clean installed-package consumer and source consumer passed; the removed `resources.hpp` is absent from the clean install. The old and migrated demo's `--legacy` Text output compared byte-for-byte equal. Duktape, both ncurses PTY tests, GNU Make launcher and optional formatter-tool tests passed.
 - No fresh Release, native Apple Clang/MSVC, Qt/ImGui or benchmark results are claimed. The formatter remains unavailable; repository-wide source normalization has not been performed.
+
+## Integrated scene and correctness checkpoint (2026-11-26)
+
+At `9cfe945`, GCC 14.2 Debug (`-O0 -g0`) with Duktape/ncurses Debian ABI options passed 323/323 CTest entries (87.46 seconds for CTest, excluding compilation); no existing baseline test name was removed. The added entries were `lo6rs_name_validation_tests`, `lo6rs_graph_rollback_tests` and `lo6rs_scene_acceptance`. Clang 17 standalone ASan/UBSan and leak detection passed those same three suites. Both correctness tests reproduced failures before their fixes. This is not a new full Release, full Clang or platform/SDK verification checkpoint.

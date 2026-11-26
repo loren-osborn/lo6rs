@@ -29,9 +29,12 @@ The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy 
 
 ## Verification
 
+The integrated scene and correctness checkpoint (`9cfe945`) passed a fresh GCC 14.2 Debug build (`-O0 -g0`) and **323/323 CTest entries**, including Duktape and ncurses with their Debian ABI options, both packaging consumers and formatting-tool tests. All 320 baseline test names remain; three entries were added. Standalone Clang 17 ASan/UBSan with leak detection passed both new correctness executables and the scene acceptance test. No full Release or Clang regression rerun was performed. The 32-bit probe failed for missing C++ multilib headers; Qt/ImGui SDKs, macOS and Windows remain unavailable. The canonical clang-format executable remains unavailable; repository-wide normalization is still outstanding.
+
+
 The resource API removal checkpoint (`c6bd733`) passed a fresh GCC 14.2 Debug build and **320/320 CTest entries**, with Duktape and ncurses enabled through the Debian ABI options and the optional formatter-tool tests enabled. The exact before/after inventories differ only by replacing `lo6rs_resources_tests` with `lo6rs_catalog_retention_tests`; no entries are disabled. The two affected catalog-retention and metadata test executables also passed standalone Clang 17 ASan/UBSan runs with leak detection. The clean install excludes the removed header. The historical demo's Text output was unchanged byte-for-byte. Full Clang, Release and other platform configurations were not rerun for this checkpoint.
 
-The four compiler configurations below describe the historical rename checkpoint, not a rerun after the resource API removal.
+The four compiler configurations below describe the historical rename checkpoint, not a rerun after the resource API removal or scene checkpoint.
 
 The pre-rename PMR completion checkpoint (`d3573c5`) passed 34 targeted PMR tests on both GCC and Clang with sanitizers, plus eight affected GCC integration executables. The subsequent rename (`99a4251`) was verified in four fresh build trees.
 
