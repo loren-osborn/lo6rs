@@ -7,6 +7,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | Guide | What you will learn |
 |---|---|
 | [Quick start](quickstart.md) | Two complete programs: native reflection/editing and lazy resource retention |
+| [File-backed scene tool](scene-tool.md) | Integrated application example: lazy assets, graph identity, custom value editing and opaque preservation |
 | [Memory management](memory.md) | Required link-time provider, standard allocator adapters, startup/teardown, diagnostics and allocation boundaries |
 | [Build and consumption](build.md) | GNU Make launcher, CMake options, direct-source consumption, allocation boundaries, installed headers, compiler configurations |
 | [Architecture and reflection](architecture.md) | Native metadata, declaration macros, types, lists, registration, ownership |

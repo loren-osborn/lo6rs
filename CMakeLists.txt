@@ -253,6 +253,13 @@ if(LO6RS_WITH_IMGUI)
 endif()
 option(LO6RS_BUILD_EXAMPLES "Build demonstration applications" ${lo6rs_standalone})
 if(LO6RS_BUILD_EXAMPLES)
+  add_executable(lo6rs_scene_tool examples/scene.cpp)
+  target_link_libraries(lo6rs_scene_tool PRIVATE lo6rs)
+  if(lo6rs_testing)
+    add_test(NAME lo6rs_scene_acceptance COMMAND ${CMAKE_COMMAND}
+      "-DTOOL=$<TARGET_FILE:lo6rs_scene_tool>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/scene-acceptance"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/scene/acceptance.cmake")
+  endif()
   add_executable(lo6rs_catalog_demo examples/catalog.cpp)
   target_link_libraries(lo6rs_catalog_demo PRIVATE lo6rs)
   if(lo6rs_testing)

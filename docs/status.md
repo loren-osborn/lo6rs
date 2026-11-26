@@ -23,6 +23,10 @@ The core remains toolkit- and engine-independent and C++20. Initial single-threa
 
 See [testing.md](testing.md) for verified compiler/test configurations and [catalogs.md](catalogs.md) for the current retention semantics and migration notes.
 
+## Integrated application and correctness checkpoint
+
+The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy residency, native custom value composition, shared and weak identity, specialized editing and unknown-field/class preservation together. It is an integrated command-line example, not a complete real game/editor. The name publication boundaries now reject invalidated names in both domains without changing the public `Name` fields. Failed graph reconstruction attempts all captured property restorations even if a native setter throws and reports rollback failure with the original exception nested. Native side effects and arbitrary failing owning-edge restorations remain outside a guaranteed transaction.
+
 ## Verification
 
 The resource API removal checkpoint (`c6bd733`) passed a fresh GCC 14.2 Debug build and **320/320 CTest entries**, with Duktape and ncurses enabled through the Debian ABI options and the optional formatter-tool tests enabled. The exact before/after inventories differ only by replacing `lo6rs_resources_tests` with `lo6rs_catalog_retention_tests`; no entries are disabled. The two affected catalog-retention and metadata test executables also passed standalone Clang 17 ASan/UBSan runs with leak detection. The clean install excludes the removed header. The historical demo's Text output was unchanged byte-for-byte. Full Clang, Release and other platform configurations were not rerun for this checkpoint.
