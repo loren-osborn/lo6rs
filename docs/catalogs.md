@@ -55,6 +55,53 @@ A catalog with `static constexpr auto same_list = SameList::cyclic` permits same
 
 For reflected CObject payloads the default edge visitor follows directly contained reflected resource-index values, arrays, vectors, optionals and inline objects. It never follows arbitrary shared/raw object pointers. For other payload types, or unreflected/nested ownership, provide an explicit `Edges` visitor listing every actual counted intra-list reference owned by the payload exactly once (including duplicate references). This replaces the default visitor. Omitting an owned edge can leak a cycle; falsely reporting an external edge can reclaim a live resource. Do not perform loading or mutation in an edge visitor. Use explicit owner tags and correct visitor contracts for sound cycle collection. For same-list dependencies without actual cycles the same algorithm is correct, but no separate optimized acyclicity-only policy is provided yet.
 
-Recursive *dereferencing during construction* is detected and fails without publishing a partial resource. Cyclic index references can be constructed without loading and are supported; a two-phase protocol for mutually recursive loaders is not implemented. `purge` cannot run during loading, and retaining/dereferencing/mutating catalogs during purge or cycle destruction is prohibited; destructor release is allowed. Under these contracts one reverse master traversal reclaims eligible resident payloads. Explicit deletion also destroys the unreferenced payload, if any. Keep a retaining index alive while borrowing a payload reference and do not use it past purge/destruction. Catalog instances must outlive all their references; destroy dependent catalogs before prerequisites (or explicitly purge and release before teardown). The code assumes serialized single-threaded access. Audio callbacks should consume preloaded, retained resources, not load, purge or allocate. Real-time safety and synchronized handoff have not been implemented.
+Ordinary one-phase loaders still reject recursive *dereferencing during construction*. For genuinely mutually dependent payload initialization, use the explicit staged API described below. Cyclic index references can be constructed without loading regardless of which loader API is used. `purge` cannot run during loading, and retaining/dereferencing/mutating catalogs during purge or cycle destruction is prohibited; destructor release is allowed. Under these contracts one reverse master traversal reclaims eligible resident payloads. Explicit deletion also destroys the unreferenced payload, if any. Keep a retaining index alive while borrowing a payload reference and do not use it past purge/destruction. Catalog instances must outlive all their references; destroy dependent catalogs before prerequisites (or explicitly purge and release before teardown). The code assumes serialized single-threaded access. Audio callbacks should consume preloaded, retained resources, not load, purge or allocate. Real-time safety and synchronized handoff have not been implemented.
 
 See `examples/catalog.cpp`, `tests/catalogs.cpp`, `resource_properties.cpp`, `resource_collections.cpp`, `class_catalog.cpp`, `catalog_graph.cpp`, and `reflected_catalog.cpp` for compiled examples and error conditions.
+
+## Two-phase loading and rollback
+
+Use `append_staged(name, allocate, initialize)` when two resources must inspect one another during initialization. The allocation function is an ordinary loader returning a fully constructed C++ object (with safe default values). The initializer receives the object and a temporary, noncopyable `LinkContext`. It may use `links.link(id)` to load a same-catalog peer or inspect a peer's already constructed shell before its initializer has completed. A normal `get(id)` and reflected `item_address(id)` reject access to unfinished/unpublished payloads. `resident(id)` remains false until the enclosing same-catalog transaction commits.
+
+```cpp
+// For a cycle-enabled catalog of Payload with a `std::vector<Ref> refs`,
+// an `int value`, and a `bool ready`:
+catalog.append_staged({"a", "A"},
+    [] { return std::make_unique<Payload>(Payload{10, false, {}}); },
+    [](Payload& self, auto& links) {
+        self.refs.emplace_back(1); // retain, without loading
+        auto& peer = links.link(1); // deliberately access the peer shell
+        // Use only fields known to be established by allocation.
+        if (peer.value != 20) throw std::runtime_error("wrong peer");
+        self.ready = true;
+    });
+catalog.append_staged({"b", "B"},
+    [] { return std::make_unique<Payload>(Payload{20, false, {}}); },
+    [](Payload& self, auto& links) {
+        self.refs.emplace_back(0);
+        if (links.link(0).value != 10) throw std::runtime_error("wrong peer");
+        self.ready = true;
+    });
+// Both IDs must exist before either is loaded. No automatic loading occurs
+// during catalog discovery or index retention.
+catalog.preload(0);
+```
+
+The complete, executable setup is `tests/staged_catalog.cpp`. A same-catalog transaction stages all new payloads reached by either loader style. The outermost successful load publishes the entire group; a loader or initializer exception destroys the staged group without allocating during rollback, restores the counts through ordinary RAII releases, and leaves pre-existing residents intact. If a nested actual load fails, catching its error inside another initializer does not make the failed transaction committable. Recursive access before allocation finishes is still prohibited. `LinkContext` is not an ordinary resource reference: do not store it, publish references obtained from it, invoke methods requiring completed initialization on unfinished peers, or assume rollback of arbitrary external side effects. Store retaining indices rather than escaping shell addresses. A prerequisite **different** catalog that successfully loads can keep its valid resident payloads until manual purge; rollback is scoped to newly staged entries in one catalog, not a cross-catalog transaction. Catalog mutation and purge remain forbidden during loading.
+
+## Sparse purge candidates and benchmark
+
+For non-permanent catalogs that prohibit same-list dependencies, a doubly linked intrusive index queue contains exactly the resident, unreferenced entries. Retain and release update membership in constant time without allocating, publication inserts zero-count payloads, deletion unlinks them, and explicit purge visits only candidates. A candidate count of zero is inexpensive even if the catalog contains millions of unloaded entries. Cycle-capable catalogs still use the reachability collector (which scans slots and actual edges), not this zero-count-only optimization. `purge_candidate_count()` is a diagnostic on the queue-enabled specialization. The separate randomized test `tests/catalog_candidates.cpp` exercises 3,000 append/retain/release/load/delete/purge operations against a straightforward full-scan model.
+
+A standalone benchmark is provided in `benchmarks/catalog_purge.cpp`:
+
+```sh
+c++ -std=c++20 -O3 -DNDEBUG -Iinclude benchmarks/catalog_purge.cpp -o /tmp/catalog-purge
+/tmp/catalog-purge 100000 32 200
+/tmp/catalog-purge 100000 0 200
+/tmp/catalog-purge 100000 100000 5
+```
+
+The arguments are number of entries, candidates per trial, and repetitions. It measures a full scan identifying eligible slots (no destruction), then actual queued purge (including destruction) after preloading the same candidates. The two costs are intentionally labeled separately; they are not identical workloads. In one local GCC 14.2 optimized run on Linux, the mean scan/actual purge times in microseconds were 174.75/1.02 for 32 candidates, 172.68/0.09 for zero candidates, and 749.05/3609.49 for all 100,000 candidates. This illustrates the sparse-case scaling, not a universal speedup or performance guarantee. The benchmark does not include catalog discovery or preload in either timing.
+
+Two additional invariants: a moved-from nonnullable wrapper cannot successfully set itself to the null sentinel, even as a no-op; and a loader cannot use same-list permission to access a *different* catalog instance with the same tag. Tags designate dependency categories, but instance identity matters for same-list cycle collection.

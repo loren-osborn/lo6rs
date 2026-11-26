@@ -29,6 +29,15 @@ Use `-DLORRS_COLLECT_LOCALIZATION=ON` for editor-build translation extraction. U
 
 For the tested Linux container only, explicit `LORRS_DUKTAPE_DEBIAN_ABI=ON` and `LORRS_NCURSES_DEBIAN_ABI=ON` opt into minimal declarations for the installed Debian runtime libraries without SDK headers. Prefer normal SDK builds elsewhere. These flags are not needed for the core.
 
+## Install the dependency-free core
+
+```sh
+cmake -S . -B build-core -DBUILD_TESTING=OFF -DLORRS_BUILD_EXAMPLES=OFF
+cmake --install build-core --prefix "$HOME/.local"
+```
+
+In a downstream CMake project, use `find_package(lorrs 0.1 CONFIG REQUIRED)` and `target_link_libraries(your_target PRIVATE lorrs::core)`. Supply `-DCMAKE_PREFIX_PATH="$HOME/.local"` if the installation is not found automatically. The installed core is header-only; optional toolkit and scripting adapters are still built from source. The independent `lorrs_installed_consumer` test verifies package discovery and a reflected round trip from a temporary installation prefix.
+
 ## Start here
 
 ```cpp
