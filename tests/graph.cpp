@@ -5,7 +5,7 @@ using namespace lorrs;
 using namespace lorrs::serialization;
 #define CHECK(...) do {if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Node:CObject { int n=0; Node* next=nullptr; std::vector<Node*> edges; LORRS_DECLARE_CLASS(Node,CObject); };
+struct Node:CObject { static inline int constructions=0; Node(){++constructions;} int n=0; Node* next=nullptr; std::vector<Node*> edges; LORRS_DECLARE_CLASS(Node,CObject); };
 struct Special:Node { std::string label="special"; LORRS_DECLARE_CLASS(Special,Node); };
 LORRS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
 LORRS_BEGIN_CLASS(Node,"Graph Node")
@@ -28,7 +28,9 @@ int main(){try{
   std::stringstream concat;write_graph(concat,root,*f);write_graph(concat,root,*f);CHECK(read_graph(concat,*f).size()==2);CHECK(read_graph(concat,*f).size()==2);
   Context limit;limit.max_collection=1;std::stringstream out;THROWS(write_graph(out,root,*f,limit));std::stringstream in(bytes);THROWS(read_graph(in,*f,limit));
   std::stringstream truncated(bytes.substr(0,bytes.size()/2));THROWS(read_graph(truncated,*f));
-  Context policy;policy.allow_graph_class=[](const CClassInfo& cls){return &cls!=&Special::static_class_info();};std::stringstream denied(bytes);THROWS(read_graph(denied,*f,policy));
+  Context policy;policy.allow_graph_class=[](const CClassInfo& cls){return &cls!=&Special::static_class_info();};std::stringstream denied(bytes);auto constructed=Node::constructions;THROWS(read_graph(denied,*f,policy));CHECK(Node::constructions==constructed);
+  // No factory runs for a known-invalid body-count header either.
+  if(f->human_readable){auto bad=bytes;auto pos=bad.find("\"Objects\" = [2;");CHECK(pos!=std::string::npos);bad[pos+13]='1';std::istringstream invalid(bad);THROWS(read_graph(invalid,*f));CHECK(Node::constructions==constructed);}
  }
  std::cout<<"graph: PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

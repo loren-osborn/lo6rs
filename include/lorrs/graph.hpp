@@ -164,9 +164,13 @@ inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& opt
     if(c.object_identity==ObjectIdentityEncoding::address32){f.field_read(in,"Identities");if(f.sequence_begin_read(in)!=n)throw Error("graph identity count mismatch");for(auto& id:result.identities_){id=detail::graph_identity_read(in,f,c);f.sequence_item_read(in);}f.sequence_end_read(in);f.field_end_read(in);}
     else for(std::size_t i=0;i<n;++i)result.identities_[i]=detail::graph_id(i);
     for(std::size_t i=0;i<n;++i)if(result.identities_[i].empty()||!indices.emplace(result.identities_[i],i).second)throw Error("duplicate or zero graph identity");
-    for(std::size_t i=0;i<n;++i){auto cls=detail::graph_class(names[i],f,c);if(cls){if(!cls->constructible()||(c.allow_graph_class&&!c.allow_graph_class(*cls)))throw Error("nonconstructible or rejected graph class: "+names[i]);install(i,cls->create());}
+    // Validate the entire known-class table and body count before invoking
+    // any native factory. Unknown placeholders are authorized after inference.
+    std::vector<const CClassInfo*> classes(n);
+    for(std::size_t i=0;i<n;++i){auto cls=detail::graph_class(names[i],f,c);classes[i]=cls;if(cls){if(!cls->constructible()||(c.allow_graph_class&&!c.allow_graph_class(*cls)))throw Error("nonconstructible or rejected graph class: "+names[i]);}
         else {if(c.unknown_classes!=UnknownClassPolicy::preserve||!f.read_generic)throw Error("unknown graph class: "+names[i]);opaque=true;}}
     f.field_read(in,"Objects");if(f.sequence_begin_read(in)!=n)throw Error("graph body count mismatch");
+    for(std::size_t i=0;i<n;++i)if(classes[i])install(i,classes[i]->create());
     std::vector<const CClassInfo*> inferred;
     auto placeholder=[&](std::size_t i,const CClassInfo& expected)->CObject*{
         if(result.nodes_[i]){if(!result.nodes_[i]->class_info().is_a(expected))throw Error("incompatible unknown object reference");return result.nodes_[i].get();}
