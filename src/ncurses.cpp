@@ -12,17 +12,24 @@ int getmaxx(const WINDOW*);int getmaxy(const WINDOW*);int echo();int noecho();
 #include <curses.h>
 #endif
 namespace lorrs::editor {
+std::optional<std::string> NcursesBackend::prompt(const CProperty& p,std::string_view current){
+    auto* window=static_cast<WINDOW*>(active_window_);if(!window)return std::nullopt;
+    werase(window);std::string heading=p.name().human+" ["+std::string(current)+"]:";for(char& ch:heading)if(static_cast<unsigned char>(ch)<32||ch==127)ch=' ';
+    wmove(window,0,0);waddnstr(window,heading.c_str(),getmaxx(window)-1);wmove(window,1,0);wrefresh(window);
+    std::array<char,4096> buffer{};echo();int result=wgetnstr(window,buffer.data(),static_cast<int>(buffer.size()-1));noecho();
+    if(result==-1)return std::nullopt;return std::string(buffer.data());
+}
 void NcursesBackend::present(Session& s) {
     auto window=initscr();if(!window)throw std::runtime_error("cannot initialize terminal");
-    struct End{~End(){endwin();}} end;
-    CommandModel model(s);std::string status;std::size_t offset=0;
+    active_window_=window;struct End{void*& window;~End(){window=nullptr;endwin();}} end{active_window_};
+    CommandModel model(s,this);std::string status;std::size_t offset=0;
     for(;;){
         werase(window);int height=getmaxy(window),width=getmaxx(window);
         if(height<4||width<12)throw std::runtime_error("terminal too small");
         auto rows=model.rows();if(offset>=rows.size())offset=0;
         auto line=[&](int y,std::string_view text){if(y<0||y>=height)return;std::string safe(text);for(char& ch:safe)if(static_cast<unsigned char>(ch)<32||ch==127)ch=' ';wmove(window,y,0);waddnstr(window,safe.c_str(),width-1);};
         for(int y=0;y<height-3&&offset+static_cast<std::size_t>(y)<rows.size();++y)line(y,rows[offset+static_cast<std::size_t>(y)]);
-        line(height-3,status);line(height-2,"set / follow / select / create / call / undo / redo / next / prev / quit");line(height-1,"Command> ");
+        line(height-3,status);line(height-2,"set / edit / follow / select / create / call / undo / redo / next / prev / quit");line(height-1,"Command> ");
         wmove(window,height-1,9);wrefresh(window);std::array<char,4096> input{};echo();int result=wgetnstr(window,input.data(),static_cast<int>(input.size()-1));noecho();if(result==-1)return;
         std::string_view cmd(input.data());if(cmd=="next"){offset=std::min(offset+static_cast<std::size_t>(height-3),rows.size()-1);continue;}if(cmd=="prev"){auto page=static_cast<std::size_t>(height-3);offset=offset>page?offset-page:0;continue;}
         auto response=model.execute(cmd);if(!response.keep_open)return;status=std::move(response.message);offset=0;

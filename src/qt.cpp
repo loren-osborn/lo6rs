@@ -3,6 +3,7 @@
 #include <QDialog>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QInputDialog>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
@@ -11,9 +12,13 @@
 #include <QVBoxLayout>
 namespace lorrs::editor {
 namespace {QString qtext(std::string_view s){return QString::fromUtf8(s.data(),static_cast<int>(s.size()));}}
+std::optional<std::string> QtBackend::prompt(const CProperty& property,std::string_view current){
+    bool ok=false;auto result=QInputDialog::getText(QApplication::activeModalWidget(),qtext(property.name().human),qtext(property.name().human),QLineEdit::Normal,qtext(current),&ok);
+    if(!ok)return std::nullopt;return result.toStdString();
+}
 void QtBackend::present(Session& s){
     if(!qobject_cast<QApplication*>(QCoreApplication::instance()))throw std::logic_error("Qt backend needs QApplication");
-    CommandModel model(s);QDialog dialog;dialog.setWindowTitle("LORRS Object Graph");dialog.resize(700,460);
+    CommandModel model(s,this);QDialog dialog;dialog.setWindowTitle("LORRS Object Graph");dialog.resize(700,460);
     auto* layout=new QVBoxLayout(&dialog);auto* title=new QLabel(&dialog);layout->addWidget(title);
     auto* panes=new QHBoxLayout;layout->addLayout(panes);
     auto* graph=new QListWidget(&dialog);panes->addWidget(graph,1);

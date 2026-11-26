@@ -4,7 +4,43 @@
 #include <sstream>
 namespace lorrs::editor {
 class Session;
-class Backend { public: virtual ~Backend()=default; virtual void present(Session&)=0; };
+class Backend {
+public:
+    virtual ~Backend()=default;
+    virtual void present(Session&)=0;
+    // A UI-independent editor may use the backend's common text prompt.
+    // Returning no value means cancel or unavailable; an immediate-mode UI
+    // can instead provide its normal inline serialized-value control.
+    virtual std::optional<std::string> prompt(const CProperty&,std::string_view){return std::nullopt;}
+};
+class EditorRegistry {
+public:
+    using Editor=std::function<bool(Session&,Backend&,const CProperty&)>;
+private:
+    struct Entry {const CProperty* property;TypePtr type;std::optional<std::type_index> backend;Editor editor;};
+    std::vector<Entry> entries_;
+    void add(const CProperty* p,TypePtr type,std::optional<std::type_index> ui,Editor editor){
+        if((!p&&!type)||!editor)throw std::invalid_argument("invalid editor registration");
+        for(auto& e:entries_)if(e.property==p&&e.backend==ui&&(p||(e.type&&e.type->equals(*type))))throw std::invalid_argument("duplicate editor override");
+        entries_.push_back({p,std::move(type),ui,std::move(editor)});
+    }
+public:
+    void property(const CProperty& p,Editor e){add(&p,{},std::nullopt,std::move(e));}
+    template<class UI> requires std::derived_from<UI,Backend> void property_for(const CProperty& p,Editor e){add(&p,{},typeid(UI),std::move(e));}
+    void type(TypePtr t,Editor e){add(nullptr,std::move(t),std::nullopt,std::move(e));}
+    template<class UI> requires std::derived_from<UI,Backend> void type_for(TypePtr t,Editor e){add(nullptr,std::move(t),typeid(UI),std::move(e));}
+    bool resolve(Session& s,Backend& b,const CProperty& p)const {
+        // Snapshot matching callbacks before dispatch. Decline must not mutate
+        // the object; handled includes a deliberate cancellation.
+        std::array<Editor,4> candidates;
+        for(auto& e:entries_){if(e.backend&&*e.backend!=typeid(b))continue;
+            if(e.property){if(e.property!=&p)continue;candidates[e.backend?0:1]=e.editor;}
+            else if(e.type->equals(p.type()))candidates[e.backend?2:3]=e.editor;
+        }
+        for(auto& editor:candidates)if(editor&&editor(s,b,p))return true;
+        return false;
+    }
+};
 struct Field { Name name; const CType* type; std::any value; };
 class Session {
     ObjectView selected_; std::vector<ObjectView> navigation_;
@@ -12,7 +48,7 @@ class Session {
     std::vector<std::shared_ptr<CObject>> owned_;
     struct Change { ObjectView object; const CProperty* property; std::any before,after; };
     std::vector<Change> undo_,redo_;
-    Backend* backend_{};
+    Backend* backend_{};EditorRegistry* editors_{};std::any application_context_;
     serialization::Context context() const { serialization::Context c; for(auto& [id,v]:objects_)if(v.alive()){if(v.read_only())c.bind(id,v.read());else c.bind(id,v.get());}return c; }
     const CProperty& property(std::string_view n) const {return inspect().class_info().property(n);}
     static void assign_transaction(const CProperty& p,CObject& o,const std::any& next,const std::any& before){
@@ -25,7 +61,12 @@ class Session {
         assign_transaction(p,o,next,before); undo_.push_back({selected_,&p,std::move(before),std::move(next)});redo_.clear();
     }
 public:
-    explicit Session(Backend* backend=nullptr):backend_(backend){}
+    explicit Session(Backend* backend=nullptr,EditorRegistry* editors=nullptr):backend_(backend),editors_(editors){}
+    std::any& application_context()noexcept{return application_context_;}
+    const std::any& application_context()const noexcept{return application_context_;}
+    bool try_specialized_editor(std::string_view name,Backend& backend){if(read_only())throw std::invalid_argument("read-only object");return editors_&&editors_->resolve(*this,backend,property(name));}
+    bool edit_interactively(std::string_view name,Backend& backend){if(try_specialized_editor(name,backend))return true;auto& p=property(name);auto input=backend.prompt(p,text(name));if(!input)return false;edit_text(name,*input);return true;}
+    bool edit_interactively(std::string_view name){if(!backend_)throw std::logic_error("no editor backend");return edit_interactively(name,*backend_);}
     void present() { if(!backend_)throw std::logic_error("no editor backend");backend_->present(*this); }
     void present(Backend& backend) { backend.present(*this); }
     void bind_view(std::string id,ObjectView view) {
@@ -88,9 +129,9 @@ public:
 // graphical backends may also perform typed edits using their own widgets.
 struct CommandResult { bool keep_open=true; std::string message; };
 class CommandModel {
-    Session& session_;
+    Session& session_;Backend* backend_;
 public:
-    explicit CommandModel(Session& s):session_(s){}
+    explicit CommandModel(Session& s,Backend* backend=nullptr):session_(s),backend_(backend){}
     std::vector<std::string> rows() const {
         std::vector<std::string> lines{session_.inspect().class_info().name().human};
         for(auto& f:session_.fields()) {std::string line=f.name.programmatic+" ("+f.name.human+") = ";try{line+=session_.text(f.name.programmatic);}catch(const std::exception&){line+="<unavailable>";}lines.push_back(std::move(line));}
@@ -99,11 +140,12 @@ public:
         std::string methods="Methods:";for(auto m:session_.inspect().class_info().methods())methods+=" "+m->name().programmatic;lines.push_back(std::move(methods));
         return lines;
     }
-    static constexpr std::string_view help="set NAME VALUE | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
+    static constexpr std::string_view help="set NAME VALUE | edit NAME | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
     CommandResult execute(std::string_view line){
         try {std::istringstream cmd{std::string(line)};std::string op,n;cmd>>op;
             if(op=="quit")return {false,{}};
             if(op=="set"){cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_text(n,value);}
+            else if(op=="edit"){cmd>>n;if(!backend_)throw std::logic_error("no interactive editor backend");session_.edit_interactively(n,*backend_);}
             else if(op=="follow"){cmd>>n;std::vector<std::size_t> path;for(std::string token;cmd>>token;){std::size_t index{};auto r=std::from_chars(token.data(),token.data()+token.size(),index);if(r.ec!=std::errc{}||r.ptr!=token.data()+token.size())throw std::invalid_argument("invalid path index");path.push_back(index);}session_.follow_path(n,path);}
             else if(op=="select"){cmd>>n;session_.select(n);}
             else if(op=="create"){std::string id;cmd>>n>>id;session_.create(n,id);}
@@ -118,8 +160,9 @@ class StreamBackend : public Backend {
     std::istream& in_;std::ostream& out_;
 public:
     StreamBackend(std::istream& in,std::ostream& out):in_(in),out_(out){}
+    std::optional<std::string> prompt(const CProperty& p,std::string_view current)override{out_<<p.name().human<<" ["<<current<<"]: ";std::string v;if(!std::getline(in_,v))return std::nullopt;return v;}
     void present(Session& s) override {
-        CommandModel model(s);for(std::string line;;){for(auto& row:model.rows())out_<<row<<'\n';out_<<CommandModel::help<<'\n';if(!std::getline(in_,line))return;auto result=model.execute(line);if(!result.keep_open)return;if(!result.message.empty())out_<<result.message<<'\n';}
+        CommandModel model(s,this);for(std::string line;;){for(auto& row:model.rows())out_<<row<<'\n';out_<<CommandModel::help<<'\n';if(!std::getline(in_,line))return;auto result=model.execute(line);if(!result.keep_open)return;if(!result.message.empty())out_<<result.message<<'\n';}
     }
 };
 } // namespace lorrs::editor
