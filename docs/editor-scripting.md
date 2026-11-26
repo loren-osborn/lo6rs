@@ -43,3 +43,22 @@ Run the demo with `--script` after enabling Duktape. The demo binds `hero`, `gua
 The bridge is a trusted-script integration, not a security sandbox. It does not supply memory or instruction quotas, sandbox policies, arbitrary callbacks from C++ to JavaScript, or a complete structured-value marshaler for arbitrary user types. Do not use it for adversarial scripts. Duktape uses nonlocal error handling internally; unusual engine failures such as allocation failure are not exhaustively tested. The optional adapter uses the same runtime descriptors as the editor and serialization, not separately hand-written class-specific bindings. QuickJS-NG was considered but Duktape was selected for the available environment; the engine-neutral core does not depend on it.
 
 Editor duplication copies both declared reflected values and preserved generic properties, including an unknown class name when applicable; generic data is a separate copy. It still does not recursively clone reference targets, nor rewrite opaque graph identities.
+
+## Navigating contained and smart-owned objects
+
+`Session::follow` and `follow_path` can inspect inline reflected objects and
+`shared_ptr` / `weak_ptr` targets even if they have not been given a separate
+application binding. For example, `session.follow("position")` selects an inline
+reflected object, and `session.follow_path("children", {0})` selects the first
+object in a collection. The usual property validation and undo apply to edits
+of the selected object. A const source view or const pointee produces a read-only
+selection. Existing explicit read-only bindings also continue to take precedence.
+
+Selections are non-owning, lifetime-checked views. Removing an inline vector
+element or destroying a shared target invalidates its view rather than keeping
+the target artificially alive. Existing undo entries for destroyed objects fail
+explicitly. Editing a contained object is not a graph-wide transaction and does
+not automatically invoke custom setters on the enclosing collection. Raw-pointer
+targets still require an explicit live binding: the editor cannot safely infer
+the lifetime of an arbitrary raw address. All these contracts assume the current
+single-threaded model. See `tests/editor_navigation.cpp` for an executable example.
