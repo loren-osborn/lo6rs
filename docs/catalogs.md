@@ -1,5 +1,7 @@
 # Resource catalogs and retaining indices
 
+> **Current API guide.** Start with the complete [resource quick start](quickstart.md#2-discover-retain-load-and-purge-a-resource). See [status](status.md) for limitations and [roadmap](roadmap.md) for outstanding requirements.
+
 This is the current resource architecture implementing the [November 25 design decisions](design-decisions-2026-11-25.md). The old `ResourceManager` is retained as a legacy API and is described separately in [resources.md](resources.md). Its eager lease semantics are **not** the behavior of the new catalog API.
 
 ## Catalog identity and discovery
@@ -18,9 +20,23 @@ using Models = DynamicResourceList<Model, ModelsTag>;
 
 `Image` and `Model` are application types. Discover entries with `append(Name, loader)`; the loader returns `std::unique_ptr<Payload>`. `seal()` fixes a static catalog's membership. Dynamic catalogs continue to accept append and `erase(index)`, provided the target is unreferenced, not loading and not permanently resident. There is no implicit filesystem policy: the application controls discovery and loader paths. An optional directory discovery helper is described below. Duplicate programmatic or human names fail. Both name lookup tables use hash maps; `find_id(name, human)` does not load anything. Stable indices are allocated in insertion order; deletion leaves the reserved refcount tombstone and does not recycle the index. `extent()` includes tombstones, `size()` does not. `ids()` and range iteration over a catalog visit live **indices** in the catalog's ordering policy, not payloads or physical storage order. The default policy compares human names lexically as unsigned bytes. A custom strict weak ordering functor is a template parameter. Ties use assigned index. Both names are immutable for the lifetime of an entry. A rename is creation of a different named resource with a fresh index, explicit migration of any referring values, and optional deletion of the old resource once unreferenced. No index manifest is required across runs; persisted references resolve names using the current catalog, even when discovery order changes. Reusing a deleted name currently creates a fresh slot (the policy for allowing that long-term is still open).
 
+Both naming domains are canonical and immutable. `find_id(name)` uses the programmatic name; `find_id(name, true)` uses the human name. Uniqueness is enforced separately in each domain. The supplied readable codec persists human names and the supplied binary/wire codecs persist programmatic names. If a catalog is reconstructed in a different order, resolving the persisted name finds the correct current index. A missing name is an error, not a request to load or create a resource. Empty names are rejected by `Name`; the empty serialized resource name represents null only for nullable references.
+
 ## Retention is independent of loading
 
 Each live entry has an unsigned count and an optional unique payload. `retain(index)` and `release(index)` change the count; neither loads nor unloads. `get(index)` dereferences and loads once on demand; `preload(index)` loads without incrementing the count. `resident`, `count`, `item_name` and lookup never load. Null and deletion are separate sentinels: null resource index is `-1`; deleted count is `UINT32_MAX`. Checked arithmetic never increments into the sentinel, and an underflow cannot change zero. A failed loader cannot publish an incomplete payload. A loaded object at count zero remains cached until explicit `purge()` (or explicit deletion or catalog destruction).
+
+| Operation | Retention effect | Residency effect |
+|---|---|---|
+| `append`, `find_id`, enumeration | No retaining reference created | No load |
+| Construct/copy `ResourceIndex` | Increment target count | No load |
+| Move `ResourceIndex` | Transfer reference | No load |
+| Destroy reference | Decrement count | No unload |
+| `get`, `preload`, `operator*`, `operator->` | No additional count | Demand-load if necessary |
+| `purge` | Releases references owned by reclaimed payloads | Unloads eligible payloads; keeps identity |
+| Dynamic `erase` | Requires zero count | Destroys resident payload, if any; leaves tombstone |
+
+A zero-count resident may own references to other resources. They are released only when that payload is destroyed. `get` returns a borrowed reference: retain an index for as long as that reference must survive an explicit purge. The accessor in `ResourceIndex` must consistently resolve the catalog instance throughout the reference's lifetime. Do not switch the instance while wrappers are alive. Low-level `retain`/`release` must be balanced; RAII wrappers assume a valid catalog and valid counts at destruction.
 
 The normal reference is `ResourceIndex<images, Nullable, OwnerTag>`: a typed integer with RAII retention, no owner pointer, no callback stored in each instance, and tested size equal to `int32_t`. Default nonnullable references retain index 0, so register resources before constructing such objects. Nullable references start at `-1` and retain nothing. Copy retains; move transfers and leaves a null moved-from object (a moved-from nonnullable reference cannot be copied or serialized until reset). Destruction releases. Direct assignment is deleted; use the checked setter. For a payload's own resource references specify the payload catalog's `OwnerTag`, so undeclared dependencies fail compilation. `void` owner is for external/application references. A loader scope additionally rejects undeclared direct low-level retain/dereference operations. An unmanaged integer is only an identifier; it does not retain a resource. Manual low-level calls or ownerless wrappers embedded in payloads outside loader scope can bypass the compile-time contract; do not use those to establish catalog dependencies.
 
@@ -43,7 +59,7 @@ LORRS_BEGIN_CLASS(CCharacter, "Character")
 LORRS_END_CLASS()
 ```
 
-`LORRS_TRY_SET_RESOURCE` returns `{index, success, error}` where `error` is the original `std::exception_ptr`; the throwing macro calls the same operation and rethrows it. Identical values are a no-op. The operation preflights indices/counts, retains the new value without loading, invokes the optional callback, commits the change and releases the old reference. On rejected preflight, the original reference is retained and the temporary new reference released. Arbitrary callback side effects are **not** rolled back. Callbacks must finish fallible checks before making changes and must not manipulate the same retention counters behind the setter's back. Reentrant changes to the same reference are rejected. The reflection property binds the same owner-aware operation; native, editor, deserialization and undo use it. Generic rollback can call setters again; callback authors must account for that. Undo snapshots are real retained values, and they may keep otherwise unused resources retained until history is cleared or the editor is destroyed.
+`LORRS_TRY_SET_RESOURCE(member, next)` returns `{index, success, error}` where `error` is the original `std::exception_ptr`; the throwing macro calls the same operation and rethrows it. Identical values are a no-op. The operation preflights indices/counts, retains the new value without loading, invokes the optional `on_<member>_changing(const Ref&, int old, int next)` callback while the old value is still present, then releases the old reference and commits the new index. On rejected preflight, the original reference is retained and the temporary new reference released. Arbitrary callback side effects are **not** rolled back. Callbacks must finish fallible checks before making changes and must not manipulate the same retention counters behind the setter's back. Reentrant changes to the same reference are rejected. The reflection property binds the same owner-aware operation; native, editor, deserialization and undo use it. Generic rollback can call setters again; callback authors must account for that. Undo snapshots are real retained values, and they may keep otherwise unused resources retained until history is cleared or the editor is destroyed.
 
 Array, vector and optional descriptors compose with `resource_index_type<Ref>()`. The nested values do not have owner-specific callbacks; edit the owning property via a custom editor or setter if application-specific reconciliation is necessary. Native vector operations that require element assignment, such as `erase`, cannot be applied directly to nonassignable `ResourceIndex` elements; construct a replacement collection and swap, or use generic collection editing. All such serialization uses resource names, not process pointers or unstable numeric slots, in the format's canonical name convention.
 
@@ -65,47 +81,9 @@ Each entry has a single loader returning a fully initialized `std::unique_ptr<Pa
 
 For instance, A can retain B's index while loading A and B can retain A's index when B is later loaded. Neither operation dereferences the other payload. A true initialization-time dereference loop is an application error: use retaining indices and defer the actual payload access until after the loader returns. `tests/catalog_loading.cpp` covers circular retention without eager loading, recursive dereference rejection, successful prerequisite retention after failure, fallback and retry. `tests/cross_catalog_loading.cpp` verifies the same cache semantics across catalogs.
 
-## Sparse purge candidates and benchmark
+## Performance notes
 
-For non-permanent catalogs that prohibit same-list dependencies, a doubly linked intrusive index queue contains exactly the resident, unreferenced entries. Retain and release update membership in constant time without allocating, publication inserts zero-count payloads, deletion unlinks them, and explicit purge visits only candidates. A candidate count of zero is inexpensive even if the catalog contains millions of unloaded entries. Cycle-capable catalogs use the same intrusive links to track every published resident, regardless of count. Their reachability collector builds a sparse trial table for those residents and their actual edge targets (including unloaded targets). It never allocates scratch arrays proportional to the historical index extent. Expected time and temporary space are O(R + E), where R is the resident count and E is the number of counted outgoing same-list references; hash table worst cases and payload destruction costs are separate. This is a resident-set collector, not a decrement-triggered trial-deletion collector. `resident_count()` exposes the queue length on non-permanent cycle-enabled catalogs. `tests/sparse_cycles.cpp` exercises a catalog with 10,000 entries, only two residents, an unloaded target, invalid edge reporting, deletion, and failed loading with a successfully loaded prerequisite. `purge_candidate_count()` is a diagnostic on the queue-enabled specialization. The separate randomized test `tests/catalog_candidates.cpp` exercises 3,000 append/retain/release/load/delete/purge operations against a straightforward full-scan model.
-
-A standalone benchmark is provided in `benchmarks/catalog_purge.cpp`:
-
-```sh
-c++ -std=c++20 -O3 -DNDEBUG -Iinclude benchmarks/catalog_purge.cpp -o /tmp/catalog-purge
-/tmp/catalog-purge 100000 32 200
-/tmp/catalog-purge 100000 0 200
-/tmp/catalog-purge 100000 100000 5
-```
-
-The arguments are number of entries, candidates per trial, and repetitions. It measures a full scan identifying eligible slots (no destruction), then actual queued purge (including destruction) after preloading the same candidates. The two costs are intentionally labeled separately; they are not identical workloads. In one local GCC 14.2 optimized run on Linux, the mean scan/actual purge times in microseconds were 174.75/1.02 for 32 candidates, 172.68/0.09 for zero candidates, and 749.05/3609.49 for all 100,000 candidates. This illustrates the sparse-case scaling, not a universal speedup or performance guarantee. The benchmark does not include catalog discovery or preload in either timing.
-
-Two additional invariants: a moved-from nonnullable wrapper cannot successfully set itself to the null sentinel, even as a no-op; and a loader cannot use same-list permission to access a *different* catalog instance with the same tag. Tags designate dependency categories, but instance identity matters for same-list cycle collection.
-
-A second standalone benchmark measures actual reclamation of an unrooted ring
-of mutually retaining resident payloads, with a much larger catalog of unloaded
-entries. It uses the common API and can be compiled against previous revisions:
-
-```sh
-c++ -std=c++20 -O3 -DNDEBUG -Iinclude benchmarks/catalog_cycles.cpp -o /tmp/catalog-cycles
-/tmp/catalog-cycles 100000 32 200
-/tmp/catalog-cycles 100000 0 200
-```
-
-The measured interval is explicit `purge()` including destruction; discovery,
-preload and count checks are outside it. Use identical builds and workloads for
-comparison. Dense resident sets may favor contiguous storage; this optimization
-is aimed at catalogs with relatively few resident resources.
-
-Measured locally on Linux with GCC 14.2, `-std=c++20 -O3 -DNDEBUG`, comparing the previous `d33f405` headers against this pass using the same benchmark source and actual purge workload:
-
-| Catalog entries | Resident ring | Repetitions | Previous mean (µs) | Sparse mean (µs) |
-|---:|---:|---:|---:|---:|
-| 100,000 | 32 | 200 | 3077.80 | 3.31 |
-| 100,000 | 0 | 200 | 3339.84 | 0.08 |
-| 10,000 | 10,000 | 10 | 1171.03 | 1509.84 |
-
-These are single-environment illustrative measurements, not general performance guarantees. The dense case is slower; the sparse representation avoids work proportional to historical catalog size at the cost of hashing resident edges. The independent `tests/catalog_mutations.cpp` reachability oracle additionally checks 2,500 randomized operations with changes to dependencies while resident, append/delete, retain/release and purge.
+The implementation tracks purge candidates for catalogs that forbid same-list dependencies and published residents for cycle-enabled catalogs, avoiding a scan of every unloaded historical slot. See [performance.md](performance.md) for implementation details, reproducible benchmarks, and the measured dense/sparse tradeoff. Neither the queue nor the collector algorithm is a required application contract.
 
 ## File discovery and dependency audits
 

@@ -1,6 +1,8 @@
-# Delivery scope and open work
+# Current implementation status
 
-This is an independently implemented C++20 development baseline, not a completed production engine or a reproduction of Velocity. No original Velocity source or assets were used. APIs remain provisional. The [agreed design decisions](design-decisions-2026-11-25.md) are the governing requirements; the table below records implementation status after the latest development pass.
+This is an independently implemented C++20 development baseline, not a completed production engine or a reproduction of Velocity. No original Velocity source or assets were used. APIs remain provisional. The [agreed design decisions](design-decisions-2026-11-25.md) are governing requirements, not a list of shipped features. The [roadmap](roadmap.md) maps requirements to evidence and remaining work. This status describes implementation at `a1c9f10` (104 commits; the latest code/test change before this documentation-only pass).
+
+## Implemented capabilities and explicit boundaries
 
 | Area | Delivered | Outstanding / limitations |
 |---|---|---|
@@ -14,12 +16,27 @@ This is an independently implemented C++20 development baseline, not a completed
 | Localization | Source/context keys, language packs, source fallback, invariant serialization, opt-in extraction, separate executable/resource files and manifest, file-backed extraction example/test | Asset selection and application language selection remain application-defined; concurrent pack changes and atomic directory replacement not implemented |
 | JavaScript | Existing optional engine-neutral bridge and Duktape regression tests | Expansion deliberately deferred: script-defined classes, native virtual dispatch, arbitrary custom marshaling, dynamic generic properties, callbacks, engine choice and sandboxing |
 | Networking | Format extension contract and illustrative wire codec | Synchronization, negotiation, delta encoding and protocol design deferred |
-| Documentation | Current catalog/localization guides, migration notes, typed placeholder instructions, compiled examples, relocatable core CMake package | Stable API, further tutorials, optional adapter packaging |
+| Documentation and packaging | Current usage guides, complete quick-start examples, migration notes, typed placeholder instructions, compiled examples, relocatable core CMake package | Stable API, exhaustive signature-level reference, further tutorials, optional adapter packaging |
 
 The core remains toolkit- and engine-independent and C++20. Initial single-threaded contracts apply; no real-time or general thread-safety claims. Qt and Dear ImGui sources are experimental: SDKs were not available in this Linux environment. macOS and Windows have not been exercised. The standard MIT license is provisionally applied using the neutral notice `LORRS contributors`; the project owner can choose the exact copyright attribution before publication. This is not a third-party dependency-license audit or a guarantee of acceptance into ScummVM. Existing format fixtures and demos are internal encodings, not claimed to be compatible with actual Velocity titles.
 
 See [testing.md](testing.md) for verified compiler/test configurations and [catalogs.md](catalogs.md) for the distinction between revised retention semantics and the earlier eager API.
 
-## Scope of the remaining backlog
+## Verification at the current implementation checkpoint
 
-The current accepted design does not require a persisted index manifest, binary string table, native object-address wire protocol, coordinated loading rollback, recursive initialization, an acyclic-only same-list optimization, or a particular collector algorithm. These are alternatives, optional optimizations, or explicitly rejected/deferred features. The unresolved policy of reusing deleted names remains unchanged. The library still cannot automatically police arbitrary native writes without changing the native-access contract. Opaque lexical data stays within its original compatible named-field format; named object layout is retained by the illustrative Text codec, but cross-format conversion and exact whole-document formatting require explicit semantics or format-specific implementation. The graphical SDK and native target verification gaps are real, as is the absence of historical files; none should be counted as passed.
+| Configuration | Result | Scope |
+|---|---:|---|
+| Linux GCC 14.2 Debug | 262/262 passed | Core, examples, Duktape, both ncurses PTY tests, installed consumer and negative build contracts |
+| Linux Clang 17 Debug + ASan/UBSan and leak detection | 262/262 passed | Identical inventory and optional adapters |
+| Qt Widgets, ImGui | Not verified | Adapter source and SDK-gated tests exist; development SDKs unavailable |
+| Apple Clang/macOS, MSVC/Windows, native 32-bit | Not verified | Required platform/toolchain environments unavailable |
+| Full current Release run | Outstanding | Older Release/LTO checkpoints are historical only |
+
+These are the recorded full incremental runs at `a1c9f10`; see [verification history](verification-history.md) for details. 69 original CTest entries are complemented by 193 individually runnable executions (111 distinct added scenarios, 41 parameterized across three formats). No disabled entries were reported. Counts measure registered test executions, not assertions, line/branch coverage, or exhaustive behavior. No measured coverage percentage is available. The documentation pass changes no production or test sources; it does not imply another full build.
+
+## What to use and what not to assume
+
+- **Current API:** new resource code should use `StaticResourceList`, `DynamicResourceList`, and `ResourceIndex`. The legacy eager `ResourceManager`/`ResourceCatalog` remains for old callers only. Successful prerequisites remain resident after failures; recursive dereference is rejected without affecting support for circular retaining references.
+- **Experimental but exercised:** Duktape bridge and terminal inspectors. The bridge is for trusted scripts only, not a sandbox. **Experimental and unverified:** Qt/ImGui source and SDK-specific tests.
+- **Not yet established:** historical file compatibility, byte-exact document preservation, arbitrary cross-format opaque conversion, stable API/ABI, general native side-effect rollback, general thread safety, real-time safety and network synchronization.
+- **Open or deferred:** see [roadmap.md](roadmap.md). Persistent resource index manifests, staged initialization and coordinated load rollback are not outstanding requirements. The present implementation permits reusing deleted names with fresh indices; this is not a finalized policy.

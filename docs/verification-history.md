@@ -1,0 +1,255 @@
+# Historical development and verification records
+
+> **Archive, not current instructions or current behavior.** These records describe the configurations and implementation at the named historical checkpoints. Later decisions supersede earlier behavior (notably eager leases and coordinated loading rollback). See [current testing instructions](testing.md), [current status](status.md), and [development direction](roadmap.md).
+
+## Initial green checkpoints
+
+Representative green checkpoints (see `git log --oneline`):
+
+| Commit | Capability driven by tests |
+|---|---|
+| 0ed6028 | Member reflection, bounds, dual names, automatic class registration |
+| 72e1476 | Three stream formats and historical names |
+| 874414a | Arrays, custom codecs and cooperative references |
+| ad42363 | Native callable registration and invocation |
+| 890c75b | Typed lists and stable indices |
+| 9c2c7ee | Resource DAG, failure rollback and deferred eviction |
+| 7372dd2 | Editor semantics and injected headless backend |
+| 0bd2c1c / f4d5757 | Script conversion and actual JavaScript |
+| bffa8c3 | Nested profiles, adapters and staged reading |
+| a318e2f | Cross-TU static initialization, static archive and negative builds |
+| e4092e2 | Catalog/retention integration |
+| cca820f / c0d069c | Editor commands, class factories, ncurses PTY |
+| 2da90ac / df1d8cf | Const and reference semantics; optional and enum composition |
+| adbbdbf | Registry list views |
+| d5fef5b | Golden encodings, malformed input and randomized scalar tests |
+| 32785e0 | Refactor build/test configuration |
+| c53fe95 | Integrated demo, including testable legacy output |
+
+## Second development pass
+
+New failing tests drove the following green checkpoints after the original `a45003e` baseline. The engine-neutral collection and Duktape array changes were consolidated into one checkpoint because the intermediate variant expansion required an adapter update; that intermediate non-building optional configuration is not retained in the delivered branch. The earlier 22 commits are unchanged.
+
+| Commit | New capability |
+|---|---|
+| 4bc7b1a | Owned graph, dynamic class, cycles and shared references |
+| f9f642b | Recursive collection edits and structured values, including actual JavaScript arrays |
+| 13db009 | Const-reference navigation and reflected metadata projection |
+| dd67512 | Historical class identifiers and post-migration validation |
+| 4e116fc | Generic list mutation, typed reference choices and reflected-state duplication |
+| c3bcae5 | Weak interning, nested native pointers and negative serialization contract |
+| f30ded3 | Resource diagnostic snapshots and exact count comparisons |
+| 832fd48 | Explicit overload aliases and resource metadata projection |
+| f98c993 | Unescaped readable graph bodies and bounded nonseekable graph I/O |
+| b129f01 | Inline validation and rollback after throwing editor assignments |
+
+The new suites `graph`, `composition`, `metadata` and `list_editing` test positive and rejected cases. The native-pointer negative build contract verifies that raw addresses cannot be serialized without a codec. Existing compatibility, types, methods, resource, and Duktape suites also gained checks. Targeted red failures were observed before the corresponding implementation changes. Some optional SDK-dependent changes cannot be verified here, as before. The complete graph example is also an executable acceptance test.
+
+### Second-pass verification
+
+Verified implementation tree at `d0903ef` (the following commit records these results only):
+
+| Configuration | CTest result |
+|---|---|
+| GCC 14.2, Duktape and ncurses enabled using the available Debian runtimes | 26/26 passed |
+| Clang 17 Debug, `-fsanitize=address,undefined -fno-omit-frame-pointer`, same optional adapters | 26/26 passed |
+| Independently cloned candidate bundle, GCC 14.2 Release, IPO/LTO, function/data sections and linker garbage collection, dependency-free default configuration | 23/23 passed |
+
+The Release build emitted unused-variable/parameter warnings in `ResourceManager::rollback_add` where assertions compile out. No Qt/ImGui SDK, macOS or Windows verification is claimed. The candidate bundle passed `git bundle verify` and `git fsck --full`. The final bundle contains the same tested implementation and this documentation-only verification record.
+
+## Third development pass: agreed November 25 specification
+
+The preceding 35-commit repository was preserved. The following green/refactor checkpoints implement the revised design. The listed checkpoints had targeted tests observed red before implementation (or a regression/refactoring test before the correction); full-suite runs occurred at major integration milestones, not at every individual checkpoint. The unknown-class checkpoint was amended after a fixture declaration-order build error, so the known nonbuilding version is not retained in the delivered history.
+
+| Commit | New capability |
+|---|---|
+| `b6fb3df` | Static/dynamic resource catalogs, hash lookup, non-loading typed retention, manual purge and cycles |
+| `754c364` | Managed scalar resource properties and common native/reflected setter |
+| `30644f8` | Reflected shared/weak object pointers and shared graph ownership |
+| `f2f22d0` | Five-tier editor overrides and backend edit entry points |
+| `e569971` | Unknown fields, structured preservation, delegation and generic editing |
+| `4484a26` | Typed unknown-class placeholders and opaque graph round trips |
+| `94c37e8` | Localization keys, language packs and source provenance |
+| `36f6946` | Permanent class catalog implementing common resource-list interface |
+| `29c9fbb` | Compile-time dependency failures, checked counters, randomized cycle/reference model |
+| `f993add` | Split-TU out-of-line placeholder factory enforcement, including LTO |
+| `314c69f` | Collections of nonassignable retaining indices, including array/vector/optional editing |
+| `e95eec5` | Reflected edge discovery and resource diagnostics |
+| `c717266` | Registered read-only master catalog with topological ordering |
+| `f2b47f1` | Integrated catalog example, revised guides and MIT license |
+
+### Third-pass verification
+
+The final implementation and example are at `f2b47f1`. The subsequent commit records these verification results only.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug, available Duktape/ncurses Debian runtimes | 43/43 complete regression tests passed; final catalog demo separately passed 1/1 after its CMake target was added (44 distinct CTest entries) |
+| Clang 17 Debug, AddressSanitizer and UndefinedBehaviorSanitizer, leak detection, dependency-free configuration | 40/40 complete regression tests passed; final catalog demo separately passed 1/1 (41 distinct CTest entries) |
+| Clean clone of candidate bundle, GCC 14.2 Release, IPO/LTO, function/data sections and linker garbage collection | 5/5 targeted tests passed: catalog demo, split-TU placeholder, four-format/static archive contract, missing codec link failure and missing placeholder link failure |
+
+The new tests include exact resource count invariants after 1,000 randomized cycle/catalog operations, reverse traversal across a diamond dependency graph, reflected owned-edge discovery, no-loading array/vector/optional round trips and undo, sentinel arithmetic, illegal compile-time dependencies, shared/weak identity, four unknown-property policies, typed abstract-base placeholders, opaque graph identity, editor override precedence and localization extraction files. The split-TU placeholder contract was also manually compiled with optimized dead-code elimination before the final runs. The candidate bundle was verified and independently cloned, with `git fsck --full` successful. No claim of exhaustive safety or cross-platform verification: Qt/ImGui SDKs, macOS and Windows remain unavailable here. No network, scripting expansion or concurrency implementation is claimed.
+
+## Compiler coverage parity follow-up
+
+The third-pass Clang run omitted three optional integration tests because its CMake configuration differed from GCC's, not because those tests had failed. Compiler comparisons must use identical adapter and example settings and compare the actual registered test names, not just the pass percentage. For the Debian Linux runtime-only environment, configure both fresh trees with:
+
+```sh
+cmake -S . -B build-gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Debug \
+  -DBUILD_TESTING=ON -DLORRS_BUILD_EXAMPLES=ON \
+  -DLORRS_WITH_DUKTAPE=ON -DLORRS_DUKTAPE_DEBIAN_ABI=ON \
+  -DLORRS_WITH_NCURSES=ON -DLORRS_NCURSES_DEBIAN_ABI=ON
+cmake -S . -B build-clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
+  -DBUILD_TESTING=ON -DLORRS_BUILD_EXAMPLES=ON \
+  -DLORRS_WITH_DUKTAPE=ON -DLORRS_DUKTAPE_DEBIAN_ABI=ON \
+  -DLORRS_WITH_NCURSES=ON -DLORRS_NCURSES_DEBIAN_ABI=ON
+cmake --build build-gcc --parallel 2
+cmake --build build-clang --parallel 2
+ctest --test-dir build-gcc --output-on-failure
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 \
+  ctest --test-dir build-clang --output-on-failure
+```
+
+Use the normal SDKs (omit the Debian ABI flags) when available. To check coverage parity independently of CTest's pass/fail results:
+
+```sh
+python3 - build-gcc build-clang <<'PY'
+import json, subprocess, sys
+
+def inventory(build):
+    data = json.loads(subprocess.check_output(
+        ['ctest', '--test-dir', build, '--show-only=json-v1']))
+    for test in data['tests']:
+        if any(p['name'] == 'DISABLED' and p['value']
+               for p in test.get('properties', [])):
+            raise SystemExit(f"Disabled test in {build}: {test['name']}")
+    return {test['name'] for test in data['tests']}
+
+a, b = map(inventory, sys.argv[1:])
+required = {'lorrs_duktape_tests', 'lorrs_demo_javascript', 'lorrs_ncurses_pty'}
+if a != b or not required <= a:
+    raise SystemExit(f"Coverage mismatch: {a ^ b}; missing adapters: {required - a}")
+print(f"Identical test inventories: {len(a)} entries")
+PY
+```
+
+The ncurses integration test requires Python on Unix when both `BUILD_TESTING` and `LORRS_WITH_NCURSES` are enabled. Missing Python now fails configuration rather than silently dropping that test. A deliberate configuration with `-DCMAKE_DISABLE_FIND_PACKAGE_Python3=TRUE` and the ncurses backend enabled reproduced the old silent omission (41 tests instead of 42 in the ncurses-only configuration), then failed as intended after the fix. This does not change the ability to build the adapter without tests.
+
+### Verified results
+
+Both fresh Debug build trees used the installed Duktape 2.7 and ncursesw 6 Debian runtimes, with examples enabled. The actual CTest inventories matched exactly: 44 named tests, including all three optional runtime integration entries, with no disabled tests. The complete CTest runs produced:
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug | 44/44 passed |
+| Clang 17 Debug, ASan/UBSan, leak detection, halt on undefined behavior | 44/44 passed |
+
+The Duktape test, JavaScript demo and ncurses PTY test all passed in both builds without changing or weakening their assertions. Clang's three adapter entries also passed again after reconfiguration with the stricter Python dependency. Configuring an ncurses build with `BUILD_TESTING=OFF` and Python discovery disabled still succeeds, as expected. No implementation or existing test source was changed in this follow-up.
+
+Qt and Dear ImGui remain explicitly unverified: enabling each adapter separately fails configuration because Qt Widgets development configuration files and `imgui.h`, respectively, are absent. An attempt to refresh the Debian package index could not resolve the package server. These are SDK availability blockers, not passing or skipped adapter tests. Neither Apple Clang/macOS nor MSVC/Windows was available for native testing. The preceding optimized-linkage results are unchanged; the parity results above refer to Debug builds.
+
+### Latest development pass
+
+The subsequent resource/serialization hardening pass adds staged cyclic loading, a 3,000-operation model-based candidate-queue test, serialization limit regressions, structural unknown-base inference, an independent installed-package consumer and a negative-build diagnostic classifier. The complete Debug builds used the same adapter flags and inventory comparison above:
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug | 50/50 passed (23.74 s CTest elapsed) |
+| Clang 17 Debug, `-fsanitize=address,undefined -fno-omit-frame-pointer -g1`, `ASAN_OPTIONS=detect_leaks=1`, `UBSAN_OPTIONS=halt_on_error=1` | 50/50 passed (26.81 s CTest elapsed) |
+
+Both inventories contained the same 50 names, including Duktape, the JavaScript demo, ncurses PTY, installed consumer and all compile/link rejection contracts. No test was disabled. The installation test uses a disposable prefix and builds a separate CMake project with the corresponding compiler and flags. Negative build contracts reject compiler crashes, abnormal exits and resource exhaustion even if the expected diagnostic appears elsewhere in the output; the diagnostic classifier has its own regression test. An intermediate Clang build experienced a frontend crash while development edits were ongoing; subsequent complete frozen-source builds and both full final suites succeeded. No compiler failure was accepted as a negative-test success.
+
+New implementation slices were driven by targeted failing tests followed by passing tests; the diagnostic-classifier regression additionally used a deliberate removal of the crash guard to demonstrate failure. Documentation, benchmark and behavior-preserving refactoring commits do not require artificial failing tests. See the Git history for checkpoints. See [performance.md](performance.md) for the standalone sparse-purge benchmark and its workload caveats. The Qt and ImGui SDK, macOS, Windows and historical file-fixture limitations remain unchanged. These final results are Debug configurations, not new full optimized Release verification.
+
+### Sparse cycles, editor navigation and bounded serialization pass
+
+The sparse resident-cycle collector, contained-object navigation, symmetric serialization limits and unknown-class authorization, and nested collection mutation were implemented through targeted red–green cycles. The new deterministic graph mutation test (1,500 inputs), dynamic catalog reachability oracle (2,500 operations), and real ncurses nested-collection PTY scenario are characterization tests; they passed against the implemented behavior without manufacturing failing states. The original scalar PTY scenario is retained.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug | 56/56 passed (27.75 s CTest elapsed) |
+| Clang 17 Debug, ASan/UBSan, leak detection, halt on undefined behavior | 56/56 passed (33.08 s CTest elapsed) |
+
+Both complete runs used Duktape and ncurses enabled, examples and installed consumer enabled, and the same 56 CTest names, checked through `ctest --show-only=json-v1`; no entries were disabled. These are full regression runs in the development build trees, not a new Release or native macOS/Windows verification. Qt and Dear ImGui development SDKs remain unavailable, including after attempts to download the official ImGui release. See [performance.md](performance.md) for the actual cycle purge comparison, including the dense-case tradeoff.
+
+### Cross-catalog loading, compound editing and static enum declarations
+
+The cross-catalog transaction, compound editor history, history retention release, setter reentrancy guard and compile-time enum declaration slices were exercised through targeted red–green tests. The dependent-first rollback destruction assertion is additional characterization coverage. Both final complete builds succeeded on the frozen implementation at `d318a98`:
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug | 64/64 passed (35.46 s CTest elapsed) |
+| Clang 17 Debug, ASan/UBSan, leak detection, halt on undefined behavior | 64/64 passed (40.12 s CTest elapsed) |
+
+The inventories match exactly, with Duktape, ncurses, examples, installed consumer and intentional compile/link rejection contracts included; no tests are disabled. These are Linux Debug development-tree results, not a new full Release or native macOS/Windows run. Qt and Dear ImGui development headers remain unavailable. Cross-catalog rollback is limited to newly staged resources, and compound editor rollback to recorded reflected edits; arbitrary application callback side effects are not transactional. The historical file-fixture limitation remains.
+
+### Resource-name identity, independent prerequisite caching and 32-bit object tokens
+
+The revised cross-catalog failure test was observed failing against the old all-or-nothing load coordinator and passed after removing it. Same-catalog staged cyclic cleanup remains covered by the existing tests. The address-mode test initially failed compilation for the absent API, then passed after implementation. The resource identity test is characterization coverage for the existing name-based codecs: discovery order changes across catalog lifetimes, creating a different name does not change existing references, missing names fail, and no payload is loaded by serialization. The address-mode tests cover synthetic collisions, zero and wraparound, shared/raw/weak references, unknown class placeholders and opaque references to otherwise unreachable nodes, extending an original graph without changing existing tokens, duplicate/zero/missing identities, invalid counts, and the exact four-byte packed binary reference. A separately compiled cyclic graph fixture produced identical default-mode bytes in all three formats at the previous checkpoint (`81ffb14`) and the current implementation.
+
+Both complete builds at `a6af629` used Duktape and ncurses enabled, including the available Debian ABI fallbacks, examples, and the installed consumer. The test inventories were compared using CTest's JSON output: all 66 names match, and no test is disabled.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug (`-O0 -g1`) | 66/66 passed (44.73 s CTest elapsed) |
+| Clang 17 Debug (`-O0`, ASan/UBSan, `-g1`, leak detection and halt on UB) | 66/66 passed (52.07 s CTest elapsed) |
+
+These are fresh Linux Debug builds; a native 32-bit compilation probe (`g++ -m32`) failed because the environment lacks the 32-bit C++ standard library headers. Synthetic address folding is verified, but native 32-bit execution, macOS, Windows, and the unavailable Qt/ImGui SDKs remain unverified. The address mode is not a claim of historical Velocity file compatibility. Deleted-name reuse behavior is unchanged pending a final policy decision. The same-catalog staged loader still conservatively discards pending groups on failure, even if the particular group is not cyclic; completed prerequisite catalogs are never automatically rolled back.
+
+## Independent resource loading correction
+
+The staged-loading test was superseded, not disabled: its former API intentionally exposed unfinished shells and grouped even successful same-catalog prerequisite loads into a transaction. The replacement `lorrs_catalog_loading_tests` was observed failing against `02a5b2b` (a successfully loaded prerequisite was discarded after the dependent failed), then passing after the one-phase loader correction. It also checks lazy circular retention, actual recursive dereference rejection, local RAII reference cleanup, retry, null loader results, handled failures, no publication of unfinished payloads, mutation/purge restrictions and independently cached prerequisites. Cross-catalog and sparse-cycle regressions were adapted to the one-phase contract; no unrelated tests were disabled. Both compiler builds were reconfigured and rebuilt incrementally from the previous verified build trees with the same adapter flags and test inventory.
+
+| Configuration | Result |
+|---|---:|
+| GCC 14.2 Linux Debug | 66/66 |
+| Clang 17 Linux Debug (`-fsanitize=address,undefined -fno-omit-frame-pointer`) | 66/66 |
+
+Both registered inventories contain 66 identical names, no disabled tests, Duktape, both ncurses PTY scenarios, the installed consumer and all deliberate compile/link rejection checks. No sanitizer errors were found in the Clang CTest log. This supersedes the earlier staged loading and rollback descriptions in the historical verification entries. True circular initialization is not supported; retain indices and defer dereferencing until initialization completes. Qt/ImGui SDK, native 32-bit, macOS, Windows, and historical Velocity-format verification remain outstanding. No new full optimized build was performed in this correction.
+
+## Dependency publication, graph preflight, generic editing and filesystem discovery
+
+The dependency-publication test first exposed a GCC thread-local template guard redefinition; after moving the active setter stack into a function-local thread-local, the runtime test reproduced the forbidden-reference publication bug and passed after validation was added. The graph constructor counter reproduced premature construction; the generic editor test reproduced the unsupported membership command; and the filesystem test initially failed to compile because its discovery API did not exist. All four slices passed after implementation. The localized-file extraction test is additional characterization coverage. Temporary filesystem test directories are isolated between concurrent runs.
+
+The final source at `95246a3` was rebuilt and the complete inventories compared using CTest JSON output. Both include the available Duktape and ncurses adapters (Debian ABI fallbacks), both PTY tests, examples, the installed consumer, the filesystem catalog suite and intentional compile/link rejection checks. No entries are disabled.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Linux Debug (`-O0 -g1`) | 67/67 passed (43.89 s CTest elapsed) |
+| Clang 17 Linux Debug (`-O0`, ASan/UBSan, leak detection, halt on UB) | 67/67 passed (53.44 s CTest elapsed) |
+
+No sanitizer diagnostics were reported. These are incremental development-tree rebuilds, not a new full Release verification. Qt/ImGui development headers and historical Velocity fixtures are still unavailable; native 32-bit, macOS and Windows execution remain unverified. Reflected publication validation cannot police arbitrary native writes; the explicit resident audit covers reflected edges only. See [status.md](status.md) for the remaining requirements, optional improvements and deferred decisions.
+
+## Named-field layout, nested opaque graph export, configured readable editing
+
+The expanded unknown-field layout test, inline opaque-reference graph test, and alternate-readable-format editor test were each observed failing against the previous implementation and then passing with the fixes. The custom point/inline-object editor and shared collection ownership tests are additional characterization coverage. The complete builds used the available Duktape and ncurses adapters (Debian ABI fallbacks), both PTY integration tests, examples, the installed consumer, and deliberate compile/link rejection tests. The two new editor configuration tests include an application with two alternative readable codecs and no Text, and a binary-only application. No tests were disabled. The final matching CTest inventories were verified after rebuilding the expanded characterization tests at `de156b7`.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Linux Debug (`-O0 -g1`) | 69/69 passed (30.20 s CTest elapsed) |
+| Clang 17 Linux Debug (`-O0 -g1`, ASan/UBSan, leak detection, halt on UB) | 69/69 passed (35.24 s CTest elapsed) |
+
+No sanitizer diagnostics were reported. These are Linux Debug development-tree builds, not a new full optimized or native-platform verification. Qt and ImGui SDKs, native 32-bit, macOS, Windows, and historical Velocity fixtures remain unavailable for verification. Named layout preservation is not a claim of byte-exact whole-document formatting or cross-format opaque conversion.
+
+## Contract-expansion checkpoint (`a1c9f10`)
+
+### Contract-expansion verification
+
+Both existing Linux Debug configurations were incrementally built against the
+unchanged library source; all four new executables were compiled and linked by
+each compiler. Full CTest runs, not merely the new contract subset, passed:
+
+| Configuration | New contract tests | Complete inventory |
+|---|---:|---:|
+| GCC 14.2 | 193/193 | 262/262 |
+| Clang 17, ASan/UBSan, leak detection | 193/193 | 262/262 |
+
+Both configurations include Duktape and both ncurses PTY integration tests.
+The inventories were compared by exact name: all 69 previous entries remain,
+193 were added, and neither configuration has disabled entries. No library
+source changes were necessary. The new tests passed on their first complete
+run; no artificial red states or new feature implementation are claimed.
+Qt/ImGui SDK, native Apple Clang/MSVC and native 32-bit verification remain
+outstanding. No new full Release run or measured code-coverage percentage is
+claimed.

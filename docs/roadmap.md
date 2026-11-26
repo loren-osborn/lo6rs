@@ -1,0 +1,59 @@
+# Development direction and requirements traceability
+
+This is a planning document, not an API guide. The [agreed design specification](design-decisions-2026-11-25.md) governs requirements; [current status](status.md) records available capabilities and verification. Do not interpret an item below as a commitment to an implementation algorithm or timeline. Evidence references identify representative source and test files, not proof of exhaustive coverage.
+
+## 1. Agreed scope and evidence
+
+| Requirement (design section) | Current evidence | Remaining obligation or limitation |
+|---|---|---|
+| §1: ordinary collections distinct from named catalogs; shared/weak ownership | `lists.hpp`, `reflection.hpp`, `catalogs.hpp`; `tests/smart_objects.cpp`, `resource_collections.cpp`, `static_enum.cpp` | Noncopyable values/snapshots need a defined contract; general shared-pointer cycles are not collected by LORRS. |
+| §2: static/dynamic catalogs, immutable names, stable in-run indices, ordered iteration, class catalog | `catalogs.hpp`, `lists.hpp`, `filesystem_catalog.hpp`; `tests/catalogs.cpp`, `class_catalog.cpp`, `resource_identity.cpp`, `filesystem_catalog.cpp` | Deleted-name reuse policy undecided; application-supplied archive/virtual discovery is supported through explicit registration, not a built-in archive reader. |
+| §3: counts separate from residency; explicit purge, checked deletion/null | `catalogs.hpp`; `tests/catalog_loading.cpp`, `catalog_candidates.cpp`, `contracts/catalog.cpp` | Preserve independent loading and cleanup of failed payloads; do not reintroduce coordinated rollback. |
+| §4: typed integer references, callback and common setter | `catalogs.hpp`; `tests/resource_properties.cpp`, `resource_collections.cpp`, `contracts/catalog.cpp` | Native edits outside managed/reflected paths are not automatically observed; owner-aware declarations and explicit audits are available. |
+| §5: dependency DAG and explicit intra-list cycle collection | `catalogs.hpp`; `tests/catalog_graph.cpp`, `reflected_catalog.cpp`, `sparse_cycles.cpp`, `catalog_mutations.cpp`, `build_contracts/` | Preserve exact edge visitor contract; benchmark changes if optimizing. No requirement for a particular collector or acyclic-only mode. |
+| §6: startup backend injection and five-tier override resolution | `editor.hpp`, `src/{ncurses,qt,imgui}.cpp`; `tests/editor_overrides.cpp`, `editor_transactions.cpp`, `editor_navigation.cpp`, `editor_collections.cpp`, `build_contracts/editor_formats.cpp` | Verify actual Qt/ImGui SDKs and extend controls where representative application needs justify it. Full graph deletion/native side-effect transactions are not established. |
+| §7: paired format codecs, per-class profiles, graph identity, unknown data and typed placeholders | `formats.hpp`, `serialization.hpp`, `graph.hpp`; `tests/compatibility.cpp`, `unknown.cpp`, `unknown_classes.cpp`, `unknown_inference.cpp`, `address_identity.cpp`, `graph_mutations.cpp`, `build_contracts/` | Historical format fixtures; document and test limits of opaque data conversion, layout fidelity, custom-codec type inference and native snapshot capabilities. |
+| §8: extensible wire codecs | `formats.hpp`; `tests/formats.cpp`, `build_contracts/` | Codec mechanism present; actual network protocol and synchronization deferred. |
+| §9: optional scripting; future script classes | `scripting.hpp`, `duktape.hpp`, `src/duktape.cpp`; `tests/scripting.cpp`, `duktape.cpp`, `contracts/presentation.cpp` | Native object bridge is experimental; script class registration, virtual dispatch and generic-property scripting not complete. Expansion deferred. |
+| §10: localization key, startup pack, separate origins and invariant saves | `localization.hpp`, `filesystem_catalog.hpp`; `tests/localization.cpp`, `filesystem_catalog.cpp`, `contracts/presentation.cpp` | Application selects language and resources for extraction; no automatic archive traversal or concurrent pack updates. |
+| §11–12: C++20, toolkit-neutral core, MIT, TDD and acceptance tests | `CMakeLists.txt`, `LICENSE`, `tests/`, [testing guide](testing.md) | Additional platform, Release and actual SDK verification; no real-time/thread-safe guarantee. |
+
+## 2. Priorities for continued development
+
+Work within the agreed contract before extending it. These are suggested priorities rather than a newly accepted feature list:
+
+1. **Representative real application.** Exercise resource discovery, nested custom value types, ordinary shared objects, unknown fields/classes, specialized editing and persistence together. Existing `examples/catalog.cpp` and `examples/graph.cpp` are small executable acceptance examples, not a complete game/editor. A real application should identify missing capabilities through concrete failing behavioral tests.
+2. **Historical file compatibility.** Obtain representative, lawfully accessible files and relevant format documentation or independently inspect permitted parser implementations. Establish fixtures for names, version profiles, identity tokens, unknown properties and round trips before declaring any format compatible. The current Text/Binary/Wire codecs are only illustrative. Do not replace them with guessed historical grammar.
+3. **Verification on actual target toolchains.** Test matching full configurations in Release and Debug; exercise Qt and ImGui with real SDKs, then Apple Clang/macOS, MSVC/Windows and native 32-bit builds. Investigate failures, not just test counts. Document the platform-specific adapters and commands after verification.
+4. **Correctness-driven extension.** Test native value composition, ownership and editor lifetime edge cases as use cases arise. Improve opaque preservation only to the fidelity a format and its schema can support. Keep custom format selection, native member access, and the independent resource-retention model intact.
+
+## 3. External blockers and completion criteria
+
+| Blocker | What is needed to remove it | Evidence of completion |
+|---|---|---|
+| Historical Velocity compatibility | Representative historical files, verified format knowledge and permission where necessary | Golden reads and meaningful re-exports against real fixtures; clearly state which versions/types are supported. |
+| Qt / ImGui | Installed development SDKs and a usable host/event-loop environment | Compile/link adapter with actual SDK; pass integration tests and test relevant editing interactions. |
+| Native macOS, Windows and 32-bit | Access to corresponding toolchains and execution environments | Build and run actual platform inventories; report missing tests and ABI issues rather than extrapolating from Linux. |
+
+A current full optimized Linux run and measured code coverage are **verification work**, not blocked architectural features. Neither has been completed at the latest recorded checkpoint. Sanitizer and mutation tests do not establish security of arbitrary untrusted files or scripts.
+
+## 4. Unresolved semantics — ask only when they matter
+
+| Question | Current behavior / boundary |
+|---|---|
+| May a deleted resource name be reused? | Currently yes, with a new index; an old saved name can resolve to the new resource. Never recycle the old slot within an execution. This policy remains undecided. |
+| Unicode normalization / case folding | Default resource order is bytewise lexical by human name; lookup uses exact keys in the chosen naming domain. No locale/normalization policy has been established. |
+| Noncopyable reflected values | Generic edits and rollback use copyable snapshots. A future strategy must define ownership, mutation and recovery rather than assume arbitrary values can be copied. |
+| General object deletion in editors | Ordinary list removal releases that list's ownership. Broader deletion across reference graphs or rewriting other owners is not specified. |
+| Opaque data across codecs and schema versions | Currently requires the originating compatible format/schema. Structural generic values do not by themselves identify native type semantics or hidden references. Cross-format conversion is undecided. |
+| Final copyright notice and dependency licenses | MIT is present with provisional attribution `LORRS contributors`; final attribution and third-party compatibility audit remain publication tasks. |
+
+## 5. Deferred, optional and rejected directions
+
+- **Deferred by agreement:** runtime script-defined classes, native-to-script virtual dispatch and script-engine selection; networking synchronization, replication and mapping negotiation; live metadata self-reflection; concurrent resource access and real-time audio handoff. Keep the existing architecture extensible but do not claim these are available.
+- **Optional implementation techniques:** file-local string tables for resource names, optimized cycle candidate tracking or adaptive sparse/dense collectors, further filesystem/archive helpers, richer specialized UI controls. They are not independent acceptance requirements unless a use case establishes one.
+- **Rejected as current requirements:** persistent resource index manifests, in-place resource renaming, automatic loading on retaining an index, automatic eviction on release, partially initialized resource shells, coordinated rollback of successful prerequisite loads, and a canonical production network protocol at this stage. Actual recursive dereference during initialization is rejected; circular retaining references remain supported.
+
+## 6. Keeping this document current
+
+For each behavior change, update the relevant usage guide, status and this map as necessary, and add regression tests that protect the agreed contract rather than internal structures. Record new architectural decisions in the design specification with their scope and preserve prior commits. An experimental implementation belongs in current status only with its limitations and verification level. See [testing.md](testing.md) for the test policy and [verification-history.md](verification-history.md) for earlier evidence.

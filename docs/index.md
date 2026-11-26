@@ -1,0 +1,51 @@
+# LORRS documentation
+
+LORRS is an independent C++20 library for native-object reflection, composable semantic types, serialization, list-oriented resource management, editing and optional scripting. The repository is a development baseline, not a completed game engine or verified implementation of historical Velocity file formats.
+
+## Using the library today
+
+| Guide | What you will learn |
+|---|---|
+| [Quick start](quickstart.md) | Two complete programs: native reflection/editing and lazy resource retention |
+| [Build and consumption](build.md) | Requirements, CMake options, installed package, compiler configurations |
+| [Architecture and reflection](architecture.md) | Native metadata, declaration macros, types, lists, registration, ownership |
+| [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
+| [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
+| [Graph editing](editor-scripting.md) | Backend-independent session, overrides, navigation, grouped edits, generic data |
+| [Localization](localization.md) | Source/context keys, language selection, extraction and provenance |
+| [Optional JavaScript](scripting.md) | Current experimental bridge, limitations and safe use |
+| [Legacy eager leases](resources.md) | Maintenance of old `ResourceManager` callers only; not the current catalog architecture |
+
+## Developing LORRS
+
+| Document | Authority and purpose |
+|---|---|
+| [Current status](status.md) | What exists, how it was verified, limitations and experimental surfaces |
+| [Agreed design decisions](design-decisions-2026-11-25.md) | Normative requirements, including future functionality; not a usage guide |
+| [Roadmap](roadmap.md) | Requirements-to-code/test traceability, remaining obligations, blockers, open questions and deferred work |
+| [Testing and contributing](testing.md) | TDD process, durable behavioral tests, build contracts and inventory parity |
+| [Performance notes](performance.md) | Collector implementation notes, benchmark commands and workload limitations |
+| [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |
+
+When a requirement conflicts with an existing implementation, the design document governs future changes; the current usage guides must still describe actual behavior. Update the status and roadmap with implementation changes. Do not turn a proposed feature into a usage example until it exists and has appropriate verification.
+
+## Public header map
+
+Use `<lorrs/lorrs.hpp>` for the common core or the narrow header for the capability you need. The umbrella includes the legacy resource API for compatibility; this does not make it the recommended API.
+
+| Header in `include/lorrs/` | Entry points / responsibility |
+|---|---|
+| `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |
+| `formats.hpp`, `serialization.hpp` | Format tags, `Codec`, `Context`, stream I/O, reflected value and object codecs |
+| `graph.hpp` | `ObjectGraph`, `write_graph`, `read_graph` |
+| `lists.hpp`, `static_enum.hpp` | `CList`, `ListIndex`, registry views, `CResourceList`, compile-time enum labels |
+| `catalogs.hpp` | `StaticResourceList`, `DynamicResourceList`, `ResourceIndex`, `MasterResourceList`, managed resource setters |
+| `filesystem_catalog.hpp` | Opt-in directory discovery helper |
+| `localization.hpp` | `LocalizedString`, `LanguagePack`, extraction catalog, `ResourceOrigin` |
+| `editor.hpp` | `editor::Session`, `EditorRegistry`, `Backend`, stream commands |
+| `metadata.hpp` | Opt-in read-only reflected metadata snapshot |
+| `scripting.hpp`, `duktape.hpp` | Engine-independent bridge and optional Duktape adapter |
+| `backends/` | Optional UI adapter declarations |
+| `resources.hpp` | Legacy eager-lease API |
+
+The public headers and compiled examples are the signature-level reference while the API is evolving. The guides explain the lifecycle, required preconditions, error behavior and intended uses. No stable binary ABI or exhaustive generated reference is claimed.

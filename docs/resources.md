@@ -1,4 +1,4 @@
-# Resource residency and retention
+# Legacy eager-lease resource API
 
 > **Legacy API:** This guide documents the original `ResourceManager` / `ResourceCatalog` eager-lease API. New development should use [resource catalogs and retaining indices](catalogs.md), which implement the agreed retention/residency separation. The legacy API remains for source compatibility with earlier examples and tests.
 

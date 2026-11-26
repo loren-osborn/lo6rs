@@ -1,6 +1,6 @@
 # Architecture
 
-> **Design update:** The [agreed design direction](design-decisions-2026-11-25.md) remains authoritative. For the current resource catalog API see [catalogs.md](catalogs.md); ordinary object collections may own `shared_ptr` values and hold `weak_ptr` references.
+> **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
 ## Native code and metadata
 
@@ -16,7 +16,7 @@ For a class contained in a static archive, use `LORRS_LINK_CLASS(QualifiedName)`
 
 ## Type composition
 
-Implemented factories in `reflection.hpp` / `serialization.hpp` / `lists.hpp` include `integer_type<T>`, `float_type<T>`, `boolean_type`, `string_type`, `value_type<T>`, `object_type<T>`, `object_pointer_type<T>`, `array_type<T,N>`, `sequence_type<T>`, `optional_type<T>`, enum and list item types. Check `tests/types.cpp` for exact examples, including const pointees. Composition retains the child descriptor rather than reconstructing semantics from its native type. A bounded integer in an array is still bounded; an array of typed list indices retains the target list.
+Implemented factories in `reflection.hpp` / `serialization.hpp` / `lists.hpp` include `integer_type<T>`, `float_type<T>`, `boolean_type`, `string_type`, `value_type<T>`, `object_type<T>`, `object_pointer_type<T>`, `array_type<T,N>`, `sequence_type<T>`, `optional_type<T>`, enum and list item types, `shared_object_type<T>()`, `weak_object_type<T>()` and `resource_index_type<Ref>()`. Check `tests/types.cpp` for exact examples, including const pointees. Composition retains the child descriptor rather than reconstructing semantics from its native type. A bounded integer in an array is still bounded; an array of typed list indices retains the target list.
 
 Inline reflected objects use the exact native class representation. Indirect object access accepts compatible derived classes via C++ RTTI and checked conversions. The pointer's native storage and the pointed-to object are not conflated. Mutable reference method parameters require an addressable native value; const references and return references have separate passing metadata. This implementation does not model every possible C++ pointer/reference/cv/array expression or every form of inheritance. For non-object native pointers, `native_pointer_type<T>(pointee_descriptor, nullable)` composes the pointee type, including nested pointers and const pointees. These descriptors do not invent persistent identity or automatically expose raw pointers to JavaScript; a serializable property requires an explicit paired codec. A complete general C++ type algebra is deliberately not claimed.
 
@@ -28,7 +28,7 @@ Type checking at registration is compile time; validation of dynamic values, obj
 
 `class_list()` and `list_list()` expose read-only list views over the registries. `class_registry()` and `list_registry()` provide direct enumeration. Ordinary lists also expose type-erased copy, insert, assign and erase operations, with an `editable()` capability. Registry and resource-catalog lists are read-only through that generic interface. `metadata::Snapshot` (opt-in header `lorrs/metadata.hpp`) builds ordinary reflected read-only inspection nodes from class, property, type, method, profile, format and list metadata, with optional resource-manager diagnostics. It is a point-in-time projection, not the mutable live metadata itself. List registration must not expose a destroyed list; keep a list alive for the lifetime of its references.
 
-`ResourceCatalog<T,Tag>` layers resource handles over a named list. Identity lookup does not load payloads; users explicitly acquire a residency lease. See [resources](resources.md).
+For current demand-loaded resources use `StaticResourceList` or `DynamicResourceList` with `ResourceIndex` (see [catalogs.md](catalogs.md)). Do not use `CList` as an ordinary owning collection by default: ordinary `std::vector` membership is positional, not a permanent named identity. The old `ResourceCatalog<T,Tag>` / `ResourceManager` eager-lease API is legacy only; see [resources.md](resources.md) for maintenance of old callers.
 
 ## Design boundaries
 

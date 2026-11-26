@@ -1,0 +1,113 @@
+# Quick start: two complete core programs
+
+These examples use only the dependency-free core. Both are standalone C++20 programs; no GUI or scripting adapter is required. See [build.md](build.md) for CMake integration and installed headers. All APIs are provisional.
+
+## 1. Reflect, serialize and edit an ordinary C++ object
+
+Save as `actor.cpp`:
+
+```cpp
+#include <lorrs/lorrs.hpp>
+#include <iostream>
+#include <sstream>
+
+struct Actor : lorrs::CObject {
+    int health = 75;
+    int damage(int amount) { return health -= amount; }
+    LORRS_DECLARE_CLASS(Actor, lorrs::CObject);
+};
+LORRS_BEGIN_CLASS(Actor, "Actor")
+    LORRS_PROPERTY(health, "Current Health", lorrs::integer_type<int>(0, 100));
+    LORRS_METHOD(damage, "Take Damage", lorrs::integer_type<int>(),
+                 lorrs::integer_type<int>(0, 100));
+LORRS_END_CLASS()
+
+int main() {
+    using namespace lorrs::serialization;
+    Actor original;
+    std::stringstream bytes;
+    write_object(bytes, original, format<Text>());
+    Actor restored;
+    restored.health = 0;
+    read_object(bytes, restored, format<Text>());
+    if (restored.health != 75) return 1;
+
+    lorrs::editor::Session session;
+    session.select(restored);
+    session.edit("health", 90);
+    if (restored.health != 90) return 2;
+    try {
+        session.edit("health", 101);
+        return 3; // validation should reject this
+    } catch (const std::exception&) {
+        if (restored.health != 90) return 4;
+    }
+    if (!session.undo() || restored.health != 75) return 5;
+    std::cout << bytes.str();
+}
+```
+
+From the repository root (replace `c++` with your C++20 compiler):
+
+```sh
+c++ -std=c++20 -Iinclude actor.cpp -o actor
+./actor
+```
+
+The output contains the canonical human-readable field name `Current Health` with value `75`. The program exits successfully only if reading, editing, validation failure and undo all behave as intended. `health` is an ordinary `int`; bounds are enforced at reflected boundaries, not on arbitrary native assignments. `health` is the stable programmatic property identifier used by the editor API; `Current Health` is the canonical human name used by the readable format. Neither is translated. The default built-in readable encoding is not JSON and is not a historical Velocity format.
+
+To serialize a graph rather than a single already-constructed object, use `write_graph`/`read_graph` and keep the returned `ObjectGraph` alive for borrowed references. Polymorphic pointer target types may need a typed unknown-class factory, even if you only use strict deserialization. See [serialization.md](serialization.md) before adding raw, shared or weak pointer fields.
+
+## 2. Discover, retain, load and purge a resource
+
+Save as `asset.cpp`:
+
+```cpp
+#include <lorrs/lorrs.hpp>
+#include <iostream>
+
+using namespace lorrs;
+using namespace lorrs::resources;
+struct ImageTag { using dependencies = Dependencies<>; };
+using Images = StaticResourceList<std::string, ImageTag>;
+Images& images() {
+    static Images catalog({"images", "Images"});
+    return catalog;
+}
+using ImageRef = ResourceIndex<images>;
+
+int main() {
+    auto& catalog = images();
+    static int loads = 0;
+    auto id = catalog.append({"none", "!None"}, [] {
+        ++loads;
+        return std::make_unique<std::string>("pixels");
+    });
+    catalog.seal();
+    {
+        ImageRef ref(id);
+        if (catalog.count(id) != 1 || catalog.resident(id) || loads != 0) return 1;
+        if (*ref != "pixels" || loads != 1) return 2;
+        if (catalog.purge() != 0) return 3;
+    }
+    if (catalog.count(id) != 0 || !catalog.resident(id)) return 4;
+    if (catalog.purge() != 1 || catalog.resident(id)) return 5;
+    std::cout << "Resource retained, loaded and explicitly purged\n";
+}
+```
+
+```sh
+c++ -std=c++20 -Iinclude asset.cpp -o asset
+./asset
+```
+
+Discovery and retaining an index do not load payloads. Dereferencing the index loads the payload. Releasing the last index does not unload it. Purging unloads the zero-count payload but keeps the name and index valid. This is the current resource contract, not the legacy eager-lease API. The demonstration uses a static-lifetime load counter. In production any captured loader state must outlive the catalog's loader use.
+
+For reflected resource members use `LORRS_RESOURCE_PROPERTY` and `LORRS_SET_RESOURCE` to keep native and reflected writes on the same validation/callback path. For dependencies between catalogs use the owner tag and `MasterResourceList`; see [catalogs.md](catalogs.md). Persisted resource references are resolved by name, independently of object graph identity tokens.
+
+## Where to go next
+
+- [`examples/catalog.cpp`](../examples/catalog.cpp): complete integrated example of managed resource references, shared character objects, serialization, localization and dependency-ordered purge.
+- [`examples/graph.cpp`](../examples/graph.cpp): graph reconstruction, identity and metadata navigation.
+- [`examples/demo.cpp`](../examples/demo.cpp): custom value codec, compatibility profiles, optional adapters and historical **legacy eager-lease API** examples. Use the catalog demo for new resource code.
+- [Documentation index](index.md): task-oriented guide and public header map.

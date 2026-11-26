@@ -1,6 +1,8 @@
-# Graph editing and scripting
+# Graph editing
 
-> **Design update (2026-11-25):** See [agreed design direction](design-decisions-2026-11-25.md) for the next implementation requirements. This guide describes the existing baseline; newer requirements there may supersede it.
+> **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
+
+For JavaScript bindings see [scripting.md](scripting.md).
 
 ## Editor session
 
@@ -20,7 +22,7 @@ session.present(ui);
 
 `Backend::present(Session&)` is injected at startup or supplied explicitly. No backend-specific compilation of the core is required. The stream backend and ncurses backend share `CommandModel`, which offers `set NAME VALUE`, `follow NAME [INDEX ...]`, `select ID`, `create CLASS ID`, `duplicate ID`, `call NAME ARGS`, `back`, `undo`, `redo`, `list`, `quit`. Qt Widgets and ImGui adapters also exist as experimental SDK-gated targets, with tests intended to run when those SDKs are installed. Qt owns its event-loop integration; ImGui host code supplies the frame/render loop. Neither has been compiled in the delivery environment. All backends are early inspectors, not a complete graphical graph editing suite. Backend-independent semantics should be extended before toolkit-specific sophistication.
 
-See `tests/editor.cpp` for a headless backend and command tests, `tests/terminal_pty.py` for the actual ncurses terminal test, and `examples/demo.cpp` for startup selection. Type-specific controls, rich custom value editors, full graph deletion and GUI equivalence remain work.
+See `tests/editor.cpp` for a headless backend and command tests, `tests/terminal_pty.py` for both actual ncurses terminal tests, and `examples/demo.cpp` for startup selection. Type-specific controls, rich custom value editors, full graph deletion and GUI equivalence remain work.
 
 ### Nested editing and choices
 
@@ -34,13 +36,28 @@ Include `<lorrs/metadata.hpp>` and construct `metadata::Snapshot snapshot;` (or 
 
 `EditorRegistry` resolves an edit in the exact agreed order: property/UI, property/common, semantic type/UI, semantic type/common, then generic serialized text. Supply the registry and selected backend to `Session` at startup. A callback receives the session, actual property and backend; it may decline if application context (e.g. a world viewport) is unavailable. Use `Session::edit` / `edit_text` to commit through the normal validation, retention and undo machinery. The registry matches semantic type equality, not merely the native C++ representation. Overrides need not be defined inside native types. `tests/editor_overrides.cpp` covers every precedence tier and fallback with a test backend. Generic unknown fields can be inspected and edited via the session; the command interface supports `set-generic`. Backend-specific graphical controls remain optional and SDK-gated.
 
-## JavaScript (experimental, expansion deferred)
+### Registering an application editor
 
-The core `scripting::Session` implements engine-independent type conversion and object identity checks. `DuktapeEngine` optionally embeds Duktape and builds JavaScript wrappers for explicitly bound native objects. It exposes registered fields and methods by **programmatic** name. A list item can be bound as a typed script value; the adapter validates its target list rather than treating it as an arbitrary integer.
+The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `EditorRegistry` and the backend are borrowed by the session and must remain alive while used. `Session::application_context()` provides an application-managed `std::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
 
-Run the demo with `--script` after enabling Duktape. The demo binds `hero`, `guard` and `soldier`, then evaluates `hero.model = soldier; hero.target = guard; hero.damage(12)`. The returned number and native member agree. Tests verify read/write, method calls, derived-object identity, null, rejected arguments and expired objects. Arrays and vectors map to recursive JavaScript arrays, optional values map to a value or null, and enumerations map to their programmatic choice names. Collection assignment is by value, so edit a returned array and assign it back to update native state. Shared native objects appearing in arrays still have stable wrapper identity. Arbitrary custom value structures, inline CObject values and unsupported invocation forms fail instead of silently coercing native types. JavaScript numeric conversion checks safe integer range, bounds, and appropriate value types.
+For a minimal backend-independent override, assuming a reflected `actor` with a `health` property:
 
-The bridge is a trusted-script integration, not a security sandbox. It does not supply memory or instruction quotas, sandbox policies, arbitrary callbacks from C++ to JavaScript, or a complete structured-value marshaler for arbitrary user types. Do not use it for adversarial scripts. Duktape uses nonlocal error handling internally; unusual engine failures such as allocation failure are not exhaustively tested. The optional adapter uses the same runtime descriptors as the editor and serialization, not separately hand-written class-specific bindings. QuickJS-NG was considered but Duktape was selected for the available environment; the engine-neutral core does not depend on it.
+```cpp
+lorrs::editor::EditorRegistry registry;
+registry.property(actor.class_info().property("health"),
+    [](lorrs::editor::Session& edit, lorrs::editor::Backend&,
+       const lorrs::CProperty& property) {
+        edit.edit(property.name().programmatic, 100);
+        return true;
+    });
+lorrs::editor::Session session(&backend, &registry);
+session.select(actor);
+session.edit_interactively("health", backend);
+```
+
+Here `backend` is an existing concrete backend. This example deliberately uses a typed edit so it also works without a readable codec. Real controls may ask for values or use application context rather than assign a fixed number. Route changes through the session for validation and undo. See `tests/editor_overrides.cpp` for a complete compiled precedence/fallback example.
+
+## Duplication and ownership
 
 Editor duplication copies both declared reflected values and preserved generic properties, including an unknown class name when applicable; generic data is a separate copy. It still does not recursively clone reference targets, nor rewrite opaque graph identities.
 
@@ -133,7 +150,7 @@ an undo or redo that fails after one change has already been replayed.
 
 ## Explicit generic property membership
 
-In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `Session::add_generic_text(key, value)` and `Session::erase_generic(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object starts in the readable Text format, while preserved objects keep their existing opaque format. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
+In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `Session::add_generic_text(key, value)` and `Session::erase_generic(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object uses the session’s selected readable format if it supports generic values, while preserved objects keep their existing opaque format. With no readable format or generic-value support, this operation is rejected. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
 
 Membership operations retain a copy of the generic-data structure in undo history, so ordering, schema, unknown-class identity and header spellings are restored. They participate in existing grouped transactions alongside ordinary property edits. As with other editor history, application-native changes outside the session are not independent transactional operations. Adding/removing opaque fields is explicit and never guesses, rewrites or follows embedded references. A graph with opaque identity tokens must continue using the original graph context. See `tests/unknown.cpp` and `tests/unknown_classes.cpp`.
 

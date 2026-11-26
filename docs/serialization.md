@@ -1,6 +1,6 @@
 # Serialization and backward compatibility
 
-> **Design update (2026-11-25):** See [agreed design direction](design-decisions-2026-11-25.md) for the next implementation requirements. This guide describes the existing baseline; newer requirements there may supersede it.
+> **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
 ## Usage and format contract
 
