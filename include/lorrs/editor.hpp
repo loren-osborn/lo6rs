@@ -9,7 +9,7 @@ struct Field { Name name; const CType* type; std::any value; };
 class Session {
     ObjectView selected_; std::vector<ObjectView> navigation_;
     std::unordered_map<std::string,ObjectView> objects_;
-    std::vector<std::unique_ptr<CObject>> owned_;
+    std::vector<std::shared_ptr<CObject>> owned_;
     struct Change { ObjectView object; const CProperty* property; std::any before,after; };
     std::vector<Change> undo_,redo_;
     Backend* backend_{};
@@ -39,11 +39,11 @@ public:
     void bind(std::string id,const CObject& o){bind_view(std::move(id),ObjectView(o));}
     std::vector<std::string> object_names() const {std::vector<std::string> result;for(auto& [id,v]:objects_)if(v.alive())result.push_back(id);std::sort(result.begin(),result.end());return result;}
     CObject& create(std::string_view class_name,std::string id){
-        for(auto cls:class_registry())if(cls->name().programmatic==class_name){auto obj=cls->create();owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
+        for(auto cls:class_registry())if(cls->name().programmatic==class_name){std::shared_ptr<CObject> obj=cls->create();owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
         throw std::out_of_range("unknown class");
     }
     // Copies reflected values, not unregistered state or referred-to objects.
-    CObject& duplicate(std::string id){auto& source=inspect();auto obj=source.class_info().create();for(auto p:source.class_info().properties()){auto v=p->type().copy_value(p->address(source));p->assign(*obj,v);}owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
+    CObject& duplicate(std::string id){auto& source=inspect();std::shared_ptr<CObject> obj=source.class_info().create();for(auto p:source.class_info().properties()){auto v=p->type().copy_value(p->address(source));p->assign(*obj,v);}owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
     std::vector<std::pair<std::int32_t,Name>> list_choices(std::string_view n) const {auto& t=property(n).type();if(t.kind()!=TypeKind::list_item)throw std::invalid_argument("not a list reference");auto list=t.target_list();std::vector<std::pair<std::int32_t,Name>> result;for(auto id:list->ids())result.emplace_back(id,list->item_name(id));return result;}
     void choose_list_item(std::string_view n,std::int32_t id){auto& p=property(n);commit(p,p.type().list_value(id));}
     std::vector<std::string> object_choices(std::string_view n) const {auto& t=property(n).type();if(t.kind()!=TypeKind::pointer||!t.class_accessor())throw std::invalid_argument("not an object reference");std::vector<std::string> result;for(auto& [id,v]:objects_)if(v.alive()&&(!v.read_only()||t.pointee_const())&&v.read().class_info().is_a(*t.referenced_class()))result.push_back(id);std::sort(result.begin(),result.end());return result;}

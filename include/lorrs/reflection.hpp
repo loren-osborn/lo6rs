@@ -155,13 +155,13 @@ public:
 template<std::integral T> requires (!std::same_as<T,bool>)
 TypedType<T> integer_type(T min=std::numeric_limits<T>::lowest(), T max=std::numeric_limits<T>::max()) { return make_type<CIntegerType<T>>(min,max); }
 inline TypedType<std::string> string_type() { return make_type<NativeType<std::string>>(); }
-class CObject {
+class CObject : public std::enable_shared_from_this<CObject> {
     friend class ObjectView;
     mutable std::shared_ptr<int> life_;
     std::weak_ptr<int> lifetime() const { if(!life_) life_=std::make_shared<int>(0); return life_; }
 public:
     CObject()=default;
-    CObject(const CObject&) noexcept {}
+    CObject(const CObject&) noexcept : std::enable_shared_from_this<CObject>() {}
     CObject(CObject&&) noexcept {}
     CObject& operator=(const CObject&) noexcept { return *this; }
     CObject& operator=(CObject&&) noexcept { return *this; }
@@ -198,6 +198,17 @@ struct Codec<T*,F> {
         auto p=dynamic_cast<T*>(i->second); if(!p) throw Error("incompatible object reference"); return p;
     }
 };
+template<class T,class F> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
+struct Codec<std::shared_ptr<T>,F> {
+    static void write(std::ostream& s,const std::shared_ptr<T>& p,const Context& c){Codec<T*,F>::write(s,p.get(),c);}
+    static std::shared_ptr<T> read(std::istream& s,const Context& c){auto p=Codec<T*,F>::read(s,c);if(!p)return {};auto owner=p->weak_from_this().lock();if(!owner)throw Error("shared reference target has no shared owner");return std::shared_ptr<T>(std::move(owner),p);}
+};
+template<class T,class F> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
+struct Codec<std::weak_ptr<T>,F> {
+    static void write(std::ostream& s,const std::weak_ptr<T>& p,const Context& c){Codec<std::shared_ptr<T>,F>::write(s,p.lock(),c);}
+    static std::weak_ptr<T> read(std::istream& s,const Context& c){return Codec<std::shared_ptr<T>,F>::read(s,c);}
+};
+
 }
 template<class T> TypedType<T> value_type() { return make_type<NativeType<T>>(); }
 template<std::floating_point T> class CFloatType final : public NativeType<T> {
@@ -236,6 +247,37 @@ public:
 };
 template<class T> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
 TypedType<T*> object_pointer_type(bool nullable=true) { return make_type<CObjectPointerType<T>>(nullable); }
+// Smart object properties preserve the existing shared control block. Never
+// manufacture ownership from a raw address or turn a weak property into a
+// long-lived retaining reference in the editor.
+template<class T,bool Weak> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
+class CSmartObjectType final : public NativeType<std::conditional_t<Weak,std::weak_ptr<T>,std::shared_ptr<T>>> {
+    using Base=std::remove_const_t<T>;
+    using Storage=std::conditional_t<Weak,std::weak_ptr<T>,std::shared_ptr<T>>;
+    bool nullable_;
+    static std::shared_ptr<T> lock(const Storage& p){if constexpr(Weak)return p.lock();else return p;}
+public:
+    explicit CSmartObjectType(bool nullable):nullable_(nullable){}
+    TypeKind kind()const noexcept override{return TypeKind::pointer;}
+    ClassAccessor class_accessor()const noexcept override{return &Base::static_class_info;}
+    bool nullable()const noexcept override{return nullable_;}
+    bool pointee_const()const noexcept override{return std::is_const_v<T>;}
+    bool equals(const CType& other)const noexcept override{auto p=dynamic_cast<const CSmartObjectType*>(&other);return p&&p->nullable_==nullable_;}
+    const void* dereference(const void* p)const override{return object_target(p);}
+    const CObject* object_target(const void* p)const override{return lock(*static_cast<const Storage*>(p)).get();}
+    const CObject* object_from_value(const std::any& v)const override{return lock(std::any_cast<const Storage&>(v)).get();}
+    void validate(const void* p)const override{if(!nullable_&&!lock(*static_cast<const Storage*>(p)))throw std::invalid_argument("null or expired smart object reference");}
+    std::any object_value(const CObject* o,bool read_only=false)const override{
+        if(o&&read_only&&!std::is_const_v<T>)throw std::invalid_argument("read-only object cannot convert to mutable smart pointer");
+        std::shared_ptr<T> value;
+        if(o){auto p=dynamic_cast<const Base*>(o);if(!p)throw std::invalid_argument("incompatible smart object reference");
+            if constexpr(std::is_const_v<T>){auto owner=o->weak_from_this().lock();if(!owner)throw std::invalid_argument("object has no shared owner");value=std::shared_ptr<T>(std::move(owner),p);}
+            else {auto owner=const_cast<CObject*>(o)->weak_from_this().lock();if(!owner)throw std::invalid_argument("object has no shared owner");value=std::shared_ptr<T>(std::move(owner),const_cast<Base*>(p));}}
+        Storage storage=value;validate(&storage);return storage;
+    }
+};
+template<class T> TypedType<std::shared_ptr<T>> shared_object_type(bool nullable=true){return make_type<CSmartObjectType<T,false>>(nullable);}
+template<class T> TypedType<std::weak_ptr<T>> weak_object_type(bool nullable=true){return make_type<CSmartObjectType<T,true>>(nullable);}
 // Native pointers have no persistent identity by default. They are usable in
 // method reflection, but not serializable properties unless a codec exists.
 template<class T> requires ((std::is_object_v<T>||std::is_void_v<T>)&&!std::is_volatile_v<T>)

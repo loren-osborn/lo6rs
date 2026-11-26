@@ -1,0 +1,21 @@
+#include <lorrs/lorrs.hpp>
+#include <iostream>
+using namespace lorrs;using namespace lorrs::serialization;
+#define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
+#define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
+struct Node:CObject{int value=0;std::vector<std::shared_ptr<Node>> children;std::weak_ptr<Node> parent;LORRS_DECLARE_CLASS(Node,CObject);};
+struct Derived:Node{LORRS_DECLARE_CLASS(Derived,Node);};
+LORRS_BEGIN_CLASS(Node,"Node")
+ LORRS_PROPERTY(value,"Value",integer_type<int>());
+ LORRS_PROPERTY(children,"Children",sequence_type<std::shared_ptr<Node>>(shared_object_type<Node>()));
+ LORRS_PROPERTY(parent,"Parent",weak_object_type<Node>());
+LORRS_END_CLASS()
+LORRS_BEGIN_CLASS(Derived,"Derived") LORRS_END_CLASS()
+int main(){try{
+ auto root=std::make_shared<Node>();auto child=std::make_shared<Derived>();child->value=7;root->children={child,child};child->parent=root;
+ for(auto f:formats()){std::stringstream s;write_graph(s,*root,*f);auto graph=read_graph(s,*f);auto r=std::dynamic_pointer_cast<Node>(graph.shared_root());CHECK(r&&r->children.size()==2&&r->children[0]==r->children[1]);CHECK(dynamic_cast<Derived*>(r->children[0].get())&&r->children[0]->value==7&&r->children[0]->parent.lock()==r);std::stringstream ss;write_graph(ss,*r,*f);CHECK(ss.str()==s.str());auto hold=r->children[0];r->children.clear();CHECK(hold->value==7);}
+ std::weak_ptr<Node> observed;{auto owned=std::make_shared<Node>();observed=owned;std::vector<std::shared_ptr<Node>> list{owned};owned.reset();CHECK(!observed.expired());list.clear();CHECK(observed.expired());}
+ auto strong=shared_object_type<Node>();auto weak=weak_object_type<Node>();auto a=strong->object_value(child.get());CHECK(std::any_cast<std::shared_ptr<Node>>(a)==child);auto old=child.use_count();auto w=weak->object_value(child.get());CHECK(child.use_count()==old&&std::any_cast<std::weak_ptr<Node>>(w).lock()==child);Node stack;THROWS(strong->object_value(&stack));THROWS(weak->object_value(&stack));
+ editor::Session session;session.bind("root",*root);session.bind("child",*child);session.select(*child);session.follow("parent");CHECK(&session.inspect()==root.get());session.select(*child);session.choose_object("parent",std::string_view("child"));CHECK(child->parent.lock()==child);CHECK(session.undo()&&child->parent.lock()==root);
+ std::cout<<"smart objects PASS\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -2,9 +2,9 @@
 #include <lorrs/serialization.hpp>
 #include <sstream>
 namespace lorrs::serialization {
-// Owns each reconstructed object exactly once; native pointer fields are borrowed.
+// Owns a shared reference to each reconstructed node. Raw pointer fields remain borrowed.
 class ObjectGraph {
-    std::vector<std::unique_ptr<CObject>> nodes_;
+    std::vector<std::shared_ptr<CObject>> nodes_;
     friend ObjectGraph read_graph(std::istream&,const Format&,const Context&);
 public:
     std::size_t size() const noexcept {return nodes_.size();}
@@ -12,6 +12,10 @@ public:
     const CObject& at(std::size_t i) const {return *nodes_.at(i);}
     CObject& root(){return at(0);}
     const CObject& root() const{return at(0);}
+    std::shared_ptr<CObject> shared_at(std::size_t i){return nodes_.at(i);}
+    std::shared_ptr<const CObject> shared_at(std::size_t i)const{return nodes_.at(i);}
+    std::shared_ptr<CObject> shared_root(){return shared_at(0);}
+    std::shared_ptr<const CObject> shared_root()const{return shared_at(0);}
 };
 namespace detail {
 inline void graph_string(std::ostream& s,const std::string& str,const Format& f,const Context& c){write_dispatch(static_cast<ConfiguredFormats*>(nullptr),f,s,str,c);}
@@ -65,10 +69,18 @@ inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& opt
     f.begin_read(in);f.field_read(in,"Classes");auto n=f.sequence_begin_read(in);if(!n||n>c.max_collection)throw Error("invalid graph node count");
     ObjectGraph result;
     for(std::size_t i=0;i<n;++i){auto name=detail::graph_string(in,f,c);auto cls=detail::graph_class(name,f,c);if(!cls||!cls->constructible()||(c.allow_graph_class&&!c.allow_graph_class(*cls)))throw Error("unknown, nonconstructible or rejected graph class: "+name);
-        auto obj=cls->create();c.bind(detail::graph_id(i),*obj);result.nodes_.push_back(std::move(obj));f.sequence_item_read(in);
+        std::shared_ptr<CObject> obj=cls->create();c.bind(detail::graph_id(i),*obj);result.nodes_.push_back(std::move(obj));f.sequence_item_read(in);
     }
     f.sequence_end_read(in);f.field_end_read(in);f.field_read(in,"Objects");if(f.sequence_begin_read(in)!=n)throw Error("graph body count mismatch");
-    for(std::size_t i=0;i<n;++i){read_object(in,result.at(i),f,c);f.sequence_item_read(in);}
-    f.sequence_end_read(in);f.field_end_read(in);f.end_read(in);if(in.bad()||in.fail())throw Error("graph read failed or byte budget exceeded");return result;
+    // Preserve construction-time state for graph-wide rollback, including
+    // breaking any newly introduced shared ownership cycles on parse failure.
+    struct Snapshot{CObject* object;const CProperty* property;std::any value;};
+    std::vector<Snapshot> initial;
+    for(auto& node:result.nodes_)for(auto p:node->class_info().properties())initial.push_back({node.get(),p,p->type().copy_value(p->address(*node))});
+    try{
+        for(std::size_t i=0;i<n;++i){read_object(in,result.at(i),f,c);f.sequence_item_read(in);}
+        f.sequence_end_read(in);f.field_end_read(in);f.end_read(in);if(in.bad()||in.fail())throw Error("graph read failed or byte budget exceeded");
+    }catch(...){for(auto i=initial.rbegin();i!=initial.rend();++i)i->property->restore(*i->object,i->value);throw;}
+    return result;
 }
 } // namespace lorrs::serialization
