@@ -212,3 +212,14 @@ Both complete builds at `a6af629` used Duktape and ncurses enabled, including th
 | Clang 17 Debug (`-O0`, ASan/UBSan, `-g1`, leak detection and halt on UB) | 66/66 passed (52.07 s CTest elapsed) |
 
 These are fresh Linux Debug builds; a native 32-bit compilation probe (`g++ -m32`) failed because the environment lacks the 32-bit C++ standard library headers. Synthetic address folding is verified, but native 32-bit execution, macOS, Windows, and the unavailable Qt/ImGui SDKs remain unverified. The address mode is not a claim of historical Velocity file compatibility. Deleted-name reuse behavior is unchanged pending a final policy decision. The same-catalog staged loader still conservatively discards pending groups on failure, even if the particular group is not cyclic; completed prerequisite catalogs are never automatically rolled back.
+
+## Independent resource loading correction
+
+The staged-loading test was superseded, not disabled: its former API intentionally exposed unfinished shells and grouped even successful same-catalog prerequisite loads into a transaction. The replacement `lorrs_catalog_loading_tests` was observed failing against `02a5b2b` (a successfully loaded prerequisite was discarded after the dependent failed), then passing after the one-phase loader correction. It also checks lazy circular retention, actual recursive dereference rejection, local RAII reference cleanup, retry, null loader results, handled failures, no publication of unfinished payloads, mutation/purge restrictions and independently cached prerequisites. Cross-catalog and sparse-cycle regressions were adapted to the one-phase contract; no unrelated tests were disabled. Both compiler builds were reconfigured and rebuilt incrementally from the previous verified build trees with the same adapter flags and test inventory.
+
+| Configuration | Result |
+|---|---:|
+| GCC 14.2 Linux Debug | 66/66 |
+| Clang 17 Linux Debug (`-fsanitize=address,undefined -fno-omit-frame-pointer`) | 66/66 |
+
+Both registered inventories contain 66 identical names, no disabled tests, Duktape, both ncurses PTY scenarios, the installed consumer and all deliberate compile/link rejection checks. No sanitizer errors were found in the Clang CTest log. This supersedes the earlier staged loading and rollback descriptions in the historical verification entries. True circular initialization is not supported; retain indices and defer dereferencing until initialization completes. Qt/ImGui SDK, native 32-bit, macOS, Windows, and historical Velocity-format verification remain outstanding. No new full optimized build was performed in this correction.
