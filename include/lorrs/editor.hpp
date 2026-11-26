@@ -55,7 +55,17 @@ class Session {
         explicit MutationScope(bool& active):flag(active){if(flag)throw std::logic_error("reentrant editor mutation");flag=true;}
         ~MutationScope(){flag=false;}
     };
-    Backend* backend_{};EditorRegistry* editors_{};std::any application_context_;
+    Backend* backend_{};EditorRegistry* editors_{};const serialization::Format* readable_{};std::any application_context_;
+    static const serialization::Format* select_readable(const serialization::Format* requested){
+        const serialization::Format* first=nullptr;
+        for(auto f:serialization::formats())if(f->human_readable){
+            if(requested==f)return f;
+            if(!first||f==&serialization::format<serialization::Text>())first=f;
+        }
+        if(requested)throw std::invalid_argument("editor format must be configured and human-readable");
+        return first;
+    }
+    const serialization::Format& readable_format()const{if(!readable_)throw serialization::Error("no configured human-readable editor format");return *readable_;}
     serialization::Context context() const { serialization::Context c; for(auto& [id,v]:objects_)if(v.alive()){if(v.read_only())c.bind(id,v.read());else c.bind(id,v.get());}return c; }
     const CProperty& property(std::string_view n) const {return inspect().class_info().property(n);}
     static void assign_transaction(const CProperty& p,CObject& o,const std::any& next,const std::any& before){
@@ -113,10 +123,12 @@ class Session {
     }
     static void require_end(std::istream& in){in>>std::ws;if(in.peek()!=EOF)throw serialization::Error("trailing edit input");}
     static const serialization::Format& generic_format(std::string_view id){for(auto f:serialization::formats())if(f->id==id&&f->read_generic&&f->write_generic)return *f;throw serialization::Error("generic editor unavailable for format");}
-    static serialization::GenericValue parse_generic(std::string_view value,const serialization::Format& f,const serialization::Context& c){std::istringstream in(std::string(value)+";");auto next=f.read_generic(in,c);f.field_end_read(in);if(in.peek()!=EOF)throw serialization::Error("trailing generic edit input");return next;}
+    static serialization::GenericValue parse_generic(std::string_view value,const serialization::Format& f,const serialization::Context& c){
+        std::ostringstream framed;framed<<value;f.field_end_write(framed);std::istringstream in(framed.str());auto next=f.read_generic(in,c);f.field_end_read(in);require_end(in);return next;
+    }
     void commit_generic_structure(GenericSnapshot before,GenericSnapshot after){auto& object=selected();Change change{selected_,nullptr,std::move(before),std::move(after),{},true};record(std::move(change),[&](const Change& edit){replace_generic(object,edit.after);});}
 public:
-    explicit Session(Backend* backend=nullptr,EditorRegistry* editors=nullptr):backend_(backend),editors_(editors){}
+    explicit Session(Backend* backend=nullptr,EditorRegistry* editors=nullptr,const serialization::Format* readable=nullptr):backend_(backend),editors_(editors),readable_(select_readable(readable)){}
     // Only reflected edits are transactional. User callbacks must not make
     // untracked native changes; selecting other live objects is permitted.
     template<class Edit> void transaction(Edit&& edit){
@@ -176,7 +188,7 @@ public:
         auto& object=selected();auto c=context();if(key.empty()||key.size()>c.max_string)throw std::invalid_argument("invalid generic property name");
         for(auto p:object.class_info().properties())if(p->name().programmatic==key||p->name().human==key)throw std::invalid_argument("generic property collides with declared property");
         auto before=generic_snapshot(object),after=before;
-        if(!after){after.emplace();after->format=serialization::Text::id;for(auto& field:serialization::detail::fields(object.class_info(),c))after->schema.emplace_back(field.name);after->order=after->schema;}
+        if(!after){after.emplace();after->format=readable_format().id;for(auto& field:serialization::detail::fields(object.class_info(),c))after->schema.emplace_back(field.name);after->order=after->schema;}
         if(std::find(after->schema.begin(),after->schema.end(),key)!=after->schema.end()||std::find(after->order.begin(),after->order.end(),key)!=after->order.end()||std::any_of(after->properties.begin(),after->properties.end(),[&](auto& p){return p.key==key;}))throw std::invalid_argument("duplicate generic property name");
         auto next=parse_generic(value,generic_format(after->format),c);after->order.push_back(key);after->properties.push_back({std::move(key),std::move(next)});commit_generic_structure(std::move(before),std::move(after));
     }
@@ -185,9 +197,9 @@ public:
         auto item=std::find_if(after->properties.begin(),after->properties.end(),[&](auto& p){return p.key==key;});if(item==after->properties.end())throw std::out_of_range("unknown generic property");
         after->properties.erase(item);std::erase(after->order,key);if(after->layout)after->layout->fields.erase(std::string(key));if(after->properties.empty()&&!after->unknown_class_name)after.reset();commit_generic_structure(std::move(before),std::move(after));
     }
-    std::string text(std::string_view n) const {auto& p=property(n);std::ostringstream s;p.type().write(s,p.address(inspect()),serialization::format<serialization::Text>(),context());return s.str();}
+    std::string text(std::string_view n) const {auto& p=property(n);std::ostringstream s;p.type().write(s,p.address(inspect()),readable_format(),context());return s.str();}
     void edit(std::string_view n,std::any next){commit(property(n),std::move(next));}
-    void edit_text(std::string_view n,std::string_view value) {auto& p=property(n);std::istringstream s{std::string(value)};auto next=p.type().read_value(s,p.address(selected()),serialization::format<serialization::Text>(),context());s>>std::ws;if(s.peek()!=EOF)throw serialization::Error("trailing edit input");commit(p,std::move(next));}
+    void edit_text(std::string_view n,std::string_view value) {auto& p=property(n);std::istringstream s{std::string(value)};auto next=p.type().read_value(s,p.address(selected()),readable_format(),context());s>>std::ws;if(s.peek()!=EOF)throw serialization::Error("trailing edit input");commit(p,std::move(next));}
     void edit_path(std::string_view n,std::span<const std::size_t> path,const std::any& next){modify_path(n,path,[&](const CType&,const std::any&){return next;});}
     void edit_path(std::string_view n,std::initializer_list<std::size_t> path,const std::any& next){edit_path(n,std::span<const std::size_t>(path.begin(),path.size()),next);}
     void edit_element(std::string_view n,std::size_t index,const std::any& next){edit_path(n,{index},next);}
@@ -198,10 +210,10 @@ public:
     void insert_element(std::string_view n,std::size_t index,const std::any& next){insert_path(n,{},index,next);}
     void erase_element(std::string_view n,std::size_t index){erase_path(n,{},index);}
     void edit_path_text(std::string_view n,std::span<const std::size_t> path,std::string_view text){
-        (void)selected();auto [type,value]=locate_path(n,path);std::istringstream in{std::string(text)};auto next=type->read_value(in,value,serialization::format<serialization::Text>(),context());require_end(in);edit_path(n,path,next);
+        (void)selected();auto [type,value]=locate_path(n,path);std::istringstream in{std::string(text)};auto next=type->read_value(in,value,readable_format(),context());require_end(in);edit_path(n,path,next);
     }
     void insert_path_text(std::string_view n,std::span<const std::size_t> path,std::size_t index,std::string_view text){
-        (void)selected();auto [type,value]=locate_path(n,path);(void)value;auto element=type->element_type();if(!element)throw std::invalid_argument("not a collection");std::istringstream in{std::string(text)};auto next=element->read_default(in,serialization::format<serialization::Text>(),context());require_end(in);insert_path(n,path,index,next);
+        (void)selected();auto [type,value]=locate_path(n,path);(void)value;auto element=type->element_type();if(!element)throw std::invalid_argument("not a collection");std::istringstream in{std::string(text)};auto next=element->read_default(in,readable_format(),context());require_end(in);insert_path(n,path,index,next);
     }
     void follow_path(std::string_view n,std::span<const std::size_t> path){auto& p=property(n);auto type=&p.type();auto value=p.address(inspect());for(auto index:path){if(!type->element_type())throw std::invalid_argument("not a collection");value=type->element_address(value,index);type=type->element_type();}auto target=type->object_target(value);if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){if(read_only()||type->pointee_const()||v.read_only())select(v.read());else select_view(v);return;}if(type->can_follow_unbound_object()){if(read_only()||type->pointee_const())select(*target);else select(*const_cast<CObject*>(target));return;}throw std::invalid_argument("reference is not a bound live object");}
     void follow_path(std::string_view n,std::initializer_list<std::size_t> path){follow_path(n,std::span<const std::size_t>(path.begin(),path.size()));}
@@ -212,7 +224,7 @@ public:
     bool redo(){require_no_group();MutationScope scope(applying_);if(redo_.empty())return false;undo_.reserve(undo_.size()+1);apply_batch(redo_.back(),true);undo_.push_back(std::move(redo_.back()));redo_.pop_back();return true;}
     std::any invoke(std::string_view n,const std::vector<std::any>& args){require_no_group();auto& o=inspect();auto& m=o.class_info().method(n);return read_only()?m.invoke(o,args):m.invoke(selected(),args);}
     std::string invoke_text(std::string_view n,std::istream& input){
-        auto& m=inspect().class_info().method(n);std::vector<std::any> args;auto c=context();auto& f=serialization::format<serialization::Text>();
+        auto& m=inspect().class_info().method(n);std::vector<std::any> args;auto c=context();auto& f=readable_format();
         for(auto& p:m.parameters()){if(p.passing==Passing::mutable_reference)throw std::invalid_argument("text method editor cannot supply native mutable reference");args.push_back(p.type->read_default(input,f,c));}
         input>>std::ws;if(input.peek()!=EOF)throw std::invalid_argument("trailing method input");auto result=invoke(n,args);
         if(m.return_passing()!=Passing::value)result=m.return_type().copy_reference(result,m.return_passing()==Passing::const_reference);
