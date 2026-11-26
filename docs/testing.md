@@ -105,3 +105,62 @@ The final implementation and example are at `f2b47f1`. The subsequent commit rec
 | Clean clone of candidate bundle, GCC 14.2 Release, IPO/LTO, function/data sections and linker garbage collection | 5/5 targeted tests passed: catalog demo, split-TU placeholder, four-format/static archive contract, missing codec link failure and missing placeholder link failure |
 
 The new tests include exact resource count invariants after 1,000 randomized cycle/catalog operations, reverse traversal across a diamond dependency graph, reflected owned-edge discovery, no-loading array/vector/optional round trips and undo, sentinel arithmetic, illegal compile-time dependencies, shared/weak identity, four unknown-property policies, typed abstract-base placeholders, opaque graph identity, editor override precedence and localization extraction files. The split-TU placeholder contract was also manually compiled with optimized dead-code elimination before the final runs. The candidate bundle was verified and independently cloned, with `git fsck --full` successful. No claim of exhaustive safety or cross-platform verification: Qt/ImGui SDKs, macOS and Windows remain unavailable here. No network, scripting expansion or concurrency implementation is claimed.
+
+## Compiler coverage parity follow-up
+
+The third-pass Clang run omitted three optional integration tests because its CMake configuration differed from GCC's, not because those tests had failed. Compiler comparisons must use identical adapter and example settings and compare the actual registered test names, not just the pass percentage. For the Debian Linux runtime-only environment, configure both fresh trees with:
+
+```sh
+cmake -S . -B build-gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Debug \
+  -DBUILD_TESTING=ON -DLORRS_BUILD_EXAMPLES=ON \
+  -DLORRS_WITH_DUKTAPE=ON -DLORRS_DUKTAPE_DEBIAN_ABI=ON \
+  -DLORRS_WITH_NCURSES=ON -DLORRS_NCURSES_DEBIAN_ABI=ON
+cmake -S . -B build-clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
+  -DBUILD_TESTING=ON -DLORRS_BUILD_EXAMPLES=ON \
+  -DLORRS_WITH_DUKTAPE=ON -DLORRS_DUKTAPE_DEBIAN_ABI=ON \
+  -DLORRS_WITH_NCURSES=ON -DLORRS_NCURSES_DEBIAN_ABI=ON
+cmake --build build-gcc --parallel 2
+cmake --build build-clang --parallel 2
+ctest --test-dir build-gcc --output-on-failure
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 \
+  ctest --test-dir build-clang --output-on-failure
+```
+
+Use the normal SDKs (omit the Debian ABI flags) when available. To check coverage parity independently of CTest's pass/fail results:
+
+```sh
+python3 - build-gcc build-clang <<'PY'
+import json, subprocess, sys
+
+def inventory(build):
+    data = json.loads(subprocess.check_output(
+        ['ctest', '--test-dir', build, '--show-only=json-v1']))
+    for test in data['tests']:
+        if any(p['name'] == 'DISABLED' and p['value']
+               for p in test.get('properties', [])):
+            raise SystemExit(f"Disabled test in {build}: {test['name']}")
+    return {test['name'] for test in data['tests']}
+
+a, b = map(inventory, sys.argv[1:])
+required = {'lorrs_duktape_tests', 'lorrs_demo_javascript', 'lorrs_ncurses_pty'}
+if a != b or not required <= a:
+    raise SystemExit(f"Coverage mismatch: {a ^ b}; missing adapters: {required - a}")
+print(f"Identical test inventories: {len(a)} entries")
+PY
+```
+
+The ncurses integration test requires Python on Unix when both `BUILD_TESTING` and `LORRS_WITH_NCURSES` are enabled. Missing Python now fails configuration rather than silently dropping that test. A deliberate configuration with `-DCMAKE_DISABLE_FIND_PACKAGE_Python3=TRUE` and the ncurses backend enabled reproduced the old silent omission (41 tests instead of 42 in the ncurses-only configuration), then failed as intended after the fix. This does not change the ability to build the adapter without tests.
+
+### Verified results
+
+Both fresh Debug build trees used the installed Duktape 2.7 and ncursesw 6 Debian runtimes, with examples enabled. The actual CTest inventories matched exactly: 44 named tests, including all three optional runtime integration entries, with no disabled tests. The complete CTest runs produced:
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug | 44/44 passed |
+| Clang 17 Debug, ASan/UBSan, leak detection, halt on undefined behavior | 44/44 passed |
+
+The Duktape test, JavaScript demo and ncurses PTY test all passed in both builds without changing or weakening their assertions. Clang's three adapter entries also passed again after reconfiguration with the stricter Python dependency. Configuring an ncurses build with `BUILD_TESTING=OFF` and Python discovery disabled still succeeds, as expected. No implementation or existing test source was changed in this follow-up.
+
+Qt and Dear ImGui remain explicitly unverified: enabling each adapter separately fails configuration because Qt Widgets development configuration files and `imgui.h`, respectively, are absent. An attempt to refresh the Debian package index could not resolve the package server. These are SDK availability blockers, not passing or skipped adapter tests. Neither Apple Clang/macOS nor MSVC/Windows was available for native testing. The preceding optimized-linkage results are unchanged; the parity results above refer to Debug builds.

@@ -23,7 +23,7 @@ Use `-DLORRS_COLLECT_LOCALIZATION=ON` for editor-build translation extraction. U
 | CMake option | Dependency | Adapter |
 |---|---|---|
 | `LORRS_WITH_DUKTAPE=ON` | Duktape 2.x SDK | `lorrs_duktape` |
-| `LORRS_WITH_NCURSES=ON` | curses SDK | `lorrs_ncurses` |
+| `LORRS_WITH_NCURSES=ON` | curses SDK; Python 3 for Unix integration tests | `lorrs_ncurses` |
 | `LORRS_WITH_QT=ON` | Qt 5 or 6 Widgets SDK | `lorrs_qt` (experimental) |
 | `LORRS_WITH_IMGUI=ON` | Dear ImGui headers/library | `lorrs_imgui` (experimental) |
 
