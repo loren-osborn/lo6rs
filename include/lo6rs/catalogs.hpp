@@ -103,6 +103,7 @@ public:
     std::uint32_t count(std::int32_t i)const override{return slot(i).count;}
     bool resident(std::int32_t i)const override{auto& e=slot(i);return bool(e.object);}
     std::int32_t append(Name n,Loader load){
+        n.validate();
         check_mutation();if(sealed_&&!Dynamic)throw std::logic_error("sealed static resource list");if(!load)throw std::invalid_argument("empty loader");
         if(programmatic_.contains(n.programmatic)||human_.contains(n.human))throw std::invalid_argument("duplicate resource name");
         if(entries_.size()>=static_cast<std::size_t>(INT32_MAX))throw std::overflow_error("resource index exhausted");

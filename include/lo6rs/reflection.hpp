@@ -21,7 +21,9 @@ namespace lo6rs {
 struct Name {
     memory::String programmatic, human;
     bool operator==(const Name&) const=default;
-    Name(std::string_view p, std::string_view h) : programmatic(p), human(h) {
+    Name(std::string_view p, std::string_view h) : programmatic(p), human(h) { validate(); }
+    // A Name is a mutable value until published by a registry or descriptor.
+    void validate() const {
         if (programmatic.empty() || human.empty()) throw std::invalid_argument("empty reflection name");
     }
 };
@@ -419,6 +421,7 @@ template<class T> requires std::is_enum_v<T> class CEnumType final : public Nati
 public:
     explicit CEnumType(std::vector<std::pair<T,Name>> values):choices_(std::move(values)){
         if(choices_.empty())throw std::invalid_argument("empty enumeration");
+        for(const auto& choice:choices_)choice.second.validate();
         for(std::size_t i=0;i<choices_.size();++i)for(std::size_t j=0;j<i;++j)if(choices_[i].first==choices_[j].first||choices_[i].second.programmatic==choices_[j].second.programmatic||choices_[i].second.human==choices_[j].second.human)throw std::invalid_argument("duplicate enum choice");
     }
     TypeKind kind() const noexcept override {return TypeKind::enumeration;}
@@ -445,6 +448,7 @@ public:
     CProperty(Name name, T C::* member, TypedType<T> type) : name_(std::move(name)), type_(std::move(type)),
         mutable_([member](CObject& obj)->void* { return std::addressof(dynamic_cast<C&>(obj).*member); }),
         const_([member](const CObject& obj)->const void* { return std::addressof(dynamic_cast<const C&>(obj).*member); }) {
+        name_.validate();
         if (!type_) throw std::invalid_argument("null type descriptor");
     }
     template<class C,class T,class Setter> CProperty(Name name,T C::* member,TypedType<T> type,Setter setter)
@@ -523,7 +527,7 @@ class CMethod {
         auto invoke=[fn,r,params](const CObject& obj,std::span<const std::any> args){return call<C,R,Const,A...>(fn,obj,args,r,params,std::index_sequence_for<A...>{});};
         return {std::move(n),std::move(r),detail::passing<R>,std::move(params),Const,std::move(invoke)};
     }
-    CMethod(Name n,TypePtr r,Passing rp,std::vector<Parameter> p,bool c,decltype(invoke_) fn):name_(std::move(n)),result_(std::move(r)),result_passing_(rp),params_(std::move(p)),const_(c),invoke_(std::move(fn)){}
+    CMethod(Name n,TypePtr r,Passing rp,std::vector<Parameter> p,bool c,decltype(invoke_) fn):name_(std::move(n)),result_(std::move(r)),result_passing_(rp),params_(std::move(p)),const_(c),invoke_(std::move(fn)){name_.validate();}
 public:
     template<class C,class R,class... A> static CMethod create(Name n,R(C::*fn)(A...),std::type_identity_t<TypedType<detail::storage_t<R>>> r,std::type_identity_t<TypedType<detail::storage_t<A>>>... a) { return build<C,R,false,A...>(std::move(n),fn,std::move(r),std::move(a)...); }
     template<class C,class R,class... A> static CMethod create(Name n,R(C::*fn)(A...) const,std::type_identity_t<TypedType<detail::storage_t<R>>> r,std::type_identity_t<TypedType<detail::storage_t<A>>>... a) { return build<C,R,true,A...>(std::move(n),fn,std::move(r),std::move(a)...); }
@@ -568,7 +572,7 @@ struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; 
 class CClassInfo : public memory::Allocated {
     Name name_; const CClassInfo* parent_; memory::Vector<CProperty> properties_; memory::Vector<CCompatibilityProfile> profiles_; memory::Vector<CMethod> methods_; std::function<std::unique_ptr<CObject>()> factory_;
 public:
-    CClassInfo(Name name, const CClassInfo* parent) : name_(std::move(name)), parent_(parent) {}
+    CClassInfo(Name name, const CClassInfo* parent) : name_(std::move(name)), parent_(parent) {name_.validate();}
     const Name& name() const noexcept { return name_; }
     template<class C> void set_factory() { if constexpr(std::derived_from<C,CObject> && std::default_initializable<C> && !std::is_abstract_v<C>) factory_=[]()->std::unique_ptr<CObject>{return std::make_unique<C>();}; }
     bool constructible() const noexcept { return bool(factory_); }
@@ -595,6 +599,8 @@ public:
         throw std::out_of_range("unknown compatibility profile");
     }
     void add_profile(Name name,std::vector<CSerializedField> fields,std::optional<Name> serialized_class_name={}) {
+        name.validate();
+        if(serialized_class_name)serialized_class_name->validate();
         for(auto& p:profiles_) if(p.name.programmatic==name.programmatic) throw std::invalid_argument("duplicate profile");
         for(std::size_t i=0;i<fields.size();++i) {
             auto& f=fields[i]; bool found=false;

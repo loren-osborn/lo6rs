@@ -30,7 +30,7 @@ std::vector<std::int32_t> discover_directory(List& list,const std::filesystem::p
     memory::Set<memory::String> programmatic,human;
     auto existing=[&](std::string_view name,bool readable){try{(void)list.find_id(name,readable);return true;}catch(const std::out_of_range&){return false;}};
     for(auto& relative:files){std::optional<Name> name=std::invoke(map,relative);if(!name)continue;
-        if(name->programmatic.empty()||name->human.empty())throw std::invalid_argument("empty discovered resource name");
+        name->validate();
         if(existing(name->programmatic,false)||existing(name->human,true)||!programmatic.insert(name->programmatic).second||!human.insert(name->human).second)throw std::invalid_argument("duplicate discovered resource name");
         pending.push_back({std::move(*name),root/relative});
     }

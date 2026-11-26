@@ -1,5 +1,6 @@
 #pragma once
 #include <lo6rs/serialization.hpp>
+#include <exception>
 #include <sstream>
 #include <unordered_set>
 namespace lo6rs::serialization {
@@ -192,7 +193,21 @@ inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& opt
             for(std::size_t i=0;i<n;++i)if(!done[i]){if(!result.nodes_[i])placeholder(i,CObject::static_class_info());parse(i);}
         }
         f.sequence_end_read(in);f.field_end_read(in);f.end_read(in);if(in.bad()||in.fail())throw Error("graph read failed or byte budget exceeded");
-    }catch(...){for(auto i=initial.rbegin();i!=initial.rend();++i)i->property->restore(*i->object,i->value);throw;}
+    } catch (...) {
+        // Continue restoring independent properties even if a native setter
+        // fails. In particular, later snapshots may break owning graph cycles.
+        bool rollback_failed = false;
+        for (auto i = initial.rbegin(); i != initial.rend(); ++i) {
+            try {
+                i->property->restore(*i->object, i->value);
+            } catch (...) {
+                rollback_failed = true;
+            }
+        }
+        if (rollback_failed)
+            std::throw_with_nested(Error("graph rollback failed: native assignment threw"));
+        throw;
+    }
     return result;
 }
 } // namespace lo6rs::serialization

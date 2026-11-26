@@ -67,3 +67,5 @@ resource catalog or an owning object collection. It does not auto-register a
 separate global list. The existing runtime `enum_type(vector)` API remains useful
 for application-defined vocabularies. See `tests/static_enum.cpp` and the
 negative build tests for invalid declarations.
+
+`Name` values retain their public mutable strings for application-side construction. The constructor and publication boundaries (class, property, method, profile, enumeration, list and catalog registration) reject either empty naming domain, including invalidated or moved-from inputs. Published registry names are exposed as const values.

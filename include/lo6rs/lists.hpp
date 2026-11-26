@@ -26,6 +26,7 @@ class CListBase {
     Name name_;
 protected:
     explicit CListBase(Name n):name_(std::move(n)) {
+        name_.validate();
         for(auto p:list_registry()) if(p->name().programmatic==name_.programmatic||p->name().human==name_.human) throw std::invalid_argument("duplicate list name");
         detail::lists().push_back(this);
     }
@@ -172,6 +173,7 @@ public:
     std::int32_t find_id(std::string_view n,bool human=false) const override { for(auto id:ids()) { auto& name=item_name(id); if((human?name.human:name.programmatic)==n) return id; } throw std::out_of_range("unknown list item: "+std::string(n)); }
     index_type find(std::string_view n) const { return index_type{find_id(n)}; }
     index_type insert(Name n,T value) {
+        n.validate();
         for(auto id:ids()) { auto& name=item_name(id); if(name.programmatic==n.programmatic||name.human==n.human) throw std::invalid_argument("duplicate item name"); }
         if(entries_.size()>=static_cast<std::size_t>(INT32_MAX)) throw std::overflow_error("list index exhausted");
         element_->validate(&value); auto i=static_cast<std::int32_t>(entries_.size()); entries_.push_back(memory::make_unique<Entry>(Entry{std::move(n),std::move(value)})); ++count_; return index_type{i};
