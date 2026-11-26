@@ -30,7 +30,11 @@ See `tests/editor.cpp` for a headless backend and command tests, `tests/terminal
 
 Include `<lorrs/metadata.hpp>` and construct `metadata::Snapshot snapshot;` (or `metadata::Snapshot snapshot(&manager);` to include retention data). `snapshot.attach(session)` binds and selects a read-only reflected graph. It includes class names, base links, properties, numeric bounds, type composition, method argument and return descriptors, profiles, list entries and configured formats. References link metadata nodes rather than recursively expanding arbitrary class relationships. Follow `children` by index and `references` to inspect dependencies. Keep the snapshot alive for the editor session; rebuild it to refresh changing registries or resource counts. The metadata projections are ordinary CObjects but the actual registries/descriptors are not editable through them.
 
-## JavaScript
+## Editor overrides (current API)
+
+`EditorRegistry` resolves an edit in the exact agreed order: property/UI, property/common, semantic type/UI, semantic type/common, then generic serialized text. Supply the registry and selected backend to `Session` at startup. A callback receives the session, actual property and backend; it may decline if application context (e.g. a world viewport) is unavailable. Use `Session::edit` / `edit_text` to commit through the normal validation, retention and undo machinery. The registry matches semantic type equality, not merely the native C++ representation. Overrides need not be defined inside native types. `tests/editor_overrides.cpp` covers every precedence tier and fallback with a test backend. Generic unknown fields can be inspected and edited via the session; the command interface supports `set-generic`. Backend-specific graphical controls remain optional and SDK-gated.
+
+## JavaScript (experimental, expansion deferred)
 
 The core `scripting::Session` implements engine-independent type conversion and object identity checks. `DuktapeEngine` optionally embeds Duktape and builds JavaScript wrappers for explicitly bound native objects. It exposes registered fields and methods by **programmatic** name. A list item can be bound as a typed script value; the adapter validates its target list rather than treating it as an arbitrary integer.
 

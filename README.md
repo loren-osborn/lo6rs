@@ -15,9 +15,10 @@ ctest --test-dir build --output-on-failure
 ./build/lorrs_demo --editor stream
 ./build/lorrs_graph_demo
 ./build/lorrs_graph_demo --inspect
+./build/lorrs_catalog_demo
 ```
 
-Use `-DBUILD_TESTING=OFF` or `-DLORRS_BUILD_EXAMPLES=OFF` to omit those targets. With a multi-config generator use `--config Debug` and `ctest -C Debug` and the corresponding executable directory. Optional adapters are built separately:
+Use `-DLORRS_COLLECT_LOCALIZATION=ON` for editor-build translation extraction. Use `-DBUILD_TESTING=OFF` or `-DLORRS_BUILD_EXAMPLES=OFF` to omit those targets. With a multi-config generator use `--config Debug` and `ctest -C Debug` and the corresponding executable directory. Optional adapters are built separately:
 
 | CMake option | Dependency | Adapter |
 |---|---|---|
@@ -58,11 +59,16 @@ lorrs::serialization::read_object(stream, b,
 
 See the complete built/tested [`examples/demo.cpp`](examples/demo.cpp) for custom value types, inherited properties, historical names, model catalogs, cooperative object references, all three stream formats, resource eviction and optional JavaScript/GUI use. The built/tested [`examples/graph.cpp`](examples/graph.cpp) demonstrates automatic graph reconstruction, reference identity, graph navigation and read-only metadata inspection. The test files are also executable examples. This is a substantial development baseline, not a claim of historical Velocity file compatibility or a finished production library.
 
+The current resource API is demonstrated by [`examples/catalog.cpp`](examples/catalog.cpp): startup discovery, managed resource indices, shared object collections, demand loading, dependency-ordered explicit purge, and localized display strings. The earlier `ResourceManager` examples remain for compatibility and do not implement the newer retention semantics.
+
 ## Documentation
 
 - [Architecture, registration, types and lists](docs/architecture.md)
 - [Serialization, compatibility and custom formats](docs/serialization.md)
-- [Resources and retention](docs/resources.md)
+- [Current resource catalogs and retention](docs/catalogs.md)
+- [Legacy resource-manager API](docs/resources.md)
+- [Localization and extraction](docs/localization.md)
+- [Agreed design specification](docs/design-decisions-2026-11-25.md)
 - [Object editing and JavaScript](docs/editor-scripting.md)
 - [TDD, build contracts and verification](docs/testing.md)
 - [Implemented scope and outstanding work](docs/status.md)
@@ -71,4 +77,4 @@ See the complete built/tested [`examples/demo.cpp`](examples/demo.cpp) for custo
 
 Start a capability with a failing test, make it pass with the smallest useful change, then refactor while the suite stays green. Negative compilation/link tests are successful tests only when the intended build failure is observed. No intentionally failing development checkpoint is committed. Keep core toolkit-independent; format configuration is a compile-time program contract, not a GUI switch.
 
-License selection is intentionally left to the project owner; no license for third-party proprietary code is implied.
+The project uses the MIT License (see [LICENSE](LICENSE)). Third-party dependencies remain subject to their own terms; no license for third-party proprietary code or assets is implied.

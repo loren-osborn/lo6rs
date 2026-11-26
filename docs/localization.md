@@ -1,0 +1,31 @@
+# Application localization
+
+`lorrs::localization::LocalizedString` stores a source string and optional context. It is an ordinary copyable native value with paired `Codec<LocalizedString,F>` for every configured format. A reflected member may use `value_type<LocalizedString>()`; the generic editor can edit the serialized source/context. Canonical class/property names and serialized values are never translated.
+
+```cpp
+using namespace lorrs::localization;
+LocalizedString play{"Play", "menu button"};
+LanguagePack french;
+french.add(play, "Jouer");
+select_language(&french);
+std::string label = translate(play); // Jouer
+select_language(nullptr);
+```
+
+The exact key is `(source, optional context)`; absent and empty context differ. The language pack is a map with source-text fallback, rejecting duplicate keys. `LanguagePack::write` and `read` use any configured serialization format. The pack encodes a sequence of `Key`/`Translation` records, with keys containing `Source` and `Context`. A failed read leaves the previous pack intact. A selected pack is a borrowed pointer: the application retains its lifetime until deselection. This startup selection is single-threaded. The actual language selection policy (configuration file, OS locale, CLI, etc.) is an application decision.
+
+## Editor-build extraction
+
+Configure `-DLORRS_COLLECT_LOCALIZATION=ON` consistently across the application and linked adapters. In these builds constructing a localized string records its source/context in the global extraction catalog. Static native strings are included. Wrap resource deserialization in a provenance scope:
+
+```cpp
+{
+    ResourceOrigin source{"levels/castle.map"};
+    // Load/deserialize the resource. LocalizedString constructions are collected.
+}
+extraction_catalog().write_files("translations/source");
+```
+
+Nested scopes restore the enclosing origin. Pack reads suppress collection, so reading translations does not itself introduce new application keys. Identical keys within an origin are deduplicated; ordering is deterministic. The extraction catalog generates `executable.l10n`, one numbered `resource-N.l10n` for each origin, and `manifest.l10n` mapping those files to original resource paths. Numbered filenames avoid path traversal and filesystem-length problems; the manifest is authoritative. Use a dedicated output directory or clean stale generated files as needed. File writing reports errors but is not an atomic directory replacement. The extraction operation does not automatically load resource catalogs: an application can perform an explicit extraction pass to load all relevant resource files with their origin scopes. In non-extraction builds ordinary localized-string construction does not update the global source catalog. The editor UI itself need not be translated.
+
+See `tests/localization.cpp` and the compiled `examples/catalog.cpp`. No gettext dependency is required, and neither the pack grammar nor extraction filenames are a commitment to a historical Velocity file format.

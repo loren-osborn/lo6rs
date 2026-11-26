@@ -1,6 +1,6 @@
 # Architecture
 
-> **Design update (2026-11-25):** See [agreed design direction](design-decisions-2026-11-25.md) for the next implementation requirements. This guide describes the existing baseline; newer requirements there may supersede it.
+> **Design update:** The [agreed design direction](design-decisions-2026-11-25.md) remains authoritative. For the current resource catalog API see [catalogs.md](catalogs.md); ordinary object collections may own `shared_ptr` values and hold `weak_ptr` references.
 
 ## Native code and metadata
 
@@ -33,3 +33,7 @@ Type checking at registration is compile time; validation of dynamic values, obj
 ## Design boundaries
 
 The default core is header-oriented and has no GUI or scripting dependency. Applications may initialize an editor session with a backend, or never instantiate an editor. Standard streams carry serialized data; serialization mode tags are fixed for a linked application; per-operation format and compatibility selections are dynamic. No stable binary plugin ABI, mandatory global GUI, hot swap or universal object garbage collector is required.
+
+## Resource-list and collection distinction
+
+The registered `CResourceList` interface supports static and dynamic catalogs and the permanently resident class registry. `MasterResourceList` is a separate read-only, dependency-ordered registered list. Per-instance `std::vector<T>` collections do not acquire resource catalog identity, sorting, or tombstone constraints. See the current [catalog guide](catalogs.md) for policy templates and `ResourceIndex`. Shared and weak object pointers preserve a single native control block; they do not share ownership of exclusive resource payloads. Reflected custom types can override editors by property/type and backend without changing their codecs.

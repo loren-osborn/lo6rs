@@ -1,6 +1,6 @@
 # Resource residency and retention
 
-> **Design update (2026-11-25):** See [agreed design direction](design-decisions-2026-11-25.md) for the next implementation requirements. This guide describes the existing baseline; newer requirements there may supersede it.
+> **Legacy API:** This guide documents the original `ResourceManager` / `ResourceCatalog` eager-lease API. New development should use [resource catalogs and retaining indices](catalogs.md), which implement the agreed retention/residency separation. The legacy API remains for source compatibility with earlier examples and tests.
 
 The catalog's identity, the resident payload and a user's active lease have distinct lifetimes. `ResourceManager::add<T>` takes two names, an estimated byte size, a loader returning `std::unique_ptr<T>`, and optionally IDs of already registered dependencies. `ResourceHandle<T>` identifies the manager domain and slot. `ResourceCatalog<T,Tag>` binds a named list to handles. A native `ListIndex<Tag>` is not a residency lease.
 
