@@ -4,7 +4,7 @@
 
 ## Editor session
 
-`lorrs::editor::Session` operates on real native objects via `CClassInfo`, `CProperty` and `CType`. It can bind a native object to an ID, select it, enumerate fields, edit a reflected value, edit a collection element or nested index path, insert/erase variable-length collection elements, follow mutable or const object references, return along navigation history, invoke a method and undo/redo reflected edits. A default-constructible registered class can be instantiated and owned by the session via `create`. The `duplicate(id)` operation copies reflected values into a new default-constructed object, retaining references to the original targets and ignoring unregistered state. It is not deep graph cloning. General deletion and transactional arbitrary method side effects remain open.
+`lorrs::editor::Session` operates on real native objects via `CClassInfo`, `CProperty` and `CType`. It can bind a native object to an ID, select it, enumerate fields, edit a reflected value, edit a collection element or nested index path, insert/erase variable-length collection elements, follow mutable or const object references, return along navigation history, invoke a method and undo/redo reflected edits. A default-constructible registered class can be instantiated and owned by the session via `create`. The `duplicate(id)` operation copies reflected values into a new default-constructed object, retaining references to the original targets and ignoring unregistered state. It is not deep graph cloning. General deletion and transactional arbitrary method side effects remain open. Explicit grouped reflected edits are supported, as described below.
 
 ```cpp
 lorrs::editor::Session session;
@@ -87,3 +87,40 @@ resource retention, and undo/redo operate on the complete property. Fixed arrays
 can contain resizable collections but cannot themselves be resized. Malformed
 paths, invalid values, trailing input, and writes through const views are
 rejected without modifying the property. See `tests/editor_collections.cpp`.
+
+## Grouping reflected edits
+
+`Session::transaction` groups ordinary reflected edits (including nested collection
+changes and existing generic fields) on multiple selected live objects into one
+undo/redo entry. Repeated edits to the same property are replayed in reverse
+order for undo and forward order for redo. For example:
+
+```cpp
+session.transaction([&](lorrs::editor::Session& edit) {
+    edit.select(guard);
+    edit.edit("health", 80);
+    edit.select(other_guard);
+    edit.edit("health", 70);
+});
+session.undo(); // undo both edits
+session.redo(); // redo both edits
+```
+
+If the callback throws, the recorded edits are rolled back and prior undo/redo
+history remains unchanged. Empty transactions do not discard redo history. A
+batch with expired targets fails before replay; if a later assignment fails
+during replay, the editor attempts to restore the actual pre-replay values.
+This guarantee requires live, stable targets and cooperating property setters.
+Rollback failure is reported explicitly. Selection/navigation are not part of
+the batch; arbitrary native writes and callback side effects are not observed.
+Nested transactions, undo/redo, creation, duplication, and arbitrary method
+invocation are rejected within a transaction. Do not combine deletion or
+structural replacement of a containing value with subsequent edits to invalidated
+inline subobject addresses. No general graph transaction/ownership guarantee is
+implied.
+
+History snapshots of retaining resource indices and shared pointers are actual
+owning values. `session.clear_history()` releases those references without
+changing any live property; it does not purge resources. Call it before a
+level-transition purge if previous editor history should no longer pin assets.
+See `tests/editor_transactions.cpp` and `tests/resource_properties.cpp`.
