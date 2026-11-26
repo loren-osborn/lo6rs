@@ -72,3 +72,36 @@ Verified implementation tree at `d0903ef` (the following commit records these re
 | Independently cloned candidate bundle, GCC 14.2 Release, IPO/LTO, function/data sections and linker garbage collection, dependency-free default configuration | 23/23 passed |
 
 The Release build emitted unused-variable/parameter warnings in `ResourceManager::rollback_add` where assertions compile out. No Qt/ImGui SDK, macOS or Windows verification is claimed. The candidate bundle passed `git bundle verify` and `git fsck --full`. The final bundle contains the same tested implementation and this documentation-only verification record.
+
+## Third development pass: agreed November 25 specification
+
+The preceding 35-commit repository was preserved. The following green/refactor checkpoints implement the revised design. The listed checkpoints had targeted tests observed red before implementation (or a regression/refactoring test before the correction); full-suite runs occurred at major integration milestones, not at every individual checkpoint. The unknown-class checkpoint was amended after a fixture declaration-order build error, so the known nonbuilding version is not retained in the delivered history.
+
+| Commit | New capability |
+|---|---|
+| `b6fb3df` | Static/dynamic resource catalogs, hash lookup, non-loading typed retention, manual purge and cycles |
+| `754c364` | Managed scalar resource properties and common native/reflected setter |
+| `30644f8` | Reflected shared/weak object pointers and shared graph ownership |
+| `f2f22d0` | Five-tier editor overrides and backend edit entry points |
+| `e569971` | Unknown fields, structured preservation, delegation and generic editing |
+| `4484a26` | Typed unknown-class placeholders and opaque graph round trips |
+| `94c37e8` | Localization keys, language packs and source provenance |
+| `36f6946` | Permanent class catalog implementing common resource-list interface |
+| `29c9fbb` | Compile-time dependency failures, checked counters, randomized cycle/reference model |
+| `f993add` | Split-TU out-of-line placeholder factory enforcement, including LTO |
+| `314c69f` | Collections of nonassignable retaining indices, including array/vector/optional editing |
+| `e95eec5` | Reflected edge discovery and resource diagnostics |
+| `c717266` | Registered read-only master catalog with topological ordering |
+| `f2b47f1` | Integrated catalog example, revised guides and MIT license |
+
+### Third-pass verification
+
+The final implementation and example are at `f2b47f1`. The subsequent commit records these verification results only.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug, available Duktape/ncurses Debian runtimes | 43/43 complete regression tests passed; final catalog demo separately passed 1/1 after its CMake target was added (44 distinct CTest entries) |
+| Clang 17 Debug, AddressSanitizer and UndefinedBehaviorSanitizer, leak detection, dependency-free configuration | 40/40 complete regression tests passed; final catalog demo separately passed 1/1 (41 distinct CTest entries) |
+| Clean clone of candidate bundle, GCC 14.2 Release, IPO/LTO, function/data sections and linker garbage collection | 5/5 targeted tests passed: catalog demo, split-TU placeholder, four-format/static archive contract, missing codec link failure and missing placeholder link failure |
+
+The new tests include exact resource count invariants after 1,000 randomized cycle/catalog operations, reverse traversal across a diamond dependency graph, reflected owned-edge discovery, no-loading array/vector/optional round trips and undo, sentinel arithmetic, illegal compile-time dependencies, shared/weak identity, four unknown-property policies, typed abstract-base placeholders, opaque graph identity, editor override precedence and localization extraction files. The split-TU placeholder contract was also manually compiled with optimized dead-code elimination before the final runs. The candidate bundle was verified and independently cloned, with `git fsck --full` successful. No claim of exhaustive safety or cross-platform verification: Qt/ImGui SDKs, macOS and Windows remain unavailable here. No network, scripting expansion or concurrency implementation is claimed.
