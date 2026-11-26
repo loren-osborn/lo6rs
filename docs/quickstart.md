@@ -105,7 +105,7 @@ c++ -std=c++20 -Iinclude asset.cpp -o asset
 ./asset
 ```
 
-Discovery and retaining an index do not load payloads. Dereferencing the index loads the payload. Releasing the last index does not unload it. Purging unloads the zero-count payload but keeps the name and index valid. This is the current resource contract, not the legacy eager-lease API. The demonstration uses a static-lifetime load counter. In production any captured loader state must outlive the catalog's loader use.
+Discovery and retaining an index do not load payloads. Dereferencing the index loads the payload. Releasing the last index does not unload it. Purging unloads the zero-count payload but keeps the name and index valid. The demonstration uses a static-lifetime load counter. In production any captured loader state must outlive the catalog's loader use.
 
 For reflected resource members use `LO6RS_RESOURCE_PROPERTY` and `LO6RS_SET_RESOURCE` to keep native and reflected writes on the same validation/callback path. For dependencies between catalogs use the owner tag and `MasterResourceList`; see [catalogs.md](catalogs.md). Persisted resource references are resolved by name, independently of object graph identity tokens.
 
@@ -113,5 +113,5 @@ For reflected resource members use `LO6RS_RESOURCE_PROPERTY` and `LO6RS_SET_RESO
 
 - [`examples/catalog.cpp`](../examples/catalog.cpp): complete integrated example of managed resource references, shared character objects, serialization, localization and dependency-ordered purge.
 - [`examples/graph.cpp`](../examples/graph.cpp): graph reconstruction, identity and metadata navigation.
-- [`examples/demo.cpp`](../examples/demo.cpp): custom value codec, compatibility profiles, optional adapters and historical **legacy eager-lease API** examples. Use the catalog demo for new resource code.
+- [`examples/demo.cpp`](../examples/demo.cpp): custom value codec, compatibility profiles, optional adapters and retaining resource indices.
 - [Documentation index](index.md): task-oriented guide and public header map.

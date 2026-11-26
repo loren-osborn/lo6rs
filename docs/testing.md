@@ -59,7 +59,7 @@ This comparison assumes the full Linux adapter configuration and examples enable
 |---|---|---|
 | Focused behavioral contracts | `tests/contracts/{codec,catalog,object,presentation}.cpp` | Individually runnable boundary and error cases |
 | Subsystem suites | `tests/types.cpp`, `methods.cpp`, `catalogs.cpp`, `unknown.cpp`, `editor_transactions.cpp`, etc. | Compositional behavior, lifetimes, fixtures |
-| Independent models / mutations | `catalog_graph.cpp`, `catalog_candidates.cpp`, `catalog_mutations.cpp`, `graph_mutations.cpp`, `formats.cpp` | Deterministic randomized operations, reachability oracle, malformed inputs |
+| Independent models / mutations | `catalog_graph.cpp`, `catalog_candidates.cpp`, `catalog_retention.cpp`, `catalog_mutations.cpp`, `graph_mutations.cpp`, `formats.cpp` | Deterministic randomized operations, reachability oracle, malformed inputs |
 | Allocation and PMR | `tests/memory/` | Provider pairing, pre-main and teardown use, alternate provider linkage, failure injection, allocator-aware strings and nested PMR propagation, format/editor/localization behavior |
 | Build contracts | `tests/build_contracts/` | Type/codec/factory obligations, dependency DAG checks, separate TUs, static archives and configured formats |
 | Integration | `tests/duktape.cpp`, `ncurses.cpp`, `ncurses_collections.cpp`, `terminal_pty.py`, `tests/consumer/`, `tests/source_consumer/`, `tests/make_launcher/`, `examples/` | Actual optional adapter use, terminal interactions, installed package, source consumer, GNU Make launcher and end-to-end examples |
@@ -70,7 +70,7 @@ Intentional compile/link failures use excluded targets and `expect_failure.cmake
 ## Independently runnable behavioral contract tests
 
 The original 69 CTest entries were primarily integration/suite executables, not
-69 individual assertions. They remain unchanged. In addition, `tests/contracts`
+69 individual assertions. That historical inventory predates the replacement of the eager-lease resource test by `lo6rs_catalog_retention_tests`. In addition, `tests/contracts`
 contains 111 individually named behavioral scenarios, 41 of which are run against
 each of the three built-in codecs. This adds 193 registered tests:
 

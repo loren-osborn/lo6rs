@@ -1,4 +1,5 @@
 #include <lo6rs/metadata.hpp>
+#include <lo6rs/catalogs.hpp>
 #include <iostream>
 using namespace lo6rs;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
@@ -9,11 +10,25 @@ LO6RS_BEGIN_CLASS(Sample,"Sample")
  LO6RS_PROPERTY(health,"Health",integer_type<int>(0,10));
  LO6RS_PROPERTY(peer,"Peer",object_pointer_type<const Sample>());
 LO6RS_END_CLASS()
+struct CatalogTag {using dependencies=resources::Dependencies<>;};
+using Catalog=resources::DynamicResourceList<int,CatalogTag>;
+Catalog& catalog(){static Catalog list({"metadata.catalog","Metadata Catalog"});return list;}
+using Ref=resources::ResourceIndex<catalog>;
 int main(){try{
  Sample a,b;a.peer=&b;editor::Session s;s.bind("a",a);s.bind("b",std::as_const(b));s.select(a);s.follow("peer");CHECK(s.read_only());CHECK(&s.inspect()==&b);THROWS(s.edit("health",5));CHECK(s.back());CHECK(!s.read_only());s.edit_text("peer","\"b\"");CHECK(a.peer==&b);
- resources::ResourceManager manager;auto base=manager.add<int>({"base","Base Resource"},1,[]{return std::make_unique<int>(1);});auto child=manager.add<int>({"child","Child Resource"},2,[]{return std::make_unique<int>(2);},{base.id()});auto lease=manager.acquire(child);
- metadata::Snapshot snapshot(&manager);editor::Session m;snapshot.attach(m);CHECK(m.read_only());CHECK(&m.inspect()==&snapshot.root());CHECK(m.text("human").find("LO6RS Metadata")!=std::string::npos);
- auto* resource_nodes=snapshot.root().children.at(3);CHECK(resource_nodes->kind=="registry"&&resource_nodes->children.size()==2);CHECK(resource_nodes->children[1]->references.at(0)==resource_nodes->children[0]);CHECK(resource_nodes->children[0]->details.at(2)=="external retain count: 0");
+ auto& list=catalog();int loads=0;
+ auto base=list.append({"base","Base Resource"},[&]{++loads;return std::make_unique<int>(1);});
+ auto child=list.append({"child","Child Resource"},[&]{++loads;return std::make_unique<int>(2);});
+ Ref retained(base);list.preload(child);
+ metadata::Snapshot snapshot;editor::Session m;snapshot.attach(m);CHECK(m.read_only());CHECK(&m.inspect()==&snapshot.root());CHECK(m.text("human").find("LO6RS Metadata")!=std::string::npos);
+ CHECK(snapshot.root().children.size()==3);CHECK(loads==1&&list.count(base)==1&&!list.resident(base)&&list.count(child)==0&&list.resident(child));
+ const metadata::Node* resource_nodes=nullptr;for(auto p:snapshot.root().children.at(1)->children)if(p->programmatic=="metadata.catalog")resource_nodes=p;
+ CHECK(resource_nodes&&resource_nodes->kind=="list");
+ const metadata::Node* base_node=nullptr;const metadata::Node* child_node=nullptr;for(auto p:resource_nodes->children){if(p->programmatic=="base")base_node=p;if(p->programmatic=="child")child_node=p;}
+ CHECK(base_node&&child_node);CHECK(base_node->details==std::vector<std::string>({"index: 0","retain count: 1","not resident"}));CHECK(child_node->details==std::vector<std::string>({"index: 1","retain count: 0","resident"}));
+ CHECK(list.purge()==1);metadata::Snapshot refreshed;const metadata::Node* refreshed_child=nullptr;
+ for(auto p:refreshed.root().children.at(1)->children)if(p->programmatic=="metadata.catalog")for(auto q:p->children)if(q->programmatic=="child")refreshed_child=q;
+ CHECK(refreshed_child&&refreshed_child->details.back()=="not resident"&&child_node->details.back()=="resident"&&loads==1&&list.count(base)==1);
  auto* classes=snapshot.root().children.at(0);const metadata::Node* sample=nullptr;for(auto p:classes->children)if(p->programmatic=="Sample")sample=p;CHECK(sample);CHECK(sample->children.size()>=2);
  const metadata::Node* peer=nullptr;for(auto p:sample->children)if(p->programmatic=="peer")peer=p;CHECK(peer&&peer->children.size()==1);CHECK(peer->children[0]->references.at(0)==sample);
  m.follow_path("children",{0});CHECK(&m.inspect()==classes);CHECK(m.back());THROWS(m.edit("human",std::string("modified")));

@@ -2,7 +2,7 @@
 
 > **Current API guide.** Start with the complete [resource quick start](quickstart.md#2-discover-retain-load-and-purge-a-resource). See [status](status.md) for limitations and [roadmap](roadmap.md) for outstanding requirements.
 
-This is the current resource architecture implementing the [November 25 design decisions](design-decisions-2026-11-25.md). The old `ResourceManager` is retained as a legacy API and is described separately in [resources.md](resources.md). Its eager lease semantics are **not** the behavior of the new catalog API.
+This is the current resource architecture implementing the [November 25 design decisions](design-decisions-2026-11-25.md). This is the sole resource-management architecture; the earlier eager-lease API has been removed.
 
 ## Catalog identity and discovery
 
@@ -108,3 +108,17 @@ The helper enumerates regular files without following directory or file symlinks
 All reflected `CObject` payloads are checked for owned retaining resource references before the new payload is published, even if it was constructed outside the loader and moved in. The audit follows the same reflected containment structure as the default edge visitor, including inline objects, arrays, vectors and optionals. It never dereferences resource payloads, or follows arbitrary shared/raw pointers. `catalog.validate_dependencies(index)` performs the same audit on a resident reflected payload after native edits, or does nothing for a valid unloaded entry. It does not load a payload. An undeclared dependency rejects publication or audit; it does not evict completed prerequisites. Use explicit `OwnerTag` arguments for compile-time enforcement. An unreflected member, manually managed count, or later native mutation can still evade automatic enforcement; automatic detection of all such writes would require explicit owner tracking or restricting native C++ access, contrary to the current thin-index/native-member design. In particular, a decrement-only collector cannot assume that every transfer of ownership of an existing index generates a count change.
 
 See `tests/filesystem_catalog.cpp` and `tests/reflected_catalog.cpp` for directory filtering, deterministic order, no-loading behavior, duplicate/invalid-name errors, delayed decode failure, localization provenance, moved payloads, and a non-loading post-edit audit.
+
+
+## Migration from the eager-lease API
+
+The earlier `<lo6rs/resources.hpp>` header, `ResourceManager`, `ResourceCatalog<T,Tag>`, `ResourceHandle<T>`, `ResourceId`, `ResourceInfo` and `Lease<T>` have been removed. They are not compatibility aliases. Existing callers must migrate, and an installation over an older prefix may leave a stale removed header; use a clean installation prefix when upgrading.
+
+- Register names and loaders with `StaticResourceList` or `DynamicResourceList::append` (and seal the static catalog when discovery is complete). Declare permissible catalog dependencies in the tag; store typed `ResourceIndex` members in payloads for actual retaining edges.
+- Construct a `ResourceIndex<accessor>` to retain the slot without loading it. Dereference it to load on demand, or explicitly `preload` when eager loading is desired. Keep the index alive while borrowing the payload. Unlike the former lease, an index does not extend the catalog's lifetime.
+- Call `purge()` on a catalog or `MasterResourceList` to unload eligible resources, including dependent-first reclamation. Successfully loaded prerequisites remain cached on dependent loader failure; there is no transactional eager dependency walk.
+- The old byte estimates, `resident_bytes()`, FIFO `evict_one()` and budget-driven `evict_until()` have no direct replacement. Byte accounting and budget eviction would need a separate current-architecture design if applications require them.
+- `metadata::Snapshot()` now inspects the registered lists and includes resource entries' retain counts and residency. It does not reproduce the removed manager's per-resource byte estimates, external-only counts, queue flags or explicit dependency edges.
+- Historical serialization profiles, ordinary `CList` / `ListIndex`, and the `resources` namespace used by the current catalogs remain supported. Non-null resource references in the demo retain their name-based serialized representation; general compatibility with old files is application- and schema-dependent.
+
+See `examples/demo.cpp` for the migrated custom-codec and historical-profile demonstration, `tests/catalog_retention.cpp` for a randomized cross-catalog retention model, and `tests/metadata.cpp` for non-retaining diagnostics.

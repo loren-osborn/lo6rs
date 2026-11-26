@@ -27,7 +27,7 @@ These commands use the dependency-free configuration, with all generated build f
 - [Documentation index](docs/index.md): current guides and header/API map.
 - [`examples/catalog.cpp`](examples/catalog.cpp): integrated example using the current resource catalog API.
 - [`examples/graph.cpp`](examples/graph.cpp): object identity and graph navigation.
-- [`examples/demo.cpp`](examples/demo.cpp): custom codecs, historical schemas, optional adapters and legacy resource API examples. Prefer the catalog demo for new resource code.
+- [`examples/demo.cpp`](examples/demo.cpp): custom codecs, historical schemas, optional adapters and retaining resource indices.
 
 ## Development
 

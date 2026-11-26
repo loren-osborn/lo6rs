@@ -1,6 +1,6 @@
 #pragma once
 #include <lo6rs/editor.hpp>
-#include <lo6rs/resources.hpp>
+#include <lo6rs/lists.hpp>
 namespace lo6rs::metadata {
 // Ordinary reflected, inspectable snapshot nodes, not writable registry entries.
 struct Node final : CObject {
@@ -35,7 +35,7 @@ class Snapshot {
         if(auto e=t.element_type())type(*e,n);
     }
 public:
-    explicit Snapshot(const resources::ResourceManager* resource_manager=nullptr){auto& root=make("lo6rs","LO6RS Metadata","registry");auto& classes=make("classes","Classes","registry",&root);auto& lists=make("lists","Lists","registry",&root);auto& formats=make("formats","Serialization Formats","registry",&root);
+    Snapshot(){auto& root=make("lo6rs","LO6RS Metadata","registry");auto& classes=make("classes","Classes","registry",&root);auto& lists=make("lists","Lists","registry",&root);auto& formats=make("formats","Serialization Formats","registry",&root);
         for(auto cls:class_registry())classes_.emplace(cls,&make(cls->name(),"class",classes));
         // Resolve lazily constructed list accessors before taking the registry snapshot.
         auto prepare=[&](auto&& self,const CType& t)->void{(void)t.target_list();if(auto e=t.element_type())self(self,*e);};
@@ -49,7 +49,6 @@ public:
         }
         for(auto list:registered_lists){auto& n=*lists_.at(list);type(list->element_type(),n);for(auto id:list->ids()){auto& item=make(list->item_name(id),"list entry",n);item.details.push_back("index: "+std::to_string(id));if(auto catalog=dynamic_cast<const resources::CResourceList*>(list)){item.details.push_back("retain count: "+std::to_string(catalog->count(id)));item.details.push_back(catalog->resident(id)?"resident":"not resident");}}}
         for(auto f:serialization::formats())make(std::string(f->id),std::string(f->label),"format",&formats);
-        if(resource_manager){auto& resources=make("resources","Resources","registry",&root);auto info=resource_manager->snapshot();memory::Vector<Node*> entries;for(auto& r:info){auto& n=make(r.name,"resource",resources);n.details={"bytes: "+std::to_string(r.bytes),"retain count: "+std::to_string(r.retain_count),"external retain count: "+std::to_string(r.external_count),r.resident?"resident":"not resident",r.queued?"queued":"not queued"};entries.push_back(&n);}for(auto& r:info)for(auto d:r.dependencies)entries.at(r.id.slot)->references.push_back(entries.at(d.slot));}
     }
     const Node& root() const {return *nodes_.front();}
     void attach(editor::Session& session,std::string prefix="metadata") const {for(std::size_t i=0;i<nodes_.size();++i)session.bind(prefix+"/"+std::to_string(i),std::as_const(*nodes_[i]));session.select(root());}

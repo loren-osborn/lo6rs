@@ -15,7 +15,6 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Graph editing](editor-scripting.md) | Backend-independent session, overrides, navigation, grouped edits, generic data |
 | [Localization](localization.md) | Source/context keys, language selection, extraction and provenance |
 | [Optional JavaScript](scripting.md) | Current experimental bridge, limitations and safe use |
-| [Legacy eager leases](resources.md) | Maintenance of old `ResourceManager` callers only; not the current catalog architecture |
 
 ## Developing LO6RS
 
@@ -32,7 +31,7 @@ When a requirement conflicts with an existing implementation, the design documen
 
 ## Public header map
 
-Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capability you need. The umbrella includes the legacy resource API for compatibility; this does not make it the recommended API.
+Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capability you need.
 
 | Header in `include/lo6rs/` | Entry points / responsibility |
 |---|---|
@@ -48,6 +47,5 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `metadata.hpp` | Opt-in read-only reflected metadata snapshot |
 | `scripting.hpp`, `duktape.hpp` | Engine-independent bridge and optional Duktape adapter |
 | `backends/` | Optional UI adapter declarations |
-| `resources.hpp` | Legacy eager-lease API |
 
 The public headers and compiled examples are the signature-level reference while the API is evolving. The guides explain the lifecycle, required preconditions, error behavior and intended uses. No stable binary ABI or exhaustive generated reference is claimed.
