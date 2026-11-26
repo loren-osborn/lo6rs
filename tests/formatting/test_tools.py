@@ -23,6 +23,7 @@ class FormattingTests(unittest.TestCase):
         for key in list(self.env):
             if key.startswith("GIT_"):
                 del self.env[key]
+        self.env.pop("LO6RS_REQUIRE_CLANG_FORMAT", None)
         self.env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                         LO6RS_PYTHON=sys.executable)
         shutil.copytree(SOURCE / "tools/scripts", self.root / "tools/scripts")
@@ -119,15 +120,55 @@ else:
         self.git("add", "README.md")
         self.git("commit", "-qm", "remove")
 
-    def test_missing_and_wrong_formatter_fail_closed(self):
+    def test_missing_formatter_warns_and_allows_commit(self):
+        self.env["LO6RS_CLANG_FORMAT"] = "/missing/clang-format"
+        self.install()
+        self.file.write_bytes(b"BAD changed\n")
+        self.git("add", str(self.file))
+        before = self.git("write-tree")
+        result = self.run_command("git", "commit", "-qm", "missing")
+        self.assertIn(b"WARNING", result.stderr)
+        self.assertIn(b"skipping", result.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD^{tree}"), before)
+        self.assertEqual(self.file.read_bytes(), b"BAD changed\n")
+
+    def test_wrong_formatter_warns_and_allows_commit(self):
+        self.install()
+        self.fake.write_text(self.fake.read_text().replace("18.1.8", "99.0.0"))
+        self.file.write_bytes(b"BAD changed\n")
+        self.git("add", str(self.file))
+        result = self.run_command("git", "commit", "-qm", "wrong")
+        self.assertIn(b"WARNING", result.stderr)
+        self.assertIn(b"99.0.0", result.stderr)
+
+    def test_explicit_targets_require_formatter(self):
+        self.file.write_bytes(b"BAD\n")
+        for executable in ("/missing/clang-format", str(self.fake)):
+            self.env["LO6RS_CLANG_FORMAT"] = executable
+            self.fake.write_text(self.fake.read_text().replace("18.1.8", "99.0.0"))
+            for mode in ("format", "check"):
+                with self.subTest(executable=executable, mode=mode):
+                    result = self.script("format", mode, ok=False)
+                    self.assertIn(b"18.1.8 required", result.stderr)
+                    self.assertEqual(self.file.read_bytes(), b"BAD\n")
+
+    def test_strict_hook_requires_formatter(self):
         self.install()
         self.file.write_bytes(b"GOOD changed\n")
         self.git("add", str(self.file))
+        self.env["LO6RS_REQUIRE_CLANG_FORMAT"] = "1"
         self.env["LO6RS_CLANG_FORMAT"] = "/missing/clang-format"
         self.git("commit", "-qm", "missing", ok=False)
         self.env["LO6RS_CLANG_FORMAT"] = str(self.fake)
         self.fake.write_text(self.fake.read_text().replace("18.1.8", "99.0.0"))
         self.git("commit", "-qm", "wrong", ok=False)
+
+    def test_formatter_execution_failure_still_rejects_commit(self):
+        self.install()
+        self.fake.write_text(self.fake.read_text().replace("data = sys.stdin", "sys.exit(2)\n    data = sys.stdin"))
+        self.file.write_bytes(b"GOOD changed\n")
+        self.git("add", str(self.file))
+        self.git("commit", "-qm", "formatter failed", ok=False)
 
     def test_hook_install_uninstall_and_conflict(self):
         hook = self.root / ".git/hooks/pre-commit"

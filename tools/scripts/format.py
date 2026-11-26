@@ -34,6 +34,10 @@ def source(name):
     return len(path.parts) > 1 and path.parts[0] in SOURCE_DIRS and path.suffix in EXTENSIONS
 
 
+class FormatterUnavailable(RuntimeError):
+    """No executable of the canonical formatter version was found."""
+
+
 def formatter():
     override = os.environ.get("LO6RS_CLANG_FORMAT")
     candidates = [override] if override else ["clang-format-18", "clang-format"]
@@ -44,7 +48,7 @@ def formatter():
             if re.search(r"\bclang-format version " + re.escape(VERSION) + r"(?=\s|$)", version):
                 return executable
             print(f"Ignoring {executable}: {version}", file=sys.stderr)
-    raise RuntimeError(f"clang-format {VERSION} required; install it or set LO6RS_CLANG_FORMAT to its executable.")
+    raise FormatterUnavailable(f"clang-format {VERSION} required; install it or set LO6RS_CLANG_FORMAT to its executable.")
 
 
 def formatted(executable, style, name, content):
@@ -97,7 +101,14 @@ def staged():
         return 0
     if CONFIG not in entries:
         raise RuntimeError(f"{CONFIG} must be a regular staged file.")
-    executable = formatter()
+    try:
+        executable = formatter()
+    except FormatterUnavailable as error:
+        if os.environ.get("LO6RS_REQUIRE_CLANG_FORMAT") == "1":
+            raise
+        print(f"LO6RS formatting: WARNING: {error} "
+              "Allowing commit, skipping staged formatting verification.", file=sys.stderr)
+        return 0
     with tempfile.TemporaryDirectory(prefix="lo6rs-format-") as directory:
         style = Path(directory) / CONFIG
         style.write_bytes(git("cat-file", "blob", entries[CONFIG]))

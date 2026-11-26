@@ -181,10 +181,15 @@ The hook checks the **staged blobs**, not working-tree files. Added, modified
 and renamed C/C++ files are checked in their entirety. Deleted files and unrelated
 documentation changes do not require a formatter. A change to `.clang-format`
 rechecks all applicable staged sources using the staged policy, even if the
-working-tree policy differs. Missing or wrong formatter versions, invalid
-configuration, formatter errors and formatting drift reject the commit. The hook
-never edits files or stages changes. For partial staging, format and review the
-intended hunks carefully, then stage them again. `git commit --no-verify` can
+working-tree policy differs. When the canonical formatter is unavailable (missing
+or wrong version), the hook warns and allows the commit without formatting verification. Set
+`LO6RS_REQUIRE_CLANG_FORMAT=1` to make missing or incompatible versions reject
+commits instead. When a compatible formatter is present, formatting drift and
+formatter execution errors still reject the commit. A missing staged policy also
+rejects the commit. Explicit `format` and `format-check` targets always require
+the canonical formatter and fail if it is unavailable; they never report an
+unperformed check as successful. The hook never edits files or stages changes.
+For partial staging, format and review the intended hunks carefully, then stage them again. `git commit --no-verify` can
 bypass the local hook, so require `format-check` in CI on clean checkouts once
 the baseline lands; no hosted CI service is configured here.
 
