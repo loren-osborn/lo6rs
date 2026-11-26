@@ -305,3 +305,12 @@ After the PMR completion checkpoint `d3573c5`, the project adopted the full name
 - Rename checkpoint `99a4251`: all 127 non-documentation files were audited against exact identifier substitutions from the PMR checkpoint, and 101 relative current-documentation links resolved. No unrelated functional changes were included. Built-in programmatic names may require migration; see [build.md](build.md#migrating-from-the-pre-release-lorrs-name).
 - Fresh Ninja builds with Duktape and ncurses enabled, Linux GCC 14.2 Debug (`-g0`): **319/319**, 48.43 s; Clang 17 Debug (ASan/UBSan, leak detection, halt-on-error): **319/319**, 63.66 s. Both optimized Release builds (`-O3 -DNDEBUG`) also passed: GCC **319/319**, 53.04 s; Clang **319/319**, 49.77 s. All four exact inventories match, with all 314 earlier test names retained after rename normalization, five new PMR contracts and no disabled entries. Release retains the previously documented assertion-only warnings in the legacy resource manager.
 - Four standalone quickstart and memory-guide examples compiled and ran under both compilers. Native macOS/Windows/32-bit and graphical SDK verification remain unavailable. The PMR provider contract is unchanged apart from the rename; remaining native/SDK allocation boundaries are explicitly documented.
+
+
+## Eager-lease API removal (`c6bd733`)
+
+- Fresh GCC 14.2 Debug Ninja build (`-g0`), with Duktape and ncurses enabled using the Debian ABI options and Python available: **320/320 CTest entries passed** (89.89 s). No compiler warnings were observed in the ordinary build log.
+- Exact same-configuration inventories before and after both contained 320 distinct enabled entries; the only replacement is `lo6rs_resources_tests` → `lo6rs_catalog_retention_tests`.
+- Standalone Clang 17 ASan/UBSan with leak detection and UBSan halt-on-error: both new/migrated `catalog_retention` and `metadata` test executables passed. This was a targeted run, not a full Clang matrix.
+- Clean installed-package consumer and source consumer passed; the removed `resources.hpp` is absent from the clean install. The old and migrated demo's `--legacy` Text output compared byte-for-byte equal. Duktape, both ncurses PTY tests, GNU Make launcher and optional formatter-tool tests passed.
+- No fresh Release, native Apple Clang/MSVC, Qt/ImGui or benchmark results are claimed. The formatter remains unavailable; repository-wide source normalization has not been performed.
