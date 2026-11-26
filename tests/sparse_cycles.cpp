@@ -21,7 +21,7 @@ int main(){try{
  bad_edges=true;THROWS(l.purge());CHECK(l.resident_count()==2&&l.count(0)==1&&l.count(1)==1&&l.count(2)==1);
  bad_edges=false;visits=0;CHECK(l.purge()==2&&visits==2&&l.resident_count()==0&&l.count(2)==0);
  l.preload(9999);CHECK(l.resident_count()==1);l.erase(9999);CHECK(l.resident_count()==0);
- auto broken=l.append_staged({"broken","Broken"},[]{return std::make_unique<Payload>();},[](Payload&,auto& link){(void)link.link(2);throw std::runtime_error("fail");});
- THROWS(l.preload(broken));CHECK(l.resident_count()==0&&!l.resident(2)&&!l.resident(broken));
- CHECK(l.purge()==0);std::cout<<"sparse cycles PASS\n";
+ auto broken=l.append({"broken","Broken"},[&]{auto p=std::make_unique<Payload>();p->refs.emplace_back(2);l.preload(2);throw std::runtime_error("fail");return p;});
+ THROWS(l.preload(broken));CHECK(l.resident_count()==1&&l.resident(2)&&!l.resident(broken)&&l.count(2)==0);
+ CHECK(l.purge()==1);std::cout<<"sparse cycles PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

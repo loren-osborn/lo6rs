@@ -38,8 +38,8 @@ int main(){try{
  DynamicResourceList<Logged,MidTag> logged_mid({"logged.mid","Logged Mid"});
  DynamicResourceList<Logged,RootTag> logged_root({"logged.root","Logged Root"});
  logged_leaf.append({"a","A"},[&]{return std::make_unique<Logged>(1,destroyed);});
- logged_mid.append_staged({"a","A"},[&]{return std::make_unique<Logged>(2,destroyed);},[&](Logged&,auto&){logged_leaf.preload(0);});
- logged_root.append_staged({"a","A"},[&]{return std::make_unique<Logged>(3,destroyed);},[&](Logged&,auto&){logged_leaf.preload(0);logged_mid.preload(0);throw std::runtime_error("rollback");});
+ logged_mid.append({"a","A"},[&]{auto p=std::make_unique<Logged>(2,destroyed);logged_leaf.preload(0);return p;});
+ logged_root.append({"a","A"},[&]{auto p=std::make_unique<Logged>(3,destroyed);logged_leaf.preload(0);logged_mid.preload(0);throw std::runtime_error("load failed");return p;});
  THROWS(logged_root.preload(0));CHECK(destroyed==std::vector<int>({3}));CHECK(!logged_root.resident(0)&&logged_mid.resident(0)&&logged_leaf.resident(0));
  MasterResourceList logged_all(Name{"logged.master","Logged Master"},logged_root,logged_mid,logged_leaf);CHECK(logged_all.purge()==2);CHECK(destroyed==std::vector<int>({3,2,1}));
  std::cout<<"cross catalog loading PASS\n";
