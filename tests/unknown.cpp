@@ -18,6 +18,10 @@ int main(){try{
  THROWS(read(R"({"A" = 1; "B" = 2; "Other" = 3; "Other" = 4;})",x,preserve));THROWS(read(R"({"A" = 1; "Other" = 3;})",x,preserve));
  auto limited=preserve;limited.max_depth=2;THROWS(read(R"({"A" = 1; "B" = 2; "Other" = [[[4]]];})",x,limited));
  editor::Session session;session.select(x);CHECK(session.generic_fields().size()==1);session.edit_generic_text("Other","[1; 10;]");CHECK(x.generic_properties()[0].value.render()=="[1; 10;]");THROWS(session.edit_generic_text("Other","3; injection"));CHECK(x.generic_properties()[0].value.render()=="[1; 10;]");CHECK(session.undo()&&x.generic_properties()[0].value.render()==saved);CHECK(session.redo()&&x.generic_properties()[0].value.render()=="[1; 10;]");
+ auto& duplicate=dynamic_cast<Sample&>(session.duplicate("duplicate"));CHECK(duplicate.generic_properties().size()==1&&duplicate.generic_properties()[0].value.render()=="[1; 10;]");session.edit_generic_text("Other","42");CHECK(x.generic_properties()[0].value.render()=="[1; 10;]");session.select(x);
+ const std::string lexical=R"({"A"=4; "Ex\x74ra"  =	 [2;  1; 3;] 	; "B"=5;})";
+ Sample lex;read(lexical,lex,preserve);std::stringstream lexical_out;write_object(lexical_out,lex,format<Text>());CHECK(lexical_out.str().find(R"("Ex\x74ra"  =	 [2;  1; 3;] 	;)")!=std::string::npos);
+ auto poisoned=std::make_unique<GenericData>(*lex.generic_data());poisoned->properties[0].header_spelling="\"Other\" = ";lex.replace_generic_data(std::move(poisoned));std::stringstream bad_header;THROWS(write_object(bad_header,lex,format<Text>()));
  Sample copy=x;CHECK(copy.generic_properties()[0].value.render()=="[1; 10;]");read(R"({"A" = 1; "B" = 2;})",x,preserve);CHECK(x.generic_properties().empty());
  std::cout<<"unknown fields PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

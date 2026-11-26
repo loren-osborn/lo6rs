@@ -26,7 +26,7 @@ inline void write_object(std::ostream& s,const CObject& o,const Format& f,const 
     }
     if(generic&&generic->unknown_class_name){std::vector<std::string> expected;for(auto& field:fields)expected.emplace_back(field.name);if(generic->schema!=expected)throw Error("unknown object cannot change its original schema");}
     auto write_field=[&](const detail::BoundField& field){f.field_write(s,field.name);if(field.adapter)field.adapter->custom_write(s,o,f,c);else field.property->type().write(s,field.property->address(o),f,c);f.field_end_write(s);};
-    auto write_generic=[&](const GenericProperty& p){f.field_write(s,p.key);f.write_generic(s,p.value,c);f.field_end_write(s);};
+    auto write_generic=[&](const GenericProperty& p){if(f.write_preserved_header&&!p.header_spelling.empty())f.write_preserved_header(s,p.key,p.header_spelling,c);else f.field_write(s,p.key);f.write_generic(s,p.value,c);f.field_end_write(s);};
     f.begin_write(s);
     std::vector<bool> emitted(fields.size());std::vector<bool> opaque_emitted(generic?generic->properties.size():0);
     std::vector<std::string> schema;for(auto& field:fields)schema.emplace_back(field.name);
@@ -47,13 +47,15 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     f.begin_read(s);
     if(f.next_field){
         std::vector<bool> seen(fields.size());std::vector<std::string> order;std::unordered_map<std::string,bool> keys;
-        while(auto key=f.next_field(s,c)){
+        auto next_header=[&]()->std::optional<FieldHeader>{if(f.next_field_header)return f.next_field_header(s,c);auto key=f.next_field(s,c);if(!key)return std::nullopt;return FieldHeader{std::move(*key),{}};};
+        while(auto header=next_header()){
+            auto* key=&header->key;
             if(order.size()>=c.max_collection)throw Error("object field limit exceeded");
             if(!keys.emplace(*key,true).second)throw Error("duplicate serialized field: "+*key);
             order.push_back(*key);
             auto i=std::find_if(fields.begin(),fields.end(),[&](auto& field){return field.name==*key;});
             if(i!=fields.end()){seen[static_cast<std::size_t>(i-fields.begin())]=true;stage(*i);}
-            else {if(field_policy==UnknownFieldPolicy::reject)throw Error("unknown serialized field: "+*key);auto value=f.read_generic(s,c);if(field_policy!=UnknownFieldPolicy::ignore)unknown.push_back({*key,std::move(value)});}
+            else {if(field_policy==UnknownFieldPolicy::reject)throw Error("unknown serialized field: "+*key);auto value=f.read_generic(s,c);if(field_policy!=UnknownFieldPolicy::ignore)unknown.push_back({*key,std::move(value),std::move(header->spelling)});}
             f.field_end_read(s);
         }
         for(std::size_t i=0;i<fields.size();++i)if(!seen[i]&&!unknown_class)throw Error("missing serialized field: "+std::string(fields[i].name));
