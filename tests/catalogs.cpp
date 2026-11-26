@@ -1,0 +1,37 @@
+#include <lorrs/catalogs.hpp>
+#include <iostream>
+using namespace lorrs; using namespace lorrs::resources;
+#define CHECK(...) do {if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
+#define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
+struct ImageTag {using dependencies=Dependencies<>;};
+struct ModelTag {using dependencies=Dependencies<ImageTag>;};
+struct CycleTag {using dependencies=Dependencies<>;static constexpr auto same_list=SameList::cyclic;};
+struct Reverse {bool operator()(const Name& a,const Name& b)const{return a.human>b.human;}};
+using Images=StaticResourceList<int,ImageTag>;
+using Models=DynamicResourceList<int,ModelTag,Reverse>;
+Images& images(){static Images l({"images","Images"});return l;}
+Models& models(){static Models l({"models","Models"});return l;}
+using ImageRef=ResourceIndex<images>;
+using ModelRef=ResourceIndex<models,true>;
+struct Cycle;
+using Cycles=DynamicResourceList<Cycle,CycleTag>;
+Cycles& cycles();
+using CycleRef=ResourceIndex<cycles,true,CycleTag>;
+struct Cycle {std::vector<CycleRef> links;};
+Cycles& cycles(){static Cycles l({"cycles","Cycles"},[](const Cycle& c,const Cycles::Visit& visit){for(auto& r:c.links)if(r)visit(r.index());});return l;}
+static_assert(sizeof(ImageRef)==sizeof(std::int32_t));
+static_assert(!std::is_assignable_v<ImageRef&,int> && !std::is_copy_assignable_v<ImageRef> && !std::is_move_assignable_v<ImageRef>);
+static_assert(dependency_allowed<ModelTag,ImageTag> && !dependency_allowed<ImageTag,ModelTag>);
+struct Owner { ModelRef model; int calls=0; bool fail=false; void on_model_changing(const ModelRef& property,int old,int next){CHECK(property.index()==old);CHECK(models().count(next)>0);if(fail)throw std::runtime_error("veto");++calls;} auto change(int i){return LORRS_TRY_SET_RESOURCE(model,i);} void set(int i){LORRS_SET_RESOURCE(model,i);} void copy_from(const ModelRef& r){LORRS_SET_RESOURCE(model,r);} };
+int main(){try{
+ int loads=0;auto& im=images();CHECK(im.append({"none","!None"},[&]{++loads;return std::make_unique<int>(0);})==0);CHECK(im.append({"z","Zebra"},[]{return std::make_unique<int>(7);})==1);CHECK(im.append({"a","Apple"},[]{return std::make_unique<int>(8);})==2);im.seal();THROWS(im.append({"x","X"},[]{return std::make_unique<int>(0);}));CHECK(im.ids()==std::vector<std::int32_t>({0,2,1}));CHECK(im.find_id("a")==2&&im.find_id("Apple",true)==2);
+ {ImageRef a;CHECK(a.index()==0&&im.count(0)==1&&!im.resident(0)&&loads==0);{auto b=a;CHECK(im.count(0)==2);auto c=std::move(b);CHECK(im.count(0)==2);CHECK(*c==0&&loads==1);}CHECK(im.count(0)==1&&im.purge()==0);}
+ CHECK(im.count(0)==0&&im.resident(0)&&im.purge()==1&&!im.resident(0));THROWS(im.release(0));CHECK(im.count(0)==0);im.preload(0);CHECK(im.count(0)==0&&loads==2);im.purge();
+ auto& m=models();auto a=m.append({"a","Alpha"},[]{return std::make_unique<int>(1);});auto b=m.append({"b","Beta"},[]{return std::make_unique<int>(2);});m.seal();CHECK(m.ids()==std::vector<std::int32_t>({b,a}));THROWS(m.append({"a","Other"},[]{return std::make_unique<int>();}));
+ {Owner o;CHECK(!o.model);o.set(a);CHECK(o.model.index()==a&&m.count(a)==1&&!m.resident(a)&&o.calls==1);o.fail=true;auto r=o.change(b);CHECK(!r.success&&r.index==a&&r.error&&m.count(a)==1&&m.count(b)==0);THROWS(o.set(b));o.fail=false;{ModelRef other(b);o.copy_from(other);CHECK(m.count(b)==2&&m.count(a)==0);}CHECK(m.count(b)==1);THROWS(m.erase(b));o.set(b);CHECK(o.calls==2);}
+ m.erase(b);CHECK(!m.valid_id(b)&&m.deleted(b)&&m.count(b)==deleted_refcount);THROWS(m.retain(b));THROWS(m.release(b));THROWS(m.find_id("b"));auto c=m.append({"b","Beta"},[]{return std::make_unique<int>(3);});CHECK(c>b&&m.ids()==std::vector<std::int32_t>({c,a}));
+ auto broken=m.append({"bad","Bad"},[]{throw std::runtime_error("load error");return std::unique_ptr<int>{};});{ModelRef r(broken);THROWS(*r);CHECK(m.count(broken)==1&&!m.resident(broken));}
+ MasterResourceList master(m,im);CHECK(master.order()[0]==&im&&master.order()[1]==&m);
+ auto& cy=cycles();cy.append({"zero","Zero"},[]{auto p=std::make_unique<Cycle>();p->links.emplace_back(1);return p;});cy.append({"one","One"},[]{auto p=std::make_unique<Cycle>();p->links.emplace_back(0);return p;});cy.seal();{CycleRef root(0);cy.preload(0);cy.preload(1);CHECK(cy.count(0)==2&&cy.count(1)==1&&cy.purge()==0);}CHECK(cy.count(0)==1&&cy.count(1)==1);CHECK(cy.purge()==2&&cy.count(0)==0&&cy.count(1)==0&&!cy.resident(0)&&!cy.resident(1));
+ std::cout<<"catalogs PASS\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

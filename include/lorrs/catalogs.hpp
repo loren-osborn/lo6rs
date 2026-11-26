@@ -1,0 +1,210 @@
+#pragma once
+#include <lorrs/lists.hpp>
+#include <array>
+#include <exception>
+#include <tuple>
+
+namespace lorrs::resources {
+// Catalog policy is defined by a tag, independently of its payload type.
+template<class... Tags> struct Dependencies {};
+enum class SameList { prohibited, cyclic };
+template<class Tag> constexpr SameList same_list_policy = []{if constexpr(requires{Tag::same_list;})return Tag::same_list;else return SameList::prohibited;}();
+template<class T,class... U> constexpr bool contains_dependency(Dependencies<U...>){return (std::same_as<T,U>||...);}
+template<class From,class To> constexpr bool dependency_allowed = []{if constexpr(std::same_as<From,void>)return true;else if constexpr(std::same_as<From,To>)return same_list_policy<From>!=SameList::prohibited;else return contains_dependency<To>(typename From::dependencies{});}();
+inline constexpr auto deleted_refcount=std::numeric_limits<std::uint32_t>::max();
+inline constexpr std::int32_t null_resource_index=-1;
+struct Asciibetical {
+    bool operator()(const Name& a,const Name& b) const noexcept {
+        return std::lexicographical_compare(a.human.begin(),a.human.end(),b.human.begin(),b.human.end(),[](unsigned char x,unsigned char y){return x<y;});
+    }
+};
+struct StringHash {
+    using is_transparent=void;
+    std::size_t operator()(std::string_view s) const noexcept{return std::hash<std::string_view>{}(s);}
+};
+class CResourceList {
+    Name name_;
+public:
+    explicit CResourceList(Name n):name_(std::move(n)){}
+    virtual ~CResourceList()=default;
+    CResourceList(const CResourceList&)=delete;CResourceList& operator=(const CResourceList&)=delete;
+    const Name& name() const noexcept{return name_;}
+    virtual std::type_index tag_type() const noexcept=0;
+    virtual bool permits(std::type_index) const noexcept=0;
+    virtual std::size_t size() const noexcept=0;
+    virtual std::size_t extent() const noexcept=0;
+    virtual bool valid_id(std::int32_t) const noexcept=0;
+    virtual const Name& item_name(std::int32_t) const=0;
+    virtual std::int32_t find_id(std::string_view,bool human=false) const=0;
+    virtual const std::vector<std::int32_t>& ids() const noexcept=0;
+    auto begin() const noexcept{return ids().begin();}auto end() const noexcept{return ids().end();}
+    virtual std::uint32_t count(std::int32_t) const=0;
+    virtual bool resident(std::int32_t) const=0;
+    virtual void retain(std::int32_t)=0;
+    virtual void release(std::int32_t)=0;
+    virtual void preload(std::int32_t)=0;
+    virtual std::size_t purge()=0;
+};
+namespace catalog_detail {
+inline thread_local const CResourceList* active_loader=nullptr;
+struct LoadingScope {const CResourceList* previous;explicit LoadingScope(const CResourceList* list):previous(std::exchange(active_loader,list)){}~LoadingScope(){active_loader=previous;}};
+inline void check_dependency(const CResourceList& target){if(active_loader&&!active_loader->permits(target.tag_type()))throw std::logic_error("undeclared resource list dependency");}
+template<class... D> bool permits_tag(std::type_index t,Dependencies<D...>)noexcept{(void)t;return ((t==typeid(D))||...);}
+}
+// Visit must enumerate each actual, counted same-list reference in a payload
+// exactly once. No lookup or loading is performed by the visitor.
+template<class T,class Tag,bool Dynamic,class Order=Asciibetical,bool Permanent=false>
+class BasicResourceList final:public CResourceList {
+public:
+    using tag=Tag;using payload_type=T;using Loader=std::function<std::unique_ptr<T>()>;
+    using Visit=std::function<void(std::int32_t)>;using Edges=std::function<void(const T&,const Visit&)>;
+    static constexpr bool dynamic=Dynamic, permanent=Permanent;
+private:
+    struct Entry {Name name;std::uint32_t count{};std::unique_ptr<T> object;Loader load;bool loading{},purging{};};
+    std::vector<std::unique_ptr<Entry>> entries_;
+    using Hash=std::unordered_map<std::string,std::int32_t,StringHash,std::equal_to<>>;
+    Hash programmatic_,human_;std::vector<std::int32_t> order_;Order comparator_{};Edges edges_;bool sealed_{},purging_{};
+    Entry& slot(std::int32_t i) const {if(i<0||static_cast<std::size_t>(i)>=entries_.size())throw std::out_of_range("invalid resource index");return *entries_[static_cast<std::size_t>(i)];}
+    Entry& live(std::int32_t i) const {auto& e=slot(i);if(e.count==deleted_refcount)throw std::out_of_range("deleted resource index");return e;}
+    bool before(std::int32_t a,std::int32_t b)const {auto& x=slot(a).name;auto& y=slot(b).name;if(comparator_(x,y))return true;if(comparator_(y,x))return false;return a<b;}
+    void check_mutation()const{if(purging_)throw std::logic_error("resource catalog mutation during purge");}
+    struct PurgeScope {bool& flag;explicit PurgeScope(bool& f):flag(f){if(f)throw std::logic_error("recursive purge");f=true;}~PurgeScope(){flag=false;}};
+    void destroy_group(const std::vector<std::int32_t>& doomed){
+        std::vector<std::unique_ptr<T>> objects;objects.reserve(doomed.size());
+        for(auto i:doomed){auto& e=live(i);e.purging=true;objects.push_back(std::move(e.object));}
+        // Detach the whole group before calling any destructors. Destructors
+        // may release retained indices, but must not dereference purged peers.
+        objects.clear();for(auto i:doomed)live(i).purging=false;
+    }
+public:
+    explicit BasicResourceList(Name n,Edges edges={},Order order={}):CResourceList(std::move(n)),comparator_(std::move(order)),edges_(std::move(edges)){
+        if constexpr(same_list_policy<Tag>!=SameList::prohibited&&!Permanent){if(!edges_)throw std::invalid_argument("same-list dependencies require an edge visitor");}
+    }
+    ~BasicResourceList() override {
+        // The application must destroy external index values before their catalog,
+        // and catalogs in dependent-first order. Keep all entries alive while
+        // destructors release references, including same-list cycles.
+        for(auto& e:entries_)e->purging=true;
+        for(auto& e:entries_)e->object.reset();
+    }
+    std::type_index tag_type()const noexcept override{return typeid(Tag);}
+    bool permits(std::type_index t)const noexcept override{return t==typeid(Tag)?same_list_policy<Tag>!=SameList::prohibited:catalog_detail::permits_tag(t,typename Tag::dependencies{});}
+    void seal()noexcept{sealed_=true;}
+    bool sealed()const noexcept{return sealed_;}
+    std::size_t size()const noexcept override{return order_.size();}
+    std::size_t extent()const noexcept override{return entries_.size();}
+    bool valid_id(std::int32_t i)const noexcept override{return i>=0&&static_cast<std::size_t>(i)<entries_.size()&&entries_[i]->count!=deleted_refcount;}
+    bool deleted(std::int32_t i)const{return slot(i).count==deleted_refcount;}
+    const Name& item_name(std::int32_t i)const override{return live(i).name;}
+    std::int32_t find_id(std::string_view s,bool human=false)const override{auto& h=human?human_:programmatic_;auto i=h.find(s);if(i==h.end())throw std::out_of_range("unknown resource name");return i->second;}
+    const std::vector<std::int32_t>& ids()const noexcept override{return order_;}
+    std::uint32_t count(std::int32_t i)const override{return slot(i).count;}
+    bool resident(std::int32_t i)const override{return bool(slot(i).object);}
+    std::int32_t append(Name n,Loader load){
+        check_mutation();if(sealed_&&!Dynamic)throw std::logic_error("sealed static resource list");if(!load)throw std::invalid_argument("empty loader");
+        if(programmatic_.contains(n.programmatic)||human_.contains(n.human))throw std::invalid_argument("duplicate resource name");
+        if(entries_.size()>=static_cast<std::size_t>(INT32_MAX))throw std::overflow_error("resource index exhausted");
+        auto i=static_cast<std::int32_t>(entries_.size());auto e=std::make_unique<Entry>(Entry{std::move(n),0,{},std::move(load)});
+        entries_.push_back(std::move(e));auto& name=slot(i).name;
+        try{programmatic_.emplace(name.programmatic,i);human_.emplace(name.human,i);auto position=std::lower_bound(order_.begin(),order_.end(),i,[&](auto a,auto b){return before(a,b);});order_.insert(position,i);}
+        catch(...){programmatic_.erase(name.programmatic);human_.erase(name.human);entries_.pop_back();throw;}
+        return i;
+    }
+    void erase(std::int32_t i) requires Dynamic {
+        check_mutation();auto& e=live(i);if(e.count||e.loading)throw std::logic_error("resource still referenced or loading");if(e.object){if constexpr(Permanent)throw std::logic_error("permanent resource cannot be removed");else destroy_group({i});}
+        programmatic_.erase(e.name.programmatic);human_.erase(e.name.human);order_.erase(std::find(order_.begin(),order_.end(),i));e.load={};e.count=deleted_refcount;
+    }
+    void retain(std::int32_t i) override {catalog_detail::check_dependency(*this);auto& e=live(i);if(e.purging||purging_)throw std::logic_error("retain during purge");if(e.count==deleted_refcount-1)throw std::overflow_error("resource reference overflow");++e.count;}
+    void release(std::int32_t i) override {auto& e=live(i);if(!e.count)throw std::logic_error("resource reference underflow");--e.count;}
+    T& get(std::int32_t i){
+        catalog_detail::check_dependency(*this);auto& e=live(i);if(e.purging||purging_)throw std::logic_error("dereference during purge");if(e.object)return *e.object;if(e.loading)throw std::logic_error("recursive resource dereference during construction");
+        e.loading=true;try{catalog_detail::LoadingScope scope(this);auto next=e.load();if(!next)throw std::runtime_error("resource loader returned null");e.object=std::move(next);e.loading=false;return *e.object;}catch(...){e.loading=false;throw;}
+    }
+    void preload(std::int32_t i) override{(void)get(i);}
+    std::size_t purge() override {
+        if constexpr(Permanent)return 0;
+        PurgeScope scope(purging_);
+        std::vector<std::int32_t> doomed;
+        if constexpr(same_list_policy<Tag> ==SameList::prohibited){for(auto i:order_)if(auto& e=live(i);e.object&&!e.count&&!e.loading)doomed.push_back(i);}
+        else {
+            // Trial counts subtract exact intra-list owned references; external
+            // references (including from other lists) remain roots. Trace live
+            // closure. Unloaded entries have no outgoing owned edges.
+            std::vector<std::uint32_t> trial(entries_.size());std::vector<std::vector<std::int32_t>> edges(entries_.size());std::vector<bool> marked(entries_.size());std::vector<std::int32_t> work;
+            for(auto i:order_)trial[i]=live(i).count;
+            for(auto i:order_)if(auto& e=live(i);e.object){edges_(*e.object,[&](auto d){if(!valid_id(d)||!trial[d])throw std::logic_error("inconsistent same-list edge visitor");--trial[d];edges[i].push_back(d);});}
+            for(auto i:order_)if(trial[i]||live(i).loading){marked[i]=true;work.push_back(i);}
+            while(!work.empty()){auto i=work.back();work.pop_back();for(auto d:edges[i])if(!marked[d]){marked[d]=true;work.push_back(d);}}
+            for(auto i:order_)if(!marked[i]&&live(i).object)doomed.push_back(i);
+        }
+        destroy_group(doomed);return doomed.size();
+    }
+};
+template<class T,class Tag,class Order=Asciibetical,bool Permanent=false> using StaticResourceList=BasicResourceList<T,Tag,false,Order,Permanent>;
+template<class T,class Tag,class Order=Asciibetical,bool Permanent=false> using DynamicResourceList=BasicResourceList<T,Tag,true,Order,Permanent>;
+
+namespace catalog_detail {
+template<class... All,class... D> consteval bool known_dependencies(Dependencies<All...>,Dependencies<D...>){return (contains_dependency<D>(Dependencies<All...>{})&&...);}
+template<class From,class... All> consteval auto row(Dependencies<All...>){return std::array<bool,sizeof...(All)>{contains_dependency<All>(typename From::dependencies{})...};}
+template<class... Tags> consteval auto sort_tags(Dependencies<Tags...> all){
+    constexpr auto n=sizeof...(Tags);static_assert((known_dependencies(all,typename Tags::dependencies{})&&...),"missing resource list prerequisite");
+    std::array<std::array<bool,n>,n> edges{row<Tags>(all)...};std::array<std::size_t,n> order{};std::array<bool,n> done{};std::size_t k=0;
+    for(;k<n;++k){std::size_t i=0;for(;i<n;++i){if(done[i])continue;bool ready=true;for(std::size_t j=0;j<n;++j)if(edges[i][j]&&!done[j])ready=false;if(ready)break;}if(i==n)break;done[i]=true;order[k]=i;}
+    return std::pair{order,k};
+}
+}
+template<class... Lists> class MasterResourceList {
+    using Tags=Dependencies<typename Lists::tag...>;
+    static constexpr auto sorted=catalog_detail::sort_tags(Tags{});
+    static_assert(sorted.second==sizeof...(Lists),"cyclic resource list dependency");
+    std::array<CResourceList*,sizeof...(Lists)> order_;
+public:
+    explicit MasterResourceList(Lists&... lists){std::array<CResourceList*,sizeof...(Lists)> all{&lists...};for(std::size_t i=0;i<all.size();++i){for(std::size_t j=0;j<i;++j)if(all[i]->tag_type()==all[j]->tag_type())throw std::invalid_argument("duplicate resource list tag");order_[i]=all[sorted.first[i]];}}
+    const auto& order()const noexcept{return order_;}
+    auto begin()const noexcept{return order_.begin();}auto end()const noexcept{return order_.end();}
+    auto rbegin()const noexcept{return order_.rbegin();}auto rend()const noexcept{return order_.rend();}
+    std::size_t purge(){std::size_t n=0;for(auto i=rbegin();i!=rend();++i)n+=(*i)->purge();return n;}
+};
+struct SetResourceResult{std::int32_t index;bool success;std::exception_ptr error;};
+template<auto Accessor,bool Nullable=false,class OwnerTag=void> class ResourceIndex {
+    using List=std::remove_reference_t<decltype(Accessor())>;
+    static_assert(dependency_allowed<OwnerTag,typename List::tag>,"undeclared resource list dependency");
+    std::int32_t index_=null_resource_index;
+    static void retain(std::int32_t i){if(i==null_resource_index){if constexpr(!Nullable)throw std::invalid_argument("nonnullable resource index");}else Accessor().retain(i);}
+    void release()noexcept{if(index_!=null_resource_index){try{Accessor().release(index_);}catch(...){std::terminate();}}}
+    static inline thread_local std::vector<const ResourceIndex*> active_;
+public:
+    static constexpr bool nullable=Nullable;static constexpr auto accessor=Accessor;using tag=typename List::tag;
+    ResourceIndex():ResourceIndex(Nullable?null_resource_index:0){}
+    explicit ResourceIndex(std::int32_t i){retain(i);index_=i;}
+    ResourceIndex(const ResourceIndex& other):ResourceIndex(other.index_){}
+    ResourceIndex(ResourceIndex&& other)noexcept:index_(std::exchange(other.index_,null_resource_index)){}
+    ~ResourceIndex(){release();}
+    ResourceIndex& operator=(const ResourceIndex&)=delete;ResourceIndex& operator=(ResourceIndex&&)=delete;ResourceIndex& operator=(std::int32_t)=delete;
+    std::int32_t index()const noexcept{return index_;}
+    explicit operator bool()const noexcept{return index_!=null_resource_index;}
+    const Name& name()const{return Accessor().item_name(index_);}
+    decltype(auto) get()const{return Accessor().get(index_);}
+    decltype(auto) operator*()const{return get();}auto operator->()const{return &get();}
+    template<class Callback> SetResourceResult try_set(std::int32_t next,Callback&& callback)noexcept {
+        auto old=index_;if(old==next)return {old,true,{}};
+        bool retained=false,entered=false;
+        try{if(std::find(active_.begin(),active_.end(),this)!=active_.end())throw std::logic_error("reentrant resource setter");active_.push_back(this);entered=true;
+            if(old!=null_resource_index&&(!Accessor().valid_id(old)||!Accessor().count(old)))throw std::logic_error("invalid old resource retention");
+            retain(next);retained=next!=null_resource_index;std::invoke(std::forward<Callback>(callback),std::as_const(*this),old,next);
+            if(old!=null_resource_index)Accessor().release(old);
+            index_=next;active_.pop_back();return {index_,true,{}};
+        }catch(...){auto error=std::current_exception();if(retained){try{Accessor().release(next);}catch(...){std::terminate();}}if(entered)active_.pop_back();return {old,false,error};}
+    }
+    template<auto A,bool N,class O,class Callback> requires (A==Accessor)
+    SetResourceResult try_set(const ResourceIndex<A,N,O>& next,Callback&& callback)noexcept{return try_set(next.index(),std::forward<Callback>(callback));}
+};
+inline std::int32_t require_resource_change(SetResourceResult result){if(!result.success)std::rethrow_exception(result.error);return result.index;}
+}
+// Callback discovery takes place in the containing class, preserving access to
+// private members. The value expression is evaluated exactly once.
+#define LORRS_TRY_SET_RESOURCE(MEMBER,VALUE) \
+    (this->MEMBER.try_set((VALUE),[this]<class R>(const R& ref,std::int32_t old,std::int32_t next){ \
+        [&]<class Owner>(Owner* owner){if constexpr(requires{owner->on_##MEMBER##_changing(ref,old,next);})owner->on_##MEMBER##_changing(ref,old,next);}(this); \
+    }))
+#define LORRS_SET_RESOURCE(MEMBER,VALUE) (::lorrs::resources::require_resource_change(LORRS_TRY_SET_RESOURCE(MEMBER,VALUE)))
