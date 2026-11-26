@@ -663,6 +663,9 @@ public:
 };
 inline std::unique_ptr<CObject> CObject::lorrs_make_unknown(){return std::make_unique<CUnknownObject>();}
 namespace detail {
+// The built-in placeholder is a native class too, not a lazily appearing
+// exception to the startup-registration contract. Its accessor initializes CObject first.
+[[maybe_unused]] inline const auto* const unknown_object_registration=&CUnknownObject::static_class_info();
 inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base){if(&base==&CObject::static_class_info())return CObject::lorrs_make_unknown();for(auto [accessor,factory]:unknown_factories())if(&accessor()==&base)return factory();throw serialization::Error("no compatible unknown-object factory: "+base.name().programmatic);}
 }
 }

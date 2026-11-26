@@ -35,7 +35,8 @@ LORRS_END_CLASS()
 LORRS_BEGIN_CLASS(Sword,"Sword")
 LORRS_END_CLASS()
 int main(){try {
-    CHECK(class_registry().size()==6);
+    CHECK(class_registry().size()==7);
+    CHECK(std::any_of(class_registry().begin(),class_registry().end(),[](auto p){return p->name().programmatic=="lorrs::CUnknownObject";}));
     Actor a; Sword w; a.weapon=&w; w.owner=&a;
     auto& p=a.class_info().property("weapon"); CHECK(p.type().kind()==TypeKind::pointer); CHECK(p.type().class_accessor()==&Weapon::static_class_info);
     CHECK(p.type().referenced_class()->is_a(Weapon::static_class_info()));
