@@ -38,15 +38,17 @@ private:
     std::int32_t candidate_head_=-1;
     std::size_t candidates_{};
     void unlink_candidate(std::int32_t i) noexcept {
-        if constexpr(track_candidates){auto& e=slot(i);if(!e.queued)return;
+        if constexpr(!Permanent){auto& e=slot(i);if(!e.queued)return;
             if(e.previous<0)candidate_head_=e.next;else slot(e.previous).next=e.next;
             if(e.next>=0)slot(e.next).previous=e.previous;
             e.previous=e.next=-1;e.queued=false;--candidates_;
         }
     }
     void update_candidate(std::int32_t i) noexcept {
-        if constexpr(track_candidates){auto& e=slot(i);
-            if(!e.object||e.count||e.pending||e.purging){unlink_candidate(i);return;}
+        if constexpr(!Permanent){auto& e=slot(i);
+            // Non-cyclic catalogs track zero-count residents; cyclic catalogs
+            // track every resident, regardless of its incoming reference count.
+            if(!e.object||(track_candidates&&e.count)||e.pending||e.purging){unlink_candidate(i);return;}
             if(e.queued)return;
             e.next=candidate_head_;e.previous=-1;e.queued=true;
             if(candidate_head_>=0)slot(candidate_head_).previous=i;
@@ -122,6 +124,7 @@ public:
     void seal(){check_mutation();sealed_=true;}
     bool sealed()const noexcept{return sealed_;}
     std::size_t purge_candidate_count()const noexcept requires(track_candidates){return candidates_;}
+    std::size_t resident_count()const noexcept requires(!Permanent&&!track_candidates){return candidates_;}
     std::size_t size()const noexcept override{return order_.size();}
     std::size_t extent()const noexcept override{return entries_.size();}
     bool valid_id(std::int32_t i)const noexcept override{return i>=0&&static_cast<std::size_t>(i)<entries_.size()&&entries_[i]->count!=deleted_refcount;}
@@ -164,15 +167,24 @@ public:
         std::vector<std::int32_t> doomed;
         if constexpr(same_list_policy<Tag> ==SameList::prohibited){doomed.reserve(candidates_);for(auto i=candidate_head_;i>=0;i=slot(i).next)doomed.push_back(i);}
         else {
-            // Trial counts subtract exact intra-list owned references; external
-            // references (including from other lists) remain roots. Trace live
-            // closure. Unloaded entries have no outgoing owned edges.
-            std::vector<std::uint32_t> trial(entries_.size());std::vector<std::vector<std::int32_t>> edges(entries_.size());std::vector<bool> marked(entries_.size());std::vector<std::int32_t> work;
-            for(auto i:order_)trial[i]=live(i).count;
-            for(auto i:order_)if(auto& e=live(i);e.object){edges_(*e.object,[&](auto d){if(!valid_id(d)||!trial[d])throw std::logic_error("inconsistent same-list edge visitor");--trial[d];edges[i].push_back(d);});}
-            for(auto i:order_)if(trial[i]||live(i).loading){marked[i]=true;work.push_back(i);}
-            while(!work.empty()){auto i=work.back();work.pop_back();for(auto d:edges[i])if(!marked[d]){marked[d]=true;work.push_back(d);}}
-            for(auto i:order_)if(!marked[i]&&live(i).object)doomed.push_back(i);
+            // Only published residents have outgoing edges. Keep sparse trial
+            // counts for residents and their targets, including unloaded targets,
+            // rather than allocating arrays indexed by the catalog's extent.
+            struct Trial {std::uint32_t count;std::vector<std::int32_t> edges;bool marked=false;};
+            std::unordered_map<std::int32_t,Trial> trial;
+            trial.reserve(candidates_);
+            std::vector<std::int32_t> residents,work;
+            residents.reserve(candidates_);
+            for(auto i=candidate_head_;i>=0;i=slot(i).next){residents.push_back(i);trial.emplace(i,Trial{live(i).count,{}});}
+            for(auto i:residents)edges_(*live(i).object,[&](auto d){
+                if(!valid_id(d))throw std::logic_error("inconsistent same-list edge visitor");
+                auto& target=trial.try_emplace(d,Trial{live(d).count,{}}).first->second;
+                if(!target.count)throw std::logic_error("inconsistent same-list edge visitor");
+                --target.count;trial.at(i).edges.push_back(d);
+            });
+            for(auto& [id,node]:trial)if(node.count){node.marked=true;work.push_back(id);}
+            while(!work.empty()){auto i=work.back();work.pop_back();for(auto d:trial.at(i).edges){auto& node=trial.at(d);if(!node.marked){node.marked=true;work.push_back(d);}}}
+            for(auto i:residents)if(!trial.at(i).marked)doomed.push_back(i);
         }
         destroy_group(doomed);return doomed.size();
     }
