@@ -1,0 +1,23 @@
+#include <lorrs/editor.hpp>
+#include <iostream>
+using namespace lorrs;using namespace lorrs::editor;
+#define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
+#define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
+struct Node:CObject{int x=1;std::vector<int> values{2,3};LORRS_DECLARE_CLASS(Node,CObject);};
+LORRS_BEGIN_CLASS(Node,"Transaction Node") LORRS_PROPERTY(x,"X",integer_type<int>(0,10));LORRS_PROPERTY(values,"Values",sequence_type<int>(integer_type<int>(0,10)));LORRS_END_CLASS()
+int main(){try{
+ Node a,b;Session s;s.select(a);s.edit("x",2);CHECK(s.undo()&&a.x==1);
+ THROWS(s.transaction([&](Session& e){e.edit("x",3);e.select(b);e.insert_element("values",1,5);e.edit("x",11);}));
+ CHECK(a.x==1&&b.x==1&&b.values==std::vector<int>({2,3}));CHECK(s.redo()&&a.x==2);
+ s.transaction([&](Session& e){e.select(a);e.edit("x",4);e.edit("x",5);e.select(b);e.insert_element("values",0,6);});
+ CHECK(a.x==5&&b.values==std::vector<int>({6,2,3}));CHECK(s.undo()&&a.x==2&&b.values==std::vector<int>({2,3}));CHECK(s.redo()&&a.x==5&&b.values==std::vector<int>({6,2,3}));
+ CHECK(s.undo());CHECK(s.undo()&&a.x==1);CHECK(!s.undo());CHECK(s.redo()&&a.x==2);
+ s.transaction([](Session&){});CHECK(s.redo()&&a.x==5);
+ THROWS(s.transaction([&](Session& e){e.select(a);e.edit("x",9);e.transaction([](Session&){});}));CHECK(a.x==5);
+ THROWS(s.transaction([&](Session& e){e.select(a);e.edit("x",8);e.undo();}));CHECK(a.x==5);
+ auto dying=std::make_unique<Node>();s.transaction([&](Session& e){e.select(a);e.edit("x",7);e.select(*dying);e.edit("x",8);});dying.reset();THROWS(s.undo());CHECK(a.x==7);
+ // Generic values and native fields participate in the same history entry.
+ Node g;serialization::Context c;c.unknown_fields=serialization::UnknownFieldPolicy::preserve;std::istringstream in(R"({"X"=1;"Values"=[2;2;3;];"Future"=42;})");serialization::read_object(in,g,serialization::format<serialization::Text>(),c);
+ Session other;other.select(g);other.transaction([](Session& e){e.edit("x",9);e.edit_generic_text("Future","99");});CHECK(g.x==9&&g.generic_properties()[0].value.render()=="99");CHECK(other.undo()&&g.x==1&&g.generic_properties()[0].value.render()=="42");CHECK(other.redo()&&g.x==9&&g.generic_properties()[0].value.render()=="99");
+ std::cout<<"editor transactions PASS\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
