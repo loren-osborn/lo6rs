@@ -164,3 +164,16 @@ Both fresh Debug build trees used the installed Duktape 2.7 and ncursesw 6 Debia
 The Duktape test, JavaScript demo and ncurses PTY test all passed in both builds without changing or weakening their assertions. Clang's three adapter entries also passed again after reconfiguration with the stricter Python dependency. Configuring an ncurses build with `BUILD_TESTING=OFF` and Python discovery disabled still succeeds, as expected. No implementation or existing test source was changed in this follow-up.
 
 Qt and Dear ImGui remain explicitly unverified: enabling each adapter separately fails configuration because Qt Widgets development configuration files and `imgui.h`, respectively, are absent. An attempt to refresh the Debian package index could not resolve the package server. These are SDK availability blockers, not passing or skipped adapter tests. Neither Apple Clang/macOS nor MSVC/Windows was available for native testing. The preceding optimized-linkage results are unchanged; the parity results above refer to Debug builds.
+
+### Latest development pass
+
+The subsequent resource/serialization hardening pass adds staged cyclic loading, a 3,000-operation model-based candidate-queue test, serialization limit regressions, structural unknown-base inference, an independent installed-package consumer and a negative-build diagnostic classifier. The complete Debug builds used the same adapter flags and inventory comparison above:
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug | 50/50 passed (23.74 s CTest elapsed) |
+| Clang 17 Debug, `-fsanitize=address,undefined -fno-omit-frame-pointer -g1`, `ASAN_OPTIONS=detect_leaks=1`, `UBSAN_OPTIONS=halt_on_error=1` | 50/50 passed (26.81 s CTest elapsed) |
+
+Both inventories contained the same 50 names, including Duktape, the JavaScript demo, ncurses PTY, installed consumer and all compile/link rejection contracts. No test was disabled. The installation test uses a disposable prefix and builds a separate CMake project with the corresponding compiler and flags. Negative build contracts reject compiler crashes, abnormal exits and resource exhaustion even if the expected diagnostic appears elsewhere in the output; the diagnostic classifier has its own regression test. An intermediate Clang build experienced a frontend crash while development edits were ongoing; subsequent complete frozen-source builds and both full final suites succeeded. No compiler failure was accepted as a negative-test success.
+
+New implementation slices were driven by targeted failing tests followed by passing tests; the diagnostic-classifier regression additionally used a deliberate removal of the crash guard to demonstrate failure. Documentation, benchmark and behavior-preserving refactoring commits do not require artificial failing tests. See the Git history for checkpoints. See [catalogs.md](catalogs.md) for the standalone sparse-purge benchmark and its workload caveats. The Qt and ImGui SDK, macOS, Windows and historical file-fixture limitations remain unchanged. These final results are Debug configurations, not new full optimized Release verification.
