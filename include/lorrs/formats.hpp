@@ -238,7 +238,7 @@ struct Format {
 };
 template<class F> const Format& format() { static const Format result=[] { Format result{typeid(F),F::id,F::label,F::human_readable,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read,F::sequence_begin_write,F::sequence_item_write,F::sequence_end_write,F::sequence_begin_read,F::sequence_item_read,F::sequence_end_read};
     if constexpr(requires{&F::next_field;&F::read_generic;&F::write_generic;}){result.next_field=&F::next_field;result.read_generic=&F::read_generic;result.write_generic=&F::write_generic;}
-    if constexpr(requires{&F::next_field_header;&F::write_preserved_header;}){
+    if constexpr(requires{&F::next_field;&F::next_field_header;&F::write_preserved_header;}){
         // A derived format that overrides field parsing but inherits Text's
         // optional lexical hook must not silently bypass its custom parser.
         if constexpr(&F::next_field_header!=&Text::next_field_header||&F::next_field==&Text::next_field){result.next_field_header=&F::next_field_header;result.write_preserved_header=&F::write_preserved_header;}

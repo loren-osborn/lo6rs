@@ -13,7 +13,7 @@ List& catalog(){static List list({"staged","Staged"},[](const Payload& p,const L
 int main(){try{
  auto& l=catalog();bool fail=true,swallow=false;int allocations=0;
  l.append_staged({"a","A"},[&]{++allocations;return std::make_unique<Payload>(Payload{10,false,{}});},[&](Payload& p,auto& links){CHECK(!l.resident(0));p.refs.emplace_back(1);auto& peer=links.link(1);CHECK(peer.value==20);p.ready=true;});
- l.append_staged({"b","B"},[&]{++allocations;return std::make_unique<Payload>(Payload{20,false,{}});},[&](Payload& p,auto& links){CHECK(!l.resident(1)&&!l.resident(0));p.refs.emplace_back(0);THROWS(l.get(0));CHECK(links.link(0).value==10);if(fail)throw std::runtime_error("failed B");p.ready=true;});
+ l.append_staged({"b","B"},[&]{++allocations;return std::make_unique<Payload>(Payload{20,false,{}});},[&](Payload& p,auto& links){CHECK(!l.resident(1)&&!l.resident(0));p.refs.emplace_back(0);THROWS(l.get(0));THROWS(l.item_address(0));CHECK(links.link(0).value==10);if(fail)throw std::runtime_error("failed B");p.ready=true;});
  // Ordinary dereference of an unfinished peer fails, but explicit staged link is allowed.
  // An expected rejected get does not poison the transaction; a failed actual load does.
  {Ref root(0);THROWS(root.get());CHECK(!l.resident(0)&&!l.resident(1)&&l.count(0)==1&&l.count(1)==0);fail=false;CHECK(root.get().ready);CHECK(l.resident(0)&&l.resident(1)&&l.get(1).ready&&allocations==4);CHECK(l.count(0)==2&&l.count(1)==1);CHECK(l.purge()==0);}
