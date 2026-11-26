@@ -1,0 +1,30 @@
+// Standalone comparison of cycle-collector scaling with catalog extent.
+#include <lorrs/catalogs.hpp>
+#include <chrono>
+#include <iomanip>
+#include <iostream>
+using namespace lorrs;using namespace lorrs::resources;
+struct Tag {using dependencies=Dependencies<>;static constexpr auto same_list=SameList::cyclic;};
+struct Payload;
+using Catalog=StaticResourceList<Payload,Tag>;
+Catalog& catalog();
+using Ref=ResourceIndex<catalog,true,Tag>;
+struct Payload{Ref next;explicit Payload(std::int32_t i):next(i){}};
+Catalog& catalog(){static Catalog c({"bench_cycles","Cycle Benchmark"},[](const Payload& p,const Catalog::Visit& visit){if(p.next)visit(p.next.index());});return c;}
+int main(int argc,char** argv){try{
+    auto n=argc>1?std::stoull(argv[1]):100000;
+    auto k=argc>2?std::stoull(argv[2]):32;
+    auto repetitions=argc>3?std::stoull(argv[3]):200;
+    if(!n||n>1000000||k>n||!repetitions||repetitions>100000)throw std::invalid_argument("use 1..1000000 entries, 0..entries residents, 1..100000 repetitions");
+    auto& list=catalog();
+    for(std::size_t i=0;i<n;++i){auto name=std::to_string(1000000+i);list.append({name,name},[i,k]{return std::make_unique<Payload>(i<k?static_cast<std::int32_t>((i+1)%k):null_resource_index);});}
+    list.seal();std::chrono::nanoseconds elapsed{};
+    for(std::size_t trial=0;trial<repetitions;++trial){
+        for(std::size_t i=0;i<k;++i)list.preload(static_cast<std::int32_t>(i));
+        auto start=std::chrono::steady_clock::now();auto count=list.purge();auto stop=std::chrono::steady_clock::now();
+        elapsed+=std::chrono::duration_cast<std::chrono::nanoseconds>(stop-start);
+        if(count!=k)throw std::runtime_error("incorrect cycle purge result");
+        for(std::size_t i=0;i<k;++i)if(list.count(static_cast<std::int32_t>(i))||list.resident(static_cast<std::int32_t>(i)))throw std::runtime_error("cycle remained resident or retained");
+    }
+    std::cout<<"entries="<<n<<" ring residents="<<k<<" repetitions="<<repetitions<<"\n"<<std::fixed<<std::setprecision(2)<<"cycle purge mean us: "<<elapsed.count()/1000.0/repetitions<<'\n';
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -4,7 +4,7 @@
 
 ## Editor session
 
-`lorrs::editor::Session` operates on real native objects via `CClassInfo`, `CProperty` and `CType`. It can bind a native object to an ID, select it, enumerate fields, edit a reflected value, edit a collection element or nested index path, insert/erase variable-length collection elements, follow a bound mutable or const reference, return along navigation history, invoke a method and undo/redo reflected edits. A default-constructible registered class can be instantiated and owned by the session via `create`. The `duplicate(id)` operation copies reflected values into a new default-constructed object, retaining references to the original targets and ignoring unregistered state. It is not deep graph cloning. General deletion and transactional arbitrary method side effects remain open.
+`lorrs::editor::Session` operates on real native objects via `CClassInfo`, `CProperty` and `CType`. It can bind a native object to an ID, select it, enumerate fields, edit a reflected value, edit a collection element or nested index path, insert/erase variable-length collection elements, follow mutable or const object references, return along navigation history, invoke a method and undo/redo reflected edits. A default-constructible registered class can be instantiated and owned by the session via `create`. The `duplicate(id)` operation copies reflected values into a new default-constructed object, retaining references to the original targets and ignoring unregistered state. It is not deep graph cloning. General deletion and transactional arbitrary method side effects remain open.
 
 ```cpp
 lorrs::editor::Session session;
@@ -20,7 +20,7 @@ session.present(ui);
 
 `Backend::present(Session&)` is injected at startup or supplied explicitly. No backend-specific compilation of the core is required. The stream backend and ncurses backend share `CommandModel`, which offers `set NAME VALUE`, `follow NAME [INDEX ...]`, `select ID`, `create CLASS ID`, `duplicate ID`, `call NAME ARGS`, `back`, `undo`, `redo`, `list`, `quit`. Qt Widgets and ImGui adapters also exist as experimental SDK-gated targets, with tests intended to run when those SDKs are installed. Qt owns its event-loop integration; ImGui host code supplies the frame/render loop. Neither has been compiled in the delivery environment. All backends are early inspectors, not a complete graphical graph editing suite. Backend-independent semantics should be extended before toolkit-specific sophistication.
 
-See `tests/editor.cpp` for a headless backend and command tests, `tests/terminal_pty.py` for the actual ncurses terminal test, and `examples/demo.cpp` for startup selection. Type-specific controls, rich custom value editors, collection commands beyond the typed session API, full graph deletion and GUI equivalence remain work.
+See `tests/editor.cpp` for a headless backend and command tests, `tests/terminal_pty.py` for the actual ncurses terminal test, and `examples/demo.cpp` for startup selection. Type-specific controls, rich custom value editors, full graph deletion and GUI equivalence remain work.
 
 ### Nested editing and choices
 
@@ -62,3 +62,28 @@ not automatically invoke custom setters on the enclosing collection. Raw-pointer
 targets still require an explicit live binding: the editor cannot safely infer
 the lifetime of an arbitrary raw address. All these contracts assume the current
 single-threaded model. See `tests/editor_navigation.cpp` for an executable example.
+
+## Nested collection commands
+
+The common command model now exposes nested collection operations to both the
+stream and terminal backends. A path is a slash-separated sequence of zero-based
+indices; `.` denotes the whole property. Values use the configured Text grammar.
+For a `rows` property of type `std::vector<std::vector<int>>`:
+
+```text
+set-at rows 0/1 7
+insert-at rows 1 0 5
+erase-at rows 1 2
+insert-at rows . 2 [2;9;10;]
+undo
+redo
+```
+
+The equivalent typed APIs are `edit_path`, `insert_path` and `erase_path`, with
+`insert_element` / `erase_element` retained as top-level conveniences. The
+text APIs are `edit_path_text` and `insert_path_text`. An edit rebuilds the
+enclosing value and uses the ordinary property setter once, so validation,
+resource retention, and undo/redo operate on the complete property. Fixed arrays
+can contain resizable collections but cannot themselves be resized. Malformed
+paths, invalid values, trailing input, and writes through const views are
+rejected without modifying the property. See `tests/editor_collections.cpp`.

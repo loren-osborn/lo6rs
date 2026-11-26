@@ -66,3 +66,24 @@ The complete `demo::Point` codec in `examples/demo.cpp` shows a generic implemen
 A format tag provides its identifier, label, human-readable flag, aggregate and sequence read/write hooks, and the scalar codec operations appropriate for that tag. A simple demonstration fourth format is in `tests/build_contracts/config.hpp` (extends Text). Supply a common configuration header defining `lorrs::serialization::ConfiguredFormats`, e.g. `std::tuple<Text,Binary,Wire,Additional>`, and compile **all** relevant TUs and adapters with `LORRS_FORMAT_CONFIG` naming that header. Inconsistent settings violate the C++ ODR. This is program-level configuration, not a runtime plugin ABI.
 
 Property descriptor construction instantiates both read and write bindings for all configured formats. Incorrect or missing declarations fail the compile-time checks; missing out-of-line definitions fail linking when the dispatch table is retained. The executable's format list can be inspected at runtime; calls can choose any configured format. No runtime enable/disable state is necessary. See the positive and intentionally failing build contracts. A format added only to a separately loaded binary after program compilation cannot satisfy this closed-set completeness contract.
+
+## Symmetric field limits and unknown-class authorization
+
+`Context::max_collection` bounds the number of emitted/read object fields,
+including opaque fields; positional formats also enforce the known schema size.
+Unknown placeholders emit only fields represented in their source schema/order
+plus retained generic properties. Named-field writers additionally enforce
+`max_string` on canonical field names. Duplicate generic keys and field-count
+violations are rejected before emitting an object header. These are per-object
+limits, not an aggregate memory budget or a guarantee of all-or-nothing I/O.
+
+`allow_unknown_graph_class` applies on its own as well as alongside
+`allow_graph_class`, in both graph directions. A reconstructed unknown object
+retains the inferred native base descriptor in its `GenericData` (an in-process
+metadata pointer, not a serialized address), so authorization receives the
+same base on subsequent writes, rather than the placeholder's concrete class.
+The actual native placeholder remains independently subject to `allow_graph_class`.
+For manually manufactured generic data without an inferred base, the writer
+uses the placeholder's parent, or its class if it has no parent.
+Regression coverage is in `tests/serialization_limits.cpp` and
+`tests/unknown_classes.cpp`.
