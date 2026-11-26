@@ -26,7 +26,7 @@ public:
     using Initializer=std::function<void(T&,LinkContext&)>;
     static constexpr bool dynamic=Dynamic, permanent=Permanent;
 private:
-    struct Entry {Name name;std::uint32_t count{};std::unique_ptr<T> object;Loader load;Initializer initialize;bool loading{},purging{},pending{},ready{};};
+    struct Entry {Name name;std::uint32_t count{};std::unique_ptr<T> object;Loader load;Initializer initialize;bool loading{},purging{},pending{},ready{};std::int32_t previous=-1,next=-1;bool queued{};};
     std::vector<std::unique_ptr<Entry>> entries_;
     using Hash=std::unordered_map<std::string,std::int32_t,StringHash,std::equal_to<>>;
     Hash programmatic_,human_;std::vector<std::int32_t> order_;
@@ -34,6 +34,25 @@ private:
     std::vector<std::int32_t> staged_;
     std::exception_ptr load_error_;
     bool transaction_{};
+    static constexpr bool track_candidates=!Permanent&&same_list_policy<Tag> ==SameList::prohibited;
+    std::int32_t candidate_head_=-1;
+    std::size_t candidates_{};
+    void unlink_candidate(std::int32_t i) noexcept {
+        if constexpr(track_candidates){auto& e=slot(i);if(!e.queued)return;
+            if(e.previous<0)candidate_head_=e.next;else slot(e.previous).next=e.next;
+            if(e.next>=0)slot(e.next).previous=e.previous;
+            e.previous=e.next=-1;e.queued=false;--candidates_;
+        }
+    }
+    void update_candidate(std::int32_t i) noexcept {
+        if constexpr(track_candidates){auto& e=slot(i);
+            if(!e.object||e.count||e.pending||e.purging){unlink_candidate(i);return;}
+            if(e.queued)return;
+            e.next=candidate_head_;e.previous=-1;e.queued=true;
+            if(candidate_head_>=0)slot(candidate_head_).previous=i;
+            candidate_head_=i;++candidates_;
+        }
+    }
     void finish_load(bool success) noexcept {
         if(!success){
             // No allocation during rollback, and all pending members are
@@ -44,7 +63,7 @@ private:
             for(auto i:staged_)slot(i).purging=false;
             catalog_detail::active_purge=previous;
         }
-        for(auto i:staged_){auto& e=slot(i);e.pending=e.ready=e.loading=false;}
+        for(auto i:staged_){auto& e=slot(i);e.pending=e.ready=e.loading=false;update_candidate(i);}
         staged_.clear();load_error_={};transaction_=false;
     }
     T& load_resource(std::int32_t i,bool link){
@@ -82,7 +101,7 @@ private:
     struct PurgeScope {bool& flag;explicit PurgeScope(bool& f):flag(f){if(f)throw std::logic_error("recursive purge");f=true;}~PurgeScope(){flag=false;}};
     void destroy_group(const std::vector<std::int32_t>& doomed){
         std::vector<std::unique_ptr<T>> objects;objects.reserve(doomed.size());
-        for(auto i:doomed){auto& e=live(i);e.purging=true;objects.push_back(std::move(e.object));}
+        for(auto i:doomed){auto& e=live(i);unlink_candidate(i);e.purging=true;objects.push_back(std::move(e.object));}
         // Detach the whole group before calling any destructors. Destructors
         // may release retained indices, but must not dereference purged peers.
         objects.clear();for(auto i:doomed)live(i).purging=false;
@@ -102,6 +121,7 @@ public:
     bool permits(std::type_index t)const noexcept override{return t==typeid(Tag)?same_list_policy<Tag>!=SameList::prohibited:catalog_detail::permits_tag(t,typename Tag::dependencies{});}
     void seal(){check_mutation();sealed_=true;}
     bool sealed()const noexcept{return sealed_;}
+    std::size_t purge_candidate_count()const noexcept requires(track_candidates){return candidates_;}
     std::size_t size()const noexcept override{return order_.size();}
     std::size_t extent()const noexcept override{return entries_.size();}
     bool valid_id(std::int32_t i)const noexcept override{return i>=0&&static_cast<std::size_t>(i)<entries_.size()&&entries_[i]->count!=deleted_refcount;}
@@ -134,15 +154,15 @@ public:
         check_mutation();auto& e=live(i);if(e.count||e.loading)throw std::logic_error("resource still referenced or loading");if(e.object){if constexpr(Permanent)throw std::logic_error("permanent resource cannot be removed");else {catalog_detail::PurgingScope guard;destroy_group({i});}}
         programmatic_.erase(e.name.programmatic);human_.erase(e.name.human);order_.erase(std::find(order_.begin(),order_.end(),i));e.load={};e.initialize={};e.count=deleted_refcount;
     }
-    void retain(std::int32_t i) override {catalog_detail::check_dependency(*this);auto& e=live(i);if(e.purging||purging_)throw std::logic_error("retain during purge");e.count=catalog_detail::increment_count(e.count);}
-    void release(std::int32_t i) override {auto& e=live(i);e.count=catalog_detail::decrement_count(e.count);}
+    void retain(std::int32_t i) override {catalog_detail::check_dependency(*this);auto& e=live(i);if(e.purging||purging_)throw std::logic_error("retain during purge");e.count=catalog_detail::increment_count(e.count);update_candidate(i);}
+    void release(std::int32_t i) override {auto& e=live(i);e.count=catalog_detail::decrement_count(e.count);update_candidate(i);}
     T& get(std::int32_t i){return load_resource(i,false);}
     void preload(std::int32_t i) override{(void)get(i);}
     std::size_t purge() override {
         if constexpr(Permanent)return 0;
         catalog_detail::PurgingScope guard;PurgeScope scope(purging_);
         std::vector<std::int32_t> doomed;
-        if constexpr(same_list_policy<Tag> ==SameList::prohibited){for(auto i:order_)if(auto& e=live(i);e.object&&!e.count&&!e.loading)doomed.push_back(i);}
+        if constexpr(same_list_policy<Tag> ==SameList::prohibited){doomed.reserve(candidates_);for(auto i=candidate_head_;i>=0;i=slot(i).next)doomed.push_back(i);}
         else {
             // Trial counts subtract exact intra-list owned references; external
             // references (including from other lists) remain roots. Trace live
