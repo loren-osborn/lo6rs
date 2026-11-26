@@ -32,8 +32,8 @@ See [testing.md](testing.md) for verified compiler/test configurations and [cata
 | Qt Widgets, ImGui | Not verified | Adapter source and SDK-gated tests exist; development SDKs unavailable |
 | Apple Clang/macOS, MSVC/Windows, native 32-bit | Not verified | Required platform/toolchain environments unavailable |
 | Release benchmarks (previous checkpoint) | 2/2 smoke tests passed | Both benchmark targets built through GNU Make/CMake; result invariants, no timing thresholds |
-| Linux GCC 14.2 Release (`-O3 -DNDEBUG`) | 285/285 passed (prior revision `8078581`) | Current PMR Release regression not yet recorded |
-| Linux Clang 17 Release (`-O3 -DNDEBUG`) | 285/285 passed (prior revision `8078581`) | Current PMR Release regression not yet recorded |
+| Linux GCC 14.2 Release (`-O3 -DNDEBUG`) | 314/314 passed | Full optimized regression; identical available test inventory |
+| Linux Clang 17 Release (`-O3 -DNDEBUG`) | 314/314 passed | Full optimized regression; identical available test inventory |
 
 The complete PMR Debug regressions rebuilt the affected source targets in the
 existing GCC and Clang build directories, with Duktape and ncurses enabled.
@@ -41,9 +41,11 @@ All 285 previous entries remain registered; 29 new PMR/string entries bring the
 matched inventories to 314, none disabled. GCC used `-g0`; Clang used
 `-gline-tables-only -fsanitize=address,undefined -fno-omit-frame-pointer`, with
 leak detection enabled and UBSan configured to halt on error. Both new complete
-PMR documentation examples compiled and ran on both compilers. The prior
-full Release runs and controlled LTO probe are recorded separately in the
-[verification history](verification-history.md). No measured line/branch
+PMR documentation examples compiled and ran on both compilers. The PMR Release regressions also rebuilt the affected targets in the existing
+optimized build directories and passed all 314 tests on both compilers; all
+four exact inventories match. These Release runs used `-O3 -DNDEBUG`, not
+LTO or sanitizers. The earlier allocator-provider checkpoint and controlled
+LTO probe are recorded separately in the [verification history](verification-history.md). No measured line/branch
 coverage is claimed; test counts are registered executions, not assertions
 or exhaustive behavior.
 
