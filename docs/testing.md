@@ -26,7 +26,7 @@ Representative green checkpoints (see `git log --oneline`):
 | 32785e0 | Refactor build/test configuration |
 | c53fe95 | Integrated demo, including testable legacy output |
 
-Tests use explicit assertions that also work in Release. CTest entries are suites, not individual assertions. The negative build tests build separate excluded targets and require the expected diagnostic, rather than considering every failure a success. They cover wrong property type, missing read/write, missing fourth-format support and missing out-of-line definition. The positive executable links an archive containing a registered class, accesses metadata on entry to `main`, and exercises a fourth format and separate codec definitions. See `tests/build_contracts` for precise inputs and expected failures.
+Tests use explicit assertions that also work in Release. The original CTest entries are mostly suites, not individual assertions; the independently named contract tests below complement them. The negative build tests build separate excluded targets and require the expected diagnostic, rather than considering every failure a success. They cover wrong property type, missing read/write, missing fourth-format support and missing out-of-line definition. The positive executable links an archive containing a registered class, accesses metadata on entry to `main`, and exercises a fourth format and separate codec definitions. See `tests/build_contracts` for precise inputs and expected failures.
 
 Resource tests include deterministic randomized operations compared against a graph reachability model; scalar tests include 2,000 randomized 64-bit cases. Tests exercise failures, invalid bounds, malformed data, expired references and retention rollback. No claim of exhaustive combinations or code-coverage percentage is made.
 
@@ -247,3 +247,63 @@ The expanded unknown-field layout test, inline opaque-reference graph test, and 
 | Clang 17 Linux Debug (`-O0 -g1`, ASan/UBSan, leak detection, halt on UB) | 69/69 passed (35.24 s CTest elapsed) |
 
 No sanitizer diagnostics were reported. These are Linux Debug development-tree builds, not a new full optimized or native-platform verification. Qt and ImGui SDKs, native 32-bit, macOS, Windows, and historical Velocity fixtures remain unavailable for verification. Named layout preservation is not a claim of byte-exact whole-document formatting or cross-format opaque conversion.
+
+## Independently runnable behavioral contract tests
+
+The original 69 CTest entries were primarily integration/suite executables, not
+69 individual assertions. They remain unchanged. In addition, `tests/contracts`
+contains 111 individually named behavioral scenarios, 41 of which are run against
+each of the three built-in codecs. This adds 193 registered tests:
+
+| Suite | Distinct scenarios | Registered executions | Contract focus |
+|---|---:|---:|---|
+| `codec` | 36 | 90 | Numeric extremes, precise finite round trips, malformed input, truncation, stream failures, cardinality and string budgets |
+| `catalog` | 29 | 29 | Immutable identity, counts independent of loading, explicit purge, loader failure, deletion, managed reference preflight |
+| `object` | 29 | 51 | Graph identity, ownership, inheritance, rollback of malformed reads, method validation, editor history and lifetime |
+| `presentation` | 17 | 23 | Translation keys and pack replacement, JavaScript numeric and object-token safety |
+
+Each `CASE(name)` or `FORMAT_CASE(name)` begins at column zero in its suite
+source. CMake registers it as `contract.<suite>.<name>` or as three entries
+with `.text`, `.binary`, and `.wire` suffixes. Adding a case triggers CMake
+reconfiguration; the test executable dispatches exactly one named case per
+process. No external testing framework is needed. The assertions remain active
+in optimized builds. Use e.g.:
+
+```sh
+ctest --test-dir build -R '^contract\.catalog\.' --output-on-failure
+ctest --test-dir build -R '^contract\.object\.address_identity' --output-on-failure
+ctest --test-dir build -R '^contract\.' --output-on-failure
+```
+
+These are characterization/acceptance tests of established behavior, not a claim
+that each test exposed a bug. Some previously grouped checks now have a focused
+counterpart with a fresh fixture; other cases extend coverage to boundaries and
+combinations not previously exercised. No existing tests were weakened or
+removed. A test should assert a user-observable outcome (including the unchanged
+state after a rejected operation), never a particular hash table, purge queue,
+object address, traversal order unrelated to the public contract, exact error
+message, or execution duration. Codec-specific malformed byte fixtures belong
+only to the format whose documented representation they exercise. The fixtures
+are bounded, deterministic, and do not need a filesystem, display, network, or
+external game assets. Existing randomized and integration tests remain important
+complements, not interchangeable with the named cases.
+
+### Contract-expansion verification
+
+Both existing Linux Debug configurations were incrementally built against the
+unchanged library source; all four new executables were compiled and linked by
+each compiler. Full CTest runs, not merely the new contract subset, passed:
+
+| Configuration | New contract tests | Complete inventory |
+|---|---:|---:|
+| GCC 14.2 | 193/193 | 262/262 |
+| Clang 17, ASan/UBSan, leak detection | 193/193 | 262/262 |
+
+Both configurations include Duktape and both ncurses PTY integration tests.
+The inventories were compared by exact name: all 69 previous entries remain,
+193 were added, and neither configuration has disabled entries. No library
+source changes were necessary. The new tests passed on their first complete
+run; no artificial red states or new feature implementation are claimed.
+Qt/ImGui SDK, native Apple Clang/MSVC and native 32-bit verification remain
+outstanding. No new full Release run or measured code-coverage percentage is
+claimed.
