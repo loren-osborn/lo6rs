@@ -236,3 +236,14 @@ The final source at `95246a3` was rebuilt and the complete inventories compared 
 | Clang 17 Linux Debug (`-O0`, ASan/UBSan, leak detection, halt on UB) | 67/67 passed (53.44 s CTest elapsed) |
 
 No sanitizer diagnostics were reported. These are incremental development-tree rebuilds, not a new full Release verification. Qt/ImGui development headers and historical Velocity fixtures are still unavailable; native 32-bit, macOS and Windows execution remain unverified. Reflected publication validation cannot police arbitrary native writes; the explicit resident audit covers reflected edges only. See [status.md](status.md) for the remaining requirements, optional improvements and deferred decisions.
+
+## Named-field layout, nested opaque graph export, configured readable editing
+
+The expanded unknown-field layout test, inline opaque-reference graph test, and alternate-readable-format editor test were each observed failing against the previous implementation and then passing with the fixes. The custom point/inline-object editor and shared collection ownership tests are additional characterization coverage. The complete builds used the available Duktape and ncurses adapters (Debian ABI fallbacks), both PTY integration tests, examples, the installed consumer, and deliberate compile/link rejection tests. The two new editor configuration tests include an application with two alternative readable codecs and no Text, and a binary-only application. No tests were disabled. The final matching CTest inventories were verified after rebuilding the expanded characterization tests at `de156b7`.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Linux Debug (`-O0 -g1`) | 69/69 passed (30.20 s CTest elapsed) |
+| Clang 17 Linux Debug (`-O0 -g1`, ASan/UBSan, leak detection, halt on UB) | 69/69 passed (35.24 s CTest elapsed) |
+
+No sanitizer diagnostics were reported. These are Linux Debug development-tree builds, not a new full optimized or native-platform verification. Qt and ImGui SDKs, native 32-bit, macOS, Windows, and historical Velocity fixtures remain unavailable for verification. Named layout preservation is not a claim of byte-exact whole-document formatting or cross-format opaque conversion.
