@@ -1,6 +1,6 @@
-#include <lorrs/catalogs.hpp>
+#include <lo6rs/catalogs.hpp>
 #include <iostream>
-using namespace lorrs; using namespace lorrs::resources;
+using namespace lo6rs; using namespace lo6rs::resources;
 #define CHECK(...) do {if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 struct ImageTag {using dependencies=Dependencies<>;};
@@ -22,7 +22,7 @@ Cycles& cycles(){static Cycles l({"cycles","Cycles"},[](const Cycle& c,const Cyc
 static_assert(sizeof(ImageRef)==sizeof(std::int32_t));
 static_assert(!std::is_assignable_v<ImageRef&,int> && !std::is_copy_assignable_v<ImageRef> && !std::is_move_assignable_v<ImageRef>);
 static_assert(dependency_allowed<ModelTag,ImageTag> && !dependency_allowed<ImageTag,ModelTag>);
-struct Owner { ModelRef model; int calls=0; bool fail=false; void on_model_changing(const ModelRef& property,int old,int next){CHECK(property.index()==old);CHECK(models().count(next)>0);if(fail)throw std::runtime_error("veto");++calls;} auto change(int i){return LORRS_TRY_SET_RESOURCE(model,i);} void set(int i){LORRS_SET_RESOURCE(model,i);} void copy_from(const ModelRef& r){LORRS_SET_RESOURCE(model,r);} };
+struct Owner { ModelRef model; int calls=0; bool fail=false; void on_model_changing(const ModelRef& property,int old,int next){CHECK(property.index()==old);CHECK(models().count(next)>0);if(fail)throw std::runtime_error("veto");++calls;} auto change(int i){return LO6RS_TRY_SET_RESOURCE(model,i);} void set(int i){LO6RS_SET_RESOURCE(model,i);} void copy_from(const ModelRef& r){LO6RS_SET_RESOURCE(model,r);} };
 int main(){try{
  int loads=0;auto& im=images();CHECK(im.append({"none","!None"},[&]{++loads;return std::make_unique<int>(0);})==0);CHECK(im.append({"z","Zebra"},[]{return std::make_unique<int>(7);})==1);CHECK(im.append({"a","Apple"},[]{return std::make_unique<int>(8);})==2);im.seal();THROWS(im.append({"x","X"},[]{return std::make_unique<int>(0);}));CHECK(im.ids()==std::vector<std::int32_t>({0,2,1}));CHECK(im.find_id("a")==2&&im.find_id("Apple",true)==2);
  {ImageRef a;CHECK(a.index()==0&&im.count(0)==1&&!im.resident(0)&&loads==0);{auto b=a;CHECK(im.count(0)==2);auto c=std::move(b);CHECK(im.count(0)==2);auto invalid=b.try_set(-1,[](auto&,int,int){});CHECK(!invalid.success&&invalid.error&&invalid.index==-1);CHECK(*c==0&&loads==1);}CHECK(im.count(0)==1&&im.purge()==0);}

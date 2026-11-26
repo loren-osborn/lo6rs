@@ -1,12 +1,12 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
 #include "temp_directory.hpp"
-using namespace lorrs;using namespace lorrs::localization;using namespace lorrs::serialization;
+using namespace lo6rs;using namespace lo6rs::localization;using namespace lo6rs::serialization;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 static const LocalizedString built_in{"Play", "button"};
-struct Menu:CObject{LocalizedString label{"Play", "button"};LORRS_DECLARE_CLASS(Menu,CObject);};
-LORRS_BEGIN_CLASS(Menu,"Menu") LORRS_PROPERTY(label,"Label",value_type<LocalizedString>()); LORRS_END_CLASS()
+struct Menu:CObject{LocalizedString label{"Play", "button"};LO6RS_DECLARE_CLASS(Menu,CObject);};
+LO6RS_BEGIN_CLASS(Menu,"Menu") LO6RS_PROPERTY(label,"Label",value_type<LocalizedString>()); LO6RS_END_CLASS()
 int main(){try{
  LocalizedString noun{"Play","noun"},verb{"Play","button"},plain{"Play"},empty_context{"Play",""};LanguagePack pack;pack.add(verb,"Jouer");pack.add(noun,"Pièce");pack.add(empty_context,"Context Empty");CHECK(pack.translate(noun)=="Pièce"&&pack.translate(verb)=="Jouer"&&pack.translate(plain)=="Play");CHECK(pack.translate(empty_context)=="Context Empty");THROWS(pack.add(verb,"duplicate"));
  for(auto f:formats()){std::stringstream file;pack.write(file,*f);LanguagePack loaded;loaded.read(file,*f);CHECK(loaded.translate(noun)=="Pièce"&&loaded.translate(plain)=="Play");Menu m;std::stringstream before,after;write_object(before,m,*f);select_language(&loaded);CHECK(translate(m.label)=="Jouer");write_object(after,m,*f);CHECK(before.str()==after.str());Menu result;read_object(after,result,*f);CHECK(result.label==verb);select_language(nullptr);CHECK(translate(m.label)=="Play");}
@@ -15,6 +15,6 @@ int main(){try{
  {ResourceOrigin origin("menus/loaded.menu");Menu m;std::istringstream input(R"({"Label" = {"Source" = "New Game"; "Context" = true;};})"); // invalid context must not yield a new key
  THROWS(read_object(input,m,format<Text>()));std::stringstream data;Menu source;source.label=LocalizedString("Resume","menu");write_object(data,source,format<Text>());read_object(data,m,format<Text>());CHECK(catalog.resource("menus/loaded.menu").contains(m.label));}
  auto files=catalog.source_files();CHECK(files.contains("executable.l10n"));CHECK(files.size()>=4);for(auto& [name,contents]:files){CHECK(name.find('/')==std::string::npos&&name.find("..") == std::string::npos&&!contents.empty());}
- TestDirectory temporary("lorrs-localization-test");auto directory=temporary.path();catalog.write_files(directory);for(auto& [name,contents]:files){std::ifstream in(directory/name,std::ios::binary);std::string actual((std::istreambuf_iterator<char>(in)),{});CHECK(actual==contents);}
+ TestDirectory temporary("lo6rs-localization-test");auto directory=temporary.path();catalog.write_files(directory);for(auto& [name,contents]:files){std::ifstream in(directory/name,std::ios::binary);std::string actual((std::istreambuf_iterator<char>(in)),{});CHECK(actual==contents);}
  std::cout<<"localization PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

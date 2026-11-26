@@ -1,15 +1,15 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::serialization;
+using namespace lo6rs;using namespace lo6rs::serialization;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const Error&){caught=true;}CHECK(caught);}while(false)
-struct Node:CObject{std::shared_ptr<Node> child,alias;std::weak_ptr<Node> parent;Node* raw=nullptr;LORRS_DECLARE_CLASS(Node,CObject);};
-struct Future:Node{int extra=42;Node* hidden=nullptr;LORRS_DECLARE_CLASS(Future,Node);};
-LORRS_DEFINE_UNKNOWN_OBJECT(Node,UnknownNode,"Unknown Address Node")
-LORRS_BEGIN_CLASS(Node,"Address Node")
- LORRS_PROPERTY(child,"Child",shared_object_type<Node>());LORRS_PROPERTY(alias,"Alias",shared_object_type<Node>());LORRS_PROPERTY(parent,"Parent",weak_object_type<Node>());LORRS_PROPERTY(raw,"Raw",object_pointer_type<Node>());
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Future,"Future Address Node") LORRS_PROPERTY(extra,"Extra",integer_type<int>());LORRS_PROPERTY(hidden,"Hidden",object_pointer_type<Node>());LORRS_END_CLASS()
+struct Node:CObject{std::shared_ptr<Node> child,alias;std::weak_ptr<Node> parent;Node* raw=nullptr;LO6RS_DECLARE_CLASS(Node,CObject);};
+struct Future:Node{int extra=42;Node* hidden=nullptr;LO6RS_DECLARE_CLASS(Future,Node);};
+LO6RS_DEFINE_UNKNOWN_OBJECT(Node,UnknownNode,"Unknown Address Node")
+LO6RS_BEGIN_CLASS(Node,"Address Node")
+ LO6RS_PROPERTY(child,"Child",shared_object_type<Node>());LO6RS_PROPERTY(alias,"Alias",shared_object_type<Node>());LO6RS_PROPERTY(parent,"Parent",weak_object_type<Node>());LO6RS_PROPERTY(raw,"Raw",object_pointer_type<Node>());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Future,"Future Address Node") LO6RS_PROPERTY(extra,"Extra",integer_type<int>());LO6RS_PROPERTY(hidden,"Hidden",object_pointer_type<Node>());LO6RS_END_CLASS()
 int main(){try{
  serialization::detail::AddressIdentity32 allocator;
  CHECK(allocator.assign(0x0000000100000002ull)==3);

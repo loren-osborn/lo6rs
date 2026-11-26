@@ -1,4 +1,4 @@
 #include "registered.hpp"
-LORRS_BEGIN_CLASS(sample::Child,"Child")
- LORRS_PROPERTY(member,"Member",lorrs::integer_type<int>());
-LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(sample::Child,"Child")
+ LO6RS_PROPERTY(member,"Member",lo6rs::integer_type<int>());
+LO6RS_END_CLASS()

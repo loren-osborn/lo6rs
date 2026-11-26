@@ -1,12 +1,12 @@
-#include <lorrs/lorrs.hpp>
-#ifdef LORRS_DEMO_NCURSES
-#include <lorrs/backends/ncurses.hpp>
+#include <lo6rs/lo6rs.hpp>
+#ifdef LO6RS_DEMO_NCURSES
+#include <lo6rs/backends/ncurses.hpp>
 #endif
-#ifdef LORRS_DEMO_DUKTAPE
-#include <lorrs/duktape.hpp>
+#ifdef LO6RS_DEMO_DUKTAPE
+#include <lo6rs/duktape.hpp>
 #endif
-#ifdef LORRS_DEMO_QT
-#include <lorrs/backends/qt.hpp>
+#ifdef LO6RS_DEMO_QT
+#include <lo6rs/backends/qt.hpp>
 #include <QApplication>
 #endif
 #include <iostream>
@@ -15,10 +15,10 @@
 namespace demo {
 struct Point { float x{},y{}; };
 struct ModelTag {};
-using ModelIndex=lorrs::ListIndex<ModelTag>;
-using ModelCatalog=lorrs::resources::ResourceCatalog<std::string,ModelTag>;
-lorrs::resources::ResourceManager& resource_manager() {
-    static lorrs::resources::ResourceManager manager;
+using ModelIndex=lo6rs::ListIndex<ModelTag>;
+using ModelCatalog=lo6rs::resources::ResourceCatalog<std::string,ModelTag>;
+lo6rs::resources::ResourceManager& resource_manager() {
+    static lo6rs::resources::ResourceManager manager;
     return manager;
 }
 ModelCatalog& model_catalog() {
@@ -29,7 +29,7 @@ auto& models(){return model_catalog().list();}
 }
 // Value types do not need to derive from CObject. This codec composes the
 // configured format's scalar operations and works for each built-in format.
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 template<class F> struct Codec<demo::Point,F> {
     static void write(std::ostream& out,const demo::Point& p,const Context& c) {
         F::begin_write(out);
@@ -47,32 +47,32 @@ template<class F> struct Codec<demo::Point,F> {
 };
 }
 namespace demo {
-struct Actor : lorrs::CObject {
+struct Actor : lo6rs::CObject {
     std::string name="Guard";
     int health=75;
     Point position{4,8};
     ModelIndex model;
     Actor* target=nullptr;
     int damage(int amount) { health=std::max(0,health-amount); return health; }
-    LORRS_DECLARE_CLASS(Actor,lorrs::CObject);
+    LO6RS_DECLARE_CLASS(Actor,lo6rs::CObject);
 };
-struct Hero : Actor { bool enabled=true; LORRS_DECLARE_CLASS(Hero,Actor); };
+struct Hero : Actor { bool enabled=true; LO6RS_DECLARE_CLASS(Hero,Actor); };
 }
-LORRS_DEFINE_UNKNOWN_OBJECT(demo::Actor, UnknownActor, "Unknown Actor")
-LORRS_BEGIN_CLASS(demo::Actor,"Actor")
-    LORRS_PROPERTY(name,"Name",lorrs::string_type());
-    LORRS_PROPERTY(health,"Current Health",lorrs::integer_type<int>(0,100));
-    LORRS_PROPERTY(position,"Position",lorrs::value_type<demo::Point>());
-    LORRS_PROPERTY(model,"Model",lorrs::list_item_type(&demo::models));
-    LORRS_PROPERTY(target,"Target",lorrs::object_pointer_type<demo::Actor>());
-    LORRS_METHOD(damage,"Take Damage",lorrs::integer_type<int>(0,100),lorrs::integer_type<int>(0,100));
-    LORRS_PROFILE("legacy","Legacy Actor",{{"name","Name"},{"health","Hit Points"},{"position","Position"},{"model","Model"},{"target","Target"}});
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(demo::Hero,"Hero")
-    LORRS_PROPERTY(enabled,"Enabled",lorrs::boolean_type());
-LORRS_END_CLASS()
+LO6RS_DEFINE_UNKNOWN_OBJECT(demo::Actor, UnknownActor, "Unknown Actor")
+LO6RS_BEGIN_CLASS(demo::Actor,"Actor")
+    LO6RS_PROPERTY(name,"Name",lo6rs::string_type());
+    LO6RS_PROPERTY(health,"Current Health",lo6rs::integer_type<int>(0,100));
+    LO6RS_PROPERTY(position,"Position",lo6rs::value_type<demo::Point>());
+    LO6RS_PROPERTY(model,"Model",lo6rs::list_item_type(&demo::models));
+    LO6RS_PROPERTY(target,"Target",lo6rs::object_pointer_type<demo::Actor>());
+    LO6RS_METHOD(damage,"Take Damage",lo6rs::integer_type<int>(0,100),lo6rs::integer_type<int>(0,100));
+    LO6RS_PROFILE("legacy","Legacy Actor",{{"name","Name"},{"health","Hit Points"},{"position","Position"},{"model","Model"},{"target","Target"}});
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(demo::Hero,"Hero")
+    LO6RS_PROPERTY(enabled,"Enabled",lo6rs::boolean_type());
+LO6RS_END_CLASS()
 int main(int argc,char** argv) {
-    using namespace lorrs;
+    using namespace lo6rs;
     try {
         auto texture=demo::resource_manager().add<std::string>({"texture","Texture"},8,[]{return std::make_unique<std::string>("pixels");});
         auto soldier=demo::model_catalog().add({"soldier","Soldier"},12,[]{return std::make_unique<std::string>("mesh data");},{texture.id()});
@@ -86,16 +86,16 @@ int main(int argc,char** argv) {
             std::string_view backend_name=argc>2?argv[2]:"stream";
             editor::Session session;session.bind("hero",hero);session.bind("guard",guard);session.select(hero);
             if(backend_name=="stream"){editor::StreamBackend backend(std::cin,std::cout);session.present(backend);}
-#ifdef LORRS_DEMO_NCURSES
+#ifdef LO6RS_DEMO_NCURSES
             else if(backend_name=="ncurses"){editor::NcursesBackend backend;session.present(backend);}
 #endif
-#ifdef LORRS_DEMO_QT
+#ifdef LO6RS_DEMO_QT
             else if(backend_name=="qt"){QApplication app(argc,argv);editor::QtBackend backend;session.present(backend);}
 #endif
             else throw std::invalid_argument("backend not built");
             std::cout<<"Health after editing: "<<hero.health<<'\n';return 0;
         }
-#ifdef LORRS_DEMO_DUKTAPE
+#ifdef LO6RS_DEMO_DUKTAPE
         if(argc>1&&std::string_view(argv[1])=="--script") {
             scripting::DuktapeEngine js;js.bind("hero",hero);js.bind("guard",guard);js.bind_list_item("soldier",demo::models(),soldier.value());
             auto result=js.evaluate("hero.model = soldier; hero.target = guard; hero.damage(12)");

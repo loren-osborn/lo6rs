@@ -1,5 +1,5 @@
 #pragma once
-#include <lorrs/catalogs.hpp>
+#include <lo6rs/catalogs.hpp>
 #include <algorithm>
 #include <filesystem>
 #include <functional>
@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace lorrs::resources {
+namespace lo6rs::resources {
 // Optional discovery policy, not a dependency of the core catalog API.
 // Map receives a relative path and returns optional<Name>; Load receives an
 // absolute path when the resource is first dereferenced or explicitly loaded.
@@ -42,4 +42,4 @@ std::vector<std::int32_t> discover_directory(List& list,const std::filesystem::p
     for(auto& item:pending)ids.push_back(list.append(std::move(item.name),[decoder,file=std::move(item.file)]{return std::invoke(*decoder,file);}));
     return ids;
 }
-} // namespace lorrs::resources
+} // namespace lo6rs::resources

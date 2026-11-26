@@ -297,3 +297,7 @@ claimed.
 ## PMR completion checkpoint before renaming
 
 Two focused provider-ownership regressions for `Name` and opaque token spelling failed against `99e50da`, and the PMR-vector reflection/codec regression initially failed to compile because the descriptor required an always-equal allocator. Provider-backed names, opaque metadata and standard PMR vectors now work, with the original provider signatures and serialized representations unchanged. All 34 targeted PMR cases passed with GCC and Clang ASan/UBSan; eight additional affected GCC integration executables (metadata, catalogs, unknown fields/classes, editor, static enums, filesystem catalogs and graphs) also passed. This is a targeted checkpoint, not a new full regression count; the previous full matched 314-test results are recorded above. Remaining ordinary allocation boundaries are documented in `memory.md`.
+
+## Renaming to LO6RS
+
+After the PMR completion checkpoint `d3573c5`, the project adopted the full name List-Oriented Rich Resource Reflection, Retention, Revision, and Reconstruction System for C++ (LORRRRRRS), using LO6RS and `lo6rs` in code. The rename is a separate mechanical change to symbols, header paths, CMake/package/target names, examples and current documentation. Earlier records above retain the historical spelling and test names.

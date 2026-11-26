@@ -4,15 +4,15 @@
 
 ## Native code and metadata
 
-LORRS intentionally distinguishes a native value's storage from its semantics. `CType` is a runtime descriptor; `CProperty` locates a member and references a type descriptor; `CClassInfo` describes a participating `CObject` class. Two `int` members can have different bounds, and distinct semantic list references are not just integers. `CMethod` holds native invocation adapters and descriptors for arguments and the result. Native methods and members remain ordinary C++.
+LO6RS intentionally distinguishes a native value's storage from its semantics. `CType` is a runtime descriptor; `CProperty` locates a member and references a type descriptor; `CClassInfo` describes a participating `CObject` class. Two `int` members can have different bounds, and distinct semantic list references are not just integers. `CMethod` holds native invocation adapters and descriptors for arguments and the result. Native methods and members remain ordinary C++.
 
-Two user-defined categories are supported: purpose-built subclasses of `lorrs::CObject` with macro-registered fields and optional methods, and copyable value types with paired serialization codecs. The latter do not need a virtual table, base class, or property-by-property metadata. See `demo::Point` in the demo.
+Two user-defined categories are supported: purpose-built subclasses of `lo6rs::CObject` with macro-registered fields and optional methods, and copyable value types with paired serialization codecs. The latter do not need a virtual table, base class, or property-by-property metadata. See `demo::Point` in the demo.
 
-Use `LORRS_DECLARE_CLASS(Derived, Base)` inside the native definition and `LORRS_BEGIN_CLASS(QualifiedName, "Human Name")` / `LORRS_END_CLASS()` in exactly one implementation TU. `LORRS_PROPERTY(member, "Human Name", descriptor)` and `LORRS_METHOD(method, "Human Name", return_descriptor, argument_descriptors...)` capture the symbol spelling; templates check member types and signatures. Macro-generated accessors are used instead of nonportable `offsetof` on polymorphic types. Member byte size/alignment come from the descriptor. Use `LORRS_METHOD_NAMED("unique_script_name", "Display Name", (explicit_member_pointer), result, arguments...)` to bind an overloaded native function with an explicit `static_cast` signature and a distinct reflected name. Automatic overload resolution is not supplied. Names are canonical; programmer names identify scripting members, human names identify textual fields. Do not translate the latter while saving.
+Use `LO6RS_DECLARE_CLASS(Derived, Base)` inside the native definition and `LO6RS_BEGIN_CLASS(QualifiedName, "Human Name")` / `LO6RS_END_CLASS()` in exactly one implementation TU. `LO6RS_PROPERTY(member, "Human Name", descriptor)` and `LO6RS_METHOD(method, "Human Name", return_descriptor, argument_descriptors...)` capture the symbol spelling; templates check member types and signatures. Macro-generated accessors are used instead of nonportable `offsetof` on polymorphic types. Member byte size/alignment come from the descriptor. Use `LO6RS_METHOD_NAMED("unique_script_name", "Display Name", (explicit_member_pointer), result, arguments...)` to bind an overloaded native function with an explicit `static_cast` signature and a distinct reflected name. Automatic overload resolution is not supplied. Names are canonical; programmer names identify scripting members, human names identify textual fields. Do not translate the latter while saving.
 
 Each class has a function-local singleton accessor. Its initializer asks for the base descriptor first, builds its own metadata, then inserts it into the class registry. Eager dependency is restricted to inheritance: cooperative class type descriptors store an accessor rather than invoking it during construction. A static registrar calls the accessor at startup. The registry itself is safe to construct on first use. Root and bases precede descendants; unrelated ordering is unspecified. Stable programmatic or human names, not runtime registry positions, should be persisted.
 
-For a class contained in a static archive, use `LORRS_LINK_CLASS(QualifiedName)` in a linked consumer TU or an equivalent linker retention mechanism. Otherwise the linker may never extract the object file. See `tests/build_contracts/positive.cpp` and `archive.cpp`. This is tested on the available toolchains, not a universal guarantee against arbitrary linker flags, dynamic module unloading or C++ deferred initialization. Avoid invoking cooperative accessors from metadata constructors. Class and list startup operations are not generally concurrent.
+For a class contained in a static archive, use `LO6RS_LINK_CLASS(QualifiedName)` in a linked consumer TU or an equivalent linker retention mechanism. Otherwise the linker may never extract the object file. See `tests/build_contracts/positive.cpp` and `archive.cpp`. This is tested on the available toolchains, not a universal guarantee against arbitrary linker flags, dynamic module unloading or C++ deferred initialization. Avoid invoking cooperative accessors from metadata constructors. Class and list startup operations are not generally concurrent.
 
 ## Type composition
 
@@ -26,7 +26,7 @@ Type checking at registration is compile time; validation of dynamic values, obj
 
 `CList<T, Tag>` owns named entries. Slots are stable and are not reused after removal. `ListIndex<Tag>` is a distinct, compact signed index type with `-1` as null. `CListBase` provides runtime enumeration, names and IDs. Entries have programmatic and human names; duplicate identities are rejected. The native list accessor supplies actual storage for `list_item_type`. Different lists can share element types; distinct tags offer compile-time discrimination, while actual list identity and membership still require runtime checks.
 
-`class_list()` and `list_list()` expose read-only list views over the registries. `class_registry()` and `list_registry()` provide direct enumeration. Ordinary lists also expose type-erased copy, insert, assign and erase operations, with an `editable()` capability. Registry and resource-catalog lists are read-only through that generic interface. `metadata::Snapshot` (opt-in header `lorrs/metadata.hpp`) builds ordinary reflected read-only inspection nodes from class, property, type, method, profile, format and list metadata, with optional resource-manager diagnostics. It is a point-in-time projection, not the mutable live metadata itself. List registration must not expose a destroyed list; keep a list alive for the lifetime of its references.
+`class_list()` and `list_list()` expose read-only list views over the registries. `class_registry()` and `list_registry()` provide direct enumeration. Ordinary lists also expose type-erased copy, insert, assign and erase operations, with an `editable()` capability. Registry and resource-catalog lists are read-only through that generic interface. `metadata::Snapshot` (opt-in header `lo6rs/metadata.hpp`) builds ordinary reflected read-only inspection nodes from class, property, type, method, profile, format and list metadata, with optional resource-manager diagnostics. It is a point-in-time projection, not the mutable live metadata itself. List registration must not expose a destroyed list; keep a list alive for the lifetime of its references.
 
 For current demand-loaded resources use `StaticResourceList` or `DynamicResourceList` with `ResourceIndex` (see [catalogs.md](catalogs.md)). Do not use `CList` as an ordinary owning collection by default: ordinary `std::vector` membership is positional, not a permanent named identity. The old `ResourceCatalog<T,Tag>` / `ResourceManager` eager-lease API is legacy only; see [resources.md](resources.md) for maintenance of old callers.
 
@@ -41,19 +41,19 @@ The registered `CResourceList` interface supports static and dynamic catalogs an
 ## Compile-time enum label lists
 
 For enums whose labels are known at compile time, include
-`<lorrs/static_enum.hpp>` and declare the immutable vocabulary explicitly:
+`<lo6rs/static_enum.hpp>` and declare the immutable vocabulary explicitly:
 
 ```cpp
 enum class AnimationState { idle, walking };
-inline constexpr lorrs::StaticEnumLabels animation_labels(std::array{
-    LORRS_ENUM_LABEL(AnimationState, idle, "Idle"),
-    LORRS_ENUM_LABEL(AnimationState, walking, "Walking")
+inline constexpr lo6rs::StaticEnumLabels animation_labels(std::array{
+    LO6RS_ENUM_LABEL(AnimationState, idle, "Idle"),
+    LO6RS_ENUM_LABEL(AnimationState, walking, "Walking")
 });
 static_assert(animation_labels.find("Walking", true) == AnimationState::walking);
 ```
 
-Register the corresponding member using `LORRS_PROPERTY(state, "Animation State",
-lorrs::enum_type(animation_labels))`. The `consteval` constructor rejects empty
+Register the corresponding member using `LO6RS_PROPERTY(state, "Animation State",
+lo6rs::enum_type(animation_labels))`. The `consteval` constructor rejects empty
 lists, empty names, duplicate enum values, and duplicate names in either naming
 domain. Declaration order is retained, including for non-contiguous enum values.
 The macro captures the unqualified enumerator name; `EnumLabel` is also available

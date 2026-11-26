@@ -1,12 +1,12 @@
-#include <lorrs/serialization.hpp>
+#include <lo6rs/serialization.hpp>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
-using namespace lorrs;
+using namespace lo6rs;
 #define CHECK(x) do { if(!(x)) throw std::runtime_error(#x); } while(false)
 #define THROWS(x) do {bool caught=false;try{(void)(x);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
 struct Point { int x{},y{}; bool operator==(const Point&) const=default; };
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 template<class F> struct Codec<Point,F> {
  static void write(std::ostream& s,const Point& p,const Context& c) { F::begin_write(s); F::field_write(s,"X"); Codec<int,F>::write(s,p.x,c); F::field_end_write(s); F::field_write(s,"Y"); Codec<int,F>::write(s,p.y,c); F::field_end_write(s); F::end_write(s); }
  static Point read(std::istream& s,const Context& c) { F::begin_read(s); F::field_read(s,"X"); auto x=Codec<int,F>::read(s,c); F::field_end_read(s); F::field_read(s,"Y"); auto y=Codec<int,F>::read(s,c); F::field_end_read(s); F::end_read(s); return {x,y}; }
@@ -16,27 +16,27 @@ enum class Mood:int{calm=1,alert=4};
 struct Weapon;
 struct Actor : CObject {
     Weapon* weapon=nullptr; Point point{2,3}; std::array<int,2> ratings{3,4}; std::optional<int> bonus{3}; Mood mood=Mood::alert;
-    LORRS_DECLARE_CLASS(Actor,CObject);
+    LO6RS_DECLARE_CLASS(Actor,CObject);
 };
-struct Weapon : CObject { Actor* owner=nullptr; LORRS_DECLARE_CLASS(Weapon,CObject); };
-struct Sword : Weapon { LORRS_DECLARE_CLASS(Sword,Weapon); };
-LORRS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
-LORRS_DEFINE_UNKNOWN_OBJECT(Weapon, UnknownWeapon, "Unknown Weapon")
-LORRS_BEGIN_CLASS(Actor,"Actor")
-    LORRS_PROPERTY(weapon,"Weapon", object_pointer_type<Weapon>());
-    LORRS_PROPERTY(point,"Location", value_type<Point>());
-    LORRS_PROPERTY(ratings,"Ratings", array_type<int,2>(integer_type<int>(0,10)));
-    LORRS_PROPERTY(bonus,"Bonus", optional_type<int>(integer_type<int>(0,5)));
-    LORRS_PROPERTY(mood,"Mood", enum_type<Mood>({{Mood::calm,{"calm","Calm"}},{Mood::alert,{"alert","Alert"}}}));
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Weapon,"Weapon")
-    LORRS_PROPERTY(owner,"Owner",object_pointer_type<Actor>());
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Sword,"Sword")
-LORRS_END_CLASS()
+struct Weapon : CObject { Actor* owner=nullptr; LO6RS_DECLARE_CLASS(Weapon,CObject); };
+struct Sword : Weapon { LO6RS_DECLARE_CLASS(Sword,Weapon); };
+LO6RS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
+LO6RS_DEFINE_UNKNOWN_OBJECT(Weapon, UnknownWeapon, "Unknown Weapon")
+LO6RS_BEGIN_CLASS(Actor,"Actor")
+    LO6RS_PROPERTY(weapon,"Weapon", object_pointer_type<Weapon>());
+    LO6RS_PROPERTY(point,"Location", value_type<Point>());
+    LO6RS_PROPERTY(ratings,"Ratings", array_type<int,2>(integer_type<int>(0,10)));
+    LO6RS_PROPERTY(bonus,"Bonus", optional_type<int>(integer_type<int>(0,5)));
+    LO6RS_PROPERTY(mood,"Mood", enum_type<Mood>({{Mood::calm,{"calm","Calm"}},{Mood::alert,{"alert","Alert"}}}));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Weapon,"Weapon")
+    LO6RS_PROPERTY(owner,"Owner",object_pointer_type<Actor>());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Sword,"Sword")
+LO6RS_END_CLASS()
 int main(){try {
     CHECK(class_registry().size()==7);
-    CHECK(std::any_of(class_registry().begin(),class_registry().end(),[](auto p){return p->name().programmatic=="lorrs::CUnknownObject";}));
+    CHECK(std::any_of(class_registry().begin(),class_registry().end(),[](auto p){return p->name().programmatic=="lo6rs::CUnknownObject";}));
     Actor a; Sword w; a.weapon=&w; w.owner=&a;
     auto& p=a.class_info().property("weapon"); CHECK(p.type().kind()==TypeKind::pointer); CHECK(p.type().class_accessor()==&Weapon::static_class_info);
     CHECK(p.type().referenced_class()->is_a(Weapon::static_class_info()));

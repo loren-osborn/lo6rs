@@ -1,7 +1,7 @@
 #pragma once
-#include <lorrs/reflection.hpp>
+#include <lo6rs/reflection.hpp>
 #include <cstdint>
-namespace lorrs {
+namespace lo6rs {
 template<class Tag> class ListIndex {
     std::int32_t value_=-1;
 public:
@@ -110,7 +110,7 @@ class ClassResourceList final:public CResourceList {
     void check(std::int32_t i)const{if(!valid_id(i))throw std::out_of_range("invalid class index");}
 public:
     using tag=ClassListTag;using payload_type=const CClassInfo;
-    ClassResourceList():CResourceList({"lorrs.classes","Classes"}){}
+    ClassResourceList():CResourceList({"lo6rs.classes","Classes"}){}
     std::type_index tag_type()const noexcept override{return typeid(tag);}
     bool permits(std::type_index t)const noexcept override{return t==typeid(tag);}
     std::size_t size()const noexcept override{return class_registry().size();}
@@ -150,7 +150,7 @@ namespace detail {
 struct ListSource {static const auto& entries(){return list_registry();}};
 }
 inline resources::ClassResourceList& class_list(){static resources::ClassResourceList list;return list;}
-inline const CListBase& list_list(){static RegistryList<CListBase,detail::ListSource> list({"lorrs.lists","Lists"});return list;}
+inline const CListBase& list_list(){static RegistryList<CListBase,detail::ListSource> list({"lo6rs.lists","Lists"});return list;}
 namespace detail {inline const auto* const class_list_registration=&class_list();inline const auto* const list_list_registration=&list_list();}
 template<class T,class Tag=T> class CList final : public CListBase {
     struct Entry { Name name; T value; };
@@ -203,4 +203,4 @@ public:
     }
 };
 template<class T,class Tag> TypedType<ListIndex<Tag>> list_item_type(CList<T,Tag>& (*accessor)(),bool nullable=true) { return make_type<CListItemType<T,Tag>>(accessor,nullable); }
-} // namespace lorrs
+} // namespace lo6rs

@@ -1,5 +1,5 @@
-#include <lorrs/lorrs.hpp>
-#include <lorrs/memory.hpp>
+#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/memory.hpp>
 #include <cstdint>
 #include <iostream>
 #include <list>
@@ -7,9 +7,9 @@
 #include <cstring>
 namespace probe {std::size_t count();std::size_t outstanding();std::size_t initialization_count();void fail();void fail_after(std::size_t);void cancel_failure();unsigned line();const char* file();}
 #define CHECK(x) do{if(!(x))throw std::runtime_error(#x);}while(false)
-using namespace lorrs;
-struct alignas(128) Item final:CObject {int value=7;memory::Vector<int> numbers{1,2,3};LORRS_DECLARE_CLASS(Item,CObject);};
-LORRS_BEGIN_CLASS(Item,"Item") LORRS_PROPERTY(value,"Value",integer_type<int>()); LORRS_PROPERTY(numbers,"Numbers",sequence_type<int,memory::Allocator<int>>(integer_type<int>(0,10))); LORRS_END_CLASS()
+using namespace lo6rs;
+struct alignas(128) Item final:CObject {int value=7;memory::Vector<int> numbers{1,2,3};LO6RS_DECLARE_CLASS(Item,CObject);};
+LO6RS_BEGIN_CLASS(Item,"Item") LO6RS_PROPERTY(value,"Value",integer_type<int>()); LO6RS_PROPERTY(numbers,"Numbers",sequence_type<int,memory::Allocator<int>>(integer_type<int>(0,10))); LO6RS_END_CLASS()
 struct alignas(128) Throwing:memory::Allocated {Throwing(){throw 1;}};
 struct OrdinaryThrowing:memory::Allocated {OrdinaryThrowing(){throw 1;}};
 struct alignas(128) Aligned {int value=42;};

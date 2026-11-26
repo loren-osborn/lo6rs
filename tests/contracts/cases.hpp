@@ -1,5 +1,5 @@
 #pragma once
-#include <lorrs/formats.hpp>
+#include <lo6rs/formats.hpp>
 #include <functional>
 #include <iostream>
 #include <map>
@@ -11,7 +11,7 @@ using Test=std::function<void()>;
 inline auto& cases(){static std::map<std::string,Test> result;return result;}
 struct Register {Register(std::string name,Test test){if(!cases().emplace(std::move(name),std::move(test)).second)throw std::logic_error("duplicate test name");}};
 template<template<class> class T> struct RegisterFormats {
- explicit RegisterFormats(std::string name){using namespace lorrs::serialization;Register(name+".text",&T<Text>::run);Register(name+".binary",&T<Binary>::run);Register(name+".wire",&T<Wire>::run);}
+ explicit RegisterFormats(std::string name){using namespace lo6rs::serialization;Register(name+".text",&T<Text>::run);Register(name+".binary",&T<Binary>::run);Register(name+".wire",&T<Wire>::run);}
 };
 inline int run(int argc,char** argv){
  if(argc!=2){std::cerr<<"Expected exactly one contract test name\n";return 2;}

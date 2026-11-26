@@ -1,17 +1,17 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::serialization;
+using namespace lo6rs;using namespace lo6rs::serialization;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Behavior:CObject {int rank=1;virtual int score() const=0;LORRS_DECLARE_CLASS(Behavior,CObject);};
-struct UnknownBehavior:Behavior {int score()const override{return -1;}LORRS_DECLARE_CLASS(UnknownBehavior,Behavior);};
-struct KnownBehavior:Behavior {std::string label="future";int score()const override{return rank;}LORRS_DECLARE_CLASS(KnownBehavior,Behavior);};
-struct World:CObject {std::vector<std::shared_ptr<Behavior>> behaviors;std::shared_ptr<Behavior> alias;LORRS_DECLARE_CLASS(World,CObject);};
-LORRS_REGISTER_UNKNOWN(Behavior,UnknownBehavior)
-LORRS_BEGIN_CLASS(Behavior,"Behavior") LORRS_PROPERTY(rank,"Rank",integer_type<int>());LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(UnknownBehavior,"Unknown Behavior") LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(KnownBehavior,"Known Behavior") LORRS_PROPERTY(label,"Label",string_type());LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(World,"World") LORRS_PROPERTY(behaviors,"Behaviors",sequence_type<std::shared_ptr<Behavior>>(shared_object_type<Behavior>()));LORRS_PROPERTY(alias,"Alias",shared_object_type<Behavior>());LORRS_END_CLASS()
+struct Behavior:CObject {int rank=1;virtual int score() const=0;LO6RS_DECLARE_CLASS(Behavior,CObject);};
+struct UnknownBehavior:Behavior {int score()const override{return -1;}LO6RS_DECLARE_CLASS(UnknownBehavior,Behavior);};
+struct KnownBehavior:Behavior {std::string label="future";int score()const override{return rank;}LO6RS_DECLARE_CLASS(KnownBehavior,Behavior);};
+struct World:CObject {std::vector<std::shared_ptr<Behavior>> behaviors;std::shared_ptr<Behavior> alias;LO6RS_DECLARE_CLASS(World,CObject);};
+LO6RS_REGISTER_UNKNOWN(Behavior,UnknownBehavior)
+LO6RS_BEGIN_CLASS(Behavior,"Behavior") LO6RS_PROPERTY(rank,"Rank",integer_type<int>());LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(UnknownBehavior,"Unknown Behavior") LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(KnownBehavior,"Known Behavior") LO6RS_PROPERTY(label,"Label",string_type());LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(World,"World") LO6RS_PROPERTY(behaviors,"Behaviors",sequence_type<std::shared_ptr<Behavior>>(shared_object_type<Behavior>()));LO6RS_PROPERTY(alias,"Alias",shared_object_type<Behavior>());LO6RS_END_CLASS()
 int main(){try{
  World w;auto b=std::make_shared<KnownBehavior>();b->rank=7;w.behaviors={b,b};w.alias=b;
  std::stringstream s;write_graph(s,w,format<Text>());auto text=s.str();auto i=text.find("Known Behavior");CHECK(i!=std::string::npos);text.replace(i,14,"Future Behavior");

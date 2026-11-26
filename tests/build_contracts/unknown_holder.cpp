@@ -1,2 +1,2 @@
 #include "unknown_shared.hpp"
-LORRS_BEGIN_CLASS(split::Holder,"Split Holder") LORRS_PROPERTY(target,"Target",lorrs::shared_object_type<split::Base>());LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(split::Holder,"Split Holder") LO6RS_PROPERTY(target,"Target",lo6rs::shared_object_type<split::Base>());LO6RS_END_CLASS()

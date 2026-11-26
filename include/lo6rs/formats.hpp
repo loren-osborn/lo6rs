@@ -1,5 +1,5 @@
 #pragma once
-#include <lorrs/memory.hpp>
+#include <lo6rs/memory.hpp>
 #include <array>
 #include <bit>
 #include <charconv>
@@ -22,8 +22,8 @@
 #include <unordered_map>
 #include <vector>
 
-namespace lorrs { class CClassInfo; class CObject; }
-namespace lorrs::serialization {
+namespace lo6rs { class CClassInfo; class CObject; }
+namespace lo6rs::serialization {
 struct Error : std::runtime_error { using std::runtime_error::runtime_error; };
 enum class UnknownFieldPolicy { reject, ignore, preserve, delegate };
 enum class UnknownClassPolicy { reject, preserve };
@@ -355,14 +355,14 @@ template<class F> const Format& format() { static const Format result=[] { Forma
     }
     if constexpr(requires{F::generic_reference_scan;})result.generic_reference_scan=F::generic_reference_scan;
     return result;}(); return result; }
-} // namespace lorrs::serialization
-// Optional header must define lorrs::serialization::ConfiguredFormats as a tuple of format types.
-#ifdef LORRS_FORMAT_CONFIG
-#include LORRS_FORMAT_CONFIG
+} // namespace lo6rs::serialization
+// Optional header must define lo6rs::serialization::ConfiguredFormats as a tuple of format types.
+#ifdef LO6RS_FORMAT_CONFIG
+#include LO6RS_FORMAT_CONFIG
 #else
-namespace lorrs::serialization { using ConfiguredFormats=std::tuple<Text,Binary,Wire>; }
+namespace lo6rs::serialization { using ConfiguredFormats=std::tuple<Text,Binary,Wire>; }
 #endif
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 template<class T,class... F> consteval bool supports(std::tuple<F...>*) { return (SerializableIn<T,F> && ...); }
 template<class T> concept FullySerializable = supports<T>(static_cast<ConfiguredFormats*>(nullptr));
 template<class... F> auto make_formats(std::tuple<F...>*) { return std::array<const Format*,sizeof...(F)>{&format<F>()...}; }

@@ -1,6 +1,6 @@
 #pragma once
-#include <lorrs/editor.hpp>
-namespace lorrs::editor {
+#include <lo6rs/editor.hpp>
+namespace lo6rs::editor {
 class NcursesBackend final : public Backend {
     void* active_window_{};
 public:

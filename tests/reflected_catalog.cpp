@@ -1,21 +1,21 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::resources;
+using namespace lo6rs;using namespace lo6rs::resources;
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::logic_error&){caught=true;}CHECK(caught);}while(false)
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 struct Tag{using dependencies=Dependencies<>;static constexpr auto same_list=SameList::cyclic;};
 struct Node;using Catalog=DynamicResourceList<Node,Tag>;Catalog& catalog();using Ref=ResourceIndex<catalog,true,Tag>;
-struct Nested:CObject{std::optional<Ref> link;Nested()=default;Nested(const Nested&)=default;Nested& operator=(const Nested& other){auto copy=other.link;link.reset();if(copy)link.emplace(std::move(*copy));return *this;}LORRS_DECLARE_CLASS(Nested,CObject);};
-struct Node:CObject{Ref direct;std::vector<Ref> more;Nested nested;LORRS_DECLARE_CLASS(Node,CObject);};
-LORRS_BEGIN_CLASS(Nested,"Nested") LORRS_PROPERTY(link,"Link",optional_type<Ref>(resource_index_type<Ref>()));LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Node,"Node") LORRS_RESOURCE_PROPERTY(direct,"Direct");LORRS_PROPERTY(more,"More",sequence_type<Ref>(resource_index_type<Ref>()));LORRS_PROPERTY(nested,"Nested",object_type<Nested>());LORRS_END_CLASS()
+struct Nested:CObject{std::optional<Ref> link;Nested()=default;Nested(const Nested&)=default;Nested& operator=(const Nested& other){auto copy=other.link;link.reset();if(copy)link.emplace(std::move(*copy));return *this;}LO6RS_DECLARE_CLASS(Nested,CObject);};
+struct Node:CObject{Ref direct;std::vector<Ref> more;Nested nested;LO6RS_DECLARE_CLASS(Node,CObject);};
+LO6RS_BEGIN_CLASS(Nested,"Nested") LO6RS_PROPERTY(link,"Link",optional_type<Ref>(resource_index_type<Ref>()));LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Node,"Node") LO6RS_RESOURCE_PROPERTY(direct,"Direct");LO6RS_PROPERTY(more,"More",sequence_type<Ref>(resource_index_type<Ref>()));LO6RS_PROPERTY(nested,"Nested",object_type<Nested>());LO6RS_END_CLASS()
 Catalog& catalog(){static Catalog c({"catalog","Catalog"});return c;}
 struct ForeignTag{using dependencies=Dependencies<>;};
 using Foreign=DynamicResourceList<int,ForeignTag>;
 Foreign& foreign(){static Foreign c({"foreign","Foreign"});return c;}
 using ForeignRef=ResourceIndex<foreign,true>;
-struct Unchecked:CObject{std::vector<ForeignRef> links;LORRS_DECLARE_CLASS(Unchecked,CObject);};
-LORRS_BEGIN_CLASS(Unchecked,"Unchecked") LORRS_PROPERTY(links,"Links",sequence_type<ForeignRef>(resource_index_type<ForeignRef>()));LORRS_END_CLASS()
+struct Unchecked:CObject{std::vector<ForeignRef> links;LO6RS_DECLARE_CLASS(Unchecked,CObject);};
+LO6RS_BEGIN_CLASS(Unchecked,"Unchecked") LO6RS_PROPERTY(links,"Links",sequence_type<ForeignRef>(resource_index_type<ForeignRef>()));LO6RS_END_CLASS()
 struct OwnerTag{using dependencies=Dependencies<>;};
 struct AllowedTag{using dependencies=Dependencies<ForeignTag>;};
 static void dependency_publication(){

@@ -1,16 +1,16 @@
 #include "cases.hpp"
-#include <lorrs/lorrs.hpp>
-using namespace lorrs;using namespace lorrs::serialization;
-struct Node:CObject{int value=3;std::string label="original";std::vector<int> values{1,2};Node* next=nullptr;std::shared_ptr<Node> child;std::weak_ptr<Node> weak;int add(int n){value+=n;return value;}LORRS_DECLARE_CLASS(Node,CObject);};
-struct Derived:Node{int extra=7;LORRS_DECLARE_CLASS(Derived,Node);};
-struct Other:CObject{LORRS_DECLARE_CLASS(Other,CObject);};
-LORRS_DEFINE_UNKNOWN_OBJECT(Node,UnknownNode,"Unknown Contract Node")
-LORRS_BEGIN_CLASS(Node,"Contract Node")
- LORRS_PROPERTY(value,"Value",integer_type<int>(0,10));LORRS_PROPERTY(label,"Label",string_type());LORRS_PROPERTY(values,"Values",sequence_type<int>(integer_type<int>(0,10)));LORRS_PROPERTY(next,"Next",object_pointer_type<Node>());LORRS_PROPERTY(child,"Child",shared_object_type<Node>());LORRS_PROPERTY(weak,"Weak",weak_object_type<Node>());
- LORRS_METHOD(add,"Add",integer_type<int>(),integer_type<int>(0,5));
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Derived,"Contract Derived") LORRS_PROPERTY(extra,"Extra",integer_type<int>());LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Other,"Contract Other") LORRS_END_CLASS()
+#include <lo6rs/lo6rs.hpp>
+using namespace lo6rs;using namespace lo6rs::serialization;
+struct Node:CObject{int value=3;std::string label="original";std::vector<int> values{1,2};Node* next=nullptr;std::shared_ptr<Node> child;std::weak_ptr<Node> weak;int add(int n){value+=n;return value;}LO6RS_DECLARE_CLASS(Node,CObject);};
+struct Derived:Node{int extra=7;LO6RS_DECLARE_CLASS(Derived,Node);};
+struct Other:CObject{LO6RS_DECLARE_CLASS(Other,CObject);};
+LO6RS_DEFINE_UNKNOWN_OBJECT(Node,UnknownNode,"Unknown Contract Node")
+LO6RS_BEGIN_CLASS(Node,"Contract Node")
+ LO6RS_PROPERTY(value,"Value",integer_type<int>(0,10));LO6RS_PROPERTY(label,"Label",string_type());LO6RS_PROPERTY(values,"Values",sequence_type<int>(integer_type<int>(0,10)));LO6RS_PROPERTY(next,"Next",object_pointer_type<Node>());LO6RS_PROPERTY(child,"Child",shared_object_type<Node>());LO6RS_PROPERTY(weak,"Weak",weak_object_type<Node>());
+ LO6RS_METHOD(add,"Add",integer_type<int>(),integer_type<int>(0,5));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Derived,"Contract Derived") LO6RS_PROPERTY(extra,"Extra",integer_type<int>());LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Other,"Contract Other") LO6RS_END_CLASS()
 template<class F> std::string save(const CObject& o,const Context& c={}){std::ostringstream out;write_object(out,o,format<F>(),c);return out.str();}
 template<class F> void load(std::string bytes,CObject& o,const Context& c={}){std::istringstream in(bytes);read_object(in,o,format<F>(),c);}
 template<class F> ObjectGraph graph(const CObject& n,const Context& c={}){std::stringstream s;write_graph(s,n,format<F>(),c);return read_graph(s,format<F>(),c);}

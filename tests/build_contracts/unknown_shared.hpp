@@ -1,6 +1,6 @@
 #pragma once
-#include <lorrs/graph.hpp>
+#include <lo6rs/graph.hpp>
 namespace split {
-struct Base:lorrs::CObject{virtual int action()=0;LORRS_DECLARE_CLASS(Base,lorrs::CObject);};
-struct Holder:lorrs::CObject{std::shared_ptr<Base> target;LORRS_DECLARE_CLASS(Holder,lorrs::CObject);};
+struct Base:lo6rs::CObject{virtual int action()=0;LO6RS_DECLARE_CLASS(Base,lo6rs::CObject);};
+struct Holder:lo6rs::CObject{std::shared_ptr<Base> target;LO6RS_DECLARE_CLASS(Holder,lo6rs::CObject);};
 }

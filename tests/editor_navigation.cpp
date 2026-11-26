@@ -1,20 +1,20 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;
+using namespace lo6rs;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Leaf:CObject{int value=5;LORRS_DECLARE_CLASS(Leaf,CObject);};
-LORRS_DEFINE_UNKNOWN_OBJECT(Leaf,UnknownLeaf,"Unknown Leaf")
-LORRS_BEGIN_CLASS(Leaf,"Leaf") LORRS_PROPERTY(value,"Value",integer_type<int>(0,10)); LORRS_END_CLASS()
-struct Owner:CObject{Leaf direct;std::vector<Leaf> children{Leaf{}};std::shared_ptr<Leaf> shared=std::make_shared<Leaf>();std::weak_ptr<Leaf> weak=shared;Leaf* raw=shared.get();std::shared_ptr<const Leaf> constant=shared;LORRS_DECLARE_CLASS(Owner,CObject);};
-LORRS_BEGIN_CLASS(Owner,"Owner")
- LORRS_PROPERTY(direct,"Direct",object_type<Leaf>());
- LORRS_PROPERTY(children,"Children",sequence_type<Leaf>(object_type<Leaf>()));
- LORRS_PROPERTY(shared,"Shared",shared_object_type<Leaf>());
- LORRS_PROPERTY(weak,"Weak",weak_object_type<Leaf>());
- LORRS_PROPERTY(raw,"Raw",object_pointer_type<Leaf>());
- LORRS_PROPERTY(constant,"Constant",shared_object_type<const Leaf>());
-LORRS_END_CLASS()
+struct Leaf:CObject{int value=5;LO6RS_DECLARE_CLASS(Leaf,CObject);};
+LO6RS_DEFINE_UNKNOWN_OBJECT(Leaf,UnknownLeaf,"Unknown Leaf")
+LO6RS_BEGIN_CLASS(Leaf,"Leaf") LO6RS_PROPERTY(value,"Value",integer_type<int>(0,10)); LO6RS_END_CLASS()
+struct Owner:CObject{Leaf direct;std::vector<Leaf> children{Leaf{}};std::shared_ptr<Leaf> shared=std::make_shared<Leaf>();std::weak_ptr<Leaf> weak=shared;Leaf* raw=shared.get();std::shared_ptr<const Leaf> constant=shared;LO6RS_DECLARE_CLASS(Owner,CObject);};
+LO6RS_BEGIN_CLASS(Owner,"Owner")
+ LO6RS_PROPERTY(direct,"Direct",object_type<Leaf>());
+ LO6RS_PROPERTY(children,"Children",sequence_type<Leaf>(object_type<Leaf>()));
+ LO6RS_PROPERTY(shared,"Shared",shared_object_type<Leaf>());
+ LO6RS_PROPERTY(weak,"Weak",weak_object_type<Leaf>());
+ LO6RS_PROPERTY(raw,"Raw",object_pointer_type<Leaf>());
+ LO6RS_PROPERTY(constant,"Constant",shared_object_type<const Leaf>());
+LO6RS_END_CLASS()
 int main(){try{
  Owner owner;editor::Session session;session.select(owner);
  session.follow("direct");CHECK(&session.inspect()==&owner.direct);session.edit("value",7);CHECK(owner.direct.value==7);CHECK(session.undo()&&owner.direct.value==5);CHECK(session.back());

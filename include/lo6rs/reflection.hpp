@@ -1,5 +1,5 @@
 #pragma once
-#include <lorrs/formats.hpp>
+#include <lo6rs/formats.hpp>
 #include <algorithm>
 #include <any>
 #include <span>
@@ -17,7 +17,7 @@
 #include <utility>
 #include <vector>
 
-namespace lorrs {
+namespace lo6rs {
 struct Name {
     memory::String programmatic, human;
     bool operator==(const Name&) const=default;
@@ -202,7 +202,7 @@ public:
     virtual ~CObject() { life_.reset(); }
     virtual const CClassInfo& class_info() const = 0;
     static const CClassInfo& static_class_info();
-    static std::unique_ptr<CObject> lorrs_make_unknown();
+    static std::unique_ptr<CObject> lo6rs_make_unknown();
 };
 class ObjectView {
     const CObject* ptr_{}; std::weak_ptr<int> life_; bool read_only_{};
@@ -539,7 +539,7 @@ namespace detail {
 using UnknownMaker=std::unique_ptr<CObject>(*)();
 inline auto& unknown_factories(){static memory::Vector<std::pair<ClassAccessor,UnknownMaker>> v;return v;}
 template<class T> struct UnknownContract {static void require(){}};
-template<class T> struct UnknownContract<T*> {static void require(){using B=std::remove_cv_t<T>;if constexpr(std::derived_from<B,CObject> && !std::is_final_v<B>){auto accessor=&B::static_class_info;auto& v=unknown_factories();if(std::none_of(v.begin(),v.end(),[&](auto& x){return x.first==accessor;}))v.emplace_back(accessor,&B::lorrs_make_unknown);}}};
+template<class T> struct UnknownContract<T*> {static void require(){using B=std::remove_cv_t<T>;if constexpr(std::derived_from<B,CObject> && !std::is_final_v<B>){auto accessor=&B::static_class_info;auto& v=unknown_factories();if(std::none_of(v.begin(),v.end(),[&](auto& x){return x.first==accessor;}))v.emplace_back(accessor,&B::lo6rs_make_unknown);}}};
 template<class T> struct UnknownContract<std::shared_ptr<T>>:UnknownContract<T*>{};
 template<class T> struct UnknownContract<std::weak_ptr<T>>:UnknownContract<T*>{};
 template<class T,class A> struct UnknownContract<std::vector<T,A>>:UnknownContract<T>{};
@@ -633,54 +633,54 @@ inline void register_class(const CClassInfo& info) {
 inline void visit_owned_resource_references(const CObject& obj,const ResourceReferenceVisitor& visit){for(auto p:obj.class_info().properties())p->type().visit_resource_references(p->address(obj),visit);}
 inline const memory::Vector<const CClassInfo*>& class_registry() { return detail::registry(); }
 inline const CClassInfo& CObject::static_class_info() {
-    static const auto info=[] { auto p=std::make_unique<CClassInfo>(Name{"lorrs::CObject","Object"},nullptr); detail::register_class(*p); return p; }();
+    static const auto info=[] { auto p=std::make_unique<CClassInfo>(Name{"lo6rs::CObject","Object"},nullptr); detail::register_class(*p); return p; }();
     return *info;
 }
-} // namespace lorrs
+} // namespace lo6rs
 
-#define LORRS_DETAIL_JOIN2(a,b) a##b
-#define LORRS_DETAIL_JOIN(a,b) LORRS_DETAIL_JOIN2(a,b)
-#define LORRS_DECLARE_CLASS(CLASS, PARENT) \
-public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
-    static const ::lorrs::CClassInfo& static_class_info(); \
-    static std::unique_ptr<::lorrs::CObject> lorrs_make_unknown(); \
-    const ::lorrs::CClassInfo& class_info() const override { return static_class_info(); }
-#define LORRS_BEGIN_CLASS(CLASS, HUMAN) LORRS_BEGIN_CLASS_NAMED(CLASS, #CLASS, HUMAN)
-#define LORRS_BEGIN_CLASS_NAMED(CLASS, PROGRAMMATIC, HUMAN) \
-    namespace { [[maybe_unused]] const auto* const LORRS_DETAIL_JOIN(lorrs_registrar_,__LINE__)= &CLASS::static_class_info(); } \
-    const ::lorrs::CClassInfo& CLASS::static_class_info() { \
+#define LO6RS_DETAIL_JOIN2(a,b) a##b
+#define LO6RS_DETAIL_JOIN(a,b) LO6RS_DETAIL_JOIN2(a,b)
+#define LO6RS_DECLARE_CLASS(CLASS, PARENT) \
+public: using lo6rs_self = CLASS; using lo6rs_parent = PARENT; \
+    static const ::lo6rs::CClassInfo& static_class_info(); \
+    static std::unique_ptr<::lo6rs::CObject> lo6rs_make_unknown(); \
+    const ::lo6rs::CClassInfo& class_info() const override { return static_class_info(); }
+#define LO6RS_BEGIN_CLASS(CLASS, HUMAN) LO6RS_BEGIN_CLASS_NAMED(CLASS, #CLASS, HUMAN)
+#define LO6RS_BEGIN_CLASS_NAMED(CLASS, PROGRAMMATIC, HUMAN) \
+    namespace { [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_registrar_,__LINE__)= &CLASS::static_class_info(); } \
+    const ::lo6rs::CClassInfo& CLASS::static_class_info() { \
         static const auto info=[] { \
-            auto builder=std::make_unique<::lorrs::CClassInfo>(::lorrs::Name{PROGRAMMATIC,HUMAN}, &lorrs_parent::static_class_info());
-#define LORRS_PROPERTY(MEMBER,HUMAN,...) builder->add_property(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, (__VA_ARGS__))
-#define LORRS_METHOD(MEMBER,HUMAN,...) builder->add_method(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, __VA_ARGS__)
-#define LORRS_METHOD_NAMED(PROGRAMMATIC,HUMAN,POINTER,...) builder->add_method(::lorrs::Name{PROGRAMMATIC,HUMAN}, (POINTER), __VA_ARGS__)
-#define LORRS_PROFILE(PROGRAMMATIC,HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__)
-#define LORRS_PROFILE_NAMED(PROGRAMMATIC,HUMAN,CLASS_PROGRAMMATIC,CLASS_HUMAN,...) builder->add_profile(::lorrs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__, ::lorrs::Name{CLASS_PROGRAMMATIC,CLASS_HUMAN})
-#define LORRS_END_CLASS() builder->set_factory<lorrs_self>(); ::lorrs::detail::register_class(*builder); return builder; }(); return *info; }
+            auto builder=std::make_unique<::lo6rs::CClassInfo>(::lo6rs::Name{PROGRAMMATIC,HUMAN}, &lo6rs_parent::static_class_info());
+#define LO6RS_PROPERTY(MEMBER,HUMAN,...) builder->add_property(::lo6rs::Name{#MEMBER,HUMAN}, &lo6rs_self::MEMBER, (__VA_ARGS__))
+#define LO6RS_METHOD(MEMBER,HUMAN,...) builder->add_method(::lo6rs::Name{#MEMBER,HUMAN}, &lo6rs_self::MEMBER, __VA_ARGS__)
+#define LO6RS_METHOD_NAMED(PROGRAMMATIC,HUMAN,POINTER,...) builder->add_method(::lo6rs::Name{PROGRAMMATIC,HUMAN}, (POINTER), __VA_ARGS__)
+#define LO6RS_PROFILE(PROGRAMMATIC,HUMAN,...) builder->add_profile(::lo6rs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__)
+#define LO6RS_PROFILE_NAMED(PROGRAMMATIC,HUMAN,CLASS_PROGRAMMATIC,CLASS_HUMAN,...) builder->add_profile(::lo6rs::Name{PROGRAMMATIC,HUMAN}, __VA_ARGS__, ::lo6rs::Name{CLASS_PROGRAMMATIC,CLASS_HUMAN})
+#define LO6RS_END_CLASS() builder->set_factory<lo6rs_self>(); ::lo6rs::detail::register_class(*builder); return builder; }(); return *info; }
 // Explicit archive anchor when a class's translation unit would otherwise be
 // discarded by a static-library linker. Place once at namespace scope.
-#define LORRS_LINK_CLASS(CLASS) namespace { [[maybe_unused]] const auto* const LORRS_DETAIL_JOIN(lorrs_anchor_,__LINE__)=&CLASS::static_class_info(); }
+#define LO6RS_LINK_CLASS(CLASS) namespace { [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_anchor_,__LINE__)=&CLASS::static_class_info(); }
 
 // One out-of-line factory definition per polymorphic deserialization target.
-#define LORRS_REGISTER_UNKNOWN(BASE,PLACEHOLDER) \
-    std::unique_ptr<::lorrs::CObject> BASE::lorrs_make_unknown(){ \
+#define LO6RS_REGISTER_UNKNOWN(BASE,PLACEHOLDER) \
+    std::unique_ptr<::lo6rs::CObject> BASE::lo6rs_make_unknown(){ \
         static_assert(std::derived_from<PLACEHOLDER,BASE> && !std::same_as<PLACEHOLDER,BASE> && std::default_initializable<PLACEHOLDER> && !std::is_abstract_v<PLACEHOLDER>,"unknown placeholder must be a concrete compatible subclass"); \
         return std::make_unique<PLACEHOLDER>(); }
-#define LORRS_DEFINE_UNKNOWN_OBJECT(BASE,PLACEHOLDER,HUMAN) \
-    struct PLACEHOLDER:BASE {LORRS_DECLARE_CLASS(PLACEHOLDER,BASE);}; \
-    LORRS_BEGIN_CLASS(PLACEHOLDER,HUMAN) LORRS_END_CLASS() \
-    LORRS_REGISTER_UNKNOWN(BASE,PLACEHOLDER)
-namespace lorrs {
+#define LO6RS_DEFINE_UNKNOWN_OBJECT(BASE,PLACEHOLDER,HUMAN) \
+    struct PLACEHOLDER:BASE {LO6RS_DECLARE_CLASS(PLACEHOLDER,BASE);}; \
+    LO6RS_BEGIN_CLASS(PLACEHOLDER,HUMAN) LO6RS_END_CLASS() \
+    LO6RS_REGISTER_UNKNOWN(BASE,PLACEHOLDER)
+namespace lo6rs {
 class CUnknownObject final:public CObject {
 public:
-    static const CClassInfo& static_class_info(){static const auto info=[] {auto p=std::make_unique<CClassInfo>(Name{"lorrs::CUnknownObject","Unknown Object"},&CObject::static_class_info());p->set_factory<CUnknownObject>();detail::register_class(*p);return p;}();return *info;}
+    static const CClassInfo& static_class_info(){static const auto info=[] {auto p=std::make_unique<CClassInfo>(Name{"lo6rs::CUnknownObject","Unknown Object"},&CObject::static_class_info());p->set_factory<CUnknownObject>();detail::register_class(*p);return p;}();return *info;}
     const CClassInfo& class_info()const override{return static_class_info();}
 };
-inline std::unique_ptr<CObject> CObject::lorrs_make_unknown(){return std::make_unique<CUnknownObject>();}
+inline std::unique_ptr<CObject> CObject::lo6rs_make_unknown(){return std::make_unique<CUnknownObject>();}
 namespace detail {
 // The built-in placeholder is a native class too, not a lazily appearing
 // exception to the startup-registration contract. Its accessor initializes CObject first.
 [[maybe_unused]] inline const auto* const unknown_object_registration=&CUnknownObject::static_class_info();
-inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base){if(&base==&CObject::static_class_info())return CObject::lorrs_make_unknown();for(auto [accessor,factory]:unknown_factories())if(&accessor()==&base)return factory();throw serialization::Error("no compatible unknown-object factory: "+std::string(base.name().programmatic));}
+inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base){if(&base==&CObject::static_class_info())return CObject::lo6rs_make_unknown();for(auto [accessor,factory]:unknown_factories())if(&accessor()==&base)return factory();throw serialization::Error("no compatible unknown-object factory: "+std::string(base.name().programmatic));}
 }
 }

@@ -1,28 +1,28 @@
-#include <lorrs/serialization.hpp>
+#include <lo6rs/serialization.hpp>
 #include <sstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
-using namespace lorrs;
+using namespace lo6rs;
 #define CHECK(x) do { if (!(x)) throw std::runtime_error(std::string(__FILE__) + ":" + std::to_string(__LINE__) + ": " #x); } while(false)
 #define THROWS(x) do { bool caught=false; try { (void)(x); } catch (const std::exception&) { caught=true; } CHECK(caught); } while(false)
 struct Base : CObject {
     int health = 75;
-    LORRS_DECLARE_CLASS(Base, CObject);
+    LO6RS_DECLARE_CLASS(Base, CObject);
 };
 struct Derived : Base {
     std::string name = "Guard";
-    LORRS_DECLARE_CLASS(Derived, Base);
+    LO6RS_DECLARE_CLASS(Derived, Base);
 };
 // Intentionally register child first.
-LORRS_BEGIN_CLASS(Derived, "Derived Object")
-    LORRS_PROPERTY(name, "Display Name", string_type());
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Base, "Base Object")
-    LORRS_PROPERTY(health, "Current Health", integer_type<int>(0, 100));
-    LORRS_PROFILE("legacy", "Legacy Base", {{"health", "Hit Points"}});
-LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(Derived, "Derived Object")
+    LO6RS_PROPERTY(name, "Display Name", string_type());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Base, "Base Object")
+    LO6RS_PROPERTY(health, "Current Health", integer_type<int>(0, 100));
+    LO6RS_PROFILE("legacy", "Legacy Base", {{"health", "Hit Points"}});
+LO6RS_END_CLASS()
 void reflection_tests() {
     auto& d = Derived::static_class_info(); auto& b = Base::static_class_info();
     CHECK(d.parent() == &b); CHECK(d.is_a(b)); CHECK(!b.is_a(d));

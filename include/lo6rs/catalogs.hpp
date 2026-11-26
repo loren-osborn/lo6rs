@@ -1,10 +1,10 @@
 #pragma once
-#include <lorrs/lists.hpp>
+#include <lo6rs/lists.hpp>
 #include <array>
 #include <exception>
 #include <tuple>
 
-namespace lorrs::resources {
+namespace lo6rs::resources {
 // Visit must enumerate each actual, counted same-list reference in a payload
 // exactly once. No lookup or loading is performed by the visitor.
 template<class T,class Tag,bool Dynamic,class Order=Asciibetical,bool Permanent=false>
@@ -176,7 +176,7 @@ template<class... Lists> class MasterResourceList : public CListBase {
     TypedType<CResourceList*> element_=value_type<CResourceList*>();
     void check(std::int32_t i)const{if(!valid_id(i))throw std::out_of_range("invalid master catalog index");}
 public:
-    explicit MasterResourceList(Lists&... lists):MasterResourceList(Name{"lorrs.resources","Resource Lists"},lists...){}
+    explicit MasterResourceList(Lists&... lists):MasterResourceList(Name{"lo6rs.resources","Resource Lists"},lists...){}
     explicit MasterResourceList(Name name,Lists&... lists):CListBase(std::move(name)){std::array<CResourceList*,sizeof...(Lists)> all{&lists...};for(std::size_t i=0;i<all.size();++i){for(std::size_t j=0;j<i;++j)if(all[i]->tag_type()==all[j]->tag_type())throw std::invalid_argument("duplicate resource list tag");order_[i]=all[sorted.first[i]];}}
     std::size_t size()const noexcept override{return order_.size();}
     bool valid_id(std::int32_t i)const noexcept override{return i>=0&&static_cast<std::size_t>(i)<size();}
@@ -231,21 +231,21 @@ public:
 inline std::int32_t require_resource_change(SetResourceResult result){if(!result.success)std::rethrow_exception(result.error);return result.index;}
 }
 // The same typed assignment machinery serves native and reflected writes.
-#define LORRS_DETAIL_RESOURCE_SET(OWNER,MEMBER,VALUE) \
-    ((OWNER)->MEMBER.try_set((VALUE),[lorrs_owner=(OWNER)]<class R>(const R& ref,std::int32_t old,std::int32_t next){ \
-        [&]<class Owner>(Owner* owner){if constexpr(requires{owner->on_##MEMBER##_changing(ref,old,next);})owner->on_##MEMBER##_changing(ref,old,next);}(lorrs_owner); \
+#define LO6RS_DETAIL_RESOURCE_SET(OWNER,MEMBER,VALUE) \
+    ((OWNER)->MEMBER.try_set((VALUE),[lo6rs_owner=(OWNER)]<class R>(const R& ref,std::int32_t old,std::int32_t next){ \
+        [&]<class Owner>(Owner* owner){if constexpr(requires{owner->on_##MEMBER##_changing(ref,old,next);})owner->on_##MEMBER##_changing(ref,old,next);}(lo6rs_owner); \
     }))
-#define LORRS_TRY_SET_RESOURCE(MEMBER,VALUE) LORRS_DETAIL_RESOURCE_SET(this,MEMBER,VALUE)
-#define LORRS_SET_RESOURCE(MEMBER,VALUE) (::lorrs::resources::require_resource_change(LORRS_TRY_SET_RESOURCE(MEMBER,VALUE)))
+#define LO6RS_TRY_SET_RESOURCE(MEMBER,VALUE) LO6RS_DETAIL_RESOURCE_SET(this,MEMBER,VALUE)
+#define LO6RS_SET_RESOURCE(MEMBER,VALUE) (::lo6rs::resources::require_resource_change(LO6RS_TRY_SET_RESOURCE(MEMBER,VALUE)))
 
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 template<auto A,bool N,class O,class F> struct Codec<resources::ResourceIndex<A,N,O>,F> {
     using Ref=resources::ResourceIndex<A,N,O>;
     static void write(std::ostream& s,const Ref& r,const Context& c){std::string n;if(r){auto& name=r.name();n=F::human_readable?name.human:name.programmatic;}else if constexpr(!N)throw Error("empty nonnullable resource reference");Codec<std::string,F>::write(s,n,c);}
     static Ref read(std::istream& s,const Context& c){auto n=Codec<std::string,F>::read(s,c);return Ref(n.empty()?resources::null_resource_index:A().find_id(n,F::human_readable));}
 };
 }
-namespace lorrs::resources {
+namespace lo6rs::resources {
 template<class Ref> class ResourceIndexType final:public NativeType<Ref>{
 public:
     void visit_resource_references(const void* p,const ResourceReferenceVisitor& visit)const override{auto& r=*static_cast<const Ref*>(p);if(r)visit(Ref::accessor(),r.index());}
@@ -257,7 +257,7 @@ public:
     std::any list_value(std::int32_t i)const override{return Ref(i);}
     const void* dereference(const void* p)const override{auto& r=*static_cast<const Ref*>(p);validate(&r);return r?&r.get():nullptr;}
     // Nested collection values have no owning-property callback. Scalar native
-    // members still require LORRS_RESOURCE_PROPERTY's owner-aware setter.
+    // members still require LO6RS_RESOURCE_PROPERTY's owner-aware setter.
     void restore_value(void* p,const std::any& a)const override{auto& value=std::any_cast<const Ref&>(a);require_resource_change(static_cast<Ref*>(p)->try_set(value,[](auto&,auto,auto){}));}
     void assign_value(void* p,const std::any& a)const override{validate(&std::any_cast<const Ref&>(a));restore_value(p,a);}
     void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c)const override{assign_value(p,read_default(s,f,c));}
@@ -266,7 +266,7 @@ public:
 };
 template<class Ref> TypedType<Ref> resource_index_type(){return make_type<ResourceIndexType<Ref>>();}
 }
-#define LORRS_RESOURCE_PROPERTY(MEMBER,HUMAN) \
-    builder->add_managed_property(::lorrs::Name{#MEMBER,HUMAN}, &lorrs_self::MEMBER, \
-        ::lorrs::resources::resource_index_type<decltype(lorrs_self::MEMBER)>(), \
-        [](lorrs_self& owner,const auto& next){::lorrs::resources::require_resource_change(LORRS_DETAIL_RESOURCE_SET(&owner,MEMBER,next));})
+#define LO6RS_RESOURCE_PROPERTY(MEMBER,HUMAN) \
+    builder->add_managed_property(::lo6rs::Name{#MEMBER,HUMAN}, &lo6rs_self::MEMBER, \
+        ::lo6rs::resources::resource_index_type<decltype(lo6rs_self::MEMBER)>(), \
+        [](lo6rs_self& owner,const auto& next){::lo6rs::resources::require_resource_change(LO6RS_DETAIL_RESOURCE_SET(&owner,MEMBER,next));})

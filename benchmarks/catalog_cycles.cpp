@@ -1,9 +1,9 @@
 // Standalone comparison of cycle-collector scaling with catalog extent.
-#include <lorrs/catalogs.hpp>
+#include <lo6rs/catalogs.hpp>
 #include <chrono>
 #include <iomanip>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::resources;
+using namespace lo6rs;using namespace lo6rs::resources;
 struct Tag {using dependencies=Dependencies<>;static constexpr auto same_list=SameList::cyclic;};
 struct Payload;
 using Catalog=StaticResourceList<Payload,Tag>;

@@ -1,2 +1,2 @@
-#include <lorrs/memory.hpp>
-LORRS_DEFINE_DEFAULT_ALLOCATOR()
+#include <lo6rs/memory.hpp>
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()

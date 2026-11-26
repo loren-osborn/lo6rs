@@ -1,18 +1,18 @@
-#include <lorrs/editor.hpp>
+#include <lo6rs/editor.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::serialization;using namespace lorrs::editor;
+using namespace lo6rs;using namespace lo6rs::serialization;using namespace lo6rs::editor;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Sample:CObject{int value=2;std::vector<int> values{1,2};int sum(int n)const{return value+n;}LORRS_DECLARE_CLASS(Sample,CObject);};
-LORRS_BEGIN_CLASS(Sample,"Sample")
- LORRS_PROPERTY(value,"Value",integer_type<int>(0,10));
- LORRS_PROPERTY(values,"Values",sequence_type<int>(integer_type<int>(0,10)));
- LORRS_METHOD(sum,"Sum",integer_type<int>(),integer_type<int>());
-LORRS_END_CLASS()
+struct Sample:CObject{int value=2;std::vector<int> values{1,2};int sum(int n)const{return value+n;}LO6RS_DECLARE_CLASS(Sample,CObject);};
+LO6RS_BEGIN_CLASS(Sample,"Sample")
+ LO6RS_PROPERTY(value,"Value",integer_type<int>(0,10));
+ LO6RS_PROPERTY(values,"Values",sequence_type<int>(integer_type<int>(0,10)));
+ LO6RS_METHOD(sum,"Sum",integer_type<int>(),integer_type<int>());
+LO6RS_END_CLASS()
 struct Prompt:Backend{std::string current;void present(Session&)override{}std::optional<std::string> prompt(const CProperty&,std::string_view text)override{current=text;return "@6";}};
 int main(){try{
  Sample s;Prompt backend;Session session(&backend);session.select(s);
-#ifndef LORRS_EDITOR_BINARY_ONLY
+#ifndef LO6RS_EDITOR_BINARY_ONLY
  CHECK(session.text("value")=="@2");session.edit_text("value","@4");CHECK(s.value==4);THROWS(session.edit_text("value","4"));CHECK(s.value==4);
  CHECK(session.edit_interactively("value")&&s.value==6&&backend.current=="@4");
  CommandModel commands(session,&backend);CHECK(commands.execute("set-at values 0 @7").message.empty());CHECK(commands.execute("insert-at values . 2 @8").message.empty());CHECK(s.values==std::vector<int>({7,2,8}));CHECK(session.undo()&&s.values==std::vector<int>({7,2}));CHECK(session.redo());CHECK(commands.execute("call sum @3").message=="@9");

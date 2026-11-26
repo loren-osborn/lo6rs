@@ -1,15 +1,15 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;
+using namespace lo6rs;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 enum class State{idle,active};
-struct Values:CObject {std::vector<std::optional<int>> data{1,2};std::array<int,2> fixed{1,2};State state=State::idle;LORRS_DECLARE_CLASS(Values,CObject);};
-LORRS_BEGIN_CLASS(Values,"Values")
- LORRS_PROPERTY(data,"Data",sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0,10))));
- LORRS_PROPERTY(fixed,"Fixed",array_type<int,2>(integer_type<int>(0,10)));
- LORRS_PROPERTY(state,"State",enum_type<State>({{State::idle,{"idle","Idle"}},{State::active,{"active","Active"}}}));
-LORRS_END_CLASS()
+struct Values:CObject {std::vector<std::optional<int>> data{1,2};std::array<int,2> fixed{1,2};State state=State::idle;LO6RS_DECLARE_CLASS(Values,CObject);};
+LO6RS_BEGIN_CLASS(Values,"Values")
+ LO6RS_PROPERTY(data,"Data",sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0,10))));
+ LO6RS_PROPERTY(fixed,"Fixed",array_type<int,2>(integer_type<int>(0,10)));
+ LO6RS_PROPERTY(state,"State",enum_type<State>({{State::idle,{"idle","Idle"}},{State::active,{"active","Active"}}}));
+LO6RS_END_CLASS()
 int main(){try{
  Values v;editor::Session e;e.select(v);
  e.insert_element("data",1,std::optional<int>{3});CHECK(v.data==std::vector<std::optional<int>>({1,3,2}));

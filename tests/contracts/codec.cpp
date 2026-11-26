@@ -1,8 +1,8 @@
 #include "cases.hpp"
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <cmath>
 #include <limits>
-using namespace lorrs;using namespace lorrs::serialization;
+using namespace lo6rs;using namespace lo6rs::serialization;
 template<class F,class T> std::string encode(const T& v,const Context& c={}){std::ostringstream out;Codec<T,F>::write(out,v,c);return out.str();}
 template<class F,class T> T decode(const std::string& bytes,const Context& c={}){std::istringstream in(bytes);return Codec<T,F>::read(in,c);}
 template<class F,class T> void roundtrip(const T& v){CHECK(decode<F,T>(encode<F>(v))==v);}

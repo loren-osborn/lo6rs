@@ -10,13 +10,13 @@ A standalone benchmark is provided in `benchmarks/catalog_purge.cpp`:
 
 ```sh
 make build BUILD_DIR=build/benchmarks CONFIG=Release \
-  CMAKE_ARGS='-DLORRS_BUILD_BENCHMARKS=ON -DBUILD_TESTING=OFF -DLORRS_BUILD_EXAMPLES=OFF'
-./build/benchmarks/lorrs_catalog_purge_benchmark 100000 32 200
-./build/benchmarks/lorrs_catalog_purge_benchmark 100000 0 200
-./build/benchmarks/lorrs_catalog_purge_benchmark 100000 100000 5
+  CMAKE_ARGS='-DLO6RS_BUILD_BENCHMARKS=ON -DBUILD_TESTING=OFF -DLO6RS_BUILD_EXAMPLES=OFF'
+./build/benchmarks/lo6rs_catalog_purge_benchmark 100000 32 200
+./build/benchmarks/lo6rs_catalog_purge_benchmark 100000 0 200
+./build/benchmarks/lo6rs_catalog_purge_benchmark 100000 100000 5
 ```
 
-To register small benchmark correctness tests, enable both `LORRS_BUILD_BENCHMARKS` and `BUILD_TESTING`. No timing threshold is tested. For direct CMake instead of GNU Make, see [build.md](build.md).
+To register small benchmark correctness tests, enable both `LO6RS_BUILD_BENCHMARKS` and `BUILD_TESTING`. No timing threshold is tested. For direct CMake instead of GNU Make, see [build.md](build.md).
 
 The arguments are number of entries, candidates per trial, and repetitions. It measures a full scan identifying eligible slots (no destruction), then actual queued purge (including destruction) after preloading the same candidates. The two costs are intentionally labeled separately; they are not identical workloads. In one local GCC 14.2 optimized run on Linux, the mean scan/actual purge times in microseconds were 174.75/1.02 for 32 candidates, 172.68/0.09 for zero candidates, and 749.05/3609.49 for all 100,000 candidates. This illustrates the sparse-case scaling, not a universal speedup or performance guarantee. The benchmark does not include catalog discovery or preload in either timing.
 
@@ -28,8 +28,8 @@ entries. It uses the common API and can be compiled against previous revisions:
 
 ```sh
 # Built by the same CMake configuration as the first benchmark.
-./build/benchmarks/lorrs_catalog_cycles_benchmark 100000 32 200
-./build/benchmarks/lorrs_catalog_cycles_benchmark 100000 0 200
+./build/benchmarks/lo6rs_catalog_cycles_benchmark 100000 32 200
+./build/benchmarks/lo6rs_catalog_cycles_benchmark 100000 0 200
 ```
 
 The measured interval is explicit `purge()` including destruction; discovery,

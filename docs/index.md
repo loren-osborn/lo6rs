@@ -1,6 +1,6 @@
-# LORRS documentation
+# LO6RS documentation
 
-LORRS is an independent C++20 library for native-object reflection, composable semantic types, serialization, list-oriented resource management, editing and optional scripting. The repository is a development baseline, not a completed game engine or verified implementation of historical Velocity file formats.
+LO6RS is an independent C++20 library for native-object reflection, composable semantic types, serialization, list-oriented resource management, editing and optional scripting. The repository is a development baseline, not a completed game engine or verified implementation of historical Velocity file formats.
 
 ## Using the library today
 
@@ -17,7 +17,7 @@ LORRS is an independent C++20 library for native-object reflection, composable s
 | [Optional JavaScript](scripting.md) | Current experimental bridge, limitations and safe use |
 | [Legacy eager leases](resources.md) | Maintenance of old `ResourceManager` callers only; not the current catalog architecture |
 
-## Developing LORRS
+## Developing LO6RS
 
 | Document | Authority and purpose |
 |---|---|
@@ -32,9 +32,9 @@ When a requirement conflicts with an existing implementation, the design documen
 
 ## Public header map
 
-Use `<lorrs/lorrs.hpp>` for the common core or the narrow header for the capability you need. The umbrella includes the legacy resource API for compatibility; this does not make it the recommended API.
+Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capability you need. The umbrella includes the legacy resource API for compatibility; this does not make it the recommended API.
 
-| Header in `include/lorrs/` | Entry points / responsibility |
+| Header in `include/lo6rs/` | Entry points / responsibility |
 |---|---|
 | `memory.hpp` | Link-time allocation provider declarations, default macro, standard allocator, managed string, PMR resource and ownership adapters |
 | `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |

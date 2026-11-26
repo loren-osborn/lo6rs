@@ -1,11 +1,11 @@
 # Memory management and link-time providers
 
-LORRS has one allocation protocol for its allocator-aware storage. The consuming
+LO6RS has one allocation protocol for its allocator-aware storage. The consuming
 program supplies its implementation. There is no runtime registration, weak
-symbol, library-specific CMake selection flag, or `LORRS_TRACK_ALLOCATIONS`
+symbol, library-specific CMake selection flag, or `LO6RS_TRACK_ALLOCATIONS`
 configuration. The protocol is available during native class registration,
 before `main()`, and during static destruction. Allocation diagnostics are a
-policy of the provider, not a memory tracker imposed by LORRS.
+policy of the provider, not a memory tracker imposed by LO6RS.
 
 This is an implemented, tested integration mechanism, **not** a claim that every
 allocation made by C++ standard-library types, user code, or an external SDK
@@ -16,15 +16,15 @@ is automatically intercepted. See [allocation boundaries](#allocation-boundaries
 In exactly one `.cpp` file of your application, at global scope:
 
 ```cpp
-#include <lorrs/memory.hpp>
-LORRS_DEFINE_DEFAULT_ALLOCATOR()
+#include <lo6rs/memory.hpp>
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 ```
 
 The macro defines two ordinary, non-inline externally linked functions. They
 use the standard global C++ allocation functions (including the aligned forms
 when needed). They ignore the source location and do not maintain tracking
-records. No provider is silently added by the `lorrs::core` CMake target, the
-installed package or any optional adapter. LORRS's own test programs and
+records. No provider is silently added by the `lo6rs::core` CMake target, the
+installed package or any optional adapter. LO6RS's own test programs and
 examples supply this macro through an explicit test/example fixture.
 
 A simple standalone program can expand the macro in its main source file, as
@@ -38,19 +38,19 @@ implicitly install a default implementation.
 ## Supplying your own provider
 
 Omit the convenience macro and define the following functions with the exact
-signatures declared in `<lorrs/memory.hpp>`:
+signatures declared in `<lo6rs/memory.hpp>`:
 
 | Function | Contract |
 |---|---|
-| `lorrs::memory::allocate(bytes, alignment, location)` | Return non-null storage of at least `bytes` bytes, aligned to `alignment`, or throw (normally `std::bad_alloc`). A zero-byte request still returns deallocatable non-null storage. Alignment is a valid, nonzero power of two. The optional location at call sites defaults to `std::source_location::current()`. |
-| `lorrs::memory::deallocate(p, bytes, alignment)` | Nonthrowing; free the matching allocation with its original byte count and alignment. A null pointer is a no-op. Do not assume the pointer is the address of a particular C++ object. |
+| `lo6rs::memory::allocate(bytes, alignment, location)` | Return non-null storage of at least `bytes` bytes, aligned to `alignment`, or throw (normally `std::bad_alloc`). A zero-byte request still returns deallocatable non-null storage. Alignment is a valid, nonzero power of two. The optional location at call sites defaults to `std::source_location::current()`. |
+| `lo6rs::memory::deallocate(p, bytes, alignment)` | Nonthrowing; free the matching allocation with its original byte count and alignment. A null pointer is a no-op. Do not assume the pointer is the address of a particular C++ object. |
 
 The provider owns the allocation policy, including what to do on exhaustion,
 whether to record diagnostic information, and how to store such records. It
 must remain callable throughout the lifetime of every allocation. The provider
-must not call back into LORRS to initialize a tracker which itself uses the
+must not call back into LO6RS to initialize a tracker which itself uses the
 same tracker. If there is concurrent use by the application, the provider must
-implement its own appropriate synchronization; LORRS's core is not generally
+implement its own appropriate synchronization; LO6RS's core is not generally
 thread-safe.
 
 Here is a complete example of a custom provider in a separate translation unit.
@@ -62,10 +62,10 @@ tracking implementation. This example does not replace global `new`/`delete`.
 `memory_provider.cpp`:
 
 ```cpp
-#include <lorrs/memory.hpp>
+#include <lo6rs/memory.hpp>
 #include <cstdio>
 
-namespace lorrs::memory {
+namespace lo6rs::memory {
 void* allocate(std::size_t bytes, std::size_t alignment,
                std::source_location location) {
     auto* p = default_allocate(bytes, alignment);
@@ -82,22 +82,22 @@ void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept {
 `consumer.cpp` (the identical file is used with either provider):
 
 ```cpp
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
 
-struct Actor : lorrs::CObject {
-    lorrs::memory::Vector<int> scores{1, 2};
-    LORRS_DECLARE_CLASS(Actor, lorrs::CObject);
+struct Actor : lo6rs::CObject {
+    lo6rs::memory::Vector<int> scores{1, 2};
+    LO6RS_DECLARE_CLASS(Actor, lo6rs::CObject);
 };
-LORRS_BEGIN_CLASS(Actor, "Actor")
-    LORRS_PROPERTY(scores, "Scores",
-        lorrs::sequence_type<int, lorrs::memory::Allocator<int>>(
-            lorrs::integer_type<int>()));
-LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(Actor, "Actor")
+    LO6RS_PROPERTY(scores, "Scores",
+        lo6rs::sequence_type<int, lo6rs::memory::Allocator<int>>(
+            lo6rs::integer_type<int>()));
+LO6RS_END_CLASS()
 
 int main() {
     // Class registration has already used the selected provider.
-    auto actor = lorrs::memory::make_shared<Actor>();
+    auto actor = lo6rs::memory::make_shared<Actor>();
     actor->scores.push_back(3);
     std::cout << actor->scores.size() << '\n';
     return actor->scores.size() == 3 ? 0 : 1;
@@ -107,8 +107,8 @@ int main() {
 `default_provider.cpp` (alternative to `memory_provider.cpp`):
 
 ```cpp
-#include <lorrs/memory.hpp>
-LORRS_DEFINE_DEFAULT_ALLOCATOR()
+#include <lo6rs/memory.hpp>
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 ```
 
 With a C++20 compiler, compile the caller once and link it twice. The following
@@ -126,8 +126,8 @@ c++ build/memory-example/consumer.o build/memory-example/default.o -o build/memo
 ```
 
 With CMake, add *one* provider source (or an application-owned object target
-containing the definitions) to the final program, and link `lorrs::core` as usual.
-The definitions have the same C++ signature in every configuration. LORRS may
+containing the definitions) to the final program, and link `lo6rs::core` as usual.
+The definitions have the same C++ signature in every configuration. LO6RS may
 remain header-only or acquire ordinary `.cpp` implementations without changing
 this contract. Shared-library/DLL symbol visibility and resolution need separate
 platform-specific integration; the currently supported consumption model is
@@ -153,7 +153,7 @@ registries may still appear in it. The custom provider in
 [`tests/memory/provider.cpp`](../tests/memory/provider.cpp) demonstrates a
 first-use state with bounded bootstrap records, exact pairing checks and
 allocation-failure injection. Its fixed capacity is a test-fixture constraint,
-not a limitation of the LORRS interface.
+not a limitation of the LO6RS interface.
 
 ### Tracking versus production
 
@@ -186,7 +186,7 @@ size or production overhead guarantee.
 
 ## Standard C++ allocation adapters
 
-| API in `lorrs::memory` | Use |
+| API in `lo6rs::memory` | Use |
 |---|---|
 | `Allocator<T>` | Stateless standard-conforming allocator, including rebinding by `std::allocator_traits`. All instances are interchangeable because the linked provider never changes. |
 | `String` | `std::basic_string<char, std::char_traits<char>, Allocator<char>>`; stateless provider-backed character storage, normal copy/move semantics. |
@@ -243,7 +243,7 @@ helpers for the covered paths.
 use `memory::make_shared<T>` when you want its allocation routed explicitly.
 A resource loader still returns the original `std::unique_ptr<T>` type. For
 non-reflected payloads, the loader controls allocation and matching deletion;
-LORRS does not silently change their deleters. An application may choose the
+LO6RS does not silently change their deleters. An application may choose the
 `Allocated` mixin for a non-reflected payload that uses scalar new/delete, or
 its own paired allocator. Retaining an index still does not load a payload.
 
@@ -265,11 +265,11 @@ The following coverage describes the current implementation, not aspirations.
 | Remaining ordinary STL containers in public results, native fields, callbacks and parts of library storage | Standard allocator unless explicitly using `memory::Allocator`; no transparent injection of allocator template arguments |
 | Qt/ncurses/ImGui and arbitrary third-party libraries | SDK- or application-specific mechanisms; no universal SDK heap interception is claimed. |
 
-The application can use both a linked custom LORRS provider and its own
+The application can use both a linked custom LO6RS provider and its own
 program-wide replacement global C++ allocation functions to route remaining
 ordinary C++ allocations to a common underlying memory manager. Implement the
 required standard forms and their failure/alignment semantics. This is an
-application decision, not a LORRS requirement. If the global replacements
+application decision, not a LO6RS requirement. If the global replacements
 forward to the same heap, **do not** implement that heap in terms of
 `memory::default_allocate` or global `operator new`, which would recurse.
 Source attribution for ordinary C++ allocations going through global replacements
@@ -280,7 +280,7 @@ the macro and continue using those replacements.
 
 Further migration of library-owned storage and optional SDK heap integration
 remain separate work; this is not a reason to replace all native strings,
-callbacks or user property types with LORRS-specific wrappers. Nor does the
+callbacks or user property types with LO6RS-specific wrappers. Nor does the
 protocol itself provide a memory-tracking implementation. See [roadmap.md](roadmap.md) for remaining work.
 
 ## PMR interoperability and strings
@@ -290,29 +290,29 @@ protocol itself provide a memory-tracking implementation. See [roadmap.md](roadm
 same link-selected allocation provider. It is initialized on first use in
 static storage, needs no heap allocation for the adapter itself, and remains
 valid through static destruction. The resource compares equal to itself; do
-not delete it. No call to `std::pmr::set_default_resource()` is made by LORRS.
+not delete it. No call to `std::pmr::set_default_resource()` is made by LO6RS.
 The provider still needs to be safe during startup and teardown.
 
 Here is a complete program using both standard allocator interfaces:
 
 ```cpp
-#include <lorrs/memory.hpp>
+#include <lo6rs/memory.hpp>
 #include <memory_resource>
 #include <string>
 #include <vector>
 #include <stdexcept>
 
-LORRS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 
 int main() {
     // All dynamic character storage is allocated by the linked provider.
-    lorrs::memory::String title(256, 'x');
-    std::pmr::string text(256, 'y', lorrs::memory::resource());
+    lo6rs::memory::String title(256, 'x');
+    std::pmr::string text(256, 'y', lo6rs::memory::resource());
 
     // Uses-allocator construction propagates the resource into each string.
-    std::pmr::vector<std::pmr::string> labels(lorrs::memory::resource());
+    std::pmr::vector<std::pmr::string> labels(lo6rs::memory::resource());
     labels.emplace_back(256, 'z');
-    if (labels.front().get_allocator().resource() != lorrs::memory::resource())
+    if (labels.front().get_allocator().resource() != lo6rs::memory::resource())
         throw std::runtime_error("unexpected allocation resource");
 
     // Explicit allocator on copy: the implicit PMR copy constructor may use
@@ -327,7 +327,7 @@ To use a custom provider, remove the default macro and link your own two
 provider definitions, exactly as above. PMR does not introduce another
 allocator selection mechanism. The C++ standard `memory_resource` interface
 has no source-location parameter, so diagnostics normally attribute these
-requests to LORRS's PMR forwarding function rather than the initiating PMR
+requests to LO6RS's PMR forwarding function rather than the initiating PMR
 container operation. A pool or `std::pmr::monotonic_buffer_resource` may use
 `memory::resource()` upstream; the provider then tracks the backing blocks,
 not each pooled suballocation. A pool must outlive its clients. None is
@@ -342,27 +342,27 @@ resource pointer) or explicitly construct `std::pmr::string` with the provider
 resource. For example:
 
 ```cpp
-#include <lorrs/lorrs.hpp>
-LORRS_DEFINE_DEFAULT_ALLOCATOR()
+#include <lo6rs/lo6rs.hpp>
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 
-struct Caption : lorrs::CObject {
-    lorrs::memory::String title;
-    std::pmr::string body{lorrs::memory::resource()};
-    LORRS_DECLARE_CLASS(Caption, lorrs::CObject);
+struct Caption : lo6rs::CObject {
+    lo6rs::memory::String title;
+    std::pmr::string body{lo6rs::memory::resource()};
+    LO6RS_DECLARE_CLASS(Caption, lo6rs::CObject);
 };
-LORRS_BEGIN_CLASS(Caption, "Caption")
-    LORRS_PROPERTY(title, "Title", lorrs::value_type<lorrs::memory::String>());
-    LORRS_PROPERTY(body, "Body", lorrs::value_type<std::pmr::string>());
-LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(Caption, "Caption")
+    LO6RS_PROPERTY(title, "Title", lo6rs::value_type<lo6rs::memory::String>());
+    LO6RS_PROPERTY(body, "Body", lo6rs::value_type<std::pmr::string>());
+LO6RS_END_CLASS()
 
 int main() {
     Caption a, b;
     a.title.assign(256, 't');
     a.body.assign(256, 'b');
     std::stringstream bytes;
-    auto& format = lorrs::serialization::format<lorrs::serialization::Text>();
-    lorrs::serialization::write_object(bytes, a, format);
-    lorrs::serialization::read_object(bytes, b, format);
+    auto& format = lo6rs::serialization::format<lo6rs::serialization::Text>();
+    lo6rs::serialization::write_object(bytes, a, format);
+    lo6rs::serialization::read_object(bytes, b, format);
     return a.title == b.title && a.body == b.body ? 0 : 1;
 }
 ```
@@ -374,7 +374,7 @@ formats use their existing `Codec<std::string,F>` (including explicit
 specializations) with a native-string temporary on read and write; specialize `Codec` for your managed string
 if a custom format needs another representation or wants to avoid that
 allocation. Direct codec reads of `std::pmr::string` and reflection-created
-PMR string snapshots choose LORRS's resource explicitly. Assigning a decoded
+PMR string snapshots choose LO6RS's resource explicitly. Assigning a decoded
 or edited value preserves the native destination's existing resource. The
 engine-neutral scripting bridge recognizes all three types and retains its
 ordinary `std::string` script-value boundary.
@@ -394,11 +394,11 @@ resource by the standard PMR construction protocol. For example:
 
 ```cpp
 using Texts = std::pmr::vector<std::pmr::string>;
-Texts texts{lorrs::memory::resource()};
+Texts texts{lo6rs::memory::resource()};
 texts.emplace_back(300, 'x');
-auto descriptor = lorrs::sequence_type<
+auto descriptor = lo6rs::sequence_type<
     std::pmr::string, std::pmr::polymorphic_allocator<std::pmr::string>>(
-        lorrs::value_type<std::pmr::string>());
+        lo6rs::value_type<std::pmr::string>());
 ```
 
 Application-created `std::any` copies and arbitrary aggregate types can still
@@ -433,7 +433,7 @@ inside `std::any`, `std::function`, or other non-allocator-aware types. A
 stateless managed string also avoids unnecessary PMR virtual dispatch and
 resource state when the linked provider is the only allocator needed. The
 application remains free to supply ordinary global new/delete replacements
-for native allocations; LORRS does not require or install them.
+for native allocations; LO6RS does not require or install them.
 
 ## Verification and troubleshooting
 
@@ -449,7 +449,7 @@ build tests reject missing or duplicate provider definitions. The independent
 source-consumer test selects both default and custom providers in different
 executables, including adapter heap attribution when Duktape is enabled.
 
-- Undefined `lorrs::memory::allocate` or `deallocate`: add exactly one provider
+- Undefined `lo6rs::memory::allocate` or `deallocate`: add exactly one provider
   implementation to the final target.
 - Duplicate provider symbols: remove either the macro or the custom provider,
   and check whether several translation units expanded the macro.
@@ -461,7 +461,7 @@ executables, including adapter heap attribution when Duktape is enabled.
   necessarily an object address.
 - Unattributed standard-library allocations: consult the boundaries above; an
   ordinary `std::allocator` or type-erased value does not automatically use the
-  scoped LORRS protocol.
+  scoped LO6RS protocol.
 
 See [testing.md](testing.md) and [status.md](status.md) for verification scope;
 not every compiler/platform or production optimization configuration has been

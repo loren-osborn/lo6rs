@@ -6,7 +6,7 @@ This is a planning document, not an API guide. The [agreed design specification]
 
 | Requirement (design section) | Current evidence | Remaining obligation or limitation |
 |---|---|---|
-| §1: ordinary collections distinct from named catalogs; shared/weak ownership | `lists.hpp`, `reflection.hpp`, `catalogs.hpp`; `tests/smart_objects.cpp`, `resource_collections.cpp`, `static_enum.cpp` | Noncopyable values/snapshots need a defined contract; general shared-pointer cycles are not collected by LORRS. |
+| §1: ordinary collections distinct from named catalogs; shared/weak ownership | `lists.hpp`, `reflection.hpp`, `catalogs.hpp`; `tests/smart_objects.cpp`, `resource_collections.cpp`, `static_enum.cpp` | Noncopyable values/snapshots need a defined contract; general shared-pointer cycles are not collected by LO6RS. |
 | §2: static/dynamic catalogs, immutable names, stable in-run indices, ordered iteration, class catalog | `catalogs.hpp`, `lists.hpp`, `filesystem_catalog.hpp`; `tests/catalogs.cpp`, `class_catalog.cpp`, `resource_identity.cpp`, `filesystem_catalog.cpp` | Deleted-name reuse policy undecided; application-supplied archive/virtual discovery is supported through explicit registration, not a built-in archive reader. |
 | §3: counts separate from residency; explicit purge, checked deletion/null | `catalogs.hpp`; `tests/catalog_loading.cpp`, `catalog_candidates.cpp`, `contracts/catalog.cpp` | Preserve independent loading and cleanup of failed payloads; do not reintroduce coordinated rollback. |
 | §4: typed integer references, callback and common setter | `catalogs.hpp`; `tests/resource_properties.cpp`, `resource_collections.cpp`, `contracts/catalog.cpp` | Native edits outside managed/reflected paths are not automatically observed; owner-aware declarations and explicit audits are available. |
@@ -46,7 +46,7 @@ See [current status](status.md) for the revision and scope of the latest full op
 | Noncopyable reflected values | Generic edits and rollback use copyable snapshots. A future strategy must define ownership, mutation and recovery rather than assume arbitrary values can be copied. |
 | General object deletion in editors | Ordinary list removal releases that list's ownership. Broader deletion across reference graphs or rewriting other owners is not specified. |
 | Opaque data across codecs and schema versions | Currently requires the originating compatible format/schema. Structural generic values do not by themselves identify native type semantics or hidden references. Cross-format conversion is undecided. |
-| Final copyright notice and dependency licenses | MIT is present with provisional attribution `LORRS contributors`; final attribution and third-party compatibility audit remain publication tasks. |
+| Final copyright notice and dependency licenses | MIT is present with provisional attribution `LO6RS contributors`; final attribution and third-party compatibility audit remain publication tasks. |
 
 ## 5. Deferred, optional and rejected directions
 

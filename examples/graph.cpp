@@ -1,29 +1,29 @@
-// Build and run lorrs_graph_demo. Add --inspect for the stream metadata editor.
-#include <lorrs/lorrs.hpp>
-#include <lorrs/metadata.hpp>
+// Build and run lo6rs_graph_demo. Add --inspect for the stream metadata editor.
+#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/metadata.hpp>
 #include <iostream>
 #include <sstream>
-using namespace lorrs;
+using namespace lo6rs;
 namespace demo {
 struct Node : CObject {
     std::string label;
     std::vector<Node*> neighbours;
-    LORRS_DECLARE_CLASS(Node,CObject);
+    LO6RS_DECLARE_CLASS(Node,CObject);
 };
 struct WeightedNode : Node {
     int weight=1;
-    LORRS_DECLARE_CLASS(WeightedNode,Node);
+    LO6RS_DECLARE_CLASS(WeightedNode,Node);
 };
 }
-LORRS_DEFINE_UNKNOWN_OBJECT(demo::Node, UnknownNode, "Unknown Node")
-LORRS_BEGIN_CLASS(demo::Node,"Graph Node")
-    LORRS_PROPERTY(label,"Label",string_type());
-    LORRS_PROPERTY(neighbours,"Neighbours",sequence_type<demo::Node*>(object_pointer_type<demo::Node>()));
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(demo::WeightedNode,"Weighted Node")
-    LORRS_PROPERTY(weight,"Weight",integer_type<int>(1,100));
-    LORRS_PROFILE_NAMED("old","Historical Node","old::Vertex","Vertex",{{"weight","Cost"}});
-LORRS_END_CLASS()
+LO6RS_DEFINE_UNKNOWN_OBJECT(demo::Node, UnknownNode, "Unknown Node")
+LO6RS_BEGIN_CLASS(demo::Node,"Graph Node")
+    LO6RS_PROPERTY(label,"Label",string_type());
+    LO6RS_PROPERTY(neighbours,"Neighbours",sequence_type<demo::Node*>(object_pointer_type<demo::Node>()));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(demo::WeightedNode,"Weighted Node")
+    LO6RS_PROPERTY(weight,"Weight",integer_type<int>(1,100));
+    LO6RS_PROFILE_NAMED("old","Historical Node","old::Vertex","Vertex",{{"weight","Cost"}});
+LO6RS_END_CLASS()
 int main(int argc,char** argv){try{
     demo::Node a;demo::WeightedNode b;a.label="Start";b.label="Target";b.weight=7;a.neighbours={&b,&b};b.neighbours={&a};
     serialization::Context context;

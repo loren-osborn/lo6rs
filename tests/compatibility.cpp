@@ -1,25 +1,25 @@
-#include <lorrs/serialization.hpp>
+#include <lo6rs/serialization.hpp>
 #include <sstream>
 #include <iostream>
-using namespace lorrs;
+using namespace lo6rs;
 #define CHECK(...) do { if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
-struct Position:CObject{int x=1,y=2;LORRS_DECLARE_CLASS(Position,CObject);};
-struct Character:CObject{float health=75.0f;int max=100;Position pos;LORRS_DECLARE_CLASS(Character,CObject);};
-LORRS_BEGIN_CLASS(Position,"Position")
- LORRS_PROPERTY(x,"X",integer_type<int>(0,100));LORRS_PROPERTY(y,"Y",integer_type<int>());
- LORRS_PROFILE("old","Old Position",{{"y","Old Y"},{"x","Old X"}});
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Character,"Character")
- LORRS_PROPERTY(health,"Health",float_type<float>(0,100));
- LORRS_PROPERTY(max,"Maximum",integer_type<int>(1,100));
- LORRS_PROPERTY(pos,"Location",object_type<Position>());
- LORRS_PROFILE("invalid","Invalid Setter",{CSerializedField::adapt<Character,int>("Invalid",integer_type<int>(),[](const Character& c){return c.max;},[](Character& c,int){c.max=0;})});
- LORRS_PROFILE("old","Old Character",{
+struct Position:CObject{int x=1,y=2;LO6RS_DECLARE_CLASS(Position,CObject);};
+struct Character:CObject{float health=75.0f;int max=100;Position pos;LO6RS_DECLARE_CLASS(Character,CObject);};
+LO6RS_BEGIN_CLASS(Position,"Position")
+ LO6RS_PROPERTY(x,"X",integer_type<int>(0,100));LO6RS_PROPERTY(y,"Y",integer_type<int>());
+ LO6RS_PROFILE("old","Old Position",{{"y","Old Y"},{"x","Old X"}});
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Character,"Character")
+ LO6RS_PROPERTY(health,"Health",float_type<float>(0,100));
+ LO6RS_PROPERTY(max,"Maximum",integer_type<int>(1,100));
+ LO6RS_PROPERTY(pos,"Location",object_type<Position>());
+ LO6RS_PROFILE("invalid","Invalid Setter",{CSerializedField::adapt<Character,int>("Invalid",integer_type<int>(),[](const Character& c){return c.max;},[](Character& c,int){c.max=0;})});
+ LO6RS_PROFILE("old","Old Character",{
    CSerializedField::adapt<Character,int>("Hit Points",integer_type<int>(0,100),[](const Character& c){if(std::trunc(c.health)!=c.health)throw serialization::Error("lossy health");return static_cast<int>(c.health);},[](Character& c,int v){c.health=static_cast<float>(v);c.max=100;}),
    {"pos","Location"}
  });
-LORRS_END_CLASS()
+LO6RS_END_CLASS()
 int main(){try{
  Character src;src.health=42;src.max=90;src.pos.x=3;src.pos.y=4;
  serialization::Context old;old.select(src.class_info(),"old");old.select(src.pos.class_info(),"old");

@@ -1,2 +1,2 @@
 #pragma once
-namespace lorrs::serialization { using ConfiguredFormats=std::tuple<Binary>; }
+namespace lo6rs::serialization { using ConfiguredFormats=std::tuple<Binary>; }

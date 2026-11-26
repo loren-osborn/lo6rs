@@ -1,11 +1,11 @@
-#include <lorrs/backends/imgui.hpp>
+#include <lo6rs/backends/imgui.hpp>
 #include <imgui.h>
-namespace lorrs::editor {
+namespace lo6rs::editor {
 void ImGuiBackend::present(Session& s){
     if(!ImGui::GetCurrentContext())throw std::logic_error("ImGui backend needs a host context");if(!open_)return;
     if(selection_!=&s.inspect()){selection_=&s.inspect();fields_.clear();active_.clear();}
     CommandModel model(s,this);auto run=[&](std::string_view cmd){auto result=model.execute(cmd);status_=std::move(result.message);open_=result.keep_open;};
-    if(ImGui::Begin("LORRS Object Graph",&open_)){
+    if(ImGui::Begin("LO6RS Object Graph",&open_)){
         ImGui::TextUnformatted(s.inspect().class_info().name().human.c_str());std::string next_active;
         for(auto& f:s.fields()){
             ImGui::PushID(f.name.programmatic.c_str());ImGui::TextUnformatted(f.name.human.c_str());ImGui::SameLine();if(!s.read_only()&&s.try_specialized_editor(f.name.programmatic,*this)){ImGui::PopID();continue;}auto& buffer=fields_[std::string(f.name.programmatic)];

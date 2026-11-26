@@ -1,17 +1,17 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
 #include <random>
 #include <unordered_set>
-using namespace lorrs;using namespace lorrs::serialization;
+using namespace lo6rs;using namespace lo6rs::serialization;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
-struct Node:CObject{int number=1;std::string label="node";std::vector<Node*> links;std::optional<std::vector<int>> values;LORRS_DECLARE_CLASS(Node,CObject);};
-LORRS_DEFINE_UNKNOWN_OBJECT(Node,UnknownNode,"Unknown Node")
-LORRS_BEGIN_CLASS(Node,"Node")
- LORRS_PROPERTY(number,"Number",integer_type<int>(0,100));
- LORRS_PROPERTY(label,"Label",string_type());
- LORRS_PROPERTY(links,"Links",sequence_type<Node*>(object_pointer_type<Node>()));
- LORRS_PROPERTY(values,"Values",optional_type(sequence_type<int>(integer_type<int>(0,10))));
-LORRS_END_CLASS()
+struct Node:CObject{int number=1;std::string label="node";std::vector<Node*> links;std::optional<std::vector<int>> values;LO6RS_DECLARE_CLASS(Node,CObject);};
+LO6RS_DEFINE_UNKNOWN_OBJECT(Node,UnknownNode,"Unknown Node")
+LO6RS_BEGIN_CLASS(Node,"Node")
+ LO6RS_PROPERTY(number,"Number",integer_type<int>(0,100));
+ LO6RS_PROPERTY(label,"Label",string_type());
+ LO6RS_PROPERTY(links,"Links",sequence_type<Node*>(object_pointer_type<Node>()));
+ LO6RS_PROPERTY(values,"Values",optional_type(sequence_type<int>(integer_type<int>(0,10))));
+LO6RS_END_CLASS()
 int main(){try{
  Node a,b;a.links={&b,&a,nullptr};b.links={&a};a.values=std::vector<int>{1,2,3};b.label="semi;\"\\\n";b.number=7;
  Context options;options.max_collection=32;options.max_depth=16;options.max_string=512;options.max_graph_bytes=8192;options.allow_graph_class=[](const CClassInfo& cls){return &cls==&Node::static_class_info();};

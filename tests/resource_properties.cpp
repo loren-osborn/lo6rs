@@ -1,6 +1,6 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::resources;
+using namespace lo6rs;using namespace lo6rs::resources;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 struct ModelsTag{using dependencies=Dependencies<>;};
@@ -11,12 +11,12 @@ class Character:public CObject{
     Ref model;void on_model_changing(const Ref& r,int old,int next){CHECK(r.index()==old);if(reject)throw std::runtime_error("invalid animation");last=next;++calls;}
 public:
     int last=-1,calls=0;bool reject=false;
-    void set(int i){LORRS_SET_RESOURCE(model,i);}int index()const{return model.index();}
-    LORRS_DECLARE_CLASS(Character,CObject);
+    void set(int i){LO6RS_SET_RESOURCE(model,i);}int index()const{return model.index();}
+    LO6RS_DECLARE_CLASS(Character,CObject);
 };
-LORRS_BEGIN_CLASS(Character,"Character")
- LORRS_RESOURCE_PROPERTY(model,"Model");
-LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(Character,"Character")
+ LO6RS_RESOURCE_PROPERTY(model,"Model");
+LO6RS_END_CLASS()
 int main(){try{
  int loads=0;auto& m=models();m.append({"none","!None"},[&]{++loads;return std::make_unique<int>(0);});m.append({"clown","Clown"},[&]{++loads;return std::make_unique<int>(1);});m.seal();
  CHECK(std::find(list_registry().begin(),list_registry().end(),static_cast<const CListBase*>(&m))!=list_registry().end());

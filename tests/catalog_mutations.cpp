@@ -1,7 +1,7 @@
-#include <lorrs/catalogs.hpp>
+#include <lo6rs/catalogs.hpp>
 #include <iostream>
 #include <random>
-using namespace lorrs;using namespace lorrs::resources;
+using namespace lo6rs;using namespace lo6rs::resources;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 struct Tag{using dependencies=Dependencies<>;static constexpr auto same_list=SameList::cyclic;};
 struct Payload;using List=DynamicResourceList<Payload,Tag>;List& catalog();using Ref=ResourceIndex<catalog,true,Tag>;

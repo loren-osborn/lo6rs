@@ -1,10 +1,10 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::serialization;
+using namespace lo6rs;using namespace lo6rs::serialization;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Sample:CObject{int a=1,b=2;bool handle_unknown_property(std::string_view key,const GenericValue& value)override{if(key=="Magic"){b=std::stoi(value.render());return true;}return false;}LORRS_DECLARE_CLASS(Sample,CObject);};
-LORRS_BEGIN_CLASS(Sample,"Sample") LORRS_PROPERTY(a,"A",integer_type<int>());LORRS_PROPERTY(b,"B",integer_type<int>());LORRS_END_CLASS()
+struct Sample:CObject{int a=1,b=2;bool handle_unknown_property(std::string_view key,const GenericValue& value)override{if(key=="Magic"){b=std::stoi(value.render());return true;}return false;}LO6RS_DECLARE_CLASS(Sample,CObject);};
+LO6RS_BEGIN_CLASS(Sample,"Sample") LO6RS_PROPERTY(a,"A",integer_type<int>());LO6RS_PROPERTY(b,"B",integer_type<int>());LO6RS_END_CLASS()
 static void read(std::string_view text,Sample& x,Context c={}){std::istringstream in{std::string(text)};read_object(in,x,format<Text>(),c);}
 int main(){try{
  const std::string text=R"({"A" = 4; "Extra" = [2; {"nested" = "semi; } ] \"";}; 3;]; "B" = 5;})";

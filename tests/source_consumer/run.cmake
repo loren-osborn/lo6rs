@@ -20,7 +20,7 @@ if(CONFIG)
   list(APPEND ctest_config -C "${CONFIG}")
 endif()
 run("${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_LIST_DIR}" -B "${base}" ${generator_args}
-    "-DLORRS_SOURCE_DIR=${SOURCE_DIR}" "-DCMAKE_CXX_COMPILER=${COMPILER}"
+    "-DLO6RS_SOURCE_DIR=${SOURCE_DIR}" "-DCMAKE_CXX_COMPILER=${COMPILER}"
     "-DCMAKE_BUILD_TYPE=${CONFIG}" "-DCMAKE_CXX_FLAGS=${FLAGS}"
     "-DWITH_DUKTAPE=${WITH_DUKTAPE}" "-DDUKTAPE_ABI=${DUKTAPE_ABI}"
     "-DWITH_NCURSES=${WITH_NCURSES}" "-DNCURSES_ABI=${NCURSES_ABI}")
@@ -28,13 +28,13 @@ run("${CMAKE_COMMAND}" --build "${base}" ${config_args})
 run("${CMAKE_CTEST_COMMAND}" --test-dir "${base}" ${ctest_config} --output-on-failure)
 # No embedded install rules should be added unless the parent asks for them.
 run("${CMAKE_COMMAND}" --install "${base}" --prefix "${base}/install-check" ${config_args})
-if(EXISTS "${base}/install-check/include/lorrs")
-  message(FATAL_ERROR "Source embedding unexpectedly installed LORRS headers")
+if(EXISTS "${base}/install-check/include/lo6rs")
+  message(FATAL_ERROR "Source embedding unexpectedly installed LO6RS headers")
 endif()
-# These consumers are executables; LORRS must not emit an archive/shared library.
-file(GLOB_RECURSE artifacts "${base}/*lorrs*.a" "${base}/*lorrs*.so" "${base}/*lorrs*.dylib" "${base}/*lorrs*.lib" "${base}/*lorrs*.dll")
+# These consumers are executables; LO6RS must not emit an archive/shared library.
+file(GLOB_RECURSE artifacts "${base}/*lo6rs*.a" "${base}/*lo6rs*.so" "${base}/*lo6rs*.dylib" "${base}/*lo6rs*.lib" "${base}/*lo6rs*.dll")
 if(artifacts)
-  message(FATAL_ERROR "Unexpected separate LORRS library artifacts: ${artifacts}")
+  message(FATAL_ERROR "Unexpected separate LO6RS library artifacts: ${artifacts}")
 endif()
 # Make/Ninja expose actual compiler invocations. Verify the adapter itself
 # sees both consumers' distinct target-local settings, not just main.cpp.
@@ -51,9 +51,9 @@ if(EXISTS "${base}/compile_commands.json")
         string(JSON file GET "${commands}" ${i} file)
         if(file STREQUAL "${SOURCE_DIR}/src/${adapter}.cpp")
           string(JSON command GET "${commands}" ${i} command)
-          if(command MATCHES "CUSTOM_CONFIG=1" AND command MATCHES "LORRS_FORMAT_CONFIG" AND command MATCHES "LORRS_COLLECT_LOCALIZATION=1")
+          if(command MATCHES "CUSTOM_CONFIG=1" AND command MATCHES "LO6RS_FORMAT_CONFIG" AND command MATCHES "LO6RS_COLLECT_LOCALIZATION=1")
             set(custom ON)
-          elseif(NOT command MATCHES "CUSTOM_CONFIG=1|LORRS_FORMAT_CONFIG|LORRS_COLLECT_LOCALIZATION=1")
+          elseif(NOT command MATCHES "CUSTOM_CONFIG=1|LO6RS_FORMAT_CONFIG|LO6RS_COLLECT_LOCALIZATION=1")
             set(normal ON)
           endif()
         endif()

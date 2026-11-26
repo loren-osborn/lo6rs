@@ -1,14 +1,14 @@
-#include <lorrs/editor.hpp>
+#include <lo6rs/editor.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::editor;
+using namespace lo6rs;using namespace lo6rs::editor;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Node:CObject{int x=1;std::vector<int> values{2,3};LORRS_DECLARE_CLASS(Node,CObject);};
-LORRS_BEGIN_CLASS(Node,"Transaction Node") LORRS_PROPERTY(x,"X",integer_type<int>(0,10));LORRS_PROPERTY(values,"Values",sequence_type<int>(integer_type<int>(0,10)));LORRS_END_CLASS()
-struct Controlled:CObject{int value=1;bool block=false;Session* reenter=nullptr;LORRS_DECLARE_CLASS(Controlled,CObject);};
-LORRS_BEGIN_CLASS(Controlled,"Controlled")
+struct Node:CObject{int x=1;std::vector<int> values{2,3};LO6RS_DECLARE_CLASS(Node,CObject);};
+LO6RS_BEGIN_CLASS(Node,"Transaction Node") LO6RS_PROPERTY(x,"X",integer_type<int>(0,10));LO6RS_PROPERTY(values,"Values",sequence_type<int>(integer_type<int>(0,10)));LO6RS_END_CLASS()
+struct Controlled:CObject{int value=1;bool block=false;Session* reenter=nullptr;LO6RS_DECLARE_CLASS(Controlled,CObject);};
+LO6RS_BEGIN_CLASS(Controlled,"Controlled")
  builder->add_managed_property(Name{"value","Value"},&Controlled::value,integer_type<int>(0,10),[](Controlled& owner,const int& next){if(next!=owner.value&&owner.block)throw std::runtime_error("blocked");if(next==7&&owner.reenter)owner.reenter->clear_history();owner.value=next;});
-LORRS_END_CLASS()
+LO6RS_END_CLASS()
 int main(){try{
  Node a,b;Session s;s.select(a);s.edit("x",2);CHECK(s.undo()&&a.x==1);
  THROWS(s.transaction([&](Session& e){e.edit("x",3);e.select(b);e.insert_element("values",1,5);e.edit("x",11);}));

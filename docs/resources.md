@@ -5,7 +5,7 @@
 The catalog's identity, the resident payload and a user's active lease have distinct lifetimes. `ResourceManager::add<T>` takes two names, an estimated byte size, a loader returning `std::unique_ptr<T>`, and optionally IDs of already registered dependencies. `ResourceHandle<T>` identifies the manager domain and slot. `ResourceCatalog<T,Tag>` binds a named list to handles. A native `ListIndex<Tag>` is not a residency lease.
 
 ```cpp
-lorrs::resources::ResourceManager manager;
+lo6rs::resources::ResourceManager manager;
 auto tex = manager.add<std::string>({"tex","Texture"}, 8,
     [] { return std::make_unique<std::string>("pixels"); });
 auto mesh = manager.add<std::string>({"mesh","Mesh"}, 12,

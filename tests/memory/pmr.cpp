@@ -1,12 +1,12 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
 #include <memory_resource>
 #include <cstdint>
 #include <cstdlib>
 namespace probe {std::size_t count();std::size_t outstanding();void fail();bool owns(const void*);unsigned line();const char* file();}
 #define CHECK(x) do{if(!(x))throw std::runtime_error(#x);}while(false)
-using namespace lorrs;
-using namespace lorrs::serialization;
+using namespace lo6rs;
+using namespace lo6rs::serialization;
 // The late destructor is registered before the first use below. It must
 // still be able to allocate through the borrowed PMR resource.
 struct LateAllocation {
@@ -24,7 +24,7 @@ struct AlternateString : Text {
     static std::string string_read(std::istream& in,std::size_t max){if(in.get()!='!')throw Error("missing alternate marker");return Text::string_read(in,max);}
 };
 struct SpecializedString : Text {};
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 template<> struct Codec<std::string,SpecializedString> {
     static void write(std::ostream& out,const std::string& value,const Context& c){out.put('@');Codec<std::string,Text>::write(out,value,c);}
     static std::string read(std::istream& in,const Context& c){if(in.get()!='@')throw Error("missing specialized marker");return Codec<std::string,Text>::read(in,c);}
@@ -36,22 +36,22 @@ struct LimitedString : NativeType<std::pmr::string> {
 struct alignas(128) Aligned {int value=9;};
 struct PmrSequence:CObject {
     std::pmr::vector<std::pmr::string> texts{memory::resource()};
-    LORRS_DECLARE_CLASS(PmrSequence,CObject);
+    LO6RS_DECLARE_CLASS(PmrSequence,CObject);
 };
-LORRS_BEGIN_CLASS(PmrSequence,"PMR sequence")
-    LORRS_PROPERTY(texts,"Texts",(sequence_type<std::pmr::string,std::pmr::polymorphic_allocator<std::pmr::string>>(value_type<std::pmr::string>())));
-LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(PmrSequence,"PMR sequence")
+    LO6RS_PROPERTY(texts,"Texts",(sequence_type<std::pmr::string,std::pmr::polymorphic_allocator<std::pmr::string>>(value_type<std::pmr::string>())));
+LO6RS_END_CLASS()
 struct TextObject:CObject {
     memory::String text;
     std::pmr::string pmr{memory::resource()};
     std::string ordinary;
-    LORRS_DECLARE_CLASS(TextObject,CObject);
+    LO6RS_DECLARE_CLASS(TextObject,CObject);
 };
-LORRS_BEGIN_CLASS(TextObject,"Text object")
-    LORRS_PROPERTY(text,"Text",value_type<memory::String>());
-    LORRS_PROPERTY(pmr,"PMR",value_type<std::pmr::string>());
-    LORRS_PROPERTY(ordinary,"Ordinary",string_type());
-LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(TextObject,"Text object")
+    LO6RS_PROPERTY(text,"Text",value_type<memory::String>());
+    LO6RS_PROPERTY(pmr,"PMR",value_type<std::pmr::string>());
+    LO6RS_PROPERTY(ordinary,"Ordinary",string_type());
+LO6RS_END_CLASS()
 static std::string sample(){std::string s(300,'x');s[1]='\0';s[2]='\n';s[3]='"';s[4]='\\';return s;}
 template<class F> void codec_case(std::string_view test){
     auto s=sample();std::stringstream ordinary,managed,pmr;

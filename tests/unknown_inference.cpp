@@ -1,25 +1,25 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::serialization;
+using namespace lo6rs;using namespace lo6rs::serialization;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const Error&){caught=true;}CHECK(caught);}while(false)
-struct Behavior:CObject{int rank=1;std::weak_ptr<Behavior> peer;virtual int score()const=0;LORRS_DECLARE_CLASS(Behavior,CObject);};
-struct UnknownBehavior:Behavior{int score()const override{return -1;}LORRS_DECLARE_CLASS(UnknownBehavior,Behavior);};
-struct Future:Behavior{std::string extra="extra";int score()const override{return rank;}LORRS_DECLARE_CLASS(Future,Behavior);};
-struct Other:CObject{LORRS_DECLARE_CLASS(Other,CObject);};
-struct World:CObject{std::shared_ptr<CObject> broad,second;std::vector<std::optional<std::shared_ptr<Behavior>>> narrow;std::shared_ptr<Other> incompatible;LORRS_DECLARE_CLASS(World,CObject);};
-LORRS_REGISTER_UNKNOWN(Behavior,UnknownBehavior)
-LORRS_DEFINE_UNKNOWN_OBJECT(Other,UnknownOther,"Unknown Other")
-LORRS_BEGIN_CLASS(Behavior,"Behavior") LORRS_PROPERTY(rank,"Rank",integer_type<int>());LORRS_PROPERTY(peer,"Peer",weak_object_type<Behavior>());LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(UnknownBehavior,"Unknown Behavior") LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Future,"Future Known") LORRS_PROPERTY(extra,"Extra",string_type());LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Other,"Other") LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(World,"World")
- LORRS_PROPERTY(broad,"Broad",shared_object_type<CObject>());
- LORRS_PROPERTY(second,"Second",shared_object_type<CObject>());
- LORRS_PROPERTY(narrow,"Narrow",sequence_type<std::optional<std::shared_ptr<Behavior>>>(optional_type(shared_object_type<Behavior>())));
- LORRS_PROPERTY(incompatible,"Incompatible",shared_object_type<Other>());
-LORRS_END_CLASS()
+struct Behavior:CObject{int rank=1;std::weak_ptr<Behavior> peer;virtual int score()const=0;LO6RS_DECLARE_CLASS(Behavior,CObject);};
+struct UnknownBehavior:Behavior{int score()const override{return -1;}LO6RS_DECLARE_CLASS(UnknownBehavior,Behavior);};
+struct Future:Behavior{std::string extra="extra";int score()const override{return rank;}LO6RS_DECLARE_CLASS(Future,Behavior);};
+struct Other:CObject{LO6RS_DECLARE_CLASS(Other,CObject);};
+struct World:CObject{std::shared_ptr<CObject> broad,second;std::vector<std::optional<std::shared_ptr<Behavior>>> narrow;std::shared_ptr<Other> incompatible;LO6RS_DECLARE_CLASS(World,CObject);};
+LO6RS_REGISTER_UNKNOWN(Behavior,UnknownBehavior)
+LO6RS_DEFINE_UNKNOWN_OBJECT(Other,UnknownOther,"Unknown Other")
+LO6RS_BEGIN_CLASS(Behavior,"Behavior") LO6RS_PROPERTY(rank,"Rank",integer_type<int>());LO6RS_PROPERTY(peer,"Peer",weak_object_type<Behavior>());LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(UnknownBehavior,"Unknown Behavior") LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Future,"Future Known") LO6RS_PROPERTY(extra,"Extra",string_type());LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Other,"Other") LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(World,"World")
+ LO6RS_PROPERTY(broad,"Broad",shared_object_type<CObject>());
+ LO6RS_PROPERTY(second,"Second",shared_object_type<CObject>());
+ LO6RS_PROPERTY(narrow,"Narrow",sequence_type<std::optional<std::shared_ptr<Behavior>>>(optional_type(shared_object_type<Behavior>())));
+ LO6RS_PROPERTY(incompatible,"Incompatible",shared_object_type<Other>());
+LO6RS_END_CLASS()
 int main(){try{
  World w;auto b=std::make_shared<Future>();b->rank=7;auto b2=std::make_shared<Future>();b2->rank=9;b->peer=b2;w.broad=b;w.second=b2;w.narrow={b,b};
  std::stringstream ss;write_graph(ss,w,format<Text>());auto bytes=ss.str();auto name=bytes.find("Future Known");CHECK(name!=std::string::npos);while(name!=std::string::npos){bytes.replace(name,12,"Future Unknown");name=bytes.find("Future Known",name+14); }

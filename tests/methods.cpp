@@ -1,6 +1,6 @@
-#include <lorrs/serialization.hpp>
+#include <lo6rs/serialization.hpp>
 #include <iostream>
-using namespace lorrs;
+using namespace lo6rs;
 #define CHECK(x) do { if(!(x)) throw std::runtime_error(#x); } while(false)
 #define THROWS(x) do {bool caught=false;try{(void)(x);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
 struct Actor : CObject {
@@ -16,27 +16,27 @@ struct Actor : CObject {
  int see(const Actor& a) const {return a.health;}
  Actor& self() {return *this;}
  const CObject& root_ref() const {return *this;}
- LORRS_DECLARE_CLASS(Actor,CObject);
+ LO6RS_DECLARE_CLASS(Actor,CObject);
 };
-struct Hero : Actor { LORRS_DECLARE_CLASS(Hero,Actor); };
-struct Other : CObject { LORRS_DECLARE_CLASS(Other,CObject); };
-LORRS_BEGIN_CLASS(Actor,"Actor")
- LORRS_PROPERTY(health,"Health",integer_type<int>(0,100));
- LORRS_METHOD_NAMED("scale_int","Scale Integer",static_cast<int(Actor::*)(int)>(&Actor::scale),integer_type<int>(),integer_type<int>());
- LORRS_METHOD_NAMED("scale_float","Scale Float",static_cast<double(Actor::*)(double) const>(&Actor::scale),float_type<double>(),float_type<double>());
- LORRS_METHOD(damage,"Damage",integer_type<int>(),integer_type<int>(0,100));
- LORRS_METHOD(get_health,"Get Health",integer_type<int>());
- LORRS_METHOD(set_target,"Set Target",void_type(),object_pointer_type<Actor>());
- LORRS_METHOD(get_target,"Get Target",object_pointer_type<Actor>());
- LORRS_METHOD(increase,"Increase",void_type(),integer_type<int>());
- LORRS_METHOD(health_ref,"Health Ref",integer_type<int>());
- LORRS_METHOD(const_target,"Const Target",object_pointer_type<const Actor>());
- LORRS_METHOD(see,"See",integer_type<int>(),object_type<Actor>());
- LORRS_METHOD(self,"Self",object_type<Actor>());
- LORRS_METHOD(root_ref,"Root Ref",object_type<CObject>());
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Hero,"Hero") LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Other,"Other") LORRS_END_CLASS()
+struct Hero : Actor { LO6RS_DECLARE_CLASS(Hero,Actor); };
+struct Other : CObject { LO6RS_DECLARE_CLASS(Other,CObject); };
+LO6RS_BEGIN_CLASS(Actor,"Actor")
+ LO6RS_PROPERTY(health,"Health",integer_type<int>(0,100));
+ LO6RS_METHOD_NAMED("scale_int","Scale Integer",static_cast<int(Actor::*)(int)>(&Actor::scale),integer_type<int>(),integer_type<int>());
+ LO6RS_METHOD_NAMED("scale_float","Scale Float",static_cast<double(Actor::*)(double) const>(&Actor::scale),float_type<double>(),float_type<double>());
+ LO6RS_METHOD(damage,"Damage",integer_type<int>(),integer_type<int>(0,100));
+ LO6RS_METHOD(get_health,"Get Health",integer_type<int>());
+ LO6RS_METHOD(set_target,"Set Target",void_type(),object_pointer_type<Actor>());
+ LO6RS_METHOD(get_target,"Get Target",object_pointer_type<Actor>());
+ LO6RS_METHOD(increase,"Increase",void_type(),integer_type<int>());
+ LO6RS_METHOD(health_ref,"Health Ref",integer_type<int>());
+ LO6RS_METHOD(const_target,"Const Target",object_pointer_type<const Actor>());
+ LO6RS_METHOD(see,"See",integer_type<int>(),object_type<Actor>());
+ LO6RS_METHOD(self,"Self",object_type<Actor>());
+ LO6RS_METHOD(root_ref,"Root Ref",object_type<CObject>());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Hero,"Hero") LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Other,"Other") LO6RS_END_CLASS()
 int main(){try {
  Hero h; Actor a; Other other;
  CHECK(std::any_cast<int>(h.class_info().method("scale_int").invoke(h,{5}))==10);CHECK(std::any_cast<double>(h.class_info().method("scale_float").invoke(std::as_const(h),{4.0}))==2.0);THROWS(h.class_info().method("scale_int").invoke(h,{5.0}));

@@ -1,14 +1,14 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;
+using namespace lo6rs;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 using Row=std::vector<int>;using Matrix=std::vector<Row>;
-struct Grid:CObject{Matrix rows{{1,2},{3,4}};std::array<Row,1> fixed{{{5,6}}};LORRS_DECLARE_CLASS(Grid,CObject);};
-LORRS_BEGIN_CLASS(Grid,"Grid")
- LORRS_PROPERTY(rows,"Rows",sequence_type<Row>(sequence_type<int>(integer_type<int>(0,10))));
- LORRS_PROPERTY(fixed,"Fixed",array_type<Row,1>(sequence_type<int>(integer_type<int>(0,10))));
-LORRS_END_CLASS()
+struct Grid:CObject{Matrix rows{{1,2},{3,4}};std::array<Row,1> fixed{{{5,6}}};LO6RS_DECLARE_CLASS(Grid,CObject);};
+LO6RS_BEGIN_CLASS(Grid,"Grid")
+ LO6RS_PROPERTY(rows,"Rows",sequence_type<Row>(sequence_type<int>(integer_type<int>(0,10))));
+ LO6RS_PROPERTY(fixed,"Fixed",array_type<Row,1>(sequence_type<int>(integer_type<int>(0,10))));
+LO6RS_END_CLASS()
 int main(){try{
  Grid g;editor::Session s;s.select(g);editor::CommandModel commands(s);
  s.insert_path("rows",{1},1,8);CHECK(g.rows==Matrix({{1,2},{3,8,4}}));

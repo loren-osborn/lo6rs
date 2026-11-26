@@ -7,25 +7,25 @@ These examples use only the dependency-free core. Both are standalone C++20 prog
 Save as `actor.cpp`:
 
 ```cpp
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
 #include <sstream>
 
-LORRS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 
-struct Actor : lorrs::CObject {
+struct Actor : lo6rs::CObject {
     int health = 75;
     int damage(int amount) { return health -= amount; }
-    LORRS_DECLARE_CLASS(Actor, lorrs::CObject);
+    LO6RS_DECLARE_CLASS(Actor, lo6rs::CObject);
 };
-LORRS_BEGIN_CLASS(Actor, "Actor")
-    LORRS_PROPERTY(health, "Current Health", lorrs::integer_type<int>(0, 100));
-    LORRS_METHOD(damage, "Take Damage", lorrs::integer_type<int>(),
-                 lorrs::integer_type<int>(0, 100));
-LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(Actor, "Actor")
+    LO6RS_PROPERTY(health, "Current Health", lo6rs::integer_type<int>(0, 100));
+    LO6RS_METHOD(damage, "Take Damage", lo6rs::integer_type<int>(),
+                 lo6rs::integer_type<int>(0, 100));
+LO6RS_END_CLASS()
 
 int main() {
-    using namespace lorrs::serialization;
+    using namespace lo6rs::serialization;
     Actor original;
     std::stringstream bytes;
     write_object(bytes, original, format<Text>());
@@ -34,7 +34,7 @@ int main() {
     read_object(bytes, restored, format<Text>());
     if (restored.health != 75) return 1;
 
-    lorrs::editor::Session session;
+    lo6rs::editor::Session session;
     session.select(restored);
     session.edit("health", 90);
     if (restored.health != 90) return 2;
@@ -65,13 +65,13 @@ To serialize a graph rather than a single already-constructed object, use `write
 Save as `asset.cpp`:
 
 ```cpp
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
 
-LORRS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 
-using namespace lorrs;
-using namespace lorrs::resources;
+using namespace lo6rs;
+using namespace lo6rs::resources;
 struct ImageTag { using dependencies = Dependencies<>; };
 using Images = StaticResourceList<std::string, ImageTag>;
 Images& images() {
@@ -107,7 +107,7 @@ c++ -std=c++20 -Iinclude asset.cpp -o asset
 
 Discovery and retaining an index do not load payloads. Dereferencing the index loads the payload. Releasing the last index does not unload it. Purging unloads the zero-count payload but keeps the name and index valid. This is the current resource contract, not the legacy eager-lease API. The demonstration uses a static-lifetime load counter. In production any captured loader state must outlive the catalog's loader use.
 
-For reflected resource members use `LORRS_RESOURCE_PROPERTY` and `LORRS_SET_RESOURCE` to keep native and reflected writes on the same validation/callback path. For dependencies between catalogs use the owner tag and `MasterResourceList`; see [catalogs.md](catalogs.md). Persisted resource references are resolved by name, independently of object graph identity tokens.
+For reflected resource members use `LO6RS_RESOURCE_PROPERTY` and `LO6RS_SET_RESOURCE` to keep native and reflected writes on the same validation/callback path. For dependencies between catalogs use the owner tag and `MasterResourceList`; see [catalogs.md](catalogs.md). Persisted resource references are resolved by name, independently of object graph identity tokens.
 
 ## Where to go next
 

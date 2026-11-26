@@ -1,20 +1,20 @@
-#include <lorrs/editor.hpp>
+#include <lo6rs/editor.hpp>
 #include <iostream>
-using namespace lorrs; using namespace lorrs::editor;
+using namespace lo6rs; using namespace lo6rs::editor;
 #define CHECK(...) do { if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
 struct Fragile {int value=1;Fragile()=default;explicit Fragile(int n):value(n){}Fragile(const Fragile&)=default;Fragile& operator=(const Fragile& r){value=r.value;if(value==13)throw std::runtime_error("assignment failed");return *this;}};
-namespace lorrs::serialization {template<class F> struct Codec<Fragile,F>{static void write(std::ostream& s,const Fragile& v,const Context& c){Codec<int,F>::write(s,v.value,c);}static Fragile read(std::istream& s,const Context& c){return Fragile{Codec<int,F>::read(s,c)};}};}
-struct FragileNode:CObject {Fragile data;LORRS_DECLARE_CLASS(FragileNode,CObject);};
-LORRS_BEGIN_CLASS(FragileNode,"Fragile Node") LORRS_PROPERTY(data,"Data",value_type<Fragile>()); LORRS_END_CLASS()
-struct Node:CObject {int health=75;Node* other=nullptr; std::array<int,2> scores{1,2}; int increment(int x){return health+=x;} LORRS_DECLARE_CLASS(Node,CObject);};
-LORRS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
-LORRS_BEGIN_CLASS(Node,"Node")
- LORRS_PROPERTY(health,"Health",integer_type<int>(0,100));
- LORRS_PROPERTY(other,"Other",object_pointer_type<Node>());
- LORRS_PROPERTY(scores,"Scores",array_type<int,2>(integer_type<int>(0,10)));
- LORRS_METHOD(increment,"Increment",integer_type<int>(),integer_type<int>());
-LORRS_END_CLASS()
+namespace lo6rs::serialization {template<class F> struct Codec<Fragile,F>{static void write(std::ostream& s,const Fragile& v,const Context& c){Codec<int,F>::write(s,v.value,c);}static Fragile read(std::istream& s,const Context& c){return Fragile{Codec<int,F>::read(s,c)};}};}
+struct FragileNode:CObject {Fragile data;LO6RS_DECLARE_CLASS(FragileNode,CObject);};
+LO6RS_BEGIN_CLASS(FragileNode,"Fragile Node") LO6RS_PROPERTY(data,"Data",value_type<Fragile>()); LO6RS_END_CLASS()
+struct Node:CObject {int health=75;Node* other=nullptr; std::array<int,2> scores{1,2}; int increment(int x){return health+=x;} LO6RS_DECLARE_CLASS(Node,CObject);};
+LO6RS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
+LO6RS_BEGIN_CLASS(Node,"Node")
+ LO6RS_PROPERTY(health,"Health",integer_type<int>(0,100));
+ LO6RS_PROPERTY(other,"Other",object_pointer_type<Node>());
+ LO6RS_PROPERTY(scores,"Scores",array_type<int,2>(integer_type<int>(0,10)));
+ LO6RS_METHOD(increment,"Increment",integer_type<int>(),integer_type<int>());
+LO6RS_END_CLASS()
 struct TestBackend:Backend {std::vector<std::string> names; void present(Session& s) override {for(auto& p:s.fields())names.emplace_back(p.name.human);s.edit("health",std::any(90));}};
 int main(){try {
  Node a,b;a.other=&b;b.other=&a;Session s;s.select(a);s.bind("a",a);s.bind("b",b);

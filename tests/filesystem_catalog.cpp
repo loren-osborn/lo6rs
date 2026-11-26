@@ -1,14 +1,14 @@
-#include <lorrs/filesystem_catalog.hpp>
-#include <lorrs/localization.hpp>
+#include <lo6rs/filesystem_catalog.hpp>
+#include <lo6rs/localization.hpp>
 #include "temp_directory.hpp"
 #include <fstream>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::resources;
+using namespace lo6rs;using namespace lo6rs::resources;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 struct Tag{using dependencies=Dependencies<>;};
 int main(){try{
- TestDirectory directory("lorrs-discovery");auto root=directory.path();std::filesystem::create_directory(root/"sub");
+ TestDirectory directory("lo6rs-discovery");auto root=directory.path();std::filesystem::create_directory(root/"sub");
  auto file=[&](const auto& path,int number){std::ofstream out(root/path);out<<number;CHECK(bool(out));};
  file("z.res",3);file("a.res",1);file("skip.txt",5);file("sub/b.res",2);
  int loads=0;
@@ -27,7 +27,7 @@ int main(){try{
  // File removal after discovery is a load failure, not an identity change.
  std::filesystem::remove(root/"z.res");THROWS(flat.get(flat.find_id("z.res")));CHECK(!flat.resident(flat.find_id("z.res"))&&flat.size()==2);
  // Resource provenance can be attached to an application file loader.
- using namespace lorrs::localization;
+ using namespace lo6rs::localization;
  DynamicResourceList<LocalizedString,Tag> strings({"localized","Localized"});
  auto text_root=root/"sub";auto name_text=[](const std::filesystem::path& path)->std::optional<Name>{auto key=path.generic_string();return Name{key,key};};
  discover_directory(strings,text_root,name_text,[&](const std::filesystem::path& path){ResourceOrigin origin("sub/"+path.filename().generic_string());std::ifstream input(path);std::string value;if(!(input>>value))throw std::runtime_error("missing source string");return std::make_unique<LocalizedString>(value,"resource");});

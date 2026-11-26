@@ -1,11 +1,11 @@
 #pragma once
-#include <lorrs/formats.hpp>
+#include <lo6rs/formats.hpp>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <set>
 #include <compare>
-namespace lorrs::localization {
+namespace lo6rs::localization {
 class LocalizedString;
 namespace detail {void collect(const LocalizedString&);}
 // The source key is independent of both the active language and presentation.
@@ -19,22 +19,22 @@ public:
     auto operator<=>(const LocalizedString&)const=default;
 };
 }
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 template<class F> struct Codec<localization::LocalizedString,F> {
     static void write(std::ostream& out,const localization::LocalizedString& value,const Context& c){F::begin_write(out);F::field_write(out,"Source");Codec<memory::String,F>::write(out,value.source(),c);F::field_end_write(out);F::field_write(out,"Context");Codec<std::optional<memory::String>,F>::write(out,value.context(),c);F::field_end_write(out);F::end_write(out);}
     static localization::LocalizedString read(std::istream& in,const Context& c){F::begin_read(in);F::field_read(in,"Source");auto source=Codec<memory::String,F>::read(in,c);F::field_end_read(in);F::field_read(in,"Context");auto context=Codec<std::optional<memory::String>,F>::read(in,c);F::field_end_read(in);F::end_read(in);return localization::LocalizedString(source,context);}
 };
 }
-namespace lorrs::localization {
+namespace lo6rs::localization {
 struct TranslationEntry {LocalizedString key;std::string translated;};
 }
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 template<class F> struct Codec<localization::TranslationEntry,F> {
     static void write(std::ostream& out,const localization::TranslationEntry& entry,const Context& c){F::begin_write(out);F::field_write(out,"Key");Codec<localization::LocalizedString,F>::write(out,entry.key,c);F::field_end_write(out);F::field_write(out,"Translation");Codec<std::string,F>::write(out,entry.translated,c);F::field_end_write(out);F::end_write(out);}
     static localization::TranslationEntry read(std::istream& in,const Context& c){F::begin_read(in);F::field_read(in,"Key");auto key=Codec<localization::LocalizedString,F>::read(in,c);F::field_end_read(in);F::field_read(in,"Translation");auto value=Codec<std::string,F>::read(in,c);F::field_end_read(in);F::end_read(in);return {std::move(key),std::move(value)};}
 };
 }
-namespace lorrs::localization {
+namespace lo6rs::localization {
 // Scoped provenance is thread-local so nested file loads restore their caller's origin.
 namespace detail {inline thread_local std::optional<std::string> origin;inline thread_local bool suppress_collection=false;}
 class ResourceOrigin {
@@ -64,7 +64,7 @@ public:
 inline ExtractionCatalog& extraction_catalog(){static ExtractionCatalog value;return value;}
 namespace detail {
 inline void collect(const LocalizedString& key){
-#ifdef LORRS_COLLECT_LOCALIZATION
+#ifdef LO6RS_COLLECT_LOCALIZATION
     if(!suppress_collection)extraction_catalog().record(key,origin);
 #else
     (void)key;

@@ -1,3 +1,3 @@
 #include "registered.hpp"
-LORRS_BEGIN_CLASS(sample::Parent,"Parent") LORRS_PROPERTY(value,"Value",lorrs::value_type<Custom>()); LORRS_END_CLASS()
-int main(){return lorrs::class_registry().empty();}
+LO6RS_BEGIN_CLASS(sample::Parent,"Parent") LO6RS_PROPERTY(value,"Value",lo6rs::value_type<Custom>()); LO6RS_END_CLASS()
+int main(){return lo6rs::class_registry().empty();}

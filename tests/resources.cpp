@@ -1,7 +1,7 @@
-#include <lorrs/resources.hpp>
+#include <lo6rs/resources.hpp>
 #include <iostream>
 #include <random>
-using namespace lorrs; using namespace lorrs::resources;
+using namespace lo6rs; using namespace lo6rs::resources;
 #define CHECK(...) do { if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
 struct TextureTag{};

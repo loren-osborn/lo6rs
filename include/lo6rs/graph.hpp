@@ -1,8 +1,8 @@
 #pragma once
-#include <lorrs/serialization.hpp>
+#include <lo6rs/serialization.hpp>
 #include <sstream>
 #include <unordered_set>
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 // Owns a shared reference to each reconstructed node. Raw pointer fields remain borrowed.
 class ObjectGraph {
     memory::Vector<std::shared_ptr<CObject>> nodes_;
@@ -176,7 +176,7 @@ inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& opt
         if(result.nodes_[i]){if(!result.nodes_[i]->class_info().is_a(expected))throw Error("incompatible unknown object reference");return result.nodes_[i].get();}
         auto base=!inferred.empty()?inferred[i]:(c.unknown_base_for?c.unknown_base_for(names[i]):nullptr);if(!base)base=&expected;if(!base->is_a(expected))throw Error("incompatible unknown base hint");
         if((c.allow_graph_class&&!c.allow_unknown_graph_class)||(c.allow_unknown_graph_class&&!c.allow_unknown_graph_class(names[i],*base)))throw Error("rejected unknown graph class: "+names[i]);
-        auto obj=memory::share(::lorrs::detail::make_unknown(*base));if(!obj->class_info().is_a(expected)||(c.allow_graph_class&&!c.allow_graph_class(obj->class_info())))throw Error("rejected unknown placeholder");
+        auto obj=memory::share(::lo6rs::detail::make_unknown(*base));if(!obj->class_info().is_a(expected)||(c.allow_graph_class&&!c.allow_graph_class(obj->class_info())))throw Error("rejected unknown placeholder");
         auto data=std::make_unique<GenericData>();data->format=f.id;data->unknown_class_name=names[i];data->unknown_base=base;obj->replace_generic_data(std::move(data));install(i,std::move(obj));return result.nodes_[i].get();
     };
     if(opaque)c.resolve_object=[&](std::string_view id,const CClassInfo& expected){return placeholder(detail::graph_index(id,indices),expected);};
@@ -195,4 +195,4 @@ inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& opt
     }catch(...){for(auto i=initial.rbegin();i!=initial.rend();++i)i->property->restore(*i->object,i->value);throw;}
     return result;
 }
-} // namespace lorrs::serialization
+} // namespace lo6rs::serialization

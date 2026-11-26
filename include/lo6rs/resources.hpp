@@ -1,8 +1,8 @@
 #pragma once
-#include <lorrs/lists.hpp>
+#include <lo6rs/lists.hpp>
 #include <atomic>
 #include <cassert>
-namespace lorrs::resources {
+namespace lo6rs::resources {
 struct ResourceId { std::uint64_t domain{}; std::size_t slot{}; bool operator==(const ResourceId&) const=default; };
 struct ResourceInfo {
     ResourceId id;Name name;std::type_index type;std::size_t bytes,retain_count,external_count;
@@ -122,4 +122,4 @@ public:
     }
     Lease<T> acquire(Index i){return manager_.acquire(handle(i));}
 };
-} // namespace lorrs::resources
+} // namespace lo6rs::resources

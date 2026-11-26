@@ -1,7 +1,7 @@
 #pragma once
-#include <lorrs/lists.hpp>
+#include <lo6rs/lists.hpp>
 #include <variant>
-namespace lorrs::scripting {
+namespace lo6rs::scripting {
 struct ObjectToken { std::size_t id{}; bool operator==(const ObjectToken&) const=default; };
 struct ListToken { const CListBase* list{}; std::int32_t index=-1; bool operator==(const ListToken&) const=default; };
 struct Value;
@@ -85,4 +85,4 @@ public:
         return script(m.return_type(),result);
     }
 };
-} // namespace lorrs::scripting
+} // namespace lo6rs::scripting

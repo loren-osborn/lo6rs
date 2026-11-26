@@ -1,7 +1,7 @@
 #pragma once
-#include <lorrs/reflection.hpp>
+#include <lo6rs/reflection.hpp>
 
-namespace lorrs {
+namespace lo6rs {
 // Compile-time enum label definitions. These are not resource catalogs:
 // values are immutable, declared order is meaningful, and no residency or
 // ownership policy applies. Use static-lifetime strings for label storage.
@@ -42,8 +42,8 @@ template<class E,std::size_t N> TypedType<E> enum_type(const StaticEnumLabels<E,
     for(auto& e:labels)values.emplace_back(e.value,Name{std::string(e.programmatic),std::string(e.human)});
     return enum_type<E>(std::move(values));
 }
-} // namespace lorrs
+} // namespace lo6rs
 
 // Capture the unqualified enumerator symbol without repeating its spelling.
-#define LORRS_ENUM_LABEL(TYPE,MEMBER,HUMAN) \
-    ::lorrs::EnumLabel{TYPE::MEMBER,#MEMBER,HUMAN}
+#define LO6RS_ENUM_LABEL(TYPE,MEMBER,HUMAN) \
+    ::lo6rs::EnumLabel{TYPE::MEMBER,#MEMBER,HUMAN}

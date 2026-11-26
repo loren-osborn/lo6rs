@@ -1,8 +1,8 @@
 #pragma once
-#include <lorrs/lists.hpp>
-#include <lorrs/serialization.hpp>
+#include <lo6rs/lists.hpp>
+#include <lo6rs/serialization.hpp>
 #include <sstream>
-namespace lorrs::editor {
+namespace lo6rs::editor {
 class Session;
 class Backend {
 public:
@@ -280,4 +280,4 @@ public:
         CommandModel model(s,this);for(std::string line;;){for(auto& row:model.rows())out_<<row<<'\n';out_<<CommandModel::help<<'\n';if(!std::getline(in_,line))return;auto result=model.execute(line);if(!result.keep_open)return;if(!result.message.empty())out_<<result.message<<'\n';}
     }
 };
-} // namespace lorrs::editor
+} // namespace lo6rs::editor

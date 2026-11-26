@@ -1,14 +1,14 @@
-#include <lorrs/serialization.hpp>
+#include <lo6rs/serialization.hpp>
 #include <sstream>
 #include <iostream>
 #include <random>
-using namespace lorrs; using namespace lorrs::serialization;
+using namespace lo6rs; using namespace lo6rs::serialization;
 #define CHECK(...) do {if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Record:CObject {std::int32_t number=0x12345678;bool flag=true;std::string name="A\n\"B";LORRS_DECLARE_CLASS(Record,CObject);};
-LORRS_BEGIN_CLASS(Record,"Record")
- LORRS_PROPERTY(number,"Number",integer_type<std::int32_t>());LORRS_PROPERTY(flag,"Flag",boolean_type());LORRS_PROPERTY(name,"Name",string_type());
-LORRS_END_CLASS()
+struct Record:CObject {std::int32_t number=0x12345678;bool flag=true;std::string name="A\n\"B";LO6RS_DECLARE_CLASS(Record,CObject);};
+LO6RS_BEGIN_CLASS(Record,"Record")
+ LO6RS_PROPERTY(number,"Number",integer_type<std::int32_t>());LO6RS_PROPERTY(flag,"Flag",boolean_type());LO6RS_PROPERTY(name,"Name",string_type());
+LO6RS_END_CLASS()
 // No seeking support: standard streambuf default seekoff/seekpos fail.
 class Nonseekable : public std::streambuf {std::string bytes_;public:explicit Nonseekable(std::string s):bytes_(std::move(s)){setg(bytes_.data(),bytes_.data(),bytes_.data()+bytes_.size());}};
 int main(){try {

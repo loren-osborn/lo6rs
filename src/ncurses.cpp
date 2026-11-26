@@ -1,5 +1,5 @@
-#include <lorrs/backends/ncurses.hpp>
-#ifdef LORRS_NCURSES_DEBIAN_ABI
+#include <lo6rs/backends/ncurses.hpp>
+#ifdef LO6RS_NCURSES_DEBIAN_ABI
 // Narrow ncursesw 6 public function ABI, tested on Debian Linux. Normal builds
 // include the development header instead, including on macOS.
 extern "C" {
@@ -11,7 +11,7 @@ int getmaxx(const WINDOW*);int getmaxy(const WINDOW*);int echo();int noecho();
 #else
 #include <curses.h>
 #endif
-namespace lorrs::editor {
+namespace lo6rs::editor {
 std::optional<std::string> NcursesBackend::prompt(const CProperty& p,std::string_view current){
     auto* window=static_cast<WINDOW*>(active_window_);if(!window)return std::nullopt;
     werase(window);std::string heading=std::string(p.name().human)+" ["+std::string(current)+"]:";for(char& ch:heading)if(static_cast<unsigned char>(ch)<32||ch==127)ch=' ';

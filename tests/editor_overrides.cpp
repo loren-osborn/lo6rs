@@ -1,25 +1,25 @@
-#include <lorrs/editor.hpp>
+#include <lo6rs/editor.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::editor;
+using namespace lo6rs;using namespace lo6rs::editor;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Sample:CObject{int x=1,y=2;LORRS_DECLARE_CLASS(Sample,CObject);};
-LORRS_BEGIN_CLASS(Sample,"Sample") LORRS_PROPERTY(x,"X",integer_type<int>(0,10));LORRS_PROPERTY(y,"Y",integer_type<int>(0,10));LORRS_END_CLASS()
+struct Sample:CObject{int x=1,y=2;LO6RS_DECLARE_CLASS(Sample,CObject);};
+LO6RS_BEGIN_CLASS(Sample,"Sample") LO6RS_PROPERTY(x,"X",integer_type<int>(0,10));LO6RS_PROPERTY(y,"Y",integer_type<int>(0,10));LO6RS_END_CLASS()
 // Non-CObject value with its own complete, compositional codec. Its readable
 // syntax is deliberately not the syntax of a reflected CObject.
 struct Point {int x=0,y=0;bool operator==(const Point&)const=default;};
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 template<class F>struct Codec<Point,F>{
     static void write(std::ostream& s,const Point& p,const Context& c){Codec<int,F>::write(s,p.x,c);if constexpr(F::human_readable)detail::put(s,',');Codec<int,F>::write(s,p.y,c);}
     static Point read(std::istream& s,const Context& c){auto x=Codec<int,F>::read(s,c);if constexpr(F::human_readable)detail::expect(s,',');return {x,Codec<int,F>::read(s,c)};}
 };
 }
-struct Inline:CObject {int value=1;LORRS_DECLARE_CLASS(Inline,CObject);};
-LORRS_BEGIN_CLASS(Inline,"Inline") LORRS_PROPERTY(value,"Value",integer_type<int>(0,10)); LORRS_END_CLASS()
-struct Scene:CObject {Point world{1,2},texture{3,4};Inline contained;LORRS_DECLARE_CLASS(Scene,CObject);};
-LORRS_BEGIN_CLASS(Scene,"Scene")
- LORRS_PROPERTY(world,"World",value_type<Point>());LORRS_PROPERTY(texture,"Texture",value_type<Point>());LORRS_PROPERTY(contained,"Contained",object_type<Inline>());
-LORRS_END_CLASS()
+struct Inline:CObject {int value=1;LO6RS_DECLARE_CLASS(Inline,CObject);};
+LO6RS_BEGIN_CLASS(Inline,"Inline") LO6RS_PROPERTY(value,"Value",integer_type<int>(0,10)); LO6RS_END_CLASS()
+struct Scene:CObject {Point world{1,2},texture{3,4};Inline contained;LO6RS_DECLARE_CLASS(Scene,CObject);};
+LO6RS_BEGIN_CLASS(Scene,"Scene")
+ LO6RS_PROPERTY(world,"World",value_type<Point>());LO6RS_PROPERTY(texture,"Texture",value_type<Point>());LO6RS_PROPERTY(contained,"Contained",object_type<Inline>());
+LO6RS_END_CLASS()
 struct First:Backend{int prompts=0;std::optional<std::string> text="5";void present(Session&)override{}std::optional<std::string> prompt(const CProperty&,std::string_view)override{++prompts;return text;}};
 struct Second:First{};
 int main(){try{

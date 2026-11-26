@@ -1,5 +1,5 @@
 #pragma once
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 // Distinct readable syntax proves that the editor does not just accept a
 // different descriptor while continuing to use Text's native codecs.
 struct Alternate : Text {
@@ -12,7 +12,7 @@ struct OtherReadable : Text {
     template<class T> static void scalar_write(std::ostream& out,T value){detail::put(out,'#');Text::scalar_write(out,value);}
     template<class T> static T scalar_read(std::istream& in){detail::expect(in,'#');return Text::scalar_read<T>(in);}
 };
-#ifdef LORRS_EDITOR_BINARY_ONLY
+#ifdef LO6RS_EDITOR_BINARY_ONLY
 using ConfiguredFormats=std::tuple<Binary>;
 #else
 using ConfiguredFormats=std::tuple<Binary,Alternate,OtherReadable>;

@@ -1,4 +1,4 @@
-#include <lorrs/backends/qt.hpp>
+#include <lo6rs/backends/qt.hpp>
 #include <QApplication>
 #include <QDialog>
 #include <QHBoxLayout>
@@ -10,7 +10,7 @@
 #include <QSignalBlocker>
 #include <QTreeWidget>
 #include <QVBoxLayout>
-namespace lorrs::editor {
+namespace lo6rs::editor {
 namespace {QString qtext(std::string_view s){return QString::fromUtf8(s.data(),static_cast<int>(s.size()));}}
 std::optional<std::string> QtBackend::prompt(const CProperty& property,std::string_view current){
     bool ok=false;auto result=QInputDialog::getText(QApplication::activeModalWidget(),qtext(property.name().human),qtext(property.name().human),QLineEdit::Normal,qtext(current),&ok);
@@ -18,11 +18,11 @@ std::optional<std::string> QtBackend::prompt(const CProperty& property,std::stri
 }
 void QtBackend::present(Session& s){
     if(!qobject_cast<QApplication*>(QCoreApplication::instance()))throw std::logic_error("Qt backend needs QApplication");
-    CommandModel model(s,this);QDialog dialog;dialog.setWindowTitle("LORRS Object Graph");dialog.resize(700,460);
+    CommandModel model(s,this);QDialog dialog;dialog.setWindowTitle("LO6RS Object Graph");dialog.resize(700,460);
     auto* layout=new QVBoxLayout(&dialog);auto* title=new QLabel(&dialog);layout->addWidget(title);
     auto* panes=new QHBoxLayout;layout->addLayout(panes);
     auto* graph=new QListWidget(&dialog);panes->addWidget(graph,1);
-    auto* tree=new QTreeWidget(&dialog);tree->setObjectName("lorrsProperties");tree->setColumnCount(2);tree->setHeaderLabels({"Property","Value"});panes->addWidget(tree,2);
+    auto* tree=new QTreeWidget(&dialog);tree->setObjectName("lo6rsProperties");tree->setColumnCount(2);tree->setHeaderLabels({"Property","Value"});panes->addWidget(tree,2);
     auto* status=new QLabel(&dialog);layout->addWidget(status);
     auto* command=new QLineEdit(&dialog);command->setPlaceholderText(qtext(CommandModel::help));layout->addWidget(command);
     auto* buttons=new QHBoxLayout;layout->addLayout(buttons);

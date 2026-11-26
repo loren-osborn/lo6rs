@@ -1,26 +1,26 @@
-#include <lorrs/scripting.hpp>
-#include <lorrs/serialization.hpp>
+#include <lo6rs/scripting.hpp>
+#include <lo6rs/serialization.hpp>
 #include <iostream>
-using namespace lorrs; using namespace lorrs::scripting;
+using namespace lo6rs; using namespace lo6rs::scripting;
 #define CHECK(...) do { if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
-struct Actor:CObject { int health=75; Actor* target=nullptr; std::string name="Guard"; int damage(int n){return health-=n;} void target_actor(Actor* a){target=a;} Actor* get_target()const{return target;} const Actor* const_target()const{return target;} int see(const Actor& a)const{return a.health;} Actor& self(){return *this;} LORRS_DECLARE_CLASS(Actor,CObject);};
-struct Hero:Actor {LORRS_DECLARE_CLASS(Hero,Actor);};
-struct Other:CObject {LORRS_DECLARE_CLASS(Other,CObject);};
-LORRS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
-LORRS_BEGIN_CLASS(Actor,"Actor")
- LORRS_PROPERTY(health,"Health",integer_type<int>(0,100));
- LORRS_PROPERTY(name,"Name",string_type());
- LORRS_PROPERTY(target,"Target",object_pointer_type<Actor>());
- LORRS_METHOD(damage,"Damage",integer_type<int>(),integer_type<int>(0,100));
- LORRS_METHOD(target_actor,"Target Actor",void_type(),object_pointer_type<Actor>());
- LORRS_METHOD(get_target,"Get Target",object_pointer_type<Actor>());
- LORRS_METHOD(const_target,"Const Target",object_pointer_type<const Actor>());
- LORRS_METHOD(see,"See",integer_type<int>(),object_type<Actor>());
- LORRS_METHOD(self,"Self",object_type<Actor>());
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Hero,"Hero") LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Other,"Other") LORRS_END_CLASS()
+struct Actor:CObject { int health=75; Actor* target=nullptr; std::string name="Guard"; int damage(int n){return health-=n;} void target_actor(Actor* a){target=a;} Actor* get_target()const{return target;} const Actor* const_target()const{return target;} int see(const Actor& a)const{return a.health;} Actor& self(){return *this;} LO6RS_DECLARE_CLASS(Actor,CObject);};
+struct Hero:Actor {LO6RS_DECLARE_CLASS(Hero,Actor);};
+struct Other:CObject {LO6RS_DECLARE_CLASS(Other,CObject);};
+LO6RS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
+LO6RS_BEGIN_CLASS(Actor,"Actor")
+ LO6RS_PROPERTY(health,"Health",integer_type<int>(0,100));
+ LO6RS_PROPERTY(name,"Name",string_type());
+ LO6RS_PROPERTY(target,"Target",object_pointer_type<Actor>());
+ LO6RS_METHOD(damage,"Damage",integer_type<int>(),integer_type<int>(0,100));
+ LO6RS_METHOD(target_actor,"Target Actor",void_type(),object_pointer_type<Actor>());
+ LO6RS_METHOD(get_target,"Get Target",object_pointer_type<Actor>());
+ LO6RS_METHOD(const_target,"Const Target",object_pointer_type<const Actor>());
+ LO6RS_METHOD(see,"See",integer_type<int>(),object_type<Actor>());
+ LO6RS_METHOD(self,"Self",object_type<Actor>());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Hero,"Hero") LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Other,"Other") LO6RS_END_CLASS()
 int main(){try{
  Session s; Actor a; Hero b; Other o; auto ta=s.bind(a);auto tb=s.bind(b);auto to=s.bind(o); CHECK(s.bind(a)==ta);
  CHECK(std::get<double>(s.get(ta,"health"))==75);s.set(ta,"health",80.0);CHECK(a.health==80);

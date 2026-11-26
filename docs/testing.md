@@ -18,10 +18,10 @@ See [build.md](build.md) for the GNU Make launcher, dependencies, core/adapter o
 cmake --build build --parallel 2
 ctest --test-dir build --output-on-failure
 ctest --test-dir build -N
-ctest --test-dir build -R '^lorrs_catalog' --output-on-failure
+ctest --test-dir build -R '^lo6rs_catalog' --output-on-failure
 ```
 
-For compiler parity, configure both compilers with the same feature options. Include Duktape and both Unix ncurses PTY tests when available. Run Clang with ASan/UBSan and leak detection; also run optimized builds and the actual GUI SDK tests when available. A default dependency-free run is useful but does not replace a full optional-adapter run. On Unix, enabling ncurses with testing requires Python 3; missing Python is a configuration error. Native macOS, MSVC, 32-bit and graphical SDK verification remain separate targets, not inferred from Linux results. The GNU Make launcher smoke test is registered when GNU Make is available; native CMake does not require Make. The source-consumer test checks isolation of embedded build defaults, absence of LORRS library artifacts, separate per-target configurations, and application-owned ordinary C++ allocations; on Make/Ninja generators it checks the actual adapter compiler invocations.
+For compiler parity, configure both compilers with the same feature options. Include Duktape and both Unix ncurses PTY tests when available. Run Clang with ASan/UBSan and leak detection; also run optimized builds and the actual GUI SDK tests when available. A default dependency-free run is useful but does not replace a full optional-adapter run. On Unix, enabling ncurses with testing requires Python 3; missing Python is a configuration error. Native macOS, MSVC, 32-bit and graphical SDK verification remain separate targets, not inferred from Linux results. The GNU Make launcher smoke test is registered when GNU Make is available; native CMake does not require Make. The source-consumer test checks isolation of embedded build defaults, absence of LO6RS library artifacts, separate per-target configurations, and application-owned ordinary C++ allocations; on Make/Ninja generators it checks the actual adapter compiler invocations.
 
 Compare exact inventories (including disabled flags) before comparing counts:
 
@@ -43,8 +43,8 @@ def inventory(build):
     return names
 
 a, b = map(inventory, sys.argv[1:])
-required = {'lorrs_duktape_tests', 'lorrs_demo_javascript',
-            'lorrs_ncurses_pty', 'lorrs_ncurses_collections_pty'}
+required = {'lo6rs_duktape_tests', 'lo6rs_demo_javascript',
+            'lo6rs_ncurses_pty', 'lo6rs_ncurses_collections_pty'}
 if a != b or not required <= a:
     raise SystemExit(f"Coverage mismatch: {a ^ b}; missing: {required - a}")
 print(f"Identical test inventories: {len(a)} entries")

@@ -6,15 +6,15 @@ For JavaScript bindings see [scripting.md](scripting.md).
 
 ## Editor session
 
-`lorrs::editor::Session` operates on real native objects via `CClassInfo`, `CProperty` and `CType`. It can bind a native object to an ID, select it, enumerate fields, edit a reflected value, edit a collection element or nested index path, insert/erase variable-length collection elements, follow mutable or const object references, return along navigation history, invoke a method and undo/redo reflected edits. A default-constructible registered class can be instantiated and owned by the session via `create`. The `duplicate(id)` operation copies reflected values into a new default-constructed object, retaining references to the original targets and ignoring unregistered state. It is not deep graph cloning. General deletion and transactional arbitrary method side effects remain open. Explicit grouped reflected edits are supported, as described below.
+`lo6rs::editor::Session` operates on real native objects via `CClassInfo`, `CProperty` and `CType`. It can bind a native object to an ID, select it, enumerate fields, edit a reflected value, edit a collection element or nested index path, insert/erase variable-length collection elements, follow mutable or const object references, return along navigation history, invoke a method and undo/redo reflected edits. A default-constructible registered class can be instantiated and owned by the session via `create`. The `duplicate(id)` operation copies reflected values into a new default-constructed object, retaining references to the original targets and ignoring unregistered state. It is not deep graph cloning. General deletion and transactional arbitrary method side effects remain open. Explicit grouped reflected edits are supported, as described below.
 
 ```cpp
-lorrs::editor::Session session;
+lo6rs::editor::Session session;
 session.bind("guard", guard);
 session.select(guard);
 session.edit("health", std::any(90));
 session.undo();
-lorrs::editor::StreamBackend ui(std::cin, std::cout);
+lo6rs::editor::StreamBackend ui(std::cin, std::cout);
 session.present(ui);
 ```
 
@@ -30,7 +30,7 @@ See `tests/editor.cpp` for a headless backend and command tests, `tests/terminal
 
 ### Inspect the reflection system
 
-Include `<lorrs/metadata.hpp>` and construct `metadata::Snapshot snapshot;` (or `metadata::Snapshot snapshot(&manager);` to include retention data). `snapshot.attach(session)` binds and selects a read-only reflected graph. It includes class names, base links, properties, numeric bounds, type composition, method argument and return descriptors, profiles, list entries and configured formats. References link metadata nodes rather than recursively expanding arbitrary class relationships. Follow `children` by index and `references` to inspect dependencies. Keep the snapshot alive for the editor session; rebuild it to refresh changing registries or resource counts. The metadata projections are ordinary CObjects but the actual registries/descriptors are not editable through them.
+Include `<lo6rs/metadata.hpp>` and construct `metadata::Snapshot snapshot;` (or `metadata::Snapshot snapshot(&manager);` to include retention data). `snapshot.attach(session)` binds and selects a read-only reflected graph. It includes class names, base links, properties, numeric bounds, type composition, method argument and return descriptors, profiles, list entries and configured formats. References link metadata nodes rather than recursively expanding arbitrary class relationships. Follow `children` by index and `references` to inspect dependencies. Keep the snapshot alive for the editor session; rebuild it to refresh changing registries or resource counts. The metadata projections are ordinary CObjects but the actual registries/descriptors are not editable through them.
 
 ## Editor overrides (current API)
 
@@ -43,14 +43,14 @@ The registration methods are `property`, `property_for<BackendType>`, `type`, an
 For a minimal backend-independent override, assuming a reflected `actor` with a `health` property:
 
 ```cpp
-lorrs::editor::EditorRegistry registry;
+lo6rs::editor::EditorRegistry registry;
 registry.property(actor.class_info().property("health"),
-    [](lorrs::editor::Session& edit, lorrs::editor::Backend&,
-       const lorrs::CProperty& property) {
+    [](lo6rs::editor::Session& edit, lo6rs::editor::Backend&,
+       const lo6rs::CProperty& property) {
         edit.edit(property.name().programmatic, 100);
         return true;
     });
-lorrs::editor::Session session(&backend, &registry);
+lo6rs::editor::Session session(&backend, &registry);
 session.select(actor);
 session.edit_interactively("health", backend);
 ```
@@ -113,7 +113,7 @@ undo/redo entry. Repeated edits to the same property are replayed in reverse
 order for undo and forward order for redo. For example:
 
 ```cpp
-session.transaction([&](lorrs::editor::Session& edit) {
+session.transaction([&](lo6rs::editor::Session& edit) {
     edit.select(guard);
     edit.edit("health", 80);
     edit.select(other_guard);

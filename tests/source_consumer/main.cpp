@@ -1,22 +1,22 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #ifdef USE_DUKTAPE
-#include <lorrs/duktape.hpp>
+#include <lo6rs/duktape.hpp>
 #endif
 #ifdef USE_NCURSES
-#include <lorrs/backends/ncurses.hpp>
+#include <lo6rs/backends/ncurses.hpp>
 #endif
 #include <atomic>
 #include <cstdlib>
 #include <iostream>
 #include <new>
 #ifndef CUSTOM_CONFIG
-LORRS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 #else
 namespace {
 constinit std::atomic<unsigned long long> provider_allocations{0},provider_deallocations{0};
 constinit std::atomic<unsigned long long> duktape_heap_allocations{0};
 }
-namespace lorrs::memory {
+namespace lo6rs::memory {
 void* allocate(std::size_t n,std::size_t alignment,std::source_location site){
     auto p=default_allocate(n,alignment);++provider_allocations;
     if(std::string_view(site.file_name()).ends_with("duktape.cpp"))++duktape_heap_allocations;
@@ -47,9 +47,9 @@ void operator delete[](void* p) noexcept { release(p); }
 void operator delete(void* p, std::size_t) noexcept { release(p); }
 void operator delete[](void* p, std::size_t) noexcept { release(p); }
 
-using namespace lorrs;
-struct Item:CObject { int value=7; LORRS_DECLARE_CLASS(Item,CObject); };
-LORRS_BEGIN_CLASS(Item,"Item") LORRS_PROPERTY(value,"Value",integer_type<int>(0,10)); LORRS_END_CLASS()
+using namespace lo6rs;
+struct Item:CObject { int value=7; LO6RS_DECLARE_CLASS(Item,CObject); };
+LO6RS_BEGIN_CLASS(Item,"Item") LO6RS_PROPERTY(value,"Value",integer_type<int>(0,10)); LO6RS_END_CLASS()
 int main() {
     try {
 #ifdef CUSTOM_CONFIG

@@ -1,26 +1,26 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
 #include <sstream>
-using namespace lorrs;
-using namespace lorrs::serialization;
+using namespace lo6rs;
+using namespace lo6rs::serialization;
 #define CHECK(...) do {if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Node:CObject { static inline int constructions=0; Node(){++constructions;} int n=0; Node* next=nullptr; std::vector<Node*> edges; LORRS_DECLARE_CLASS(Node,CObject); };
-struct Special:Node { std::string label="special"; LORRS_DECLARE_CLASS(Special,Node); };
-LORRS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
-LORRS_BEGIN_CLASS(Node,"Graph Node")
- LORRS_PROPERTY(n,"Number",integer_type<int>(0,100));
- LORRS_PROPERTY(next,"Next",object_pointer_type<Node>());
- LORRS_PROPERTY(edges,"Edges",sequence_type<Node*>(object_pointer_type<Node>()));
-LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Special,"Special Node")
- LORRS_PROPERTY(label,"Label",string_type());
- LORRS_PROFILE_NAMED("legacy","Legacy", "old_special", "Old Special", {{"label","Old Label"}});
-LORRS_END_CLASS()
-struct Inline:CObject {int value=3;LORRS_DECLARE_CLASS(Inline,CObject);};
-struct Envelope:CObject {Inline nested;Node* reference=nullptr;LORRS_DECLARE_CLASS(Envelope,CObject);};
-LORRS_BEGIN_CLASS(Inline,"Inline") LORRS_PROPERTY(value,"Value",integer_type<int>());LORRS_END_CLASS()
-LORRS_BEGIN_CLASS(Envelope,"Envelope") LORRS_PROPERTY(nested,"Nested",object_type<Inline>());LORRS_PROPERTY(reference,"Reference",object_pointer_type<Node>());LORRS_END_CLASS()
+struct Node:CObject { static inline int constructions=0; Node(){++constructions;} int n=0; Node* next=nullptr; std::vector<Node*> edges; LO6RS_DECLARE_CLASS(Node,CObject); };
+struct Special:Node { std::string label="special"; LO6RS_DECLARE_CLASS(Special,Node); };
+LO6RS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
+LO6RS_BEGIN_CLASS(Node,"Graph Node")
+ LO6RS_PROPERTY(n,"Number",integer_type<int>(0,100));
+ LO6RS_PROPERTY(next,"Next",object_pointer_type<Node>());
+ LO6RS_PROPERTY(edges,"Edges",sequence_type<Node*>(object_pointer_type<Node>()));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Special,"Special Node")
+ LO6RS_PROPERTY(label,"Label",string_type());
+ LO6RS_PROFILE_NAMED("legacy","Legacy", "old_special", "Old Special", {{"label","Old Label"}});
+LO6RS_END_CLASS()
+struct Inline:CObject {int value=3;LO6RS_DECLARE_CLASS(Inline,CObject);};
+struct Envelope:CObject {Inline nested;Node* reference=nullptr;LO6RS_DECLARE_CLASS(Envelope,CObject);};
+LO6RS_BEGIN_CLASS(Inline,"Inline") LO6RS_PROPERTY(value,"Value",integer_type<int>());LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Envelope,"Envelope") LO6RS_PROPERTY(nested,"Nested",object_type<Inline>());LO6RS_PROPERTY(reference,"Reference",object_pointer_type<Node>());LO6RS_END_CLASS()
 int main(){try{
  Node root; Special child; root.n=3;child.n=7;root.next=&child;root.edges={&child,&root,nullptr};child.next=&root;
  for(auto f:formats()){

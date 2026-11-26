@@ -1,6 +1,6 @@
 #include "cases.hpp"
-#include <lorrs/catalogs.hpp>
-using namespace lorrs;using namespace lorrs::resources;
+#include <lo6rs/catalogs.hpp>
+using namespace lo6rs;using namespace lo6rs::resources;
 struct Tag{using dependencies=Dependencies<>;};
 using Catalog=DynamicResourceList<int,Tag>;
 static Catalog* active=nullptr;

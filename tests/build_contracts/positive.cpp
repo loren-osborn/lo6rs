@@ -2,8 +2,8 @@
 #include <sstream>
 #include <iostream>
 // The only reference to this otherwise-unused archive member is a link anchor.
-LORRS_LINK_CLASS(sample::ArchiveOnly);
-int main(){using namespace lorrs;auto& all=class_registry();
+LO6RS_LINK_CLASS(sample::ArchiveOnly);
+int main(){using namespace lo6rs;auto& all=class_registry();
  // Do not call accessors before checking startup registration.
  auto p=std::find_if(all.begin(),all.end(),[](auto c){return c->name().programmatic=="sample::Parent";});
  auto d=std::find_if(all.begin(),all.end(),[](auto c){return c->name().programmatic=="sample::Child";});

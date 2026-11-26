@@ -1,4 +1,4 @@
-#include <lorrs/memory.hpp>
+#include <lo6rs/memory.hpp>
 #include <array>
 #include <cstdlib>
 #include <cstdint>
@@ -31,7 +31,7 @@ void cancel_failure(){state().remaining=no_failure;}
 unsigned line(){return state().line;}
 const char* file(){return state().file;}
 }
-namespace lorrs::memory {
+namespace lo6rs::memory {
 void* allocate(std::size_t bytes,std::size_t alignment,std::source_location location){
     auto& s=state();
     if(s.remaining!=no_failure){if(!s.remaining){s.remaining=no_failure;throw std::bad_alloc();}--s.remaining;}

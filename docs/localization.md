@@ -2,10 +2,10 @@
 
 > **Current API guide.** Translation applies to application-facing strings, not reflection names or serialized output.
 
-`lorrs::localization::LocalizedString` stores a source string and optional context using `memory::String` (the standard string template with the link-selected allocator). The constructor accepts `std::string_view` and optional `std::string_view` and copies their contents. `source()` and `context()` return `const memory::String&` and `const std::optional<memory::String>&` respectively. This is a source-level change from the earlier `std::string` accessors: use `auto`, string views, or explicitly construct an owning `std::string` when required. Absent and empty context remain distinct. Language packs also store translations using the provider; `translate()` still returns `std::string` and file encodings are unchanged. See [memory management](memory.md#pmr-interoperability-and-strings). It is an ordinary copyable native value with paired `Codec<LocalizedString,F>` for every configured format. A reflected member may use `value_type<LocalizedString>()`; the generic editor can edit the serialized source/context. Canonical class/property names and serialized values are never translated.
+`lo6rs::localization::LocalizedString` stores a source string and optional context using `memory::String` (the standard string template with the link-selected allocator). The constructor accepts `std::string_view` and optional `std::string_view` and copies their contents. `source()` and `context()` return `const memory::String&` and `const std::optional<memory::String>&` respectively. This is a source-level change from the earlier `std::string` accessors: use `auto`, string views, or explicitly construct an owning `std::string` when required. Absent and empty context remain distinct. Language packs also store translations using the provider; `translate()` still returns `std::string` and file encodings are unchanged. See [memory management](memory.md#pmr-interoperability-and-strings). It is an ordinary copyable native value with paired `Codec<LocalizedString,F>` for every configured format. A reflected member may use `value_type<LocalizedString>()`; the generic editor can edit the serialized source/context. Canonical class/property names and serialized values are never translated.
 
 ```cpp
-using namespace lorrs::localization;
+using namespace lo6rs::localization;
 LocalizedString play{"Play", "menu button"};
 LanguagePack french;
 french.add(play, "Jouer");
@@ -18,7 +18,7 @@ The exact key is `(source, optional context)`; absent and empty context differ. 
 
 ## Editor-build extraction
 
-Configure `-DLORRS_COLLECT_LOCALIZATION=ON` consistently across the application and linked adapters. In these builds constructing a localized string with an explicit source records its source/context in the global extraction catalog. Default construction and copying do not independently register new keys. Static native strings are included. Wrap resource deserialization in a provenance scope:
+Configure `-DLO6RS_COLLECT_LOCALIZATION=ON` consistently across the application and linked adapters. In these builds constructing a localized string with an explicit source records its source/context in the global extraction catalog. Default construction and copying do not independently register new keys. Static native strings are included. Wrap resource deserialization in a provenance scope:
 
 ```cpp
 {
@@ -34,11 +34,11 @@ See `tests/localization.cpp` and the compiled `examples/catalog.cpp`. No gettext
 
 ### File-backed resource extraction
 
-`discover_directory` from `<lorrs/filesystem_catalog.hpp>` supplies an absolute file path to the application's deferred decoder. For a localized resource loader, establish `ResourceOrigin` using an application-wide stable file identifier before constructing or deserializing its values. For example, capture the application's asset root and scope the relative path:
+`discover_directory` from `<lo6rs/filesystem_catalog.hpp>` supplies an absolute file path to the application's deferred decoder. For a localized resource loader, establish `ResourceOrigin` using an application-wide stable file identifier before constructing or deserializing its values. For example, capture the application's asset root and scope the relative path:
 
 ```cpp
 [asset_root](const std::filesystem::path& path) {
-    lorrs::localization::ResourceOrigin origin(
+    lo6rs::localization::ResourceOrigin origin(
         path.lexically_relative(asset_root).generic_string());
     return decode_resource(path);
 }

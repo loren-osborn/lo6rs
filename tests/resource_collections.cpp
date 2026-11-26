@@ -1,17 +1,17 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::resources;
+using namespace lo6rs;using namespace lo6rs::resources;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 struct Tag{using dependencies=Dependencies<>;};using Catalog=StaticResourceList<int,Tag>;
 Catalog& catalog(){static Catalog c({"catalog","Catalog"});return c;}
 using Ref=ResourceIndex<catalog,true>;
-struct Object:CObject{std::vector<Ref> refs;std::array<Ref,2> pair;std::optional<Ref> maybe;LORRS_DECLARE_CLASS(Object,CObject);};
-LORRS_BEGIN_CLASS(Object,"Object With Resources")
- LORRS_PROPERTY(refs,"References",sequence_type<Ref>(resource_index_type<Ref>()));
- LORRS_PROPERTY(pair,"Pair",array_type<Ref,2>(resource_index_type<Ref>()));
- LORRS_PROPERTY(maybe,"Maybe",optional_type<Ref>(resource_index_type<Ref>()));
-LORRS_END_CLASS()
+struct Object:CObject{std::vector<Ref> refs;std::array<Ref,2> pair;std::optional<Ref> maybe;LO6RS_DECLARE_CLASS(Object,CObject);};
+LO6RS_BEGIN_CLASS(Object,"Object With Resources")
+ LO6RS_PROPERTY(refs,"References",sequence_type<Ref>(resource_index_type<Ref>()));
+ LO6RS_PROPERTY(pair,"Pair",array_type<Ref,2>(resource_index_type<Ref>()));
+ LO6RS_PROPERTY(maybe,"Maybe",optional_type<Ref>(resource_index_type<Ref>()));
+LO6RS_END_CLASS()
 int main(){try{int loads=0;auto& c=catalog();c.append({"a","A"},[&]{++loads;return std::make_unique<int>(1);});c.append({"b","B"},[&]{++loads;return std::make_unique<int>(2);});c.seal();
  {Object a;a.refs.emplace_back(0);a.refs.emplace_back(1);a.pair[0].try_set(0,[](auto&,int,int){});a.maybe.emplace(1);CHECK(c.count(0)==2&&c.count(1)==2&&loads==0);
  for(auto f:serialization::formats()){std::stringstream stream;serialization::write_object(stream,a,*f);Object b;serialization::read_object(stream,b,*f);CHECK(b.refs[0].index()==0&&b.refs[1].index()==1&&b.pair[0].index()==0&&b.maybe->index()==1);CHECK(c.count(0)==4&&c.count(1)==4&&loads==0);}

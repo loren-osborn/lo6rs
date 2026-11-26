@@ -1,6 +1,6 @@
 #pragma once
-#include <lorrs/scripting.hpp>
-namespace lorrs::scripting {
+#include <lo6rs/scripting.hpp>
+namespace lo6rs::scripting {
 // Optional adapter for trusted application scripts. The core has no engine dependency.
 class DuktapeEngine {
     struct Impl; memory::UniquePtr<Impl> impl_;

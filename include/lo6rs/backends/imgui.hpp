@@ -1,6 +1,6 @@
 #pragma once
-#include <lorrs/editor.hpp>
-namespace lorrs::editor {
+#include <lo6rs/editor.hpp>
+namespace lo6rs::editor {
 // Requires a host-owned ImGui context and active frame. Call present() once per
 // frame. The host owns platform events, rendering, and frame synchronization.
 class ImGuiBackend final : public Backend {

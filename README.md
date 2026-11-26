@@ -1,6 +1,8 @@
-# LORRS
+# LO6RS
 
-List-Oriented Rich Resource Reflection and Retention System (also affectionately LORRRRS).
+**L**ist-**O**riented **R**ich **R**esource **R**eflection, **R**etention, **R**evision, and **R**econstruction **S**ystem for C++.
+
+Six R’s, hence **LO6RS** (formal acronym: LORRRRRRS).
 
 An independent C++20 library for native-object reflection, semantic types, serialization, list-oriented resource management and graph editing. Ordinary native members remain ordinary C++; resource identities are named, with retention independent of payload loading. The dependency-free core is accompanied by optional UI and scripting adapters.
 
@@ -12,12 +14,12 @@ Requires a C++20 compiler and CMake 3.20+. GNU Make is the optional repository l
 
 ```sh
 make test
-./build/lorrs_catalog_demo
-./build/lorrs_graph_demo
-./build/lorrs_demo
+./build/lo6rs_catalog_demo
+./build/lo6rs_graph_demo
+./build/lo6rs_demo
 ```
 
-These commands use the dependency-free configuration, with all generated build files under `build/`. The core is header-only and optional adapters compile directly into their consuming target; LORRS does not require a separate library binary. Every consuming program supplies one allocation provider: expand `LORRS_DEFINE_DEFAULT_ALLOCATOR()` in one `.cpp` file or define the custom allocation functions. The same provider supports `memory::String`, standard allocator adapters and a borrowed `std::pmr::memory_resource` via `memory::resource()`. See [memory management](docs/memory.md) for the link-time contract and allocation boundaries. See [build and consumption](docs/build.md) for direct CMake commands, source embedding, application-owned memory management, SDK options, installing `lorrs::core`, and matched GCC/Clang verification.
+These commands use the dependency-free configuration, with all generated build files under `build/`. The core is header-only and optional adapters compile directly into their consuming target; LO6RS does not require a separate library binary. Every consuming program supplies one allocation provider: expand `LO6RS_DEFINE_DEFAULT_ALLOCATOR()` in one `.cpp` file or define the custom allocation functions. The same provider supports `memory::String`, standard allocator adapters and a borrowed `std::pmr::memory_resource` via `memory::resource()`. See [memory management](docs/memory.md) for the link-time contract and allocation boundaries. See [build and consumption](docs/build.md) for direct CMake commands, source embedding, application-owned memory management, SDK options, installing `lo6rs::core`, and matched GCC/Clang verification.
 
 ## Start here
 

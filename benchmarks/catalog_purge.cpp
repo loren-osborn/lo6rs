@@ -1,9 +1,9 @@
 // Standalone microbenchmark; see docs/performance.md for build and interpretation.
-#include <lorrs/catalogs.hpp>
+#include <lo6rs/catalogs.hpp>
 #include <chrono>
 #include <iostream>
 #include <iomanip>
-using namespace lorrs;using namespace lorrs::resources;
+using namespace lo6rs;using namespace lo6rs::resources;
 struct BenchTag{using dependencies=Dependencies<>;};
 using Clock=std::chrono::steady_clock;
 int main(int argc,char** argv){try{

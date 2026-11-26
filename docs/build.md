@@ -1,8 +1,8 @@
-# Building, configuring and consuming LORRS
+# Building, configuring and consuming LO6RS
 
 ## Requirements
 
-The core is a header-only C++20 library with no third-party dependencies. Optional adapters contribute C++ source files directly to the consuming target. No static or shared LORRS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. RTTI and exceptions are used; builds disabling either are not supported. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
+The core is a header-only C++20 library with no third-party dependencies. Optional adapters contribute C++ source files directly to the consuming target. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. RTTI and exceptions are used; builds disabling either are not supported. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
 
 ### GNU Make launcher (recommended)
 
@@ -23,7 +23,7 @@ make test BUILD_DIR=build/release CONFIG=Release JOBS=2
 make test BUILD_DIR=build/gcc CTEST_ARGS='-R ^contract.catalog.'
 make list-tests BUILD_DIR=build/gcc
 make install BUILD_DIR=build/core PREFIX="$HOME/.local" \
-  CMAKE_ARGS='-DBUILD_TESTING=OFF -DLORRS_BUILD_EXAMPLES=OFF'
+  CMAKE_ARGS='-DBUILD_TESTING=OFF -DLO6RS_BUILD_EXAMPLES=OFF'
 ```
 
 | Launcher variable | Default / purpose |
@@ -53,19 +53,19 @@ These commands build the dependency-free configuration, tests and examples. On a
 | CMake option (default) | Effect / dependency |
 |---|---|
 | `BUILD_TESTING` (ON in standalone) | Standard top-level CTest switch; not imposed on a consuming parent project. |
-| `LORRS_BUILD_TESTS` (ON standalone, OFF embedded) | Enable LORRS's test targets; standalone also respects `BUILD_TESTING`. Embedded testing requires the parent to enable CTest and installation support. |
-| `LORRS_INSTALL` (ON standalone or when LORRS tests requested, OFF otherwise) | Generate header/core package installation rules; required for the installed-consumer test. |
-| `LORRS_BUILD_EXAMPLES` (ON standalone, OFF embedded) | Build three demonstrations; also register demo tests when testing is enabled. |
-| `LORRS_BUILD_BENCHMARKS` (OFF) | Build both resource purge benchmarks; when testing is enabled, register small correctness-only smoke runs. See [performance.md](performance.md). |
-| `LORRS_COLLECT_LOCALIZATION` (OFF) | Enable source-string extraction in consumers of `lorrs::core`. |
-| `LORRS_WITH_DUKTAPE` (OFF) | Expose `lorrs_duktape` source target; Duktape 2.x development headers and library. Experimental bridge, verified with available Linux runtime. |
-| `LORRS_WITH_NCURSES` (OFF) | Expose `lorrs_ncurses` source target; curses headers and library. Unix tests require Python 3 and PTY support. |
-| `LORRS_WITH_QT` (OFF) | Expose `lorrs_qt` source target; Qt 5 or 6 Widgets development SDK. Unverified in delivery environment; CTest uses offscreen Qt. |
-| `LORRS_WITH_IMGUI` (OFF) | Expose `lorrs_imgui` source target; ImGui CMake target, pkg-config package, or headers/library. Unverified in delivery environment. Host supplies render loop. |
-| `LORRS_DUKTAPE_DEBIAN_ABI` (OFF) | Explicit Linux fallback for missing headers with the tested Duktape 2.7 runtime ABI. |
-| `LORRS_NCURSES_DEBIAN_ABI` (OFF) | Explicit Linux fallback for missing headers with the tested ncursesw 6 runtime ABI. |
+| `LO6RS_BUILD_TESTS` (ON standalone, OFF embedded) | Enable LO6RS's test targets; standalone also respects `BUILD_TESTING`. Embedded testing requires the parent to enable CTest and installation support. |
+| `LO6RS_INSTALL` (ON standalone or when LO6RS tests requested, OFF otherwise) | Generate header/core package installation rules; required for the installed-consumer test. |
+| `LO6RS_BUILD_EXAMPLES` (ON standalone, OFF embedded) | Build three demonstrations; also register demo tests when testing is enabled. |
+| `LO6RS_BUILD_BENCHMARKS` (OFF) | Build both resource purge benchmarks; when testing is enabled, register small correctness-only smoke runs. See [performance.md](performance.md). |
+| `LO6RS_COLLECT_LOCALIZATION` (OFF) | Enable source-string extraction in consumers of `lo6rs::core`. |
+| `LO6RS_WITH_DUKTAPE` (OFF) | Expose `lo6rs_duktape` source target; Duktape 2.x development headers and library. Experimental bridge, verified with available Linux runtime. |
+| `LO6RS_WITH_NCURSES` (OFF) | Expose `lo6rs_ncurses` source target; curses headers and library. Unix tests require Python 3 and PTY support. |
+| `LO6RS_WITH_QT` (OFF) | Expose `lo6rs_qt` source target; Qt 5 or 6 Widgets development SDK. Unverified in delivery environment; CTest uses offscreen Qt. |
+| `LO6RS_WITH_IMGUI` (OFF) | Expose `lo6rs_imgui` source target; ImGui CMake target, pkg-config package, or headers/library. Unverified in delivery environment. Host supplies render loop. |
+| `LO6RS_DUKTAPE_DEBIAN_ABI` (OFF) | Explicit Linux fallback for missing headers with the tested Duktape 2.7 runtime ABI. |
+| `LO6RS_NCURSES_DEBIAN_ABI` (OFF) | Explicit Linux fallback for missing headers with the tested ncursesw 6 runtime ABI. |
 
-Prefer normal SDK builds. ABI fallbacks are not portable substitutes for headers, and do not install dependencies. An explicitly requested but unavailable SDK causes configuration failure. The core does not choose a UI at build time; applications link desired adapters and inject a backend when creating a session. The optional targets are CMake interface targets with source files and SDK usage requirements; they are not exported in the installed package. Their names remain `lorrs_duktape`, `lorrs_ncurses`, `lorrs_qt` and `lorrs_imgui`.
+Prefer normal SDK builds. ABI fallbacks are not portable substitutes for headers, and do not install dependencies. An explicitly requested but unavailable SDK causes configuration failure. The core does not choose a UI at build time; applications link desired adapters and inject a backend when creating a session. The optional targets are CMake interface targets with source files and SDK usage requirements; they are not exported in the installed package. Their names remain `lo6rs_duktape`, `lo6rs_ncurses`, `lo6rs_qt` and `lo6rs_imgui`.
 
 ## Matched Linux verification configurations
 
@@ -73,14 +73,14 @@ With normal Duktape/curses development SDKs installed, use the following options
 
 ```sh
 cmake -S . -B build/gcc -DCMAKE_CXX_COMPILER=g++ \
-  -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DLORRS_BUILD_EXAMPLES=ON \
-  -DLORRS_WITH_DUKTAPE=ON -DLORRS_DUKTAPE_DEBIAN_ABI=ON \
-  -DLORRS_WITH_NCURSES=ON -DLORRS_NCURSES_DEBIAN_ABI=ON
+  -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DLO6RS_BUILD_EXAMPLES=ON \
+  -DLO6RS_WITH_DUKTAPE=ON -DLO6RS_DUKTAPE_DEBIAN_ABI=ON \
+  -DLO6RS_WITH_NCURSES=ON -DLO6RS_NCURSES_DEBIAN_ABI=ON
 cmake -S . -B build/clang -DCMAKE_CXX_COMPILER=clang++ \
-  -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DLORRS_BUILD_EXAMPLES=ON \
+  -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DLO6RS_BUILD_EXAMPLES=ON \
   -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
-  -DLORRS_WITH_DUKTAPE=ON -DLORRS_DUKTAPE_DEBIAN_ABI=ON \
-  -DLORRS_WITH_NCURSES=ON -DLORRS_NCURSES_DEBIAN_ABI=ON
+  -DLO6RS_WITH_DUKTAPE=ON -DLO6RS_DUKTAPE_DEBIAN_ABI=ON \
+  -DLO6RS_WITH_NCURSES=ON -DLO6RS_NCURSES_DEBIAN_ABI=ON
 cmake --build build/gcc --parallel 2
 cmake --build build/clang --parallel 2
 ctest --test-dir build/gcc --output-on-failure
@@ -101,23 +101,23 @@ cmake_minimum_required(VERSION 3.20)
 project(my_game LANGUAGES CXX)
 
 # Select only the optional SDK adapters your application uses.
-set(LORRS_WITH_NCURSES ON)
+set(LO6RS_WITH_NCURSES ON)
 # The following defaults are already OFF when embedded; explicit for clarity.
-set(LORRS_BUILD_TESTS OFF)
-set(LORRS_BUILD_EXAMPLES OFF)
-set(LORRS_INSTALL OFF)
-add_subdirectory(vendor/lorrs)
+set(LO6RS_BUILD_TESTS OFF)
+set(LO6RS_BUILD_EXAMPLES OFF)
+set(LO6RS_INSTALL OFF)
+add_subdirectory(vendor/lo6rs)
 
 add_executable(my_game main.cpp memory.cpp)
-target_link_libraries(my_game PRIVATE lorrs::core lorrs_ncurses)
+target_link_libraries(my_game PRIVATE lo6rs::core lo6rs_ncurses)
 # Only if the application provides a custom format-set header:
 # target_include_directories(my_game PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/config")
-# target_compile_definitions(my_game PRIVATE LORRS_FORMAT_CONFIG="game_formats.hpp")
+# target_compile_definitions(my_game PRIVATE LO6RS_FORMAT_CONFIG="game_formats.hpp")
 ```
 
-The CMake `target_link_libraries` spelling here attaches **usage requirements**, not a LORRS binary. `lorrs::core` supplies headers and C++20 requirements. An optional adapter adds its `.cpp` to the consuming target, plus the SDK's include directories, compile definitions and link dependencies. The adapter is compiled with that target's compiler options, includes, preprocessor configuration, instrumentation and optimization. Dependencies such as the external ncurses or Duktape library may still be separately linked. Link each source-contributing adapter privately into the final application target (or a single application-owned component); do not propagate its sources through several intermediate targets that would compile the same definitions repeatedly. Test-only static archive fixtures verify the class-registration contract; they are not a way to build or distribute LORRS itself.
+The CMake `target_link_libraries` spelling here attaches **usage requirements**, not a LO6RS binary. `lo6rs::core` supplies headers and C++20 requirements. An optional adapter adds its `.cpp` to the consuming target, plus the SDK's include directories, compile definitions and link dependencies. The adapter is compiled with that target's compiler options, includes, preprocessor configuration, instrumentation and optimization. Dependencies such as the external ncurses or Duktape library may still be separately linked. Link each source-contributing adapter privately into the final application target (or a single application-owned component); do not propagate its sources through several intermediate targets that would compile the same definitions repeatedly. Test-only static archive fixtures verify the class-registration contract; they are not a way to build or distribute LO6RS itself.
 
-The embedded defaults leave the parent's tests, examples and install rules alone. To run LORRS's tests from an embedding build, explicitly enable `LORRS_BUILD_TESTS` and `LORRS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, include the headers, supply exactly one allocation provider, and compile with `-std=c++20 -I/path/to/lorrs/include`. See [quickstart.md](quickstart.md) for complete examples.
+The embedded defaults leave the parent's tests, examples and install rules alone. To run LO6RS's tests from an embedding build, explicitly enable `LO6RS_BUILD_TESTS` and `LO6RS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, include the headers, supply exactly one allocation provider, and compile with `-std=c++20 -I/path/to/lo6rs/include`. See [quickstart.md](quickstart.md) for complete examples.
 
 ### Application-owned memory management
 
@@ -125,13 +125,13 @@ Every final application must supply exactly one allocation provider. The simples
 `memory.cpp` contains:
 
 ```cpp
-#include <lorrs/memory.hpp>
-LORRS_DEFINE_DEFAULT_ALLOCATOR()
+#include <lo6rs/memory.hpp>
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 ```
 
-Alternatively define the externally linked `lorrs::memory::allocate` and
+Alternatively define the externally linked `lo6rs::memory::allocate` and
 `deallocate` functions in your application's memory manager. Both options use
-identical caller signatures and need no runtime registration or special LORRS
+identical caller signatures and need no runtime registration or special LO6RS
 build setting. The provider can initialize on first use before `main()` and
 must remain valid through static destruction. Use [memory.md](memory.md) for
 the complete provider contract, custom example, standard allocator adapters,
@@ -143,28 +143,48 @@ there is no requirement that its implementation remain header-only.
 ### Installed package
 
 ```sh
-cmake -S . -B build/core -DBUILD_TESTING=OFF -DLORRS_BUILD_EXAMPLES=OFF
+cmake -S . -B build/core -DBUILD_TESTING=OFF -DLO6RS_BUILD_EXAMPLES=OFF
 cmake --install build/core --prefix "$HOME/.local"
 ```
 
 In a downstream `CMakeLists.txt`:
 
 ```cmake
-find_package(lorrs 0.1 CONFIG REQUIRED)
-target_link_libraries(my_application PRIVATE lorrs::core)
+find_package(lo6rs 0.1 CONFIG REQUIRED)
+target_link_libraries(my_application PRIVATE lo6rs::core)
 ```
 
-Include exactly one default or custom provider in the downstream application as above. Add `-DCMAKE_PREFIX_PATH="$HOME/.local"` when configuring that consumer if needed. Installation exports headers, the core CMake target/config and license; optional adapter sources/targets are not installed/exported. The independent `lorrs_installed_consumer` test installs into a disposable prefix and builds and runs a separate consumer. Its scope is the dependency-free core.
+Include exactly one default or custom provider in the downstream application as above. Add `-DCMAKE_PREFIX_PATH="$HOME/.local"` when configuring that consumer if needed. Installation exports headers, the core CMake target/config and license; optional adapter sources/targets are not installed/exported. The independent `lo6rs_installed_consumer` test installs into a disposable prefix and builds and runs a separate consumer. Its scope is the dependency-free core.
 
 ## Program-wide configuration
 
-All participating translation units **within the same final program** (including adapter sources) must use the same `LORRS_FORMAT_CONFIG` and localization extraction setting to avoid inconsistent inline/template definitions. Independent executables can select different configurations in the same CMake build. Format configuration selects a closed compile-time set, not a runtime plug-in. See [serialization.md](serialization.md#adding-a-format). The editor can select a readable format from that set at runtime. `LORRS_COLLECT_LOCALIZATION` is distinct from choosing an active language pack. See [localization.md](localization.md).
+All participating translation units **within the same final program** (including adapter sources) must use the same `LO6RS_FORMAT_CONFIG` and localization extraction setting to avoid inconsistent inline/template definitions. Independent executables can select different configurations in the same CMake build. Format configuration selects a closed compile-time set, not a runtime plug-in. See [serialization.md](serialization.md#adding-a-format). The editor can select a readable format from that set at runtime. `LO6RS_COLLECT_LOCALIZATION` is distinct from choosing an active language pack. See [localization.md](localization.md).
 
 ## Troubleshooting
 
 - Unresolved or duplicate allocation provider functions: define exactly one provider, using the convenience macro or the application functions. See [memory.md](memory.md).
 
-- A reflected class missing from startup enumeration when linked from a static archive: retain its defining TU with `LORRS_LINK_CLASS` or equivalent; see [architecture.md](architecture.md).
+- A reflected class missing from startup enumeration when linked from a static archive: retain its defining TU with `LO6RS_LINK_CLASS` or equivalent; see [architecture.md](architecture.md).
 - Compile/link failures for a custom value: ensure paired codecs for **every** configured format, and visible declarations/out-of-line definitions. For non-final polymorphic deserialization targets, ensure the typed unknown factory is defined.
 - A missing SDK or Python error: install the requested dependency or explicitly select a reduced configuration for that run; do not count absent tests as passing.
 - A resource reference default constructor fails: register index 0 before constructing non-nullable references, or choose a nullable descriptor. Catalogs must outlive their references.
+
+## Migrating from the pre-release LORRS name
+
+The project was renamed to **LO6RS** after the pre-rename PMR checkpoint.
+Update `#include <lorrs/...>` to `<lo6rs/...>` (including
+`<lo6rs/lo6rs.hpp>` for the umbrella header), `lorrs::` to `lo6rs::`,
+`LORRS_` macro/option names to `LO6RS_`, and CMake package/target names
+to `lo6rs`/`lo6rs::core` (adapter targets use the `lo6rs_` prefix).
+Provide the allocator in exactly one translation unit as before, using
+`LO6RS_DEFINE_DEFAULT_ALLOCATOR()` or definitions in `lo6rs::memory`.
+Use a fresh build directory and reinstall headers/package metadata rather
+than reusing a cache configured with the old option names. No compatibility
+namespace, header aliases or duplicate provider symbols are supplied.
+
+Ordinary serialization grammar, application-defined names and numeric
+encodings are unchanged by the mechanical rename. Pre-release files that
+refer to built-in programmatic class/list names such as `lorrs::CObject` or
+`lorrs.classes` may need migration to their `lo6rs` equivalents; the rename
+does not establish backward compatibility for experimental historical files.
+Historical verification records intentionally retain the old spelling.

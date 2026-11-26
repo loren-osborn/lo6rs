@@ -1,0 +1,10 @@
+#pragma once
+// Convenience header. Toolkit and JavaScript-engine adapters are opt-in.
+#include <lo6rs/serialization.hpp>
+#include <lo6rs/graph.hpp>
+#include <lo6rs/lists.hpp>
+#include <lo6rs/resources.hpp>
+#include <lo6rs/catalogs.hpp>
+#include <lo6rs/localization.hpp>
+#include <lo6rs/editor.hpp>
+#include <lo6rs/scripting.hpp>

@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-namespace lorrs::memory {
+namespace lo6rs::memory {
 // Exactly one provider per program. Allocation must throw on failure, return
 // non-null suitably aligned storage (including for zero bytes), and remain
 // callable during static initialization and destruction. Deallocation is paired
@@ -130,12 +130,12 @@ struct Allocated {
     static void* operator new(std::size_t,std::align_val_t,void* p)noexcept{return p;}
     static void operator delete(void*,std::align_val_t,void*)noexcept{}
 };
-} // namespace lorrs::memory
+} // namespace lo6rs::memory
 
 // Expand at global scope in exactly one translation unit; not in a header.
 // Strong external definitions make missing/duplicate providers link errors.
-#define LORRS_DEFINE_DEFAULT_ALLOCATOR() \
-    namespace lorrs::memory { \
+#define LO6RS_DEFINE_DEFAULT_ALLOCATOR() \
+    namespace lo6rs::memory { \
     void* allocate(std::size_t bytes,std::size_t alignment,std::source_location) { \
         return default_allocate(bytes,alignment); \
     } \

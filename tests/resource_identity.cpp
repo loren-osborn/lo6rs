@@ -1,6 +1,6 @@
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lorrs;using namespace lorrs::resources;using namespace lorrs::serialization;
+using namespace lo6rs;using namespace lo6rs::resources;using namespace lo6rs::serialization;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
 #define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
 struct Tag{using dependencies=Dependencies<>;};
@@ -8,8 +8,8 @@ using Catalog=DynamicResourceList<int,Tag>;
 Catalog* current=nullptr;
 Catalog& catalog(){return *current;}
 using Ref=ResourceIndex<catalog,true>;
-struct Model:CObject{Ref resource;void set(int i){LORRS_SET_RESOURCE(resource,i);}LORRS_DECLARE_CLASS(Model,CObject);};
-LORRS_BEGIN_CLASS(Model,"Identity Model") LORRS_RESOURCE_PROPERTY(resource,"Resource");LORRS_END_CLASS()
+struct Model:CObject{Ref resource;void set(int i){LO6RS_SET_RESOURCE(resource,i);}LO6RS_DECLARE_CLASS(Model,CObject);};
+LO6RS_BEGIN_CLASS(Model,"Identity Model") LO6RS_RESOURCE_PROPERTY(resource,"Resource");LO6RS_END_CLASS()
 int main(){try{
  std::vector<std::string> files;int loads=0;
  auto load=[&]{++loads;return std::make_unique<int>(1);};

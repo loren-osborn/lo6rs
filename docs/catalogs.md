@@ -6,11 +6,11 @@ This is the current resource architecture implementing the [November 25 design d
 
 ## Catalog identity and discovery
 
-Include `<lorrs/catalogs.hpp>` (or `<lorrs/lorrs.hpp>`). Declare a tag per catalog, with its permitted direct dependency list. For instance:
+Include `<lo6rs/catalogs.hpp>` (or `<lo6rs/lo6rs.hpp>`). Declare a tag per catalog, with its permitted direct dependency list. For instance:
 
 ```cpp
-using namespace lorrs;
-using namespace lorrs::resources;
+using namespace lo6rs;
+using namespace lo6rs::resources;
 struct ImagesTag { using dependencies = Dependencies<>; };
 using Images = StaticResourceList<Image, ImagesTag>;
 Images& images() { static Images result({"images", "Images"}); return result; }
@@ -51,15 +51,15 @@ class CCharacter : public CObject {
         // The callback can access this, the old property and both indices.
     }
 public:
-    void change_model(int next) { LORRS_SET_RESOURCE(model, next); }
-    LORRS_DECLARE_CLASS(CCharacter, CObject);
+    void change_model(int next) { LO6RS_SET_RESOURCE(model, next); }
+    LO6RS_DECLARE_CLASS(CCharacter, CObject);
 };
-LORRS_BEGIN_CLASS(CCharacter, "Character")
-    LORRS_RESOURCE_PROPERTY(model, "Model");
-LORRS_END_CLASS()
+LO6RS_BEGIN_CLASS(CCharacter, "Character")
+    LO6RS_RESOURCE_PROPERTY(model, "Model");
+LO6RS_END_CLASS()
 ```
 
-`LORRS_TRY_SET_RESOURCE(member, next)` returns `{index, success, error}` where `error` is the original `std::exception_ptr`; the throwing macro calls the same operation and rethrows it. Identical values are a no-op. The operation preflights indices/counts, retains the new value without loading, invokes the optional `on_<member>_changing(const Ref&, int old, int next)` callback while the old value is still present, then releases the old reference and commits the new index. On rejected preflight, the original reference is retained and the temporary new reference released. Arbitrary callback side effects are **not** rolled back. Callbacks must finish fallible checks before making changes and must not manipulate the same retention counters behind the setter's back. Reentrant changes to the same reference are rejected. The reflection property binds the same owner-aware operation; native, editor, deserialization and undo use it. Generic rollback can call setters again; callback authors must account for that. Undo snapshots are real retained values, and they may keep otherwise unused resources retained until history is cleared or the editor is destroyed.
+`LO6RS_TRY_SET_RESOURCE(member, next)` returns `{index, success, error}` where `error` is the original `std::exception_ptr`; the throwing macro calls the same operation and rethrows it. Identical values are a no-op. The operation preflights indices/counts, retains the new value without loading, invokes the optional `on_<member>_changing(const Ref&, int old, int next)` callback while the old value is still present, then releases the old reference and commits the new index. On rejected preflight, the original reference is retained and the temporary new reference released. Arbitrary callback side effects are **not** rolled back. Callbacks must finish fallible checks before making changes and must not manipulate the same retention counters behind the setter's back. Reentrant changes to the same reference are rejected. The reflection property binds the same owner-aware operation; native, editor, deserialization and undo use it. Generic rollback can call setters again; callback authors must account for that. Undo snapshots are real retained values, and they may keep otherwise unused resources retained until history is cleared or the editor is destroyed.
 
 Array, vector and optional descriptors compose with `resource_index_type<Ref>()`. The nested values do not have owner-specific callbacks; edit the owning property via a custom editor or setter if application-specific reconciliation is necessary. Native vector operations that require element assignment, such as `erase`, cannot be applied directly to nonassignable `ResourceIndex` elements; construct a replacement collection and swap, or use generic collection editing. All such serialization uses resource names, not process pointers or unstable numeric slots, in the format's canonical name convention.
 
@@ -87,15 +87,15 @@ The implementation tracks purge candidates for catalogs that forbid same-list de
 
 ## File discovery and dependency audits
 
-Include `<lorrs/filesystem_catalog.hpp>` to discover actual directory entries without coupling the catalog to a filesystem-specific policy. The application maps a relative path to a `Name` or `std::nullopt` (skip), and provides the decoder that will run later:
+Include `<lo6rs/filesystem_catalog.hpp>` to discover actual directory entries without coupling the catalog to a filesystem-specific policy. The application maps a relative path to a `Name` or `std::nullopt` (skip), and provides the decoder that will run later:
 
 ```cpp
-using namespace lorrs::resources;
+using namespace lo6rs::resources;
 auto indices = discover_directory(images(), asset_directory,
-    [](const std::filesystem::path& relative) -> std::optional<lorrs::Name> {
+    [](const std::filesystem::path& relative) -> std::optional<lo6rs::Name> {
         if (relative.extension() != ".png") return std::nullopt;
         auto name = relative.generic_string();
-        return lorrs::Name{name, name};
+        return lo6rs::Name{name, name};
     },
     [](const std::filesystem::path& full_path) {
         return decode_image(full_path); // unique_ptr<Image>, supplied by application

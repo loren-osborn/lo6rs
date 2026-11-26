@@ -1,7 +1,7 @@
 #pragma once
-#include <lorrs/reflection.hpp>
+#include <lo6rs/reflection.hpp>
 #include <unordered_set>
-namespace lorrs::serialization {
+namespace lo6rs::serialization {
 inline void Context::select(const CClassInfo& cls,std::string name) { (void)cls.profile(name); profiles[&cls]=std::move(name); }
 namespace detail {
 struct BoundField { const CProperty* property; const CSerializedField* adapter; std::string_view name; };
@@ -107,8 +107,8 @@ struct Codec<T,F> {
     static void write(std::ostream& s,const T& v,const Context& c) {if(typeid(v)!=typeid(T))throw Error("inline object type mismatch");if(c.max_depth<2)throw Error("object depth limit exceeded");auto child=c;--child.max_depth;write_object(s,v,format<F>(),child);}
     static T read(std::istream& s,const Context& c) {if(c.max_depth<2)throw Error("object depth limit exceeded");auto child=c;--child.max_depth;T v;read_object(s,v,format<F>(),child);return v;}
 };
-} // namespace lorrs::serialization
-namespace lorrs {
+} // namespace lo6rs::serialization
+namespace lo6rs {
 template<class T> requires std::derived_from<T,CObject>
 class CObjectType final : public NativeType<T> {
 public:

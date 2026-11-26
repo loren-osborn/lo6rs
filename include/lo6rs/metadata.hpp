@@ -1,23 +1,23 @@
 #pragma once
-#include <lorrs/editor.hpp>
-#include <lorrs/resources.hpp>
-namespace lorrs::metadata {
+#include <lo6rs/editor.hpp>
+#include <lo6rs/resources.hpp>
+namespace lo6rs::metadata {
 // Ordinary reflected, inspectable snapshot nodes, not writable registry entries.
 struct Node final : CObject {
     std::string programmatic,human,kind;
     std::vector<std::string> details;
     std::vector<const Node*> children,references;
-    LORRS_DECLARE_CLASS(Node,CObject);
+    LO6RS_DECLARE_CLASS(Node,CObject);
 };
 inline const CClassInfo& Node::static_class_info(){
-    static const auto info=[](){auto p=std::make_unique<CClassInfo>(Name{"lorrs::metadata::Node","Metadata Node"},&CObject::static_class_info());
+    static const auto info=[](){auto p=std::make_unique<CClassInfo>(Name{"lo6rs::metadata::Node","Metadata Node"},&CObject::static_class_info());
         p->add_property(Name{"programmatic","Programmatic Name"},&Node::programmatic,string_type());
         p->add_property(Name{"human","Human-readable Name"},&Node::human,string_type());
         p->add_property(Name{"kind","Kind"},&Node::kind,string_type());
         p->add_property(Name{"details","Details"},&Node::details,sequence_type<std::string>(string_type()));
         p->add_property(Name{"children","Children"},&Node::children,sequence_type<const Node*>(object_pointer_type<const Node>(false)));
         p->add_property(Name{"references","References"},&Node::references,sequence_type<const Node*>(object_pointer_type<const Node>(false)));
-        lorrs::detail::register_class(*p);return p;}();return *info;
+        lo6rs::detail::register_class(*p);return p;}();return *info;
 }
 namespace detail {inline const auto* const node_registration=&Node::static_class_info();}
 class Snapshot {
@@ -35,7 +35,7 @@ class Snapshot {
         if(auto e=t.element_type())type(*e,n);
     }
 public:
-    explicit Snapshot(const resources::ResourceManager* resource_manager=nullptr){auto& root=make("lorrs","LORRS Metadata","registry");auto& classes=make("classes","Classes","registry",&root);auto& lists=make("lists","Lists","registry",&root);auto& formats=make("formats","Serialization Formats","registry",&root);
+    explicit Snapshot(const resources::ResourceManager* resource_manager=nullptr){auto& root=make("lo6rs","LO6RS Metadata","registry");auto& classes=make("classes","Classes","registry",&root);auto& lists=make("lists","Lists","registry",&root);auto& formats=make("formats","Serialization Formats","registry",&root);
         for(auto cls:class_registry())classes_.emplace(cls,&make(cls->name(),"class",classes));
         // Resolve lazily constructed list accessors before taking the registry snapshot.
         auto prepare=[&](auto&& self,const CType& t)->void{(void)t.target_list();if(auto e=t.element_type())self(self,*e);};
@@ -54,4 +54,4 @@ public:
     const Node& root() const {return *nodes_.front();}
     void attach(editor::Session& session,std::string prefix="metadata") const {for(std::size_t i=0;i<nodes_.size();++i)session.bind(prefix+"/"+std::to_string(i),std::as_const(*nodes_[i]));session.select(root());}
 };
-} // namespace lorrs::metadata
+} // namespace lo6rs::metadata

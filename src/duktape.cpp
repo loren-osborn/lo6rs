@@ -1,5 +1,5 @@
-#include <lorrs/duktape.hpp>
-#ifdef LORRS_DUKTAPE_DEBIAN_ABI
+#include <lo6rs/duktape.hpp>
+#ifdef LO6RS_DUKTAPE_DEBIAN_ABI
 // Narrow public C API declarations for Debian's Duktape 2.7 Linux ABI only.
 // See https://duktape.org/api.html and https://wiki.duktape.org/apictypes.
 // Normal builds use the upstream development header instead.
@@ -22,7 +22,7 @@ double duk_get_number(duk_context*,int); int duk_get_boolean(duk_context*,int); 
 #else
 #include <duktape.h>
 #endif
-namespace lorrs::scripting {
+namespace lo6rs::scripting {
 namespace {
 // Duktape's C callbacks do not report allocation sizes when freeing. Keep
 // the size in an aligned prefix; never let a C++ exception cross the C ABI.
@@ -79,8 +79,8 @@ constexpr std::string_view bootstrap=R"JS(
         throw new TypeError('not a reflected value');
     }
     function unpack(r) { checked(r);if(r[0]==='object')return wrap(r[1]);if(r[0]==='list')return list(r[1]);if(r[0]==='array')return r[1].map(unpack);return r[1]; }
-    global.__lorrs_wrap=wrap;global.__lorrs_list=list;
-})(this,__lorrs_describe,__lorrs_get,__lorrs_set,__lorrs_invoke);
+    global.__lo6rs_wrap=wrap;global.__lo6rs_list=list;
+})(this,__lo6rs_describe,__lo6rs_get,__lo6rs_set,__lo6rs_invoke);
 )JS";
 void push_string(duk_context* c,std::string_view s){duk_push_lstring(c,s.data(),s.size());}
 std::string get_string(duk_context* c,int i){if(!duk_is_string(c,i))throw std::invalid_argument("expected string");std::size_t n{};auto p=duk_get_lstring(c,i,&n);return {p,n};}
@@ -94,7 +94,7 @@ struct DuktapeEngine::Impl {
     static auto& instances(){static thread_local memory::UnorderedMap<duk_context*,Impl*> map;return map;}
     Impl(){ctx=duk_create_heap(&heap_allocate,&heap_reallocate,&heap_free,nullptr,nullptr);if(!ctx)throw std::bad_alloc();try{
         instances().emplace(ctx,this);
-        register_native("__lorrs_describe",&describe);register_native("__lorrs_get",&get);register_native("__lorrs_set",&set);register_native("__lorrs_invoke",&invoke);
+        register_native("__lo6rs_describe",&describe);register_native("__lo6rs_get",&get);register_native("__lo6rs_set",&set);register_native("__lo6rs_invoke",&invoke);
         (void)evaluate(bootstrap);
     }catch(...){instances().erase(ctx);duk_destroy_heap(ctx);throw;}}
     ~Impl(){instances().erase(ctx);duk_destroy_heap(ctx);}
@@ -134,11 +134,11 @@ struct DuktapeEngine::Impl {
         if(duk_is_null(ctx,-1)||duk_is_undefined(ctx,-1))return std::monostate{};
         throw std::invalid_argument("evaluation result is not a primitive");
     }
-    void bind_global(std::string_view name,const char* helper,std::size_t id){if(name.empty()||name.find('\0')!=std::string_view::npos||name.starts_with("__lorrs_"))throw std::invalid_argument("invalid global name");StackRestore restore{ctx,duk_get_top(ctx)};duk_get_global_string(ctx,helper);duk_push_number(ctx,static_cast<double>(id));check_call(ctx,1);duk_put_global_string(ctx,std::string(name).c_str());}
+    void bind_global(std::string_view name,const char* helper,std::size_t id){if(name.empty()||name.find('\0')!=std::string_view::npos||name.starts_with("__lo6rs_"))throw std::invalid_argument("invalid global name");StackRestore restore{ctx,duk_get_top(ctx)};duk_get_global_string(ctx,helper);duk_push_number(ctx,static_cast<double>(id));check_call(ctx,1);duk_put_global_string(ctx,std::string(name).c_str());}
 };
 DuktapeEngine::DuktapeEngine():impl_(memory::make_unique<Impl>()){}
 DuktapeEngine::~DuktapeEngine()=default;
-void DuktapeEngine::bind(std::string_view name,CObject& o){impl_->bind_global(name,"__lorrs_wrap",impl_->session.bind(o).id);}
-void DuktapeEngine::bind_list_item(std::string_view name,const CListBase& list,std::int32_t index){if(!list.valid_id(index))throw std::invalid_argument("invalid list item");impl_->bind_global(name,"__lorrs_list",impl_->list_id({&list,index}));}
+void DuktapeEngine::bind(std::string_view name,CObject& o){impl_->bind_global(name,"__lo6rs_wrap",impl_->session.bind(o).id);}
+void DuktapeEngine::bind_list_item(std::string_view name,const CListBase& list,std::int32_t index){if(!list.valid_id(index))throw std::invalid_argument("invalid list item");impl_->bind_global(name,"__lo6rs_list",impl_->list_id({&list,index}));}
 Value DuktapeEngine::evaluate(std::string_view source){return impl_->evaluate(source);}
 }

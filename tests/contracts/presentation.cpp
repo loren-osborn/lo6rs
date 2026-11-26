@@ -1,12 +1,12 @@
 #include "cases.hpp"
-#include <lorrs/lorrs.hpp>
+#include <lo6rs/lo6rs.hpp>
 #include <limits>
-using namespace lorrs;using namespace lorrs::serialization;using namespace lorrs::localization;
-struct Model:CObject{std::int64_t wide=1;unsigned int unsigned_value=2;float fraction=0.5f;bool enabled=true;std::vector<std::optional<int>> values{1,std::nullopt};int take(int n){wide-=n;return n;}LORRS_DECLARE_CLASS(Model,CObject);};
-LORRS_BEGIN_CLASS(Model,"Presentation Model")
- LORRS_PROPERTY(wide,"Wide",integer_type<std::int64_t>());LORRS_PROPERTY(unsigned_value,"Unsigned",integer_type<unsigned int>());LORRS_PROPERTY(fraction,"Fraction",float_type<float>());LORRS_PROPERTY(enabled,"Enabled",boolean_type());LORRS_PROPERTY(values,"Values",sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0,10))));
- LORRS_METHOD(take,"Take",integer_type<int>(),integer_type<int>(0,10));
-LORRS_END_CLASS()
+using namespace lo6rs;using namespace lo6rs::serialization;using namespace lo6rs::localization;
+struct Model:CObject{std::int64_t wide=1;unsigned int unsigned_value=2;float fraction=0.5f;bool enabled=true;std::vector<std::optional<int>> values{1,std::nullopt};int take(int n){wide-=n;return n;}LO6RS_DECLARE_CLASS(Model,CObject);};
+LO6RS_BEGIN_CLASS(Model,"Presentation Model")
+ LO6RS_PROPERTY(wide,"Wide",integer_type<std::int64_t>());LO6RS_PROPERTY(unsigned_value,"Unsigned",integer_type<unsigned int>());LO6RS_PROPERTY(fraction,"Fraction",float_type<float>());LO6RS_PROPERTY(enabled,"Enabled",boolean_type());LO6RS_PROPERTY(values,"Values",sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0,10))));
+ LO6RS_METHOD(take,"Take",integer_type<int>(),integer_type<int>(0,10));
+LO6RS_END_CLASS()
 FORMAT_CASE(language_pack_duplicate_file_does_not_replace_active_entries){LanguagePack pack;LocalizedString old("old");pack.add(old,"retained");LocalizedString key("new","context");std::stringstream in;Codec<std::vector<TranslationEntry>,F>::write(in,{{key,"a"},{key,"b"}},{});REJECTS(pack.read(in,format<F>()));CHECK(pack.size()==1&&pack.translate(old)=="retained"&&pack.translate(key)=="new");}
 FORMAT_CASE(language_pack_read_replaces_instead_of_merging){LanguagePack pack,new_pack;LocalizedString old("old"),key("new");pack.add(old,"previous");new_pack.add(key,"translated");std::stringstream in;new_pack.write(in,format<F>());pack.read(in,format<F>());CHECK(pack.size()==1&&pack.translate(old)=="old"&&pack.translate(key)=="translated");}
 FORMAT_CASE(localized_keys_distinguish_absent_and_empty_context){LocalizedString a("open"),b("open","");std::stringstream s;Codec<LocalizedString,F>::write(s,a,{});if constexpr(std::same_as<F,Text>)s<<' ';Codec<LocalizedString,F>::write(s,b,{});auto x=Codec<LocalizedString,F>::read(s,{});auto y=Codec<LocalizedString,F>::read(s,{});CHECK(x==a&&y==b&&x!=y);}
