@@ -8,8 +8,8 @@ void ImGuiBackend::present(Session& s){
     if(ImGui::Begin("LORRS Object Graph",&open_)){
         ImGui::TextUnformatted(s.inspect().class_info().name().human.c_str());std::string next_active;
         for(auto& f:s.fields()){
-            ImGui::PushID(f.name.programmatic.c_str());ImGui::TextUnformatted(f.name.human.c_str());ImGui::SameLine();if(!s.read_only()&&s.try_specialized_editor(f.name.programmatic,*this)){ImGui::PopID();continue;}auto& buffer=fields_[f.name.programmatic];
-            bool available=true;try{if(active_!=f.name.programmatic){auto text=s.text(f.name.programmatic);if(text.size()>=buffer.size())available=false;else{buffer.fill(0);std::copy(text.begin(),text.end(),buffer.begin());}}}catch(const std::exception&){available=false;}
+            ImGui::PushID(f.name.programmatic.c_str());ImGui::TextUnformatted(f.name.human.c_str());ImGui::SameLine();if(!s.read_only()&&s.try_specialized_editor(f.name.programmatic,*this)){ImGui::PopID();continue;}auto& buffer=fields_[std::string(f.name.programmatic)];
+            bool available=true;try{if(std::string_view(active_)!=f.name.programmatic){auto text=s.text(f.name.programmatic);if(text.size()>=buffer.size())available=false;else{buffer.fill(0);std::copy(text.begin(),text.end(),buffer.begin());}}}catch(const std::exception&){available=false;}
             if(available){if(ImGui::InputText("##value",buffer.data(),buffer.size(),ImGuiInputTextFlags_EnterReturnsTrue|(s.read_only()?ImGuiInputTextFlags_ReadOnly:0))){try{s.edit_text(f.name.programmatic,buffer.data());status_.clear();}catch(const std::exception& e){status_=e.what();}}if(ImGui::IsItemActive())next_active=f.name.programmatic;}else ImGui::TextUnformatted("<unavailable>");ImGui::PopID();
         }
         active_=std::move(next_active);ImGui::Separator();

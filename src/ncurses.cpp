@@ -14,7 +14,7 @@ int getmaxx(const WINDOW*);int getmaxy(const WINDOW*);int echo();int noecho();
 namespace lorrs::editor {
 std::optional<std::string> NcursesBackend::prompt(const CProperty& p,std::string_view current){
     auto* window=static_cast<WINDOW*>(active_window_);if(!window)return std::nullopt;
-    werase(window);std::string heading=p.name().human+" ["+std::string(current)+"]:";for(char& ch:heading)if(static_cast<unsigned char>(ch)<32||ch==127)ch=' ';
+    werase(window);std::string heading=std::string(p.name().human)+" ["+std::string(current)+"]:";for(char& ch:heading)if(static_cast<unsigned char>(ch)<32||ch==127)ch=' ';
     wmove(window,0,0);waddnstr(window,heading.c_str(),getmaxx(window)-1);wmove(window,1,0);wrefresh(window);
     std::array<char,4096> buffer{};echo();int result=wgetnstr(window,buffer.data(),static_cast<int>(buffer.size()-1));noecho();
     if(result==-1)return std::nullopt;return std::string(buffer.data());

@@ -25,9 +25,9 @@ inline void write_object(std::ostream& s,const CObject& o,const Format& f,const 
         if(c.require_original_graph_for_opaque)throw Error("opaque graph fields require the original ObjectGraph identity order");
         if(!f.write_generic||generic->format!=f.id)throw Error("opaque properties require their original named-field format");
         memory::UnorderedSet<std::string_view> keys;
-        for(auto& p:generic->properties){if(p.key.empty())throw Error("empty generic property name");if(!keys.insert(p.key).second)throw Error("duplicate generic property: "+p.key);for(auto& field:fields)if(field.name==p.key)throw Error("generic property collides with declared schema");for(auto declared:o.class_info().properties())if(declared->name().programmatic==p.key||declared->name().human==p.key)throw Error("generic property collides with declared property");}
+        for(auto& p:generic->properties){if(p.key.empty())throw Error("empty generic property name");if(!keys.insert(p.key).second)throw Error("duplicate generic property: "+std::string(p.key));for(auto& field:fields)if(field.name==p.key)throw Error("generic property collides with declared schema");for(auto declared:o.class_info().properties())if(declared->name().programmatic==std::string_view(p.key)||declared->name().human==std::string_view(p.key))throw Error("generic property collides with declared property");}
     }
-    if(generic&&generic->unknown_class_name){std::vector<std::string> expected;for(auto& field:fields)expected.emplace_back(field.name);if(generic->schema!=expected)throw Error("unknown object cannot change its original schema");}
+    if(generic&&generic->unknown_class_name){memory::Vector<memory::String> expected;for(auto& field:fields)expected.emplace_back(field.name);if(generic->schema!=expected)throw Error("unknown object cannot change its original schema");}
     // Validate the exact number of emitted fields before touching the stream.
     // Unknown placeholders intentionally omit declared fields absent from the
     // original document; ordinary objects always emit their selected schema.
@@ -35,10 +35,10 @@ inline void write_object(std::ostream& s,const CObject& o,const Format& f,const 
     auto count_field=[&](std::string_view name){if(field_count>=c.max_collection)throw Error("object field limit exceeded");++field_count;if(f.next_field&&name.size()>c.max_string)throw Error("field name limit exceeded");};
     for(auto& field:fields)if(!generic||!generic->unknown_class_name||std::find(generic->order.begin(),generic->order.end(),field.name)!=generic->order.end())count_field(field.name);
     if(generic)for(auto& p:generic->properties)count_field(p.key);
-    std::vector<std::string> schema;for(auto& field:fields)schema.emplace_back(field.name);
+    memory::Vector<memory::String> schema;for(auto& field:fields)schema.emplace_back(field.name);
     const auto* layout=generic&&generic->format==f.id&&generic->schema==schema&&generic->layout&&f.field_layout?&*generic->layout:nullptr;
     auto start_field=[&](std::string_view name,std::string_view spelling,bool opaque){
-        if(layout){auto it=layout->fields.find(std::string(name));auto prefix=it==layout->fields.end()?std::string_view("\n  "):std::string_view(it->second.prefix);
+        if(layout){auto it=layout->fields.find(memory::String(name));auto prefix=it==layout->fields.end()?std::string_view("\n  "):std::string_view(it->second.prefix);
             if(!opaque&&it!=layout->fields.end())spelling=it->second.header;
             f.field_layout->field(s,name,prefix,spelling,c);
         }else if(opaque&&f.write_preserved_header&&!spelling.empty())f.write_preserved_header(s,name,spelling,c);else f.field_write(s,name);
@@ -57,16 +57,16 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     detail::check_format(f);if(!c.max_depth)throw Error("object depth limit exceeded");auto fields=detail::fields(o.class_info(),c);
     memory::Vector<std::function<void()>> staged;staged.reserve(fields.size());
     auto stage=[&](const detail::BoundField& field){if(field.adapter)staged.push_back(field.adapter->custom_stage(s,o,f,c));else {auto p=field.property;auto v=p->type().read_value(s,p->address(o),f,c);staged.push_back([p,&o,v=std::move(v)]{p->assign(o,v);});}};
-    auto unknown_class=o.generic_data()?o.generic_data()->unknown_class_name:std::optional<std::string>{};
+    auto unknown_class=o.generic_data()?o.generic_data()->unknown_class_name:std::optional<memory::String>{};
     auto unknown_base=o.generic_data()?o.generic_data()->unknown_base:nullptr;
     if(!f.next_field&&fields.size()>c.max_collection)throw Error("object field limit exceeded");
     auto field_policy=unknown_class?UnknownFieldPolicy::preserve:c.unknown_fields;
     if(unknown_class&&!f.next_field)throw Error("unknown object requires a named-field format");
     std::unique_ptr<GenericData> generic;
-    std::vector<GenericProperty> unknown;
+    memory::Vector<GenericProperty> unknown;
     f.begin_read(s);
     if(f.next_field){
-        memory::Vector<bool> seen(fields.size());std::vector<std::string> order;memory::UnorderedMap<std::string,bool> keys;
+        memory::Vector<bool> seen(fields.size());memory::Vector<memory::String> order;memory::UnorderedMap<std::string,bool> keys;
         auto next_header=[&]()->std::optional<FieldHeader>{if(f.next_field_header)return f.next_field_header(s,c);auto key=f.next_field(s,c);if(!key)return std::nullopt;return FieldHeader{std::move(*key),{}};};
         std::optional<ObjectLayout> layout;
         if(f.field_layout&&f.next_field_header&&(field_policy==UnknownFieldPolicy::preserve||field_policy==UnknownFieldPolicy::delegate))layout.emplace();
@@ -74,11 +74,11 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
         for(;;){
             std::string prefix;if(layout){prefix=f.field_layout->read_space(s,layout_budget);layout_budget-=prefix.size();}
             auto header=next_header();if(!header){if(layout)layout->closing=std::move(prefix);break;}
-            if(layout){if(header->spelling.size()>layout_budget)throw Error("field layout byte limit exceeded");layout_budget-=header->spelling.size();layout->fields.emplace(header->key,FieldLayout{std::move(prefix),header->spelling});}
+            if(layout){if(header->spelling.size()>layout_budget)throw Error("field layout byte limit exceeded");layout_budget-=header->spelling.size();layout->fields.emplace(memory::String(header->key),FieldLayout{std::move(prefix),header->spelling});}
             auto* key=&header->key;
             if(order.size()>=c.max_collection)throw Error("object field limit exceeded");
             if(!keys.emplace(*key,true).second)throw Error("duplicate serialized field: "+*key);
-            order.push_back(*key);
+            order.emplace_back(*key);
             auto i=std::find_if(fields.begin(),fields.end(),[&](auto& field){return field.name==*key;});
             if(i!=fields.end()){seen[static_cast<std::size_t>(i-fields.begin())]=true;stage(*i);}
             else {if(field_policy==UnknownFieldPolicy::reject)throw Error("unknown serialized field: "+*key);auto value=f.read_generic(s,c);if(field_policy!=UnknownFieldPolicy::ignore)unknown.push_back({*key,std::move(value),std::move(header->spelling)});}
@@ -94,7 +94,7 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     auto previous=o.generic_data()?std::make_unique<GenericData>(*o.generic_data()):nullptr;
     try {
         for(auto& apply:staged)apply();
-        for(auto& p:unknown){auto policy=field_policy;if(policy==UnknownFieldPolicy::delegate){if(o.handle_unknown_property(p.key,p.value))continue;policy=c.unknown_fallback;}if(policy==UnknownFieldPolicy::preserve){for(auto declared:o.class_info().properties())if(declared->name().programmatic==p.key||declared->name().human==p.key)throw Error("generic property collides with declared property");generic->properties.push_back(std::move(p));}else if(policy!=UnknownFieldPolicy::ignore)throw Error("unhandled unknown property: "+p.key);}
+        for(auto& p:unknown){auto policy=field_policy;if(policy==UnknownFieldPolicy::delegate){if(o.handle_unknown_property(p.key,p.value))continue;policy=c.unknown_fallback;}if(policy==UnknownFieldPolicy::preserve){for(auto declared:o.class_info().properties())if(declared->name().programmatic==std::string_view(p.key)||declared->name().human==std::string_view(p.key))throw Error("generic property collides with declared property");generic->properties.push_back(std::move(p));}else if(policy!=UnknownFieldPolicy::ignore)throw Error("unhandled unknown property: "+std::string(p.key));}
         for(auto p:o.class_info().properties())p->type().validate(p->address(o));
         if(generic&&generic->properties.empty()&&!generic->unknown_class_name)generic.reset();
         o.replace_generic_data(std::move(generic));

@@ -103,7 +103,7 @@ template<class... D> bool permits_tag(std::type_index t,Dependencies<D...>)noexc
 // catalog; the catalog shares their program-lifetime identity and never purges.
 struct ClassListTag {using dependencies=Dependencies<>;static constexpr auto same_list=SameList::cyclic;};
 class ClassResourceList final:public CResourceList {
-    using Hash=memory::UnorderedMap<std::string,std::int32_t,StringHash,std::equal_to<>>;
+    using Hash=memory::UnorderedMap<memory::String,std::int32_t,StringHash,std::equal_to<>>;
     mutable Hash programmatic_,human_;mutable std::vector<std::int32_t> ordered_;memory::Vector<std::uint32_t> counts_;
     TypedType<const CClassInfo*> element_=value_type<const CClassInfo*>();
     void refresh()const{if(ordered_.size()==size())return;if(size()>static_cast<std::size_t>(INT32_MAX))throw std::overflow_error("class registry too large");Hash p,h;std::vector<std::int32_t> order;order.reserve(size());for(std::size_t i=0;i<size();++i){auto id=static_cast<std::int32_t>(i);auto& n=item_name(id);p.emplace(n.programmatic,id);h.emplace(n.human,id);order.push_back(id);}programmatic_.swap(p);human_.swap(h);ordered_.swap(order);}

@@ -77,7 +77,7 @@ class Session {
     static std::any snapshot(const Change& c){
         auto& o=c.object.get();if(c.property)return c.property->type().copy_value(c.property->address(o));
         if(c.generic_structure)return generic_snapshot(o);
-        for(auto& field:o.generic_properties())if(field.key==c.generic_key)return field.value;
+        for(auto& field:o.generic_properties())if(field.key==std::string_view(c.generic_key))return field.value;
         throw std::out_of_range("unknown generic property");
     }
     static void apply(const Change& c,const std::any& value,const std::any& current){
@@ -179,31 +179,31 @@ public:
     void edit_generic_text(std::string_view key,std::string_view value){
         auto& object=selected();auto data=object.generic_data();if(!data)throw std::out_of_range("unknown generic property");
         auto& f=generic_format(data->format);
-        auto item=std::find_if(data->properties.begin(),data->properties.end(),[&](auto& p){return p.key==key;});if(item==data->properties.end())throw std::out_of_range("unknown generic property");
+        auto item=std::find_if(data->properties.begin(),data->properties.end(),[&](auto& p){return p.key==std::string_view(key);});if(item==data->properties.end())throw std::out_of_range("unknown generic property");
         auto next=parse_generic(value,f,context());
         Change change{selected_,nullptr,item->value,std::move(next),std::string(key)};record(std::move(change),[&](const Change& edit){object.edit_generic_property(key,std::any_cast<serialization::GenericValue>(edit.after));});
     }
     // Explicit structural edits do not infer or modify opaque object references.
     void add_generic_text(std::string key,std::string_view value){
         auto& object=selected();auto c=context();if(key.empty()||key.size()>c.max_string)throw std::invalid_argument("invalid generic property name");
-        for(auto p:object.class_info().properties())if(p->name().programmatic==key||p->name().human==key)throw std::invalid_argument("generic property collides with declared property");
+        for(auto p:object.class_info().properties())if(p->name().programmatic==std::string_view(key)||p->name().human==std::string_view(key))throw std::invalid_argument("generic property collides with declared property");
         auto before=generic_snapshot(object),after=before;
         if(!after){after.emplace();after->format=readable_format().id;for(auto& field:serialization::detail::fields(object.class_info(),c))after->schema.emplace_back(field.name);after->order=after->schema;}
-        if(std::find(after->schema.begin(),after->schema.end(),key)!=after->schema.end()||std::find(after->order.begin(),after->order.end(),key)!=after->order.end()||std::any_of(after->properties.begin(),after->properties.end(),[&](auto& p){return p.key==key;}))throw std::invalid_argument("duplicate generic property name");
-        auto next=parse_generic(value,generic_format(after->format),c);after->order.push_back(key);after->properties.push_back({std::move(key),std::move(next)});commit_generic_structure(std::move(before),std::move(after));
+        if(std::find(after->schema.begin(),after->schema.end(),std::string_view(key))!=after->schema.end()||std::find(after->order.begin(),after->order.end(),std::string_view(key))!=after->order.end()||std::any_of(after->properties.begin(),after->properties.end(),[&](auto& p){return p.key==std::string_view(key);}))throw std::invalid_argument("duplicate generic property name");
+        auto next=parse_generic(value,generic_format(after->format),c);after->order.emplace_back(key);after->properties.push_back({std::move(key),std::move(next)});commit_generic_structure(std::move(before),std::move(after));
     }
     void erase_generic(std::string_view key){
         auto before=generic_snapshot(selected()),after=before;if(!after)throw std::out_of_range("unknown generic property");
-        auto item=std::find_if(after->properties.begin(),after->properties.end(),[&](auto& p){return p.key==key;});if(item==after->properties.end())throw std::out_of_range("unknown generic property");
-        after->properties.erase(item);std::erase(after->order,key);if(after->layout)after->layout->fields.erase(std::string(key));if(after->properties.empty()&&!after->unknown_class_name)after.reset();commit_generic_structure(std::move(before),std::move(after));
+        auto item=std::find_if(after->properties.begin(),after->properties.end(),[&](auto& p){return p.key==std::string_view(key);});if(item==after->properties.end())throw std::out_of_range("unknown generic property");
+        after->properties.erase(item);std::erase(after->order,key);if(after->layout)after->layout->fields.erase(memory::String(key));if(after->properties.empty()&&!after->unknown_class_name)after.reset();commit_generic_structure(std::move(before),std::move(after));
     }
     std::string text(std::string_view n) const {auto& p=property(n);std::ostringstream s;p.type().write(s,p.address(inspect()),readable_format(),context());return s.str();}
     void edit(std::string_view n,std::any next){commit(property(n),std::move(next));}
     void edit_text(std::string_view n,std::string_view value) {auto& p=property(n);std::istringstream s{std::string(value)};auto next=p.type().read_value(s,p.address(selected()),readable_format(),context());s>>std::ws;if(s.peek()!=EOF)throw serialization::Error("trailing edit input");commit(p,std::move(next));}
-    void edit_path(std::string_view n,std::span<const std::size_t> path,const std::any& next){modify_path(n,path,[&](const CType&,const std::any&){return next;});}
+    void edit_path(std::string_view n,std::span<const std::size_t> path,const std::any& next){modify_path(n,path,[&](const CType& type,const std::any&){return type.copy_boxed(next);});}
     void edit_path(std::string_view n,std::initializer_list<std::size_t> path,const std::any& next){edit_path(n,std::span<const std::size_t>(path.begin(),path.size()),next);}
     void edit_element(std::string_view n,std::size_t index,const std::any& next){edit_path(n,{index},next);}
-    void insert_path(std::string_view n,std::span<const std::size_t> path,std::size_t index,const std::any& next){modify_path(n,path,[&](const CType& type,const std::any& value){auto items=type.elements(value);if(index>items.size())throw std::out_of_range("collection index");items.insert(items.begin()+index,next);return type.compose(items);});}
+    void insert_path(std::string_view n,std::span<const std::size_t> path,std::size_t index,const std::any& next){modify_path(n,path,[&](const CType& type,const std::any& value){auto items=type.elements(value);if(index>items.size())throw std::out_of_range("collection index");items.insert(items.begin()+index,type.element_type()->copy_boxed(next));return type.compose(items);});}
     void insert_path(std::string_view n,std::initializer_list<std::size_t> path,std::size_t index,const std::any& next){insert_path(n,std::span<const std::size_t>(path.begin(),path.size()),index,next);}
     void erase_path(std::string_view n,std::span<const std::size_t> path,std::size_t index){modify_path(n,path,[&](const CType& type,const std::any& value){auto items=type.elements(value);if(index>=items.size())throw std::out_of_range("collection index");items.erase(items.begin()+index);return type.compose(items);});}
     void erase_path(std::string_view n,std::initializer_list<std::size_t> path,std::size_t index){erase_path(n,std::span<const std::size_t>(path.begin(),path.size()),index);}
@@ -241,11 +241,11 @@ class CommandModel {
 public:
     explicit CommandModel(Session& s,Backend* backend=nullptr):session_(s),backend_(backend){}
     std::vector<std::string> rows() const {
-        std::vector<std::string> lines{session_.inspect().class_info().name().human};
-        for(auto& f:session_.fields()) {std::string line=f.name.programmatic+" ("+f.name.human+") = ";try{line+=session_.text(f.name.programmatic);}catch(const std::exception&){line+="<unavailable>";}lines.push_back(std::move(line));}
-        for(auto& field:session_.generic_fields())lines.push_back("Unknown "+field.key+" = "+field.value.render());
+        std::vector<std::string> lines{std::string(session_.inspect().class_info().name().human)};
+        for(auto& f:session_.fields()) {std::string line=std::string(f.name.programmatic)+" ("+std::string(f.name.human)+") = ";try{line+=session_.text(f.name.programmatic);}catch(const std::exception&){line+="<unavailable>";}lines.push_back(std::move(line));}
+        for(auto& field:session_.generic_fields())lines.push_back("Unknown "+std::string(field.key)+" = "+field.value.render());
         std::string objects="Objects:";for(auto& id:session_.object_names())objects+=" "+id;lines.push_back(std::move(objects));
-        for(auto list:list_registry()){std::string row="List "+list->name().human+":";for(auto id:list->ids())row+=" "+list->item_name(id).human;lines.push_back(std::move(row));}
+        for(auto list:list_registry()){std::string row="List "+std::string(list->name().human)+":";for(auto id:list->ids())row+=" "+list->item_name(id).human;lines.push_back(std::move(row));}
         std::string methods="Methods:";for(auto m:session_.inspect().class_info().methods())methods+=" "+m->name().programmatic;lines.push_back(std::move(methods));
         return lines;
     }

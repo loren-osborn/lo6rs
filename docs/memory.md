@@ -254,11 +254,12 @@ The following coverage describes the current implementation, not aspirations.
 | Path | Current handling |
 |---|---|
 | Class/type descriptors, class registry, lifetime tokens, native reflected scalar factory objects | Provider-backed class allocation, allocator-aware collections and shared allocation |
-| Catalog/list entries and name hash tables, purge scratch structures, retained setter guards | Provider-aware storage; native payload loader retains its ownership contract |
+| Catalog/list entries and name hash tables, purge scratch structures, retained setter guards | Provider-aware storage including the owned `Name` strings and lookup keys; native payload loader retains its ownership contract |
 | Graph identity maps, nodes, worklists, context maps, serializer staging and layout maps | Provider-aware collections; graph and editor-created shared control blocks use `share` |
 | Editor registry, navigation and history, metadata snapshot nodes/maps, scripting session storage | Provider-aware principal ownership and working containers |
 | Localization key sets and translation maps | Provider-aware containers, source text, optional context and stored translations; public translated `std::string` results, `TranslationEntry` translation strings and some provenance/file temporaries remain native C++. |
-| Allocator-aware reflected strings and PMR containers | `memory::String` or explicitly resource-bound `std::pmr::string`; built-in codecs read directly into managed character buffers; see [PMR interoperability](#pmr-interoperability-and-strings). |
+| Allocator-aware reflected strings and PMR containers | `memory::String`, explicitly bound `std::pmr::string` and `std::pmr::vector<T>` (including nested PMR-aware elements); built-in string codecs fill managed character buffers directly. |
+| Preserved opaque fields and layout | Provider-backed token spellings, keys, original class names, schema/order strings, preserved headers, whitespace and child/property containers. Native format callbacks and rendered string results can still use ordinary strings. |
 | Duktape adapter and Duktape heap | Provider-aware C++ state and explicit Duktape allocation/reallocation/free callbacks for each heap. Callbacks use an aligned size prefix, copy on reallocation, and translate allocation failure to a null result without throwing across the C ABI. |
 | Ordinary `std::string`, `std::any`, `std::function`, standard streams, standard exceptions and filesystem internals | Their own standard C++ allocation behavior. Some do not accept an allocator at all. |
 | Remaining ordinary STL containers in public results, native fields, callbacks and parts of library storage | Standard allocator unless explicitly using `memory::Allocator`; no transparent injection of allocator template arguments |
@@ -383,11 +384,27 @@ may use the process-wide default resource, including copies of a PMR string
 inside `std::any` made outside the explicit reflected snapshot path. The
 allocator in a destination PMR string is not propagated by assignment.
 Use `memory::String` when all copies should unconditionally use the linked
-provider and no runtime resource choice is necessary. General reflected PMR
-vectors and other stateful-allocator containers are not yet covered by the
-existing always-equal sequence descriptor; they work as ordinary C++ PMR
-containers and can use application-defined descriptors/codecs. Do not swap
-containers with unequal non-propagating allocators.
+provider and no runtime resource choice is necessary. The standard PMR vector
+specialization is supported by `sequence_type<T, std::pmr::polymorphic_allocator<T>>`
+and the normal `Codec` dispatch. A decoded vector or reflected snapshot is
+created with the provider; descriptor reads stage into the destination's
+allocator before swapping, and editor composition uses the provider for its
+working vector. Nested allocator-aware elements inherit their container's
+resource by the standard PMR construction protocol. For example:
+
+```cpp
+using Texts = std::pmr::vector<std::pmr::string>;
+Texts texts{lorrs::memory::resource()};
+texts.emplace_back(300, 'x');
+auto descriptor = lorrs::sequence_type<
+    std::pmr::string, std::pmr::polymorphic_allocator<std::pmr::string>>(
+        lorrs::value_type<std::pmr::string>());
+```
+
+Application-created `std::any` copies and arbitrary aggregate types can still
+invoke the standard PMR copy/default-resource rules. General non-PMR stateful
+allocators are not automatically given a resource-selection policy. Do not
+swap containers with unequal non-propagating allocators.
 
 `LocalizedString` now owns its source and optional context as `memory::String`
 values; `source()` and `context()` return const references to those types.
@@ -397,8 +414,20 @@ provider as well. `translate()` still returns an ordinary `std::string`, and
 the serialized key/translation representation is unchanged. See
 [localization.md](localization.md) for the accessor migration note.
 
-Plain `std::string` in existing reflection names, generic fields, public
-results and remaining internal temporaries has not all been migrated.
+Reflection `Name::programmatic` and `Name::human` now own `memory::String`
+values, constructed from string views; resource/class catalog lookup keys
+use the same allocator. Preserved `GenericValue::spelling`, `GenericProperty`
+keys and header spellings, `GenericData` schema/order/class-name/format text,
+and `ObjectLayout` text and keys also use provider-backed storage. Their
+collections use provider-aware containers. This preserves serialization
+representations while changing source-level member types: use
+`std::string_view(name.human)` for borrowed text, `std::string(name.human)`
+for an ordinary owning copy, and `auto` or the documented `memory::Vector`
+for generic field collections. `GenericProperty` and `FieldLayout` accept
+string views and copy their text. Native format callbacks and public
+ordinary-string results are unchanged. Some other storage, including graph
+identities/bodies, metadata snapshot display strings, editor identifiers,
+provenance and internal temporaries, still uses ordinary strings.
 Neither the adapter nor an allocator-aware container changes allocation
 inside `std::any`, `std::function`, or other non-allocator-aware types. A
 stateless managed string also avoids unnecessary PMR virtual dispatch and
@@ -415,7 +444,7 @@ ownership, zero/overflow requests, over-aligned objects and throwing
 constructors, weak/shared ownership, control-block failure, native catalog
 lifetime, injected failures during insertion and editing, and reflected
 allocator-aware sequences across all configured illustrative formats. The
-same-caller fixture builds one object file (including a pre-main PMR string) and links two providers. The PMR suite (`tests/memory/pmr.cpp`) checks provider ownership of long strings, nested propagation, alignment/zero requests, failure and truncation, unchanged global defaults, pools, all three format encodings, custom format compatibility, reflection, editing, localization and scripting. Negative
+same-caller fixture builds one object file (including a pre-main PMR string) and links two providers. The PMR suite (`tests/memory/pmr.cpp`) checks provider ownership of long strings, nested propagation, alignment/zero requests, failure and truncation, unchanged global defaults, pools, all three format encodings, custom format compatibility, reflection, editing, localization and scripting; provider-backed reflected names and opaque metadata; PMR sequence round-trips, nested string editing, and preservation of the destination resource. Negative
 build tests reject missing or duplicate provider definitions. The independent
 source-consumer test selects both default and custom providers in different
 executables, including adapter heap attribution when Duktape is enabled.

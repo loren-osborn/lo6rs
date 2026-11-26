@@ -16,7 +16,7 @@ public:
 private:
     struct Entry {Name name;std::uint32_t count{};std::unique_ptr<T> object;Loader load;bool loading{},purging{};std::int32_t previous=-1,next=-1;bool queued{};};
     memory::Vector<memory::UniquePtr<Entry>> entries_;
-    using Hash=memory::UnorderedMap<std::string,std::int32_t,StringHash,std::equal_to<>>;
+    using Hash=memory::UnorderedMap<memory::String,std::int32_t,StringHash,std::equal_to<>>;
     Hash programmatic_,human_;std::vector<std::int32_t> order_;
     TypedType<std::unique_ptr<T>> element_=value_type<std::unique_ptr<T>>();Order comparator_{};Edges edges_;bool sealed_{},purging_{};
     static constexpr bool track_candidates=!Permanent&&same_list_policy<Tag> ==SameList::prohibited;

@@ -19,9 +19,9 @@
 
 namespace lorrs {
 struct Name {
-    std::string programmatic, human;
+    memory::String programmatic, human;
     bool operator==(const Name&) const=default;
-    Name(std::string p, std::string h) : programmatic(std::move(p)), human(std::move(h)) {
+    Name(std::string_view p, std::string_view h) : programmatic(p), human(h) {
         if (programmatic.empty() || human.empty()) throw std::invalid_argument("empty reflection name");
     }
 };
@@ -75,6 +75,9 @@ public:
     virtual bool equals(const CType&) const noexcept = 0;
     virtual void validate(const void*) const = 0;
     virtual std::any copy_value(const void*) const = 0;
+    // Type-directed copying of a boxed value lets stateful standard PMR
+    // types retain provider-backed snapshots, rather than std::any's default copy.
+    virtual std::any copy_boxed(const std::any& value) const {return value;}
     virtual void assign_value(void*,const std::any&) const = 0;
     virtual void restore_value(void*,const std::any&) const = 0;
     virtual void write(std::ostream&,const void*,const serialization::Format&,const serialization::Context&) const = 0;
@@ -101,22 +104,26 @@ public:
     bool equals(const CType& rhs) const noexcept override { return typeid(*this)==typeid(rhs); }
     void validate(const void*) const override {}
     std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c) const override {
-        if constexpr(std::same_as<T,std::pmr::string>) { T next(memory::resource());read(s,&next,f,c);return std::any(std::move(next)); }
+        if constexpr(memory::is_pmr_value<T>) { T next(memory::resource());read(s,&next,f,c);return std::any(std::move(next)); }
         else if constexpr(std::default_initializable<T> && std::is_copy_constructible_v<T>) { T next{};read(s,&next,f,c);return std::any(std::move(next)); }
         else throw std::logic_error("type has no default value");
     }
     void write_value(std::ostream& s,const std::any& a,const serialization::Format& f,const serialization::Context& c) const override { if constexpr(std::is_copy_constructible_v<T>) write(s,&std::any_cast<const T&>(a),f,c);else throw std::logic_error("type has no copyable value"); }
     std::any read_value(std::istream& s,const void* current,const serialization::Format& f,const serialization::Context& c) const override {
-        if constexpr(std::same_as<T,std::pmr::string>) { T next(*static_cast<const T*>(current),memory::resource());read(s,&next,f,c);return std::any(std::move(next)); }
+        if constexpr(memory::is_pmr_value<T>) { T next(*static_cast<const T*>(current),memory::resource());read(s,&next,f,c);return std::any(std::move(next)); }
         else if constexpr(std::is_copy_constructible_v<T>) { T next=*static_cast<const T*>(current); read(s,&next,f,c); return std::any(std::move(next)); }
         else throw std::logic_error("value is not copyable");
     }
     std::any copy_reference(const std::any& a,bool constant) const override {
-        if constexpr(std::same_as<T,std::pmr::string>) { if(constant) return copy_value(&std::any_cast<std::reference_wrapper<const T>>(a).get()); return copy_value(&std::any_cast<std::reference_wrapper<T>>(a).get()); }
+        if constexpr(memory::is_pmr_value<T>) { if(constant) return copy_value(&std::any_cast<std::reference_wrapper<const T>>(a).get()); return copy_value(&std::any_cast<std::reference_wrapper<T>>(a).get()); }
         else if constexpr(std::is_copy_constructible_v<T>) { if(constant) return std::any(std::any_cast<std::reference_wrapper<const T>>(a).get()); return std::any(std::any_cast<std::reference_wrapper<T>>(a).get()); }
         else throw std::logic_error("reference is not copyable");
     }
-    std::any copy_value(const void* p) const override { if constexpr(std::same_as<T,std::pmr::string>) return std::any(T(*static_cast<const T*>(p),memory::resource())); else if constexpr(std::is_copy_constructible_v<T>) return std::any(*static_cast<const T*>(p)); else throw std::logic_error("value is not copyable"); }
+    std::any copy_value(const void* p) const override { if constexpr(memory::is_pmr_value<T>) return std::any(T(*static_cast<const T*>(p),memory::resource())); else if constexpr(std::is_copy_constructible_v<T>) return std::any(*static_cast<const T*>(p)); else throw std::logic_error("value is not copyable"); }
+    std::any copy_boxed(const std::any& value) const override {
+        if constexpr(memory::is_pmr_value<T>)return copy_value(&std::any_cast<const T&>(value));
+        else return value;
+    }
     void restore_value(void* p,const std::any& a) const override { if constexpr(detail::IsVector<T>::value){auto& target=*static_cast<T*>(p);T next(std::any_cast<const T&>(a),target.get_allocator());target.swap(next);}else if constexpr(detail::SafeCopyAssignment<T>::value) *static_cast<T*>(p)=std::any_cast<const T&>(a); else throw std::logic_error("value is not copy assignable"); }
     void assign_value(void* p,const std::any& a) const override {auto& v=std::any_cast<const T&>(a);validate(&v);restore_value(p,a);}
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
@@ -188,7 +195,7 @@ public:
     CObject& operator=(const CObject& other) { if(this!=&other)generic_=other.generic_?std::make_unique<serialization::GenericData>(*other.generic_):nullptr;return *this; }
     CObject& operator=(CObject&& other) noexcept { if(this!=&other)generic_=std::move(other.generic_);return *this; }
     const serialization::GenericData* generic_data()const noexcept{return generic_.get();}
-    const std::vector<serialization::GenericProperty>& generic_properties()const noexcept{static const std::vector<serialization::GenericProperty> empty;return generic_?generic_->properties:empty;}
+    const memory::Vector<serialization::GenericProperty>& generic_properties()const noexcept{static const memory::Vector<serialization::GenericProperty> empty;return generic_?generic_->properties:empty;}
     void replace_generic_data(std::unique_ptr<serialization::GenericData> data)noexcept{generic_=std::move(data);}
     void edit_generic_property(std::string_view key,serialization::GenericValue value){if(generic_)for(auto& p:generic_->properties)if(p.key==key){p.value=std::move(value);return;}throw std::out_of_range("unknown generic property");}
     virtual bool handle_unknown_property(std::string_view,const serialization::GenericValue&){return false;}
@@ -355,7 +362,7 @@ public:
     }
 };
 template<class T,std::size_t N> TypedType<std::array<T,N>> array_type(TypedType<T> e) { return make_type<CArrayType<T,N>>(std::move(e)); }
-template<class T,class A=std::allocator<T>> requires (!std::same_as<T,bool>) && std::default_initializable<A> && std::allocator_traits<A>::is_always_equal::value class CSequenceType final : public NativeType<std::vector<T,A>> {
+template<class T,class A=std::allocator<T>> requires (!std::same_as<T,bool>) && std::default_initializable<A> && (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A,T>) class CSequenceType final : public NativeType<std::vector<T,A>> {
     TypedType<T> element_;
 public:
     explicit CSequenceType(TypedType<T> e):element_(std::move(e)) { if(!element_) throw std::invalid_argument("null element type"); }
@@ -364,7 +371,7 @@ public:
     const CType* element_type() const noexcept override { return element_.get(); }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CSequenceType*>(&r); return p&&element_->equals(*p->element_); }
     std::vector<std::any> elements(const std::any& a) const override {using Storage=std::vector<T,A>;auto& v=std::any_cast<const Storage&>(a);std::vector<std::any> result;auto n=element_count(&v);result.reserve(n);for(std::size_t i=0;i<n;++i)result.push_back(element_->copy_value(element_address(&v,i)));return result;}
-    std::any compose(const std::vector<std::any>& values) const override {using Storage=std::vector<T,A>;Storage result;result.reserve(values.size());for(auto& value:values){auto& v=std::any_cast<const T&>(value);element_->validate(&v);result.push_back(v);}return result;}
+    std::any compose(const std::vector<std::any>& values) const override {using Storage=std::vector<T,A>;Storage result=[] {if constexpr(memory::is_pmr_allocator<A,T>)return Storage(memory::resource());else return Storage{};}();result.reserve(values.size());for(auto& value:values){auto& v=std::any_cast<const T&>(value);element_->validate(&v);result.push_back(v);}return result;}
     std::size_t element_count(const void* p) const override { return static_cast<const std::vector<T,A>*>(p)->size(); }
     const void* element_address(const void* p,std::size_t i) const override { return &static_cast<const std::vector<T,A>*>(p)->at(i); }
     void* element_address(void* p,std::size_t i) const override { return &static_cast<std::vector<T,A>*>(p)->at(i); }
@@ -374,10 +381,10 @@ public:
         for(auto& x:v) { element_->write(s,&x,f,child); f.sequence_item_write(s); } f.sequence_end_write(s);
     }
     void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        auto child=c.nested();auto n=f.sequence_begin_read(s);if(n>c.max_collection)throw serialization::Error("collection limit exceeded");std::vector<T,A> next;next.reserve(n);for(std::size_t i=0;i<n;++i){next.emplace_back(std::any_cast<T>(element_->read_default(s,f,child)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);static_cast<std::vector<T,A>*>(p)->swap(next);
+        auto child=c.nested();auto n=f.sequence_begin_read(s);if(n>c.max_collection)throw serialization::Error("collection limit exceeded");auto& target=*static_cast<std::vector<T,A>*>(p);std::vector<T,A> next(target.get_allocator());next.reserve(n);for(std::size_t i=0;i<n;++i){next.emplace_back(std::any_cast<T>(element_->read_default(s,f,child)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);target.swap(next);
     }
 };
-template<class T,class A=std::allocator<T>> requires (!std::same_as<T,bool>) && std::default_initializable<A> && std::allocator_traits<A>::is_always_equal::value TypedType<std::vector<T,A>> sequence_type(TypedType<T> e) { return make_type<CSequenceType<T,A>>(std::move(e)); }
+template<class T,class A=std::allocator<T>> requires (!std::same_as<T,bool>) && std::default_initializable<A> && (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A,T>) TypedType<std::vector<T,A>> sequence_type(TypedType<T> e) { return make_type<CSequenceType<T,A>>(std::move(e)); }
 template<class T> class COptionalType final : public NativeType<std::optional<T>> {
     TypedType<T> element_;
     using Value=std::optional<T>;
@@ -416,7 +423,7 @@ public:
     }
     TypeKind kind() const noexcept override {return TypeKind::enumeration;}
     std::vector<Name> choices() const override {std::vector<Name> n;for(auto& [v,name]:choices_)n.push_back(name);return n;}
-    std::string enum_name(const std::any& a) const override {return name_of(std::any_cast<T>(a)).programmatic;}
+    std::string enum_name(const std::any& a) const override {return std::string(name_of(std::any_cast<T>(a)).programmatic);}
     std::any enum_value(std::string_view n) const override {for(auto& [v,name]:choices_)if(name.programmatic==n)return v;throw std::out_of_range("unknown enumeration name");}
     bool equals(const CType& r) const noexcept override {auto p=dynamic_cast<const CEnumType*>(&r);return p&&p->choices_==choices_;}
     void validate(const void* p) const override {(void)name_of(*static_cast<const T*>(p));}
@@ -424,7 +431,7 @@ public:
         if(f.human_readable){auto& n=name_of(*static_cast<const T*>(p));serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,n.human,c);}else NativeType<T>::write(s,p,f,c);
     }
     void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        if(!f.human_readable){NativeType<T>::read(s,p,f,c);return;}auto n=serialization::read_dispatch<std::string>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c);for(auto& [v,name]:choices_)if(n==name.human){*static_cast<T*>(p)=v;return;}throw serialization::Error("unknown enum choice");
+        if(!f.human_readable){NativeType<T>::read(s,p,f,c);return;}auto n=serialization::read_dispatch<std::string>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c);for(auto& [v,name]:choices_)if(std::string_view(n)==name.human){*static_cast<T*>(p)=v;return;}throw serialization::Error("unknown enum choice");
     }
 };
 template<class T> requires std::is_enum_v<T> TypedType<T> enum_type(std::vector<std::pair<T,Name>> values){return make_type<CEnumType<T>>(std::move(values));}
@@ -591,7 +598,7 @@ public:
         for(auto& p:profiles_) if(p.name.programmatic==name.programmatic) throw std::invalid_argument("duplicate profile");
         for(std::size_t i=0;i<fields.size();++i) {
             auto& f=fields[i]; bool found=false;
-            for(auto& p:properties_) if(p.name().programmatic==f.property) found=true;
+            for(auto& p:properties_) if(p.name().programmatic==std::string_view(f.property)) found=true;
             if((!found && !(f.custom_write&&f.custom_stage&&f.type))||f.human.empty()) throw std::invalid_argument("invalid profile field");
             for(std::size_t j=0;j<i;++j) if(fields[j].human==f.human||(!f.property.empty()&&fields[j].property==f.property)) throw std::invalid_argument("duplicate profile field");
         }
@@ -674,6 +681,6 @@ namespace detail {
 // The built-in placeholder is a native class too, not a lazily appearing
 // exception to the startup-registration contract. Its accessor initializes CObject first.
 [[maybe_unused]] inline const auto* const unknown_object_registration=&CUnknownObject::static_class_info();
-inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base){if(&base==&CObject::static_class_info())return CObject::lorrs_make_unknown();for(auto [accessor,factory]:unknown_factories())if(&accessor()==&base)return factory();throw serialization::Error("no compatible unknown-object factory: "+base.name().programmatic);}
+inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base){if(&base==&CObject::static_class_info())return CObject::lorrs_make_unknown();for(auto [accessor,factory]:unknown_factories())if(&accessor()==&base)return factory();throw serialization::Error("no compatible unknown-object factory: "+std::string(base.name().programmatic));}
 }
 }

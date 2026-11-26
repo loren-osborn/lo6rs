@@ -27,7 +27,7 @@ std::vector<std::int32_t> discover_directory(List& list,const std::filesystem::p
     std::sort(files.begin(),files.end(),[](const auto& a,const auto& b){return a.generic_u8string()<b.generic_u8string();});
     struct Pending {Name name;fs::path file;};
     memory::Vector<Pending> pending;
-    memory::Set<std::string> programmatic,human;
+    memory::Set<memory::String> programmatic,human;
     auto existing=[&](std::string_view name,bool readable){try{(void)list.find_id(name,readable);return true;}catch(const std::out_of_range&){return false;}};
     for(auto& relative:files){std::optional<Name> name=std::invoke(map,relative);if(!name)continue;
         if(name->programmatic.empty()||name->human.empty())throw std::invalid_argument("empty discovered resource name");

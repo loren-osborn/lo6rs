@@ -134,7 +134,7 @@ inline void write_graph_impl(std::ostream& s,const CObject& root,const Format& f
     }
     c.discover_object(root);memory::Vector<detail::GraphRecord> records;auto remaining=c.max_graph_bytes;
     for(std::size_t i=0;i<nodes.size();++i){auto* node=nodes[i];auto& cls=node->class_info();if(!cls.constructible()||(c.allow_graph_class&&!c.allow_graph_class(cls)))throw Error("nonconstructible or rejected graph class");
-        auto& names=detail::graph_class_name(cls,c);auto name=f.human_readable?names.human:names.programmatic;
+        auto& names=detail::graph_class_name(cls,c);std::string name(f.human_readable?names.human:names.programmatic);
         if(auto data=node->generic_data();data&&(!data->properties.empty()||data->unknown_class_name)){if(!original)throw Error("opaque graph fields require the original ObjectGraph identity order");if(data->unknown_class_name){if(data->format!=f.id)throw Error("unknown object requires original format");name=*data->unknown_class_name;auto& base=data->unknown_base?*data->unknown_base:(cls.parent()?*cls.parent():cls);if((c.allow_graph_class&&!c.allow_unknown_graph_class)||(c.allow_unknown_graph_class&&!c.allow_unknown_graph_class(name,base)))throw Error("rejected unknown class");}}
         else if(detail::graph_class(name,f,c)!=&cls)throw Error("ambiguous or unregistered graph class");
         if(name.size()>remaining||name.size()>c.max_string)throw Error("graph class name limit exceeded");

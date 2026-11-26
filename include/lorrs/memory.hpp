@@ -1,11 +1,13 @@
 #pragma once
 #include <cstddef>
+#include <concepts>
 #include <cstring>
 #include <limits>
 #include <map>
 #include <memory>
 #include <memory_resource>
 #include <string>
+#include <string_view>
 #include <new>
 #include <set>
 #include <source_location>
@@ -70,6 +72,15 @@ template<class T> struct Allocator {
     template<class U> constexpr bool operator==(const Allocator<U>&)const noexcept{return true;}
 };
 using String=std::basic_string<char,std::char_traits<char>,Allocator<char>>;
+// std::hash for a basic_string with an arbitrary allocator is not required
+// by the standard. Hash the view rather than rely on a library extension.
+struct StringHash {
+    using is_transparent=void;
+    std::size_t operator()(std::string_view value)const noexcept{return std::hash<std::string_view>{}(value);}
+};
+template<class A,class T> inline constexpr bool is_pmr_allocator=std::same_as<A,std::pmr::polymorphic_allocator<T>>;
+template<class T> inline constexpr bool is_pmr_value=std::same_as<T,std::pmr::string>;
+template<class T> inline constexpr bool is_pmr_value<std::pmr::vector<T>> = true;
 template<class T> using Vector=std::vector<T,Allocator<T>>;
 template<class K,class V,class Compare=std::less<K>> using Map=std::map<K,V,Compare,Allocator<std::pair<const K,V>>>;
 template<class K,class Compare=std::less<K>> using Set=std::set<K,Compare,Allocator<K>>;

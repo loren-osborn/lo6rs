@@ -15,7 +15,7 @@ LORRS_BEGIN_CLASS(Node,"Node")
  LORRS_PROPERTY(scores,"Scores",array_type<int,2>(integer_type<int>(0,10)));
  LORRS_METHOD(increment,"Increment",integer_type<int>(),integer_type<int>());
 LORRS_END_CLASS()
-struct TestBackend:Backend {std::vector<std::string> names; void present(Session& s) override {for(auto& p:s.fields())names.push_back(p.name.human);s.edit("health",std::any(90));}};
+struct TestBackend:Backend {std::vector<std::string> names; void present(Session& s) override {for(auto& p:s.fields())names.emplace_back(p.name.human);s.edit("health",std::any(90));}};
 int main(){try {
  Node a,b;a.other=&b;b.other=&a;Session s;s.select(a);s.bind("a",a);s.bind("b",b);
  TestBackend backend;s.present(backend);CHECK(backend.names==std::vector<std::string>({"Health","Other","Scores"}));CHECK(a.health==90);
