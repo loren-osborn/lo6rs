@@ -1,6 +1,6 @@
 # Current implementation status
 
-This is an independently implemented C++20 development baseline, not a completed production engine or a reproduction of Velocity. No original Velocity source or assets were used. APIs remain provisional. The [agreed design decisions](design-decisions-2026-11-25.md) are governing requirements, not a list of shipped features. The [roadmap](roadmap.md) maps requirements to evidence and remaining work. This status describes the PMR and allocator-aware string checkpoint; earlier behavioral verification is retained in the verification history.
+This is an independently implemented C++20 development baseline, not a completed production engine or a reproduction of Velocity. No original Velocity source or assets were used. APIs remain provisional. The [agreed design decisions](design-decisions-2026-11-25.md) are governing requirements, not a list of shipped features. The [roadmap](roadmap.md) maps requirements to evidence and remaining work. This status describes the PMR completion and LO6RS rename checkpoint; earlier behavioral verification is retained in the verification history.
 
 ## Implemented capabilities and explicit boundaries
 
@@ -25,31 +25,19 @@ See [testing.md](testing.md) for verified compiler/test configurations and [cata
 
 ## Verification
 
-The pre-rename PMR completion checkpoint passed 34 targeted PMR tests on both GCC and Clang with sanitizers, plus eight affected GCC integration executables. The full-suite results below describe the previous `99e50da` revision; they are not newly run full regressions for the latest changes.
+The pre-rename PMR completion checkpoint (`d3573c5`) passed 34 targeted PMR tests on both GCC and Clang with sanitizers, plus eight affected GCC integration executables. The subsequent rename (`99a4251`) was verified in four fresh build trees.
 
 | Configuration | Result | Scope |
 |---|---:|---|
-| Linux GCC 14.2 Debug | 314/314 passed | Core, examples, Duktape, both ncurses PTY tests, installed and source consumers, GNU Make launcher and negative build contracts |
-| Linux Clang 17 Debug + ASan/UBSan and leak detection | 314/314 passed | Identical inventory and optional adapters |
+| Linux GCC 14.2 Debug | 319/319 passed | Core, examples, Duktape, both ncurses PTY tests, installed and source consumers, GNU Make launcher and negative build contracts |
+| Linux Clang 17 Debug + ASan/UBSan and leak detection | 319/319 passed | Identical inventory and optional adapters |
+| Linux GCC 14.2 Release (`-O3 -DNDEBUG`) | 319/319 passed | Full optimized regression |
+| Linux Clang 17 Release (`-O3 -DNDEBUG`) | 319/319 passed | Full optimized regression |
 | Qt Widgets, ImGui | Not verified | Adapter source and SDK-gated tests exist; development SDKs unavailable |
 | Apple Clang/macOS, MSVC/Windows, native 32-bit | Not verified | Required platform/toolchain environments unavailable |
 | Release benchmarks (previous checkpoint) | 2/2 smoke tests passed | Both benchmark targets built through GNU Make/CMake; result invariants, no timing thresholds |
-| Linux GCC 14.2 Release (`-O3 -DNDEBUG`) | 314/314 passed | Full optimized regression; identical available test inventory |
-| Linux Clang 17 Release (`-O3 -DNDEBUG`) | 314/314 passed | Full optimized regression; identical available test inventory |
 
-The complete PMR Debug regressions rebuilt the affected source targets in the
-existing GCC and Clang build directories, with Duktape and ncurses enabled.
-All 285 previous entries remain registered; 29 new PMR/string entries bring the
-matched inventories to 314, none disabled. GCC used `-g0`; Clang used
-`-gline-tables-only -fsanitize=address,undefined -fno-omit-frame-pointer`, with
-leak detection enabled and UBSan configured to halt on error. Both new complete
-PMR documentation examples compiled and ran on both compilers. The PMR Release regressions also rebuilt the affected targets in the existing
-optimized build directories and passed all 314 tests on both compilers; all
-four exact inventories match. These Release runs used `-O3 -DNDEBUG`, not
-LTO or sanitizers. The earlier allocator-provider checkpoint and controlled
-LTO probe are recorded separately in the [verification history](verification-history.md). No measured line/branch
-coverage is claimed; test counts are registered executions, not assertions
-or exhaustive behavior.
+All four exact CTest inventories contain the same 319 distinct entries, none disabled; all 314 previous test names remain after normalizing the rename, plus five new PMR contracts. Fresh Ninja configurations enabled Duktape and ncurses using the existing Debian ABI options. GCC Debug used `-g0`; Clang Debug used `-gline-tables-only -fsanitize=address,undefined -fno-omit-frame-pointer`, with leak detection and UBSan halt-on-error enabled. Release used `-O3 -DNDEBUG`, not LTO or sanitizers; the known assertion-only warnings in the legacy resource manager remain. Four standalone documentation examples compiled and ran on both compilers. The earlier allocator-provider and controlled LTO verification are in the [verification history](verification-history.md). No measured line/branch coverage or exhaustive behavior is claimed.
 
 ## What to use and what not to assume
 
