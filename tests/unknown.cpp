@@ -21,6 +21,13 @@ int main(){try{
  auto& duplicate=dynamic_cast<Sample&>(session.duplicate("duplicate"));CHECK(duplicate.generic_properties().size()==1&&duplicate.generic_properties()[0].value.render()=="[1; 10;]");session.edit_generic_text("Other","42");CHECK(x.generic_properties()[0].value.render()=="[1; 10;]");session.select(x);
  const std::string lexical=R"({"A"=4; "Ex\x74ra"  =	 [2;  1; 3;] 	; "B"=5;})";
  Sample lex;read(lexical,lex,preserve);std::stringstream lexical_out;write_object(lexical_out,lex,format<Text>());CHECK(lexical_out.str().find(R"("Ex\x74ra"  =	 [2;  1; 3;] 	;)")!=std::string::npos);
+ // Preserve field layout, including noncanonical whitespace surrounding opaque fields.
+ const std::string layout="{\t\"A\"=4;\r\n\t\t\"Ex\\x74ra\"  =\t [2;  1; 3;] \t;\n  \n\"B\" = 5;\r\n\t}\n";
+ Sample spaced;read(layout,spaced,preserve);std::stringstream layout_out;write_object(layout_out,spaced,format<Text>());CHECK(layout_out.str()==layout);
+ spaced.a=9;auto changed_layout=layout;changed_layout.replace(changed_layout.find("=4"),2,"=9");std::stringstream edited_layout;write_object(edited_layout,spaced,format<Text>());CHECK(edited_layout.str()==changed_layout);
+ editor::Session layout_editor;layout_editor.select(spaced);layout_editor.erase_generic("Extra");layout_editor.undo();std::stringstream restored_layout;write_object(restored_layout,spaced,format<Text>());CHECK(restored_layout.str()==changed_layout);
+ auto bad_spacing=std::make_unique<GenericData>(*spaced.generic_data());bad_spacing->layout->fields.at("Extra").prefix="; injected";spaced.replace_generic_data(std::move(bad_spacing));std::stringstream injected_layout;THROWS(write_object(injected_layout,spaced,format<Text>()));
+ auto layout_limit=preserve;layout_limit.max_graph_bytes=16;Sample limited_layout;THROWS(read(layout,limited_layout,layout_limit));CHECK(limited_layout.a==1&&limited_layout.generic_properties().empty());
  auto poisoned=std::make_unique<GenericData>(*lex.generic_data());poisoned->properties[0].header_spelling="\"Other\" = ";lex.replace_generic_data(std::move(poisoned));std::stringstream bad_header;THROWS(write_object(bad_header,lex,format<Text>()));
  Sample copy=x;CHECK(copy.generic_properties()[0].value.render()=="[1; 10;]");read(R"({"A" = 1; "B" = 2;})",x,preserve);CHECK(x.generic_properties().empty());
  // Generic field membership can be changed explicitly, including on a fresh object.

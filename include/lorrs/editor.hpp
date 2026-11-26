@@ -183,7 +183,7 @@ public:
     void erase_generic(std::string_view key){
         auto before=generic_snapshot(selected()),after=before;if(!after)throw std::out_of_range("unknown generic property");
         auto item=std::find_if(after->properties.begin(),after->properties.end(),[&](auto& p){return p.key==key;});if(item==after->properties.end())throw std::out_of_range("unknown generic property");
-        after->properties.erase(item);std::erase(after->order,key);if(after->properties.empty()&&!after->unknown_class_name)after.reset();commit_generic_structure(std::move(before),std::move(after));
+        after->properties.erase(item);std::erase(after->order,key);if(after->layout)after->layout->fields.erase(std::string(key));if(after->properties.empty()&&!after->unknown_class_name)after.reset();commit_generic_structure(std::move(before),std::move(after));
     }
     std::string text(std::string_view n) const {auto& p=property(n);std::ostringstream s;p.type().write(s,p.address(inspect()),serialization::format<serialization::Text>(),context());return s.str();}
     void edit(std::string_view n,std::any next){commit(property(n),std::move(next));}

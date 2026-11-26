@@ -34,15 +34,23 @@ inline void write_object(std::ostream& s,const CObject& o,const Format& f,const 
     auto count_field=[&](std::string_view name){if(field_count>=c.max_collection)throw Error("object field limit exceeded");++field_count;if(f.next_field&&name.size()>c.max_string)throw Error("field name limit exceeded");};
     for(auto& field:fields)if(!generic||!generic->unknown_class_name||std::find(generic->order.begin(),generic->order.end(),field.name)!=generic->order.end())count_field(field.name);
     if(generic)for(auto& p:generic->properties)count_field(p.key);
-    auto write_field=[&](const detail::BoundField& field){f.field_write(s,field.name);if(field.adapter)field.adapter->custom_write(s,o,f,c);else field.property->type().write(s,field.property->address(o),f,c);f.field_end_write(s);};
-    auto write_generic=[&](const GenericProperty& p){if(f.write_preserved_header&&!p.header_spelling.empty())f.write_preserved_header(s,p.key,p.header_spelling,c);else f.field_write(s,p.key);f.write_generic(s,p.value,c);f.field_end_write(s);};
-    f.begin_write(s);
-    std::vector<bool> emitted(fields.size());std::vector<bool> opaque_emitted(generic?generic->properties.size():0);
     std::vector<std::string> schema;for(auto& field:fields)schema.emplace_back(field.name);
+    const auto* layout=generic&&generic->format==f.id&&generic->schema==schema&&generic->layout&&f.field_layout?&*generic->layout:nullptr;
+    auto start_field=[&](std::string_view name,std::string_view spelling,bool opaque){
+        if(layout){auto it=layout->fields.find(std::string(name));auto prefix=it==layout->fields.end()?std::string_view("\n  "):std::string_view(it->second.prefix);
+            if(!opaque&&it!=layout->fields.end())spelling=it->second.header;
+            f.field_layout->field(s,name,prefix,spelling,c);
+        }else if(opaque&&f.write_preserved_header&&!spelling.empty())f.write_preserved_header(s,name,spelling,c);else f.field_write(s,name);
+    };
+    auto end_field=[&]{if(layout)f.field_layout->field_end(s);else f.field_end_write(s);};
+    auto write_field=[&](const detail::BoundField& field){start_field(field.name,{},false);if(field.adapter)field.adapter->custom_write(s,o,f,c);else field.property->type().write(s,field.property->address(o),f,c);end_field();};
+    auto write_generic=[&](const GenericProperty& p){start_field(p.key,p.header_spelling,true);f.write_generic(s,p.value,c);end_field();};
+    if(layout)f.field_layout->begin(s);else f.begin_write(s);
+    std::vector<bool> emitted(fields.size());std::vector<bool> opaque_emitted(generic?generic->properties.size():0);
     if(generic&&generic->format==f.id&&generic->schema==schema){for(auto& name:generic->order){for(std::size_t i=0;i<fields.size();++i)if(!emitted[i]&&fields[i].name==name){write_field(fields[i]);emitted[i]=true;}for(std::size_t i=0;i<generic->properties.size();++i)if(!opaque_emitted[i]&&generic->properties[i].key==name){write_generic(generic->properties[i]);opaque_emitted[i]=true;}}}
     for(std::size_t i=0;i<fields.size();++i)if(!emitted[i]&&!(generic&&generic->unknown_class_name))write_field(fields[i]);
     if(generic)for(std::size_t i=0;i<generic->properties.size();++i)if(!opaque_emitted[i])write_generic(generic->properties[i]);
-    f.end_write(s);if(!s)throw Error("write failed");
+    if(layout)f.field_layout->end(s,layout->closing,c);else f.end_write(s);if(!s)throw Error("write failed");
 }
 inline void read_object(std::istream& s,CObject& o,const Format& f,const Context& c={}) {
     detail::check_format(f);if(!c.max_depth)throw Error("object depth limit exceeded");auto fields=detail::fields(o.class_info(),c);
@@ -59,7 +67,13 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     if(f.next_field){
         std::vector<bool> seen(fields.size());std::vector<std::string> order;std::unordered_map<std::string,bool> keys;
         auto next_header=[&]()->std::optional<FieldHeader>{if(f.next_field_header)return f.next_field_header(s,c);auto key=f.next_field(s,c);if(!key)return std::nullopt;return FieldHeader{std::move(*key),{}};};
-        while(auto header=next_header()){
+        std::optional<ObjectLayout> layout;
+        if(f.field_layout&&f.next_field_header&&(field_policy==UnknownFieldPolicy::preserve||field_policy==UnknownFieldPolicy::delegate))layout.emplace();
+        auto layout_budget=c.max_graph_bytes;
+        for(;;){
+            std::string prefix;if(layout){prefix=f.field_layout->read_space(s,layout_budget);layout_budget-=prefix.size();}
+            auto header=next_header();if(!header){if(layout)layout->closing=std::move(prefix);break;}
+            if(layout){if(header->spelling.size()>layout_budget)throw Error("field layout byte limit exceeded");layout_budget-=header->spelling.size();layout->fields.emplace(header->key,FieldLayout{std::move(prefix),header->spelling});}
             auto* key=&header->key;
             if(order.size()>=c.max_collection)throw Error("object field limit exceeded");
             if(!keys.emplace(*key,true).second)throw Error("duplicate serialized field: "+*key);
@@ -70,7 +84,7 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
             f.field_end_read(s);
         }
         for(std::size_t i=0;i<fields.size();++i)if(!seen[i]&&!unknown_class)throw Error("missing serialized field: "+std::string(fields[i].name));
-        if(!unknown.empty()||unknown_class){generic=std::make_unique<GenericData>();generic->format=f.id;generic->unknown_class_name=unknown_class;generic->unknown_base=unknown_base;generic->order=std::move(order);for(auto& field:fields)generic->schema.emplace_back(field.name);}
+        if(!unknown.empty()||unknown_class){generic=std::make_unique<GenericData>();generic->format=f.id;generic->unknown_class_name=unknown_class;generic->unknown_base=unknown_base;generic->order=std::move(order);generic->layout=std::move(layout);for(auto& field:fields)generic->schema.emplace_back(field.name);}
     }else for(auto& field:fields){f.field_read(s,field.name);stage(field);f.field_end_read(s);}
     f.end_read(s);
     // Parse first, then commit. Generic values are installed only after the

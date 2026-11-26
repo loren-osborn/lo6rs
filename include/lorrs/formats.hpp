@@ -46,6 +46,8 @@ struct GenericValue {
 };
 struct FieldHeader {std::string key;std::string spelling;};
 struct GenericProperty {std::string key;GenericValue value;std::string header_spelling{};bool operator==(const GenericProperty&)const=default;};
+struct FieldLayout {std::string prefix,header;};
+struct ObjectLayout {std::unordered_map<std::string,FieldLayout> fields;std::string closing;};
 struct GenericData {
     std::string format;
     std::optional<std::string> unknown_class_name;
@@ -53,6 +55,7 @@ struct GenericData {
     std::vector<std::string> schema,order;
     // Non-owning program-lifetime descriptor of the inferred placeholder base.
     const CClassInfo* unknown_base=nullptr;
+    std::optional<ObjectLayout> layout;
 };
 struct Context {
     std::size_t max_string = 1u << 20;
@@ -125,6 +128,15 @@ public:
 };
 }
 
+// Optional lexical framing for named formats. Core serialization never
+// assumes that a format uses whitespace, braces or semicolons.
+struct NamedFieldLayoutCodec {
+    std::string (*read_space)(std::istream&,std::size_t);
+    void (*begin)(std::ostream&);
+    void (*field)(std::ostream&,std::string_view,std::string_view,std::string_view,const Context&);
+    void (*field_end)(std::ostream&);
+    void (*end)(std::ostream&,std::string_view,const Context&);
+};
 struct Text {
     static constexpr std::string_view id="text", label="Readable Text";
     static constexpr bool human_readable=true;
@@ -152,12 +164,35 @@ struct Text {
         auto whitespace=[&]{while(s.peek()!=EOF&&std::use_facet<std::ctype<char>>(s.getloc()).is(std::ctype_base::space,static_cast<char>(s.peek())))take();};
         whitespace();if(take()!='=')throw Error("unexpected field separator");whitespace();return result;
     }
-    static void write_preserved_header(std::ostream& s,std::string_view key,std::string_view spelling,const Context& c){
+    static void validate_preserved_header(std::string_view key,std::string_view spelling,const Context& c){
         // Re-parse before emitting so arbitrary GenericData cannot inject a
         // field or change the identity encoded in the preserved header.
         std::istringstream check{std::string(spelling)};auto header=next_field_header(check,c);
         if(!header||header->key!=key||header->spelling!=spelling||check.peek()!=EOF)throw Error("invalid preserved field header");
-        detail::literal(s,"  ");detail::literal(s,spelling);
+    }
+    static void write_preserved_header(std::ostream& s,std::string_view key,std::string_view spelling,const Context& c){
+        validate_preserved_header(key,spelling,c);detail::literal(s,"  ");detail::literal(s,spelling);
+    }
+    static std::string read_layout_space(std::istream& s,std::size_t budget){
+        std::string result;auto& facet=std::use_facet<std::ctype<char>>(s.getloc());
+        while(s.peek()!=EOF&&facet.is(std::ctype_base::space,static_cast<char>(s.peek()))){if(result.size()>=budget)throw Error("field layout byte limit exceeded");result+=detail::get(s);}return result;
+    }
+    static void write_layout_space(std::ostream& s,std::string_view space,const Context& c){
+        if(space.size()>c.max_graph_bytes)throw Error("field layout byte limit exceeded");
+        auto& facet=std::use_facet<std::ctype<char>>(s.getloc());for(char ch:space)if(!facet.is(std::ctype_base::space,ch))throw Error("invalid preserved field spacing");detail::literal(s,space);
+    }
+    static const NamedFieldLayoutCodec& layout_codec(){
+        static const NamedFieldLayoutCodec codec{
+            &read_layout_space,
+            [](std::ostream& s){detail::put(s,'{');},
+            [](std::ostream& s,std::string_view key,std::string_view prefix,std::string_view spelling,const Context& c){
+                write_layout_space(s,prefix,c);
+                if(spelling.empty()){detail::quoted_write(s,key);detail::literal(s," = ");}
+                else {validate_preserved_header(key,spelling,c);detail::literal(s,spelling);}
+            },
+            [](std::ostream& s){detail::put(s,';');},
+            [](std::ostream& s,std::string_view closing,const Context& c){write_layout_space(s,closing,c);end_write(s);}
+        };return codec;
     }
     static GenericValue read_generic(std::istream& s,const Context& c){return detail::GenericParser(s,c).parse();}
     static void write_generic(std::ostream& s,const GenericValue& value,const Context& c){
@@ -259,6 +294,7 @@ struct Format {
     std::optional<FieldHeader> (*next_field_header)(std::istream&,const Context&){};
     void (*write_preserved_header)(std::ostream&,std::string_view,std::string_view,const Context&){};
     bool generic_reference_scan{};
+    const NamedFieldLayoutCodec* field_layout{};
 };
 template<class F> const Format& format() { static const Format result=[] { Format result{typeid(F),F::id,F::label,F::human_readable,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read,F::sequence_begin_write,F::sequence_item_write,F::sequence_end_write,F::sequence_begin_read,F::sequence_item_read,F::sequence_end_read};
     if constexpr(requires{&F::next_field;&F::read_generic;&F::write_generic;}){result.next_field=&F::next_field;result.read_generic=&F::read_generic;result.write_generic=&F::write_generic;}
@@ -266,6 +302,16 @@ template<class F> const Format& format() { static const Format result=[] { Forma
         // A derived format that overrides field parsing but inherits Text's
         // optional lexical hook must not silently bypass its custom parser.
         if constexpr(&F::next_field_header!=&Text::next_field_header||&F::next_field==&Text::next_field){result.next_field_header=&F::next_field_header;result.write_preserved_header=&F::write_preserved_header;}
+    }
+    if constexpr(requires{F::layout_codec();&F::next_field_header;&F::next_field;}){
+        // Inherited Text hooks must not replace a custom framing grammar.
+        if constexpr(&F::layout_codec!=&Text::layout_codec||
+            (&F::begin_write==&Text::begin_write&& &F::end_write==&Text::end_write&&
+             &F::field_write==&Text::field_write&& &F::field_end_write==&Text::field_end_write&&
+             &F::begin_read==&Text::begin_read&& &F::end_read==&Text::end_read&&
+             &F::field_read==&Text::field_read&& &F::field_end_read==&Text::field_end_read&&
+             &F::next_field==&Text::next_field&& &F::next_field_header==&Text::next_field_header))
+            result.field_layout=&F::layout_codec();
     }
     if constexpr(requires{F::generic_reference_scan;})result.generic_reference_scan=F::generic_reference_scan;
     return result;}(); return result; }
