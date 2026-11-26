@@ -1,0 +1,46 @@
+#include <lorrs/memory.hpp>
+#include <array>
+#include <cstdlib>
+#include <type_traits>
+
+namespace {
+struct Record {void* p{}; std::size_t bytes{},alignment{};};
+constexpr auto no_failure=std::numeric_limits<std::size_t>::max();
+constinit std::size_t initializations{};
+// A real first-use provider, with no allocation through itself during
+// initialization. Trivial destruction keeps the bookkeeping available during
+// static teardown; no dependency on another TU's dynamic initializer.
+struct State {
+    std::array<Record,16384> records{};
+    std::size_t allocations{},live{},remaining=no_failure;
+    unsigned line{};const char* file="";
+    State(){++initializations;}
+};
+static_assert(std::is_trivially_destructible_v<State>);
+State& state(){static State value;return value;}
+}
+namespace probe {
+std::size_t count(){return state().allocations;}
+std::size_t outstanding(){return state().live;}
+std::size_t initialization_count(){return initializations;}
+void fail(){state().remaining=0;}
+void fail_after(std::size_t n){state().remaining=n;}
+void cancel_failure(){state().remaining=no_failure;}
+unsigned line(){return state().line;}
+const char* file(){return state().file;}
+}
+namespace lorrs::memory {
+void* allocate(std::size_t bytes,std::size_t alignment,std::source_location location){
+    auto& s=state();
+    if(s.remaining!=no_failure){if(!s.remaining){s.remaining=no_failure;throw std::bad_alloc();}--s.remaining;}
+    auto p=default_allocate(bytes,alignment);
+    for(auto& r:s.records)if(!r.p){r={p,bytes,alignment};++s.allocations;++s.live;s.line=location.line();s.file=location.file_name();return p;}
+    std::abort();
+}
+void deallocate(void* p,std::size_t bytes,std::size_t alignment) noexcept {
+    if(!p)return;
+    auto& s=state();
+    for(auto& r:s.records)if(r.p==p){if(r.bytes!=bytes||r.alignment!=alignment)std::abort();r={};--s.live;default_deallocate(p,bytes,alignment);return;}
+    std::abort();
+}
+}

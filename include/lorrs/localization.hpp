@@ -45,12 +45,12 @@ public:
     ResourceOrigin(const ResourceOrigin&)=delete;ResourceOrigin& operator=(const ResourceOrigin&)=delete;
 };
 class ExtractionCatalog {
-    std::set<LocalizedString> executable_;
-    std::map<std::string,std::set<LocalizedString>,std::less<>> resources_;
+    memory::Set<LocalizedString> executable_;
+    memory::Map<std::string,memory::Set<LocalizedString>,std::less<>> resources_;
 public:
     void record(const LocalizedString& text,const std::optional<std::string>& origin={}){if(origin)resources_[*origin].insert(text);else executable_.insert(text);}
     const auto& executable()const noexcept{return executable_;}
-    const std::set<LocalizedString>& resource(std::string_view name)const{auto i=resources_.find(name);if(i==resources_.end())throw std::out_of_range("unknown localization origin");return i->second;}
+    const memory::Set<LocalizedString>& resource(std::string_view name)const{auto i=resources_.find(name);if(i==resources_.end())throw std::out_of_range("unknown localization origin");return i->second;}
     // Use numbered files and an explicit manifest, avoiding unsafe or overly
     // long filenames supplied by resource paths. Keys and origins are sorted.
     std::map<std::string,std::string> source_files(const serialization::Context& c={})const{
@@ -73,7 +73,7 @@ inline void collect(const LocalizedString& key){
 struct SuppressExtraction {bool before=suppress_collection;SuppressExtraction(){suppress_collection=true;}~SuppressExtraction(){suppress_collection=before;}};
 }
 class LanguagePack {
-    std::map<LocalizedString,std::string> translations_;
+    memory::Map<LocalizedString,std::string> translations_;
 public:
     void add(LocalizedString key,std::string translated){if(!translations_.emplace(std::move(key),std::move(translated)).second)throw std::invalid_argument("duplicate translation key");}
     std::string translate(const LocalizedString& key)const{auto i=translations_.find(key);return i==translations_.end()?key.source():i->second;}

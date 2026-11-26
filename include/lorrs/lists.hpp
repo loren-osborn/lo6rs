@@ -20,7 +20,7 @@ template<class Tag,class F> struct Codec<ListIndex<Tag>,F> {
 };
 }
 class CListBase;
-namespace detail { inline auto& lists() { static std::vector<const CListBase*> v;return v; } }
+namespace detail { inline auto& lists() { static memory::Vector<const CListBase*> v;return v; } }
 inline const auto& list_registry() { return detail::lists(); }
 class CListBase {
     Name name_;
@@ -103,8 +103,8 @@ template<class... D> bool permits_tag(std::type_index t,Dependencies<D...>)noexc
 // catalog; the catalog shares their program-lifetime identity and never purges.
 struct ClassListTag {using dependencies=Dependencies<>;static constexpr auto same_list=SameList::cyclic;};
 class ClassResourceList final:public CResourceList {
-    using Hash=std::unordered_map<std::string,std::int32_t,StringHash,std::equal_to<>>;
-    mutable Hash programmatic_,human_;mutable std::vector<std::int32_t> ordered_;std::vector<std::uint32_t> counts_;
+    using Hash=memory::UnorderedMap<std::string,std::int32_t,StringHash,std::equal_to<>>;
+    mutable Hash programmatic_,human_;mutable std::vector<std::int32_t> ordered_;memory::Vector<std::uint32_t> counts_;
     TypedType<const CClassInfo*> element_=value_type<const CClassInfo*>();
     void refresh()const{if(ordered_.size()==size())return;if(size()>static_cast<std::size_t>(INT32_MAX))throw std::overflow_error("class registry too large");Hash p,h;std::vector<std::int32_t> order;order.reserve(size());for(std::size_t i=0;i<size();++i){auto id=static_cast<std::int32_t>(i);auto& n=item_name(id);p.emplace(n.programmatic,id);h.emplace(n.human,id);order.push_back(id);}programmatic_.swap(p);human_.swap(h);ordered_.swap(order);}
     void check(std::int32_t i)const{if(!valid_id(i))throw std::out_of_range("invalid class index");}
@@ -154,7 +154,7 @@ inline const CListBase& list_list(){static RegistryList<CListBase,detail::ListSo
 namespace detail {inline const auto* const class_list_registration=&class_list();inline const auto* const list_list_registration=&list_list();}
 template<class T,class Tag=T> class CList final : public CListBase {
     struct Entry { Name name; T value; };
-    std::vector<std::unique_ptr<Entry>> entries_;
+    memory::Vector<memory::UniquePtr<Entry>> entries_;
     std::size_t count_{}; TypedType<T> element_; bool generic_edits_;
     const Entry& entry(std::int32_t i) const { if(!valid_id(i)) throw std::out_of_range("invalid list index"); return *entries_[static_cast<std::size_t>(i)]; }
 public:
@@ -174,7 +174,7 @@ public:
     index_type insert(Name n,T value) {
         for(auto id:ids()) { auto& name=item_name(id); if(name.programmatic==n.programmatic||name.human==n.human) throw std::invalid_argument("duplicate item name"); }
         if(entries_.size()>=static_cast<std::size_t>(INT32_MAX)) throw std::overflow_error("list index exhausted");
-        element_->validate(&value); auto i=static_cast<std::int32_t>(entries_.size()); entries_.push_back(std::make_unique<Entry>(Entry{std::move(n),std::move(value)})); ++count_; return index_type{i};
+        element_->validate(&value); auto i=static_cast<std::int32_t>(entries_.size()); entries_.push_back(memory::make_unique<Entry>(Entry{std::move(n),std::move(value)})); ++count_; return index_type{i};
     }
     bool editable() const noexcept override {return generic_edits_&&std::is_copy_constructible_v<T>&&std::is_copy_assignable_v<T>;}
     std::int32_t insert_value(Name n,const std::any& v) override {if(!editable())throw std::logic_error("read-only list");if constexpr(std::is_copy_constructible_v<T>)return insert(std::move(n),std::any_cast<const T&>(v)).value();else throw std::logic_error("noncopyable list value");}

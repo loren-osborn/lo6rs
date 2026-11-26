@@ -20,14 +20,14 @@ std::vector<std::int32_t> discover_directory(List& list,const std::filesystem::p
     namespace fs=std::filesystem;
     auto root=fs::absolute(directory).lexically_normal();
     if(!fs::is_directory(root))throw std::invalid_argument("resource discovery requires a directory");
-    std::vector<fs::path> files;
+    memory::Vector<fs::path> files;
     auto collect=[&](const fs::directory_entry& entry){if(fs::is_regular_file(entry.symlink_status()))files.push_back(entry.path().lexically_relative(root));};
     if(recursive)for(auto& entry:fs::recursive_directory_iterator(root))collect(entry);
     else for(auto& entry:fs::directory_iterator(root))collect(entry);
     std::sort(files.begin(),files.end(),[](const auto& a,const auto& b){return a.generic_u8string()<b.generic_u8string();});
     struct Pending {Name name;fs::path file;};
-    std::vector<Pending> pending;
-    std::set<std::string> programmatic,human;
+    memory::Vector<Pending> pending;
+    memory::Set<std::string> programmatic,human;
     auto existing=[&](std::string_view name,bool readable){try{(void)list.find_id(name,readable);return true;}catch(const std::out_of_range&){return false;}};
     for(auto& relative:files){std::optional<Name> name=std::invoke(map,relative);if(!name)continue;
         if(name->programmatic.empty()||name->human.empty())throw std::invalid_argument("empty discovered resource name");
@@ -37,7 +37,7 @@ std::vector<std::int32_t> discover_directory(List& list,const std::filesystem::p
     if constexpr(!List::dynamic)if(list.sealed()&&!pending.empty())throw std::logic_error("sealed static resource list");
     // All deferred loader closures share the explicitly supplied callable;
     // this supports move-only state without requiring copyable resource data.
-    auto decoder=std::make_shared<std::decay_t<Load>>(std::forward<Load>(load));
+    auto decoder=memory::make_shared<std::decay_t<Load>>(std::forward<Load>(load));
     std::vector<std::int32_t> ids;ids.reserve(pending.size());
     for(auto& item:pending)ids.push_back(list.append(std::move(item.name),[decoder,file=std::move(item.file)]{return std::invoke(*decoder,file);}));
     return ids;

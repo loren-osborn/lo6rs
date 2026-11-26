@@ -18,7 +18,7 @@ public:
     using Editor=std::function<bool(Session&,Backend&,const CProperty&)>;
 private:
     struct Entry {const CProperty* property;TypePtr type;std::optional<std::type_index> backend;Editor editor;};
-    std::vector<Entry> entries_;
+    memory::Vector<Entry> entries_;
     void add(const CProperty* p,TypePtr type,std::optional<std::type_index> ui,Editor editor){
         if((!p&&!type)||!editor)throw std::invalid_argument("invalid editor registration");
         for(auto& e:entries_)if(e.property==p&&e.backend==ui&&(p||(e.type&&e.type->equals(*type))))throw std::invalid_argument("duplicate editor override");
@@ -43,12 +43,12 @@ public:
 };
 struct Field { Name name; const CType* type; std::any value; };
 class Session {
-    ObjectView selected_; std::vector<ObjectView> navigation_;
-    std::unordered_map<std::string,ObjectView> objects_;
-    std::vector<std::shared_ptr<CObject>> owned_;
+    ObjectView selected_; memory::Vector<ObjectView> navigation_;
+    memory::UnorderedMap<std::string,ObjectView> objects_;
+    memory::Vector<std::shared_ptr<CObject>> owned_;
     struct Change { ObjectView object; const CProperty* property; std::any before,after; std::string generic_key{}; bool generic_structure=false; };
-    using Batch=std::vector<Change>;
-    std::vector<Batch> undo_,redo_;
+    using Batch=memory::Vector<Change>;
+    memory::Vector<Batch> undo_,redo_;
     Batch pending_;bool grouping_=false,applying_=false;
     struct MutationScope {
         bool& flag;
@@ -90,7 +90,7 @@ class Session {
     // have changed an object since the history entry was recorded).
     static void apply_batch(const Batch& batch,bool forward){
         struct Applied {std::size_t index;std::any previous;};
-        std::vector<Applied> applied;applied.reserve(batch.size());
+        memory::Vector<Applied> applied;applied.reserve(batch.size());
         for(auto& c:batch)(void)c.object.get();
         try{for(std::size_t k=0;k<batch.size();++k){auto i=forward?k:batch.size()-1-k;auto& c=batch[i];auto previous=snapshot(c);apply(c,forward?c.after:c.before,previous);applied.push_back({i,std::move(previous)});}}
         catch(...){try{for(auto i=applied.rbegin();i!=applied.rend();++i){auto& c=batch[i->index];auto current=snapshot(c);apply(c,i->previous,current);}}catch(...){throw std::runtime_error("editor batch rollback failed");}throw;}
@@ -156,12 +156,12 @@ public:
     std::vector<std::string> object_names() const {std::vector<std::string> result;for(auto& [id,v]:objects_)if(v.alive())result.push_back(id);std::sort(result.begin(),result.end());return result;}
     CObject& create(std::string_view class_name,std::string id){
         require_no_group();
-        for(auto cls:class_registry())if(cls->name().programmatic==class_name){std::shared_ptr<CObject> obj=cls->create();owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
+        for(auto cls:class_registry())if(cls->name().programmatic==class_name){auto obj=memory::share(cls->create());owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
         throw std::out_of_range("unknown class");
     }
     // Copies declared and preserved generic values, not unregistered native state
     // or referred-to objects. Opaque graph IDs still require original graph context.
-    CObject& duplicate(std::string id){require_no_group();auto& source=inspect();std::shared_ptr<CObject> obj=source.class_info().create();for(auto p:source.class_info().properties()){auto v=p->type().copy_value(p->address(source));p->assign(*obj,v);}if(auto data=source.generic_data())obj->replace_generic_data(std::make_unique<serialization::GenericData>(*data));owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
+    CObject& duplicate(std::string id){require_no_group();auto& source=inspect();auto obj=memory::share(source.class_info().create());for(auto p:source.class_info().properties()){auto v=p->type().copy_value(p->address(source));p->assign(*obj,v);}if(auto data=source.generic_data())obj->replace_generic_data(std::make_unique<serialization::GenericData>(*data));owned_.reserve(owned_.size()+1);bind(std::move(id),*obj);owned_.push_back(std::move(obj));select(*owned_.back());return *owned_.back();}
     std::vector<std::pair<std::int32_t,Name>> list_choices(std::string_view n) const {auto& t=property(n).type();if(t.kind()!=TypeKind::list_item)throw std::invalid_argument("not a list reference");auto list=t.target_list();std::vector<std::pair<std::int32_t,Name>> result;for(auto id:list->ids())result.emplace_back(id,list->item_name(id));return result;}
     void choose_list_item(std::string_view n,std::int32_t id){auto& p=property(n);commit(p,p.type().list_value(id));}
     std::vector<std::string> object_choices(std::string_view n) const {auto& t=property(n).type();if(t.kind()!=TypeKind::pointer||!t.class_accessor())throw std::invalid_argument("not an object reference");std::vector<std::string> result;for(auto& [id,v]:objects_)if(v.alive()&&(!v.read_only()||t.pointee_const())&&v.read().class_info().is_a(*t.referenced_class()))result.push_back(id);std::sort(result.begin(),result.end());return result;}

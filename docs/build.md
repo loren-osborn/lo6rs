@@ -117,13 +117,28 @@ target_link_libraries(my_game PRIVATE lorrs::core lorrs_ncurses)
 
 The CMake `target_link_libraries` spelling here attaches **usage requirements**, not a LORRS binary. `lorrs::core` supplies headers and C++20 requirements. An optional adapter adds its `.cpp` to the consuming target, plus the SDK's include directories, compile definitions and link dependencies. The adapter is compiled with that target's compiler options, includes, preprocessor configuration, instrumentation and optimization. Dependencies such as the external ncurses or Duktape library may still be separately linked. Link each source-contributing adapter privately into the final application target (or a single application-owned component); do not propagate its sources through several intermediate targets that would compile the same definitions repeatedly. Test-only static archive fixtures verify the class-registration contract; they are not a way to build or distribute LORRS itself.
 
-The embedded defaults leave the parent's tests, examples and install rules alone. To run LORRS's tests from an embedding build, explicitly enable `LORRS_BUILD_TESTS` and `LORRS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, including headers and compiling with `-std=c++20 -I/path/to/lorrs/include` is sufficient. See [quickstart.md](quickstart.md) for complete examples.
+The embedded defaults leave the parent's tests, examples and install rules alone. To run LORRS's tests from an embedding build, explicitly enable `LORRS_BUILD_TESTS` and `LORRS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, include the headers, supply exactly one allocation provider, and compile with `-std=c++20 -I/path/to/lorrs/include`. See [quickstart.md](quickstart.md) for complete examples.
 
 ### Application-owned memory management
 
-The direct-source model is intentional: LORRS should use the host application's C++ build configuration and permit the host to supply its memory management, rather than require a separately compiled LORRS binary with an independent allocation ABI. The core already uses ordinary standard-library containers, `std::make_shared`, `std::make_unique` and ordinary C++ allocation. For example, an application can define its supported program-wide global `operator new`/`operator delete` replacements in `memory.cpp`. These must honor the C++ allocation contracts (including the required alignment, array, sized and nothrow forms as applicable), have correct lifetime from startup registration through static teardown, and use matching allocation/deallocation functions. LORRS does not supply or redefine these operators. The source-consumer integration test exercises ordinary application-provided replacement allocation and deallocation in the core and available Duktape C++ adapter.
+Every final application must supply exactly one allocation provider. The simplest
+`memory.cpp` contains:
 
-**Boundary:** source embedding alone is not a general allocator-injection mechanism. An arbitrary project function such as `game_alloc` will not be called by standard-library allocators unless the application arranges that through supported replacements or a future explicit allocator policy. The current library does not offer an allocator template or `std::pmr::memory_resource` hook for every internal allocation. Class-specific allocation may not cover `make_shared` control blocks. C library allocations (`malloc`, `realloc`, etc.) inside Duktape, ncurses, Qt, ImGui, or other dependencies are subject to their own allocation APIs. No guarantee that every allocation is routed to a particular custom heap is made. Any broader per-resource/per-container allocator contract must be defined and tested separately; do not use unsafe token macros to redefine C++ keywords or STL allocation functions.
+```cpp
+#include <lorrs/memory.hpp>
+LORRS_DEFINE_DEFAULT_ALLOCATOR()
+```
+
+Alternatively define the externally linked `lorrs::memory::allocate` and
+`deallocate` functions in your application's memory manager. Both options use
+identical caller signatures and need no runtime registration or special LORRS
+build setting. The provider can initialize on first use before `main()` and
+must remain valid through static destruction. Use [memory.md](memory.md) for
+the complete provider contract, custom example, standard allocator adapters,
+source-location diagnostics, lifetime and recursion requirements, and explicit
+allocation boundaries. The interface targets never inject a default provider.
+The library's source-embedding preference is independent of provider selection;
+there is no requirement that its implementation remain header-only.
 
 ### Installed package
 
@@ -139,13 +154,15 @@ find_package(lorrs 0.1 CONFIG REQUIRED)
 target_link_libraries(my_application PRIVATE lorrs::core)
 ```
 
-Add `-DCMAKE_PREFIX_PATH="$HOME/.local"` when configuring that consumer if needed. Installation exports headers, the core CMake target/config and license; optional adapter sources/targets are not installed/exported. The independent `lorrs_installed_consumer` test installs into a disposable prefix and builds and runs a separate consumer. Its scope is the dependency-free core.
+Include exactly one default or custom provider in the downstream application as above. Add `-DCMAKE_PREFIX_PATH="$HOME/.local"` when configuring that consumer if needed. Installation exports headers, the core CMake target/config and license; optional adapter sources/targets are not installed/exported. The independent `lorrs_installed_consumer` test installs into a disposable prefix and builds and runs a separate consumer. Its scope is the dependency-free core.
 
 ## Program-wide configuration
 
 All participating translation units **within the same final program** (including adapter sources) must use the same `LORRS_FORMAT_CONFIG` and localization extraction setting to avoid inconsistent inline/template definitions. Independent executables can select different configurations in the same CMake build. Format configuration selects a closed compile-time set, not a runtime plug-in. See [serialization.md](serialization.md#adding-a-format). The editor can select a readable format from that set at runtime. `LORRS_COLLECT_LOCALIZATION` is distinct from choosing an active language pack. See [localization.md](localization.md).
 
 ## Troubleshooting
+
+- Unresolved or duplicate allocation provider functions: define exactly one provider, using the convenience macro or the application functions. See [memory.md](memory.md).
 
 - A reflected class missing from startup enumeration when linked from a static archive: retain its defining TU with `LORRS_LINK_CLASS` or equivalent; see [architecture.md](architecture.md).
 - Compile/link failures for a custom value: ensure paired codecs for **every** configured format, and visible declarations/out-of-line definitions. For non-final polymorphic deserialization targets, ensure the typed unknown factory is defined.

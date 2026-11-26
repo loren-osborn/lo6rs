@@ -21,9 +21,9 @@ inline const CClassInfo& Node::static_class_info(){
 }
 namespace detail {inline const auto* const node_registration=&Node::static_class_info();}
 class Snapshot {
-    std::vector<std::unique_ptr<Node>> nodes_;
-    std::unordered_map<const CClassInfo*,Node*> classes_;
-    std::unordered_map<const CListBase*,Node*> lists_;
+    memory::Vector<std::unique_ptr<Node>> nodes_;
+    memory::UnorderedMap<const CClassInfo*,Node*> classes_;
+    memory::UnorderedMap<const CListBase*,Node*> lists_;
     Node& make(std::string p,std::string h,std::string k,Node* parent=nullptr){auto n=std::make_unique<Node>();n->programmatic=std::move(p);n->human=std::move(h);n->kind=std::move(k);auto& r=*n;nodes_.push_back(std::move(n));if(parent)parent->children.push_back(&r);return r;}
     Node& make(const Name& n,std::string k,Node& parent){return make(n.programmatic,n.human,std::move(k),&parent);}
     static std::string kind_name(TypeKind k){switch(k){case TypeKind::value:return "value";case TypeKind::integer:return "integer";case TypeKind::floating:return "floating";case TypeKind::pointer:return "pointer";case TypeKind::reference:return "reference";case TypeKind::array:return "array";case TypeKind::sequence:return "sequence";case TypeKind::list_item:return "list item";case TypeKind::object:return "object";case TypeKind::optional:return "optional";case TypeKind::enumeration:return "enumeration";case TypeKind::void_type:return "void";}return "unknown";}
@@ -49,7 +49,7 @@ public:
         }
         for(auto list:registered_lists){auto& n=*lists_.at(list);type(list->element_type(),n);for(auto id:list->ids()){auto& item=make(list->item_name(id),"list entry",n);item.details.push_back("index: "+std::to_string(id));if(auto catalog=dynamic_cast<const resources::CResourceList*>(list)){item.details.push_back("retain count: "+std::to_string(catalog->count(id)));item.details.push_back(catalog->resident(id)?"resident":"not resident");}}}
         for(auto f:serialization::formats())make(std::string(f->id),std::string(f->label),"format",&formats);
-        if(resource_manager){auto& resources=make("resources","Resources","registry",&root);auto info=resource_manager->snapshot();std::vector<Node*> entries;for(auto& r:info){auto& n=make(r.name,"resource",resources);n.details={"bytes: "+std::to_string(r.bytes),"retain count: "+std::to_string(r.retain_count),"external retain count: "+std::to_string(r.external_count),r.resident?"resident":"not resident",r.queued?"queued":"not queued"};entries.push_back(&n);}for(auto& r:info)for(auto d:r.dependencies)entries.at(r.id.slot)->references.push_back(entries.at(d.slot));}
+        if(resource_manager){auto& resources=make("resources","Resources","registry",&root);auto info=resource_manager->snapshot();memory::Vector<Node*> entries;for(auto& r:info){auto& n=make(r.name,"resource",resources);n.details={"bytes: "+std::to_string(r.bytes),"retain count: "+std::to_string(r.retain_count),"external retain count: "+std::to_string(r.external_count),r.resident?"resident":"not resident",r.queued?"queued":"not queued"};entries.push_back(&n);}for(auto& r:info)for(auto d:r.dependencies)entries.at(r.id.slot)->references.push_back(entries.at(d.slot));}
     }
     const Node& root() const {return *nodes_.front();}
     void attach(editor::Session& session,std::string prefix="metadata") const {for(std::size_t i=0;i<nodes_.size();++i)session.bind(prefix+"/"+std::to_string(i),std::as_const(*nodes_[i]));session.select(root());}

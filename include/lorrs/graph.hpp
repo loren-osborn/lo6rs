@@ -5,8 +5,8 @@
 namespace lorrs::serialization {
 // Owns a shared reference to each reconstructed node. Raw pointer fields remain borrowed.
 class ObjectGraph {
-    std::vector<std::shared_ptr<CObject>> nodes_;
-    std::vector<std::string> identities_;
+    memory::Vector<std::shared_ptr<CObject>> nodes_;
+    memory::Vector<std::string> identities_;
     ObjectIdentityEncoding encoding_=ObjectIdentityEncoding::sequential;
     friend ObjectGraph read_graph(std::istream&,const Format&,const Context&);
 public:
@@ -47,7 +47,7 @@ inline std::string graph_id(std::size_t i){return std::to_string(i+1);}
 // Session-local opaque tokens: fold address bits, then linearly probe on
 // collision. Zero is reserved for null, including after unsigned wraparound.
 class AddressIdentity32 {
-    std::unordered_set<std::uint32_t> used_;
+    memory::UnorderedSet<std::uint32_t> used_;
 public:
     void reserve(std::uint32_t id){if(!id||!used_.insert(id).second)throw Error("duplicate or zero graph identity");}
     std::uint32_t assign(std::uint64_t address){
@@ -70,7 +70,7 @@ inline void graph_context(const Context& c){if(!c.objects.empty()||!c.const_obje
 inline const Name& graph_class_name(const CClassInfo& cls,const Context& c){if(auto i=c.profiles.find(&cls);i!=c.profiles.end()){auto& p=cls.profile(i->second);if(p.serialized_class_name)return *p.serialized_class_name;}return cls.name();}
 inline const CClassInfo* graph_class(std::string_view name,const Format& f,const Context& c){const CClassInfo* result=nullptr;for(auto p:class_registry()){auto& n=graph_class_name(*p,c);if((f.human_readable?n.human:n.programmatic)==name){if(result)throw Error("ambiguous serialized class name");result=p;}}return result;}
 struct GraphRecord {std::string cls,body;};
-using GraphIndices=std::unordered_map<std::string,std::size_t>;
+using GraphIndices=memory::UnorderedMap<std::string,std::size_t>;
 inline std::size_t graph_index(std::string_view id,const GraphIndices& indices){auto i=indices.find(std::string(id));if(i==indices.end())throw Error("invalid graph identity");return i->second;}
 // Inspect only the built-in structural descriptor vocabulary, without invoking
 // native getters, setters, migrations, or arbitrary custom value codecs.
@@ -103,8 +103,8 @@ inline void scan_reference_value(std::istream& in,const CType& type,const Format
         f.sequence_end_read(in);
     }
 }
-inline std::vector<const CClassInfo*> infer_unknown_bases(const std::vector<std::string>& names,const std::vector<std::string>& bodies,const ObjectGraph& graph,const std::vector<bool>& known,const Format& f,const Context& c,const GraphIndices& indices){
-    auto n=names.size();std::vector<const CClassInfo*> bases(n),scanned(n);std::vector<bool> hinted(n);std::vector<std::size_t> work;
+inline memory::Vector<const CClassInfo*> infer_unknown_bases(const memory::Vector<std::string>& names,const memory::Vector<std::string>& bodies,const ObjectGraph& graph,const memory::Vector<bool>& known,const Format& f,const Context& c,const GraphIndices& indices){
+    auto n=names.size();memory::Vector<const CClassInfo*> bases(n),scanned(n);memory::Vector<bool> hinted(n);memory::Vector<std::size_t> work;
     for(std::size_t i=0;i<n;++i){
         if(known[i]){bases[i]=&graph.at(i).class_info();work.push_back(i);continue;}
         auto hint=c.unknown_base_for?c.unknown_base_for(names[i]):nullptr;
@@ -125,14 +125,14 @@ inline std::vector<const CClassInfo*> infer_unknown_bases(const std::vector<std:
 }
 inline void write_graph_impl(std::ostream& s,const CObject& root,const Format& f,const Context& options,const ObjectGraph* original){
     detail::check_format(f);detail::graph_context(options);
-    Context c=options;c.require_original_graph_for_opaque=!original;std::vector<const CObject*> nodes;std::vector<std::string> identity_order;std::unordered_map<const CObject*,std::string> ids;detail::AddressIdentity32 address_ids;
+    Context c=options;c.require_original_graph_for_opaque=!original;memory::Vector<const CObject*> nodes;memory::Vector<std::string> identity_order;memory::UnorderedMap<const CObject*,std::string> ids;detail::AddressIdentity32 address_ids;
     auto append=[&](const CObject& o,std::string id){if(nodes.size()>=c.max_collection)throw Error("graph node limit exceeded");nodes.push_back(&o);identity_order.push_back(id);ids.emplace(&o,id);return id;};
     c.discover_object=[&](const CObject& o){if(auto it=ids.find(&o);it!=ids.end())return it->second;auto id=c.object_identity==ObjectIdentityEncoding::address32?std::to_string(address_ids.assign(reinterpret_cast<std::uintptr_t>(&o))):detail::graph_id(nodes.size());return append(o,std::move(id));};
     if(original){
         if(original->identity_encoding()!=c.object_identity)throw Error("original graph requires its identity encoding");
         for(std::size_t i=0;i<original->size();++i){auto id=original->identity(i);if(c.object_identity==ObjectIdentityEncoding::address32)address_ids.reserve(detail::address_identity(id));append(original->at(i),std::move(id));}
     }
-    c.discover_object(root);std::vector<detail::GraphRecord> records;auto remaining=c.max_graph_bytes;
+    c.discover_object(root);memory::Vector<detail::GraphRecord> records;auto remaining=c.max_graph_bytes;
     for(std::size_t i=0;i<nodes.size();++i){auto* node=nodes[i];auto& cls=node->class_info();if(!cls.constructible()||(c.allow_graph_class&&!c.allow_graph_class(cls)))throw Error("nonconstructible or rejected graph class");
         auto& names=detail::graph_class_name(cls,c);auto name=f.human_readable?names.human:names.programmatic;
         if(auto data=node->generic_data();data&&(!data->properties.empty()||data->unknown_class_name)){if(!original)throw Error("opaque graph fields require the original ObjectGraph identity order");if(data->unknown_class_name){if(data->format!=f.id)throw Error("unknown object requires original format");name=*data->unknown_class_name;auto& base=data->unknown_base?*data->unknown_base:(cls.parent()?*cls.parent():cls);if((c.allow_graph_class&&!c.allow_unknown_graph_class)||(c.allow_unknown_graph_class&&!c.allow_unknown_graph_class(name,base)))throw Error("rejected unknown class");}}
@@ -156,8 +156,8 @@ inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& opt
     detail::check_format(f);detail::graph_context(options);Context c=options;if(!s)throw Error("graph input stream is invalid");
     detail::LimitedInput bounded(s.rdbuf(),c.max_graph_bytes);std::istream in(&bounded);
     f.begin_read(in);f.field_read(in,"Classes");auto n=f.sequence_begin_read(in);if(!n||n>c.max_collection)throw Error("invalid graph node count");
-    ObjectGraph result;result.nodes_.resize(n);result.encoding_=c.object_identity;result.identities_.resize(n);detail::GraphIndices indices;std::vector<std::string> names(n);bool opaque=false;
-    struct Snapshot{CObject* object;const CProperty* property;std::any value;};std::vector<Snapshot> initial;
+    ObjectGraph result;result.nodes_.resize(n);result.encoding_=c.object_identity;result.identities_.resize(n);detail::GraphIndices indices;memory::Vector<std::string> names(n);bool opaque=false;
+    struct Snapshot{CObject* object;const CProperty* property;std::any value;};memory::Vector<Snapshot> initial;
     auto install=[&](std::size_t i,std::shared_ptr<CObject> obj){result.nodes_[i]=std::move(obj);for(auto p:result.nodes_[i]->class_info().properties())initial.push_back({result.nodes_[i].get(),p,p->type().copy_value(p->address(*result.nodes_[i]))});c.bind(result.identities_[i],*result.nodes_[i]);};
     for(std::size_t i=0;i<n;++i){names[i]=detail::graph_string(in,f,c);f.sequence_item_read(in);}
     f.sequence_end_read(in);f.field_end_read(in);
@@ -166,27 +166,27 @@ inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& opt
     for(std::size_t i=0;i<n;++i)if(result.identities_[i].empty()||!indices.emplace(result.identities_[i],i).second)throw Error("duplicate or zero graph identity");
     // Validate the entire known-class table and body count before invoking
     // any native factory. Unknown placeholders are authorized after inference.
-    std::vector<const CClassInfo*> classes(n);
+    memory::Vector<const CClassInfo*> classes(n);
     for(std::size_t i=0;i<n;++i){auto cls=detail::graph_class(names[i],f,c);classes[i]=cls;if(cls){if(!cls->constructible()||(c.allow_graph_class&&!c.allow_graph_class(*cls)))throw Error("nonconstructible or rejected graph class: "+names[i]);}
         else {if(c.unknown_classes!=UnknownClassPolicy::preserve||!f.read_generic)throw Error("unknown graph class: "+names[i]);opaque=true;}}
     f.field_read(in,"Objects");if(f.sequence_begin_read(in)!=n)throw Error("graph body count mismatch");
-    for(std::size_t i=0;i<n;++i)if(classes[i])install(i,classes[i]->create());
-    std::vector<const CClassInfo*> inferred;
+    for(std::size_t i=0;i<n;++i)if(classes[i])install(i,memory::share(classes[i]->create()));
+    memory::Vector<const CClassInfo*> inferred;
     auto placeholder=[&](std::size_t i,const CClassInfo& expected)->CObject*{
         if(result.nodes_[i]){if(!result.nodes_[i]->class_info().is_a(expected))throw Error("incompatible unknown object reference");return result.nodes_[i].get();}
         auto base=!inferred.empty()?inferred[i]:(c.unknown_base_for?c.unknown_base_for(names[i]):nullptr);if(!base)base=&expected;if(!base->is_a(expected))throw Error("incompatible unknown base hint");
         if((c.allow_graph_class&&!c.allow_unknown_graph_class)||(c.allow_unknown_graph_class&&!c.allow_unknown_graph_class(names[i],*base)))throw Error("rejected unknown graph class: "+names[i]);
-        std::shared_ptr<CObject> obj=::lorrs::detail::make_unknown(*base);if(!obj->class_info().is_a(expected)||(c.allow_graph_class&&!c.allow_graph_class(obj->class_info())))throw Error("rejected unknown placeholder");
+        auto obj=memory::share(::lorrs::detail::make_unknown(*base));if(!obj->class_info().is_a(expected)||(c.allow_graph_class&&!c.allow_graph_class(obj->class_info())))throw Error("rejected unknown placeholder");
         auto data=std::make_unique<GenericData>();data->format=f.id;data->unknown_class_name=names[i];data->unknown_base=base;obj->replace_generic_data(std::move(data));install(i,std::move(obj));return result.nodes_[i].get();
     };
     if(opaque)c.resolve_object=[&](std::string_view id,const CClassInfo& expected){return placeholder(detail::graph_index(id,indices),expected);};
     try{
         if(!opaque){for(std::size_t i=0;i<n;++i){read_object(in,result.at(i),f,c);f.sequence_item_read(in);}}
         else {
-            std::vector<std::string> bodies;auto body_context=c;body_context.max_string=c.max_graph_bytes;for(std::size_t i=0;i<n;++i){bodies.push_back(f.read_generic(in,body_context).render());f.sequence_item_read(in);}
-            if(f.generic_reference_scan){if(!f.next_field)throw Error("generic reference scan requires named field support");std::vector<bool> known(n);for(std::size_t i=0;i<n;++i)known[i]=bool(result.nodes_[i]);inferred=detail::infer_unknown_bases(names,bodies,result,known,f,c,indices);}
+            memory::Vector<std::string> bodies;auto body_context=c;body_context.max_string=c.max_graph_bytes;for(std::size_t i=0;i<n;++i){bodies.push_back(f.read_generic(in,body_context).render());f.sequence_item_read(in);}
+            if(f.generic_reference_scan){if(!f.next_field)throw Error("generic reference scan requires named field support");memory::Vector<bool> known(n);for(std::size_t i=0;i<n;++i)known[i]=bool(result.nodes_[i]);inferred=detail::infer_unknown_bases(names,bodies,result,known,f,c,indices);}
             if(!result.nodes_[0])placeholder(0,c.unknown_root_base?*c.unknown_root_base:CObject::static_class_info());
-            std::vector<bool> done(n);auto parse=[&](std::size_t i){std::istringstream body(bodies[i]);read_object(body,result.at(i),f,c);body>>std::ws;if(body.peek()!=EOF)throw Error("trailing graph object data");done[i]=true;};
+            memory::Vector<bool> done(n);auto parse=[&](std::size_t i){std::istringstream body(bodies[i]);read_object(body,result.at(i),f,c);body>>std::ws;if(body.peek()!=EOF)throw Error("trailing graph object data");done[i]=true;};
             for(std::size_t i=0;i<n;++i)if(result.nodes_[i]&&!result.nodes_[i]->generic_data())parse(i);
             for(;;){bool progress=false;for(std::size_t i=0;i<n;++i)if(!done[i]&&result.nodes_[i]){parse(i);progress=true;}if(!progress)break;}
             for(std::size_t i=0;i<n;++i)if(!done[i]){if(!result.nodes_[i])placeholder(i,CObject::static_class_info());parse(i);}

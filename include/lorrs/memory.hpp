@@ -1,0 +1,109 @@
+#pragma once
+#include <cstddef>
+#include <cstring>
+#include <limits>
+#include <map>
+#include <memory>
+#include <new>
+#include <set>
+#include <source_location>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+namespace lorrs::memory {
+// Exactly one provider per program. Allocation must throw on failure, return
+// non-null suitably aligned storage (including for zero bytes), and remain
+// callable during static initialization and destruction. Deallocation is paired
+// with the original size/alignment and must not throw.
+[[nodiscard]] void* allocate(std::size_t bytes,std::size_t alignment,
+    std::source_location location=std::source_location::current());
+void deallocate(void* p,std::size_t bytes,std::size_t alignment) noexcept;
+
+// These helpers intentionally call ordinary global C++ allocation; a provider
+// that is also used by global new/delete must use a different backing heap.
+inline void* default_allocate(std::size_t bytes,std::size_t alignment){
+    if(alignment>__STDCPP_DEFAULT_NEW_ALIGNMENT__)return ::operator new(bytes?bytes:1,std::align_val_t(alignment));
+    return ::operator new(bytes?bytes:1);
+}
+inline void default_deallocate(void* p,std::size_t,std::size_t alignment)noexcept{
+    if(!p)return;
+    if(alignment>__STDCPP_DEFAULT_NEW_ALIGNMENT__)::operator delete(p,std::align_val_t(alignment));
+    else ::operator delete(p);
+}
+
+template<class T> struct Allocator {
+    using value_type=T;
+    using is_always_equal=std::true_type;
+    constexpr Allocator()noexcept=default;
+    template<class U> constexpr Allocator(const Allocator<U>&)noexcept{}
+    [[nodiscard]] T* allocate(std::size_t n,std::source_location site=std::source_location::current()){
+        if(n>std::numeric_limits<std::size_t>::max()/sizeof(T))throw std::bad_array_new_length();
+        return static_cast<T*>(memory::allocate(n*sizeof(T),alignof(T),site));
+    }
+    void deallocate(T* p,std::size_t n)noexcept{memory::deallocate(p,n*sizeof(T),alignof(T));}
+    template<class U> constexpr bool operator==(const Allocator<U>&)const noexcept{return true;}
+};
+template<class T> using Vector=std::vector<T,Allocator<T>>;
+template<class K,class V,class Compare=std::less<K>> using Map=std::map<K,V,Compare,Allocator<std::pair<const K,V>>>;
+template<class K,class Compare=std::less<K>> using Set=std::set<K,Compare,Allocator<K>>;
+template<class K,class V,class Hash=std::hash<K>,class Equal=std::equal_to<K>> using UnorderedMap=std::unordered_map<K,V,Hash,Equal,Allocator<std::pair<const K,V>>>;
+template<class K,class Hash=std::hash<K>,class Equal=std::equal_to<K>> using UnorderedSet=std::unordered_set<K,Hash,Equal,Allocator<K>>;
+template<class T,class... A> auto make_shared(A&&... a){return std::allocate_shared<T>(Allocator<T>{},std::forward<A>(a)...);}
+// Preserve the native object's default deletion contract while allocating its
+// new shared control block through the provider. On allocation failure the
+// shared_ptr constructor invokes the supplied deleter on the released object.
+template<class T> std::shared_ptr<T> share(std::unique_ptr<T> p){
+    if(!p)return {};
+    return std::shared_ptr<T>(p.release(),std::default_delete<T>{},Allocator<T>{});
+}
+
+template<class T> struct Deleter {
+    void operator()(T* p)const noexcept{if(p){std::destroy_at(p);memory::deallocate(p,sizeof(T),alignof(T));}}
+};
+template<class T> using UniquePtr=std::unique_ptr<T,Deleter<T>>;
+// For exact-type internal ownership, not polymorphic deletion through a base.
+template<class T,class... A> UniquePtr<T> make_unique(A&&... a){
+    auto p=static_cast<T*>(memory::allocate(sizeof(T),alignof(T)));
+    try{return UniquePtr<T>(std::construct_at(p,std::forward<A>(a)...));}
+    catch(...){memory::deallocate(p,sizeof(T),alignof(T));throw;}
+}
+
+// For types that must retain std::unique_ptr<T>'s ordinary deletion contract.
+// Ordinary sized deletion supplies the size, including after constructor failure.
+// Over-aligned constructor failure instead requires unsized aligned delete;
+// retain the allocation size in a prefix so the provider receives a matched pair.
+struct Allocated {
+    static void* operator new(std::size_t n){return memory::allocate(n,__STDCPP_DEFAULT_NEW_ALIGNMENT__);}
+    static void operator delete(void* p,std::size_t n)noexcept{memory::deallocate(p,n,__STDCPP_DEFAULT_NEW_ALIGNMENT__);}
+    static void* operator new(std::size_t n,std::align_val_t a){
+        auto alignment=static_cast<std::size_t>(a);
+        if(n>std::numeric_limits<std::size_t>::max()-alignment)throw std::bad_alloc();
+        auto bytes=n+alignment;
+        auto base=static_cast<std::byte*>(memory::allocate(bytes,alignment));
+        std::memcpy(base,&bytes,sizeof(bytes));return base+alignment;
+    }
+    static void operator delete(void* p,std::align_val_t a)noexcept{
+        if(!p)return;
+        auto alignment=static_cast<std::size_t>(a);auto base=static_cast<std::byte*>(p)-alignment;
+        std::size_t bytes;std::memcpy(&bytes,base,sizeof(bytes));memory::deallocate(base,bytes,alignment);
+    }
+    static void* operator new(std::size_t,void* p)noexcept{return p;}
+    static void operator delete(void*,void*)noexcept{}
+    static void* operator new(std::size_t,std::align_val_t,void* p)noexcept{return p;}
+    static void operator delete(void*,std::align_val_t,void*)noexcept{}
+};
+} // namespace lorrs::memory
+
+// Expand at global scope in exactly one translation unit; not in a header.
+// Strong external definitions make missing/duplicate providers link errors.
+#define LORRS_DEFINE_DEFAULT_ALLOCATOR() \
+    namespace lorrs::memory { \
+    void* allocate(std::size_t bytes,std::size_t alignment,std::source_location) { \
+        return default_allocate(bytes,alignment); \
+    } \
+    void deallocate(void* p,std::size_t bytes,std::size_t alignment) noexcept { \
+        default_deallocate(p,bytes,alignment); \
+    } \
+    }

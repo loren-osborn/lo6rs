@@ -26,7 +26,7 @@ struct Node {
     Node(Name n,std::type_index t,std::size_t b,std::function<std::shared_ptr<void>()> fn,std::vector<std::size_t> d):name(std::move(n)),type(t),bytes(b),load(std::move(fn)),deps(std::move(d)){}
 };
 struct State {
-    const std::uint64_t domain=next_domain(); std::vector<std::unique_ptr<Node>> nodes;
+    const std::uint64_t domain=next_domain(); memory::Vector<memory::UniquePtr<Node>> nodes;
     std::size_t head=none,tail=none,bytes{}; bool mutating{};
     ~State() { for(auto i=nodes.rbegin();i!=nodes.rend();++i) (*i)->payload.reset(); }
     Node& node(ResourceId id) const { if(id.domain!=domain||id.slot>=nodes.size()) throw std::out_of_range("invalid resource identity"); return *nodes[id.slot]; }
@@ -36,7 +36,7 @@ struct State {
     struct Guard { bool& flag; explicit Guard(bool& f):flag(f){if(flag)throw std::logic_error("reentrant resource operation");flag=true;} ~Guard(){flag=false;} };
     void acquire(std::size_t root) {
         Guard guard(mutating); struct Frame{std::size_t id,next;};
-        std::vector<Frame> work; std::vector<std::size_t> increments,started,loaded;
+        memory::Vector<Frame> work; memory::Vector<std::size_t> increments,started,loaded;
         auto enter=[&](std::size_t i){ auto& n=*nodes[i]; if(n.count==std::numeric_limits<std::size_t>::max())throw std::overflow_error("retention overflow"); increments.push_back(i); ++n.count; unqueue(i); if(n.payload)return; if(n.loading)throw std::logic_error("resource dependency cycle"); started.push_back(i);n.loading=true;work.push_back({i,0}); };
         try {
             enter(root);
@@ -75,7 +75,7 @@ public:
 template<class T,class Tag> class ResourceCatalog;
 class ResourceManager {
     template<class T,class Tag> friend class ResourceCatalog;
-    std::shared_ptr<detail::State> state_=std::make_shared<detail::State>();
+    std::shared_ptr<detail::State> state_=memory::make_shared<detail::State>();
     void rollback_add(ResourceId id) noexcept { assert(id.domain==state_->domain&&id.slot+1==state_->nodes.size()); auto& n=*state_->nodes.back();assert(!n.payload&&!n.count);state_->nodes.pop_back(); }
 public:
     ResourceManager()=default; ResourceManager(const ResourceManager&)=delete;ResourceManager& operator=(const ResourceManager&)=delete;
@@ -84,8 +84,8 @@ public:
         detail::State::Guard guard(state_->mutating); std::vector<std::size_t> deps;
         for(auto& p:state_->nodes)if(p->name.programmatic==n.programmatic||p->name.human==n.human)throw std::invalid_argument("duplicate resource name");
         for(auto d:dependencies){(void)state_->node(d);if(std::find(deps.begin(),deps.end(),d.slot)==deps.end())deps.push_back(d.slot);}
-        auto id=ResourceId{state_->domain,state_->nodes.size()};auto fn=[f=std::move(loader)]()mutable->std::shared_ptr<void>{return std::shared_ptr<T>(f());};
-        state_->nodes.push_back(std::make_unique<detail::Node>(std::move(n),typeid(T),bytes,std::move(fn),std::move(deps)));return ResourceHandle<T>{id};
+        auto id=ResourceId{state_->domain,state_->nodes.size()};auto fn=[f=std::move(loader)]()mutable->std::shared_ptr<void>{return memory::share(f());};
+        state_->nodes.push_back(memory::make_unique<detail::Node>(std::move(n),typeid(T),bytes,std::move(fn),std::move(deps)));return ResourceHandle<T>{id};
     }
     template<class T> Lease<T> acquire(ResourceHandle<T> h) { auto id=h.id();auto& n=state_->node(id);if(n.type!=typeid(T))throw std::invalid_argument("resource type mismatch");state_->acquire(id.slot);return Lease<T>{state_,id}; }
     std::size_t count(ResourceId id) const {return state_->node(id).count;}

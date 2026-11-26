@@ -1,4 +1,5 @@
 #pragma once
+#include <lorrs/memory.hpp>
 #include <array>
 #include <bit>
 #include <charconv>
@@ -47,8 +48,8 @@ struct GenericValue {
 struct FieldHeader {std::string key;std::string spelling;};
 struct GenericProperty {std::string key;GenericValue value;std::string header_spelling{};bool operator==(const GenericProperty&)const=default;};
 struct FieldLayout {std::string prefix,header;};
-struct ObjectLayout {std::unordered_map<std::string,FieldLayout> fields;std::string closing;};
-struct GenericData {
+struct ObjectLayout {memory::UnorderedMap<std::string,FieldLayout> fields;std::string closing;};
+struct GenericData : memory::Allocated {
     std::string format;
     std::optional<std::string> unknown_class_name;
     std::vector<GenericProperty> properties;
@@ -61,10 +62,10 @@ struct Context {
     std::size_t max_string = 1u << 20;
     std::size_t max_collection = 1u << 20;
     std::size_t max_depth = 128;
-    std::unordered_map<const CClassInfo*,std::string> profiles;
-    std::unordered_map<const CObject*,std::string> object_ids;
-    std::unordered_map<std::string,CObject*> objects;
-    std::unordered_map<std::string,const CObject*> const_objects;
+    memory::UnorderedMap<const CClassInfo*,std::string> profiles;
+    memory::UnorderedMap<const CObject*,std::string> object_ids;
+    memory::UnorderedMap<std::string,CObject*> objects;
+    memory::UnorderedMap<std::string,const CObject*> const_objects;
     std::function<std::string(const CObject&)> discover_object;
     std::function<bool(const CClassInfo&)> allow_graph_class;
     std::function<bool(std::string_view,const CClassInfo&)> allow_unknown_graph_class;
@@ -261,8 +262,8 @@ template<class T,class F> requires std::is_enum_v<T> && SerializableIn<std::unde
 struct Codec<T,F> { using U=std::underlying_type_t<T>; static void write(std::ostream& s,const T& v,const Context& c) { Codec<U,F>::write(s,static_cast<U>(v),c); } static T read(std::istream& s,const Context& c) { return static_cast<T>(Codec<U,F>::read(s,c)); } };
 template<class T,std::size_t N,class F> requires SerializableIn<T,F>
 struct Codec<std::array<T,N>,F> { static void write(std::ostream& s,const std::array<T,N>& v,const Context& c) { auto child=c.nested();if(N>c.max_collection) throw Error("collection limit exceeded"); F::sequence_begin_write(s,N); for(auto& x:v) { Codec<T,F>::write(s,x,child); F::sequence_item_write(s); } F::sequence_end_write(s); } static std::array<T,N> read(std::istream& s,const Context& c) { auto child=c.nested();if(N>c.max_collection||F::sequence_begin_read(s)!=N) throw Error("array size mismatch"); auto item=[&]{auto value=Codec<T,F>::read(s,child);F::sequence_item_read(s);return value;};auto v=[&]<std::size_t... I>(std::index_sequence<I...>){return std::array<T,N>{((void)I,item())...};}(std::make_index_sequence<N>{});F::sequence_end_read(s);return v; } };
-template<class T,class F> requires SerializableIn<T,F> && (!std::same_as<T,bool>)
-struct Codec<std::vector<T>,F> { static void write(std::ostream& s,const std::vector<T>& v,const Context& c) { auto child=c.nested();if(v.size()>c.max_collection) throw Error("collection limit exceeded"); F::sequence_begin_write(s,v.size()); for(auto& x:v) { Codec<T,F>::write(s,x,child); F::sequence_item_write(s); } F::sequence_end_write(s); } static std::vector<T> read(std::istream& s,const Context& c) { auto child=c.nested();auto n=F::sequence_begin_read(s); if(n>c.max_collection) throw Error("collection limit exceeded"); std::vector<T> v; v.reserve(n); for(std::size_t i=0;i<n;++i) { v.push_back(Codec<T,F>::read(s,child)); F::sequence_item_read(s); } F::sequence_end_read(s); return v; } };
+template<class T,class A,class F> requires SerializableIn<T,F> && (!std::same_as<T,bool>) && std::default_initializable<A> && std::allocator_traits<A>::is_always_equal::value
+struct Codec<std::vector<T,A>,F> { static void write(std::ostream& s,const std::vector<T,A>& v,const Context& c) { auto child=c.nested();if(v.size()>c.max_collection) throw Error("collection limit exceeded"); F::sequence_begin_write(s,v.size()); for(auto& x:v) { Codec<T,F>::write(s,x,child); F::sequence_item_write(s); } F::sequence_end_write(s); } static std::vector<T,A> read(std::istream& s,const Context& c) { auto child=c.nested();auto n=F::sequence_begin_read(s); if(n>c.max_collection) throw Error("collection limit exceeded"); std::vector<T,A> v; v.reserve(n); for(std::size_t i=0;i<n;++i) { v.push_back(Codec<T,F>::read(s,child)); F::sequence_item_read(s); } F::sequence_end_read(s); return v; } };
 template<class T,class F> requires SerializableIn<T,F>
 struct Codec<std::optional<T>,F> {
     static void write(std::ostream& s,const std::optional<T>& v,const Context& c){auto child=c.nested();if(v&&!c.max_collection)throw Error("collection limit exceeded");F::sequence_begin_write(s,v?1:0);if(v){Codec<T,F>::write(s,*v,child);F::sequence_item_write(s);}F::sequence_end_write(s);}

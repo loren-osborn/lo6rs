@@ -5,8 +5,8 @@ namespace lorrs::serialization {
 inline void Context::select(const CClassInfo& cls,std::string name) { (void)cls.profile(name); profiles[&cls]=std::move(name); }
 namespace detail {
 struct BoundField { const CProperty* property; const CSerializedField* adapter; std::string_view name; };
-inline std::vector<BoundField> fields(const CClassInfo& cls,const Context& c) {
-    auto result=cls.parent()?fields(*cls.parent(),c):std::vector<BoundField>{};
+inline memory::Vector<BoundField> fields(const CClassInfo& cls,const Context& c) {
+    auto result=cls.parent()?fields(*cls.parent(),c):memory::Vector<BoundField>{};
     if(auto i=c.profiles.find(&cls);i!=c.profiles.end()) {
         for(auto& f:cls.profile(i->second).fields) {
             if(f.custom_write) result.push_back({nullptr,&f,f.human});
@@ -24,7 +24,7 @@ inline void write_object(std::ostream& s,const CObject& o,const Format& f,const 
     if(generic&&(!generic->properties.empty()||generic->unknown_class_name)){
         if(c.require_original_graph_for_opaque)throw Error("opaque graph fields require the original ObjectGraph identity order");
         if(!f.write_generic||generic->format!=f.id)throw Error("opaque properties require their original named-field format");
-        std::unordered_set<std::string_view> keys;
+        memory::UnorderedSet<std::string_view> keys;
         for(auto& p:generic->properties){if(p.key.empty())throw Error("empty generic property name");if(!keys.insert(p.key).second)throw Error("duplicate generic property: "+p.key);for(auto& field:fields)if(field.name==p.key)throw Error("generic property collides with declared schema");for(auto declared:o.class_info().properties())if(declared->name().programmatic==p.key||declared->name().human==p.key)throw Error("generic property collides with declared property");}
     }
     if(generic&&generic->unknown_class_name){std::vector<std::string> expected;for(auto& field:fields)expected.emplace_back(field.name);if(generic->schema!=expected)throw Error("unknown object cannot change its original schema");}
@@ -47,7 +47,7 @@ inline void write_object(std::ostream& s,const CObject& o,const Format& f,const 
     auto write_field=[&](const detail::BoundField& field){start_field(field.name,{},false);if(field.adapter)field.adapter->custom_write(s,o,f,c);else field.property->type().write(s,field.property->address(o),f,c);end_field();};
     auto write_generic=[&](const GenericProperty& p){start_field(p.key,p.header_spelling,true);f.write_generic(s,p.value,c);end_field();};
     if(layout)f.field_layout->begin(s);else f.begin_write(s);
-    std::vector<bool> emitted(fields.size());std::vector<bool> opaque_emitted(generic?generic->properties.size():0);
+    memory::Vector<bool> emitted(fields.size());memory::Vector<bool> opaque_emitted(generic?generic->properties.size():0);
     if(generic&&generic->format==f.id&&generic->schema==schema){for(auto& name:generic->order){for(std::size_t i=0;i<fields.size();++i)if(!emitted[i]&&fields[i].name==name){write_field(fields[i]);emitted[i]=true;}for(std::size_t i=0;i<generic->properties.size();++i)if(!opaque_emitted[i]&&generic->properties[i].key==name){write_generic(generic->properties[i]);opaque_emitted[i]=true;}}}
     for(std::size_t i=0;i<fields.size();++i)if(!emitted[i]&&!(generic&&generic->unknown_class_name))write_field(fields[i]);
     if(generic)for(std::size_t i=0;i<generic->properties.size();++i)if(!opaque_emitted[i])write_generic(generic->properties[i]);
@@ -55,7 +55,7 @@ inline void write_object(std::ostream& s,const CObject& o,const Format& f,const 
 }
 inline void read_object(std::istream& s,CObject& o,const Format& f,const Context& c={}) {
     detail::check_format(f);if(!c.max_depth)throw Error("object depth limit exceeded");auto fields=detail::fields(o.class_info(),c);
-    std::vector<std::function<void()>> staged;staged.reserve(fields.size());
+    memory::Vector<std::function<void()>> staged;staged.reserve(fields.size());
     auto stage=[&](const detail::BoundField& field){if(field.adapter)staged.push_back(field.adapter->custom_stage(s,o,f,c));else {auto p=field.property;auto v=p->type().read_value(s,p->address(o),f,c);staged.push_back([p,&o,v=std::move(v)]{p->assign(o,v);});}};
     auto unknown_class=o.generic_data()?o.generic_data()->unknown_class_name:std::optional<std::string>{};
     auto unknown_base=o.generic_data()?o.generic_data()->unknown_base:nullptr;
@@ -66,7 +66,7 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     std::vector<GenericProperty> unknown;
     f.begin_read(s);
     if(f.next_field){
-        std::vector<bool> seen(fields.size());std::vector<std::string> order;std::unordered_map<std::string,bool> keys;
+        memory::Vector<bool> seen(fields.size());std::vector<std::string> order;memory::UnorderedMap<std::string,bool> keys;
         auto next_header=[&]()->std::optional<FieldHeader>{if(f.next_field_header)return f.next_field_header(s,c);auto key=f.next_field(s,c);if(!key)return std::nullopt;return FieldHeader{std::move(*key),{}};};
         std::optional<ObjectLayout> layout;
         if(f.field_layout&&f.next_field_header&&(field_policy==UnknownFieldPolicy::preserve||field_policy==UnknownFieldPolicy::delegate))layout.emplace();
@@ -90,7 +90,7 @@ inline void read_object(std::istream& s,CObject& o,const Format& f,const Context
     f.end_read(s);
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
-    std::vector<std::pair<const CProperty*,std::any>> snapshots;for(auto p:o.class_info().properties())snapshots.emplace_back(p,p->type().copy_value(p->address(o)));
+    memory::Vector<std::pair<const CProperty*,std::any>> snapshots;for(auto p:o.class_info().properties())snapshots.emplace_back(p,p->type().copy_value(p->address(o)));
     auto previous=o.generic_data()?std::make_unique<GenericData>(*o.generic_data()):nullptr;
     try {
         for(auto& apply:staged)apply();

@@ -3,7 +3,7 @@
 namespace lorrs::scripting {
 // Optional adapter for trusted application scripts. The core has no engine dependency.
 class DuktapeEngine {
-    struct Impl; std::unique_ptr<Impl> impl_;
+    struct Impl; memory::UniquePtr<Impl> impl_;
 public:
     DuktapeEngine(); ~DuktapeEngine();
     DuktapeEngine(const DuktapeEngine&)=delete; DuktapeEngine& operator=(const DuktapeEngine&)=delete;

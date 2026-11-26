@@ -7,6 +7,7 @@ LORRS is an independent C++20 library for native-object reflection, composable s
 | Guide | What you will learn |
 |---|---|
 | [Quick start](quickstart.md) | Two complete programs: native reflection/editing and lazy resource retention |
+| [Memory management](memory.md) | Required link-time provider, standard allocator adapters, startup/teardown, diagnostics and allocation boundaries |
 | [Build and consumption](build.md) | GNU Make launcher, CMake options, direct-source consumption, allocation boundaries, installed headers, compiler configurations |
 | [Architecture and reflection](architecture.md) | Native metadata, declaration macros, types, lists, registration, ownership |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
@@ -35,6 +36,7 @@ Use `<lorrs/lorrs.hpp>` for the common core or the narrow header for the capabil
 
 | Header in `include/lorrs/` | Entry points / responsibility |
 |---|---|
+| `memory.hpp` | Link-time allocation provider declarations, default macro, standard allocator and ownership adapters |
 | `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |
 | `formats.hpp`, `serialization.hpp` | Format tags, `Codec`, `Context`, stream I/O, reflected value and object codecs |
 | `graph.hpp` | `ObjectGraph`, `write_graph`, `read_graph` |

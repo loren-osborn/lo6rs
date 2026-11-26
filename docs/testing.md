@@ -109,3 +109,18 @@ complements, not interchangeable with the named cases.
 ## Recording verification
 
 Record the source revision, compiler/version, build type, adapter flags, sanitizer flags, exact test inventory and results. Distinguish a targeted run from a complete run, and a fresh build from an incremental one. Explicitly record environmental blockers and known defects. Retain historical results in [verification-history.md](verification-history.md); summarize the latest known result in [status.md](status.md). Do not claim new source verification for a documentation-only commit unless it has actually been run.
+
+## Allocation contracts
+
+`tests/memory/` supplies a first-use custom provider with exact pointer, byte-count
+and alignment checks, controlled failure injection, and no allocations through
+itself during initialization. Test normal and over-aligned objects, constructor
+failure, `allocate_shared` and transfer from default unique ownership, allocator
+rebinding, zero-size and overflow, reflected vectors with the allocator, resource
+catalog insertion failure and editor history after allocation failure. Negative
+link tests intentionally omit or duplicate a provider. A single caller object
+is linked against default and custom providers without recompilation. The
+independent source-consumer test covers optional Duktape heap callbacks when
+that adapter is available. See [memory.md](memory.md) for the public contract.
+Do not test exact container allocation counts or assume a particular STL growth
+strategy. Pairing and valid observable state after failure are the contracts.

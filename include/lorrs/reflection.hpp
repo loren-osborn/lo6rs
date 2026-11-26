@@ -148,12 +148,12 @@ template<class T> using TypedType = std::shared_ptr<const NativeType<T>>;
 // Intern immutable descriptors by semantic equality, without extending their lifetimes.
 template<class T> TypedType<T> canonical_type(TypedType<T> candidate) {
     if(!candidate)throw std::invalid_argument("null type descriptor");
-    static std::mutex mutex;static std::vector<std::weak_ptr<const NativeType<T>>> pool;
+    static std::mutex mutex;static memory::Vector<std::weak_ptr<const NativeType<T>>> pool;
     std::lock_guard lock(mutex);
     for(auto i=pool.begin();i!=pool.end();){if(auto p=i->lock()){if(p->equals(*candidate))return p;++i;}else i=pool.erase(i);}
     pool.push_back(candidate);return candidate;
 }
-template<class D,class... A> auto make_type(A&&... args){return canonical_type<typename D::native>(std::make_shared<D>(std::forward<A>(args)...));}
+template<class D,class... A> auto make_type(A&&... args){return canonical_type<typename D::native>(memory::make_shared<D>(std::forward<A>(args)...));}
 template<std::integral T> requires (!std::same_as<T,bool>)
 class CIntegerType final : public NativeType<T> {
     T min_, max_;
@@ -173,11 +173,11 @@ public:
 template<std::integral T> requires (!std::same_as<T,bool>)
 TypedType<T> integer_type(T min=std::numeric_limits<T>::lowest(), T max=std::numeric_limits<T>::max()) { return make_type<CIntegerType<T>>(min,max); }
 inline TypedType<std::string> string_type() { return make_type<NativeType<std::string>>(); }
-class CObject : public std::enable_shared_from_this<CObject> {
+class CObject : public std::enable_shared_from_this<CObject>, public memory::Allocated {
     friend class ObjectView;
     mutable std::shared_ptr<int> life_;
     std::unique_ptr<serialization::GenericData> generic_;
-    std::weak_ptr<int> lifetime() const { if(!life_) life_=std::make_shared<int>(0); return life_; }
+    std::weak_ptr<int> lifetime() const { if(!life_) life_=memory::make_shared<int>(0); return life_; }
 public:
     CObject()=default;
     CObject(const CObject& other) : std::enable_shared_from_this<CObject>(),generic_(other.generic_?std::make_unique<serialization::GenericData>(*other.generic_):nullptr) {}
@@ -352,7 +352,7 @@ public:
     }
 };
 template<class T,std::size_t N> TypedType<std::array<T,N>> array_type(TypedType<T> e) { return make_type<CArrayType<T,N>>(std::move(e)); }
-template<class T> requires (!std::same_as<T,bool>) class CSequenceType final : public NativeType<std::vector<T>> {
+template<class T,class A=std::allocator<T>> requires (!std::same_as<T,bool>) && std::default_initializable<A> && std::allocator_traits<A>::is_always_equal::value class CSequenceType final : public NativeType<std::vector<T,A>> {
     TypedType<T> element_;
 public:
     explicit CSequenceType(TypedType<T> e):element_(std::move(e)) { if(!element_) throw std::invalid_argument("null element type"); }
@@ -360,21 +360,21 @@ public:
     void visit_resource_references(const void* p,const ResourceReferenceVisitor& visit)const override{for(std::size_t i=0;i<element_count(p);++i)element_->visit_resource_references(element_address(p,i),visit);}
     const CType* element_type() const noexcept override { return element_.get(); }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CSequenceType*>(&r); return p&&element_->equals(*p->element_); }
-    std::vector<std::any> elements(const std::any& a) const override {using Storage=std::vector<T>;auto& v=std::any_cast<const Storage&>(a);std::vector<std::any> result;auto n=element_count(&v);result.reserve(n);for(std::size_t i=0;i<n;++i)result.push_back(element_->copy_value(element_address(&v,i)));return result;}
-    std::any compose(const std::vector<std::any>& values) const override {using Storage=std::vector<T>;Storage result;result.reserve(values.size());for(auto& value:values){auto& v=std::any_cast<const T&>(value);element_->validate(&v);result.push_back(v);}return result;}
-    std::size_t element_count(const void* p) const override { return static_cast<const std::vector<T>*>(p)->size(); }
-    const void* element_address(const void* p,std::size_t i) const override { return &static_cast<const std::vector<T>*>(p)->at(i); }
-    void* element_address(void* p,std::size_t i) const override { return &static_cast<std::vector<T>*>(p)->at(i); }
-    void validate(const void* p) const override { for(auto& x:*static_cast<const std::vector<T>*>(p)) element_->validate(&x); }
+    std::vector<std::any> elements(const std::any& a) const override {using Storage=std::vector<T,A>;auto& v=std::any_cast<const Storage&>(a);std::vector<std::any> result;auto n=element_count(&v);result.reserve(n);for(std::size_t i=0;i<n;++i)result.push_back(element_->copy_value(element_address(&v,i)));return result;}
+    std::any compose(const std::vector<std::any>& values) const override {using Storage=std::vector<T,A>;Storage result;result.reserve(values.size());for(auto& value:values){auto& v=std::any_cast<const T&>(value);element_->validate(&v);result.push_back(v);}return result;}
+    std::size_t element_count(const void* p) const override { return static_cast<const std::vector<T,A>*>(p)->size(); }
+    const void* element_address(const void* p,std::size_t i) const override { return &static_cast<const std::vector<T,A>*>(p)->at(i); }
+    void* element_address(void* p,std::size_t i) const override { return &static_cast<std::vector<T,A>*>(p)->at(i); }
+    void validate(const void* p) const override { for(auto& x:*static_cast<const std::vector<T,A>*>(p)) element_->validate(&x); }
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        auto child=c.nested();validate(p); auto& v=*static_cast<const std::vector<T>*>(p); if(v.size()>c.max_collection) throw serialization::Error("collection limit exceeded"); f.sequence_begin_write(s,v.size());
+        auto child=c.nested();validate(p); auto& v=*static_cast<const std::vector<T,A>*>(p); if(v.size()>c.max_collection) throw serialization::Error("collection limit exceeded"); f.sequence_begin_write(s,v.size());
         for(auto& x:v) { element_->write(s,&x,f,child); f.sequence_item_write(s); } f.sequence_end_write(s);
     }
     void read(std::istream& s,void* p,const serialization::Format& f,const serialization::Context& c) const override {
-        auto child=c.nested();auto n=f.sequence_begin_read(s);if(n>c.max_collection)throw serialization::Error("collection limit exceeded");std::vector<T> next;next.reserve(n);for(std::size_t i=0;i<n;++i){next.emplace_back(std::any_cast<T>(element_->read_default(s,f,child)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);static_cast<std::vector<T>*>(p)->swap(next);
+        auto child=c.nested();auto n=f.sequence_begin_read(s);if(n>c.max_collection)throw serialization::Error("collection limit exceeded");std::vector<T,A> next;next.reserve(n);for(std::size_t i=0;i<n;++i){next.emplace_back(std::any_cast<T>(element_->read_default(s,f,child)));f.sequence_item_read(s);}f.sequence_end_read(s);validate(&next);static_cast<std::vector<T,A>*>(p)->swap(next);
     }
 };
-template<class T> requires (!std::same_as<T,bool>) TypedType<std::vector<T>> sequence_type(TypedType<T> e) { return make_type<CSequenceType<T>>(std::move(e)); }
+template<class T,class A=std::allocator<T>> requires (!std::same_as<T,bool>) && std::default_initializable<A> && std::allocator_traits<A>::is_always_equal::value TypedType<std::vector<T,A>> sequence_type(TypedType<T> e) { return make_type<CSequenceType<T,A>>(std::move(e)); }
 template<class T> class COptionalType final : public NativeType<std::optional<T>> {
     TypedType<T> element_;
     using Value=std::optional<T>;
@@ -527,7 +527,7 @@ public:
 };
 namespace detail {
 using UnknownMaker=std::unique_ptr<CObject>(*)();
-inline auto& unknown_factories(){static std::vector<std::pair<ClassAccessor,UnknownMaker>> v;return v;}
+inline auto& unknown_factories(){static memory::Vector<std::pair<ClassAccessor,UnknownMaker>> v;return v;}
 template<class T> struct UnknownContract {static void require(){}};
 template<class T> struct UnknownContract<T*> {static void require(){using B=std::remove_cv_t<T>;if constexpr(std::derived_from<B,CObject> && !std::is_final_v<B>){auto accessor=&B::static_class_info;auto& v=unknown_factories();if(std::none_of(v.begin(),v.end(),[&](auto& x){return x.first==accessor;}))v.emplace_back(accessor,&B::lorrs_make_unknown);}}};
 template<class T> struct UnknownContract<std::shared_ptr<T>>:UnknownContract<T*>{};
@@ -555,8 +555,8 @@ struct CSerializedField {
     }
 };
 struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; std::optional<Name> serialized_class_name; };
-class CClassInfo {
-    Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_; std::vector<CMethod> methods_; std::function<std::unique_ptr<CObject>()> factory_;
+class CClassInfo : public memory::Allocated {
+    Name name_; const CClassInfo* parent_; memory::Vector<CProperty> properties_; memory::Vector<CCompatibilityProfile> profiles_; memory::Vector<CMethod> methods_; std::function<std::unique_ptr<CObject>()> factory_;
 public:
     CClassInfo(Name name, const CClassInfo* parent) : name_(std::move(name)), parent_(parent) {}
     const Name& name() const noexcept { return name_; }
@@ -565,7 +565,7 @@ public:
     std::unique_ptr<CObject> create() const { if(!factory_)throw std::logic_error("class has no default factory");return factory_(); }
     const CClassInfo* parent() const noexcept { return parent_; }
     bool is_a(const CClassInfo& other) const noexcept { for(auto p=this;p;p=p->parent_) if(p==&other) return true; return false; }
-    const std::vector<CProperty>& own_properties() const noexcept { return properties_; }
+    const memory::Vector<CProperty>& own_properties() const noexcept { return properties_; }
     std::vector<const CProperty*> properties() const {
         auto v=parent_?parent_->properties():std::vector<const CProperty*>{};
         for(auto& p:properties_) v.push_back(&p);
@@ -611,7 +611,7 @@ public:
     }
 };
 namespace detail {
-inline std::vector<const CClassInfo*>& registry() { static std::vector<const CClassInfo*> value; return value; }
+inline memory::Vector<const CClassInfo*>& registry() { static memory::Vector<const CClassInfo*> value; return value; }
 inline void register_class(const CClassInfo& info) {
     for(auto p:registry()) {
         if(p==&info) return;
@@ -621,7 +621,7 @@ inline void register_class(const CClassInfo& info) {
 }
 }
 inline void visit_owned_resource_references(const CObject& obj,const ResourceReferenceVisitor& visit){for(auto p:obj.class_info().properties())p->type().visit_resource_references(p->address(obj),visit);}
-inline const std::vector<const CClassInfo*>& class_registry() { return detail::registry(); }
+inline const memory::Vector<const CClassInfo*>& class_registry() { return detail::registry(); }
 inline const CClassInfo& CObject::static_class_info() {
     static const auto info=[] { auto p=std::make_unique<CClassInfo>(Name{"lorrs::CObject","Object"},nullptr); detail::register_class(*p); return p; }();
     return *info;

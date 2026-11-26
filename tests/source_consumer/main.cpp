@@ -9,6 +9,22 @@
 #include <cstdlib>
 #include <iostream>
 #include <new>
+#ifndef CUSTOM_CONFIG
+LORRS_DEFINE_DEFAULT_ALLOCATOR()
+#else
+namespace {
+constinit std::atomic<unsigned long long> provider_allocations{0},provider_deallocations{0};
+constinit std::atomic<unsigned long long> duktape_heap_allocations{0};
+}
+namespace lorrs::memory {
+void* allocate(std::size_t n,std::size_t alignment,std::source_location site){
+    auto p=default_allocate(n,alignment);++provider_allocations;
+    if(std::string_view(site.file_name()).ends_with("duktape.cpp"))++duktape_heap_allocations;
+    return p;
+}
+void deallocate(void* p,std::size_t n,std::size_t alignment)noexcept{if(p)++provider_deallocations;default_deallocate(p,n,alignment);}
+}
+#endif
 
 // Illustrate application-owned replacements for ordinary global C++ allocation.
 // No exact allocation counts, layout or allocator implementation are assumed.
@@ -37,7 +53,7 @@ LORRS_BEGIN_CLASS(Item,"Item") LORRS_PROPERTY(value,"Value",integer_type<int>(0,
 int main() {
     try {
 #ifdef CUSTOM_CONFIG
-        if (serialization::formats().size()!=1 || serialization::formats().front()->id!="binary") return 1;
+        if (serialization::formats().size()!=1 || serialization::formats().front()->id!="binary" || provider_allocations.load()==0) return 1;
 #else
         if (serialization::formats().size()!=3) return 2;
 #endif
@@ -52,12 +68,18 @@ int main() {
             if (copy.value!=7) return 3;
 #ifdef USE_DUKTAPE
             auto before_a=allocations.load(), before_d=deallocations.load();
+#ifdef CUSTOM_CONFIG
+            auto before_heap=duktape_heap_allocations.load();
+#endif
             {
                 scripting::DuktapeEngine js;
                 js.bind("item",item);
                 if (std::get<double>(js.evaluate("item.value=9; item.value"))!=9 || item.value!=9) return 4;
             }
             if (allocations.load()<=before_a || deallocations.load()<=before_d) return 5;
+#ifdef CUSTOM_CONFIG
+            if(duktape_heap_allocations.load()<=before_heap || provider_deallocations.load()==0)return 9;
+#endif
 #endif
 #ifdef USE_NCURSES
             editor::NcursesBackend backend;

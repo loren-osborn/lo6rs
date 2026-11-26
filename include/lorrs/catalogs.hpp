@@ -15,8 +15,8 @@ public:
     static constexpr bool dynamic=Dynamic, permanent=Permanent;
 private:
     struct Entry {Name name;std::uint32_t count{};std::unique_ptr<T> object;Loader load;bool loading{},purging{};std::int32_t previous=-1,next=-1;bool queued{};};
-    std::vector<std::unique_ptr<Entry>> entries_;
-    using Hash=std::unordered_map<std::string,std::int32_t,StringHash,std::equal_to<>>;
+    memory::Vector<memory::UniquePtr<Entry>> entries_;
+    using Hash=memory::UnorderedMap<std::string,std::int32_t,StringHash,std::equal_to<>>;
     Hash programmatic_,human_;std::vector<std::int32_t> order_;
     TypedType<std::unique_ptr<T>> element_=value_type<std::unique_ptr<T>>();Order comparator_{};Edges edges_;bool sealed_{},purging_{};
     static constexpr bool track_candidates=!Permanent&&same_list_policy<Tag> ==SameList::prohibited;
@@ -67,8 +67,8 @@ private:
     bool before(std::int32_t a,std::int32_t b)const {auto& x=slot(a).name;auto& y=slot(b).name;if(comparator_(x,y))return true;if(comparator_(y,x))return false;return a<b;}
     void check_mutation()const{catalog_detail::check_mutation();if(purging_)throw std::logic_error("resource catalog mutation during purge");}
     struct PurgeScope {bool& flag;explicit PurgeScope(bool& f):flag(f){if(f)throw std::logic_error("recursive purge");f=true;}~PurgeScope(){flag=false;}};
-    void destroy_group(const std::vector<std::int32_t>& doomed){
-        std::vector<std::unique_ptr<T>> objects;objects.reserve(doomed.size());
+    void destroy_group(const memory::Vector<std::int32_t>& doomed){
+        memory::Vector<std::unique_ptr<T>> objects;objects.reserve(doomed.size());
         for(auto i:doomed){auto& e=live(i);unlink_candidate(i);e.purging=true;objects.push_back(std::move(e.object));}
         // Detach the whole group before calling any destructors. Destructors
         // may release retained indices, but must not dereference purged peers.
@@ -106,7 +106,7 @@ public:
         check_mutation();if(sealed_&&!Dynamic)throw std::logic_error("sealed static resource list");if(!load)throw std::invalid_argument("empty loader");
         if(programmatic_.contains(n.programmatic)||human_.contains(n.human))throw std::invalid_argument("duplicate resource name");
         if(entries_.size()>=static_cast<std::size_t>(INT32_MAX))throw std::overflow_error("resource index exhausted");
-        auto i=static_cast<std::int32_t>(entries_.size());auto e=std::make_unique<Entry>(Entry{std::move(n),0,{},std::move(load)});
+        auto i=static_cast<std::int32_t>(entries_.size());auto e=memory::make_unique<Entry>(Entry{std::move(n),0,{},std::move(load)});
         entries_.push_back(std::move(e));auto& name=slot(i).name;
         try{programmatic_.emplace(name.programmatic,i);human_.emplace(name.human,i);auto position=std::lower_bound(order_.begin(),order_.end(),i,[&](auto a,auto b){return before(a,b);});order_.insert(position,i);}
         catch(...){programmatic_.erase(name.programmatic);human_.erase(name.human);entries_.pop_back();throw;}
@@ -126,16 +126,16 @@ public:
     std::size_t purge() override {
         if constexpr(Permanent)return 0;
         catalog_detail::PurgingScope guard;PurgeScope scope(purging_);
-        std::vector<std::int32_t> doomed;
+        memory::Vector<std::int32_t> doomed;
         if constexpr(same_list_policy<Tag> ==SameList::prohibited){doomed.reserve(candidates_);for(auto i=candidate_head_;i>=0;i=slot(i).next)doomed.push_back(i);}
         else {
             // Only published residents have outgoing edges. Keep sparse trial
             // counts for residents and their targets, including unloaded targets,
             // rather than allocating arrays indexed by the catalog's extent.
-            struct Trial {std::uint32_t count;std::vector<std::int32_t> edges;bool marked=false;};
-            std::unordered_map<std::int32_t,Trial> trial;
+            struct Trial {std::uint32_t count;memory::Vector<std::int32_t> edges;bool marked=false;};
+            memory::UnorderedMap<std::int32_t,Trial> trial;
             trial.reserve(candidates_);
-            std::vector<std::int32_t> residents,work;
+            memory::Vector<std::int32_t> residents,work;
             residents.reserve(candidates_);
             for(auto i=candidate_head_;i>=0;i=slot(i).next){residents.push_back(i);trial.emplace(i,Trial{live(i).count,{}});}
             for(auto i:residents)edges_(*live(i).object,[&](auto d){
@@ -199,7 +199,7 @@ template<auto Accessor,bool Nullable=false,class OwnerTag=void> class ResourceIn
     std::int32_t index_=null_resource_index;
     static void retain(std::int32_t i){if(i==null_resource_index){if constexpr(!Nullable)throw std::invalid_argument("nonnullable resource index");}else Accessor().retain(i);}
     void release()noexcept{if(index_!=null_resource_index){try{Accessor().release(index_);}catch(...){std::terminate();}}}
-    static auto& active_setters(){static thread_local std::vector<const ResourceIndex*> active;return active;}
+    static auto& active_setters(){static thread_local memory::Vector<const ResourceIndex*> active;return active;}
 public:
     static constexpr bool nullable=Nullable;static constexpr auto accessor=Accessor;using tag=typename List::tag;
     ResourceIndex():ResourceIndex(Nullable?null_resource_index:0){}

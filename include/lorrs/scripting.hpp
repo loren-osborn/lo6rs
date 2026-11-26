@@ -12,7 +12,7 @@ struct Value : std::variant<std::monostate,bool,double,std::string,ObjectToken,L
 };
 struct Description { std::vector<Name> properties,methods; };
 class Session {
-    mutable std::vector<ObjectView> objects_;
+    mutable memory::Vector<ObjectView> objects_;
     const ObjectView& view(ObjectToken t) const {if(t.id>=objects_.size())throw std::out_of_range("invalid script object token");return objects_[t.id];}
     const CObject& object(ObjectToken t) const {return view(t).read();}
     ObjectToken find(const CObject* o,bool read_only=false) const {

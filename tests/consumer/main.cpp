@@ -1,5 +1,6 @@
 #include <lorrs/lorrs.hpp>
 #include <iostream>
+LORRS_DEFINE_DEFAULT_ALLOCATOR()
 using namespace lorrs;
 struct ConsumerObject:CObject {int value=7;LORRS_DECLARE_CLASS(ConsumerObject,CObject);};
 LORRS_BEGIN_CLASS(ConsumerObject,"Consumer Object")

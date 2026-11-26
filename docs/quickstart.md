@@ -1,6 +1,6 @@
 # Quick start: two complete core programs
 
-These examples use only the dependency-free core. Both are standalone C++20 programs; no GUI or scripting adapter is required. See [build.md](build.md) for CMake integration and installed headers. All APIs are provisional.
+These examples use only the dependency-free core. Both are standalone C++20 programs; no GUI or scripting adapter is required. See [build.md](build.md) for CMake integration and installed headers. Each program supplies the default allocator once. Use [memory.md](memory.md) to substitute an application-owned provider without recompiling the callers. All APIs are provisional.
 
 ## 1. Reflect, serialize and edit an ordinary C++ object
 
@@ -10,6 +10,8 @@ Save as `actor.cpp`:
 #include <lorrs/lorrs.hpp>
 #include <iostream>
 #include <sstream>
+
+LORRS_DEFINE_DEFAULT_ALLOCATOR()
 
 struct Actor : lorrs::CObject {
     int health = 75;
@@ -65,6 +67,8 @@ Save as `asset.cpp`:
 ```cpp
 #include <lorrs/lorrs.hpp>
 #include <iostream>
+
+LORRS_DEFINE_DEFAULT_ALLOCATOR()
 
 using namespace lorrs;
 using namespace lorrs::resources;
