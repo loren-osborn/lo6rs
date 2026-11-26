@@ -173,6 +173,9 @@ struct Creature : CObject {
     int id = 0, x = 0, y = 0, energy = 20, age = 0;
     int thrift = 0; // Heritable trait: lowers metabolism by one when positive.
     LivingRef living_type;
+    // Intentions refer to existing world objects; collections own them.
+    std::weak_ptr<Creature> creature_target;
+    std::weak_ptr<Food> food_target;
     void set_type(int index) { LO6RS_SET_RESOURCE(living_type, index); }
     char glyph() const { return living_type->predator ? 'H' :
         living_type.index() == living_types().find_id("scout") ? 's' : 'g'; }
@@ -192,6 +195,7 @@ struct Game : CObject {
 
 using namespace lo6rs;
 LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Terrain, UnknownALifeTerrain, "Unknown ALife terrain")
+LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Food, UnknownALifeFood, "Unknown ALife food")
 LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Creature, UnknownALifeCreature, "Unknown ALife creature")
 LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Level, UnknownALifeLevel, "Unknown ALife level")
 LO6RS_BEGIN_CLASS(alife::LivingType, "Living type")
@@ -255,6 +259,8 @@ LO6RS_BEGIN_CLASS(alife::Creature, "ALife creature")
     LO6RS_PROPERTY(age, "Age", integer_type<int>(0, alife::max_generation));
     LO6RS_PROPERTY(thrift, "Thrift", integer_type<int>(-1, 1));
     LO6RS_RESOURCE_PROPERTY(living_type, "Living type");
+    LO6RS_PROPERTY(creature_target, "Creature target", weak_object_type<alife::Creature>());
+    LO6RS_PROPERTY(food_target, "Food target", weak_object_type<alife::Food>());
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::Game, "ALife save")
@@ -526,6 +532,10 @@ void validate(const Game& game) {
     auto tracked = game.tracked.lock();
     bool found = !tracked;
     int hunters = 0;
+    std::unordered_set<const Creature*> members;
+    std::unordered_set<const Terrain*> terrain_members;
+    for (const auto& c : game.creatures) members.insert(c.get());
+    for (const auto& t : level.terrain) terrain_members.insert(t.get());
     for (const auto& c : game.creatures) {
         require(c && c->living_type && c->id > 0 && c->id < game.next_id && c->energy > 0 && c->energy <= 100 &&
             c->age >= 0 && c->age <= game.generation && c->thrift >= -1 && c->thrift <= 1 &&
@@ -533,11 +543,55 @@ void validate(const Game& game) {
         int p = cell(level, c->x, c->y);
         require(open(terrain, p, &c->living_type) && ids.insert(c->id).second && positions.insert(p).second,
             "duplicate or blocked creature");
+        if (auto target = c->creature_target.lock())
+            require(target.get() != c.get() && members.contains(target.get()), "invalid creature target");
+        if (auto target = c->food_target.lock())
+            require(terrain_members.contains(target.get()), "food target not in world");
         if (c == tracked) found = true;
         if (hunter(*c)) ++hunters;
     }
     require(found, "tracked creature not in population");
     require(hunters <= level.hunter_limit, "hunter population exceeds level limit");
+}
+template<class T> int distance(int x, int y, const T& target) {
+    return std::abs(x - target.x) + std::abs(y - target.y);
+}
+// Retain an intention until its target disappears or changes role.
+// Stable traversal order breaks equal-distance ties.
+void choose_targets(Creature& c, const Game& game, const Level& level) {
+    const bool h = hunter(c);
+    auto target = c.creature_target.lock();
+    if (!target || target.get() == &c || target->energy <= 0 || hunter(*target) == h) {
+        c.creature_target.reset();
+        int best = std::numeric_limits<int>::max();
+        for (const auto& other : game.creatures) {
+            if (other.get() == &c || other->energy <= 0 || hunter(*other) == h) continue;
+            int d = distance(c.x, c.y, *other);
+            if (d < best) { best = d; c.creature_target = other; }
+        }
+    }
+    if (h) c.food_target.reset();
+    else if (c.food_target.expired()) {
+        int best = std::numeric_limits<int>::max();
+        for (const auto& terrain : level.terrain) {
+            auto food = std::dynamic_pointer_cast<Food>(terrain);
+            if (!food) continue;
+            int d = distance(c.x, c.y, *food);
+            if (d < best) { best = d; c.food_target = food; }
+        }
+    }
+}
+// Local steering rather than global pathfinding. Saved intentions influence
+// the next move even when other targets are nearer.
+int target_bias(const Creature& c, int x, int y) {
+    int bias = 0;
+    if (auto target = c.creature_target.lock(); target && target->energy > 0) {
+        int progress = distance(c.x, c.y, *target) - distance(x, y, *target);
+        bias += hunter(c) ? 2 * progress : -2 * progress;
+    }
+    if (auto food = c.food_target.lock())
+        bias += 2 * (distance(c.x, c.y, *food) - distance(x, y, *food));
+    return bias;
 }
 // Sequential turns with a deterministic randomized direction tie-break.
 // Newborns act next generation; dead creatures are removed after this turn.
@@ -554,6 +608,7 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         auto c = game.creatures[i]; // vector may grow
         if (c->energy <= 0) continue;
         bool h = hunter(*c);
+        choose_targets(*c, game, level);
         int old = cell(level, c->x, c->y), best = old, best_score = -10000;
         int rotation = random(game.rng, 5);
         bool attacked = false;
@@ -577,7 +632,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             int effect = terrain[p] ? terrain[p]->effect() : 0;
             if (h && dynamic_cast<const Food*>(terrain[p])) effect = 0;
             // Small exploration term avoids completely stationary agents.
-            int score = effect + (prey ? 20 : 0) + random(game.rng, 13) - (p == old ? 2 : 0);
+            int score = effect + (prey ? 20 : 0) + random(game.rng, 13) - (p == old ? 2 : 0)
+                + target_bias(*c, x, y);
             if (score > best_score) { best = p; best_score = score; }
         }
         auto victim = occupied[best];
@@ -629,6 +685,10 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             break;
         }
     }
+    // Clear dead targets even when a temporary external shared owner exists.
+    for (auto& c : game.creatures)
+        if (auto target = c->creature_target.lock(); target && target->energy <= 0)
+            c->creature_target.reset();
     std::erase_if(game.creatures, [](const auto& c) { return c->energy <= 0; });
     if (game.tracked.expired() && !game.creatures.empty()) game.tracked = game.creatures.front();
     ++game.generation;
@@ -833,10 +893,96 @@ void test_prototypes() {
     require(game.level->terrain.empty() && !game.landmark && game.baseline.terrain.size() == 1,
         "destroyed wall or original baseline not retained correctly");
 }
+// A deliberately shared target graph, independent of random ecology.
+void test_target_graph() {
+    Game game;
+    game.level = memory::make_shared<Level>();
+    game.level->title = "Target test";
+    game.level->grazer_start = game.level->hunter_start = 0;
+    auto food = place<Food>(*game.level, 5, 2);
+    auto other_food = place<Food>(*game.level, 1, 1);
+    game.baseline = baseline_from(*game.level);
+    auto spawn = [&](bool predator, int x, int y) {
+        auto c = create(predator);
+        c->id = game.next_id++; c->x = x; c->y = y;
+        game.creatures.push_back(c);
+        return c;
+    };
+    auto a = spawn(false, 2, 2), b = spawn(false, 2, 3), h = spawn(true, 1, 2);
+    a->creature_target = h; b->creature_target = h;
+    h->creature_target = a;
+    a->food_target = food; b->food_target = food;
+    validate(game);
+    choose_targets(*a, game, *game.level);
+    require(a->food_target.lock() == food, "existing food intention replaced by nearer food");
+    require(target_bias(*a, 3, 2) > target_bias(*a, 2, 2), "food/threat steering ignored");
+    require(target_bias(*h, 2, 2) > target_bias(*h, 1, 2), "pursuit steering ignored");
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        auto bytes = encode(game, *f, false);
+        std::istringstream in(bytes, std::ios::binary);
+        auto copy = decode<Game>(in, *f, false);
+        validate(*copy);
+        auto x = copy->creatures[0], y = copy->creatures[1], predator = copy->creatures[2];
+        auto patch = std::dynamic_pointer_cast<Food>(copy->level->terrain[0]);
+        require(x->creature_target.lock() == predator && y->creature_target.lock() == predator &&
+            predator->creature_target.lock() == x && x->food_target.lock() == patch &&
+            y->food_target.lock() == patch && patch != food && predator != h,
+            "creature/food aliases did not resolve to reconstructed objects");
+        patch->nutrition = 17;
+        require(x->food_target.lock()->nutrition == 17 && y->food_target.lock()->nutrition == 17,
+            "shared food mutation invisible through alias");
+        // Use the actual LO6RS editor to select another existing object.
+        editor::Session session;
+        session.bind("a", *x); session.bind("b", *y); session.bind("h", *predator);
+        session.bind("food", *patch); session.bind("other", *copy->level->terrain[1]);
+        session.select(*x);
+        require(session.text("food_target") == "\"food\"", "editor cannot display reference");
+        session.edit_text("food_target", "\"other\"");
+        require(x->food_target.lock() == copy->level->terrain[1] && y->food_target.lock() == patch,
+            "editing one intention modified another");
+        session.undo(); require(x->food_target.lock() == patch, "reference undo failed");
+        session.redo(); require(x->food_target.lock() == copy->level->terrain[1], "reference redo failed");
+        session.edit_text("creature_target", "\"a\"");
+        bool rejected = false;
+        try { validate(*copy); } catch (const std::runtime_error&) { rejected = true; }
+        require(rejected, "self target accepted");
+        session.undo(); validate(*copy);
+        // Neither a mutual weak reference nor editor bindings keep a dead target alive.
+        std::weak_ptr<Creature> dead = predator;
+        predator.reset(); copy->creatures.pop_back();
+        require(dead.expired() && x->creature_target.expired() && y->creature_target.expired(),
+            "target references prevented destruction");
+    }
+    (void)other_food;
+}
+void check_target_aliases(const Game& original, const Game& restored) {
+    std::size_t creature_edges = 0, food_edges = 0;
+    std::unordered_set<const CObject*> targets;
+    bool shared = false;
+    for (std::size_t i = 0; i < original.creatures.size(); ++i) {
+        auto& a = original.creatures[i]; auto& b = restored.creatures[i];
+        if (auto target = a->creature_target.lock()) {
+            auto pos = std::find(original.creatures.begin(), original.creatures.end(), target);
+            require(pos != original.creatures.end() && b->creature_target.lock() ==
+                restored.creatures[static_cast<std::size_t>(pos - original.creatures.begin())],
+                "restored creature intention points to wrong object");
+            ++creature_edges; shared |= !targets.insert(target.get()).second;
+        } else require(b->creature_target.expired(), "null creature intention changed");
+        if (auto target = a->food_target.lock()) {
+            auto pos = std::find(original.level->terrain.begin(), original.level->terrain.end(), target);
+            require(pos != original.level->terrain.end() && b->food_target.lock() ==
+                restored.level->terrain[static_cast<std::size_t>(pos - original.level->terrain.begin())],
+                "restored food intention points to wrong object");
+            ++food_edges; shared |= !targets.insert(target.get()).second;
+        } else require(b->food_target.expired(), "null food intention changed");
+    }
+    require(creature_edges && food_edges && shared, "sample does not exercise meaningful target sharing");
+}
 void self_test(const fs::path& directory) {
     test_prototype_retention();
     test_mechanics();
     test_prototypes();
+    test_target_graph();
     discover(directory);
     for (const auto* name : filenames) {
         auto index = levels().find_id(name);
@@ -902,6 +1048,7 @@ void self_test(const fs::path& directory) {
                 validate(*resumed);
                 require(encode(*resumed, *f, false, true) == encode(*checkpoint, *f, false, true), "save round trip differs");
                 require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
+                check_target_aliases(*checkpoint, *resumed);
                 advance(*resumed, 100);
                 require(encode(*resumed, format<Binary>(), false, true) == expected, "resumed simulation diverged");
             }
@@ -916,6 +1063,10 @@ void self_test(const fs::path& directory) {
 // application validation rejects edits that violate world-wide invariants.
 void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream& out) {
     editor::Session session;
+    // Convenient session labels, distinct from saved address32 tokens.
+    for (auto& c : game.creatures) session.bind("creature-" + std::to_string(c->id), *c);
+    for (auto& t : game.level->terrain)
+        session.bind("terrain-" + std::to_string(t->x) + "-" + std::to_string(t->y), *t);
     session.select(object);
     auto prototype = [&](const CObject& value) {
         editor::Session readonly;

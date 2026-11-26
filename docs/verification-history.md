@@ -362,3 +362,7 @@ All three representative generation-400 populations remain viable. The test
 inventory was not expanded; the existing ALife acceptance test was extended.
 The full library regression matrix, native macOS/Windows builds, thread sanitizer
 and repository-wide clang-format normalization were not rerun or established.
+
+## ALife gameplay target graph
+
+Fresh GCC 14.2 Debug ALife build and `lo6rs_alife_acceptance` passed. Added shared creature/food target and reciprocal weak-reference tests in Text, Binary and Wire, reference editing/undo/redo, lifetime checks, both readable document shapes and wrong-mode rejection. Regenerated all three generation-400 checkpoints; all sustain both species and replay identically through generation 500 across the three codecs. Level fixtures unchanged. Only the affected ALife suite was rerun; no core library changes.

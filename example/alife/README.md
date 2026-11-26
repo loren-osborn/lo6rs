@@ -107,7 +107,12 @@ prototype. The original level remains untouched. A prototype reference is edited
 using the Text codec's quoted resource name; the inspector lists the available
 names and displays the shared prototype's reflected properties separately and
 read-only. Creature energy, position, age, thrift and `living_type` can similarly
-be edited. Terrain parameters are reflected, too. `undo` and `redo` are scoped to
+be edited. Creature reference fields display quoted editor-session labels such
+as `"creature-42"` and `"terrain-5-7"`; use `set creature_target "creature-42"`
+or `set food_target "terrain-5-7"` to assign an existing object, and `""` to
+clear a reference. These labels are local to the paused inspection session,
+not persistent object IDs. The next turn may replace a role-inappropriate
+intention. Self-targets and references of incompatible class are rejected. Terrain parameters are reflected, too. `undo` and `redo` are scoped to
 one inspection session; `back` exits the inspector and discards that history.
 The application rejects invalid coordinates, overlapping terrain or creatures,
 blocked positions, unknown prototype names, HP outside the selected prototype's
@@ -146,7 +151,14 @@ seeds and settings are not guaranteed to sustain a population; extinction is val
 
 Every generation, creatures act in stored order. Each considers staying or
 moving orthogonally, scores local energy effects and prey, and uses seeded random
-exploration. A hunter can damage one obstructing destructible wall per turn;
+exploration. Hunters remember a prey creature; grazers/scouts remember a threat
+and a food patch. These are actual reflected weak object references, not copied
+coordinates or custom integer IDs. An existing target persists across turns and
+save/reload until invalid; local Manhattan-distance steering biases movement
+towards prey/food or away from threats. This is deliberately not a maze-solving
+pathfinder. Multiple creatures can pursue or flee the same being, or share a food
+patch. Dead creature targets are cleared, and newborns acquire intentions when
+they first act. A hunter can damage one obstructing destructible wall per turn;
 a wall at zero HP is removed at the end of that generation. Metabolism, age,
 energy, reproduction thresholds and a heritable thrift trait affect survival.
 Birth splits parental energy, inherits its prototype and may mutate thrift.
@@ -220,9 +232,23 @@ files are outside the scope of this small demo.
   instance through two distinct shared-pointer paths. `Game::tracked` is a weak
   reference to a creature from `Game::creatures`. Graph reconstruction restores
   actual object identity and common shared ownership, not independent copies.
+  Each creature also has reflected `creature_target` and `food_target` references
+  used by the movement kernel. Multiple creatures may reference the same creature
+  or food object. Ownership remains a DAG; nonowning edges may form cycles (for
+  example, a hunter pursuing a grazer that is fleeing it). Weak references avoid
+  keeping removed creatures alive. A target is restored to the exact instance in
+  the population or terrain collection, not a duplicate or a newly selected target.
 - **Transient**: terrain and occupancy grids are rebuilt from reflected data.
   Movement and energy updates are ordinary C++; reflection is not used for
   every operation in the simulation kernel.
+
+The human-readable `Text` codec is exercised in two distinct document grammars:
+plain inline object-tree documents (`write_object`/`read_object`) and addressed
+object-graph documents (`write_graph`/`read_graph`, with `Classes`, `Identities`
+and `Objects` tables). These are two modes of the existing codec rather than two
+separately registered `Format` types. The tree does not contain object references;
+named prototype resource references are a separate mechanism. No graph identity
+context is needed for the baseline.
 
 Saves use LO6RS `ObjectIdentityEncoding::address32`: 32-bit session-local opaque
 identities derived from native addresses, with collision resolution. They are
@@ -264,7 +290,13 @@ invalid edits, input files and generation counts. `self-test` supplements the
 CLI tests with pointer-identity checks, prototype sharing and independent
 instance state, lazy dependency retention and purge, gate traversal, wall
 destruction, weak lifetime, feeding, healing, predation, birth and deterministic
-replay. Golden checkpoint comparisons normalize graph identities, not data.
+replay. Golden checkpoint comparisons normalize graph identities, not data. A controlled
+three-creature/two-food graph tests shared targets, reciprocal weak references,
+mutation visible through aliases, reference editing/undo/redo, self-reference
+rejection and target lifetime in each codec. Every generated generation-400
+checkpoint is additionally checked for non-null creature and food references,
+shared targets, and exact pointer identity against the reconstructed owning
+collections.
 
 The small example validates composition of existing library facilities, not
 large-scale simulation performance, resource-cycle collection, general-purpose
