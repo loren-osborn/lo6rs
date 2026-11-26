@@ -23,7 +23,7 @@ int main(){try{
  {Character c;CHECK(m.count(0)==1&&loads==0);auto& p=c.class_info().property("model");CHECK(p.type().target_list()==&m);
  p.set(c,Ref(1));CHECK(c.index()==1&&c.calls==1&&m.count(0)==0&&m.count(1)==1&&loads==0);
  for(auto f:serialization::formats()){std::stringstream s;serialization::write_object(s,c,*f);Character copy;serialization::read_object(s,copy,*f);CHECK(copy.index()==1&&copy.calls==1&&loads==0);}
- {editor::Session edit;edit.select(c);CHECK(edit.list_choices("model").size()==2);edit.choose_list_item("model",0);CHECK(c.index()==0&&c.calls==2);CHECK(edit.undo()&&c.index()==1&&c.calls==3);CHECK(edit.redo()&&c.index()==0&&c.calls==4);c.reject=true;THROWS(edit.choose_list_item("model",1));CHECK(c.index()==0&&c.calls==4);c.reject=false;}
+ {editor::Session edit;edit.select(c);CHECK(edit.list_choices("model").size()==2);edit.choose_list_item("model",0);CHECK(c.index()==0&&c.calls==2);CHECK(edit.undo()&&c.index()==1&&c.calls==3);CHECK(edit.redo()&&c.index()==0&&c.calls==4);c.reject=true;THROWS(edit.choose_list_item("model",1));CHECK(c.index()==0&&c.calls==4);c.reject=false;CHECK(m.count(1)>0);edit.clear_history();CHECK(!edit.undo()&&!edit.redo()&&m.count(0)==1&&m.count(1)==0);}
  CHECK(m.count(0)==1&&m.count(1)==0);c.set(1);CHECK(c.calls==5&&loads==0);
  }
  CHECK(m.count(0)==0&&m.count(1)==0&&loads==0);std::cout<<"resource properties PASS\n";

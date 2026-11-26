@@ -178,6 +178,8 @@ public:
     void follow_path(std::string_view n,std::span<const std::size_t> path){auto& p=property(n);auto type=&p.type();auto value=p.address(inspect());for(auto index:path){if(!type->element_type())throw std::invalid_argument("not a collection");value=type->element_address(value,index);type=type->element_type();}auto target=type->object_target(value);if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){if(read_only()||type->pointee_const()||v.read_only())select(v.read());else select_view(v);return;}if(type->can_follow_unbound_object()){if(read_only()||type->pointee_const())select(*target);else select(*const_cast<CObject*>(target));return;}throw std::invalid_argument("reference is not a bound live object");}
     void follow_path(std::string_view n,std::initializer_list<std::size_t> path){follow_path(n,std::span<const std::size_t>(path.begin(),path.size()));}
     void follow(std::string_view n){follow_path(n,{});}
+    // History snapshots are owning values (including retaining resource indices).
+    void clear_history(){require_no_group();undo_.clear();redo_.clear();}
     bool undo(){require_no_group();if(undo_.empty())return false;redo_.reserve(redo_.size()+1);apply_batch(undo_.back(),false);redo_.push_back(std::move(undo_.back()));undo_.pop_back();return true;}
     bool redo(){require_no_group();if(redo_.empty())return false;undo_.reserve(undo_.size()+1);apply_batch(redo_.back(),true);undo_.push_back(std::move(redo_.back()));redo_.pop_back();return true;}
     std::any invoke(std::string_view n,const std::vector<std::any>& args){require_no_group();auto& o=inspect();auto& m=o.class_info().method(n);return read_only()?m.invoke(o,args):m.invoke(selected(),args);}
