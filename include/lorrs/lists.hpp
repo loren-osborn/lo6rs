@@ -95,7 +95,7 @@ struct PurgingScope{PurgingScope(){check_mutation();active_purge=true;}~PurgingS
 inline std::uint32_t increment_count(std::uint32_t count){if(count>=deleted_refcount-1)throw std::overflow_error("resource reference overflow or deleted entry");return count+1;}
 inline std::uint32_t decrement_count(std::uint32_t count){if(!count||count==deleted_refcount)throw std::logic_error("resource reference underflow or deleted entry");return count-1;}
 struct LoadingScope {const CResourceList* previous;explicit LoadingScope(const CResourceList* list):previous(std::exchange(active_loader,list)){}~LoadingScope(){active_loader=previous;}};
-inline void check_dependency(const CResourceList& target){check_not_purging();if(active_loader&&!active_loader->permits(target.tag_type()))throw std::logic_error("undeclared resource list dependency");}
+inline void check_dependency(const CResourceList& target){check_not_purging();if(active_loader&&(!active_loader->permits(target.tag_type())||(active_loader->tag_type()==target.tag_type()&&active_loader!=&target)))throw std::logic_error("undeclared resource list dependency");}
 template<class... D> bool permits_tag(std::type_index t,Dependencies<D...>)noexcept{(void)t;return ((t==typeid(D))||...);}
 }
 // The descriptors are owned by their native singleton accessors, not by the

@@ -25,7 +25,7 @@ static_assert(dependency_allowed<ModelTag,ImageTag> && !dependency_allowed<Image
 struct Owner { ModelRef model; int calls=0; bool fail=false; void on_model_changing(const ModelRef& property,int old,int next){CHECK(property.index()==old);CHECK(models().count(next)>0);if(fail)throw std::runtime_error("veto");++calls;} auto change(int i){return LORRS_TRY_SET_RESOURCE(model,i);} void set(int i){LORRS_SET_RESOURCE(model,i);} void copy_from(const ModelRef& r){LORRS_SET_RESOURCE(model,r);} };
 int main(){try{
  int loads=0;auto& im=images();CHECK(im.append({"none","!None"},[&]{++loads;return std::make_unique<int>(0);})==0);CHECK(im.append({"z","Zebra"},[]{return std::make_unique<int>(7);})==1);CHECK(im.append({"a","Apple"},[]{return std::make_unique<int>(8);})==2);im.seal();THROWS(im.append({"x","X"},[]{return std::make_unique<int>(0);}));CHECK(im.ids()==std::vector<std::int32_t>({0,2,1}));CHECK(im.find_id("a")==2&&im.find_id("Apple",true)==2);
- {ImageRef a;CHECK(a.index()==0&&im.count(0)==1&&!im.resident(0)&&loads==0);{auto b=a;CHECK(im.count(0)==2);auto c=std::move(b);CHECK(im.count(0)==2);CHECK(*c==0&&loads==1);}CHECK(im.count(0)==1&&im.purge()==0);}
+ {ImageRef a;CHECK(a.index()==0&&im.count(0)==1&&!im.resident(0)&&loads==0);{auto b=a;CHECK(im.count(0)==2);auto c=std::move(b);CHECK(im.count(0)==2);auto invalid=b.try_set(-1,[](auto&,int,int){});CHECK(!invalid.success&&invalid.error&&invalid.index==-1);CHECK(*c==0&&loads==1);}CHECK(im.count(0)==1&&im.purge()==0);}
  CHECK(im.count(0)==0&&im.resident(0)&&im.purge()==1&&!im.resident(0));THROWS(im.release(0));CHECK(im.count(0)==0);im.preload(0);CHECK(im.count(0)==0&&loads==2);im.purge();
  auto& m=models();auto a=m.append({"a","Alpha"},[]{return std::make_unique<int>(1);});auto b=m.append({"b","Beta"},[]{return std::make_unique<int>(2);});m.seal();CHECK(m.ids()==std::vector<std::int32_t>({b,a}));THROWS(m.append({"a","Other"},[]{return std::make_unique<int>();}));
  {Owner o;CHECK(!o.model);o.set(a);CHECK(o.model.index()==a&&m.count(a)==1&&!m.resident(a)&&o.calls==1);o.fail=true;auto r=o.change(b);CHECK(!r.success&&r.index==a&&r.error&&m.count(a)==1&&m.count(b)==0);THROWS(o.set(b));o.fail=false;{ModelRef other(b);o.copy_from(other);CHECK(m.count(b)==2&&m.count(a)==0);}CHECK(m.count(b)==1);THROWS(m.erase(b));o.set(b);CHECK(o.calls==2);}
@@ -33,5 +33,9 @@ int main(){try{
  auto broken=m.append({"bad","Bad"},[]{throw std::runtime_error("load error");return std::unique_ptr<int>{};});{ModelRef r(broken);THROWS(*r);CHECK(m.count(broken)==1&&!m.resident(broken));}
  MasterResourceList master(m,im);CHECK(master.order()[0]==&im&&master.order()[1]==&m);
  auto& cy=cycles();cy.append({"zero","Zero"},[]{auto p=std::make_unique<Cycle>();p->links.emplace_back(1);return p;});cy.append({"one","One"},[]{auto p=std::make_unique<Cycle>();p->links.emplace_back(0);return p;});cy.seal();{CycleRef root(0);cy.preload(0);cy.preload(1);CHECK(cy.count(0)==2&&cy.count(1)==1&&cy.purge()==0);}CHECK(cy.count(0)==1&&cy.count(1)==1);CHECK(cy.purge()==2&&cy.count(0)==0&&cy.count(1)==0&&!cy.resident(0)&&!cy.resident(1));
+ // Matching tags do not make two distinct catalog instances a single list.
+ Cycles impostor({"impostor","Impostor"},[](const Cycle&,const Cycles::Visit&){});
+ impostor.append({"x","X"},[]{return std::make_unique<Cycle>();});
+ auto cross=cy.append({"cross","Cross"},[&]{impostor.preload(0);return std::make_unique<Cycle>();});THROWS(cy.preload(cross));CHECK(!cy.resident(cross)&&!impostor.resident(0));
  std::cout<<"catalogs PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

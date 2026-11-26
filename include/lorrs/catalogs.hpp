@@ -240,9 +240,10 @@ public:
     decltype(auto) get()const{return Accessor().get(index_);}
     decltype(auto) operator*()const{return get();}auto operator->()const{return &get();}
     template<class Callback> SetResourceResult try_set(std::int32_t next,Callback&& callback)noexcept {
-        auto old=index_;if(old==next)return {old,true,{}};
+        auto old=index_;
         bool retained=false,entered=false;
-        try{if(std::find(active_.begin(),active_.end(),this)!=active_.end())throw std::logic_error("reentrant resource setter");active_.push_back(this);entered=true;
+        try{if(old==next){if(old==null_resource_index){if constexpr(!Nullable)throw std::invalid_argument("nonnullable resource index");}else if(!Accessor().valid_id(old)||!Accessor().count(old))throw std::logic_error("invalid old resource retention");return {old,true,{}};}
+            if(std::find(active_.begin(),active_.end(),this)!=active_.end())throw std::logic_error("reentrant resource setter");active_.push_back(this);entered=true;
             if(old!=null_resource_index&&(!Accessor().valid_id(old)||!Accessor().count(old)))throw std::logic_error("invalid old resource retention");
             retain(next);retained=next!=null_resource_index;std::invoke(std::forward<Callback>(callback),std::as_const(*this),old,next);
             if(old!=null_resource_index)Accessor().release(old);
