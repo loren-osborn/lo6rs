@@ -174,6 +174,7 @@ public:
     virtual ~CObject() { life_.reset(); }
     virtual const CClassInfo& class_info() const = 0;
     static const CClassInfo& static_class_info();
+    static std::unique_ptr<CObject> lorrs_make_unknown();
 };
 class ObjectView {
     const CObject* ptr_{}; std::weak_ptr<int> life_; bool read_only_{};
@@ -497,6 +498,17 @@ public:
     std::any invoke(CObject& obj,const std::vector<std::any>& args) const { if(args.size()!=params_.size()) throw std::invalid_argument("wrong method argument count"); return invoke_(obj,args); }
     std::any invoke(const CObject& obj,const std::vector<std::any>& args) const { if(!const_) throw std::invalid_argument("nonconst method on const receiver"); if(args.size()!=params_.size()) throw std::invalid_argument("wrong method argument count"); return invoke_(obj,args); }
 };
+namespace detail {
+using UnknownMaker=std::unique_ptr<CObject>(*)();
+inline auto& unknown_factories(){static std::vector<std::pair<ClassAccessor,UnknownMaker>> v;return v;}
+template<class T> struct UnknownContract {static void require(){}};
+template<class T> struct UnknownContract<T*> {static void require(){using B=std::remove_cv_t<T>;if constexpr(std::derived_from<B,CObject> && !std::is_final_v<B>){auto accessor=&B::static_class_info;auto& v=unknown_factories();if(std::none_of(v.begin(),v.end(),[&](auto& x){return x.first==accessor;}))v.emplace_back(accessor,&B::lorrs_make_unknown);}}};
+template<class T> struct UnknownContract<std::shared_ptr<T>>:UnknownContract<T*>{};
+template<class T> struct UnknownContract<std::weak_ptr<T>>:UnknownContract<T*>{};
+template<class T,class A> struct UnknownContract<std::vector<T,A>>:UnknownContract<T>{};
+template<class T,std::size_t N> struct UnknownContract<std::array<T,N>>:UnknownContract<T>{};
+template<class T> struct UnknownContract<std::optional<T>>:UnknownContract<T>{};
+}
 struct CSerializedField {
     std::string property, human;
     TypePtr type;
@@ -506,6 +518,7 @@ struct CSerializedField {
     template<class C,class T,class Get,class Set> requires std::derived_from<C,CObject> && std::default_initializable<T> && std::copy_constructible<T>
     static CSerializedField adapt(std::string human,TypedType<T> type,Get getter,Set setter) {
         static_assert(serialization::FullySerializable<T>, "compatibility field must support all configured formats");
+        detail::UnknownContract<T>::require();
         static_assert(std::is_invocable_r_v<T,Get,const C&> && std::is_invocable_v<Set,C&,T>, "invalid compatibility accessor");
         if(!type)throw std::invalid_argument("null compatibility field type");
         CSerializedField field{"",std::move(human)};field.type=type;
@@ -515,18 +528,6 @@ struct CSerializedField {
     }
 };
 struct CCompatibilityProfile { Name name; std::vector<CSerializedField> fields; std::optional<Name> serialized_class_name; };
-namespace detail {
-using UnknownMaker=std::unique_ptr<CObject>(*)();
-template<class Base> struct UnknownFactory {static std::unique_ptr<CObject> make();};
-inline auto& unknown_factories(){static std::vector<std::pair<ClassAccessor,UnknownMaker>> v;return v;}
-template<class T> struct UnknownContract {static void require(){}};
-template<class T> struct UnknownContract<T*> {static void require(){using B=std::remove_cv_t<T>;if constexpr(std::derived_from<B,CObject> && !std::is_final_v<B>){auto accessor=&B::static_class_info;auto& v=unknown_factories();if(std::none_of(v.begin(),v.end(),[&](auto& x){return x.first==accessor;}))v.emplace_back(accessor,&UnknownFactory<B>::make);}}};
-template<class T> struct UnknownContract<std::shared_ptr<T>>:UnknownContract<T*>{};
-template<class T> struct UnknownContract<std::weak_ptr<T>>:UnknownContract<T*>{};
-template<class T,class A> struct UnknownContract<std::vector<T,A>>:UnknownContract<T>{};
-template<class T,std::size_t N> struct UnknownContract<std::array<T,N>>:UnknownContract<T>{};
-template<class T> struct UnknownContract<std::optional<T>>:UnknownContract<T>{};
-}
 class CClassInfo {
     Name name_; const CClassInfo* parent_; std::vector<CProperty> properties_; std::vector<CCompatibilityProfile> profiles_; std::vector<CMethod> methods_; std::function<std::unique_ptr<CObject>()> factory_;
 public:
@@ -603,6 +604,7 @@ inline const CClassInfo& CObject::static_class_info() {
 #define LORRS_DECLARE_CLASS(CLASS, PARENT) \
 public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
     static const ::lorrs::CClassInfo& static_class_info(); \
+    static std::unique_ptr<::lorrs::CObject> lorrs_make_unknown(); \
     const ::lorrs::CClassInfo& class_info() const override { return static_class_info(); }
 #define LORRS_BEGIN_CLASS(CLASS, HUMAN) LORRS_BEGIN_CLASS_NAMED(CLASS, #CLASS, HUMAN)
 #define LORRS_BEGIN_CLASS_NAMED(CLASS, PROGRAMMATIC, HUMAN) \
@@ -622,7 +624,7 @@ public: using lorrs_self = CLASS; using lorrs_parent = PARENT; \
 
 // One out-of-line factory definition per polymorphic deserialization target.
 #define LORRS_REGISTER_UNKNOWN(BASE,PLACEHOLDER) \
-    template<> std::unique_ptr<::lorrs::CObject> lorrs::detail::UnknownFactory<BASE>::make(){ \
+    std::unique_ptr<::lorrs::CObject> BASE::lorrs_make_unknown(){ \
         static_assert(std::derived_from<PLACEHOLDER,BASE> && !std::same_as<PLACEHOLDER,BASE> && std::default_initializable<PLACEHOLDER> && !std::is_abstract_v<PLACEHOLDER>,"unknown placeholder must be a concrete compatible subclass"); \
         return std::make_unique<PLACEHOLDER>(); }
 #define LORRS_DEFINE_UNKNOWN_OBJECT(BASE,PLACEHOLDER,HUMAN) \
@@ -635,8 +637,8 @@ public:
     static const CClassInfo& static_class_info(){static const auto info=[] {auto p=std::make_unique<CClassInfo>(Name{"lorrs::CUnknownObject","Unknown Object"},&CObject::static_class_info());p->set_factory<CUnknownObject>();detail::register_class(*p);return p;}();return *info;}
     const CClassInfo& class_info()const override{return static_class_info();}
 };
+inline std::unique_ptr<CObject> CObject::lorrs_make_unknown(){return std::make_unique<CUnknownObject>();}
 namespace detail {
-template<> inline std::unique_ptr<CObject> UnknownFactory<CObject>::make(){return std::make_unique<CUnknownObject>();}
-inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base){if(&base==&CObject::static_class_info())return UnknownFactory<CObject>::make();for(auto [accessor,factory]:unknown_factories())if(&accessor()==&base)return factory();throw serialization::Error("no compatible unknown-object factory: "+base.name().programmatic);}
+inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base){if(&base==&CObject::static_class_info())return CObject::lorrs_make_unknown();for(auto [accessor,factory]:unknown_factories())if(&accessor()==&base)return factory();throw serialization::Error("no compatible unknown-object factory: "+base.name().programmatic);}
 }
 }
