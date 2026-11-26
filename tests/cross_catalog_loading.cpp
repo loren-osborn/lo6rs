@@ -14,6 +14,7 @@ Mids& mids(){static Mids list({"cross.mid","Cross Mid"});return list;}
 struct RootTag {using dependencies=Dependencies<LeafTag,MidTag>;};
 using MidRef=ResourceIndex<mids,false,RootTag>;
 using Roots=DynamicResourceList<MidRef,RootTag>;
+struct Logged {int id;std::vector<int>& log;Logged(int value,std::vector<int>& out):id(value),log(out){}~Logged(){log.push_back(id);}};
 int main(){try{
  auto& leaf=leaves();auto& mid=mids();Roots root({"cross.root","Cross Root"});
  int loads=0;leaf.append({"a","A"},[&]{++loads;return std::make_unique<int>(1);});
@@ -30,5 +31,15 @@ int main(){try{
  leaf.preload(1);existing=true;fail=true;THROWS(root.get(0));CHECK(leaf.resident(1)&&!leaf.resident(0)&&!mid.resident(0)&&!root.resident(0));
  root.append({"catch","Catch"},[&]{try{mid.preload(1);}catch(const std::runtime_error&){}return std::make_unique<MidRef>(0);});
  THROWS(root.get(1));CHECK(!root.resident(1)&&!mid.resident(1)&&!leaf.resident(2)&&!mid.count(0));CHECK(leaf.resident(1));CHECK(all.purge()==1);
+ // Enlist the leaf before the middle catalog. Rollback must still
+ // destroy the dependent middle payload before its prerequisite leaf.
+ std::vector<int> destroyed;destroyed.reserve(3);
+ DynamicResourceList<Logged,LeafTag> logged_leaf({"logged.leaf","Logged Leaf"});
+ DynamicResourceList<Logged,MidTag> logged_mid({"logged.mid","Logged Mid"});
+ DynamicResourceList<Logged,RootTag> logged_root({"logged.root","Logged Root"});
+ logged_leaf.append({"a","A"},[&]{return std::make_unique<Logged>(1,destroyed);});
+ logged_mid.append_staged({"a","A"},[&]{return std::make_unique<Logged>(2,destroyed);},[&](Logged&,auto&){logged_leaf.preload(0);});
+ logged_root.append_staged({"a","A"},[&]{return std::make_unique<Logged>(3,destroyed);},[&](Logged&,auto&){logged_leaf.preload(0);logged_mid.preload(0);throw std::runtime_error("rollback");});
+ THROWS(logged_root.preload(0));CHECK(destroyed==std::vector<int>({3,2,1}));CHECK(!logged_root.resident(0)&&!logged_mid.resident(0)&&!logged_leaf.resident(0));
  std::cout<<"cross catalog loading PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
