@@ -5,6 +5,46 @@
 #include <tuple>
 
 namespace lorrs::resources {
+namespace catalog_detail {
+// A synchronous load transaction spans all catalogs reached by the outermost
+// dereference. Only newly staged payloads are enlisted; existing residents are
+// never rolled back. The master list establishes a DAG of dependency tags.
+class LoadTransaction {
+    struct Participant {CResourceList* list;void (*finish)(CResourceList&,bool) noexcept;};
+    std::vector<Participant> participants_;
+public:
+    std::exception_ptr error;
+    void enlist(CResourceList& list,void (*finish)(CResourceList&,bool) noexcept){
+        for(auto& p:participants_)if(p.list==&list)return;
+        participants_.push_back({&list,finish});
+    }
+    void finish(bool success) noexcept {
+        auto previous=std::exchange(active_purge,!success);
+        // Rollback in dependent-first order, even if a prerequisite was
+        // enlisted before another of its dependents. No allocation on failure.
+        while(!participants_.empty()){
+            auto candidate=participants_.begin();
+            for(;candidate!=participants_.end();++candidate){
+                bool dependent=false;
+                for(auto& p:participants_)if(p.list!=candidate->list&&p.list->tag_type()!=candidate->list->tag_type()&&p.list->permits(candidate->list->tag_type())){dependent=true;break;}
+                if(!dependent)break;
+            }
+            // A master catalog rejects cyclic inter-list declarations at
+            // compile time. Still release staged objects if used without one.
+            if(candidate==participants_.end())candidate=participants_.begin();
+            auto p=*candidate;participants_.erase(candidate);p.finish(*p.list,success);
+        }
+        active_purge=previous;
+    }
+};
+inline thread_local LoadTransaction* active_transaction=nullptr;
+struct TransactionScope {
+    LoadTransaction local;bool outer=active_transaction==nullptr;
+    TransactionScope(){if(outer)active_transaction=&local;}
+    ~TransactionScope(){if(outer)active_transaction=nullptr;}
+    LoadTransaction& transaction()const noexcept{return *active_transaction;}
+};
+}
 // Visit must enumerate each actual, counted same-list reference in a payload
 // exactly once. No lookup or loading is performed by the visitor.
 template<class T,class Tag,bool Dynamic,class Order=Asciibetical,bool Permanent=false>
@@ -32,8 +72,6 @@ private:
     Hash programmatic_,human_;std::vector<std::int32_t> order_;
     TypedType<std::unique_ptr<T>> element_=value_type<std::unique_ptr<T>>();Order comparator_{};Edges edges_;bool sealed_{},purging_{};
     std::vector<std::int32_t> staged_;
-    std::exception_ptr load_error_;
-    bool transaction_{};
     static constexpr bool track_candidates=!Permanent&&same_list_policy<Tag> ==SameList::prohibited;
     std::int32_t candidate_head_=-1;
     std::size_t candidates_{};
@@ -66,7 +104,7 @@ private:
             catalog_detail::active_purge=previous;
         }
         for(auto i:staged_){auto& e=slot(i);e.pending=e.ready=e.loading=false;update_candidate(i);}
-        staged_.clear();load_error_={};transaction_=false;
+        staged_.clear();
     }
     T& load_resource(std::int32_t i,bool link){
         catalog_detail::check_dependency(*this);auto& e=live(i);
@@ -77,9 +115,10 @@ private:
             throw std::logic_error("ordinary dereference of unfinished resource");
         }
         if(e.loading)throw std::logic_error("recursive resource dereference during construction");
-        const bool outer=!transaction_;
-        if(outer)transaction_=true;
+        catalog_detail::TransactionScope transaction;
+        auto& state=transaction.transaction();
         try{
+            state.enlist(*this,[](CResourceList& list,bool success) noexcept{static_cast<BasicResourceList&>(list).finish_load(success);});
             staged_.push_back(i);e.loading=e.pending=true;
             {
                 catalog_detail::LoadingScope scope(this);
@@ -88,11 +127,11 @@ private:
                 if(e.initialize){LinkContext context(*this);e.initialize(*e.object,context);}
                 e.ready=true;e.loading=false;
             }
-            if(outer){if(load_error_)std::rethrow_exception(load_error_);finish_load(true);}
+            if(transaction.outer){if(state.error)std::rethrow_exception(state.error);state.finish(true);}
             return *e.object;
         }catch(...){
-            if(!load_error_)load_error_=std::current_exception();
-            if(outer)finish_load(false);
+            if(!state.error)state.error=std::current_exception();
+            if(transaction.outer)state.finish(false);
             throw;
         }
     }
