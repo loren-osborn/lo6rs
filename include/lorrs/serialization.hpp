@@ -84,6 +84,7 @@ namespace lorrs {
 template<class T> requires std::derived_from<T,CObject>
 class CObjectType final : public NativeType<T> {
 public:
+    void visit_resource_references(const void* p,const ResourceReferenceVisitor& visit)const override{visit_owned_resource_references(*static_cast<const T*>(p),visit);}
     TypeKind kind() const noexcept override {return TypeKind::object;}
     ClassAccessor class_accessor() const noexcept override {return &T::static_class_info;}
     const CObject* object_reference_from_value(const std::any& a,bool constant) const override {if(constant)return &std::any_cast<std::reference_wrapper<const T>>(a).get();return &std::any_cast<std::reference_wrapper<T>>(a).get();}

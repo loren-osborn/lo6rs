@@ -29,10 +29,14 @@ class CClassInfo;
 class CObject;
 class CListBase;
 using ClassAccessor = const CClassInfo& (*)();
+using ResourceReferenceVisitor = std::function<void(const CListBase&,std::int32_t)>;
 enum class TypeKind { value, integer, floating, pointer, reference, array, sequence, list_item, object, optional, enumeration, void_type };
 struct NumericBounds { long double minimum,maximum; };
 class CType {
 public:
+    // Only physically contained owning resource-index values, not arbitrary
+    // object pointers, participate in automatic catalog edge discovery.
+    virtual void visit_resource_references(const void*,const ResourceReferenceVisitor&)const{}
     virtual ~CType() = default;
     virtual std::optional<NumericBounds> numeric_bounds() const noexcept {return std::nullopt;}
     virtual std::vector<Name> choices() const {return {};}
@@ -319,6 +323,7 @@ template<class T,std::size_t N> class CArrayType final : public NativeType<std::
 public:
     explicit CArrayType(TypedType<T> e):element_(std::move(e)) { if(!element_) throw std::invalid_argument("null element type"); }
     TypeKind kind() const noexcept override { return TypeKind::array; }
+    void visit_resource_references(const void* p,const ResourceReferenceVisitor& visit)const override{for(std::size_t i=0;i<element_count(p);++i)element_->visit_resource_references(element_address(p,i),visit);}
     const CType* element_type() const noexcept override { return element_.get(); }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CArrayType*>(&r); return p&&element_->equals(*p->element_); }
     std::vector<std::any> elements(const std::any& a) const override {using Storage=std::array<T,N>;auto& v=std::any_cast<const Storage&>(a);std::vector<std::any> result;auto n=element_count(&v);result.reserve(n);for(std::size_t i=0;i<n;++i)result.push_back(element_->copy_value(element_address(&v,i)));return result;}
@@ -347,6 +352,7 @@ template<class T> requires (!std::same_as<T,bool>) class CSequenceType final : p
 public:
     explicit CSequenceType(TypedType<T> e):element_(std::move(e)) { if(!element_) throw std::invalid_argument("null element type"); }
     TypeKind kind() const noexcept override { return TypeKind::sequence; }
+    void visit_resource_references(const void* p,const ResourceReferenceVisitor& visit)const override{for(std::size_t i=0;i<element_count(p);++i)element_->visit_resource_references(element_address(p,i),visit);}
     const CType* element_type() const noexcept override { return element_.get(); }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CSequenceType*>(&r); return p&&element_->equals(*p->element_); }
     std::vector<std::any> elements(const std::any& a) const override {using Storage=std::vector<T>;auto& v=std::any_cast<const Storage&>(a);std::vector<std::any> result;auto n=element_count(&v);result.reserve(n);for(std::size_t i=0;i<n;++i)result.push_back(element_->copy_value(element_address(&v,i)));return result;}
@@ -370,6 +376,7 @@ template<class T> class COptionalType final : public NativeType<std::optional<T>
 public:
     explicit COptionalType(TypedType<T> e):element_(std::move(e)){if(!element_)throw std::invalid_argument("null optional element type");}
     TypeKind kind() const noexcept override {return TypeKind::optional;}
+    void visit_resource_references(const void* p,const ResourceReferenceVisitor& visit)const override{for(std::size_t i=0;i<element_count(p);++i)element_->visit_resource_references(element_address(p,i),visit);}
     const CType* element_type() const noexcept override {return element_.get();}
     bool nullable() const noexcept override {return true;}
     bool equals(const CType& rhs) const noexcept override {auto p=dynamic_cast<const COptionalType*>(&rhs);return p&&element_->equals(*p->element_);}
@@ -608,6 +615,7 @@ inline void register_class(const CClassInfo& info) {
     registry().push_back(&info);
 }
 }
+inline void visit_owned_resource_references(const CObject& obj,const ResourceReferenceVisitor& visit){for(auto p:obj.class_info().properties())p->type().visit_resource_references(p->address(obj),visit);}
 inline const std::vector<const CClassInfo*>& class_registry() { return detail::registry(); }
 inline const CClassInfo& CObject::static_class_info() {
     static const auto info=[] { auto p=std::make_unique<CClassInfo>(Name{"lorrs::CObject","Object"},nullptr); detail::register_class(*p); return p; }();

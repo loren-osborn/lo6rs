@@ -33,7 +33,7 @@ private:
     }
 public:
     explicit BasicResourceList(Name n,Edges edges={},Order order={}):CResourceList(std::move(n)),comparator_(std::move(order)),edges_(std::move(edges)){
-        if constexpr(same_list_policy<Tag>!=SameList::prohibited&&!Permanent){if(!edges_)throw std::invalid_argument("same-list dependencies require an edge visitor");}
+        if constexpr(same_list_policy<Tag>!=SameList::prohibited&&!Permanent){if(!edges_){if constexpr(std::derived_from<T,CObject>)edges_=[this](const T& obj,const Visit& visit){visit_owned_resource_references(obj,[&](const CListBase& list,std::int32_t index){if(&list==this)visit(index);});};else throw std::invalid_argument("same-list dependencies require an edge visitor");}}
     }
     ~BasicResourceList() override {
         // The application must destroy external index values before their catalog,
@@ -181,6 +181,7 @@ template<auto A,bool N,class O,class F> struct Codec<resources::ResourceIndex<A,
 namespace lorrs::resources {
 template<class Ref> class ResourceIndexType final:public NativeType<Ref>{
 public:
+    void visit_resource_references(const void* p,const ResourceReferenceVisitor& visit)const override{auto& r=*static_cast<const Ref*>(p);if(r)visit(Ref::accessor(),r.index());}
     TypeKind kind()const noexcept override{return TypeKind::list_item;}
     bool nullable()const noexcept override{return Ref::nullable;}
     const CListBase* target_list()const override{return &Ref::accessor();}
