@@ -199,3 +199,16 @@ The cross-catalog transaction, compound editor history, history retention releas
 | Clang 17 Debug, ASan/UBSan, leak detection, halt on undefined behavior | 64/64 passed (40.12 s CTest elapsed) |
 
 The inventories match exactly, with Duktape, ncurses, examples, installed consumer and intentional compile/link rejection contracts included; no tests are disabled. These are Linux Debug development-tree results, not a new full Release or native macOS/Windows run. Qt and Dear ImGui development headers remain unavailable. Cross-catalog rollback is limited to newly staged resources, and compound editor rollback to recorded reflected edits; arbitrary application callback side effects are not transactional. The historical file-fixture limitation remains.
+
+### Resource-name identity, independent prerequisite caching and 32-bit object tokens
+
+The revised cross-catalog failure test was observed failing against the old all-or-nothing load coordinator and passed after removing it. Same-catalog staged cyclic cleanup remains covered by the existing tests. The address-mode test initially failed compilation for the absent API, then passed after implementation. The resource identity test is characterization coverage for the existing name-based codecs: discovery order changes across catalog lifetimes, creating a different name does not change existing references, missing names fail, and no payload is loaded by serialization. The address-mode tests cover synthetic collisions, zero and wraparound, shared/raw/weak references, unknown class placeholders and opaque references to otherwise unreachable nodes, extending an original graph without changing existing tokens, duplicate/zero/missing identities, invalid counts, and the exact four-byte packed binary reference. A separately compiled cyclic graph fixture produced identical default-mode bytes in all three formats at the previous checkpoint (`81ffb14`) and the current implementation.
+
+Both complete builds at `a6af629` used Duktape and ncurses enabled, including the available Debian ABI fallbacks, examples, and the installed consumer. The test inventories were compared using CTest's JSON output: all 66 names match, and no test is disabled.
+
+| Configuration | Result |
+|---|---|
+| GCC 14.2 Debug (`-O0 -g1`) | 66/66 passed (44.73 s CTest elapsed) |
+| Clang 17 Debug (`-O0`, ASan/UBSan, `-g1`, leak detection and halt on UB) | 66/66 passed (52.07 s CTest elapsed) |
+
+These are fresh Linux Debug builds; a native 32-bit compilation probe (`g++ -m32`) failed because the environment lacks the 32-bit C++ standard library headers. Synthetic address folding is verified, but native 32-bit execution, macOS, Windows, and the unavailable Qt/ImGui SDKs remain unverified. The address mode is not a claim of historical Velocity file compatibility. Deleted-name reuse behavior is unchanged pending a final policy decision. The same-catalog staged loader still conservatively discards pending groups on failure, even if the particular group is not cyclic; completed prerequisite catalogs are never automatically rolled back.
