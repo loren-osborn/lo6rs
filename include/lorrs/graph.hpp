@@ -43,6 +43,57 @@ inline void graph_context(const Context& c){if(!c.objects.empty()||!c.const_obje
 inline const Name& graph_class_name(const CClassInfo& cls,const Context& c){if(auto i=c.profiles.find(&cls);i!=c.profiles.end()){auto& p=cls.profile(i->second);if(p.serialized_class_name)return *p.serialized_class_name;}return cls.name();}
 inline const CClassInfo* graph_class(std::string_view name,const Format& f,const Context& c){const CClassInfo* result=nullptr;for(auto p:class_registry()){auto& n=graph_class_name(*p,c);if((f.human_readable?n.human:n.programmatic)==name){if(result)throw Error("ambiguous serialized class name");result=p;}}return result;}
 struct GraphRecord {std::string cls,body;};
+inline std::size_t graph_index(std::string_view id,std::size_t n){std::size_t number{};auto parsed=std::from_chars(id.data(),id.data()+id.size(),number);if(parsed.ec!=std::errc{}||parsed.ptr!=id.data()+id.size()||!number||number>n||graph_id(number-1)!=id)throw Error("invalid graph identity");return number-1;}
+// Inspect only the built-in structural descriptor vocabulary, without invoking
+// native getters, setters, migrations, or arbitrary custom value codecs.
+// Formats opt in if their generic reader can delimit sequence items as well
+// as named fields. Truly opaque fields are never guessed to be references.
+using ReferenceConstraint=std::function<void(std::string_view,const CClassInfo&)>;
+inline void scan_reference_value(std::istream&,const CType&,const Format&,const Context&,const ReferenceConstraint&);
+inline void scan_reference_fields(std::istream& in,const CClassInfo& cls,const Format& f,const Context& c,const ReferenceConstraint& visit){
+    auto schema=fields(cls,c);auto opaque_context=c;opaque_context.max_string=c.max_graph_bytes;
+    f.begin_read(in);std::size_t n=0;
+    while(auto key=f.next_field(in,c)){
+        if(n++>=c.max_collection)throw Error("object field limit exceeded");
+        auto value=f.read_generic(in,opaque_context);f.field_end_read(in);
+        auto field=std::find_if(schema.begin(),schema.end(),[&](const auto& item){return item.name==*key;});
+        if(field==schema.end())continue;
+        auto& type=field->adapter?*field->adapter->type:field->property->type();
+        std::istringstream body(value.render());scan_reference_value(body,type,f,c,visit);
+    }
+    f.end_read(in);
+}
+inline void scan_reference_value(std::istream& in,const CType& type,const Format& f,const Context& c,const ReferenceConstraint& visit){
+    if(type.kind()==TypeKind::pointer&&type.class_accessor()){
+        auto id=graph_string(in,f,c);if(!id.empty())visit(id,*type.referenced_class());
+    }else if(type.kind()==TypeKind::object&&type.class_accessor()){
+        scan_reference_fields(in,*type.referenced_class(),f,c.nested(),visit);
+    }else if(type.element_type()&&(type.kind()==TypeKind::array||type.kind()==TypeKind::sequence||type.kind()==TypeKind::optional)){
+        auto child=c.nested();auto opaque_context=child;opaque_context.max_string=c.max_graph_bytes;
+        auto n=f.sequence_begin_read(in);if(n>c.max_collection||(type.kind()==TypeKind::optional&&n>1))throw Error("collection limit exceeded");
+        for(std::size_t i=0;i<n;++i){auto value=f.read_generic(in,opaque_context);f.sequence_item_read(in);std::istringstream body(value.render());scan_reference_value(body,*type.element_type(),f,child,visit);}
+        f.sequence_end_read(in);
+    }
+}
+inline std::vector<const CClassInfo*> infer_unknown_bases(const std::vector<std::string>& names,const std::vector<std::string>& bodies,const ObjectGraph& graph,const std::vector<bool>& known,const Format& f,const Context& c){
+    auto n=names.size();std::vector<const CClassInfo*> bases(n),scanned(n);std::vector<bool> hinted(n);std::vector<std::size_t> work;
+    for(std::size_t i=0;i<n;++i){
+        if(known[i]){bases[i]=&graph.at(i).class_info();work.push_back(i);continue;}
+        auto hint=c.unknown_base_for?c.unknown_base_for(names[i]):nullptr;
+        hinted[i]=bool(hint);
+        if(i==0&&c.unknown_root_base){if(hint&&!hint->is_a(*c.unknown_root_base))throw Error("incompatible unknown root hint");if(!hint)hint=c.unknown_root_base;}
+        if(hint){bases[i]=hint;work.push_back(i);}
+    }
+    auto constrain=[&](std::string_view id,const CClassInfo& expected){auto i=graph_index(id,n);auto previous=bases[i];
+        if(previous&&previous->is_a(expected))return;
+        if(known[i]||hinted[i]||(previous&&!expected.is_a(*previous)))throw Error("incompatible unknown object base constraints: "+names[i]);
+        bases[i]=&expected;work.push_back(i);
+    };
+    // Narrowing follows the finite single-inheritance hierarchy. A node may
+    // be revisited when a newly discovered base adds a more specific schema.
+    while(!work.empty()){auto i=work.back();work.pop_back();if(scanned[i]==bases[i])continue;scanned[i]=bases[i];std::istringstream in(bodies[i]);scan_reference_fields(in,*bases[i],f,c,constrain);}
+    return bases;
+}
 }
 inline void write_graph_impl(std::ostream& s,const CObject& root,const Format& f,const Context& options,const ObjectGraph* original){
     detail::check_format(f);detail::graph_context(options);
@@ -78,18 +129,20 @@ inline ObjectGraph read_graph(std::istream& s,const Format& f,const Context& opt
     for(std::size_t i=0;i<n;++i){names[i]=detail::graph_string(in,f,c);auto cls=detail::graph_class(names[i],f,c);if(cls){if(!cls->constructible()||(c.allow_graph_class&&!c.allow_graph_class(*cls)))throw Error("nonconstructible or rejected graph class: "+names[i]);install(i,cls->create());}
         else {if(c.unknown_classes!=UnknownClassPolicy::preserve||!f.read_generic)throw Error("unknown graph class: "+names[i]);opaque=true;}f.sequence_item_read(in);}
     f.sequence_end_read(in);f.field_end_read(in);f.field_read(in,"Objects");if(f.sequence_begin_read(in)!=n)throw Error("graph body count mismatch");
+    std::vector<const CClassInfo*> inferred;
     auto placeholder=[&](std::size_t i,const CClassInfo& expected)->CObject*{
         if(result.nodes_[i]){if(!result.nodes_[i]->class_info().is_a(expected))throw Error("incompatible unknown object reference");return result.nodes_[i].get();}
-        auto base=c.unknown_base_for?c.unknown_base_for(names[i]):nullptr;if(!base)base=&expected;if(!base->is_a(expected))throw Error("incompatible unknown base hint");
+        auto base=!inferred.empty()?inferred[i]:(c.unknown_base_for?c.unknown_base_for(names[i]):nullptr);if(!base)base=&expected;if(!base->is_a(expected))throw Error("incompatible unknown base hint");
         if((c.allow_graph_class&&!c.allow_unknown_graph_class)||(c.allow_unknown_graph_class&&!c.allow_unknown_graph_class(names[i],*base)))throw Error("rejected unknown graph class: "+names[i]);
         std::shared_ptr<CObject> obj=::lorrs::detail::make_unknown(*base);if(!obj->class_info().is_a(expected)||(c.allow_graph_class&&!c.allow_graph_class(obj->class_info())))throw Error("rejected unknown placeholder");
         auto data=std::make_unique<GenericData>();data->format=f.id;data->unknown_class_name=names[i];obj->replace_generic_data(std::move(data));install(i,std::move(obj));return result.nodes_[i].get();
     };
-    if(opaque)c.resolve_object=[&](std::string_view id,const CClassInfo& expected){std::size_t number{};auto parsed=std::from_chars(id.data(),id.data()+id.size(),number);if(parsed.ec!=std::errc{}||parsed.ptr!=id.data()+id.size()||!number||number>n||detail::graph_id(number-1)!=id)throw Error("invalid graph identity");return placeholder(number-1,expected);};
+    if(opaque)c.resolve_object=[&](std::string_view id,const CClassInfo& expected){return placeholder(detail::graph_index(id,n),expected);};
     try{
         if(!opaque){for(std::size_t i=0;i<n;++i){read_object(in,result.at(i),f,c);f.sequence_item_read(in);}}
         else {
             std::vector<std::string> bodies;auto body_context=c;body_context.max_string=c.max_graph_bytes;for(std::size_t i=0;i<n;++i){bodies.push_back(f.read_generic(in,body_context).render());f.sequence_item_read(in);}
+            if(f.generic_reference_scan){if(!f.next_field)throw Error("generic reference scan requires named field support");std::vector<bool> known(n);for(std::size_t i=0;i<n;++i)known[i]=bool(result.nodes_[i]);inferred=detail::infer_unknown_bases(names,bodies,result,known,f,c);}
             if(!result.nodes_[0])placeholder(0,c.unknown_root_base?*c.unknown_root_base:CObject::static_class_info());
             std::vector<bool> done(n);auto parse=[&](std::size_t i){std::istringstream body(bodies[i]);read_object(body,result.at(i),f,c);body>>std::ws;if(body.peek()!=EOF)throw Error("trailing graph object data");done[i]=true;};
             for(std::size_t i=0;i<n;++i)if(result.nodes_[i]&&!result.nodes_[i]->generic_data())parse(i);

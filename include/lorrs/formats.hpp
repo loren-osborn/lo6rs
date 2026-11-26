@@ -123,6 +123,8 @@ public:
 struct Text {
     static constexpr std::string_view id="text", label="Readable Text";
     static constexpr bool human_readable=true;
+    // Generic values can be read at both named-field and sequence-item boundaries.
+    static constexpr bool generic_reference_scan=true;
     static void begin_write(std::ostream& s) { detail::literal(s,"{\n"); }
     static void end_write(std::ostream& s) { detail::literal(s,"}\n"); }
     static void field_write(std::ostream& s,std::string_view n) { detail::literal(s,"  "); detail::quoted_write(s,n); detail::literal(s," = "); }
@@ -235,6 +237,7 @@ struct Format {
     void (*write_generic)(std::ostream&,const GenericValue&,const Context&){};
     std::optional<FieldHeader> (*next_field_header)(std::istream&,const Context&){};
     void (*write_preserved_header)(std::ostream&,std::string_view,std::string_view,const Context&){};
+    bool generic_reference_scan{};
 };
 template<class F> const Format& format() { static const Format result=[] { Format result{typeid(F),F::id,F::label,F::human_readable,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read,F::sequence_begin_write,F::sequence_item_write,F::sequence_end_write,F::sequence_begin_read,F::sequence_item_read,F::sequence_end_read};
     if constexpr(requires{&F::next_field;&F::read_generic;&F::write_generic;}){result.next_field=&F::next_field;result.read_generic=&F::read_generic;result.write_generic=&F::write_generic;}
@@ -243,6 +246,7 @@ template<class F> const Format& format() { static const Format result=[] { Forma
         // optional lexical hook must not silently bypass its custom parser.
         if constexpr(&F::next_field_header!=&Text::next_field_header||&F::next_field==&Text::next_field){result.next_field_header=&F::next_field_header;result.write_preserved_header=&F::write_preserved_header;}
     }
+    if constexpr(requires{F::generic_reference_scan;})result.generic_reference_scan=F::generic_reference_scan;
     return result;}(); return result; }
 } // namespace lorrs::serialization
 // Optional header must define lorrs::serialization::ConfiguredFormats as a tuple of format types.
