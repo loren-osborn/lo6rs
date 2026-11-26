@@ -1,5 +1,7 @@
 # Graph editing and scripting
 
+> **Design update (2026-11-25):** See [agreed design direction](design-decisions-2026-11-25.md) for the next implementation requirements. This guide describes the existing baseline; newer requirements there may supersede it.
+
 ## Editor session
 
 `lorrs::editor::Session` operates on real native objects via `CClassInfo`, `CProperty` and `CType`. It can bind a native object to an ID, select it, enumerate fields, edit a reflected value, edit a collection element or nested index path, insert/erase variable-length collection elements, follow a bound mutable or const reference, return along navigation history, invoke a method and undo/redo reflected edits. A default-constructible registered class can be instantiated and owned by the session via `create`. The `duplicate(id)` operation copies reflected values into a new default-constructed object, retaining references to the original targets and ignoring unregistered state. It is not deep graph cloning. General deletion and transactional arbitrary method side effects remain open.

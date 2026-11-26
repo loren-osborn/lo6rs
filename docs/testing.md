@@ -1,5 +1,7 @@
 # Test-driven development and verification
 
+> **Design update (2026-11-25):** See [agreed design direction](design-decisions-2026-11-25.md) for the next implementation requirements. This guide describes the existing baseline; newer requirements there may supersede it.
+
 The repository history is intentionally incremental. During development, tests for newly required capabilities were compiled/run first, observed to fail, and then the implementation was introduced or corrected and the suite rerun before committing. Red working-tree states were not committed. Later characterization tests and example integration sometimes passed immediately because the behavior already existed. Optional Qt/ImGui source was committed with the available suite green but is explicitly unverified; no successful SDK-specific red–green cycle is claimed for those two targets.
 
 Representative green checkpoints (see `git log --oneline`):

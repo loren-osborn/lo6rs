@@ -1,5 +1,7 @@
 # Serialization and backward compatibility
 
+> **Design update (2026-11-25):** See [agreed design direction](design-decisions-2026-11-25.md) for the next implementation requirements. This guide describes the existing baseline; newer requirements there may supersede it.
+
 ## Usage and format contract
 
 Use `serialization::write_object(std::ostream&, const CObject&, const Format&, const Context&)` and `read_object` with a mutable object. `format<Text>()`, `format<Binary>()`, `format<Wire>()` and `formats()` supply descriptors. The caller chooses the format and profile, constructs the destination class, and manages framing. Standard streams are not assumed seekable. Open physical binary files in binary mode. Errors throw `serialization::Error` or a native validation exception. Do not reuse a partially written stream as though the write were atomic.

@@ -1,5 +1,7 @@
 # Architecture
 
+> **Design update (2026-11-25):** See [agreed design direction](design-decisions-2026-11-25.md) for the next implementation requirements. This guide describes the existing baseline; newer requirements there may supersede it.
+
 ## Native code and metadata
 
 LORRS intentionally distinguishes a native value's storage from its semantics. `CType` is a runtime descriptor; `CProperty` locates a member and references a type descriptor; `CClassInfo` describes a participating `CObject` class. Two `int` members can have different bounds, and distinct semantic list references are not just integers. `CMethod` holds native invocation adapters and descriptors for arguments and the result. Native methods and members remain ordinary C++.
