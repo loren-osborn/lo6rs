@@ -22,7 +22,7 @@ private:
     Entry& slot(std::int32_t i) const {if(i<0||static_cast<std::size_t>(i)>=entries_.size())throw std::out_of_range("invalid resource index");return *entries_[static_cast<std::size_t>(i)];}
     Entry& live(std::int32_t i) const {auto& e=slot(i);if(e.count==deleted_refcount)throw std::out_of_range("deleted resource index");return e;}
     bool before(std::int32_t a,std::int32_t b)const {auto& x=slot(a).name;auto& y=slot(b).name;if(comparator_(x,y))return true;if(comparator_(y,x))return false;return a<b;}
-    void check_mutation()const{if(purging_)throw std::logic_error("resource catalog mutation during purge");}
+    void check_mutation()const{catalog_detail::check_mutation();if(purging_)throw std::logic_error("resource catalog mutation during purge");}
     struct PurgeScope {bool& flag;explicit PurgeScope(bool& f):flag(f){if(f)throw std::logic_error("recursive purge");f=true;}~PurgeScope(){flag=false;}};
     void destroy_group(const std::vector<std::int32_t>& doomed){
         std::vector<std::unique_ptr<T>> objects;objects.reserve(doomed.size());
@@ -44,7 +44,7 @@ public:
     }
     std::type_index tag_type()const noexcept override{return typeid(Tag);}
     bool permits(std::type_index t)const noexcept override{return t==typeid(Tag)?same_list_policy<Tag>!=SameList::prohibited:catalog_detail::permits_tag(t,typename Tag::dependencies{});}
-    void seal()noexcept{sealed_=true;}
+    void seal(){check_mutation();sealed_=true;}
     bool sealed()const noexcept{return sealed_;}
     std::size_t size()const noexcept override{return order_.size();}
     std::size_t extent()const noexcept override{return entries_.size();}
@@ -68,11 +68,11 @@ public:
         return i;
     }
     void erase(std::int32_t i) requires Dynamic {
-        check_mutation();auto& e=live(i);if(e.count||e.loading)throw std::logic_error("resource still referenced or loading");if(e.object){if constexpr(Permanent)throw std::logic_error("permanent resource cannot be removed");else destroy_group({i});}
+        check_mutation();auto& e=live(i);if(e.count||e.loading)throw std::logic_error("resource still referenced or loading");if(e.object){if constexpr(Permanent)throw std::logic_error("permanent resource cannot be removed");else {catalog_detail::PurgingScope guard;destroy_group({i});}}
         programmatic_.erase(e.name.programmatic);human_.erase(e.name.human);order_.erase(std::find(order_.begin(),order_.end(),i));e.load={};e.count=deleted_refcount;
     }
-    void retain(std::int32_t i) override {catalog_detail::check_dependency(*this);auto& e=live(i);if(e.purging||purging_)throw std::logic_error("retain during purge");if(e.count==deleted_refcount-1)throw std::overflow_error("resource reference overflow");++e.count;}
-    void release(std::int32_t i) override {auto& e=live(i);if(!e.count)throw std::logic_error("resource reference underflow");--e.count;}
+    void retain(std::int32_t i) override {catalog_detail::check_dependency(*this);auto& e=live(i);if(e.purging||purging_)throw std::logic_error("retain during purge");e.count=catalog_detail::increment_count(e.count);}
+    void release(std::int32_t i) override {auto& e=live(i);e.count=catalog_detail::decrement_count(e.count);}
     T& get(std::int32_t i){
         catalog_detail::check_dependency(*this);auto& e=live(i);if(e.purging||purging_)throw std::logic_error("dereference during purge");if(e.object)return *e.object;if(e.loading)throw std::logic_error("recursive resource dereference during construction");
         e.loading=true;try{catalog_detail::LoadingScope scope(this);auto next=e.load();if(!next)throw std::runtime_error("resource loader returned null");e.object=std::move(next);e.loading=false;return *e.object;}catch(...){e.loading=false;throw;}
@@ -80,7 +80,7 @@ public:
     void preload(std::int32_t i) override{(void)get(i);}
     std::size_t purge() override {
         if constexpr(Permanent)return 0;
-        PurgeScope scope(purging_);
+        catalog_detail::PurgingScope guard;PurgeScope scope(purging_);
         std::vector<std::int32_t> doomed;
         if constexpr(same_list_policy<Tag> ==SameList::prohibited){for(auto i:order_)if(auto& e=live(i);e.object&&!e.count&&!e.loading)doomed.push_back(i);}
         else {
@@ -102,6 +102,9 @@ template<class T,class Tag,class Order=Asciibetical,bool Permanent=false> using 
 
 namespace catalog_detail {
 template<class... All,class... D> consteval bool known_dependencies(Dependencies<All...>,Dependencies<D...>){return (contains_dependency<D>(Dependencies<All...>{})&&...);}
+template<class... T> struct UniqueTags;
+template<> struct UniqueTags<>:std::true_type{};
+template<class T,class... U> struct UniqueTags<T,U...>:std::bool_constant<(!(std::same_as<T,U>||...))&&UniqueTags<U...>::value>{};
 template<class From,class... All> consteval auto row(Dependencies<All...>){return std::array<bool,sizeof...(All)>{contains_dependency<All>(typename From::dependencies{})...};}
 template<class... Tags> consteval auto sort_tags(Dependencies<Tags...> all){
     constexpr auto n=sizeof...(Tags);static_assert((known_dependencies(all,typename Tags::dependencies{})&&...),"missing resource list prerequisite");
@@ -112,6 +115,7 @@ template<class... Tags> consteval auto sort_tags(Dependencies<Tags...> all){
 }
 template<class... Lists> class MasterResourceList {
     using Tags=Dependencies<typename Lists::tag...>;
+    static_assert(catalog_detail::UniqueTags<typename Lists::tag...>::value,"duplicate resource list tag");
     static constexpr auto sorted=catalog_detail::sort_tags(Tags{});
     static_assert(sorted.second==sizeof...(Lists),"cyclic resource list dependency");
     std::array<CResourceList*,sizeof...(Lists)> order_;
@@ -120,6 +124,7 @@ public:
     const auto& order()const noexcept{return order_;}
     auto begin()const noexcept{return order_.begin();}auto end()const noexcept{return order_.end();}
     auto rbegin()const noexcept{return order_.rbegin();}auto rend()const noexcept{return order_.rend();}
+    void preload_all(){for(auto list:order_)for(auto id:list->ordered_ids())list->preload(id);}
     std::size_t purge(){std::size_t n=0;for(auto i=rbegin();i!=rend();++i)n+=(*i)->purge();return n;}
 };
 struct SetResourceResult{std::int32_t index;bool success;std::exception_ptr error;};

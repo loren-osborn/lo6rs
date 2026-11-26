@@ -88,8 +88,14 @@ public:
 };
 namespace catalog_detail {
 inline thread_local const CResourceList* active_loader=nullptr;
+inline thread_local bool active_purge=false;
+inline void check_not_purging(){if(active_purge)throw std::logic_error("resource operation during purge");}
+inline void check_mutation(){check_not_purging();if(active_loader)throw std::logic_error("resource catalog mutation during loading");}
+struct PurgingScope{PurgingScope(){check_mutation();active_purge=true;}~PurgingScope(){active_purge=false;}};
+inline std::uint32_t increment_count(std::uint32_t count){if(count>=deleted_refcount-1)throw std::overflow_error("resource reference overflow or deleted entry");return count+1;}
+inline std::uint32_t decrement_count(std::uint32_t count){if(!count||count==deleted_refcount)throw std::logic_error("resource reference underflow or deleted entry");return count-1;}
 struct LoadingScope {const CResourceList* previous;explicit LoadingScope(const CResourceList* list):previous(std::exchange(active_loader,list)){}~LoadingScope(){active_loader=previous;}};
-inline void check_dependency(const CResourceList& target){if(active_loader&&!active_loader->permits(target.tag_type()))throw std::logic_error("undeclared resource list dependency");}
+inline void check_dependency(const CResourceList& target){check_not_purging();if(active_loader&&!active_loader->permits(target.tag_type()))throw std::logic_error("undeclared resource list dependency");}
 template<class... D> bool permits_tag(std::type_index t,Dependencies<D...>)noexcept{(void)t;return ((t==typeid(D))||...);}
 }
 // The descriptors are owned by their native singleton accessors, not by the
@@ -116,8 +122,8 @@ public:
     const std::vector<std::int32_t>& ordered_ids()const override{refresh();return ordered_;}
     std::uint32_t count(std::int32_t i)const override{check(i);return static_cast<std::size_t>(i)<counts_.size()?counts_[i]:0;}
     bool resident(std::int32_t i)const override{check(i);return true;}
-    void retain(std::int32_t i)override{catalog_detail::check_dependency(*this);check(i);if(count(i)==deleted_refcount-1)throw std::overflow_error("class reference overflow");if(counts_.size()<size())counts_.resize(size());++counts_[i];}
-    void release(std::int32_t i)override{if(!count(i))throw std::logic_error("class reference underflow");--counts_[i];}
+    void retain(std::int32_t i)override{catalog_detail::check_dependency(*this);check(i);auto next=catalog_detail::increment_count(count(i));if(counts_.size()<size())counts_.resize(size());counts_[i]=next;}
+    void release(std::int32_t i)override{auto next=catalog_detail::decrement_count(count(i));counts_[i]=next;}
     const CClassInfo& get(std::int32_t i)const{catalog_detail::check_dependency(*this);check(i);return *class_registry()[i];}
     void preload(std::int32_t i)override{(void)get(i);}
     std::size_t purge()override{return 0;}
