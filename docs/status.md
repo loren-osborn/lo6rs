@@ -27,6 +27,17 @@ See [testing.md](testing.md) for verified compiler/test configurations and [cata
 
 [ALife](../example/alife/README.md) is a deterministic terminal simulator with three seeded environments, four runtime terrain classes, three named living-type prototypes and three named wall-type prototypes. The level is an inline reflected tree; a self-contained save embeds that tree and a separate mutable world graph, using address32 identities to preserve strong terrain aliases and gameplay-relevant weak creature/food targets. Hunters pursue retained prey intentions; grazers flee threats and seek shared food patches. The Text codec exercises both inline-tree and addressed-graph document modes, with exact restored target identity tested against owning collections. Named retaining prototype indices distinguish shared parameters from instance state, including wall HP and typed gate passage. Interactive play supports run/pause, coordinate selection, reflected edits and scoped undo/redo. The acceptance suite compares canonical generation-500 state against generation 400 + 100 through Text, Binary and Wire without the original level file, checks shifted prototype indices, exercises live editing and validates errors. The original level catalog is used only as a new-game source. No core implementation changes were needed; the demo's schema and CLI changed, not the library interfaces. See [verification history](verification-history.md) for tested configurations.
 
+### Additional ALife exercises
+
+Independent explicit gameplay seeds preserve the original default RNG behavior
+and separate environment generation from population trajectories. The current RNG
+state remains serialized. ALife also exposes a read-only metadata snapshot,
+round-trips an illustrative alternative terrain schema using a compatibility
+profile, and loads an external context-aware language pack for selected UI
+strings without altering saves. See the [ALife guide](../example/alife/README.md)
+for commands and a feature coverage map. Core APIs and default fixtures are
+unchanged.
+
 ## Integrated application and correctness checkpoint
 
 The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy residency, native custom value composition, shared and weak identity, specialized editing and unknown-field/class preservation together. It is an integrated command-line example, not a complete real game/editor. The name publication boundaries now reject invalidated names in both domains without changing the public `Name` fields. Failed graph reconstruction attempts all captured property restorations even if a native setter throws and reports rollback failure with the original exception nested. Native side effects and arbitrary failing owning-edge restorations remain outside a guaranteed transaction.

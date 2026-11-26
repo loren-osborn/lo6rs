@@ -1,6 +1,7 @@
 // Small deterministic ALife application. All persistent state is reflected.
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/filesystem_catalog.hpp>
+#include <lo6rs/metadata.hpp>
 #include <algorithm>
 #include <charconv>
 #include <chrono>
@@ -244,6 +245,9 @@ LO6RS_BEGIN_CLASS(alife::TerrainSpec, "Terrain record")
     LO6RS_PROPERTY(y, "Y", integer_type<int>(0, 63));
     LO6RS_PROPERTY(parameter, "Parameter", integer_type<int>(1, 100));
     LO6RS_RESOURCE_PROPERTY(wall_type, "Wall type");
+    // Illustrative older schema: same native data, different names and order.
+    LO6RS_PROFILE("legacy", "Legacy terrain record", {{"x", "Column"}, {"y", "Row"},
+        {"kind", "Kind"}, {"parameter", "Strength"}, {"wall_type", "Wall type"}});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Baseline, "ALife baseline")
     LO6RS_PROPERTY(terrain, "Terrain", sequence_type<alife::TerrainSpec>(object_type<alife::TerrainSpec>()));
@@ -287,8 +291,9 @@ int random(std::uint32_t& state, int limit) {
     state ^= state << 5;
     return static_cast<int>(state % static_cast<std::uint32_t>(limit));
 }
-Context context(bool canonical = false) {
+Context context(bool canonical = false, bool legacy_level = false) {
     Context c;
+    if (legacy_level) c.select(TerrainSpec::static_class_info(), "legacy");
     c.max_collection = 8192;
     c.max_graph_bytes = 8u << 20;
     c.object_identity = canonical ? ObjectIdentityEncoding::sequential : ObjectIdentityEncoding::address32;
@@ -305,17 +310,17 @@ const Format& file_format(const fs::path& path) {
     if (path.extension() == ".wire") return format<Wire>();
     return format<Text>();
 }
-std::string encode(const CObject& object, const Format& f, bool level, bool canonical = false) {
+std::string encode(const CObject& object, const Format& f, bool level, bool canonical = false, bool legacy_level = false) {
     std::ostringstream out(std::ios::binary);
-    if (level) write_object(out, object, f, context());
+    if (level) write_object(out, object, f, context(false, legacy_level));
     else write_graph(out, object, f, context(canonical));
     return out.str();
 }
-template<class T> std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level) {
+template<class T> std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level, bool legacy_level = false) {
     std::shared_ptr<T> root;
     if (level) {
         root = memory::make_shared<T>();
-        read_object(in, *root, f, context());
+        read_object(in, *root, f, context(false, legacy_level));
     } else {
         auto graph = read_graph(in, f, context());
         root = std::dynamic_pointer_cast<T>(graph.shared_root());
@@ -327,14 +332,13 @@ template<class T> std::shared_ptr<T> decode(std::istream& in, const Format& f, b
     // additional ownership of every node. Dead creatures can then expire.
     return root;
 }
-template<class T> std::shared_ptr<T> load(const fs::path& path, bool level) {
+template<class T> std::shared_ptr<T> load(const fs::path& path, bool level, bool legacy_level = false) {
     std::ifstream in(path, std::ios::binary);
     require(bool(in), "cannot open input: " + path.string());
     require(fs::file_size(path) <= (8u << 20), "input too large");
-    return decode<T>(in, file_format(path), level);
+    return decode<T>(in, file_format(path), level, legacy_level);
 }
-void save(const fs::path& path, const CObject& object, bool level) {
-    auto bytes = encode(object, file_format(path), level);
+void write_new(const fs::path& path, std::string_view bytes) {
     // Never overwrite even an earlier save or a baseline level. This demo
     // intentionally uses new output paths instead of atomic replacement.
     require(!fs::exists(path) && !fs::is_symlink(path), "output already exists: " + path.string());
@@ -342,6 +346,9 @@ void save(const fs::path& path, const CObject& object, bool level) {
     out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
     out.close();
     require(bool(out), "cannot write output: " + path.string());
+}
+void save(const fs::path& path, const CObject& object, bool level, bool legacy_level = false) {
+    write_new(path, encode(object, file_format(path), level, false, legacy_level));
 }
 int cell(const Level& level, int x, int y) { return y * level.width + x; }
 bool inside(const Level& level, int x, int y) {
@@ -492,14 +499,14 @@ std::shared_ptr<Creature> create(bool hunter) {
     return c;
 }
 bool hunter(const Creature& creature) { return creature.living_type->predator; }
-std::shared_ptr<Game> new_game(std::string_view name) {
+std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_t> seed = {}) {
     auto game = memory::make_shared<Game>();
     LevelRef source(levels().find_id(name));
     game->baseline = *source->data;
     game->level = materialize(game->baseline);
     const auto& level = *game->level;
     if (!level.terrain.empty()) game->landmark = level.terrain.front();
-    game->rng = level.seed;
+    game->rng = seed.value_or(level.seed);
     auto terrain = grid(level);
     std::vector<int> free;
     for (int i = 0; i < static_cast<int>(terrain.size()); ++i) if (open(terrain, i)) free.push_back(i);
@@ -719,7 +726,7 @@ void display(const Level& level, const Game* game = nullptr) {
         cells[cell(level, c->x, c->y)] = c->glyph();
         (hunter(*c) ? hunters : grazers)++;
     }
-    std::cout << level.title;
+    std::cout << localization::translate(localization::LocalizedString(level.title, "level title"));
     if (game) std::cout << " generation=" << game->generation << " grazers=" << grazers << " hunters=" << hunters
         << " births=" << game->next_id - 1 - level.grazer_start - level.hunter_start << " rng=" << game->rng;
     std::cout << '\n';
@@ -739,6 +746,62 @@ int number(std::string_view value, int min, int max) {
         "invalid integer argument");
     return result;
 }
+std::uint32_t seed_number(std::string_view value) {
+    std::uint32_t result = 0;
+    auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), result);
+    require(error == std::errc{} && end == value.data() + value.size() && result != 0,
+        "invalid gameplay seed (expected 1-4294967295)");
+    return result;
+}
+// Only follow the ownership tree; metadata cross-references can form cycles.
+void print_metadata(const metadata::Node& node, std::ostream& out, std::size_t depth = 0) {
+    std::string indent(depth * 2, ' ');
+    out << indent << node.kind << ": " << node.programmatic << " (" << node.human << ")\n";
+    for (const auto& detail : node.details) out << indent << "  " << detail << '\n';
+    for (const auto* ref : node.references) out << indent << "  -> " << ref->programmatic << '\n';
+    for (const auto* child : node.children) print_metadata(*child, out, depth + 1);
+}
+void show_metadata(const fs::path& directory, std::optional<std::string_view> name = {}) {
+    discover(directory);
+    std::optional<LevelRef> retained;
+    if (name) {
+        retained.emplace(levels().find_id(*name));
+        (void)(*retained)->data; // intentionally load only this level
+    }
+    metadata::Snapshot snapshot;
+    print_metadata(snapshot.root(), std::cout);
+}
+void write_language_pack(const fs::path& path) {
+    using namespace localization;
+    LanguagePack pack;
+    pack.add(LocalizedString("Maze", "level title"), "Laberinto");
+    pack.add(LocalizedString("Meadow", "level title"), "Pradera");
+    pack.add(LocalizedString("Volcanic springs", "level title"), "Manantiales volcánicos");
+    pack.add(LocalizedString("Running", "simulation status"), "En marcha");
+    pack.add(LocalizedString("Paused", "simulation status"), "En pausa");
+    std::ostringstream out(std::ios::binary);
+    pack.write(out, file_format(path), context());
+    write_new(path, out.str());
+}
+// Keep the selected pack alive until after play's worker joins. No language
+// selection or pack mutation occurs while the simulation is running.
+class LanguageSelection {
+    localization::LanguagePack pack_;
+public:
+    explicit LanguageSelection(const char* path) {
+        if (!path) return;
+        std::ifstream in(path, std::ios::binary);
+        require(bool(in), "cannot open language pack");
+        require(fs::file_size(path) <= (8u << 20), "language pack too large");
+        pack_.read(in, file_format(path), context());
+        if (&file_format(path) == &format<Text>()) in >> std::ws;
+        require(in.peek() == EOF, "trailing language pack data");
+        localization::select_language(&pack_);
+    }
+    ~LanguageSelection() { localization::select_language(nullptr); }
+    LanguageSelection(const LanguageSelection&) = delete;
+    LanguageSelection& operator=(const LanguageSelection&) = delete;
+};
 // Small controlled environments supplement the long replay acceptance tests.
 // They deliberately call the kernel without a catalog to isolate its rules.
 void test_mechanics() {
@@ -979,11 +1042,33 @@ void check_target_aliases(const Game& original, const Game& restored) {
     require(creature_edges && food_edges && shared, "sample does not exercise meaningful target sharing");
 }
 void self_test(const fs::path& directory) {
+    // Reference xorshift32 sequence from seed 1; test raw and bounded values.
+    std::uint32_t state = 1;
+    for (std::uint32_t expected : {270369u, 67634689u, 2647435461u, 307599695u, 2398689233u}) {
+        require(random(state, 100) == static_cast<int>(expected % 100) && state == expected,
+            "PRNG reference sequence changed");
+    }
+    for (auto invalid : {0u, 1u}) {
+        auto value = invalid;
+        bool rejected = false;
+        try { (void)random(value, invalid ? 0 : 1); }
+        catch (const std::exception&) { rejected = true; }
+        require(rejected && value == invalid, "invalid PRNG arguments changed state");
+    }
     test_prototype_retention();
     test_mechanics();
     test_prototypes();
     test_target_graph();
     discover(directory);
+    {
+        const auto index = levels().find_id(filenames[0]);
+        LevelRef ref(index);
+        metadata::Snapshot snapshot;
+        editor::Session inspector;
+        snapshot.attach(inspector);
+        require(inspector.read_only() && &inspector.inspect() == &snapshot.root(), "metadata is not read-only");
+        require(!levels().resident(index) && levels().count(index) == 1, "metadata inspection loaded or retained a level");
+    }
     for (const auto* name : filenames) {
         auto index = levels().find_id(name);
         require(!levels().resident(index), "level should start unloaded");
@@ -995,6 +1080,10 @@ void self_test(const fs::path& directory) {
             require(levels().resident(index), "dereference did not load");
             // Round-trip each baseline through every configured illustrative codec.
             for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+                auto legacy_bytes = encode(original, *f, true, false, true);
+                std::istringstream legacy_stream(legacy_bytes, std::ios::binary);
+                auto migrated = decode<Baseline>(legacy_stream, *f, true, true);
+                require(encode(*migrated, format<Binary>(), true) == initial, "legacy profile changed level data");
                 auto bytes = encode(original, *f, true);
                 std::istringstream in(bytes, std::ios::binary);
                 auto copy = decode<Baseline>(in, *f, true);
@@ -1139,8 +1228,8 @@ void play(Game& game) {
         std::istringstream cmd(line); std::string op; cmd >> op;
         try {
             if (op == "quit") break;
-            if (op == "run") { running = true; std::cout << "Running\n"; }
-            else if (op == "pause") { running = false; std::cout << "Paused\n"; display(*game.level, &game); }
+            if (op == "run") { running = true; std::cout << localization::translate(localization::LocalizedString("Running", "simulation status")) << '\n'; }
+            else if (op == "pause") { running = false; std::cout << localization::translate(localization::LocalizedString("Paused", "simulation status")) << '\n'; display(*game.level, &game); }
             else if (op == "show") display(*game.level, &game);
             else {
                 require(!running, "pause before editing, stepping or saving");
@@ -1175,6 +1264,15 @@ int main(int argc, char** argv) try {
     std::string_view command = argv[1];
     if (command == "generate" && (argc == 3 || argc == 4)) {
         generate_files(argv[2], argc == 4 ? static_cast<std::uint32_t>(number(argv[3], 1, 2147483645)) : 20261126u);
+    } else if (command == "metadata" && (argc == 3 || argc == 4)) {
+        show_metadata(argv[2], argc == 4 ? std::optional<std::string_view>(argv[3]) : std::nullopt);
+    } else if (command == "language-pack" && argc == 3) {
+        write_language_pack(argv[2]);
+    } else if ((command == "export-legacy-level" || command == "import-legacy-level") && argc == 4) {
+        const bool importing = command == "import-legacy-level";
+        auto level = load<Baseline>(argv[2], true, importing);
+        (void)materialize(*level);
+        save(argv[3], *level, true, !importing);
     } else if (command == "self-test" && argc == 3) {
         self_test(argv[2]);
     } else if (command == "level" && argc == 4) {
@@ -1196,9 +1294,10 @@ int main(int argc, char** argv) try {
         editor.edit(std::string(property), number(argv[5], 0, max_population));
         (void)materialize(*level);
         save(argv[3], *level, true);
-    } else if (command == "new" && argc == 6) {
+    } else if (command == "new" && (argc == 6 || argc == 7)) {
+        const auto seed = argc == 7 ? std::optional<std::uint32_t>(seed_number(argv[6])) : std::nullopt;
         discover(argv[2]);
-        auto game = new_game(argv[3]);
+        auto game = new_game(argv[3], seed);
         advance(*game, number(argv[5], 0, max_generation));
         save(argv[4], *game, false);
         display(*game->level, game.get());
@@ -1207,7 +1306,8 @@ int main(int argc, char** argv) try {
         advance(*game, number(argv[4], 0, max_generation));
         save(argv[3], *game, false);
         display(*game->level, game.get());
-    } else if (command == "inspect" && argc == 3) {
+    } else if (command == "inspect" && (argc == 3 || argc == 4)) {
+        LanguageSelection language(argc == 4 ? argv[3] : nullptr);
         auto game = load<Game>(argv[2], false);
         validate(*game);
         display(*game->level, game.get());
@@ -1219,12 +1319,14 @@ int main(int argc, char** argv) try {
         auto game = load<Game>(argv[2], false);
         validate(*game);
         std::cout << encode(*game, format<Text>(), false, true);
-    } else if (command == "play" && argc == 3) {
+    } else if (command == "play" && (argc == 3 || argc == 4)) {
+        LanguageSelection language(argc == 4 ? argv[3] : nullptr);
         auto game = load<Game>(argv[2], false);
         play(*game);
-    } else if (command == "play-new" && argc == 4) {
+    } else if (command == "play-new" && (argc == 4 || argc == 5)) {
+        const auto seed = argc == 5 ? std::optional<std::uint32_t>(seed_number(argv[4])) : std::nullopt;
         discover(argv[2]);
-        auto game = new_game(argv[3]);
+        auto game = new_game(argv[3], seed);
         play(*game);
     } else {
         throw std::invalid_argument("invalid command or argument count; see example/alife/README.md");

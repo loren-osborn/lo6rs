@@ -366,3 +366,21 @@ and repository-wide clang-format normalization were not rerun or established.
 ## ALife gameplay target graph
 
 Fresh GCC 14.2 Debug ALife build and `lo6rs_alife_acceptance` passed. Added shared creature/food target and reciprocal weak-reference tests in Text, Binary and Wire, reference editing/undo/redo, lifetime checks, both readable document shapes and wrong-mode rejection. Regenerated all three generation-400 checkpoints; all sustain both species and replay identically through generation 500 across the three codecs. Level fixtures unchanged. Only the affected ALife suite was rerun; no core library changes.
+
+## ALife explicit seeds and additional library exercises
+
+Fresh GCC 14.2 Debug (`-O0 -g0`) and Release builds passed the expanded
+`lo6rs_alife_acceptance` suite (23.38 s and 6.54 s respectively). Release was
+built via `make alife BUILD_DIR=build/release CONFIG=Release CMAKE_ARGS='-G Ninja'`.
+The acceptance suite covers the pinned xorshift32 sequence and invalid state or
+bounds, independently selected gameplay seeds, same-seed replay and split
+continuation, interactive seeded stepping, unchanged original levels and all six
+existing golden fixtures, read-only metadata and explicit catalog residency,
+alternate terrain profiles across Text/Binary/Wire, and context-aware external
+language packs with source fallback, malformed-input rejection and invariant
+saved game state. All previous ALife acceptance checks remain. The configured
+Debug inventory contains 320 tests; only the ALife acceptance entry was run in
+these configurations. No core implementation or default persistence schema
+changes, full library regression run, new sanitizer run, or native platform
+verification in this checkpoint. Canonical clang-format normalization remains
+outstanding.

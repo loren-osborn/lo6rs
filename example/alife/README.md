@@ -6,7 +6,7 @@ interactive editing and a changing population, not to model real ecosystems or
 supply a finished game engine. No external graphics, assets, SDKs, Python, or
 clang-format are required to build or run it.
 
-## Build and run
+## Quick start
 
 From the repository root:
 
@@ -27,14 +27,6 @@ mkdir -p build/alife-data
 ./build/lo6rs_alife resume example/alife/samples/saves/maze-400.save build/alife-data/maze-500.save 100
 ./build/lo6rs_alife extract-level build/alife-data/maze-500.save build/alife-data/original.level
 
-# Generate new environments and run a new game:
-./build/lo6rs_alife generate build/alife-data/levels 12345
-./build/lo6rs_alife new build/alife-data/levels meadow.level build/alife-data/meadow-400.save 400
-./build/lo6rs_alife play-new build/alife-data/levels maze.level
-
-# Edit a reflected setting and start a new game on the resulting level:
-./build/lo6rs_alife tune build/alife-data/levels/maze.level build/alife-data/levels/maze-tuned.level mutation_rate 25
-./build/lo6rs_alife new build/alife-data/levels maze-tuned.level build/alife-data/tuned.save 400
 ```
 
 Multi-configuration CMake generators may place the executable under a config
@@ -42,18 +34,24 @@ subdirectory (e.g. `build/Debug/lo6rs_alife.exe`). The executable links the
 standard C++ threading support using CMake `Threads::Threads`. Examples can be
 disabled with `-DLO6RS_BUILD_EXAMPLES=OFF`; ALife is not installed with the core.
 
+## Command reference
+
 | Command | Arguments |
 |---|---|
 | `generate` | `LEVEL_DIRECTORY [SEED]` (default 20261126; seed 1–2147483645) |
 | `level` | `LEVEL_DIRECTORY LEVEL_NAME` |
-| `new` | `LEVEL_DIRECTORY LEVEL_NAME OUTPUT GENERATIONS` |
-| `inspect` | `SAVE` |
+| `new` | `LEVEL_DIRECTORY LEVEL_NAME OUTPUT GENERATIONS [GAMEPLAY_SEED]` |
+| `inspect` | `SAVE [LANGUAGE_PACK]` |
 | `resume` | `INPUT_SAVE OUTPUT GENERATIONS` |
-| `play` | `SAVE` |
-| `play-new` | `LEVEL_DIRECTORY LEVEL_NAME` |
+| `play` | `SAVE [LANGUAGE_PACK]` |
+| `play-new` | `LEVEL_DIRECTORY LEVEL_NAME [GAMEPLAY_SEED]` |
 | `extract-level` | `SAVE OUTPUT_LEVEL` (original, not current, terrain) |
 | `canonical` | `SAVE` (sequential-ID Text comparison export to stdout; not a playable save) |
 | `tune` | `INPUT_LEVEL OUTPUT_LEVEL SETTING VALUE` |
+| `metadata` | `LEVEL_DIRECTORY [LEVEL_NAME]` (read-only snapshot; optionally retain and load one level) |
+| `export-legacy-level` | `INPUT_LEVEL OUTPUT_LEGACY` |
+| `import-legacy-level` | `INPUT_LEGACY OUTPUT_LEVEL` |
+| `language-pack` | `OUTPUT_PACK` (generate example Spanish translations) |
 | `self-test` | `LEVEL_DIRECTORY` (expects the three default names and representative viable settings) |
 
 Output paths must not already exist, and their parent directories must exist
@@ -65,11 +63,52 @@ is useful for lossless format conversion. `.bin` and `.wire` use the illustrativ
 Binary and Wire codecs; `.save` and `.level` use Text. Level discovery only reads
 `.level` files. Use `.level` for tuned baselines to be discovered.
 
-The previous ALife revision used a graph-encoded baseline and a save that named
-an external level. This revision intentionally changes both schemas and the
-`inspect`/`resume` argument lists. The six included fixtures were regenerated;
-there is no automatic migration of old example files. The core formats and
-public library interfaces have not changed.
+The current commands accept the six committed sample files unchanged. Early
+experimental ALife schemas (external level reference or saves predating creature
+targets) are not automatically migrated. The illustrative legacy profile below
+is a separate compatibility example, not a migration from those early schemas.
+
+## Reproduce an experiment
+
+There are two independent random streams, both using the same explicit unsigned
+32-bit xorshift recurrence (shifts 13, 17, 5; bounded values use modulo).
+
+- **Level seed:** `generate DIRECTORY SEED` creates Maze, Meadow and Volcanic
+  springs with seeds `SEED`, `SEED+1`, `SEED+2`. The input range leaves room for
+  those increments. Each level stores its own seed and complete terrain tree.
+- **Gameplay seed:** `new ... GENERATIONS SEED` or `play-new ... SEED` overrides
+  the initial creature-placement and evolution stream without changing the
+  level. Valid range: 1–4294967295. Omit it to use the stored level seed as before.
+  Record the override in test instructions; saves store the **current** RNG state,
+  not a second copy of the original override. `resume` never reseeds.
+
+For repeatable tests, use the same level, seed, rules, prototype definitions and
+number of generations. Use `step N` rather than real-time `run`/`pause` to avoid
+wall-clock scheduling variation. Compare canonical exports, not address tokens.
+
+```sh
+# From the repository root; choose unused output paths.
+mkdir -p build/alife-data
+./build/lo6rs_alife generate build/alife-data/levels 12345
+./build/lo6rs_alife new build/alife-data/levels maze.level build/alife-data/direct.save 40 42
+./build/lo6rs_alife new build/alife-data/levels maze.level build/alife-data/checkpoint.save 15 42
+./build/lo6rs_alife resume build/alife-data/checkpoint.save build/alife-data/resumed.save 25
+./build/lo6rs_alife canonical build/alife-data/direct.save > build/alife-data/direct.txt
+./build/lo6rs_alife canonical build/alife-data/resumed.save > build/alife-data/resumed.txt
+cmp build/alife-data/direct.txt build/alife-data/resumed.txt
+```
+
+`cmp` should produce no output and return success. Try seed 43 with the same
+level for a different trajectory. A different seed does not guarantee every
+observable outcome differs; extinction is a valid outcome. The generator is
+not cryptographic and modulo reduction is not an unbiased general-purpose RNG.
+
+To change reflected level parameters without altering the source:
+
+```sh
+./build/lo6rs_alife tune build/alife-data/levels/maze.level build/alife-data/levels/maze-tuned.level mutation_rate 25
+./build/lo6rs_alife play-new build/alife-data/levels maze-tuned.level 42
+```
 
 ## Interactive play and object inspection
 
@@ -112,8 +151,8 @@ as `"creature-42"` and `"terrain-5-7"`; use `set creature_target "creature-42"`
 or `set food_target "terrain-5-7"` to assign an existing object, and `""` to
 clear a reference. These labels are local to the paused inspection session,
 not persistent object IDs. The next turn may replace a role-inappropriate
-intention. Self-targets and references of incompatible class are rejected. Terrain parameters are reflected, too. `undo` and `redo` are scoped to
-one inspection session; `back` exits the inspector and discards that history.
+intention. Self-targets and references of incompatible class are rejected. Terrain
+parameters are reflected, too. `undo` and `redo` are scoped to one inspection session; `back` exits the inspector and discards that history.
 The application rejects invalid coordinates, overlapping terrain or creatures,
 blocked positions, unknown prototype names, HP outside the selected prototype's
 range, invalid identities, or exceeding the hunter cap. Cross-field validation
@@ -273,6 +312,79 @@ The explicit integer PRNG and ordered populations make replay deterministic
 within the same game rules and compatible prototype definitions. This is not a
 security audit or a stable cross-version game protocol.
 
+## Additional library demonstrations
+
+### Inspect metadata without loading assets
+
+```sh
+./build/lo6rs_alife metadata example/alife/samples/levels
+./build/lo6rs_alife metadata example/alife/samples/levels maze.level
+```
+
+The first command discovers level names without dereferencing them; the second
+holds a retaining index to one level and loads it before taking a snapshot.
+Compare `maze.level`'s `retain count` and `resident` entries. The output comes
+from `metadata::Snapshot`, not a second hard-coded schema. It includes class
+and property names, types and bounds, inheritance and type-to-list references,
+registered profiles, catalog entries and formats. Cross-references are printed
+by name rather than recursively followed. Snapshot creation is observational;
+explicitly requested loading is the only difference between these commands.
+
+### Round-trip an alternative level schema
+
+```sh
+mkdir -p build/alife-data
+./build/lo6rs_alife export-legacy-level example/alife/samples/levels/maze.level build/alife-data/maze.legacy
+./build/lo6rs_alife import-legacy-level build/alife-data/maze.legacy build/alife-data/maze-current.level
+cmp example/alife/samples/levels/maze.level build/alife-data/maze-current.level
+```
+
+`TerrainSpec` has a reflected `legacy` profile that changes field order and
+maps `X`/`Y`/`Parameter` to `Column`/`Row`/`Strength`. The native values and
+resource names are unchanged. The application selects the profile through
+`Context::select`; it does not implement a separate parser. Text, Binary and
+Wire are all tested. Use `.legacy` (Text) outside level discovery; positional
+Binary/Wire schemas require the correct explicit profile, not autodetection.
+This is a synthetic compatibility case, not a historical Velocity format.
+
+### Localize presentation, not data
+
+```sh
+mkdir -p build/alife-data
+./build/lo6rs_alife language-pack build/alife-data/spanish.l10n
+./build/lo6rs_alife inspect example/alife/samples/saves/maze-400.save build/alife-data/spanish.l10n
+./build/lo6rs_alife play example/alife/samples/saves/maze-400.save build/alife-data/spanish.l10n
+```
+
+The generated pack is a separate LO6RS `LanguagePack` file. It translates the
+three level titles and running/paused status, with context-sensitive keys and
+source-text fallback. Commands, diagnostic field names, metric labels, resource
+names, and serialization remain unchanged. This is partial localization, not a
+translated UI. The selected pack lives for the entire inspection/play session;
+no pack changes occur while a worker runs. No translations are stored in saves.
+
+## Feature coverage map
+
+| LO6RS facility | ALife demonstration |
+|---|---|
+| Native reflection, inheritance, bounds | Terrain hierarchy, validated properties and settings |
+| Inline native values and sequences | Baseline tree and terrain records |
+| Shared and weak reference semantics | Landmark aliases, tracked creatures and gameplay targets |
+| Text tree and address32 graph modes; Binary and Wire | Baselines, checkpoints and exact restored aliases |
+| Named static catalogs, dependencies, lazy load, purge | Level assets, wall and living prototypes, gate restrictions |
+| Reflected native edits and reference selection | Paused inspector, undo/redo and validation |
+| Link-selected allocation and provider-backed shared objects | Default provider, `memory::make_shared` world nodes |
+| Metadata snapshot | Read-only registry and catalog diagnostics |
+| Compatibility profile | Alternate terrain field names and order |
+| Localization | Context-aware separate language pack and invariant save state |
+
+Not yet covered here: dynamic catalog retirement, resource cycles, custom value
+codecs, nontrivial migration adapters, opaque future-data editing, localization
+extraction, scripted behavior, GUI backends, or custom allocation-provider
+instrumentation. These have separate library tests/examples where implemented;
+ALife is not a substitute for them. See [library status](../../docs/status.md)
+and [roadmap](../../docs/roadmap.md).
+
 ## Verification
 
 ```sh
@@ -296,7 +408,11 @@ mutation visible through aliases, reference editing/undo/redo, self-reference
 rejection and target lifetime in each codec. Every generated generation-400
 checkpoint is additionally checked for non-null creature and food references,
 shared targets, and exact pointer identity against the reconstructed owning
-collections.
+collections. Additional checks pin the xorshift reference sequence, reject
+zero and invalid seed arguments, compare repeat runs with explicit seeds and
+split continuation, verify metadata before and after loading, round-trip the
+legacy profile in all codecs, reject wrong Text profiles, and verify contextual
+translation fallback, invalid packs and unchanged saves after localized play.
 
 The small example validates composition of existing library facilities, not
 large-scale simulation performance, resource-cycle collection, general-purpose
