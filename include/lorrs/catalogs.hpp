@@ -12,13 +12,69 @@ class BasicResourceList final:public CResourceList {
 public:
     using tag=Tag;using payload_type=T;using Loader=std::function<std::unique_ptr<T>()>;
     using Visit=std::function<void(std::int32_t)>;using Edges=std::function<void(const T&,const Visit&)>;
+    // Only staged initializers receive this explicit access to constructed
+    // but not necessarily initialized peers. It is valid during that callback.
+    class LinkContext {
+        BasicResourceList& list_;
+        explicit LinkContext(BasicResourceList& list):list_(list){}
+        friend class BasicResourceList;
+    public:
+        LinkContext(const LinkContext&)=delete;
+        LinkContext& operator=(const LinkContext&)=delete;
+        T& link(std::int32_t i){return list_.load_resource(i,true);}
+    };
+    using Initializer=std::function<void(T&,LinkContext&)>;
     static constexpr bool dynamic=Dynamic, permanent=Permanent;
 private:
-    struct Entry {Name name;std::uint32_t count{};std::unique_ptr<T> object;Loader load;bool loading{},purging{};};
+    struct Entry {Name name;std::uint32_t count{};std::unique_ptr<T> object;Loader load;Initializer initialize;bool loading{},purging{},pending{},ready{};};
     std::vector<std::unique_ptr<Entry>> entries_;
     using Hash=std::unordered_map<std::string,std::int32_t,StringHash,std::equal_to<>>;
     Hash programmatic_,human_;std::vector<std::int32_t> order_;
     TypedType<std::unique_ptr<T>> element_=value_type<std::unique_ptr<T>>();Order comparator_{};Edges edges_;bool sealed_{},purging_{};
+    std::vector<std::int32_t> staged_;
+    std::exception_ptr load_error_;
+    bool transaction_{};
+    void finish_load(bool success) noexcept {
+        if(!success){
+            // No allocation during rollback, and all pending members are
+            // inaccessible before any destructor runs. Releases remain legal.
+            auto previous=std::exchange(catalog_detail::active_purge,true);
+            for(auto i:staged_)slot(i).purging=true;
+            for(auto i:staged_)slot(i).object.reset();
+            for(auto i:staged_)slot(i).purging=false;
+            catalog_detail::active_purge=previous;
+        }
+        for(auto i:staged_){auto& e=slot(i);e.pending=e.ready=e.loading=false;}
+        staged_.clear();load_error_={};transaction_=false;
+    }
+    T& load_resource(std::int32_t i,bool link){
+        catalog_detail::check_dependency(*this);auto& e=live(i);
+        if(e.purging||purging_)throw std::logic_error("dereference during purge");
+        if(e.object){
+            if(!e.pending||e.ready)return *e.object;
+            if(link&&catalog_detail::active_loader==this&&e.initialize)return *e.object;
+            throw std::logic_error("ordinary dereference of unfinished resource");
+        }
+        if(e.loading)throw std::logic_error("recursive resource dereference during construction");
+        const bool outer=!transaction_;
+        if(outer)transaction_=true;
+        try{
+            staged_.push_back(i);e.loading=e.pending=true;
+            {
+                catalog_detail::LoadingScope scope(this);
+                auto next=e.load();if(!next)throw std::runtime_error("resource loader returned null");
+                e.object=std::move(next);
+                if(e.initialize){LinkContext context(*this);e.initialize(*e.object,context);}
+                e.ready=true;e.loading=false;
+            }
+            if(outer){if(load_error_)std::rethrow_exception(load_error_);finish_load(true);}
+            return *e.object;
+        }catch(...){
+            if(!load_error_)load_error_=std::current_exception();
+            if(outer)finish_load(false);
+            throw;
+        }
+    }
     Entry& slot(std::int32_t i) const {if(i<0||static_cast<std::size_t>(i)>=entries_.size())throw std::out_of_range("invalid resource index");return *entries_[static_cast<std::size_t>(i)];}
     Entry& live(std::int32_t i) const {auto& e=slot(i);if(e.count==deleted_refcount)throw std::out_of_range("deleted resource index");return e;}
     bool before(std::int32_t a,std::int32_t b)const {auto& x=slot(a).name;auto& y=slot(b).name;if(comparator_(x,y))return true;if(comparator_(y,x))return false;return a<b;}
@@ -54,29 +110,33 @@ public:
     std::int32_t find_id(std::string_view s,bool human=false)const override{auto& h=human?human_:programmatic_;auto i=h.find(s);if(i==h.end())throw std::out_of_range("unknown resource name");return i->second;}
     const std::vector<std::int32_t>& ordered_ids()const noexcept override{return order_;}
     const CType& element_type()const noexcept override{return *element_;}
-    const void* item_address(std::int32_t i)const override{return &live(i).object;}
+    const void* item_address(std::int32_t i)const override{auto& e=live(i);if(e.pending)throw std::logic_error("resource not published");return &e.object;}
     std::uint32_t count(std::int32_t i)const override{return slot(i).count;}
-    bool resident(std::int32_t i)const override{return bool(slot(i).object);}
-    std::int32_t append(Name n,Loader load){
+    bool resident(std::int32_t i)const override{auto& e=slot(i);return bool(e.object)&&!e.pending;}
+    std::int32_t append(Name n,Loader load){return append_impl(std::move(n),std::move(load),{});}
+    std::int32_t append_staged(Name n,Loader allocate,Initializer initialize){
+        if(!initialize)throw std::invalid_argument("empty staged initializer");
+        return append_impl(std::move(n),std::move(allocate),std::move(initialize));
+    }
+private:
+    std::int32_t append_impl(Name n,Loader load,Initializer initialize){
         check_mutation();if(sealed_&&!Dynamic)throw std::logic_error("sealed static resource list");if(!load)throw std::invalid_argument("empty loader");
         if(programmatic_.contains(n.programmatic)||human_.contains(n.human))throw std::invalid_argument("duplicate resource name");
         if(entries_.size()>=static_cast<std::size_t>(INT32_MAX))throw std::overflow_error("resource index exhausted");
-        auto i=static_cast<std::int32_t>(entries_.size());auto e=std::make_unique<Entry>(Entry{std::move(n),0,{},std::move(load)});
+        auto i=static_cast<std::int32_t>(entries_.size());auto e=std::make_unique<Entry>(Entry{std::move(n),0,{},std::move(load),std::move(initialize)});
         entries_.push_back(std::move(e));auto& name=slot(i).name;
         try{programmatic_.emplace(name.programmatic,i);human_.emplace(name.human,i);auto position=std::lower_bound(order_.begin(),order_.end(),i,[&](auto a,auto b){return before(a,b);});order_.insert(position,i);}
         catch(...){programmatic_.erase(name.programmatic);human_.erase(name.human);entries_.pop_back();throw;}
         return i;
     }
+public:
     void erase(std::int32_t i) requires Dynamic {
         check_mutation();auto& e=live(i);if(e.count||e.loading)throw std::logic_error("resource still referenced or loading");if(e.object){if constexpr(Permanent)throw std::logic_error("permanent resource cannot be removed");else {catalog_detail::PurgingScope guard;destroy_group({i});}}
-        programmatic_.erase(e.name.programmatic);human_.erase(e.name.human);order_.erase(std::find(order_.begin(),order_.end(),i));e.load={};e.count=deleted_refcount;
+        programmatic_.erase(e.name.programmatic);human_.erase(e.name.human);order_.erase(std::find(order_.begin(),order_.end(),i));e.load={};e.initialize={};e.count=deleted_refcount;
     }
     void retain(std::int32_t i) override {catalog_detail::check_dependency(*this);auto& e=live(i);if(e.purging||purging_)throw std::logic_error("retain during purge");e.count=catalog_detail::increment_count(e.count);}
     void release(std::int32_t i) override {auto& e=live(i);e.count=catalog_detail::decrement_count(e.count);}
-    T& get(std::int32_t i){
-        catalog_detail::check_dependency(*this);auto& e=live(i);if(e.purging||purging_)throw std::logic_error("dereference during purge");if(e.object)return *e.object;if(e.loading)throw std::logic_error("recursive resource dereference during construction");
-        e.loading=true;try{catalog_detail::LoadingScope scope(this);auto next=e.load();if(!next)throw std::runtime_error("resource loader returned null");e.object=std::move(next);e.loading=false;return *e.object;}catch(...){e.loading=false;throw;}
-    }
+    T& get(std::int32_t i){return load_resource(i,false);}
     void preload(std::int32_t i) override{(void)get(i);}
     std::size_t purge() override {
         if constexpr(Permanent)return 0;
