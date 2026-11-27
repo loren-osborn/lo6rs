@@ -206,9 +206,7 @@ The initial engine-neutral method dispatch contract now opts native signatures
 into required or optional runtime implementations; authoritative publication
 rejects missing required bindings, and native bridges select inherited or local
 callbacks through the logical class. The optional Duktape test exercises actual
-JavaScript implementations for host-registered runtime classes. This does not
-provide script-side class declarations, persistent function handles, general
-reentrancy, or arbitrary native vtable generation. Definition provenance,
+JavaScript implementations for host-registered runtime classes. A separate engine-neutral `ClassDeclarations` interface now permits trusted script-side declarations through host-exposed bridge/type factories, typed metadata conversion and callable resolution. Duktape exercises the same interface through generic host calls; no engine-specific class schema or function handle is required by the core. Persistent function handles, general reentrancy and arbitrary native vtable generation are not provided. Definition provenance,
 inferred-property integration and class unloading/redefinition remain outstanding. See
 [runtime classes](runtime-classes.md) for the implementation contract.
 

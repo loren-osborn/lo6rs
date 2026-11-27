@@ -132,10 +132,9 @@ JavaScript. The alternate-format and binary-only contracts in
 `tests/build_contracts/editor_formats.cpp` verify format independence.
 
 This is trusted-script integration, **not a security sandbox**. It does not
-provide instruction/memory quotas, sandbox policy, persistent engine function handles, runtime script class registration, or automatic native virtual dispatch. Duktape uses nonlocal error handling internally; unusual
+provide instruction/memory quotas, sandbox policy, persistent engine function handles, or automatic generation of native virtual overrides. Duktape uses nonlocal error handling internally; unusual
 engine failures such as allocation failure are not exhaustively tested. The
-long-term engine choice remains open. Future script-defined class registration
-and virtual method bridges must remain independent of any chosen engine.
+long-term engine choice remains open. Script-defined class registration and virtual method bridges remain independent of any chosen engine.
 
 ## Semantic defaults and bitfields
 
@@ -201,9 +200,9 @@ trampoline code.
 registration and on-demand graph class resolution through a trusted host callback.
 The authoritative runtime-layout family now provides ordinary typed reflected
 slots, accessible through the existing engine-neutral Session get/set API.
-The optional JavaScript adapter is unchanged; scripts cannot yet declare
-classes or install runtime method implementations directly. Host-registered
-class descriptors can now install engine-neutral callbacks.
+Host-registered class descriptors can install engine-neutral callbacks; the
+optional JavaScript adapter now also supports script-originated authoritative
+class definitions through generic host calls, as described below.
 
 The [revised design §9](design-decisions-2026-11-25.md#9-authoritative-runtime-defined-classes-and-optional-scripting)
 separates authoritative runtime-defined classes from unknown recovery objects.
@@ -212,7 +211,7 @@ Both can reuse lower-level dynamic property storage, but native script bridges
 are opt-in, with explicitly extensible methods and the same early consumer
 metadata contract as native classes. Unknown placeholders retain their separate
 recovery obligations. The engine-neutral dispatch and host-supplied behavior slice is implemented;
-script-defined schemas remain a future adapter requirement.
+script-defined schemas use the separate engine-neutral declaration interface below.
 
 
 ## Runtime methods with an optional engine
@@ -241,7 +240,122 @@ time and are not persistent function handles. The host must ensure same-thread,
 nonconcurrent use and trusted definitions; no general reentrancy or sandbox
 contract is claimed.
 
-This is actual JavaScript method behavior for host-registered runtime classes,
-not a JavaScript class declaration API. The next adapter milestone is trusted
-script-side declarations of schemas, explicit types/defaults, metadata, native
-bridge selection and method bindings using the same core validation contract.
+This earlier host-registered example also remains supported. The next section
+describes the separate, engine-neutral class declaration interface.
+
+## Engine-neutral script class declarations
+
+Include `<lo6rs/script_class_declarations.hpp>` explicitly to use
+`scripting::ClassDeclarations`. This is a dependency-free interface over the
+existing `Session`, `Value` and `Array` bridge algebra, and is not a JavaScript
+parser or an engine-specific schema API. A native test double can use it without
+linking any engine. A consumer can expose it to any script adapter.
+
+The host owns a `std::shared_ptr<Session>`, supplies a callable resolver, and
+explicitly exposes native bridge factories and semantic type factories. For
+example, assuming `NativeDecision` is a published native base with an extensible
+`decide` method, and `RuntimeDecision` is its compiled `CRuntimeDefined` bridge:
+
+```cpp
+using namespace lo6rs;
+using namespace lo6rs::scripting;
+
+// session is a shared_ptr<Session>; resolve is a host-supplied
+// ClassDeclarations::CallableResolver, returning a checked Session::Callable.
+ClassDeclarations definitions(session, resolve);
+definitions.allow_base(NativeDecision::static_class_info(),
+    [](const CClassInfo& info) { return std::make_unique<RuntimeDecision>(info); });
+definitions.allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
+    auto type = integer_type<int>(0, 100);
+    return initial ? integer_type<int>(0, 100,
+                        std::any_cast<int>(s.decode_value(*type, *initial))) : type;
+});
+```
+
+The consumer-defined type factory receives the optional explicit default as a
+script value and returns a semantic descriptor, or rejects the declaration.
+Use `Session::decode_value` for the ordinary conversion and validation contract.
+Custom types can use existing registered conversions; no new built-in semantic
+vocabulary is imposed. A factory must honor or reject an explicit default; it
+must not silently discard it. Native bridge selection uses the exact published
+programmatic parent name and requires an exposed native base. A published
+runtime parent may be used if its ultimate native base is exposed. The host is
+responsible for the compatibility of its bridge with that native base.
+
+`definitions.define(array)` accepts the following record (all names are
+nonempty strings; references use programmatic names):
+
+| Record | Fields, in order |
+|---|---|
+| Class | programmatic name, human name, parent, properties, metadata, methods |
+| Property | programmatic name, human name, type key, default array, metadata |
+| Default array | `[]` uses the factory's default; `[value]` specifies a default (including explicit null where permitted) |
+| Metadata entry | key, script value |
+| Method entry | native method name, host-resolved callable key |
+
+Properties, metadata and methods are arrays of their respective records.
+Metadata is decoded through the linked consumer contract, including custom
+conversions, and ordinary class publication enforces required keys. Methods
+must correspond to explicitly extensible native signatures. The resolver
+returns an engine-neutral callable accepting the receiver token followed by
+validated parameters; result conversion uses the native signature. Inheritance,
+required method checks, read-only const receivers and native runtime defaults
+use existing core contracts. Failed declarations do not publish their class;
+external side effects of consumer callbacks are not rolled back.
+
+### Optional Duktape binding
+
+The adapter now provides a generic `bind_host_callable(name, callable)` API,
+exposed as `lo6rsHost.call(name, ...args)`. It has no special knowledge of class
+registration. A host may bind a callback accepting a single declaration array
+and returning the published programmatic class name. For example:
+
+```cpp
+// definitions is a shared_ptr<ClassDeclarations> configured as above;
+// engine is a DuktapeEngine using the same session.
+engine.bind_host_callable("defineClass", [definitions](const Array& args) -> Value {
+    if (args.size() != 1)
+        throw std::invalid_argument("expected one declaration");
+    return std::string(definitions->define(std::get<Array>(args.front())).name().programmatic);
+});
+```
+
+A trusted script can then define the class, rather than only providing a
+function implementation. This example assumes the host's metadata contract is
+empty (otherwise supply the required class/property metadata records).
+
+```javascript
+function hunt(self, energy) {
+    return energy < self.threshold ? 1 : 2;
+}
+lo6rsHost.call('defineClass', [
+    'ScriptHunter', 'Script hunter', 'NativeDecision',
+    [['threshold', 'Threshold', 'threshold', [10], []]],
+    [], [['decide', 'hunt']]
+]);
+```
+
+The host resolver can use `has_global_callable` and `call_global`; this is
+an adapter choice, not a requirement of `ClassDeclarations`. For example,
+when `engine` is a shared pointer, a resolver can capture a weak pointer to it,
+check that the global is callable at definition time and return a callable
+that locks the engine on every invocation. See the complete, executable host
+setup in `tests/duktape.cpp` (`script_class_declarations`). Avoid retaining the
+engine through permanent class descriptors. `ClassDeclarations` stores a
+weak session reference and checks it at declaration and invocation time. The
+host must ensure its engine, session and callable resources are live and used
+synchronously on their owning thread. Duktape's named globals remain late-bound;
+replacing or removing a global changes or invalidates subsequent calls. Stable
+engine-owned function handles, arbitrary object-literal marshaling, general
+reentrancy, sandboxing, class redefinition and unloading remain open.
+
+No scripts or callable identifiers are automatically executed from a data file.
+A trusted application may use its existing `Context::load_graph_class` callback
+to load a separate definition source by serialized class name. The resulting
+registered class participates in ordinary graph reconstruction and persistence;
+when the definition is withheld, capable formats may recover an inferred class
+instead. `tests/script_class_declarations.cpp` exercises this in independent
+producer/consumer processes without any JS engine. The optional Duktape test
+exercises real script-originated declarations with different layouts and
+method implementations on the same native bridge. This declaration format is
+an initial adapter-neutral API, not a mandatory surface syntax for scripts.

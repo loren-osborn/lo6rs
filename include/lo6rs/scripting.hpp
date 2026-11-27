@@ -288,6 +288,15 @@ public:
         result.validate_boxed(boxed);
         return boxed;
     }
+    // Convert using the same semantic checks as reflected property access.
+    std::any decode_value(const CType& type, const Value& value) const {
+        auto result = native(type, value);
+        type.validate_boxed(result);
+        return result;
+    }
+    ObjectToken bind_receiver(ObjectView receiver) {
+        return bind_view(std::move(receiver));
+    }
     ObjectToken bind(CObject& o) {
         return bind_view(ObjectView(o));
     }

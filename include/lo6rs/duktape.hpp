@@ -20,5 +20,9 @@ public:
     Value evaluate(std::string_view source);
     // Late-bound named global, invoked synchronously with reflected values.
     Value call_global(std::string_view name, const Array& args);
+    bool has_global_callable(std::string_view name);
+    // Expose an explicitly named engine-neutral host operation to trusted
+    // scripts through lo6rsHost.call(name, ...args).
+    void bind_host_callable(std::string name, Session::Callable callable);
 };
 } // namespace lo6rs::scripting

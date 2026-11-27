@@ -1,0 +1,159 @@
+#pragma once
+#include <lo6rs/runtime_class.hpp>
+#include <lo6rs/scripting.hpp>
+
+namespace lo6rs::scripting {
+// Trusted host policy for authoritative declarations. The data vocabulary is
+// scripting::Value, not an engine-specific object or handle. The host explicitly
+// exposes native bridge factories, semantic type factories and callable lookup.
+class ClassDeclarations {
+public:
+    using CallableResolver = std::function<Session::Callable(std::string_view)>;
+
+private:
+    using PropertyFactory = std::function<void(CRuntimeDefinedClass&, Name, Session&,
+                                               const std::optional<Value>&)>;
+    std::weak_ptr<Session> session_;
+    CallableResolver resolve_;
+    memory::UnorderedMap<const CClassInfo*, RuntimeClassFactory> bases_;
+    memory::UnorderedMap<std::string, PropertyFactory> types_;
+
+    static const Array& array(const Value& value) {
+        auto result = std::get_if<Array>(&value);
+        if (!result)
+            throw std::invalid_argument("expected declaration array");
+        return *result;
+    }
+    static const Array& record(const Value& value, std::size_t size) {
+        auto& result = array(value);
+        if (result.size() != size)
+            throw std::invalid_argument("invalid declaration record length");
+        return result;
+    }
+    static const std::string& name(const Value& value) {
+        auto result = std::get_if<std::string>(&value);
+        if (!result || result->empty() || result->find('\0') != std::string::npos)
+            throw std::invalid_argument("expected nonempty declaration name");
+        return *result;
+    }
+    static const CClassInfo& parent(std::string_view name) {
+        for (auto cls : class_registry())
+            if (cls->name().programmatic == name)
+                return *cls;
+        throw std::invalid_argument("unknown declaration parent");
+    }
+    template <class Add>
+    static void metadata(Session& session, const Value& data, MetadataTarget target, Add add) {
+        for (const auto& entry : array(data)) {
+            const auto& pair = record(entry, 2);
+            const auto& key = name(pair[0]);
+            auto definition = metadata_schema().find(key, target);
+            if (!definition)
+                throw std::invalid_argument("unknown or inapplicable declaration metadata: " + key);
+            add(key, session.decode_value(*definition->type, pair[1]));
+        }
+    }
+
+public:
+    ClassDeclarations(const std::shared_ptr<Session>& session, CallableResolver resolver)
+        : session_(session), resolve_(std::move(resolver)) {
+        if (!session || !resolve_)
+            throw std::invalid_argument("class declarations require a session and callable resolver");
+    }
+    void allow_base(const CClassInfo& base, RuntimeClassFactory factory) {
+        if (!base.is_published() || dynamic_cast<const CRuntimeDefinedClass*>(&base) || !factory)
+            throw std::invalid_argument("expected published native base and bridge factory");
+        if (!bases_.emplace(&base, std::move(factory)).second)
+            throw std::invalid_argument("duplicate declaration base");
+    }
+    // The consumer controls which semantic types and default overrides are
+    // permitted. The factory must return a descriptor encoding the requested
+    // default (or reject it); ordinary CProperty validation remains in force.
+    template <class T>
+    void allow_type(std::string key,
+                    std::function<TypedType<T>(Session&, const std::optional<Value>&)> factory) {
+        if (key.empty() || key.find('\0') != std::string::npos || !factory)
+            throw std::invalid_argument("invalid declaration type factory");
+        if (!types_.emplace(std::move(key),
+                            [factory = std::move(factory)](CRuntimeDefinedClass& cls, Name name,
+                                                           Session& session,
+                                                           const std::optional<Value>& initial) {
+                                auto type = factory(session, initial);
+                                if (!type)
+                                    throw std::invalid_argument("null declaration property type");
+                                cls.add_runtime_property(std::move(name), std::move(type));
+                            }).second)
+            throw std::invalid_argument("duplicate declaration type");
+    }
+    // [programmatic, human, parent, properties, metadata, methods]
+    // Property: [programmatic, human, type key, [] or [default], metadata]
+    // Metadata: [[key, value], ...]; methods: [[native method, callable key], ...].
+    const CClassInfo& define(const Array& declaration) {
+        auto session = session_.lock();
+        if (!session)
+            throw std::runtime_error("class declaration session expired");
+        return define_record(*session, declaration);
+    }
+
+private:
+    const CClassInfo& define_record(Session& session, const Array& fields) {
+        if (fields.size() != 6)
+            throw std::invalid_argument("invalid class declaration length");
+        auto& base = parent(name(fields[2]));
+        auto native = &base;
+        while (dynamic_cast<const CRuntimeDefinedClass*>(native))
+            native = native->parent();
+        auto factory = bases_.find(native);
+        if (factory == bases_.end())
+            throw std::invalid_argument("native declaration base not exposed");
+        auto bridge = factory->second;
+        auto cls = std::make_unique<CRuntimeDefinedClass>(Name{name(fields[0]), name(fields[1])},
+                                                         &base);
+        metadata(session, fields[4], MetadataTarget::class_definition,
+                 [&](const auto& key, std::any value) { cls->add_metadata(key, std::move(value)); });
+        for (const auto& entry : array(fields[3])) {
+            const auto& property = record(entry, 5);
+            const auto& key = name(property[0]);
+            const auto& initial = array(property[3]);
+            if (initial.size() > 1)
+                throw std::invalid_argument("expected zero or one property default");
+            auto type = types_.find(name(property[2]));
+            if (type == types_.end())
+                throw std::invalid_argument("property type not exposed");
+            type->second(*cls, Name{key, name(property[1])}, session,
+                         initial.empty() ? std::nullopt : std::optional<Value>(initial.front()));
+            metadata(session, property[4], MetadataTarget::property,
+                     [&](const auto& k, std::any value) {
+                         cls->add_property_metadata(key, k, std::move(value));
+                     });
+        }
+        for (const auto& entry : array(fields[5])) {
+            const auto& method = record(entry, 2);
+            auto key = name(method[0]);
+            const auto& signature = base.method(key);
+            if (!signature.is_runtime_extensible())
+                throw std::invalid_argument("method is not runtime extensible");
+            auto callable = resolve_(name(method[1]));
+            if (!callable)
+                throw std::invalid_argument("empty resolved callable");
+            cls->implement_method(key, [weak = session_, key,
+                                        callable = std::move(callable)](
+                                           ObjectView receiver,
+                                           const std::vector<std::any>& args) -> std::any {
+                auto active = weak.lock();
+                if (!active)
+                    throw std::runtime_error("runtime script session expired");
+                const auto& signature = receiver.read().class_info().method(key);
+                auto token = active->bind_receiver(std::move(receiver));
+                return active->invoke_callable(
+                    [&](const Array& values) {
+                        Array with_receiver{token};
+                        with_receiver.insert(with_receiver.end(), values.begin(), values.end());
+                        return callable(with_receiver);
+                    }, signature.return_type(), signature.parameters(), args);
+            });
+        }
+        return register_runtime_class(std::move(cls), std::move(bridge));
+    }
+};
+} // namespace lo6rs::scripting

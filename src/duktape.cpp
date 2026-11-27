@@ -92,7 +92,7 @@ void* heap_reallocate(void* user, void* p, std::size_t n) noexcept {
     return next;
 }
 constexpr std::string_view bootstrap = R"JS(
-(function(global, describe, get, set, invoke, generic, bitfield) {
+(function(global, describe, get, set, invoke, generic, bitfield, hostCall) {
     'use strict';
     var objects=[], lists=[];
     function checked(r) { if (r[0]==='error') throw new Error(r[1]); return r; }
@@ -135,12 +135,17 @@ constexpr std::string_view bootstrap = R"JS(
         get:function(o,p,f){return unpack(bitfield('get',objectId(o),p,f));},
         set:function(o,p,f,v){var a=pack(v);return unpack(bitfield('set',objectId(o),p,f,a[0],a[1]));}
     });
+    global.lo6rsHost=Object.freeze({call:function(name){
+        var args=pack(Array.prototype.slice.call(arguments,1));
+        return unpack(hostCall(name,args[0],args[1]));
+    }});
+    global.__lo6rs_has_callable=function(name){return typeof global[name]==='function';};
     global.__lo6rs_wrap=wrap;global.__lo6rs_list=list;
     global.__lo6rs_call=function(name,args){
         var fn=global[name];if(typeof fn!=='function')throw new TypeError('not a callable global');
         return pack(fn.apply(undefined,unpack(args)));
     };
-})(this,__lo6rs_describe,__lo6rs_get,__lo6rs_set,__lo6rs_invoke,__lo6rs_generic,__lo6rs_bitfield);
+})(this,__lo6rs_describe,__lo6rs_get,__lo6rs_set,__lo6rs_invoke,__lo6rs_generic,__lo6rs_bitfield,__lo6rs_host_call);
 )JS";
 void push_string(duk_context* c, std::string_view s) {
     duk_push_lstring(c, s.data(), s.size());
@@ -189,6 +194,7 @@ struct DuktapeEngine::Impl {
     Session owned_session;
     Session& session;
     memory::Vector<ListToken> list_tokens;
+    memory::UnorderedMap<std::string, Session::Callable> host_callables;
     static auto& instances() {
         static thread_local memory::UnorderedMap<duk_context*, Impl*> map;
         return map;
@@ -205,6 +211,7 @@ struct DuktapeEngine::Impl {
             register_native("__lo6rs_invoke", &invoke);
             register_native("__lo6rs_generic", &generic);
             register_native("__lo6rs_bitfield", &bitfield);
+            register_native("__lo6rs_host_call", &host_call);
             (void)evaluate(bootstrap);
         } catch (...) {
             instances().erase(ctx);
@@ -421,6 +428,20 @@ struct DuktapeEngine::Impl {
                 throw std::invalid_argument("invalid bitfield operation");
         });
     }
+    static duk_ret_t host_call(duk_context* c) {
+        return protect(c, [&](Impl& i, int n) {
+            if (n != 3)
+                throw std::invalid_argument("host call argument count");
+            auto found = i.host_callables.find(get_string(c, 0));
+            if (found == i.host_callables.end())
+                throw std::invalid_argument("host callable not exposed");
+            auto args = i.read_value(c, 1);
+            auto array = std::get_if<Array>(&args);
+            if (!array)
+                throw std::invalid_argument("expected host call argument array");
+            i.push_value(c, found->second(*array));
+        });
+    }
     Value evaluate(std::string_view code) {
         StackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "eval");
@@ -436,10 +457,23 @@ struct DuktapeEngine::Impl {
             return std::monostate{};
         throw std::invalid_argument("evaluation result is not a primitive");
     }
-    Value call_global(std::string_view name, const Array& args) {
+    static void validate_callable_name(std::string_view name) {
         if (name.empty() || name.find('\0') != std::string_view::npos ||
             name.starts_with("__lo6rs_"))
             throw std::invalid_argument("invalid callable name");
+    }
+    bool has_global_callable(std::string_view name) {
+        validate_callable_name(name);
+        StackRestore restore{ctx, duk_get_top(ctx)};
+        duk_get_global_string(ctx, "__lo6rs_has_callable");
+        push_string(ctx, name);
+        check_call(ctx, 1);
+        if (!duk_is_boolean(ctx, -1))
+            throw std::invalid_argument("invalid callable query result");
+        return bool(duk_get_boolean(ctx, -1));
+    }
+    Value call_global(std::string_view name, const Array& args) {
+        validate_callable_name(name);
         StackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "__lo6rs_call");
         push_string(ctx, name);
@@ -454,7 +488,8 @@ struct DuktapeEngine::Impl {
     }
     void bind_global(std::string_view name, const char* helper, std::size_t id) {
         if (name.empty() || name.find('\0') != std::string_view::npos ||
-            name.starts_with("__lo6rs_") || (name == "lo6rsGeneric" || name == "lo6rsBitfield"))
+            name.starts_with("__lo6rs_") ||
+            name == "lo6rsGeneric" || name == "lo6rsBitfield" || name == "lo6rsHost")
             throw std::invalid_argument("invalid global name");
         StackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, helper);
@@ -483,5 +518,13 @@ Value DuktapeEngine::evaluate(std::string_view source) {
 }
 Value DuktapeEngine::call_global(std::string_view name, const Array& args) {
     return impl_->call_global(name, args);
+}
+bool DuktapeEngine::has_global_callable(std::string_view name) {
+    return impl_->has_global_callable(name);
+}
+void DuktapeEngine::bind_host_callable(std::string name, Session::Callable callable) {
+    Impl::validate_callable_name(name);
+    if (!callable || !impl_->host_callables.emplace(std::move(name), std::move(callable)).second)
+        throw std::invalid_argument("empty or duplicate host callable");
 }
 } // namespace lo6rs::scripting

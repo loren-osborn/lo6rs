@@ -486,3 +486,17 @@ if(lo6rs_testing)
     "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/runtime-layout-fixtures"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_classes.cmake)
 endif()
+
+if(lo6rs_testing)
+  add_executable(lo6rs_script_class_declarations_tests tests/script_class_declarations.cpp tests/metadata_contract/provider.cpp tests/memory/default.cpp)
+  target_link_libraries(lo6rs_script_class_declarations_tests PRIVATE lo6rs)
+  if(MSVC)
+    target_compile_options(lo6rs_script_class_declarations_tests PRIVATE /W4)
+  else()
+    target_compile_options(lo6rs_script_class_declarations_tests PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
+  add_test(NAME lo6rs_script_class_declarations_tests COMMAND ${CMAKE_COMMAND}
+    "-DPROGRAM=$<TARGET_FILE:lo6rs_script_class_declarations_tests>"
+    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/script-class-fixtures"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_classes.cmake)
+endif()

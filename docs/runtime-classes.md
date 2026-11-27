@@ -170,13 +170,13 @@ requirement, not a new runtime API.
 2. Extend coordinated promotion into ordinary reflection. Candidate-matched
    graph fields now have runtime-owned values, original-byte replay, typed
    editing and undo/redo in Text and consumer-framed binary (design §7).
-3. Extend the initial authoritative layouts to engine-supplied schemas,
-   additional custom types, resource-retention acceptance and richer construction
+3. Engine-neutral script-supplied schemas now extend the initial authoritative layouts;
+   add additional custom types, resource-retention acceptance and richer construction
    policies where required (design §9).
 4. Native virtual dispatch now selects class-specific, engine-neutral method
    implementations; host-registered classes can use the optional Duktape adapter.
-   Extend this to script-declared authoritative class schemas and trusted definition
-   loading. Missing definitions follow the ordinary unknown-class recovery path.
+   Script-declared authoritative class schemas now use the engine-neutral declaration
+   API; extend trusted definition loading. Missing definitions follow the ordinary unknown-class recovery path.
    Persistent script function ownership, reentrancy, unloading and sandboxing
    still need explicit contracts.
 
@@ -308,8 +308,8 @@ cmake --build build/runtime --target lo6rs_runtime_layouts_tests
 ctest --test-dir build/runtime -R '^lo6rs_runtime_layouts_tests$' --output-on-failure
 ```
 
-General script-defined schema/type
-registration, persistent script function ownership, engine lifetime, context-dependent
+Script-defined schemas now use host-selected semantic type factories. Persistent
+script function ownership, richer engine lifetime contracts, context-dependent
 initial values, resource-catalog ownership acceptance, and ordinary reflection
 of *inferred* promoted fields remain outstanding. No new physical format
 assumptions are introduced by the runtime layout mechanism.
@@ -415,5 +415,4 @@ layout tests now verify class-specific virtual behavior across Text, Binary and
 Wire and ordinary unknown fallback if a definition is unavailable.
 
 See [scripting](scripting.md#runtime-methods-with-an-optional-engine) for the
-optional Duktape example. Script-declared schemas, engine-owned function handles,
-hot replacement, concurrent calls and general reentrancy remain outstanding.
+optional Duktape example. [Engine-neutral script class declarations](scripting.md#engine-neutral-script-class-declarations) now expose the same authoritative definition builder, with explicit host-selected native bridges, type factories and callable resolution. Engine-owned function handles, hot replacement, concurrent calls and general reentrancy remain outstanding.

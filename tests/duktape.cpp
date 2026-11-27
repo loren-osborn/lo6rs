@@ -1,6 +1,7 @@
 #include <lo6rs/duktape.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <lo6rs/runtime_class.hpp>
+#include <lo6rs/script_class_declarations.hpp>
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::scripting;
@@ -169,6 +170,75 @@ static void runtime_script_dispatch() {
     THROWS(a.decide(15));
     THROWS(b.decide(15));
 }
+// A complete class declaration originating in JavaScript. The host exposes
+// only the engine-neutral declaration API and selected native capabilities.
+static void script_class_declarations() {
+    auto session = std::make_shared<Session>();
+    auto engine = std::make_shared<DuktapeEngine>(*session);
+    auto declarations = std::make_shared<ClassDeclarations>(
+        session, [weak = std::weak_ptr(engine)](std::string_view name) -> Session::Callable {
+            auto active = weak.lock();
+            if (!active || !active->has_global_callable(name))
+                throw std::invalid_argument("unavailable script callable");
+            return [weak, name = std::string(name)](const Array& args) -> Value {
+                auto active = weak.lock();
+                if (!active)
+                    throw std::runtime_error("script engine expired");
+                return active->call_global(name, args);
+            };
+        });
+    declarations->allow_base(NativeDecision::static_class_info(), [](const CClassInfo& info) {
+        return std::make_unique<RuntimeDecision>(info);
+    });
+    declarations->allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
+        auto type = integer_type<int>(0, 100);
+        return initial ? integer_type<int>(0, 100, std::any_cast<int>(s.decode_value(*type, *initial)))
+                       : type;
+    });
+    declarations->allow_type<bool>("boolean", [](Session& s, const std::optional<Value>& initial) {
+        return initial ? boolean_type(std::any_cast<bool>(s.decode_value(*boolean_type(), *initial)))
+                       : boolean_type();
+    });
+    engine->bind_host_callable("defineClass", [declarations](const Array& args) -> Value {
+        if (args.size() != 1)
+            throw std::invalid_argument("expected one declaration");
+        return std::string(declarations->define(std::get<Array>(args.front())).name().programmatic);
+    });
+    CHECK(std::get<std::string>(engine->evaluate(R"JS(
+        function chooseHunt(self, energy) { return self.enabled && energy < self.threshold ? 1 : 2; }
+        function chooseGraze(self, energy) { return energy < self.caution ? 3 : 4; }
+        lo6rsHost.call('defineClass', ['DeclaredHunter', 'Declared hunter', 'NativeDecision',
+            [['threshold', 'Threshold', 'threshold', [10], []],
+             ['enabled', 'Enabled', 'boolean', [true], []]], [], [['decide', 'chooseHunt']]]);
+        lo6rsHost.call('defineClass', ['DeclaredGrazer', 'Declared grazer', 'NativeDecision',
+            [['caution', 'Caution', 'threshold', [20], []]], [], [['decide', 'chooseGraze']]]);
+    )JS")) == "DeclaredGrazer");
+    const CClassInfo* hunter = nullptr;
+    const CClassInfo* grazer = nullptr;
+    for (auto cls : class_registry()) {
+        if (cls->name().programmatic == "DeclaredHunter") hunter = cls;
+        if (cls->name().programmatic == "DeclaredGrazer") grazer = cls;
+    }
+    CHECK(hunter && grazer);
+    auto a = hunter->create(), b = grazer->create();
+    const auto& native_a = *a;
+    const auto& native_b = *b;
+    CHECK(typeid(native_a) == typeid(native_b));
+    CHECK(dynamic_cast<NativeDecision&>(*a).decide(15) == 2);
+    CHECK(dynamic_cast<NativeDecision&>(*b).decide(15) == 3);
+    hunter->property("threshold").set(*a, 30);
+    CHECK(dynamic_cast<NativeDecision&>(*a).decide(15) == 1);
+    auto count = class_registry().size();
+    THROWS(engine->evaluate("lo6rsHost.call('defineClass', ['BadScript','Bad script','NativeDecision',[],[],[['decide','missing']]])"));
+    THROWS(engine->evaluate("lo6rsHost.call('defineClass', ['BadScript','Bad script','NativeDecision',[],[],[]])"));
+    THROWS(engine->evaluate("lo6rsHost.call('unexposed')"));
+    THROWS(engine->evaluate("lo6rsHost.call('defineClass', [])"));
+    THROWS(engine->bind_host_callable("defineClass", [](const Array&) -> Value { return {}; }));
+    THROWS(engine->bind("lo6rsHost", *a));
+    CHECK(class_registry().size() == count);
+    engine.reset();
+    THROWS(dynamic_cast<NativeDecision&>(*a).decide(15));
+}
 int main() {
     try {
         DuktapeEngine js;
@@ -293,6 +363,7 @@ int main() {
         THROWS(native.decide(5));
         CHECK(!scripted.class_info().constructible());
         runtime_script_dispatch();
+        script_class_declarations();
         std::cout << "embedded Duktape: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
