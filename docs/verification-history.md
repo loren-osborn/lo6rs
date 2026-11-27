@@ -419,3 +419,34 @@ matrices and canonical clang-format remain outside this checkpoint.
 A dependency-free GCC 14.2 Release build through `make alife
 BUILD_DIR=build/profile-release CONFIG=Release CMAKE_ARGS='-G Ninja'` also
 passed the full ALife acceptance entry (6.79 s).
+
+## 2026-11-26 — Semantic defaults, named parameters and bitfields
+
+The specification distinguishes a semantic preset from a zero representation,
+native construction and independent optional parameter values. The new
+`lo6rs_semantic_defaults_tests` suite covers scalar/array/PMR presets, descriptor
+identity, live member offsets, named and optional parameters (including preserved
+reference identity with omitted arguments), integral and native enums, signed and
+unsigned packed fields through full-width boundary cases, reserved bits,
+malformed declarations and streams, all three codecs, editor history/default
+insertion, metadata and engine-neutral scripting. The real Duktape adapter tests
+cover independent method defaults and named/whole packed-field access.
+
+- GCC 14.2 Debug, optional Duktape enabled via the tested Debian ABI: 71/71
+  selected reflection, method, enum, metadata, scripting, editor, composition,
+  graph/address-identity, compatibility, serialization-limit and memory/PMR
+  CTest entries passed. Both installed-provider link executables were built and
+  tested; alternate-readable and binary-only editor configurations passed.
+- GCC Debug `lo6rs_alife_acceptance`: passed (23.66 seconds); all existing
+  cross-process persistence checks and new packed-status editing, reset,
+  independent method-default and controlled gameplay checks passed. The original
+  three level files are unchanged. New generation-400 saves match the old
+  canonical game state after mechanically adding the normal status preset to
+  prior Text fixtures in a separate diagnostic comparison; the default gameplay
+  trajectories are unchanged. That comparison is not a supported migration tool.
+- Clang 17, direct targeted build of `tests/semantic_defaults.cpp` plus the
+  default provider with ASan/UBSan and leak detection: passed.
+- Configured Debug inventory: 324 entries (one added). 72 entries were run
+  successfully across the selected library tests and ALife acceptance; this is
+  not a full-inventory rerun. Release, native macOS/Windows, GUI SDK and 32-bit
+  configurations were not rerun here. Canonical clang-format remains unavailable.
