@@ -1628,6 +1628,9 @@ public:
 };
 } // namespace detail
 class CMethod {
+    friend class CClassInfo;
+    bool runtime_extensible_ = false;
+    bool runtime_implementation_required_ = false;
     Name name_;
     TypePtr result_;
     Passing result_passing_;
@@ -1770,6 +1773,12 @@ public:
     bool is_const() const noexcept {
         return const_;
     }
+    bool is_runtime_extensible() const noexcept {
+        return runtime_extensible_;
+    }
+    bool requires_runtime_implementation() const noexcept {
+        return runtime_implementation_required_;
+    }
     std::size_t required_parameters() const noexcept {
         std::size_t n = 0;
         for (auto& p : params_)
@@ -1886,6 +1895,7 @@ class CClassInfo : public memory::Allocated {
     memory::Vector<CMethod> methods_;
     std::function<std::unique_ptr<CObject>()> factory_;
     virtual void validate_runtime_instance(CObject&) const {}
+    virtual void validate_runtime_definition() const {}
 
 protected:
     template <class T>
@@ -2006,7 +2016,26 @@ public:
                 return *p;
         throw std::out_of_range("unknown method");
     }
+    // Method descriptor addresses are stable once published; runtime bindings
+    // refer to these exact descriptors rather than duplicating their signatures.
+    void mark_runtime_extensible(std::string_view name, bool required = false) {
+        require_unpublished();
+        for (auto& m : methods_) {
+            if (m.name().programmatic != name)
+                continue;
+            if (m.return_passing() != Passing::value)
+                throw std::invalid_argument("runtime methods require value results");
+            for (const auto& p : m.parameters())
+                if (p.passing != Passing::value || p.type->kind() == TypeKind::void_type)
+                    throw std::invalid_argument("runtime methods require value parameters");
+            m.runtime_extensible_ = true;
+            m.runtime_implementation_required_ = required;
+            return;
+        }
+        throw std::out_of_range("no own method to mark runtime extensible");
+    }
     template <class Fn, class... D> void add_method(Name n, Fn fn, D... d) {
+        require_unpublished();
         for (auto& m : methods_)
             if (m.name().programmatic == n.programmatic)
                 throw std::invalid_argument("duplicate method name");
@@ -2103,6 +2132,7 @@ inline void register_class(CClassInfo& info, bool internal) {
     validate_metadata(info.metadata_, MetadataTarget::class_definition, info.name().programmatic,
                       !internal);
     info.validate_property_metadata(!internal);
+    info.validate_runtime_definition();
     registry().push_back(&info);
     info.metadata_sealed_ = true;
 }

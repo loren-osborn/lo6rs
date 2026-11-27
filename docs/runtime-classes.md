@@ -173,10 +173,12 @@ requirement, not a new runtime API.
 3. Extend the initial authoritative layouts to engine-supplied schemas,
    additional custom types, resource-retention acceptance and richer construction
    policies where required (design §9).
-4. Connect trusted script class definitions and explicitly extensible native
-   virtual methods to the authoritative runtime family. Missing definitions
-   follow the ordinary unknown-class recovery path. Script function ownership,
-   reentrancy, unloading and sandboxing still need explicit contracts.
+4. Native virtual dispatch now selects class-specific, engine-neutral method
+   implementations; host-registered classes can use the optional Duktape adapter.
+   Extend this to script-declared authoritative class schemas and trusted definition
+   loading. Missing definitions follow the ordinary unknown-class recovery path.
+   Persistent script function ownership, reentrancy, unloading and sandboxing
+   still need explicit contracts.
 
 See the [roadmap](roadmap.md) for implementation sequencing and the
 [acceptance obligations](design-decisions-2026-11-25.md#acceptance-obligations-for-the-revised-design)
@@ -307,7 +309,111 @@ ctest --test-dir build/runtime -R '^lo6rs_runtime_layouts_tests$' --output-on-fa
 ```
 
 General script-defined schema/type
-registration, per-method script dispatch, engine lifetime, context-dependent
+registration, persistent script function ownership, engine lifetime, context-dependent
 initial values, resource-catalog ownership acceptance, and ordinary reflection
 of *inferred* promoted fields remain outstanding. No new physical format
 assumptions are introduced by the runtime layout mechanism.
+
+
+## Runtime method dispatch
+
+A native class opts individual reflected methods into runtime overriding with
+`CClassInfo::mark_runtime_extensible(name, required = false)` **after** declaring
+its reflected method and **before** publishing the native definition. This
+preserves the original `CMethod` signature (native types, semantic bounds,
+constness and independent trailing defaults); it does not discover C++ virtual
+methods or alter a vtable. A consumer supplies a compiled bridge explicitly.
+For an abstract virtual method that needs a runtime implementation, set
+`required` to true. Missing required implementations reject publication of an
+authoritative runtime class, including derived layouts; native classes and
+unknown recovery placeholders retain their own ordinary implementations.
+
+Complete engine-independent example:
+
+```cpp
+#include <lo6rs/lo6rs.hpp>
+#include <cassert>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+using namespace lo6rs;
+
+struct Behavior : CObject {
+    virtual int decide(int energy) const = 0;
+    LO6RS_DECLARE_CLASS(Behavior, CObject);
+};
+LO6RS_BEGIN_CLASS(Behavior, "Behavior")
+LO6RS_METHOD(decide, "Decide", integer_type<int>(0, 100),
+             parameter("energy", integer_type<int>(0, 10)));
+builder->mark_runtime_extensible("decide", true);
+LO6RS_END_CLASS()
+
+struct Bridge : CRuntimeDefined<Behavior> {
+    using CRuntimeDefined<Behavior>::CRuntimeDefined;
+    int decide(int energy) const override {
+        return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
+    }
+};
+
+int main() {
+    auto cls = std::make_unique<CRuntimeDefinedClass>(
+        Name{"hunter", "Hunter"}, &Behavior::static_class_info());
+    cls->add_runtime_property(Name{"factor", "Factor"}, integer_type<int>(1, 10, 3));
+    cls->implement_method("decide", [](ObjectView self, const std::vector<std::any>& args) {
+        const auto& obj = self.read();
+        return std::any(obj.class_info().property("factor").get<int>(obj) *
+                        std::any_cast<int>(args.at(0)));
+    });
+    const auto* descriptor = cls.get();
+    register_runtime_class(std::move(cls), [](const CClassInfo& info) {
+        return std::make_unique<Bridge>(info);
+    });
+    auto object = descriptor->create();
+    const auto& behavior = dynamic_cast<const Behavior&>(*object);
+    assert(behavior.decide(4) == 12);
+}
+```
+
+`CRuntimeDefinedClass::implement_method` installs an owned synchronous
+`RuntimeMethod` (`std::function<std::any(ObjectView, const std::vector<std::any>&)>`)
+for an explicitly marked inherited signature. Bindings are finalized before
+publication and resolved by exact reflected method identity along the runtime
+class's parent chain. Derived definitions may supply a new implementation; a
+missing binding inherits the nearest ancestor's implementation. An override
+cannot replace the reflected signature. Duplicate bindings, empty callables,
+unknown or unmarked methods, unpublished parents, and signature shadowing are
+rejected. Published method descriptors and implementation bindings cannot be
+modified through their builder APIs. A required implementation must be provided
+locally or inherited. Metadata snapshots identify required and optional native
+runtime override contracts.
+
+`dispatch_runtime_method` accepts a live `ObjectView`, a programmatic method
+name and boxed value arguments. It checks argument count, fills omitted trailing
+parameters with the native descriptor's independent defaults, validates and
+copies each value using its `CType`, invokes the implementation, and validates
+the result (a void implementation must return an empty `std::any`). A const
+method always receives a read-only view, even when the original view was mutable;
+this is shallow C++ constness, not transitive immutability. Expired receivers,
+nonconst calls through read-only views, wrong native types, out-of-range values
+and unavailable implementations throw. The callback is not invoked if argument
+validation fails. Callback exceptions propagate and a failed return validation
+cannot undo arbitrary side effects. This initial contract accepts value
+parameters and value/void results only, not C++ lvalue-reference signatures.
+
+For an optional override with a native default, the bridge can explicitly check
+`CRuntimeDefinedClass::has_runtime_implementation(name)` and use a qualified base
+call if absent. Dispatch does not silently fall back when a callback fails.
+Neither the core nor a scripting engine can infer which native abstract methods
+must be marked required; that is the native consumer's responsibility.
+
+Bindings live with the append-only runtime descriptor until static teardown.
+Callbacks should own needed native state or check a weak lifetime handle before
+using an external engine/session. Do not persist callable pointers, script code
+or engine handles in the graph: a trusted definition loader installs the
+implementation again in a fresh process. The existing separate producer/consumer
+layout tests now verify class-specific virtual behavior across Text, Binary and
+Wire and ordinary unknown fallback if a definition is unavailable.
+
+See [scripting](scripting.md#runtime-methods-with-an-optional-engine) for the
+optional Duktape example. Script-declared schemas, engine-owned function handles,
+hot replacement, concurrent calls and general reentrancy remain outstanding.

@@ -168,6 +168,10 @@ public:
             for (auto& method : cls->own_methods()) {
                 auto& m = make(method.name(), "method", n);
                 m.details.push_back(method.is_const() ? "const" : "mutable");
+                if (method.is_runtime_extensible())
+                    m.details.push_back(method.requires_runtime_implementation()
+                                            ? "runtime override: required"
+                                            : "runtime override: optional");
                 auto& r = make("return", "Return", "result", &m);
                 type(method.return_type(), r);
                 for (auto& arg : method.parameters()) {

@@ -1,5 +1,6 @@
 #include <lo6rs/duktape.hpp>
 #include <lo6rs/bitfield.hpp>
+#include <lo6rs/runtime_class.hpp>
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::scripting;
@@ -88,6 +89,7 @@ struct NativeDecision : CObject {
 LO6RS_BEGIN_CLASS(NativeDecision, "Native decision")
 LO6RS_METHOD(decide, "Decide", integer_type<int>(0, 10),
              parameter("energy", integer_type<int>(0, 100)));
+builder->mark_runtime_extensible("decide", true);
 LO6RS_END_CLASS()
 struct ScriptDecision final : NativeDecision {
     Session& session;
@@ -101,7 +103,73 @@ struct ScriptDecision final : NativeDecision {
     }
     LO6RS_DECLARE_CLASS(ScriptDecision, NativeDecision);
 };
-LO6RS_BEGIN_CLASS(ScriptDecision, "Script decision") LO6RS_END_CLASS() int main() {
+LO6RS_BEGIN_CLASS(ScriptDecision, "Script decision") LO6RS_END_CLASS()
+struct RuntimeDecision : CRuntimeDefined<NativeDecision> {
+    using CRuntimeDefined<NativeDecision>::CRuntimeDefined;
+    int decide(int energy) const override {
+        return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
+    }
+};
+struct RuntimeScriptHost {
+    Session session;
+    DuktapeEngine engine{session};
+};
+static std::unique_ptr<CObject> define_script_decision(
+    const std::shared_ptr<RuntimeScriptHost>& host, const char* class_name,
+    std::string function_name, int threshold) {
+    auto definition = std::make_unique<CRuntimeDefinedClass>(
+        Name{class_name, class_name}, &NativeDecision::static_class_info());
+    definition->add_runtime_property(Name{"threshold", "Threshold"},
+                                     integer_type<int>(0, 100, threshold));
+    definition->implement_method(
+        "decide", [weak = std::weak_ptr(host), function = std::move(function_name)](
+                      ObjectView receiver, const std::vector<std::any>& args) -> std::any {
+            auto active = weak.lock();
+            if (!active)
+                throw std::runtime_error("runtime script host expired");
+            const auto& signature = receiver.read().class_info().method("decide");
+            auto token = active->session.bind(receiver.read());
+            return active->session.invoke_callable(
+                [&](const Array& values) {
+                    Array with_receiver{token};
+                    with_receiver.insert(with_receiver.end(), values.begin(), values.end());
+                    return active->engine.call_global(function, with_receiver);
+                }, signature.return_type(), signature.parameters(), args);
+        });
+    const auto* descriptor = definition.get();
+    register_runtime_class(std::move(definition), [](const CClassInfo& info) {
+        return std::make_unique<RuntimeDecision>(info);
+    });
+    return descriptor->create();
+}
+static void runtime_script_dispatch() {
+    auto host = std::make_shared<RuntimeScriptHost>();
+    host->engine.evaluate("function hunt(self,energy){return energy<self.threshold?1:2;} "
+                          "function graze(self,energy){return energy<self.threshold?3:4;}");
+    auto hunter = define_script_decision(host, "ScriptHunter", "hunt", 10);
+    auto grazer = define_script_decision(host, "ScriptGrazer", "graze", 20);
+    auto& a = dynamic_cast<const NativeDecision&>(*hunter);
+    auto& b = dynamic_cast<const NativeDecision&>(*grazer);
+    CHECK(typeid(a) == typeid(b));
+    CHECK(a.decide(15) == 2 && b.decide(15) == 3);
+    hunter->class_info().property("threshold").set(*hunter, 30);
+    CHECK(a.decide(15) == 1);
+    CHECK(std::any_cast<int>(a.class_info().method("decide").invoke(a, {15})) == 1);
+    THROWS(a.decide(101));
+    host->engine.evaluate("hunt=function(self,energy){self.threshold=0;return 1;}; void 0;");
+    THROWS(a.decide(15));
+    CHECK(hunter->class_info().property("threshold").get<int>(*hunter) == 30);
+    host->engine.evaluate("hunt=function(){return 999;}; void 0;");
+    THROWS(a.decide(15));
+    CHECK(b.decide(15) == 3);
+    host->engine.evaluate("hunt=function(){throw new Error('decision failed');}; void 0;");
+    THROWS(a.decide(15));
+    CHECK(b.decide(15) == 3);
+    host.reset();
+    THROWS(a.decide(15));
+    THROWS(b.decide(15));
+}
+int main() {
     try {
         DuktapeEngine js;
         Actor a;
@@ -224,6 +292,7 @@ LO6RS_BEGIN_CLASS(ScriptDecision, "Script decision") LO6RS_END_CLASS() int main(
         custom.evaluate("decision=function(){return 999;}; void 0;");
         THROWS(native.decide(5));
         CHECK(!scripted.class_info().constructible());
+        runtime_script_dispatch();
         std::cout << "embedded Duktape: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -2,8 +2,45 @@
 #include <lo6rs/runtime_value.hpp>
 
 namespace lo6rs {
+// A synchronous, engine-neutral implementation of a reflected value signature.
+// A const native signature always supplies a read-only receiver view.
+using RuntimeMethod = std::function<std::any(ObjectView, const std::vector<std::any>&)>;
+
 // Authoritative class layout, distinct from graph-scoped inferred definitions.
 class CRuntimeDefinedClass final : public CClassInfo {
+    struct MethodBinding {
+        const CMethod* signature;
+        RuntimeMethod implementation;
+    };
+    memory::Vector<MethodBinding> implementations_;
+
+    const RuntimeMethod* find_implementation(const CMethod& signature) const noexcept {
+        for (const CClassInfo* cls = this; cls; cls = cls->parent()) {
+            auto* runtime = dynamic_cast<const CRuntimeDefinedClass*>(cls);
+            if (!runtime)
+                break;
+            for (const auto& binding : runtime->implementations_)
+                if (binding.signature == &signature)
+                    return &binding.implementation;
+        }
+        return nullptr;
+    }
+
+    friend std::any dispatch_runtime_method(ObjectView, std::string_view,
+                                            const std::vector<std::any>&);
+    void validate_runtime_definition() const override {
+        // Native override contracts cannot be shadowed with a new reflected
+        // signature by an authoritative runtime layout.
+        if (parent())
+            for (const auto* method : parent()->methods())
+                if (method->is_runtime_extensible() &&
+                    &this->method(method->name().programmatic) != method)
+                    throw std::invalid_argument("runtime class shadows native override contract");
+        for (const auto* method : methods())
+            if (method->requires_runtime_implementation() && !find_implementation(*method))
+                throw std::invalid_argument("missing required runtime method: " +
+                                            std::string(method->name().programmatic));
+    }
     void validate_runtime_instance(CObject& object) const override {
         if (!dynamic_cast<detail::RuntimePropertyAccess*>(&object))
             throw std::logic_error("runtime class factory requires a runtime-defined bridge");
@@ -17,7 +54,65 @@ public:
     using CClassInfo::add_runtime_property;
     CRuntimeDefinedClass(const CRuntimeDefinedClass&) = delete;
     CRuntimeDefinedClass& operator=(const CRuntimeDefinedClass&) = delete;
+
+    // The native bridge may explicitly choose a base implementation when an
+    // optional override is absent. Unknown reflected names still throw.
+    bool has_runtime_implementation(std::string_view name) const {
+        return find_implementation(method(name)) != nullptr;
+    }
+
+    // Only an already-published parent can supply the native signature. A
+    // runtime definition can override an inherited implementation, not its ABI.
+    void implement_method(std::string_view name, RuntimeMethod implementation) {
+        if (is_published())
+            throw std::logic_error("class definition already published");
+        if (!implementation || !parent() || !parent()->is_published())
+            throw std::invalid_argument("runtime method requires a callback and published parent");
+        const auto& signature = parent()->method(name);
+        if (!signature.is_runtime_extensible() || &method(name) != &signature)
+            throw std::invalid_argument("method is not runtime extensible");
+        for (const auto& binding : implementations_)
+            if (binding.signature == &signature)
+                throw std::invalid_argument("duplicate runtime method implementation");
+        implementations_.push_back({&signature, std::move(implementation)});
+    }
 };
+
+// A native bridge explicitly calls this from its virtual override. Do not
+// call the reflected member itself here: that would re-enter the override.
+inline std::any dispatch_runtime_method(ObjectView receiver, std::string_view name,
+                                        const std::vector<std::any>& arguments = {}) {
+    const auto& object = receiver.read();
+    auto* cls = dynamic_cast<const CRuntimeDefinedClass*>(&object.class_info());
+    if (!cls || !cls->is_published())
+        throw std::invalid_argument("runtime method requires an authoritative runtime object");
+    const auto& signature = cls->method(name);
+    if (!signature.is_runtime_extensible())
+        throw std::invalid_argument("method is not runtime extensible");
+    if (!signature.is_const() && receiver.read_only())
+        throw std::invalid_argument("nonconst runtime method on const receiver");
+    const auto* implementation = cls->find_implementation(signature);
+    if (!implementation)
+        throw std::logic_error("runtime method implementation unavailable");
+    const auto& params = signature.parameters();
+    if (arguments.size() < signature.required_parameters() || arguments.size() > params.size())
+        throw std::invalid_argument("wrong runtime method argument count");
+    std::vector<std::any> values;
+    values.reserve(params.size());
+    for (std::size_t i = 0; i < params.size(); ++i) {
+        const auto& value = i < arguments.size() ? arguments[i] : *params[i].default_value;
+        params[i].type->validate_boxed(value);
+        values.push_back(params[i].type->copy_boxed(value));
+    }
+    auto result = (*implementation)(signature.is_const() ? ObjectView(object) : receiver, values);
+    if (signature.return_type().kind() == TypeKind::void_type) {
+        if (result.has_value())
+            throw std::invalid_argument("void runtime method returned a value");
+        return {};
+    }
+    signature.return_type().validate_boxed(result);
+    return result;
+}
 
 // One compiled bridge can represent multiple authoritative class definitions.
 // The application implements any pure virtual methods of Base in its bridge.

@@ -190,9 +190,10 @@ The application must keep the engine and session alive on their owning thread.
 Do not persist engine pointers or handles. A native C++ virtual override can
 explicitly delegate to `invoke_callable`; `tests/duktape.cpp` demonstrates a
 native abstract interface and concrete host-supplied trampoline. This is not
-runtime registration of script subclasses, automatic vtable synthesis or
-reconstruction of scripted classes. These require a separate runtime class
-storage, registration, method-dispatch and engine-lifetime design.
+by itself runtime registration of script subclasses or automatic vtable
+synthesis. The subsequent runtime-layout and dispatch slice below selects
+implementations by authoritative class identity instead of per-instance
+trampoline code.
 
 ### Native runtime-class foundation
 
@@ -201,7 +202,8 @@ registration and on-demand graph class resolution through a trusted host callbac
 The authoritative runtime-layout family now provides ordinary typed reflected
 slots, accessible through the existing engine-neutral Session get/set API.
 The optional JavaScript adapter is unchanged; scripts cannot yet declare
-classes or install runtime method implementations.
+classes or install runtime method implementations directly. Host-registered
+class descriptors can now install engine-neutral callbacks.
 
 The [revised design §9](design-decisions-2026-11-25.md#9-authoritative-runtime-defined-classes-and-optional-scripting)
 separates authoritative runtime-defined classes from unknown recovery objects.
@@ -209,4 +211,37 @@ A successfully defined script class is not an inferred object or soft error.
 Both can reuse lower-level dynamic property storage, but native script bridges
 are opt-in, with explicitly extensible methods and the same early consumer
 metadata contract as native classes. Unknown placeholders retain their separate
-recovery obligations. These are future requirements, not new adapter APIs.
+recovery obligations. The engine-neutral dispatch and host-supplied behavior slice is implemented;
+script-defined schemas remain a future adapter requirement.
+
+
+## Runtime methods with an optional engine
+
+The engine-independent `RuntimeMethod` and `dispatch_runtime_method` APIs in
+[runtime classes](runtime-classes.md#runtime-method-dispatch) let an explicitly
+opted-in native virtual method select its implementation from an authoritative
+runtime class. A host callback can adapt that signature using the existing
+`Session::invoke_callable`, passing the current instance as a bound token and
+its validated parameters to `DuktapeEngine::call_global`. The engine is not
+part of the runtime class descriptor's core type system.
+
+`tests/duktape.cpp` contains a complete working example: one compiled
+`RuntimeDecision : CRuntimeDefined<NativeDecision>` bridge, two registered
+runtime layouts with different threshold defaults, and two JavaScript global
+functions. A native virtual call reads the current object's reflected threshold
+through a read-only script receiver and executes the function bound to that
+logical class. It tests independent implementations, editing the threshold,
+read-only enforcement, invalid input/output, JS exceptions, and expiry of the
+host owning both engine and session. The host callback captures a weak pointer
+to that owning aggregate; it locks it for the duration of each call, reports
+expiry instead of dereferencing a dangling engine, and does not retain script
+state until process exit. The aggregate declares the session before the engine
+so the engine is destroyed first. Named globals are looked up at invocation
+time and are not persistent function handles. The host must ensure same-thread,
+nonconcurrent use and trusted definitions; no general reentrancy or sandbox
+contract is claimed.
+
+This is actual JavaScript method behavior for host-registered runtime classes,
+not a JavaScript class declaration API. The next adapter milestone is trusted
+script-side declarations of schemas, explicit types/defaults, metadata, native
+bridge selection and method bindings using the same core validation contract.

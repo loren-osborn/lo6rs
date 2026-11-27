@@ -202,8 +202,14 @@ runtime-layout implementation: `CRuntimeDefinedClass` declares ordinary
 and `CRuntimeDefined<Base>` supplies independent instances. Native-member
 offsets remain meaningful only for native members. This is an implementation
 choice for the first tested slice, not a mandatory physical slot layout.
-Definition provenance, inferred-property integration, class unloading/redefinition
-and script-defined schemas/virtual dispatch remain outstanding. See
+The initial engine-neutral method dispatch contract now opts native signatures
+into required or optional runtime implementations; authoritative publication
+rejects missing required bindings, and native bridges select inherited or local
+callbacks through the logical class. The optional Duktape test exercises actual
+JavaScript implementations for host-registered runtime classes. This does not
+provide script-side class declarations, persistent function handles, general
+reentrancy, or arbitrary native vtable generation. Definition provenance,
+inferred-property integration and class unloading/redefinition remain outstanding. See
 [runtime classes](runtime-classes.md) for the implementation contract.
 
 ## 10. Localization
