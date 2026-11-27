@@ -40,6 +40,39 @@ alife format format-check install-hooks uninstall-hooks: configure
 	+$(CMAKE) --build "$(BUILD_DIR)" --config "$(CONFIG)" --target $@
 
 help:
-	@printf '%s\n' 'make [all|configure|build|test|list-tests|clean|install|format|format-check|install-hooks|uninstall-hooks|alife]' \
-	  'BUILD_DIR=build[/profile] CONFIG=Debug JOBS=2' \
-	  'CMAKE_ARGS="-DOPTION=VALUE ..." CTEST_ARGS="-R pattern" PREFIX=...'
+	@printf '%s\n' \
+	  'LO6RS GNU Make launcher' \
+	  '' \
+	  'This Makefile is a thin wrapper around CMake for common repository tasks.' \
+	  'Ordinary application builds still use CMake directly when appropriate.' \
+	  '' \
+	  'Common targets:' \
+	  '  make build            Configure if needed, then build the default target.' \
+	  '  make test             Build, then run the full CTest suite.' \
+	  '  make list-tests       Configure and list registered CTest entries.' \
+	  '  make install          Build and install under PREFIX.' \
+	  '  make clean            Clean the configured build tree.' \
+	  '' \
+	  'Repository-specific helper targets:' \
+	  '  make alife            Build the ALife example target.' \
+	  '  make format           Reformat supported source files in place.' \
+	  '  make format-check     Check formatting without modifying files.' \
+	  '  make install-hooks    Install the repository pre-commit hook.' \
+	  '  make uninstall-hooks  Remove the repository pre-commit hook.' \
+	  '' \
+	  'Useful variables:' \
+	  '  BUILD_DIR=build[/name]   Build directory (must stay under build/).' \
+	  '  CONFIG=Debug|Release     CMake build type. Default: Debug.' \
+	  '  JOBS=N                   Parallel build jobs. Default: 2.' \
+	  '  PREFIX=/path             Install prefix. Default: $$HOME/.local.' \
+	  '  CMAKE_ARGS="..."         Extra arguments forwarded to CMake configure.' \
+	  '  CTEST_ARGS="..."         Extra arguments forwarded to CTest.' \
+	  '' \
+	  'Examples:' \
+	  '  make build' \
+	  '  make test BUILD_DIR=build/gcc-release CONFIG=Release JOBS=8' \
+	  '  make list-tests CTEST_ARGS="-R alife"' \
+	  '  make format-check' \
+	  '  make install PREFIX=$$HOME/.local' \
+	  '' \
+	  'For lower-level control, you can always call CMake and CTest directly.'
