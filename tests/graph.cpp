@@ -3,47 +3,171 @@
 #include <sstream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do {if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__);}while(false)
-#define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;}CHECK(caught);}while(false)
-struct Node:CObject { static inline int constructions=0; Node(){++constructions;} int n=0; Node* next=nullptr; std::vector<Node*> edges; LO6RS_DECLARE_CLASS(Node,CObject); };
-struct Special:Node { std::string label="special"; LO6RS_DECLARE_CLASS(Special,Node); };
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const std::exception&) {                                                          \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
+struct Node : CObject {
+    static inline int constructions = 0;
+    Node() {
+        ++constructions;
+    }
+    int n = 0;
+    Node* next = nullptr;
+    std::vector<Node*> edges;
+    LO6RS_DECLARE_CLASS(Node, CObject);
+};
+struct Special : Node {
+    std::string label = "special";
+    LO6RS_DECLARE_CLASS(Special, Node);
+};
 LO6RS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
-LO6RS_BEGIN_CLASS(Node,"Graph Node")
- LO6RS_PROPERTY(n,"Number",integer_type<int>(0,100));
- LO6RS_PROPERTY(next,"Next",object_pointer_type<Node>());
- LO6RS_PROPERTY(edges,"Edges",sequence_type<Node*>(object_pointer_type<Node>()));
+LO6RS_BEGIN_CLASS(Node, "Graph Node")
+LO6RS_PROPERTY(n, "Number", integer_type<int>(0, 100));
+LO6RS_PROPERTY(next, "Next", object_pointer_type<Node>());
+LO6RS_PROPERTY(edges, "Edges", sequence_type<Node*>(object_pointer_type<Node>()));
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Special,"Special Node")
- LO6RS_PROPERTY(label,"Label",string_type());
- LO6RS_PROFILE_NAMED("legacy","Legacy", "old_special", "Old Special", {{"label","Old Label"}});
+LO6RS_BEGIN_CLASS(Special, "Special Node")
+LO6RS_PROPERTY(label, "Label", string_type());
+LO6RS_PROFILE_NAMED("legacy", "Legacy", "old_special", "Old Special", {{"label", "Old Label"}});
 LO6RS_END_CLASS()
-struct Inline:CObject {int value=3;LO6RS_DECLARE_CLASS(Inline,CObject);};
-struct Envelope:CObject {Inline nested;Node* reference=nullptr;LO6RS_DECLARE_CLASS(Envelope,CObject);};
-LO6RS_BEGIN_CLASS(Inline,"Inline") LO6RS_PROPERTY(value,"Value",integer_type<int>());LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Envelope,"Envelope") LO6RS_PROPERTY(nested,"Nested",object_type<Inline>());LO6RS_PROPERTY(reference,"Reference",object_pointer_type<Node>());LO6RS_END_CLASS()
-int main(){try{
- Node root; Special child; root.n=3;child.n=7;root.next=&child;root.edges={&child,&root,nullptr};child.next=&root;
- for(auto f:formats()){
-  std::stringstream s;write_graph(s,root,*f);auto bytes=s.str();if(f->human_readable){CHECK(bytes.find("Special Node")!=std::string::npos);CHECK(bytes.find("\"Number\" = 3")!=std::string::npos);CHECK(bytes.find("\\\"Number") == std::string::npos);}
-  auto graph=read_graph(s,*f);CHECK(graph.size()==2);auto& r=dynamic_cast<Node&>(graph.root());auto* c=dynamic_cast<Special*>(r.next);CHECK(c&&c->n==7&&c->label=="special");CHECK(r.n==3&&r.edges.size()==3&&r.edges[0]==c&&r.edges[1]==&r&&r.edges[2]==nullptr&&c->next==&r);
-  std::stringstream again;write_graph(again,r,*f);CHECK(again.str()==bytes);
-  Context legacy;legacy.select(Special::static_class_info(),"legacy");std::stringstream old;write_graph(old,root,*f,legacy);if(f->human_readable)CHECK(old.str().find("Old Special")!=std::string::npos);std::istringstream old_without_profile(old.str());THROWS(read_graph(old_without_profile,*f));auto old_graph=read_graph(old,*f,legacy);CHECK(dynamic_cast<Special&>(*dynamic_cast<Node&>(old_graph.root()).next).label=="special");
-  Context bytes_limit;bytes_limit.max_graph_bytes=bytes.size()/2;std::stringstream limited_out;THROWS(write_graph(limited_out,root,*f,bytes_limit));std::istringstream limited_in(bytes);THROWS(read_graph(limited_in,*f,bytes_limit));
-  std::stringstream concat;write_graph(concat,root,*f);write_graph(concat,root,*f);CHECK(read_graph(concat,*f).size()==2);CHECK(read_graph(concat,*f).size()==2);
-  Context limit;limit.max_collection=1;std::stringstream out;THROWS(write_graph(out,root,*f,limit));std::stringstream in(bytes);THROWS(read_graph(in,*f,limit));
-  std::stringstream truncated(bytes.substr(0,bytes.size()/2));THROWS(read_graph(truncated,*f));
-  Context policy;policy.allow_graph_class=[](const CClassInfo& cls){return &cls!=&Special::static_class_info();};std::stringstream denied(bytes);auto constructed=Node::constructions;THROWS(read_graph(denied,*f,policy));CHECK(Node::constructions==constructed);
-  // No factory runs for a known-invalid body-count header either.
-  if(f->human_readable){auto bad=bytes;auto pos=bad.find("\"Objects\" = [2;");CHECK(pos!=std::string::npos);bad[pos+13]='1';std::istringstream invalid(bad);THROWS(read_graph(invalid,*f));CHECK(Node::constructions==constructed);}
- }
- // A known graph class can contain an inline object with opaque references.
- // Root-only traversal cannot discover a node reachable solely through them.
- Envelope envelope;Node hidden;envelope.reference=&hidden;
- std::stringstream serialized;write_graph(serialized,envelope,format<Text>());auto opaque=serialized.str();
- auto position=opaque.find("\"Value\" = 3;");CHECK(position!=std::string::npos);opaque.insert(position+std::string("\"Value\" = 3;").size(),"\n\t\"Future reference\" = \"2\";");
- position=opaque.find("\"Reference\" = \"2\"");CHECK(position!=std::string::npos);opaque.replace(position,std::string("\"Reference\" = \"2\"").size(),"\"Reference\" = \"\"");
- Context preserve;preserve.unknown_fields=UnknownFieldPolicy::preserve;std::istringstream unknown(opaque);auto original=read_graph(unknown,format<Text>(),preserve);auto& restored=dynamic_cast<Envelope&>(original.root());CHECK(!restored.reference&&restored.nested.generic_properties().size()==1&&original.size()==2);
- std::ostringstream incomplete;THROWS(write_graph(incomplete,restored,format<Text>(),preserve));CHECK(incomplete.str().empty());
- std::stringstream complete;write_graph(complete,original,format<Text>(),preserve);auto reconstructed=read_graph(complete,format<Text>(),preserve);CHECK(reconstructed.size()==2&&dynamic_cast<Envelope&>(reconstructed.root()).nested.generic_properties()[0].value.render()=="\"2\"");
- std::cout<<"graph: PASS\n";
-}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
+struct Inline : CObject {
+    int value = 3;
+    LO6RS_DECLARE_CLASS(Inline, CObject);
+};
+struct Envelope : CObject {
+    Inline nested;
+    Node* reference = nullptr;
+    LO6RS_DECLARE_CLASS(Envelope, CObject);
+};
+LO6RS_BEGIN_CLASS(Inline, "Inline") LO6RS_PROPERTY(value, "Value", integer_type<int>());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Envelope, "Envelope") LO6RS_PROPERTY(nested, "Nested", object_type<Inline>());
+LO6RS_PROPERTY(reference, "Reference", object_pointer_type<Node>());
+LO6RS_END_CLASS()
+int main() {
+    try {
+        Node root;
+        Special child;
+        root.n = 3;
+        child.n = 7;
+        root.next = &child;
+        root.edges = {&child, &root, nullptr};
+        child.next = &root;
+        for (auto f : formats()) {
+            std::stringstream s;
+            write_graph(s, root, *f);
+            auto bytes = s.str();
+            if (f->human_readable) {
+                CHECK(bytes.find("Special Node") != std::string::npos);
+                CHECK(bytes.find("\"Number\" = 3") != std::string::npos);
+                CHECK(bytes.find("\\\"Number") == std::string::npos);
+            }
+            auto graph = read_graph(s, *f);
+            CHECK(graph.size() == 2);
+            auto& r = dynamic_cast<Node&>(graph.root());
+            auto* c = dynamic_cast<Special*>(r.next);
+            CHECK(c && c->n == 7 && c->label == "special");
+            CHECK(r.n == 3 && r.edges.size() == 3 && r.edges[0] == c && r.edges[1] == &r &&
+                  r.edges[2] == nullptr && c->next == &r);
+            std::stringstream again;
+            write_graph(again, r, *f);
+            CHECK(again.str() == bytes);
+            Context legacy;
+            legacy.select(Special::static_class_info(), "legacy");
+            std::stringstream old;
+            write_graph(old, root, *f, legacy);
+            if (f->human_readable)
+                CHECK(old.str().find("Old Special") != std::string::npos);
+            std::istringstream old_without_profile(old.str());
+            THROWS(read_graph(old_without_profile, *f));
+            auto old_graph = read_graph(old, *f, legacy);
+            CHECK(dynamic_cast<Special&>(*dynamic_cast<Node&>(old_graph.root()).next).label ==
+                  "special");
+            Context bytes_limit;
+            bytes_limit.max_graph_bytes = bytes.size() / 2;
+            std::stringstream limited_out;
+            THROWS(write_graph(limited_out, root, *f, bytes_limit));
+            std::istringstream limited_in(bytes);
+            THROWS(read_graph(limited_in, *f, bytes_limit));
+            std::stringstream concat;
+            write_graph(concat, root, *f);
+            write_graph(concat, root, *f);
+            CHECK(read_graph(concat, *f).size() == 2);
+            CHECK(read_graph(concat, *f).size() == 2);
+            Context limit;
+            limit.max_collection = 1;
+            std::stringstream out;
+            THROWS(write_graph(out, root, *f, limit));
+            std::stringstream in(bytes);
+            THROWS(read_graph(in, *f, limit));
+            std::stringstream truncated(bytes.substr(0, bytes.size() / 2));
+            THROWS(read_graph(truncated, *f));
+            Context policy;
+            policy.allow_graph_class = [](const CClassInfo& cls) {
+                return &cls != &Special::static_class_info();
+            };
+            std::stringstream denied(bytes);
+            auto constructed = Node::constructions;
+            THROWS(read_graph(denied, *f, policy));
+            CHECK(Node::constructions == constructed);
+            // No factory runs for a known-invalid body-count header either.
+            if (f->human_readable) {
+                auto bad = bytes;
+                auto pos = bad.find("\"Objects\" = [2;");
+                CHECK(pos != std::string::npos);
+                bad[pos + 13] = '1';
+                std::istringstream invalid(bad);
+                THROWS(read_graph(invalid, *f));
+                CHECK(Node::constructions == constructed);
+            }
+        }
+        // A known graph class can contain an inline object with opaque references.
+        // Root-only traversal cannot discover a node reachable solely through them.
+        Envelope envelope;
+        Node hidden;
+        envelope.reference = &hidden;
+        std::stringstream serialized;
+        write_graph(serialized, envelope, format<Text>());
+        auto opaque = serialized.str();
+        auto position = opaque.find("\"Value\" = 3;");
+        CHECK(position != std::string::npos);
+        opaque.insert(position + std::string("\"Value\" = 3;").size(),
+                      "\n\t\"Future reference\" = \"2\";");
+        position = opaque.find("\"Reference\" = \"2\"");
+        CHECK(position != std::string::npos);
+        opaque.replace(position, std::string("\"Reference\" = \"2\"").size(),
+                       "\"Reference\" = \"\"");
+        Context preserve;
+        preserve.unknown_fields = UnknownFieldPolicy::preserve;
+        std::istringstream unknown(opaque);
+        auto original = read_graph(unknown, format<Text>(), preserve);
+        auto& restored = dynamic_cast<Envelope&>(original.root());
+        CHECK(!restored.reference && restored.nested.generic_properties().size() == 1 &&
+              original.size() == 2);
+        std::ostringstream incomplete;
+        THROWS(write_graph(incomplete, restored, format<Text>(), preserve));
+        CHECK(incomplete.str().empty());
+        std::stringstream complete;
+        write_graph(complete, original, format<Text>(), preserve);
+        auto reconstructed = read_graph(complete, format<Text>(), preserve);
+        CHECK(reconstructed.size() == 2 && dynamic_cast<Envelope&>(reconstructed.root())
+                                                   .nested.generic_properties()[0]
+                                                   .value.render() == "\"2\"");
+        std::cout << "graph: PASS\n";
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

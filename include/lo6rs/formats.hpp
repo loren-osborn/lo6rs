@@ -22,9 +22,14 @@
 #include <unordered_map>
 #include <vector>
 
-namespace lo6rs { class CClassInfo; class CObject; }
+namespace lo6rs {
+class CClassInfo;
+class CObject;
+} // namespace lo6rs
 namespace lo6rs::serialization {
-struct Error : std::runtime_error { using std::runtime_error::runtime_error; };
+struct Error : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
 enum class UnknownFieldPolicy { reject, ignore, preserve, delegate };
 enum class UnknownClassPolicy { reject, preserve };
 // Explicitly select the identity representation independently of resource names.
@@ -34,344 +39,1010 @@ enum class ObjectIdentityEncoding { sequential, address32 };
 // verbatim rather than guessed to be a particular native type.
 struct GenericValue {
     enum class Kind { value, fragment, quoted, object, sequence, group };
-    Kind kind=Kind::value;
+    Kind kind = Kind::value;
     memory::String spelling;
     memory::Vector<GenericValue> children;
-    bool operator==(const GenericValue&)const=default;
-    void render_into(std::string& out)const {
-        char open=0,close=0;switch(kind){case Kind::object:open='{';close='}';break;case Kind::sequence:open='[';close=']';break;case Kind::group:open='(';close=')';break;default:break;}
-        if(open)out+=open;
-        out+=spelling;for(auto& child:children)child.render_into(out);if(close)out+=close;
+    bool operator==(const GenericValue&) const = default;
+    void render_into(std::string& out) const {
+        char open = 0, close = 0;
+        switch (kind) {
+        case Kind::object:
+            open = '{';
+            close = '}';
+            break;
+        case Kind::sequence:
+            open = '[';
+            close = ']';
+            break;
+        case Kind::group:
+            open = '(';
+            close = ')';
+            break;
+        default:
+            break;
+        }
+        if (open)
+            out += open;
+        out += spelling;
+        for (auto& child : children)
+            child.render_into(out);
+        if (close)
+            out += close;
     }
-    std::string render()const{std::string out;render_into(out);return out;}
+    std::string render() const {
+        std::string out;
+        render_into(out);
+        return out;
+    }
 };
-struct FieldHeader {std::string key;std::string spelling;};
+struct FieldHeader {
+    std::string key;
+    std::string spelling;
+};
 struct GenericProperty {
-    memory::String key;GenericValue value;memory::String header_spelling{};
-    GenericProperty()=default;
-    GenericProperty(std::string_view k,GenericValue v,std::string_view header={}):key(k),value(std::move(v)),header_spelling(header){}
-    bool operator==(const GenericProperty&)const=default;
+    memory::String key;
+    GenericValue value;
+    memory::String header_spelling{};
+    GenericProperty() = default;
+    GenericProperty(std::string_view k, GenericValue v, std::string_view header = {})
+        : key(k), value(std::move(v)), header_spelling(header) {}
+    bool operator==(const GenericProperty&) const = default;
 };
 struct FieldLayout {
-    memory::String prefix,header;
-    FieldLayout()=default;
-    FieldLayout(std::string_view p,std::string_view h):prefix(p),header(h){}
+    memory::String prefix, header;
+    FieldLayout() = default;
+    FieldLayout(std::string_view p, std::string_view h) : prefix(p), header(h) {}
 };
-struct ObjectLayout {memory::UnorderedMap<memory::String,FieldLayout,memory::StringHash,std::equal_to<>> fields;memory::String closing;};
+struct ObjectLayout {
+    memory::UnorderedMap<memory::String, FieldLayout, memory::StringHash, std::equal_to<>> fields;
+    memory::String closing;
+};
 struct GenericData : memory::Allocated {
     memory::String format;
     std::optional<memory::String> unknown_class_name;
     memory::Vector<GenericProperty> properties;
-    memory::Vector<memory::String> schema,order;
+    memory::Vector<memory::String> schema, order;
     // Non-owning program-lifetime descriptor of the inferred placeholder base.
-    const CClassInfo* unknown_base=nullptr;
+    const CClassInfo* unknown_base = nullptr;
     std::optional<ObjectLayout> layout;
 };
 struct Context {
     std::size_t max_string = 1u << 20;
     std::size_t max_collection = 1u << 20;
     std::size_t max_depth = 128;
-    memory::UnorderedMap<const CClassInfo*,std::string> profiles;
-    memory::UnorderedMap<const CObject*,std::string> object_ids;
-    memory::UnorderedMap<std::string,CObject*> objects;
-    memory::UnorderedMap<std::string,const CObject*> const_objects;
+    memory::UnorderedMap<const CClassInfo*, std::string> profiles;
+    memory::UnorderedMap<const CObject*, std::string> object_ids;
+    memory::UnorderedMap<std::string, CObject*> objects;
+    memory::UnorderedMap<std::string, const CObject*> const_objects;
     std::function<std::string(const CObject&)> discover_object;
     std::function<bool(const CClassInfo&)> allow_graph_class;
-    std::function<bool(std::string_view,const CClassInfo&)> allow_unknown_graph_class;
-    const CClassInfo* unknown_root_base=nullptr;
+    std::function<bool(std::string_view, const CClassInfo&)> allow_unknown_graph_class;
+    const CClassInfo* unknown_root_base = nullptr;
     std::function<const CClassInfo*(std::string_view)> unknown_base_for;
-    std::function<CObject*(std::string_view,const CClassInfo&)> resolve_object;
+    std::function<CObject*(std::string_view, const CClassInfo&)> resolve_object;
     std::size_t max_graph_bytes = 64u << 20;
-    UnknownFieldPolicy unknown_fields=UnknownFieldPolicy::reject;
-    UnknownFieldPolicy unknown_fallback=UnknownFieldPolicy::reject;
-    UnknownClassPolicy unknown_classes=UnknownClassPolicy::reject;
-    ObjectIdentityEncoding object_identity=ObjectIdentityEncoding::sequential;
+    UnknownFieldPolicy unknown_fields = UnknownFieldPolicy::reject;
+    UnknownFieldPolicy unknown_fallback = UnknownFieldPolicy::reject;
+    UnknownClassPolicy unknown_classes = UnknownClassPolicy::reject;
+    ObjectIdentityEncoding object_identity = ObjectIdentityEncoding::sequential;
     // Internal graph-writing constraint; nested codecs inherit it.
-    bool require_original_graph_for_opaque=false;
-    Context nested() const {if(max_depth<2)throw Error("serialization depth limit exceeded");auto child=*this;--child.max_depth;return child;}
-    void select(const CClassInfo&,std::string);
-    void bind(std::string id,CObject& obj) {
-        if(id.empty() || objects.contains(id) || const_objects.contains(id) || object_ids.contains(&obj)) throw Error("duplicate or empty object identity");
-        objects.emplace(id,&obj); object_ids.emplace(&obj,std::move(id));
+    bool require_original_graph_for_opaque = false;
+    Context nested() const {
+        if (max_depth < 2)
+            throw Error("serialization depth limit exceeded");
+        auto child = *this;
+        --child.max_depth;
+        return child;
     }
-    void bind(std::string id,const CObject& obj) {
-        if(id.empty() || objects.contains(id) || const_objects.contains(id) || object_ids.contains(&obj)) throw Error("duplicate or empty object identity");
-        const_objects.emplace(id,&obj); object_ids.emplace(&obj,std::move(id));
+    void select(const CClassInfo&, std::string);
+    void bind(std::string id, CObject& obj) {
+        if (id.empty() || objects.contains(id) || const_objects.contains(id) ||
+            object_ids.contains(&obj))
+            throw Error("duplicate or empty object identity");
+        objects.emplace(id, &obj);
+        object_ids.emplace(&obj, std::move(id));
+    }
+    void bind(std::string id, const CObject& obj) {
+        if (id.empty() || objects.contains(id) || const_objects.contains(id) ||
+            object_ids.contains(&obj))
+            throw Error("duplicate or empty object identity");
+        const_objects.emplace(id, &obj);
+        object_ids.emplace(&obj, std::move(id));
     }
 };
 namespace detail {
-inline void put(std::ostream& s, char c) { s.put(c); if(!s) throw Error("write failed"); }
-inline char get(std::istream& s) { char c; if(!s.get(c)) throw Error("unexpected end of input"); return c; }
-inline void literal(std::ostream& s,std::string_view x) { s.write(x.data(),static_cast<std::streamsize>(x.size())); if(!s) throw Error("write failed"); }
-inline void expect(std::istream& s,char c) { s>>std::ws; if(get(s)!=c) throw Error("unexpected text delimiter"); }
-inline void quoted_write(std::ostream& s,std::string_view v) {
-    put(s,'"'); for(char c:v) { switch(c) { case '\\': literal(s,"\\\\"); break; case '"': literal(s,"\\\""); break; case '\n': literal(s,"\\n"); break; case '\r': literal(s,"\\r"); break; case '\t': literal(s,"\\t"); break; default: { auto u=static_cast<unsigned char>(c); if(u<32 || u==127) { constexpr char hex[]="0123456789abcdef"; literal(s,"\\x"); put(s,hex[u>>4]); put(s,hex[u&15]); } else put(s,c); } } } put(s,'"');
+inline void put(std::ostream& s, char c) {
+    s.put(c);
+    if (!s)
+        throw Error("write failed");
 }
-template<class S> S quoted_read_into(std::istream& s,std::size_t max,S v) {
-    expect(s,'"'); auto digit=[](char c)->int { if(c>='0'&&c<='9') return c-'0'; if(c>='a'&&c<='f') return c-'a'+10; if(c>='A'&&c<='F') return c-'A'+10; throw Error("bad hex escape"); };
-    for(;;) { char c=get(s); if(c=='"') return v; if(c=='\\') { switch(c=get(s)) { case 'n': c='\n'; break; case 'r': c='\r'; break; case 't': c='\t'; break; case '\\': case '"': break; case 'x': { int hi=digit(get(s)); c=static_cast<char>(hi*16+digit(get(s))); break; } default: throw Error("unknown escape"); } } else if(static_cast<unsigned char>(c)<32) throw Error("unescaped control character"); if(v.size()>=max) throw Error("string limit exceeded"); v.push_back(c); }
+inline char get(std::istream& s) {
+    char c;
+    if (!s.get(c))
+        throw Error("unexpected end of input");
+    return c;
 }
-inline std::string quoted_read(std::istream& s,std::size_t max){return quoted_read_into(s,max,std::string{});}
-// Allocate the actual character buffer with the caller's allocator.
-template<class S> S sized_string_read(std::istream& s,std::size_t n,std::size_t max,S v){
-    if(n>max)throw Error("string limit exceeded");
-    v.resize(n);
-    if(n&&!s.read(v.data(),static_cast<std::streamsize>(n)))throw Error("truncated string");
-    return v;
+inline void literal(std::ostream& s, std::string_view x) {
+    s.write(x.data(), static_cast<std::streamsize>(x.size()));
+    if (!s)
+        throw Error("write failed");
 }
-inline std::string token(std::istream& s) { s>>std::ws; std::string v; while(true) { int c=s.peek(); if(c==EOF||c==' '||c=='\t'||c=='\r'||c=='\n'||c==';'||c=='}'||c==']'||c==',') break; if(v.size()==128) throw Error("numeric token too long"); v.push_back(get(s)); } if(v.empty()) throw Error("missing numeric token"); return v; }
-template<class T> void number_write(std::ostream& s,T value) { char b[128]; auto r=std::to_chars(b,b+sizeof b,value); if(r.ec!=std::errc{}) throw Error("numeric conversion failed"); literal(s,{b,static_cast<std::size_t>(r.ptr-b)}); }
-template<class T> T number_read(std::istream& s) { auto v=token(s); T t{}; auto r=std::from_chars(v.data(),v.data()+v.size(),t); if(r.ec!=std::errc{}||r.ptr!=v.data()+v.size()) throw Error("invalid numeric value"); return t; }
-template<std::unsigned_integral U> void fixed_write(std::ostream& s,U u) { for(std::size_t i=0;i<sizeof(U);++i) { put(s,static_cast<char>(u&0xffu)); u=static_cast<U>(u>>8); } }
-template<std::unsigned_integral U> U fixed_read(std::istream& s) { U v{}; for(std::size_t i=0;i<sizeof(U);++i) v=static_cast<U>(v | (static_cast<U>(static_cast<unsigned char>(get(s)))<<(8*i))); return v; }
-template<std::unsigned_integral U> void var_write(std::ostream& s,U v) { while(v>=128) { put(s,static_cast<char>((v&127)|128)); v=static_cast<U>(v>>7); } put(s,static_cast<char>(v)); }
-template<std::unsigned_integral U> U var_read(std::istream& s) { U v{}; constexpr unsigned bits=std::numeric_limits<U>::digits; for(unsigned shift=0;shift<bits;shift+=7) { auto b=static_cast<unsigned char>(get(s)); auto chunk=static_cast<U>(b&127); if(chunk>(std::numeric_limits<U>::max()>>shift)) throw Error("varint overflow"); v=static_cast<U>(v|(chunk<<shift)); if(!(b&128)) { if(shift && !chunk) throw Error("noncanonical varint"); return v; } } throw Error("varint overflow"); }
+inline void expect(std::istream& s, char c) {
+    s >> std::ws;
+    if (get(s) != c)
+        throw Error("unexpected text delimiter");
 }
-namespace detail {
-class GenericParser {
-    std::istream& in_;const Context& context_;std::size_t bytes_{},nodes_{};
-    char take(){if(bytes_>=context_.max_string)throw Error("opaque value byte limit exceeded");++bytes_;return get(in_);}
-    GenericValue node(GenericValue::Kind kind){if(nodes_>=context_.max_collection)throw Error("opaque value node limit exceeded");++nodes_;return {kind,{},{}};}
-    GenericValue group(GenericValue::Kind kind,char close,std::size_t depth){
-        if(depth>=context_.max_depth)throw Error("opaque value depth limit exceeded");
-        auto result=node(kind);
-        while(true){int ch=in_.peek();if(ch==EOF)throw Error("truncated opaque value");if(ch==close){if(close!=';')take();return result;}
-            if(ch=='}'||ch==']'||ch==')')throw Error("mismatched opaque delimiter");
-            if(ch=='{'||ch=='['||ch=='('){take();result.children.push_back(group(ch=='{'?GenericValue::Kind::object:ch=='['?GenericValue::Kind::sequence:GenericValue::Kind::group,ch=='{'?'}':ch=='['?']':')',depth+1));}
-            else if(ch=='"') {auto q=node(GenericValue::Kind::quoted);q.spelling+=take();for(;;){auto c=take();q.spelling+=c;if(c=='"')break;if(c=='\\')q.spelling+=take();}result.children.push_back(std::move(q));}
-            else {auto text=node(GenericValue::Kind::fragment);do{text.spelling+=take();ch=in_.peek();}while(ch!=EOF&&ch!=close&&ch!='{'&&ch!='['&&ch!='('&&ch!='}'&&ch!=']'&&ch!=')'&&ch!='"');result.children.push_back(std::move(text));}
+inline void quoted_write(std::ostream& s, std::string_view v) {
+    put(s, '"');
+    for (char c : v) {
+        switch (c) {
+        case '\\':
+            literal(s, "\\\\");
+            break;
+        case '"':
+            literal(s, "\\\"");
+            break;
+        case '\n':
+            literal(s, "\\n");
+            break;
+        case '\r':
+            literal(s, "\\r");
+            break;
+        case '\t':
+            literal(s, "\\t");
+            break;
+        default: {
+            auto u = static_cast<unsigned char>(c);
+            if (u < 32 || u == 127) {
+                constexpr char hex[] = "0123456789abcdef";
+                literal(s, "\\x");
+                put(s, hex[u >> 4]);
+                put(s, hex[u & 15]);
+            } else
+                put(s, c);
+        }
         }
     }
-public:
-    GenericParser(std::istream& in,const Context& context):in_(in),context_(context){}
-    GenericValue parse(){in_>>std::ws;auto v=group(GenericValue::Kind::value,';',0);if(v.children.empty())throw Error("empty opaque value");return v;}
-};
+    put(s, '"');
 }
+template <class S> S quoted_read_into(std::istream& s, std::size_t max, S v) {
+    expect(s, '"');
+    auto digit = [](char c) -> int {
+        if (c >= '0' && c <= '9')
+            return c - '0';
+        if (c >= 'a' && c <= 'f')
+            return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F')
+            return c - 'A' + 10;
+        throw Error("bad hex escape");
+    };
+    for (;;) {
+        char c = get(s);
+        if (c == '"')
+            return v;
+        if (c == '\\') {
+            switch (c = get(s)) {
+            case 'n':
+                c = '\n';
+                break;
+            case 'r':
+                c = '\r';
+                break;
+            case 't':
+                c = '\t';
+                break;
+            case '\\':
+            case '"':
+                break;
+            case 'x': {
+                int hi = digit(get(s));
+                c = static_cast<char>(hi * 16 + digit(get(s)));
+                break;
+            }
+            default:
+                throw Error("unknown escape");
+            }
+        } else if (static_cast<unsigned char>(c) < 32)
+            throw Error("unescaped control character");
+        if (v.size() >= max)
+            throw Error("string limit exceeded");
+        v.push_back(c);
+    }
+}
+inline std::string quoted_read(std::istream& s, std::size_t max) {
+    return quoted_read_into(s, max, std::string{});
+}
+// Allocate the actual character buffer with the caller's allocator.
+template <class S> S sized_string_read(std::istream& s, std::size_t n, std::size_t max, S v) {
+    if (n > max)
+        throw Error("string limit exceeded");
+    v.resize(n);
+    if (n && !s.read(v.data(), static_cast<std::streamsize>(n)))
+        throw Error("truncated string");
+    return v;
+}
+inline std::string token(std::istream& s) {
+    s >> std::ws;
+    std::string v;
+    while (true) {
+        int c = s.peek();
+        if (c == EOF || c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ';' || c == '}' ||
+            c == ']' || c == ',')
+            break;
+        if (v.size() == 128)
+            throw Error("numeric token too long");
+        v.push_back(get(s));
+    }
+    if (v.empty())
+        throw Error("missing numeric token");
+    return v;
+}
+template <class T> void number_write(std::ostream& s, T value) {
+    char b[128];
+    auto r = std::to_chars(b, b + sizeof b, value);
+    if (r.ec != std::errc{})
+        throw Error("numeric conversion failed");
+    literal(s, {b, static_cast<std::size_t>(r.ptr - b)});
+}
+template <class T> T number_read(std::istream& s) {
+    auto v = token(s);
+    T t{};
+    auto r = std::from_chars(v.data(), v.data() + v.size(), t);
+    if (r.ec != std::errc{} || r.ptr != v.data() + v.size())
+        throw Error("invalid numeric value");
+    return t;
+}
+template <std::unsigned_integral U> void fixed_write(std::ostream& s, U u) {
+    for (std::size_t i = 0; i < sizeof(U); ++i) {
+        put(s, static_cast<char>(u & 0xffu));
+        u = static_cast<U>(u >> 8);
+    }
+}
+template <std::unsigned_integral U> U fixed_read(std::istream& s) {
+    U v{};
+    for (std::size_t i = 0; i < sizeof(U); ++i)
+        v = static_cast<U>(v | (static_cast<U>(static_cast<unsigned char>(get(s))) << (8 * i)));
+    return v;
+}
+template <std::unsigned_integral U> void var_write(std::ostream& s, U v) {
+    while (v >= 128) {
+        put(s, static_cast<char>((v & 127) | 128));
+        v = static_cast<U>(v >> 7);
+    }
+    put(s, static_cast<char>(v));
+}
+template <std::unsigned_integral U> U var_read(std::istream& s) {
+    U v{};
+    constexpr unsigned bits = std::numeric_limits<U>::digits;
+    for (unsigned shift = 0; shift < bits; shift += 7) {
+        auto b = static_cast<unsigned char>(get(s));
+        auto chunk = static_cast<U>(b & 127);
+        if (chunk > (std::numeric_limits<U>::max() >> shift))
+            throw Error("varint overflow");
+        v = static_cast<U>(v | (chunk << shift));
+        if (!(b & 128)) {
+            if (shift && !chunk)
+                throw Error("noncanonical varint");
+            return v;
+        }
+    }
+    throw Error("varint overflow");
+}
+} // namespace detail
+namespace detail {
+class GenericParser {
+    std::istream& in_;
+    const Context& context_;
+    std::size_t bytes_{}, nodes_{};
+    char take() {
+        if (bytes_ >= context_.max_string)
+            throw Error("opaque value byte limit exceeded");
+        ++bytes_;
+        return get(in_);
+    }
+    GenericValue node(GenericValue::Kind kind) {
+        if (nodes_ >= context_.max_collection)
+            throw Error("opaque value node limit exceeded");
+        ++nodes_;
+        return {kind, {}, {}};
+    }
+    GenericValue group(GenericValue::Kind kind, char close, std::size_t depth) {
+        if (depth >= context_.max_depth)
+            throw Error("opaque value depth limit exceeded");
+        auto result = node(kind);
+        while (true) {
+            int ch = in_.peek();
+            if (ch == EOF)
+                throw Error("truncated opaque value");
+            if (ch == close) {
+                if (close != ';')
+                    take();
+                return result;
+            }
+            if (ch == '}' || ch == ']' || ch == ')')
+                throw Error("mismatched opaque delimiter");
+            if (ch == '{' || ch == '[' || ch == '(') {
+                take();
+                result.children.push_back(group(ch == '{'   ? GenericValue::Kind::object
+                                                : ch == '[' ? GenericValue::Kind::sequence
+                                                            : GenericValue::Kind::group,
+                                                ch == '{'   ? '}'
+                                                : ch == '[' ? ']'
+                                                            : ')',
+                                                depth + 1));
+            } else if (ch == '"') {
+                auto q = node(GenericValue::Kind::quoted);
+                q.spelling += take();
+                for (;;) {
+                    auto c = take();
+                    q.spelling += c;
+                    if (c == '"')
+                        break;
+                    if (c == '\\')
+                        q.spelling += take();
+                }
+                result.children.push_back(std::move(q));
+            } else {
+                auto text = node(GenericValue::Kind::fragment);
+                do {
+                    text.spelling += take();
+                    ch = in_.peek();
+                } while (ch != EOF && ch != close && ch != '{' && ch != '[' && ch != '(' &&
+                         ch != '}' && ch != ']' && ch != ')' && ch != '"');
+                result.children.push_back(std::move(text));
+            }
+        }
+    }
+
+public:
+    GenericParser(std::istream& in, const Context& context) : in_(in), context_(context) {}
+    GenericValue parse() {
+        in_ >> std::ws;
+        auto v = group(GenericValue::Kind::value, ';', 0);
+        if (v.children.empty())
+            throw Error("empty opaque value");
+        return v;
+    }
+};
+} // namespace detail
 
 // Optional lexical framing for named formats. Core serialization never
 // assumes that a format uses whitespace, braces or semicolons.
 struct NamedFieldLayoutCodec {
-    std::string (*read_space)(std::istream&,std::size_t);
+    std::string (*read_space)(std::istream&, std::size_t);
     void (*begin)(std::ostream&);
-    void (*field)(std::ostream&,std::string_view,std::string_view,std::string_view,const Context&);
+    void (*field)(std::ostream&, std::string_view, std::string_view, std::string_view,
+                  const Context&);
     void (*field_end)(std::ostream&);
-    void (*end)(std::ostream&,std::string_view,const Context&);
+    void (*end)(std::ostream&, std::string_view, const Context&);
 };
 struct Text {
-    static constexpr std::string_view id="text", label="Readable Text";
-    static constexpr bool human_readable=true;
+    static constexpr std::string_view id = "text", label = "Readable Text";
+    static constexpr bool human_readable = true;
     // Generic values can be read at both named-field and sequence-item boundaries.
-    static constexpr bool generic_reference_scan=true;
-    static void begin_write(std::ostream& s) { detail::literal(s,"{\n"); }
-    static void end_write(std::ostream& s) { detail::literal(s,"}\n"); }
-    static void field_write(std::ostream& s,std::string_view n) { detail::literal(s,"  "); detail::quoted_write(s,n); detail::literal(s," = "); }
-    static void field_end_write(std::ostream& s) { detail::literal(s,";\n"); }
-    static void begin_read(std::istream& s) { detail::expect(s,'{'); }
-    static void end_read(std::istream& s) { detail::expect(s,'}'); }
-    static void field_read(std::istream& s,std::string_view n) { if(detail::quoted_read(s,4096)!=n) throw Error("unexpected field (expected "+std::string(n)+")"); detail::expect(s,'='); }
-    static void field_end_read(std::istream& s) { detail::expect(s,';'); }
-    static std::optional<std::string> next_field(std::istream& s,const Context& c){s>>std::ws;if(s.peek()=='}')return std::nullopt;auto key=detail::quoted_read(s,c.max_string);if(key.empty())throw Error("empty field name");detail::expect(s,'=');return key;}
+    static constexpr bool generic_reference_scan = true;
+    static void begin_write(std::ostream& s) {
+        detail::literal(s, "{\n");
+    }
+    static void end_write(std::ostream& s) {
+        detail::literal(s, "}\n");
+    }
+    static void field_write(std::ostream& s, std::string_view n) {
+        detail::literal(s, "  ");
+        detail::quoted_write(s, n);
+        detail::literal(s, " = ");
+    }
+    static void field_end_write(std::ostream& s) {
+        detail::literal(s, ";\n");
+    }
+    static void begin_read(std::istream& s) {
+        detail::expect(s, '{');
+    }
+    static void end_read(std::istream& s) {
+        detail::expect(s, '}');
+    }
+    static void field_read(std::istream& s, std::string_view n) {
+        if (detail::quoted_read(s, 4096) != n)
+            throw Error("unexpected field (expected " + std::string(n) + ")");
+        detail::expect(s, '=');
+    }
+    static void field_end_read(std::istream& s) {
+        detail::expect(s, ';');
+    }
+    static std::optional<std::string> next_field(std::istream& s, const Context& c) {
+        s >> std::ws;
+        if (s.peek() == '}')
+            return std::nullopt;
+        auto key = detail::quoted_read(s, c.max_string);
+        if (key.empty())
+            throw Error("empty field name");
+        detail::expect(s, '=');
+        return key;
+    }
     // Preserve the lexical key and separator of an opaque field, excluding
     // outer indentation. This consumes only the header, never the value.
-    static std::optional<FieldHeader> next_field_header(std::istream& s,const Context& c){
-        s>>std::ws;if(s.peek()=='}')return std::nullopt;
+    static std::optional<FieldHeader> next_field_header(std::istream& s, const Context& c) {
+        s >> std::ws;
+        if (s.peek() == '}')
+            return std::nullopt;
         FieldHeader result;
-        auto take=[&]{if(result.spelling.size()>=c.max_graph_bytes)throw Error("field header byte limit exceeded");auto ch=detail::get(s);result.spelling+=ch;return ch;};
-        if(take()!='"')throw Error("expected quoted field name");
-        for(;;){auto ch=take();if(ch=='"')break;if(ch=='\\')take();}
-        {std::istringstream key(result.spelling);result.key=detail::quoted_read(key,c.max_string);}
-        if(result.key.empty())throw Error("empty field name");
-        auto whitespace=[&]{while(s.peek()!=EOF&&std::use_facet<std::ctype<char>>(s.getloc()).is(std::ctype_base::space,static_cast<char>(s.peek())))take();};
-        whitespace();if(take()!='=')throw Error("unexpected field separator");whitespace();return result;
+        auto take = [&] {
+            if (result.spelling.size() >= c.max_graph_bytes)
+                throw Error("field header byte limit exceeded");
+            auto ch = detail::get(s);
+            result.spelling += ch;
+            return ch;
+        };
+        if (take() != '"')
+            throw Error("expected quoted field name");
+        for (;;) {
+            auto ch = take();
+            if (ch == '"')
+                break;
+            if (ch == '\\')
+                take();
+        }
+        {
+            std::istringstream key(result.spelling);
+            result.key = detail::quoted_read(key, c.max_string);
+        }
+        if (result.key.empty())
+            throw Error("empty field name");
+        auto whitespace = [&] {
+            while (s.peek() != EOF && std::use_facet<std::ctype<char>>(s.getloc())
+                                          .is(std::ctype_base::space, static_cast<char>(s.peek())))
+                take();
+        };
+        whitespace();
+        if (take() != '=')
+            throw Error("unexpected field separator");
+        whitespace();
+        return result;
     }
-    static void validate_preserved_header(std::string_view key,std::string_view spelling,const Context& c){
+    static void validate_preserved_header(std::string_view key, std::string_view spelling,
+                                          const Context& c) {
         // Re-parse before emitting so arbitrary GenericData cannot inject a
         // field or change the identity encoded in the preserved header.
-        std::istringstream check{std::string(spelling)};auto header=next_field_header(check,c);
-        if(!header||header->key!=key||header->spelling!=spelling||check.peek()!=EOF)throw Error("invalid preserved field header");
+        std::istringstream check{std::string(spelling)};
+        auto header = next_field_header(check, c);
+        if (!header || header->key != key || header->spelling != spelling || check.peek() != EOF)
+            throw Error("invalid preserved field header");
     }
-    static void write_preserved_header(std::ostream& s,std::string_view key,std::string_view spelling,const Context& c){
-        validate_preserved_header(key,spelling,c);detail::literal(s,"  ");detail::literal(s,spelling);
+    static void write_preserved_header(std::ostream& s, std::string_view key,
+                                       std::string_view spelling, const Context& c) {
+        validate_preserved_header(key, spelling, c);
+        detail::literal(s, "  ");
+        detail::literal(s, spelling);
     }
-    static std::string read_layout_space(std::istream& s,std::size_t budget){
-        std::string result;auto& facet=std::use_facet<std::ctype<char>>(s.getloc());
-        while(s.peek()!=EOF&&facet.is(std::ctype_base::space,static_cast<char>(s.peek()))){if(result.size()>=budget)throw Error("field layout byte limit exceeded");result+=detail::get(s);}return result;
+    static std::string read_layout_space(std::istream& s, std::size_t budget) {
+        std::string result;
+        auto& facet = std::use_facet<std::ctype<char>>(s.getloc());
+        while (s.peek() != EOF && facet.is(std::ctype_base::space, static_cast<char>(s.peek()))) {
+            if (result.size() >= budget)
+                throw Error("field layout byte limit exceeded");
+            result += detail::get(s);
+        }
+        return result;
     }
-    static void write_layout_space(std::ostream& s,std::string_view space,const Context& c){
-        if(space.size()>c.max_graph_bytes)throw Error("field layout byte limit exceeded");
-        auto& facet=std::use_facet<std::ctype<char>>(s.getloc());for(char ch:space)if(!facet.is(std::ctype_base::space,ch))throw Error("invalid preserved field spacing");detail::literal(s,space);
+    static void write_layout_space(std::ostream& s, std::string_view space, const Context& c) {
+        if (space.size() > c.max_graph_bytes)
+            throw Error("field layout byte limit exceeded");
+        auto& facet = std::use_facet<std::ctype<char>>(s.getloc());
+        for (char ch : space)
+            if (!facet.is(std::ctype_base::space, ch))
+                throw Error("invalid preserved field spacing");
+        detail::literal(s, space);
     }
-    static const NamedFieldLayoutCodec& layout_codec(){
+    static const NamedFieldLayoutCodec& layout_codec() {
         static const NamedFieldLayoutCodec codec{
-            &read_layout_space,
-            [](std::ostream& s){detail::put(s,'{');},
-            [](std::ostream& s,std::string_view key,std::string_view prefix,std::string_view spelling,const Context& c){
-                write_layout_space(s,prefix,c);
-                if(spelling.empty()){detail::quoted_write(s,key);detail::literal(s," = ");}
-                else {validate_preserved_header(key,spelling,c);detail::literal(s,spelling);}
+            &read_layout_space, [](std::ostream& s) { detail::put(s, '{'); },
+            [](std::ostream& s, std::string_view key, std::string_view prefix,
+               std::string_view spelling, const Context& c) {
+                write_layout_space(s, prefix, c);
+                if (spelling.empty()) {
+                    detail::quoted_write(s, key);
+                    detail::literal(s, " = ");
+                } else {
+                    validate_preserved_header(key, spelling, c);
+                    detail::literal(s, spelling);
+                }
             },
-            [](std::ostream& s){detail::put(s,';');},
-            [](std::ostream& s,std::string_view closing,const Context& c){write_layout_space(s,closing,c);end_write(s);}
-        };return codec;
+            [](std::ostream& s) { detail::put(s, ';'); },
+            [](std::ostream& s, std::string_view closing, const Context& c) {
+                write_layout_space(s, closing, c);
+                end_write(s);
+            }};
+        return codec;
     }
-    static GenericValue read_generic(std::istream& s,const Context& c){return detail::GenericParser(s,c).parse();}
-    static void write_generic(std::ostream& s,const GenericValue& value,const Context& c){
-        auto text=value.render();if(text.size()>c.max_string)throw Error("opaque value byte limit exceeded");std::istringstream check(text+";");(void)read_generic(check,c);field_end_read(check);if(check.peek()!=EOF)throw Error("invalid opaque value");detail::literal(s,text);
+    static GenericValue read_generic(std::istream& s, const Context& c) {
+        return detail::GenericParser(s, c).parse();
     }
-    template<class T> static void scalar_write(std::ostream& s,T v) { if constexpr(std::same_as<T,bool>) detail::literal(s,v?"true":"false"); else detail::number_write(s,v); }
-    template<class T> static T scalar_read(std::istream& s) { if constexpr(std::same_as<T,bool>) { auto v=detail::token(s); if(v=="true") return true; if(v=="false") return false; throw Error("invalid boolean"); } else return detail::number_read<T>(s); }
-    static void string_write(std::ostream& s,std::string_view v) { detail::quoted_write(s,v); }
-    template<class S> static S string_read_into(std::istream& s,std::size_t max,S v){return detail::quoted_read_into(s,max,std::move(v));}
-    static std::string string_read(std::istream& s,std::size_t max) { return string_read_into(s,max,std::string{}); }
-    static void sequence_begin_write(std::ostream& s,std::size_t n) { detail::put(s,'['); detail::number_write(s,n); detail::put(s,';'); }
-    static void sequence_item_write(std::ostream& s) { detail::put(s,';'); }
-    static void sequence_end_write(std::ostream& s) { detail::put(s,']'); }
-    static std::size_t sequence_begin_read(std::istream& s) { detail::expect(s,'['); auto n=detail::number_read<std::size_t>(s); detail::expect(s,';'); return n; }
-    static void sequence_item_read(std::istream& s) { detail::expect(s,';'); }
-    static void sequence_end_read(std::istream& s) { detail::expect(s,']'); }
+    static void write_generic(std::ostream& s, const GenericValue& value, const Context& c) {
+        auto text = value.render();
+        if (text.size() > c.max_string)
+            throw Error("opaque value byte limit exceeded");
+        std::istringstream check(text + ";");
+        (void)read_generic(check, c);
+        field_end_read(check);
+        if (check.peek() != EOF)
+            throw Error("invalid opaque value");
+        detail::literal(s, text);
+    }
+    template <class T> static void scalar_write(std::ostream& s, T v) {
+        if constexpr (std::same_as<T, bool>)
+            detail::literal(s, v ? "true" : "false");
+        else
+            detail::number_write(s, v);
+    }
+    template <class T> static T scalar_read(std::istream& s) {
+        if constexpr (std::same_as<T, bool>) {
+            auto v = detail::token(s);
+            if (v == "true")
+                return true;
+            if (v == "false")
+                return false;
+            throw Error("invalid boolean");
+        } else
+            return detail::number_read<T>(s);
+    }
+    static void string_write(std::ostream& s, std::string_view v) {
+        detail::quoted_write(s, v);
+    }
+    template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
+        return detail::quoted_read_into(s, max, std::move(v));
+    }
+    static std::string string_read(std::istream& s, std::size_t max) {
+        return string_read_into(s, max, std::string{});
+    }
+    static void sequence_begin_write(std::ostream& s, std::size_t n) {
+        detail::put(s, '[');
+        detail::number_write(s, n);
+        detail::put(s, ';');
+    }
+    static void sequence_item_write(std::ostream& s) {
+        detail::put(s, ';');
+    }
+    static void sequence_end_write(std::ostream& s) {
+        detail::put(s, ']');
+    }
+    static std::size_t sequence_begin_read(std::istream& s) {
+        detail::expect(s, '[');
+        auto n = detail::number_read<std::size_t>(s);
+        detail::expect(s, ';');
+        return n;
+    }
+    static void sequence_item_read(std::istream& s) {
+        detail::expect(s, ';');
+    }
+    static void sequence_end_read(std::istream& s) {
+        detail::expect(s, ']');
+    }
 };
 struct Binary {
-    static constexpr std::string_view id="binary", label="Packed Binary";
-    static constexpr bool human_readable=false;
-    static void begin_write(std::ostream&) {} static void end_write(std::ostream&) {}
-    static void field_write(std::ostream&,std::string_view) {} static void field_end_write(std::ostream&) {}
-    static void begin_read(std::istream&) {} static void end_read(std::istream&) {}
-    static void field_read(std::istream&,std::string_view) {} static void field_end_read(std::istream&) {}
-    template<class T> static void scalar_write(std::ostream& s,T v) {
-        if constexpr(std::same_as<T,bool>) detail::put(s,v?1:0);
-        else if constexpr(std::integral<T>) detail::fixed_write(s,std::bit_cast<std::make_unsigned_t<T>>(v));
-        else if constexpr(sizeof(T)==4) { static_assert(std::numeric_limits<T>::is_iec559); detail::fixed_write(s,std::bit_cast<std::uint32_t>(v)); }
-        else { static_assert(sizeof(T)==8 && std::numeric_limits<T>::is_iec559); detail::fixed_write(s,std::bit_cast<std::uint64_t>(v)); }
+    static constexpr std::string_view id = "binary", label = "Packed Binary";
+    static constexpr bool human_readable = false;
+    static void begin_write(std::ostream&) {}
+    static void end_write(std::ostream&) {}
+    static void field_write(std::ostream&, std::string_view) {}
+    static void field_end_write(std::ostream&) {}
+    static void begin_read(std::istream&) {}
+    static void end_read(std::istream&) {}
+    static void field_read(std::istream&, std::string_view) {}
+    static void field_end_read(std::istream&) {}
+    template <class T> static void scalar_write(std::ostream& s, T v) {
+        if constexpr (std::same_as<T, bool>)
+            detail::put(s, v ? 1 : 0);
+        else if constexpr (std::integral<T>)
+            detail::fixed_write(s, std::bit_cast<std::make_unsigned_t<T>>(v));
+        else if constexpr (sizeof(T) == 4) {
+            static_assert(std::numeric_limits<T>::is_iec559);
+            detail::fixed_write(s, std::bit_cast<std::uint32_t>(v));
+        } else {
+            static_assert(sizeof(T) == 8 && std::numeric_limits<T>::is_iec559);
+            detail::fixed_write(s, std::bit_cast<std::uint64_t>(v));
+        }
     }
-    template<class T> static T scalar_read(std::istream& s) {
-        if constexpr(std::same_as<T,bool>) { auto b=detail::get(s); if(b!=0&&b!=1) throw Error("invalid boolean"); return b!=0; }
-        else if constexpr(std::integral<T>) return std::bit_cast<T>(detail::fixed_read<std::make_unsigned_t<T>>(s));
-        else if constexpr(sizeof(T)==4) return std::bit_cast<T>(detail::fixed_read<std::uint32_t>(s));
-        else return std::bit_cast<T>(detail::fixed_read<std::uint64_t>(s));
+    template <class T> static T scalar_read(std::istream& s) {
+        if constexpr (std::same_as<T, bool>) {
+            auto b = detail::get(s);
+            if (b != 0 && b != 1)
+                throw Error("invalid boolean");
+            return b != 0;
+        } else if constexpr (std::integral<T>)
+            return std::bit_cast<T>(detail::fixed_read<std::make_unsigned_t<T>>(s));
+        else if constexpr (sizeof(T) == 4)
+            return std::bit_cast<T>(detail::fixed_read<std::uint32_t>(s));
+        else
+            return std::bit_cast<T>(detail::fixed_read<std::uint64_t>(s));
     }
-    static void sequence_begin_write(std::ostream& s,std::size_t n) { if(n>UINT32_MAX) throw Error("sequence too large"); scalar_write(s,static_cast<std::uint32_t>(n)); }
-    static std::size_t sequence_begin_read(std::istream& s) { return scalar_read<std::uint32_t>(s); }
-    static void sequence_item_write(std::ostream&) {} static void sequence_end_write(std::ostream&) {}
-    static void sequence_item_read(std::istream&) {} static void sequence_end_read(std::istream&) {}
-    static void string_write(std::ostream& s,std::string_view v) { sequence_begin_write(s,v.size()); detail::literal(s,v); }
-    template<class S> static S string_read_into(std::istream& s,std::size_t max,S v){return detail::sized_string_read(s,sequence_begin_read(s),max,std::move(v));}
-    static std::string string_read(std::istream& s,std::size_t max) { return string_read_into(s,max,std::string{}); }
+    static void sequence_begin_write(std::ostream& s, std::size_t n) {
+        if (n > UINT32_MAX)
+            throw Error("sequence too large");
+        scalar_write(s, static_cast<std::uint32_t>(n));
+    }
+    static std::size_t sequence_begin_read(std::istream& s) {
+        return scalar_read<std::uint32_t>(s);
+    }
+    static void sequence_item_write(std::ostream&) {}
+    static void sequence_end_write(std::ostream&) {}
+    static void sequence_item_read(std::istream&) {}
+    static void sequence_end_read(std::istream&) {}
+    static void string_write(std::ostream& s, std::string_view v) {
+        sequence_begin_write(s, v.size());
+        detail::literal(s, v);
+    }
+    template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
+        return detail::sized_string_read(s, sequence_begin_read(s), max, std::move(v));
+    }
+    static std::string string_read(std::istream& s, std::size_t max) {
+        return string_read_into(s, max, std::string{});
+    }
 };
 struct Wire : Binary {
-    static constexpr std::string_view id="wire", label="Network Wire";
-    template<class T> static void scalar_write(std::ostream& s,T v) {
-        if constexpr(std::integral<T> && !std::same_as<T,bool>) { using U=std::make_unsigned_t<T>; U u=static_cast<U>(v); if constexpr(std::is_signed_v<T>) u=static_cast<U>(static_cast<U>(u<<1)^static_cast<U>(v<0?std::numeric_limits<U>::max():0)); detail::var_write(s,u); }
-        else Binary::scalar_write(s,v);
+    static constexpr std::string_view id = "wire", label = "Network Wire";
+    template <class T> static void scalar_write(std::ostream& s, T v) {
+        if constexpr (std::integral<T> && !std::same_as<T, bool>) {
+            using U = std::make_unsigned_t<T>;
+            U u = static_cast<U>(v);
+            if constexpr (std::is_signed_v<T>)
+                u = static_cast<U>(static_cast<U>(u << 1) ^
+                                   static_cast<U>(v < 0 ? std::numeric_limits<U>::max() : 0));
+            detail::var_write(s, u);
+        } else
+            Binary::scalar_write(s, v);
     }
-    template<class T> static T scalar_read(std::istream& s) {
-        if constexpr(std::integral<T> && !std::same_as<T,bool>) { using U=std::make_unsigned_t<T>; U u=detail::var_read<U>(s); if constexpr(std::is_signed_v<T>) u=static_cast<U>((u>>1)^static_cast<U>(u&1?std::numeric_limits<U>::max():0)); return std::bit_cast<T>(u); }
-        else return Binary::scalar_read<T>(s);
+    template <class T> static T scalar_read(std::istream& s) {
+        if constexpr (std::integral<T> && !std::same_as<T, bool>) {
+            using U = std::make_unsigned_t<T>;
+            U u = detail::var_read<U>(s);
+            if constexpr (std::is_signed_v<T>)
+                u = static_cast<U>((u >> 1) ^
+                                   static_cast<U>(u & 1 ? std::numeric_limits<U>::max() : 0));
+            return std::bit_cast<T>(u);
+        } else
+            return Binary::scalar_read<T>(s);
     }
-    static void sequence_begin_write(std::ostream& s,std::size_t n) { if(n>UINT32_MAX) throw Error("sequence too large"); scalar_write(s,static_cast<std::uint32_t>(n)); }
-    static std::size_t sequence_begin_read(std::istream& s) { return scalar_read<std::uint32_t>(s); }
-    static void string_write(std::ostream& s,std::string_view v) { sequence_begin_write(s,v.size()); detail::literal(s,v); }
-    template<class S> static S string_read_into(std::istream& s,std::size_t max,S v){return detail::sized_string_read(s,sequence_begin_read(s),max,std::move(v));}
-    static std::string string_read(std::istream& s,std::size_t max) { return string_read_into(s,max,std::string{}); }
+    static void sequence_begin_write(std::ostream& s, std::size_t n) {
+        if (n > UINT32_MAX)
+            throw Error("sequence too large");
+        scalar_write(s, static_cast<std::uint32_t>(n));
+    }
+    static std::size_t sequence_begin_read(std::istream& s) {
+        return scalar_read<std::uint32_t>(s);
+    }
+    static void string_write(std::ostream& s, std::string_view v) {
+        sequence_begin_write(s, v.size());
+        detail::literal(s, v);
+    }
+    template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
+        return detail::sized_string_read(s, sequence_begin_read(s), max, std::move(v));
+    }
+    static std::string string_read(std::istream& s, std::size_t max) {
+        return string_read_into(s, max, std::string{});
+    }
 };
-template<class T,class F> struct Codec;
-template<class T,class F> requires ((std::integral<T> && sizeof(T)<=8) || (std::floating_point<T> && (sizeof(T)==4||sizeof(T)==8)))
-struct Codec<T,F> { static void write(std::ostream& s,const T& v,const Context&) { F::template scalar_write<T>(s,v); } static T read(std::istream& s,const Context&) { return F::template scalar_read<T>(s); } };
-template<class F> struct Codec<std::string,F> { static void write(std::ostream& s,const std::string& v,const Context& c) { if(v.size()>c.max_string) throw Error("string limit exceeded"); F::string_write(s,v); } static std::string read(std::istream& s,const Context& c) { return F::string_read(s,c.max_string); } };
+template <class T, class F> struct Codec;
+template <class T, class F>
+    requires((std::integral<T> && sizeof(T) <= 8) ||
+             (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8)))
+struct Codec<T, F> {
+    static void write(std::ostream& s, const T& v, const Context&) {
+        F::template scalar_write<T>(s, v);
+    }
+    static T read(std::istream& s, const Context&) {
+        return F::template scalar_read<T>(s);
+    }
+};
+template <class F> struct Codec<std::string, F> {
+    static void write(std::ostream& s, const std::string& v, const Context& c) {
+        if (v.size() > c.max_string)
+            throw Error("string limit exceeded");
+        F::string_write(s, v);
+    }
+    static std::string read(std::istream& s, const Context& c) {
+        return F::string_read(s, c.max_string);
+    }
+};
 // Built-ins fill managed storage directly. Custom formats retain their existing
 // native string codec, including explicit specializations.
-template<class A,class F> requires (std::same_as<A,memory::Allocator<char>> || std::same_as<A,std::pmr::polymorphic_allocator<char>>)
-struct Codec<std::basic_string<char,std::char_traits<char>,A>,F> {
-    using S=std::basic_string<char,std::char_traits<char>,A>;
-    static constexpr bool builtin=std::same_as<F,Text>||std::same_as<F,Binary>||std::same_as<F,Wire>;
-    static void write(std::ostream& s,const S& v,const Context& c){
-        if(v.size()>c.max_string)throw Error("string limit exceeded");
-        if constexpr(builtin)F::string_write(s,v);
-        else Codec<std::string,F>::write(s,std::string(v),c);
+template <class A, class F>
+    requires(std::same_as<A, memory::Allocator<char>> ||
+             std::same_as<A, std::pmr::polymorphic_allocator<char>>)
+struct Codec<std::basic_string<char, std::char_traits<char>, A>, F> {
+    using S = std::basic_string<char, std::char_traits<char>, A>;
+    static constexpr bool builtin =
+        std::same_as<F, Text> || std::same_as<F, Binary> || std::same_as<F, Wire>;
+    static void write(std::ostream& s, const S& v, const Context& c) {
+        if (v.size() > c.max_string)
+            throw Error("string limit exceeded");
+        if constexpr (builtin)
+            F::string_write(s, v);
+        else
+            Codec<std::string, F>::write(s, std::string(v), c);
     }
-    static S read(std::istream& s,const Context& c){
-        S result=[] {if constexpr(std::same_as<A,std::pmr::polymorphic_allocator<char>>)return S(memory::resource());else return S{};}();
-        if constexpr(builtin)return F::string_read_into(s,c.max_string,std::move(result));
-        else {auto native=Codec<std::string,F>::read(s,c);if(native.size()>c.max_string)throw Error("string limit exceeded");result.assign(native.data(),native.size());return result;}
+    static S read(std::istream& s, const Context& c) {
+        S result = [] {
+            if constexpr (std::same_as<A, std::pmr::polymorphic_allocator<char>>)
+                return S(memory::resource());
+            else
+                return S{};
+        }();
+        if constexpr (builtin)
+            return F::string_read_into(s, c.max_string, std::move(result));
+        else {
+            auto native = Codec<std::string, F>::read(s, c);
+            if (native.size() > c.max_string)
+                throw Error("string limit exceeded");
+            result.assign(native.data(), native.size());
+            return result;
+        }
     }
 };
-template<class T,class F> concept SerializableIn = requires(std::ostream& o,std::istream& i,const T& t,const Context& c) { { Codec<T,F>::write(o,t,c) } -> std::same_as<void>; { Codec<T,F>::read(i,c) } -> std::same_as<T>; };
-template<class T,class F> requires std::is_enum_v<T> && SerializableIn<std::underlying_type_t<T>,F>
-struct Codec<T,F> { using U=std::underlying_type_t<T>; static void write(std::ostream& s,const T& v,const Context& c) { Codec<U,F>::write(s,static_cast<U>(v),c); } static T read(std::istream& s,const Context& c) { return static_cast<T>(Codec<U,F>::read(s,c)); } };
-template<class T,std::size_t N,class F> requires SerializableIn<T,F>
-struct Codec<std::array<T,N>,F> { static void write(std::ostream& s,const std::array<T,N>& v,const Context& c) { auto child=c.nested();if(N>c.max_collection) throw Error("collection limit exceeded"); F::sequence_begin_write(s,N); for(auto& x:v) { Codec<T,F>::write(s,x,child); F::sequence_item_write(s); } F::sequence_end_write(s); } static std::array<T,N> read(std::istream& s,const Context& c) { auto child=c.nested();if(N>c.max_collection||F::sequence_begin_read(s)!=N) throw Error("array size mismatch"); auto item=[&]{auto value=Codec<T,F>::read(s,child);F::sequence_item_read(s);return value;};auto v=[&]<std::size_t... I>(std::index_sequence<I...>){return std::array<T,N>{((void)I,item())...};}(std::make_index_sequence<N>{});F::sequence_end_read(s);return v; } };
-template<class T,class A,class F> requires SerializableIn<T,F> && (!std::same_as<T,bool>) && std::default_initializable<A> && (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A,T>)
-struct Codec<std::vector<T,A>,F> { static void write(std::ostream& s,const std::vector<T,A>& v,const Context& c) { auto child=c.nested();if(v.size()>c.max_collection) throw Error("collection limit exceeded"); F::sequence_begin_write(s,v.size()); for(auto& x:v) { Codec<T,F>::write(s,x,child); F::sequence_item_write(s); } F::sequence_end_write(s); } static std::vector<T,A> read(std::istream& s,const Context& c) { auto child=c.nested();auto n=F::sequence_begin_read(s); if(n>c.max_collection) throw Error("collection limit exceeded"); std::vector<T,A> v=[] {if constexpr(memory::is_pmr_allocator<A,T>)return std::vector<T,A>(memory::resource());else return std::vector<T,A>{};}(); v.reserve(n); for(std::size_t i=0;i<n;++i) { v.push_back(Codec<T,F>::read(s,child)); F::sequence_item_read(s); } F::sequence_end_read(s); return v; } };
-template<class T,class F> requires SerializableIn<T,F>
-struct Codec<std::optional<T>,F> {
-    static void write(std::ostream& s,const std::optional<T>& v,const Context& c){auto child=c.nested();if(v&&!c.max_collection)throw Error("collection limit exceeded");F::sequence_begin_write(s,v?1:0);if(v){Codec<T,F>::write(s,*v,child);F::sequence_item_write(s);}F::sequence_end_write(s);}
-    static std::optional<T> read(std::istream& s,const Context& c){auto child=c.nested();auto n=F::sequence_begin_read(s);if(n>1||n>c.max_collection)throw Error("invalid optional count");std::optional<T> v;if(n){v.emplace(Codec<T,F>::read(s,child));F::sequence_item_read(s);}F::sequence_end_read(s);return v;}
+template <class T, class F>
+concept SerializableIn = requires(std::ostream& o, std::istream& i, const T& t, const Context& c) {
+    { Codec<T, F>::write(o, t, c) } -> std::same_as<void>;
+    { Codec<T, F>::read(i, c) } -> std::same_as<T>;
+};
+template <class T, class F>
+    requires std::is_enum_v<T> && SerializableIn<std::underlying_type_t<T>, F>
+struct Codec<T, F> {
+    using U = std::underlying_type_t<T>;
+    static void write(std::ostream& s, const T& v, const Context& c) {
+        Codec<U, F>::write(s, static_cast<U>(v), c);
+    }
+    static T read(std::istream& s, const Context& c) {
+        return static_cast<T>(Codec<U, F>::read(s, c));
+    }
+};
+template <class T, std::size_t N, class F>
+    requires SerializableIn<T, F>
+struct Codec<std::array<T, N>, F> {
+    static void write(std::ostream& s, const std::array<T, N>& v, const Context& c) {
+        auto child = c.nested();
+        if (N > c.max_collection)
+            throw Error("collection limit exceeded");
+        F::sequence_begin_write(s, N);
+        for (auto& x : v) {
+            Codec<T, F>::write(s, x, child);
+            F::sequence_item_write(s);
+        }
+        F::sequence_end_write(s);
+    }
+    static std::array<T, N> read(std::istream& s, const Context& c) {
+        auto child = c.nested();
+        if (N > c.max_collection || F::sequence_begin_read(s) != N)
+            throw Error("array size mismatch");
+        auto item = [&] {
+            auto value = Codec<T, F>::read(s, child);
+            F::sequence_item_read(s);
+            return value;
+        };
+        auto v = [&]<std::size_t... I>(std::index_sequence<I...>) {
+            return std::array<T, N>{((void)I, item())...};
+        }(std::make_index_sequence<N>{});
+        F::sequence_end_read(s);
+        return v;
+    }
+};
+template <class T, class A, class F>
+    requires SerializableIn<T, F> && (!std::same_as<T, bool>) && std::default_initializable<A> &&
+             (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
+struct Codec<std::vector<T, A>, F> {
+    static void write(std::ostream& s, const std::vector<T, A>& v, const Context& c) {
+        auto child = c.nested();
+        if (v.size() > c.max_collection)
+            throw Error("collection limit exceeded");
+        F::sequence_begin_write(s, v.size());
+        for (auto& x : v) {
+            Codec<T, F>::write(s, x, child);
+            F::sequence_item_write(s);
+        }
+        F::sequence_end_write(s);
+    }
+    static std::vector<T, A> read(std::istream& s, const Context& c) {
+        auto child = c.nested();
+        auto n = F::sequence_begin_read(s);
+        if (n > c.max_collection)
+            throw Error("collection limit exceeded");
+        std::vector<T, A> v = [] {
+            if constexpr (memory::is_pmr_allocator<A, T>)
+                return std::vector<T, A>(memory::resource());
+            else
+                return std::vector<T, A>{};
+        }();
+        v.reserve(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            v.push_back(Codec<T, F>::read(s, child));
+            F::sequence_item_read(s);
+        }
+        F::sequence_end_read(s);
+        return v;
+    }
+};
+template <class T, class F>
+    requires SerializableIn<T, F>
+struct Codec<std::optional<T>, F> {
+    static void write(std::ostream& s, const std::optional<T>& v, const Context& c) {
+        auto child = c.nested();
+        if (v && !c.max_collection)
+            throw Error("collection limit exceeded");
+        F::sequence_begin_write(s, v ? 1 : 0);
+        if (v) {
+            Codec<T, F>::write(s, *v, child);
+            F::sequence_item_write(s);
+        }
+        F::sequence_end_write(s);
+    }
+    static std::optional<T> read(std::istream& s, const Context& c) {
+        auto child = c.nested();
+        auto n = F::sequence_begin_read(s);
+        if (n > 1 || n > c.max_collection)
+            throw Error("invalid optional count");
+        std::optional<T> v;
+        if (n) {
+            v.emplace(Codec<T, F>::read(s, child));
+            F::sequence_item_read(s);
+        }
+        F::sequence_end_read(s);
+        return v;
+    }
 };
 namespace detail {
-inline std::uint32_t address_identity(std::string_view id){
-    if(id.empty())return 0;
-    std::uint32_t n{};auto parsed=std::from_chars(id.data(),id.data()+id.size(),n);
-    if(parsed.ec!=std::errc{}||parsed.ptr!=id.data()+id.size()||!n||std::to_string(n)!=id)throw Error("invalid 32-bit object identity");
+inline std::uint32_t address_identity(std::string_view id) {
+    if (id.empty())
+        return 0;
+    std::uint32_t n{};
+    auto parsed = std::from_chars(id.data(), id.data() + id.size(), n);
+    if (parsed.ec != std::errc{} || parsed.ptr != id.data() + id.size() || !n ||
+        std::to_string(n) != id)
+        throw Error("invalid 32-bit object identity");
     return n;
 }
-template<class F> void write_object_identity(std::ostream& s,const std::string& id,const Context& c){
-    if(c.object_identity==ObjectIdentityEncoding::address32)Codec<std::uint32_t,F>::write(s,address_identity(id),c);
-    else Codec<std::string,F>::write(s,id,c);
+template <class F>
+void write_object_identity(std::ostream& s, const std::string& id, const Context& c) {
+    if (c.object_identity == ObjectIdentityEncoding::address32)
+        Codec<std::uint32_t, F>::write(s, address_identity(id), c);
+    else
+        Codec<std::string, F>::write(s, id, c);
 }
-template<class F> std::string read_object_identity(std::istream& s,const Context& c){
-    if(c.object_identity==ObjectIdentityEncoding::address32){auto n=Codec<std::uint32_t,F>::read(s,c);return n?std::to_string(n):std::string{};}
-    return Codec<std::string,F>::read(s,c);
+template <class F> std::string read_object_identity(std::istream& s, const Context& c) {
+    if (c.object_identity == ObjectIdentityEncoding::address32) {
+        auto n = Codec<std::uint32_t, F>::read(s, c);
+        return n ? std::to_string(n) : std::string{};
+    }
+    return Codec<std::string, F>::read(s, c);
 }
-}
+} // namespace detail
 struct Format {
-    std::type_index type; std::string_view id,label; bool human_readable;
-    void (*begin_write)(std::ostream&); void (*end_write)(std::ostream&); void (*field_write)(std::ostream&,std::string_view); void (*field_end_write)(std::ostream&);
-    void (*begin_read)(std::istream&); void (*end_read)(std::istream&); void (*field_read)(std::istream&,std::string_view); void (*field_end_read)(std::istream&);
-    void (*sequence_begin_write)(std::ostream&,std::size_t); void (*sequence_item_write)(std::ostream&); void (*sequence_end_write)(std::ostream&);
-    std::size_t (*sequence_begin_read)(std::istream&); void (*sequence_item_read)(std::istream&); void (*sequence_end_read)(std::istream&);
-    std::optional<std::string> (*next_field)(std::istream&,const Context&){};
-    GenericValue (*read_generic)(std::istream&,const Context&){};
-    void (*write_generic)(std::ostream&,const GenericValue&,const Context&){};
-    std::optional<FieldHeader> (*next_field_header)(std::istream&,const Context&){};
-    void (*write_preserved_header)(std::ostream&,std::string_view,std::string_view,const Context&){};
+    std::type_index type;
+    std::string_view id, label;
+    bool human_readable;
+    void (*begin_write)(std::ostream&);
+    void (*end_write)(std::ostream&);
+    void (*field_write)(std::ostream&, std::string_view);
+    void (*field_end_write)(std::ostream&);
+    void (*begin_read)(std::istream&);
+    void (*end_read)(std::istream&);
+    void (*field_read)(std::istream&, std::string_view);
+    void (*field_end_read)(std::istream&);
+    void (*sequence_begin_write)(std::ostream&, std::size_t);
+    void (*sequence_item_write)(std::ostream&);
+    void (*sequence_end_write)(std::ostream&);
+    std::size_t (*sequence_begin_read)(std::istream&);
+    void (*sequence_item_read)(std::istream&);
+    void (*sequence_end_read)(std::istream&);
+    std::optional<std::string> (*next_field)(std::istream&, const Context&){};
+    GenericValue (*read_generic)(std::istream&, const Context&){};
+    void (*write_generic)(std::ostream&, const GenericValue&, const Context&){};
+    std::optional<FieldHeader> (*next_field_header)(std::istream&, const Context&){};
+    void (*write_preserved_header)(std::ostream&, std::string_view, std::string_view,
+                                   const Context&){};
     bool generic_reference_scan{};
     const NamedFieldLayoutCodec* field_layout{};
 };
-template<class F> const Format& format() { static const Format result=[] { Format result{typeid(F),F::id,F::label,F::human_readable,F::begin_write,F::end_write,F::field_write,F::field_end_write,F::begin_read,F::end_read,F::field_read,F::field_end_read,F::sequence_begin_write,F::sequence_item_write,F::sequence_end_write,F::sequence_begin_read,F::sequence_item_read,F::sequence_end_read};
-    if constexpr(requires{&F::next_field;&F::read_generic;&F::write_generic;}){result.next_field=&F::next_field;result.read_generic=&F::read_generic;result.write_generic=&F::write_generic;}
-    if constexpr(requires{&F::next_field;&F::next_field_header;&F::write_preserved_header;}){
-        // A derived format that overrides field parsing but inherits Text's
-        // optional lexical hook must not silently bypass its custom parser.
-        if constexpr(&F::next_field_header!=&Text::next_field_header||&F::next_field==&Text::next_field){result.next_field_header=&F::next_field_header;result.write_preserved_header=&F::write_preserved_header;}
-    }
-    if constexpr(requires{F::layout_codec();&F::next_field_header;&F::next_field;}){
-        // Inherited Text hooks must not replace a custom framing grammar.
-        if constexpr(&F::layout_codec!=&Text::layout_codec||
-            (&F::begin_write==&Text::begin_write&& &F::end_write==&Text::end_write&&
-             &F::field_write==&Text::field_write&& &F::field_end_write==&Text::field_end_write&&
-             &F::begin_read==&Text::begin_read&& &F::end_read==&Text::end_read&&
-             &F::field_read==&Text::field_read&& &F::field_end_read==&Text::field_end_read&&
-             &F::next_field==&Text::next_field&& &F::next_field_header==&Text::next_field_header))
-            result.field_layout=&F::layout_codec();
-    }
-    if constexpr(requires{F::generic_reference_scan;})result.generic_reference_scan=F::generic_reference_scan;
-    return result;}(); return result; }
+template <class F> const Format& format() {
+    static const Format result = [] {
+        Format result{typeid(F),
+                      F::id,
+                      F::label,
+                      F::human_readable,
+                      F::begin_write,
+                      F::end_write,
+                      F::field_write,
+                      F::field_end_write,
+                      F::begin_read,
+                      F::end_read,
+                      F::field_read,
+                      F::field_end_read,
+                      F::sequence_begin_write,
+                      F::sequence_item_write,
+                      F::sequence_end_write,
+                      F::sequence_begin_read,
+                      F::sequence_item_read,
+                      F::sequence_end_read};
+        if constexpr (requires {
+                          &F::next_field;
+                          &F::read_generic;
+                          &F::write_generic;
+                      }) {
+            result.next_field = &F::next_field;
+            result.read_generic = &F::read_generic;
+            result.write_generic = &F::write_generic;
+        }
+        if constexpr (requires {
+                          &F::next_field;
+                          &F::next_field_header;
+                          &F::write_preserved_header;
+                      }) {
+            // A derived format that overrides field parsing but inherits Text's
+            // optional lexical hook must not silently bypass its custom parser.
+            if constexpr (&F::next_field_header != &Text::next_field_header ||
+                          &F::next_field == &Text::next_field) {
+                result.next_field_header = &F::next_field_header;
+                result.write_preserved_header = &F::write_preserved_header;
+            }
+        }
+        if constexpr (requires {
+                          F::layout_codec();
+                          &F::next_field_header;
+                          &F::next_field;
+                      }) {
+            // Inherited Text hooks must not replace a custom framing grammar.
+            if constexpr (&F::layout_codec != &Text::layout_codec ||
+                          (&F::begin_write == &Text::begin_write &&
+                           &F::end_write == &Text::end_write &&
+                           &F::field_write == &Text::field_write &&
+                           &F::field_end_write == &Text::field_end_write &&
+                           &F::begin_read == &Text::begin_read && &F::end_read == &Text::end_read &&
+                           &F::field_read == &Text::field_read &&
+                           &F::field_end_read == &Text::field_end_read &&
+                           &F::next_field == &Text::next_field &&
+                           &F::next_field_header == &Text::next_field_header))
+                result.field_layout = &F::layout_codec();
+        }
+        if constexpr (requires { F::generic_reference_scan; })
+            result.generic_reference_scan = F::generic_reference_scan;
+        return result;
+    }();
+    return result;
+}
 } // namespace lo6rs::serialization
 // Optional header must define lo6rs::serialization::ConfiguredFormats as a tuple of format types.
 #ifdef LO6RS_FORMAT_CONFIG
 #include LO6RS_FORMAT_CONFIG
 #else
-namespace lo6rs::serialization { using ConfiguredFormats=std::tuple<Text,Binary,Wire>; }
+namespace lo6rs::serialization {
+using ConfiguredFormats = std::tuple<Text, Binary, Wire>;
+}
 #endif
 namespace lo6rs::serialization {
-template<class T,class... F> consteval bool supports(std::tuple<F...>*) { return (SerializableIn<T,F> && ...); }
-template<class T> concept FullySerializable = supports<T>(static_cast<ConfiguredFormats*>(nullptr));
-template<class... F> auto make_formats(std::tuple<F...>*) { return std::array<const Format*,sizeof...(F)>{&format<F>()...}; }
-inline const auto& formats() { static const auto f=make_formats(static_cast<ConfiguredFormats*>(nullptr)); return f; }
-template<class T,class... F> void write_dispatch(std::tuple<F...>*,const Format& f,std::ostream& s,const T& v,const Context& c) {
-    bool matched=((f.type==typeid(F)?(Codec<T,F>::write(s,v,c),true):false)||...); if(!matched) throw Error("format not configured");
+template <class T, class... F> consteval bool supports(std::tuple<F...>*) {
+    return (SerializableIn<T, F> && ...);
 }
-template<class T,class... F> T read_dispatch(std::tuple<F...>*,const Format& f,std::istream& s,const Context& c) {
+template <class T>
+concept FullySerializable = supports<T>(static_cast<ConfiguredFormats*>(nullptr));
+template <class... F> auto make_formats(std::tuple<F...>*) {
+    return std::array<const Format*, sizeof...(F)>{&format<F>()...};
+}
+inline const auto& formats() {
+    static const auto f = make_formats(static_cast<ConfiguredFormats*>(nullptr));
+    return f;
+}
+template <class T, class... F>
+void write_dispatch(std::tuple<F...>*, const Format& f, std::ostream& s, const T& v,
+                    const Context& c) {
+    bool matched = ((f.type == typeid(F) ? (Codec<T, F>::write(s, v, c), true) : false) || ...);
+    if (!matched)
+        throw Error("format not configured");
+}
+template <class T, class... F>
+T read_dispatch(std::tuple<F...>*, const Format& f, std::istream& s, const Context& c) {
     // Direct return via a temporary optional avoids requiring a default constructor.
-    std::optional<T> result; bool matched=((f.type==typeid(F)?(result.emplace(Codec<T,F>::read(s,c)),true):false)||...); if(!matched) throw Error("format not configured"); return std::move(*result);
+    std::optional<T> result;
+    bool matched =
+        ((f.type == typeid(F) ? (result.emplace(Codec<T, F>::read(s, c)), true) : false) || ...);
+    if (!matched)
+        throw Error("format not configured");
+    return std::move(*result);
 }
-}
+} // namespace lo6rs::serialization

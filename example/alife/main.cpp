@@ -39,14 +39,18 @@ struct LivingType : CObject {
     int metabolism = 1, reproduction = 32, lifespan = 65;
     LO6RS_DECLARE_CLASS(LivingType, CObject);
 };
-struct LivingTag { using dependencies = Dependencies<>; };
+struct LivingTag {
+    using dependencies = Dependencies<>;
+};
 using LivingTypes = DynamicResourceList<LivingType, LivingTag>;
 LivingTypes& living_types() {
     static LivingTypes catalog({"alife.living-types", "Living types"});
     return catalog;
 }
 using LivingRef = ResourceIndex<living_types, true>;
-struct WallTag { using dependencies = Dependencies<LivingTag>; };
+struct WallTag {
+    using dependencies = Dependencies<LivingTag>;
+};
 using PassRef = ResourceIndex<living_types, false, WallTag>;
 struct WallType : CObject {
     int max_hp = 100;
@@ -77,12 +81,15 @@ void init_prototypes(bool shifted = false) {
     auto living = [](const char* name, bool predator, int metabolism, int birth, int life) {
         living_types().append({name, name}, [=] {
             auto p = std::make_unique<LivingType>();
-            p->predator = predator; p->metabolism = metabolism;
-            p->reproduction = birth; p->lifespan = life;
+            p->predator = predator;
+            p->metabolism = metabolism;
+            p->reproduction = birth;
+            p->lifespan = life;
             return p;
         });
     };
-    if (shifted) living("unused", false, 1, 32, 65);
+    if (shifted)
+        living("unused", false, 1, 32, 65);
     living("grazer", false, 1, 32, 65);
     living("hunter", true, 1, 45, 85);
     living("scout", false, 1, 35, 75);
@@ -90,12 +97,15 @@ void init_prototypes(bool shifted = false) {
     auto wall = [](const char* name, int hp, bool destructible, bool gate) {
         wall_types().append({name, name}, [=] {
             auto p = std::make_unique<WallType>();
-            p->max_hp = hp; p->destructible = destructible;
-            if (gate) p->passable.emplace_back(living_types().find_id("scout"));
+            p->max_hp = hp;
+            p->destructible = destructible;
+            if (gate)
+                p->passable.emplace_back(living_types().find_id("scout"));
             return p;
         });
     };
-    if (shifted) wall("unused", 100, false, false);
+    if (shifted)
+        wall("unused", 100, false, false);
     wall("stone", 100, false, false);
     wall("brittle", 4, true, false);
     wall("gate", 20, false, true);
@@ -103,9 +113,15 @@ void init_prototypes(bool shifted = false) {
 }
 struct Terrain : CObject {
     int x = 0, y = 0;
-    virtual char glyph() const { return '?'; }
-    virtual int effect() const { return 0; }
-    virtual bool solid() const { return false; }
+    virtual char glyph() const {
+        return '?';
+    }
+    virtual int effect() const {
+        return 0;
+    }
+    virtual bool solid() const {
+        return false;
+    }
     LO6RS_DECLARE_CLASS(Terrain, CObject);
 };
 struct Wall : Terrain {
@@ -121,34 +137,54 @@ struct Wall : Terrain {
         }
         return *this;
     }
-    void set_type(int index) { LO6RS_SET_RESOURCE(wall_type, index); }
-    bool solid() const override { return !wall_type || !wall_type->destructible || hp > 0; }
+    void set_type(int index) {
+        LO6RS_SET_RESOURCE(wall_type, index);
+    }
+    bool solid() const override {
+        return !wall_type || !wall_type->destructible || hp > 0;
+    }
     bool permits(const LivingRef& type) const {
-        return !solid() || (wall_type && type && std::any_of(wall_type->passable.begin(),
-            wall_type->passable.end(), [&](const auto& ref) { return ref.index() == type.index(); }));
+        return !solid() ||
+               (wall_type && type &&
+                std::any_of(wall_type->passable.begin(), wall_type->passable.end(),
+                            [&](const auto& ref) { return ref.index() == type.index(); }));
     }
     char glyph() const override {
-        return !solid() ? '.' : wall_type && wall_type->destructible ? '%' :
-            wall_type && !wall_type->passable.empty() ? '=' : '#';
+        return !solid()                                    ? '.'
+               : wall_type && wall_type->destructible      ? '%'
+               : wall_type && !wall_type->passable.empty() ? '='
+                                                           : '#';
     }
     LO6RS_DECLARE_CLASS(Wall, Terrain);
 };
 struct Food : Terrain {
     int nutrition = 9;
-    int effect() const override { return nutrition; }
-    char glyph() const override { return '+'; }
+    int effect() const override {
+        return nutrition;
+    }
+    char glyph() const override {
+        return '+';
+    }
     LO6RS_DECLARE_CLASS(Food, Terrain);
 };
 struct Hazard : Terrain {
     int damage = 5;
-    int effect() const override { return -damage; }
-    char glyph() const override { return '!'; }
+    int effect() const override {
+        return -damage;
+    }
+    char glyph() const override {
+        return '!';
+    }
     LO6RS_DECLARE_CLASS(Hazard, Terrain);
 };
 struct Spring : Terrain {
     int healing = 3;
-    int effect() const override { return healing; }
-    char glyph() const override { return '~'; }
+    int effect() const override {
+        return healing;
+    }
+    char glyph() const override {
+        return '~';
+    }
     LO6RS_DECLARE_CLASS(Spring, Terrain);
 };
 struct LevelSettings : CObject {
@@ -170,11 +206,16 @@ struct TerrainSpec : CObject {
         if (this != &other) {
             LO6RS_SET_RESOURCE(wall_type, other.wall_type.index());
             CObject::operator=(other);
-            kind = other.kind; x = other.x; y = other.y; parameter = other.parameter;
+            kind = other.kind;
+            x = other.x;
+            y = other.y;
+            parameter = other.parameter;
         }
         return *this;
     }
-    void set_type(int index) { LO6RS_SET_RESOURCE(wall_type, index); }
+    void set_type(int index) {
+        LO6RS_SET_RESOURCE(wall_type, index);
+    }
     LO6RS_DECLARE_CLASS(TerrainSpec, CObject);
 };
 struct Baseline : LevelSettings {
@@ -188,24 +229,29 @@ struct Level : LevelSettings {
 struct LevelAsset {
     std::shared_ptr<const Baseline> data;
 };
-struct LevelTag { using dependencies = Dependencies<WallTag, LivingTag>; };
+struct LevelTag {
+    using dependencies = Dependencies<WallTag, LivingTag>;
+};
 using Levels = StaticResourceList<LevelAsset, LevelTag>;
 Levels& levels() {
     static Levels catalog({"alife.levels", "ALife levels"});
     return catalog;
 }
 using LevelRef = ResourceIndex<levels, true>;
-enum class Behavior : unsigned { normal=1, rest=2, wander=3 };
-constexpr unsigned enabled_bit=0, behavior_bit=1, modifier_bit=3, drive_bit=6;
+enum class Behavior : unsigned { normal = 1, rest = 2, wander = 3 };
+constexpr unsigned enabled_bit = 0, behavior_bit = 1, modifier_bit = 3, drive_bit = 6;
 TypedType<std::uint16_t> creature_status_type() {
-    static const auto type=bitfield_type<std::uint16_t>({
-        {{"enabled","Movement enabled"},enabled_bit,1,boolean_type(true)},
-        {{"behavior","Behavior"},behavior_bit,2,enum_type<Behavior>({
-            {Behavior::normal,{"normal","Normal"}}, {Behavior::rest,{"rest","Rest"}},
-            {Behavior::wander,{"wander","Wander"}}},Behavior::normal)},
-        {{"modifier","Metabolic modifier"},modifier_bit,3,integer_type<int>(-2,2,0)},
-        {{"drive","Target drive"},drive_bit,2,integer_type<unsigned>(0,3,2)}
-    });
+    static const auto type = bitfield_type<std::uint16_t>(
+        {{{"enabled", "Movement enabled"}, enabled_bit, 1, boolean_type(true)},
+         {{"behavior", "Behavior"},
+          behavior_bit,
+          2,
+          enum_type<Behavior>({{Behavior::normal, {"normal", "Normal"}},
+                               {Behavior::rest, {"rest", "Rest"}},
+                               {Behavior::wander, {"wander", "Wander"}}},
+                              Behavior::normal)},
+         {{"modifier", "Metabolic modifier"}, modifier_bit, 3, integer_type<int>(-2, 2, 0)},
+         {{"drive", "Target drive"}, drive_bit, 2, integer_type<unsigned>(0, 3, 2)}});
     return type;
 }
 struct Creature : CObject {
@@ -215,33 +261,56 @@ struct Creature : CObject {
     // Intentions refer to existing world objects; collections own them.
     std::weak_ptr<Creature> creature_target;
     std::weak_ptr<Food> food_target;
-    std::uint16_t status=std::any_cast<std::uint16_t>(creature_status_type()->default_value());
+    std::uint16_t status = std::any_cast<std::uint16_t>(creature_status_type()->default_value());
     Creature() = default;
     Creature(const Creature&) = default;
     Creature& operator=(const Creature& other) {
         if (this != &other) {
             set_type(other.living_type.index());
             CObject::operator=(other);
-            id = other.id; x = other.x; y = other.y;
-            energy = other.energy; age = other.age; thrift = other.thrift;
+            id = other.id;
+            x = other.x;
+            y = other.y;
+            energy = other.energy;
+            age = other.age;
+            thrift = other.thrift;
             creature_target = other.creature_target;
             food_target = other.food_target;
             status = other.status;
         }
         return *this;
     }
-    bool movement_enabled() const {return (status>>enabled_bit)&1;}
-    Behavior behavior() const {return static_cast<Behavior>((status>>behavior_bit)&3);}
-    int modifier() const {int v=(status>>modifier_bit)&7;return v>=4?v-8:v;}
-    int drive() const {return (status>>drive_bit)&3;}
-    int heal(int amount) {energy=std::min(100,energy+amount);return energy;}
-    void set_type(int index) { LO6RS_SET_RESOURCE(living_type, index); }
-    char glyph() const { return living_type->predator ? 'H' :
-        living_type.index() == living_types().find_id("scout") ? 's' : 'g'; }
+    bool movement_enabled() const {
+        return (status >> enabled_bit) & 1;
+    }
+    Behavior behavior() const {
+        return static_cast<Behavior>((status >> behavior_bit) & 3);
+    }
+    int modifier() const {
+        int v = (status >> modifier_bit) & 7;
+        return v >= 4 ? v - 8 : v;
+    }
+    int drive() const {
+        return (status >> drive_bit) & 3;
+    }
+    int heal(int amount) {
+        energy = std::min(100, energy + amount);
+        return energy;
+    }
+    void set_type(int index) {
+        LO6RS_SET_RESOURCE(living_type, index);
+    }
+    char glyph() const {
+        return living_type->predator                                    ? 'H'
+               : living_type.index() == living_types().find_id("scout") ? 's'
+                                                                        : 'g';
+    }
     LO6RS_DECLARE_CLASS(Creature, CObject);
 };
 // A user bookmark is a separate document, not a change to the game schema.
-struct CellPosition { int x = 0, y = 0; };
+struct CellPosition {
+    int x = 0, y = 0;
+};
 struct Bookmark : CObject {
     CellPosition position;
     LO6RS_DECLARE_CLASS(Bookmark, CObject);
@@ -259,20 +328,23 @@ struct Game : CObject {
 } // namespace alife
 
 namespace lo6rs::serialization {
-template<class F> struct Codec<alife::CellPosition, F> {
+template <class F> struct Codec<alife::CellPosition, F> {
     static void validate(const alife::CellPosition& p) {
-        if(p.x<0 || p.x>63 || p.y<0 || p.y>63) throw Error("bookmark coordinate out of range");
+        if (p.x < 0 || p.x > 63 || p.y < 0 || p.y > 63)
+            throw Error("bookmark coordinate out of range");
     }
     static void write(std::ostream& out, const alife::CellPosition& p, const Context& context) {
         validate(p);
-        Codec<std::array<int,2>,F>::write(out,{p.x,p.y},context);
+        Codec<std::array<int, 2>, F>::write(out, {p.x, p.y}, context);
     }
-    static alife::CellPosition read(std::istream& in,const Context& context) {
-        auto coordinates=Codec<std::array<int,2>,F>::read(in,context);
-        alife::CellPosition p{coordinates[0],coordinates[1]};validate(p);return p;
+    static alife::CellPosition read(std::istream& in, const Context& context) {
+        auto coordinates = Codec<std::array<int, 2>, F>::read(in, context);
+        alife::CellPosition p{coordinates[0], coordinates[1]};
+        validate(p);
+        return p;
     }
 };
-}
+} // namespace lo6rs::serialization
 
 using namespace lo6rs;
 LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Terrain, UnknownALifeTerrain, "Unknown ALife terrain")
@@ -280,93 +352,107 @@ LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Food, UnknownALifeFood, "Unknown ALife food")
 LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Creature, UnknownALifeCreature, "Unknown ALife creature")
 LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Level, UnknownALifeLevel, "Unknown ALife level")
 LO6RS_BEGIN_CLASS(alife::LivingType, "Living type")
-    LO6RS_PROPERTY(predator, "Predator", boolean_type());
-    LO6RS_PROPERTY(metabolism, "Metabolism", integer_type<int>(1, 20));
-    LO6RS_PROPERTY(reproduction, "Reproduction threshold", integer_type<int>(12, 80));
-    LO6RS_PROPERTY(lifespan, "Lifespan", integer_type<int>(1, 1000));
+LO6RS_PROPERTY(predator, "Predator", boolean_type());
+LO6RS_PROPERTY(metabolism, "Metabolism", integer_type<int>(1, 20));
+LO6RS_PROPERTY(reproduction, "Reproduction threshold", integer_type<int>(12, 80));
+LO6RS_PROPERTY(lifespan, "Lifespan", integer_type<int>(1, 1000));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::WallType, "Wall type")
-    LO6RS_PROPERTY(max_hp, "Maximum HP", integer_type<int>(1, 100));
-    LO6RS_PROPERTY(destructible, "Destructible", boolean_type());
-    LO6RS_PROPERTY(passable, "Passable living types", sequence_type<alife::PassRef>(resources::resource_index_type<alife::PassRef>()));
+LO6RS_PROPERTY(max_hp, "Maximum HP", integer_type<int>(1, 100));
+LO6RS_PROPERTY(destructible, "Destructible", boolean_type());
+LO6RS_PROPERTY(passable, "Passable living types",
+               sequence_type<alife::PassRef>(resources::resource_index_type<alife::PassRef>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Terrain, "ALife terrain")
-    LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden, integer_type<int>(0, 63));
-    LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden, integer_type<int>(0, 63));
+LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden, integer_type<int>(0, 63));
+LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden, integer_type<int>(0, 63));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Wall, "Wall")
-    LO6RS_RESOURCE_PROPERTY(wall_type, "Wall type");
-    LO6RS_PROPERTY(hp, "Current HP", integer_type<int>(1, 100));
+LO6RS_RESOURCE_PROPERTY(wall_type, "Wall type");
+LO6RS_PROPERTY(hp, "Current HP", integer_type<int>(1, 100));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Food, "Food patch")
-    LO6RS_PROPERTY(nutrition, "Nutrition", integer_type<int>(1, 30));
+LO6RS_PROPERTY(nutrition, "Nutrition", integer_type<int>(1, 30));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Hazard, "Hazard")
-    LO6RS_PROPERTY(damage, "Damage", integer_type<int>(1, 30));
+LO6RS_PROPERTY(damage, "Damage", integer_type<int>(1, 30));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Spring, "Spring")
-    LO6RS_PROPERTY(healing, "Healing", integer_type<int>(1, 30));
+LO6RS_PROPERTY(healing, "Healing", integer_type<int>(1, 30));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::LevelSettings, "ALife level settings")
-    LO6RS_PROPERTY(title, "Title", string_type());
-    LO6RS_PROPERTY(width, "Width", integer_type<int>(8, 64));
-    LO6RS_PROPERTY(height, "Height", integer_type<int>(8, 64));
-    LO6RS_PROPERTY(grazer_start, "Initial grazers", integer_type<int>(0, alife::max_population));
-    LO6RS_PROPERTY(hunter_start, "Initial hunters", integer_type<int>(0, alife::max_population));
-    LO6RS_PROPERTY(hunter_limit, "Hunter population limit", integer_type<int>(0, alife::max_population));
-    LO6RS_PROPERTY(ambient_food, "Ambient food", integer_type<int>(0, 8));
-    LO6RS_PROPERTY(prey_reward, "Prey energy", integer_type<int>(1, 50));
-    LO6RS_PROPERTY(mutation_rate, "Mutation percent", integer_type<int>(0, 100));
-    LO6RS_PROPERTY(seed, "Seed", integer_type<std::uint32_t>(1));
+LO6RS_PROPERTY(title, "Title", string_type());
+LO6RS_PROPERTY(width, "Width", integer_type<int>(8, 64));
+LO6RS_PROPERTY(height, "Height", integer_type<int>(8, 64));
+LO6RS_PROPERTY(grazer_start, "Initial grazers", integer_type<int>(0, alife::max_population));
+LO6RS_PROPERTY(hunter_start, "Initial hunters", integer_type<int>(0, alife::max_population));
+LO6RS_PROPERTY(hunter_limit, "Hunter population limit",
+               integer_type<int>(0, alife::max_population));
+LO6RS_PROPERTY(ambient_food, "Ambient food", integer_type<int>(0, 8));
+LO6RS_PROPERTY(prey_reward, "Prey energy", integer_type<int>(1, 50));
+LO6RS_PROPERTY(mutation_rate, "Mutation percent", integer_type<int>(0, 100));
+LO6RS_PROPERTY(seed, "Seed", integer_type<std::uint32_t>(1));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::TerrainSpec, "Terrain record")
-    LO6RS_PROPERTY(kind, "Kind", integer_type<int>(0, 3));
-    LO6RS_PROPERTY(x, "X", integer_type<int>(0, 63));
-    LO6RS_PROPERTY(y, "Y", integer_type<int>(0, 63));
-    LO6RS_PROPERTY(parameter, "Parameter", integer_type<int>(1, 100));
-    LO6RS_RESOURCE_PROPERTY(wall_type, "Wall type");
-    // Illustrative older schema: same native data, different names and order.
-    LO6RS_PROFILE("legacy", "Legacy terrain record", {{"x", "Column"}, {"y", "Row"},
-        {"kind", "Kind"}, {"parameter", "Strength"}, {"wall_type", "Wall type"}});
+LO6RS_PROPERTY(kind, "Kind", integer_type<int>(0, 3));
+LO6RS_PROPERTY(x, "X", integer_type<int>(0, 63));
+LO6RS_PROPERTY(y, "Y", integer_type<int>(0, 63));
+LO6RS_PROPERTY(parameter, "Parameter", integer_type<int>(1, 100));
+LO6RS_RESOURCE_PROPERTY(wall_type, "Wall type");
+// Illustrative older schema: same native data, different names and order.
+LO6RS_PROFILE("legacy", "Legacy terrain record",
+              {{"x", "Column"},
+               {"y", "Row"},
+               {"kind", "Kind"},
+               {"parameter", "Strength"},
+               {"wall_type", "Wall type"}});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Baseline, "ALife baseline")
-    LO6RS_PROPERTY(terrain, "Terrain", sequence_type<alife::TerrainSpec>(object_type<alife::TerrainSpec>()));
+LO6RS_PROPERTY(terrain, "Terrain",
+               sequence_type<alife::TerrainSpec>(object_type<alife::TerrainSpec>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Level, "ALife level")
-    LO6RS_PROPERTY(terrain, "Terrain", sequence_type<std::shared_ptr<alife::Terrain>>(shared_object_type<alife::Terrain>()));
+LO6RS_PROPERTY(
+    terrain, "Terrain",
+    sequence_type<std::shared_ptr<alife::Terrain>>(shared_object_type<alife::Terrain>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Creature, "ALife creature")
-    LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::non_editable, integer_type<int>(1));
-    LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden, integer_type<int>(0, 63));
-    LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden, integer_type<int>(0, 63));
-    LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100, 20));
-    LO6RS_PRESENTED_PROPERTY(age, "Age", PropertyPresentation::non_editable, integer_type<int>(0, alife::max_generation));
-    LO6RS_PROPERTY(thrift, "Thrift", integer_type<int>(-1, 1));
-    LO6RS_RESOURCE_PROPERTY(living_type, "Living type");
-    LO6RS_PROPERTY(creature_target, "Creature target", weak_object_type<alife::Creature>());
-    LO6RS_PROPERTY(food_target, "Food target", weak_object_type<alife::Food>());
-    LO6RS_PROPERTY(status, "Status", alife::creature_status_type());
-    LO6RS_METHOD(heal,"Heal",integer_type<int>(1,100),parameter("amount",integer_type<int>(1,30,5),10));
+LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::non_editable, integer_type<int>(1));
+LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden, integer_type<int>(0, 63));
+LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden, integer_type<int>(0, 63));
+LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100, 20));
+LO6RS_PRESENTED_PROPERTY(age, "Age", PropertyPresentation::non_editable,
+                         integer_type<int>(0, alife::max_generation));
+LO6RS_PROPERTY(thrift, "Thrift", integer_type<int>(-1, 1));
+LO6RS_RESOURCE_PROPERTY(living_type, "Living type");
+LO6RS_PROPERTY(creature_target, "Creature target", weak_object_type<alife::Creature>());
+LO6RS_PROPERTY(food_target, "Food target", weak_object_type<alife::Food>());
+LO6RS_PROPERTY(status, "Status", alife::creature_status_type());
+LO6RS_METHOD(heal, "Heal", integer_type<int>(1, 100),
+             parameter("amount", integer_type<int>(1, 30, 5), 10));
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::Bookmark, "ALife cell bookmark")
-    LO6RS_PROPERTY(position, "Position", value_type<alife::CellPosition>());
+LO6RS_PROPERTY(position, "Position", value_type<alife::CellPosition>());
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::Game, "ALife save")
-    LO6RS_PROPERTY(baseline, "Original level", object_type<alife::Baseline>());
-    LO6RS_PROPERTY(level, "Level", shared_object_type<alife::Level>(false));
-    LO6RS_PROPERTY(landmark, "Landmark", shared_object_type<alife::Terrain>());
-    LO6RS_PROPERTY(generation, "Generation", integer_type<int>(0, alife::max_generation));
-    LO6RS_PROPERTY(next_id, "Next ID", integer_type<int>(1));
-    LO6RS_PROPERTY(rng, "Random state", integer_type<std::uint32_t>(1));
-    LO6RS_PROPERTY(creatures, "Creatures", sequence_type<std::shared_ptr<alife::Creature>>(shared_object_type<alife::Creature>()));
-    LO6RS_PROPERTY(tracked, "Tracked creature", weak_object_type<alife::Creature>());
+LO6RS_PROPERTY(baseline, "Original level", object_type<alife::Baseline>());
+LO6RS_PROPERTY(level, "Level", shared_object_type<alife::Level>(false));
+LO6RS_PROPERTY(landmark, "Landmark", shared_object_type<alife::Terrain>());
+LO6RS_PROPERTY(generation, "Generation", integer_type<int>(0, alife::max_generation));
+LO6RS_PROPERTY(next_id, "Next ID", integer_type<int>(1));
+LO6RS_PROPERTY(rng, "Random state", integer_type<std::uint32_t>(1));
+LO6RS_PROPERTY(
+    creatures, "Creatures",
+    sequence_type<std::shared_ptr<alife::Creature>>(shared_object_type<alife::Creature>()));
+LO6RS_PROPERTY(tracked, "Tracked creature", weak_object_type<alife::Creature>());
 LO6RS_END_CLASS()
 
 namespace alife {
 void require(bool condition, std::string_view message) {
-    if (!condition) throw std::runtime_error(std::string(message));
+    if (!condition)
+        throw std::runtime_error(std::string(message));
 }
 // Explicit PRNG: no implementation-dependent standard distributions or hidden
 // state. Unsigned arithmetic and modulo define the reproducible demo sequence.
@@ -379,30 +465,39 @@ int random(std::uint32_t& state, int limit) {
 }
 Context context(bool canonical = false, bool legacy_level = false) {
     Context c;
-    if (legacy_level) c.select(TerrainSpec::static_class_info(), "legacy");
+    if (legacy_level)
+        c.select(TerrainSpec::static_class_info(), "legacy");
     c.max_collection = 8192;
     c.max_graph_bytes = 8u << 20;
-    c.object_identity = canonical ? ObjectIdentityEncoding::sequential : ObjectIdentityEncoding::address32;
+    c.object_identity =
+        canonical ? ObjectIdentityEncoding::sequential : ObjectIdentityEncoding::address32;
     c.allow_graph_class = [](const CClassInfo& t) {
         return &t == &Level::static_class_info() || &t == &Wall::static_class_info() ||
-            &t == &Food::static_class_info() || &t == &Hazard::static_class_info() ||
-            &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
-            &t == &Creature::static_class_info();
+               &t == &Food::static_class_info() || &t == &Hazard::static_class_info() ||
+               &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
+               &t == &Creature::static_class_info();
     };
     return c;
 }
 const Format& file_format(const fs::path& path) {
-    if (path.extension() == ".bin") return format<Binary>();
-    if (path.extension() == ".wire") return format<Wire>();
+    if (path.extension() == ".bin")
+        return format<Binary>();
+    if (path.extension() == ".wire")
+        return format<Wire>();
     return format<Text>();
 }
-std::string encode(const CObject& object, const Format& f, bool level, bool canonical = false, bool legacy_level = false) {
+std::string encode(const CObject& object, const Format& f, bool level, bool canonical = false,
+                   bool legacy_level = false) {
     std::ostringstream out(std::ios::binary);
-    if (level) write_object(out, object, f, context(false, legacy_level));
-    else write_graph(out, object, f, context(canonical));
+    if (level)
+        write_object(out, object, f, context(false, legacy_level));
+    else
+        write_graph(out, object, f, context(canonical));
     return out.str();
 }
-template<class T> std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level, bool legacy_level = false) {
+template <class T>
+std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level,
+                          bool legacy_level = false) {
     std::shared_ptr<T> root;
     if (level) {
         root = memory::make_shared<T>();
@@ -411,14 +506,16 @@ template<class T> std::shared_ptr<T> decode(std::istream& in, const Format& f, b
         auto graph = read_graph(in, f, context());
         root = std::dynamic_pointer_cast<T>(graph.shared_root());
     }
-    if (&f == &format<Text>()) in >> std::ws;
+    if (&f == &format<Text>())
+        in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
     require(root != nullptr, "wrong document root");
     // No borrowed raw pointers in ALife; keep the root, not ObjectGraph's
     // additional ownership of every node. Dead creatures can then expire.
     return root;
 }
-template<class T> std::shared_ptr<T> load(const fs::path& path, bool level, bool legacy_level = false) {
+template <class T>
+std::shared_ptr<T> load(const fs::path& path, bool level, bool legacy_level = false) {
     std::ifstream in(path, std::ios::binary);
     require(bool(in), "cannot open input: " + path.string());
     require(fs::file_size(path) <= (8u << 20), "input too large");
@@ -436,20 +533,22 @@ void write_new(const fs::path& path, std::string_view bytes) {
 void save(const fs::path& path, const CObject& object, bool level, bool legacy_level = false) {
     write_new(path, encode(object, file_format(path), level, false, legacy_level));
 }
-int cell(const Level& level, int x, int y) { return y * level.width + x; }
+int cell(const Level& level, int x, int y) {
+    return y * level.width + x;
+}
 bool inside(const Level& level, int x, int y) {
     return x >= 0 && x < level.width && y >= 0 && y < level.height;
 }
 using Grid = std::vector<Terrain*>;
 Grid grid(const Level& level) {
     require(level.width >= 8 && level.width <= 64 && level.height >= 8 && level.height <= 64,
-        "invalid level dimensions");
+            "invalid level dimensions");
     Grid result(static_cast<std::size_t>(level.width * level.height));
     for (const auto& t : level.terrain) {
         require(t && inside(level, t->x, t->y), "invalid terrain coordinate");
         if (auto wall = dynamic_cast<Wall*>(t.get()))
             require(wall->wall_type && wall->hp > 0 && wall->hp <= wall->wall_type->max_hp,
-                "invalid wall type or HP");
+                    "invalid wall type or HP");
         auto& slot = result[cell(level, t->x, t->y)];
         require(!slot, "duplicate terrain cell");
         slot = t.get();
@@ -457,21 +556,26 @@ Grid grid(const Level& level) {
     return result;
 }
 bool open(const Grid& terrain, int index, const LivingRef* type = nullptr) {
-    if (auto wall = dynamic_cast<Wall*>(terrain[index]); wall && type) return wall->permits(*type);
+    if (auto wall = dynamic_cast<Wall*>(terrain[index]); wall && type)
+        return wall->permits(*type);
     return !terrain[index] || !terrain[index]->solid();
 }
 void validate(const Level& level) {
     auto terrain = grid(level);
     int capacity = 0;
-    for (int i = 0; i < static_cast<int>(terrain.size()); ++i) capacity += open(terrain, i);
-    require(!level.title.empty() && level.seed != 0 && level.grazer_start >= 0 && level.hunter_start >= 0 &&
-        level.hunter_start <= level.hunter_limit && level.grazer_start + level.hunter_start <= std::min(capacity, max_population), "invalid initial population or level settings");
+    for (int i = 0; i < static_cast<int>(terrain.size()); ++i)
+        capacity += open(terrain, i);
+    require(!level.title.empty() && level.seed != 0 && level.grazer_start >= 0 &&
+                level.hunter_start >= 0 && level.hunter_start <= level.hunter_limit &&
+                level.grazer_start + level.hunter_start <= std::min(capacity, max_population),
+            "invalid initial population or level settings");
 }
-template<class T> std::shared_ptr<T> place(Level& level, int x, int y) {
+template <class T> std::shared_ptr<T> place(Level& level, int x, int y) {
     auto t = memory::make_shared<T>();
     t->x = x;
     t->y = y;
-    if constexpr (std::is_same_v<T, Wall>) t->set_type(wall_types().find_id("stone"));
+    if constexpr (std::is_same_v<T, Wall>)
+        t->set_type(wall_types().find_id("stone"));
     level.terrain.push_back(t);
     return t;
 }
@@ -480,17 +584,23 @@ Baseline baseline_from(const Level& level) {
     static_cast<LevelSettings&>(result) = level;
     for (const auto& t : level.terrain) {
         TerrainSpec record;
-        record.x = t->x; record.y = t->y;
+        record.x = t->x;
+        record.y = t->y;
         if (auto wall = dynamic_cast<const Wall*>(t.get())) {
-            record.kind = 0; record.parameter = wall->hp;
+            record.kind = 0;
+            record.parameter = wall->hp;
             record.set_type(wall->wall_type.index());
         } else if (auto food = dynamic_cast<const Food*>(t.get())) {
-            record.kind = 1; record.parameter = food->nutrition;
+            record.kind = 1;
+            record.parameter = food->nutrition;
         } else if (auto hazard = dynamic_cast<const Hazard*>(t.get())) {
-            record.kind = 2; record.parameter = hazard->damage;
+            record.kind = 2;
+            record.parameter = hazard->damage;
         } else if (auto spring = dynamic_cast<const Spring*>(t.get())) {
-            record.kind = 3; record.parameter = spring->healing;
-        } else throw std::runtime_error("unknown terrain kind");
+            record.kind = 3;
+            record.parameter = spring->healing;
+        } else
+            throw std::runtime_error("unknown terrain kind");
         result.terrain.push_back(record);
     }
     return result;
@@ -503,22 +613,28 @@ std::shared_ptr<Level> materialize(const Baseline& baseline) {
         if (record.kind == 0) {
             require(bool(record.wall_type), "wall requires a prototype");
             auto wall = place<Wall>(*level, record.x, record.y);
-            wall->set_type(record.wall_type.index()); wall->hp = record.parameter;
+            wall->set_type(record.wall_type.index());
+            wall->hp = record.parameter;
         } else {
             require(!record.wall_type && record.parameter >= 1 && record.parameter <= 30,
-                "invalid non-wall terrain parameter");
-            if (record.kind == 1) place<Food>(*level, record.x, record.y)->nutrition = record.parameter;
-            if (record.kind == 2) place<Hazard>(*level, record.x, record.y)->damage = record.parameter;
-            if (record.kind == 3) place<Spring>(*level, record.x, record.y)->healing = record.parameter;
+                    "invalid non-wall terrain parameter");
+            if (record.kind == 1)
+                place<Food>(*level, record.x, record.y)->nutrition = record.parameter;
+            if (record.kind == 2)
+                place<Hazard>(*level, record.x, record.y)->damage = record.parameter;
+            if (record.kind == 3)
+                place<Spring>(*level, record.x, record.y)->healing = record.parameter;
         }
     }
     validate(*level);
     return level;
 }
 void discover(const fs::path& directory) {
-    discover_directory(levels(), directory,
+    discover_directory(
+        levels(), directory,
         [](const fs::path& path) -> std::optional<Name> {
-            if (path.extension() != ".level") return {};
+            if (path.extension() != ".level")
+                return {};
             auto name = path.filename().generic_string();
             return Name{name, name};
         },
@@ -541,7 +657,8 @@ std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
     // Alternating openings in vertical walls make a connected maze.
     for (int x = 0; x < level->width; ++x) {
         if (x == 0 || x == level->width - 1) {
-            for (int y = 0; y < level->height; ++y) place<Wall>(*level, x, y);
+            for (int y = 0; y < level->height; ++y)
+                place<Wall>(*level, x, y);
         } else {
             place<Wall>(*level, x, 0);
             place<Wall>(*level, x, level->height - 1);
@@ -561,11 +678,15 @@ std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
     auto terrain = grid(*level);
     for (int y = 1; y < level->height - 1; ++y) {
         for (int x = 1; x < level->width - 1; ++x) {
-            if (terrain[cell(*level, x, y)]) continue;
+            if (terrain[cell(*level, x, y)])
+                continue;
             int roll = random(rng, 100);
-            if (roll < (kind == 1 ? 30 : 19)) place<Food>(*level, x, y)->nutrition = 5 + random(rng, 10);
-            else if (roll < (kind == 2 ? 42 : 34)) place<Hazard>(*level, x, y)->damage = 2 + random(rng, 6);
-            else if (roll < (kind == 2 ? 60 : 40)) place<Spring>(*level, x, y)->healing = 2 + random(rng, 5);
+            if (roll < (kind == 1 ? 30 : 19))
+                place<Food>(*level, x, y)->nutrition = 5 + random(rng, 10);
+            else if (roll < (kind == 2 ? 42 : 34))
+                place<Hazard>(*level, x, y)->damage = 2 + random(rng, 6);
+            else if (roll < (kind == 2 ? 60 : 40))
+                place<Spring>(*level, x, y)->healing = 2 + random(rng, 5);
         }
     }
     validate(*level);
@@ -584,21 +705,27 @@ std::shared_ptr<Creature> create(bool hunter) {
     c->set_type(living_types().find_id(hunter ? "hunter" : "grazer"));
     return c;
 }
-bool hunter(const Creature& creature) { return creature.living_type->predator; }
+bool hunter(const Creature& creature) {
+    return creature.living_type->predator;
+}
 std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_t> seed = {}) {
     auto game = memory::make_shared<Game>();
     LevelRef source(levels().find_id(name));
     game->baseline = *source->data;
     game->level = materialize(game->baseline);
     const auto& level = *game->level;
-    if (!level.terrain.empty()) game->landmark = level.terrain.front();
+    if (!level.terrain.empty())
+        game->landmark = level.terrain.front();
     game->rng = seed.value_or(level.seed);
     auto terrain = grid(level);
     std::vector<int> free;
-    for (int i = 0; i < static_cast<int>(terrain.size()); ++i) if (open(terrain, i)) free.push_back(i);
+    for (int i = 0; i < static_cast<int>(terrain.size()); ++i)
+        if (open(terrain, i))
+            free.push_back(i);
     for (int i = 0; i < level.grazer_start + level.hunter_start; ++i) {
         auto c = create(i >= level.grazer_start);
-        if (i < level.grazer_start && i % 5 == 0) c->set_type(living_types().find_id("scout"));
+        if (i < level.grazer_start && i % 5 == 0)
+            c->set_type(living_types().find_id("scout"));
         auto index = random(game->rng, static_cast<int>(free.size()));
         int position = free[index];
         free[index] = free.back();
@@ -610,44 +737,55 @@ std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_
         c->thrift = random(game->rng, 3) - 1;
         game->creatures.push_back(c);
     }
-    if (!game->creatures.empty()) game->tracked = game->creatures.front();
+    if (!game->creatures.empty())
+        game->tracked = game->creatures.front();
     return game;
 }
 void validate(const Game& game) {
     require(bool(game.level), "save has no level");
     (void)materialize(game.baseline);
     const auto& level = *game.level;
-    require(!game.landmark || std::find(level.terrain.begin(), level.terrain.end(), game.landmark) != level.terrain.end(), "landmark not in world");
+    require(!game.landmark || std::find(level.terrain.begin(), level.terrain.end(),
+                                        game.landmark) != level.terrain.end(),
+            "landmark not in world");
     auto terrain = grid(level);
     require(game.rng != 0 && game.generation >= 0 && game.generation <= max_generation &&
-        game.next_id > 0 && game.creatures.size() <= max_population, "invalid game settings");
+                game.next_id > 0 && game.creatures.size() <= max_population,
+            "invalid game settings");
     std::unordered_set<int> ids, positions;
     auto tracked = game.tracked.lock();
     bool found = !tracked;
     int hunters = 0;
     std::unordered_set<const Creature*> members;
     std::unordered_set<const Terrain*> terrain_members;
-    for (const auto& c : game.creatures) members.insert(c.get());
-    for (const auto& t : level.terrain) terrain_members.insert(t.get());
+    for (const auto& c : game.creatures)
+        members.insert(c.get());
+    for (const auto& t : level.terrain)
+        terrain_members.insert(t.get());
     for (const auto& c : game.creatures) {
-        require(c && c->living_type && c->id > 0 && c->id < game.next_id && c->energy > 0 && c->energy <= 100 &&
-            c->age >= 0 && c->age <= game.generation && c->thrift >= -1 && c->thrift <= 1 &&
-            inside(level, c->x, c->y), "invalid creature");
+        require(c && c->living_type && c->id > 0 && c->id < game.next_id && c->energy > 0 &&
+                    c->energy <= 100 && c->age >= 0 && c->age <= game.generation &&
+                    c->thrift >= -1 && c->thrift <= 1 && inside(level, c->x, c->y),
+                "invalid creature");
         creature_status_type()->validate(&c->status);
         int p = cell(level, c->x, c->y);
-        require(open(terrain, p, &c->living_type) && ids.insert(c->id).second && positions.insert(p).second,
-            "duplicate or blocked creature");
+        require(open(terrain, p, &c->living_type) && ids.insert(c->id).second &&
+                    positions.insert(p).second,
+                "duplicate or blocked creature");
         if (auto target = c->creature_target.lock())
-            require(target.get() != c.get() && members.contains(target.get()), "invalid creature target");
+            require(target.get() != c.get() && members.contains(target.get()),
+                    "invalid creature target");
         if (auto target = c->food_target.lock())
             require(terrain_members.contains(target.get()), "food target not in world");
-        if (c == tracked) found = true;
-        if (hunter(*c)) ++hunters;
+        if (c == tracked)
+            found = true;
+        if (hunter(*c))
+            ++hunters;
     }
     require(found, "tracked creature not in population");
     require(hunters <= level.hunter_limit, "hunter population exceeds level limit");
 }
-template<class T> int distance(int x, int y, const T& target) {
+template <class T> int distance(int x, int y, const T& target) {
     return std::abs(x - target.x) + std::abs(y - target.y);
 }
 // Retain an intention until its target disappears or changes role.
@@ -659,26 +797,36 @@ void choose_targets(Creature& c, const Game& game, const Level& level) {
         c.creature_target.reset();
         int best = std::numeric_limits<int>::max();
         for (const auto& other : game.creatures) {
-            if (other.get() == &c || other->energy <= 0 || hunter(*other) == h) continue;
+            if (other.get() == &c || other->energy <= 0 || hunter(*other) == h)
+                continue;
             int d = distance(c.x, c.y, *other);
-            if (d < best) { best = d; c.creature_target = other; }
+            if (d < best) {
+                best = d;
+                c.creature_target = other;
+            }
         }
     }
-    if (h) c.food_target.reset();
+    if (h)
+        c.food_target.reset();
     else if (c.food_target.expired()) {
         int best = std::numeric_limits<int>::max();
         for (const auto& terrain : level.terrain) {
             auto food = std::dynamic_pointer_cast<Food>(terrain);
-            if (!food) continue;
+            if (!food)
+                continue;
             int d = distance(c.x, c.y, *food);
-            if (d < best) { best = d; c.food_target = food; }
+            if (d < best) {
+                best = d;
+                c.food_target = food;
+            }
         }
     }
 }
 // Local steering rather than global pathfinding. Saved intentions influence
 // the next move even when other targets are nearer.
 int target_bias(const Creature& c, int x, int y) {
-    if (c.behavior() == Behavior::wander) return 0;
+    if (c.behavior() == Behavior::wander)
+        return 0;
     int bias = 0;
     if (auto target = c.creature_target.lock(); target && target->energy > 0) {
         int progress = distance(c.x, c.y, *target) - distance(x, y, *target);
@@ -692,16 +840,18 @@ int target_bias(const Creature& c, int x, int y) {
 // Newborns act next generation; dead creatures are removed after this turn.
 void step(Game& game, const Level& level, const Grid& terrain) {
     std::vector<Creature*> occupied(terrain.size());
-    for (auto& c : game.creatures) occupied[cell(level, c->x, c->y)] = c.get();
+    for (auto& c : game.creatures)
+        occupied[cell(level, c->x, c->y)] = c.get();
     auto initial = game.creatures.size();
     std::size_t live = initial;
     int hunters = static_cast<int>(std::count_if(game.creatures.begin(), game.creatures.end(),
-        [](const auto& c) { return hunter(*c); }));
+                                                 [](const auto& c) { return hunter(*c); }));
     constexpr int dx[] = {0, 1, 0, -1, 0};
     constexpr int dy[] = {0, 0, 1, 0, -1};
     for (std::size_t i = 0; i < initial; ++i) {
         auto c = game.creatures[i]; // vector may grow
-        if (c->energy <= 0) continue;
+        if (c->energy <= 0)
+            continue;
         bool h = hunter(*c);
         choose_targets(*c, game, level);
         int old = cell(level, c->x, c->y), best = old, best_score = -10000;
@@ -709,28 +859,37 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         bool attacked = false;
         for (int j = 0; j < 5; ++j) {
             int d = (j + rotation) % 5, x = c->x + dx[d], y = c->y + dy[d];
-            if (d && (!c->movement_enabled() || c->behavior() == Behavior::rest)) continue;
-            if (!inside(level, x, y)) continue;
+            if (d && (!c->movement_enabled() || c->behavior() == Behavior::rest))
+                continue;
+            if (!inside(level, x, y))
+                continue;
             int p = cell(level, x, y);
             if (!open(terrain, p, &c->living_type)) {
                 auto wall = dynamic_cast<Wall*>(terrain[p]);
                 if (h && !attacked && wall && wall->wall_type->destructible) {
-                    --wall->hp; attacked = true;
+                    --wall->hp;
+                    attacked = true;
                 }
-                if (!open(terrain, p, &c->living_type)) continue;
+                if (!open(terrain, p, &c->living_type))
+                    continue;
             }
             auto other = occupied[p];
             // Food patches shelter grazers from predation. Hunters may
             // cross an unoccupied patch but cannot attack a grazer there.
             bool prey = other && other != c.get() && h && !hunter(*other) &&
-                !dynamic_cast<const Food*>(terrain[p]);
-            if (other && other != c.get() && !prey) continue;
+                        !dynamic_cast<const Food*>(terrain[p]);
+            if (other && other != c.get() && !prey)
+                continue;
             int effect = terrain[p] ? terrain[p]->effect() : 0;
-            if (h && dynamic_cast<const Food*>(terrain[p])) effect = 0;
+            if (h && dynamic_cast<const Food*>(terrain[p]))
+                effect = 0;
             // Small exploration term avoids completely stationary agents.
-            int score = effect + (prey ? 20 : 0) + random(game.rng, 13) - (p == old ? 2 : 0)
-                + target_bias(*c, x, y);
-            if (score > best_score) { best = p; best_score = score; }
+            int score = effect + (prey ? 20 : 0) + random(game.rng, 13) - (p == old ? 2 : 0) +
+                        target_bias(*c, x, y);
+            if (score > best_score) {
+                best = p;
+                best_score = score;
+            }
         }
         auto victim = occupied[best];
         if (victim && victim != c.get()) {
@@ -744,26 +903,33 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         c->y = best / level.width;
         auto t = terrain[best];
         int effect = t ? t->effect() : 0;
-        if (h && dynamic_cast<const Food*>(t)) effect = 0;
-        c->energy = std::min(100, c->energy + effect + (h ? 0 : level.ambient_food) -
-            std::max(1, c->living_type->metabolism - c->thrift + c->modifier()));
+        if (h && dynamic_cast<const Food*>(t))
+            effect = 0;
+        c->energy =
+            std::min(100, c->energy + effect + (h ? 0 : level.ambient_food) -
+                              std::max(1, c->living_type->metabolism - c->thrift + c->modifier()));
         ++c->age;
         // Finite lifespan ensures turnover, including in abundant environments.
-        if (c->age >= c->living_type->lifespan) c->energy = 0;
+        if (c->age >= c->living_type->lifespan)
+            c->energy = 0;
         if (c->energy <= 0) {
             --live;
-            if (h) --hunters;
+            if (h)
+                --hunters;
             continue;
         }
         occupied[best] = c.get();
         if (c->energy < c->living_type->reproduction || live >= max_population ||
-            (h && hunters >= level.hunter_limit)) continue;
+            (h && hunters >= level.hunter_limit))
+            continue;
         int start = random(game.rng, 4);
         for (int j = 0; j < 4; ++j) {
             int d = 1 + (j + start) % 4, x = c->x + dx[d], y = c->y + dy[d];
-            if (!inside(level, x, y)) continue;
+            if (!inside(level, x, y))
+                continue;
             int p = cell(level, x, y);
-            if (!open(terrain, p, &c->living_type) || occupied[p]) continue;
+            if (!open(terrain, p, &c->living_type) || occupied[p])
+                continue;
             auto child = create(h);
             child->set_type(c->living_type.index());
             require(game.next_id < std::numeric_limits<int>::max(), "creature ID exhausted");
@@ -773,11 +939,13 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             child->energy = c->energy / 2;
             c->energy -= child->energy;
             child->thrift = c->thrift;
-            if (random(game.rng, 100) < level.mutation_rate) child->thrift = random(game.rng, 3) - 1;
+            if (random(game.rng, 100) < level.mutation_rate)
+                child->thrift = random(game.rng, 3) - 1;
             game.creatures.push_back(child);
             occupied[p] = child.get();
             ++live;
-            if (h) ++hunters;
+            if (h)
+                ++hunters;
             break;
         }
     }
@@ -786,7 +954,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         if (auto target = c->creature_target.lock(); target && target->energy <= 0)
             c->creature_target.reset();
     std::erase_if(game.creatures, [](const auto& c) { return c->energy <= 0; });
-    if (game.tracked.expired() && !game.creatures.empty()) game.tracked = game.creatures.front();
+    if (game.tracked.expired() && !game.creatures.empty())
+        game.tracked = game.creatures.front();
     ++game.generation;
 }
 void advance(Game& game, int count) {
@@ -798,7 +967,8 @@ void advance(Game& game, int count) {
         std::erase_if(level.terrain, [&](const auto& t) {
             auto wall = dynamic_cast<Wall*>(t.get());
             if (wall && !wall->solid()) {
-                if (game.landmark == t) game.landmark.reset();
+                if (game.landmark == t)
+                    game.landmark.reset();
                 return true;
             }
             return false;
@@ -809,46 +979,59 @@ void advance(Game& game, int count) {
 void display(const Level& level, const Game* game = nullptr) {
     auto terrain = grid(level);
     std::string cells(terrain.size(), '.');
-    for (std::size_t i = 0; i < terrain.size(); ++i) if (terrain[i]) cells[i] = terrain[i]->glyph();
+    for (std::size_t i = 0; i < terrain.size(); ++i)
+        if (terrain[i])
+            cells[i] = terrain[i]->glyph();
     int grazers = 0, hunters = 0;
-    if (game) for (const auto& c : game->creatures) {
-        cells[cell(level, c->x, c->y)] = c->glyph();
-        (hunter(*c) ? hunters : grazers)++;
-    }
+    if (game)
+        for (const auto& c : game->creatures) {
+            cells[cell(level, c->x, c->y)] = c->glyph();
+            (hunter(*c) ? hunters : grazers)++;
+        }
     std::cout << localization::translate(localization::LocalizedString(level.title, "level title"));
-    if (game) std::cout << " generation=" << game->generation << " grazers=" << grazers << " hunters=" << hunters
-        << " births=" << game->next_id - 1 - level.grazer_start - level.hunter_start << " rng=" << game->rng;
+    if (game)
+        std::cout << " generation=" << game->generation << " grazers=" << grazers
+                  << " hunters=" << hunters
+                  << " births=" << game->next_id - 1 - level.grazer_start - level.hunter_start
+                  << " rng=" << game->rng;
     std::cout << '\n';
     std::cout << "   ";
-    for (int x = 0; x < level.width; ++x) std::cout << (x / 10 ? char('0' + x / 10) : ' ');
+    for (int x = 0; x < level.width; ++x)
+        std::cout << (x / 10 ? char('0' + x / 10) : ' ');
     std::cout << "\n   ";
-    for (int x = 0; x < level.width; ++x) std::cout << x % 10;
+    for (int x = 0; x < level.width; ++x)
+        std::cout << x % 10;
     std::cout << '\n';
     for (int y = 0; y < level.height; ++y)
-        std::cout << (y < 10 ? " " : "") << y << ' ' << cells.substr(y * level.width, level.width) << '\n';
+        std::cout << (y < 10 ? " " : "") << y << ' ' << cells.substr(y * level.width, level.width)
+                  << '\n';
     std::cout << std::flush;
 }
 int number(std::string_view value, int min, int max) {
     int result = 0;
     auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), result);
-    require(error == std::errc{} && end == value.data() + value.size() && result >= min && result <= max,
-        "invalid integer argument");
+    require(error == std::errc{} && end == value.data() + value.size() && result >= min &&
+                result <= max,
+            "invalid integer argument");
     return result;
 }
 std::uint32_t seed_number(std::string_view value) {
     std::uint32_t result = 0;
     auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), result);
     require(error == std::errc{} && end == value.data() + value.size() && result != 0,
-        "invalid gameplay seed (expected 1-4294967295)");
+            "invalid gameplay seed (expected 1-4294967295)");
     return result;
 }
 // Only follow the ownership tree; metadata cross-references can form cycles.
 void print_metadata(const metadata::Node& node, std::ostream& out, std::size_t depth = 0) {
     std::string indent(depth * 2, ' ');
     out << indent << node.kind << ": " << node.programmatic << " (" << node.human << ")\n";
-    for (const auto& detail : node.details) out << indent << "  " << detail << '\n';
-    for (const auto* ref : node.references) out << indent << "  -> " << ref->programmatic << '\n';
-    for (const auto* child : node.children) print_metadata(*child, out, depth + 1);
+    for (const auto& detail : node.details)
+        out << indent << "  " << detail << '\n';
+    for (const auto* ref : node.references)
+        out << indent << "  -> " << ref->programmatic << '\n';
+    for (const auto* child : node.children)
+        print_metadata(*child, out, depth + 1);
 }
 void show_metadata(const fs::path& directory, std::optional<std::string_view> name = {}) {
     discover(directory);
@@ -862,16 +1045,17 @@ void show_metadata(const fs::path& directory, std::optional<std::string_view> na
 }
 // Extraction explicitly selects the executable keys and each level asset.
 // The output directory must be new, to avoid overwriting translation work.
-void extract_localization(const fs::path& levels_directory,const fs::path& output) {
+void extract_localization(const fs::path& levels_directory, const fs::path& output) {
     using namespace localization;
-    require(!fs::exists(output),"localization output directory already exists");
+    require(!fs::exists(output), "localization output directory already exists");
     discover(levels_directory);
     ExtractionCatalog extraction;
-    extraction.record(LocalizedString("Running","simulation status"));
-    extraction.record(LocalizedString("Paused","simulation status"));
-    for(auto index:levels().ids()){
+    extraction.record(LocalizedString("Running", "simulation status"));
+    extraction.record(LocalizedString("Paused", "simulation status"));
+    for (auto index : levels().ids()) {
         LevelRef ref(index);
-        extraction.record(LocalizedString(ref->data->title,"level title"),std::string(levels().item_name(index).programmatic));
+        extraction.record(LocalizedString(ref->data->title, "level title"),
+                          std::string(levels().item_name(index).programmatic));
     }
     extraction.write_files(output);
 }
@@ -891,18 +1075,23 @@ void write_language_pack(const fs::path& path) {
 // selection or pack mutation occurs while the simulation is running.
 class LanguageSelection {
     localization::LanguagePack pack_;
+
 public:
     explicit LanguageSelection(const char* path) {
-        if (!path) return;
+        if (!path)
+            return;
         std::ifstream in(path, std::ios::binary);
         require(bool(in), "cannot open language pack");
         require(fs::file_size(path) <= (8u << 20), "language pack too large");
         pack_.read(in, file_format(path), context());
-        if (&file_format(path) == &format<Text>()) in >> std::ws;
+        if (&file_format(path) == &format<Text>())
+            in >> std::ws;
         require(in.peek() == EOF, "trailing language pack data");
         localization::select_language(&pack_);
     }
-    ~LanguageSelection() { localization::select_language(nullptr); }
+    ~LanguageSelection() {
+        localization::select_language(nullptr);
+    }
     LanguageSelection(const LanguageSelection&) = delete;
     LanguageSelection& operator=(const LanguageSelection&) = delete;
 };
@@ -914,7 +1103,8 @@ void test_mechanics() {
         level.ambient_food = 0;
         for (int y = 0; y < 8; ++y)
             for (int x = 0; x < 8; ++x)
-                if (y != 3 || x < first || x > last) place<Wall>(level, x, y);
+                if (y != 3 || x < first || x > last)
+                    place<Wall>(level, x, y);
     };
     auto spawn = [](Game& game, bool h, int x, int energy, int age = 0) {
         auto c = create(h);
@@ -933,7 +1123,8 @@ void test_mechanics() {
         spawn(game, false, 3, 20);
         step(game, level, grid(level));
         require(game.creatures.front()->energy == 27 && game.creatures.front()->x == 3 &&
-            game.creatures.front()->y == 3 && game.generation == 1, "food or wall behavior");
+                    game.creatures.front()->y == 3 && game.generation == 1,
+                "food or wall behavior");
     }
     {
         Level level;
@@ -943,7 +1134,8 @@ void test_mechanics() {
         spawn(game, false, 3, 7);
         game.tracked = game.creatures.front();
         step(game, level, grid(level));
-        require(game.creatures.empty() && game.tracked.expired(), "hazard or weak lifetime behavior");
+        require(game.creatures.empty() && game.tracked.expired(),
+                "hazard or weak lifetime behavior");
     }
     {
         Level level;
@@ -965,7 +1157,8 @@ void test_mechanics() {
         spawn(game, true, 4, 20);
         step(game, level, grid(level));
         require(game.creatures.size() == 1 && game.creatures.front()->id == 3 &&
-            game.creatures.front()->energy == 19, "dead prey consumed twice");
+                    game.creatures.front()->energy == 19,
+                "dead prey consumed twice");
     }
     {
         Level level;
@@ -975,7 +1168,8 @@ void test_mechanics() {
         spawn(game, true, 2, 20);
         spawn(game, false, 3, 20);
         step(game, level, grid(level));
-        require(game.creatures.size() == 2 && game.creatures.front()->x == 2, "food refuge behavior");
+        require(game.creatures.size() == 2 && game.creatures.front()->x == 2,
+                "food refuge behavior");
     }
     {
         Level level;
@@ -984,30 +1178,39 @@ void test_mechanics() {
         spawn(game, false, 2, 36);
         step(game, level, grid(level));
         require(game.creatures.size() == 2 && game.creatures.back()->age == 0 &&
-            game.creatures[0]->energy + game.creatures[1]->energy == 35 &&
-            game.creatures[0]->x != game.creatures[1]->x, "birth or turn ordering behavior");
+                    game.creatures[0]->energy + game.creatures[1]->energy == 35 &&
+                    game.creatures[0]->x != game.creatures[1]->x,
+                "birth or turn ordering behavior");
     }
 }
 void test_prototype_retention() {
     auto gate = wall_types().find_id("gate");
     auto scout = living_types().find_id("scout");
-    require(!wall_types().resident(gate) && !living_types().resident(scout), "prototypes initially resident");
+    require(!wall_types().resident(gate) && !living_types().resident(scout),
+            "prototypes initially resident");
     {
         WallRef ref(gate);
-        require(wall_types().count(gate) == 1 && !wall_types().resident(gate), "prototype retention loaded payload");
-        require(ref->passable.front().index() == scout && wall_types().resident(gate), "lazy wall prototype load failed");
-        require(living_types().count(scout) == 1 && !living_types().resident(scout), "prototype dependency was not retained lazily");
+        require(wall_types().count(gate) == 1 && !wall_types().resident(gate),
+                "prototype retention loaded payload");
+        require(ref->passable.front().index() == scout && wall_types().resident(gate),
+                "lazy wall prototype load failed");
+        require(living_types().count(scout) == 1 && !living_types().resident(scout),
+                "prototype dependency was not retained lazily");
         require(wall_types().purge() == 0, "retained prototype purged");
     }
-    require(wall_types().purge() == 1 && !wall_types().resident(gate) && living_types().count(scout) == 0,
-        "prototype purge failed to release typed dependency");
+    require(wall_types().purge() == 1 && !wall_types().resident(gate) &&
+                living_types().count(scout) == 0,
+            "prototype purge failed to release typed dependency");
 }
 // Check the intended native conventions for every concrete ALife object.
-template<class... T>
-constexpr bool native_object_conventions = ((std::is_default_constructible_v<T> &&
-    std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>) && ...);
-static_assert(native_object_conventions<LivingType, WallType, Terrain, Wall, Food,
-    Hazard, Spring, LevelSettings, TerrainSpec, Baseline, Level, Creature, Game, Bookmark>);
+template <class... T>
+constexpr bool native_object_conventions =
+    ((std::is_default_constructible_v<T> && std::is_copy_constructible_v<T> &&
+      std::is_copy_assignable_v<T>) &&
+     ...);
+static_assert(native_object_conventions<LivingType, WallType, Terrain, Wall, Food, Hazard, Spring,
+                                        LevelSettings, TerrainSpec, Baseline, Level, Creature, Game,
+                                        Bookmark>);
 
 void test_native_object_copy() {
     const auto grazer = living_types().find_id("grazer");
@@ -1021,11 +1224,16 @@ void test_native_object_copy() {
     {
         auto source = memory::make_shared<Creature>();
         source->set_type(grazer);
-        source->id = 7; source->x = 3; source->y = 4;
-        source->energy = 34; source->age = 8; source->thrift = 1;
+        source->id = 7;
+        source->x = 3;
+        source->y = 4;
+        source->energy = 34;
+        source->age = 8;
+        source->thrift = 1;
         auto prey = memory::make_shared<Creature>();
         auto food = memory::make_shared<Food>();
-        source->creature_target = prey; source->food_target = food;
+        source->creature_target = prey;
+        source->food_target = food;
         {
             editor::Session editor;
             editor.select(*source);
@@ -1036,27 +1244,32 @@ void test_native_object_copy() {
         auto copy = memory::make_shared<Creature>(*source);
         ObjectView copy_view(*copy);
         require(copy.get() != source.get() && copy->shared_from_this().get() == copy.get() &&
-            living_types().count(grazer) == g + 2, "copy identity or retention failed");
+                    living_types().count(grazer) == g + 2,
+                "copy identity or retention failed");
         auto destination = memory::make_shared<Creature>();
         destination->set_type(hunter);
         ObjectView destination_view(*destination);
         std::weak_ptr<Creature> observer = destination;
         *destination = *source;
         require(living_types().count(grazer) == g + 3 && living_types().count(hunter) == h,
-            "assignment did not transfer prototype retention");
+                "assignment did not transfer prototype retention");
         require(destination_view.alive() && &destination_view.get() == destination.get() &&
-            observer.lock() == destination && destination->shared_from_this().get() == destination.get(),
-            "assignment invalidated destination identity");
+                    observer.lock() == destination &&
+                    destination->shared_from_this().get() == destination.get(),
+                "assignment invalidated destination identity");
         for (const auto& value : {copy, destination}) {
-            require(value->id == 7 && value->x == 3 && value->y == 4 && value->energy == 34 &&
-                value->age == 8 && value->thrift == 1 && value->status == source->status &&
-                value->living_type.index() == grazer && value->creature_target.lock() == prey &&
-                value->food_target.lock() == food && value->generic_properties().size() == 1 &&
-                value->generic_properties().front().value.render() == "42", "native copy lost state");
+            require(
+                value->id == 7 && value->x == 3 && value->y == 4 && value->energy == 34 &&
+                    value->age == 8 && value->thrift == 1 && value->status == source->status &&
+                    value->living_type.index() == grazer && value->creature_target.lock() == prey &&
+                    value->food_target.lock() == food && value->generic_properties().size() == 1 &&
+                    value->generic_properties().front().value.render() == "42",
+                "native copy lost state");
         }
         const auto& same = *destination;
         *destination = same;
-        require(living_types().count(grazer) == g + 3 && destination_view.alive(), "self assignment failed");
+        require(living_types().count(grazer) == g + 3 && destination_view.alive(),
+                "self assignment failed");
         {
             editor::Session editor;
             editor.select(*source);
@@ -1064,47 +1277,60 @@ void test_native_object_copy() {
         }
         source->energy = 12;
         require(copy->energy == 34 && destination->energy == 34 &&
-            copy->generic_properties().front().value.render() == "42" &&
-            destination->generic_properties().front().value.render() == "42", "copied state was not independent");
+                    copy->generic_properties().front().value.render() == "42" &&
+                    destination->generic_properties().front().value.render() == "42",
+                "copied state was not independent");
         source.reset();
         require(!source_view.alive() && copy_view.alive() && destination_view.alive() &&
-            living_types().count(grazer) == g + 2, "source destruction affected copies");
+                    living_types().count(grazer) == g + 2,
+                "source destruction affected copies");
         Creature empty;
         *destination = empty;
         require(!destination->living_type && destination->generic_properties().empty() &&
-            destination->creature_target.expired() && destination->food_target.expired() &&
-            destination_view.alive() && living_types().count(grazer) == g + 1, "default assignment failed");
+                    destination->creature_target.expired() && destination->food_target.expired() &&
+                    destination_view.alive() && living_types().count(grazer) == g + 1,
+                "default assignment failed");
     }
     {
         Wall source;
-        source.set_type(brittle); source.x = 2; source.y = 3; source.hp = 1;
+        source.set_type(brittle);
+        source.x = 2;
+        source.y = 3;
+        source.hp = 1;
         Wall copy(source), destination;
         destination.set_type(stone);
         ObjectView view(destination);
         destination = source;
-        require(view.alive() && copy.wall_type.index() == brittle && destination.wall_type.index() == brittle &&
-            destination.x == 2 && destination.y == 3 && destination.hp == 1 &&
-            wall_types().count(brittle) == b + 3 && wall_types().count(stone) == w, "wall assignment failed");
+        require(view.alive() && copy.wall_type.index() == brittle &&
+                    destination.wall_type.index() == brittle && destination.x == 2 &&
+                    destination.y == 3 && destination.hp == 1 &&
+                    wall_types().count(brittle) == b + 3 && wall_types().count(stone) == w,
+                "wall assignment failed");
         destination.hp = 2;
         require(source.hp == 1 && copy.hp == 1, "wall instance HP was shared");
         destination = Wall{};
-        require(!destination.wall_type && wall_types().count(brittle) == b + 2, "wall release failed");
+        require(!destination.wall_type && wall_types().count(brittle) == b + 2,
+                "wall release failed");
     }
     {
         WallType source;
-        source.max_hp = 20; source.destructible = true;
+        source.max_hp = 20;
+        source.destructible = true;
         source.passable.emplace_back(scout);
         WallType copy(source), destination;
         destination.passable.emplace_back(hunter);
         destination = source; // Instantiate the actual assignment, not just a type trait.
-        require(destination.max_hp == 20 && destination.destructible && destination.passable.size() == 1 &&
-            destination.passable[0].index() == scout && copy.passable[0].index() == scout &&
-            living_types().count(scout) == s + 3 && living_types().count(hunter) == h, "prototype assignment failed");
+        require(destination.max_hp == 20 && destination.destructible &&
+                    destination.passable.size() == 1 && destination.passable[0].index() == scout &&
+                    copy.passable[0].index() == scout && living_types().count(scout) == s + 3 &&
+                    living_types().count(hunter) == h,
+                "prototype assignment failed");
         const auto& same = destination;
         destination = same;
         require(living_types().count(scout) == s + 3, "prototype self-assignment leaked retention");
         destination.passable.clear();
-        require(copy.passable.size() == 1 && source.passable.size() == 1, "prototype collection was shared");
+        require(copy.passable.size() == 1 && source.passable.size() == 1,
+                "prototype collection was shared");
     }
     {
         Game source;
@@ -1121,35 +1347,48 @@ void test_native_object_copy() {
         destination.baseline.terrain.front().set_type(stone);
         destination = source;
         require(copy.baseline.terrain.front().wall_type.index() == brittle &&
-            destination.baseline.terrain.front().wall_type.index() == brittle &&
-            wall_types().count(brittle) == b + 3 && wall_types().count(stone) == w, "baseline assignment failed");
+                    destination.baseline.terrain.front().wall_type.index() == brittle &&
+                    wall_types().count(brittle) == b + 3 && wall_types().count(stone) == w,
+                "baseline assignment failed");
         require(copy.level == source.level && destination.level == source.level &&
-            destination.landmark == source.landmark && destination.landmark == destination.level->terrain.front() &&
-            destination.creatures.front() == source.creatures.front() && destination.tracked.lock() == source.tracked.lock(),
-            "native copy deep-cloned shared references");
+                    destination.landmark == source.landmark &&
+                    destination.landmark == destination.level->terrain.front() &&
+                    destination.creatures.front() == source.creatures.front() &&
+                    destination.tracked.lock() == source.tracked.lock(),
+                "native copy deep-cloned shared references");
         destination.baseline.terrain.front().parameter = 17;
         destination.baseline.title = "Changed";
-        require(source.baseline.terrain.front().parameter == 0 && copy.baseline.title == "Original" &&
-            source.baseline.title == "Original", "inline baseline copy was not independent");
+        require(source.baseline.terrain.front().parameter == 0 &&
+                    copy.baseline.title == "Original" && source.baseline.title == "Original",
+                "inline baseline copy was not independent");
     }
     require(living_types().count(grazer) == g && living_types().count(hunter) == h &&
-        living_types().count(scout) == s && wall_types().count(stone) == w &&
-        wall_types().count(brittle) == b, "native object copy leaked prototype retention");
+                living_types().count(scout) == s && wall_types().count(stone) == w &&
+                wall_types().count(brittle) == b,
+            "native object copy leaked prototype retention");
 }
 void test_packed_status() {
     Level level;
-    level.width=level.height=8;level.ambient_food=0;
+    level.width = level.height = 8;
+    level.ambient_food = 0;
     Game game;
-    auto c=create(false);c->x=3;c->y=3;c->energy=20;c->id=game.next_id++;
+    auto c = create(false);
+    c->x = 3;
+    c->y = 3;
+    c->energy = 20;
+    c->id = game.next_id++;
     game.creatures.push_back(c);
-    editor::Session edit;edit.select(*c);
-    edit.edit_bitfield_text("status","behavior","\"Rest\"");
-    edit.edit_bitfield_text("status","modifier","2");
-    auto before=c->energy;
-    step(game,level,grid(level));
-    require(c->x==3&&c->y==3&&c->energy==before-3,"packed rest or metabolism did not affect gameplay");
+    editor::Session edit;
+    edit.select(*c);
+    edit.edit_bitfield_text("status", "behavior", "\"Rest\"");
+    edit.edit_bitfield_text("status", "modifier", "2");
+    auto before = c->energy;
+    step(game, level, grid(level));
+    require(c->x == 3 && c->y == 3 && c->energy == before - 3,
+            "packed rest or metabolism did not affect gameplay");
     edit.reset("status");
-    require(c->behavior()==Behavior::normal&&c->modifier()==0,"packed reset did not restore gameplay defaults");
+    require(c->behavior() == Behavior::normal && c->modifier() == 0,
+            "packed reset did not restore gameplay defaults");
 }
 void test_prototypes() {
     Level level;
@@ -1157,35 +1396,44 @@ void test_prototypes() {
     auto b = place<Wall>(level, 2, 1);
     a->set_type(wall_types().find_id("brittle"));
     b->set_type(a->wall_type.index());
-    a->hp = 1; b->hp = b->wall_type->max_hp;
+    a->hp = 1;
+    b->hp = b->wall_type->max_hp;
     require(&a->wall_type.get() == &b->wall_type.get() && a->hp != b->hp,
-        "wall prototype sharing or instance HP lost");
+            "wall prototype sharing or instance HP lost");
     auto gate = place<Wall>(level, 3, 1);
-    gate->set_type(wall_types().find_id("gate")); gate->hp = gate->wall_type->max_hp;
+    gate->set_type(wall_types().find_id("gate"));
+    gate->hp = gate->wall_type->max_hp;
     auto c = create(false), d = create(false);
     d->set_type(living_types().find_id("scout"));
     require(!gate->permits(c->living_type) && gate->permits(d->living_type), "typed wall passage");
     auto another = create(false);
-    c->energy = 14; another->energy = 40;
+    c->energy = 14;
+    another->energy = 40;
     require(&c->living_type.get() == &another->living_type.get() && c->energy != another->energy &&
-        c->living_type->lifespan != d->living_type->lifespan, "living prototype sharing or independent state lost");
+                c->living_type->lifespan != d->living_type->lifespan,
+            "living prototype sharing or independent state lost");
     // Exercise the actual movement kernel, not just the passage predicate.
     for (bool scout : {false, true}) {
         Level corridor;
         corridor.width = corridor.height = 8;
         corridor.ambient_food = 0;
-        for (int y = 0; y < 8; ++y) for (int x = 0; x < 8; ++x) {
-            if (x == 2 && y == 3) continue;
-            auto barrier = place<Wall>(corridor, x, y);
-            if (x == 3 && y == 3) {
-                barrier->set_type(wall_types().find_id("gate"));
-                barrier->hp = barrier->wall_type->max_hp;
+        for (int y = 0; y < 8; ++y)
+            for (int x = 0; x < 8; ++x) {
+                if (x == 2 && y == 3)
+                    continue;
+                auto barrier = place<Wall>(corridor, x, y);
+                if (x == 3 && y == 3) {
+                    barrier->set_type(wall_types().find_id("gate"));
+                    barrier->hp = barrier->wall_type->max_hp;
+                }
             }
-        }
         Game simulation;
         auto creature = create(false);
-        if (scout) creature->set_type(living_types().find_id("scout"));
-        creature->id = simulation.next_id++; creature->x = 2; creature->y = 3;
+        if (scout)
+            creature->set_type(living_types().find_id("scout"));
+        creature->id = simulation.next_id++;
+        creature->x = 2;
+        creature->y = 3;
         simulation.creatures.push_back(creature);
         bool crossed = false;
         for (int i = 0; i < 10; ++i) {
@@ -1200,14 +1448,18 @@ void test_prototypes() {
     game.level->title = "test";
     game.level->grazer_start = game.level->hunter_start = 0;
     auto wall = place<Wall>(*game.level, 2, 1);
-    wall->set_type(wall_types().find_id("brittle")); wall->hp = 1;
+    wall->set_type(wall_types().find_id("brittle"));
+    wall->hp = 1;
     game.landmark = wall;
     game.baseline = baseline_from(*game.level);
-    auto h = create(true); h->id = game.next_id++; h->x = 1; h->y = 1;
+    auto h = create(true);
+    h->id = game.next_id++;
+    h->x = 1;
+    h->y = 1;
     game.creatures.push_back(h);
     advance(game, 1);
     require(game.level->terrain.empty() && !game.landmark && game.baseline.terrain.size() == 1,
-        "destroyed wall or original baseline not retained correctly");
+            "destroyed wall or original baseline not retained correctly");
 }
 // A deliberately shared target graph, independent of random ecology.
 void test_target_graph() {
@@ -1220,14 +1472,18 @@ void test_target_graph() {
     game.baseline = baseline_from(*game.level);
     auto spawn = [&](bool predator, int x, int y) {
         auto c = create(predator);
-        c->id = game.next_id++; c->x = x; c->y = y;
+        c->id = game.next_id++;
+        c->x = x;
+        c->y = y;
         game.creatures.push_back(c);
         return c;
     };
     auto a = spawn(false, 2, 2), b = spawn(false, 2, 3), h = spawn(true, 1, 2);
-    a->creature_target = h; b->creature_target = h;
+    a->creature_target = h;
+    b->creature_target = h;
     h->creature_target = a;
-    a->food_target = food; b->food_target = food;
+    a->food_target = food;
+    b->food_target = food;
     validate(game);
     choose_targets(*a, game, *game.level);
     require(a->food_target.lock() == food, "existing food intention replaced by nearer food");
@@ -1241,33 +1497,44 @@ void test_target_graph() {
         auto x = copy->creatures[0], y = copy->creatures[1], predator = copy->creatures[2];
         auto patch = std::dynamic_pointer_cast<Food>(copy->level->terrain[0]);
         require(x->creature_target.lock() == predator && y->creature_target.lock() == predator &&
-            predator->creature_target.lock() == x && x->food_target.lock() == patch &&
-            y->food_target.lock() == patch && patch != food && predator != h,
-            "creature/food aliases did not resolve to reconstructed objects");
+                    predator->creature_target.lock() == x && x->food_target.lock() == patch &&
+                    y->food_target.lock() == patch && patch != food && predator != h,
+                "creature/food aliases did not resolve to reconstructed objects");
         patch->nutrition = 17;
         require(x->food_target.lock()->nutrition == 17 && y->food_target.lock()->nutrition == 17,
-            "shared food mutation invisible through alias");
+                "shared food mutation invisible through alias");
         // Use the actual LO6RS editor to select another existing object.
         editor::Session session;
-        session.bind("a", *x); session.bind("b", *y); session.bind("h", *predator);
-        session.bind("food", *patch); session.bind("other", *copy->level->terrain[1]);
+        session.bind("a", *x);
+        session.bind("b", *y);
+        session.bind("h", *predator);
+        session.bind("food", *patch);
+        session.bind("other", *copy->level->terrain[1]);
         session.select(*x);
         require(session.text("food_target") == "\"food\"", "editor cannot display reference");
         session.edit_text("food_target", "\"other\"");
         require(x->food_target.lock() == copy->level->terrain[1] && y->food_target.lock() == patch,
-            "editing one intention modified another");
-        session.undo(); require(x->food_target.lock() == patch, "reference undo failed");
-        session.redo(); require(x->food_target.lock() == copy->level->terrain[1], "reference redo failed");
+                "editing one intention modified another");
+        session.undo();
+        require(x->food_target.lock() == patch, "reference undo failed");
+        session.redo();
+        require(x->food_target.lock() == copy->level->terrain[1], "reference redo failed");
         session.edit_text("creature_target", "\"a\"");
         bool rejected = false;
-        try { validate(*copy); } catch (const std::runtime_error&) { rejected = true; }
+        try {
+            validate(*copy);
+        } catch (const std::runtime_error&) {
+            rejected = true;
+        }
         require(rejected, "self target accepted");
-        session.undo(); validate(*copy);
+        session.undo();
+        validate(*copy);
         // Neither a mutual weak reference nor editor bindings keep a dead target alive.
         std::weak_ptr<Creature> dead = predator;
-        predator.reset(); copy->creatures.pop_back();
+        predator.reset();
+        copy->creatures.pop_back();
         require(dead.expired() && x->creature_target.expired() && y->creature_target.expired(),
-            "target references prevented destruction");
+                "target references prevented destruction");
     }
     (void)other_food;
 }
@@ -1276,23 +1543,32 @@ void check_target_aliases(const Game& original, const Game& restored) {
     std::unordered_set<const CObject*> targets;
     bool shared = false;
     for (std::size_t i = 0; i < original.creatures.size(); ++i) {
-        auto& a = original.creatures[i]; auto& b = restored.creatures[i];
+        auto& a = original.creatures[i];
+        auto& b = restored.creatures[i];
         if (auto target = a->creature_target.lock()) {
             auto pos = std::find(original.creatures.begin(), original.creatures.end(), target);
-            require(pos != original.creatures.end() && b->creature_target.lock() ==
-                restored.creatures[static_cast<std::size_t>(pos - original.creatures.begin())],
-                "restored creature intention points to wrong object");
-            ++creature_edges; shared |= !targets.insert(target.get()).second;
-        } else require(b->creature_target.expired(), "null creature intention changed");
+            require(pos != original.creatures.end() &&
+                        b->creature_target.lock() == restored.creatures[static_cast<std::size_t>(
+                                                         pos - original.creatures.begin())],
+                    "restored creature intention points to wrong object");
+            ++creature_edges;
+            shared |= !targets.insert(target.get()).second;
+        } else
+            require(b->creature_target.expired(), "null creature intention changed");
         if (auto target = a->food_target.lock()) {
-            auto pos = std::find(original.level->terrain.begin(), original.level->terrain.end(), target);
-            require(pos != original.level->terrain.end() && b->food_target.lock() ==
-                restored.level->terrain[static_cast<std::size_t>(pos - original.level->terrain.begin())],
-                "restored food intention points to wrong object");
-            ++food_edges; shared |= !targets.insert(target.get()).second;
-        } else require(b->food_target.expired(), "null food intention changed");
+            auto pos =
+                std::find(original.level->terrain.begin(), original.level->terrain.end(), target);
+            require(pos != original.level->terrain.end() &&
+                        b->food_target.lock() == restored.level->terrain[static_cast<std::size_t>(
+                                                     pos - original.level->terrain.begin())],
+                    "restored food intention points to wrong object");
+            ++food_edges;
+            shared |= !targets.insert(target.get()).second;
+        } else
+            require(b->food_target.expired(), "null food intention changed");
     }
-    require(creature_edges && food_edges && shared, "sample does not exercise meaningful target sharing");
+    require(creature_edges && food_edges && shared,
+            "sample does not exercise meaningful target sharing");
 }
 void test_allocation_profile() {
     const auto before = allocation_profile::snapshot();
@@ -1302,71 +1578,117 @@ void test_allocation_profile() {
     memory::deallocate(zero, 0, alignof(int));
     memory::deallocate(p, 128, 64);
     const auto after = allocation_profile::snapshot();
-    require(during.allocations == before.allocations + 2 && during.live_bytes == before.live_bytes + 128,
+    require(during.allocations == before.allocations + 2 &&
+                during.live_bytes == before.live_bytes + 128,
             "provider allocation accounting mismatch");
-    require(after.deallocations == before.deallocations + 2 && after.live_bytes == before.live_bytes &&
-            after.allocated_bytes == before.allocated_bytes + 128 && after.freed_bytes == before.freed_bytes + 128 &&
-            after.peak_bytes >= during.live_bytes, "provider deallocation accounting mismatch");
+    require(
+        after.deallocations == before.deallocations + 2 && after.live_bytes == before.live_bytes &&
+            after.allocated_bytes == before.allocated_bytes + 128 &&
+            after.freed_bytes == before.freed_bytes + 128 && after.peak_bytes >= during.live_bytes,
+        "provider deallocation accounting mismatch");
     {
         auto object = memory::make_shared<int>(42);
         std::pmr::vector<int> values(memory::resource());
         values.resize(100);
-        require(allocation_profile::snapshot().live_bytes > after.live_bytes, "shared/PMR allocations missing");
+        require(allocation_profile::snapshot().live_bytes > after.live_bytes,
+                "shared/PMR allocations missing");
     }
-    require(allocation_profile::snapshot().live_bytes == after.live_bytes, "shared/PMR accounting not balanced");
+    require(allocation_profile::snapshot().live_bytes == after.live_bytes,
+            "shared/PMR accounting not balanced");
 }
 void self_test(const fs::path& directory, const std::optional<fs::path>& checkpoints = {}) {
     test_allocation_profile();
     {
-        Bookmark bookmark;bookmark.position={7,12};
-        for(auto f:formats()){
-            std::istringstream in(encode(bookmark,*f,true));
-            auto copy=decode<Bookmark>(in,*f,true);
-            require(copy->position.x==7&&copy->position.y==12,"custom bookmark codec round trip");
-            bookmark.position={64,0};bool rejected=false;
-            try{(void)encode(bookmark,*f,true);}catch(const Error&){rejected=true;}
-            require(rejected,"invalid bookmark coordinate written");bookmark.position={7,12};
+        Bookmark bookmark;
+        bookmark.position = {7, 12};
+        for (auto f : formats()) {
+            std::istringstream in(encode(bookmark, *f, true));
+            auto copy = decode<Bookmark>(in, *f, true);
+            require(copy->position.x == 7 && copy->position.y == 12,
+                    "custom bookmark codec round trip");
+            bookmark.position = {64, 0};
+            bool rejected = false;
+            try {
+                (void)encode(bookmark, *f, true);
+            } catch (const Error&) {
+                rejected = true;
+            }
+            require(rejected, "invalid bookmark coordinate written");
+            bookmark.position = {7, 12};
         }
     }
     {
-        auto& catalog=living_types();
-        auto temporary=catalog.append({"temporary","Temporary"},[]{auto p=std::make_unique<LivingType>();p->metabolism=3;return p;});
+        auto& catalog = living_types();
+        auto temporary = catalog.append({"temporary", "Temporary"}, [] {
+            auto p = std::make_unique<LivingType>();
+            p->metabolism = 3;
+            return p;
+        });
         {
-            Creature creature;creature.set_type(temporary);
-            require(!catalog.resident(temporary)&&catalog.count(temporary)==1,"temporary prototype eagerly loaded");
-            require(creature.living_type->metabolism==3,"temporary prototype value");
-            bool refused=false;try{catalog.erase(temporary);}catch(const std::logic_error&){refused=true;}
-            require(refused,"retained prototype deletion allowed");
-            Creature duplicate=creature;require(catalog.count(temporary)==2,"copy did not retain temporary prototype");
+            Creature creature;
+            creature.set_type(temporary);
+            require(!catalog.resident(temporary) && catalog.count(temporary) == 1,
+                    "temporary prototype eagerly loaded");
+            require(creature.living_type->metabolism == 3, "temporary prototype value");
+            bool refused = false;
+            try {
+                catalog.erase(temporary);
+            } catch (const std::logic_error&) {
+                refused = true;
+            }
+            require(refused, "retained prototype deletion allowed");
+            Creature duplicate = creature;
+            require(catalog.count(temporary) == 2, "copy did not retain temporary prototype");
         }
-        require(catalog.count(temporary)==0,"temporary prototype leaked retain");catalog.erase(temporary);
-        auto replacement=catalog.append({"replacement","Replacement"},[]{return std::make_unique<LivingType>();});
-        require(replacement>temporary&&!catalog.valid_id(temporary),"retired prototype slot reused");catalog.erase(replacement);
+        require(catalog.count(temporary) == 0, "temporary prototype leaked retain");
+        catalog.erase(temporary);
+        auto replacement = catalog.append({"replacement", "Replacement"},
+                                          [] { return std::make_unique<LivingType>(); });
+        require(replacement > temporary && !catalog.valid_id(temporary),
+                "retired prototype slot reused");
+        catalog.erase(replacement);
     }
     {
         Creature c;
-        require(c.movement_enabled() && c.behavior()==Behavior::normal && c.modifier()==0 && c.drive()==2,"semantic status defaults mismatch");
-        scripting::Session script;auto token=script.bind(c);
-        require(std::get<double>(script.invoke(token,"heal",{}))==30,"parameter default failed");
-        auto& heal=c.class_info().method("heal");
-        require(std::any_cast<int>(heal.parameters()[0].type->default_value())==5,"independent type default failed");
-        editor::Session edit;edit.select(c);edit.reset("energy");require(c.energy==20,"energy reset failed");
-        edit.edit_bitfield_text("status","behavior","\"Rest\"");require(c.behavior()==Behavior::rest,"packed enum edit failed");
-        edit.edit_bitfield_text("status","modifier","-2");require(c.modifier()==-2,"signed packed edit failed");
-        script.set_bitfield(token,"status","drive",3.0);require(c.drive()==3,"script packed edit failed");
-        edit.reset("status");require(c.movement_enabled()&&c.behavior()==Behavior::normal&&c.modifier()==0&&c.drive()==2,"packed reset failed");
+        require(c.movement_enabled() && c.behavior() == Behavior::normal && c.modifier() == 0 &&
+                    c.drive() == 2,
+                "semantic status defaults mismatch");
+        scripting::Session script;
+        auto token = script.bind(c);
+        require(std::get<double>(script.invoke(token, "heal", {})) == 30,
+                "parameter default failed");
+        auto& heal = c.class_info().method("heal");
+        require(std::any_cast<int>(heal.parameters()[0].type->default_value()) == 5,
+                "independent type default failed");
+        editor::Session edit;
+        edit.select(c);
+        edit.reset("energy");
+        require(c.energy == 20, "energy reset failed");
+        edit.edit_bitfield_text("status", "behavior", "\"Rest\"");
+        require(c.behavior() == Behavior::rest, "packed enum edit failed");
+        edit.edit_bitfield_text("status", "modifier", "-2");
+        require(c.modifier() == -2, "signed packed edit failed");
+        script.set_bitfield(token, "status", "drive", 3.0);
+        require(c.drive() == 3, "script packed edit failed");
+        edit.reset("status");
+        require(c.movement_enabled() && c.behavior() == Behavior::normal && c.modifier() == 0 &&
+                    c.drive() == 2,
+                "packed reset failed");
     }
     // Reference xorshift32 sequence from seed 1; test raw and bounded values.
     std::uint32_t state = 1;
     for (std::uint32_t expected : {270369u, 67634689u, 2647435461u, 307599695u, 2398689233u}) {
         require(random(state, 100) == static_cast<int>(expected % 100) && state == expected,
-            "PRNG reference sequence changed");
+                "PRNG reference sequence changed");
     }
     for (auto invalid : {0u, 1u}) {
         auto value = invalid;
         bool rejected = false;
-        try { (void)random(value, invalid ? 0 : 1); }
-        catch (const std::exception&) { rejected = true; }
+        try {
+            (void)random(value, invalid ? 0 : 1);
+        } catch (const std::exception&) {
+            rejected = true;
+        }
         require(rejected && value == invalid, "invalid PRNG arguments changed state");
     }
     test_prototype_retention();
@@ -1382,15 +1704,18 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
         metadata::Snapshot snapshot;
         editor::Session inspector;
         snapshot.attach(inspector);
-        require(inspector.read_only() && &inspector.inspect() == &snapshot.root(), "metadata is not read-only");
-        require(!levels().resident(index) && levels().count(index) == 1, "metadata inspection loaded or retained a level");
+        require(inspector.read_only() && &inspector.inspect() == &snapshot.root(),
+                "metadata is not read-only");
+        require(!levels().resident(index) && levels().count(index) == 1,
+                "metadata inspection loaded or retained a level");
     }
     for (const auto* name : filenames) {
         auto index = levels().find_id(name);
         require(!levels().resident(index), "level should start unloaded");
         {
             LevelRef reference(index);
-            require(!levels().resident(index) && levels().count(index) == 1, "retaining loaded the level");
+            require(!levels().resident(index) && levels().count(index) == 1,
+                    "retaining loaded the level");
             const auto& original = *reference->data;
             auto initial = encode(original, format<Binary>(), true);
             require(levels().resident(index), "dereference did not load");
@@ -1399,12 +1724,15 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto legacy_bytes = encode(original, *f, true, false, true);
                 std::istringstream legacy_stream(legacy_bytes, std::ios::binary);
                 auto migrated = decode<Baseline>(legacy_stream, *f, true, true);
-                require(encode(*migrated, format<Binary>(), true) == initial, "legacy profile changed level data");
+                require(encode(*migrated, format<Binary>(), true) == initial,
+                        "legacy profile changed level data");
                 auto bytes = encode(original, *f, true);
                 std::istringstream in(bytes, std::ios::binary);
                 auto copy = decode<Baseline>(in, *f, true);
                 (void)materialize(*copy);
-                require(encode(*copy, format<Binary>(), true) == initial && encode(*copy, *f, true) == bytes, "level round trip differs");
+                require(encode(*copy, format<Binary>(), true) == initial &&
+                            encode(*copy, *f, true) == bytes,
+                        "level round trip differs");
                 editor::Session editor;
                 editor.select(*copy);
                 auto previous = copy->mutation_rate;
@@ -1416,33 +1744,42 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(copy->mutation_rate == previous + 1, "redo failed");
             }
             auto game = new_game(name);
-            require(levels().count(index) == 1 && levels().purge() == 0, "baseline lease was purged");
+            require(levels().count(index) == 1 && levels().purge() == 0,
+                    "baseline lease was purged");
             // A weak reference to a live object must resolve to the exact
             // shared object from the population, not a duplicate allocation.
             auto before = encode(*game, format<Text>(), false);
             std::istringstream initial_stream(before);
             auto initial_copy = decode<Game>(initial_stream, format<Text>(), false);
             validate(*initial_copy);
-            require(initial_copy->tracked.lock() == initial_copy->creatures.front(), "weak identity lost");
-            require(initial_copy->landmark == initial_copy->level->terrain.front(), "DAG identity lost");
-            require(encode(initial_copy->baseline, format<Binary>(), true) == initial, "original tree not embedded");
+            require(initial_copy->tracked.lock() == initial_copy->creatures.front(),
+                    "weak identity lost");
+            require(initial_copy->landmark == initial_copy->level->terrain.front(),
+                    "DAG identity lost");
+            require(encode(initial_copy->baseline, format<Binary>(), true) == initial,
+                    "original tree not embedded");
             auto wall = std::dynamic_pointer_cast<Wall>(initial_copy->landmark);
-            editor::Session alias_editor; alias_editor.select(*wall);
+            editor::Session alias_editor;
+            alias_editor.select(*wall);
             alias_editor.edit("hp", 99);
-            require(static_cast<Wall&>(*initial_copy->level->terrain.front()).hp == 99, "DAG edit did not propagate");
+            require(static_cast<Wall&>(*initial_copy->level->terrain.front()).hp == 99,
+                    "DAG edit did not propagate");
             alias_editor.undo();
             initial_copy.reset();
             advance(*game, 400);
             auto check_ecology = [&] {
-                require(std::any_of(game->creatures.begin(), game->creatures.end(), [](const auto& c) { return hunter(*c); }) &&
-                    std::any_of(game->creatures.begin(), game->creatures.end(), [](const auto& c) { return !hunter(*c); }) &&
-                    game->next_id > original.grazer_start + original.hunter_start + 1,
-                    "sample ecology did not sustain both species and reproduce");
+                require(std::any_of(game->creatures.begin(), game->creatures.end(),
+                                    [](const auto& c) { return hunter(*c); }) &&
+                            std::any_of(game->creatures.begin(), game->creatures.end(),
+                                        [](const auto& c) { return !hunter(*c); }) &&
+                            game->next_id > original.grazer_start + original.hunter_start + 1,
+                        "sample ecology did not sustain both species and reproduce");
             };
             check_ecology();
             auto at400 = encode(*game, format<Binary>(), false);
             if (checkpoints)
-                save(*checkpoints / "saves" / (fs::path(name).stem().string() + "-400.save"), *game, false);
+                save(*checkpoints / "saves" / (fs::path(name).stem().string() + "-400.save"), *game,
+                     false);
             advance(*game, 100);
             if (checkpoints)
                 save(*checkpoints / (fs::path(name).stem().string() + "-direct.bin"), *game, false);
@@ -1455,20 +1792,24 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 std::istringstream in(bytes, std::ios::binary);
                 auto resumed = decode<Game>(in, *f, false);
                 validate(*resumed);
-                require(encode(*resumed, *f, false, true) == encode(*checkpoint, *f, false, true), "save round trip differs");
+                require(encode(*resumed, *f, false, true) == encode(*checkpoint, *f, false, true),
+                        "save round trip differs");
                 require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
                 check_target_aliases(*checkpoint, *resumed);
                 // The shared-checkpoint acceptance path performs all
                 // nine long replay comparisons in independent CLI processes.
                 if (!checkpoints) {
                     advance(*resumed, 100);
-                    require(encode(*resumed, format<Binary>(), false, true) == expected, "resumed simulation diverged");
+                    require(encode(*resumed, format<Binary>(), false, true) == expected,
+                            "resumed simulation diverged");
                 }
             }
-            require(encode(original, format<Binary>(), true) == initial, "simulation changed level");
+            require(encode(original, format<Binary>(), true) == initial,
+                    "simulation changed level");
             display(*game->level, game.get());
         }
-        require(levels().count(index) == 0 && levels().purge() == 1 && !levels().resident(index), "unused level was not purged");
+        require(levels().count(index) == 0 && levels().purge() == 1 && !levels().resident(index),
+                "unused level was not purged");
     }
     std::cout << "ALife reflection, retention and deterministic replay PASS\n";
 }
@@ -1476,11 +1817,12 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
 // application validation rejects edits that violate world-wide invariants.
 void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream& out) {
     editor::EditorRegistry registry;
-    registry.composite(Terrain::static_class_info(),{"position","Position"},{"x","y"});
-    registry.composite(Creature::static_class_info(),{"position","Position"},{"x","y"});
-    editor::Session session(nullptr,&registry);
+    registry.composite(Terrain::static_class_info(), {"position", "Position"}, {"x", "y"});
+    registry.composite(Creature::static_class_info(), {"position", "Position"}, {"x", "y"});
+    editor::Session session(nullptr, &registry);
     // Convenient session labels, distinct from saved address32 tokens.
-    for (auto& c : game.creatures) session.bind("creature-" + std::to_string(c->id), *c);
+    for (auto& c : game.creatures)
+        session.bind("creature-" + std::to_string(c->id), *c);
     for (auto& t : game.level->terrain)
         session.bind("terrain-" + std::to_string(t->x) + "-" + std::to_string(t->y), *t);
     session.select(object);
@@ -1488,57 +1830,89 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
         editor::Session readonly;
         readonly.select(value);
         for (const auto& field : readonly.fields())
-            out << "  " << field.name.programmatic << " = " << readonly.text(field.name.programmatic) << '\n';
+            out << "  " << field.name.programmatic << " = "
+                << readonly.text(field.name.programmatic) << '\n';
     };
     auto show = [&] {
         out << "Editing " << object.class_info().name().human << '\n';
         for (const auto& field : session.fields())
             out << field.name.programmatic << " = " << session.text(field.name.programmatic)
-                << (field.presentation==PropertyPresentation::non_editable?" [non-editable]":"") << '\n';
-        for(auto& c:session.composites()){out << c.name.programmatic << " =";for(auto& value:session.composite_text(c.name.programmatic))out << ' ' << value;out << '\n';}
+                << (field.presentation == PropertyPresentation::non_editable ? " [non-editable]"
+                                                                             : "")
+                << '\n';
+        for (auto& c : session.composites()) {
+            out << c.name.programmatic << " =";
+            for (auto& value : session.composite_text(c.name.programmatic))
+                out << ' ' << value;
+            out << '\n';
+        }
         if (auto wall = dynamic_cast<Wall*>(&object)) {
             out << "Prototype " << wall->wall_type.name().programmatic << " (shared, read-only)\n";
             prototype(*wall->wall_type);
             out << "Wall type choices:";
-            for (auto index : wall_types().ids()) out << ' ' << wall_types().item_name(index).human;
+            for (auto index : wall_types().ids())
+                out << ' ' << wall_types().item_name(index).human;
             out << '\n';
         }
         if (auto c = dynamic_cast<Creature*>(&object)) {
             out << "Prototype " << c->living_type.name().programmatic << " (shared, read-only)\n";
             prototype(*c->living_type);
             out << "Living type choices:";
-            for (auto index : living_types().ids()) out << ' ' << living_types().item_name(index).human;
+            for (auto index : living_types().ids())
+                out << ' ' << living_types().item_name(index).human;
             out << '\n';
         }
-        out << "set-composite position X Y | set PROPERTY VALUE | set-field PROPERTY FIELD VALUE | reset PROPERTY | undo | redo | list | back\n" << std::flush;
+        out << "set-composite position X Y | set PROPERTY VALUE | set-field PROPERTY FIELD VALUE | "
+               "reset PROPERTY | undo | redo | list | back\n"
+            << std::flush;
     };
     show();
     for (std::string line; std::getline(in, line);) {
-        std::istringstream cmd(line); std::string op, name, value; cmd >> op;
-        if (op == "back" || op == "quit") return;
+        std::istringstream cmd(line);
+        std::string op, name, value;
+        cmd >> op;
+        if (op == "back" || op == "quit")
+            return;
         try {
             if (op == "set-composite") {
                 require(bool(cmd >> name), "missing composite name");
-                session.edit_composite_text(name,cmd,[&]{validate(game);});
+                session.edit_composite_text(name, cmd, [&] { validate(game); });
             } else if (op == "set" || op == "set-field" || op == "reset") {
                 require(bool(cmd >> name), "missing property");
-                if(op=="set-field"){
-                    std::string field;require(bool(cmd>>field),"missing field");
-                    std::getline(cmd>>std::ws,value);session.edit_bitfield_text(name,field,value);
-                }else if(op=="reset"){
-                    require(!(cmd>>value),"unexpected reset argument");session.reset(name);
-                }else{
-                    std::getline(cmd >> std::ws, value);session.edit_text(name, value);
+                if (op == "set-field") {
+                    std::string field;
+                    require(bool(cmd >> field), "missing field");
+                    std::getline(cmd >> std::ws, value);
+                    session.edit_bitfield_text(name, field, value);
+                } else if (op == "reset") {
+                    require(!(cmd >> value), "unexpected reset argument");
+                    session.reset(name);
+                } else {
+                    std::getline(cmd >> std::ws, value);
+                    session.edit_text(name, value);
                 }
-                try { validate(game); }
-                catch (...) { session.undo(); throw; }
-            } else if (op == "undo") session.undo();
+                try {
+                    validate(game);
+                } catch (...) {
+                    session.undo();
+                    throw;
+                }
+            } else if (op == "undo")
+                session.undo();
             else if (op == "redo") {
                 if (session.redo()) {
-                    try { validate(game); } catch (...) { session.undo(); throw; }
+                    try {
+                        validate(game);
+                    } catch (...) {
+                        session.undo();
+                        throw;
+                    }
                 }
-            } else if (op != "list") throw std::runtime_error("unknown editor command");
-        } catch (const std::exception& e) { out << "Error: " << e.what() << '\n'; }
+            } else if (op != "list")
+                throw std::runtime_error("unknown editor command");
+        } catch (const std::exception& e) {
+            out << "Error: " << e.what() << '\n';
+        }
         show();
     }
 }
@@ -1552,57 +1926,105 @@ void play(Game& game) {
         while (!stop.stop_requested()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             std::lock_guard lock(mutex);
-            if (!running || stop.stop_requested()) continue;
+            if (!running || stop.stop_requested())
+                continue;
             try {
                 advance(game, 1);
-                if (game.generation % 10 == 0) display(*game.level, &game);
-            } catch (const std::exception& e) { running = false; std::cout << "Error: " << e.what() << '\n'; }
+                if (game.generation % 10 == 0)
+                    display(*game.level, &game);
+            } catch (const std::exception& e) {
+                running = false;
+                std::cout << "Error: " << e.what() << '\n';
+            }
         }
     });
-    auto help = [] { std::cout << "run | pause | step N | show | edit X Y [terrain|creature] | bookmark X Y FILE | edit-bookmark FILE [terrain|creature] | save FILE | quit\n" << std::flush; };
-    display(*game.level, &game); help();
+    auto help = [] {
+        std::cout << "run | pause | step N | show | edit X Y [terrain|creature] | bookmark X Y "
+                     "FILE | edit-bookmark FILE [terrain|creature] | save FILE | quit\n"
+                  << std::flush;
+    };
+    display(*game.level, &game);
+    help();
     for (std::string line; std::getline(std::cin, line);) {
         std::lock_guard lock(mutex);
-        std::istringstream cmd(line); std::string op; cmd >> op;
+        std::istringstream cmd(line);
+        std::string op;
+        cmd >> op;
         try {
-            if (op == "quit") break;
-            if (op == "run") { running = true; std::cout << localization::translate(localization::LocalizedString("Running", "simulation status")) << '\n'; }
-            else if (op == "pause") { running = false; std::cout << localization::translate(localization::LocalizedString("Paused", "simulation status")) << '\n'; display(*game.level, &game); }
-            else if (op == "show") display(*game.level, &game);
+            if (op == "quit")
+                break;
+            if (op == "run") {
+                running = true;
+                std::cout << localization::translate(
+                                 localization::LocalizedString("Running", "simulation status"))
+                          << '\n';
+            } else if (op == "pause") {
+                running = false;
+                std::cout << localization::translate(
+                                 localization::LocalizedString("Paused", "simulation status"))
+                          << '\n';
+                display(*game.level, &game);
+            } else if (op == "show")
+                display(*game.level, &game);
             else {
                 require(!running, "pause before editing, stepping or saving");
                 if (op == "step") {
-                    std::string n; cmd >> n; advance(game, number(n, 0, max_generation)); display(*game.level, &game);
+                    std::string n;
+                    cmd >> n;
+                    advance(game, number(n, 0, max_generation));
+                    display(*game.level, &game);
                 } else if (op == "bookmark") {
-                    std::string xs,ys,path,extra;cmd>>xs>>ys>>path;
-                    require(!path.empty()&&!(cmd>>extra),"expected bookmark X Y FILE");
+                    std::string xs, ys, path, extra;
+                    cmd >> xs >> ys >> path;
+                    require(!path.empty() && !(cmd >> extra), "expected bookmark X Y FILE");
                     Bookmark bookmark;
-                    bookmark.position={number(xs,0,game.level->width-1),number(ys,0,game.level->height-1)};
-                    save(path,bookmark,true);
+                    bookmark.position = {number(xs, 0, game.level->width - 1),
+                                         number(ys, 0, game.level->height - 1)};
+                    save(path, bookmark, true);
                 } else if (op == "edit" || op == "edit-bookmark") {
-                    std::string kind,extra;int x,y;
-                    if(op=="edit-bookmark"){
-                        std::string path;cmd>>path>>kind;require(!path.empty(),"missing bookmark path");
-                        auto bookmark=load<Bookmark>(path,true);x=bookmark->position.x;y=bookmark->position.y;
-                        require(inside(*game.level,x,y),"bookmark outside current level");
-                    }else{
-                        std::string xs,ys;cmd>>xs>>ys>>kind;
-                        x=number(xs,0,game.level->width-1);y=number(ys,0,game.level->height-1);
+                    std::string kind, extra;
+                    int x, y;
+                    if (op == "edit-bookmark") {
+                        std::string path;
+                        cmd >> path >> kind;
+                        require(!path.empty(), "missing bookmark path");
+                        auto bookmark = load<Bookmark>(path, true);
+                        x = bookmark->position.x;
+                        y = bookmark->position.y;
+                        require(inside(*game.level, x, y), "bookmark outside current level");
+                    } else {
+                        std::string xs, ys;
+                        cmd >> xs >> ys >> kind;
+                        x = number(xs, 0, game.level->width - 1);
+                        y = number(ys, 0, game.level->height - 1);
                     }
-                    require(!(cmd>>extra),"unexpected edit argument");
-                    require(kind.empty() || kind == "terrain" || kind == "creature", "unknown object layer");
+                    require(!(cmd >> extra), "unexpected edit argument");
+                    require(kind.empty() || kind == "terrain" || kind == "creature",
+                            "unknown object layer");
                     CObject* target = nullptr;
-                    if (kind != "terrain") for (const auto& c : game.creatures) if (c->x == x && c->y == y) target = c.get();
-                    if (!target && kind != "creature") for (const auto& t : game.level->terrain) if (t->x == x && t->y == y) target = t.get();
+                    if (kind != "terrain")
+                        for (const auto& c : game.creatures)
+                            if (c->x == x && c->y == y)
+                                target = c.get();
+                    if (!target && kind != "creature")
+                        for (const auto& t : game.level->terrain)
+                            if (t->x == x && t->y == y)
+                                target = t.get();
                     require(target, "no object at cell");
                     inspect_object(game, *target, std::cin, std::cout);
                     display(*game.level, &game);
                 } else if (op == "save") {
-                    std::string path; std::getline(cmd >> std::ws, path); require(!path.empty(), "missing save path");
-                    validate(game); save(path, game, false);
-                } else if (op != "help") throw std::runtime_error("unknown play command");
+                    std::string path;
+                    std::getline(cmd >> std::ws, path);
+                    require(!path.empty(), "missing save path");
+                    validate(game);
+                    save(path, game, false);
+                } else if (op != "help")
+                    throw std::runtime_error("unknown play command");
             }
-        } catch (const std::exception& e) { std::cout << "Error: " << e.what() << '\n'; }
+        } catch (const std::exception& e) {
+            std::cout << "Error: " << e.what() << '\n';
+        }
         help();
     }
     worker.request_stop();
@@ -1621,17 +2043,21 @@ int main(int argc, char** argv) try {
     } report_allocations;
     using namespace alife;
     init_prototypes(std::getenv("ALIFE_SHIFT_PROTOTYPES") != nullptr);
-    if (argc < 2) throw std::invalid_argument("expected command; see example/alife/README.md");
+    if (argc < 2)
+        throw std::invalid_argument("expected command; see example/alife/README.md");
     std::string_view command = argv[1];
     if (command == "generate" && (argc == 3 || argc == 4)) {
-        generate_files(argv[2], argc == 4 ? static_cast<std::uint32_t>(number(argv[3], 1, 2147483645)) : 20261126u);
+        generate_files(argv[2], argc == 4
+                                    ? static_cast<std::uint32_t>(number(argv[3], 1, 2147483645))
+                                    : 20261126u);
     } else if (command == "metadata" && (argc == 3 || argc == 4)) {
         show_metadata(argv[2], argc == 4 ? std::optional<std::string_view>(argv[3]) : std::nullopt);
     } else if (command == "extract-localization" && argc == 4) {
-        extract_localization(argv[2],argv[3]);
+        extract_localization(argv[2], argv[3]);
     } else if (command == "language-pack" && argc == 3) {
         write_language_pack(argv[2]);
-    } else if ((command == "export-legacy-level" || command == "import-legacy-level") && argc == 4) {
+    } else if ((command == "export-legacy-level" || command == "import-legacy-level") &&
+               argc == 4) {
         const bool importing = command == "import-legacy-level";
         auto level = load<Baseline>(argv[2], true, importing);
         (void)materialize(*level);
@@ -1648,17 +2074,17 @@ int main(int argc, char** argv) try {
         std::string_view property = argv[4];
         // Limit this simple CLI to settings that have native int semantics.
         constexpr std::string_view settings[] = {"grazer_start", "hunter_start", "hunter_limit",
-            "ambient_food",
-            "prey_reward", "mutation_rate"};
+                                                 "ambient_food", "prey_reward",  "mutation_rate"};
         require(std::find(std::begin(settings), std::end(settings), property) != std::end(settings),
-            "unknown or unsupported setting");
+                "unknown or unsupported setting");
         editor::Session editor;
         editor.select(*level);
         editor.edit(std::string(property), number(argv[5], 0, max_population));
         (void)materialize(*level);
         save(argv[3], *level, true);
     } else if (command == "new" && (argc == 6 || argc == 7)) {
-        const auto seed = argc == 7 ? std::optional<std::uint32_t>(seed_number(argv[6])) : std::nullopt;
+        const auto seed =
+            argc == 7 ? std::optional<std::uint32_t>(seed_number(argv[6])) : std::nullopt;
         discover(argv[2]);
         auto game = new_game(argv[3], seed);
         advance(*game, number(argv[5], 0, max_generation));
@@ -1687,12 +2113,14 @@ int main(int argc, char** argv) try {
         auto game = load<Game>(argv[2], false);
         play(*game);
     } else if (command == "play-new" && (argc == 4 || argc == 5)) {
-        const auto seed = argc == 5 ? std::optional<std::uint32_t>(seed_number(argv[4])) : std::nullopt;
+        const auto seed =
+            argc == 5 ? std::optional<std::uint32_t>(seed_number(argv[4])) : std::nullopt;
         discover(argv[2]);
         auto game = new_game(argv[3], seed);
         play(*game);
     } else {
-        throw std::invalid_argument("invalid command or argument count; see example/alife/README.md");
+        throw std::invalid_argument(
+            "invalid command or argument count; see example/alife/README.md");
     }
     return 0;
 } catch (const std::exception& e) {

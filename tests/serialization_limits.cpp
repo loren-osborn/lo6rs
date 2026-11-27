@@ -1,19 +1,121 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
-using namespace lo6rs;using namespace lo6rs::serialization;
-#define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
-#define THROWS(...) do{bool caught=false;try{(void)(__VA_ARGS__);}catch(const Error&){caught=true;}CHECK(caught);}while(false)
-using Data=std::vector<std::optional<std::array<int,2>>>;
-struct Values:CObject{Data data{std::array<int,2>{1,2}};LO6RS_DECLARE_CLASS(Values,CObject);};
-LO6RS_BEGIN_CLASS(Values,"Values") LO6RS_PROPERTY(data,"Data",sequence_type<std::optional<std::array<int,2>>>(optional_type(array_type<int,2>(integer_type<int>()))));LO6RS_END_CLASS()
-struct Fields:CObject{int a=1,b=2,c=3;LO6RS_DECLARE_CLASS(Fields,CObject);};
-LO6RS_BEGIN_CLASS(Fields,"Fields") LO6RS_PROPERTY(a,"Alpha",integer_type<int>());LO6RS_PROPERTY(b,"Beta",integer_type<int>());LO6RS_PROPERTY(c,"Gamma",integer_type<int>());LO6RS_END_CLASS()
-template<class F> void direct(){Context normal;Data v{std::array<int,2>{3,4}};std::stringstream stream;Codec<Data,F>::write(stream,v,normal);Context shallow;shallow.max_depth=2;THROWS(Codec<Data,F>::read(stream,shallow));std::ostringstream out;THROWS(Codec<Data,F>::write(out,v,shallow));Context zero;zero.max_collection=0;std::optional<int> value=4;std::stringstream opt;Codec<std::optional<int>,F>::write(opt,value,normal);THROWS(Codec<std::optional<int>,F>::read(opt,zero));std::ostringstream optout;THROWS(Codec<std::optional<int>,F>::write(optout,value,zero));}
-int main(){try{
- direct<Text>();direct<Binary>();direct<Wire>();Values x;for(auto f:formats()){Context full;full.max_depth=4;std::stringstream s;write_object(s,x,*f,full);Values y;y.data.clear();read_object(s,y,*f,full);CHECK(y.data==x.data);Context shallow;shallow.max_depth=3;std::stringstream out;THROWS(write_object(out,x,*f,shallow));std::stringstream valid;write_object(valid,x,*f,full);y.data.clear();THROWS(read_object(valid,y,*f,shallow));CHECK(y.data.empty());}
- Fields fields;for(auto f:formats()){std::stringstream good;write_object(good,fields,*f);Context small;small.max_collection=2;std::stringstream bad;THROWS(write_object(bad,fields,*f,small));CHECK(bad.str().empty());Fields unchanged;unchanged.a=9;THROWS(read_object(good,unchanged,*f,small));CHECK(unchanged.a==9);}
- Context short_name;short_name.max_string=4;std::stringstream short_out;THROWS(write_object(short_out,fields,format<Text>(),short_name));CHECK(short_out.str().empty());
- Context preserve;preserve.unknown_fields=UnknownFieldPolicy::preserve;std::istringstream extended(R"({"Alpha"=1;"Beta"=2;"Gamma"=3;"Future"=4;})");read_object(extended,fields,format<Text>(),preserve);Context three;three.max_collection=3;std::stringstream too_many;THROWS(write_object(too_many,fields,format<Text>(),three));CHECK(too_many.str().empty());
- auto invalid=std::make_unique<GenericData>(*fields.generic_data());invalid->properties.push_back(invalid->properties.front());fields.replace_generic_data(std::move(invalid));std::stringstream duplicate;THROWS(write_object(duplicate,fields,format<Text>()));CHECK(duplicate.str().empty());
- std::cout<<"serialization nesting limits PASS\n";
-}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const Error&) {                                                                   \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
+using Data = std::vector<std::optional<std::array<int, 2>>>;
+struct Values : CObject {
+    Data data{std::array<int, 2>{1, 2}};
+    LO6RS_DECLARE_CLASS(Values, CObject);
+};
+LO6RS_BEGIN_CLASS(Values, "Values")
+LO6RS_PROPERTY(data, "Data",
+               sequence_type<std::optional<std::array<int, 2>>>(
+                   optional_type(array_type<int, 2>(integer_type<int>()))));
+LO6RS_END_CLASS()
+struct Fields : CObject {
+    int a = 1, b = 2, c = 3;
+    LO6RS_DECLARE_CLASS(Fields, CObject);
+};
+LO6RS_BEGIN_CLASS(Fields, "Fields") LO6RS_PROPERTY(a, "Alpha", integer_type<int>());
+LO6RS_PROPERTY(b, "Beta", integer_type<int>());
+LO6RS_PROPERTY(c, "Gamma", integer_type<int>());
+LO6RS_END_CLASS()
+template <class F> void direct() {
+    Context normal;
+    Data v{std::array<int, 2>{3, 4}};
+    std::stringstream stream;
+    Codec<Data, F>::write(stream, v, normal);
+    Context shallow;
+    shallow.max_depth = 2;
+    THROWS(Codec<Data, F>::read(stream, shallow));
+    std::ostringstream out;
+    THROWS(Codec<Data, F>::write(out, v, shallow));
+    Context zero;
+    zero.max_collection = 0;
+    std::optional<int> value = 4;
+    std::stringstream opt;
+    Codec<std::optional<int>, F>::write(opt, value, normal);
+    THROWS(Codec<std::optional<int>, F>::read(opt, zero));
+    std::ostringstream optout;
+    THROWS(Codec<std::optional<int>, F>::write(optout, value, zero));
+}
+int main() {
+    try {
+        direct<Text>();
+        direct<Binary>();
+        direct<Wire>();
+        Values x;
+        for (auto f : formats()) {
+            Context full;
+            full.max_depth = 4;
+            std::stringstream s;
+            write_object(s, x, *f, full);
+            Values y;
+            y.data.clear();
+            read_object(s, y, *f, full);
+            CHECK(y.data == x.data);
+            Context shallow;
+            shallow.max_depth = 3;
+            std::stringstream out;
+            THROWS(write_object(out, x, *f, shallow));
+            std::stringstream valid;
+            write_object(valid, x, *f, full);
+            y.data.clear();
+            THROWS(read_object(valid, y, *f, shallow));
+            CHECK(y.data.empty());
+        }
+        Fields fields;
+        for (auto f : formats()) {
+            std::stringstream good;
+            write_object(good, fields, *f);
+            Context small;
+            small.max_collection = 2;
+            std::stringstream bad;
+            THROWS(write_object(bad, fields, *f, small));
+            CHECK(bad.str().empty());
+            Fields unchanged;
+            unchanged.a = 9;
+            THROWS(read_object(good, unchanged, *f, small));
+            CHECK(unchanged.a == 9);
+        }
+        Context short_name;
+        short_name.max_string = 4;
+        std::stringstream short_out;
+        THROWS(write_object(short_out, fields, format<Text>(), short_name));
+        CHECK(short_out.str().empty());
+        Context preserve;
+        preserve.unknown_fields = UnknownFieldPolicy::preserve;
+        std::istringstream extended(R"({"Alpha"=1;"Beta"=2;"Gamma"=3;"Future"=4;})");
+        read_object(extended, fields, format<Text>(), preserve);
+        Context three;
+        three.max_collection = 3;
+        std::stringstream too_many;
+        THROWS(write_object(too_many, fields, format<Text>(), three));
+        CHECK(too_many.str().empty());
+        auto invalid = std::make_unique<GenericData>(*fields.generic_data());
+        invalid->properties.push_back(invalid->properties.front());
+        fields.replace_generic_data(std::move(invalid));
+        std::stringstream duplicate;
+        THROWS(write_object(duplicate, fields, format<Text>()));
+        CHECK(duplicate.str().empty());
+        std::cout << "serialization nesting limits PASS\n";
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

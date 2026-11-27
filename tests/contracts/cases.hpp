@@ -8,31 +8,77 @@
 #include <sstream>
 #include <set>
 namespace contracts {
-using Test=std::function<void()>;
-inline auto& cases(){static std::map<std::string,Test> result;return result;}
-struct Register {Register(std::string name,Test test){if(!cases().emplace(std::move(name),std::move(test)).second)throw std::logic_error("duplicate test name");}};
-template<template<class> class T> struct RegisterFormats {
- explicit RegisterFormats(std::string name){using namespace lo6rs::serialization;Register(name+".text",&T<Text>::run);Register(name+".binary",&T<Binary>::run);Register(name+".wire",&T<Wire>::run);}
+using Test = std::function<void()>;
+inline auto& cases() {
+    static std::map<std::string, Test> result;
+    return result;
+}
+struct Register {
+    Register(std::string name, Test test) {
+        if (!cases().emplace(std::move(name), std::move(test)).second)
+            throw std::logic_error("duplicate test name");
+    }
 };
-inline int run(int argc,char** argv){
- if(argc<2){std::cerr<<"Expected at least one contract test name\n";return 2;}
- // Every registered scenario must execute in a batch; individual invocations
- // remain available for debugging. Reject an incomplete or duplicate batch.
- if(argc>2 && static_cast<std::size_t>(argc-1)!=cases().size()){
-     std::cerr<<"Incomplete contract batch\n";return 2;
- }
- std::set<std::string> seen;
- for(int i=1;i<argc;++i){
-     auto it=cases().find(argv[i]);
-     if(it==cases().end() || !seen.insert(argv[i]).second){std::cerr<<"Unknown or duplicate test: "<<argv[i]<<'\n';return 2;}
-     try{it->second();}catch(const std::exception& e){std::cerr<<it->first<<": "<<e.what()<<'\n';return 1;}
- }
- std::cout<<"Passed "<<argc-1<<" contract scenario(s)\n";return 0;
+template <template <class> class T> struct RegisterFormats {
+    explicit RegisterFormats(std::string name) {
+        using namespace lo6rs::serialization;
+        Register(name + ".text", &T<Text>::run);
+        Register(name + ".binary", &T<Binary>::run);
+        Register(name + ".wire", &T<Wire>::run);
+    }
+};
+inline int run(int argc, char** argv) {
+    if (argc < 2) {
+        std::cerr << "Expected at least one contract test name\n";
+        return 2;
+    }
+    // Every registered scenario must execute in a batch; individual invocations
+    // remain available for debugging. Reject an incomplete or duplicate batch.
+    if (argc > 2 && static_cast<std::size_t>(argc - 1) != cases().size()) {
+        std::cerr << "Incomplete contract batch\n";
+        return 2;
+    }
+    std::set<std::string> seen;
+    for (int i = 1; i < argc; ++i) {
+        auto it = cases().find(argv[i]);
+        if (it == cases().end() || !seen.insert(argv[i]).second) {
+            std::cerr << "Unknown or duplicate test: " << argv[i] << '\n';
+            return 2;
+        }
+        try {
+            it->second();
+        } catch (const std::exception& e) {
+            std::cerr << it->first << ": " << e.what() << '\n';
+            return 1;
+        }
+    }
+    std::cout << "Passed " << argc - 1 << " contract scenario(s)\n";
+    return 0;
 }
-template<class E,class Fn> void rejects(Fn&& fn){try{fn();}catch(const E&){return;}throw std::runtime_error("expected exception was not thrown");}
+template <class E, class Fn> void rejects(Fn&& fn) {
+    try {
+        fn();
+    } catch (const E&) {
+        return;
+    }
+    throw std::runtime_error("expected exception was not thrown");
 }
-#define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(std::string(__FILE__)+":"+std::to_string(__LINE__)+": " #__VA_ARGS__);}while(false)
-#define REJECTS_AS(E,...) ::contracts::rejects<E>([&]{(void)(__VA_ARGS__);})
-#define REJECTS(...) REJECTS_AS(std::exception,__VA_ARGS__)
-#define CASE(name) static void name(); static const ::contracts::Register reg_##name(#name,&name); static void name()
-#define FORMAT_CASE(name) template<class F> struct name {static void run();}; static const ::contracts::RegisterFormats<name> reg_##name(#name); template<class F> void name<F>::run()
+} // namespace contracts
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(std::string(__FILE__) + ":" + std::to_string(__LINE__) +      \
+                                     ": " #__VA_ARGS__);                                           \
+    } while (false)
+#define REJECTS_AS(E, ...) ::contracts::rejects<E>([&] { (void)(__VA_ARGS__); })
+#define REJECTS(...) REJECTS_AS(std::exception, __VA_ARGS__)
+#define CASE(name)                                                                                 \
+    static void name();                                                                            \
+    static const ::contracts::Register reg_##name(#name, &name);                                   \
+    static void name()
+#define FORMAT_CASE(name)                                                                          \
+    template <class F> struct name {                                                               \
+        static void run();                                                                         \
+    };                                                                                             \
+    static const ::contracts::RegisterFormats<name> reg_##name(#name);                             \
+    template <class F> void name<F>::run()

@@ -1,6 +1,14 @@
 #include <lo6rs/reflection.hpp>
-struct Incomplete{};
-namespace lo6rs::serialization { template<class F> struct Codec<Incomplete,F>{static void write(std::ostream&,const Incomplete&,const Context&){};}; }
-struct Wrong:lo6rs::CObject {Incomplete value;LO6RS_DECLARE_CLASS(Wrong,lo6rs::CObject);};
-LO6RS_BEGIN_CLASS(Wrong,"Wrong") LO6RS_PROPERTY(value,"Value",lo6rs::value_type<Incomplete>()); LO6RS_END_CLASS()
-int main(){}
+struct Incomplete {};
+namespace lo6rs::serialization {
+template <class F> struct Codec<Incomplete, F> {
+    static void write(std::ostream&, const Incomplete&, const Context&) {};
+};
+} // namespace lo6rs::serialization
+struct Wrong : lo6rs::CObject {
+    Incomplete value;
+    LO6RS_DECLARE_CLASS(Wrong, lo6rs::CObject);
+};
+LO6RS_BEGIN_CLASS(Wrong, "Wrong") LO6RS_PROPERTY(value, "Value", lo6rs::value_type<Incomplete>());
+LO6RS_END_CLASS()
+int main() {}

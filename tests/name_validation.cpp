@@ -4,13 +4,28 @@
 using namespace lo6rs;
 using namespace lo6rs::resources;
 
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
-template<class F> void rejects(F action) {
-    try { action(); } catch (const std::invalid_argument&) { return; }
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+template <class F> void rejects(F action) {
+    try {
+        action();
+    } catch (const std::invalid_argument&) {
+        return;
+    }
     throw std::runtime_error("expected invalid_argument");
 }
-struct Tag { using dependencies = Dependencies<>; };
-struct Object : CObject { int number = 0; int method() const { return number; } };
+struct Tag {
+    using dependencies = Dependencies<>;
+};
+struct Object : CObject {
+    int number = 0;
+    int method() const {
+        return number;
+    }
+};
 enum class Choice { one };
 
 int main() try {
@@ -39,4 +54,7 @@ int main() try {
     CHECK(catalog.item_name(0).programmatic == "valid");
     CHECK(catalog.find_id("valid") == 0 && !catalog.resident(0));
     std::cout << "name validation PASS\n";
-} catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}

@@ -6,83 +6,186 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 struct FuzzNode : CObject {
-    int value=4;
-    std::string label="example";
-    std::uint8_t flags=1;
-    std::vector<int> items{1,2,3};
+    int value = 4;
+    std::string label = "example";
+    std::uint8_t flags = 1;
+    std::vector<int> items{1, 2, 3};
     std::weak_ptr<FuzzNode> link;
-    LO6RS_DECLARE_CLASS(FuzzNode,CObject);
+    LO6RS_DECLARE_CLASS(FuzzNode, CObject);
 };
 struct FuzzRoot : CObject {
     std::vector<std::shared_ptr<FuzzNode>> nodes;
-    LO6RS_DECLARE_CLASS(FuzzRoot,CObject);
+    LO6RS_DECLARE_CLASS(FuzzRoot, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(FuzzNode,UnknownFuzzNode,"Unknown Fuzz Node")
-LO6RS_BEGIN_CLASS(FuzzNode,"Fuzz Node")
-    LO6RS_PROPERTY(value,"Value",integer_type<int>(0,100));
-    LO6RS_PROPERTY(label,"Label",string_type());
-    LO6RS_PROPERTY(flags,"Flags",bitfield_type<std::uint8_t>({{{"enabled"},0,1,boolean_type(true)},{{"count"},1,3,integer_type<unsigned>(0,7)}}));
-    LO6RS_PROPERTY(items,"Items",sequence_type<int>(integer_type<int>()));
-    LO6RS_PROPERTY(link,"Link",weak_object_type<FuzzNode>());
-    LO6RS_PROFILE("old","Old",{{"label","Old Label"},{"value","Old Value"},{"flags","Flags"},{"items","Items"},{"link","Link"}});
+LO6RS_DEFINE_UNKNOWN_OBJECT(FuzzNode, UnknownFuzzNode, "Unknown Fuzz Node")
+LO6RS_BEGIN_CLASS(FuzzNode, "Fuzz Node")
+LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 100));
+LO6RS_PROPERTY(label, "Label", string_type());
+LO6RS_PROPERTY(flags, "Flags",
+               bitfield_type<std::uint8_t>({{{"enabled"}, 0, 1, boolean_type(true)},
+                                            {{"count"}, 1, 3, integer_type<unsigned>(0, 7)}}));
+LO6RS_PROPERTY(items, "Items", sequence_type<int>(integer_type<int>()));
+LO6RS_PROPERTY(link, "Link", weak_object_type<FuzzNode>());
+LO6RS_PROFILE("old", "Old",
+              {{"label", "Old Label"},
+               {"value", "Old Value"},
+               {"flags", "Flags"},
+               {"items", "Items"},
+               {"link", "Link"}});
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(FuzzRoot,"Fuzz Root")
-    LO6RS_PROPERTY(nodes,"Nodes",sequence_type<std::shared_ptr<FuzzNode>>(shared_object_type<FuzzNode>()));
+LO6RS_BEGIN_CLASS(FuzzRoot, "Fuzz Root")
+LO6RS_PROPERTY(nodes, "Nodes",
+               sequence_type<std::shared_ptr<FuzzNode>>(shared_object_type<FuzzNode>()));
 LO6RS_END_CLASS()
 namespace {
-Context bounded(){Context c;c.max_string=4096;c.max_collection=128;c.max_depth=16;c.max_graph_bytes=16384;c.unknown_fields=UnknownFieldPolicy::preserve;c.allow_graph_class=[](const CClassInfo& cl){return &cl==&FuzzNode::static_class_info()||&cl==&FuzzRoot::static_class_info()||&cl==&UnknownFuzzNode::static_class_info();};return c;}
+Context bounded() {
+    Context c;
+    c.max_string = 4096;
+    c.max_collection = 128;
+    c.max_depth = 16;
+    c.max_graph_bytes = 16384;
+    c.unknown_fields = UnknownFieldPolicy::preserve;
+    c.allow_graph_class = [](const CClassInfo& cl) {
+        return &cl == &FuzzNode::static_class_info() || &cl == &FuzzRoot::static_class_info() ||
+               &cl == &UnknownFuzzNode::static_class_info();
+    };
+    return c;
+}
 // First byte selects a reader. No application-side effects, shared ownership
 // cycles, external resources or arbitrary constructors are allowed in this fixture.
-bool exercise(const std::uint8_t* data,std::size_t size){
-    if(!size||size>16384)return false;
-    auto fs=formats();const auto mode=data[0];const auto& f=*fs[((mode&7)/2)%fs.size()];
-    std::istringstream in(std::string(reinterpret_cast<const char*>(data+1),size-1));
-    auto c=bounded();
-    if(mode&8)c.object_identity=ObjectIdentityEncoding::address32;
-    if(mode&16)c.select(FuzzNode::static_class_info(),"old");
-    if(mode&32){c.unknown_classes=UnknownClassPolicy::preserve;c.allow_unknown_graph_class=[](std::string_view,const CClassInfo& base){return &base==&FuzzNode::static_class_info();};}
-    try{
-        if(mode&1){auto g=read_graph(in,f,c);(void)g.root();}
-        else {FuzzNode node;read_object(in,node,f,c);}
-        return true;
-    }catch(const std::exception&){return false;}
-}
-std::vector<std::string> seeds(){
-    std::vector<std::string> result;unsigned mode=0;
-    for(auto f:formats()){
-        FuzzNode node;std::ostringstream tree;write_object(tree,node,*f,bounded());
-        result.push_back(std::string(1,char(mode))+tree.str());
-        auto old=bounded();old.select(FuzzNode::static_class_info(),"old");
-        std::ostringstream legacy;write_object(legacy,node,*f,old);
-        result.push_back(std::string(1,char(mode|16))+legacy.str());
-        FuzzRoot root;auto a=memory::make_shared<FuzzNode>();auto b=memory::make_shared<FuzzNode>();a->link=b;b->link=a;root.nodes={a,b,a};
-        for(unsigned addressed:{0u,8u}){
-            auto c=bounded();if(addressed)c.object_identity=ObjectIdentityEncoding::address32;
-            std::ostringstream graph;write_graph(graph,root,*f,c);
-            result.push_back(std::string(1,char(mode|1|addressed))+graph.str());
-            if(f->human_readable){auto future=graph.str();auto pos=future.find("Fuzz Node");if(pos==std::string::npos)throw std::runtime_error("no class name in graph");future.replace(pos,9,"Future Node");result.push_back(std::string(1,char(mode|1|addressed|32))+future);}
+bool exercise(const std::uint8_t* data, std::size_t size) {
+    if (!size || size > 16384)
+        return false;
+    auto fs = formats();
+    const auto mode = data[0];
+    const auto& f = *fs[((mode & 7) / 2) % fs.size()];
+    std::istringstream in(std::string(reinterpret_cast<const char*>(data + 1), size - 1));
+    auto c = bounded();
+    if (mode & 8)
+        c.object_identity = ObjectIdentityEncoding::address32;
+    if (mode & 16)
+        c.select(FuzzNode::static_class_info(), "old");
+    if (mode & 32) {
+        c.unknown_classes = UnknownClassPolicy::preserve;
+        c.allow_unknown_graph_class = [](std::string_view, const CClassInfo& base) {
+            return &base == &FuzzNode::static_class_info();
+        };
+    }
+    try {
+        if (mode & 1) {
+            auto g = read_graph(in, f, c);
+            (void)g.root();
+        } else {
+            FuzzNode node;
+            read_object(in, node, f, c);
         }
-        mode+=2;
+        return true;
+    } catch (const std::exception&) {
+        return false;
+    }
+}
+std::vector<std::string> seeds() {
+    std::vector<std::string> result;
+    unsigned mode = 0;
+    for (auto f : formats()) {
+        FuzzNode node;
+        std::ostringstream tree;
+        write_object(tree, node, *f, bounded());
+        result.push_back(std::string(1, char(mode)) + tree.str());
+        auto old = bounded();
+        old.select(FuzzNode::static_class_info(), "old");
+        std::ostringstream legacy;
+        write_object(legacy, node, *f, old);
+        result.push_back(std::string(1, char(mode | 16)) + legacy.str());
+        FuzzRoot root;
+        auto a = memory::make_shared<FuzzNode>();
+        auto b = memory::make_shared<FuzzNode>();
+        a->link = b;
+        b->link = a;
+        root.nodes = {a, b, a};
+        for (unsigned addressed : {0u, 8u}) {
+            auto c = bounded();
+            if (addressed)
+                c.object_identity = ObjectIdentityEncoding::address32;
+            std::ostringstream graph;
+            write_graph(graph, root, *f, c);
+            result.push_back(std::string(1, char(mode | 1 | addressed)) + graph.str());
+            if (f->human_readable) {
+                auto future = graph.str();
+                auto pos = future.find("Fuzz Node");
+                if (pos == std::string::npos)
+                    throw std::runtime_error("no class name in graph");
+                future.replace(pos, 9, "Future Node");
+                result.push_back(std::string(1, char(mode | 1 | addressed | 32)) + future);
+            }
+        }
+        mode += 2;
     }
     return result;
 }
-}
+} // namespace
 #ifdef LO6RS_LIBFUZZER
-extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,std::size_t size){(void)exercise(data,size);return 0;}
+extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
+    (void)exercise(data, size);
+    return 0;
+}
 #else
-int main(int argc,char** argv) try {
-    auto corpus=seeds();
-    if(argc==2){std::filesystem::create_directories(argv[1]);for(std::size_t i=0;i<corpus.size();++i){std::ofstream out(std::filesystem::path(argv[1])/std::to_string(i),std::ios::binary);out.write(corpus[i].data(),static_cast<std::streamsize>(corpus[i].size()));if(!out)throw std::runtime_error("corpus write failed");}}
-    else if(argc!=1)throw std::invalid_argument("optional corpus directory only");
-    std::size_t accepted=0,rejected=0;
-    auto check=[&](const std::string& bytes){bool ok=exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()),bytes.size());(ok?accepted:rejected)++;return ok;};
-    std::uint32_t rng=0x12345678u;auto next=[&]{rng^=rng<<13;rng^=rng>>17;rng^=rng<<5;return rng;};
-    for(auto& original:corpus){
-        if(!check(original))throw std::runtime_error("valid corpus rejected");
-        for(std::size_t n=1;n<original.size();++n)check(original.substr(0,n));
-        for(int i=0;i<512;++i){auto bytes=original;auto pos=1+next()%(bytes.size()-1);switch(next()%4){case 0:bytes[pos]^=char(1u<<(next()%8));break;case 1:bytes.erase(pos,1);break;case 2:bytes.insert(pos,1,char(next()));break;case 3:bytes[pos]=char(next());break;}check(bytes);}
+int main(int argc, char** argv) try {
+    auto corpus = seeds();
+    if (argc == 2) {
+        std::filesystem::create_directories(argv[1]);
+        for (std::size_t i = 0; i < corpus.size(); ++i) {
+            std::ofstream out(std::filesystem::path(argv[1]) / std::to_string(i), std::ios::binary);
+            out.write(corpus[i].data(), static_cast<std::streamsize>(corpus[i].size()));
+            if (!out)
+                throw std::runtime_error("corpus write failed");
+        }
+    } else if (argc != 1)
+        throw std::invalid_argument("optional corpus directory only");
+    std::size_t accepted = 0, rejected = 0;
+    auto check = [&](const std::string& bytes) {
+        bool ok = exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size());
+        (ok ? accepted : rejected)++;
+        return ok;
+    };
+    std::uint32_t rng = 0x12345678u;
+    auto next = [&] {
+        rng ^= rng << 13;
+        rng ^= rng >> 17;
+        rng ^= rng << 5;
+        return rng;
+    };
+    for (auto& original : corpus) {
+        if (!check(original))
+            throw std::runtime_error("valid corpus rejected");
+        for (std::size_t n = 1; n < original.size(); ++n)
+            check(original.substr(0, n));
+        for (int i = 0; i < 512; ++i) {
+            auto bytes = original;
+            auto pos = 1 + next() % (bytes.size() - 1);
+            switch (next() % 4) {
+            case 0:
+                bytes[pos] ^= char(1u << (next() % 8));
+                break;
+            case 1:
+                bytes.erase(pos, 1);
+                break;
+            case 2:
+                bytes.insert(pos, 1, char(next()));
+                break;
+            case 3:
+                bytes[pos] = char(next());
+                break;
+            }
+            check(bytes);
+        }
     }
-    if(!rejected)throw std::runtime_error("mutation rejection never exercised");
-    std::cout<<"serialization mutation smoke: "<<accepted<<" accepted, "<<rejected<<" rejected\n";
-} catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
+    if (!rejected)
+        throw std::runtime_error("mutation rejection never exercised");
+    std::cout << "serialization mutation smoke: " << accepted << " accepted, " << rejected
+              << " rejected\n";
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}
 #endif

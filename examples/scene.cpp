@@ -13,7 +13,9 @@ struct Point {
     int x = 0, y = 0;
     bool operator==(const Point&) const = default;
 };
-struct AssetTag { using dependencies = Dependencies<>; };
+struct AssetTag {
+    using dependencies = Dependencies<>;
+};
 using Assets = StaticResourceList<std::string, AssetTag>;
 Assets& assets() {
     static Assets list({"scene.assets", "Scene assets"});
@@ -25,7 +27,9 @@ struct Actor : CObject {
     Point position;
     std::vector<std::optional<Point>> waypoints;
     AssetRef asset;
-    void set_asset(int index) { LO6RS_SET_RESOURCE(asset, index); }
+    void set_asset(int index) {
+        LO6RS_SET_RESOURCE(asset, index);
+    }
     LO6RS_DECLARE_CLASS(Actor, CObject);
 };
 struct Scene : CObject {
@@ -36,7 +40,7 @@ struct Scene : CObject {
 } // namespace scene
 
 namespace lo6rs::serialization {
-template<class F> struct Codec<scene::Point, F> {
+template <class F> struct Codec<scene::Point, F> {
     static void write(std::ostream& out, const scene::Point& point, const Context& context) {
         Codec<std::array<int, 2>, F>::write(out, {point.x, point.y}, context);
     }
@@ -51,23 +55,26 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 LO6RS_DEFINE_UNKNOWN_OBJECT(scene::Actor, UnknownSceneActor, "Unknown Scene Actor")
 LO6RS_BEGIN_CLASS(scene::Actor, "Scene Actor")
-    LO6RS_PROPERTY(label, "Label", string_type());
-    LO6RS_PROPERTY(position, "Position", value_type<scene::Point>());
-    LO6RS_PROPERTY(waypoints, "Waypoints", sequence_type<std::optional<scene::Point>>(
-        optional_type(value_type<scene::Point>())));
-    LO6RS_RESOURCE_PROPERTY(asset, "Asset");
+LO6RS_PROPERTY(label, "Label", string_type());
+LO6RS_PROPERTY(position, "Position", value_type<scene::Point>());
+LO6RS_PROPERTY(
+    waypoints, "Waypoints",
+    sequence_type<std::optional<scene::Point>>(optional_type(value_type<scene::Point>())));
+LO6RS_RESOURCE_PROPERTY(asset, "Asset");
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(scene::Scene, "Scene")
-    LO6RS_PROPERTY(actors, "Actors", sequence_type<std::shared_ptr<scene::Actor>>(
-        shared_object_type<scene::Actor>()));
-    LO6RS_PROPERTY(focus, "Focus", weak_object_type<scene::Actor>());
+LO6RS_PROPERTY(actors, "Actors",
+               sequence_type<std::shared_ptr<scene::Actor>>(shared_object_type<scene::Actor>()));
+LO6RS_PROPERTY(focus, "Focus", weak_object_type<scene::Actor>());
 LO6RS_END_CLASS()
 
 namespace scene {
 void discover(const std::filesystem::path& directory) {
-    discover_directory(assets(), directory,
+    discover_directory(
+        assets(), directory,
         [](const std::filesystem::path& relative) -> std::optional<Name> {
-            if (relative.extension() != ".asset") return {};
+            if (relative.extension() != ".asset")
+                return {};
             auto key = relative.generic_string();
             return Name{key, key};
         },
@@ -109,14 +116,16 @@ struct MoveBackend : editor::Backend {
 void move_actor(Actor& actor, Point destination) {
     MoveBackend backend(destination);
     editor::EditorRegistry registry;
-    registry.property_for<MoveBackend>(Actor::static_class_info().property("position"),
+    registry.property_for<MoveBackend>(
+        Actor::static_class_info().property("position"),
         [](editor::Session& session, editor::Backend& ui, const CProperty& property) {
             session.edit(property.name().programmatic, static_cast<MoveBackend&>(ui).destination);
             return true;
         });
     editor::Session session(&backend, &registry);
     session.select(actor);
-    if (!session.edit_interactively("position")) throw std::logic_error("move declined");
+    if (!session.edit_interactively("position"))
+        throw std::logic_error("move declined");
 }
 void save(const std::filesystem::path& path, const auto& graph, const Context& context) {
     // Serialize before opening the destination, so a codec failure cannot
@@ -126,16 +135,17 @@ void save(const std::filesystem::path& path, const auto& graph, const Context& c
     std::ofstream out(path, std::ios::binary | std::ios::trunc);
     out << staged.str();
     out.close();
-    if (!out) throw std::runtime_error("cannot write scene: " + path.string());
+    if (!out)
+        throw std::runtime_error("cannot write scene: " + path.string());
 }
 void report(const Scene& scene) {
     auto focus = scene.focus.lock();
     std::cout << "actors=" << scene.actors.size() << '\n';
     for (const auto& actor : scene.actors) {
-        if (!actor) throw std::runtime_error("null actor in scene");
+        if (!actor)
+            throw std::runtime_error("null actor in scene");
         std::cout << actor->label << " position=" << actor->position.x << ',' << actor->position.y
-                  << " waypoints=" << actor->waypoints.size()
-                  << " focused=" << (actor == focus)
+                  << " waypoints=" << actor->waypoints.size() << " focused=" << (actor == focus)
                   << " generic=" << actor->generic_properties().size();
         if (actor->asset) {
             std::cout << " asset=" << actor->asset.name().programmatic
@@ -149,11 +159,13 @@ void report(const Scene& scene) {
 
 int main(int argc, char** argv) try {
     using namespace scene;
-    if (argc < 4) throw std::invalid_argument(
-        "usage: lo6rs_scene_tool new ASSETS OUTPUT ASSET | inspect ASSETS INPUT | move ASSETS INPUT OUTPUT X Y");
+    if (argc < 4)
+        throw std::invalid_argument("usage: lo6rs_scene_tool new ASSETS OUTPUT ASSET | inspect "
+                                    "ASSETS INPUT | move ASSETS INPUT OUTPUT X Y");
     std::string_view command = argv[1];
     if (!((command == "new" && argc == 5) || (command == "inspect" && argc == 4) ||
-          (command == "move" && argc == 7))) throw std::invalid_argument("invalid command or arguments");
+          (command == "move" && argc == 7)))
+        throw std::invalid_argument("invalid command or arguments");
     discover(argv[2]);
     auto context = scene_context();
     if (command == "new") {
@@ -169,12 +181,15 @@ int main(int argc, char** argv) try {
         std::ifstream in(argv[3], std::ios::binary);
         auto graph = read_graph(in, format<Text>(), context);
         in >> std::ws;
-        if (in.peek() != EOF) throw Error("trailing scene data");
+        if (in.peek() != EOF)
+            throw Error("trailing scene data");
         auto& document = dynamic_cast<Scene&>(graph.root());
-        if (command == "inspect") report(document);
+        if (command == "inspect")
+            report(document);
         else {
             auto actor = document.focus.lock();
-            if (!actor) throw std::runtime_error("no focused actor");
+            if (!actor)
+                throw std::runtime_error("no focused actor");
             move_actor(*actor, {coordinate(argv[5]), coordinate(argv[6])});
             save(argv[4], graph, context); // Preserve opaque nodes and their identity order.
         }

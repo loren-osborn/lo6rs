@@ -5,35 +5,258 @@
 #include <list>
 #include <limits>
 #include <cstring>
-namespace probe {std::size_t count();std::size_t outstanding();std::size_t initialization_count();void fail();void fail_after(std::size_t);void cancel_failure();unsigned line();const char* file();}
-#define CHECK(x) do{if(!(x))throw std::runtime_error(#x);}while(false)
+namespace probe {
+std::size_t count();
+std::size_t outstanding();
+std::size_t initialization_count();
+void fail();
+void fail_after(std::size_t);
+void cancel_failure();
+unsigned line();
+const char* file();
+} // namespace probe
+#define CHECK(x)                                                                                   \
+    do {                                                                                           \
+        if (!(x))                                                                                  \
+            throw std::runtime_error(#x);                                                          \
+    } while (false)
 using namespace lo6rs;
-struct alignas(128) Item final:CObject {int value=7;memory::Vector<int> numbers{1,2,3};LO6RS_DECLARE_CLASS(Item,CObject);};
-LO6RS_BEGIN_CLASS(Item,"Item") LO6RS_PROPERTY(value,"Value",integer_type<int>()); LO6RS_PROPERTY(numbers,"Numbers",sequence_type<int,memory::Allocator<int>>(integer_type<int>(0,10))); LO6RS_END_CLASS()
-struct alignas(128) Throwing:memory::Allocated {Throwing(){throw 1;}};
-struct OrdinaryThrowing:memory::Allocated {OrdinaryThrowing(){throw 1;}};
-struct alignas(128) Aligned {int value=42;};
-int main(int argc,char** argv){try{
-    CHECK(argc==2);std::string_view test=argv[1];
-    if(test=="startup"){CHECK(probe::initialization_count()==1&&probe::count()>0);CHECK(Item::static_class_info().name().human=="Item");}
-    else if(test=="location") {auto line=static_cast<unsigned>(__LINE__+1);
-        auto p=memory::allocate(17,alignof(int));
-        CHECK(probe::line()==line);CHECK(std::strstr(probe::file(),"main.cpp"));memory::deallocate(p,17,alignof(int));}
-    else if(test=="containers"){auto baseline=probe::outstanding();auto count=probe::count();{memory::Vector<Aligned> v;v.resize(9);CHECK(reinterpret_cast<std::uintptr_t>(v.data())%alignof(Aligned)==0);std::list<int,memory::Allocator<int>> l{1,2,3};auto copy=l;CHECK(copy==l);memory::UnorderedMap<int,int> map;map.emplace(4,5);CHECK(map.at(4)==5);CHECK(probe::count()>count);}CHECK(probe::outstanding()==baseline);}
-    else if(test=="shared"){auto baseline=probe::outstanding();std::weak_ptr<Aligned> weak;{auto p=memory::make_shared<Aligned>();weak=p;CHECK(p->value==42);CHECK(reinterpret_cast<std::uintptr_t>(p.get())%alignof(Aligned)==0);}CHECK(weak.expired());CHECK(probe::outstanding()>baseline);weak.reset();CHECK(probe::outstanding()==baseline);}
-    else if(test=="overflow"){memory::Allocator<Aligned> a;auto count=probe::count();bool threw=false;try{(void)a.allocate(std::numeric_limits<std::size_t>::max()/sizeof(Aligned)+1);}catch(const std::bad_array_new_length&){threw=true;}CHECK(threw&&probe::count()==count);}
-    else if(test=="failure"){memory::Vector<int> v{1,2,3};auto count=probe::outstanding();probe::fail();bool threw=false;try{v.reserve(v.capacity()+100);}catch(const std::bad_alloc&){threw=true;}CHECK(threw&&v.size()==3&&v[2]==3&&probe::outstanding()==count);}
-    else if(test=="objects"){auto baseline=probe::outstanding();auto count=probe::count();{auto p=Item::static_class_info().create();CHECK(dynamic_cast<Item&>(*p).value==7);CHECK(reinterpret_cast<std::uintptr_t>(p.get())%alignof(Item)==0);CHECK(probe::count()>count);}CHECK(probe::outstanding()==baseline);}
-    else if(test=="constructor_failure"){auto baseline=probe::outstanding();bool threw=false;try{(void)new Throwing;}catch(int){threw=true;}CHECK(threw&&probe::outstanding()==baseline);}
-    else if(test=="ordinary_constructor_failure"){auto baseline=probe::outstanding();bool threw=false;try{(void)new OrdinaryThrowing;}catch(int){threw=true;}CHECK(threw&&probe::outstanding()==baseline);}
-    else if(test=="unique"){auto baseline=probe::outstanding();{auto p=memory::make_unique<Aligned>();CHECK(p->value==42);CHECK(reinterpret_cast<std::uintptr_t>(p.get())%alignof(Aligned)==0);}CHECK(probe::outstanding()==baseline);bool threw=false;try{(void)memory::make_unique<Throwing>();}catch(int){threw=true;}CHECK(threw&&probe::outstanding()==baseline);}
-    else if(test=="adoption"){auto baseline=probe::outstanding();{auto p=memory::share(Item::static_class_info().create());CHECK(p->shared_from_this()==p);}CHECK(probe::outstanding()==baseline);CHECK(!memory::share(std::unique_ptr<Item>{}));}
-    else if(test=="adoption_failure"){auto baseline=probe::outstanding();auto p=Item::static_class_info().create();probe::fail();bool threw=false;try{(void)memory::share(std::move(p));}catch(const std::bad_alloc&){threw=true;}CHECK(threw&&!p&&probe::outstanding()==baseline);}
-    else if(test=="catalog"){struct Tag{using dependencies=resources::Dependencies<>;};{resources::DynamicResourceList<Item,Tag> catalog({"items","Items"});auto id=catalog.append({"one","One"},[]{return std::make_unique<Item>();});CHECK(!catalog.resident(id));auto baseline=probe::outstanding();auto count=probe::count();catalog.preload(id);CHECK(catalog.resident(id)&&probe::count()>count);CHECK(catalog.purge()==1&&!catalog.resident(id)&&probe::outstanding()==baseline);}}
-    else if(test=="reflected_sequence"){Item obj;editor::Session session;session.select(obj);session.edit("numbers",memory::Vector<int>{4,5});CHECK(obj.numbers.size()==2&&obj.numbers[0]==4);CHECK(session.undo()&&obj.numbers.size()==3);for(auto f:serialization::formats()){std::stringstream out;serialization::write_object(out,obj,*f);Item restored;restored.numbers.clear();serialization::read_object(out,restored,*f);CHECK(restored.numbers==obj.numbers);}}
-    else if(test=="catalog_failure"){struct Tag{using dependencies=resources::Dependencies<>;};bool failed=false,completed=false;for(std::size_t n=0;n<64;++n){resources::DynamicResourceList<int,Tag> catalog({"faults","Faults"});auto first=catalog.append({"old","Old"},[]{return std::make_unique<int>(3);});catalog.preload(first);probe::fail_after(n);try{auto next=catalog.append({"new","New"},[]{return std::make_unique<int>(4);});probe::cancel_failure();CHECK(next!=first&&catalog.size()==2);completed=true;break;}catch(const std::bad_alloc&){probe::cancel_failure();failed=true;CHECK(catalog.size()==1&&catalog.find_id("old")==first&&catalog.resident(first)&&catalog.get(first)==3);bool absent=false;try{(void)catalog.find_id("new");}catch(const std::out_of_range&){absent=true;}CHECK(absent);}}CHECK(failed&&completed);}
-    else if(test=="editor_failure"){Item item;editor::Session session;session.select(item);session.edit("value",9);CHECK(session.undo()&&item.value==7);probe::fail();bool failed=false;try{session.edit("value",8);}catch(const std::bad_alloc&){failed=true;}CHECK(failed&&item.value==7);CHECK(session.redo()&&item.value==9);}
-    else if(test=="zero"){auto baseline=probe::outstanding();memory::Allocator<int> a;auto p=a.allocate(0);a.deallocate(p,0);CHECK(probe::outstanding()==baseline);}
-    else return 2;
-    return 0;
-}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
+struct alignas(128) Item final : CObject {
+    int value = 7;
+    memory::Vector<int> numbers{1, 2, 3};
+    LO6RS_DECLARE_CLASS(Item, CObject);
+};
+LO6RS_BEGIN_CLASS(Item, "Item") LO6RS_PROPERTY(value, "Value", integer_type<int>());
+LO6RS_PROPERTY(numbers, "Numbers",
+               sequence_type<int, memory::Allocator<int>>(integer_type<int>(0, 10)));
+LO6RS_END_CLASS()
+struct alignas(128) Throwing : memory::Allocated {
+    Throwing() {
+        throw 1;
+    }
+};
+struct OrdinaryThrowing : memory::Allocated {
+    OrdinaryThrowing() {
+        throw 1;
+    }
+};
+struct alignas(128) Aligned {
+    int value = 42;
+};
+int main(int argc, char** argv) {
+    try {
+        CHECK(argc == 2);
+        std::string_view test = argv[1];
+        if (test == "startup") {
+            CHECK(probe::initialization_count() == 1 && probe::count() > 0);
+            CHECK(Item::static_class_info().name().human == "Item");
+        } else if (test == "location") {
+            auto line = static_cast<unsigned>(__LINE__ + 1);
+            auto p = memory::allocate(17, alignof(int));
+            CHECK(probe::line() == line);
+            CHECK(std::strstr(probe::file(), "main.cpp"));
+            memory::deallocate(p, 17, alignof(int));
+        } else if (test == "containers") {
+            auto baseline = probe::outstanding();
+            auto count = probe::count();
+            {
+                memory::Vector<Aligned> v;
+                v.resize(9);
+                CHECK(reinterpret_cast<std::uintptr_t>(v.data()) % alignof(Aligned) == 0);
+                std::list<int, memory::Allocator<int>> l{1, 2, 3};
+                auto copy = l;
+                CHECK(copy == l);
+                memory::UnorderedMap<int, int> map;
+                map.emplace(4, 5);
+                CHECK(map.at(4) == 5);
+                CHECK(probe::count() > count);
+            }
+            CHECK(probe::outstanding() == baseline);
+        } else if (test == "shared") {
+            auto baseline = probe::outstanding();
+            std::weak_ptr<Aligned> weak;
+            {
+                auto p = memory::make_shared<Aligned>();
+                weak = p;
+                CHECK(p->value == 42);
+                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(Aligned) == 0);
+            }
+            CHECK(weak.expired());
+            CHECK(probe::outstanding() > baseline);
+            weak.reset();
+            CHECK(probe::outstanding() == baseline);
+        } else if (test == "overflow") {
+            memory::Allocator<Aligned> a;
+            auto count = probe::count();
+            bool threw = false;
+            try {
+                (void)a.allocate(std::numeric_limits<std::size_t>::max() / sizeof(Aligned) + 1);
+            } catch (const std::bad_array_new_length&) {
+                threw = true;
+            }
+            CHECK(threw && probe::count() == count);
+        } else if (test == "failure") {
+            memory::Vector<int> v{1, 2, 3};
+            auto count = probe::outstanding();
+            probe::fail();
+            bool threw = false;
+            try {
+                v.reserve(v.capacity() + 100);
+            } catch (const std::bad_alloc&) {
+                threw = true;
+            }
+            CHECK(threw && v.size() == 3 && v[2] == 3 && probe::outstanding() == count);
+        } else if (test == "objects") {
+            auto baseline = probe::outstanding();
+            auto count = probe::count();
+            {
+                auto p = Item::static_class_info().create();
+                CHECK(dynamic_cast<Item&>(*p).value == 7);
+                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(Item) == 0);
+                CHECK(probe::count() > count);
+            }
+            CHECK(probe::outstanding() == baseline);
+        } else if (test == "constructor_failure") {
+            auto baseline = probe::outstanding();
+            bool threw = false;
+            try {
+                (void)new Throwing;
+            } catch (int) {
+                threw = true;
+            }
+            CHECK(threw && probe::outstanding() == baseline);
+        } else if (test == "ordinary_constructor_failure") {
+            auto baseline = probe::outstanding();
+            bool threw = false;
+            try {
+                (void)new OrdinaryThrowing;
+            } catch (int) {
+                threw = true;
+            }
+            CHECK(threw && probe::outstanding() == baseline);
+        } else if (test == "unique") {
+            auto baseline = probe::outstanding();
+            {
+                auto p = memory::make_unique<Aligned>();
+                CHECK(p->value == 42);
+                CHECK(reinterpret_cast<std::uintptr_t>(p.get()) % alignof(Aligned) == 0);
+            }
+            CHECK(probe::outstanding() == baseline);
+            bool threw = false;
+            try {
+                (void)memory::make_unique<Throwing>();
+            } catch (int) {
+                threw = true;
+            }
+            CHECK(threw && probe::outstanding() == baseline);
+        } else if (test == "adoption") {
+            auto baseline = probe::outstanding();
+            {
+                auto p = memory::share(Item::static_class_info().create());
+                CHECK(p->shared_from_this() == p);
+            }
+            CHECK(probe::outstanding() == baseline);
+            CHECK(!memory::share(std::unique_ptr<Item>{}));
+        } else if (test == "adoption_failure") {
+            auto baseline = probe::outstanding();
+            auto p = Item::static_class_info().create();
+            probe::fail();
+            bool threw = false;
+            try {
+                (void)memory::share(std::move(p));
+            } catch (const std::bad_alloc&) {
+                threw = true;
+            }
+            CHECK(threw && !p && probe::outstanding() == baseline);
+        } else if (test == "catalog") {
+            struct Tag {
+                using dependencies = resources::Dependencies<>;
+            };
+            {
+                resources::DynamicResourceList<Item, Tag> catalog({"items", "Items"});
+                auto id = catalog.append({"one", "One"}, [] { return std::make_unique<Item>(); });
+                CHECK(!catalog.resident(id));
+                auto baseline = probe::outstanding();
+                auto count = probe::count();
+                catalog.preload(id);
+                CHECK(catalog.resident(id) && probe::count() > count);
+                CHECK(catalog.purge() == 1 && !catalog.resident(id) &&
+                      probe::outstanding() == baseline);
+            }
+        } else if (test == "reflected_sequence") {
+            Item obj;
+            editor::Session session;
+            session.select(obj);
+            session.edit("numbers", memory::Vector<int>{4, 5});
+            CHECK(obj.numbers.size() == 2 && obj.numbers[0] == 4);
+            CHECK(session.undo() && obj.numbers.size() == 3);
+            for (auto f : serialization::formats()) {
+                std::stringstream out;
+                serialization::write_object(out, obj, *f);
+                Item restored;
+                restored.numbers.clear();
+                serialization::read_object(out, restored, *f);
+                CHECK(restored.numbers == obj.numbers);
+            }
+        } else if (test == "catalog_failure") {
+            struct Tag {
+                using dependencies = resources::Dependencies<>;
+            };
+            bool failed = false, completed = false;
+            for (std::size_t n = 0; n < 64; ++n) {
+                resources::DynamicResourceList<int, Tag> catalog({"faults", "Faults"});
+                auto first =
+                    catalog.append({"old", "Old"}, [] { return std::make_unique<int>(3); });
+                catalog.preload(first);
+                probe::fail_after(n);
+                try {
+                    auto next =
+                        catalog.append({"new", "New"}, [] { return std::make_unique<int>(4); });
+                    probe::cancel_failure();
+                    CHECK(next != first && catalog.size() == 2);
+                    completed = true;
+                    break;
+                } catch (const std::bad_alloc&) {
+                    probe::cancel_failure();
+                    failed = true;
+                    CHECK(catalog.size() == 1 && catalog.find_id("old") == first &&
+                          catalog.resident(first) && catalog.get(first) == 3);
+                    bool absent = false;
+                    try {
+                        (void)catalog.find_id("new");
+                    } catch (const std::out_of_range&) {
+                        absent = true;
+                    }
+                    CHECK(absent);
+                }
+            }
+            CHECK(failed && completed);
+        } else if (test == "editor_failure") {
+            Item item;
+            editor::Session session;
+            session.select(item);
+            session.edit("value", 9);
+            CHECK(session.undo() && item.value == 7);
+            probe::fail();
+            bool failed = false;
+            try {
+                session.edit("value", 8);
+            } catch (const std::bad_alloc&) {
+                failed = true;
+            }
+            CHECK(failed && item.value == 7);
+            CHECK(session.redo() && item.value == 9);
+        } else if (test == "zero") {
+            auto baseline = probe::outstanding();
+            memory::Allocator<int> a;
+            auto p = a.allocate(0);
+            a.deallocate(p, 0);
+            CHECK(probe::outstanding() == baseline);
+        } else
+            return 2;
+        return 0;
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

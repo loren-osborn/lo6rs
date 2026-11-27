@@ -21,89 +21,117 @@ namespace lo6rs::memory {
 // non-null suitably aligned storage (including for zero bytes), and remain
 // callable during static initialization and destruction. Deallocation is paired
 // with the original size/alignment and must not throw.
-[[nodiscard]] void* allocate(std::size_t bytes,std::size_t alignment,
-    std::source_location location=std::source_location::current());
-void deallocate(void* p,std::size_t bytes,std::size_t alignment) noexcept;
+[[nodiscard]] void* allocate(std::size_t bytes, std::size_t alignment,
+                             std::source_location location = std::source_location::current());
+void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept;
 
 // These helpers intentionally call ordinary global C++ allocation; a provider
 // that is also used by global new/delete must use a different backing heap.
-inline void* default_allocate(std::size_t bytes,std::size_t alignment){
-    if(alignment>__STDCPP_DEFAULT_NEW_ALIGNMENT__)return ::operator new(bytes?bytes:1,std::align_val_t(alignment));
-    return ::operator new(bytes?bytes:1);
+inline void* default_allocate(std::size_t bytes, std::size_t alignment) {
+    if (alignment > __STDCPP_DEFAULT_NEW_ALIGNMENT__)
+        return ::operator new(bytes ? bytes : 1, std::align_val_t(alignment));
+    return ::operator new(bytes ? bytes : 1);
 }
-inline void default_deallocate(void* p,std::size_t,std::size_t alignment)noexcept{
-    if(!p)return;
-    if(alignment>__STDCPP_DEFAULT_NEW_ALIGNMENT__)::operator delete(p,std::align_val_t(alignment));
-    else ::operator delete(p);
+inline void default_deallocate(void* p, std::size_t, std::size_t alignment) noexcept {
+    if (!p)
+        return;
+    if (alignment > __STDCPP_DEFAULT_NEW_ALIGNMENT__)
+        ::operator delete(p, std::align_val_t(alignment));
+    else
+        ::operator delete(p);
 }
 
 namespace detail {
 class ProviderResource final : public std::pmr::memory_resource {
-    void* do_allocate(std::size_t bytes,std::size_t alignment) override {
-        return memory::allocate(bytes,alignment);
+    void* do_allocate(std::size_t bytes, std::size_t alignment) override {
+        return memory::allocate(bytes, alignment);
     }
-    void do_deallocate(void* p,std::size_t bytes,std::size_t alignment) override {
-        memory::deallocate(p,bytes,alignment);
+    void do_deallocate(void* p, std::size_t bytes, std::size_t alignment) override {
+        memory::deallocate(p, bytes, alignment);
     }
     bool do_is_equal(const std::pmr::memory_resource& other) const noexcept override {
-        return this==&other;
+        return this == &other;
     }
 };
-}
+} // namespace detail
 // Construct in static storage on first use, without allocating or registering
 // a destructor. PMR clients may allocate before main and deallocate during
 // static teardown. Never change the application's process-wide PMR default.
 inline std::pmr::memory_resource* resource() noexcept {
     alignas(detail::ProviderResource) static std::byte storage[sizeof(detail::ProviderResource)];
-    static auto* const instance=::new (static_cast<void*>(storage)) detail::ProviderResource;
+    static auto* const instance = ::new (static_cast<void*>(storage)) detail::ProviderResource;
     return instance;
 }
 
-template<class T> struct Allocator {
-    using value_type=T;
-    using is_always_equal=std::true_type;
-    constexpr Allocator()noexcept=default;
-    template<class U> constexpr Allocator(const Allocator<U>&)noexcept{}
-    [[nodiscard]] T* allocate(std::size_t n,std::source_location site=std::source_location::current()){
-        if(n>std::numeric_limits<std::size_t>::max()/sizeof(T))throw std::bad_array_new_length();
-        return static_cast<T*>(memory::allocate(n*sizeof(T),alignof(T),site));
+template <class T> struct Allocator {
+    using value_type = T;
+    using is_always_equal = std::true_type;
+    constexpr Allocator() noexcept = default;
+    template <class U> constexpr Allocator(const Allocator<U>&) noexcept {}
+    [[nodiscard]] T* allocate(std::size_t n,
+                              std::source_location site = std::source_location::current()) {
+        if (n > std::numeric_limits<std::size_t>::max() / sizeof(T))
+            throw std::bad_array_new_length();
+        return static_cast<T*>(memory::allocate(n * sizeof(T), alignof(T), site));
     }
-    void deallocate(T* p,std::size_t n)noexcept{memory::deallocate(p,n*sizeof(T),alignof(T));}
-    template<class U> constexpr bool operator==(const Allocator<U>&)const noexcept{return true;}
+    void deallocate(T* p, std::size_t n) noexcept {
+        memory::deallocate(p, n * sizeof(T), alignof(T));
+    }
+    template <class U> constexpr bool operator==(const Allocator<U>&) const noexcept {
+        return true;
+    }
 };
-using String=std::basic_string<char,std::char_traits<char>,Allocator<char>>;
+using String = std::basic_string<char, std::char_traits<char>, Allocator<char>>;
 // std::hash for a basic_string with an arbitrary allocator is not required
 // by the standard. Hash the view rather than rely on a library extension.
 struct StringHash {
-    using is_transparent=void;
-    std::size_t operator()(std::string_view value)const noexcept{return std::hash<std::string_view>{}(value);}
+    using is_transparent = void;
+    std::size_t operator()(std::string_view value) const noexcept {
+        return std::hash<std::string_view>{}(value);
+    }
 };
-template<class A,class T> inline constexpr bool is_pmr_allocator=std::same_as<A,std::pmr::polymorphic_allocator<T>>;
-template<class T> inline constexpr bool is_pmr_value=std::same_as<T,std::pmr::string>;
-template<class T> inline constexpr bool is_pmr_value<std::pmr::vector<T>> = true;
-template<class T> using Vector=std::vector<T,Allocator<T>>;
-template<class K,class V,class Compare=std::less<K>> using Map=std::map<K,V,Compare,Allocator<std::pair<const K,V>>>;
-template<class K,class Compare=std::less<K>> using Set=std::set<K,Compare,Allocator<K>>;
-template<class K,class V,class Hash=std::hash<K>,class Equal=std::equal_to<K>> using UnorderedMap=std::unordered_map<K,V,Hash,Equal,Allocator<std::pair<const K,V>>>;
-template<class K,class Hash=std::hash<K>,class Equal=std::equal_to<K>> using UnorderedSet=std::unordered_set<K,Hash,Equal,Allocator<K>>;
-template<class T,class... A> auto make_shared(A&&... a){return std::allocate_shared<T>(Allocator<T>{},std::forward<A>(a)...);}
+template <class A, class T>
+inline constexpr bool is_pmr_allocator = std::same_as<A, std::pmr::polymorphic_allocator<T>>;
+template <class T> inline constexpr bool is_pmr_value = std::same_as<T, std::pmr::string>;
+template <class T> inline constexpr bool is_pmr_value<std::pmr::vector<T>> = true;
+template <class T> using Vector = std::vector<T, Allocator<T>>;
+template <class K, class V, class Compare = std::less<K>>
+using Map = std::map<K, V, Compare, Allocator<std::pair<const K, V>>>;
+template <class K, class Compare = std::less<K>> using Set = std::set<K, Compare, Allocator<K>>;
+template <class K, class V, class Hash = std::hash<K>, class Equal = std::equal_to<K>>
+using UnorderedMap = std::unordered_map<K, V, Hash, Equal, Allocator<std::pair<const K, V>>>;
+template <class K, class Hash = std::hash<K>, class Equal = std::equal_to<K>>
+using UnorderedSet = std::unordered_set<K, Hash, Equal, Allocator<K>>;
+template <class T, class... A> auto make_shared(A&&... a) {
+    return std::allocate_shared<T>(Allocator<T>{}, std::forward<A>(a)...);
+}
 // Preserve the native object's default deletion contract while allocating its
 // new shared control block through the provider. On allocation failure the
 // shared_ptr constructor invokes the supplied deleter on the released object.
-template<class T> std::shared_ptr<T> share(std::unique_ptr<T> p){
-    if(!p)return {};
-    return std::shared_ptr<T>(p.release(),std::default_delete<T>{},Allocator<T>{});
+template <class T> std::shared_ptr<T> share(std::unique_ptr<T> p) {
+    if (!p)
+        return {};
+    return std::shared_ptr<T>(p.release(), std::default_delete<T>{}, Allocator<T>{});
 }
 
-template<class T> struct Deleter {
-    void operator()(T* p)const noexcept{if(p){std::destroy_at(p);memory::deallocate(p,sizeof(T),alignof(T));}}
+template <class T> struct Deleter {
+    void operator()(T* p) const noexcept {
+        if (p) {
+            std::destroy_at(p);
+            memory::deallocate(p, sizeof(T), alignof(T));
+        }
+    }
 };
-template<class T> using UniquePtr=std::unique_ptr<T,Deleter<T>>;
+template <class T> using UniquePtr = std::unique_ptr<T, Deleter<T>>;
 // For exact-type internal ownership, not polymorphic deletion through a base.
-template<class T,class... A> UniquePtr<T> make_unique(A&&... a){
-    auto p=static_cast<T*>(memory::allocate(sizeof(T),alignof(T)));
-    try{return UniquePtr<T>(std::construct_at(p,std::forward<A>(a)...));}
-    catch(...){memory::deallocate(p,sizeof(T),alignof(T));throw;}
+template <class T, class... A> UniquePtr<T> make_unique(A&&... a) {
+    auto p = static_cast<T*>(memory::allocate(sizeof(T), alignof(T)));
+    try {
+        return UniquePtr<T>(std::construct_at(p, std::forward<A>(a)...));
+    } catch (...) {
+        memory::deallocate(p, sizeof(T), alignof(T));
+        throw;
+    }
 }
 
 // For types that must retain std::unique_ptr<T>'s ordinary deletion contract.
@@ -111,35 +139,49 @@ template<class T,class... A> UniquePtr<T> make_unique(A&&... a){
 // Over-aligned constructor failure instead requires unsized aligned delete;
 // retain the allocation size in a prefix so the provider receives a matched pair.
 struct Allocated {
-    static void* operator new(std::size_t n){return memory::allocate(n,__STDCPP_DEFAULT_NEW_ALIGNMENT__);}
-    static void operator delete(void* p,std::size_t n)noexcept{memory::deallocate(p,n,__STDCPP_DEFAULT_NEW_ALIGNMENT__);}
-    static void* operator new(std::size_t n,std::align_val_t a){
-        auto alignment=static_cast<std::size_t>(a);
-        if(n>std::numeric_limits<std::size_t>::max()-alignment)throw std::bad_alloc();
-        auto bytes=n+alignment;
-        auto base=static_cast<std::byte*>(memory::allocate(bytes,alignment));
-        std::memcpy(base,&bytes,sizeof(bytes));return base+alignment;
+    static void* operator new(std::size_t n) {
+        return memory::allocate(n, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
     }
-    static void operator delete(void* p,std::align_val_t a)noexcept{
-        if(!p)return;
-        auto alignment=static_cast<std::size_t>(a);auto base=static_cast<std::byte*>(p)-alignment;
-        std::size_t bytes;std::memcpy(&bytes,base,sizeof(bytes));memory::deallocate(base,bytes,alignment);
+    static void operator delete(void* p, std::size_t n) noexcept {
+        memory::deallocate(p, n, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
     }
-    static void* operator new(std::size_t,void* p)noexcept{return p;}
-    static void operator delete(void*,void*)noexcept{}
-    static void* operator new(std::size_t,std::align_val_t,void* p)noexcept{return p;}
-    static void operator delete(void*,std::align_val_t,void*)noexcept{}
+    static void* operator new(std::size_t n, std::align_val_t a) {
+        auto alignment = static_cast<std::size_t>(a);
+        if (n > std::numeric_limits<std::size_t>::max() - alignment)
+            throw std::bad_alloc();
+        auto bytes = n + alignment;
+        auto base = static_cast<std::byte*>(memory::allocate(bytes, alignment));
+        std::memcpy(base, &bytes, sizeof(bytes));
+        return base + alignment;
+    }
+    static void operator delete(void* p, std::align_val_t a) noexcept {
+        if (!p)
+            return;
+        auto alignment = static_cast<std::size_t>(a);
+        auto base = static_cast<std::byte*>(p) - alignment;
+        std::size_t bytes;
+        std::memcpy(&bytes, base, sizeof(bytes));
+        memory::deallocate(base, bytes, alignment);
+    }
+    static void* operator new(std::size_t, void* p) noexcept {
+        return p;
+    }
+    static void operator delete(void*, void*) noexcept {}
+    static void* operator new(std::size_t, std::align_val_t, void* p) noexcept {
+        return p;
+    }
+    static void operator delete(void*, std::align_val_t, void*) noexcept {}
 };
 } // namespace lo6rs::memory
 
 // Expand at global scope in exactly one translation unit; not in a header.
 // Strong external definitions make missing/duplicate providers link errors.
-#define LO6RS_DEFINE_DEFAULT_ALLOCATOR() \
-    namespace lo6rs::memory { \
-    void* allocate(std::size_t bytes,std::size_t alignment,std::source_location) { \
-        return default_allocate(bytes,alignment); \
-    } \
-    void deallocate(void* p,std::size_t bytes,std::size_t alignment) noexcept { \
-        default_deallocate(p,bytes,alignment); \
-    } \
+#define LO6RS_DEFINE_DEFAULT_ALLOCATOR()                                                           \
+    namespace lo6rs::memory {                                                                      \
+    void* allocate(std::size_t bytes, std::size_t alignment, std::source_location) {               \
+        return default_allocate(bytes, alignment);                                                 \
+    }                                                                                              \
+    void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept {                  \
+        default_deallocate(p, bytes, alignment);                                                   \
+    }                                                                                              \
     }

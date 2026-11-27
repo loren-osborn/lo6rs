@@ -10,4 +10,4 @@ struct Snapshot {
 // counters are not a coherent transaction during concurrent allocation.
 Snapshot snapshot() noexcept;
 void write(std::ostream&, const Snapshot&);
-}
+} // namespace alife::allocation_profile

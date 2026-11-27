@@ -2,8 +2,28 @@
 #include <iostream>
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 using namespace lo6rs;
-struct ConsumerObject:CObject {int value=7;LO6RS_DECLARE_CLASS(ConsumerObject,CObject);};
-LO6RS_BEGIN_CLASS(ConsumerObject,"Consumer Object")
- LO6RS_PROPERTY(value,"Value",integer_type<int>(0,10));
+struct ConsumerObject : CObject {
+    int value = 7;
+    LO6RS_DECLARE_CLASS(ConsumerObject, CObject);
+};
+LO6RS_BEGIN_CLASS(ConsumerObject, "Consumer Object")
+LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
-int main(){try{ConsumerObject object;for(auto f:serialization::formats()){std::stringstream s;serialization::write_object(s,object,*f);ConsumerObject loaded;loaded.value=0;serialization::read_object(s,loaded,*f);if(loaded.value!=7)return 1;}return 0;}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
+int main() {
+    try {
+        ConsumerObject object;
+        for (auto f : serialization::formats()) {
+            std::stringstream s;
+            serialization::write_object(s, object, *f);
+            ConsumerObject loaded;
+            loaded.value = 0;
+            serialization::read_object(s, loaded, *f);
+            if (loaded.value != 7)
+                return 1;
+        }
+        return 0;
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}
