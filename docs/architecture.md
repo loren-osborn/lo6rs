@@ -42,6 +42,18 @@ For current demand-loaded resources use `StaticResourceList` or `DynamicResource
 
 The default core is header-oriented and has no GUI or scripting dependency. Applications may initialize an editor session with a backend, or never instantiate an editor. Standard streams carry serialized data; serialization mode tags are fixed for a linked application; per-operation format and compatibility selections are dynamic. No stable binary plugin ABI, mandatory global GUI, hot swap or universal object garbage collector is required.
 
+### Serialization extension boundary (design target)
+
+Keep default Text, Binary and Wire formats, and permit consumer customization
+at value-codec, structural and full-format levels. Core reflection, allocation,
+retention and reconstruction semantics are independent of physical identifiers,
+framing and record order. Reuse unchanged format components and provide shared
+reconstruction operations for alternative layouts. Unknown-property capture,
+interpretation and reference discovery depend on format/schema capabilities;
+do not require every custom format to support recovery. The existing configured
+format mechanism is a starting point, not yet verification of all such layouts.
+See [serialization](serialization.md) and the [governing specification §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data).
+
 ## Resource-list and collection distinction
 
 The registered `CResourceList` interface supports static and dynamic catalogs and the permanently resident class registry. `MasterResourceList` is a separate read-only, dependency-ordered registered list. Per-instance `std::vector<T>` collections do not acquire resource catalog identity, sorting, or tombstone constraints. See the current [catalog guide](catalogs.md) for policy templates and `ResourceIndex`. Shared and weak object pointers preserve a single native control block; they do not share ownership of exclusive resource payloads. Reflected custom types can override editors by property/type and backend without changing their codecs.

@@ -6,7 +6,7 @@
 
 Use `serialization::write_object(std::ostream&, const CObject&, const Format&, const Context&)` and `read_object` with a mutable object. `format<Text>()`, `format<Binary>()`, `format<Wire>()` and `formats()` supply descriptors. The caller chooses the format and profile, constructs the destination class, and manages framing. Standard streams are not assumed seekable. Open physical binary files in binary mode. Errors throw `serialization::Error` or a native validation exception. Do not reuse a partially written stream as though the write were atomic.
 
-The built-in formats are independent examples, not recovered historical encodings:
+The built-in formats are ready-to-use defaults, not recovered historical encodings or mandatory physical layouts for consumer formats:
 
 - Text: braces, quoted human-readable names, equals signs, semicolons, escaped strings, ordered fields and count-prefixed sequences (`[count;value;...]`). It is intentionally **not JSON**. Named fields can be read in any order, with duplicate/missing-field validation. Configurable unknown-field preservation retains structured lexical values, relative field order, and the named object layout where supported.
 - Binary: fixed-width little-endian scalar values, bit representations for supported floating-point values, explicit lengths and schema order. No raw native struct dumps or padding.
@@ -82,7 +82,9 @@ bytes when untouched. Unknown-class recovery will report structured soft errors;
 trusted authoritative runtime classes will instead reconstruct normally. A
 format must delimit unknown fields to support lossless preservation; a
 line-oriented format may retain the remainder of each line, while structured
-Text needs full value boundaries. No new framing of existing Binary/Wire has
+Text needs full value boundaries. Preserve binary spans as supplied by a
+capable format; sample inference and reference discovery are separate from
+byte capture. Where a format cannot even skip unknown data safely, reject. No new framing of existing Binary/Wire has
 been implemented. The current API and limitations described above still apply.
 
 ## Compatibility profiles
@@ -109,6 +111,47 @@ The complete `demo::Point` codec in `examples/demo.cpp` shows a generic implemen
 A format tag provides its identifier, label, human-readable flag, aggregate and sequence read/write hooks, and the scalar codec operations appropriate for that tag. A simple demonstration fourth format is in `tests/build_contracts/config.hpp` (extends Text). Supply a common configuration header defining `lo6rs::serialization::ConfiguredFormats`, e.g. `std::tuple<Text,Binary,Wire,Additional>`, and compile **all** relevant TUs and adapters with `LO6RS_FORMAT_CONFIG` naming that header. Inconsistent settings violate the C++ ODR. This is program-level configuration, not a runtime plugin ABI.
 
 Property descriptor construction instantiates both read and write bindings for all configured formats. Incorrect or missing declarations fail the compile-time checks; missing out-of-line definitions fail linking when the dispatch table is retained. The executable's format list can be inspected at runtime; calls can choose any configured format. No runtime enable/disable state is necessary. See the positive and intentionally failing build contracts. A format added only to a separately loaded binary after program compilation cannot satisfy this closed-set completeness contract.
+
+### Agreed extensibility target (not fully implemented)
+
+The [governing design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
+requires a continuum: use a default as-is, override one encoding, combine
+compatible overrides, customize structure or supply a substantially different
+file organization. A consumer should not have to rewrite unchanged scalar
+codecs or generic graph construction to alter integer endianness, string
+framing, field order, names/tags or reference representations. A custom
+format may use implicit classes, numeric field identifiers, external schemas,
+offset references or separate tables. Persistent resource identity still maps
+to the named catalog entry; the physical encoding need not contain a literal
+name string. Consumer metadata and compatibility profiles may inform the format
+without imposing a particular metadata/version field on every document.
+
+The current format tags, `Codec<T,F>`, profiles and optional named-field hooks
+are existing extension points. The current automatic graph envelope and scan
+are not yet demonstrated to support arbitrary structural layouts. Future
+extensions must expose reusable reconstruction operations without forcing that
+envelope on a consumer. Exact APIs for composition and structural discovery
+remain open. The existing default formats and compile-time paired-codec
+completeness contract are retained.
+
+Unknown recovery is a format/schema capability, not a requirement for every
+usable format. Discovery of a logical key, safe skipping, raw-span capture,
+re-emission, candidate decoding and reference scanning may require different
+capabilities. A format with capture but no inference can retain opaque bytes;
+a format that cannot delimit an unknown value must reject rather than guess,
+even when ignore/preserve was requested. Use the originating codec or its
+provided lossless interpretation to test all samples of a class-qualified
+property. Unchanged promoted values retain their original bytes where supported;
+modified values use the applicable encoding. Keep the inferred schema provisional
+and separate from authoritative runtime classes. Unsupported relocation or
+cross-format conversion must be reported rather than silently corrupting data.
+
+Velocity details were deliberately not used to design the core. Synthetic
+consumer-format tests will establish granular overrides and substantially
+different structural layouts before any historical format is attempted. Actual
+Velocity integration is a later consumer-side acceptance exercise, not a
+required built-in encoding. See [design acceptance tests](design-decisions-2026-11-25.md#format-extensibility-acceptance-obligations-7)
+and the [roadmap](roadmap.md).
 
 ## Symmetric field limits and unknown-class authorization
 

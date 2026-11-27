@@ -90,7 +90,15 @@ and property definitions. Native and runtime-defined registrations must pass
 validation before publication; missing inferred metadata is a soft error.
 The provider and validation are **not implemented**. The existing metadata
 snapshot and compatibility profile mechanisms remain available and unchanged.
-No new historical version/alias vocabulary is mandated. See the [roadmap](roadmap.md)
+No new historical version/alias vocabulary is mandated. The same design
+revision now explicitly retains useful default formats and requires granular,
+composable encoding overrides through wholly consumer-defined structures.
+Existing format tags, paired codecs and compatibility profiles are foundations;
+fully general structural customization and capability-based opaque recovery
+are not yet verified. Known-schema-only formats need not support unknown-data
+preservation. Velocity format information is deliberately withheld until the
+extension mechanisms mature; its eventual consumer-side integration is an
+acceptance exercise, not a built-in grammar requirement. See the [roadmap](roadmap.md)
 for the revised priorities. This documentation-only checkpoint adds no runtime
 features, changes no file encodings and has no new regression measurements.
 

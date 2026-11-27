@@ -136,6 +136,22 @@ trusted descriptors and compiled bridge factories, but it does not yet provide
 the separate runtime family, arbitrary typed slots, class-wide inferred
 schemas, or a consumer metadata provider.
 
+### Format-independent recovery boundary
+
+Class and property definitions describe logical identity and native semantics,
+not the physical file syntax. A consumer format can provide names, numeric
+keys or schema/context-derived identities, and may discover definitions and
+references in a different order than the default graph envelope. The core
+should collect class-qualified samples and typed reference constraints through
+format-provided capabilities; it must not assume a textual value or a binary
+length prefix. Inferred property promotion tests all present samples using
+the relevant format's decoder (or its supplied lossless interpretation),
+retains untouched original bytes where supported, and keeps uninterpretable
+values opaque. A lack of safe boundaries prevents recovery, not ordinary
+known-schema use of that format. See [design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
+for the normative distinctions and future acceptance tests. This is a design
+requirement, not a new runtime API.
+
 ## Next slices
 
 1. Establish the linked consumer metadata contract, available before native

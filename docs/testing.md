@@ -10,6 +10,20 @@ This is the current development workflow. For historical results and commit-leve
 
 Write positive, boundary, rejection and recovery tests. Check that failed operations preserve valid state and ownership where the contract promises it. Test lifetime and identity through observable outcomes, not implementation details. Never disable a broken test to improve the pass count. If a requirement is explicitly changed, update the obsolete test with the replacement contract and explain why. Use explicit checks that remain active under `NDEBUG`. Randomized tests should use bounded workloads and reproducible seeds with independent reference models where feasible. Timing measurements belong in benchmarks, not pass/fail tests. Add format fixtures only for documented format contracts, never claim compatibility with a historical file format without real fixtures.
 
+### Format extension and recovery tests (planned)
+
+Keep default-format byte fixtures and characterize existing consumer overrides.
+Use hand-authored independent fixtures for small, composable encoding changes
+as well as alternate identifiers, framing, graph layouts and reference schemes.
+Exercise unknown-data policies separately for formats that can capture and
+re-emit opaque spans, formats that cannot infer their types, and positional
+formats that cannot safely skip them. Verify reuse of core semantic validation,
+resource retention and reference reconstruction; final consumer test formats
+must not need private core changes. The full acceptance matrix is in
+[design §7 format obligations](design-decisions-2026-11-25.md#format-extensibility-acceptance-obligations-7).
+These are future TDD obligations, not additional tests currently in CTest.
+Do not wait for Velocity files or use their presumed grammar as a design input.
+
 ## Build matrix and running tests
 
 See [build.md](build.md) for the GNU Make launcher, dependencies, core/adapter options and exact Linux commands. `make test` configures, builds and tests in `build/`; from a configured build you can also invoke CMake and CTest directly:
