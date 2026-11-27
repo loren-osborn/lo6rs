@@ -8,46 +8,46 @@ Representative green checkpoints (see `git log --oneline`):
 
 | Commit | Capability driven by tests |
 |---|---|
-| 0ed6028 | Member reflection, bounds, dual names, automatic class registration |
-| 72e1476 | Three stream formats and historical names |
-| 874414a | Arrays, custom codecs and cooperative references |
-| ad42363 | Native callable registration and invocation |
-| 890c75b | Typed lists and stable indices |
-| 9c2c7ee | Resource DAG, failure rollback and deferred eviction |
-| 7372dd2 | Editor semantics and injected headless backend |
-| 0bd2c1c / f4d5757 | Script conversion and actual JavaScript |
-| bffa8c3 | Nested profiles, adapters and staged reading |
-| a318e2f | Cross-TU static initialization, static archive and negative builds |
-| e4092e2 | Catalog/retention integration |
-| cca820f / c0d069c | Editor commands, class factories, ncurses PTY |
-| 2da90ac / df1d8cf | Const and reference semantics; optional and enum composition |
-| adbbdbf | Registry list views |
-| d5fef5b | Golden encodings, malformed input and randomized scalar tests |
-| 32785e0 | Refactor build/test configuration |
-| c53fe95 | Integrated demo, including testable legacy output |
+| 446a1ee | Member reflection, bounds, dual names, automatic class registration |
+| 5076109 | Three stream formats and historical names |
+| 3fc39f4 | Arrays, custom codecs and cooperative references |
+| ae0cbb5 | Native callable registration and invocation |
+| a2ca2f2 | Typed lists and stable indices |
+| 2c391e1 | Resource DAG, failure rollback and deferred eviction |
+| cc518e2 | Editor semantics and injected headless backend |
+| 41c7e5f / 61e8e09 | Script conversion and actual JavaScript |
+| a5f2c9c | Nested profiles, adapters and staged reading |
+| 8ec8aaa | Cross-TU static initialization, static archive and negative builds |
+| 7c7fe6e | Catalog/retention integration |
+| 2c142ee / 63c53ac | Editor commands, class factories, ncurses PTY |
+| 832ac3f / 923751b | Const and reference semantics; optional and enum composition |
+| 73a6dba | Registry list views |
+| 40b44eb | Golden encodings, malformed input and randomized scalar tests |
+| 7397f74 | Refactor build/test configuration |
+| 4559061 | Integrated demo, including testable legacy output |
 
 ## Second development pass
 
-New failing tests drove the following green checkpoints after the original `a45003e` baseline. The engine-neutral collection and Duktape array changes were consolidated into one checkpoint because the intermediate variant expansion required an adapter update; that intermediate non-building optional configuration is not retained in the delivered branch. The earlier 22 commits are unchanged.
+New failing tests drove the following green checkpoints after the original `efd3205` baseline. The engine-neutral collection and Duktape array changes were consolidated into one checkpoint because the intermediate variant expansion required an adapter update; that intermediate non-building optional configuration is not retained in the delivered branch. The earlier 22 commits are unchanged.
 
 | Commit | New capability |
 |---|---|
-| 4bc7b1a | Owned graph, dynamic class, cycles and shared references |
-| f9f642b | Recursive collection edits and structured values, including actual JavaScript arrays |
-| 13db009 | Const-reference navigation and reflected metadata projection |
-| dd67512 | Historical class identifiers and post-migration validation |
-| 4e116fc | Generic list mutation, typed reference choices and reflected-state duplication |
-| c3bcae5 | Weak interning, nested native pointers and negative serialization contract |
-| f30ded3 | Resource diagnostic snapshots and exact count comparisons |
-| 832fd48 | Explicit overload aliases and resource metadata projection |
-| f98c993 | Unescaped readable graph bodies and bounded nonseekable graph I/O |
-| b129f01 | Inline validation and rollback after throwing editor assignments |
+| eaa80c4 | Owned graph, dynamic class, cycles and shared references |
+| 72b7188 | Recursive collection edits and structured values, including actual JavaScript arrays |
+| f571fef | Const-reference navigation and reflected metadata projection |
+| 204c23a | Historical class identifiers and post-migration validation |
+| a85bbf3 | Generic list mutation, typed reference choices and reflected-state duplication |
+| ed8a55c | Weak interning, nested native pointers and negative serialization contract |
+| 9d8591e | Resource diagnostic snapshots and exact count comparisons |
+| 697fc7d | Explicit overload aliases and resource metadata projection |
+| b7e908b | Unescaped readable graph bodies and bounded nonseekable graph I/O |
+| 9f1952d | Inline validation and rollback after throwing editor assignments |
 
 The new suites `graph`, `composition`, `metadata` and `list_editing` test positive and rejected cases. The native-pointer negative build contract verifies that raw addresses cannot be serialized without a codec. Existing compatibility, types, methods, resource, and Duktape suites also gained checks. Targeted red failures were observed before the corresponding implementation changes. Some optional SDK-dependent changes cannot be verified here, as before. The complete graph example is also an executable acceptance test.
 
 ### Second-pass verification
 
-Verified implementation tree at `d0903ef` (the following commit records these results only):
+Verified implementation tree at `b05e00c` (the following commit records these results only):
 
 | Configuration | CTest result |
 |---|---|
@@ -63,24 +63,24 @@ The preceding 35-commit repository was preserved. The following green/refactor c
 
 | Commit | New capability |
 |---|---|
-| `b6fb3df` | Static/dynamic resource catalogs, hash lookup, non-loading typed retention, manual purge and cycles |
-| `754c364` | Managed scalar resource properties and common native/reflected setter |
-| `30644f8` | Reflected shared/weak object pointers and shared graph ownership |
-| `f2f22d0` | Five-tier editor overrides and backend edit entry points |
-| `e569971` | Unknown fields, structured preservation, delegation and generic editing |
-| `4484a26` | Typed unknown-class placeholders and opaque graph round trips |
-| `94c37e8` | Localization keys, language packs and source provenance |
-| `36f6946` | Permanent class catalog implementing common resource-list interface |
-| `29c9fbb` | Compile-time dependency failures, checked counters, randomized cycle/reference model |
-| `f993add` | Split-TU out-of-line placeholder factory enforcement, including LTO |
-| `314c69f` | Collections of nonassignable retaining indices, including array/vector/optional editing |
-| `e95eec5` | Reflected edge discovery and resource diagnostics |
-| `c717266` | Registered read-only master catalog with topological ordering |
-| `f2b47f1` | Integrated catalog example, revised guides and MIT license |
+| `a106b3a` | Static/dynamic resource catalogs, hash lookup, non-loading typed retention, manual purge and cycles |
+| `82b70ba` | Managed scalar resource properties and common native/reflected setter |
+| `41f4698` | Reflected shared/weak object pointers and shared graph ownership |
+| `a6e9bd0` | Five-tier editor overrides and backend edit entry points |
+| `3c3c201` | Unknown fields, structured preservation, delegation and generic editing |
+| `aa023b4` | Typed unknown-class placeholders and opaque graph round trips |
+| `c101f72` | Localization keys, language packs and source provenance |
+| `52bd4a6` | Permanent class catalog implementing common resource-list interface |
+| `54ce4df` | Compile-time dependency failures, checked counters, randomized cycle/reference model |
+| `02f73eb` | Split-TU out-of-line placeholder factory enforcement, including LTO |
+| `f5022de` | Collections of nonassignable retaining indices, including array/vector/optional editing |
+| `1b04996` | Reflected edge discovery and resource diagnostics |
+| `3ae80e0` | Registered read-only master catalog with topological ordering |
+| `edaedfa` | Integrated catalog example, revised guides and MIT license |
 
 ### Third-pass verification
 
-The final implementation and example are at `f2b47f1`. The subsequent commit records these verification results only.
+The final implementation and example are at `edaedfa`. The subsequent commit records these verification results only.
 
 | Configuration | Result |
 |---|---|
@@ -175,7 +175,7 @@ Both complete runs used Duktape and ncurses enabled, examples and installed cons
 
 ### Cross-catalog loading, compound editing and static enum declarations
 
-The cross-catalog transaction, compound editor history, history retention release, setter reentrancy guard and compile-time enum declaration slices were exercised through targeted red–green tests. The dependent-first rollback destruction assertion is additional characterization coverage. Both final complete builds succeeded on the frozen implementation at `d318a98`:
+The cross-catalog transaction, compound editor history, history retention release, setter reentrancy guard and compile-time enum declaration slices were exercised through targeted red–green tests. The dependent-first rollback destruction assertion is additional characterization coverage. Both final complete builds succeeded on the frozen implementation at `4948f73`:
 
 | Configuration | Result |
 |---|---|
@@ -186,9 +186,9 @@ The inventories match exactly, with Duktape, ncurses, examples, installed consum
 
 ### Resource-name identity, independent prerequisite caching and 32-bit object tokens
 
-The revised cross-catalog failure test was observed failing against the old all-or-nothing load coordinator and passed after removing it. Same-catalog staged cyclic cleanup remains covered by the existing tests. The address-mode test initially failed compilation for the absent API, then passed after implementation. The resource identity test is characterization coverage for the existing name-based codecs: discovery order changes across catalog lifetimes, creating a different name does not change existing references, missing names fail, and no payload is loaded by serialization. The address-mode tests cover synthetic collisions, zero and wraparound, shared/raw/weak references, unknown class placeholders and opaque references to otherwise unreachable nodes, extending an original graph without changing existing tokens, duplicate/zero/missing identities, invalid counts, and the exact four-byte packed binary reference. A separately compiled cyclic graph fixture produced identical default-mode bytes in all three formats at the previous checkpoint (`81ffb14`) and the current implementation.
+The revised cross-catalog failure test was observed failing against the old all-or-nothing load coordinator and passed after removing it. Same-catalog staged cyclic cleanup remains covered by the existing tests. The address-mode test initially failed compilation for the absent API, then passed after implementation. The resource identity test is characterization coverage for the existing name-based codecs: discovery order changes across catalog lifetimes, creating a different name does not change existing references, missing names fail, and no payload is loaded by serialization. The address-mode tests cover synthetic collisions, zero and wraparound, shared/raw/weak references, unknown class placeholders and opaque references to otherwise unreachable nodes, extending an original graph without changing existing tokens, duplicate/zero/missing identities, invalid counts, and the exact four-byte packed binary reference. A separately compiled cyclic graph fixture produced identical default-mode bytes in all three formats at the previous checkpoint (`fa46d5e`) and the current implementation.
 
-Both complete builds at `a6af629` used Duktape and ncurses enabled, including the available Debian ABI fallbacks, examples, and the installed consumer. The test inventories were compared using CTest's JSON output: all 66 names match, and no test is disabled.
+Both complete builds at `aa8dc92` used Duktape and ncurses enabled, including the available Debian ABI fallbacks, examples, and the installed consumer. The test inventories were compared using CTest's JSON output: all 66 names match, and no test is disabled.
 
 | Configuration | Result |
 |---|---|
@@ -199,7 +199,7 @@ These are fresh Linux Debug builds; a native 32-bit compilation probe (`g++ -m32
 
 ## Independent resource loading correction
 
-The staged-loading test was superseded, not disabled: its former API intentionally exposed unfinished shells and grouped even successful same-catalog prerequisite loads into a transaction. The replacement `lorrs_catalog_loading_tests` was observed failing against `02a5b2b` (a successfully loaded prerequisite was discarded after the dependent failed), then passing after the one-phase loader correction. It also checks lazy circular retention, actual recursive dereference rejection, local RAII reference cleanup, retry, null loader results, handled failures, no publication of unfinished payloads, mutation/purge restrictions and independently cached prerequisites. Cross-catalog and sparse-cycle regressions were adapted to the one-phase contract; no unrelated tests were disabled. Both compiler builds were reconfigured and rebuilt incrementally from the previous verified build trees with the same adapter flags and test inventory.
+The staged-loading test was superseded, not disabled: its former API intentionally exposed unfinished shells and grouped even successful same-catalog prerequisite loads into a transaction. The replacement `lorrs_catalog_loading_tests` was observed failing against `0a74a32` (a successfully loaded prerequisite was discarded after the dependent failed), then passing after the one-phase loader correction. It also checks lazy circular retention, actual recursive dereference rejection, local RAII reference cleanup, retry, null loader results, handled failures, no publication of unfinished payloads, mutation/purge restrictions and independently cached prerequisites. Cross-catalog and sparse-cycle regressions were adapted to the one-phase contract; no unrelated tests were disabled. Both compiler builds were reconfigured and rebuilt incrementally from the previous verified build trees with the same adapter flags and test inventory.
 
 | Configuration | Result |
 |---|---:|
@@ -212,7 +212,7 @@ Both registered inventories contain 66 identical names, no disabled tests, Dukta
 
 The dependency-publication test first exposed a GCC thread-local template guard redefinition; after moving the active setter stack into a function-local thread-local, the runtime test reproduced the forbidden-reference publication bug and passed after validation was added. The graph constructor counter reproduced premature construction; the generic editor test reproduced the unsupported membership command; and the filesystem test initially failed to compile because its discovery API did not exist. All four slices passed after implementation. The localized-file extraction test is additional characterization coverage. Temporary filesystem test directories are isolated between concurrent runs.
 
-The final source at `95246a3` was rebuilt and the complete inventories compared using CTest JSON output. Both include the available Duktape and ncurses adapters (Debian ABI fallbacks), both PTY tests, examples, the installed consumer, the filesystem catalog suite and intentional compile/link rejection checks. No entries are disabled.
+The final source at `a17d8f2` was rebuilt and the complete inventories compared using CTest JSON output. Both include the available Duktape and ncurses adapters (Debian ABI fallbacks), both PTY tests, examples, the installed consumer, the filesystem catalog suite and intentional compile/link rejection checks. No entries are disabled.
 
 | Configuration | Result |
 |---|---|
@@ -223,7 +223,7 @@ No sanitizer diagnostics were reported. These are incremental development-tree r
 
 ## Named-field layout, nested opaque graph export, configured readable editing
 
-The expanded unknown-field layout test, inline opaque-reference graph test, and alternate-readable-format editor test were each observed failing against the previous implementation and then passing with the fixes. The custom point/inline-object editor and shared collection ownership tests are additional characterization coverage. The complete builds used the available Duktape and ncurses adapters (Debian ABI fallbacks), both PTY integration tests, examples, the installed consumer, and deliberate compile/link rejection tests. The two new editor configuration tests include an application with two alternative readable codecs and no Text, and a binary-only application. No tests were disabled. The final matching CTest inventories were verified after rebuilding the expanded characterization tests at `de156b7`.
+The expanded unknown-field layout test, inline opaque-reference graph test, and alternate-readable-format editor test were each observed failing against the previous implementation and then passing with the fixes. The custom point/inline-object editor and shared collection ownership tests are additional characterization coverage. The complete builds used the available Duktape and ncurses adapters (Debian ABI fallbacks), both PTY integration tests, examples, the installed consumer, and deliberate compile/link rejection tests. The two new editor configuration tests include an application with two alternative readable codecs and no Text, and a binary-only application. No tests were disabled. The final matching CTest inventories were verified after rebuilding the expanded characterization tests at `38326fd`.
 
 | Configuration | Result |
 |---|---|
@@ -232,7 +232,7 @@ The expanded unknown-field layout test, inline opaque-reference graph test, and 
 
 No sanitizer diagnostics were reported. These are Linux Debug development-tree builds, not a new full optimized or native-platform verification. Qt and ImGui SDKs, native 32-bit, macOS, Windows, and historical Velocity fixtures remain unavailable for verification. Named layout preservation is not a claim of byte-exact whole-document formatting or cross-format opaque conversion.
 
-## Contract-expansion checkpoint (`a1c9f10`)
+## Contract-expansion checkpoint (`cb14f98`)
 
 ### Contract-expansion verification
 
@@ -256,7 +256,7 @@ claimed.
 
 ## 2026-11-26: source embedding and GNU Make build-system pass
 
-- Baseline: `38472cb`, 105 commits, 262 registered tests. The new independent source-consumer fixture initially failed on the old standalone defaults (embedded consumers unintentionally built LORRS tests/examples). Optional adapters previously emitted separate library artifacts.
+- Baseline: `d45eba6`, 105 commits, 262 registered tests. The new independent source-consumer fixture initially failed on the old standalone defaults (embedded consumers unintentionally built LORRS tests/examples). Optional adapters previously emitted separate library artifacts.
 - GNU Make now delegates to CMake inside `build/` for configuration, builds, tests, listing, cleaning and optional header installation. Both resource benchmarks are CMake targets behind `LORRS_BUILD_BENCHMARKS`, with optional correctness-only smoke tests.
 - Core remains header-only; all four adapters provide source files to consumers via CMake interface targets. Host-specific format configuration, localization setting, compile options and external dependencies reach adapter translation units. Source consumers no longer implicitly request LORRS's tests, examples or install rules. Test-only static archive fixtures remain intentional build-contract tests.
 - The new source-consumer integration test builds and executes two application targets (default format set and binary-only format set). It checks ordinary global C++ replacement allocation/deallocation in core and Duktape, actual per-consumer adapter compiler commands on Make/Ninja, no LORRS library artifacts even under `BUILD_SHARED_LIBS=ON`, and no unwanted installation. This is not verification of arbitrary allocator APIs, aligned allocation replacements or allocation inside third-party SDKs.
@@ -266,7 +266,7 @@ claimed.
 
 ## Link-selected allocation provider
 
-- Baseline: `948a465`, 106 commits, 264 registered tests. Implementation: `7fb33ba`.
+- Baseline: `7be6e4e`, 106 commits, 264 registered tests. Implementation: `a6cecbc`.
 - Introduced an invariant C++20 allocation protocol with source locations and exactly one ordinary externally linked provider, plus the explicit default-provider macro. No weak linkage, runtime registration or compile-time tracking flag. Added standard-conforming allocator adapters and migrated principal owned storage, reflected factories, shared control blocks and Duktape heap callbacks. Remaining native, type-erased and SDK allocation boundaries are documented rather than claimed intercepted.
 - TDD included missing-provider API and custom allocator sequence support, and an over-aligned throwing-constructor regression: a sized aligned class delete alone did not free the allocation on either compiler. The final scalar aligned allocation path retains a size prefix and uses unsized aligned deletion. Targeted tests exercised exact allocation/deallocation pairing and controlled failure injection; all previous tests remain registered.
 - Added 21 CTest entries: 17 allocator behavior cases, two links of the same caller object to alternate providers, and two deliberate missing/duplicate provider linkage failures. The existing independent source consumer also exercises a pre-main custom provider and Duktape heap attribution.
@@ -276,7 +276,7 @@ claimed.
 
 ## Full optimized regression of the allocation-provider checkpoint
 
-- Tested revision: `6f76395` (the allocation-provider implementation and documentation checkpoint, 108 commits). No source or test changes were needed for this verification.
+- Tested revision: `9aafedf` (the allocation-provider implementation and documentation checkpoint, 108 commits). No source or test changes were needed for this verification.
 - Configured fresh Linux Release trees using Ninja and `-DCMAKE_BUILD_TYPE=Release`, with GCC 14.2 and Clang 17, Duktape and ncurses enabled using the existing Debian ABI options. The actual Release compiler flags included `-O3 -DNDEBUG`; no LTO or sanitizers were added to these runs.
 - Compared all four inventories (the existing Debug and new Release trees for both compilers) by exact CTest name and disabled flags: each contains the same 285 tests, none disabled.
 - Complete `ctest --test-dir <build> --output-on-failure -j2` runs passed: GCC **285/285** (59.03 s), Clang **285/285** (49.08 s). Both included independent installed/source consumers, Duktape, both ncurses PTY tests, examples, allocation contracts and intentional negative compile/link tests.
@@ -286,28 +286,28 @@ claimed.
 
 ## Provider-backed PMR resource and allocator-aware strings
 
-- Baseline `8078581`, 109 commits, 285 test entries. Added `memory::resource()` (process-lifetime PMR forwarding, no global default mutation) and stateless `memory::String`. The allocation provider signatures and link-time selection are unchanged. Both managed string types have native-equivalent built-in encodings and delegate to existing native string codecs for custom formats, including explicit specializations. Reflection-created PMR string snapshots choose the linked provider, assignment retains the destination resource, and the scripting bridge accepts both string types.
+- Baseline `d5bf8a4`, 109 commits, 285 test entries. Added `memory::resource()` (process-lifetime PMR forwarding, no global default mutation) and stateless `memory::String`. The allocation provider signatures and link-time selection are unchanged. Both managed string types have native-equivalent built-in encodings and delegate to existing native string codecs for custom formats, including explicit specializations. Reflection-created PMR string snapshots choose the linked provider, assignment retains the destination resource, and the scripting bridge accepts both string types.
 - Localized source/context and stored language-pack translations now use the provider. LocalizedString constructor accepts views; source/context accessors return managed string types, a documented source-level API change. Public ordinary string results and remaining native/opaque string storage are not claimed provider-backed. PMR sequence reflection beyond scalar strings remains limited.
 - Red–green evidence: initial compile failure for missing PMR resource and managed string APIs; long localization buffers not tracked; custom reflected validation bypassed by an early snapshot path; an explicitly specialized native string codec produced a different encoding in the early implementation. All corrected.
 - Added 29 named CTest cases in `tests/memory/pmr.cpp`; existing same-caller linkage fixture additionally constructs a pre-main PMR string. Exact allocation pairing, provider ownership of buffer addresses (not exact allocator-call counts), late static teardown, nested propagation, error cleanup, string equivalence, custom codec behavior, reflected validation/editing, localization and scripting. All 285 previous entries remain registered.
 - Complete incremental Debug builds and regressions on Linux: GCC 14.2 **314/314** (55.65 s), Clang 17 ASan/UBSan with leak detection **314/314** (53.73 s). Identical inventories, no disabled entries; Duktape, both ncurses PTY tests, consumers and negative build tests included. Both new memory-guide examples compiled and ran on both compilers. Qt/ImGui and native macOS/Windows/32-bit verification remain unavailable. Release verification of this revision recorded separately when completed.
 
-- Implementation checkpoint `ecd9a5a`: complete incremental Linux Release builds with `-O3 -DNDEBUG` and Duktape/ncurses enabled, followed by full CTest runs. GCC 14.2 **314/314** (59.93 s); Clang 17 **314/314** (66.86 s). No source/test changes were necessary after the Debug checkpoint. Compared all four exact inventories: 314 distinct names each, no disabled entries, all prior 285 tests retained. The Release builds emitted the previously known legacy `ResourceManager::rollback_add` assertion-only variable/parameter warnings. No new whole-library LTO claim or native platform/graphical SDK verification.
+- Implementation checkpoint `aa822b2`: complete incremental Linux Release builds with `-O3 -DNDEBUG` and Duktape/ncurses enabled, followed by full CTest runs. GCC 14.2 **314/314** (59.93 s); Clang 17 **314/314** (66.86 s). No source/test changes were necessary after the Debug checkpoint. Compared all four exact inventories: 314 distinct names each, no disabled entries, all prior 285 tests retained. The Release builds emitted the previously known legacy `ResourceManager::rollback_add` assertion-only variable/parameter warnings. No new whole-library LTO claim or native platform/graphical SDK verification.
 
 ## PMR completion checkpoint before renaming
 
-Two focused provider-ownership regressions for `Name` and opaque token spelling failed against `99e50da`, and the PMR-vector reflection/codec regression initially failed to compile because the descriptor required an always-equal allocator. Provider-backed names, opaque metadata and standard PMR vectors now work, with the original provider signatures and serialized representations unchanged. All 34 targeted PMR cases passed with GCC and Clang ASan/UBSan; eight additional affected GCC integration executables (metadata, catalogs, unknown fields/classes, editor, static enums, filesystem catalogs and graphs) also passed. This is a targeted checkpoint, not a new full regression count; the previous full matched 314-test results are recorded above. Remaining ordinary allocation boundaries are documented in `memory.md`.
+Two focused provider-ownership regressions for `Name` and opaque token spelling failed against `ea0e1fe`, and the PMR-vector reflection/codec regression initially failed to compile because the descriptor required an always-equal allocator. Provider-backed names, opaque metadata and standard PMR vectors now work, with the original provider signatures and serialized representations unchanged. All 34 targeted PMR cases passed with GCC and Clang ASan/UBSan; eight additional affected GCC integration executables (metadata, catalogs, unknown fields/classes, editor, static enums, filesystem catalogs and graphs) also passed. This is a targeted checkpoint, not a new full regression count; the previous full matched 314-test results are recorded above. Remaining ordinary allocation boundaries are documented in `memory.md`.
 
 ## Renaming to LO6RS
 
-After the PMR completion checkpoint `d3573c5`, the project adopted the full name List-Oriented Rich Resource Reflection, Retention, Revision, and Reconstruction System for C++ (LORRRRRRS), using LO6RS and `lo6rs` in code. The rename is a separate mechanical change to symbols, header paths, CMake/package/target names, examples and current documentation. Earlier records above retain the historical spelling and test names.
+After the PMR completion checkpoint `bd5514a`, the project adopted the full name List-Oriented Rich Resource Reflection, Retention, Revision, and Reconstruction System for C++ (LORRRRRRS), using LO6RS and `lo6rs` in code. The rename is a separate mechanical change to symbols, header paths, CMake/package/target names, examples and current documentation. Earlier records above retain the historical spelling and test names.
 
-- Rename checkpoint `99a4251`: all 127 non-documentation files were audited against exact identifier substitutions from the PMR checkpoint, and 101 relative current-documentation links resolved. No unrelated functional changes were included. Built-in programmatic names may require migration; see [build.md](build.md#migrating-from-the-pre-release-lorrs-name).
+- Rename checkpoint `ff0b09b`: all 127 non-documentation files were audited against exact identifier substitutions from the PMR checkpoint, and 101 relative current-documentation links resolved. No unrelated functional changes were included. Built-in programmatic names may require migration; see [build.md](build.md#migrating-from-the-pre-release-lorrs-name).
 - Fresh Ninja builds with Duktape and ncurses enabled, Linux GCC 14.2 Debug (`-g0`): **319/319**, 48.43 s; Clang 17 Debug (ASan/UBSan, leak detection, halt-on-error): **319/319**, 63.66 s. Both optimized Release builds (`-O3 -DNDEBUG`) also passed: GCC **319/319**, 53.04 s; Clang **319/319**, 49.77 s. All four exact inventories match, with all 314 earlier test names retained after rename normalization, five new PMR contracts and no disabled entries. Release retains the previously documented assertion-only warnings in the legacy resource manager.
 - Four standalone quickstart and memory-guide examples compiled and ran under both compilers. Native macOS/Windows/32-bit and graphical SDK verification remain unavailable. The PMR provider contract is unchanged apart from the rename; remaining native/SDK allocation boundaries are explicitly documented.
 
 
-## Eager-lease API removal (`c6bd733`)
+## Eager-lease API removal (`15bdeda`)
 
 - Fresh GCC 14.2 Debug Ninja build (`-g0`), with Duktape and ncurses enabled using the Debian ABI options and Python available: **320/320 CTest entries passed** (89.89 s). No compiler warnings were observed in the ordinary build log.
 - Exact same-configuration inventories before and after both contained 320 distinct enabled entries; the only replacement is `lo6rs_resources_tests` → `lo6rs_catalog_retention_tests`.
@@ -317,7 +317,7 @@ After the PMR completion checkpoint `d3573c5`, the project adopted the full name
 
 ## Integrated scene and correctness checkpoint (2026-11-26)
 
-At `9cfe945`, GCC 14.2 Debug (`-O0 -g0`) with Duktape/ncurses Debian ABI options passed 323/323 CTest entries (87.46 seconds for CTest, excluding compilation); no existing baseline test name was removed. The added entries were `lo6rs_name_validation_tests`, `lo6rs_graph_rollback_tests` and `lo6rs_scene_acceptance`. Clang 17 standalone ASan/UBSan and leak detection passed those same three suites. Both correctness tests reproduced failures before their fixes. This is not a new full Release, full Clang or platform/SDK verification checkpoint.
+At `73b230d`, GCC 14.2 Debug (`-O0 -g0`) with Duktape/ncurses Debian ABI options passed 323/323 CTest entries (87.46 seconds for CTest, excluding compilation); no existing baseline test name was removed. The added entries were `lo6rs_name_validation_tests`, `lo6rs_graph_rollback_tests` and `lo6rs_scene_acceptance`. Clang 17 standalone ASan/UBSan and leak detection passed those same three suites. Both correctness tests reproduced failures before their fixes. This is not a new full Release, full Clang or platform/SDK verification checkpoint.
 
 ## ALife example checkpoint
 
@@ -387,11 +387,11 @@ outstanding.
 
 ## Engine-neutral scripting extensions and ALife allocation profiling
 
-The scripting checkpoint (`f931411`) adds generic field enumeration, read,
+The scripting checkpoint (`75a9bd3`) adds generic field enumeration, read,
 creation, replacement and erasure; session-local custom value conversions;
 explicit read-only bindings; and an optional Duktape adapter borrowing a
 host-configured session. Opaque field operations share serialization helpers
-with the editor. The allocation checkpoint (`d352fd8`) gives ALife a counting
+with the editor. The allocation checkpoint (`f9a9240`) gives ALife a counting
 link-selected provider and optional stderr reporting. No sample fixtures or
 persistence schemas changed. The core remains independent of a JavaScript engine.
 
@@ -470,7 +470,7 @@ canonical clang-format was unavailable.
 
 ## 2026-11-27 — Property presentation, callable bridge and ALife exercises
 
-Implementation checkpoint `6a85e3e` adds three property presentation policies,
+Implementation checkpoint `2957e9c` adds three property presentation policies,
 explicit class-level composite controls, derived ASCII display labels, typed
 engine-neutral synchronous callable invocation and the optional Duktape
 named-global adapter. ALife exercises checked composite editing, dynamic
@@ -509,7 +509,7 @@ existing level and saved-game fixtures are unchanged.
   environments remain unavailable. No full Clang matrix was attempted.
 
 
-## Streamlined tests and formatter compatibility (`b64b1d9`)
+## Streamlined tests and formatter compatibility (`89b6165`)
 
 - User-supplied Apple Clang 21 Debug build: 324/324 original CTest entries,
   155.50 s serial, including 41.84 s ALife, 15.62 s formatting tools,

@@ -37,7 +37,7 @@ preload and count checks are outside it. Use identical builds and workloads for
 comparison. Dense resident sets may favor contiguous storage; this optimization
 is aimed at catalogs with relatively few resident resources.
 
-Measured locally on Linux with GCC 14.2, `-std=c++20 -O3 -DNDEBUG`, comparing the previous `d33f405` headers against the sparse-collector revision using the same benchmark source and actual purge workload:
+Measured locally on Linux with GCC 14.2, `-std=c++20 -O3 -DNDEBUG`, comparing the previous `71a7660` headers against the sparse-collector revision using the same benchmark source and actual purge workload:
 
 | Catalog entries | Resident ring | Repetitions | Previous mean (µs) | Sparse mean (µs) |
 |---:|---:|---:|---:|---:|
