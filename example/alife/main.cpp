@@ -3,6 +3,10 @@
 #include "allocation_profile.hpp"
 #include <lo6rs/filesystem_catalog.hpp>
 #include <lo6rs/metadata.hpp>
+#include <lo6rs/script_class_declarations.hpp>
+#ifdef LO6RS_ALIFE_JS
+#include "javascript_behavior.hpp"
+#endif
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -280,6 +284,9 @@ struct Creature : CObject {
         }
         return *this;
     }
+    virtual bool permits_movement() const {
+        return true;
+    }
     bool movement_enabled() const {
         return (status >> enabled_bit) & 1;
     }
@@ -428,6 +435,8 @@ LO6RS_RESOURCE_PROPERTY(living_type, "Living type");
 LO6RS_PROPERTY(creature_target, "Creature target", weak_object_type<alife::Creature>());
 LO6RS_PROPERTY(food_target, "Food target", weak_object_type<alife::Food>());
 LO6RS_PROPERTY(status, "Status", alife::creature_status_type());
+LO6RS_METHOD(permits_movement, "Permits movement", boolean_type());
+builder->mark_runtime_extensible("permits_movement", true);
 LO6RS_METHOD(heal, "Heal", integer_type<int>(1, 100),
              parameter("amount", integer_type<int>(1, 30, 5), 10));
 LO6RS_END_CLASS()
@@ -454,6 +463,103 @@ void require(bool condition, std::string_view message) {
     if (!condition)
         throw std::runtime_error(std::string(message));
 }
+// Two logical creature layouts, one compiled bridge, and no engine types in
+// the simulation. The optional adapter supplies only a callable resolver.
+struct RuntimeCreature : CRuntimeDefined<Creature> {
+    using CRuntimeDefined<Creature>::CRuntimeDefined;
+    bool permits_movement() const override {
+        return std::any_cast<bool>(dispatch_runtime_method(ObjectView(*this), "permits_movement"));
+    }
+};
+struct BehaviorDefinition {
+    const char* programmatic;
+    const char* human;
+    const char* callable;
+    int threshold;
+    bool predator;
+};
+constexpr BehaviorDefinition behavior_definitions[] = {
+    {"ALifeCautiousGrazer", "Cautious grazer", "graze", 24, false},
+    {"ALifePatientHunter", "Patient hunter", "hunt", 30, true}};
+const BehaviorDefinition* behavior_definition(std::string_view name, bool human) {
+    for (const auto& definition : behavior_definitions)
+        if (name == (human ? definition.human : definition.programmatic))
+            return &definition;
+    return nullptr;
+}
+class BehaviorHost {
+    using Declarations = scripting::ClassDeclarations;
+    std::shared_ptr<scripting::Session> session_ = std::make_shared<scripting::Session>();
+    Declarations declarations_;
+    static Declarations::CallableResolver native_resolver(
+        const std::shared_ptr<scripting::Session>& session) {
+        using namespace scripting;
+        return [weak = std::weak_ptr(session)](std::string_view name) -> Session::Callable {
+            require(name == "hunt" || name == "graze", "unknown behavior callable");
+            return [weak, hunter = name == "hunt"](const Array& args) -> Value {
+                auto active = weak.lock();
+                require(bool(active), "expired behavior session");
+                auto self = std::get<ObjectToken>(args.at(0));
+                const auto energy = std::get<double>(active->get(self, "energy"));
+                const auto threshold = std::get<double>(active->get(self, "threshold"));
+                return energy >= threshold &&
+                       (!hunter || std::get<bool>(active->get(self, "patient")));
+            };
+        };
+    }
+    static Declarations::CallableResolver resolver(
+        bool javascript, const std::shared_ptr<scripting::Session>& session) {
+        if (!javascript)
+            return native_resolver(session);
+#ifdef LO6RS_ALIFE_JS
+        return javascript_behavior_resolver(session);
+#else
+        throw std::invalid_argument("JavaScript behavior adapter not built");
+#endif
+    }
+
+public:
+    explicit BehaviorHost(bool javascript)
+        : declarations_(session_, resolver(javascript, session_)) {
+        using namespace scripting;
+        declarations_.allow_base(Creature::static_class_info(), [](const CClassInfo& info) {
+            return std::make_unique<RuntimeCreature>(info);
+        });
+        declarations_.allow_type<int>(
+            "energy", [](Session& session, const std::optional<Value>& value) {
+                auto type = integer_type<int>(0, 100);
+                return value ? integer_type<int>(0, 100, std::any_cast<int>(
+                                                             session.decode_value(*type, *value)))
+                             : type;
+            });
+        declarations_.allow_type<bool>(
+            "flag", [](Session& session, const std::optional<Value>& value) {
+                return value ? boolean_type(std::any_cast<bool>(
+                                   session.decode_value(*boolean_type(), *value)))
+                             : boolean_type();
+            });
+    }
+    const CClassInfo& ensure(const BehaviorDefinition& definition) {
+        using namespace scripting;
+        for (auto cls : class_registry())
+            if (cls->name().programmatic == definition.programmatic)
+                return *cls;
+        Array properties{Value(Array{
+            std::string("threshold"), std::string("Movement threshold"), std::string("energy"),
+            Array{double(definition.threshold)},
+            Array{Value(Array{std::string("units"), std::string("energy")})}})};
+        if (definition.predator)
+            properties.push_back(Array{std::string("patient"), std::string("Patient"),
+                                       std::string("flag"), Array{true}, Array{}});
+        return declarations_.define(Array{
+            std::string(definition.programmatic), std::string(definition.human),
+            std::string(Creature::static_class_info().name().programmatic), properties,
+            Array{Value(Array{std::string("behavior_family"), std::string(definition.callable)})},
+            Array{Value(Array{std::string("permits_movement"), std::string(definition.callable)})}});
+    }
+};
+// Command-scoped, non-owning pointer. No provider is required for native play.
+BehaviorHost* behavior_host = nullptr;
 // Explicit PRNG: no implementation-dependent standard distributions or hidden
 // state. Unsigned arithmetic and modulo define the reproducible demo sequence.
 int random(std::uint32_t& state, int limit) {
@@ -471,7 +577,16 @@ Context context(bool canonical = false, bool legacy_level = false) {
     c.max_graph_bytes = 8u << 20;
     c.object_identity =
         canonical ? ObjectIdentityEncoding::sequential : ObjectIdentityEncoding::address32;
+    if (behavior_host)
+        c.load_graph_class = [](std::string_view name, const Format& f) {
+            if (auto definition = behavior_definition(name, f.human_readable))
+                behavior_host->ensure(*definition);
+        };
     c.allow_graph_class = [](const CClassInfo& t) {
+        if (behavior_host && dynamic_cast<const CRuntimeDefinedClass*>(&t) &&
+            t.is_a(Creature::static_class_info()) &&
+            behavior_definition(t.name().programmatic, false))
+            return true;
         return &t == &Level::static_class_info() || &t == &Wall::static_class_info() ||
                &t == &Food::static_class_info() || &t == &Hazard::static_class_info() ||
                &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
@@ -700,8 +815,10 @@ void generate_files(const fs::path& directory, std::uint32_t seed) {
         save(directory / filenames[kind], baseline_from(*level), true);
     }
 }
-std::shared_ptr<Creature> create(bool hunter) {
-    auto c = memory::make_shared<Creature>();
+std::shared_ptr<Creature> create(bool hunter, const CClassInfo* runtime = nullptr) {
+    auto c = runtime ? std::dynamic_pointer_cast<Creature>(memory::share(runtime->create()))
+                     : memory::make_shared<Creature>();
+    require(bool(c), "invalid creature factory");
     c->set_type(living_types().find_id(hunter ? "hunter" : "grazer"));
     return c;
 }
@@ -723,7 +840,12 @@ std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_
         if (open(terrain, i))
             free.push_back(i);
     for (int i = 0; i < level.grazer_start + level.hunter_start; ++i) {
-        auto c = create(i >= level.grazer_start);
+        const bool h = i >= level.grazer_start;
+        const int role_index = h ? i - level.grazer_start : i;
+        const auto* runtime = behavior_host && role_index % 2 == 1
+                                  ? &behavior_host->ensure(behavior_definitions[h ? 1 : 0])
+                                  : nullptr;
+        auto c = create(h, runtime);
         if (i < level.grazer_start && i % 5 == 0)
             c->set_type(living_types().find_id("scout"));
         auto index = random(game->rng, static_cast<int>(free.size()));
@@ -784,6 +906,57 @@ void validate(const Game& game) {
     }
     require(found, "tracked creature not in population");
     require(hunters <= level.hunter_limit, "hunter population exceeds level limit");
+}
+// Recovery is deliberately a separate non-simulating command. Keep the
+// original ObjectGraph so opaque fields retain their original identity context.
+void recover_game(const fs::path& input, const fs::path& output) {
+    require(!behavior_host, "recovery requires definitions to be withheld");
+    require(&file_format(input) == &format<Text>() && &file_format(output) == &format<Text>(),
+            "recovery requires Text input and output");
+    std::ifstream in(input, std::ios::binary);
+    require(bool(in), "cannot open recovery input");
+    require(fs::file_size(input) <= (8u << 20), "input too large");
+    auto c = context();
+    const auto allow_native = c.allow_graph_class;
+    c.allow_graph_class = [allow_native](const CClassInfo& cls) {
+        return allow_native(cls) || &cls == &UnknownALifeCreature::static_class_info();
+    };
+    c.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
+        return behavior_definition(name, true) && &base == &Creature::static_class_info();
+    };
+    c.unknown_classes = UnknownClassPolicy::preserve;
+    c.unknown_fields = UnknownFieldPolicy::preserve;
+    c.unknown_property_candidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
+                                       const Format&) -> memory::Vector<TypePtr> {
+        return {boolean_type(), integer_type<int>(), string_type()};
+    };
+    c.promote_unknown_properties = true;
+    auto graph = read_graph(in, format<Text>(), c);
+    in >> std::ws;
+    require(in.peek() == EOF, "trailing file data");
+    auto* game = dynamic_cast<Game*>(&graph.root());
+    require(game != nullptr, "wrong document root");
+    validate(*game);
+    require(!graph.unknown_classes().empty(), "no unresolved behavior classes");
+    for (std::size_t i = 0; i < graph.size(); ++i) {
+        const auto& object = graph.at(i);
+        if (&object.class_info() == &UnknownALifeCreature::static_class_info())
+            require(object.generic_data() && object.generic_data()->unknown_class_name,
+                    "unexpected directly serialized placeholder");
+    }
+    for (const auto& set : graph.unknown_property_sets())
+        require(set->unresolved_class, "unexpected unknown property on native class");
+    for (const auto& cls : graph.unknown_classes()) {
+        std::cout << "soft error: unresolved class " << cls->name() << " instances="
+                  << cls->definitions->instance_count << '\n';
+        for (const auto& p : cls->definitions->properties)
+            std::cout << "  property " << p.name << " samples=" << p.observed_instances
+                      << (p.suggested_type ? " promoted" : " opaque") << '\n';
+    }
+    std::ostringstream out(std::ios::binary);
+    c.object_identity = graph.identity_encoding();
+    write_graph(out, graph, format<Text>(), c);
+    write_new(output, out.str());
 }
 template <class T> int distance(int x, int y, const T& target) {
     return std::abs(x - target.x) + std::abs(y - target.y);
@@ -857,9 +1030,11 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         int old = cell(level, c->x, c->y), best = old, best_score = -10000;
         int rotation = random(game.rng, 5);
         bool attacked = false;
+        const bool can_move = c->movement_enabled() && c->behavior() != Behavior::rest &&
+                              c->permits_movement();
         for (int j = 0; j < 5; ++j) {
             int d = (j + rotation) % 5, x = c->x + dx[d], y = c->y + dy[d];
-            if (d && (!c->movement_enabled() || c->behavior() == Behavior::rest))
+            if (d && !can_move)
                 continue;
             if (!inside(level, x, y))
                 continue;
@@ -930,7 +1105,9 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             int p = cell(level, x, y);
             if (!open(terrain, p, &c->living_type) || occupied[p])
                 continue;
-            auto child = create(h);
+            // Offspring retain the logical class; new runtime slots start at
+            // their semantic defaults, just like the native status field.
+            auto child = create(h, dynamic_cast<const CRuntimeDefinedClass*>(&c->class_info()));
             child->set_type(c->living_type.index());
             require(game.next_id < std::numeric_limits<int>::max(), "creature ID exhausted");
             child->id = game.next_id++;
@@ -975,6 +1152,60 @@ void advance(Game& game, int count) {
         });
     }
     validate(game);
+}
+void test_runtime_behavior() {
+    require(behavior_host, "behavior-test requires runtime provider");
+    auto& grazer = behavior_host->ensure(behavior_definitions[0]);
+    auto& hunter = behavior_host->ensure(behavior_definitions[1]);
+    auto a = create(false, &grazer), b = create(true, &hunter);
+    const Creature& native_a = *a;
+    const Creature& native_b = *b;
+    require(typeid(native_a) == typeid(native_b) && &a->class_info() != &b->class_info(),
+            "runtime layouts must share one compiled bridge");
+    a->energy = b->energy = 25;
+    require(a->permits_movement() && !b->permits_movement(), "runtime dispatch mismatch");
+    require(std::any_cast<std::string>(grazer.metadata("behavior_family").value) == "graze" &&
+                std::any_cast<std::string>(grazer.property("threshold").metadata("units").value) == "energy",
+            "runtime metadata missing");
+    editor::Session editor;
+    editor.select(*a);
+    editor.edit("threshold", 50);
+    require(!a->permits_movement(), "runtime edit did not affect virtual behavior");
+    require(editor.undo() && a->permits_movement(), "runtime edit undo failed");
+    require(editor.redo() && !a->permits_movement(), "runtime edit redo failed");
+    editor.reset("threshold");
+    require(a->permits_movement(), "runtime reset failed");
+    bool rejected = false;
+    try {
+        editor.edit("threshold", 101);
+    } catch (const std::exception&) {
+        rejected = true;
+    }
+    require(rejected && grazer.property("threshold").get<int>(*a) == 24 &&
+                a->permits_movement(),
+            "invalid runtime edit changed behavior");
+    hunter.property("patient").set(*b, false);
+    b->energy = 100;
+    require(!b->permits_movement(), "second runtime layout did not affect behavior");
+    // An edited high threshold prevents movement; birth still uses the same
+    // logical class with fresh defaults. Test the actual simulation kernel.
+    Game game;
+    Level level;
+    level.width = level.height = 8;
+    level.ambient_food = 0;
+    a->id = game.next_id++;
+    a->x = a->y = 3;
+    a->energy = 40;
+    grazer.property("threshold").set(*a, 100);
+    game.creatures.push_back(a);
+    step(game, level, grid(level));
+    require(a->x == 3 && a->y == 3 && game.creatures.size() == 2,
+            "runtime movement or reproduction failed");
+    const auto& child = *game.creatures.back();
+    require(&child.class_info() == &grazer && child.age == 0 &&
+                grazer.property("threshold").get<int>(child) == 24,
+            "newborn runtime class or default lost");
+    std::cout << "ALife runtime behavior: PASS\n";
 }
 void display(const Level& level, const Game* game = nullptr) {
     auto terrain = grid(level);
@@ -2053,8 +2284,35 @@ int main(int argc, char** argv) try {
     init_prototypes(std::getenv("ALIFE_SHIFT_PROTOTYPES") != nullptr);
     if (argc < 2)
         throw std::invalid_argument("expected command; see example/alife/README.md");
+    std::unique_ptr<BehaviorHost> host;
+    const std::string_view option = argv[1];
+    if (option == "--runtime" || option == "--js") {
+        require(argc >= 3, "expected command after behavior option");
+        host = std::make_unique<BehaviorHost>(option == "--js");
+        behavior_host = host.get();
+        --argc;
+        ++argv;
+    }
     std::string_view command = argv[1];
-    if (command == "generate" && (argc == 3 || argc == 4)) {
+    if (command == "behavior-test" && argc == 2) {
+        test_runtime_behavior();
+    } else if (command == "recover" && argc == 4) {
+        recover_game(argv[2], argv[3]);
+    } else if (command == "behavior-edit" && argc == 6) {
+        require(behavior_host, "behavior-edit requires runtime provider");
+        auto game = load<Game>(argv[2], false);
+        validate(*game);
+        const int id = number(argv[4], 1, std::numeric_limits<int>::max());
+        auto it = std::find_if(game->creatures.begin(), game->creatures.end(),
+                               [id](const auto& c) { return c->id == id; });
+        require(it != game->creatures.end() &&
+                    dynamic_cast<const CRuntimeDefinedClass*>(&(*it)->class_info()),
+                "expected runtime creature ID");
+        editor::Session editor;
+        editor.select(**it);
+        editor.edit("threshold", number(argv[5], 0, 100));
+        save(argv[3], *game, false);
+    } else if (command == "generate" && (argc == 3 || argc == 4)) {
         generate_files(argv[2], argc == 4
                                     ? static_cast<std::uint32_t>(number(argv[3], 1, 2147483645))
                                     : 20261126u);

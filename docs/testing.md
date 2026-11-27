@@ -301,3 +301,15 @@ with the same executable before fixing a bug. This is a bounded parser fixture,
 not a general security audit; custom codecs, application callbacks and all
 historical/opaque policies require their own campaigns. Ordinary compilation,
 installation, testing and embedding do not require libFuzzer or clang-format.
+
+### ALife runtime-class acceptance
+
+`ctest --test-dir build -R lo6rs_alife_runtime_acceptance --output-on-failure`
+runs independent CLI processes with mixed native and runtime creatures,
+reflection/metadata/undo/default tests, actual movement and newborn class
+behavior, missing-definition rejection, Text opaque recovery and byte replay,
+and deterministic continuation through all three default codecs. It also
+checks invalid edits and disallowed recovery names. With Duktape disabled it
+checks that `--js` is rejected; with Duktape enabled it compares actual JS
+virtual behavior and continuation with the engine-free provider's canonical
+state. The original ALife acceptance suite remains separate and unchanged.

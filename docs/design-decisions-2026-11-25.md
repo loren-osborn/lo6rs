@@ -181,6 +181,8 @@ A runtime-defined bridge is required only when the application opts into runtime
 
 Scripting integration requirements:
 
+- An engine-free build is a first-class supported configuration: no JS headers, libraries, initialization, placeholder adapter or class-loading callback required. Native reflection, runtime classes, runtime dispatch, recovery and persistence must remain available. Test with and without an engine; ALife must remain playable without one.
+
 - Native reflected objects and generic/dynamic properties are accessible from JavaScript; native methods can be invoked from scripts through generic bindings.
 - JavaScript may define classes within the CObject hierarchy, including subclasses of native abstract base classes. Script-defined properties explicitly declare their semantic type, human-readable name and default, rather than relying on inference from initial JS values. Classes can be registered as they are encountered during execution, not solely at startup. Preserve native pre-main registration and parent-first class ordering; runtime class identity must not invalidate existing classes or objects.
 - A native caller holding a compatible pointer (e.g. `std::shared_ptr<CBehavior>`) can call an ordinary C++ virtual method and transparently dispatch to the script implementation. Both native and script-defined objects can participate in the same typed collections, reflection, serialization and editing mechanisms.

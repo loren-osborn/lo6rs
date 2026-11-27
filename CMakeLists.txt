@@ -314,7 +314,13 @@ if(LO6RS_WITH_IMGUI)
 endif()
 option(LO6RS_BUILD_EXAMPLES "Build demonstration applications" ${lo6rs_standalone})
 if(LO6RS_BUILD_EXAMPLES)
-  add_executable(lo6rs_alife example/alife/main.cpp example/alife/allocation_profile.cpp)
+  add_executable(lo6rs_alife example/alife/main.cpp example/alife/allocation_profile.cpp
+    example/alife/metadata_provider.cpp)
+  if(LO6RS_WITH_DUKTAPE)
+    target_sources(lo6rs_alife PRIVATE example/alife/javascript_behavior.cpp)
+    target_link_libraries(lo6rs_alife PRIVATE lo6rs_duktape)
+    target_compile_definitions(lo6rs_alife PRIVATE LO6RS_ALIFE_JS=1)
+  endif()
   find_package(Threads REQUIRED)
   target_link_libraries(lo6rs_alife PRIVATE lo6rs Threads::Threads)
   if(MSVC)
@@ -328,6 +334,10 @@ if(LO6RS_BUILD_EXAMPLES)
       "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-acceptance"
       "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/acceptance.cmake")
+    add_test(NAME lo6rs_alife_runtime_acceptance COMMAND ${CMAKE_COMMAND}
+      "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-runtime-acceptance"
+      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" "-DWITH_JS=${LO6RS_WITH_DUKTAPE}"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/runtime_acceptance.cmake")
   endif()
   add_executable(lo6rs_scene_tool examples/scene.cpp)
   target_link_libraries(lo6rs_scene_tool PRIVATE lo6rs)
@@ -417,9 +427,9 @@ foreach(target IN LISTS lo6rs_local_targets)
   get_target_property(kind ${target} TYPE)
   if(kind STREQUAL "EXECUTABLE")
     if(NOT target STREQUAL "lo6rs_alife")
-      target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp")
+      target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp"
+        $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
     endif()
-    target_sources(${target} PRIVATE $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
   endif()
 endforeach()
 if(lo6rs_testing)

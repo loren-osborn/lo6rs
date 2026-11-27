@@ -235,3 +235,16 @@ Bounded serialization mutation tests, an opt-in Clang libFuzzer target and GCC
 coverage instrumentation/reporting are available; see [testing](testing.md).
 The verification history records the actual completed configurations, not just
 the existence of build targets.
+
+### ALife runtime behavior integration
+
+ALife now has an opt-in engine-neutral `--runtime` provider and optional
+`--js` callable adapter. Mixed populations use two authoritative creature
+layouts with ordinary reflected slots and application metadata. Native
+virtual movement dispatch, class-preserving reproduction with fresh defaults,
+editor undo/redo and deterministic continuation through Text/Binary/Wire are
+exercised in `example/alife/runtime_acceptance.cmake`. Explicit Text-only
+`recover` withholds definitions, reports inferred classes and promoted
+properties, and retains original graph identities for re-export; it never
+simulates unresolved creatures. The native mode and golden fixtures remain
+unchanged. See the [ALife guide](../example/alife/README.md#runtime-defined-creature-behavior-optional).

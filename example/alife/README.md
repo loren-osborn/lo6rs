@@ -34,6 +34,71 @@ subdirectory (e.g. `build/Debug/lo6rs_alife.exe`). The executable links the
 standard C++ threading support using CMake `Threads::Threads`. Examples can be
 disabled with `-DLO6RS_BUILD_EXAMPLES=OFF`; ALife is not installed with the core.
 
+## Runtime-defined creature behavior (optional)
+
+Ordinary commands, sample files and native gameplay remain unchanged. With
+`LO6RS_WITH_DUKTAPE=OFF` (the default), the entire application and runtime
+class demonstration build without a JavaScript engine. Prefix a command with
+`--runtime` to opt into the engine-neutral declaration and native callable
+provider. A new game uses a mixture of ordinary creatures and two logical
+runtime classes, **Cautious grazer** and **Patient hunter**, alternating within
+each role. Both use the same compiled `RuntimeCreature` bridge; neither
+threshold nor patient flag is a compiled member. Their reflected, bounded
+`threshold` property is the minimum energy for movement (defaults 24 and 30).
+The hunter also has a `patient` Boolean (default true); false disallows
+movement. Native movement enable/rest controls still take precedence. Aging,
+metabolism and reproduction continue while stationary. Newborns preserve the
+parent's logical class but initialize additional slots at their semantic
+defaults (not a genetic inheritance policy). The native thrift mutation rule
+is unchanged.
+
+```sh
+mkdir -p build/alife-data
+./build/lo6rs_alife --runtime new example/alife/samples/levels maze.level build/alife-data/mixed.save 0 42
+./build/lo6rs_alife --runtime play build/alife-data/mixed.save
+# In the inspector, a runtime creature exposes threshold and, for hunters, patient.
+./build/lo6rs_alife --runtime behavior-edit build/alife-data/mixed.save build/alife-data/edited-mixed.save 2 100
+./build/lo6rs_alife --runtime resume build/alife-data/edited-mixed.save build/alife-data/mixed-12.bin 12
+# Withhold the provider: recovery is inspection/re-export only, never simulation.
+./build/lo6rs_alife recover build/alife-data/mixed.save build/alife-data/recovered.save
+cmp build/alife-data/mixed.save build/alife-data/recovered.save
+./build/lo6rs_alife --runtime resume build/alife-data/recovered.save build/alife-data/restored.save 12
+./build/lo6rs_alife --runtime behavior-test
+```
+
+`--runtime` can also prefix `inspect`, `canonical`, `extract-level`, `resume`
+and `play-new`. Class definitions are registered on demand from an explicit
+application whitelist; names in input files are not executable. ALife's own
+linked metadata provider declares optional `behavior_family` class metadata
+and `units` property metadata. The declarations exercise typed metadata,
+semantic defaults, ordinary reflection, editor undo/reset and native virtual
+dispatch via the engine-neutral `ClassDeclarations` interface.
+
+For actual JavaScript behavior, configure a separate build with
+`-DLO6RS_WITH_DUKTAPE=ON` (Duktape headers/library or the existing explicit
+Debian ABI option are required) and use `--js` in place of `--runtime`.
+The optional application adapter resolves two trusted built-in JavaScript
+functions, using exactly the same declarations and save layout. The C++
+provider and JS provider produce the same decisions and deterministic replay;
+no core or simulation algorithm depends on Duktape. `--js` fails clearly in
+an engine-free build. The ALife declaration records currently originate from
+the host, not a user-supplied JS file; the separate library script-declaration
+tests exercise script-originated schemas. No engine is required for native
+play or runtime classes. Long-lived callable/session scaling and user-supplied
+script discovery are future work.
+
+Without a provider, normal `resume`/`play` rejects a save with unresolved
+classes. `recover INPUT.save OUTPUT.save` is an explicit recovery-only command:
+only the two known demo behavior names may be unresolved, and their inferred
+native base must be `Creature`. It prints shared-class sample counts and
+provisional promoted property diagnostics. It retains the original graph
+identity context, validates the native world, and writes the original Text
+representations unchanged for these generated checkpoints. It rejects unknown
+properties on otherwise native classes and never executes recovered behavior.
+Default Binary/Wire are positional and cannot recover missing definitions;
+use the authoritative provider to load those formats. Recovery is not general
+file repair or a guarantee of byte-exact replay of arbitrary external files.
+
 ## Command reference
 
 | Command | Arguments |
@@ -43,6 +108,9 @@ disabled with `-DLO6RS_BUILD_EXAMPLES=OFF`; ALife is not installed with the core
 | `new` | `LEVEL_DIRECTORY LEVEL_NAME OUTPUT GENERATIONS [GAMEPLAY_SEED]` |
 | `inspect` | `SAVE [LANGUAGE_PACK]` |
 | `resume` | `INPUT_SAVE OUTPUT GENERATIONS` |
+| `behavior-edit` | `INPUT_SAVE OUTPUT_SAVE CREATURE_ID THRESHOLD` (requires `--runtime` or `--js`) |
+| `behavior-test` | (requires `--runtime` or `--js`) |
+| `recover` | `INPUT_TEXT_SAVE OUTPUT_TEXT_SAVE` (no provider) |
 | `play` | `SAVE [LANGUAGE_PACK]` |
 | `play-new` | `LEVEL_DIRECTORY LEVEL_NAME [GAMEPLAY_SEED]` |
 | `extract-level` | `SAVE OUTPUT_LEVEL` (original, not current, terrain) |
