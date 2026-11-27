@@ -3,20 +3,26 @@
 #include <cstdlib>
 #include <iostream>
 using namespace lo6rs;
-#define CHECK(x) do { if (!(x)) throw std::runtime_error(#x); } while (false)
+#define CHECK(x)                                                                                   \
+    do {                                                                                           \
+        if (!(x))                                                                                  \
+            throw std::runtime_error(#x);                                                          \
+    } while (false)
 int provider_calls();
 struct Native : CObject {
     int value{};
     LO6RS_DECLARE_CLASS(Native, CObject);
 };
 LO6RS_BEGIN_CLASS(Native, "Native")
-if (const auto* missing = std::getenv("LO6RS_TEST_MISSING"); !missing || std::string_view(missing) != "class") {
+if (const auto* missing = std::getenv("LO6RS_TEST_MISSING");
+    !missing || std::string_view(missing) != "class") {
     LO6RS_CLASS_METADATA("version", 2);
 }
 LO6RS_CLASS_METADATA("tag", Tag{42});
 LO6RS_CLASS_METADATA("enabled", false);
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
-if (const auto* missing = std::getenv("LO6RS_TEST_MISSING"); !missing || std::string_view(missing) != "property") {
+if (const auto* missing = std::getenv("LO6RS_TEST_MISSING");
+    !missing || std::string_view(missing) != "property") {
     LO6RS_PROPERTY_METADATA(value, "priority", 4);
 }
 LO6RS_PROPERTY_METADATA(value, "visible", false);
@@ -27,7 +33,9 @@ struct Bridge : Native {
     int extra{};
     const CClassInfo* descriptor;
     explicit Bridge(const CClassInfo& d) : descriptor(&d) {}
-    const CClassInfo& class_info() const override { return *descriptor; }
+    const CClassInfo& class_info() const override {
+        return *descriptor;
+    }
 };
 int main() {
     try {
@@ -47,9 +55,8 @@ int main() {
         descriptor->add_property(Name{"extra"}, &Bridge::extra, integer_type<int>());
         descriptor->add_property_metadata("extra", "priority", 6);
         auto* const pending_runtime = descriptor.get();
-        const auto* runtime_ptr = &register_runtime_class(std::move(descriptor), [](const CClassInfo& d) {
-            return std::make_unique<Bridge>(d);
-        });
+        const auto* runtime_ptr = &register_runtime_class(
+            std::move(descriptor), [](const CClassInfo& d) { return std::make_unique<Bridge>(d); });
         CHECK(runtime_ptr == pending_runtime);
         const auto& runtime = *runtime_ptr;
         CHECK(std::any_cast<int>(runtime.metadata("version").value) == 3);
@@ -62,26 +69,46 @@ int main() {
         auto count = class_registry().size();
         for (int i = 0; i < 10; ++i) {
             auto invalid = std::make_unique<CClassInfo>(Name{"invalid", "Invalid"}, &native);
-            if (i == 1) invalid->add_metadata("version", 0);
-            if (i == 2) invalid->add_metadata("version", std::string("2"));
-            if (i == 3) { invalid->add_metadata("version", 2); invalid->add_metadata("priority", 2); }
-            if (i >= 4) invalid->add_metadata("version", 2);
-            if (i == 4) invalid->add_metadata("undeclared", 1);
-            if (i == 5) invalid->add_metadata("tag", Tag{0});
-            if (i >= 6) invalid->add_property(Name{"extra"}, &Bridge::extra, integer_type<int>());
-            if (i == 7) invalid->add_property_metadata("extra", "priority", 11);
-            if (i == 8) { invalid->add_property_metadata("extra", "priority", 1); invalid->add_property_metadata("extra", "version", 2); }
-            if (i == 9) invalid->add_property_metadata("extra", "priority", std::string("1"));
+            if (i == 1)
+                invalid->add_metadata("version", 0);
+            if (i == 2)
+                invalid->add_metadata("version", std::string("2"));
+            if (i == 3) {
+                invalid->add_metadata("version", 2);
+                invalid->add_metadata("priority", 2);
+            }
+            if (i >= 4)
+                invalid->add_metadata("version", 2);
+            if (i == 4)
+                invalid->add_metadata("undeclared", 1);
+            if (i == 5)
+                invalid->add_metadata("tag", Tag{0});
+            if (i >= 6)
+                invalid->add_property(Name{"extra"}, &Bridge::extra, integer_type<int>());
+            if (i == 7)
+                invalid->add_property_metadata("extra", "priority", 11);
+            if (i == 8) {
+                invalid->add_property_metadata("extra", "priority", 1);
+                invalid->add_property_metadata("extra", "version", 2);
+            }
+            if (i == 9)
+                invalid->add_property_metadata("extra", "priority", std::string("1"));
             bool rejected = false;
-            try { register_runtime_class(std::move(invalid), [](const CClassInfo& d) { return std::make_unique<Bridge>(d); }); }
-            catch (const std::invalid_argument&) { rejected = true; }
+            try {
+                register_runtime_class(std::move(invalid), [](const CClassInfo& d) {
+                    return std::make_unique<Bridge>(d);
+                });
+            } catch (const std::invalid_argument&) {
+                rejected = true;
+            }
             CHECK(rejected && class_registry().size() == count);
         }
         CHECK(provider_calls() == 1);
         metadata::Snapshot snapshot;
         const metadata::Node* native_node = nullptr;
         for (auto node : snapshot.root().children.at(0)->children)
-            if (node->programmatic == "Native") native_node = node;
+            if (node->programmatic == "Native")
+                native_node = node;
         CHECK(native_node);
         bool found = false;
         for (auto node : native_node->children)
@@ -92,11 +119,17 @@ int main() {
             }
         CHECK(found);
         auto rejects = [](auto action) {
-            try { action(); } catch (const std::invalid_argument&) { return; }
+            try {
+                action();
+            } catch (const std::invalid_argument&) {
+                return;
+            }
             throw std::runtime_error("expected rejection");
         };
-        rejects([] { MetadataSchema schema{{{"x"}, MetadataTarget::both, integer_type<int>(), true},
-                                           {{"x"}, MetadataTarget::property, integer_type<int>(), false}}; });
+        rejects([] {
+            MetadataSchema schema{{{"x"}, MetadataTarget::both, integer_type<int>(), true},
+                                  {{"x"}, MetadataTarget::property, integer_type<int>(), false}};
+        });
         rejects([] { MetadataSchema schema{{{"x"}, MetadataTarget::both, {}, true}}; });
         CClassInfo pending(Name{"pending"}, &native);
         pending.add_metadata("version", 2);
@@ -107,8 +140,14 @@ int main() {
         rejects([&] { pending.add_property_metadata("extra", "priority", 2); });
         CHECK(runtime.find_metadata("tag") == nullptr);
         bool sealed = false;
-        try { pending_runtime->add_metadata("note", std::string("late")); }
-        catch (const std::logic_error&) { sealed = true; }
+        try {
+            pending_runtime->add_metadata("note", std::string("late"));
+        } catch (const std::logic_error&) {
+            sealed = true;
+        }
         CHECK(sealed);
-    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }

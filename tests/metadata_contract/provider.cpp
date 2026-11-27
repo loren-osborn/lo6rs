@@ -15,5 +15,7 @@ const MetadataSchema& application_metadata_schema() {
         {{"enabled", "Enabled"}, MetadataTarget::both, boolean_type(), false}};
     return schema;
 }
+} // namespace lo6rs
+int provider_calls() {
+    return calls;
 }
-int provider_calls() { return calls; }

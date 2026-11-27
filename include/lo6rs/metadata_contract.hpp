@@ -54,14 +54,17 @@ public:
         for (const auto& definition : definitions) {
             definition.name.validate();
             if (!definition.type || (definition.target != MetadataTarget::class_definition &&
-                definition.target != MetadataTarget::property && definition.target != MetadataTarget::both))
-                throw std::invalid_argument("invalid metadata definition: " + std::string(definition.name.programmatic));
+                                     definition.target != MetadataTarget::property &&
+                                     definition.target != MetadataTarget::both))
+                throw std::invalid_argument("invalid metadata definition: " +
+                                            std::string(definition.name.programmatic));
             for (const auto& existing : definitions_)
                 if ((metadata_applies(existing.target, definition.target) ||
                      metadata_applies(definition.target, existing.target)) &&
                     (existing.name.programmatic == definition.name.programmatic ||
                      existing.name.human == definition.name.human))
-                    throw std::invalid_argument("duplicate metadata definition: " + std::string(definition.name.programmatic));
+                    throw std::invalid_argument("duplicate metadata definition: " +
+                                                std::string(definition.name.programmatic));
             definitions_.push_back(definition);
         }
     }
@@ -88,25 +91,29 @@ struct MetadataValue {
     TypePtr type; // Bound to the schema on successful validation.
 };
 using MetadataValues = memory::Vector<MetadataValue>;
-inline const MetadataValue* find_metadata_value(const MetadataValues& values, std::string_view key) noexcept {
+inline const MetadataValue* find_metadata_value(const MetadataValues& values,
+                                                std::string_view key) noexcept {
     for (const auto& value : values)
         if (value.key == key)
             return &value;
     return nullptr;
 }
-inline const MetadataValue& require_metadata_value(const MetadataValues& values, std::string_view key) {
+inline const MetadataValue& require_metadata_value(const MetadataValues& values,
+                                                   std::string_view key) {
     if (auto value = find_metadata_value(values, key))
         return *value;
     throw std::out_of_range("absent metadata: " + std::string(key));
 }
-inline void append_metadata(MetadataValues& values, std::string_view key, std::any value, std::string_view owner) {
+inline void append_metadata(MetadataValues& values, std::string_view key, std::any value,
+                            std::string_view owner) {
     if (key.empty() || find_metadata_value(values, key))
-        throw std::invalid_argument(std::string(owner) + " metadata '" + std::string(key) + "': empty or duplicate key");
+        throw std::invalid_argument(std::string(owner) + " metadata '" + std::string(key) +
+                                    "': empty or duplicate key");
     values.push_back({memory::String(key), std::move(value), {}});
 }
 } // namespace lo6rs
-#define LO6RS_DEFINE_EMPTY_METADATA_SCHEMA() \
-    const ::lo6rs::MetadataSchema& lo6rs::application_metadata_schema() { \
-        static const ::lo6rs::MetadataSchema schema; \
-        return schema; \
+#define LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()                                                       \
+    const ::lo6rs::MetadataSchema& lo6rs::application_metadata_schema() {                          \
+        static const ::lo6rs::MetadataSchema schema;                                               \
+        return schema;                                                                             \
     }

@@ -133,7 +133,8 @@ int main() {
         CHECK(pos != std::string::npos);
         std::string second_id;
         for (std::size_t i = 0; i < population_graph.size(); ++i)
-            if (&population_graph.at(i) == second.get()) second_id = population_graph.identity(i);
+            if (&population_graph.at(i) == second.get())
+                second_id = population_graph.identity(i);
         CHECK(!second_id.empty());
         conflict.replace(pos, std::string("\"Incompatible\" = \"\"").size(),
                          "\"Incompatible\" = \"" + second_id + "\"");

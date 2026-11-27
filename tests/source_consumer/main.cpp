@@ -103,16 +103,22 @@ void check_format_extensions() {
             throw std::runtime_error("consumer format contract failed");
     };
     auto rejects = [](auto action) {
-        try { action(); } catch (const Error&) { return; }
+        try {
+            action();
+        } catch (const Error&) {
+            return;
+        }
         throw std::runtime_error("invalid consumer encoding accepted");
     };
     // Hand-authored bytes, not generated using the same codec as the writer.
-    const std::string little("\x04\x03\x02\x01\x02\x00\x00\x00\xfe\xff\xff\xff\x40\x30\x20\x10", 16);
+    const std::string little("\x04\x03\x02\x01\x02\x00\x00\x00\xfe\xff\xff\xff\x40\x30\x20\x10",
+                             16);
     const std::string big("\x01\x02\x03\x04\x02\x00\x00\x00\xff\xff\xff\xfe\x10\x20\x30\x40", 16);
-    const std::string sized("\x02\x00\x00\x00" "AB\x01", 7);
+    const std::string sized("\x02\x00\x00\x00"
+                            "AB\x01",
+                            7);
     const std::string terminated("AB\x00\x01", 4);
-    const std::array expected{
-        little + sized, big + sized, little + terminated, big + terminated};
+    const std::array expected{little + sized, big + sized, little + terminated, big + terminated};
     FormatSample sample;
     std::size_t index = 0;
     for (auto codec : formats()) {

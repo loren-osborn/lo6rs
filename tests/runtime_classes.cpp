@@ -27,7 +27,9 @@ struct Behavior : CObject {
     LO6RS_DECLARE_CLASS(Behavior, CObject);
 };
 struct UnknownBehavior : Behavior {
-    int score() const override { return -1; }
+    int score() const override {
+        return -1;
+    }
     LO6RS_DECLARE_CLASS(UnknownBehavior, Behavior);
 };
 // One compiled native bridge, deliberately not a statically registered class.
@@ -35,9 +37,15 @@ struct Bridge : Behavior {
     static inline int constructions = 0;
     const CClassInfo* descriptor;
     int weight = 4;
-    explicit Bridge(const CClassInfo& info) : descriptor(&info) { ++constructions; }
-    const CClassInfo& class_info() const override { return *descriptor; }
-    int score() const override { return rank * weight; }
+    explicit Bridge(const CClassInfo& info) : descriptor(&info) {
+        ++constructions;
+    }
+    const CClassInfo& class_info() const override {
+        return *descriptor;
+    }
+    int score() const override {
+        return rank * weight;
+    }
 };
 struct World : CObject {
     std::vector<std::shared_ptr<Behavior>> objects;
@@ -52,20 +60,21 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(UnknownBehavior, "Unknown Behavior")
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(World, "World")
-LO6RS_PROPERTY(objects, "Objects", sequence_type<std::shared_ptr<Behavior>>(shared_object_type<Behavior>()));
+LO6RS_PROPERTY(objects, "Objects",
+               sequence_type<std::shared_ptr<Behavior>>(shared_object_type<Behavior>()));
 LO6RS_PROPERTY(alias, "Alias", shared_object_type<Behavior>());
 LO6RS_PROPERTY(weak, "Weak", weak_object_type<Behavior>());
 LO6RS_END_CLASS()
 
 std::unique_ptr<CClassInfo> definition(const std::string& id) {
-    auto cls = std::make_unique<CClassInfo>(Name{id, "Behavior " + id}, &Behavior::static_class_info());
+    auto cls =
+        std::make_unique<CClassInfo>(Name{id, "Behavior " + id}, &Behavior::static_class_info());
     cls->add_property(Name{"weight", "Weight"}, &Bridge::weight, integer_type<int>(1, 9, 4));
     return cls;
 }
 const CClassInfo& define(const std::string& id) {
-    return register_runtime_class(definition(id), [](const CClassInfo& cls) {
-        return std::make_unique<Bridge>(cls);
-    });
+    return register_runtime_class(
+        definition(id), [](const CClassInfo& cls) { return std::make_unique<Bridge>(cls); });
 }
 bool registered(std::string_view id) {
     for (auto* cls : class_registry())
@@ -173,8 +182,8 @@ void related_definitions() {
         requests.emplace_back(name);
         if (name == "Future Derived") {
             const auto* parent = &define("futureParent");
-            auto info = std::make_unique<CClassInfo>(Name{"futureDerived", "Future Derived"},
-                                                     parent);
+            auto info =
+                std::make_unique<CClassInfo>(Name{"futureDerived", "Future Derived"}, parent);
             register_runtime_class(std::move(info), [](const CClassInfo& cls) {
                 return std::make_unique<Bridge>(cls);
             });
@@ -225,7 +234,10 @@ void consume(const fs::path& dir) {
         }
         c.unknown_classes = UnknownClassPolicy::reject;
         requests = 0;
-        c.load_graph_class = [&](std::string_view, const Format&) { ++requests; define(test.id); };
+        c.load_graph_class = [&](std::string_view, const Format&) {
+            ++requests;
+            define(test.id);
+        };
         auto before = Bridge::constructions;
         // Resolution does not bypass authorization. Registration is durable, even on failure.
         if (test.identity == ObjectIdentityEncoding::address32) {
@@ -270,26 +282,32 @@ void consume(const fs::path& dir) {
     related_definitions();
     auto size = class_registry().size();
     rejects<std::invalid_argument>([] { define("futureText"); }, "duplicate class name");
-    rejects<std::invalid_argument>([] { register_runtime_class(definition("noFactory"), {}); }, "factory");
+    rejects<std::invalid_argument>([] { register_runtime_class(definition("noFactory"), {}); },
+                                   "factory");
     auto unregistered = definition("parent");
     auto child = std::make_unique<CClassInfo>(Name{"orphan", "Orphan"}, unregistered.get());
-    rejects<std::invalid_argument>([&] {
-        register_runtime_class(std::move(child), [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
-    }, "registered parent");
+    rejects<std::invalid_argument>(
+        [&] {
+            register_runtime_class(std::move(child),
+                                   [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
+        },
+        "registered parent");
     auto duplicate = std::make_unique<CClassInfo>(Name{"different", "Behavior futureText"},
                                                   &Behavior::static_class_info());
-    rejects<std::invalid_argument>([&] {
-        register_runtime_class(std::move(duplicate), [](const CClassInfo& c) {
-            return std::make_unique<Bridge>(c);
-        });
-    }, "duplicate class name");
+    rejects<std::invalid_argument>(
+        [&] {
+            register_runtime_class(std::move(duplicate),
+                                   [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
+        },
+        "duplicate class name");
     CHECK(class_registry().size() == size);
     auto parent_index = list.find_id("futureText");
     const auto* parent = &list.get(parent_index);
-    auto child_definition = std::make_unique<CClassInfo>(Name{"futureChild", "Future Child"}, parent);
-    const auto* child_info = &register_runtime_class(std::move(child_definition), [](const CClassInfo& c) {
-        return std::make_unique<Bridge>(c);
-    });
+    auto child_definition =
+        std::make_unique<CClassInfo>(Name{"futureChild", "Future Child"}, parent);
+    const auto* child_info =
+        &register_runtime_class(std::move(child_definition),
+                                [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
     CHECK(child_info->is_a(*parent) && child_info->properties().size() == 2);
     CHECK(list.find_id("futureChild") > parent_index && &list.get(parent_index) == parent);
     auto child_object = child_info->create();
@@ -298,7 +316,9 @@ void consume(const fs::path& dir) {
         return std::make_unique<UnknownBehavior>();
     });
     rejects<std::logic_error>([&] { invalid->create(); }, "incompatible object");
-    auto* null = &register_runtime_class(definition("nullFactory"), [](const CClassInfo&) -> std::unique_ptr<CObject> { return {}; });
+    auto* null =
+        &register_runtime_class(definition("nullFactory"),
+                                [](const CClassInfo&) -> std::unique_ptr<CObject> { return {}; });
     rejects<std::logic_error>([&] { null->create(); }, "incompatible object");
 }
 int main(int argc, char** argv) try {

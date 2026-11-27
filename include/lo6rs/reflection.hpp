@@ -184,8 +184,8 @@ public:
                       const serialization::Context&) const = 0;
 };
 // Validate only completed descriptors; values remain distinguishable from absence.
-inline void validate_metadata(MetadataValues& values, MetadataTarget target,
-                              std::string_view owner, bool require_keys = true) {
+inline void validate_metadata(MetadataValues& values, MetadataTarget target, std::string_view owner,
+                              bool require_keys = true) {
     const auto& schema = metadata_schema();
     for (auto& value : values) {
         auto definition = schema.find(value.key, target);
@@ -1776,14 +1776,14 @@ inline void register_class(CClassInfo&, bool internal = false);
 class CClassInfo : public memory::Allocated {
     friend void detail::register_class(CClassInfo&, bool);
     friend const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo>,
-                                                   RuntimeClassFactory);
+                                                    RuntimeClassFactory);
     MetadataValues metadata_;
     bool metadata_sealed_ = false;
     void validate_property_metadata(bool require_keys) {
         for (auto& property : properties_)
             validate_metadata(property.metadata_, MetadataTarget::property,
-                              std::string(name_.programmatic) + "::" +
-                                  std::string(property.name().programmatic),
+                              std::string(name_.programmatic) +
+                                  "::" + std::string(property.name().programmatic),
                               require_keys);
     }
     void require_unpublished() const {
@@ -2082,13 +2082,13 @@ public:                                                                         
     builder->add_profile(::lo6rs::Name{PROGRAMMATIC, HUMAN}, __VA_ARGS__,                          \
                          ::lo6rs::Name{CLASS_PROGRAMMATIC, CLASS_HUMAN})
 #define LO6RS_CLASS_METADATA(KEY, ...) builder->add_metadata((KEY), (__VA_ARGS__))
-#define LO6RS_PROPERTY_METADATA(MEMBER, KEY, ...) \
+#define LO6RS_PROPERTY_METADATA(MEMBER, KEY, ...)                                                  \
     builder->add_property_metadata(#MEMBER, (KEY), (__VA_ARGS__))
 #define LO6RS_END_CLASS() LO6RS_DETAIL_END_CLASS(false)
 #define LO6RS_END_UNKNOWN_CLASS() LO6RS_DETAIL_END_CLASS(true)
-#define LO6RS_DETAIL_END_CLASS(INTERNAL)                                                                          \
+#define LO6RS_DETAIL_END_CLASS(INTERNAL)                                                           \
     builder->set_factory<lo6rs_self>();                                                            \
-    ::lo6rs::detail::register_native_class(*builder, INTERNAL);                                                     \
+    ::lo6rs::detail::register_native_class(*builder, INTERNAL);                                    \
     return builder;                                                                                \
     }                                                                                              \
     ();                                                                                            \
