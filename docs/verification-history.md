@@ -580,3 +580,34 @@ existing level and saved-game fixtures are unchanged.
   the changes pass `git diff --check`. Runtime-owned property storage, general
   runtime assignment, script-defined classes and script virtual dispatch remain
   outstanding. See [runtime-classes.md](runtime-classes.md).
+
+## Consumer metadata, format characterization and class-wide inference (`e4c64ee`)
+
+- TDD: the initial metadata contract test required new declaration APIs; the
+  implementation then passed cross-TU startup and authoritative registration
+  tests. The class-wide inference red test failed because the second instance
+  of the same unresolved class retained a broad placeholder; propagation and
+  iterative rescanning made it pass. Hand-authored records cover transitive
+  inference, incompatible siblings, independent class names and root constraints.
+- Linux GCC 14.2 Debug: full build and **142/142** configured CTest entries
+  passed in **68.31 s serial**, with no reported compilation warnings.
+  Duktape, ncurses, Qt and ImGui were disabled. Both clean consumer builds,
+  all previous negative contracts and the six new metadata CTest entries
+  passed. ALife acceptance took 18.60 s; no sample fixtures changed.
+- Clang 17: final metadata and inference test executables passed with
+  `-O0 -g0 -Wall -Wextra -Wpedantic -fsanitize=address,undefined
+  -fno-omit-frame-pointer`, `ASAN_OPTIONS=detect_leaks=1` and
+  `UBSAN_OPTIONS=halt_on_error=1`, without reported sanitizer errors.
+- GCC optimized `-O2 -DNDEBUG`: metadata behavior and positive, missing and
+  duplicate provider linkage checks passed. The complete standalone example
+  from the metadata guide also compiled and ran.
+- The independent source consumer validates isolated signed-32-bit big-endian
+  and NUL-string overrides and their composition against hand-authored bytes,
+  with nested values, truncation, bounds and embedded-NUL rejection. No core
+  format changes or default fixture changes were needed. Structural format
+  extensions, shared inferred property definitions, original-byte preservation,
+  inferred metadata diagnostics and runtime-owned storage remain outstanding.
+- No full current Release, Clang, optional-adapter or native macOS regression
+  was run. Real clang-format was unavailable; formatting integration tests
+  and `git diff --check` passed. The 45-second serial target remains unmet;
+  these timings are not controlled performance comparisons.

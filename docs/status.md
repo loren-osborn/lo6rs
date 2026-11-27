@@ -105,6 +105,17 @@ are unchanged by this implementation.
 
 ## Verification
 
+The consumer metadata, format characterization and class-wide inference checkpoint
+(`e4c64ee`) passed **142/142** configured CTest entries in **68.31 s serial**
+on Linux GCC 14.2 Debug after a full build, without reported compiler warnings.
+Optional scripting/GUI adapters were disabled. The new metadata and expanded
+inference executables also passed Clang 17 ASan/UBSan with leak detection;
+optimized GCC metadata behavior and positive/negative provider linkage checks
+passed. The standalone metadata guide example compiled and ran. No current
+full Release, sanitizer, macOS or optional-adapter matrix was run; real
+clang-format was unavailable in this environment. See the
+[verification history](verification-history.md) for precise scope.
+
 The project owner's native Apple Clang 21 Debug run on `7b4e3dd` passed
 **135/135** configured CTest entries in **126.41 s serial**, with no reported
 compiler warnings. Clean build plus test took 5m 37s. Actual clang-format
