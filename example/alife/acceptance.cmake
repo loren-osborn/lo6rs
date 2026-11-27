@@ -253,3 +253,22 @@ if(EXISTS "${WORK}/bad.save")
   message(FATAL_ERROR "Failed operation produced a save")
 endif()
 message(STATUS "ALife tree/graph persistence, prototypes, interactive editing, three codecs, replay and failure checks PASS")
+
+# Provider profiling is optional and never modifies the persisted game state.
+execute_process(COMMAND "${CMAKE_COMMAND}" -E env LO6RS_ALIFE_ALLOCATIONS=1
+  "${TOOL}" new "${SAMPLES}/levels" maze.level "${WORK}/profiled.save" 400
+  RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE profile)
+if(NOT result STREQUAL "0" OR NOT profile MATCHES "ALife provider allocations=([0-9]+) deallocations=([0-9]+) allocated_bytes=([0-9]+) freed_bytes=([0-9]+) live_bytes=([0-9]+) peak_bytes=([0-9]+)")
+  message(FATAL_ERROR "Missing allocation profile: ${result} ${profile}")
+endif()
+set(allocations "${CMAKE_MATCH_1}")
+set(deallocations "${CMAKE_MATCH_2}")
+set(allocated "${CMAKE_MATCH_3}")
+set(freed "${CMAKE_MATCH_4}")
+set(live "${CMAKE_MATCH_5}")
+set(peak "${CMAKE_MATCH_6}")
+math(EXPR balance "${allocated} - ${freed}")
+if(allocations LESS 1 OR deallocations LESS 1 OR deallocations GREATER allocations OR NOT balance EQUAL live OR peak LESS live OR peak LESS 1)
+  message(FATAL_ERROR "Inconsistent allocation profile: ${profile}")
+endif()
+same_game("${WORK}/profiled.save" "${SAMPLES}/saves/maze-400.save")

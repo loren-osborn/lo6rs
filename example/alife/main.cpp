@@ -1,5 +1,6 @@
 // Small deterministic ALife application. All persistent state is reflected.
 #include <lo6rs/lo6rs.hpp>
+#include "allocation_profile.hpp"
 #include <lo6rs/filesystem_catalog.hpp>
 #include <lo6rs/metadata.hpp>
 #include <algorithm>
@@ -1041,7 +1042,29 @@ void check_target_aliases(const Game& original, const Game& restored) {
     }
     require(creature_edges && food_edges && shared, "sample does not exercise meaningful target sharing");
 }
+void test_allocation_profile() {
+    const auto before = allocation_profile::snapshot();
+    auto* p = memory::allocate(128, 64);
+    auto* zero = memory::allocate(0, alignof(int));
+    const auto during = allocation_profile::snapshot();
+    memory::deallocate(zero, 0, alignof(int));
+    memory::deallocate(p, 128, 64);
+    const auto after = allocation_profile::snapshot();
+    require(during.allocations == before.allocations + 2 && during.live_bytes == before.live_bytes + 128,
+            "provider allocation accounting mismatch");
+    require(after.deallocations == before.deallocations + 2 && after.live_bytes == before.live_bytes &&
+            after.allocated_bytes == before.allocated_bytes + 128 && after.freed_bytes == before.freed_bytes + 128 &&
+            after.peak_bytes >= during.live_bytes, "provider deallocation accounting mismatch");
+    {
+        auto object = memory::make_shared<int>(42);
+        std::pmr::vector<int> values(memory::resource());
+        values.resize(100);
+        require(allocation_profile::snapshot().live_bytes > after.live_bytes, "shared/PMR allocations missing");
+    }
+    require(allocation_profile::snapshot().live_bytes == after.live_bytes, "shared/PMR accounting not balanced");
+}
 void self_test(const fs::path& directory) {
+    test_allocation_profile();
     // Reference xorshift32 sequence from seed 1; test raw and bounded values.
     std::uint32_t state = 1;
     for (std::uint32_t expected : {270369u, 67634689u, 2647435461u, 307599695u, 2398689233u}) {
@@ -1258,6 +1281,15 @@ void play(Game& game) {
 } // namespace alife
 
 int main(int argc, char** argv) try {
+    // Scope exit occurs after command-local game objects are destroyed, but
+    // before process-wide registries are torn down. Never change saved bytes.
+    struct ReportAllocations {
+        ~ReportAllocations() {
+            const auto* enabled = std::getenv("LO6RS_ALIFE_ALLOCATIONS");
+            if (enabled && std::string_view(enabled) == "1")
+                alife::allocation_profile::write(std::cerr, alife::allocation_profile::snapshot());
+        }
+    } report_allocations;
     using namespace alife;
     init_prototypes(std::getenv("ALIFE_SHIFT_PROTOTYPES") != nullptr);
     if (argc < 2) throw std::invalid_argument("expected command; see example/alife/README.md");

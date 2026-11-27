@@ -373,15 +373,14 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 | Text tree and address32 graph modes; Binary and Wire | Baselines, checkpoints and exact restored aliases |
 | Named static catalogs, dependencies, lazy load, purge | Level assets, wall and living prototypes, gate restrictions |
 | Reflected native edits and reference selection | Paused inspector, undo/redo and validation |
-| Link-selected allocation and provider-backed shared objects | Default provider, `memory::make_shared` world nodes |
+| Link-selected allocation and provider-backed shared objects | Counting application provider, `memory::make_shared` world nodes and PMR accounting |
 | Metadata snapshot | Read-only registry and catalog diagnostics |
 | Compatibility profile | Alternate terrain field names and order |
 | Localization | Context-aware separate language pack and invariant save state |
 
 Not yet covered here: dynamic catalog retirement, resource cycles, custom value
 codecs, nontrivial migration adapters, opaque future-data editing, localization
-extraction, scripted behavior, GUI backends, or custom allocation-provider
-instrumentation. These have separate library tests/examples where implemented;
+extraction, scripted behavior, or GUI backends. These have separate library tests/examples where implemented;
 ALife is not a substitute for them. See [library status](../../docs/status.md)
 and [roadmap](../../docs/roadmap.md).
 
@@ -417,3 +416,26 @@ translation fallback, invalid packs and unchanged saves after localized play.
 The small example validates composition of existing library facilities, not
 large-scale simulation performance, resource-cycle collection, general-purpose
 AI, script-driven behavior, GUI editing or all remaining roadmap items.
+
+## Measure provider allocations
+
+ALife supplies its own counting implementation of the link-selected LO6RS
+allocation provider. No allocator is selected globally for the library, and
+no global `new`/`delete` replacements are installed. To report the counters
+when a command completes, set `LO6RS_ALIFE_ALLOCATIONS=1`, for example:
+
+```sh
+LO6RS_ALIFE_ALLOCATIONS=1 ./build/lo6rs_alife new \
+    example/alife/samples/levels maze.level build/profiled.save 400 42
+```
+
+The report on standard error contains successful allocation/deallocation
+counts, cumulative requested/freed bytes, live requested bytes and their peak.
+It includes allocations before `main()` and is sampled before global catalog
+and class registry destruction; live bytes at that point are not evidence of
+a leak. Ordinary application or standard-library allocations that bypass the
+provider, allocator overhead, and process RSS are not included. Counters run
+throughout ALife's process; the environment variable enables only reporting.
+The self-test checks matching size accounting, zero-size/over-aligned requests,
+shared control blocks and PMR storage. The acceptance test checks balance and
+that profiling does not alter canonical saved game state.
