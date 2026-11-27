@@ -18,6 +18,75 @@ inline memory::Vector<BoundField> fields(const CClassInfo& cls,const Context& c)
 }
 inline void check_format(const Format& f) { for(auto p:formats()) if(p==&f) return; throw Error("format not configured"); }
 }
+// Common opaque-field operations for editors and scripting. The originating
+// codec, not a guessed native type, determines the representation.
+inline const Format& generic_format(std::string_view id) {
+    for (auto f : formats())
+        if (f->id == id && f->read_generic && f->write_generic) return *f;
+    throw Error("generic fields unavailable for format");
+}
+inline GenericValue parse_generic_value(std::string_view value, const Format& f,
+                                        const Context& c = {}) {
+    detail::check_format(f);
+    if (!f.read_generic || !f.write_generic) throw Error("generic fields unavailable for format");
+    if (value.size() > c.max_string) throw Error("opaque value byte limit exceeded");
+    std::ostringstream framed;
+    framed << value;
+    f.field_end_write(framed);
+    std::istringstream in(framed.str());
+    auto next = f.read_generic(in, c);
+    f.field_end_read(in);
+    in >> std::ws;
+    if (in.peek() != EOF) throw Error("trailing generic value input");
+    return next;
+}
+using GenericSnapshot = std::optional<GenericData>;
+inline GenericSnapshot generic_snapshot(const CObject& object) {
+    if (auto data = object.generic_data()) return *data;
+    return std::nullopt;
+}
+inline GenericSnapshot with_generic_added(const CObject& object, std::string_view key,
+                                          std::string_view value, const Format* initial_format,
+                                          const Context& c = {}) {
+    if (key.empty() || key.size() > c.max_string) throw std::invalid_argument("invalid generic property name");
+    for (auto p : object.class_info().properties())
+        if (p->name().programmatic == key || p->name().human == key)
+            throw std::invalid_argument("generic property collides with declared property");
+    auto after = generic_snapshot(object);
+    if (!after) {
+        if (!initial_format || !initial_format->human_readable)
+            throw Error("no configured human-readable generic format");
+        detail::check_format(*initial_format);
+        after.emplace();
+        after->format = initial_format->id;
+        for (auto& field : detail::fields(object.class_info(), c)) after->schema.emplace_back(field.name);
+        after->order = after->schema;
+    }
+    if (std::find(after->schema.begin(), after->schema.end(), key) != after->schema.end() ||
+        std::find(after->order.begin(), after->order.end(), key) != after->order.end() ||
+        std::any_of(after->properties.begin(), after->properties.end(),
+                    [&](auto& p) { return p.key == key; }))
+        throw std::invalid_argument("duplicate generic property name");
+    auto next = parse_generic_value(value, generic_format(after->format), c);
+    after->order.emplace_back(key);
+    after->properties.emplace_back(key, std::move(next));
+    return after;
+}
+inline GenericSnapshot with_generic_erased(const CObject& object, std::string_view key) {
+    auto after = generic_snapshot(object);
+    if (!after) throw std::out_of_range("unknown generic property");
+    auto item = std::find_if(after->properties.begin(), after->properties.end(),
+                             [&](auto& p) { return p.key == key; });
+    if (item == after->properties.end()) throw std::out_of_range("unknown generic property");
+    after->properties.erase(item);
+    std::erase_if(after->order, [&](auto& name) { return name == key; });
+    if (after->layout) after->layout->fields.erase(memory::String(key));
+    if (after->properties.empty() && !after->unknown_class_name) after.reset();
+    return after;
+}
+inline void replace_generic_snapshot(CObject& object, const GenericSnapshot& data) {
+    object.replace_generic_data(data ? std::make_unique<GenericData>(*data) : nullptr);
+}
 inline void write_object(std::ostream& s,const CObject& o,const Format& f,const Context& c={}) {
     detail::check_format(f); if(!c.max_depth)throw Error("object depth limit exceeded"); auto fields=detail::fields(o.class_info(),c);
     const auto* generic=o.generic_data();

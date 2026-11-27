@@ -1,4 +1,5 @@
 #include <lo6rs/editor.hpp>
+#include <lo6rs/scripting.hpp>
 #include <iostream>
 using namespace lo6rs;using namespace lo6rs::serialization;using namespace lo6rs::editor;
 #define CHECK(...) do{if(!(__VA_ARGS__))throw std::runtime_error(#__VA_ARGS__);}while(false)
@@ -21,8 +22,14 @@ int main(){try{
  Session alternate(&backend,nullptr,&format<OtherReadable>());alternate.select(s);CHECK(alternate.text("value")=="#6");alternate.edit_text("value","#9");CHECK(s.value==9);THROWS(alternate.edit_text("value","@9"));
  // Opaque fields remain editable using their originating format.
  alternate.edit_generic_text("Future","@8");CHECK(s.generic_properties().front().value.render()=="@8");
+ scripting::Session script(&format<OtherReadable>());auto token=script.bind(s);
+ CHECK(script.generic_get(token,"Future")=="@8");script.generic_set(token,"Future","@6");CHECK(s.generic_properties().front().value.render()=="@6");
+ script.generic_add(token,"Another","@7");CHECK(s.generic_data()->format=="alternate");script.generic_erase(token,"Another");
+ Sample fresh;auto fresh_token=script.bind(fresh);script.generic_add(fresh_token,"Future","#9");CHECK(fresh.generic_data()->format==format<OtherReadable>().id);CHECK(script.generic_get(fresh_token,"Future")=="#9");
+ THROWS(script.generic_set(token,"Future","@3; injected"));CHECK(script.generic_get(token,"Future")=="@6");
 #else
  THROWS(session.text("value"));THROWS(session.edit_text("value","4"));session.edit("value",4);CHECK(s.value==4);
+ scripting::Session script;auto token=script.bind(s);CHECK(std::get<double>(script.get(token,"value"))==4);THROWS(script.generic_add(token,"Future","5"));CHECK(!s.generic_data());
  EditorRegistry registry;registry.type(integer_type<int>(0,10),[](Session& editor,Backend&,const CProperty& field){editor.edit(field.name().programmatic,7);return true;});Session specialized(&backend,&registry);specialized.select(s);CHECK(specialized.edit_interactively("value")&&s.value==7);THROWS(session.edit_interactively("value"));
 #endif
  THROWS(Session(&backend,nullptr,&format<Binary>()));THROWS(Session(&backend,nullptr,&format<Text>()));

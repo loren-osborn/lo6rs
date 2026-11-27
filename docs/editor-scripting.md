@@ -2,7 +2,7 @@
 
 > **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
-For JavaScript bindings see [scripting.md](scripting.md).
+For engine-neutral scripting sessions, generic-field operations, custom native value converters and the optional JavaScript adapter see [scripting.md](scripting.md).
 
 ## Editor session
 

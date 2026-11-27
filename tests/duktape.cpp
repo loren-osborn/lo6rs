@@ -18,6 +18,15 @@ LO6RS_BEGIN_CLASS(Actor,"Actor")
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Hero,"Hero") LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Other,"Other") LO6RS_END_CLASS()
+struct Point { int x{}, y{}; };
+namespace lo6rs::serialization {
+template<class F> struct Codec<Point,F> {
+    static void write(std::ostream& out,const Point& p,const Context& c) {Codec<std::array<int,2>,F>::write(out,{p.x,p.y},c);}
+    static Point read(std::istream& in,const Context& c) {auto p=Codec<std::array<int,2>,F>::read(in,c);return {p[0],p[1]};}
+};
+}
+struct Marker:CObject {Point point{3,4};LO6RS_DECLARE_CLASS(Marker,CObject);};
+LO6RS_BEGIN_CLASS(Marker,"Marker") LO6RS_PROPERTY(point,"Point",value_type<Point>()); LO6RS_END_CLASS()
 int main(){try{
  DuktapeEngine js; Actor a;Hero b;Other o;js.bind("actor",a);js.bind("hero",b);js.bind("other",o);
  CHECK(std::get<double>(js.evaluate("actor.health"))==75);CHECK(std::get<double>(js.evaluate("actor.health=90; actor.damage(7)"))==83);CHECK(a.health==83);
@@ -29,5 +38,20 @@ int main(){try{
  THROWS(js.evaluate("actor.values=[11]"));THROWS(js.evaluate("actor.targets=[other]"));THROWS(js.evaluate("var cycle=[]; cycle.push(cycle); actor.values=cycle"));CHECK(a.values.size()==3&&a.targets.size()==3);
  auto dying=std::make_unique<Actor>();js.bind("dying",*dying);dying.reset();THROWS(js.evaluate("dying.health"));
  CHECK(std::get<double>(js.evaluate("actor.health"))==83);
+ Session session;
+ session.register_value_conversion<Point>([](const Point& p)->Value{return Array{double(p.x),double(p.y)};},[](const Value& v){auto& a=std::get<Array>(v);if(a.size()!=2)throw std::invalid_argument("point shape");auto integer=[](const Value& v){auto n=std::get<double>(v);if(!std::isfinite(n)||std::trunc(n)!=n||n<0||n>100)throw std::invalid_argument("point coordinate");return static_cast<int>(n);};return Point{integer(a[0]),integer(a[1])};});
+ DuktapeEngine custom(session); Marker marker; custom.bind("marker",marker); custom.bind("readonly",std::as_const(marker));
+ CHECK(std::get<bool>(custom.evaluate("marker.point[0]===3 && marker.point[1]===4 && marker!==readonly")));
+ CHECK(std::get<double>(custom.evaluate("marker.point=[5,6]; readonly.point[1]"))==6);CHECK(marker.point.x==5&&marker.point.y==6);
+ THROWS(custom.evaluate("marker.point=[1.5,2]"));THROWS(custom.evaluate("readonly.point=[1,2]"));CHECK(marker.point.x==5&&marker.point.y==6);
+ CHECK(std::get<bool>(custom.evaluate("lo6rsGeneric.keys(marker).length===0")));
+ CHECK(std::get<std::string>(custom.evaluate("lo6rsGeneric.add(marker,'Future field','[1; 2;]'); lo6rsGeneric.get(readonly,'Future field')"))=="[1; 2;]");
+ CHECK(std::get<bool>(custom.evaluate("lo6rsGeneric.keys(marker)[0]==='Future field'")));
+ THROWS(custom.evaluate("lo6rsGeneric.add(marker,'Point','5')"));THROWS(custom.evaluate("lo6rsGeneric.set(marker,'Future field','3; injected')"));THROWS(custom.evaluate("lo6rsGeneric.set(readonly,'Future field','7')"));THROWS(custom.evaluate("lo6rsGeneric.erase(readonly,'Future field')"));THROWS(custom.evaluate("lo6rsGeneric.add(readonly,'Extra','5')"));THROWS(custom.evaluate("lo6rsGeneric.get({},'Future field')"));
+ CHECK(session.generic_get(session.bind(marker),"Future field")=="[1; 2;]");
+ CHECK(std::get<std::string>(custom.evaluate("lo6rsGeneric.set(marker,'Future field','42'); lo6rsGeneric.get(marker,'Future field')"))=="42");
+ CHECK(std::get<bool>(custom.evaluate("lo6rsGeneric.erase(marker,'Future field'); lo6rsGeneric.keys(marker).length===0")));CHECK(!marker.generic_data());
+ THROWS(custom.bind("lo6rsGeneric",marker));
+ THROWS(js.evaluate("lo6rsGeneric.keys(dying)"));
  std::cout<<"embedded Duktape: PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

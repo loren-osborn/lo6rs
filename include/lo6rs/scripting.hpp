@@ -1,5 +1,6 @@
 #pragma once
 #include <lo6rs/lists.hpp>
+#include <lo6rs/serialization.hpp>
 #include <variant>
 namespace lo6rs::scripting {
 struct ObjectToken { std::size_t id{}; bool operator==(const ObjectToken&) const=default; };
@@ -13,6 +14,19 @@ struct Value : std::variant<std::monostate,bool,double,std::string,ObjectToken,L
 struct Description { std::vector<Name> properties,methods; };
 class Session {
     mutable memory::Vector<ObjectView> objects_;
+    struct Conversion {
+        std::function<Value(const std::any&)> to_script;
+        std::function<std::any(const CType&, const Value&)> from_script;
+    };
+    memory::UnorderedMap<std::type_index, Conversion> conversions_;
+    const serialization::Format* generic_default_{};
+    ObjectToken bind_view(ObjectView view) {
+        for (std::size_t i = 0; i < objects_.size(); ++i)
+            if (objects_[i].alive() && objects_[i].identity() == view.identity() &&
+                objects_[i].read_only() == view.read_only()) return {i};
+        objects_.push_back(std::move(view));
+        return {objects_.size() - 1};
+    }
     const ObjectView& view(ObjectToken t) const {if(t.id>=objects_.size())throw std::out_of_range("invalid script object token");return objects_[t.id];}
     const CObject& object(ObjectToken t) const {return view(t).read();}
     ObjectToken find(const CObject* o,bool read_only=false) const {
@@ -52,7 +66,9 @@ class Session {
         // Use native fundamental types, not typedef aliases, so all widths on supported toolchains work.
         auto convert=[&]<class... T>(std::tuple<T...>*){std::optional<std::any> result;((result?void():void(result=number_in<T>(t,value))),...);return result;};
         using Numbers=std::tuple<signed char,unsigned char,char,short,unsigned short,int,unsigned int,long,unsigned long,long long,unsigned long long,float,double>;
-        auto v=convert(static_cast<Numbers*>(nullptr));if(v)return std::move(*v);throw std::invalid_argument("type has no JavaScript conversion");
+        auto v=convert(static_cast<Numbers*>(nullptr));if(v)return std::move(*v);
+        if(t.kind()==TypeKind::value)if(auto i=conversions_.find(t.native_type());i!=conversions_.end())return i->second.from_script(t,value);
+        throw std::invalid_argument("type has no JavaScript conversion");
     }
     Value script(const CType& t,const std::any& a) const {
         if(t.kind()==TypeKind::void_type)return std::monostate{};
@@ -67,10 +83,60 @@ class Session {
         if(t.native_type()==typeid(std::pmr::string))return std::string(std::any_cast<const std::pmr::string&>(a));
         auto convert=[&]<class... T>(std::tuple<T...>*){std::optional<Value> result;((result?void():void(result=number_out<T>(t,a))),...);return result;};
         using Numbers=std::tuple<signed char,unsigned char,char,short,unsigned short,int,unsigned int,long,unsigned long,long long,unsigned long long,float,double>;
-        auto v=convert(static_cast<Numbers*>(nullptr));if(v)return std::move(*v);throw std::invalid_argument("type has no JavaScript conversion");
+        auto v=convert(static_cast<Numbers*>(nullptr));if(v)return std::move(*v);
+        if(t.kind()==TypeKind::value)if(auto i=conversions_.find(t.native_type());i!=conversions_.end())return i->second.to_script(a);
+        throw std::invalid_argument("type has no JavaScript conversion");
     }
 public:
-    ObjectToken bind(CObject& o){for(std::size_t i=0;i<objects_.size();++i)if(objects_[i].alive()&&objects_[i].identity()==&o&&!objects_[i].read_only())return {i};objects_.emplace_back(o);return {objects_.size()-1};}
+    explicit Session(const serialization::Format* generic_default = nullptr) {
+        for (auto f : serialization::formats()) if (f->human_readable && f->read_generic && f->write_generic) {
+            if (generic_default == f) { generic_default_ = f; return; }
+            if (!generic_default_ || f == &serialization::format<serialization::Text>()) generic_default_ = f;
+        }
+        if (generic_default) throw std::invalid_argument("generic format must be configured, readable and support opaque fields");
+    }
+    ObjectToken bind(CObject& o) { return bind_view(ObjectView(o)); }
+    ObjectToken bind(const CObject& o) { return bind_view(ObjectView(o)); }
+    // Converters are session-local, apply only to otherwise unsupported value
+    // types, and never replace built-in pointer, collection or numeric semantics.
+    template<class T> requires std::copy_constructible<T>
+    void register_value_conversion(std::function<Value(const T&)> to_script,
+                                   std::function<T(const Value&)> from_script) {
+        if (!to_script || !from_script) throw std::invalid_argument("empty native value converter");
+        Conversion conversion{
+            [fn=std::move(to_script)](const std::any& a) { return fn(std::any_cast<const T&>(a)); },
+            [fn=std::move(from_script)](const CType& type, const Value& v) -> std::any {
+                T result = fn(v);
+                type.validate(&result);
+                return std::any(std::move(result));
+            }
+        };
+        if (!conversions_.emplace(typeid(T),std::move(conversion)).second)
+            throw std::invalid_argument("duplicate native value converter");
+    }
+    std::vector<std::string> generic_keys(ObjectToken t) const {
+        std::vector<std::string> keys;
+        for (auto& p : object(t).generic_properties()) keys.emplace_back(p.key);
+        return keys;
+    }
+    std::string generic_get(ObjectToken t, std::string_view key) const {
+        for (auto& p : object(t).generic_properties()) if (p.key == key) return p.value.render();
+        throw std::out_of_range("unknown generic property");
+    }
+    void generic_set(ObjectToken t, std::string_view key, std::string_view value) const {
+        auto& o = view(t).get();
+        if (!o.generic_data()) throw std::out_of_range("unknown generic property");
+        auto next = serialization::parse_generic_value(value,serialization::generic_format(o.generic_data()->format));
+        o.edit_generic_property(key,std::move(next));
+    }
+    void generic_add(ObjectToken t, std::string_view key, std::string_view value) const {
+        auto& o = view(t).get();
+        serialization::replace_generic_snapshot(o,serialization::with_generic_added(o,key,value,generic_default_));
+    }
+    void generic_erase(ObjectToken t, std::string_view key) const {
+        auto& o = view(t).get();
+        serialization::replace_generic_snapshot(o,serialization::with_generic_erased(o,key));
+    }
     Description describe(ObjectToken t) const {Description d;auto& cls=object(t).class_info();for(auto p:cls.properties())d.properties.push_back(p->name());for(auto m:cls.methods())d.methods.push_back(m->name());return d;}
     Value get(ObjectToken t,std::string_view n) const {auto& o=object(t);auto& p=o.class_info().property(n);return script(p.type(),p.type().copy_value(p.address(o)));}
     void set(ObjectToken t,std::string_view n,const Value& v) const {auto& o=view(t).get();auto& p=o.class_info().property(n);auto a=native(p.type(),v);p.assign(o,a);}

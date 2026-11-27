@@ -5,9 +5,13 @@ namespace lo6rs::scripting {
 class DuktapeEngine {
     struct Impl; memory::UniquePtr<Impl> impl_;
 public:
-    DuktapeEngine(); ~DuktapeEngine();
+    DuktapeEngine();
+    // The borrowed engine-neutral session must outlive this engine.
+    explicit DuktapeEngine(Session& session);
+    ~DuktapeEngine();
     DuktapeEngine(const DuktapeEngine&)=delete; DuktapeEngine& operator=(const DuktapeEngine&)=delete;
     void bind(std::string_view global,CObject& object);
+    void bind(std::string_view global,const CObject& object);
     void bind_list_item(std::string_view global,const CListBase& list,std::int32_t index);
     // Primitive result or undefined/null. Object wrappers are used inside scripts.
     Value evaluate(std::string_view source);
