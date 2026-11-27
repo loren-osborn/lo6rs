@@ -18,6 +18,19 @@ This is a planning document, not an API guide. The [agreed design specification]
 | §10: localization key, startup pack, separate origins and invariant saves | `localization.hpp`, `filesystem_catalog.hpp`; `tests/localization.cpp`, `filesystem_catalog.cpp`, `contracts/presentation.cpp` | Application selects language and resources for extraction; no automatic archive traversal or concurrent pack updates. |
 | §11–12: C++20, toolkit-neutral core, MIT, TDD and acceptance tests | `Makefile`, `CMakeLists.txt`, `LICENSE`, `tests/source_consumer/`, `tests/make_launcher/`, [testing guide](testing.md) | Additional platform and actual SDK verification; link-selected provider, stateless string and PMR adapters implemented (`memory.hpp`, `tests/memory/`), with allocator-aware string and PMR-vector codecs, localization storage, provider-backed reflection/catalog names and preserved opaque text; remaining ordinary storage and temporary strings, arbitrary non-PMR stateful-allocator policies, native type-erased allocations and unsupported SDK hooks must not be mistaken for provider coverage; no real-time/thread-safe guarantee. |
 
+### §13: Semantic defaults and packed descriptors
+
+Implemented in `reflection.hpp`, `bitfield.hpp`, `editor.hpp`, `scripting.hpp`
+and the optional Duktape adapter. Named parameter defaults are independent of
+validated semantic defaults; legacy method registration generates required
+argument names. `CEnumeratedType` also supports integral storage, and
+`CBitfieldType` supports Boolean/signed/unsigned/enum fields with readable
+structured and compact integral persistence. See [semantic types](semantic-types.md),
+`tests/semantic_defaults.cpp`, `tests/duktape.cpp`, and ALife's status property.
+Remaining: noncopyable and context-dependent defaults, broader native default
+construction, dynamic classes, and specialized GUI controls. These are not
+claimed complete by the boxed default/field operations.
+
 ## 2. Priorities for continued development
 
 Work within the agreed contract before extending it. These are suggested priorities rather than a newly accepted feature list:

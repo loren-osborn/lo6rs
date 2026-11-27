@@ -63,9 +63,10 @@ is useful for lossless format conversion. `.bin` and `.wire` use the illustrativ
 Binary and Wire codecs; `.save` and `.level` use Text. Level discovery only reads
 `.level` files. Use `.level` for tuned baselines to be discovered.
 
-The current commands accept the six committed sample files unchanged. Early
-experimental ALife schemas (external level reference or saves predating creature
-targets) are not automatically migrated. The illustrative legacy profile below
+The current commands accept all six committed sample files. The level files are
+unchanged; checkpoints now include a packed creature status property and have
+been regenerated. Earlier experimental ALife schemas (external level reference,
+saves predating creature targets or packed status) are not automatically migrated. The illustrative legacy profile below
 is a separate compatibility example, not a migration from those early schemas.
 
 ## Reproduce an experiment
@@ -158,6 +159,44 @@ blocked positions, unknown prototype names, HP outside the selected prototype's
 range, invalid identities, or exceeding the hunter cap. Cross-field validation
 uses the LO6RS editor's undo to revert the attempted mutation. To change a wall
 to a prototype with a lower maximum HP, lower the instance HP first.
+
+### Packed creature status and semantic defaults
+
+A creature's `status` is a 16-bit `CBitfieldType`, not a collection of four
+independently allocated members. The readable save names each field, while the
+Binary codec stores the packed integer. Its fields influence native gameplay:
+
+| Field | Semantic type | Preset | Effect |
+|---|---|---|---|
+| `enabled` | Boolean, 1 bit | true | Disable movement when false |
+| `behavior` | Enumeration, 2 bits | Normal | Rest stays in place; Wander ignores target bias |
+| `modifier` | Signed integer, 3 bits (−2…2) | 0 | Adjust energy cost of metabolism |
+| `drive` | Unsigned integer, 2 bits (0…3) | 2 | Weight prey/threat/food steering |
+
+Rest and disabled movement do not freeze aging or prevent reproduction. The
+ordinary preset leaves the previous gameplay rules unchanged. Select a creature
+using its coordinates, then try:
+
+```text
+set-field status behavior "Rest"
+set-field status modifier -2
+set-field status drive 3
+undo
+redo
+reset status
+reset energy
+back
+step 1
+```
+
+The field-specific command changes only the selected semantic field. `reset`
+uses the type preset (energy 20), rather than zero. Invalid values are rejected
+and all successful edits enter the same undo/redo history. The `self-test`
+also uses the engine-neutral scripting session to invoke reflected `heal` with
+an omitted amount: the amount CType defaults to 5, but the parameter defaults
+to 10. The game does not require a JavaScript engine, and does not expose
+arbitrary method execution in the terminal inspector. See the
+[library semantic type guide](../../docs/semantic-types.md).
 
 A worker advances the game only while running. All simulation, editing,
 serialization, and resource catalog access is serialized by an application mutex;
@@ -374,6 +413,7 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 | Named static catalogs, dependencies, lazy load, purge | Level assets, wall and living prototypes, gate restrictions |
 | Reflected native edits and reference selection | Paused inspector, undo/redo and validation |
 | Link-selected allocation and provider-backed shared objects | Counting application provider, `memory::make_shared` world nodes and PMR accounting |
+| Semantic defaults, named parameters and packed fields | Status controls, default reset, named field editing, engine-neutral method invocation |
 | Metadata snapshot | Read-only registry and catalog diagnostics |
 | Compatibility profile | Alternate terrain field names and order |
 | Localization | Context-aware separate language pack and invariant save state |
@@ -411,7 +451,7 @@ collections. Additional checks pin the xorshift reference sequence, reject
 zero and invalid seed arguments, compare repeat runs with explicit seeds and
 split continuation, verify metadata before and after loading, round-trip the
 legacy profile in all codecs, reject wrong Text profiles, and verify contextual
-translation fallback, invalid packs and unchanged saves after localized play.
+translation fallback, invalid packs and unchanged saves after localized play. Packed status checks cover semantic initialization, independent method defaults, gameplay effects, field edits and persisted values.
 
 The small example validates composition of existing library facilities, not
 large-scale simulation performance, resource-cycle collection, general-purpose

@@ -171,6 +171,19 @@ Levels& levels() {
     return catalog;
 }
 using LevelRef = ResourceIndex<levels, true>;
+enum class Behavior : unsigned { normal=1, rest=2, wander=3 };
+constexpr unsigned enabled_bit=0, behavior_bit=1, modifier_bit=3, drive_bit=6;
+TypedType<std::uint16_t> creature_status_type() {
+    static const auto type=bitfield_type<std::uint16_t>({
+        {{"enabled","Movement enabled"},enabled_bit,1,boolean_type(true)},
+        {{"behavior","Behavior"},behavior_bit,2,enum_type<Behavior>({
+            {Behavior::normal,{"normal","Normal"}}, {Behavior::rest,{"rest","Rest"}},
+            {Behavior::wander,{"wander","Wander"}}},Behavior::normal)},
+        {{"modifier","Metabolic modifier"},modifier_bit,3,integer_type<int>(-2,2,0)},
+        {{"drive","Target drive"},drive_bit,2,integer_type<unsigned>(0,3,2)}
+    });
+    return type;
+}
 struct Creature : CObject {
     int id = 0, x = 0, y = 0, energy = 20, age = 0;
     int thrift = 0; // Heritable trait: lowers metabolism by one when positive.
@@ -178,6 +191,12 @@ struct Creature : CObject {
     // Intentions refer to existing world objects; collections own them.
     std::weak_ptr<Creature> creature_target;
     std::weak_ptr<Food> food_target;
+    std::uint16_t status=std::any_cast<std::uint16_t>(creature_status_type()->default_value());
+    bool movement_enabled() const {return (status>>enabled_bit)&1;}
+    Behavior behavior() const {return static_cast<Behavior>((status>>behavior_bit)&3);}
+    int modifier() const {int v=(status>>modifier_bit)&7;return v>=4?v-8:v;}
+    int drive() const {return (status>>drive_bit)&3;}
+    int heal(int amount) {energy=std::min(100,energy+amount);return energy;}
     void set_type(int index) { LO6RS_SET_RESOURCE(living_type, index); }
     char glyph() const { return living_type->predator ? 'H' :
         living_type.index() == living_types().find_id("scout") ? 's' : 'g'; }
@@ -260,12 +279,14 @@ LO6RS_BEGIN_CLASS(alife::Creature, "ALife creature")
     LO6RS_PROPERTY(id, "ID", integer_type<int>(1));
     LO6RS_PROPERTY(x, "X", integer_type<int>(0, 63));
     LO6RS_PROPERTY(y, "Y", integer_type<int>(0, 63));
-    LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100));
+    LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100, 20));
     LO6RS_PROPERTY(age, "Age", integer_type<int>(0, alife::max_generation));
     LO6RS_PROPERTY(thrift, "Thrift", integer_type<int>(-1, 1));
     LO6RS_RESOURCE_PROPERTY(living_type, "Living type");
     LO6RS_PROPERTY(creature_target, "Creature target", weak_object_type<alife::Creature>());
     LO6RS_PROPERTY(food_target, "Food target", weak_object_type<alife::Food>());
+    LO6RS_PROPERTY(status, "Status", alife::creature_status_type());
+    LO6RS_METHOD(heal,"Heal",integer_type<int>(1,100),parameter("amount",integer_type<int>(1,30,5),10));
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::Game, "ALife save")
@@ -548,6 +569,7 @@ void validate(const Game& game) {
         require(c && c->living_type && c->id > 0 && c->id < game.next_id && c->energy > 0 && c->energy <= 100 &&
             c->age >= 0 && c->age <= game.generation && c->thrift >= -1 && c->thrift <= 1 &&
             inside(level, c->x, c->y), "invalid creature");
+        creature_status_type()->validate(&c->status);
         int p = cell(level, c->x, c->y);
         require(open(terrain, p, &c->living_type) && ids.insert(c->id).second && positions.insert(p).second,
             "duplicate or blocked creature");
@@ -592,13 +614,14 @@ void choose_targets(Creature& c, const Game& game, const Level& level) {
 // Local steering rather than global pathfinding. Saved intentions influence
 // the next move even when other targets are nearer.
 int target_bias(const Creature& c, int x, int y) {
+    if (c.behavior() == Behavior::wander) return 0;
     int bias = 0;
     if (auto target = c.creature_target.lock(); target && target->energy > 0) {
         int progress = distance(c.x, c.y, *target) - distance(x, y, *target);
-        bias += hunter(c) ? 2 * progress : -2 * progress;
+        bias += hunter(c) ? c.drive() * progress : -c.drive() * progress;
     }
     if (auto food = c.food_target.lock())
-        bias += 2 * (distance(c.x, c.y, *food) - distance(x, y, *food));
+        bias += c.drive() * (distance(c.x, c.y, *food) - distance(x, y, *food));
     return bias;
 }
 // Sequential turns with a deterministic randomized direction tie-break.
@@ -622,6 +645,7 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         bool attacked = false;
         for (int j = 0; j < 5; ++j) {
             int d = (j + rotation) % 5, x = c->x + dx[d], y = c->y + dy[d];
+            if (d && (!c->movement_enabled() || c->behavior() == Behavior::rest)) continue;
             if (!inside(level, x, y)) continue;
             int p = cell(level, x, y);
             if (!open(terrain, p, &c->living_type)) {
@@ -658,7 +682,7 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         int effect = t ? t->effect() : 0;
         if (h && dynamic_cast<const Food*>(t)) effect = 0;
         c->energy = std::min(100, c->energy + effect + (h ? 0 : level.ambient_food) -
-            std::max(1, c->living_type->metabolism - c->thrift));
+            std::max(1, c->living_type->metabolism - c->thrift + c->modifier()));
         ++c->age;
         // Finite lifespan ensures turnover, including in abundant environments.
         if (c->age >= c->living_type->lifespan) c->energy = 0;
@@ -899,6 +923,21 @@ void test_prototype_retention() {
     require(wall_types().purge() == 1 && !wall_types().resident(gate) && living_types().count(scout) == 0,
         "prototype purge failed to release typed dependency");
 }
+void test_packed_status() {
+    Level level;
+    level.width=level.height=8;level.ambient_food=0;
+    Game game;
+    auto c=create(false);c->x=3;c->y=3;c->energy=20;c->id=game.next_id++;
+    game.creatures.push_back(c);
+    editor::Session edit;edit.select(*c);
+    edit.edit_bitfield_text("status","behavior","\"Rest\"");
+    edit.edit_bitfield_text("status","modifier","2");
+    auto before=c->energy;
+    step(game,level,grid(level));
+    require(c->x==3&&c->y==3&&c->energy==before-3,"packed rest or metabolism did not affect gameplay");
+    edit.reset("status");
+    require(c->behavior()==Behavior::normal&&c->modifier()==0,"packed reset did not restore gameplay defaults");
+}
 void test_prototypes() {
     Level level;
     auto a = place<Wall>(level, 1, 1);
@@ -1065,6 +1104,19 @@ void test_allocation_profile() {
 }
 void self_test(const fs::path& directory) {
     test_allocation_profile();
+    {
+        Creature c;
+        require(c.movement_enabled() && c.behavior()==Behavior::normal && c.modifier()==0 && c.drive()==2,"semantic status defaults mismatch");
+        scripting::Session script;auto token=script.bind(c);
+        require(std::get<double>(script.invoke(token,"heal",{}))==30,"parameter default failed");
+        auto& heal=c.class_info().method("heal");
+        require(std::any_cast<int>(heal.parameters()[0].type->default_value())==5,"independent type default failed");
+        editor::Session edit;edit.select(c);edit.reset("energy");require(c.energy==20,"energy reset failed");
+        edit.edit_bitfield_text("status","behavior","\"Rest\"");require(c.behavior()==Behavior::rest,"packed enum edit failed");
+        edit.edit_bitfield_text("status","modifier","-2");require(c.modifier()==-2,"signed packed edit failed");
+        script.set_bitfield(token,"status","drive",3.0);require(c.drive()==3,"script packed edit failed");
+        edit.reset("status");require(c.movement_enabled()&&c.behavior()==Behavior::normal&&c.modifier()==0&&c.drive()==2,"packed reset failed");
+    }
     // Reference xorshift32 sequence from seed 1; test raw and bounded values.
     std::uint32_t state = 1;
     for (std::uint32_t expected : {270369u, 67634689u, 2647435461u, 307599695u, 2398689233u}) {
@@ -1081,6 +1133,7 @@ void self_test(const fs::path& directory) {
     test_prototype_retention();
     test_mechanics();
     test_prototypes();
+    test_packed_status();
     test_target_graph();
     discover(directory);
     {
@@ -1204,17 +1257,23 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
             for (auto index : living_types().ids()) out << ' ' << living_types().item_name(index).human;
             out << '\n';
         }
-        out << "set PROPERTY VALUE | undo | redo | list | back\n" << std::flush;
+        out << "set PROPERTY VALUE | set-field PROPERTY FIELD VALUE | reset PROPERTY | undo | redo | list | back\n" << std::flush;
     };
     show();
     for (std::string line; std::getline(in, line);) {
         std::istringstream cmd(line); std::string op, name, value; cmd >> op;
         if (op == "back" || op == "quit") return;
         try {
-            if (op == "set") {
+            if (op == "set" || op == "set-field" || op == "reset") {
                 require(bool(cmd >> name), "missing property");
-                std::getline(cmd >> std::ws, value);
-                session.edit_text(name, value);
+                if(op=="set-field"){
+                    std::string field;require(bool(cmd>>field),"missing field");
+                    std::getline(cmd>>std::ws,value);session.edit_bitfield_text(name,field,value);
+                }else if(op=="reset"){
+                    require(!(cmd>>value),"unexpected reset argument");session.reset(name);
+                }else{
+                    std::getline(cmd >> std::ws, value);session.edit_text(name, value);
+                }
                 try { validate(game); }
                 catch (...) { session.undo(); throw; }
             } else if (op == "undo") session.undo();
