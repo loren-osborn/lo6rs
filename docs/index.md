@@ -11,6 +11,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Memory management](memory.md) | Required link-time provider, standard allocator adapters, startup/teardown, diagnostics and allocation boundaries |
 | [Build and consumption](build.md) | GNU Make launcher, CMake options, direct-source consumption, allocation boundaries, installed headers, compiler configurations |
 | [Architecture and reflection](architecture.md) | Native metadata, declaration macros, types, lists, registration, ownership |
+| [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
 | [Graph editing](editor-scripting.md) | Backend-independent session, overrides, navigation, grouped edits, generic data |
@@ -37,6 +38,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | Header in `include/lo6rs/` | Entry points / responsibility |
 |---|---|
 | `memory.hpp` | Link-time allocation provider declarations, default macro, standard allocator, managed string, PMR resource and ownership adapters |
+| `bitfield.hpp` | Named packed fields over integral native storage |
 | `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |
 | `formats.hpp`, `serialization.hpp` | Format tags, `Codec`, `Context`, stream I/O, reflected value and object codecs |
 | `graph.hpp` | `ObjectGraph`, `write_graph`, `read_graph` |

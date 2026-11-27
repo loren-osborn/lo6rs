@@ -53,6 +53,13 @@ class Session {
     std::any native(const CType& t,const Value& value) const {
         if(t.kind()==TypeKind::array||t.kind()==TypeKind::sequence){auto a=std::get_if<Array>(&value);if(!a)throw std::invalid_argument("expected array");std::vector<std::any> items;for(auto& v:*a)items.push_back(native(*t.element_type(),v));return t.compose(items);}
         if(t.kind()==TypeKind::optional){if(std::holds_alternative<std::monostate>(value))return t.compose({});return t.compose({native(*t.element_type(),value)});}
+        if(t.kind()==TypeKind::bitfield){
+            auto a=std::get_if<Array>(&value);auto fields=t.bitfield_members();
+            if(!a||a->size()!=fields.size())throw std::invalid_argument("expected bitfield component array");
+            auto result=t.default_value();
+            for(std::size_t i=0;i<fields.size();++i)result=t.bitfield_set(result,fields[i].name.programmatic,native(*fields[i].type,(*a)[i]));
+            return result;
+        }
         if(t.kind()==TypeKind::enumeration){auto p=std::get_if<std::string>(&value);if(!p)throw std::invalid_argument("expected enumeration name");return t.enum_value(*p);}
         if(t.kind()==TypeKind::pointer){if(!t.class_accessor())throw std::invalid_argument("native pointer is not scriptable");if(std::holds_alternative<std::monostate>(value))return t.object_value(nullptr);auto p=std::get_if<ObjectToken>(&value);if(!p)throw std::invalid_argument("expected object token");return t.object_value(&object(*p),view(*p).read_only());}
         if(t.kind()==TypeKind::list_item){if(std::holds_alternative<std::monostate>(value))return t.list_value(-1);auto p=std::get_if<ListToken>(&value);if(!p||p->list!=t.target_list())throw std::invalid_argument("incompatible list reference");return t.list_value(p->index);}
@@ -74,6 +81,7 @@ class Session {
         if(t.kind()==TypeKind::void_type)return std::monostate{};
         if(t.kind()==TypeKind::array||t.kind()==TypeKind::sequence){Array result;for(auto& v:t.elements(a))result.push_back(script(*t.element_type(),v));return result;}
         if(t.kind()==TypeKind::optional){auto items=t.elements(a);return items.empty()?Value(std::monostate{}):script(*t.element_type(),items.front());}
+        if(t.kind()==TypeKind::bitfield){Array result;for(auto& field:t.bitfield_members())result.push_back(script(*field.type,t.bitfield_get(a,field.name.programmatic)));return result;}
         if(t.kind()==TypeKind::enumeration)return t.enum_name(a);
         if(t.kind()==TypeKind::pointer){if(!t.class_accessor())throw std::invalid_argument("native pointer is not scriptable");auto o=t.object_from_value(a);return o?Value(find(o,t.pointee_const())):Value(std::monostate{});}
         if(t.kind()==TypeKind::list_item){auto id=t.list_index(a);return id<0?Value(std::monostate{}):Value(ListToken{t.target_list(),id});}
@@ -140,8 +148,16 @@ public:
     Description describe(ObjectToken t) const {Description d;auto& cls=object(t).class_info();for(auto p:cls.properties())d.properties.push_back(p->name());for(auto m:cls.methods())d.methods.push_back(m->name());return d;}
     Value get(ObjectToken t,std::string_view n) const {auto& o=object(t);auto& p=o.class_info().property(n);return script(p.type(),p.type().copy_value(p.address(o)));}
     void set(ObjectToken t,std::string_view n,const Value& v) const {auto& o=view(t).get();auto& p=o.class_info().property(n);auto a=native(p.type(),v);p.assign(o,a);}
+    Value get_bitfield(ObjectToken token,std::string_view property,std::string_view member) const {
+        auto& o=object(token);auto& p=o.class_info().property(property);auto& field=p.type().bitfield_member(member);
+        return script(*field.type,p.type().bitfield_get(p.type().copy_value(p.address(o)),member));
+    }
+    void set_bitfield(ObjectToken token,std::string_view property,std::string_view member,const Value& next) const {
+        auto& o=view(token).get();auto& p=o.class_info().property(property);auto& field=p.type().bitfield_member(member);
+        p.assign(o,p.type().bitfield_set(p.type().copy_value(p.address(o)),member,native(*field.type,next)));
+    }
     Value invoke(ObjectToken t,std::string_view n,const std::vector<Value>& args) const {
-        auto& o=object(t);auto& m=o.class_info().method(n);if(args.size()!=m.parameters().size())throw std::invalid_argument("wrong script argument count");std::vector<std::any> a;
+        auto& o=object(t);auto& m=o.class_info().method(n);if(args.size()<m.required_parameters()||args.size()>m.parameters().size())throw std::invalid_argument("wrong script argument count");std::vector<std::any> a;
         for(std::size_t i=0;i<args.size();++i){auto& p=m.parameters()[i];
             if(p.passing!=Passing::value&&p.type->kind()==TypeKind::object){auto token=std::get_if<ObjectToken>(&args[i]);if(!token)throw std::invalid_argument("expected object reference");a.emplace_back(ObjectRef{&object(*token),view(*token).read_only()});}
             else {if(p.passing==Passing::mutable_reference)throw std::invalid_argument("mutable native value references cannot be passed by JavaScript");a.push_back(native(*p.type,args[i]));}

@@ -138,3 +138,14 @@ virtual dispatch. Duktape uses nonlocal error handling internally; unusual
 engine failures such as allocation failure are not exhaustively tested. The
 long-term engine choice remains open. Future script-defined class registration
 and virtual method bridges must remain independent of any chosen engine.
+
+## Semantic defaults and bitfields
+
+Method parameter names and independent defaults are registered in the core
+reflection layer. Trailing optional arguments may be omitted; an explicitly
+passed null/undefined is a value, not omission. See [semantic types](semantic-types.md).
+Packed values are detached arrays in declaration order, with named field access
+through engine-neutral `Session::get_bitfield` and `set_bitfield`. The optional
+Duktape adapter exposes `lo6rsBitfield.get(object, property, member)` and
+`lo6rsBitfield.set(object, property, member, value)`. The adapter never computes
+bit masks or validates enum codes itself. Read-only bindings still apply.

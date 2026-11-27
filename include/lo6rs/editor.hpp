@@ -194,6 +194,19 @@ public:
     std::string text(std::string_view n) const {auto& p=property(n);std::ostringstream s;p.type().write(s,p.address(inspect()),readable_format(),context());return s.str();}
     void edit(std::string_view n,std::any next){commit(property(n),std::move(next));}
     void edit_text(std::string_view n,std::string_view value) {auto& p=property(n);std::istringstream s{std::string(value)};auto next=p.type().read_value(s,p.address(selected()),readable_format(),context());s>>std::ws;if(s.peek()!=EOF)throw serialization::Error("trailing edit input");commit(p,std::move(next));}
+    void reset(std::string_view n){auto& p=property(n);commit(p,p.type().default_value());}
+    std::any bitfield_value(std::string_view n,std::string_view member) const {
+        auto& p=property(n);return p.type().bitfield_get(p.type().copy_value(p.address(inspect())),member);
+    }
+    void edit_bitfield(std::string_view n,std::string_view member,const std::any& next){
+        auto& p=property(n);commit(p,p.type().bitfield_set(p.type().copy_value(p.address(selected())),member,next));
+    }
+    void edit_bitfield_text(std::string_view n,std::string_view member,std::string_view text){
+        auto& field=property(n).type().bitfield_member(member);
+        std::istringstream in{std::string(text)};
+        auto next=field.type->read_default(in,readable_format(),context());require_end(in);
+        edit_bitfield(n,member,next);
+    }
     void edit_path(std::string_view n,std::span<const std::size_t> path,const std::any& next){modify_path(n,path,[&](const CType& type,const std::any&){return type.copy_boxed(next);});}
     void edit_path(std::string_view n,std::initializer_list<std::size_t> path,const std::any& next){edit_path(n,std::span<const std::size_t>(path.begin(),path.size()),next);}
     void edit_element(std::string_view n,std::size_t index,const std::any& next){edit_path(n,{index},next);}
@@ -203,6 +216,11 @@ public:
     void erase_path(std::string_view n,std::initializer_list<std::size_t> path,std::size_t index){erase_path(n,std::span<const std::size_t>(path.begin(),path.size()),index);}
     void insert_element(std::string_view n,std::size_t index,const std::any& next){insert_path(n,{},index,next);}
     void erase_element(std::string_view n,std::size_t index){erase_path(n,{},index);}
+    void insert_default(std::string_view n,std::size_t index){
+        auto element=property(n).type().element_type();
+        if(!element)throw std::invalid_argument("not a collection");
+        insert_element(n,index,element->default_value());
+    }
     void edit_path_text(std::string_view n,std::span<const std::size_t> path,std::string_view text){
         (void)selected();auto [type,value]=locate_path(n,path);std::istringstream in{std::string(text)};auto next=type->read_value(in,value,readable_format(),context());require_end(in);edit_path(n,path,next);
     }

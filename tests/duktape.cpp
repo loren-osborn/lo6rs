@@ -1,20 +1,23 @@
 #include <lo6rs/duktape.hpp>
+#include <lo6rs/bitfield.hpp>
 #include <iostream>
 using namespace lo6rs; using namespace lo6rs::scripting;
 #define CHECK(...) do { if(!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while(false)
 #define THROWS(...) do {bool caught=false;try{(void)(__VA_ARGS__);}catch(const std::exception&){caught=true;} CHECK(caught);}while(false)
-struct Actor:CObject{int health=75;Actor* target=nullptr;std::string name="Guard";std::vector<std::optional<int>> values{1,2};std::vector<Actor*> targets;int damage(int n){return health-=n;}Actor* get_target() const{return target;}LO6RS_DECLARE_CLASS(Actor,CObject);};
+struct Actor:CObject{int health=75;std::uint8_t status=1;Actor* target=nullptr;std::string name="Guard";std::vector<std::optional<int>> values{1,2};std::vector<Actor*> targets;int damage(int n){return health-=n;}int heal(int n){return health+=n;}Actor* get_target() const{return target;}LO6RS_DECLARE_CLASS(Actor,CObject);};
 struct Hero:Actor{LO6RS_DECLARE_CLASS(Hero,Actor);};
 struct Other:CObject{LO6RS_DECLARE_CLASS(Other,CObject);};
 LO6RS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
 LO6RS_BEGIN_CLASS(Actor,"Actor")
  LO6RS_PROPERTY(health,"Health",integer_type<int>(0,100));
  LO6RS_PROPERTY(target,"Target",object_pointer_type<Actor>());
+ LO6RS_PROPERTY(status,"Status",bitfield_type<std::uint8_t>({{{"enabled","Enabled"},0,1,boolean_type(true)},{{"bias","Bias"},1,3,integer_type<int>(-4,3)}}));
  LO6RS_PROPERTY(name,"Name",string_type());
  LO6RS_PROPERTY(values,"Values",sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0,10))));
  LO6RS_PROPERTY(targets,"Targets",sequence_type<Actor*>(object_pointer_type<Actor>()));
  LO6RS_METHOD(damage,"Damage",integer_type<int>(),integer_type<int>(0,100));
  LO6RS_METHOD(get_target,"Get Target",object_pointer_type<Actor>());
+ LO6RS_METHOD(heal,"Heal",integer_type<int>(),parameter("amount",integer_type<int>(1,10,2),3));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Hero,"Hero") LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Other,"Other") LO6RS_END_CLASS()
@@ -38,6 +41,13 @@ int main(){try{
  THROWS(js.evaluate("actor.values=[11]"));THROWS(js.evaluate("actor.targets=[other]"));THROWS(js.evaluate("var cycle=[]; cycle.push(cycle); actor.values=cycle"));CHECK(a.values.size()==3&&a.targets.size()==3);
  auto dying=std::make_unique<Actor>();js.bind("dying",*dying);dying.reset();THROWS(js.evaluate("dying.health"));
  CHECK(std::get<double>(js.evaluate("actor.health"))==83);
+ CHECK(std::get<bool>(js.evaluate("actor.status[0]===true && actor.status[1]===0")));
+ CHECK(std::get<double>(js.evaluate("lo6rsBitfield.set(actor,'status','bias',-4); lo6rsBitfield.get(actor,'status','bias')"))==-4);
+ CHECK(a.status==9);THROWS(js.evaluate("lo6rsBitfield.set(actor,'status','bias',4)"));CHECK(a.status==9);
+ CHECK(std::get<bool>(js.evaluate("actor.status=[false,3]; lo6rsBitfield.get(actor,'status','enabled')===false")));CHECK(a.status==6);
+ CHECK(std::get<double>(js.evaluate("actor.heal()"))==86);THROWS(js.evaluate("actor.heal(11)"));
+ js.bind("readonlyActor",std::as_const(a));THROWS(js.evaluate("lo6rsBitfield.set(readonlyActor,'status','bias',1)"));
+ THROWS(js.bind("lo6rsBitfield",a));
  Session session;
  session.register_value_conversion<Point>([](const Point& p)->Value{return Array{double(p.x),double(p.y)};},[](const Value& v){auto& a=std::get<Array>(v);if(a.size()!=2)throw std::invalid_argument("point shape");auto integer=[](const Value& v){auto n=std::get<double>(v);if(!std::isfinite(n)||std::trunc(n)!=n||n<0||n>100)throw std::invalid_argument("point coordinate");return static_cast<int>(n);};return Point{integer(a[0]),integer(a[1])};});
  DuktapeEngine custom(session); Marker marker; custom.bind("marker",marker); custom.bind("readonly",std::as_const(marker));

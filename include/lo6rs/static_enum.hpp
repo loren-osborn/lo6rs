@@ -37,10 +37,10 @@ public:
 };
 // Reuse the ordinary semantic enum descriptor rather than introduce a second
 // serialization/editor representation. The descriptor owns its label strings.
-template<class E,std::size_t N> TypedType<E> enum_type(const StaticEnumLabels<E,N>& labels){
+template<class E,std::size_t N> TypedType<E> enum_type(const StaticEnumLabels<E,N>& labels,std::type_identity_t<std::optional<E>> initial={}){
     std::vector<std::pair<E,Name>> values;values.reserve(N);
     for(auto& e:labels)values.emplace_back(e.value,Name{std::string(e.programmatic),std::string(e.human)});
-    return enum_type<E>(std::move(values));
+    return enum_type<E>(std::move(values),initial);
 }
 } // namespace lo6rs
 

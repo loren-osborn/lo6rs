@@ -48,7 +48,7 @@ void* heap_reallocate(void* user,void* p,std::size_t n) noexcept {
     std::memcpy(next,p,std::min(n,old));heap_free(user,p);return next;
 }
 constexpr std::string_view bootstrap=R"JS(
-(function(global, describe, get, set, invoke, generic) {
+(function(global, describe, get, set, invoke, generic, bitfield) {
     'use strict';
     var objects=[], lists=[];
     function checked(r) { if (r[0]==='error') throw new Error(r[1]); return r; }
@@ -87,8 +87,12 @@ constexpr std::string_view bootstrap=R"JS(
         add:function(o,k,v){return unpack(generic('add',objectId(o),k,v));},
         erase:function(o,k){return unpack(generic('erase',objectId(o),k));}
     });
+    global.lo6rsBitfield=Object.freeze({
+        get:function(o,p,f){return unpack(bitfield('get',objectId(o),p,f));},
+        set:function(o,p,f,v){var a=pack(v);return unpack(bitfield('set',objectId(o),p,f,a[0],a[1]));}
+    });
     global.__lo6rs_wrap=wrap;global.__lo6rs_list=list;
-})(this,__lo6rs_describe,__lo6rs_get,__lo6rs_set,__lo6rs_invoke,__lo6rs_generic);
+})(this,__lo6rs_describe,__lo6rs_get,__lo6rs_set,__lo6rs_invoke,__lo6rs_generic,__lo6rs_bitfield);
 )JS";
 void push_string(duk_context* c,std::string_view s){duk_push_lstring(c,s.data(),s.size());}
 std::string get_string(duk_context* c,int i){if(!duk_is_string(c,i))throw std::invalid_argument("expected string");std::size_t n{};auto p=duk_get_lstring(c,i,&n);return {p,n};}
@@ -102,7 +106,7 @@ struct DuktapeEngine::Impl {
     static auto& instances(){static thread_local memory::UnorderedMap<duk_context*,Impl*> map;return map;}
     explicit Impl(Session* external=nullptr):session(external?*external:owned_session){ctx=duk_create_heap(&heap_allocate,&heap_reallocate,&heap_free,nullptr,nullptr);if(!ctx)throw std::bad_alloc();try{
         instances().emplace(ctx,this);
-        register_native("__lo6rs_describe",&describe);register_native("__lo6rs_get",&get);register_native("__lo6rs_set",&set);register_native("__lo6rs_invoke",&invoke);register_native("__lo6rs_generic",&generic);
+        register_native("__lo6rs_describe",&describe);register_native("__lo6rs_get",&get);register_native("__lo6rs_set",&set);register_native("__lo6rs_invoke",&invoke);register_native("__lo6rs_generic",&generic);register_native("__lo6rs_bitfield",&bitfield);
         (void)evaluate(bootstrap);
     }catch(...){instances().erase(ctx);duk_destroy_heap(ctx);throw;}}
     ~Impl(){instances().erase(ctx);duk_destroy_heap(ctx);}
@@ -148,6 +152,16 @@ struct DuktapeEngine::Impl {
             i.push_value(c,std::monostate{});
         });
     }
+    static duk_ret_t bitfield(duk_context* c) {
+        return protect(c,[&](Impl& i,int n){
+            if(n!=4&&n!=6)throw std::invalid_argument("bitfield argument count");
+            auto op=get_string(c,0);ObjectToken token{get_id(c,1)};
+            auto property=get_string(c,2),member=get_string(c,3);
+            if(op=="get"&&n==4)i.push_value(c,i.session.get_bitfield(token,property,member));
+            else if(op=="set"&&n==6){i.session.set_bitfield(token,property,member,i.read_value(c,4));i.push_value(c,std::monostate{});}
+            else throw std::invalid_argument("invalid bitfield operation");
+        });
+    }
     Value evaluate(std::string_view code){StackRestore restore{ctx,duk_get_top(ctx)};duk_get_global_string(ctx,"eval");push_string(ctx,code);check_call(ctx,1);
         if(duk_is_number(ctx,-1))return duk_get_number(ctx,-1);
         if(duk_is_boolean(ctx,-1))return bool(duk_get_boolean(ctx,-1));
@@ -155,7 +169,7 @@ struct DuktapeEngine::Impl {
         if(duk_is_null(ctx,-1)||duk_is_undefined(ctx,-1))return std::monostate{};
         throw std::invalid_argument("evaluation result is not a primitive");
     }
-    void bind_global(std::string_view name,const char* helper,std::size_t id){if(name.empty()||name.find('\0')!=std::string_view::npos||name.starts_with("__lo6rs_")||name=="lo6rsGeneric")throw std::invalid_argument("invalid global name");StackRestore restore{ctx,duk_get_top(ctx)};duk_get_global_string(ctx,helper);duk_push_number(ctx,static_cast<double>(id));check_call(ctx,1);duk_put_global_string(ctx,std::string(name).c_str());}
+    void bind_global(std::string_view name,const char* helper,std::size_t id){if(name.empty()||name.find('\0')!=std::string_view::npos||name.starts_with("__lo6rs_")||(name=="lo6rsGeneric"||name=="lo6rsBitfield"))throw std::invalid_argument("invalid global name");StackRestore restore{ctx,duk_get_top(ctx)};duk_get_global_string(ctx,helper);duk_push_number(ctx,static_cast<double>(id));check_call(ctx,1);duk_put_global_string(ctx,std::string(name).c_str());}
 };
 DuktapeEngine::DuktapeEngine():impl_(memory::make_unique<Impl>()){}
 DuktapeEngine::DuktapeEngine(Session& session):impl_(memory::make_unique<Impl>(&session)){}

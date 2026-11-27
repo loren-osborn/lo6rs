@@ -32,8 +32,14 @@ class CObject;
 class CListBase;
 using ClassAccessor = const CClassInfo& (*)();
 using ResourceReferenceVisitor = std::function<void(const CListBase&,std::int32_t)>;
-enum class TypeKind { value, integer, floating, pointer, reference, array, sequence, list_item, object, optional, enumeration, void_type };
+enum class TypeKind { value, integer, floating, pointer, reference, array, sequence, list_item, object, optional, enumeration, void_type, bitfield };
 struct NumericBounds { long double minimum,maximum; };
+class CType;
+struct BitfieldMember {
+    Name name;
+    std::size_t offset, width;
+    std::shared_ptr<const CType> type;
+};
 class CType {
 public:
     // Only physically contained owning resource-index values, not arbitrary
@@ -42,6 +48,13 @@ public:
     virtual ~CType() = default;
     virtual std::optional<NumericBounds> numeric_bounds() const noexcept {return std::nullopt;}
     virtual std::vector<Name> choices() const {return {};}
+    virtual std::span<const BitfieldMember> bitfield_members() const noexcept {return {};}
+    virtual std::any bitfield_get(const std::any&,std::string_view) const {throw std::logic_error("not a bitfield");}
+    virtual std::any bitfield_set(const std::any&,std::string_view,const std::any&) const {throw std::logic_error("not a bitfield");}
+    const BitfieldMember& bitfield_member(std::string_view name) const {
+        for(auto& member:bitfield_members())if(member.name.programmatic==name)return member;
+        throw std::out_of_range("unknown bitfield member");
+    }
     virtual TypeKind kind() const noexcept { return TypeKind::value; }
     virtual const CType* element_type() const noexcept { return nullptr; }
     virtual ClassAccessor class_accessor() const noexcept { return nullptr; }
@@ -77,6 +90,10 @@ public:
     virtual bool equals(const CType&) const noexcept = 0;
     virtual void validate(const void*) const = 0;
     virtual std::any copy_value(const void*) const = 0;
+    // A semantic default is distinct from an unvalidated deserialization scratch value.
+    virtual std::any default_value() const {throw std::logic_error("type has no context-independent default");}
+    virtual void validate_boxed(const std::any&) const {throw std::logic_error("type has no boxed validation");}
+    void reset_value(void* initialized_storage) const {assign_value(initialized_storage,default_value());}
     // Type-directed copying of a boxed value lets stateful standard PMR
     // types retain provider-backed snapshots, rather than std::any's default copy.
     virtual std::any copy_boxed(const std::any& value) const {return value;}
@@ -105,6 +122,12 @@ public:
     std::size_t alignment() const noexcept override { return alignof(T); }
     bool equals(const CType& rhs) const noexcept override { return typeid(*this)==typeid(rhs); }
     void validate(const void*) const override {}
+    std::any default_value() const override {
+        if constexpr(memory::is_pmr_value<T>) {T v(memory::resource());validate(&v);return std::any(std::move(v));}
+        else if constexpr(std::default_initializable<T> && std::is_copy_constructible_v<T>) {T v{};validate(&v);return std::any(std::move(v));}
+        else throw std::logic_error("type has no copyable default");
+    }
+    void validate_boxed(const std::any& a) const override {if constexpr(std::is_copy_constructible_v<T>)validate(&std::any_cast<const T&>(a));else throw std::logic_error("type has no boxed value");}
     std::any read_default(std::istream& s,const serialization::Format& f,const serialization::Context& c) const override {
         if constexpr(memory::is_pmr_value<T>) { T next(memory::resource());read(s,&next,f,c);return std::any(std::move(next)); }
         else if constexpr(std::default_initializable<T> && std::is_copy_constructible_v<T>) { T next{};read(s,&next,f,c);return std::any(std::move(next)); }
@@ -168,22 +191,23 @@ template<class T> TypedType<T> canonical_type(TypedType<T> candidate) {
 template<class D,class... A> auto make_type(A&&... args){return canonical_type<typename D::native>(memory::make_shared<D>(std::forward<A>(args)...));}
 template<std::integral T> requires (!std::same_as<T,bool>)
 class CIntegerType final : public NativeType<T> {
-    T min_, max_;
+    T min_, max_, default_;
 public:
-    CIntegerType(T min, T max) : min_(min), max_(max) { if (max < min) throw std::invalid_argument("inverted bounds"); }
+    CIntegerType(T min, T max, std::optional<T> initial={}) : min_(min), max_(max), default_(initial.value_or(min>0?min:max<0?max:T{})) { if (max < min) throw std::invalid_argument("inverted bounds"); validate(&default_); }
+    std::any default_value() const override {return default_;}
     TypeKind kind() const noexcept override { return TypeKind::integer; }
     std::optional<NumericBounds> numeric_bounds() const noexcept override {return NumericBounds{static_cast<long double>(min_),static_cast<long double>(max_)};}
     T minimum() const noexcept { return min_; }
     T maximum() const noexcept { return max_; }
     bool equals(const CType& rhs) const noexcept override {
-        auto p = dynamic_cast<const CIntegerType*>(&rhs); return p && p->min_==min_ && p->max_==max_;
+        auto p = dynamic_cast<const CIntegerType*>(&rhs); return p && p->min_==min_ && p->max_==max_ && p->default_==default_;
     }
     void validate(const void* value) const override {
         const T v=*static_cast<const T*>(value); if(v<min_ || v>max_) throw std::out_of_range("integer outside semantic range");
     }
 };
 template<std::integral T> requires (!std::same_as<T,bool>)
-TypedType<T> integer_type(T min=std::numeric_limits<T>::lowest(), T max=std::numeric_limits<T>::max()) { return make_type<CIntegerType<T>>(min,max); }
+TypedType<T> integer_type(T min=std::numeric_limits<T>::lowest(), T max=std::numeric_limits<T>::max(), std::type_identity_t<std::optional<T>> initial={}) { return make_type<CIntegerType<T>>(min,max,initial); }
 inline TypedType<std::string> string_type() { return make_type<NativeType<std::string>>(); }
 class CObject : public std::enable_shared_from_this<CObject>, public memory::Allocated {
     friend class ObjectView;
@@ -251,18 +275,38 @@ struct Codec<std::weak_ptr<T>,F> {
 }
 template<class T> TypedType<T> value_type() { return make_type<NativeType<T>>(); }
 template<std::floating_point T> class CFloatType final : public NativeType<T> {
-    T min_,max_;
+    T min_,max_,default_;
 public:
-    CFloatType(T min,T max):min_(min),max_(max) { if(!(min<=max)) throw std::invalid_argument("invalid floating bounds"); }
+    CFloatType(T min,T max,std::optional<T> initial={}):min_(min),max_(max),default_(initial.value_or(min>0?min:max<0?max:T{})) { if(!(min<=max)) throw std::invalid_argument("invalid floating bounds");validate(&default_); }
+    std::any default_value() const override {return default_;}
     TypeKind kind() const noexcept override { return TypeKind::floating; }
     std::optional<NumericBounds> numeric_bounds() const noexcept override {return NumericBounds{static_cast<long double>(min_),static_cast<long double>(max_)};}
     T minimum() const noexcept { return min_; } T maximum() const noexcept { return max_; }
-    bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CFloatType*>(&r); return p&&p->min_==min_&&p->max_==max_; }
+    bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CFloatType*>(&r); return p&&p->min_==min_&&p->max_==max_&&p->default_==default_; }
     void validate(const void* v) const override { auto x=*static_cast<const T*>(v); if(!(x>=min_&&x<=max_)) throw std::out_of_range("float outside semantic range"); }
 };
-template<std::floating_point T> TypedType<T> float_type(T min=std::numeric_limits<T>::lowest(),T max=std::numeric_limits<T>::max()) { return make_type<CFloatType<T>>(min,max); }
+template<std::floating_point T> TypedType<T> float_type(T min=std::numeric_limits<T>::lowest(),T max=std::numeric_limits<T>::max(),std::type_identity_t<std::optional<T>> initial={}) { return make_type<CFloatType<T>>(min,max,initial); }
 inline TypedType<void> void_type() { return value_type<void>(); }
+template<class T> requires std::copy_constructible<T> && std::equality_comparable<T>
+class CDefaultValueType final : public NativeType<T> {
+    T default_;
+    static T store(T value) {
+        if constexpr(memory::is_pmr_value<T>)return T(value,memory::resource());
+        else return value;
+    }
+public:
+    explicit CDefaultValueType(T value):default_(store(std::move(value))) {}
+    std::any default_value() const override {return this->copy_value(&default_);}
+    bool equals(const CType& other) const noexcept override {
+        auto p=dynamic_cast<const CDefaultValueType*>(&other);
+        if(!p)return false;
+        try{return p->default_==default_;}catch(...){return false;}
+    }
+};
+template<class T> requires std::copy_constructible<T> && std::equality_comparable<T>
+TypedType<T> value_type(T initial) {return make_type<CDefaultValueType<T>>(std::move(initial));}
 inline TypedType<bool> boolean_type() { return value_type<bool>(); }
+inline TypedType<bool> boolean_type(bool initial) {return initial?value_type(true):boolean_type();}
 template<class T> requires std::derived_from<std::remove_const_t<T>,CObject> && (!std::is_volatile_v<T>)
 class CObjectPointerType final : public NativeType<T*> {
     using Base=std::remove_const_t<T>;
@@ -340,6 +384,7 @@ template<class T,std::size_t N> class CArrayType final : public NativeType<std::
 public:
     explicit CArrayType(TypedType<T> e):element_(std::move(e)) { if(!element_) throw std::invalid_argument("null element type"); }
     TypeKind kind() const noexcept override { return TypeKind::array; }
+    std::any default_value() const override {std::vector<std::any> values;values.reserve(N);for(std::size_t i=0;i<N;++i)values.push_back(element_->default_value());return compose(values);}
     void visit_resource_references(const void* p,const ResourceReferenceVisitor& visit)const override{for(std::size_t i=0;i<element_count(p);++i)element_->visit_resource_references(element_address(p,i),visit);}
     const CType* element_type() const noexcept override { return element_.get(); }
     bool equals(const CType& r) const noexcept override { auto p=dynamic_cast<const CArrayType*>(&r); return p&&element_->equals(*p->element_); }
@@ -415,20 +460,25 @@ public:
     }
 };
 template<class T> TypedType<std::optional<T>> optional_type(TypedType<T> e){return make_type<COptionalType<T>>(std::move(e));}
-template<class T> requires std::is_enum_v<T> class CEnumType final : public NativeType<T> {
+template<class T> concept EnumerationStorage = std::is_enum_v<T> || (std::integral<T> && !std::same_as<T,bool>);
+template<EnumerationStorage T> class CEnumeratedType final : public NativeType<T> {
     std::vector<std::pair<T,Name>> choices_;
+    T default_{};
     const Name& name_of(T v) const {for(auto& [x,n]:choices_)if(x==v)return n;throw std::out_of_range("invalid enum value");}
 public:
-    explicit CEnumType(std::vector<std::pair<T,Name>> values):choices_(std::move(values)){
+    explicit CEnumeratedType(std::vector<std::pair<T,Name>> values,std::optional<T> initial={}):choices_(std::move(values)){
         if(choices_.empty())throw std::invalid_argument("empty enumeration");
+        default_=initial.value_or(choices_.front().first);
         for(const auto& choice:choices_)choice.second.validate();
         for(std::size_t i=0;i<choices_.size();++i)for(std::size_t j=0;j<i;++j)if(choices_[i].first==choices_[j].first||choices_[i].second.programmatic==choices_[j].second.programmatic||choices_[i].second.human==choices_[j].second.human)throw std::invalid_argument("duplicate enum choice");
+        validate(&default_);
     }
+    std::any default_value() const override {return default_;}
     TypeKind kind() const noexcept override {return TypeKind::enumeration;}
     std::vector<Name> choices() const override {std::vector<Name> n;for(auto& [v,name]:choices_)n.push_back(name);return n;}
     std::string enum_name(const std::any& a) const override {return std::string(name_of(std::any_cast<T>(a)).programmatic);}
     std::any enum_value(std::string_view n) const override {for(auto& [v,name]:choices_)if(name.programmatic==n)return v;throw std::out_of_range("unknown enumeration name");}
-    bool equals(const CType& r) const noexcept override {auto p=dynamic_cast<const CEnumType*>(&r);return p&&p->choices_==choices_;}
+    bool equals(const CType& r) const noexcept override {auto p=dynamic_cast<const CEnumeratedType*>(&r);return p&&p->choices_==choices_&&p->default_==default_;}
     void validate(const void* p) const override {(void)name_of(*static_cast<const T*>(p));}
     void write(std::ostream& s,const void* p,const serialization::Format& f,const serialization::Context& c) const override {
         if(f.human_readable){auto& n=name_of(*static_cast<const T*>(p));serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,n.human,c);}else NativeType<T>::write(s,p,f,c);
@@ -437,7 +487,8 @@ public:
         if(!f.human_readable){NativeType<T>::read(s,p,f,c);return;}auto n=serialization::read_dispatch<std::string>(static_cast<serialization::ConfiguredFormats*>(nullptr),f,s,c);for(auto& [v,name]:choices_)if(std::string_view(n)==name.human){*static_cast<T*>(p)=v;return;}throw serialization::Error("unknown enum choice");
     }
 };
-template<class T> requires std::is_enum_v<T> TypedType<T> enum_type(std::vector<std::pair<T,Name>> values){return make_type<CEnumType<T>>(std::move(values));}
+template<EnumerationStorage T> using CEnumType = CEnumeratedType<T>;
+template<EnumerationStorage T> TypedType<T> enum_type(std::vector<std::pair<T,Name>> values,std::type_identity_t<std::optional<T>> initial={}){return make_type<CEnumeratedType<T>>(std::move(values),initial);}
 class CProperty {
     Name name_; TypePtr type_;
     std::function<void*(CObject&)> mutable_;
@@ -461,6 +512,11 @@ public:
     const CType& type() const noexcept { return *type_; }
     void* address(CObject& obj) const { return mutable_(obj); }
     const void* address(const CObject& obj) const { return const_(obj); }
+    // Relative to the complete live object, including inherited properties.
+    std::size_t offset(const CObject& obj) const {
+        return reinterpret_cast<std::uintptr_t>(address(obj))-reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj));
+    }
+    void reset(CObject& obj) const {assign(obj,type_->default_value());}
     template<class T> const T& get(const CObject& obj) const {
         if(type_->native_type()!=typeid(T)) throw std::invalid_argument("property native type mismatch");
         return *static_cast<const T*>(address(obj));
@@ -472,7 +528,23 @@ public:
 };
 enum class Passing { value, mutable_reference, const_reference };
 struct ObjectRef { const CObject* object{}; bool read_only{}; };
-struct Parameter { TypePtr type; Passing passing; };
+struct Parameter {
+    TypePtr type;
+    Passing passing;
+    memory::String internal_name;
+    std::optional<std::any> default_value;
+};
+template<class T> struct NamedParameter {
+    TypedType<T> type;
+    memory::String internal_name;
+    std::optional<std::any> default_value;
+};
+template<class T> NamedParameter<T> parameter(std::string_view name,TypedType<T> type) {
+    return {std::move(type),memory::String(name),std::nullopt};
+}
+template<class T> NamedParameter<T> parameter(std::string_view name,TypedType<T> type,std::type_identity_t<T> initial) {
+    return {std::move(type),memory::String(name),std::any(std::move(initial))};
+}
 namespace detail {
 template<class T> constexpr Passing passing = std::is_lvalue_reference_v<T> ? (std::is_const_v<std::remove_reference_t<T>>?Passing::const_reference:Passing::mutable_reference):Passing::value;
 template<class T> using storage_t=std::remove_cvref_t<T>;
@@ -508,36 +580,66 @@ public:
 }
 class CMethod {
     Name name_; TypePtr result_; Passing result_passing_; std::vector<Parameter> params_; bool const_;
-    std::function<std::any(const CObject&,std::span<const std::any>)> invoke_;
+    std::function<std::any(const CObject&,std::span<const std::any>,const std::vector<Parameter>&)> invoke_;
     template<class C,class R,bool Const,class... A,class Fn,std::size_t... I>
     static std::any call(Fn fn,const CObject& obj,std::span<const std::any> args,const TypePtr& result,const std::vector<Parameter>& params,std::index_sequence<I...>) {
         using Receiver=std::conditional_t<Const,const C,C>;
         auto& receiver=dynamic_cast<const C&>(obj);
         (void)args; (void)params;
-        auto holders=std::tuple<detail::ArgumentHolder<A>...>{detail::ArgumentHolder<A>(args[I],*params[I].type)...};
+        auto holders=std::tuple<detail::ArgumentHolder<A>...>{detail::ArgumentHolder<A>(I<args.size()?args[I]:*params[I].default_value,*params[I].type)...};
         auto run=[&](auto&... h)->decltype(auto) { if constexpr(Const) return std::invoke(fn,static_cast<Receiver&>(receiver),h.get()...); else return std::invoke(fn,const_cast<Receiver&>(receiver),h.get()...); };
         if constexpr(std::is_void_v<R>) { std::apply(run,holders); return {}; }
         else if constexpr(std::is_lvalue_reference_v<R>) { auto& r=std::apply(run,holders); if constexpr(!std::derived_from<detail::storage_t<R>,CObject>)result->validate(&r); return std::ref(r); }
         else { static_assert(!std::is_rvalue_reference_v<R>); auto r=std::apply(run,holders); result->validate(&r); return std::any(std::move(r)); }
     }
-    template<class C,class R,bool Const,class... A,class Fn> static CMethod build(Name n,Fn fn,TypedType<detail::storage_t<R>> r,TypedType<detail::storage_t<A>>... a) {
+    template<class C,class R,bool Const,class... A,class Fn> static CMethod build_parameters(Name n,Fn fn,TypedType<detail::storage_t<R>> r,std::vector<Parameter> params) {
         static_assert(std::derived_from<C,CObject>);
-        if(!r || ((!a)||...)) throw std::invalid_argument("null method type descriptor");
-        std::vector<Parameter> params{{a,detail::passing<A>}...};
-        auto invoke=[fn,r,params](const CObject& obj,std::span<const std::any> args){return call<C,R,Const,A...>(fn,obj,args,r,params,std::index_sequence_for<A...>{});};
+        if(!r)throw std::invalid_argument("null method return type descriptor");
+        bool optional=false;
+        for(std::size_t i=0;i<params.size();++i){
+            auto& p=params[i];
+            if(!p.type || p.internal_name.empty())throw std::invalid_argument("invalid method parameter");
+            for(std::size_t j=0;j<i;++j)if(params[j].internal_name==p.internal_name)throw std::invalid_argument("duplicate parameter name");
+            if(p.default_value){
+                if(p.passing==Passing::mutable_reference)throw std::invalid_argument("default cannot supply a mutable reference");
+                p.type->validate_boxed(*p.default_value);
+                // Keep allocator-aware defaults in descriptor-controlled storage.
+                p.default_value=p.type->copy_boxed(*p.default_value);optional=true;
+            }else if(optional)throw std::invalid_argument("required parameter after optional parameter");
+        }
+        auto invoke=[fn,r](const CObject& obj,std::span<const std::any> args,const std::vector<Parameter>& params){return call<C,R,Const,A...>(fn,obj,args,r,params,std::index_sequence_for<A...>{});};
         return {std::move(n),std::move(r),detail::passing<R>,std::move(params),Const,std::move(invoke)};
+    }
+    template<class C,class R,bool Const,class... A,class Fn> static CMethod build(Name n,Fn fn,TypedType<detail::storage_t<R>> r,TypedType<detail::storage_t<A>>... a) {
+        std::size_t i=0;
+        std::vector<Parameter> params{{a,detail::passing<A>,memory::String("arg"+std::to_string(i++)),std::nullopt}...};
+        (void)i;
+        return build_parameters<C,R,Const,A...>(std::move(n),fn,std::move(r),std::move(params));
+    }
+    template<class C,class R,bool Const,class... A,class Fn> static CMethod build_named(Name n,Fn fn,TypedType<detail::storage_t<R>> r,NamedParameter<detail::storage_t<A>>... a) {
+        std::vector<Parameter> params{{std::move(a.type),detail::passing<A>,std::move(a.internal_name),std::move(a.default_value)}...};
+        return build_parameters<C,R,Const,A...>(std::move(n),fn,std::move(r),std::move(params));
+    }
+    std::any invoke_defaults(const CObject& obj,const std::vector<std::any>& args) const {
+        if(args.size()<required_parameters() || args.size()>params_.size())throw std::invalid_argument("wrong method argument count");
+        return invoke_(obj,args,params_);
     }
     CMethod(Name n,TypePtr r,Passing rp,std::vector<Parameter> p,bool c,decltype(invoke_) fn):name_(std::move(n)),result_(std::move(r)),result_passing_(rp),params_(std::move(p)),const_(c),invoke_(std::move(fn)){name_.validate();}
 public:
     template<class C,class R,class... A> static CMethod create(Name n,R(C::*fn)(A...),std::type_identity_t<TypedType<detail::storage_t<R>>> r,std::type_identity_t<TypedType<detail::storage_t<A>>>... a) { return build<C,R,false,A...>(std::move(n),fn,std::move(r),std::move(a)...); }
     template<class C,class R,class... A> static CMethod create(Name n,R(C::*fn)(A...) const,std::type_identity_t<TypedType<detail::storage_t<R>>> r,std::type_identity_t<TypedType<detail::storage_t<A>>>... a) { return build<C,R,true,A...>(std::move(n),fn,std::move(r),std::move(a)...); }
+    template<class C,class R,class... A> requires (sizeof...(A)>0)
+    static CMethod create(Name n,R(C::*fn)(A...),std::type_identity_t<TypedType<detail::storage_t<R>>> r,std::type_identity_t<NamedParameter<detail::storage_t<A>>>... a) {return build_named<C,R,false,A...>(std::move(n),fn,std::move(r),std::move(a)...);}
+    template<class C,class R,class... A> requires (sizeof...(A)>0)
+    static CMethod create(Name n,R(C::*fn)(A...) const,std::type_identity_t<TypedType<detail::storage_t<R>>> r,std::type_identity_t<NamedParameter<detail::storage_t<A>>>... a) {return build_named<C,R,true,A...>(std::move(n),fn,std::move(r),std::move(a)...);}
     const Name& name() const noexcept { return name_; }
     const CType& return_type() const noexcept { return *result_; }
     Passing return_passing() const noexcept { return result_passing_; }
     const auto& parameters() const noexcept { return params_; }
     bool is_const() const noexcept { return const_; }
-    std::any invoke(CObject& obj,const std::vector<std::any>& args) const { if(args.size()!=params_.size()) throw std::invalid_argument("wrong method argument count"); return invoke_(obj,args); }
-    std::any invoke(const CObject& obj,const std::vector<std::any>& args) const { if(!const_) throw std::invalid_argument("nonconst method on const receiver"); if(args.size()!=params_.size()) throw std::invalid_argument("wrong method argument count"); return invoke_(obj,args); }
+    std::size_t required_parameters() const noexcept {std::size_t n=0;for(auto& p:params_)if(!p.default_value)++n;return n;}
+    std::any invoke(CObject& obj,const std::vector<std::any>& args) const {return invoke_defaults(obj,args);}
+    std::any invoke(const CObject& obj,const std::vector<std::any>& args) const {if(!const_)throw std::invalid_argument("nonconst method on const receiver");return invoke_defaults(obj,args);}
 };
 namespace detail {
 using UnknownMaker=std::unique_ptr<CObject>(*)();

@@ -1,0 +1,205 @@
+# Semantic defaults, parameters, enumerations and bitfields
+
+A `CType` is a native representation **and** a semantic contract. Its `size()` and
+`alignment()` describe storage; its default describes the preset value when
+no other value is supplied. This is conceptually like Go's zero value in
+purpose, not in bit representation or numeric value.
+
+## Default values
+
+```cpp
+#include <lo6rs/lo6rs.hpp>
+using namespace lo6rs;
+
+auto opacity = integer_type<int>(0, 100, 100);
+auto probability = integer_type<int>(0, 100, 50);
+auto visible = boolean_type(true);
+auto label = value_type(std::string("Untitled"));
+auto scale = float_type<double>(0.0, 10.0, 1.0);
+int value = std::any_cast<int>(opacity->default_value()); // 100
+opacity->reset_value(&value); // already-constructed native storage only
+```
+
+Defaults participate in semantic descriptor equality, so `opacity` and
+`probability` are different types for the purpose of interning and type-specific
+editor selection. Explicit bounded scalar defaults are validated at declaration.
+Without an explicit scalar default, choose zero if legal, otherwise the nearest
+bound to zero. For ordinary copyable value types, native value initialization is
+the fallback; `value_type(initial)` explicitly configures a plain value descriptor
+for a copyable, equality-comparable type. The supplied `T` must have its usual
+paired serialization codecs to be used as a serialized property. A custom
+semantic descriptor may override `default_value()` and include the default in
+`equals()`. Fixed arrays compose element defaults; sequences are initially empty,
+optionals disengaged, and nullable pointers and indices null. Enumeration defaults
+are described below. Non-nullable references, noncopyable values and other types
+without a valid context-independent default can throw when asked for a boxed
+default. The library does not select a resource or fabricate an object lifetime.
+Void has no stored value. Stateful PMR native values use the LO6RS provider when
+producing default snapshots, within the allocator support described in [memory.md](memory.md).
+
+Three concepts are intentionally independent:
+
+| Concept | Example |
+|---|---|
+| Type default | Opacity defaults to 100 |
+| Native constructor/member initializer | A creature begins with 20 energy |
+| Function parameter default | `heal` with no amount supplied uses 10 |
+
+Native C++ constructors and class factories retain their existing initialization
+semantics. `CProperty::reset(object)`, `CType::reset_value(initialized_storage)`,
+`editor::Session::reset(property)` and `insert_default(collection, index)` are
+explicit uses of type defaults. The editor records reset and insertion in the
+ordinary undo history. Managed properties still use their registered setter.
+This is not raw-memory construction, universal noncopyable-value support, or
+an implicit reset of omitted serialized fields. `read_default(stream, ...)` is the
+existing parser for a value without a current snapshot; it does not mean "return
+the semantic default". Missing fields still follow the selected serialization
+schema/compatibility profile.
+
+## Properties and function parameters
+
+Properties expose an internal name, human-readable name, descriptor and typed
+member access. `property.offset(object)` reports a byte offset relative to the
+complete live native object; it is a diagnostic, not a persistent offset or ABI
+contract. It is calculated from the actual addresses, including inherited
+members, rather than assuming C++ `offsetof` is valid on polymorphic classes.
+
+Each `Parameter` has `type`, `passing`, `internal_name` and an optional boxed
+`default_value`; it has no human-readable name or storage offset. Register
+actual parameter names explicitly using `parameter`:
+
+```cpp
+struct Actor : CObject {
+    int energy = 20;
+    int heal(int amount) { energy = std::min(100, energy + amount); return energy; }
+    LO6RS_DECLARE_CLASS(Actor, CObject);
+};
+LO6RS_BEGIN_CLASS(Actor, "Actor")
+    LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100, 20));
+    LO6RS_METHOD(heal, "Heal", integer_type<int>(1, 100),
+                 parameter("amount", integer_type<int>(1, 30, 5), 10));
+LO6RS_END_CLASS()
+```
+
+Here the amount's type default is 5, but invoking the reflected method with no
+arguments uses 10. Supplying an explicit argument takes precedence. A parameter
+without an independent default is required; the type default is never silently
+substituted. A method accepts between `required_parameters()` and
+`parameters().size()` positional arguments. Names must be nonempty and unique;
+required parameters must precede optional ones. Value and const-reference
+parameters can have copyable default values. Mutable references cannot use a
+boxed default: they require an actual mutable native reference. Default metadata
+is validated before publication; explicit arguments are validated before invocation.
+The legacy method registration form still works with required parameters named
+`arg0`, `arg1`, etc. Supply all names using `parameter(...)` when using the new
+form. Named metadata does not imply named-call syntax or overloaded dispatch.
+
+## Enumerations
+
+`CEnumeratedType<T>` (formerly `CEnumType<T>`, retained as an alias) describes
+named discrete values over a C++ enum or ordinary non-Boolean integral storage.
+For example:
+
+```cpp
+enum class Behavior : std::uint8_t { idle = 0, foraging = 2, fleeing = 7 };
+auto behavior = enum_type<Behavior>({
+    {Behavior::idle, {"idle", "Idle"}},
+    {Behavior::foraging, {"foraging", "Foraging"}},
+    {Behavior::fleeing, {"fleeing", "Fleeing"}}
+}, Behavior::foraging);
+```
+
+Names and codes must be unique, and the configured default must be a legal
+choice. If omitted, the first declared choice is the default (not necessarily
+zero). `enum_type<int>` can describe the same semantics without a C++ enum.
+`enum_type(static_labels, chosen_default)` also supports compile-time labels.
+`choices()`, `enum_value(internal_name)` and `enum_name(boxed_value)` expose the
+vocabulary. Human-readable serialization uses human-readable choice names;
+packed formats use the native integral representation as encoded by the codec.
+Scripts use internal names. Invalid codes and names are rejected.
+
+## Packed fields
+
+Include `<lo6rs/bitfield.hpp>` or the umbrella header. The type is a single
+unsigned integral storage unit of at most 64 bits. Offsets are measured from
+the least-significant bit, independent of native machine byte order. Each field
+has both names, its bit offset and width, and its semantic `CType`. A field's
+boxed native type can be wider than its bit width.
+
+```cpp
+auto status = bitfield_type<std::uint16_t>({
+    {{"visible", "Visible"}, 0, 1, boolean_type(true)},
+    {{"behavior", "Behavior"}, 1, 3, behavior},
+    {{"bias", "Bias"}, 4, 4, integer_type<int>(-8, 7, -3)},
+    {{"energy", "Energy"}, 8, 7, integer_type<unsigned>(0, 127, 85)}
+});
+auto packed = status->default_value();
+packed = status->bitfield_set(packed, "bias", -8);
+int bias = std::any_cast<int>(status->bitfield_get(packed, "bias"));
+```
+
+`CBitfieldType<U>` validates a declaration, composes its default from its
+field-type defaults, and supports named boxed access without fabricating a
+pointer to an individual bit. Field types must be Boolean (exactly one bit),
+signed/unsigned integer descriptors, or enum descriptors. Widths must fit
+both the field's native representation and the containing storage. Invalid
+widths, overlaps, duplicate names, impossible defaults and enum codes that
+cannot fit are rejected at declaration. Runtime values must satisfy both their
+semantic bounds and the bit-width representation. Signed values use explicit
+two's-complement extraction, including the 64-bit signed minimum. Unassigned
+bits are reserved zero; nonzero reserved bits are rejected rather than silently
+lost. There is no dependence on compiler-defined C++ bitfield layout.
+
+The complete packed value is validated before editing, and the candidate is
+validated before assignment. Adjacent fields remain unchanged. To recover a
+native value corrupted outside reflection, reset the entire value rather than
+attempting individual edits on an invalid value. `bitfield_members()` and
+`bitfield_member(name)` expose field metadata; no address is exposed. Metadata
+snapshots report member names, widths, offsets and associated types without
+constructing arbitrary application defaults.
+
+For example, the readable Text representation is a structured named value:
+
+```text
+{
+  "Visible" = true;
+  "Behavior" = "Foraging";
+  "Bias" = -8;
+  "Energy" = 85;
+}
+```
+
+All fields must be present exactly once. Text accepts field reordering; readable
+codecs without a next-field facility use declaration order. Unknown, duplicate,
+missing or invalid fields are rejected. Non-readable codecs encode the packed
+unsigned storage through their normal integral codec (Binary is fixed-width,
+Wire is not necessarily the same physical representation). No special binary
+endian convention is introduced by the bitfield descriptor.
+
+## Editors and scripts
+
+Register the native packed member with `LO6RS_PROPERTY` as usual. Existing
+serialized-value editors can display/edit the entire structured value. For a
+field-specific UI use `editor::Session::bitfield_value`, `edit_bitfield` or
+`edit_bitfield_text`; the packed property is the transaction unit, so undo/redo
+restores the whole prior value. No specific GUI backend is required. Automatic
+checkbox/dropdown widgets in every graphical backend are not yet implemented.
+
+The engine-independent scripting session exposes `get_bitfield(token, property,
+member)` and `set_bitfield(...)`. The complete packed value is a detached array
+of semantic values in declaration order, not a live JavaScript proxy. Assigning
+an entire array validates shape, types and values; modifying a returned array
+in place does not mutate the native object until it is reassigned. The optional
+Duktape adapter exposes a thin `lo6rsBitfield.get(object, property, member)` /
+`lo6rsBitfield.set(object, property, member, value)` helper. The core owns the
+field interpretation and validation. Both named access and whole-value
+assignment enforce read-only object bindings and managed setters. Method
+defaults apply to engine-neutral calls and adapter calls alike; passing `null`
+or `undefined` explicitly is not omission of an argument.
+
+See [ALife](../example/alife/README.md) for a live packed status property,
+[optional scripting](scripting.md) for the engine boundary, and
+`tests/semantic_defaults.cpp` for positive and negative contracts. These APIs
+are provisional. In-place arbitrary noncopyable construction, context-dependent
+reference defaults, generalized default initialization of dynamic classes,
+rich specialized UI widgets and script-defined classes remain separate work.
