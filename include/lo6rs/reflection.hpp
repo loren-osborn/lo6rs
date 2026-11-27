@@ -1,5 +1,7 @@
 #pragma once
 #include <lo6rs/formats.hpp>
+#include <lo6rs/metadata_contract.hpp>
+#include <cstdio>
 #include <algorithm>
 #include <any>
 #include <span>
@@ -18,31 +20,6 @@
 #include <vector>
 
 namespace lo6rs {
-struct Name {
-    memory::String programmatic, human;
-    bool operator==(const Name&) const = default;
-    Name(std::string_view p, std::string_view h) : programmatic(p), human(h) {
-        validate();
-    }
-    // Deterministic ASCII camel-case label; explicit two-name declarations
-    // remain unchanged, including acronyms and historical spellings.
-    Name(std::string_view p) : programmatic(p) {
-        for (std::size_t i = 0; i < p.size(); ++i) {
-            char c = p[i];
-            if (i && c >= 'A' && c <= 'Z')
-                human.push_back(' ');
-            if (!i && c >= 'a' && c <= 'z')
-                c = static_cast<char>(c - 'a' + 'A');
-            human.push_back(c);
-        }
-        validate();
-    }
-    // A Name is a mutable value until published by a registry or descriptor.
-    void validate() const {
-        if (programmatic.empty() || human.empty())
-            throw std::invalid_argument("empty reflection name");
-    }
-};
 class CClassInfo;
 class CObject;
 class CListBase;
@@ -206,7 +183,32 @@ public:
     virtual void read(std::istream&, void*, const serialization::Format&,
                       const serialization::Context&) const = 0;
 };
-using TypePtr = std::shared_ptr<const CType>;
+// Validate only completed descriptors; values remain distinguishable from absence.
+inline void validate_metadata(MetadataValues& values, MetadataTarget target,
+                              std::string_view owner, bool require_keys = true) {
+    const auto& schema = metadata_schema();
+    for (auto& value : values) {
+        auto definition = schema.find(value.key, target);
+        const auto prefix = std::string(owner) + " metadata '" + std::string(value.key) + "': ";
+        if (!definition)
+            throw std::invalid_argument(prefix + "undeclared key or wrong target");
+        try {
+            definition->type->validate_boxed(value.value);
+            value.value = definition->type->copy_boxed(value.value);
+            value.type = definition->type;
+        } catch (const std::bad_alloc&) {
+            throw;
+        } catch (const std::exception& error) {
+            throw std::invalid_argument(prefix + error.what());
+        }
+    }
+    for (const auto& definition : schema.definitions())
+        if (require_keys && definition.required && metadata_applies(definition.target, target) &&
+            !find_metadata_value(values, definition.name.programmatic))
+            throw std::invalid_argument(std::string(owner) + " metadata '" +
+                                        std::string(definition.name.programmatic) +
+                                        "': required key missing");
+}
 namespace detail {
 template <class T> struct IsVector : std::false_type {};
 template <class T, class A> struct IsVector<std::vector<T, A>> : std::true_type {};
@@ -1343,6 +1345,8 @@ TypedType<T> enum_type(std::vector<std::pair<T, Name>> values,
 }
 enum class PropertyPresentation { normal, non_editable, hidden };
 class CProperty {
+    friend class CClassInfo;
+    MetadataValues metadata_;
     Name name_;
     TypePtr type_;
     PropertyPresentation presentation_;
@@ -1389,6 +1393,15 @@ public:
             setter_(obj, value);
         else
             type_->restore_value(address(obj), value);
+    }
+    const MetadataValues& metadata_values() const noexcept {
+        return metadata_;
+    }
+    const MetadataValue* find_metadata(std::string_view key) const noexcept {
+        return find_metadata_value(metadata_, key);
+    }
+    const MetadataValue& metadata(std::string_view key) const {
+        return require_metadata_value(metadata_, key);
     }
     PropertyPresentation presentation() const noexcept {
         return presentation_;
@@ -1757,9 +1770,26 @@ struct CCompatibilityProfile {
 };
 using RuntimeClassFactory = std::function<std::unique_ptr<CObject>(const CClassInfo&)>;
 
+namespace detail {
+inline void register_class(CClassInfo&, bool internal = false);
+}
 class CClassInfo : public memory::Allocated {
+    friend void detail::register_class(CClassInfo&, bool);
     friend const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo>,
                                                    RuntimeClassFactory);
+    MetadataValues metadata_;
+    bool metadata_sealed_ = false;
+    void validate_property_metadata(bool require_keys) {
+        for (auto& property : properties_)
+            validate_metadata(property.metadata_, MetadataTarget::property,
+                              std::string(name_.programmatic) + "::" +
+                                  std::string(property.name().programmatic),
+                              require_keys);
+    }
+    void require_unpublished() const {
+        if (metadata_sealed_)
+            throw std::logic_error("class definition already published");
+    }
     Name name_;
     const CClassInfo* parent_;
     memory::Vector<CProperty> properties_;
@@ -1770,6 +1800,31 @@ class CClassInfo : public memory::Allocated {
 public:
     CClassInfo(Name name, const CClassInfo* parent) : name_(std::move(name)), parent_(parent) {
         name_.validate();
+    }
+    const MetadataValues& metadata_values() const noexcept {
+        return metadata_;
+    }
+    const MetadataValue* find_metadata(std::string_view key) const noexcept {
+        return find_metadata_value(metadata_, key);
+    }
+    const MetadataValue& metadata(std::string_view key) const {
+        return require_metadata_value(metadata_, key);
+    }
+    void add_metadata(std::string_view key, std::any value) {
+        require_unpublished();
+        append_metadata(metadata_, key, std::move(value), name_.programmatic);
+    }
+    void add_property_metadata(std::string_view property, std::string_view key, std::any value) {
+        require_unpublished();
+        for (auto& p : properties_) {
+            if (p.name().programmatic == property) {
+                append_metadata(p.metadata_, key, std::move(value),
+                                std::string(name_.programmatic) + "::" + std::string(property));
+                return;
+            }
+        }
+        throw std::invalid_argument(std::string(name_.programmatic) + "::" + std::string(property) +
+                                    " metadata: no declared property");
     }
     const Name& name() const noexcept {
         return name_;
@@ -1874,6 +1929,7 @@ public:
     template <class C, class T>
     void add_property(Name n, T C::* member, TypedType<T> type,
                       PropertyPresentation presentation = PropertyPresentation::normal) {
+        require_unpublished();
         static_assert(
             serialization::FullySerializable<T>,
             "serializable property must implement both directions of every configured format");
@@ -1896,6 +1952,7 @@ public:
     template <class C, class T, class Setter>
     void add_managed_property(Name n, T C::* member, TypedType<T> type, Setter setter,
                               PropertyPresentation presentation = PropertyPresentation::normal) {
+        require_unpublished();
         static_assert(
             serialization::FullySerializable<T>,
             "serializable property must implement both directions of every configured format");
@@ -1914,7 +1971,7 @@ inline memory::Vector<const CClassInfo*>& registry() {
     static memory::Vector<const CClassInfo*> value;
     return value;
 }
-inline void register_class(const CClassInfo& info) {
+inline void register_class(CClassInfo& info, bool internal) {
     for (auto p : registry()) {
         if (p == &info)
             return;
@@ -1922,7 +1979,23 @@ inline void register_class(const CClassInfo& info) {
             p->name().human == info.name().human)
             throw std::invalid_argument("duplicate class name");
     }
+    // Even internal-only reflection requires an explicit provider. Internal
+    // machinery has no application-defined metadata obligations.
+    (void)metadata_schema();
+    validate_metadata(info.metadata_, MetadataTarget::class_definition, info.name().programmatic,
+                      !internal);
+    info.validate_property_metadata(!internal);
     registry().push_back(&info);
+    info.metadata_sealed_ = true;
+}
+inline void register_native_class(CClassInfo& info, bool internal = false) {
+    try {
+        register_class(info, internal);
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "LO6RS class registration '%s': %s\n",
+                     info.name().programmatic.c_str(), e.what());
+        throw;
+    }
 }
 } // namespace detail
 // Transfer ownership of a fully built descriptor to the permanent class registry.
@@ -1967,7 +2040,7 @@ inline const memory::Vector<const CClassInfo*>& class_registry() {
 inline const CClassInfo& CObject::static_class_info() {
     static const auto info = [] {
         auto p = std::make_unique<CClassInfo>(Name{"lo6rs::CObject", "Object"}, nullptr);
-        detail::register_class(*p);
+        detail::register_native_class(*p, true);
         return p;
     }();
     return *info;
@@ -2008,9 +2081,14 @@ public:                                                                         
 #define LO6RS_PROFILE_NAMED(PROGRAMMATIC, HUMAN, CLASS_PROGRAMMATIC, CLASS_HUMAN, ...)             \
     builder->add_profile(::lo6rs::Name{PROGRAMMATIC, HUMAN}, __VA_ARGS__,                          \
                          ::lo6rs::Name{CLASS_PROGRAMMATIC, CLASS_HUMAN})
-#define LO6RS_END_CLASS()                                                                          \
+#define LO6RS_CLASS_METADATA(KEY, ...) builder->add_metadata((KEY), (__VA_ARGS__))
+#define LO6RS_PROPERTY_METADATA(MEMBER, KEY, ...) \
+    builder->add_property_metadata(#MEMBER, (KEY), (__VA_ARGS__))
+#define LO6RS_END_CLASS() LO6RS_DETAIL_END_CLASS(false)
+#define LO6RS_END_UNKNOWN_CLASS() LO6RS_DETAIL_END_CLASS(true)
+#define LO6RS_DETAIL_END_CLASS(INTERNAL)                                                                          \
     builder->set_factory<lo6rs_self>();                                                            \
-    ::lo6rs::detail::register_class(*builder);                                                     \
+    ::lo6rs::detail::register_native_class(*builder, INTERNAL);                                                     \
     return builder;                                                                                \
     }                                                                                              \
     ();                                                                                            \
@@ -2038,7 +2116,7 @@ public:                                                                         
         LO6RS_DECLARE_CLASS(PLACEHOLDER, BASE);                                                    \
     };                                                                                             \
     LO6RS_BEGIN_CLASS(PLACEHOLDER, HUMAN)                                                          \
-    LO6RS_END_CLASS() LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)
+    LO6RS_END_UNKNOWN_CLASS() LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)
 namespace lo6rs {
 class CUnknownObject final : public CObject {
 public:
@@ -2047,7 +2125,7 @@ public:
             auto p = std::make_unique<CClassInfo>(Name{"lo6rs::CUnknownObject", "Unknown Object"},
                                                   &CObject::static_class_info());
             p->set_factory<CUnknownObject>();
-            detail::register_class(*p);
+            detail::register_native_class(*p, true);
             return p;
         }();
         return *info;

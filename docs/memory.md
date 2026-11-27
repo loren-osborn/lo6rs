@@ -11,6 +11,8 @@ This is an implemented, tested integration mechanism, **not** a claim that every
 allocation made by C++ standard-library types, user code, or an external SDK
 is automatically intercepted. See [allocation boundaries](#allocation-boundaries).
 
+Reflection-using programs also supply the separate [metadata contract](metadata-contract.md). Memory-only clients do not need it.
+
 ## The simplest integration
 
 In exactly one `.cpp` file of your application, at global scope:
@@ -84,6 +86,7 @@ void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept {
 ```cpp
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 struct Actor : lo6rs::CObject {
     lo6rs::memory::Vector<int> scores{1, 2};
@@ -344,6 +347,7 @@ resource. For example:
 ```cpp
 #include <lo6rs/lo6rs.hpp>
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 struct Caption : lo6rs::CObject {
     lo6rs::memory::String title;

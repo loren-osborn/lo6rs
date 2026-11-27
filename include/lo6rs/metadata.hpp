@@ -7,6 +7,8 @@ struct Node final : CObject {
     std::string programmatic, human, kind;
     std::vector<std::string> details;
     std::vector<const Node*> children, references;
+    // Snapshot-only typed payload; not an instance serialization field.
+    std::optional<MetadataValue> attribute;
     LO6RS_DECLARE_CLASS(Node, CObject);
 };
 inline const CClassInfo& Node::static_class_info() {
@@ -23,7 +25,7 @@ inline const CClassInfo& Node::static_class_info() {
                         sequence_type<const Node*>(object_pointer_type<const Node>(false)));
         p->add_property(Name{"references", "References"}, &Node::references,
                         sequence_type<const Node*>(object_pointer_type<const Node>(false)));
-        lo6rs::detail::register_class(*p);
+        lo6rs::detail::register_native_class(*p, true);
         return p;
     }();
     return *info;
@@ -106,6 +108,15 @@ class Snapshot {
         }
     }
 
+    void attributes(const MetadataValues& values, MetadataTarget target, Node& parent) {
+        for (const auto& value : values) {
+            const auto* definition = metadata_schema().find(value.key, target);
+            auto& n = make(definition->name, "metadata attribute", parent);
+            n.attribute = MetadataValue{value.key, value.type->copy_boxed(value.value), value.type};
+            type(*value.type, n);
+        }
+    }
+
 public:
     Snapshot() {
         auto& root = make("lo6rs", "LO6RS Metadata", "registry");
@@ -142,6 +153,7 @@ public:
             n.details.push_back(cls->constructible() ? "constructible" : "not constructible");
             if (auto p = cls->parent())
                 n.references.push_back(classes_.at(p));
+            attributes(cls->metadata_values(), MetadataTarget::class_definition, n);
             for (auto& prop : cls->own_properties()) {
                 auto& p = make(prop.name(), "property", n);
                 p.details.push_back(prop.presentation() == PropertyPresentation::hidden ? "hidden"
@@ -149,6 +161,7 @@ public:
                                         ? "non-editable"
                                         : "normal");
                 type(prop.type(), p);
+                attributes(prop.metadata_values(), MetadataTarget::property, p);
             }
             for (auto& method : cls->own_methods()) {
                 auto& m = make(method.name(), "method", n);

@@ -1,4 +1,5 @@
 #include <lo6rs/lo6rs.hpp>
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 #ifdef USE_DUKTAPE
 #include <lo6rs/duktape.hpp>
 #endif
@@ -81,12 +82,82 @@ struct Item : CObject {
 };
 LO6RS_BEGIN_CLASS(Item, "Item") LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
+#ifdef CUSTOM_CONFIG
+struct FormatSample : CObject {
+    std::int32_t number = 0x01020304;
+    std::vector<std::int32_t> numbers{-2, 0x10203040};
+    std::string name = "AB";
+    bool flag = true;
+    LO6RS_DECLARE_CLASS(FormatSample, CObject);
+};
+LO6RS_BEGIN_CLASS(FormatSample, "Format Sample")
+LO6RS_PROPERTY(number, "Number", integer_type<std::int32_t>());
+LO6RS_PROPERTY(numbers, "Numbers", sequence_type<std::int32_t>(integer_type<std::int32_t>()));
+LO6RS_PROPERTY(name, "Name", string_type());
+LO6RS_PROPERTY(flag, "Flag", boolean_type());
+LO6RS_END_CLASS()
+void check_format_extensions() {
+    using namespace serialization;
+    auto require = [](bool condition) {
+        if (!condition)
+            throw std::runtime_error("consumer format contract failed");
+    };
+    auto rejects = [](auto action) {
+        try { action(); } catch (const Error&) { return; }
+        throw std::runtime_error("invalid consumer encoding accepted");
+    };
+    // Hand-authored bytes, not generated using the same codec as the writer.
+    const std::string little("\x04\x03\x02\x01\x02\x00\x00\x00\xfe\xff\xff\xff\x40\x30\x20\x10", 16);
+    const std::string big("\x01\x02\x03\x04\x02\x00\x00\x00\xff\xff\xff\xfe\x10\x20\x30\x40", 16);
+    const std::string sized("\x02\x00\x00\x00" "AB\x01", 7);
+    const std::string terminated("AB\x00\x01", 4);
+    const std::array expected{
+        little + sized, big + sized, little + terminated, big + terminated};
+    FormatSample sample;
+    std::size_t index = 0;
+    for (auto codec : formats()) {
+        const auto& bytes = expected.at(index++);
+        std::ostringstream output;
+        write_object(output, sample, *codec);
+        require(output.str() == bytes);
+        std::istringstream input(bytes);
+        FormatSample decoded;
+        decoded.number = 0;
+        decoded.numbers.clear();
+        decoded.name.clear();
+        decoded.flag = false;
+        read_object(input, decoded, *codec);
+        require(decoded.number == sample.number && decoded.numbers == sample.numbers &&
+                decoded.name == sample.name && decoded.flag);
+        // Every strict prefix must fail, without committing early properties.
+        for (std::size_t length = 0; length < bytes.size(); ++length) {
+            std::istringstream truncated(bytes.substr(0, length));
+            FormatSample untouched;
+            untouched.number = 7;
+            rejects([&] { read_object(truncated, untouched, *codec); });
+            require(untouched.number == 7);
+        }
+        Context limited;
+        limited.max_string = 1;
+        std::istringstream oversized(bytes);
+        rejects([&] { read_object(oversized, decoded, *codec, limited); });
+        if (codec->id == "nul" || codec->id == "combined") {
+            auto invalid = sample;
+            invalid.name = std::string("A\0B", 3);
+            std::ostringstream out;
+            rejects([&] { write_object(out, invalid, *codec); });
+        }
+    }
+    require(index == expected.size());
+}
+#endif
 int main() {
     try {
 #ifdef CUSTOM_CONFIG
-        if (serialization::formats().size() != 1 ||
+        if (serialization::formats().size() != 4 ||
             serialization::formats().front()->id != "binary" || provider_allocations.load() == 0)
             return 1;
+        check_format_extensions();
 #else
         if (serialization::formats().size() != 3)
             return 2;

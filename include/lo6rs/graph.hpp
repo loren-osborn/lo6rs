@@ -247,7 +247,14 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
                     const GraphIndices& indices) {
     auto n = names.size();
     memory::Vector<const CClassInfo*> bases(n), scanned(n);
-    memory::Vector<bool> hinted(n);
+    struct Population {
+        memory::Vector<std::size_t> members;
+        const CClassInfo* base = nullptr;
+        bool hinted = false;
+    };
+    memory::UnorderedMap<std::string_view, std::size_t> groups;
+    memory::Vector<Population> populations;
+    memory::Vector<std::size_t> group_for(n);
     memory::Vector<std::size_t> work;
     for (std::size_t i = 0; i < n; ++i) {
         if (known[i]) {
@@ -255,31 +262,49 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
             work.push_back(i);
             continue;
         }
-        auto hint = c.unknown_base_for ? c.unknown_base_for(names[i]) : nullptr;
-        hinted[i] = bool(hint);
-        if (i == 0 && c.unknown_root_base) {
-            if (hint && !hint->is_a(*c.unknown_root_base))
-                throw Error("incompatible unknown root hint");
-            if (!hint)
-                hint = c.unknown_root_base;
+        auto [it, inserted] = groups.emplace(names[i], populations.size());
+        if (inserted) {
+            Population group;
+            group.base = c.unknown_base_for ? c.unknown_base_for(names[i]) : nullptr;
+            group.hinted = bool(group.base);
+            populations.push_back(std::move(group));
         }
-        if (hint) {
-            bases[i] = hint;
+        group_for[i] = it->second;
+        populations[it->second].members.push_back(i);
+    }
+    auto narrow = [&](Population& group, const CClassInfo& expected, std::string_view name) {
+        if (group.base && group.base->is_a(expected))
+            return;
+        if (group.hinted || (group.base && !expected.is_a(*group.base)))
+            throw Error("incompatible unknown class base constraints: " + std::string(name));
+        group.base = &expected;
+        for (auto i : group.members) {
+            bases[i] = &expected;
             work.push_back(i);
         }
-    }
+    };
+    // Seed every member of explicitly hinted classes, not just the first
+    // identity whose incoming references happen to be visited.
+    for (auto& group : populations)
+        if (group.base)
+            for (auto i : group.members) {
+                bases[i] = group.base;
+                work.push_back(i);
+            }
+    if (!known[0] && c.unknown_root_base)
+        narrow(populations[group_for[0]], *c.unknown_root_base, names[0]);
     auto constrain = [&](std::string_view id, const CClassInfo& expected) {
         auto i = graph_index(id, indices);
-        auto previous = bases[i];
-        if (previous && previous->is_a(expected))
+        if (known[i]) {
+            if (!bases[i]->is_a(expected))
+                throw Error("incompatible known object base constraint: " + names[i]);
             return;
-        if (known[i] || hinted[i] || (previous && !expected.is_a(*previous)))
-            throw Error("incompatible unknown object base constraints: " + names[i]);
-        bases[i] = &expected;
-        work.push_back(i);
+        }
+        narrow(populations[group_for[i]], expected, names[i]);
     };
-    // Narrowing follows the finite single-inheritance hierarchy. A node may
-    // be revisited when a newly discovered base adds a more specific schema.
+    // Narrowing follows the finite single-inheritance hierarchy. All instances
+    // of the same unresolved serialized class are revisited when a newly
+    // discovered base adds a more specific schema.
     while (!work.empty()) {
         auto i = work.back();
         work.pop_back();

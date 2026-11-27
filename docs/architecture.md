@@ -17,8 +17,9 @@ For a class contained in a static archive, use `LO6RS_LINK_CLASS(QualifiedName)`
 The [revised design §15](design-decisions-2026-11-25.md#15-consumer-defined-class-and-property-metadata-2026-11-27)
 requires an application-provided linked metadata contract available at the first
 native registration, with typed required/optional class and property attributes.
-That contract is not implemented in this version; applications currently need
-only the existing allocation provider. Inferred class/property definitions
+This contract is implemented for native and late-registered authoritative
+classes; see [consumer metadata](metadata-contract.md) for integration and validation.
+Inferred class/property definitions
 will be separate from authoritative runtime definitions (§§7 and 9); see
 [late-bound reflected classes](runtime-classes.md) for current support.
 

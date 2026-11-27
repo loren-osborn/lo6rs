@@ -10,7 +10,7 @@ This is the current development workflow. For historical results and commit-leve
 
 Write positive, boundary, rejection and recovery tests. Check that failed operations preserve valid state and ownership where the contract promises it. Test lifetime and identity through observable outcomes, not implementation details. Never disable a broken test to improve the pass count. If a requirement is explicitly changed, update the obsolete test with the replacement contract and explain why. Use explicit checks that remain active under `NDEBUG`. Randomized tests should use bounded workloads and reproducible seeds with independent reference models where feasible. Timing measurements belong in benchmarks, not pass/fail tests. Add format fixtures only for documented format contracts, never claim compatibility with a historical file format without real fixtures.
 
-### Format extension and recovery tests (planned)
+### Format extension and recovery tests
 
 Keep default-format byte fixtures and characterize existing consumer overrides.
 Use hand-authored independent fixtures for small, composable encoding changes
@@ -21,7 +21,10 @@ formats that cannot safely skip them. Verify reuse of core semantic validation,
 resource retention and reference reconstruction; final consumer test formats
 must not need private core changes. The full acceptance matrix is in
 [design §7 format obligations](design-decisions-2026-11-25.md#format-extensibility-acceptance-obligations-7).
-These are future TDD obligations, not additional tests currently in CTest.
+The independent source-consumer test already checks isolated signed 32-bit
+endianness and string framing overrides and their composition against hand-authored
+bytes and truncation/limit cases. Alternative structural layouts and opaque
+recovery cases remain future obligations.
 Do not wait for Velocity files or use their presumed grammar as a design input.
 
 ## Build matrix and running tests
@@ -75,6 +78,7 @@ This comparison assumes the full Linux adapter configuration and examples enable
 | Subsystem suites | `tests/types.cpp`, `methods.cpp`, `catalogs.cpp`, `unknown.cpp`, `editor_transactions.cpp`, etc. | Compositional behavior, lifetimes, fixtures |
 | Independent models / mutations | `catalog_graph.cpp`, `catalog_candidates.cpp`, `catalog_retention.cpp`, `catalog_mutations.cpp`, `graph_mutations.cpp`, `formats.cpp` | Deterministic randomized operations, reachability oracle, malformed inputs |
 | Allocation and PMR | `tests/memory/` | Provider pairing, pre-main and teardown use, alternate provider linkage, failure injection, allocator-aware strings and nested PMR propagation, format/editor/localization behavior |
+| Consumer metadata | `tests/metadata_contract/` | Nonempty linked schema in separate TU, native and runtime validation, startup and linkage failures, typed snapshots |
 | Build contracts | `tests/build_contracts/` | Type/codec/factory obligations, dependency DAG checks, separate TUs, static archives and configured formats |
 | Integration | `tests/duktape.cpp`, `ncurses.cpp`, `ncurses_collections.cpp`, `terminal_pty.py`, `tests/consumer/`, `tests/source_consumer/`, `tests/make_launcher/`, `examples/` | Actual optional adapter use, terminal interactions, installed package, source consumer, GNU Make launcher and end-to-end examples |
 | Late-bound class acceptance | `tests/runtime_classes.cpp`, `tests/runtime_classes.cmake` | Separate producer/consumer processes; absent definitions, on-demand registration, both identity modes and all codecs, strict/opaque fallback, authorization, alias identity and editing |

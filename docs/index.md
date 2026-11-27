@@ -11,6 +11,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Memory management](memory.md) | Required link-time provider, standard allocator adapters, startup/teardown, diagnostics and allocation boundaries |
 | [Build and consumption](build.md) | GNU Make launcher, CMake options, direct-source consumption, allocation boundaries, installed headers, compiler configurations |
 | [Architecture and reflection](architecture.md) | Native metadata, declaration macros, types, lists, registration, ownership |
+| [Consumer metadata contract](metadata-contract.md) | Early linked schema, required/optional typed class/property attributes, validation and inspection |
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
@@ -48,6 +49,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `filesystem_catalog.hpp` | Opt-in directory discovery helper |
 | `localization.hpp` | `LocalizedString`, `LanguagePack`, extraction catalog, `ResourceOrigin` |
 | `editor.hpp` | `editor::Session`, `EditorRegistry`, `Backend`, stream commands |
+| `metadata_contract.hpp` | Consumer schema, metadata values, mandatory provider declaration and explicit empty macro |
 | `metadata.hpp` | Opt-in read-only reflected metadata snapshot |
 | `scripting.hpp`, `duktape.hpp` | Engine-independent bridge and optional Duktape adapter |
 | `backends/` | Optional UI adapter declarations |

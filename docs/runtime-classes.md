@@ -133,8 +133,10 @@ not available public APIs in the current checkpoint.
 
 The current registration API remains a useful first slice. It publishes
 trusted descriptors and compiled bridge factories, but it does not yet provide
-the separate runtime family, arbitrary typed slots, class-wide inferred
-schemas, or a consumer metadata provider.
+the separate runtime family, arbitrary typed slots or class-wide inferred
+property schemas. The [consumer metadata provider](metadata-contract.md) now
+validates native and late-registered authoritative classes. Class-wide native
+parent narrowing is implemented for structural-scan-capable formats.
 
 ### Format-independent recovery boundary
 
@@ -154,11 +156,10 @@ requirement, not a new runtime API.
 
 ## Next slices
 
-1. Establish the linked consumer metadata contract, available before native
-   static registration, with required/optional typed class and property keys
-   and the same validation at late registration (design §15).
-2. Drive class-wide unknown definitions and parent narrowing through
-   hand-authored graphs. Collect original property spans across instances,
+1. Extend the existing authoritative metadata contract to inferred-definition
+   diagnostics (design §15), without requiring missing inferred values.
+2. Build shared class-qualified unknown property definitions on the tested
+   class-wide native parent narrowing mechanism. Collect original property spans across instances,
    test best-match promotion against the whole population, preserve unmodified
    representations and report soft errors. Do not publish provisional
    definitions as authoritative class registrations (design §7).

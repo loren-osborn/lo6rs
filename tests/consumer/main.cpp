@@ -1,4 +1,5 @@
 #include <lo6rs/lo6rs.hpp>
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 #include <iostream>
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 using namespace lo6rs;

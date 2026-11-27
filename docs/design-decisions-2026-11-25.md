@@ -163,7 +163,7 @@ Preserve original names, known inherited fields, unknown field bytes, recorded p
 4. Finalize provisional unknown-class/property descriptors and evaluate/promote suitable types against the full population. Preserve unresolved values and diagnostics.
 5. Select compatible factories; construct and bind final object identities, populate native and runtime values, validate and publish the graph.
 
-This is a logical workflow, not a mandatory parser architecture, physical class-table-first envelope or requirement to buffer the whole input without limits. Format-provided discovery may traverse records in a different order, consult external schemas or use indexes; the core must still infer across all relevant instances before publishing final placeholders. The existing reader already performs partial structural inference per identity and on-demand registration; the class-wide definitions, inference, promotion and stronger preservation contract are outstanding. See [serialization](serialization.md) for current behavior.
+This is a logical workflow, not a mandatory parser architecture, physical class-table-first envelope or requirement to buffer the whole input without limits. Format-provided discovery may traverse records in a different order, consult external schemas or use indexes; the core must still infer across all relevant instances before publishing final placeholders. The existing reader performs class-wide structural native-parent inference in capable named formats and on-demand registration; shared inferred property definitions, population type inference, promotion and stronger preservation remain outstanding. See [serialization](serialization.md) for current behavior.
 
 ## 8. Network serialization scope
 

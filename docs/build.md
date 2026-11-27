@@ -117,7 +117,7 @@ target_link_libraries(my_game PRIVATE lo6rs::core lo6rs_ncurses)
 
 The CMake `target_link_libraries` spelling here attaches **usage requirements**, not a LO6RS binary. `lo6rs::core` supplies headers and C++20 requirements. An optional adapter adds its `.cpp` to the consuming target, plus the SDK's include directories, compile definitions and link dependencies. The adapter is compiled with that target's compiler options, includes, preprocessor configuration, instrumentation and optimization. Dependencies such as the external ncurses or Duktape library may still be separately linked. Link each source-contributing adapter privately into the final application target (or a single application-owned component); do not propagate its sources through several intermediate targets that would compile the same definitions repeatedly. Test-only static archive fixtures verify the class-registration contract; they are not a way to build or distribute LO6RS itself.
 
-The embedded defaults leave the parent's tests, examples and install rules alone. To run LO6RS's tests from an embedding build, explicitly enable `LO6RS_BUILD_TESTS` and `LO6RS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, include the headers, supply exactly one allocation provider, and compile with `-std=c++20 -I/path/to/lo6rs/include`. See [quickstart.md](quickstart.md) for complete examples.
+The embedded defaults leave the parent's tests, examples and install rules alone. To run LO6RS's tests from an embedding build, explicitly enable `LO6RS_BUILD_TESTS` and `LO6RS_INSTALL` and enable CTest at the parent root. A standalone build remains the recommended way to run the full suite. For a simple core-only program, include the headers, supply exactly one allocation provider and (for reflection) metadata contract, and compile with `-std=c++20 -I/path/to/lo6rs/include`. See [quickstart.md](quickstart.md) for complete examples.
 
 ### Application-owned memory management
 
@@ -139,6 +139,14 @@ source-location diagnostics, lifetime and recursion requirements, and explicit
 allocation boundaries. The interface targets never inject a default provider.
 The library's source-embedding preference is independent of provider selection;
 there is no requirement that its implementation remain header-only.
+
+### Application-owned metadata contract
+
+Reflection consumers must also define exactly one linked `application_metadata_schema()`;
+for applications without requirements, include `<lo6rs/metadata_contract.hpp>`
+and expand `LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()` once. See the
+[metadata guide](metadata-contract.md) for required/optional typed attributes and
+static initialization details. This provider is not injected by the core target.
 
 ### Installed package
 

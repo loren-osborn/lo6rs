@@ -1,6 +1,6 @@
 # Quick start: two complete core programs
 
-These examples use only the dependency-free core. Both are standalone C++20 programs; no GUI or scripting adapter is required. See [build.md](build.md) for CMake integration and installed headers. Each program supplies the default allocator once. Use [memory.md](memory.md) to substitute an application-owned provider without recompiling the callers. All APIs are provisional.
+These examples use only the dependency-free core. Both are standalone C++20 programs; no GUI or scripting adapter is required. See [build.md](build.md) for CMake integration and installed headers. Each program supplies the default allocator and an explicit empty metadata contract once. See [consumer metadata](metadata-contract.md) for custom requirements. Use [memory.md](memory.md) to substitute an application-owned provider without recompiling the callers. All APIs are provisional.
 
 ## 1. Reflect, serialize and edit an ordinary C++ object
 
@@ -12,6 +12,7 @@ Save as `actor.cpp`:
 #include <sstream>
 
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 struct Actor : lo6rs::CObject {
     int health = 75;
@@ -69,6 +70,7 @@ Save as `asset.cpp`:
 #include <iostream>
 
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 using namespace lo6rs;
 using namespace lo6rs::resources;
