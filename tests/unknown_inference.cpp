@@ -51,12 +51,12 @@ LO6RS_BEGIN_CLASS(Behavior, "Behavior") LO6RS_PROPERTY(rank, "Rank", integer_typ
 LO6RS_PROPERTY(peer, "Peer", weak_object_type<Behavior>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(UnknownBehavior, "Unknown Behavior")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Future, "Future Known")
-    LO6RS_PROPERTY(extra, "Extra", string_type());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Future, "Future Known") LO6RS_PROPERTY(extra, "Extra", string_type());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Other, "Other")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(World, "World")
-    LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(World, "World") LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
 LO6RS_PROPERTY(second, "Second", shared_object_type<CObject>());
 LO6RS_PROPERTY(narrow, "Narrow",
                sequence_type<std::optional<std::shared_ptr<Behavior>>>(

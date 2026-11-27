@@ -44,8 +44,8 @@ LO6RS_REGISTER_UNKNOWN(Behavior, UnknownBehavior)
 LO6RS_BEGIN_CLASS(Behavior, "Behavior") LO6RS_PROPERTY(rank, "Rank", integer_type<int>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(UnknownBehavior, "Unknown Behavior")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(KnownBehavior, "Known Behavior")
-    LO6RS_PROPERTY(label, "Label", string_type());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(KnownBehavior, "Known Behavior") LO6RS_PROPERTY(label, "Label", string_type());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(World, "World")
 LO6RS_PROPERTY(behaviors, "Behaviors",

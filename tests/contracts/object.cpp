@@ -35,8 +35,7 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Derived, "Contract Derived") LO6RS_PROPERTY(extra, "Extra", integer_type<int>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Other, "Contract Other")
-LO6RS_END_CLASS() template <class F>
-std::string save(const CObject& o, const Context& c = {}) {
+LO6RS_END_CLASS() template <class F> std::string save(const CObject& o, const Context& c = {}) {
     std::ostringstream out;
     write_object(out, o, format<F>(), c);
     return out.str();

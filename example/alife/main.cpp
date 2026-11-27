@@ -1790,10 +1790,12 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
                 check_target_aliases(*game, *resumed);
                 if (checkpoints) {
-                    const char* extension = f == &format<Text>() ? ".save" :
-                                            f == &format<Binary>() ? ".bin" : ".wire";
+                    const char* extension = f == &format<Text>()     ? ".save"
+                                            : f == &format<Binary>() ? ".bin"
+                                                                     : ".wire";
                     write_new(*checkpoints / "saves" /
-                                  (fs::path(name).stem().string() + "-400" + extension), bytes);
+                                  (fs::path(name).stem().string() + "-400" + extension),
+                              bytes);
                 } else {
                     standalone_replays.push_back(std::move(resumed));
                 }

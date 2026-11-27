@@ -8,8 +8,8 @@ struct Holder : CObject {
     LO6RS_DECLARE_CLASS(Holder, CObject);
 };
 LO6RS_BEGIN_CLASS(Base, "Base")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Holder, "Holder")
-    LO6RS_PROPERTY(value, "Value", shared_object_type<Base>());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Holder, "Holder") LO6RS_PROPERTY(value, "Value", shared_object_type<Base>());
 LO6RS_END_CLASS()
 int main() {
     return Holder::static_class_info().properties().size() != 1;
