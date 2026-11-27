@@ -682,3 +682,33 @@ builds. `git diff --check` passed. No real clang-format binary available; full
 regression, optional adapters, full optimized and macOS configurations not
 rerun. Existing default-format fixtures unchanged. This is not a claim of
 completed inferred-property reflection, JavaScript schemas or dispatch.
+
+## Authoritative runtime method dispatch (2026-11-27)
+
+Implementation `5219ed7`, directly extending `b9314d0`. Wrote the runtime
+method acceptance test before implementation and observed compile-red for the
+absent opt-in/implementation/dispatch APIs. The first dispatch test then passed.
+Expanded it for required binding and metadata inspection (compile-red for the
+missing required flag/query), then for explicit optional native fallback
+(compile-red for the missing implementation query). Each passed after the
+corresponding implementation. The existing separate-process runtime layout test
+now selects native virtual behavior through registered implementations instead
+of branching on logical class name; strict and unknown fallback, authoritative
+reread, aliases and all three default-format byte re-exports still pass.
+
+Final focused GCC 14.2 Debug: **9/9** CTest entries, 0.07 seconds excluding
+compilation (`runtime_dispatch`, `methods`, `semantic_defaults`, `scripting`,
+`scripting_extensions`, `metadata`, `name_validation`, `runtime_classes`,
+`runtime_layouts`). Separate optional Duktape 2.7 Debian ABI configuration:
+**1/1**, 0.01 seconds, including two host-registered runtime classes using
+actual JavaScript behavior on the same compiled bridge, read-only receivers,
+invalid values, script exceptions and checked engine/session expiry. Clang 17
+ASan/UBSan with leak detection passed the new dispatch suite (before final
+whitespace-only test formatting); the complete documentation example compiled
+and executed with Clang C++20. No warnings reported in the final focused
+builds, sanitizer build or example. All 72 checked local links/headings in the
+revised guides resolved. `git diff --check` passed. Existing format encodings
+and fixtures unchanged. This is focused verification, not a full regression,
+Release, native macOS, independent-consumer or GUI SDK run. Actual clang-format
+was unavailable. The optional adapter source is unchanged: JavaScript class
+schemas and persistent function handles are not yet implemented.
