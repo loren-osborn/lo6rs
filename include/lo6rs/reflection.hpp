@@ -21,6 +21,7 @@
 
 namespace lo6rs {
 class CClassInfo;
+class CProperty;
 class CObject;
 class CListBase;
 using ClassAccessor = const CClassInfo& (*)();
@@ -1388,6 +1389,18 @@ TypedType<T> enum_type(std::vector<std::pair<T, Name>> values,
     return make_type<CEnumeratedType<T>>(std::move(values), initial);
 }
 enum class PropertyPresentation { normal, non_editable, hidden };
+namespace detail {
+// Only authoritative runtime bridges implement this storage contract. A slot
+// is identified by its published property descriptor, not its name or offset.
+class RuntimePropertyAccess {
+    friend class ::lo6rs::CProperty;
+    virtual void* runtime_address(const CProperty&) = 0;
+    virtual const void* runtime_address(const CProperty&) const = 0;
+
+protected:
+    virtual ~RuntimePropertyAccess() = default;
+};
+} // namespace detail
 class CProperty {
     friend class CClassInfo;
     MetadataValues metadata_;
@@ -1397,6 +1410,20 @@ class CProperty {
     std::function<void*(CObject&)> mutable_;
     std::function<const void*(const CObject&)> const_;
     std::function<void(CObject&, const std::any&)> setter_;
+    bool runtime_ = false;
+    CProperty(Name name, TypePtr type, PropertyPresentation presentation)
+        : name_(std::move(name)), type_(std::move(type)), presentation_(presentation),
+          runtime_(true) {
+        name_.validate();
+        if (!type_ || !type_->supports_owned_value() || !type_->size() || !type_->alignment() ||
+            (type_->alignment() & (type_->alignment() - 1)))
+            throw std::invalid_argument("unsupported runtime property type");
+        if (presentation_ != PropertyPresentation::normal &&
+            presentation_ != PropertyPresentation::non_editable &&
+            presentation_ != PropertyPresentation::hidden)
+            throw std::invalid_argument("invalid property presentation");
+        type_->validate_boxed(type_->default_value());
+    }
 
 public:
     template <class C, class T>
@@ -1456,14 +1483,32 @@ public:
     const CType& type() const noexcept {
         return *type_;
     }
+    bool is_runtime() const noexcept {
+        return runtime_;
+    }
+    TypePtr type_descriptor() const noexcept {
+        return type_;
+    }
     void* address(CObject& obj) const {
-        return mutable_(obj);
+        if (!runtime_)
+            return mutable_(obj);
+        auto* storage = dynamic_cast<detail::RuntimePropertyAccess*>(&obj);
+        if (!storage)
+            throw std::invalid_argument("object has no runtime property storage");
+        return storage->runtime_address(*this);
     }
     const void* address(const CObject& obj) const {
-        return const_(obj);
+        if (!runtime_)
+            return const_(obj);
+        auto* storage = dynamic_cast<const detail::RuntimePropertyAccess*>(&obj);
+        if (!storage)
+            throw std::invalid_argument("object has no runtime property storage");
+        return storage->runtime_address(*this);
     }
     // Relative to the complete live object, including inherited properties.
     std::size_t offset(const CObject& obj) const {
+        if (runtime_)
+            throw std::logic_error("runtime property has no native member offset");
         return reinterpret_cast<std::uintptr_t>(address(obj)) -
                reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj));
     }
@@ -1840,10 +1885,39 @@ class CClassInfo : public memory::Allocated {
     memory::Vector<CCompatibilityProfile> profiles_;
     memory::Vector<CMethod> methods_;
     std::function<std::unique_ptr<CObject>()> factory_;
+    virtual void validate_runtime_instance(CObject&) const {}
+
+protected:
+    template <class T>
+    void add_runtime_property(Name name, TypedType<T> type,
+                              PropertyPresentation presentation = PropertyPresentation::normal) {
+        require_unpublished();
+        static_assert(serialization::FullySerializable<T>,
+                      "serializable property must implement both directions of every configured format");
+        static_assert(std::is_copy_constructible_v<T> &&
+                          ((std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>) ||
+                           detail::IsStructuredCollection<T>::value),
+                      "serializable property must support copy snapshots and assignment");
+        if constexpr (detail::IsStructuredCollection<T>::value &&
+                      !detail::SafeCopyAssignment<T>::value) {
+            if (!type || (type->kind() != TypeKind::array && type->kind() != TypeKind::optional))
+                throw std::invalid_argument(
+                    "nonassignable collection requires compositional descriptor");
+        }
+        for (auto p : properties())
+            if (p->name().programmatic == name.programmatic || p->name().human == name.human)
+                throw std::invalid_argument("duplicate property name");
+        detail::UnknownContract<T>::require();
+        properties_.push_back(CProperty(std::move(name), std::move(type), presentation));
+    }
 
 public:
     CClassInfo(Name name, const CClassInfo* parent) : name_(std::move(name)), parent_(parent) {
         name_.validate();
+    }
+    virtual ~CClassInfo() = default;
+    bool is_published() const noexcept {
+        return metadata_sealed_;
     }
     const MetadataValues& metadata_values() const noexcept {
         return metadata_;
@@ -2058,6 +2132,7 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
         auto object = factory(*descriptor);
         if (!object || &object->class_info() != descriptor)
             throw std::logic_error("runtime factory returned an incompatible object");
+        descriptor->validate_runtime_instance(*object);
         return object;
     };
     // Acquire ownership before publishing the non-owning registry pointer.

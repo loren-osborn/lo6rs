@@ -471,3 +471,17 @@ if(lo6rs_testing)
   lo6rs_negative(reject_missing_metadata_provider "application_metadata_schema" $<TARGET_OBJECTS:lo6rs_metadata_caller> $<TARGET_OBJECTS:lo6rs_memory_default_provider>)
   lo6rs_negative(reject_duplicate_metadata_provider "multiple definition.*application_metadata_schema|duplicate symbol.*application_metadata_schema|application_metadata_schema.*already defined|LNK2005.*application_metadata_schema" $<TARGET_OBJECTS:lo6rs_metadata_caller> $<TARGET_OBJECTS:lo6rs_memory_default_provider> $<TARGET_OBJECTS:lo6rs_empty_metadata_provider> tests/metadata_contract/duplicate.cpp)
 endif()
+
+if(lo6rs_testing)
+  add_executable(lo6rs_runtime_layouts_tests tests/runtime_layouts.cpp tests/metadata_contract/provider.cpp tests/memory/provider.cpp)
+  target_link_libraries(lo6rs_runtime_layouts_tests PRIVATE lo6rs)
+  if(MSVC)
+    target_compile_options(lo6rs_runtime_layouts_tests PRIVATE /W4)
+  else()
+    target_compile_options(lo6rs_runtime_layouts_tests PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
+  add_test(NAME lo6rs_runtime_layouts_tests COMMAND ${CMAKE_COMMAND}
+    "-DPROGRAM=$<TARGET_FILE:lo6rs_runtime_layouts_tests>"
+    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/runtime-layout-fixtures"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_classes.cmake)
+endif()

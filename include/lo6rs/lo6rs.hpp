@@ -1,6 +1,7 @@
 #pragma once
 // Convenience header. Toolkit and JavaScript-engine adapters are opt-in.
 #include <lo6rs/serialization.hpp>
+#include <lo6rs/runtime_class.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <lo6rs/graph.hpp>
 #include <lo6rs/lists.hpp>

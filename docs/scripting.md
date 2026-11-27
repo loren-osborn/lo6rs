@@ -198,8 +198,10 @@ storage, registration, method-dispatch and engine-lifetime design.
 
 [Late-bound reflected classes](runtime-classes.md) now supports explicit native
 registration and on-demand graph class resolution through a trusted host callback.
-This uses compiled bridge members and factories, not arbitrary script-defined
-property storage. The optional JavaScript adapter is unchanged.
+The authoritative runtime-layout family now provides ordinary typed reflected
+slots, accessible through the existing engine-neutral Session get/set API.
+The optional JavaScript adapter is unchanged; scripts cannot yet declare
+classes or install runtime method implementations.
 
 The [revised design §9](design-decisions-2026-11-25.md#9-authoritative-runtime-defined-classes-and-optional-scripting)
 separates authoritative runtime-defined classes from unknown recovery objects.

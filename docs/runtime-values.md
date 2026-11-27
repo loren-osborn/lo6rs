@@ -85,9 +85,10 @@ object pointers/references/list items and their collection elements.
 uses immutable shared handles to `RuntimeValue` so native object copies and
 undo snapshots can retain an exact interpretation without sharing mutable
 state. Every typed edit creates a new holder and new serialized bytes; raw
-edits invalidate the old interpretation. Authoritative runtime class schemas,
-multi-property layouts, normal reflected addressing, and native/script
-integration remain the next tasks. This header does not require a particular
+edits invalidate the old interpretation. Authoritative multi-property layouts now reuse this holder through
+[ordinary reflected runtime properties](runtime-classes.md#authoritative-runtime-layouts).
+Inferred promotion still uses a separate snapshot path. Engine-provided class
+definitions and method dispatch remain outstanding. This header does not require a particular
 file format or scripting engine.
 
 Tests: `tests/runtime_values.cpp` uses the tracking allocator for exact

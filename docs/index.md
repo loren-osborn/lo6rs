@@ -20,7 +20,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Graph editing](editor-scripting.md) | Backend-independent session, overrides, navigation, grouped edits, generic data |
 | [Localization](localization.md) | Source/context keys, language selection, extraction and provenance |
 | [Optional JavaScript](scripting.md) | Current experimental bridge, limitations and safe use |
-| [Late-bound reflected classes](runtime-classes.md) | Current on-demand registration and native bridge; boundaries of the runtime-class implementation |
+| [Late-bound reflected classes](runtime-classes.md) | On-demand registration, authoritative runtime property layouts and native bridge; current boundaries |
 
 ## Developing LO6RS
 
@@ -46,6 +46,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |
 | `formats.hpp`, `serialization.hpp` | Format tags, `Codec`, `Context`, stream I/O, reflected value and object codecs |
 | `graph.hpp` | `ObjectGraph`, `write_graph`, `read_graph` |
+| `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |
 | `runtime_value.hpp` | `RuntimeValue`, descriptor-directed native storage and lifetime |
 | `unknown_definitions.hpp` | `CUnknownClass`, `CUnknownPropertySet`, `CUnknownProperty` recovery evidence |
 | `lists.hpp`, `static_enum.hpp` | `CList`, `ListIndex`, registry views, `CResourceList`, compile-time enum labels |

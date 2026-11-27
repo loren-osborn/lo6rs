@@ -229,5 +229,7 @@ resource-edge traversal and ordinary reflection metadata do not yet see them.
 Only graph-record recovery participates. The current immutable read snapshot
 is not a live evolving class schema, and an explicit opaque edit can leave
 one instance unpromoted while other original instances retain their typed
-values. Inline recovery, cross-file reconciliation, authoritative runtime
-classes and general structural format extensions remain outstanding.
+values. Inline recovery, cross-file reconciliation and general structural
+format extensions remain outstanding. The separate [authoritative runtime
+class family](runtime-classes.md#authoritative-runtime-layouts) now exists;
+inferred values do not yet use ordinary reflected property descriptors.

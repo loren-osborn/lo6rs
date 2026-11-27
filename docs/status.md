@@ -6,7 +6,7 @@ This is an independently implemented C++20 development baseline, not a completed
 
 | Area | Delivered | Outstanding / limitations |
 |---|---|---|
-| Class reflection | Macros, dual names, native access, single inheritance, eager parent/lazy cooperative accessor, static registration contracts, typed factory registration, live-object member offsets, named method parameters and validated optional defaults; permanently resident class catalog, eager built-in unknown placeholder, append-only runtime descriptor registration with a native bridge factory, mandatory early consumer metadata provider and strict authoritative validation | Full reflected inferred and authoritative runtime class descriptors, multi-property runtime schemas and script definitions/dispatch outstanding; independently owned runtime values implemented; live metadata self-reflection deferred |
+| Class reflection | Macros, dual names, native access, single inheritance, eager parent/lazy cooperative accessor, static registration contracts, typed factory registration, live-object member offsets, named method parameters and validated optional defaults; permanently resident class catalog, eager built-in unknown placeholder, append-only runtime descriptor registration with a native bridge factory, mandatory early consumer metadata provider and strict authoritative validation | Initial authoritative multi-property runtime layouts and ordinary reflected addressing implemented; full reflected inferred descriptors and script definitions/dispatch outstanding; independently owned runtime values implemented; live metadata self-reflection deferred |
 | Types | Bounds, configurable semantic defaults, named packed bitfield descriptors, scalar and compile-time/runtime enumerated types with derived or explicit dual labels, custom codecs, arrays/vectors/optional, inline/pointer/reference semantics, shared/weak object pointers, retaining indices, semantic interning, nested native pointers | Arbitrary native type algebra, context-dependent reference defaults, inline subobject identity, full multiple inheritance |
 | Lists | Separate ordinary native ordered collections and named stable slots; static/dynamic resource catalogs, hash lookup, policy iteration, stable tombstones, immutable name identity, name-based resolution across runs, permanent class list, registered topological master list, optional deterministic lazy directory discovery | Deleted-name reuse policy, archive/virtual filesystem discovery (application-defined) |
 | Retention | Exclusive resource payloads, counted indices independent of loading, explicit preload/purge, checked sentinel arithmetic, owner-tag and runtime loader dependency restrictions, reflected publication and explicit resident dependency audits, same-list cycle reclamation, reflected edge discovery, independent loading with recursive dereference rejection and cached prerequisites, intrusive sparse purge/resident queues, model-based tests and microbenchmark | Unobservable native/manual changes outside typed/loader/audit paths, decrement-triggered cycle candidate tracking (optional optimization), concurrency, asynchronous loading |
@@ -67,8 +67,10 @@ reflection at the start of a graph read to be registered by trusted host code,
 using a native bridge factory and a permanently resident descriptor. The graph
 reader repeats lookup and enforces ordinary class authorization before native
 instance creation. Unknown-class fallback and the serialized envelope remain
-unchanged. Runtime-owned property slots and JavaScript-defined classes are not
-implemented. See the independent producer/consumer test for current evidence.
+unchanged. Authoritative runtime-owned property slots now support normal
+reflection, editor and engine-neutral script property access; JavaScript-defined
+classes and runtime method dispatch are still outstanding. See the independent
+producer/consumer tests for current evidence.
 
 ## Design revision (2026-11-27; requirements only)
 
@@ -112,7 +114,7 @@ suggestions. Optional population promotion now uses [runtime-owned values](runti
 untouched bytes survive, typed edits encode through the originating codec and
 undo restores the original field snapshot. The read-wide suggestion remains
 historical after edits, and raw edits clear the instance interpretation.
-Ordinary reflected integration remains outstanding. No default encoding changed.
+Ordinary reflected integration of inferred fields remains outstanding. No default encoding changed.
 
 ## Verification
 
@@ -214,8 +216,8 @@ explicit labels and existing file schemas are unchanged.
 The engine-neutral bridge now supports synchronous typed callable invocation.
 The optional Duktape adapter can invoke named global functions with bridge
 values; host-provided native virtual overrides can call through this interface.
-Runtime script-class registration, native dynamic storage and automatic virtual
-dispatch/persistence remain unimplemented. See [scripting](scripting.md).
+Runtime script-class registration and method dispatch remain unimplemented;
+authoritative C++ runtime schemas now have native dynamic storage and persistence. See [scripting](scripting.md).
 
 Bounded serialization mutation tests, an opt-in Clang libFuzzer target and GCC
 coverage instrumentation/reporting are available; see [testing](testing.md).

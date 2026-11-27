@@ -160,6 +160,8 @@ public:
                                     : prop.presentation() == PropertyPresentation::non_editable
                                         ? "non-editable"
                                         : "normal");
+                if (prop.is_runtime())
+                    p.details.push_back("storage: runtime");
                 type(prop.type(), p);
                 attributes(prop.metadata_values(), MetadataTarget::property, p);
             }

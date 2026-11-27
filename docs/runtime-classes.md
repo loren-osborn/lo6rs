@@ -1,6 +1,7 @@
-# Late-bound reflected classes (experimental)
+# Late-bound and authoritative runtime-defined classes (experimental)
 
-This is the first native C++ slice of the runtime-class roadmap. A class may be
+The native C++ runtime-class infrastructure has two paths: registration of
+compiled bridge members, and authoritative runtime-owned property layouts. A class may be
 absent from the permanent class catalog when a graph is opened and be registered
 by the application before its instances are constructed. No JavaScript engine
 is involved. The persisted graph envelope and existing codecs are unchanged.
@@ -66,7 +67,8 @@ auto graph = read_graph(input, format<Text>(), options);
   after the caller returns, and not depend on an already destroyed engine.
 - Native bridge copy/assignment behavior is the host's responsibility; a bridge
   with multiple logical classes must not silently change its logical class on
-  assignment. Runtime-owned typed slots and generic copying are future work.
+  assignment. The separate runtime-defined bridge described below supplies
+  independent slots and checked same-layout copying and assignment.
 
 ### Loading contract
 
@@ -129,11 +131,11 @@ or another trusted source. A runtime-defined bridge is opt-in for a native
 base; the existing unknown-placeholder factory obligation for polymorphic
 serialized targets remains independent. Both can share storage and metadata
 mechanisms without merging their responsibilities. The recovery descriptors are now implemented as graph-scoped evidence; the
-separate authoritative runtime family remains a design requirement.
+separate authoritative runtime family now has an initial implementation.
 
 The current registration API remains a useful first slice. It publishes
-trusted descriptors and compiled bridge factories, but it does not yet provide
-the separate runtime family or ordinary reflected runtime property schemas.
+trusted descriptors and compiled bridge factories. The separate authoritative
+family now provides ordinary reflected runtime property schemas as described below.
 [Runtime-owned values](runtime-values.md) and opt-in population promotion
 with typed editing now supply the low-level storage foundation. The [consumer metadata provider](metadata-contract.md) now
 validates native and late-registered authoritative classes. Class-wide native
@@ -168,12 +170,9 @@ requirement, not a new runtime API.
 2. Extend coordinated promotion into ordinary reflection. Candidate-matched
    graph fields now have runtime-owned values, original-byte replay, typed
    editing and undo/redo in Text and consumer-framed binary (design §7).
-3. Extend the tested single-value lifetime mechanism to authoritative layouts
-   and ordinary reflected addressing independently of compiled member offsets.
-   Reuse the
-   independent-process test with two different explicit schemas sharing one
-   native bridge, no native members for their additional fields, and test
-   editing, rollback and persistence (design §9).
+3. Extend the initial authoritative layouts to engine-supplied schemas,
+   additional custom types, resource-retention acceptance and richer construction
+   policies where required (design §9).
 4. Connect trusted script class definitions and explicitly extensible native
    virtual methods to the authoritative runtime family. Missing definitions
    follow the ordinary unknown-class recovery path. Script function ownership,
@@ -183,3 +182,132 @@ See the [roadmap](roadmap.md) for implementation sequencing and the
 [acceptance obligations](design-decisions-2026-11-25.md#acceptance-obligations-for-the-revised-design)
 for the red-test inventory. These stages can overlap where the shared slot
 implementation is needed for property promotion.
+
+
+## Authoritative runtime layouts
+
+`<lo6rs/runtime_class.hpp>` provides `CRuntimeDefinedClass`,
+`CRuntimeDefined<Base>` and the convenience alias `CRuntimeDefinedObject`
+(`CRuntimeDefined<CObject>`). The ordinary convenience header includes it.
+These are authoritative definitions, not unknown-data recovery substitutes.
+A simple data-only class needs no custom native bridge:
+
+```cpp
+#include <lo6rs/lo6rs.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+int main() {
+    using namespace lo6rs;
+    using namespace lo6rs::serialization;
+    auto builder = std::make_unique<CRuntimeDefinedClass>(
+        Name{"hunter", "Hunter"}, &CObject::static_class_info());
+    builder->add_runtime_property(Name{"aggression", "Aggression"},
+                                  integer_type<int>(1, 9, 4));
+    const auto* cls = builder.get();
+    register_runtime_class(std::move(builder), [](const CClassInfo& info) {
+        return std::make_unique<CRuntimeDefinedObject>(info);
+    });
+    auto original = cls->create();
+    const auto& prop = cls->property("aggression");
+    assert(prop.is_runtime() && prop.get<int>(*original) == 4);
+    editor::Session edit;
+    edit.select(*original);
+    edit.edit("aggression", 7);
+    assert(prop.get<int>(*original) == 7);
+    assert(edit.undo());
+    assert(prop.get<int>(*original) == 4);
+    auto copy = dynamic_cast<const CRuntimeDefinedObject&>(*original);
+    prop.set(copy, 6);
+    assert(prop.get<int>(*original) == 4);
+    std::stringstream stream;
+    write_graph(stream, copy, format<Text>());
+    auto graph = read_graph(stream, format<Text>());
+    assert(prop.get<int>(graph.root()) == 6);
+}
+```
+
+Compile with `c++ -std=c++20 -Iinclude example.cpp -o example`.
+Supply the application's own linked metadata and allocation providers instead
+of the two macros if already configured. Add class/property metadata to the
+builder before registration exactly as for native definitions.
+
+### Layout and lifetime contracts
+
+- A runtime property declares a `TypedType<T>`, dual names and optional ordinary
+  presentation policy. It must satisfy the same configured-format pairing,
+  copy/assignment and typed unknown-placeholder requirements as a native
+  property, and additionally support independently owned native lifetime and a
+  valid context-independent semantic default. Null/unsupported types, invalid
+  defaults and inherited or local name collisions are rejected. This first
+  slice has no separate constructor-argument or context-dependent default API.
+- Register a fully built, noncopyable `CRuntimeDefinedClass` with the existing
+  `register_runtime_class` API. Metadata enforcement, dual uniqueness and
+  parent-first append-only publication remain unchanged. The bridge cannot be
+  constructed with an unpublished definition. Runtime property descriptors are
+  immutable after publication; do not modify a retained builder pointer.
+- For an application native base, define e.g. `class Bridge : public
+  CRuntimeDefined<Behavior>` and inherit its constructor. Implement the native
+  pure virtual methods in that compiled subclass. The nearest non-runtime
+  ancestor of the descriptor must exactly match `Behavior::static_class_info()`;
+  a derived runtime descriptor can inherit slots from a published runtime
+  parent with the same native base. This does not synthesize a C++ vtable.
+- A runtime class factory must return a runtime bridge with the correct
+  descriptor and accessible slots, including for a class with no slots. Bad
+  factory results fail on construction, not at registration (which does not
+  execute arbitrary factory code). Do not use a generic compiled-member bridge
+  as the factory of a `CRuntimeDefinedClass`.
+- Each object allocates one independent `RuntimeValue` per inherited or declared
+  runtime property through the provider; native base members retain their own
+  C++ initialization. Property lookup is keyed by published descriptor identity,
+  not a name or a fabricated offset. `CProperty::is_runtime()` distinguishes
+  these properties; `address()`, `get`, `set`, `reset`, serialization and editor
+  operations work normally. `offset()` throws `logic_error` for runtime slots;
+  `type_descriptor()` returns the owning type handle. A property from an
+  unrelated runtime layout is rejected even when its name matches.
+- Copying builds independent slots with the descriptor's copy semantics (shared
+  native references still share their targets). Assignment rejects different
+  logical class descriptors before modifying anything, stages all slot copies
+  before native base assignment, then swaps the staged slots. Slot-copy/allocation
+  failures leave the destination unchanged. A throwing native base assignment
+  retains its native guarantees; arbitrary native side effects are not rolled
+  back. Same-layout assignment preserves CObject identity, but invalidates
+  borrowed runtime addresses. An rvalue uses copy semantics in this initial
+  bridge. The native subclass is responsible for its own extra members.
+- Ordinary mutable `CProperty::address` is a trusted borrowed native pointer,
+  just as for native members; external writes can bypass validation. Ordinary
+  editor and scripting access uses the checked reflected assignment path.
+  Metadata snapshots label these fields `storage: runtime`.
+
+### Persistence and boundaries
+
+Normal graph and inline-object serialization use existing property traversal
+and type codecs; inline reads still need a destination. Runtime schemas are not
+embedded in the file. The class loader can publish a definition before graph
+construction. Without it, a capable format uses the existing typed unknown
+placeholder and soft-error metadata; rereading after registration constructs
+ordinary authoritative objects with no unknown-class diagnostic. The compiled
+native bridge is opt-in and does not replace the independent unknown-placeholder
+obligation. The core does not depend on JavaScript.
+
+`tests/runtime_layouts.cpp` uses a separate required-metadata provider, the
+tracking allocator, two fresh processes, distinct runtime layouts on one
+native bridge, ordinary reflected property and script-session access,
+inheritance, native pointer identity, semantic defaults, allocation failures,
+invalid definitions, and default-format graph persistence. Test the new target
+with the following commands:
+
+```sh
+cmake -S . -B build/runtime -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/runtime --target lo6rs_runtime_layouts_tests
+ctest --test-dir build/runtime -R '^lo6rs_runtime_layouts_tests$' --output-on-failure
+```
+
+General script-defined schema/type
+registration, per-method script dispatch, engine lifetime, context-dependent
+initial values, resource-catalog ownership acceptance, and ordinary reflection
+of *inferred* promoted fields remain outstanding. No new physical format
+assumptions are introduced by the runtime layout mechanism.

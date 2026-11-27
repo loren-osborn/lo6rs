@@ -196,10 +196,15 @@ loading may request missing serialized class names from a trusted application
 callback before creating instances; ordinary class authorization and unknown
 fallback still apply. A successful class registration survives a failed graph
 read. This deliberately does not choose a script engine or infer definitions
-from instance data. Runtime-owned property storage, definition provenance,
-class unloading/redefinition and automatic script virtual dispatch remain to
-be designed. See [runtime classes](runtime-classes.md) for the implementation
-contract.
+from instance data. This has since been extended by the initial authoritative
+runtime-layout implementation: `CRuntimeDefinedClass` declares ordinary
+`CProperty` descriptors backed by individually allocated `RuntimeValue` slots,
+and `CRuntimeDefined<Base>` supplies independent instances. Native-member
+offsets remain meaningful only for native members. This is an implementation
+choice for the first tested slice, not a mandatory physical slot layout.
+Definition provenance, inferred-property integration, class unloading/redefinition
+and script-defined schemas/virtual dispatch remain outstanding. See
+[runtime classes](runtime-classes.md) for the implementation contract.
 
 ## 10. Localization
 
