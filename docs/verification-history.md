@@ -747,3 +747,35 @@ This is focused verification, not a full regression, Release, native macOS,
 independent package-consumer or GUI SDK run. Actual clang-format remains
 unavailable in this environment. Engine-owned function handles, arbitrary
 script object-literal marshaling and general reentrancy remain outstanding.
+
+## ALife runtime behavior and recovery integration (2026-11-27)
+
+Implementation `9a51d46` extends `3298dd4`. The independent-process
+`example/alife/runtime_acceptance.cmake` was written first and ran against
+an unchanged engine-free baseline: red at `--runtime behavior-test` (unknown
+command). The new command and provider then passed controlled virtual movement,
+metadata, defaults, editor undo/redo/reset, invalid-edit rejection, and actual
+newborn logical-class/default tests. The first integrated run reached its
+last negative CLI cases but failed an overly specific expected diagnostic;
+the assertion was corrected to the existing integer parser's actual error.
+Expanded coverage verifies mixed populations, strict missing-definition
+rejection, class-wide candidate promotion, disallowed unknown names, exact
+Text recovery replay, and deterministic 5+7 versus 12 generation continuation
+through Text, Binary and Wire. Actual Duktape behavior and resumed checkpoints
+match engine-free runtime behavior in canonical exports.
+
+Final GCC 14.2 Debug engine-free: **2/2 ALife CTest entries passed**, original
+`lo6rs_alife_acceptance` (18.48 s, including unchanged golden fixtures and
+400+100 versus 500 generation replay) and new `lo6rs_alife_runtime_acceptance`
+(3.04 s), 21.52 s total. GCC 14.2 Debug with optional Duktape 2.7 Debian ABI
+and `-O0 -g0`: **1/1** new runtime acceptance, 3.68 s. Clang 17 Debug
+ASan/UBSan (`-O0 -g0`, frame pointers, leak detection and UBSan halt on error):
+**1/1** engine-free runtime acceptance, 9.91 s. No compiler warnings reported
+in the final three builds. `ldd` on the default ALife executable shows no JS
+engine dependency. The core headers, adapter source in `src/`, and committed
+sample files are unchanged. `git diff --check` passed. No full repository
+regression, Release, native macOS, actual GUI SDK or independent package tests
+were rerun. Actual clang-format remains unavailable. ALife uses a command-scoped
+provider and host-originated declaration records; arbitrary script-file loading,
+long-lived session scaling and runtime-owned resource retention are not yet
+integrated in the application. Recovery is explicitly Text-only and non-simulating.
