@@ -450,3 +450,20 @@ cover independent method defaults and named/whole packed-field access.
   successfully across the selected library tests and ALife acceptance; this is
   not a full-inventory rerun. Release, native macOS/Windows, GUI SDK and 32-bit
   configurations were not rerun here. Canonical clang-format remains unavailable.
+
+## 2026-11-26 — Native copy assignment convention
+
+The corrected §14 convention specifies default/copy construction and copy
+assignment, not equality comparison. A new ALife compile-time check covers its
+13 concrete application classes; runtime checks instantiate resource-bearing
+assignment, copy of independent inline values, and shallow shared/weak graph
+references. Before the fixes, compiling these tests failed for `Creature`,
+`Wall`, and `WallType` (the last attempted to assign nonassignable vector
+items). After implementing checked setters and replacement collection copying,
+a fresh GCC 14.2 Debug build (`-O0 -g0`, no optional SDKs) and standalone
+`self-test` passed. The complete `lo6rs_alife_acceptance` CTest entry passed
+(24.44 s), including the three unchanged level fixtures, all three unchanged
+canonical save fixtures and deterministic replay through every codec. No core
+headers, library APIs, gameplay rules or save schema changed. The full library
+regression inventory, Release and sanitizer configurations were not rerun;
+canonical clang-format was unavailable.

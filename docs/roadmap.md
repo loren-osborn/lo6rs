@@ -35,7 +35,7 @@ noncopyable member defaults are a documented limitation, not a completion gate.
 
 | Requirement | Current evidence / next obligation |
 |---|---|
-| Purpose-built, normally default/copy-constructible and equality-comparable CObjects | `reflection.hpp` has native construction and copy/lifetime handling; audit representative classes, document exceptions; no universal equality or deep cloning requirement. |
+| Purpose-built, normally default/copy-constructible and copy-assignable CObjects | `reflection.hpp` preserves lifetime identity during native assignment; ALife checks its concrete classes and exercises assignment of resource-bearing objects, prototypes and graph roots. No equality comparison or deep cloning requirement. |
 | Registered private members | Existing typed macro access permits intentional access; add explicit regression coverage as needed. |
 | Normal / non-editable / hidden properties | New requirement; property-level editor policy is not implemented. Existing read-only object views are separate. |
 | Composite property editor | Desired, interface open; existing `Session::transaction` and property overrides provide foundations but no explicit class-level composite registry. |

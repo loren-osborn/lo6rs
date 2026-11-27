@@ -25,7 +25,7 @@ See [testing.md](testing.md) for verified compiler/test configurations and [cata
 
 ## Native object scope
 
-Purpose-built CObject subclasses normally use default/copy construction and application-defined equality. These are conventions with exceptions, not universal compile-time requirements. Copyable member snapshots are the current editor and rollback model. Arbitrary noncopyable reflected members are outside the agreed scope; noncopyable resource payloads are supported. See [design §14](design-decisions-2026-11-25.md#14-native-object-conventions-and-property-presentation-2026-11-26).
+Purpose-built CObject subclasses normally support default construction, copy construction and copy assignment (`operator=`); equality comparison (`operator==`) is not required. Copy assignment preserves destination identity. ALife implements checked assignment for resource-bearing classes and tests native copy/assignment, reference retention and lifetime. These are conventions with exceptions, not universal compile-time requirements. Copyable member snapshots are the current editor and rollback model. Arbitrary noncopyable reflected members are outside the agreed scope; noncopyable resource payloads are supported. See [design §14](design-decisions-2026-11-25.md#14-native-object-conventions-and-property-presentation-2026-11-26).
 
 ## ALife integration example
 

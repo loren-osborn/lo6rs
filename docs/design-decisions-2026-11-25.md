@@ -195,12 +195,18 @@ CObject-derived application classes intentionally form a restricted, primarily
 POD-like subset of C++ classes. In this context POD-like describes the programming
 model, not the C++ standard's formal POD, triviality, or standard-layout traits:
 CObject is polymorphic. Ordinarily expect default construction, copy construction,
-and an equality operator (`operator==`), with exceptions where a concrete class
-justifies them. Do not impose a blanket compile-time constraint on every subclass
-or on unrelated native resource payloads. Equality is application-defined and
-must not be confused with object identity; copying an object must not duplicate
-its lifetime identity. Shared references and retaining indices retain their
-existing copy/ownership semantics. Deep graph cloning is a separate operation.
+and copy assignment (`operator=`), with exceptions where a concrete class
+justifies them. Move operations are optional; equality comparison (`operator==`)
+is not required. Do not impose a blanket compile-time constraint on every subclass
+or on unrelated native resource payloads. Copy construction creates a distinct
+object with its own lifetime identity. Copy assignment replaces native state
+while preserving the destination's identity, lifetime token and shared ownership
+control block. Shared and weak references retain their normal copy semantics.
+Resource indices remain deliberately nonassignable: an owning class implements
+assignment through the checked resource setter, and collections of indices can
+be copied into replacement storage and swapped. Deep graph cloning is a separate
+operation. Native assignment is not a universal transaction or a guarantee of
+application-level uniqueness of copied identifiers.
 
 Serialization, deserialization and editing may intentionally access registered
 private members. Registration grants access to the described state; ordinary
@@ -272,6 +278,8 @@ registration syntax. Test composite success/cancel/failure/undo/redo as a unit,
 including hidden fields and refusal to bypass read-only access. Verify in ALife
 and backend-independent tests before adapting optional GUI backends. Test dual
 enumeration names, omitted labels, explicit overrides, collisions and stable
-readable/binary round trips. The class conventions are design expectations, not a
-requirement to enforce arbitrary C++ equality or invent a universal deep-copy
-algorithm.
+readable/binary round trips. Verify native default construction, copy construction,
+and copy assignment on representative ALife classes, including identity preservation,
+resource retention, self-assignment and ordinary shared/weak reference semantics.
+The class conventions are design expectations, not a requirement to enforce
+arbitrary C++ equality or invent a universal deep-copy algorithm.

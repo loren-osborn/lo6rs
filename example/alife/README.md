@@ -457,6 +457,35 @@ The small example validates composition of existing library facilities, not
 large-scale simulation performance, resource-cycle collection, general-purpose
 AI, script-driven behavior, GUI editing or all remaining roadmap items.
 
+## Native object copy conventions
+
+ALife's concrete reflected classes are default-constructible, copy-constructible
+and copy-assignable. They do not need `operator==`. A compile-time check covers
+all 13 concrete application classes; `self-test` also executes native assignment
+rather than relying on type traits alone (a vector of nonassignable elements can
+appear copy-assignable to a trait even when its assignment body fails).
+
+- `Creature`, `Wall` and `TerrainSpec` use their checked resource setter when
+  assigning a prototype reference. Copy construction retains references normally.
+- `WallType` copies its vector of retaining passage-type indices into replacement
+  storage and swaps it into place, instead of assigning individual indices.
+- `Baseline` copies its inline terrain records independently. `Game` copies its
+  inline baseline but shares the world, creatures and landmark through ordinary
+  shared pointers; its tracked target remains weak. Native copying is **not** a
+  deep world clone.
+
+Copy construction creates an independent native identity; assignment preserves
+existing views and shared/weak references to the destination object. The test
+also checks independent scalar and preserved generic state, inherited wall
+properties, same-object assignment, assignment from default objects, release of
+old prototypes and balanced retention after destruction. Copying a creature also
+copies its gameplay ID; the caller must establish a new unique ID before adding a
+copy as a separate creature to a running world. Native assignment is not an editor
+transaction and does not promise atomic rollback on arbitrary exceptions.
+
+These checks run as part of `self-test` and `lo6rs_alife_acceptance`. No gameplay
+rules, persistent fields or sample file schemas are changed by this checkpoint.
+
 ## Measure provider allocations
 
 ALife supplies its own counting implementation of the link-selected LO6RS

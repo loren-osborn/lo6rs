@@ -51,6 +51,19 @@ struct WallType : CObject {
     int max_hp = 100;
     bool destructible = false;
     std::vector<PassRef> passable;
+    WallType() = default;
+    WallType(const WallType&) = default;
+    WallType& operator=(const WallType& other) {
+        if (this != &other) {
+            // ResourceIndex is copy-constructible, but deliberately not assignable.
+            auto replacement = other.passable;
+            CObject::operator=(other);
+            max_hp = other.max_hp;
+            destructible = other.destructible;
+            passable.swap(replacement);
+        }
+        return *this;
+    }
     LO6RS_DECLARE_CLASS(WallType, CObject);
 };
 using WallTypes = StaticResourceList<WallType, WallTag>;
@@ -97,6 +110,16 @@ struct Terrain : CObject {
 struct Wall : Terrain {
     WallRef wall_type;
     int hp = 100;
+    Wall() = default;
+    Wall(const Wall&) = default;
+    Wall& operator=(const Wall& other) {
+        if (this != &other) {
+            set_type(other.wall_type.index());
+            Terrain::operator=(other);
+            hp = other.hp;
+        }
+        return *this;
+    }
     void set_type(int index) { LO6RS_SET_RESOURCE(wall_type, index); }
     bool solid() const override { return !wall_type || !wall_type->destructible || hp > 0; }
     bool permits(const LivingRef& type) const {
@@ -192,6 +215,20 @@ struct Creature : CObject {
     std::weak_ptr<Creature> creature_target;
     std::weak_ptr<Food> food_target;
     std::uint16_t status=std::any_cast<std::uint16_t>(creature_status_type()->default_value());
+    Creature() = default;
+    Creature(const Creature&) = default;
+    Creature& operator=(const Creature& other) {
+        if (this != &other) {
+            set_type(other.living_type.index());
+            CObject::operator=(other);
+            id = other.id; x = other.x; y = other.y;
+            energy = other.energy; age = other.age; thrift = other.thrift;
+            creature_target = other.creature_target;
+            food_target = other.food_target;
+            status = other.status;
+        }
+        return *this;
+    }
     bool movement_enabled() const {return (status>>enabled_bit)&1;}
     Behavior behavior() const {return static_cast<Behavior>((status>>behavior_bit)&3);}
     int modifier() const {int v=(status>>modifier_bit)&7;return v>=4?v-8:v;}
@@ -923,6 +960,140 @@ void test_prototype_retention() {
     require(wall_types().purge() == 1 && !wall_types().resident(gate) && living_types().count(scout) == 0,
         "prototype purge failed to release typed dependency");
 }
+// Check the intended native conventions for every concrete ALife object.
+template<class... T>
+constexpr bool native_object_conventions = ((std::is_default_constructible_v<T> &&
+    std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>) && ...);
+static_assert(native_object_conventions<LivingType, WallType, Terrain, Wall, Food,
+    Hazard, Spring, LevelSettings, TerrainSpec, Baseline, Level, Creature, Game>);
+
+void test_native_object_copy() {
+    const auto grazer = living_types().find_id("grazer");
+    const auto hunter = living_types().find_id("hunter");
+    const auto scout = living_types().find_id("scout");
+    const auto stone = wall_types().find_id("stone");
+    const auto brittle = wall_types().find_id("brittle");
+    const auto g = living_types().count(grazer), h = living_types().count(hunter);
+    const auto s = living_types().count(scout), w = wall_types().count(stone);
+    const auto b = wall_types().count(brittle);
+    {
+        auto source = memory::make_shared<Creature>();
+        source->set_type(grazer);
+        source->id = 7; source->x = 3; source->y = 4;
+        source->energy = 34; source->age = 8; source->thrift = 1;
+        auto prey = memory::make_shared<Creature>();
+        auto food = memory::make_shared<Food>();
+        source->creature_target = prey; source->food_target = food;
+        {
+            editor::Session editor;
+            editor.select(*source);
+            editor.edit_bitfield_text("status", "behavior", "\"Rest\"");
+            editor.add_generic_text("Future field", "42");
+        }
+        ObjectView source_view(*source);
+        auto copy = memory::make_shared<Creature>(*source);
+        ObjectView copy_view(*copy);
+        require(copy.get() != source.get() && copy->shared_from_this().get() == copy.get() &&
+            living_types().count(grazer) == g + 2, "copy identity or retention failed");
+        auto destination = memory::make_shared<Creature>();
+        destination->set_type(hunter);
+        ObjectView destination_view(*destination);
+        std::weak_ptr<Creature> observer = destination;
+        *destination = *source;
+        require(living_types().count(grazer) == g + 3 && living_types().count(hunter) == h,
+            "assignment did not transfer prototype retention");
+        require(destination_view.alive() && &destination_view.get() == destination.get() &&
+            observer.lock() == destination && destination->shared_from_this().get() == destination.get(),
+            "assignment invalidated destination identity");
+        for (const auto& value : {copy, destination}) {
+            require(value->id == 7 && value->x == 3 && value->y == 4 && value->energy == 34 &&
+                value->age == 8 && value->thrift == 1 && value->status == source->status &&
+                value->living_type.index() == grazer && value->creature_target.lock() == prey &&
+                value->food_target.lock() == food && value->generic_properties().size() == 1 &&
+                value->generic_properties().front().value.render() == "42", "native copy lost state");
+        }
+        const auto& same = *destination;
+        *destination = same;
+        require(living_types().count(grazer) == g + 3 && destination_view.alive(), "self assignment failed");
+        {
+            editor::Session editor;
+            editor.select(*source);
+            editor.edit_generic_text("Future field", "99");
+        }
+        source->energy = 12;
+        require(copy->energy == 34 && destination->energy == 34 &&
+            copy->generic_properties().front().value.render() == "42" &&
+            destination->generic_properties().front().value.render() == "42", "copied state was not independent");
+        source.reset();
+        require(!source_view.alive() && copy_view.alive() && destination_view.alive() &&
+            living_types().count(grazer) == g + 2, "source destruction affected copies");
+        Creature empty;
+        *destination = empty;
+        require(!destination->living_type && destination->generic_properties().empty() &&
+            destination->creature_target.expired() && destination->food_target.expired() &&
+            destination_view.alive() && living_types().count(grazer) == g + 1, "default assignment failed");
+    }
+    {
+        Wall source;
+        source.set_type(brittle); source.x = 2; source.y = 3; source.hp = 1;
+        Wall copy(source), destination;
+        destination.set_type(stone);
+        ObjectView view(destination);
+        destination = source;
+        require(view.alive() && copy.wall_type.index() == brittle && destination.wall_type.index() == brittle &&
+            destination.x == 2 && destination.y == 3 && destination.hp == 1 &&
+            wall_types().count(brittle) == b + 3 && wall_types().count(stone) == w, "wall assignment failed");
+        destination.hp = 2;
+        require(source.hp == 1 && copy.hp == 1, "wall instance HP was shared");
+        destination = Wall{};
+        require(!destination.wall_type && wall_types().count(brittle) == b + 2, "wall release failed");
+    }
+    {
+        WallType source;
+        source.max_hp = 20; source.destructible = true;
+        source.passable.emplace_back(scout);
+        WallType copy(source), destination;
+        destination.passable.emplace_back(hunter);
+        destination = source; // Instantiate the actual assignment, not just a type trait.
+        require(destination.max_hp == 20 && destination.destructible && destination.passable.size() == 1 &&
+            destination.passable[0].index() == scout && copy.passable[0].index() == scout &&
+            living_types().count(scout) == s + 3 && living_types().count(hunter) == h, "prototype assignment failed");
+        const auto& same = destination;
+        destination = same;
+        require(living_types().count(scout) == s + 3, "prototype self-assignment leaked retention");
+        destination.passable.clear();
+        require(copy.passable.size() == 1 && source.passable.size() == 1, "prototype collection was shared");
+    }
+    {
+        Game source;
+        source.baseline.title = "Original";
+        source.baseline.terrain.emplace_back();
+        source.baseline.terrain.front().set_type(brittle);
+        source.level = memory::make_shared<Level>();
+        source.landmark = memory::make_shared<Wall>();
+        source.level->terrain.push_back(source.landmark);
+        source.creatures.push_back(memory::make_shared<Creature>());
+        source.tracked = source.creatures.front();
+        Game copy(source), destination;
+        destination.baseline.terrain.emplace_back();
+        destination.baseline.terrain.front().set_type(stone);
+        destination = source;
+        require(copy.baseline.terrain.front().wall_type.index() == brittle &&
+            destination.baseline.terrain.front().wall_type.index() == brittle &&
+            wall_types().count(brittle) == b + 3 && wall_types().count(stone) == w, "baseline assignment failed");
+        require(copy.level == source.level && destination.level == source.level &&
+            destination.landmark == source.landmark && destination.landmark == destination.level->terrain.front() &&
+            destination.creatures.front() == source.creatures.front() && destination.tracked.lock() == source.tracked.lock(),
+            "native copy deep-cloned shared references");
+        destination.baseline.terrain.front().parameter = 17;
+        destination.baseline.title = "Changed";
+        require(source.baseline.terrain.front().parameter == 0 && copy.baseline.title == "Original" &&
+            source.baseline.title == "Original", "inline baseline copy was not independent");
+    }
+    require(living_types().count(grazer) == g && living_types().count(hunter) == h &&
+        living_types().count(scout) == s && wall_types().count(stone) == w &&
+        wall_types().count(brittle) == b, "native object copy leaked prototype retention");
+}
 void test_packed_status() {
     Level level;
     level.width=level.height=8;level.ambient_food=0;
@@ -1131,6 +1302,7 @@ void self_test(const fs::path& directory) {
         require(rejected && value == invalid, "invalid PRNG arguments changed state");
     }
     test_prototype_retention();
+    test_native_object_copy();
     test_mechanics();
     test_prototypes();
     test_packed_status();
