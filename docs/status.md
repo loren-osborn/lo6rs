@@ -6,20 +6,20 @@ This is an independently implemented C++20 development baseline, not a completed
 
 | Area | Delivered | Outstanding / limitations |
 |---|---|---|
-| Class reflection | Macros, dual names, native access, single inheritance, eager parent/lazy cooperative accessor, static registration contracts, typed factory registration, live-object member offsets, named method parameters and validated optional defaults; permanently resident class catalog, eager built-in unknown placeholder | Additional compiler/linker platforms; runtime script classes and live metadata self-reflection deferred |
+| Class reflection | Macros, dual names, native access, single inheritance, eager parent/lazy cooperative accessor, static registration contracts, typed factory registration, live-object member offsets, named method parameters and validated optional defaults; permanently resident class catalog, eager built-in unknown placeholder, append-only runtime descriptor registration with a native bridge factory | Runtime-owned typed slots, script definitions/dispatch and live metadata self-reflection outstanding |
 | Types | Bounds, configurable semantic defaults, named packed bitfield descriptors, scalar and compile-time/runtime enumerated types with derived or explicit dual labels, custom codecs, arrays/vectors/optional, inline/pointer/reference semantics, shared/weak object pointers, retaining indices, semantic interning, nested native pointers | Arbitrary native type algebra, context-dependent reference defaults, inline subobject identity, full multiple inheritance |
 | Lists | Separate ordinary native ordered collections and named stable slots; static/dynamic resource catalogs, hash lookup, policy iteration, stable tombstones, immutable name identity, name-based resolution across runs, permanent class list, registered topological master list, optional deterministic lazy directory discovery | Deleted-name reuse policy, archive/virtual filesystem discovery (application-defined) |
 | Retention | Exclusive resource payloads, counted indices independent of loading, explicit preload/purge, checked sentinel arithmetic, owner-tag and runtime loader dependency restrictions, reflected publication and explicit resident dependency audits, same-list cycle reclamation, reflected edge discovery, independent loading with recursive dereference rejection and cached prerequisites, intrusive sparse purge/resident queues, model-based tests and microbenchmark | Unobservable native/manual changes outside typed/loader/audit paths, decrement-triggered cycle candidate tracking (optional optimization), concurrency, asynchronous loading |
 | Allocation | Required link-selected default/custom provider, standard allocator adapters, `memory::String`, process-lifetime PMR resource, allocator-aware string and PMR-vector codecs and reflected values, provider-backed reflection/catalog names and preserved opaque field/layout text, localized text/context/translation storage, allocator-aware shared control blocks, principal library-owned registries/catalog/graph/editor storage, Duktape heap callbacks, first-use and failure tests | Remaining ordinary storage and temporary strings; arbitrary non-PMR stateful-allocator policies and standard PMR copy semantics; standard-library opaque/native allocations via application global replacements as applicable, other SDK hooks, no universal interception claim; see [memory.md](memory.md) |
 | Ownership | Ordinary `shared_ptr`/`weak_ptr` properties and collections, common control blocks in graph reconstruction and editor | Application must break arbitrary shared-pointer cycles; resource collector is not general object GC; borrowed reference lifetimes and graph-wide external side effects remain application responsibilities |
-| Serialization | Standard streams, three illustrative formats, fourth-format contract, per-class profiles, graph reconstruction, optional 32-bit address-derived identities, unknown-field reject/ignore/preserve/delegate, typed unknown-class placeholders with build-time obligations, original graph ID preservation, opaque field-header spelling and optional named object layout, nested collection and field limits, symmetric unknown-class authorization, structural unknown-base inference, known-class table and body-count preflight, nested opaque graph export guard | Historical Velocity grammar and fixtures, Krisztián editor comparison (not available here), byte-exact formatting, opaque cross-format conversion, inference through arbitrary custom codecs (explicit hints supported), hardened untrusted-input audit |
+| Serialization | Standard streams, three illustrative formats, fourth-format contract, per-class profiles, graph reconstruction, optional 32-bit address-derived identities, unknown-field reject/ignore/preserve/delegate, typed unknown-class placeholders with build-time obligations, original graph ID preservation, opaque field-header spelling and optional named object layout, nested collection and field limits, symmetric unknown-class authorization, structural unknown-base inference, known-class table and body-count preflight, nested opaque graph export guard, optional trusted on-demand class-definition callback | Historical Velocity grammar and fixtures, Krisztián editor comparison (not available here), byte-exact formatting, opaque cross-format conversion, inference through arbitrary custom codecs (explicit hints supported), hardened untrusted-input audit |
 | Editor | Startup backend injection, headless/stream/curses, nested collection mutation and terminal commands, inline and smart-pointer navigation, grouped undo/redo and history clearing, reference selection, five-tier overrides, application-configured readable codec fallback (including configurations without Text), generic field editing, undoable generic field membership and duplication, semantic reset/default insertion, packed-field edits, read-only metadata, normal/non-editable/hidden property policies and class-level composite controls with grouped edits | Qt/ImGui SDK verification, rich native specialized controls, deletion/ownership and arbitrary native side-effect transactions |
 | Localization | Source/context keys, language packs, source fallback, invariant serialization, opt-in extraction, separate executable/resource files and manifest, file-backed extraction example/test | Asset selection and application language selection remain application-defined; concurrent pack changes and atomic directory replacement not implemented |
 | JavaScript | Optional engine-neutral bridge with explicit read-only bindings, session-local custom copyable value conversions, named packed-field access, optional method arguments and generic-field CRUD in originating codecs, synchronous typed native-to-script callables; optional Duktape named-global invocation and explicit native virtual trampoline test | Script-defined classes, native virtual dispatch, arbitrary structured marshaling beyond the bridge value algebra, persistent function handles, engine choice and sandboxing remain deferred |
 | Networking | Format extension contract and illustrative wire codec | Synchronization, negotiation, delta encoding and protocol design deferred |
 | Documentation and packaging | Current usage guides, complete quick-start examples, migration notes, typed placeholder instructions, compiled examples, relocatable header-only core CMake package, GNU Make launcher, direct-source optional adapter targets, source-consumer test with host C++ allocation replacements | Stable API, exhaustive signature-level reference, further tutorials; remaining allocator coverage and SDK-specific hooks as described above |
 
-The core remains toolkit- and engine-independent and C++20. Initial single-threaded contracts apply; no real-time or general thread-safety claims. Qt and Dear ImGui sources are experimental: SDKs were not available in this Linux environment. macOS and Windows have not been exercised. The standard MIT license is provisionally applied using the neutral notice `LO6RS contributors`; the project owner can choose the exact copyright attribution before publication. This is not a third-party dependency-license audit or a guarantee of acceptance into ScummVM. Existing format fixtures and demos are internal encodings, not claimed to be compatible with actual Velocity titles.
+The core remains toolkit- and engine-independent and C++20. Initial single-threaded contracts apply; no real-time or general thread-safety claims. Qt and Dear ImGui sources are experimental: SDKs were not available in this Linux environment. Native Apple Clang Debug and real clang-format have been exercised by the project owner; Windows remains unverified. The standard MIT license is provisionally applied using the neutral notice `LO6RS contributors`; the project owner can choose the exact copyright attribution before publication. This is not a third-party dependency-license audit or a guarantee of acceptance into ScummVM. Existing format fixtures and demos are internal encodings, not claimed to be compatible with actual Velocity titles.
 
 See [testing.md](testing.md) for verified compiler/test configurations and [catalogs.md](catalogs.md) for the current retention semantics and migration notes.
 
@@ -60,7 +60,28 @@ automatically migrated.
 
 The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy residency, native custom value composition, shared and weak identity, specialized editing and unknown-field/class preservation together. It is an integrated command-line example, not a complete real game/editor. The name publication boundaries now reject invalidated names in both domains without changing the public `Name` fields. Failed graph reconstruction attempts all captured property restorations even if a native setter throws and reports rollback failure with the original exception nested. Native side effects and arbitrary failing owning-edge restorations remain outside a guaranteed transaction.
 
+## Late-bound class checkpoint
+
+[Runtime class registration](runtime-classes.md) now permits a class absent from
+reflection at the start of a graph read to be registered by trusted host code,
+using a native bridge factory and a permanently resident descriptor. The graph
+reader repeats lookup and enforces ordinary class authorization before native
+instance creation. Unknown-class fallback and the serialized envelope remain
+unchanged. Runtime-owned property slots and JavaScript-defined classes are not
+implemented. See the independent producer/consumer test for current evidence.
+
 ## Verification
+
+The project owner's native Apple Clang 21 Debug run on `7b4e3dd` passed
+**135/135** configured CTest entries in **126.41 s serial**, with no reported
+compiler warnings. Clean build plus test took 5m 37s. Actual clang-format
+execution succeeded, followed by the five-file formatting commit `4002a60`;
+that last formatting-only commit was not separately tested in the supplied log.
+The prior Linux GCC Debug 135-entry inventory passed in 55.04 s on its different
+host. The 45-second target remains unmet. Optional Duktape/ncurses and other
+platform configurations were not included in the supplied Mac run. See
+[verification history](verification-history.md) for earlier results.
+
 
 The streamlined test checkpoint (`89b6165`) passed **139/139 CTest entries**
 with GCC 14.2 Debug, Duktape and ncurses, in **68.27 s serial** after an
@@ -68,8 +89,7 @@ incremental build. All 193 named behavioral scenarios still execute, now
 in four batches by default. ALife shares checkpoints without dropping
 its nine independent-process codec/level replay comparisons. Clang 17
 strict unused-capture checks passed. The formatter accepts version 18 or
-newer; real clang-format normalization and native macOS reruns remain
-outstanding. The full-suite 45-second target was not achieved. See the
+newer; subsequent real clang-format normalization and native macOS verification are recorded below. The full-suite 45-second target was not achieved. See the
 [verification history](verification-history.md) for scope and timing.
 
 The latest property presentation/callable checkpoint (`2957e9c`) passed the

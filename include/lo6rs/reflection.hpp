@@ -1755,7 +1755,11 @@ struct CCompatibilityProfile {
     std::vector<CSerializedField> fields;
     std::optional<Name> serialized_class_name;
 };
+using RuntimeClassFactory = std::function<std::unique_ptr<CObject>(const CClassInfo&)>;
+
 class CClassInfo : public memory::Allocated {
+    friend const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo>,
+                                                   RuntimeClassFactory);
     Name name_;
     const CClassInfo* parent_;
     memory::Vector<CProperty> properties_;
@@ -1921,6 +1925,37 @@ inline void register_class(const CClassInfo& info) {
     registry().push_back(&info);
 }
 } // namespace detail
+// Transfer ownership of a fully built descriptor to the permanent class registry.
+// Native bridge code is responsible for implementing its declared C++ base.
+// Registration is append-only and, like other registry operations, single-threaded.
+inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info,
+                                                RuntimeClassFactory factory) {
+    if (!info || !factory)
+        throw std::invalid_argument("runtime class requires a descriptor and factory");
+    auto& registry = detail::registry();
+    if (!info->parent() ||
+        std::find(registry.begin(), registry.end(), info->parent()) == registry.end())
+        throw std::invalid_argument("runtime class requires a registered parent");
+    auto* descriptor = info.get();
+    info->factory_ = [descriptor, factory = std::move(factory)] {
+        auto object = factory(*descriptor);
+        if (!object || &object->class_info() != descriptor)
+            throw std::logic_error("runtime factory returned an incompatible object");
+        return object;
+    };
+    // Acquire ownership before publishing the non-owning registry pointer.
+    // On duplicate names or allocation failure, leave the registry unchanged.
+    static memory::Vector<std::unique_ptr<const CClassInfo>> owned;
+    owned.push_back(std::move(info));
+    try {
+        detail::register_class(*descriptor);
+    } catch (...) {
+        owned.pop_back();
+        throw;
+    }
+    return *descriptor;
+}
+
 inline void visit_owned_resource_references(const CObject& obj,
                                             const ResourceReferenceVisitor& visit) {
     for (auto p : obj.class_info().properties())

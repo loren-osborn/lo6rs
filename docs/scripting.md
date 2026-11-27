@@ -193,3 +193,10 @@ native abstract interface and concrete host-supplied trampoline. This is not
 runtime registration of script subclasses, automatic vtable synthesis or
 reconstruction of scripted classes. These require a separate runtime class
 storage, registration, method-dispatch and engine-lifetime design.
+
+### Native runtime-class foundation
+
+[Late-bound reflected classes](runtime-classes.md) now supports explicit native
+registration and on-demand graph class resolution through a trusted host callback.
+This uses compiled bridge members and factories, not arbitrary script-defined
+property storage. The optional JavaScript adapter is unchanged.

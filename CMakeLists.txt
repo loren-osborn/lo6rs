@@ -118,6 +118,17 @@ if(lo6rs_testing)
   foreach(area types methods semantic_defaults lists catalog_retention editor scripting scripting_extensions compatibility formats graph composition metadata list_editing catalogs resource_properties smart_objects editor_overrides editor_presentation unknown unknown_classes localization class_catalog catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates serialization_limits unknown_inference sparse_cycles editor_navigation editor_collections graph_mutations catalog_mutations cross_catalog_loading editor_transactions static_enum address_identity resource_identity filesystem_catalog name_validation graph_rollback)
     lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
   endforeach()
+  add_executable(lo6rs_runtime_classes_tests tests/runtime_classes.cpp)
+  target_link_libraries(lo6rs_runtime_classes_tests PRIVATE lo6rs)
+  if(MSVC)
+    target_compile_options(lo6rs_runtime_classes_tests PRIVATE /W4)
+  else()
+    target_compile_options(lo6rs_runtime_classes_tests PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
+  add_test(NAME lo6rs_runtime_classes_tests COMMAND ${CMAKE_COMMAND}
+    "-DPROGRAM=$<TARGET_FILE:lo6rs_runtime_classes_tests>"
+    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/runtime-class-fixtures"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_classes.cmake)
   target_compile_definitions(lo6rs_localization_tests PRIVATE LO6RS_COLLECT_LOCALIZATION=1)
   target_compile_definitions(lo6rs_filesystem_catalog_tests PRIVATE LO6RS_COLLECT_LOCALIZATION=1)
 endif()

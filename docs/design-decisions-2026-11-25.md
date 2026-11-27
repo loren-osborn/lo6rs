@@ -134,6 +134,19 @@ Eventual requirements agreed in the discussion:
 
 Do not implement arbitrary native-class generation at runtime. Class redefinition, unloading, scripting error propagation, runtime ownership/lifetime, safe reentrancy and sandboxing remain future design work. Dynamic class registration and generic method/property infrastructure should not foreclose these requirements, but scripting work itself is deferred.
 
+### Initial native runtime-class slice (2026-11-27)
+
+For the current experiment, register fully built class descriptors through an
+append-only owned registry, with a host-defined native bridge factory. Graph
+loading may request missing serialized class names from a trusted application
+callback before creating instances; ordinary class authorization and unknown
+fallback still apply. A successful class registration survives a failed graph
+read. This deliberately does not choose a script engine or infer definitions
+from instance data. Runtime-owned property storage, definition provenance,
+class unloading/redefinition and automatic script virtual dispatch remain to
+be designed. See [runtime classes](runtime-classes.md) for the implementation
+contract.
+
 ## 10. Localization
 
 Localization is for **end-user-facing strings** in applications built on LO6RS, not a requirement for translating the editor UI. Provide an explicitly localizable string containing original/source text and an optional context string. The lookup key is the combination of original text and optional context, not a separately assigned numeric/string ID. Identical text/context may share a translation; differing context distinguishes identical text with different meanings. A language pack loaded at startup provides translations, with source-text fallback when a translation is unavailable (fallback is the proposed sensible default).

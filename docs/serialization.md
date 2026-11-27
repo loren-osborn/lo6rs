@@ -30,6 +30,17 @@ The default experimental graph envelope contains `Classes` (ordered class names)
 
 See `examples/graph.cpp` and `tests/graph.cpp` for complete runnable examples, round trips in all formats, legacy class names, class policy, malformed data, size limits and consecutive graphs on a stream.
 
+## On-demand class definitions
+
+Graphs can optionally call `Context::load_graph_class` for a serialized class
+name absent from the registry. The trusted application can register a fully
+built descriptor with `register_runtime_class` and a native bridge factory.
+Lookup and authorization then run normally; unresolved names follow the
+existing unknown-class policy. This does not infer schemas or execute code
+from save data. See [late-bound reflected classes](runtime-classes.md) for the
+precise callback, registration and lifetime contracts and independent-process
+acceptance test.
+
 ## Optional 32-bit object identities
 
 An operation can explicitly select address-derived object identities, without changing how resources are identified:

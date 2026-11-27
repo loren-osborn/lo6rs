@@ -106,6 +106,7 @@ struct GenericData : memory::Allocated {
     const CClassInfo* unknown_base = nullptr;
     std::optional<ObjectLayout> layout;
 };
+struct Format;
 struct Context {
     std::size_t max_string = 1u << 20;
     std::size_t max_collection = 1u << 20;
@@ -127,6 +128,9 @@ struct Context {
     ObjectIdentityEncoding object_identity = ObjectIdentityEncoding::sequential;
     // Internal graph-writing constraint; nested codecs inherit it.
     bool require_original_graph_for_opaque = false;
+    // Trusted application hook for a missing serialized class name on graph read.
+    // Register definitions explicitly; the reader repeats ordinary lookup afterward.
+    std::function<void(std::string_view, const Format&)> load_graph_class;
     Context nested() const {
         if (max_depth < 2)
             throw Error("serialization depth limit exceeded");

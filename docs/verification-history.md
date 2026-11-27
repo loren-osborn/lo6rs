@@ -549,3 +549,34 @@ existing level and saved-game fixtures are unchanged.
   consume native-test checkpoints and preserve nine resume comparisons.
   Formatter integration uses a shell test double; all 18 cases pass.
 - No fresh Apple Clang, Release or sanitizer matrix was run.
+
+## First late-bound class reconstruction slice (2026-11-27)
+
+- Baseline supplied by the project owner: native Apple Clang 21 Debug at
+  `7b4e3dd` passed 135/135 configured entries in 126.41 s serial, with no
+  reported compiler warnings. Clean build plus test took 337 s. The subsequent
+  successful real clang-format run produced formatting-only commit `4002a60`,
+  the parent of this development slice. No post-formatting Mac rerun was supplied.
+- TDD red: with the runtime registration and callback declaration present, the
+  independent producer generated the files, but the fresh consumer failed
+  `requests == 1 && !registered(test.id)` because the graph reader did not invoke
+  the callback. Green: graph class resolution now requests missing definitions
+  and repeats lookup before constructing instances.
+- Fresh GCC 14.2 Debug focused build: six of six CTest entries passed
+  (`lo6rs_graph_tests`, `lo6rs_unknown_classes_tests`,
+  `lo6rs_unknown_inference_tests`, `lo6rs_class_catalog_tests`,
+  `lo6rs_graph_rollback_tests`, `lo6rs_runtime_classes_tests`). The last focused
+  run took 0.03 s, with the new cross-process test taking 0.02 s; these are not
+  whole-suite timings. Final new test build produced no warnings.
+- Clang 17 ASan/UBSan with leak detection and halt-on-UB: the complete new
+  producer/consumer test passed (1/1 CTest entry), with no sanitizer diagnostics.
+- The independent processes exercise all three codecs and both identity modes;
+  hand-authored fixtures also cover absent root classes and related definitions
+  supplied by a later callback. Existing strict and opaque policies, class
+  authorization, semantic validation, alias identity, editor undo and original
+  graph byte re-export are exercised. No existing test or fixture was removed.
+- No full regression, Release or new native macOS run was performed for this
+  slice. Real clang-format was unavailable in the development environment;
+  the changes pass `git diff --check`. Runtime-owned property storage, general
+  runtime assignment, script-defined classes and script virtual dispatch remain
+  outstanding. See [runtime-classes.md](runtime-classes.md).

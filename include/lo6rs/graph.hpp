@@ -462,8 +462,20 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
     for (std::size_t i = 0; i < n; ++i)
         if (result.identities_[i].empty() || !indices.emplace(result.identities_[i], i).second)
             throw Error("duplicate or zero graph identity");
-    // Validate the entire known-class table and body count before invoking
-    // any native factory. Unknown placeholders are authorized after inference.
+    // Check the body count before invoking application code, including the
+    // optional definition loader. Definitions are not inferred from instance bytes.
+    f.field_read(in, "Objects");
+    if (f.sequence_begin_read(in) != n)
+        throw Error("graph body count mismatch");
+    if (c.load_graph_class) {
+        memory::UnorderedSet<std::string> requested;
+        for (auto& name : names)
+            if (!detail::graph_class(name, f, c) && requested.insert(name).second)
+                c.load_graph_class(name, f);
+    }
+    // Resolve again after registration (including aliases introduced by a loader).
+    // Validate every known class before invoking any native factory.
+    // Unknown placeholders are authorized after inference.
     memory::Vector<const CClassInfo*> classes(n);
     for (std::size_t i = 0; i < n; ++i) {
         auto cls = detail::graph_class(names[i], f, c);
@@ -477,9 +489,6 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             opaque = true;
         }
     }
-    f.field_read(in, "Objects");
-    if (f.sequence_begin_read(in) != n)
-        throw Error("graph body count mismatch");
     for (std::size_t i = 0; i < n; ++i)
         if (classes[i])
             install(i, memory::share(classes[i]->create()));
