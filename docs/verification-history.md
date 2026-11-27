@@ -645,3 +645,23 @@ existing level and saved-game fixtures are unchanged.
   capture is claimed. No full current regression, Release, macOS or optional
   adapter matrix was run. Real clang-format was unavailable; `git diff --check`
   passed. The previous full-suite 45-second target remains unverified here.
+
+
+## Runtime-owned values and promotion (2026-11-27)
+
+Implementation `7f97be9`, directly extending `e4fb7cb`. Observed a compile-red
+for the missing runtime holder and a behavioral red for a candidate that had
+no attached typed value. Final GCC 14.2 Debug CMake build had no reported
+warnings; all eight selected CTest entries passed in 0.05 s serial:
+`semantic_defaults`, `graph`, `unknown`, `unknown_definitions`,
+`editor_transactions`, `runtime_classes`, `unknown_framed`, `runtime_values`.
+The tracking provider checked matched size/alignment and outstanding allocation
+counts on failure. Clang 17 `-O1 -g -fsanitize=address,undefined
+-fno-omit-frame-pointer` with `ASAN_OPTIONS=detect_leaks=1` passed the three
+changed behavioral executables (`runtime_values`, `unknown_definitions`,
+`unknown_framed`). Both standalone documentation examples compiled and ran;
+165 local Markdown file/heading links resolved. `git diff --check` passed.
+No default format encoding or existing serialized fixture was changed.
+Existing tests were extended, not removed. This was a focused run, not a full Debug/Release, optional SDK,
+independent consumer CMake or native macOS regression. Actual clang-format
+was unavailable; formatting was kept consistent manually.

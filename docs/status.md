@@ -116,6 +116,13 @@ Ordinary reflected integration remains outstanding. No default encoding changed.
 
 ## Verification
 
+The runtime-owned value and promotion checkpoint (`7f97be9`) passed **8/8**
+focused GCC 14.2 Debug CTest entries in 0.05 s serial test execution,
+including the tracking-allocator test. The three changed behavioral suites
+passed Clang 17 ASan/UBSan with leak detection; both documentation examples
+compiled and ran. No default encoding or existing serialized fixture was
+changed. The full regression, optional adapters and macOS were not rerun.
+
 The shared recovery checkpoint (`2b678df`) passed **15/15** focused GCC 14.2
 Debug CTest entries in 0.16 s serial test execution; both independent consumer
 builds passed in 19.98 s combined. Both new recovery executables passed Clang 17
