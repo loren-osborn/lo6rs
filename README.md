@@ -1,6 +1,6 @@
-# The List Oriented Rich Resource Reflection Retention Revision and Recreation System for C++
+# The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++
 
-![The List Oriented Rich Resource Reflection Retention Revision and Recreation System for C++ — six circular arrows surrounding three stacked squares](docs/images/lo6rs-hero.png)
+![The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++ — six circular arrows surrounding three stacked squares](docs/images/lo6rs-hero.png)
 
 Six R’s, hence **LO6RS** (formal acronym: LORRRRRRS).
 
