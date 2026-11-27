@@ -27,7 +27,7 @@ void QtBackend::present(Session& s){
     auto* command=new QLineEdit(&dialog);command->setPlaceholderText(qtext(CommandModel::help));layout->addWidget(command);
     auto* buttons=new QHBoxLayout;layout->addLayout(buttons);
     auto refresh=[&]{QSignalBlocker block(tree);tree->clear();graph->clear();title->setText(qtext(s.inspect().class_info().name().human));
-        for(auto& f:s.fields()){auto* item=new QTreeWidgetItem(tree);item->setText(0,qtext(f.name.human));item->setData(0,Qt::UserRole,qtext(f.name.programmatic));try{item->setText(1,qtext(s.text(f.name.programmatic)));if(!s.read_only())item->setFlags(item->flags()|Qt::ItemIsEditable);}catch(const std::exception&){item->setText(1,"<unavailable>");}}
+        for(auto& f:s.fields()){auto* item=new QTreeWidgetItem(tree);item->setText(0,qtext(f.name.human));item->setData(0,Qt::UserRole,qtext(f.name.programmatic));try{item->setText(1,qtext(s.text(f.name.programmatic)));if(s.editable(f.name.programmatic))item->setFlags(item->flags()|Qt::ItemIsEditable);}catch(const std::exception&){item->setText(1,"<unavailable>");}}
         for(auto& row:model.rows())graph->addItem(qtext(row));};
     auto execute=[&](std::string text){auto result=model.execute(text);status->setText(qtext(result.message));if(!result.keep_open){dialog.accept();return;}refresh();};
     QObject::connect(tree,&QTreeWidget::itemChanged,&dialog,[&](QTreeWidgetItem* item,int col){auto key=item->data(0,Qt::UserRole).toString().toStdString();

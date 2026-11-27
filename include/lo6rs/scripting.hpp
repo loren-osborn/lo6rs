@@ -103,6 +103,28 @@ public:
         }
         if (generic_default) throw std::invalid_argument("generic format must be configured, readable and support opaque fields");
     }
+    // A synchronous, borrowed callable boundary. The engine adapter and its
+    // session must remain alive for the call; no engine handle is retained here.
+    using Callable=std::function<Value(const Array&)>;
+    std::any invoke_callable(const Callable& callable,const CType& result,
+                             const std::vector<Parameter>& parameters,
+                             const std::vector<std::any>& arguments)const {
+        if(!callable||arguments.size()>parameters.size())throw std::invalid_argument("invalid script callable or argument count");
+        bool optional=false;Array converted;converted.reserve(parameters.size());
+        for(std::size_t i=0;i<parameters.size();++i){
+            auto& p=parameters[i];
+            if(!p.type||p.internal_name.empty()||p.passing!=Passing::value||p.type->kind()==TypeKind::void_type)throw std::invalid_argument("script callable requires named value parameters");
+            for(std::size_t j=0;j<i;++j)if(parameters[j].internal_name==p.internal_name)throw std::invalid_argument("duplicate callable parameter name");
+            if(p.default_value){optional=true;p.type->validate_boxed(*p.default_value);}
+            else if(optional)throw std::invalid_argument("required parameter follows optional parameter");
+            if(i>=arguments.size()&&!p.default_value)throw std::invalid_argument("missing script callable argument");
+            auto& value=i<arguments.size()?arguments[i]:*p.default_value;
+            p.type->validate_boxed(value);converted.push_back(script(*p.type,value));
+        }
+        auto value=callable(converted);
+        if(result.kind()==TypeKind::void_type){if(!std::holds_alternative<std::monostate>(value))throw std::invalid_argument("void callable returned a value");return {};}
+        auto boxed=native(result,value);result.validate_boxed(boxed);return boxed;
+    }
     ObjectToken bind(CObject& o) { return bind_view(ObjectView(o)); }
     ObjectToken bind(const CObject& o) { return bind_view(ObjectView(o)); }
     // Converters are session-local, apply only to otherwise unsupported value

@@ -267,7 +267,8 @@ public:
 };
 template<class Ref> TypedType<Ref> resource_index_type(){return make_type<ResourceIndexType<Ref>>();}
 }
-#define LO6RS_RESOURCE_PROPERTY(MEMBER,HUMAN) \
+#define LO6RS_PRESENTED_RESOURCE_PROPERTY(MEMBER,HUMAN,PRESENTATION) \
     builder->add_managed_property(::lo6rs::Name{#MEMBER,HUMAN}, &lo6rs_self::MEMBER, \
         ::lo6rs::resources::resource_index_type<decltype(lo6rs_self::MEMBER)>(), \
-        [](lo6rs_self& owner,const auto& next){::lo6rs::resources::require_resource_change(LO6RS_DETAIL_RESOURCE_SET(&owner,MEMBER,next));})
+        [](lo6rs_self& owner,const auto& next){::lo6rs::resources::require_resource_change(LO6RS_DETAIL_RESOURCE_SET(&owner,MEMBER,next));}, (PRESENTATION))
+#define LO6RS_RESOURCE_PROPERTY(MEMBER,HUMAN) LO6RS_PRESENTED_RESOURCE_PROPERTY(MEMBER,HUMAN,::lo6rs::PropertyPresentation::normal)

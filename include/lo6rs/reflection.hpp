@@ -22,6 +22,17 @@ struct Name {
     memory::String programmatic, human;
     bool operator==(const Name&) const=default;
     Name(std::string_view p, std::string_view h) : programmatic(p), human(h) { validate(); }
+    // Deterministic ASCII camel-case label; explicit two-name declarations
+    // remain unchanged, including acronyms and historical spellings.
+    Name(std::string_view p) : programmatic(p) {
+        for(std::size_t i=0;i<p.size();++i){
+            char c=p[i];
+            if(i && c>='A' && c<='Z')human.push_back(' ');
+            if(!i && c>='a' && c<='z')c=static_cast<char>(c-'a'+'A');
+            human.push_back(c);
+        }
+        validate();
+    }
     // A Name is a mutable value until published by a registry or descriptor.
     void validate() const {
         if (programmatic.empty() || human.empty()) throw std::invalid_argument("empty reflection name");
@@ -489,25 +500,28 @@ public:
 };
 template<EnumerationStorage T> using CEnumType = CEnumeratedType<T>;
 template<EnumerationStorage T> TypedType<T> enum_type(std::vector<std::pair<T,Name>> values,std::type_identity_t<std::optional<T>> initial={}){return make_type<CEnumeratedType<T>>(std::move(values),initial);}
+enum class PropertyPresentation { normal, non_editable, hidden };
 class CProperty {
-    Name name_; TypePtr type_;
+    Name name_; TypePtr type_; PropertyPresentation presentation_;
     std::function<void*(CObject&)> mutable_;
     std::function<const void*(const CObject&)> const_;
     std::function<void(CObject&,const std::any&)> setter_;
 public:
     template<class C, class T> requires std::derived_from<C,CObject> && (!std::is_const_v<T>)
-    CProperty(Name name, T C::* member, TypedType<T> type) : name_(std::move(name)), type_(std::move(type)),
+    CProperty(Name name, T C::* member, TypedType<T> type, PropertyPresentation presentation=PropertyPresentation::normal) : name_(std::move(name)), type_(std::move(type)), presentation_(presentation),
         mutable_([member](CObject& obj)->void* { return std::addressof(dynamic_cast<C&>(obj).*member); }),
         const_([member](const CObject& obj)->const void* { return std::addressof(dynamic_cast<const C&>(obj).*member); }) {
         name_.validate();
         if (!type_) throw std::invalid_argument("null type descriptor");
+        if(presentation_!=PropertyPresentation::normal && presentation_!=PropertyPresentation::non_editable && presentation_!=PropertyPresentation::hidden)throw std::invalid_argument("invalid property presentation");
     }
-    template<class C,class T,class Setter> CProperty(Name name,T C::* member,TypedType<T> type,Setter setter)
-        :CProperty(std::move(name),member,std::move(type)) {
+    template<class C,class T,class Setter> CProperty(Name name,T C::* member,TypedType<T> type,Setter setter,PropertyPresentation presentation=PropertyPresentation::normal)
+        :CProperty(std::move(name),member,std::move(type),presentation) {
         setter_=[setter=std::move(setter)](CObject& obj,const std::any& value){std::invoke(setter,dynamic_cast<C&>(obj),std::any_cast<const T&>(value));};
     }
     void assign(CObject& obj,const std::any& value) const {if(setter_)setter_(obj,value);else type_->assign_value(address(obj),value);}
     void restore(CObject& obj,const std::any& value) const {if(setter_)setter_(obj,value);else type_->restore_value(address(obj),value);}
+    PropertyPresentation presentation() const noexcept {return presentation_;}
     const Name& name() const noexcept { return name_; }
     const CType& type() const noexcept { return *type_; }
     void* address(CObject& obj) const { return mutable_(obj); }
@@ -712,20 +726,20 @@ public:
         }
         profiles_.push_back({std::move(name),std::move(fields),std::move(serialized_class_name)});
     }
-    template<class C,class T> void add_property(Name n, T C::* member, TypedType<T> type) {
+    template<class C,class T> void add_property(Name n, T C::* member, TypedType<T> type, PropertyPresentation presentation=PropertyPresentation::normal) {
         static_assert(serialization::FullySerializable<T>, "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> && ((std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>) || detail::IsStructuredCollection<T>::value), "serializable property must support copy snapshots and assignment");
         if constexpr(detail::IsStructuredCollection<T>::value && !detail::SafeCopyAssignment<T>::value){if(!type||(type->kind()!=TypeKind::array&&type->kind()!=TypeKind::optional))throw std::invalid_argument("nonassignable collection requires compositional descriptor");}
         for(auto p:properties()) if(p->name().programmatic==n.programmatic || p->name().human==n.human) throw std::invalid_argument("duplicate property name");
         detail::UnknownContract<T>::require();
-        properties_.emplace_back(std::move(n),member,std::move(type));
+        properties_.emplace_back(std::move(n),member,std::move(type),presentation);
     }
-    template<class C,class T,class Setter> void add_managed_property(Name n,T C::* member,TypedType<T> type,Setter setter){
+    template<class C,class T,class Setter> void add_managed_property(Name n,T C::* member,TypedType<T> type,Setter setter,PropertyPresentation presentation=PropertyPresentation::normal){
         static_assert(serialization::FullySerializable<T>,"serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter,C&,const T&>,"managed property requires copy snapshots and a typed setter");
         for(auto p:properties())if(p->name().programmatic==n.programmatic||p->name().human==n.human)throw std::invalid_argument("duplicate property name");
         detail::UnknownContract<T>::require();
-        properties_.emplace_back(std::move(n),member,std::move(type),std::move(setter));
+        properties_.emplace_back(std::move(n),member,std::move(type),std::move(setter),presentation);
     }
 };
 namespace detail {
@@ -759,6 +773,7 @@ public: using lo6rs_self = CLASS; using lo6rs_parent = PARENT; \
     const ::lo6rs::CClassInfo& CLASS::static_class_info() { \
         static const auto info=[] { \
             auto builder=std::make_unique<::lo6rs::CClassInfo>(::lo6rs::Name{PROGRAMMATIC,HUMAN}, &lo6rs_parent::static_class_info());
+#define LO6RS_PRESENTED_PROPERTY(MEMBER,HUMAN,PRESENTATION,...) builder->add_property(::lo6rs::Name{#MEMBER,HUMAN}, &lo6rs_self::MEMBER, (__VA_ARGS__), (PRESENTATION))
 #define LO6RS_PROPERTY(MEMBER,HUMAN,...) builder->add_property(::lo6rs::Name{#MEMBER,HUMAN}, &lo6rs_self::MEMBER, (__VA_ARGS__))
 #define LO6RS_METHOD(MEMBER,HUMAN,...) builder->add_method(::lo6rs::Name{#MEMBER,HUMAN}, &lo6rs_self::MEMBER, __VA_ARGS__)
 #define LO6RS_METHOD_NAMED(PROGRAMMATIC,HUMAN,POINTER,...) builder->add_method(::lo6rs::Name{PROGRAMMATIC,HUMAN}, (POINTER), __VA_ARGS__)

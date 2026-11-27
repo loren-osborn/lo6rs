@@ -51,6 +51,7 @@ disabled with `-DLO6RS_BUILD_EXAMPLES=OFF`; ALife is not installed with the core
 | `metadata` | `LEVEL_DIRECTORY [LEVEL_NAME]` (read-only snapshot; optionally retain and load one level) |
 | `export-legacy-level` | `INPUT_LEVEL OUTPUT_LEGACY` |
 | `import-legacy-level` | `INPUT_LEGACY OUTPUT_LEVEL` |
+| `extract-localization` | `LEVEL_DIRECTORY OUTPUT_DIRECTORY` (new directory, separate executable and level source files) |
 | `language-pack` | `OUTPUT_PACK` (generate example Spanish translations) |
 | `self-test` | `LEVEL_DIRECTORY` (expects the three default names and representative viable settings) |
 
@@ -146,8 +147,7 @@ This example changes a stone wall's instance HP and then selects a named wall
 prototype. The original level remains untouched. A prototype reference is edited
 using the Text codec's quoted resource name; the inspector lists the available
 names and displays the shared prototype's reflected properties separately and
-read-only. Creature energy, position, age, thrift and `living_type` can similarly
-be edited. Creature reference fields display quoted editor-session labels such
+read-only. Creature energy, thrift and `living_type` can similarly be edited. Creature ID and age are visible but non-editable. Position is a composite control: X/Y are hidden individual fields but still persisted. Use `set-composite position X Y`; the world validation rejects blocked or overlapping positions and restores both coordinates as one operation. Creature reference fields display quoted editor-session labels such
 as `"creature-42"` and `"terrain-5-7"`; use `set creature_target "creature-42"`
 or `set food_target "terrain-5-7"` to assign an existing object, and `""` to
 clear a reference. These labels are local to the paused inspection session,
@@ -408,19 +408,18 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 |---|---|
 | Native reflection, inheritance, bounds | Terrain hierarchy, validated properties and settings |
 | Inline native values and sequences | Baseline tree and terrain records |
+| Custom native value codecs | Cell bookmarks stored/restored in Text, Binary and Wire |
 | Shared and weak reference semantics | Landmark aliases, tracked creatures and gameplay targets |
 | Text tree and address32 graph modes; Binary and Wire | Baselines, checkpoints and exact restored aliases |
-| Named static catalogs, dependencies, lazy load, purge | Level assets, wall and living prototypes, gate restrictions |
-| Reflected native edits and reference selection | Paused inspector, undo/redo and validation |
+| Static and dynamic catalogs, dependencies, lazy load, purge | Level/wall assets, dynamic living prototypes, gate restrictions and checked retirement |
+| Reflected native edits and reference selection | Paused inspector, hidden/non-editable fields, composite position control and undo/redo |
 | Link-selected allocation and provider-backed shared objects | Counting application provider, `memory::make_shared` world nodes and PMR accounting |
 | Semantic defaults, named parameters and packed fields | Status controls, default reset, named field editing, engine-neutral method invocation |
 | Metadata snapshot | Read-only registry and catalog diagnostics |
 | Compatibility profile | Alternate terrain field names and order |
-| Localization | Context-aware separate language pack and invariant save state |
+| Localization | Context-aware separate language pack, invariant save state and executable/resource extraction |
 
-Not yet covered here: dynamic catalog retirement, resource cycles, custom value
-codecs, nontrivial migration adapters, opaque future-data editing, localization
-extraction, scripted behavior, or GUI backends. These have separate library tests/examples where implemented;
+Not yet covered here: resource cycles, nontrivial migration adapters, opaque future-data editing, scripted behavior, or GUI backends. These have separate library tests/examples where implemented;
 ALife is not a substitute for them. See [library status](../../docs/status.md)
 and [roadmap](../../docs/roadmap.md).
 
@@ -461,7 +460,7 @@ AI, script-driven behavior, GUI editing or all remaining roadmap items.
 
 ALife's concrete reflected classes are default-constructible, copy-constructible
 and copy-assignable. They do not need `operator==`. A compile-time check covers
-all 13 concrete application classes; `self-test` also executes native assignment
+all 14 concrete application classes; `self-test` also executes native assignment
 rather than relying on type traits alone (a vector of nonassignable elements can
 appear copy-assignable to a trait even when its assignment body fails).
 
@@ -508,3 +507,48 @@ throughout ALife's process; the environment variable enables only reporting.
 The self-test checks matching size accounting, zero-size/over-aligned requests,
 shared control blocks and PMR storage. The acceptance test checks balance and
 that profiling does not alter canonical saved game state.
+
+## Composite editing and localization extraction
+
+While paused, `edit X Y` selects a cell. `position` displays the two native
+coordinates as one control; `set-composite position 5 7` proposes both at once.
+Choose a valid unoccupied cell for a creature, or a cell without other terrain
+for terrain. Invalid positions are rejected. `undo` restores both coordinates;
+`redo` reapplies them. Direct `set x ...` and `set y ...` are rejected. Creature
+`id` and `age` are visible but cannot be changed by the ordinary editor. Saved
+files still contain every underlying field.
+
+```sh
+./build/lo6rs_alife extract-localization example/alife/samples/levels build/alife-data/extraction
+```
+
+This explicitly collects the two simulation-status executable keys and each
+level title with its own origin, using `localization::ExtractionCatalog`. The
+new output directory contains `executable.l10n`, `manifest.l10n` and numbered
+`resource-N.l10n` files. These are source-key files, not translated language
+packs. Existing directories are rejected. As with other demo writes, a failed
+extraction may leave partial files; no atomic directory replacement is claimed.
+
+The living-type catalog is now dynamic; built-in entries remain fixed by
+application convention. `self-test` adds a temporary prototype, creates and
+copies creatures retaining it, verifies deletion is refused while referenced,
+then retires it after the references are gone and checks that its slot is not
+reused. This is a bounded exercise, not a persistent custom-prototype editor;
+save files still assume the application supplies the named prototype definitions.
+
+### Cell bookmarks: a custom native value codec
+
+While paused, `bookmark 0 0 build/cell.bin` saves the selected coordinate in
+a separate reflected document. Later, `edit-bookmark build/cell.bin terrain`
+opens the object at that coordinate in the current world. Use `.bin`, `.wire`,
+or another extension for the Text format. Paths in these two commands must
+not contain spaces. The bookmark is a coordinate, not a persistent object ID
+or a level identity: if the world changes, it selects whatever is at that cell.
+
+`CellPosition` is an ordinary two-integer native value, not a CObject or
+resource. A custom `Codec<CellPosition,F>` uses the active codec's fixed-size
+array representation and rejects out-of-range coordinates during reads and
+writes. `Bookmark` reflects the entire value as a single property. The live
+editor also checks that the coordinate is inside the current level. The
+self-test and CLI acceptance test cover all three formats. No level or save
+schema changes are needed.

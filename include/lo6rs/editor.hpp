@@ -16,15 +16,30 @@ public:
 class EditorRegistry {
 public:
     using Editor=std::function<bool(Session&,Backend&,const CProperty&)>;
+    using CompositeControl=std::function<std::optional<std::vector<std::any>>(const Session&,Backend&)>;
+    struct Composite { const CClassInfo* owner; Name name; std::vector<const CProperty*> components; CompositeControl control; };
 private:
     struct Entry {const CProperty* property;TypePtr type;std::optional<std::type_index> backend;Editor editor;};
     memory::Vector<Entry> entries_;
+    memory::Vector<Composite> composites_;
     void add(const CProperty* p,TypePtr type,std::optional<std::type_index> ui,Editor editor){
         if((!p&&!type)||!editor)throw std::invalid_argument("invalid editor registration");
         for(auto& e:entries_)if(e.property==p&&e.backend==ui&&(p||(e.type&&e.type->equals(*type))))throw std::invalid_argument("duplicate editor override");
         entries_.push_back({p,std::move(type),ui,std::move(editor)});
     }
 public:
+    // Register a logical control over explicitly named native properties.
+    // Hidden components are permitted; non-editable components never are.
+    void composite(const CClassInfo& cls,Name name,std::vector<std::string> components,CompositeControl control={}){
+        name.validate();
+        if(components.empty())throw std::invalid_argument("empty composite editor");
+        for(auto p:cls.properties())if(p->name().programmatic==name.programmatic)throw std::invalid_argument("composite name collides with property");
+        for(auto& c:composites_)if((cls.is_a(*c.owner)||c.owner->is_a(cls))&&c.name.programmatic==name.programmatic)throw std::invalid_argument("duplicate composite editor");
+        Composite c{&cls,std::move(name),{},std::move(control)};
+        for(auto& key:components){auto& p=cls.property(key);if(p.presentation()==PropertyPresentation::non_editable||std::find(c.components.begin(),c.components.end(),&p)!=c.components.end())throw std::invalid_argument("invalid composite component");c.components.push_back(&p);}
+        composites_.push_back(std::move(c));
+    }
+    std::vector<Composite> composites(const CClassInfo& cls)const{std::vector<Composite> result;for(auto& c:composites_)if(cls.is_a(*c.owner))result.push_back(c);return result;}
     void property(const CProperty& p,Editor e){add(&p,{},std::nullopt,std::move(e));}
     template<class UI> requires std::derived_from<UI,Backend> void property_for(const CProperty& p,Editor e){add(&p,{},typeid(UI),std::move(e));}
     void type(TypePtr t,Editor e){add(nullptr,std::move(t),std::nullopt,std::move(e));}
@@ -41,7 +56,7 @@ public:
         return false;
     }
 };
-struct Field { Name name; const CType* type; std::any value; };
+struct Field { Name name; const CType* type; std::any value; PropertyPresentation presentation=PropertyPresentation::normal; };
 class Session {
     ObjectView selected_; memory::Vector<ObjectView> navigation_;
     memory::UnorderedMap<std::string,ObjectView> objects_;
@@ -67,7 +82,15 @@ class Session {
     }
     const serialization::Format& readable_format()const{if(!readable_)throw serialization::Error("no configured human-readable editor format");return *readable_;}
     serialization::Context context() const { serialization::Context c; for(auto& [id,v]:objects_)if(v.alive()){if(v.read_only())c.bind(id,v.read());else c.bind(id,v.get());}return c; }
-    const CProperty& property(std::string_view n) const {return inspect().class_info().property(n);}
+    const CProperty& property(std::string_view n) const {auto& p=inspect().class_info().property(n);if(p.presentation()==PropertyPresentation::hidden)throw std::invalid_argument("hidden property");return p;}
+    void require_editable(const CProperty& p,bool composite=false)const{
+        (void)selected();
+        if(p.presentation()==PropertyPresentation::non_editable||(!composite&&p.presentation()==PropertyPresentation::hidden))throw std::invalid_argument("non-editable property");
+    }
+    EditorRegistry::Composite composite_named(std::string_view name)const{
+        for(auto& c:composites())if(c.name.programmatic==name)return c;
+        throw std::out_of_range("unknown composite editor");
+    }
     static void assign_transaction(const CProperty& p,CObject& o,const std::any& next,const std::any& before){
         try{p.assign(o,next);}catch(...){try{p.restore(o,before);}catch(...){throw std::runtime_error("editor rollback failed: native assignment threw");}throw;}
     }
@@ -101,7 +124,8 @@ class Session {
         else {Batch batch;batch.reserve(1);undo_.reserve(undo_.size()+1);std::invoke(std::forward<Apply>(apply_edit),std::as_const(change));batch.push_back(std::move(change));undo_.push_back(std::move(batch));redo_.clear();}
     }
     void require_no_group()const{if(applying_)throw std::logic_error("reentrant editor mutation");if(grouping_)throw std::logic_error("operation not supported inside editor transaction");}
-    void commit(const CProperty& p,std::any next) {
+    void commit(const CProperty& p,std::any next,bool composite=false) {
+        require_editable(p,composite);
         auto& o=selected(); auto before=p.type().copy_value(p.address(o));
         Change change{selected_,&p,std::move(before),std::move(next)};
         // Snapshot and reserve before mutation; the callback uses the values
@@ -135,7 +159,7 @@ public:
     }
     std::any& application_context()noexcept{return application_context_;}
     const std::any& application_context()const noexcept{return application_context_;}
-    bool try_specialized_editor(std::string_view name,Backend& backend){if(read_only())throw std::invalid_argument("read-only object");return editors_&&editors_->resolve(*this,backend,property(name));}
+    bool try_specialized_editor(std::string_view name,Backend& backend){require_editable(property(name));return editors_&&editors_->resolve(*this,backend,property(name));}
     bool edit_interactively(std::string_view name,Backend& backend){if(try_specialized_editor(name,backend))return true;auto& p=property(name);auto input=backend.prompt(p,text(name));if(!input)return false;edit_text(name,*input);return true;}
     bool edit_interactively(std::string_view name){if(!backend_)throw std::logic_error("no editor backend");return edit_interactively(name,*backend_);}
     void present() { if(!backend_)throw std::logic_error("no editor backend");backend_->present(*this); }
@@ -170,7 +194,31 @@ public:
     const CObject& inspect() const {return selected_.read();}
     bool read_only() const noexcept {return selected_.read_only();}
     bool back(){while(!navigation_.empty()){auto v=navigation_.back();navigation_.pop_back();if(v.alive()){selected_=v;return true;}}return false;}
-    std::vector<Field> fields() const {std::vector<Field> v;auto& o=inspect();for(auto p:o.class_info().properties())v.push_back({p->name(),&p->type(),p->type().copy_value(p->address(o))});return v;}
+    std::vector<Field> fields() const {std::vector<Field> v;auto& o=inspect();for(auto p:o.class_info().properties())if(p->presentation()!=PropertyPresentation::hidden)v.push_back({p->name(),&p->type(),p->type().copy_value(p->address(o)),p->presentation()});return v;}
+    bool editable(std::string_view name)const{return !read_only()&&property(name).presentation()==PropertyPresentation::normal;}
+    std::vector<EditorRegistry::Composite> composites()const{return editors_?editors_->composites(inspect().class_info()):std::vector<EditorRegistry::Composite>{};}
+    std::vector<std::string> composite_text(std::string_view name)const{
+        std::vector<std::string> result;for(auto p:composite_named(name).components){std::ostringstream out;p->type().write(out,p->address(inspect()),readable_format(),context());result.push_back(out.str());}return result;
+    }
+    // All components are staged before mutation. Application validation may
+    // inspect the completed state and throw to roll back the entire operation.
+    void edit_composite(std::string_view name,const std::vector<std::any>& values,const std::function<void()>& validate={}){
+        auto c=composite_named(name);(void)selected();if(values.size()!=c.components.size())throw std::invalid_argument("wrong composite component count");
+        for(std::size_t i=0;i<values.size();++i)c.components[i]->type().validate_boxed(values[i]);
+        transaction([&](Session&){for(std::size_t i=0;i<values.size();++i)commit(*c.components[i],values[i],true);if(validate)validate();});
+    }
+    void edit_composite_text(std::string_view name,std::istream& input,const std::function<void()>& validate={}){
+        auto c=composite_named(name);(void)selected();std::vector<std::any> values;
+        for(auto p:c.components)values.push_back(p->type().read_value(input,p->address(inspect()),readable_format(),context()));
+        require_end(input);edit_composite(name,values,validate);
+    }
+    bool edit_composite_interactively(std::string_view name,Backend& backend){
+        auto c=composite_named(name);(void)selected();
+        if(c.control){auto values=c.control(*this,backend);if(!values)return false;edit_composite(name,*values);return true;}
+        auto current=composite_text(name);std::vector<std::any> values;
+        for(std::size_t i=0;i<c.components.size();++i){auto p=c.components[i];auto input=backend.prompt(*p,current[i]);if(!input)return false;std::istringstream in(*input);values.push_back(p->type().read_value(in,p->address(inspect()),readable_format(),context()));require_end(in);}
+        edit_composite(name,values);return true;
+    }
     const auto& generic_fields()const{return inspect().generic_properties();}
     void edit_generic_text(std::string_view key,std::string_view value){
         auto& object=selected();auto data=object.generic_data();if(!data)throw std::out_of_range("unknown generic property");
@@ -227,7 +275,7 @@ public:
     void insert_path_text(std::string_view n,std::span<const std::size_t> path,std::size_t index,std::string_view text){
         (void)selected();auto [type,value]=locate_path(n,path);(void)value;auto element=type->element_type();if(!element)throw std::invalid_argument("not a collection");std::istringstream in{std::string(text)};auto next=element->read_default(in,readable_format(),context());require_end(in);insert_path(n,path,index,next);
     }
-    void follow_path(std::string_view n,std::span<const std::size_t> path){auto& p=property(n);auto type=&p.type();auto value=p.address(inspect());for(auto index:path){if(!type->element_type())throw std::invalid_argument("not a collection");value=type->element_address(value,index);type=type->element_type();}auto target=type->object_target(value);if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){if(read_only()||type->pointee_const()||v.read_only())select(v.read());else select_view(v);return;}if(type->can_follow_unbound_object()){if(read_only()||type->pointee_const())select(*target);else select(*const_cast<CObject*>(target));return;}throw std::invalid_argument("reference is not a bound live object");}
+    void follow_path(std::string_view n,std::span<const std::size_t> path){auto& p=property(n);auto type=&p.type();auto value=p.address(inspect());for(auto index:path){if(!type->element_type())throw std::invalid_argument("not a collection");value=type->element_address(value,index);type=type->element_type();}auto target=type->object_target(value);if(!target)throw std::invalid_argument("no object reference");for(auto& [id,v]:objects_)if(v.alive()&&v.identity()==target){if(read_only()||p.presentation()!=PropertyPresentation::normal||type->pointee_const()||v.read_only())select(v.read());else select_view(v);return;}if(type->can_follow_unbound_object()){if(read_only()||p.presentation()!=PropertyPresentation::normal||type->pointee_const())select(*target);else select(*const_cast<CObject*>(target));return;}throw std::invalid_argument("reference is not a bound live object");}
     void follow_path(std::string_view n,std::initializer_list<std::size_t> path){follow_path(n,std::span<const std::size_t>(path.begin(),path.size()));}
     void follow(std::string_view n){follow_path(n,{});}
     // History snapshots are owning values (including retaining resource indices).
@@ -254,18 +302,21 @@ public:
     explicit CommandModel(Session& s,Backend* backend=nullptr):session_(s),backend_(backend){}
     std::vector<std::string> rows() const {
         std::vector<std::string> lines{std::string(session_.inspect().class_info().name().human)};
-        for(auto& f:session_.fields()) {std::string line=std::string(f.name.programmatic)+" ("+std::string(f.name.human)+") = ";try{line+=session_.text(f.name.programmatic);}catch(const std::exception&){line+="<unavailable>";}lines.push_back(std::move(line));}
+        for(auto& f:session_.fields()) {std::string line=std::string(f.name.programmatic)+" ("+std::string(f.name.human)+") = ";try{line+=session_.text(f.name.programmatic);}catch(const std::exception&){line+="<unavailable>";}if(f.presentation==PropertyPresentation::non_editable)line+=" [non-editable]";lines.push_back(std::move(line));}
+        for(auto& c:session_.composites()){std::string line=std::string(c.name.programmatic)+" ("+std::string(c.name.human)+") =";try{for(auto& value:session_.composite_text(c.name.programmatic))line+=" "+value;}catch(const std::exception&){line+=" <unavailable>";}lines.push_back(std::move(line));}
         for(auto& field:session_.generic_fields())lines.push_back("Unknown "+std::string(field.key)+" = "+field.value.render());
         std::string objects="Objects:";for(auto& id:session_.object_names())objects+=" "+id;lines.push_back(std::move(objects));
         for(auto list:list_registry()){std::string row="List "+std::string(list->name().human)+":";for(auto id:list->ids())row+=" "+list->item_name(id).human;lines.push_back(std::move(row));}
         std::string methods="Methods:";for(auto m:session_.inspect().class_info().methods())methods+=" "+m->name().programmatic;lines.push_back(std::move(methods));
         return lines;
     }
-    static constexpr std::string_view help="set NAME VALUE | set-generic NAME VALUE | add-generic NAME VALUE | erase-generic NAME | set-at NAME PATH VALUE | insert-at NAME PATH INDEX VALUE | erase-at NAME PATH INDEX | edit NAME | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
+    static constexpr std::string_view help="edit-composite NAME | set-composite NAME VALUES | set NAME VALUE | set-generic NAME VALUE | add-generic NAME VALUE | erase-generic NAME | set-at NAME PATH VALUE | insert-at NAME PATH INDEX VALUE | erase-at NAME PATH INDEX | edit NAME | follow NAME [INDEX ...] | select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | quit";
     CommandResult execute(std::string_view line){
         try {std::istringstream cmd{std::string(line)};std::string op,n;cmd>>op;
             if(op=="quit")return {false,{}};
-            if(op=="set"){cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_text(n,value);}
+            if(op=="edit-composite"){cmd>>n;if(!backend_)throw std::logic_error("no interactive editor backend");session_.edit_composite_interactively(n,*backend_);}
+            else if(op=="set-composite"){cmd>>n;session_.edit_composite_text(n,cmd);}
+            else if(op=="set"){cmd>>n;std::string value;std::getline(cmd>>std::ws,value);session_.edit_text(n,value);}
             else if(op=="set-generic"||op=="add-generic"||op=="erase-generic"){cmd>>std::ws;if(cmd.peek()=='"')n=serialization::detail::quoted_read(cmd,4096);else cmd>>n;if(op=="erase-generic"){cmd>>std::ws;if(cmd.peek()!=EOF)throw std::invalid_argument("trailing erase input");session_.erase_generic(n);}else{std::string value;std::getline(cmd>>std::ws,value);if(op=="add-generic")session_.add_generic_text(std::move(n),value);else session_.edit_generic_text(n,value);}}
             else if(op=="set-at"||op=="insert-at"||op=="erase-at"){
                 std::string path,index,value;if(!(cmd>>n>>path))throw std::invalid_argument("missing collection path");auto indices=path_token(path);

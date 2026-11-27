@@ -48,7 +48,7 @@ public:
         // Snapshot current registry entries.
         auto registered_lists=list_registry();for(auto list:registered_lists)lists_.emplace(list,&make(list->name(),"list",lists));
         for(auto cls:class_registry()){auto& n=*classes_.at(cls);n.details.push_back(cls->constructible()?"constructible":"not constructible");if(auto p=cls->parent())n.references.push_back(classes_.at(p));
-            for(auto& prop:cls->own_properties()){auto& p=make(prop.name(),"property",n);type(prop.type(),p);}
+            for(auto& prop:cls->own_properties()){auto& p=make(prop.name(),"property",n);p.details.push_back(prop.presentation()==PropertyPresentation::hidden?"hidden":prop.presentation()==PropertyPresentation::non_editable?"non-editable":"normal");type(prop.type(),p);}
             for(auto& method:cls->own_methods()){auto& m=make(method.name(),"method",n);m.details.push_back(method.is_const()?"const":"mutable");auto& r=make("return","Return","result",&m);type(method.return_type(),r);for(auto& arg:method.parameters()){auto name=std::string(arg.internal_name);auto& a=make(name,name,"parameter",&m);a.details.push_back(arg.default_value?"optional":"required");type(*arg.type,a);}}
             for(auto& profile:cls->profiles()){auto& p=make(profile.name,"compatibility profile",n);if(profile.serialized_class_name)p.details.push_back("serialized class: "+std::string(profile.serialized_class_name->human)+" / "+std::string(profile.serialized_class_name->programmatic));for(auto& field:profile.fields){auto& f=make(field.property.empty()?field.human:field.property,field.human,"serialized field",&p);if(field.type)type(*field.type,f);}}
         }

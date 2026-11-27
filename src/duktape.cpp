@@ -92,6 +92,10 @@ constexpr std::string_view bootstrap=R"JS(
         set:function(o,p,f,v){var a=pack(v);return unpack(bitfield('set',objectId(o),p,f,a[0],a[1]));}
     });
     global.__lo6rs_wrap=wrap;global.__lo6rs_list=list;
+    global.__lo6rs_call=function(name,args){
+        var fn=global[name];if(typeof fn!=='function')throw new TypeError('not a callable global');
+        return pack(fn.apply(undefined,unpack(args)));
+    };
 })(this,__lo6rs_describe,__lo6rs_get,__lo6rs_set,__lo6rs_invoke,__lo6rs_generic,__lo6rs_bitfield);
 )JS";
 void push_string(duk_context* c,std::string_view s){duk_push_lstring(c,s.data(),s.size());}
@@ -169,6 +173,14 @@ struct DuktapeEngine::Impl {
         if(duk_is_null(ctx,-1)||duk_is_undefined(ctx,-1))return std::monostate{};
         throw std::invalid_argument("evaluation result is not a primitive");
     }
+    Value call_global(std::string_view name,const Array& args){
+        if(name.empty()||name.find('\0')!=std::string_view::npos||name.starts_with("__lo6rs_"))throw std::invalid_argument("invalid callable name");
+        StackRestore restore{ctx,duk_get_top(ctx)};
+        duk_get_global_string(ctx,"__lo6rs_call");push_string(ctx,name);push_value(ctx,Value(args));check_call(ctx,2);
+        auto pair=duk_get_top(ctx)-1;
+        if(!duk_is_array(ctx,pair)||duk_get_length(ctx,pair)!=2)throw std::invalid_argument("invalid callable result");
+        duk_get_prop_index(ctx,pair,0);duk_get_prop_index(ctx,pair,1);return read_value(ctx,pair+1);
+    }
     void bind_global(std::string_view name,const char* helper,std::size_t id){if(name.empty()||name.find('\0')!=std::string_view::npos||name.starts_with("__lo6rs_")||(name=="lo6rsGeneric"||name=="lo6rsBitfield"))throw std::invalid_argument("invalid global name");StackRestore restore{ctx,duk_get_top(ctx)};duk_get_global_string(ctx,helper);duk_push_number(ctx,static_cast<double>(id));check_call(ctx,1);duk_put_global_string(ctx,std::string(name).c_str());}
 };
 DuktapeEngine::DuktapeEngine():impl_(memory::make_unique<Impl>()){}
@@ -178,4 +190,5 @@ void DuktapeEngine::bind(std::string_view name,CObject& o){impl_->bind_global(na
 void DuktapeEngine::bind(std::string_view name,const CObject& o){impl_->bind_global(name,"__lo6rs_wrap",impl_->session.bind(o).id);}
 void DuktapeEngine::bind_list_item(std::string_view name,const CListBase& list,std::int32_t index){if(!list.valid_id(index))throw std::invalid_argument("invalid list item");impl_->bind_global(name,"__lo6rs_list",impl_->list_id({&list,index}));}
 Value DuktapeEngine::evaluate(std::string_view source){return impl_->evaluate(source);}
+Value DuktapeEngine::call_global(std::string_view name,const Array& args){return impl_->call_global(name,args);}
 }

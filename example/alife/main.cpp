@@ -4,6 +4,7 @@
 #include <lo6rs/filesystem_catalog.hpp>
 #include <lo6rs/metadata.hpp>
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <chrono>
 #include <mutex>
@@ -39,7 +40,7 @@ struct LivingType : CObject {
     LO6RS_DECLARE_CLASS(LivingType, CObject);
 };
 struct LivingTag { using dependencies = Dependencies<>; };
-using LivingTypes = StaticResourceList<LivingType, LivingTag>;
+using LivingTypes = DynamicResourceList<LivingType, LivingTag>;
 LivingTypes& living_types() {
     static LivingTypes catalog({"alife.living-types", "Living types"});
     return catalog;
@@ -85,7 +86,7 @@ void init_prototypes(bool shifted = false) {
     living("grazer", false, 1, 32, 65);
     living("hunter", true, 1, 45, 85);
     living("scout", false, 1, 35, 75);
-    living_types().seal();
+    // Built-in entries remain stable by application convention.
     auto wall = [](const char* name, int hp, bool destructible, bool gate) {
         wall_types().append({name, name}, [=] {
             auto p = std::make_unique<WallType>();
@@ -239,6 +240,12 @@ struct Creature : CObject {
         living_type.index() == living_types().find_id("scout") ? 's' : 'g'; }
     LO6RS_DECLARE_CLASS(Creature, CObject);
 };
+// A user bookmark is a separate document, not a change to the game schema.
+struct CellPosition { int x = 0, y = 0; };
+struct Bookmark : CObject {
+    CellPosition position;
+    LO6RS_DECLARE_CLASS(Bookmark, CObject);
+};
 struct Game : CObject {
     Baseline baseline; // original tree, independent of the mutable world
     std::shared_ptr<Level> level;
@@ -250,6 +257,22 @@ struct Game : CObject {
     LO6RS_DECLARE_CLASS(Game, CObject);
 };
 } // namespace alife
+
+namespace lo6rs::serialization {
+template<class F> struct Codec<alife::CellPosition, F> {
+    static void validate(const alife::CellPosition& p) {
+        if(p.x<0 || p.x>63 || p.y<0 || p.y>63) throw Error("bookmark coordinate out of range");
+    }
+    static void write(std::ostream& out, const alife::CellPosition& p, const Context& context) {
+        validate(p);
+        Codec<std::array<int,2>,F>::write(out,{p.x,p.y},context);
+    }
+    static alife::CellPosition read(std::istream& in,const Context& context) {
+        auto coordinates=Codec<std::array<int,2>,F>::read(in,context);
+        alife::CellPosition p{coordinates[0],coordinates[1]};validate(p);return p;
+    }
+};
+}
 
 using namespace lo6rs;
 LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Terrain, UnknownALifeTerrain, "Unknown ALife terrain")
@@ -268,8 +291,8 @@ LO6RS_BEGIN_CLASS(alife::WallType, "Wall type")
     LO6RS_PROPERTY(passable, "Passable living types", sequence_type<alife::PassRef>(resources::resource_index_type<alife::PassRef>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Terrain, "ALife terrain")
-    LO6RS_PROPERTY(x, "X", integer_type<int>(0, 63));
-    LO6RS_PROPERTY(y, "Y", integer_type<int>(0, 63));
+    LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden, integer_type<int>(0, 63));
+    LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden, integer_type<int>(0, 63));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Wall, "Wall")
     LO6RS_RESOURCE_PROPERTY(wall_type, "Wall type");
@@ -313,17 +336,21 @@ LO6RS_BEGIN_CLASS(alife::Level, "ALife level")
     LO6RS_PROPERTY(terrain, "Terrain", sequence_type<std::shared_ptr<alife::Terrain>>(shared_object_type<alife::Terrain>()));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Creature, "ALife creature")
-    LO6RS_PROPERTY(id, "ID", integer_type<int>(1));
-    LO6RS_PROPERTY(x, "X", integer_type<int>(0, 63));
-    LO6RS_PROPERTY(y, "Y", integer_type<int>(0, 63));
+    LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::non_editable, integer_type<int>(1));
+    LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden, integer_type<int>(0, 63));
+    LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden, integer_type<int>(0, 63));
     LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100, 20));
-    LO6RS_PROPERTY(age, "Age", integer_type<int>(0, alife::max_generation));
+    LO6RS_PRESENTED_PROPERTY(age, "Age", PropertyPresentation::non_editable, integer_type<int>(0, alife::max_generation));
     LO6RS_PROPERTY(thrift, "Thrift", integer_type<int>(-1, 1));
     LO6RS_RESOURCE_PROPERTY(living_type, "Living type");
     LO6RS_PROPERTY(creature_target, "Creature target", weak_object_type<alife::Creature>());
     LO6RS_PROPERTY(food_target, "Food target", weak_object_type<alife::Food>());
     LO6RS_PROPERTY(status, "Status", alife::creature_status_type());
     LO6RS_METHOD(heal,"Heal",integer_type<int>(1,100),parameter("amount",integer_type<int>(1,30,5),10));
+LO6RS_END_CLASS()
+
+LO6RS_BEGIN_CLASS(alife::Bookmark, "ALife cell bookmark")
+    LO6RS_PROPERTY(position, "Position", value_type<alife::CellPosition>());
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::Game, "ALife save")
@@ -833,6 +860,21 @@ void show_metadata(const fs::path& directory, std::optional<std::string_view> na
     metadata::Snapshot snapshot;
     print_metadata(snapshot.root(), std::cout);
 }
+// Extraction explicitly selects the executable keys and each level asset.
+// The output directory must be new, to avoid overwriting translation work.
+void extract_localization(const fs::path& levels_directory,const fs::path& output) {
+    using namespace localization;
+    require(!fs::exists(output),"localization output directory already exists");
+    discover(levels_directory);
+    ExtractionCatalog extraction;
+    extraction.record(LocalizedString("Running","simulation status"));
+    extraction.record(LocalizedString("Paused","simulation status"));
+    for(auto index:levels().ids()){
+        LevelRef ref(index);
+        extraction.record(LocalizedString(ref->data->title,"level title"),std::string(levels().item_name(index).programmatic));
+    }
+    extraction.write_files(output);
+}
 void write_language_pack(const fs::path& path) {
     using namespace localization;
     LanguagePack pack;
@@ -965,7 +1007,7 @@ template<class... T>
 constexpr bool native_object_conventions = ((std::is_default_constructible_v<T> &&
     std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>) && ...);
 static_assert(native_object_conventions<LivingType, WallType, Terrain, Wall, Food,
-    Hazard, Spring, LevelSettings, TerrainSpec, Baseline, Level, Creature, Game>);
+    Hazard, Spring, LevelSettings, TerrainSpec, Baseline, Level, Creature, Game, Bookmark>);
 
 void test_native_object_copy() {
     const auto grazer = living_types().find_id("grazer");
@@ -1276,6 +1318,32 @@ void test_allocation_profile() {
 void self_test(const fs::path& directory) {
     test_allocation_profile();
     {
+        Bookmark bookmark;bookmark.position={7,12};
+        for(auto f:formats()){
+            std::istringstream in(encode(bookmark,*f,true));
+            auto copy=decode<Bookmark>(in,*f,true);
+            require(copy->position.x==7&&copy->position.y==12,"custom bookmark codec round trip");
+            bookmark.position={64,0};bool rejected=false;
+            try{(void)encode(bookmark,*f,true);}catch(const Error&){rejected=true;}
+            require(rejected,"invalid bookmark coordinate written");bookmark.position={7,12};
+        }
+    }
+    {
+        auto& catalog=living_types();
+        auto temporary=catalog.append({"temporary","Temporary"},[]{auto p=std::make_unique<LivingType>();p->metabolism=3;return p;});
+        {
+            Creature creature;creature.set_type(temporary);
+            require(!catalog.resident(temporary)&&catalog.count(temporary)==1,"temporary prototype eagerly loaded");
+            require(creature.living_type->metabolism==3,"temporary prototype value");
+            bool refused=false;try{catalog.erase(temporary);}catch(const std::logic_error&){refused=true;}
+            require(refused,"retained prototype deletion allowed");
+            Creature duplicate=creature;require(catalog.count(temporary)==2,"copy did not retain temporary prototype");
+        }
+        require(catalog.count(temporary)==0,"temporary prototype leaked retain");catalog.erase(temporary);
+        auto replacement=catalog.append({"replacement","Replacement"},[]{return std::make_unique<LivingType>();});
+        require(replacement>temporary&&!catalog.valid_id(temporary),"retired prototype slot reused");catalog.erase(replacement);
+    }
+    {
         Creature c;
         require(c.movement_enabled() && c.behavior()==Behavior::normal && c.modifier()==0 && c.drive()==2,"semantic status defaults mismatch");
         scripting::Session script;auto token=script.bind(c);
@@ -1399,7 +1467,10 @@ void self_test(const fs::path& directory) {
 // A deliberately small reflected object inspector. Session owns undo/redo;
 // application validation rejects edits that violate world-wide invariants.
 void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream& out) {
-    editor::Session session;
+    editor::EditorRegistry registry;
+    registry.composite(Terrain::static_class_info(),{"position","Position"},{"x","y"});
+    registry.composite(Creature::static_class_info(),{"position","Position"},{"x","y"});
+    editor::Session session(nullptr,&registry);
     // Convenient session labels, distinct from saved address32 tokens.
     for (auto& c : game.creatures) session.bind("creature-" + std::to_string(c->id), *c);
     for (auto& t : game.level->terrain)
@@ -1414,7 +1485,9 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
     auto show = [&] {
         out << "Editing " << object.class_info().name().human << '\n';
         for (const auto& field : session.fields())
-            out << field.name.programmatic << " = " << session.text(field.name.programmatic) << '\n';
+            out << field.name.programmatic << " = " << session.text(field.name.programmatic)
+                << (field.presentation==PropertyPresentation::non_editable?" [non-editable]":"") << '\n';
+        for(auto& c:session.composites()){out << c.name.programmatic << " =";for(auto& value:session.composite_text(c.name.programmatic))out << ' ' << value;out << '\n';}
         if (auto wall = dynamic_cast<Wall*>(&object)) {
             out << "Prototype " << wall->wall_type.name().programmatic << " (shared, read-only)\n";
             prototype(*wall->wall_type);
@@ -1429,14 +1502,17 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
             for (auto index : living_types().ids()) out << ' ' << living_types().item_name(index).human;
             out << '\n';
         }
-        out << "set PROPERTY VALUE | set-field PROPERTY FIELD VALUE | reset PROPERTY | undo | redo | list | back\n" << std::flush;
+        out << "set-composite position X Y | set PROPERTY VALUE | set-field PROPERTY FIELD VALUE | reset PROPERTY | undo | redo | list | back\n" << std::flush;
     };
     show();
     for (std::string line; std::getline(in, line);) {
         std::istringstream cmd(line); std::string op, name, value; cmd >> op;
         if (op == "back" || op == "quit") return;
         try {
-            if (op == "set" || op == "set-field" || op == "reset") {
+            if (op == "set-composite") {
+                require(bool(cmd >> name), "missing composite name");
+                session.edit_composite_text(name,cmd,[&]{validate(game);});
+            } else if (op == "set" || op == "set-field" || op == "reset") {
                 require(bool(cmd >> name), "missing property");
                 if(op=="set-field"){
                     std::string field;require(bool(cmd>>field),"missing field");
@@ -1475,7 +1551,7 @@ void play(Game& game) {
             } catch (const std::exception& e) { running = false; std::cout << "Error: " << e.what() << '\n'; }
         }
     });
-    auto help = [] { std::cout << "run | pause | step N | show | edit X Y [terrain|creature] | save FILE | quit\n" << std::flush; };
+    auto help = [] { std::cout << "run | pause | step N | show | edit X Y [terrain|creature] | bookmark X Y FILE | edit-bookmark FILE [terrain|creature] | save FILE | quit\n" << std::flush; };
     display(*game.level, &game); help();
     for (std::string line; std::getline(std::cin, line);) {
         std::lock_guard lock(mutex);
@@ -1489,9 +1565,23 @@ void play(Game& game) {
                 require(!running, "pause before editing, stepping or saving");
                 if (op == "step") {
                     std::string n; cmd >> n; advance(game, number(n, 0, max_generation)); display(*game.level, &game);
-                } else if (op == "edit") {
-                    std::string xs, ys, kind; cmd >> xs >> ys >> kind;
-                    int x = number(xs, 0, game.level->width - 1), y = number(ys, 0, game.level->height - 1);
+                } else if (op == "bookmark") {
+                    std::string xs,ys,path,extra;cmd>>xs>>ys>>path;
+                    require(!path.empty()&&!(cmd>>extra),"expected bookmark X Y FILE");
+                    Bookmark bookmark;
+                    bookmark.position={number(xs,0,game.level->width-1),number(ys,0,game.level->height-1)};
+                    save(path,bookmark,true);
+                } else if (op == "edit" || op == "edit-bookmark") {
+                    std::string kind,extra;int x,y;
+                    if(op=="edit-bookmark"){
+                        std::string path;cmd>>path>>kind;require(!path.empty(),"missing bookmark path");
+                        auto bookmark=load<Bookmark>(path,true);x=bookmark->position.x;y=bookmark->position.y;
+                        require(inside(*game.level,x,y),"bookmark outside current level");
+                    }else{
+                        std::string xs,ys;cmd>>xs>>ys>>kind;
+                        x=number(xs,0,game.level->width-1);y=number(ys,0,game.level->height-1);
+                    }
+                    require(!(cmd>>extra),"unexpected edit argument");
                     require(kind.empty() || kind == "terrain" || kind == "creature", "unknown object layer");
                     CObject* target = nullptr;
                     if (kind != "terrain") for (const auto& c : game.creatures) if (c->x == x && c->y == y) target = c.get();
@@ -1529,6 +1619,8 @@ int main(int argc, char** argv) try {
         generate_files(argv[2], argc == 4 ? static_cast<std::uint32_t>(number(argv[3], 1, 2147483645)) : 20261126u);
     } else if (command == "metadata" && (argc == 3 || argc == 4)) {
         show_metadata(argv[2], argc == 4 ? std::optional<std::string_view>(argv[3]) : std::nullopt);
+    } else if (command == "extract-localization" && argc == 4) {
+        extract_localization(argv[2],argv[3]);
     } else if (command == "language-pack" && argc == 3) {
         write_language_pack(argv[2]);
     } else if ((command == "export-legacy-level" || command == "import-legacy-level") && argc == 4) {

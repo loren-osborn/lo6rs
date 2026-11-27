@@ -118,6 +118,8 @@ vocabulary. Human-readable serialization uses human-readable choice names;
 packed formats use the native integral representation as encoded by the codec.
 Scripts use internal names. Invalid codes and names are rejected.
 
+A choice may use `{"seekingFood"}` instead of `{"seekingFood", "Seeking Food"}`. The one-argument `Name` constructor uppercases an initial ASCII lowercase letter and inserts spaces before subsequent ASCII capitals; digits and non-ASCII bytes are unchanged. Explicit labels remain authoritative, e.g. `{"maxHP", "Maximum HP"}`. Generated labels participate in the same duplicate checks and persistence semantics.
+
 ## Packed fields
 
 Include `<lo6rs/bitfield.hpp>` or the umbrella header. The type is a single
@@ -203,5 +205,4 @@ See [ALife](../example/alife/README.md) for a live packed status property,
 are provisional. Arbitrary noncopyable reflected member construction is outside the current
 required scope. Context-dependent reference defaults, generalized default
 initialization of dynamic classes, rich specialized UI widgets and script-defined
-classes remain separate work. Enumeration labels currently require both names;
-omitted-label derivation is planned in the [roadmap](roadmap.md).
+classes remain separate work. Enumeration labels may omit the human-readable name; `Name{"seekingFood"}` derives `Seeking Food` deterministically. Explicit labels override this behavior.

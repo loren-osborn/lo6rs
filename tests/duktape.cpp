@@ -30,6 +30,25 @@ template<class F> struct Codec<Point,F> {
 }
 struct Marker:CObject {Point point{3,4};LO6RS_DECLARE_CLASS(Marker,CObject);};
 LO6RS_BEGIN_CLASS(Marker,"Marker") LO6RS_PROPERTY(point,"Point",value_type<Point>()); LO6RS_END_CLASS()
+// A host-supplied native trampoline exercises genuine virtual dispatch without
+// claiming that an engine can synthesize arbitrary C++ vtables at runtime.
+struct NativeDecision:CObject {
+    virtual int decide(int energy) const=0;
+    LO6RS_DECLARE_CLASS(NativeDecision,CObject);
+};
+LO6RS_BEGIN_CLASS(NativeDecision,"Native decision")
+    LO6RS_METHOD(decide,"Decide",integer_type<int>(0,10),parameter("energy",integer_type<int>(0,100)));
+LO6RS_END_CLASS()
+struct ScriptDecision final:NativeDecision {
+    Session& session;DuktapeEngine& engine;
+    ScriptDecision(Session& s,DuktapeEngine& e):session(s),engine(e){}
+    int decide(int energy)const override{
+        return std::any_cast<int>(session.invoke_callable([&](const Array& args){return engine.call_global("decision",args);},
+            *integer_type<int>(0,10),{{integer_type<int>(0,100),Passing::value,"energy",{}}},{energy}));
+    }
+    LO6RS_DECLARE_CLASS(ScriptDecision,NativeDecision);
+};
+LO6RS_BEGIN_CLASS(ScriptDecision,"Script decision") LO6RS_END_CLASS()
 int main(){try{
  DuktapeEngine js; Actor a;Hero b;Other o;js.bind("actor",a);js.bind("hero",b);js.bind("other",o);
  CHECK(std::get<double>(js.evaluate("actor.health"))==75);CHECK(std::get<double>(js.evaluate("actor.health=90; actor.damage(7)"))==83);CHECK(a.health==83);
@@ -63,5 +82,18 @@ int main(){try{
  CHECK(std::get<bool>(custom.evaluate("lo6rsGeneric.erase(marker,'Future field'); lo6rsGeneric.keys(marker).length===0")));CHECK(!marker.generic_data());
  THROWS(custom.bind("lo6rsGeneric",marker));
  THROWS(js.evaluate("lo6rsGeneric.keys(dying)"));
+ custom.evaluate("function add(a,b){return a+b;} function vector(a){return [a,a+1];} function fail(){throw new Error('test');} function identity(a){return a;}");
+ std::vector<Parameter> signature{{integer_type<int>(0,10),Passing::value,"a",{}},{integer_type<int>(0,10),Passing::value,"b",std::any(3)}};
+ CHECK(std::any_cast<int>(session.invoke_callable([&](const Array& a){return custom.call_global("add",a);},*integer_type<int>(0,20),signature,{4}))==7);
+ CHECK(std::get<Array>(custom.call_global("vector",{3.0})).size()==2);
+ CHECK(std::get<ObjectToken>(custom.call_global("identity",{session.bind(marker)}))==session.bind(marker));
+ THROWS(custom.call_global("fail",{}));THROWS(custom.call_global("absent",{}));THROWS(custom.call_global("__lo6rs_call",{}));
+ CHECK(std::get<double>(custom.call_global("add",{2.0,3.0}))==5);
+ custom.evaluate("function decision(energy){return energy<10?1:2;}");
+ ScriptDecision scripted(session,custom);const NativeDecision& native=scripted;
+ CHECK(native.decide(5)==1&&native.decide(20)==2);
+ CHECK(std::any_cast<int>(native.class_info().method("decide").invoke(native,{5}))==1);
+ THROWS(native.decide(101));custom.evaluate("decision=function(){return 999;}; void 0;");THROWS(native.decide(5));
+ CHECK(!scripted.class_info().constructible());
  std::cout<<"embedded Duktape: PASS\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

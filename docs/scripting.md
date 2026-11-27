@@ -132,9 +132,7 @@ JavaScript. The alternate-format and binary-only contracts in
 `tests/build_contracts/editor_formats.cpp` verify format independence.
 
 This is trusted-script integration, **not a security sandbox**. It does not
-provide instruction/memory quotas, sandbox policy, callback registration for
-arbitrary C++ to JavaScript calls, runtime script class registration, or native
-virtual dispatch. Duktape uses nonlocal error handling internally; unusual
+provide instruction/memory quotas, sandbox policy, persistent engine function handles, runtime script class registration, or automatic native virtual dispatch. Duktape uses nonlocal error handling internally; unusual
 engine failures such as allocation failure are not exhaustively tested. The
 long-term engine choice remains open. Future script-defined class registration
 and virtual method bridges must remain independent of any chosen engine.
@@ -149,3 +147,49 @@ through engine-neutral `Session::get_bitfield` and `set_bitfield`. The optional
 Duktape adapter exposes `lo6rsBitfield.get(object, property, member)` and
 `lo6rsBitfield.set(object, property, member, value)`. The adapter never computes
 bit masks or validates enum codes itself. Read-only bindings still apply.
+
+## Native-to-script calls (engine-neutral)
+
+`Session::Callable` is a synchronous function from an `Array` of bridge values
+to a bridge `Value`. `invoke_callable` converts validated boxed native arguments
+using their `Parameter` descriptors, fills omitted trailing defaults, invokes
+the supplied callable, then converts and validates its return value:
+
+```cpp
+std::vector<Parameter> parameters{
+    {integer_type<int>(0, 100), Passing::value, "energy", {}},
+    {integer_type<int>(0, 10), Passing::value, "bias", std::any(2)}
+};
+auto result = session.invoke_callable(
+    [](const scripting::Array& args) -> scripting::Value {
+        return std::get<double>(args.at(0)) + std::get<double>(args.at(1));
+    }, *integer_type<int>(0, 110), parameters, {20});
+// std::any_cast<int>(result) == 22
+```
+
+The callback sees only engine-neutral values. This first contract accepts
+named value parameters (not native reference parameters), supports void results
+via `std::monostate`, and rejects invalid counts, names, defaults, values and
+return types. Argument checks occur before invocation; a callback may have side
+effects before a return validation error. Exceptions propagate. It does not
+own script functions, create a security sandbox or provide asynchronous calls.
+
+The optional Duktape adapter implements `call_global(name, args)` using the
+same value algebra, including arrays and already-bound object/list tokens. The
+name is resolved at invocation time, not a persisted function identity. Example:
+
+```cpp
+scripting::DuktapeEngine engine(session);
+engine.evaluate("function decision(energy,bias){return energy+bias;}");
+auto value = session.invoke_callable(
+    [&](const scripting::Array& args){return engine.call_global("decision", args);},
+    *integer_type<int>(0, 110), parameters, {20});
+```
+
+The application must keep the engine and session alive on their owning thread.
+Do not persist engine pointers or handles. A native C++ virtual override can
+explicitly delegate to `invoke_callable`; `tests/duktape.cpp` demonstrates a
+native abstract interface and concrete host-supplied trampoline. This is not
+runtime registration of script subclasses, automatic vtable synthesis or
+reconstruction of scripted classes. These require a separate runtime class
+storage, registration, method-dispatch and engine-lifetime design.

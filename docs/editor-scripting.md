@@ -166,3 +166,67 @@ for the new requirements and open interface choices. Hidden members will remain
 serializable; a composite control should group validated edits to its underlying
 native properties into a single undo operation. This section describes planned
 behavior, not a currently available API.
+
+## Property presentation and composite controls
+
+`PropertyPresentation::normal` is the default. Use the explicit macros when a
+member needs a different presentation policy:
+
+```cpp
+LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::non_editable,
+                         integer_type<int>(1));
+LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::hidden,
+                         integer_type<int>(0, 63));
+LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::hidden,
+                         integer_type<int>(0, 63));
+```
+
+`LO6RS_PRESENTED_RESOURCE_PROPERTY(member, "Label", policy)` is the analogous
+managed-resource declaration. Both preserve existing checked resource setter
+behavior. Direct builder APIs accept an optional final presentation argument.
+`CProperty::presentation()` and metadata snapshots expose this policy. Normal
+fields are visible and editable; non-editable fields are visible but reject
+ordinary edits; hidden fields do not appear in `Session::fields()` and reject
+ordinary name-based access. Non-editable references can be followed as
+read-only views. All three remain part of normal persistence and native/script
+reflection. These are not access-control or security restrictions.
+
+A composite control operates on several native fields without changing their
+serialized names or representation. Register it before presenting the object:
+
+```cpp
+editor::EditorRegistry registry;
+registry.composite(Creature::static_class_info(), {"position", "Position"},
+                   {"x", "y"});
+editor::Session session(nullptr, &registry);
+session.select(creature);
+session.edit_composite("position", {5, 7});
+session.undo(); // restores both coordinates
+```
+
+The component order is the order used for boxed values and the textual command
+`set-composite position 5 7`. Components may be normal or hidden, not
+non-editable. Empty, duplicate or unknown component lists are rejected. The
+registry and static class metadata must outlive the session. Base-class
+registrations apply to derived classes; use distinct control names within each
+inheritance family. The original five-tier single-property resolver is unchanged.
+
+`Session::composites()` and `composite_text(name)` provide discovery and display.
+`edit-composite NAME` uses common backend prompts by default; cancelling any
+prompt changes nothing. An optional fourth registration argument is a
+`CompositeControl`, a callable receiving `const Session&` and `Backend&` and
+returning `std::optional<std::vector<std::any>>`. Return `std::nullopt` to cancel,
+or one boxed value per component to propose a change. The callback must not
+mutate the object or change selection. This supports custom controls without
+binding the core to a GUI toolkit. The common command model also works in the
+experimental GUI backends; custom graphical widgets remain application/backend
+work.
+
+All boxed values are validated before assignment. An optional final validation
+callback on `edit_composite` or `edit_composite_text` runs after the proposed
+assignments within the same transaction, allowing the application to reject an
+invalid combination. It must not perform untracked mutation. A successful edit
+is one undo operation; exceptions trigger existing rollback semantics. Undo and
+redo are reflected snapshots, not general rollback of external side effects.
+ALife uses this to move terrain and creatures while preserving occupancy rules.
+See `tests/editor_presentation.cpp` for positive, rejection and cancellation cases.

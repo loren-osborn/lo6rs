@@ -238,7 +238,7 @@ an explicit policy remain normal. The distinction between ordinary editor
 commands and explicitly authorized custom-editor access should be enforced in
 shared session code, not only by disabling widgets in a particular backend.
 
-### Composite property editor (desired; interface open)
+### Composite property editor (implemented first contract)
 
 A single logical control may display and update multiple registered native
 properties of one object, including otherwise hidden component properties. A
@@ -247,14 +247,11 @@ Two candidate mechanisms are a class-level custom editor registered separately
 from the individual properties, or an explicitly multi-property editor descriptor
 with declared participating properties. Prefer the smallest mechanism that
 composes with the existing five-tier property/type override resolution and grouped
-transactions. No final registration API, ordering policy, or permissions model
-for non-editable members is selected yet.
+transactions. The first API registers a class-level control with an explicit ordered list of component properties. Base-class controls apply to derived classes; registration order determines display order. The control may provide a backend-specific interaction callback returning proposed boxed values, or use the common prompts.
 
 A successful composite edit should be one undoable operation; cancellation,
 validation failure and rollback should follow existing transaction contracts.
-Use validated reflected assignment, not untracked native writes. A candidate
-policy is to allow explicitly registered composite editors to modify their hidden
-components, but not silently override non-editable members or read-only objects.
+Use validated reflected assignment, not untracked native writes. The implemented policy allows explicitly registered composite editors to modify their hidden components, but not non-editable members or read-only objects.
 The normal persistence schema remains the underlying native properties; a
 composite control does not invent a second serialized property.
 
@@ -264,9 +261,7 @@ Each enumerated value has independent internal and human-readable names, as
 already supported by CEnumeratedType. Explicit labels remain authoritative.
 When a display name is omitted, support a deterministic title-cased label derived
 from the internal name by inserting spaces before noninitial capitals (e.g.
-`seekingFood` becomes `Seeking Food`). The exact handling of acronyms, digits and
-non-ASCII spelling is an implementation detail to specify and test before
-shipping. Generated names must use the normal duplicate-name checks and remain
+`seekingFood` becomes `Seeking Food`). The implemented default uppercases an initial ASCII lowercase letter and inserts one space before each subsequent ASCII uppercase letter. Other bytes (including digits and non-ASCII UTF-8) are preserved. Thus `maxHP` becomes `Max H P`; use an explicit label for acronyms or other desired spellings. Generated names must use the normal duplicate-name checks and remain
 stable for persistence; do not localize canonical serialized labels.
 
 ### Acceptance obligations

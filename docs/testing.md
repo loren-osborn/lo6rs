@@ -65,7 +65,7 @@ This comparison assumes the full Linux adapter configuration and examples enable
 | Integration | `tests/duktape.cpp`, `ncurses.cpp`, `ncurses_collections.cpp`, `terminal_pty.py`, `tests/consumer/`, `tests/source_consumer/`, `tests/make_launcher/`, `examples/` | Actual optional adapter use, terminal interactions, installed package, source consumer, GNU Make launcher and end-to-end examples |
 | SDK-gated | `tests/qt.cpp`, `tests/imgui.cpp` | Real GUI adapter smoke tests; unverified in the recorded environment |
 
-Intentional compile/link failures use excluded targets and `expect_failure.cmake`: the expected diagnostic must match, and compiler crashes or resource exhaustion must not count as a successful rejection. Keep such targets out of normal builds. The positive split-TU/archive contracts are essential counterparts. No measured line/branch coverage is claimed; test counts and randomized operation counts are not coverage percentages.
+Intentional compile/link failures use excluded targets and `expect_failure.cmake`: the expected diagnostic must match, and compiler crashes or resource exhaustion must not count as a successful rejection. Keep such targets out of normal builds. The positive split-TU/archive contracts are essential counterparts. Test counts and randomized operation counts are not coverage percentages. Use the optional instrumentation below for measured, explicitly scoped coverage.
 
 ## Independently runnable behavioral contract tests
 
@@ -198,3 +198,48 @@ Run the workflow tests with `python3 tests/formatting/test_tools.py` or
 Tests use real disposable Git repositories with a deterministic formatter double;
 they do not establish that the actual clang-format policy produces compilable
 C++ output. The normalization commit needs real formatter and regression runs.
+
+## Coverage and serialization fuzzing
+
+A separate GCC build can be instrumented without imposing flags on normal
+consumers or the installed interface target. Run only in a dedicated build
+folder; delete old `.gcda` files before measuring a fresh workload.
+
+```sh
+cmake -S . -B build/coverage -DCMAKE_BUILD_TYPE=Debug -DLO6RS_ENABLE_COVERAGE=ON
+cmake --build build/coverage --parallel 2
+ctest --test-dir build/coverage --output-on-failure
+python3 tools/scripts/coverage.py build/coverage --output build/coverage/report.json
+```
+
+The report merges executed source-line hits across translation units and
+reports branch records per translation unit/instantiation. It includes library
+headers, adapter sources and example sources, not tests or system headers.
+Unexecuted/unbuilt translation units and template instantiations do not enter
+the denominator; it is workload coverage, not a full-library guarantee. Use a
+matching GCC `gcov` executable (`--gcov PATH`) and a fresh instrumented build.
+The JSON gives raw hit/total counts and per-file line totals. No Python or gcov
+is needed for normal builds.
+
+`lo6rs_serialization_fuzz_smoke` is an ordinary dependency-free CTest entry. It
+constructs valid tree and graph seeds, including packed fields, shared/weak
+aliases and alternate compatibility profiles, then truncates and mutates
+bounded documents with a fixed xorshift sequence. Address32 seed bytes vary
+between processes. The harness permits documented parser rejection and checks
+that valid seeds are accepted. Input size, collection size, string size, depth
+and graph bytes are capped; native factories are restricted to the fixture.
+
+For coverage-guided fuzzing with Clang/libFuzzer:
+
+```sh
+cmake -S . -B build/fuzz -DCMAKE_CXX_COMPILER=clang++ -DLO6RS_BUILD_FUZZER=ON
+cmake --build build/fuzz --target lo6rs_serialization_fuzz_smoke lo6rs_serialization_fuzzer --parallel 2
+build/fuzz/lo6rs_serialization_fuzz_smoke build/fuzz/corpus
+build/fuzz/lo6rs_serialization_fuzzer -max_len=16384 -runs=10000 build/fuzz/corpus
+```
+
+The optional fuzzer uses ASan and UBSan. Save crash artifacts and reproduce
+with the same executable before fixing a bug. This is a bounded parser fixture,
+not a general security audit; custom codecs, application callbacks and all
+historical/opaque policies require their own campaigns. Ordinary compilation,
+installation, testing and embedding do not require libFuzzer or clang-format.
