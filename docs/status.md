@@ -118,6 +118,17 @@ Ordinary reflected integration of inferred fields remains outstanding. No defaul
 
 ## Verification
 
+The authoritative runtime-layout checkpoint (`80f123c`) passed **13/13**
+selected GCC 14.2 Debug CTest entries (0.10 s serial test execution), including
+late-bound classes, runtime values, native and runtime editor/graph tests,
+semantic defaults, metadata and startup error contracts, unknown definitions,
+graph rollback and native resource collections. The new producer/consumer
+suite also passed Clang 17 ASan/UBSan with leak detection; the standalone
+runtime layout documentation example compiled and ran. The full regression,
+Release matrix, optional adapters and macOS were not rerun. No default format
+encoding or existing golden fixture changed. See [runtime classes](runtime-classes.md#authoritative-runtime-layouts)
+for supported behavior and remaining limits.
+
 The runtime-owned value and promotion checkpoint (`7f97be9`) passed **8/8**
 focused GCC 14.2 Debug CTest entries in 0.05 s serial test execution,
 including the tracking-allocator test. The three changed behavioral suites

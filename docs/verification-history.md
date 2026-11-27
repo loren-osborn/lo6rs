@@ -665,3 +665,20 @@ No default format encoding or existing serialized fixture was changed.
 Existing tests were extended, not removed. This was a focused run, not a full Debug/Release, optional SDK,
 independent consumer CMake or native macOS regression. Actual clang-format
 was unavailable; formatting was kept consistent manually.
+
+## Authoritative runtime layouts (2026-11-27)
+
+Implementation `80f123c`, based on `a83779c`. The new acceptance test was
+written first; compilation failed against the original headers for the missing
+`CRuntimeDefinedClass` and `CRuntimeDefined` APIs. The first native runtime
+layout implementation passed the separate producer/consumer test; the expanded
+test then failed on the absent metadata storage marker (`found`) before the
+marker was implemented. Final GCC 14.2 Debug focused run: 13/13 CTest entries,
+0.10 seconds serial execution (excluding build). Clang 17 ASan/UBSan with leak
+detection: both producer and consumer passed. Independently compiled and ran
+the new guide's complete example with Clang C++20. All 172 checked local
+documentation link paths existed. No warnings reported in the final targeted
+builds. `git diff --check` passed. No real clang-format binary available; full
+regression, optional adapters, full optimized and macOS configurations not
+rerun. Existing default-format fixtures unchanged. This is not a claim of
+completed inferred-property reflection, JavaScript schemas or dispatch.
