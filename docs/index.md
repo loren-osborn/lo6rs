@@ -17,13 +17,14 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Graph editing](editor-scripting.md) | Backend-independent session, overrides, navigation, grouped edits, generic data |
 | [Localization](localization.md) | Source/context keys, language selection, extraction and provenance |
 | [Optional JavaScript](scripting.md) | Current experimental bridge, limitations and safe use |
+| [Late-bound reflected classes](runtime-classes.md) | Current on-demand registration and native bridge; boundaries of the runtime-class implementation |
 
 ## Developing LO6RS
 
 | Document | Authority and purpose |
 |---|---|
 | [Current status](status.md) | What exists, how it was verified, limitations and experimental surfaces |
-| [Agreed design decisions](design-decisions-2026-11-25.md) | Normative requirements, including future functionality; not a usage guide |
+| [Agreed design decisions](design-decisions-2026-11-25.md) | Normative requirements, including the 2026-11-27 unknown-data, runtime-class and consumer metadata revisions; not a usage guide |
 | [Roadmap](roadmap.md) | Requirements-to-code/test traceability, remaining obligations, blockers, open questions and deferred work |
 | [Testing and contributing](testing.md) | TDD process, durable behavioral tests, build contracts and inventory parity |
 | [Performance notes](performance.md) | Collector implementation notes, benchmark commands and workload limitations |

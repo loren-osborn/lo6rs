@@ -200,3 +200,11 @@ storage, registration, method-dispatch and engine-lifetime design.
 registration and on-demand graph class resolution through a trusted host callback.
 This uses compiled bridge members and factories, not arbitrary script-defined
 property storage. The optional JavaScript adapter is unchanged.
+
+The [revised design §9](design-decisions-2026-11-25.md#9-authoritative-runtime-defined-classes-and-optional-scripting)
+separates authoritative runtime-defined classes from unknown recovery objects.
+A successfully defined script class is not an inferred object or soft error.
+Both can reuse lower-level dynamic property storage, but native script bridges
+are opt-in, with explicitly extensible methods and the same early consumer
+metadata contract as native classes. Unknown placeholders retain their separate
+recovery obligations. These are future requirements, not new adapter APIs.

@@ -117,14 +117,47 @@ cmake --build build/runtime --target lo6rs_runtime_classes_tests
 ctest --test-dir build/runtime -R '^lo6rs_runtime_classes_tests$' --output-on-failure
 ```
 
+## Agreed future architecture (2026-11-27; not implemented)
+
+The revised [design specification](design-decisions-2026-11-25.md) supersedes
+any suggestion that inferred and authoritatively defined objects are two modes
+of one public class family. `CUnknownClass`/`CUnknownObject` (including typed
+native placeholders) are recovery substitutes with provisional descriptors and
+soft-error diagnostics. `CRuntimeDefinedClass`/`CRuntimeDefinedObject` are
+normal, explicitly defined runtime classes, potentially supplied by JavaScript
+or another trusted source. A runtime-defined bridge is opt-in for a native
+base; the existing unknown-placeholder factory obligation for polymorphic
+serialized targets remains independent. Both can share storage and metadata
+mechanisms without merging their responsibilities. These are design names,
+not available public APIs in the current checkpoint.
+
+The current registration API remains a useful first slice. It publishes
+trusted descriptors and compiled bridge factories, but it does not yet provide
+the separate runtime family, arbitrary typed slots, class-wide inferred
+schemas, or a consumer metadata provider.
+
 ## Next slices
 
-1. Define typed runtime-owned property slots independently of compiled member
-   offsets; their semantic defaults, addressing, validation, copy and destruction
-   need explicit tests. Preserve native member behavior and allocator policy.
-2. Reuse the cross-process test with two different schemas that use the same
-   bridge and require no additional native fields. Verify editing, assignment,
-   serialization and failure rollback of runtime-owned storage.
-3. Connect trusted script class definitions and explicitly extensible native
-   virtual methods to the same native contracts. Script execution, function
-   ownership, reentrancy, unloading and sandboxing are not implemented here.
+1. Establish the linked consumer metadata contract, available before native
+   static registration, with required/optional typed class and property keys
+   and the same validation at late registration (design §15).
+2. Drive class-wide unknown definitions and parent narrowing through
+   hand-authored graphs. Collect original property spans across instances,
+   test best-match promotion against the whole population, preserve unmodified
+   representations and report soft errors. Do not publish provisional
+   definitions as authoritative class registrations (design §7).
+3. Define shared typed runtime-owned property slots independently of compiled
+   member offsets; test semantic initialization, alignment, addressing,
+   validation, retention, copying, assignment and destruction. Reuse the
+   independent-process test with two different explicit schemas sharing one
+   native bridge, no native members for their additional fields, and test
+   editing, rollback and persistence (design §9).
+4. Connect trusted script class definitions and explicitly extensible native
+   virtual methods to the authoritative runtime family. Missing definitions
+   follow the ordinary unknown-class recovery path. Script function ownership,
+   reentrancy, unloading and sandboxing still need explicit contracts.
+
+See the [roadmap](roadmap.md) for implementation sequencing and the
+[acceptance obligations](design-decisions-2026-11-25.md#acceptance-obligations-for-the-revised-design)
+for the red-test inventory. These stages can overlap where the shared slot
+implementation is needed for property promotion.

@@ -14,6 +14,14 @@ Each class has a function-local singleton accessor. Its initializer asks for the
 
 For a class contained in a static archive, use `LO6RS_LINK_CLASS(QualifiedName)` in a linked consumer TU or an equivalent linker retention mechanism. Otherwise the linker may never extract the object file. See `tests/build_contracts/positive.cpp` and `archive.cpp`. This is tested on the available toolchains, not a universal guarantee against arbitrary linker flags, dynamic module unloading or C++ deferred initialization. Avoid invoking cooperative accessors from metadata constructors. Class and list startup operations are not generally concurrent.
 
+The [revised design §15](design-decisions-2026-11-25.md#15-consumer-defined-class-and-property-metadata-2026-11-27)
+requires an application-provided linked metadata contract available at the first
+native registration, with typed required/optional class and property attributes.
+That contract is not implemented in this version; applications currently need
+only the existing allocation provider. Inferred class/property definitions
+will be separate from authoritative runtime definitions (§§7 and 9); see
+[late-bound reflected classes](runtime-classes.md) for current support.
+
 ## Type composition
 
 Implemented factories in `reflection.hpp` / `serialization.hpp` / `lists.hpp` include `integer_type<T>`, `float_type<T>`, `boolean_type`, `string_type`, `value_type<T>`, `object_type<T>`, `object_pointer_type<T>`, `array_type<T,N>`, `sequence_type<T>`, `optional_type<T>`, enum and list item types, `shared_object_type<T>()`, `weak_object_type<T>()` and `resource_index_type<Ref>()`. Check `tests/types.cpp` for exact examples, including const pointees. Composition retains the child descriptor rather than reconstructing semantics from its native type. A bounded integer in an array is still bounded; an array of typed list indices retains the target list.

@@ -72,6 +72,19 @@ The graph reader allocates known classes first. For Text graphs containing unkno
 
 Use `write_graph(stream, original_graph, format, context)` for graphs containing opaque data. It preserves the original record order and local IDs, including records reachable only through opaque fields. A root-only write rejects opaque data, including in inline objects and contained objects reached through the serialized properties, because it cannot reliably discover/rewrite hidden reference identities. The constraint is propagated through the serialization context; custom recursive codecs must forward that context. Do not interpret opaque identifiers as ordinary native pointers. Opaque data cannot automatically change encoding or schema. Unknown named values and classes currently round-trip with Text; no claim is made about actual historical Velocity grammar or Krisztián's editor fixtures.
 
+### Agreed extensions (not yet implemented)
+
+The revised [design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
+requires class-wide unknown-class and unknown-property definitions, accumulation
+of property samples across instances, fixed-point native parent narrowing across
+all instances of a class, and conservative type promotion preserving original
+bytes when untouched. Unknown-class recovery will report structured soft errors;
+trusted authoritative runtime classes will instead reconstruct normally. A
+format must delimit unknown fields to support lossless preservation; a
+line-oriented format may retain the remainder of each line, while structured
+Text needs full value boundaries. No new framing of existing Binary/Wire has
+been implemented. The current API and limitations described above still apply.
+
 ## Compatibility profiles
 
 Each class can describe an alternative ordered schema with `LO6RS_PROFILE(programmatic, human, fields)`. An ordinary field is a pair of current programmatic member name and historical serialized name. A profile may omit or reorder fields. `LO6RS_PROFILE_NAMED(profile_id, profile_label, historical_class_id, historical_class_label, fields)` also provides a historical class name for automatic graph serialization. The selected profiles must resolve class names unambiguously. `Context::select(class_info, "profile")` selects it independently of other classes, including nested and base classes. No global version integer is required. The default reads/writes the current human names in text. Binary and wire use the selected schema's order.
