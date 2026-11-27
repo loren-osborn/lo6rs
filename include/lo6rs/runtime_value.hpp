@@ -1,0 +1,102 @@
+#pragma once
+#include <lo6rs/reflection.hpp>
+
+namespace lo6rs {
+// Own one actual native value with its descriptor, alignment and lifetime.
+// This is not a member of the reflected CObject and has no member offset.
+// Exposed addresses are borrowed until assignment, move or destruction.
+class RuntimeValue {
+    TypePtr type_;
+    void* storage_ = nullptr;
+
+    static void check(const TypePtr& type) {
+        if (!type || !type->supports_owned_value() || !type->size() || !type->alignment() ||
+            (type->alignment() & (type->alignment() - 1)))
+            throw std::invalid_argument("unsupported runtime value type");
+    }
+    void initialize(const std::any& value) {
+        storage_ = memory::allocate(type_->size(), type_->alignment());
+        try {
+            type_->construct_owned_value(storage_, value);
+        } catch (...) {
+            memory::deallocate(storage_, type_->size(), type_->alignment());
+            storage_ = nullptr;
+            throw;
+        }
+    }
+    void clear() noexcept {
+        if (storage_) {
+            type_->destroy_owned_value(storage_);
+            memory::deallocate(storage_, type_->size(), type_->alignment());
+        }
+    }
+
+public:
+    explicit RuntimeValue(TypePtr type) : type_(std::move(type)) {
+        check(type_);
+        initialize(type_->default_value());
+    }
+    RuntimeValue(TypePtr type, const std::any& value) : type_(std::move(type)) {
+        check(type_);
+        initialize(value);
+    }
+    RuntimeValue(const RuntimeValue& other) : type_(other.type_) {
+        if (other)
+            initialize(other.boxed());
+    }
+    RuntimeValue(RuntimeValue&& other) noexcept
+        : type_(std::move(other.type_)), storage_(std::exchange(other.storage_, nullptr)) {}
+    ~RuntimeValue() {
+        clear();
+    }
+    void swap(RuntimeValue& other) noexcept {
+        type_.swap(other.type_);
+        std::swap(storage_, other.storage_);
+    }
+    RuntimeValue& operator=(const RuntimeValue& other) {
+        if (this != &other) {
+            RuntimeValue next(other);
+            swap(next);
+        }
+        return *this;
+    }
+    RuntimeValue& operator=(RuntimeValue&& other) noexcept {
+        if (this != &other) {
+            RuntimeValue next(std::move(other));
+            swap(next);
+        }
+        return *this;
+    }
+    explicit operator bool() const noexcept {
+        return storage_ != nullptr;
+    }
+    const CType& type() const {
+        if (!storage_)
+            throw std::logic_error("empty runtime value");
+        return *type_;
+    }
+    TypePtr descriptor() const noexcept {
+        return type_;
+    }
+    const void* address() const {
+        (void)type();
+        return storage_;
+    }
+    std::any boxed() const {
+        return type().copy_value(address());
+    }
+    template <class T> const T& get() const {
+        if (type().native_type() != typeid(T))
+            throw std::invalid_argument("runtime value native type mismatch");
+        return *static_cast<const T*>(address());
+    }
+    void assign(const std::any& value) {
+        (void)type();
+        RuntimeValue next(type_, value);
+        swap(next);
+    }
+    void reset() {
+        assign(type().default_value());
+    }
+};
+} // namespace lo6rs

@@ -27,6 +27,7 @@ namespace lo6rs {
 class CClassInfo;
 class CType;
 class CObject;
+class RuntimeValue;
 } // namespace lo6rs
 namespace lo6rs::serialization {
 class ObjectGraph;
@@ -89,7 +90,11 @@ struct GenericProperty {
     GenericProperty() = default;
     GenericProperty(std::string_view k, GenericValue v, std::string_view header = {})
         : key(k), value(std::move(v)), header_spelling(header) {}
-    bool operator==(const GenericProperty&) const = default;
+    // Immutable typed interpretation of the current bytes, if promoted.
+    std::shared_ptr<const RuntimeValue> promoted;
+    bool operator==(const GenericProperty& other) const {
+        return key == other.key && value == other.value && header_spelling == other.header_spelling;
+    }
 };
 struct FieldLayout {
     memory::String prefix, header;
@@ -142,6 +147,7 @@ struct Context {
     std::function<memory::Vector<std::shared_ptr<const CType>>(
         const CUnknownPropertySet&, const CUnknownProperty&, const Format&)>
         unknown_property_candidates;
+    bool promote_unknown_properties = false;
     Context nested() const {
         if (max_depth < 2)
             throw Error("serialization depth limit exceeded");

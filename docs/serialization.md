@@ -82,9 +82,10 @@ share these descriptors through `GenericData`. An optional ranked
 `Context::unknown_property_candidates` policy tests all present values using the
 originating format's `CType` decoder and an explicit complete-value capability.
 See [unknown recovery](unknown-recovery.md) for the current API, working example,
-trusted-code requirements, snapshot scope and limitations. Inference does not
-yet promote properties to typed editable storage. Direct/embedded inline
-aggregation and typed metadata capture are still outstanding.
+trusted-code requirements, snapshot scope and limitations. Opt-in promotion stages all matching samples into [runtime-owned values](runtime-values.md)
+and supports typed edits with exact undo through the originating format.
+Ordinary reflected property integration, direct/embedded inline aggregation
+and typed metadata capture are still outstanding.
 
 The revised [design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
 requires coordinated promotion preserving original bytes when untouched. The

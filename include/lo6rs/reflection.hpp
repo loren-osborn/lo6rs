@@ -176,6 +176,17 @@ public:
     virtual std::any copy_boxed(const std::any& value) const {
         return value;
     }
+    // Optional lifetime contract for independently allocated runtime values.
+    // Construction either starts one lifetime or throws without starting one.
+    virtual bool supports_owned_value() const noexcept {
+        return false;
+    }
+    virtual void construct_owned_value(void*, const std::any&) const {
+        throw std::logic_error("type does not support owned values");
+    }
+    virtual void destroy_owned_value(void*) const noexcept {
+        std::terminate();
+    }
     virtual void assign_value(void*, const std::any&) const = 0;
     virtual void restore_value(void*, const std::any&) const = 0;
     virtual void write(std::ostream&, const void*, const serialization::Format&,
@@ -314,6 +325,26 @@ public:
             return copy_value(&std::any_cast<const T&>(value));
         else
             return value;
+    }
+    bool supports_owned_value() const noexcept override {
+        return std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>;
+    }
+    void construct_owned_value(void* p, const std::any& a) const override {
+        if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
+            validate_boxed(a);
+            const auto& v = std::any_cast<const T&>(a);
+            if constexpr (memory::is_pmr_value<T>)
+                std::construct_at(static_cast<T*>(p), v, memory::resource());
+            else
+                std::construct_at(static_cast<T*>(p), v);
+        } else
+            throw std::logic_error("type does not support owned values");
+    }
+    void destroy_owned_value(void* p) const noexcept override {
+        if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>)
+            std::destroy_at(static_cast<T*>(p));
+        else
+            std::terminate();
     }
     void restore_value(void* p, const std::any& a) const override {
         if constexpr (detail::IsVector<T>::value) {
@@ -516,6 +547,18 @@ public:
             for (auto& p : generic_->properties)
                 if (p.key == key) {
                     p.value = std::move(value);
+                    p.promoted.reset();
+                    return;
+                }
+        throw std::out_of_range("unknown generic property");
+    }
+    // Restore a complete field snapshot (including a promoted interpretation).
+    // As with replace_generic_data, the caller supplies trusted consistent data.
+    void replace_generic_property(serialization::GenericProperty value) {
+        if (generic_)
+            for (auto& p : generic_->properties)
+                if (p.key == value.key) {
+                    p = std::move(value);
                     return;
                 }
         throw std::out_of_range("unknown generic property");

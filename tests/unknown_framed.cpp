@@ -88,6 +88,32 @@ int main() {
         std::ostringstream out;
         write_graph(out, graph, format<Framed>(), c);
         CHECK(out.str() == bytes);
+        auto promoting = c;
+        promoting.promote_unknown_properties = true;
+        auto typed = load(bytes, promoting);
+        CHECK(typed.at(1).generic_properties()[0].promoted->get<std::string>() == opaque1);
+        CHECK(typed.at(2).generic_properties()[0].promoted->get<std::string>() == opaque2);
+        std::ostringstream original;
+        write_graph(original, typed, format<Framed>(), promoting);
+        CHECK(original.str() == bytes);
+        editor::Session session;
+        session.select(typed.at(1));
+        const std::string new_value{"\0\xf3new", 5};
+        session.edit_promoted("Opaque", new_value);
+        CHECK(typed.at(1).generic_properties()[0].promoted->get<std::string>() == new_value);
+        auto expected = bytes;
+        expected.replace(expected.find(blob(opaque1)), blob(opaque1).size(), blob(new_value));
+        std::ostringstream edited;
+        write_graph(edited, typed, format<Framed>(), promoting);
+        CHECK(edited.str() == expected);
+        auto reconstructed = load(edited.str(), promoting);
+        CHECK(reconstructed.at(1).generic_properties()[0].promoted->get<std::string>() == new_value);
+        CHECK(session.undo());
+        std::ostringstream undone;
+        write_graph(undone, typed, format<Framed>(), promoting);
+        CHECK(undone.str() == bytes);
+        CHECK(session.redo());
+        CHECK(typed.at(1).generic_properties()[0].promoted->get<std::string>() == new_value);
         auto rejects = [&](const std::string& input, const Context& options) {
             try {
                 (void)load(input, options);

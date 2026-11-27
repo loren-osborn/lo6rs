@@ -38,7 +38,9 @@ are not samples. Order is first encounter in the graph and within the fields.
 For each object, `generic_data()->unknown_class` and `unknown_definitions`
 provide access to the shared evidence. `generic_properties()` remains the
 instance's independent preserved values. The descriptor owns no instances;
-copying an object copies the opaque values but shares the read snapshot.
+copying an object copies the opaque values but shares the read snapshot and
+any immutable promoted value handles. Edits replace only the edited instance
+value; shared handles cannot mutate the source or other copies.
 A retained instance or shared descriptor can outlive the graph. Separate
 reads never merge populations. Editing, erasing or adding opaque values does
 not revise this historical snapshot or type suggestion; reread the updated
@@ -74,7 +76,9 @@ This is representation evidence only. Observed values cannot determine
 semantic bounds, defaults, enumerator vocabulary, intent, or exact original
 native precision. Binary bytes may match multiple equally valid codecs. A
 candidate's decoder may round values; the original bytes remain authoritative
-for lossless recovery. There is no automatic promotion or typed edit yet.
+for lossless recovery. Promotion is separately opt-in through
+`Context::promote_unknown_properties = true`; suggestion-only behavior is
+unchanged by default.
 
 The callback and custom candidate codecs are trusted host code. They must not
 mutate the graph, retain references to unfinished population builders or have
@@ -163,11 +167,67 @@ formats and reject unsupported opaque values. No existing format encoding
 has changed. Arbitrary sectioned file envelopes and numeric/implicit field
 identities still require further extension tests.
 
-## Next step: actual promotion
+## Promoted values and typed editing
 
-Add runtime-owned typed slots shared by authoritative and inferred definitions
-at the implementation level, while keeping their public responsibilities
-separate. Promotion must stage all values before committing, preserve absence
-and original bytes, and track typed edits, undo/redo, copy/assignment and
-reconstruction without stale serialized values. Live definition evolution,
-inline recovery aggregation and cross-file reconciliation remain open.
+With promotion enabled, the reader stages a native `RuntimeValue` for each
+present sample of the first matching candidate before attaching any to that
+property population. If no candidate matches, the original value stays opaque.
+Absence remains absence. A selected type must support the owned-value lifetime
+contract; construction/allocation failures reject the read rather than silently
+changing the selected type. A format that cannot decode complete generic values
+still produces only opaque fields. See [runtime values](runtime-values.md) for
+lifetime and storage details.
+
+Each `GenericProperty::promoted` is a nullable `shared_ptr<const RuntimeValue>`.
+The existing `value` is still the actual serialized representation; writing a
+promoted but unmodified graph does not normalize it. The field's equality
+operator compares the serialized key, value and header spelling as before, not
+the identity of its optional typed interpretation.
+
+Extend the program above by setting `c.promote_unknown_properties = true`
+before the read. After the graph has been read:
+
+```cpp
+assert(graph.at(0).generic_properties().front().promoted->get<double>() == 12);
+editor::Session session;
+session.select(graph.at(0));
+session.edit_promoted("Weight", 4.5);
+assert(graph.at(0).generic_properties().front().promoted->get<double>() == 4.5);
+assert(session.undo());
+assert(graph.at(0).generic_properties().front().value.render() == "0012 ");
+assert(session.redo());
+```
+
+`edit_promoted` requires a present, promoted field on the selected writable
+object. Unknown keys throw `out_of_range`; unpromoted values throw
+`invalid_argument`. A wrong boxed native type or semantic constraint failure
+is rejected. The edit constructs and encodes the requested value with the
+originating format, captures that value with the generic codec, then decodes
+and validates the captured value before committing. A lossy codec therefore
+exposes its actual decoded representation, not a stale requested value. All
+changes to the current bytes and typed interpretation commit together. The
+session's existing history records a full field snapshot, so undo restores
+both the exact prior bytes and typed value, and redo restores the new pair.
+A failed edit changes neither state nor history. Explicit raw edits clear the
+interpretation instead of making an unchecked typed value; editor undo of a
+raw edit restores the previous interpretation. Direct raw edits have no undo
+history. Erase/add and native copying retain the existing snapshot semantics.
+The original read-wide `suggested_type` and observed counts are historical
+and do not change after edits. Reread to infer a new population.
+
+`serialization::edited_promoted_property` is the lower-level staging helper;
+the caller must supply the originating configured format. Its returned full
+field snapshot can be committed through `CObject::replace_generic_property`.
+These are trusted APIs, not a mechanism for supplying arbitrary unchecked
+native addresses. Candidate and edit codecs use a restricted value-only
+context without graph resolution. `RuntimeValue::address()` is read-only;
+its lifetime is bounded by the owning handle. No native member offset exists.
+
+Current limitations: promoted values are not ordinary `CProperty` instances,
+so native-property discovery, specialized toolkit widgets, script dispatch,
+resource-edge traversal and ordinary reflection metadata do not yet see them.
+Only graph-record recovery participates. The current immutable read snapshot
+is not a live evolving class schema, and an explicit opaque edit can leave
+one instance unpromoted while other original instances retain their typed
+values. Inline recovery, cross-file reconciliation, authoritative runtime
+classes and general structural format extensions remain outstanding.

@@ -133,13 +133,14 @@ separate authoritative runtime family remains a design requirement.
 
 The current registration API remains a useful first slice. It publishes
 trusted descriptors and compiled bridge factories, but it does not yet provide
-the separate runtime family, arbitrary typed slots or promoted
-property schemas. The [consumer metadata provider](metadata-contract.md) now
+the separate runtime family or ordinary reflected runtime property schemas.
+[Runtime-owned values](runtime-values.md) and opt-in population promotion
+with typed editing now supply the low-level storage foundation. The [consumer metadata provider](metadata-contract.md) now
 validates native and late-registered authoritative classes. Class-wide native
 parent narrowing is implemented for structural-scan-capable formats. The
 [unknown recovery guide](unknown-recovery.md) describes shared `CUnknownClass`
 and `CUnknownProperty` snapshots, missing-required-key diagnostics and ranked
-population-based type suggestions; these are not full `CClassInfo` or `CProperty`
+population-based type suggestions and promotion; these are not full `CClassInfo` or `CProperty`
 implementations.
 
 ### Format-independent recovery boundary
@@ -164,14 +165,12 @@ requirement, not a new runtime API.
    capture and direct/embedded inline objects where meaningful (design §7, §15).
    Missing consumer-required keys are already reported without losing recoverable
    graph data.
-2. Implement coordinated promotion of candidate-matched unknown values. Shared
-   class-qualified graph property definitions, candidate selection, missing-field
-   counts and text/framed binary replay have initial acceptance tests. Preserve
-   original representations across typed edits and undo/redo and keep inferred
-   definitions out of the authoritative registry (design §7).
-3. Define shared typed runtime-owned property slots independently of compiled
-   member offsets; test semantic initialization, alignment, addressing,
-   validation, retention, copying, assignment and destruction. Reuse the
+2. Extend coordinated promotion into ordinary reflection. Candidate-matched
+   graph fields now have runtime-owned values, original-byte replay, typed
+   editing and undo/redo in Text and consumer-framed binary (design §7).
+3. Extend the tested single-value lifetime mechanism to authoritative layouts
+   and ordinary reflected addressing independently of compiled member offsets.
+   Reuse the
    independent-process test with two different explicit schemas sharing one
    native bridge, no native members for their additional fields, and test
    editing, rollback and persistence (design §9).

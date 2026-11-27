@@ -226,7 +226,7 @@ class Session {
             return generic_snapshot(o);
         for (auto& field : o.generic_properties())
             if (field.key == std::string_view(c.generic_key))
-                return field.value;
+                return field;
         throw std::out_of_range("unknown generic property");
     }
     static void apply(const Change& c, const std::any& value, const std::any& current) {
@@ -236,8 +236,7 @@ class Session {
         else if (c.generic_structure)
             replace_generic(o, value);
         else
-            o.edit_generic_property(c.generic_key,
-                                    std::any_cast<serialization::GenericValue>(value));
+            o.replace_generic_property(std::any_cast<const serialization::GenericProperty&>(value));
     }
     // Undo a batch in reverse edit order; redo in forward order. Preserve
     // actual pre-operation values if a later change fails (native code may
@@ -629,11 +628,30 @@ public:
                                  [&](auto& p) { return p.key == std::string_view(key); });
         if (item == data->properties.end())
             throw std::out_of_range("unknown generic property");
-        auto next = serialization::parse_generic_value(value, f, context());
-        Change change{selected_, nullptr, item->value, std::move(next), std::string(key)};
+        auto next = *item;
+        next.value = serialization::parse_generic_value(value, f, context());
+        next.promoted.reset();
+        Change change{selected_, nullptr, *item, std::move(next), std::string(key)};
         record(std::move(change), [&](const Change& edit) {
-            object.edit_generic_property(key,
-                                         std::any_cast<serialization::GenericValue>(edit.after));
+            object.replace_generic_property(
+                std::any_cast<const serialization::GenericProperty&>(edit.after));
+        });
+    }
+    void edit_promoted(std::string_view key, const std::any& value) {
+        auto& object = selected();
+        auto data = object.generic_data();
+        if (!data)
+            throw std::out_of_range("unknown generic property");
+        auto item = std::find_if(data->properties.begin(), data->properties.end(),
+                                 [&](auto& p) { return p.key == key; });
+        if (item == data->properties.end())
+            throw std::out_of_range("unknown generic property");
+        auto next = serialization::edited_promoted_property(
+            *item, serialization::generic_format(data->format), value, context());
+        Change change{selected_, nullptr, *item, std::move(next), std::string(key)};
+        record(std::move(change), [&](const Change& edit) {
+            object.replace_generic_property(
+                std::any_cast<const serialization::GenericProperty&>(edit.after));
         });
     }
     // Explicit structural edits do not infer or modify opaque object references.

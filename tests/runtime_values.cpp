@@ -1,0 +1,147 @@
+#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/runtime_value.hpp>
+#include <iostream>
+
+namespace probe {
+std::size_t outstanding();
+bool owns(const void*);
+void fail();
+}
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+template <class E, class F> void rejects(F f) {
+    try {
+        f();
+    } catch (const E&) {
+        return;
+    }
+    throw std::runtime_error("expected rejection");
+}
+struct alignas(128) Tracked {
+    static inline int live = 0;
+    static inline bool fail = false;
+    int value = 3;
+    Tracked() {
+        ++live;
+    }
+    Tracked(const Tracked& r) : value(r.value) {
+        if (fail)
+            throw std::runtime_error("copy failure");
+        ++live;
+    }
+    Tracked& operator=(const Tracked&) = default;
+    ~Tracked() {
+        --live;
+    }
+};
+// A native type with a usable explicit value but no default constructor.
+struct NoDefault {
+    int number;
+    explicit NoDefault(int n) : number(n) {}
+};
+// Fail only on the second native construction, after a previous sample has
+// already been staged. This must not leak either slot on graph-read failure.
+class FailingCandidate final : public NativeType<int> {
+public:
+    mutable int constructed = 0, destroyed = 0;
+    void construct_owned_value(void* p, const std::any& value) const override {
+        if (constructed == 1)
+            throw std::bad_alloc();
+        NativeType<int>::construct_owned_value(p, value);
+        ++constructed;
+    }
+    void destroy_owned_value(void* p) const noexcept override {
+        NativeType<int>::destroy_owned_value(p);
+        ++destroyed;
+    }
+};
+int main() {
+    try {
+        auto integer = integer_type<int>(1, 100, 7);
+        RuntimeValue value(integer);
+        CHECK(value.get<int>() == 7 && probe::owns(value.address()));
+        auto copy = value;
+        CHECK(copy.address() != value.address());
+        copy.assign(12);
+        CHECK(copy.get<int>() == 12 && value.get<int>() == 7);
+        rejects<std::out_of_range>([&] { copy.assign(101); });
+        rejects<std::bad_any_cast>([&] { copy.assign(std::string("bad")); });
+        CHECK(copy.get<int>() == 12);
+        auto before = probe::outstanding();
+        auto address = copy.address();
+        probe::fail();
+        rejects<std::bad_alloc>([&] { copy.assign(13); });
+        CHECK(copy.address() == address && copy.get<int>() == 12 && probe::outstanding() == before);
+        rejects<std::invalid_argument>([&] { (void)copy.get<double>(); });
+        copy.reset();
+        CHECK(copy.get<int>() == 7);
+        auto moved = std::move(copy);
+        CHECK(!copy && moved.get<int>() == 7);
+        rejects<std::logic_error>([&] { (void)copy.type(); });
+        copy = moved;
+        CHECK(copy.get<int>() == 7);
+        rejects<std::invalid_argument>([] { RuntimeValue bad(TypePtr{}); });
+        rejects<std::invalid_argument>([] { RuntimeValue bad(void_type()); });
+        auto no_default = make_type<NativeType<NoDefault>>();
+        rejects<std::logic_error>([&] { RuntimeValue bad(no_default); });
+        RuntimeValue explicit_value(no_default, NoDefault(18));
+        CHECK(explicit_value.get<NoDefault>().number == 18);
+        auto text = make_type<NativeType<std::pmr::string>>();
+        std::pmr::string source(300, 'x');
+        RuntimeValue pmr(text, std::any(source));
+        CHECK(pmr.get<std::pmr::string>().get_allocator().resource() == memory::resource());
+        CHECK(probe::owns(pmr.get<std::pmr::string>().data()));
+        auto pmr_copy = pmr;
+        CHECK(pmr_copy.get<std::pmr::string>().get_allocator().resource() == memory::resource());
+        CHECK(pmr_copy.get<std::pmr::string>() == source);
+        CHECK(pmr_copy.get<std::pmr::string>().data() != pmr.get<std::pmr::string>().data());
+        auto tracked = make_type<NativeType<Tracked>>();
+        before = probe::outstanding();
+        {
+            RuntimeValue a(tracked);
+            CHECK(Tracked::live == 1);
+            CHECK(reinterpret_cast<std::uintptr_t>(a.address()) % alignof(Tracked) == 0);
+            RuntimeValue b(a);
+            CHECK(Tracked::live == 2);
+            // Failure after the snapshot was created, during owned construction.
+            Tracked sample;
+            std::any boxed(sample);
+            auto count = probe::outstanding();
+            Tracked::fail = true;
+            rejects<std::runtime_error>([&] { b = a; });
+            rejects<std::runtime_error>([&] { b.assign(boxed); });
+            CHECK(Tracked::live == 4 && b.get<Tracked>().value == 3);
+            CHECK(probe::outstanding() == count);
+            Tracked::fail = false;
+        }
+        CHECK(Tracked::live == 0 && probe::outstanding() == before);
+        // Warm the lazy descriptors before checking the population rollback.
+        (void)CUnknownObject::static_class_info();
+        auto candidate = memory::make_shared<FailingCandidate>();
+        Context c;
+        c.unknown_classes = UnknownClassPolicy::preserve;
+        c.promote_unknown_properties = true;
+        c.unknown_property_candidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
+                                            const Format&) {
+            return memory::Vector<TypePtr>{candidate};
+        };
+        const std::string bytes = R"({"Classes" = [2;"Missing";"Missing";];
+          "Objects" = [2;{"Value" = 1;};{"Value" = 2;};];})";
+        before = probe::outstanding();
+        rejects<std::bad_alloc>([&] {
+            std::istringstream input(bytes);
+            (void)read_graph(input, format<Text>(), c);
+        });
+        CHECK(candidate->constructed == 1 && candidate->destroyed == 1);
+        CHECK(probe::outstanding() == before);
+        std::cout << "runtime value lifetime PASS\n";
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

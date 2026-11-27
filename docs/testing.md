@@ -81,7 +81,8 @@ This comparison assumes the full Linux adapter configuration and examples enable
 | Consumer metadata | `tests/metadata_contract/` | Nonempty linked schema in separate TU, native and runtime validation, startup and linkage failures, typed snapshots |
 | Build contracts | `tests/build_contracts/` | Type/codec/factory obligations, dependency DAG checks, separate TUs, static archives and configured formats |
 | Integration | `tests/duktape.cpp`, `ncurses.cpp`, `ncurses_collections.cpp`, `terminal_pty.py`, `tests/consumer/`, `tests/source_consumer/`, `tests/make_launcher/`, `examples/` | Actual optional adapter use, terminal interactions, installed package, source consumer, GNU Make launcher and end-to-end examples |
-| Unknown recovery | `tests/unknown_definitions.cpp`, `tests/unknown_framed.cpp`, `tests/build_contracts/framed_config.hpp` | Shared graph class/property evidence, independent values, ranked population decoding, semantic/partial-input rejection, opaque binary replay, capability gating |
+| Unknown recovery | `tests/unknown_definitions.cpp`, `tests/unknown_framed.cpp`, `tests/build_contracts/framed_config.hpp` | Shared graph class/property evidence, ranked population decoding and promotion, typed edits and exact undo/redo, independent copies, opaque binary replay, capability gating |
+| Runtime value ownership | `tests/runtime_values.cpp`, `tests/memory/provider.cpp` | Provider-backed aligned storage, semantic defaults, validation, explicit non-default values, copy/assignment, throwing copy and population rollback |
 | Late-bound class acceptance | `tests/runtime_classes.cpp`, `tests/runtime_classes.cmake` | Separate producer/consumer processes; absent definitions, on-demand registration, both identity modes and all codecs, strict/opaque fallback, authorization, alias identity and editing |
 | SDK-gated | `tests/qt.cpp`, `tests/imgui.cpp` | Real GUI adapter smoke tests; unverified in the recorded environment |
 

@@ -1,5 +1,6 @@
 #pragma once
 #include <lo6rs/reflection.hpp>
+#include <lo6rs/runtime_value.hpp>
 #include <unordered_set>
 namespace lo6rs::serialization {
 inline void Context::select(const CClassInfo& cls, std::string name) {
@@ -61,6 +62,50 @@ inline GenericValue parse_generic_value(std::string_view value, const Format& f,
     in >> std::ws;
     if (in.peek() != EOF)
         throw Error("trailing generic value input");
+    return next;
+}
+namespace detail {
+// Value-only probing must not expose graph identities or invoke class loaders.
+inline Context value_probe_context(const Context& c) {
+    Context probe;
+    probe.max_string = c.max_string;
+    probe.max_collection = c.max_collection;
+    probe.max_depth = c.max_depth;
+    probe.max_graph_bytes = c.max_graph_bytes;
+    probe.object_identity = c.object_identity;
+    return probe;
+}
+inline std::any decode_generic_candidate(const CType& type, const GenericValue& sample,
+                                         const Format& f, const Context& probe) {
+    if (!f.complete_generic_value)
+        throw Error("format cannot decode opaque values independently");
+    std::istringstream in(sample.render());
+    auto value = type.read_default(in, f, probe);
+    type.validate_boxed(value);
+    if (!f.complete_generic_value(in))
+        throw Error("incomplete candidate decoding");
+    return value;
+}
+} // namespace detail
+// Stage a typed edit through the originating codec. The current opaque bytes
+// and typed value change together, or neither changes. Decode the actual
+// emitted representation so lossy codecs cannot leave stale typed state.
+inline GenericProperty edited_promoted_property(const GenericProperty& field,
+                                                const Format& f, const std::any& value,
+                                                const Context& c = {}) {
+    detail::check_format(f);
+    if (!field.promoted || !f.complete_generic_value || !f.read_generic || !f.write_generic)
+        throw std::invalid_argument("property has no promoted value for this format");
+    auto probe = detail::value_probe_context(c);
+    auto type = field.promoted->descriptor();
+    RuntimeValue requested(type, value);
+    std::ostringstream encoded;
+    type->write(encoded, requested.address(), f, probe);
+    auto captured = parse_generic_value(encoded.str(), f, probe);
+    auto decoded = detail::decode_generic_candidate(*type, captured, f, probe);
+    auto next = field;
+    next.promoted = memory::make_shared<RuntimeValue>(type, decoded);
+    next.value = std::move(captured);
     return next;
 }
 using GenericSnapshot = std::optional<GenericData>;

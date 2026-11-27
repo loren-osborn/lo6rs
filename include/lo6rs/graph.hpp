@@ -28,20 +28,15 @@ class ObjectGraph {
             return !type.element_type() || value_candidate(*type.element_type(), remaining - 1);
         }
     }
-    static bool candidate_matches(const CType& type, const GenericValue& sample,
-                                  const Format& f, const Context& probe) {
+    static std::optional<std::any> decode_candidate(const CType& type, const GenericValue& sample,
+                                                     const Format& f, const Context& probe) {
         try {
-            std::istringstream in(sample.render());
-            auto value = type.read_default(in, f, probe);
-            type.validate_boxed(value);
-            return f.complete_generic_value(in);
+            return detail::decode_generic_candidate(type, sample, f, probe);
         } catch (const Error&) {
-            return false;
         } catch (const std::invalid_argument&) {
-            return false;
         } catch (const std::out_of_range&) {
-            return false;
         }
+        return std::nullopt;
     }
     void finalize_unknown_definitions(const Format& f, const Context& c) {
         if (std::none_of(nodes_.begin(), nodes_.end(),
@@ -52,7 +47,7 @@ class ObjectGraph {
             std::shared_ptr<const CUnknownClass> unknown;
             memory::UnorderedMap<std::string_view, std::size_t> fields;
             memory::Vector<GenericData*> members;
-            memory::Vector<memory::Vector<const GenericValue*>> samples;
+            memory::Vector<memory::Vector<GenericProperty*>> samples;
         };
         const bool infer = c.unknown_property_candidates && f.complete_generic_value;
         memory::Vector<memory::String> required_class, required_property;
@@ -114,7 +109,7 @@ class ObjectGraph {
                 }
                 ++definitions.properties[it->second].observed_instances;
                 if (infer)
-                    population.samples[it->second].push_back(&property.value);
+                    population.samples[it->second].push_back(&property);
             }
             if (population.unknown)
                 ++definitions.instance_count;
@@ -128,12 +123,7 @@ class ObjectGraph {
                     ++populations[it->second].definitions->instance_count;
         if (infer) {
             // Deliberately omit graph identities, resolvers and definition loaders.
-            Context probe;
-            probe.max_string = c.max_string;
-            probe.max_collection = c.max_collection;
-            probe.max_depth = c.max_depth;
-            probe.max_graph_bytes = c.max_graph_bytes;
-            probe.object_identity = c.object_identity;
+            auto probe = detail::value_probe_context(c);
             for (auto& population : populations) {
                 auto& definitions = *population.definitions;
                 for (std::size_t i = 0; i < definitions.properties.size(); ++i) {
@@ -146,12 +136,32 @@ class ObjectGraph {
                             throw std::invalid_argument("invalid unknown property type candidate");
                     for (auto& type : candidates) {
                         auto& samples = population.samples[i];
-                        if (std::all_of(samples.begin(), samples.end(), [&](const auto* sample) {
-                                return candidate_matches(*type, *sample, f, probe);
-                            })) {
-                            property.suggested_type = type;
-                            break;
+                        memory::Vector<std::any> decoded;
+                        if (c.promote_unknown_properties)
+                            decoded.reserve(samples.size());
+                        bool matches = true;
+                        for (auto* sample : samples) {
+                            auto value = decode_candidate(*type, sample->value, f, probe);
+                            if (!value) {
+                                matches = false;
+                                break;
+                            }
+                            if (c.promote_unknown_properties)
+                                decoded.push_back(std::move(*value));
                         }
+                        if (!matches)
+                            continue;
+                        if (c.promote_unknown_properties) {
+                            // Stage every native lifetime before publishing any instance.
+                            memory::Vector<std::shared_ptr<const RuntimeValue>> staged;
+                            staged.reserve(samples.size());
+                            for (auto& value : decoded)
+                                staged.push_back(memory::make_shared<RuntimeValue>(type, value));
+                            for (std::size_t j = 0; j < samples.size(); ++j)
+                                samples[j]->promoted = std::move(staged[j]);
+                        }
+                        property.suggested_type = type;
+                        break;
                     }
                 }
             }
