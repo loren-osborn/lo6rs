@@ -712,3 +712,38 @@ and fixtures unchanged. This is focused verification, not a full regression,
 Release, native macOS, independent-consumer or GUI SDK run. Actual clang-format
 was unavailable. The optional adapter source is unchanged: JavaScript class
 schemas and persistent function handles are not yet implemented.
+
+## Engine-neutral script class declarations (2026-11-27)
+
+Implementation `9284e20`, directly extending `7ef313c`. The first
+engine-free acceptance test was written before the declaration header/API
+existed and failed to compile; it passed after the new host-policy interface
+was implemented. The actual JavaScript declaration test was separately
+compile-red for absent generic host-call and callable-query adapter APIs,
+then green. The extended independent-process suite covers required and
+custom metadata, type/default validation, duplicates, unexposed native bases
+and types, callable resolution, inheritance, checked session expiry, strict
+missing-definition failure, exact opaque Text replay, and authoritative
+on-demand reconstruction and byte replay through Text/Binary/Wire.
+
+Final GCC 14.2 Debug: **7/7** focused CTest entries passed (0.15 seconds
+excluding compilation): script_class_declarations, runtime_dispatch,
+runtime_classes, runtime_layouts, scripting, scripting_extensions and
+Duktape 2.7 (optional Debian ABI build). No warnings reported in the final
+focused rebuild. The declaration executable has no JS engine dependency
+(ldd); the Clang 17 ASan/UBSan independent producer/consumer run likewise
+linked no JS engine and passed with leak detection. An initial Clang run
+exposed a test fixture portability issue (single nested Array brace
+initialization); explicit Value wrapping corrected the fixture and the
+final producer and consumer both passed. The Clang ASan/UBSan Duktape
+adapter acceptance executable also passed with leak detection; the external
+Duktape shared library itself is not sanitizer-instrumented. The actual
+JavaScript test covers separate class layouts, native virtual calls,
+invalid definitions, unknown host calls and checked engine expiry.
+
+No existing default encodings or golden fixtures changed. The examples in
+the scripting guide are excerpts of the tested host/adapter integration.
+This is focused verification, not a full regression, Release, native macOS,
+independent package-consumer or GUI SDK run. Actual clang-format remains
+unavailable in this environment. Engine-owned function handles, arbitrary
+script object-literal marshaling and general reentrancy remain outstanding.
