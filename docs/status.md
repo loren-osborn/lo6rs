@@ -6,7 +6,7 @@ This is an independently implemented C++20 development baseline, not a completed
 
 | Area | Delivered | Outstanding / limitations |
 |---|---|---|
-| Class reflection | Macros, dual names, native access, single inheritance, eager parent/lazy cooperative accessor, static registration contracts, typed factory registration, live-object member offsets, named method parameters and validated optional defaults; permanently resident class catalog, eager built-in unknown placeholder, append-only runtime descriptor registration with a native bridge factory, mandatory early consumer metadata provider and strict authoritative validation | Inferred metadata diagnostics, separate inferred and authoritative runtime class descriptors, runtime-owned typed slots and script definitions/dispatch outstanding; live metadata self-reflection deferred |
+| Class reflection | Macros, dual names, native access, single inheritance, eager parent/lazy cooperative accessor, static registration contracts, typed factory registration, live-object member offsets, named method parameters and validated optional defaults; permanently resident class catalog, eager built-in unknown placeholder, append-only runtime descriptor registration with a native bridge factory, mandatory early consumer metadata provider and strict authoritative validation | Full reflected inferred and authoritative runtime class descriptors, runtime-owned typed slots and script definitions/dispatch outstanding; live metadata self-reflection deferred |
 | Types | Bounds, configurable semantic defaults, named packed bitfield descriptors, scalar and compile-time/runtime enumerated types with derived or explicit dual labels, custom codecs, arrays/vectors/optional, inline/pointer/reference semantics, shared/weak object pointers, retaining indices, semantic interning, nested native pointers | Arbitrary native type algebra, context-dependent reference defaults, inline subobject identity, full multiple inheritance |
 | Lists | Separate ordinary native ordered collections and named stable slots; static/dynamic resource catalogs, hash lookup, policy iteration, stable tombstones, immutable name identity, name-based resolution across runs, permanent class list, registered topological master list, optional deterministic lazy directory discovery | Deleted-name reuse policy, archive/virtual filesystem discovery (application-defined) |
 | Retention | Exclusive resource payloads, counted indices independent of loading, explicit preload/purge, checked sentinel arithmetic, owner-tag and runtime loader dependency restrictions, reflected publication and explicit resident dependency audits, same-list cycle reclamation, reflected edge discovery, independent loading with recursive dereference rejection and cached prerequisites, intrusive sparse purge/resident queues, model-based tests and microbenchmark | Unobservable native/manual changes outside typed/loader/audit paths, decrement-triggered cycle candidate tracking (optional optimization), concurrency, asynchronous loading |
@@ -112,6 +112,12 @@ suggestions. Suggestions are not promoted values and do not automatically
 change when preserved opaque fields are edited. No default encoding changed.
 
 ## Verification
+
+The shared recovery checkpoint (`2b678df`) passed **15/15** focused GCC 14.2
+Debug CTest entries in 0.16 s serial test execution; both independent consumer
+builds passed in 19.98 s combined. Both new recovery executables passed Clang 17
+ASan/UBSan with leak detection. No full current suite was run. See
+[verification history](verification-history.md) for precise scope.
 
 The consumer metadata, format characterization and class-wide inference checkpoint
 (`e4c64ee`) passed **142/142** configured CTest entries in **68.31 s serial**

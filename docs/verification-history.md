@@ -611,3 +611,37 @@ existing level and saved-game fixtures are unchanged.
   was run. Real clang-format was unavailable; formatting integration tests
   and `git diff --check` passed. The 45-second serial target remains unmet;
   these timings are not controlled performance comparisons.
+
+## Shared recovery definitions and ranked inference (`2b678df`)
+
+- Baseline: project-owner formatting-only commit `64d24a2`, following the
+  consumer metadata and class-wide inference checkpoint.
+- TDD red: with the shared recovery API and a no-op finalizer, the new test
+  failed the expected two unknown-class population count. Collecting definitions
+  made the population assertions pass. The candidate-selection test then failed
+  the expected floating-point suggestion until whole-population decoding was
+  implemented. Independent opaque values, absent fields, copied instances,
+  graph-independent descriptor lifetime, dual naming domains and required-key
+  diagnostics are covered.
+- The synthetic framed binary format is implemented in consumer test code;
+  hand-authored records exercise binary-safe opaque retention, identical
+  re-export, candidate decoding, typed reference discovery, malformed input,
+  and independent opt-out of discovery and inference capabilities. The default
+  file encodings and fixtures are unchanged.
+- Clang 17 ASan/UBSan: both final new recovery executables passed with
+  `-O0 -g0 -Wall -Wextra -Wpedantic -fsanitize=address,undefined
+  -fno-omit-frame-pointer`, leak detection and halt-on-UB enabled. No reported
+  compiler warnings or sanitizer diagnostics.
+- Final Linux GCC 14.2 Debug focused rebuild: **15/15** CTest entries passed
+  in **0.16 s** serial test execution (not including compilation). Includes
+  recovery, graph, rollback/mutation, late-bound class, editor-format, limit
+  and metadata startup regression tests. No reported compiler warnings.
+- Both independent consumer builds passed (installed package and source;
+  19.98 s combined). The standalone unknown-recovery guide example compiled
+  and ran. Checked 94 local documentation link destinations, none missing.
+- These descriptors are read-scoped evidence, not live reflected properties.
+  Candidate ranking is consumer-supplied and opt-in; no coordinated typed
+  promotion, direct/inline population aggregation or serialized metadata
+  capture is claimed. No full current regression, Release, macOS or optional
+  adapter matrix was run. Real clang-format was unavailable; `git diff --check`
+  passed. The previous full-suite 45-second target remains unverified here.
