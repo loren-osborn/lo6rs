@@ -533,3 +533,19 @@ existing level and saved-game fixtures are unchanged.
 - The optional isolated behavioral registration is retained. Direct runner
   probes accepted a known individual case and rejected incomplete and unknown
   batches. No existing ALife sample fixtures were changed.
+
+## Further serial test optimization (`027c1de`)
+
+- User-supplied Apple Clang 21 Debug log: 135/135 tests passed in
+  142.41 s serial, with no reported compilation warnings. Formatting
+  also completed successfully before the user's formatting commit.
+- Linux GCC 14.2 Debug: complete 135/135 CTest inventory passed in
+  55.04 s serial after a full build. Optional Duktape/ncurses tests
+  were not included in this configuration. This is not a controlled
+  comparison against macOS; the 45-second target remains unmet.
+- Static enum rejection checks use the lightweight label header;
+  compile-only failures no longer build executable targets. Allocator
+  linkage checks reuse the positive caller object. ALife CLI tests
+  consume native-test checkpoints and preserve nine resume comparisons.
+  Formatter integration uses a shell test double; all 18 cases pass.
+- No fresh Apple Clang, Release or sanitizer matrix was run.
