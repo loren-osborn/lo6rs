@@ -172,7 +172,7 @@ These are durable acceptance obligations, not a list of still-unimplemented feat
 | Localization | Key by text plus optional context; same key shares translation; differing context disambiguates; missing translation returns source; startup language pack; executable vs resource extraction; serialized source/context invariant across languages. |
 | Deferred scripting | Future native-to-script virtual dispatch, abstract method requirements, dynamic class registration, explicit typed script properties, engine independence; no new scripting requirement is a gate for the immediate pass. |
 
-## 13. Explicitly unresolved or implementation-driven details
+## Explicitly unresolved or implementation-driven details
 
 Do not invent final policies for reuse of deleted names, Unicode ordering, precise integer widths, how resource wrappers associate with catalog instances, wrapper mandatory versus optional status, move/reset semantics, borrowed access scope, collector algorithm, handler signatures, generic-property representation, cross-format opaque data, localization file syntax, class hot-reload, networking protocol, or concurrency mechanics. These are open unless specified elsewhere. Use TDD to establish economical interfaces and ask narrowly scoped questions when a decision materially affects semantics. Preserve the distinction between agreed requirements and suggested techniques throughout implementation.
 
@@ -184,4 +184,94 @@ A property has a type, internal and human-readable names, and a storage location
 
 Enumerated types describe named discrete integral values. Bitfield types divide integral storage into named one-or-more-bit fields, each Boolean, signed integer, unsigned integer or enumeration. Field widths/offsets are independent of the semantic type's native storage size. Access must not assume individual bitfields have addressable storage or depend on the compiler's C++ bitfield layout. Editing one field must preserve adjacent fields. The library remains independent of any JavaScript implementation; adapters translate engine-neutral values.
 
-The initial implementation policy (subject to further requirements) is unsigned packed storage up to 64 bits, explicit least-significant-bit offsets, two's-complement signed fields, zero-only reserved bits, field-wise semantic defaults, named fields in readable codecs and packed integral encoding in binary codecs. Existing native constructors and historical reads are not silently changed to reset omitted properties to type defaults. Noncopyable values and types without a valid context-independent default require further design; absence must be explicit rather than returning an invalid value.
+The initial implementation policy (subject to further requirements) is unsigned packed storage up to 64 bits, explicit least-significant-bit offsets, two's-complement signed fields, zero-only reserved bits, field-wise semantic defaults, named fields in readable codecs and packed integral encoding in binary codecs. Existing native constructors and historical reads are not silently changed to reset omitted properties to type defaults. Types without a valid context-independent default must report its absence rather than return an invalid value. Arbitrary noncopyable reflected member values are outside the current required scope (see §14).
+
+
+## 14. Native object conventions and property presentation (2026-11-26)
+
+### Purpose-built native objects
+
+CObject-derived application classes intentionally form a restricted, primarily
+POD-like subset of C++ classes. In this context POD-like describes the programming
+model, not the C++ standard's formal POD, triviality, or standard-layout traits:
+CObject is polymorphic. Ordinarily expect default construction, copy construction,
+and an equality operator (`operator==`), with exceptions where a concrete class
+justifies them. Do not impose a blanket compile-time constraint on every subclass
+or on unrelated native resource payloads. Equality is application-defined and
+must not be confused with object identity; copying an object must not duplicate
+its lifetime identity. Shared references and retaining indices retain their
+existing copy/ownership semantics. Deep graph cloning is a separate operation.
+
+Serialization, deserialization and editing may intentionally access registered
+private members. Registration grants access to the described state; ordinary
+native access remains available. Preserve semantic validation, managed resource
+setters and reference-counting contracts rather than treating private-member
+access as permission to bypass them. Do not try to reflect arbitrary C++ classes,
+file handles, mutexes or exclusive-ownership members simply because C++ supports
+them. Arbitrary noncopyable reflected member values and undo for such values are
+not agreed requirements; document the current copyable snapshot boundary and
+revisit it only for a concrete use case. Noncopyable resource payloads remain
+supported through the existing catalog ownership mechanism.
+
+### Property editing policy (required)
+
+Each registered property has one of three editor presentation states:
+
+| State | Ordinary inspector behavior |
+|---|---|
+| Normal (default) | Display and permit editing, subject to validation and the selected object's access restrictions. |
+| Non-editable | Display but do not permit editing through the ordinary property editor. |
+| Hidden | Omit from the ordinary property inspector; do not offer direct ordinary editing. |
+
+These are editing/presentation policies, not serialization flags. Hidden and
+non-editable members remain reflected and retain their normal persistence,
+compatibility-profile, validation and reference semantics. They are not a privacy
+or security boundary, nor do they automatically change native or script access.
+A read-only object view must still take precedence. Existing declarations without
+an explicit policy remain normal. The distinction between ordinary editor
+commands and explicitly authorized custom-editor access should be enforced in
+shared session code, not only by disabling widgets in a particular backend.
+
+### Composite property editor (desired; interface open)
+
+A single logical control may display and update multiple registered native
+properties of one object, including otherwise hidden component properties. A
+2D position editor for separate X and Y coordinates is a representative example.
+Two candidate mechanisms are a class-level custom editor registered separately
+from the individual properties, or an explicitly multi-property editor descriptor
+with declared participating properties. Prefer the smallest mechanism that
+composes with the existing five-tier property/type override resolution and grouped
+transactions. No final registration API, ordering policy, or permissions model
+for non-editable members is selected yet.
+
+A successful composite edit should be one undoable operation; cancellation,
+validation failure and rollback should follow existing transaction contracts.
+Use validated reflected assignment, not untracked native writes. A candidate
+policy is to allow explicitly registered composite editors to modify their hidden
+components, but not silently override non-editable members or read-only objects.
+The normal persistence schema remains the underlying native properties; a
+composite control does not invent a second serialized property.
+
+### Enumeration labels (required dual names; convenience)
+
+Each enumerated value has independent internal and human-readable names, as
+already supported by CEnumeratedType. Explicit labels remain authoritative.
+When a display name is omitted, support a deterministic title-cased label derived
+from the internal name by inserting spaces before noninitial capitals (e.g.
+`seekingFood` becomes `Seeking Food`). The exact handling of acronyms, digits and
+non-ASCII spelling is an implementation detail to specify and test before
+shipping. Generated names must use the normal duplicate-name checks and remain
+stable for persistence; do not localize canonical serialized labels.
+
+### Acceptance obligations
+
+Test default/explicit presentation states, inherited/private registered fields,
+read-only views, normal versus specialized/command editing, reset and collection
+mutation paths, unchanged persistence and retention, and preservation of existing
+registration syntax. Test composite success/cancel/failure/undo/redo as a unit,
+including hidden fields and refusal to bypass read-only access. Verify in ALife
+and backend-independent tests before adapting optional GUI backends. Test dual
+enumeration names, omitted labels, explicit overrides, collisions and stable
+readable/binary round trips. The class conventions are design expectations, not a
+requirement to enforce arbitrary C++ equality or invent a universal deep-copy
+algorithm.

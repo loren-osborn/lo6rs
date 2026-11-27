@@ -200,6 +200,8 @@ or `undefined` explicitly is not omission of an argument.
 See [ALife](../example/alife/README.md) for a live packed status property,
 [optional scripting](scripting.md) for the engine boundary, and
 `tests/semantic_defaults.cpp` for positive and negative contracts. These APIs
-are provisional. In-place arbitrary noncopyable construction, context-dependent
-reference defaults, generalized default initialization of dynamic classes,
-rich specialized UI widgets and script-defined classes remain separate work.
+are provisional. Arbitrary noncopyable reflected member construction is outside the current
+required scope. Context-dependent reference defaults, generalized default
+initialization of dynamic classes, rich specialized UI widgets and script-defined
+classes remain separate work. Enumeration labels currently require both names;
+omitted-label derivation is planned in the [roadmap](roadmap.md).

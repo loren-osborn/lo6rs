@@ -6,7 +6,7 @@ This is a planning document, not an API guide. The [agreed design specification]
 
 | Requirement (design section) | Current evidence | Remaining obligation or limitation |
 |---|---|---|
-| §1: ordinary collections distinct from named catalogs; shared/weak ownership | `lists.hpp`, `reflection.hpp`, `catalogs.hpp`; `tests/smart_objects.cpp`, `resource_collections.cpp`, `static_enum.cpp` | Noncopyable values/snapshots need a defined contract; general shared-pointer cycles are not collected by LO6RS. |
+| §1: ordinary collections distinct from named catalogs; shared/weak ownership | `lists.hpp`, `reflection.hpp`, `catalogs.hpp`; `tests/smart_objects.cpp`, `resource_collections.cpp`, `static_enum.cpp` | Copyable reflected members are the intended baseline (§14); arbitrary noncopyable snapshots are out of current scope. General shared-pointer cycles are not collected by LO6RS. |
 | §2: static/dynamic catalogs, immutable names, stable in-run indices, ordered iteration, class catalog | `catalogs.hpp`, `lists.hpp`, `filesystem_catalog.hpp`; `tests/catalogs.cpp`, `class_catalog.cpp`, `resource_identity.cpp`, `filesystem_catalog.cpp` | Both name domains revalidated at publication (`tests/name_validation.cpp`); deleted-name reuse policy undecided; application-supplied archive/virtual discovery is supported through explicit registration, not a built-in archive reader. |
 | §3: counts separate from residency; explicit purge, checked deletion/null | `catalogs.hpp`; `tests/catalog_loading.cpp`, `catalog_candidates.cpp`, `catalog_retention.cpp`, `contracts/catalog.cpp` | Preserve independent loading and cleanup of failed payloads; do not reintroduce coordinated rollback. |
 | §4: typed integer references, callback and common setter | `catalogs.hpp`; `tests/resource_properties.cpp`, `resource_collections.cpp`, `contracts/catalog.cpp` | Native edits outside managed/reflected paths are not automatically observed; owner-aware declarations and explicit audits are available. |
@@ -27,18 +27,29 @@ argument names. `CEnumeratedType` also supports integral storage, and
 `CBitfieldType` supports Boolean/signed/unsigned/enum fields with readable
 structured and compact integral persistence. See [semantic types](semantic-types.md),
 `tests/semantic_defaults.cpp`, `tests/duktape.cpp`, and ALife's status property.
-Remaining: noncopyable and context-dependent defaults, broader native default
-construction, dynamic classes, and specialized GUI controls. These are not
-claimed complete by the boxed default/field operations.
+Remaining: context-dependent defaults where needed, broader native default
+construction, dynamic classes, and specialized GUI controls. Arbitrary
+noncopyable member defaults are a documented limitation, not a completion gate.
+
+### §14: POD-like native objects and property presentation
+
+| Requirement | Current evidence / next obligation |
+|---|---|
+| Purpose-built, normally default/copy-constructible and equality-comparable CObjects | `reflection.hpp` has native construction and copy/lifetime handling; audit representative classes, document exceptions; no universal equality or deep cloning requirement. |
+| Registered private members | Existing typed macro access permits intentional access; add explicit regression coverage as needed. |
+| Normal / non-editable / hidden properties | New requirement; property-level editor policy is not implemented. Existing read-only object views are separate. |
+| Composite property editor | Desired, interface open; existing `Session::transaction` and property overrides provide foundations but no explicit class-level composite registry. |
+| Optional derived enumeration label | Dual names already implemented; omitted-label derivation still to implement and test. |
 
 ## 2. Priorities for continued development
 
 Work within the agreed contract before extending it. These are suggested priorities rather than a newly accepted feature list:
 
-1. **Representative real application.** Exercise resource discovery, nested custom value types, ordinary shared objects, unknown fields/classes, specialized editing and persistence together. Existing `examples/catalog.cpp` and `examples/graph.cpp` are small executable acceptance examples. The new [file-backed scene tool](scene-tool.md) (`examples/scene.cpp`, `tests/scene/acceptance.cmake`) exercises these facilities together across independent process invocations, including unknown-class editing and asset index changes. The [ALife example](../example/alife/README.md) (`example/alife/`) adds an evolving population, seeded heterogeneous level assets, inline level trees, self-contained address32 DAG checkpoints and deterministic cross-process replay through all three codecs. It demonstrates ordinary native gameplay, named retaining wall/living prototypes with typed dependencies, independent instance state, paused coordinate-selected reflected editing, independent gameplay seeds, metadata snapshots, a synthetic compatibility profile, context-aware language packs, and optional allocation-provider profiling. A substantial graphical application with actual asset decoding remains outstanding. Extend through concrete failing behavioral tests.
-2. **Historical file compatibility.** Obtain representative, lawfully accessible files and relevant format documentation or independently inspect permitted parser implementations. Establish fixtures for names, version profiles, identity tokens, unknown properties and round trips before declaring any format compatible. The current Text/Binary/Wire codecs are only illustrative. Do not replace them with guessed historical grammar.
-3. **Verification on actual target toolchains.** Maintain matching full configurations in Release and Debug; exercise Qt and ImGui with real SDKs, then Apple Clang/macOS, MSVC/Windows and native 32-bit builds. Investigate failures, not just test counts. Document the platform-specific adapters and commands after verification.
-4. **Correctness-driven extension.** Test native value composition, ownership and editor lifetime edge cases as use cases arise. Improve opaque preservation only to the fidelity a format and its schema can support. Keep custom format selection, native member access, and the independent resource-retention model intact.
+1. **Property presentation and composite editing.** Add the §14 three-state metadata and shared editor enforcement first. Then demonstrate a grouped X/Y control in ALife, using hidden native components and existing transaction machinery. Choose the smallest explicit class-level or multi-property registration API after tests establish needed access and override behavior. Add deterministic omitted enum-label generation and collision/round-trip tests as a small independent change.
+2. **Representative real application.** Exercise resource discovery, nested custom value types, ordinary shared objects, unknown fields/classes, specialized editing and persistence together. Existing `examples/catalog.cpp` and `examples/graph.cpp` are small executable acceptance examples. The new [file-backed scene tool](scene-tool.md) (`examples/scene.cpp`, `tests/scene/acceptance.cmake`) exercises these facilities together across independent process invocations, including unknown-class editing and asset index changes. The [ALife example](../example/alife/README.md) (`example/alife/`) adds an evolving population, seeded heterogeneous level assets, inline level trees, self-contained address32 DAG checkpoints and deterministic cross-process replay through all three codecs. It demonstrates ordinary native gameplay, named retaining wall/living prototypes with typed dependencies, independent instance state, paused coordinate-selected reflected editing, independent gameplay seeds, metadata snapshots, a synthetic compatibility profile, context-aware language packs, and optional allocation-provider profiling. A substantial graphical application with actual asset decoding remains outstanding. Extend through concrete failing behavioral tests. In particular, exercise embedded-object identity only for a real stable-address use case; keep engine-neutral scripting callbacks and native dispatch as later scoped work. Add coverage, fuzzing and full regression runs alongside feature work.
+3. **Historical file compatibility.** Obtain representative, lawfully accessible files and relevant format documentation or independently inspect permitted parser implementations. Establish fixtures for names, version profiles, identity tokens, unknown properties and round trips before declaring any format compatible. The current Text/Binary/Wire codecs are only illustrative. Do not replace them with guessed historical grammar.
+4. **Verification on actual target toolchains.** Maintain matching full configurations in Release and Debug; exercise Qt and ImGui with real SDKs, then Apple Clang/macOS, MSVC/Windows and native 32-bit builds. Investigate failures, not just test counts. Document the platform-specific adapters and commands after verification.
+5. **Correctness-driven extension.** Test native value composition, ownership and editor lifetime edge cases as use cases arise. Improve opaque preservation only to the fidelity a format and its schema can support. Keep custom format selection, native member access, and the independent resource-retention model intact.
 
 ## 3. External blockers and completion criteria
 
@@ -56,7 +67,7 @@ See [current status](status.md) for the revision and scope of the latest full op
 |---|---|
 | May a deleted resource name be reused? | Currently yes, with a new index; an old saved name can resolve to the new resource. Never recycle the old slot within an execution. This policy remains undecided. |
 | Unicode normalization / case folding | Default resource order is bytewise lexical by human name; lookup uses exact keys in the chosen naming domain. No locale/normalization policy has been established. |
-| Noncopyable reflected values | Generic edits and rollback use copyable snapshots. A future strategy must define ownership, mutation and recovery rather than assume arbitrary values can be copied. |
+| Composite editor registration | Decide class-level versus explicitly multi-property registration from concrete tests. Hidden-field access and non-editable restrictions must be explicit. |
 | General object deletion in editors | Ordinary list removal releases that list's ownership. Broader deletion across reference graphs or rewriting other owners is not specified. |
 | Opaque data across codecs and schema versions | Currently requires the originating compatible format/schema. Structural generic values do not by themselves identify native type semantics or hidden references. Cross-format conversion is undecided. |
 | Final copyright notice and dependency licenses | MIT is present with provisional attribution `LO6RS contributors`; final attribution and third-party compatibility audit remain publication tasks. |
@@ -64,6 +75,7 @@ See [current status](status.md) for the revision and scope of the latest full op
 ## 5. Deferred, optional and rejected directions
 
 - **Deferred by agreement:** runtime script-defined classes, native-to-script virtual dispatch and script-engine selection; networking synchronization, replication and mapping negotiation; live metadata self-reflection; concurrent resource access and real-time audio handoff. Keep the existing architecture extensible but do not claim these are available.
+- **Out of current scope:** arbitrary noncopyable reflected member values, generic exclusive-ownership undo, and universal C++ reflection. Preserve support for noncopyable resource payloads. Revisit only when justified by an application.
 - **Optional implementation techniques:** file-local string tables for resource names, optimized cycle candidate tracking or adaptive sparse/dense collectors, further filesystem/archive helpers, richer specialized UI controls. They are not independent acceptance requirements unless a use case establishes one.
 - **Rejected as current requirements:** persistent resource index manifests, in-place resource renaming, automatic loading on retaining an index, automatic eviction on release, partially initialized resource shells, coordinated rollback of successful prerequisite loads, and a canonical production network protocol at this stage. Actual recursive dereference during initialization is rejected; circular retaining references remain supported.
 

@@ -155,3 +155,14 @@ In addition to changing an existing generic property's value, a writable object 
 Membership operations retain a copy of the generic-data structure in undo history, so ordering, schema, unknown-class identity and header spellings are restored. They participate in existing grouped transactions alongside ordinary property edits. As with other editor history, application-native changes outside the session are not independent transactional operations. Adding/removing opaque fields is explicit and never guesses, rewrites or follows embedded references. A graph with opaque identity tokens must continue using the original graph context. See `tests/unknown.cpp` and `tests/unknown_classes.cpp`.
 
 `tests/build_contracts/editor_formats.cpp` runs in separate binaries with different application-wide format configurations: two readable alternatives with distinct scalar prefixes and no `Text`, and a binary-only configuration. The tests cover default/explicit selection, rejection of invalid formats, the interactive fallback, nested edit/insert and undo/redo, reflected method text invocation, opaque field editing/round-trip, and typed/specialized editing without a readable format.
+
+
+## Planned property presentation and composite controls
+
+The current editor supports read-only object views and grouped transactions, but
+not yet per-property normal/non-editable/hidden presentation policies or explicit
+class-level composite editor registration. See [design §14](design-decisions-2026-11-25.md#14-native-object-conventions-and-property-presentation-2026-11-26)
+for the new requirements and open interface choices. Hidden members will remain
+serializable; a composite control should group validated edits to its underlying
+native properties into a single undo operation. This section describes planned
+behavior, not a currently available API.
