@@ -467,3 +467,43 @@ canonical save fixtures and deterministic replay through every codec. No core
 headers, library APIs, gameplay rules or save schema changed. The full library
 regression inventory, Release and sanitizer configurations were not rerun;
 canonical clang-format was unavailable.
+
+## 2026-11-27 — Property presentation, callable bridge and ALife exercises
+
+Implementation checkpoint `6a85e3e` adds three property presentation policies,
+explicit class-level composite controls, derived ASCII display labels, typed
+engine-neutral synchronous callable invocation and the optional Duktape
+named-global adapter. ALife exercises checked composite editing, dynamic
+prototype retirement, origin-separated localization extraction and custom
+native `CellPosition` codecs through independent bookmark documents. Its
+existing level and saved-game fixtures are unchanged.
+
+- Fresh GCC 14.2 Debug configuration (`-g`, Duktape and ncurses enabled
+  using their Debian ABI options): **328/328 CTest entries passed** (134.42 s).
+  Includes ALife CLI and golden fixtures, new presentation/callback and
+  mutation tests, both ncurses PTY tests, formatter tooling, GNU Make launcher,
+  installed and source consumers, and negative compile/link contracts.
+- GCC 14.2 Release (`-O3 -DNDEBUG`), Duktape enabled, ncurses disabled:
+  all four selected entries passed (presentation/composites, deterministic
+  serialization mutations, Duktape and ALife acceptance). After adding
+  bookmarks, the ALife acceptance entry passed again (9.09 s). A subsequent
+  full Release build with ncurses enabled was stopped before completion;
+  it is not evidence of a complete optimized regression run.
+- Clang 17 Debug with ASan/UBSan, leak detection and halt-on-error:
+  the two selected presentation and Duktape executables passed (2/2).
+- Optional Clang libFuzzer target with ASan/UBSan completed 10,000 iterations
+  (26 s) on the bounded serialization fixture, with no reported sanitizer
+  violation. The deterministic mutation smoke accepted and rejected inputs
+  as expected. This is not a security audit or exhaustive fuzz campaign.
+- GCC gcov, two focused executables (presentation and serialization mutation
+  smoke), four executed object reports: 870/1,278 source lines (68.1%) and
+  3,118/10,745 branch records (29.0%) over 11 header paths (one with no
+  executable lines). The report merges lines but counts branch records per
+  translation unit/instantiation. Unexecuted or unbuilt units are excluded;
+  this is not a whole-library coverage percentage.
+- Automatic runtime script classes, runtime native property storage,
+  automatic native virtual bridge generation and scripted-instance
+  persistence remain outstanding. Native virtual invocation through an
+  explicit host-defined override is covered by the Duktape test.
+- The canonical clang-format executable, Qt/ImGui SDKs and non-Linux target
+  environments remain unavailable. No full Clang matrix was attempted.

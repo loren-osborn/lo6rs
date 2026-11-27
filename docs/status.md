@@ -62,6 +62,17 @@ The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy 
 
 ## Verification
 
+The latest property presentation/callable checkpoint (`6a85e3e`) passed the
+full GCC 14.2 Debug inventory: **328/328 CTest entries**, including Duktape,
+ncurses, packaging and ALife acceptance. Four focused GCC Release entries and
+two Clang ASan/UBSan entries passed; the bookmark-expanded Release ALife
+acceptance also passed. A 10,000-iteration Clang sanitizer fuzz campaign and
+focused GCC coverage measurement completed. Full optimized/Clang matrices and
+canonical formatting remain outstanding; see the [verification history](verification-history.md)
+for exact scopes and coverage counts.
+
+Historical results below do not represent reruns on this revision.
+
 The integrated scene and correctness checkpoint (`9cfe945`) passed a fresh GCC 14.2 Debug build (`-O0 -g0`) and **323/323 CTest entries**, including Duktape and ncurses with their Debian ABI options, both packaging consumers and formatting-tool tests. All 320 baseline test names remain; three entries were added. Standalone Clang 17 ASan/UBSan with leak detection passed both new correctness executables and the scene acceptance test. No full Release or Clang regression rerun was performed. The 32-bit probe failed for missing C++ multilib headers; Qt/ImGui SDKs, macOS and Windows remain unavailable. The canonical clang-format executable remains unavailable; repository-wide normalization is still outstanding.
 
 
