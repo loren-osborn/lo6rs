@@ -10,8 +10,167 @@ class ObjectGraph {
     memory::Vector<std::string> identities_;
     ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::sequential;
     friend ObjectGraph read_graph(std::istream&, const Format&, const Context&);
+    memory::Vector<std::shared_ptr<const CUnknownClass>> unknown_classes_;
+    memory::Vector<std::shared_ptr<const CUnknownPropertySet>> unknown_property_sets_;
+    // Candidate decoders are trusted, opt-in and must be value-only. Reject
+    // descriptors that expose reference/resource semantics before probing.
+    static bool value_candidate(const CType& type, std::size_t remaining) {
+        if (!remaining || type.class_accessor())
+            return false;
+        switch (type.kind()) {
+        case TypeKind::pointer:
+        case TypeKind::reference:
+        case TypeKind::list_item:
+        case TypeKind::object:
+        case TypeKind::void_type:
+            return false;
+        default:
+            return !type.element_type() || value_candidate(*type.element_type(), remaining - 1);
+        }
+    }
+    static bool candidate_matches(const CType& type, const GenericValue& sample,
+                                  const Format& f, const Context& probe) {
+        try {
+            std::istringstream in(sample.render());
+            auto value = type.read_default(in, f, probe);
+            type.validate_boxed(value);
+            return f.complete_generic_value(in);
+        } catch (const Error&) {
+            return false;
+        } catch (const std::invalid_argument&) {
+            return false;
+        } catch (const std::out_of_range&) {
+            return false;
+        }
+    }
+    void finalize_unknown_definitions(const Format& f, const Context& c) {
+        if (std::none_of(nodes_.begin(), nodes_.end(),
+                         [](const auto& node) { return node->generic_data(); }))
+            return;
+        struct Population {
+            std::shared_ptr<CUnknownPropertySet> definitions;
+            std::shared_ptr<const CUnknownClass> unknown;
+            memory::UnorderedMap<std::string_view, std::size_t> fields;
+            memory::Vector<GenericData*> members;
+            memory::Vector<memory::Vector<const GenericValue*>> samples;
+        };
+        const bool infer = c.unknown_property_candidates && f.complete_generic_value;
+        memory::Vector<memory::String> required_class, required_property;
+        for (auto& definition : metadata_schema().definitions()) {
+            if (!definition.required)
+                continue;
+            if (metadata_applies(definition.target, MetadataTarget::class_definition))
+                required_class.push_back(definition.name.programmatic);
+            if (metadata_applies(definition.target, MetadataTarget::property))
+                required_property.push_back(definition.name.programmatic);
+        }
+        memory::Vector<Population> populations;
+        memory::UnorderedMap<std::string_view, std::size_t> unresolved;
+        memory::UnorderedMap<const CClassInfo*, std::size_t> authoritative;
+        // Establish populations only for classes with retained recovery evidence.
+        // The key views refer to stable per-instance values, not the growing catalog.
+        for (auto& node : nodes_) {
+            auto data = node->generic_.get();
+            if (!data)
+                continue;
+            const auto* native = data->unknown_class_name ? data->unknown_base : &node->class_info();
+            auto [index, inserted] = [&]() -> std::pair<std::size_t, bool> {
+                if (data->unknown_class_name) {
+                    auto [it, fresh] = unresolved.emplace(*data->unknown_class_name,
+                                                          populations.size());
+                    return {it->second, fresh};
+                }
+                auto [it, fresh] = authoritative.emplace(native, populations.size());
+                return {it->second, fresh};
+            }();
+            if (inserted) {
+                auto definitions = memory::make_shared<CUnknownPropertySet>();
+                definitions->class_name = data->unknown_class_name
+                                              ? std::string_view(*data->unknown_class_name)
+                                              : std::string_view(native->name().programmatic);
+                definitions->native_class = native;
+                definitions->unresolved_class = data->unknown_class_name.has_value();
+                definitions->format = data->format;
+                auto unknown = data->unknown_class_name
+                                   ? memory::make_shared<CUnknownClass>(definitions, required_class)
+                                   : nullptr;
+                populations.push_back({definitions, unknown, {}, {}, {}});
+                unknown_property_sets_.push_back(definitions);
+                if (unknown)
+                    unknown_classes_.push_back(std::move(unknown));
+            }
+            auto& population = populations[index];
+            auto& definitions = *population.definitions;
+            if (definitions.native_class != native || definitions.format != data->format)
+                throw Error("inconsistent unknown class population: " +
+                            std::string(definitions.class_name));
+            for (auto& property : data->properties) {
+                auto [it, fresh] = population.fields.emplace(property.key,
+                                                              definitions.properties.size());
+                if (fresh) {
+                    definitions.properties.push_back({property.key, 0, required_property, {}});
+                    if (infer)
+                        population.samples.emplace_back();
+                }
+                ++definitions.properties[it->second].observed_instances;
+                if (infer)
+                    population.samples[it->second].push_back(&property.value);
+            }
+            if (population.unknown)
+                ++definitions.instance_count;
+            population.members.push_back(data);
+        }
+        // Include authoritative instances with no opaque fields in denominators,
+        // without allocating empty GenericData or altering their serialization.
+        for (auto& node : nodes_)
+            if (!node->generic_ || !node->generic_->unknown_class_name)
+                if (auto it = authoritative.find(&node->class_info()); it != authoritative.end())
+                    ++populations[it->second].definitions->instance_count;
+        if (infer) {
+            // Deliberately omit graph identities, resolvers and definition loaders.
+            Context probe;
+            probe.max_string = c.max_string;
+            probe.max_collection = c.max_collection;
+            probe.max_depth = c.max_depth;
+            probe.max_graph_bytes = c.max_graph_bytes;
+            probe.object_identity = c.object_identity;
+            for (auto& population : populations) {
+                auto& definitions = *population.definitions;
+                for (std::size_t i = 0; i < definitions.properties.size(); ++i) {
+                    auto& property = definitions.properties[i];
+                    auto candidates = c.unknown_property_candidates(definitions, property, f);
+                    if (candidates.size() > c.max_collection)
+                        throw Error("unknown property candidate limit exceeded");
+                    for (auto& type : candidates)
+                        if (!type || !value_candidate(*type, c.max_depth))
+                            throw std::invalid_argument("invalid unknown property type candidate");
+                    for (auto& type : candidates) {
+                        auto& samples = population.samples[i];
+                        if (std::all_of(samples.begin(), samples.end(), [&](const auto* sample) {
+                                return candidate_matches(*type, *sample, f, probe);
+                            })) {
+                            property.suggested_type = type;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        // Publish only complete snapshots. The graph has not escaped read_graph.
+        for (auto& population : populations)
+            for (auto* data : population.members) {
+                data->unknown_definitions = population.definitions;
+                data->unknown_class = population.unknown;
+            }
+    }
 
 public:
+    const auto& unknown_classes() const noexcept {
+        return unknown_classes_;
+    }
+    const auto& unknown_property_sets() const noexcept {
+        return unknown_property_sets_;
+    }
     std::size_t size() const noexcept {
         return nodes_.size();
     }
@@ -579,9 +738,14 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             auto parse = [&](std::size_t i) {
                 std::istringstream body(bodies[i]);
                 read_object(body, result.at(i), f, c);
-                body >> std::ws;
-                if (body.peek() != EOF)
-                    throw Error("trailing graph object data");
+                if (f.complete_generic_value) {
+                    if (!f.complete_generic_value(body))
+                        throw Error("trailing graph object data");
+                } else {
+                    body >> std::ws;
+                    if (body.peek() != EOF)
+                        throw Error("trailing graph object data");
+                }
                 done[i] = true;
             };
             for (std::size_t i = 0; i < n; ++i)
@@ -609,6 +773,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
         f.end_read(in);
         if (in.bad() || in.fail())
             throw Error("graph read failed or byte budget exceeded");
+        result.finalize_unknown_definitions(f, c);
     } catch (...) {
         // Continue restoring independent properties even if a native setter
         // fails. In particular, later snapshots may break owning graph cycles.

@@ -117,7 +117,7 @@ cmake --build build/runtime --target lo6rs_runtime_classes_tests
 ctest --test-dir build/runtime -R '^lo6rs_runtime_classes_tests$' --output-on-failure
 ```
 
-## Agreed future architecture (2026-11-27; not implemented)
+## Agreed architecture (2026-11-27; partially implemented)
 
 The revised [design specification](design-decisions-2026-11-25.md) supersedes
 any suggestion that inferred and authoritatively defined objects are two modes
@@ -128,15 +128,19 @@ normal, explicitly defined runtime classes, potentially supplied by JavaScript
 or another trusted source. A runtime-defined bridge is opt-in for a native
 base; the existing unknown-placeholder factory obligation for polymorphic
 serialized targets remains independent. Both can share storage and metadata
-mechanisms without merging their responsibilities. These are design names,
-not available public APIs in the current checkpoint.
+mechanisms without merging their responsibilities. The recovery descriptors are now implemented as graph-scoped evidence; the
+separate authoritative runtime family remains a design requirement.
 
 The current registration API remains a useful first slice. It publishes
 trusted descriptors and compiled bridge factories, but it does not yet provide
-the separate runtime family, arbitrary typed slots or class-wide inferred
+the separate runtime family, arbitrary typed slots or promoted
 property schemas. The [consumer metadata provider](metadata-contract.md) now
 validates native and late-registered authoritative classes. Class-wide native
-parent narrowing is implemented for structural-scan-capable formats.
+parent narrowing is implemented for structural-scan-capable formats. The
+[unknown recovery guide](unknown-recovery.md) describes shared `CUnknownClass`
+and `CUnknownProperty` snapshots, missing-required-key diagnostics and ranked
+population-based type suggestions; these are not full `CClassInfo` or `CProperty`
+implementations.
 
 ### Format-independent recovery boundary
 
@@ -156,13 +160,15 @@ requirement, not a new runtime API.
 
 ## Next slices
 
-1. Extend the existing authoritative metadata contract to inferred-definition
-   diagnostics (design §15), without requiring missing inferred values.
-2. Build shared class-qualified unknown property definitions on the tested
-   class-wide native parent narrowing mechanism. Collect original property spans across instances,
-   test best-match promotion against the whole population, preserve unmodified
-   representations and report soft errors. Do not publish provisional
-   definitions as authoritative class registrations (design §7).
+1. Extend the existing recovery snapshots to ordinary reflection, typed metadata
+   capture and direct/embedded inline objects where meaningful (design §7, §15).
+   Missing consumer-required keys are already reported without losing recoverable
+   graph data.
+2. Implement coordinated promotion of candidate-matched unknown values. Shared
+   class-qualified graph property definitions, candidate selection, missing-field
+   counts and text/framed binary replay have initial acceptance tests. Preserve
+   original representations across typed edits and undo/redo and keep inferred
+   definitions out of the authoritative registry (design §7).
 3. Define shared typed runtime-owned property slots independently of compiled
    member offsets; test semantic initialization, alignment, addressing,
    validation, retention, copying, assignment and destruction. Reuse the

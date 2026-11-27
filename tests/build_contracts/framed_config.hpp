@@ -1,0 +1,158 @@
+#pragma once
+namespace lo6rs::serialization {
+// Consumer test format: tagged records and sequences, length-framed leaf
+// payloads. The payload itself need not identify its type. Not a core format.
+struct Framed : Binary {
+    static constexpr std::string_view id = "framed", label = "Test framed binary";
+    static constexpr bool generic_reference_scan = true;
+    static constexpr unsigned char object = 0xf1, field = 0xf2, end = 0xf3, sequence = 0xf4,
+                                   leaf = 0xf5;
+    static void tag(std::ostream& out, unsigned char value) {
+        out.put(static_cast<char>(value));
+        if (!out)
+            throw Error("framed write failed");
+    }
+    static void expect(std::istream& in, unsigned char value) {
+        if (in.get() != value)
+            throw Error("unexpected framed tag");
+    }
+    static void begin_write(std::ostream& out) {
+        tag(out, object);
+    }
+    static void end_write(std::ostream& out) {
+        tag(out, end);
+    }
+    static void field_write(std::ostream& out, std::string_view name) {
+        tag(out, field);
+        Binary::string_write(out, name);
+    }
+    static void begin_read(std::istream& in) {
+        expect(in, object);
+    }
+    static void end_read(std::istream& in) {
+        expect(in, end);
+    }
+    static std::optional<std::string> next_field(std::istream& in, const Context& c) {
+        if (in.peek() == end)
+            return std::nullopt;
+        expect(in, field);
+        auto key = Binary::string_read(in, c.max_string);
+        if (key.empty())
+            throw Error("empty framed key");
+        return key;
+    }
+    static void field_read(std::istream& in, std::string_view name) {
+        auto key = next_field(in, Context{});
+        if (!key || *key != name)
+            throw Error("unexpected framed field");
+    }
+    static void sequence_begin_write(std::ostream& out, std::size_t n) {
+        tag(out, sequence);
+        Binary::sequence_begin_write(out, n);
+    }
+    static std::size_t sequence_begin_read(std::istream& in) {
+        expect(in, sequence);
+        return Binary::sequence_begin_read(in);
+    }
+    template <class T> static void scalar_write(std::ostream& out, T value) {
+        tag(out, leaf);
+        Binary::sequence_begin_write(out, sizeof(T));
+        Binary::scalar_write(out, value);
+    }
+    template <class T> static T scalar_read(std::istream& in) {
+        expect(in, leaf);
+        if (Binary::sequence_begin_read(in) != sizeof(T))
+            throw Error("incorrect framed scalar size");
+        return Binary::scalar_read<T>(in);
+    }
+    static void string_write(std::ostream& out, std::string_view value) {
+        tag(out, leaf);
+        Binary::string_write(out, value);
+    }
+    static std::string string_read(std::istream& in, std::size_t max) {
+        expect(in, leaf);
+        return Binary::string_read(in, max);
+    }
+    static GenericValue read_generic(std::istream& in, const Context& c) {
+        GenericValue result;
+        result.kind = GenericValue::Kind::fragment;
+        auto take = [&]() -> unsigned char {
+            if (result.spelling.size() >= c.max_string)
+                throw Error("framed opaque byte limit");
+            auto ch = in.get();
+            if (ch == EOF)
+                throw Error("truncated framed value");
+            result.spelling.push_back(static_cast<char>(ch));
+            return static_cast<unsigned char>(ch);
+        };
+        auto length = [&] {
+            std::uint32_t n = 0;
+            for (unsigned i = 0; i < 4; ++i)
+                n |= std::uint32_t(take()) << (8 * i);
+            return n;
+        };
+        auto payload = [&](std::size_t n) {
+            if (n > c.max_string - result.spelling.size())
+                throw Error("framed opaque byte limit");
+            while (n--)
+                take();
+        };
+        auto capture = [&](auto&& self, std::size_t depth) -> void {
+            if (depth >= c.max_depth)
+                throw Error("framed opaque depth limit");
+            switch (take()) {
+            case leaf:
+                payload(length());
+                break;
+            case sequence: {
+                auto n = length();
+                if (n > c.max_collection)
+                    throw Error("framed sequence limit");
+                while (n--)
+                    self(self, depth + 1);
+                break;
+            }
+            case object: {
+                std::size_t n = 0;
+                while (in.peek() != end) {
+                    if (n++ >= c.max_collection || take() != field)
+                        throw Error("invalid framed object");
+                    auto size = length();
+                    if (!size)
+                        throw Error("empty framed key");
+                    payload(size);
+                    self(self, depth + 1);
+                }
+                take();
+                break;
+            }
+            default:
+                throw Error("unknown framed tag");
+            }
+        };
+        capture(capture, 0);
+        return result;
+    }
+    static bool complete_generic_value(std::istream& in) {
+        return !in.fail() && in.rdbuf()->sgetc() == EOF;
+    }
+    static void write_generic(std::ostream& out, const GenericValue& value, const Context& c) {
+        auto bytes = value.render();
+        std::istringstream check(bytes);
+        (void)read_generic(check, c);
+        if (check.peek() != EOF)
+            throw Error("trailing framed opaque bytes");
+        out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+        if (!out)
+            throw Error("framed opaque write failed");
+    }
+};
+// The same framing can preserve opaque values without promising candidate
+// decoding or structural reference discovery.
+struct FramedOpaqueOnly : Framed {
+    static constexpr std::string_view id = "framed-opaque", label = "Opaque-only framed binary";
+    static constexpr bool generic_reference_scan = false;
+    static bool complete_generic_value(std::istream&) = delete;
+};
+using ConfiguredFormats = std::tuple<Text, Binary, Wire, Framed, FramedOpaqueOnly>;
+} // namespace lo6rs::serialization

@@ -1,5 +1,6 @@
 #pragma once
 #include <lo6rs/memory.hpp>
+#include <lo6rs/unknown_definitions.hpp>
 #include <array>
 #include <bit>
 #include <charconv>
@@ -24,9 +25,11 @@
 
 namespace lo6rs {
 class CClassInfo;
+class CType;
 class CObject;
 } // namespace lo6rs
 namespace lo6rs::serialization {
+class ObjectGraph;
 struct Error : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
@@ -105,6 +108,9 @@ struct GenericData : memory::Allocated {
     // Non-owning program-lifetime descriptor of the inferred placeholder base.
     const CClassInfo* unknown_base = nullptr;
     std::optional<ObjectLayout> layout;
+    // Immutable evidence from the graph read; independent values stay above.
+    std::shared_ptr<const CUnknownPropertySet> unknown_definitions;
+    std::shared_ptr<const CUnknownClass> unknown_class;
 };
 struct Format;
 struct Context {
@@ -131,6 +137,11 @@ struct Context {
     // Trusted application hook for a missing serialized class name on graph read.
     // Register definitions explicitly; the reader repeats ordinary lookup afterward.
     std::function<void(std::string_view, const Format&)> load_graph_class;
+    // Optional trusted policy, highest-priority candidate first. Only formats
+    // with an explicit complete-value capability participate; no default guesses.
+    std::function<memory::Vector<std::shared_ptr<const CType>>(
+        const CUnknownPropertySet&, const CUnknownProperty&, const Format&)>
+        unknown_property_candidates;
     Context nested() const {
         if (max_depth < 2)
             throw Error("serialization depth limit exceeded");
@@ -561,6 +572,13 @@ struct Text {
     static GenericValue read_generic(std::istream& s, const Context& c) {
         return detail::GenericParser(s, c).parse();
     }
+    static bool complete_generic_value(std::istream& s) {
+        if (s.fail())
+            return false;
+        if (!s.eof())
+            s >> std::ws;
+        return !s.bad() && s.rdbuf()->sgetc() == EOF;
+    }
     static void write_generic(std::ostream& s, const GenericValue& value, const Context& c) {
         auto text = value.render();
         if (text.size() > c.max_string)
@@ -943,6 +961,9 @@ struct Format {
                                    const Context&){};
     bool generic_reference_scan{};
     const NamedFieldLayoutCodec* field_layout{};
+    // The candidate decoder receives the captured value alone. The format
+    // decides whether any unconsumed bytes are acceptable (e.g. whitespace).
+    bool (*complete_generic_value)(std::istream&){};
 };
 template <class F> const Format& format() {
     static const Format result = [] {
@@ -1003,6 +1024,15 @@ template <class F> const Format& format() {
                            &F::next_field == &Text::next_field &&
                            &F::next_field_header == &Text::next_field_header))
                 result.field_layout = &F::layout_codec();
+        }
+        if constexpr (requires {
+                          &F::complete_generic_value;
+                          &F::read_generic;
+                      }) {
+            // Do not automatically apply Text's end rules to another grammar.
+            if constexpr (&F::complete_generic_value != &Text::complete_generic_value ||
+                          &F::read_generic == &Text::read_generic)
+                result.complete_generic_value = &F::complete_generic_value;
         }
         if constexpr (requires { F::generic_reference_scan; })
             result.generic_reference_scan = F::generic_reference_scan;

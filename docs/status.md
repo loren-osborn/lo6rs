@@ -12,7 +12,7 @@ This is an independently implemented C++20 development baseline, not a completed
 | Retention | Exclusive resource payloads, counted indices independent of loading, explicit preload/purge, checked sentinel arithmetic, owner-tag and runtime loader dependency restrictions, reflected publication and explicit resident dependency audits, same-list cycle reclamation, reflected edge discovery, independent loading with recursive dereference rejection and cached prerequisites, intrusive sparse purge/resident queues, model-based tests and microbenchmark | Unobservable native/manual changes outside typed/loader/audit paths, decrement-triggered cycle candidate tracking (optional optimization), concurrency, asynchronous loading |
 | Allocation | Required link-selected default/custom provider, standard allocator adapters, `memory::String`, process-lifetime PMR resource, allocator-aware string and PMR-vector codecs and reflected values, provider-backed reflection/catalog names and preserved opaque field/layout text, localized text/context/translation storage, allocator-aware shared control blocks, principal library-owned registries/catalog/graph/editor storage, Duktape heap callbacks, first-use and failure tests | Remaining ordinary storage and temporary strings; arbitrary non-PMR stateful-allocator policies and standard PMR copy semantics; standard-library opaque/native allocations via application global replacements as applicable, other SDK hooks, no universal interception claim; see [memory.md](memory.md) |
 | Ownership | Ordinary `shared_ptr`/`weak_ptr` properties and collections, common control blocks in graph reconstruction and editor | Application must break arbitrary shared-pointer cycles; resource collector is not general object GC; borrowed reference lifetimes and graph-wide external side effects remain application responsibilities |
-| Serialization | Standard streams, three illustrative formats, fourth-format contract, per-class profiles, graph reconstruction, optional 32-bit address-derived identities, unknown-field reject/ignore/preserve/delegate, typed unknown-class placeholders with build-time obligations, original graph ID preservation, opaque field-header spelling and optional named object layout, nested collection and field limits, symmetric unknown-class authorization, class-wide structural unknown-base inference in capable formats, known-class table and body-count preflight, nested opaque graph export guard, optional trusted on-demand class-definition callback | Historical Velocity grammar and fixtures, Krisztián editor comparison (not available here), class-wide shared unknown property definitions, population-based promotion, exact unknown-field capture/re-emission in capable formats, structured soft-error diagnostics, opaque cross-format conversion, inference through arbitrary custom codecs (explicit hints supported), hardened untrusted-input audit |
+| Serialization | Standard streams, three illustrative formats, fourth-format contract, per-class profiles, graph reconstruction, optional 32-bit address-derived identities, unknown-field reject/ignore/preserve/delegate, typed unknown-class placeholders with build-time obligations, original graph ID preservation, opaque field-header spelling and optional named object layout, nested collection and field limits, symmetric unknown-class authorization, class-wide structural unknown-base inference in capable formats, shared graph-scoped unknown class/property definitions, missing required metadata and opt-in ranked candidate suggestions, consumer framed binary recovery, known-class table and body-count preflight, nested opaque graph export guard, optional trusted on-demand class-definition callback | Historical Velocity grammar and fixtures, Krisztián editor comparison (not available here), ordinary reflected inferred definitions, direct/inline population aggregation, typed promotion and broader exact preservation, inferred metadata capture, opaque cross-format conversion, arbitrary structural format extension (explicit hints supported), hardened untrusted-input audit |
 | Editor | Startup backend injection, headless/stream/curses, nested collection mutation and terminal commands, inline and smart-pointer navigation, grouped undo/redo and history clearing, reference selection, five-tier overrides, application-configured readable codec fallback (including configurations without Text), generic field editing, undoable generic field membership and duplication, semantic reset/default insertion, packed-field edits, read-only metadata, normal/non-editable/hidden property policies and class-level composite controls with grouped edits | Qt/ImGui SDK verification, rich native specialized controls, deletion/ownership and arbitrary native side-effect transactions |
 | Localization | Source/context keys, language packs, source fallback, invariant serialization, opt-in extraction, separate executable/resource files and manifest, file-backed extraction example/test | Asset selection and application language selection remain application-defined; concurrent pack changes and atomic directory replacement not implemented |
 | JavaScript | Optional engine-neutral bridge with explicit read-only bindings, session-local custom copyable value conversions, named packed-field access, optional method arguments and generic-field CRUD in originating codecs, synchronous typed native-to-script callables; optional Duktape named-global invocation and explicit native virtual trampoline test | Script-defined classes and explicitly extensible native virtual dispatch are active future work; arbitrary structured marshaling beyond the bridge value algebra, persistent function handles, engine choice and sandboxing remain unresolved |
@@ -80,28 +80,36 @@ application classes. Required unknown-base factories remain independent of
 opt-in runtime-defined bridges. The intended reader collects class-wide
 property samples and native parent constraints, preserves original spans in
 capable codecs, promotes suitable property representations across instances
-and allows later reconstruction with an authoritative definition. Current
-per-instance generic fields, class-wide structural base inference and late registration
-are foundations, not completion of those requirements.
+and allows later reconstruction with an authoritative definition. Current per-instance generic fields, shared class-qualified graph recovery snapshots,
+class-wide structural base inference, ranked candidate suggestions and late
+registration are foundations, not completion of those requirements.
 
 The application now supplies an early linked metadata contract (including an
 explicit empty one). Native and late-registered authoritative class definitions
 are validated before publication; their typed values are available through
 reflection and the C++ metadata snapshot projection. Internal and recovery-only
-placeholder descriptors are exempt from missing required keys. Structured soft
-errors for inferred metadata still require the separate inferred descriptor model.
+placeholder descriptors are exempt from missing required keys. Missing required keys are now exposed on graph-scoped inferred class and property
+descriptors; reading serialized metadata onto those definitions remains outstanding.
 See [consumer metadata](metadata-contract.md) for the integration change and
 limitations. No new historical version/alias vocabulary is mandated.
 
 The independent source consumer now tests isolated signed 32-bit big-endian and
 NUL-terminated string overrides, their combination, and unchanged Binary
-framing using independent expected bytes and rejection cases. Fully general
-structural customization and capability-based opaque recovery remain outstanding.
+framing using independent expected bytes and rejection cases. A test-only framed binary codec and opaque-only variant now exercise class-wide
+recovery, byte-exact opaque replay and independent candidate capability gating.
+Fully general structural customization remains outstanding.
 Known-schema-only formats need not support unknown-data preservation. Velocity
 format information remains deliberately withheld; its eventual consumer-side
 integration is an acceptance exercise, not a built-in grammar requirement.
 See [roadmap](roadmap.md) for next priorities. Default encodings and fixtures
 are unchanged by this implementation.
+
+## Shared recovery checkpoint
+
+See [unknown recovery](unknown-recovery.md) for the read-scoped descriptors,
+missing-required-key diagnostics and optional ranked whole-population type
+suggestions. Suggestions are not promoted values and do not automatically
+change when preserved opaque fields are edited. No default encoding changed.
 
 ## Verification
 

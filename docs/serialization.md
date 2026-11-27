@@ -70,21 +70,30 @@ Every non-final polymorphic class used as a raw/shared/weak pointer deserializat
 
 The graph reader allocates known classes first. For Text graphs containing unknown classes it then scans the declared structural schemas for incoming reference constraints, before constructing placeholders. It now narrows all unknown instances sharing a serialized class name in the current graph to the most specific compatible base, including constraints found in inherited fields of other unknown objects, and in arrays, sequences, optional values and inline objects. Incompatible sibling requirements, even on different instances of one unknown class, are rejected before placeholder construction. A root without typed incoming references defaults to `CUnknownObject`; `unknown_root_base` supplies a lower bound, and `unknown_base_for(original_name)` supplies an explicit base when application knowledge is needed. The scanner does not execute native getters, setters, migration functions or arbitrary custom codecs, and never guesses that an opaque field is a reference. Custom named formats can opt into this scan with `generic_reference_scan=true` if their generic reader delimits both field and sequence values using the configured format grammar; derived formats that change that contract should explicitly disable it. Formats without this capability use the earlier lazy, expected-base factory selection and may need explicit hints. `allow_graph_class` restricts known factories; when present, unknown factories also require explicit permission through `allow_unknown_graph_class`. These restrictions do not constitute a security sandbox.
 
-Use `write_graph(stream, original_graph, format, context)` for graphs containing opaque data. It preserves the original record order and local IDs, including records reachable only through opaque fields. A root-only write rejects opaque data, including in inline objects and contained objects reached through the serialized properties, because it cannot reliably discover/rewrite hidden reference identities. The constraint is propagated through the serialization context; custom recursive codecs must forward that context. Do not interpret opaque identifiers as ordinary native pointers. Opaque data cannot automatically change encoding or schema. Unknown named values and classes currently round-trip with Text; no claim is made about actual historical Velocity grammar or Krisztián's editor fixtures.
+Use `write_graph(stream, original_graph, format, context)` for graphs containing opaque data. It preserves the original record order and local IDs, including records reachable only through opaque fields. A root-only write rejects opaque data, including in inline objects and contained objects reached through the serialized properties, because it cannot reliably discover/rewrite hidden reference identities. The constraint is propagated through the serialization context; custom recursive codecs must forward that context. Do not interpret opaque identifiers as ordinary native pointers. Opaque data cannot automatically change encoding or schema. Unknown named values and classes round-trip with Text and the consumer test-only framed binary codec; no claim is made about actual historical Velocity grammar or Krisztián's editor fixtures.
 
-### Agreed extensions (not yet implemented)
+### Shared recovered definitions and type candidates
+
+The graph reader now collects immutable class-qualified definitions for retained
+opaque values; a class's observed instance population includes instances with
+absent fields. `ObjectGraph::unknown_classes()` and `unknown_property_sets()`
+expose the read-scoped evidence and missing required metadata keys, and instances
+share these descriptors through `GenericData`. An optional ranked
+`Context::unknown_property_candidates` policy tests all present values using the
+originating format's `CType` decoder and an explicit complete-value capability.
+See [unknown recovery](unknown-recovery.md) for the current API, working example,
+trusted-code requirements, snapshot scope and limitations. Inference does not
+yet promote properties to typed editable storage. Direct/embedded inline
+aggregation and typed metadata capture are still outstanding.
 
 The revised [design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
-requires class-wide unknown-class and unknown-property definitions, accumulation
-of property samples across instances, and conservative type promotion preserving original
-bytes when untouched. Class-wide parent narrowing is implemented for structural-scan-capable formats, but shared inferred descriptors are not yet implemented. Unknown-class recovery will report structured soft errors;
-trusted authoritative runtime classes will instead reconstruct normally. A
-format must delimit unknown fields to support lossless preservation; a
-line-oriented format may retain the remainder of each line, while structured
-Text needs full value boundaries. Preserve binary spans as supplied by a
-capable format; sample inference and reference discovery are separate from
-byte capture. Where a format cannot even skip unknown data safely, reject. No new framing of existing Binary/Wire has
-been implemented. The current API and limitations described above still apply.
+requires coordinated promotion preserving original bytes when untouched. The
+consumer test-only framed binary format proves that recovery is not tied to Text's
+syntax; its opaque-only variant demonstrates independent capabilities for capture,
+reference scanning and candidate inference. No new framing of existing Binary/Wire
+has been implemented. Format boundaries still determine which bytes can be
+preserved; actual Velocity compatibility and arbitrary alternate graph envelopes
+are not established.
 
 ## Compatibility profiles
 

@@ -15,6 +15,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
+| [Unknown recovery](unknown-recovery.md) | Graph-scoped shared class/property definitions, missing metadata, candidate inference and format capability contracts |
 | [Graph editing](editor-scripting.md) | Backend-independent session, overrides, navigation, grouped edits, generic data |
 | [Localization](localization.md) | Source/context keys, language selection, extraction and provenance |
 | [Optional JavaScript](scripting.md) | Current experimental bridge, limitations and safe use |
@@ -44,6 +45,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |
 | `formats.hpp`, `serialization.hpp` | Format tags, `Codec`, `Context`, stream I/O, reflected value and object codecs |
 | `graph.hpp` | `ObjectGraph`, `write_graph`, `read_graph` |
+| `unknown_definitions.hpp` | `CUnknownClass`, `CUnknownPropertySet`, `CUnknownProperty` recovery evidence |
 | `lists.hpp`, `static_enum.hpp` | `CList`, `ListIndex`, registry views, `CResourceList`, compile-time enum labels |
 | `catalogs.hpp` | `StaticResourceList`, `DynamicResourceList`, `ResourceIndex`, `MasterResourceList`, managed resource setters |
 | `filesystem_catalog.hpp` | Opt-in directory discovery helper |

@@ -1,4 +1,5 @@
 #include <lo6rs/metadata.hpp>
+#include <lo6rs/graph.hpp>
 #include "custom.hpp"
 #include <cstdlib>
 #include <iostream>
@@ -146,6 +147,31 @@ int main() {
             sealed = true;
         }
         CHECK(sealed);
+        // Inferred classes and properties cannot provide metadata that the
+        // missing authoritative definition would have supplied.
+        using namespace lo6rs::serialization;
+        Context recovery;
+        recovery.unknown_classes = UnknownClassPolicy::preserve;
+        recovery.unknown_fields = UnknownFieldPolicy::preserve;
+        std::istringstream future(R"({
+            "Classes" = [3;"Missing";"Missing";"Native";];
+            "Objects" = [3;{"Future" = 12;};
+                            {"Future" = 15;};
+                            {"Value" = 3;"Future" = 9;};];
+        })");
+        auto recovered = read_graph(future, format<Text>(), recovery);
+        CHECK(recovered.unknown_classes().size() == 1);
+        auto& missing = *recovered.unknown_classes().front();
+        CHECK(missing.missing_required_metadata.size() == 1);
+        CHECK(missing.missing_required_metadata.front() == "version");
+        CHECK(missing.definitions->find("Future")->missing_required_metadata.size() == 1);
+        CHECK(missing.definitions->find("Future")->missing_required_metadata.front() == "priority");
+        auto known = recovered.at(2).generic_data();
+        CHECK(!known->unknown_class);
+        CHECK(known->unknown_definitions->find("Future")->missing_required_metadata.front() ==
+              "priority");
+        CHECK(class_registry().size() == count);
+        CHECK(provider_calls() == 1);
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
