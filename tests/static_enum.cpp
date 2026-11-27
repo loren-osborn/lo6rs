@@ -1,3 +1,4 @@
+#include <lo6rs/static_enum_labels.hpp>
 #include <lo6rs/static_enum.hpp>
 #include <lo6rs/editor.hpp>
 #include <iostream>

@@ -43,23 +43,43 @@ class FormattingTests(unittest.TestCase):
         interpreter.chmod(0o755)
         env["LO6RS_PYTHON"] = str(interpreter)
         fake = cls.template / "formatter"
-        code = """import pathlib, sys
-if '--version' in sys.argv:
-    print('clang-format version 18.1.8')
-else:
-    style = pathlib.Path(next(a[13:] for a in sys.argv if a.startswith('--style=file:')))
-    data = sys.stdin.buffer.read().replace(b'BAD', b'GOOD')
-    if b'NEW_POLICY' in style.read_bytes():
-        data = data.replace(b'GOOD', b'NEW')
-    sys.stdout.buffer.write(data)
-"""
-        fake.write_text('#!/bin/sh\nexec "$LO6RS_PYTHON" -c ' + shlex.quote(code) + ' "$@"\n')
+        # This is a sentinel-based formatter double, not a C++ parser.
+        # Use only shell builtins for its tiny ASCII fixtures: launching a
+        # Python interpreter for each version query and each blob is redundant.
+        fake.write_text(r'''#!/bin/sh
+set -eu
+if [ "$1" = --version ]; then
+    printf '%s\n' 'clang-format version 18.1.8'
+    exit 0
+fi
+style=
+for arg do
+    case "$arg" in --style=file:*) style=${arg#--style=file:} ;; esac
+done
+[ -n "$style" ]
+policy=0
+while IFS= read -r line; do
+    case "$line" in *NEW_POLICY*) policy=1 ;; esac
+done < "$style"
+while IFS= read -r line; do
+    case "$line" in BAD*) line=GOOD${line#BAD} ;; esac
+    if [ "$policy" = 1 ]; then
+        case "$line" in GOOD*) line=NEW${line#GOOD} ;; esac
+    fi
+    printf '%s\n' "$line"
+done
+''')
         fake.chmod(0o755)
         for args in (("init", "-q"), ("config", "user.email", "test@example.invalid"),
                      ("config", "user.name", "Formatting Test"), ("add", "."),
                      ("commit", "-qm", "initial")):
             subprocess.run(["git", *args], cwd=root, env=env, check=True,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        # Install once into the baseline. The installer has its own explicit
+        # absent-hook/idempotence/conflict scenarios below.
+        subprocess.run([sys.executable, "-S", "tools/scripts/install-hooks.py", "install"],
+                       cwd=root, env=env, check=True, stdout=subprocess.PIPE,
+                       stderr=subprocess.PIPE)
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="lo6rs hook test ")
@@ -70,6 +90,9 @@ else:
         self.fake = Path(self.temp.name) / "formatter"
         self.env = self.base_env.copy()
         self.env["LO6RS_CLANG_FORMAT"] = str(self.fake)
+        if self._testMethodName in ("test_hook_install_uninstall_and_conflict",
+                                    "test_custom_hooks_path_not_overwritten"):
+            (self.root / ".git/hooks/pre-commit").unlink()
 
     def run_command(self, *args, ok=True):
         result = subprocess.run(args, cwd=self.root, env=self.env, stdout=subprocess.PIPE,
@@ -108,7 +131,6 @@ else:
         self.script("format", "check", ok=False)
         self.script("format", "format")
         self.assertEqual(example.read_bytes(), b"GOOD\n")
-        self.install()
         example.write_bytes(b"BAD\n")
         self.git("add", str(example))
         self.git("commit", "-qm", "bad example", ok=False)
@@ -117,7 +139,6 @@ else:
         self.git("commit", "-qm", "good example")
 
     def test_reject_bad_index_even_when_worktree_is_good(self):
-        self.install()
         self.file.write_bytes(b"BAD\n")
         self.git("add", str(self.file))
         self.file.write_bytes(b"GOOD\n")
@@ -127,7 +148,6 @@ else:
         self.assertEqual(self.file.read_bytes(), b"GOOD\n")
 
     def test_accept_good_index_preserve_unstaged_changes(self):
-        self.install()
         self.file.write_bytes(b"GOOD staged\n")
         self.git("add", str(self.file))
         self.file.write_bytes(b"BAD unstaged\n")
@@ -136,7 +156,6 @@ else:
         self.assertEqual(self.file.read_bytes(), b"BAD unstaged\n")
 
     def test_policy_change_checks_all_index_sources_not_worktree_policy(self):
-        self.install()
         config = self.root / ".clang-format"
         original = config.read_bytes()
         config.write_bytes(original + b"# NEW_POLICY\n")
@@ -148,7 +167,6 @@ else:
         self.git("commit", "-qm", "policy fixed")
 
     def test_delete_and_non_source_commit_without_formatter(self):
-        self.install()
         self.env["LO6RS_CLANG_FORMAT"] = "/missing/clang-format"
         self.git("rm", str(self.file))
         (self.root / "README.md").write_text("text")
@@ -157,7 +175,6 @@ else:
 
     def test_missing_formatter_warns_and_allows_commit(self):
         self.env["LO6RS_CLANG_FORMAT"] = "/missing/clang-format"
-        self.install()
         self.file.write_bytes(b"BAD changed\n")
         self.git("add", str(self.file))
         before = self.git("write-tree")
@@ -168,7 +185,6 @@ else:
         self.assertEqual(self.file.read_bytes(), b"BAD changed\n")
 
     def test_wrong_formatter_warns_and_allows_commit(self):
-        self.install()
         self.fake.write_text(self.fake.read_text().replace("18.1.8", "17.0.6"))
         self.file.write_bytes(b"BAD changed\n")
         self.git("add", str(self.file))
@@ -181,7 +197,6 @@ else:
         self.file.write_bytes(b"BAD\n")
         self.script("format", "format")
         self.script("format", "check")
-        self.install()
         self.file.write_bytes(b"BAD changed\n")
         self.git("add", str(self.file))
         self.git("commit", "-qm", "bad modern", ok=False)
@@ -221,7 +236,6 @@ else:
                     self.assertEqual(self.file.read_bytes(), b"BAD\n")
 
     def test_strict_hook_requires_formatter(self):
-        self.install()
         self.file.write_bytes(b"GOOD changed\n")
         self.git("add", str(self.file))
         self.env["LO6RS_REQUIRE_CLANG_FORMAT"] = "1"
@@ -232,8 +246,7 @@ else:
         self.git("commit", "-qm", "wrong", ok=False)
 
     def test_formatter_execution_failure_still_rejects_commit(self):
-        self.install()
-        self.fake.write_text(self.fake.read_text().replace("data = sys.stdin", "sys.exit(2)\n    data = sys.stdin"))
+        self.fake.write_text(self.fake.read_text().replace("style=\n", "exit 2\nstyle=\n", 1))
         self.file.write_bytes(b"GOOD changed\n")
         self.git("add", str(self.file))
         self.git("commit", "-qm", "formatter failed", ok=False)
@@ -259,12 +272,10 @@ else:
         self.assertFalse((self.root / "custom-hooks").exists())
 
     def test_missing_policy_rejected(self):
-        self.install()
         self.git("rm", ".clang-format")
         self.git("commit", "-qm", "remove policy", ok=False)
 
     def test_rename_and_new_source(self):
-        self.install()
         self.git("mv", str(self.file), "src/new.cpp")
         new = self.root / "src/new.cpp"
         new.write_bytes(b"BAD\n")

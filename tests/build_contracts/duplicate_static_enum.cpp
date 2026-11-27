@@ -1,4 +1,4 @@
-#include <lo6rs/static_enum.hpp>
+#include <lo6rs/static_enum_labels.hpp>
 using namespace lo6rs;
 enum class Mode { a, b };
 #if defined(LO6RS_STATIC_ENUM_DUPLICATE_VALUE)

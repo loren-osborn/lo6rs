@@ -1776,29 +1776,35 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                         "sample ecology did not sustain both species and reproduce");
             };
             check_ecology();
-            auto at400 = encode(*game, format<Binary>(), false);
-            if (checkpoints)
-                save(*checkpoints / "saves" / (fs::path(name).stem().string() + "-400.save"), *game,
-                     false);
+            // Reconstruct each codec directly from the live checkpoint, rather than
+            // decoding an intermediate Binary copy three times. The CLI tests
+            // consume these exact checked bytes in fresh processes.
+            std::vector<std::shared_ptr<Game>> standalone_replays;
+            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+                auto bytes = encode(*game, *f, false);
+                std::istringstream in(bytes, std::ios::binary);
+                auto resumed = decode<Game>(in, *f, false);
+                validate(*resumed);
+                require(encode(*resumed, *f, false, true) == encode(*game, *f, false, true),
+                        "save round trip differs");
+                require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
+                check_target_aliases(*game, *resumed);
+                if (checkpoints) {
+                    const char* extension = f == &format<Text>() ? ".save" :
+                                            f == &format<Binary>() ? ".bin" : ".wire";
+                    write_new(*checkpoints / "saves" /
+                                  (fs::path(name).stem().string() + "-400" + extension), bytes);
+                } else {
+                    standalone_replays.push_back(std::move(resumed));
+                }
+            }
             advance(*game, 100);
             if (checkpoints)
                 save(*checkpoints / (fs::path(name).stem().string() + "-direct.bin"), *game, false);
             check_ecology();
-            const auto expected = encode(*game, format<Binary>(), false, true);
-            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
-                std::istringstream snapshot(at400, std::ios::binary);
-                auto checkpoint = decode<Game>(snapshot, format<Binary>(), false);
-                auto bytes = encode(*checkpoint, *f, false);
-                std::istringstream in(bytes, std::ios::binary);
-                auto resumed = decode<Game>(in, *f, false);
-                validate(*resumed);
-                require(encode(*resumed, *f, false, true) == encode(*checkpoint, *f, false, true),
-                        "save round trip differs");
-                require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
-                check_target_aliases(*checkpoint, *resumed);
-                // The shared-checkpoint acceptance path performs all
-                // nine long replay comparisons in independent CLI processes.
-                if (!checkpoints) {
+            if (!checkpoints) {
+                const auto expected = encode(*game, format<Binary>(), false, true);
+                for (auto& resumed : standalone_replays) {
                     advance(*resumed, 100);
                     require(encode(*resumed, format<Binary>(), false, true) == expected,
                             "resumed simulation diverged");
