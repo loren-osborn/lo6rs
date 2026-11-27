@@ -62,6 +62,16 @@ The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy 
 
 ## Verification
 
+The streamlined test checkpoint (`b64b1d9`) passed **139/139 CTest entries**
+with GCC 14.2 Debug, Duktape and ncurses, in **68.27 s serial** after an
+incremental build. All 193 named behavioral scenarios still execute, now
+in four batches by default. ALife shares checkpoints without dropping
+its nine independent-process codec/level replay comparisons. Clang 17
+strict unused-capture checks passed. The formatter accepts version 18 or
+newer; real clang-format normalization and native macOS reruns remain
+outstanding. The full-suite 45-second target was not achieved. See the
+[verification history](verification-history.md) for scope and timing.
+
 The latest property presentation/callable checkpoint (`6a85e3e`) passed the
 full GCC 14.2 Debug inventory: **328/328 CTest entries**, including Duktape,
 ncurses, packaging and ALife acceptance. Four focused GCC Release entries and

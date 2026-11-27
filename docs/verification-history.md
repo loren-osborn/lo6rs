@@ -507,3 +507,29 @@ existing level and saved-game fixtures are unchanged.
   explicit host-defined override is covered by the Duktape test.
 - The canonical clang-format executable, Qt/ImGui SDKs and non-Linux target
   environments remain unavailable. No full Clang matrix was attempted.
+
+
+## Streamlined tests and formatter compatibility (`b64b1d9`)
+
+- User-supplied Apple Clang 21 Debug build: 324/324 original CTest entries,
+  155.50 s serial, including 41.84 s ALife, 15.62 s formatting tools,
+  46.06 s negative compile/link contracts and 18.08 s clean consumer builds.
+  The 18 warnings all concerned the conditional bitfield lambda capture.
+- Linux GCC 14.2 Debug, Duktape and ncurses enabled: **139/139** revised
+  CTest entries passed in **68.27 s serial** after an incremental rebuild.
+  The four behavioral batches executed all 193 original named scenarios
+  (90/29/51/23); ALife took 21.77 s and formatter tooling 3.29 s.
+  The actual compiler/linker rejection and clean consumer checks remain.
+  This is not a matched hardware/cold-build speed comparison with the Mac.
+  The 45-second complete-suite target was not met.
+- Clang 17 syntax checks of semantic defaults, serialization fuzzing and
+  ALife passed with unused lambda captures treated as errors. Independent
+  Clang ALife acceptance also passed. No new full Clang, Release or sanitizer
+  matrix was run.
+- All 18 formatter integration scenarios passed with deterministic test
+  doubles, including simulated clang-format 23.1.1, optional exact version
+  selection, discovery of suffixed executables and existing hook semantics.
+  Real clang-format and native macOS verification remain outstanding.
+- The optional isolated behavioral registration is retained. Direct runner
+  probes accepted a known individual case and rejected incomplete and unknown
+  batches. No existing ALife sample fixtures were changed.
