@@ -5,6 +5,7 @@ CTEST ?= ctest
 BUILD_DIR ?= build
 CONFIG ?= Debug
 JOBS ?= 2
+TEST_JOBS ?= 1
 CMAKE_ARGS ?=
 CTEST_ARGS ?=
 PREFIX ?= $(HOME)/.local
@@ -25,10 +26,10 @@ build: configure
 	+$(CMAKE) --build "$(BUILD_DIR)" --config "$(CONFIG)" --parallel $(JOBS)
 
 test: build
-	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" --output-on-failure $(CTEST_ARGS)
+	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" --output-on-failure --parallel $(TEST_JOBS) $(CTEST_ARGS)
 
 list-tests: configure
-	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" -N
+	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" -N $(CTEST_ARGS)
 
 clean: check-build-dir
 	@if test -f "$(BUILD_DIR)/CMakeCache.txt"; then $(CMAKE) --build "$(BUILD_DIR)" --config "$(CONFIG)" --target clean; fi
@@ -47,7 +48,9 @@ help:
 	  'Ordinary application builds still use CMake directly when appropriate.' \
 	  '' \
 	  'Common targets:' \
-	  '  make build            Configure if needed, then build the default target.' \
+	  '  make / make all       Configure, then build the default target.' \
+	  '  make configure       Configure the selected build directory only.' \
+	  '  make build            Configure, then build the default target.' \
 	  '  make test             Build, then run the full CTest suite.' \
 	  '  make list-tests       Configure and list registered CTest entries.' \
 	  '  make install          Build and install under PREFIX.' \
@@ -64,13 +67,14 @@ help:
 	  '  BUILD_DIR=build[/name]   Build directory (must stay under build/).' \
 	  '  CONFIG=Debug|Release     CMake build type. Default: Debug.' \
 	  '  JOBS=N                   Parallel build jobs. Default: 2.' \
+	  '  TEST_JOBS=N              Parallel CTest jobs. Default: 1 (serial).' \
 	  '  PREFIX=/path             Install prefix. Default: $$HOME/.local.' \
 	  '  CMAKE_ARGS="..."         Extra arguments forwarded to CMake configure.' \
 	  '  CTEST_ARGS="..."         Extra arguments forwarded to CTest.' \
 	  '' \
 	  'Examples:' \
 	  '  make build' \
-	  '  make test BUILD_DIR=build/gcc-release CONFIG=Release JOBS=8' \
+	  '  make test BUILD_DIR=build/gcc-release CONFIG=Release JOBS=8 TEST_JOBS=8' \
 	  '  make list-tests CTEST_ARGS="-R alife"' \
 	  '  make format-check' \
 	  '  make install PREFIX=$$HOME/.local' \

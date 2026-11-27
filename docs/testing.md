@@ -72,9 +72,9 @@ Intentional compile/link failures use excluded targets and `expect_failure.cmake
 The original 69 CTest entries were primarily integration/suite executables, not
 69 individual assertions. That historical inventory predates the replacement of the eager-lease resource test by `lo6rs_catalog_retention_tests`. In addition, `tests/contracts`
 contains 111 individually named behavioral scenarios, 41 of which are run against
-each of the three built-in codecs. This adds 193 registered tests:
+each of the three built-in codecs. These produce 193 scenario executions:
 
-| Suite | Distinct scenarios | Registered executions | Contract focus |
+| Suite | Distinct scenarios | Scenario executions | Contract focus |
 |---|---:|---:|---|
 | `codec` | 36 | 90 | Numeric extremes, precise finite round trips, malformed input, truncation, stream failures, cardinality and string budgets |
 | `catalog` | 29 | 29 | Immutable identity, counts independent of loading, explicit purge, loader failure, deletion, managed reference preflight |
@@ -82,17 +82,24 @@ each of the three built-in codecs. This adds 193 registered tests:
 | `presentation` | 17 | 23 | Translation keys and pack replacement, JavaScript numeric and object-token safety |
 
 Each `CASE(name)` or `FORMAT_CASE(name)` begins on its own line in its suite
-source (horizontal whitespace around the macro invocation is permitted). CMake registers it as `contract.<suite>.<name>` or as three entries
-with `.text`, `.binary`, and `.wire` suffixes. Adding a case triggers CMake
-reconfiguration; the test executable dispatches exactly one named case per
-process. No external testing framework is needed. The assertions remain active
-in optimized builds. Use e.g.:
+source (horizontal whitespace around the macro invocation is permitted). CMake
+collects every scenario, including `.text`, `.binary`, and `.wire` variants.
+By default it runs each suite in one process with fresh local fixtures. This
+avoids 189 redundant process launches; the dispatcher rejects missing,
+duplicate and unknown case names in a batch. No assertion or codec case is
+removed. Allocator and PMR contracts remain separate processes because they
+exercise process-lifetime and failure-injection state.
 
 ```sh
-ctest --test-dir build -R '^contract\.catalog\.' --output-on-failure
-ctest --test-dir build -R '^contract\.object\.address_identity' --output-on-failure
 ctest --test-dir build -R '^contract\.' --output-on-failure
+build/lo6rs_contract_object address_identity_preserves_mixed_ownership.text
+# Restore individual CTest cases for isolation, reporting or focused debugging:
+cmake -S . -B build/isolated -DLO6RS_ISOLATED_CONTRACTS=ON
+cmake --build build/isolated
+ctest --test-dir build/isolated -R '^contract\.object\.address_identity' --output-on-failure
 ```
+
+The assertions remain active in optimized builds.
 
 These are characterization/acceptance tests of established behavior, not a claim
 that each test exposed a bug. Some previously grouped checks now have a focused
@@ -106,6 +113,30 @@ only to the format whose documented representation they exercise. The fixtures
 are bounded, deterministic, and do not need a filesystem, display, network, or
 external game assets. Existing randomized and integration tests remain important
 complements, not interchangeable with the named cases.
+
+## Test runtime and clean build contracts
+
+`make test` builds the requested configuration, then runs the complete configured
+CTest suite serially by default. `TEST_JOBS=N` enables additional parallelism,
+not a smaller suite. Compile/link rejection tests use the parent build tree and
+remain serialized to avoid generator races. Each individual negative source
+still has to fail with its expected diagnostic. A shared precompiled-header
+experiment did not improve measured GCC rejection times and was not retained.
+
+Installed-package and source-embedding consumers intentionally configure and
+compile in fresh directories; successful negative compilation/linking is never
+cached as a substitute for rerunning the rejection. These checks involve real
+compiler work even after the main build has completed. A universal 45-second
+wall-clock limit is therefore not appropriate across compilers, machines,
+sanitizer configurations and SDK selections. Measure the CTest phase separately
+from the main build; record cold and warm runs separately. For iteration on a
+specific subsystem, use `CTEST_ARGS="-R pattern"`, not a weakened full suite.
+
+ALife generates its two checkpoints for each of the three sample levels in a
+single continuous simulation, during its native identity checks, then reuses those worlds for independent-process
+replay checks. All nine fresh-process codec/level resume comparisons, golden fixture
+checks, and behavioral/negative tests remain. The standalone ALife `self-test`
+without a checkpoint directory still performs its own long-run simulation.
 
 ## Recording verification
 
@@ -132,17 +163,20 @@ counts or assume a particular STL growth strategy. Pairing and valid observable 
 
 ## C++ formatting and Git hooks
 
-The canonical formatter is **clang-format 18.1.8**, with the repository-root
-`.clang-format` policy. The exact version prevents output drift between versions.
-Upgrade the version in `tools/scripts/format.py` and the policy in a dedicated
-formatting change. The policy uses four-space indentation, a 100-column target,
+The formatting scripts accept **clang-format 18 or newer**, with the
+repository-root `.clang-format` policy. Different versions can produce
+slightly different formatting; teams and CI can opt into an exact version
+with `LO6RS_CLANG_FORMAT_VERSION=23.1.1` (or another supported version).
+Use the same version for formatting and checking when consistent output is
+required. The policy uses four-space indentation, a 100-column target,
 attached braces and expanded nonempty functions/control flow. It preserves
 include order to avoid changing include dependencies. Long literals and other
 constructs may still exceed the target.
 
-Python 3 and the pinned clang-format executable are developer dependencies only;
+Python 3 and a compatible clang-format executable are developer dependencies only;
 ordinary builds and source consumers do not need them. The script looks for
-`clang-format-18` and `clang-format` on `PATH`, accepting only the pinned version.
+`clang-format` on `PATH` first, followed by discovered `clang-format-N`
+executables, newest first. An explicit version pin applies to both searches.
 Set `LO6RS_CLANG_FORMAT` to an executable path if needed (e.g.
 `export LO6RS_CLANG_FORMAT=/path/to/clang-format`). This setting applies to all
 targets and hooks.
@@ -164,8 +198,8 @@ not embedded consumers, and do not run during ordinary builds or installs.
 The rollout requires an initial dedicated normalization commit: run `make format`,
 review the diff, run `make format-check`, build and compare regression inventories
 and results, and commit the formatting changes separately from behavioral changes.
-This tools-only checkpoint has not normalized the existing C++ sources because
-the canonical executable was unavailable. Install hooks after that baseline, so
+The repository has not yet been normalized because
+a compatible executable was unavailable. Install hooks after that baseline, so
 touching an old file does not force incidental normalization into feature commits.
 
 The installer copies `tools/scripts/pre-commit` into Git's actual hooks directory.
@@ -181,13 +215,13 @@ The hook checks the **staged blobs**, not working-tree files. Added, modified
 and renamed C/C++ files are checked in their entirety. Deleted files and unrelated
 documentation changes do not require a formatter. A change to `.clang-format`
 rechecks all applicable staged sources using the staged policy, even if the
-working-tree policy differs. When the canonical formatter is unavailable (missing
+working-tree policy differs. When a compatible formatter is unavailable (missing
 or wrong version), the hook warns and allows the commit without formatting verification. Set
 `LO6RS_REQUIRE_CLANG_FORMAT=1` to make missing or incompatible versions reject
 commits instead. When a compatible formatter is present, formatting drift and
 formatter execution errors still reject the commit. A missing staged policy also
 rejects the commit. Explicit `format` and `format-check` targets always require
-the canonical formatter and fail if it is unavailable; they never report an
+a compatible formatter and fail if it is unavailable; they never report an
 unperformed check as successful. The hook never edits files or stages changes.
 For partial staging, format and review the intended hunks carefully, then stage them again. `git commit --no-verify` can
 bypass the local hook, so require `format-check` in CI on clean checkouts once
@@ -195,7 +229,7 @@ the baseline lands; no hosted CI service is configured here.
 
 Run the workflow tests with `python3 tests/formatting/test_tools.py` or
 `ctest --test-dir build -R '^lo6rs_(formatting_tools|make_launcher)$' --output-on-failure`.
-Tests use real disposable Git repositories with a deterministic formatter double;
+Tests use independent disposable copies of a shared initial Git repository and a deterministic formatter double. The standard-library-only scripts run without unrelated Python site initialization;
 they do not establish that the actual clang-format policy produces compilable
 C++ output. The normalization commit needs real formatter and regression runs.
 

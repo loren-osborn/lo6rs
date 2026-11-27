@@ -32,8 +32,8 @@ public:
         }else if constexpr(!std::same_as<T,bool>){
             if(type->kind()!=TypeKind::integer && type->kind()!=TypeKind::enumeration)throw std::invalid_argument("integer bitfield requires integer or enum descriptor");
         }
-        const auto mask=detail::bitfield_mask(width);
-        encode_=[type,width,mask](const std::any& boxed){
+        encode_=[type,width](const std::any& boxed){
+            const auto mask=detail::bitfield_mask(width);
             type->validate_boxed(boxed);
             auto v=static_cast<I>(std::any_cast<const T&>(boxed));
             if constexpr(std::is_signed_v<I>){
@@ -44,7 +44,8 @@ public:
             }else if(static_cast<std::uint64_t>(v)>mask)throw std::out_of_range("unsigned bitfield value does not fit");
             return static_cast<std::uint64_t>(v)&mask;
         };
-        decode_=[type,width,mask](std::uint64_t raw)->std::any {
+        decode_=[type,width](std::uint64_t raw)->std::any {
+            const auto mask=detail::bitfield_mask(width);
             raw&=mask;
             I v{};
             if constexpr(std::is_signed_v<I>){

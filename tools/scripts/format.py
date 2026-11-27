@@ -13,7 +13,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIRS = {"include", "src", "examples", "example", "benchmarks", "tests"}
 EXTENSIONS = {".cpp", ".hpp", ".cc", ".hh", ".cxx", ".hxx", ".c", ".h", ".inl", ".ipp", ".tpp"}
-VERSION = "18.1.8"
+MIN_MAJOR = 18
 CONFIG = ".clang-format"
 
 
@@ -35,20 +35,36 @@ def source(name):
 
 
 class FormatterUnavailable(RuntimeError):
-    """No executable of the canonical formatter version was found."""
+    """No compatible formatter executable was found."""
 
 
 def formatter():
     override = os.environ.get("LO6RS_CLANG_FORMAT")
-    candidates = [override] if override else ["clang-format-18", "clang-format"]
+    pin = os.environ.get("LO6RS_CLANG_FORMAT_VERSION")
+    if pin and not re.fullmatch(r"\d+\.\d+\.\d+", pin):
+        raise RuntimeError("LO6RS_CLANG_FORMAT_VERSION must be an exact major.minor.patch version")
+    requirement = f"clang-format {pin}" if pin else f"clang-format {MIN_MAJOR} or newer"
+    candidates = [override] if override else ["clang-format"]
+    if not override:
+        majors = set()
+        for directory in os.get_exec_path():
+            try:
+                for name in os.listdir(directory or os.curdir):
+                    match = re.fullmatch(r"clang-format-(\d+)(?:\.exe)?", name)
+                    if match:
+                        majors.add(int(match[1]))
+            except OSError:
+                continue
+        candidates.extend(f"clang-format-{major}" for major in sorted(majors, reverse=True))
     for candidate in candidates:
         executable = shutil.which(candidate)
         if executable:
             version = run([executable, "--version"]).decode(errors="replace").strip()
-            if re.search(r"\bclang-format version " + re.escape(VERSION) + r"(?=\s|$)", version):
+            match = re.search(r"\bclang-format version (\d+)\.(\d+)\.(\d+)(?=[\s+.-]|$)", version)
+            if match and int(match[1]) >= MIN_MAJOR and (not pin or ".".join(match.groups()) == pin):
                 return executable
             print(f"Ignoring {executable}: {version}", file=sys.stderr)
-    raise FormatterUnavailable(f"clang-format {VERSION} required; install it or set LO6RS_CLANG_FORMAT to its executable.")
+    raise FormatterUnavailable(f"{requirement} required; install it or set LO6RS_CLANG_FORMAT to its executable.")
 
 
 def formatted(executable, style, name, content):

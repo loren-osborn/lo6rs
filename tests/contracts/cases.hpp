@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <sstream>
+#include <set>
 namespace contracts {
 using Test=std::function<void()>;
 inline auto& cases(){static std::map<std::string,Test> result;return result;}
@@ -14,9 +15,19 @@ template<template<class> class T> struct RegisterFormats {
  explicit RegisterFormats(std::string name){using namespace lo6rs::serialization;Register(name+".text",&T<Text>::run);Register(name+".binary",&T<Binary>::run);Register(name+".wire",&T<Wire>::run);}
 };
 inline int run(int argc,char** argv){
- if(argc!=2){std::cerr<<"Expected exactly one contract test name\n";return 2;}
- auto it=cases().find(argv[1]);if(it==cases().end()){std::cerr<<"Unknown test: "<<argv[1]<<'\n';return 2;}
- try{it->second();return 0;}catch(const std::exception& e){std::cerr<<it->first<<": "<<e.what()<<'\n';return 1;}
+ if(argc<2){std::cerr<<"Expected at least one contract test name\n";return 2;}
+ // Every registered scenario must execute in a batch; individual invocations
+ // remain available for debugging. Reject an incomplete or duplicate batch.
+ if(argc>2 && static_cast<std::size_t>(argc-1)!=cases().size()){
+     std::cerr<<"Incomplete contract batch\n";return 2;
+ }
+ std::set<std::string> seen;
+ for(int i=1;i<argc;++i){
+     auto it=cases().find(argv[i]);
+     if(it==cases().end() || !seen.insert(argv[i]).second){std::cerr<<"Unknown or duplicate test: "<<argv[i]<<'\n';return 2;}
+     try{it->second();}catch(const std::exception& e){std::cerr<<it->first<<": "<<e.what()<<'\n';return 1;}
+ }
+ std::cout<<"Passed "<<argc-1<<" contract scenario(s)\n";return 0;
 }
 template<class E,class Fn> void rejects(Fn&& fn){try{fn();}catch(const E&){return;}throw std::runtime_error("expected exception was not thrown");}
 }

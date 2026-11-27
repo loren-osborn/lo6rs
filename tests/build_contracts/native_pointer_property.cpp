@@ -1,4 +1,4 @@
-#include <lo6rs/lo6rs.hpp>
+#include <lo6rs/reflection.hpp>
 using namespace lo6rs;
 struct Broken:CObject{int* address=nullptr;LO6RS_DECLARE_CLASS(Broken,CObject);};
 LO6RS_BEGIN_CLASS(Broken,"Broken")

@@ -1315,7 +1315,7 @@ void test_allocation_profile() {
     }
     require(allocation_profile::snapshot().live_bytes == after.live_bytes, "shared/PMR accounting not balanced");
 }
-void self_test(const fs::path& directory) {
+void self_test(const fs::path& directory, const std::optional<fs::path>& checkpoints = {}) {
     test_allocation_profile();
     {
         Bookmark bookmark;bookmark.position={7,12};
@@ -1441,7 +1441,11 @@ void self_test(const fs::path& directory) {
             };
             check_ecology();
             auto at400 = encode(*game, format<Binary>(), false);
+            if (checkpoints)
+                save(*checkpoints / "saves" / (fs::path(name).stem().string() + "-400.save"), *game, false);
             advance(*game, 100);
+            if (checkpoints)
+                save(*checkpoints / (fs::path(name).stem().string() + "-direct.bin"), *game, false);
             check_ecology();
             const auto expected = encode(*game, format<Binary>(), false, true);
             for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
@@ -1454,8 +1458,12 @@ void self_test(const fs::path& directory) {
                 require(encode(*resumed, *f, false, true) == encode(*checkpoint, *f, false, true), "save round trip differs");
                 require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
                 check_target_aliases(*checkpoint, *resumed);
-                advance(*resumed, 100);
-                require(encode(*resumed, format<Binary>(), false, true) == expected, "resumed simulation diverged");
+                // The shared-checkpoint acceptance path performs all
+                // nine long replay comparisons in independent CLI processes.
+                if (!checkpoints) {
+                    advance(*resumed, 100);
+                    require(encode(*resumed, format<Binary>(), false, true) == expected, "resumed simulation diverged");
+                }
             }
             require(encode(original, format<Binary>(), true) == initial, "simulation changed level");
             display(*game->level, game.get());
@@ -1628,8 +1636,8 @@ int main(int argc, char** argv) try {
         auto level = load<Baseline>(argv[2], true, importing);
         (void)materialize(*level);
         save(argv[3], *level, true, !importing);
-    } else if (command == "self-test" && argc == 3) {
-        self_test(argv[2]);
+    } else if (command == "self-test" && (argc == 3 || argc == 4)) {
+        self_test(argv[2], argc == 4 ? std::optional<fs::path>(argv[3]) : std::nullopt);
     } else if (command == "level" && argc == 4) {
         discover(argv[2]);
         LevelRef reference(levels().find_id(argv[3]));

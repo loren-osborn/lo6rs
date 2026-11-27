@@ -53,7 +53,7 @@ disabled with `-DLO6RS_BUILD_EXAMPLES=OFF`; ALife is not installed with the core
 | `import-legacy-level` | `INPUT_LEGACY OUTPUT_LEVEL` |
 | `extract-localization` | `LEVEL_DIRECTORY OUTPUT_DIRECTORY` (new directory, separate executable and level source files) |
 | `language-pack` | `OUTPUT_PACK` (generate example Spanish translations) |
-| `self-test` | `LEVEL_DIRECTORY` (expects the three default names and representative viable settings) |
+| `self-test` | `LEVEL_DIRECTORY [CHECKPOINT_DIRECTORY]` (expects the three default names and representative viable settings) |
 
 Output paths must not already exist, and their parent directories must exist
 (except `generate`, which creates its level directory). These are single-process,
@@ -430,7 +430,7 @@ ctest --test-dir build -R '^lo6rs_alife_acceptance$' --output-on-failure
 ```
 
 `acceptance.cmake` runs the actual CLI in fresh processes, verifies plain-tree
-baselines and address32 saves, extracts and byte-compares embedded original
+baselines and address32 saves, generates the 400- and 500-generation checkpoints in one continuous run per level, extracts and byte-compares embedded original
 levels, canonicalizes the golden saves and checks generation 500 against
 400 + reload + 100 across all three codecs without access to the original
 level files. The script also shifts both prototype catalogs' runtime indices
@@ -440,7 +440,10 @@ invalid edits, input files and generation counts. `self-test` supplements the
 CLI tests with pointer-identity checks, prototype sharing and independent
 instance state, lazy dependency retention and purge, gate traversal, wall
 destruction, weak lifetime, feeding, healing, predation, birth and deterministic
-replay. Golden checkpoint comparisons normalize graph identities, not data. A controlled
+replay. The acceptance script asks `self-test` to produce its 400- and 500-generation
+checkpoints during the native identity checks, then reuses them for the
+independent-process CLI replay tests instead of repeating the simulation. A standalone `self-test LEVEL_DIRECTORY` still generates and replays its
+own worlds. Golden checkpoint comparisons normalize graph identities, not data. A controlled
 three-creature/two-food graph tests shared targets, reciprocal weak references,
 mutation visible through aliases, reference editing/undo/redo, self-reference
 rejection and target lifetime in each codec. Every generated generation-400

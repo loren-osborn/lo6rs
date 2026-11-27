@@ -1,4 +1,4 @@
-# Canonical formatter: clang-format 18.1.8 (see docs/testing.md).
+# Supported formatter: clang-format 18 or newer (see docs/testing.md).
 BasedOnStyle: LLVM
 Language: Cpp
 IndentWidth: 4

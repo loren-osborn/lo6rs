@@ -4,6 +4,7 @@
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -13,27 +14,36 @@ SOURCE = Path(__file__).resolve().parents[2]
 
 
 class FormattingTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="lo6rs hook test ")
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name) / "repo"
-        self.root.mkdir()
-        self.env = os.environ.copy()
-        # Git exports these variables to hooks and some test runners.
-        for key in list(self.env):
+    @classmethod
+    def setUpClass(cls):
+        # Initialize the immutable baseline only once. Each scenario still
+        # receives its own independent repository, Git index and fake binary.
+        temp = tempfile.TemporaryDirectory(prefix="lo6rs hook template ")
+        cls.addClassCleanup(temp.cleanup)
+        cls.template = Path(temp.name)
+        root = cls.template / "repo"
+        root.mkdir()
+        env = os.environ.copy()
+        for key in list(env):
             if key.startswith("GIT_"):
-                del self.env[key]
-        self.env.pop("LO6RS_REQUIRE_CLANG_FORMAT", None)
-        self.env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
-                        LO6RS_PYTHON=sys.executable)
-        shutil.copytree(SOURCE / "tools/scripts", self.root / "tools/scripts")
-        shutil.copy(SOURCE / ".clang-format", self.root / ".clang-format")
-        (self.root / "src").mkdir()
-        self.file = self.root / "src/a space.cpp"
-        self.file.write_bytes(b"GOOD\n")
-        self.fake = Path(self.temp.name) / "formatter"
-        self.fake.write_text("""#!/usr/bin/env python3
-import pathlib, sys
+                del env[key]
+        env.pop("LO6RS_REQUIRE_CLANG_FORMAT", None)
+        env.pop("LO6RS_CLANG_FORMAT_VERSION", None)
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                   LO6RS_PYTHON=sys.executable)
+        cls.base_env = env
+        shutil.copytree(SOURCE / "tools/scripts", root / "tools/scripts")
+        shutil.copy(SOURCE / ".clang-format", root / ".clang-format")
+        (root / "src").mkdir()
+        (root / "src/a space.cpp").write_bytes(b"GOOD\n")
+        # Exercise the real hook with a standard-library-only interpreter;
+        # do not repeatedly load unrelated site packages for the test double.
+        interpreter = cls.template / "python-no-site"
+        interpreter.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} -S "$@"\n')
+        interpreter.chmod(0o755)
+        env["LO6RS_PYTHON"] = str(interpreter)
+        fake = cls.template / "formatter"
+        code = """import pathlib, sys
 if '--version' in sys.argv:
     print('clang-format version 18.1.8')
 else:
@@ -42,14 +52,24 @@ else:
     if b'NEW_POLICY' in style.read_bytes():
         data = data.replace(b'GOOD', b'NEW')
     sys.stdout.buffer.write(data)
-""")
-        self.fake.chmod(0o755)
+"""
+        fake.write_text('#!/bin/sh\nexec "$LO6RS_PYTHON" -c ' + shlex.quote(code) + ' "$@"\n')
+        fake.chmod(0o755)
+        for args in (("init", "-q"), ("config", "user.email", "test@example.invalid"),
+                     ("config", "user.name", "Formatting Test"), ("add", "."),
+                     ("commit", "-qm", "initial")):
+            subprocess.run(["git", *args], cwd=root, env=env, check=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="lo6rs hook test ")
+        self.addCleanup(self.temp.cleanup)
+        shutil.copytree(self.template, self.temp.name, dirs_exist_ok=True)
+        self.root = Path(self.temp.name) / "repo"
+        self.file = self.root / "src/a space.cpp"
+        self.fake = Path(self.temp.name) / "formatter"
+        self.env = self.base_env.copy()
         self.env["LO6RS_CLANG_FORMAT"] = str(self.fake)
-        self.git("init", "-q")
-        self.git("config", "user.email", "test@example.invalid")
-        self.git("config", "user.name", "Formatting Test")
-        self.git("add", ".")
-        self.git("commit", "-qm", "initial")
 
     def run_command(self, *args, ok=True):
         result = subprocess.run(args, cwd=self.root, env=self.env, stdout=subprocess.PIPE,
@@ -64,7 +84,7 @@ else:
         return self.run_command("git", *args, **kwargs).stdout
 
     def script(self, name, mode, **kwargs):
-        return self.run_command(sys.executable, f"tools/scripts/{name}.py", mode, **kwargs)
+        return self.run_command(sys.executable, "-S", f"tools/scripts/{name}.py", mode, **kwargs)
 
     def install(self):
         self.script("install-hooks", "install")
@@ -149,22 +169,55 @@ else:
 
     def test_wrong_formatter_warns_and_allows_commit(self):
         self.install()
-        self.fake.write_text(self.fake.read_text().replace("18.1.8", "99.0.0"))
+        self.fake.write_text(self.fake.read_text().replace("18.1.8", "17.0.6"))
         self.file.write_bytes(b"BAD changed\n")
         self.git("add", str(self.file))
         result = self.run_command("git", "commit", "-qm", "wrong")
         self.assertIn(b"WARNING", result.stderr)
-        self.assertIn(b"99.0.0", result.stderr)
+        self.assertIn(b"17.0.6", result.stderr)
+
+    def test_modern_formatter_accepted_by_targets_and_hook(self):
+        self.fake.write_text(self.fake.read_text().replace("18.1.8", "23.1.1"))
+        self.file.write_bytes(b"BAD\n")
+        self.script("format", "format")
+        self.script("format", "check")
+        self.install()
+        self.file.write_bytes(b"BAD changed\n")
+        self.git("add", str(self.file))
+        self.git("commit", "-qm", "bad modern", ok=False)
+        self.file.write_bytes(b"GOOD changed\n")
+        self.git("add", str(self.file))
+        self.git("commit", "-qm", "good modern")
+
+    def test_optional_exact_version_pin(self):
+        self.env["LO6RS_CLANG_FORMAT_VERSION"] = "23.1.1"
+        self.script("format", "check", ok=False)
+        self.fake.write_text(self.fake.read_text().replace("18.1.8", "23.1.1"))
+        self.script("format", "check")
+        self.env["LO6RS_CLANG_FORMAT_VERSION"] = "23"
+        result = self.script("format", "check", ok=False)
+        self.assertIn(b"major.minor.patch", result.stderr)
+
+    def test_versioned_executable_discovery(self):
+        del self.env["LO6RS_CLANG_FORMAT"]
+        bin_dir = Path(self.temp.name) / "bin"
+        bin_dir.mkdir()
+        versioned = bin_dir / "clang-format-23"
+        shutil.copy2(self.fake, versioned)
+        versioned.write_text(versioned.read_text().replace("18.1.8", "23.1.1"))
+        (bin_dir / "python3").symlink_to(sys.executable)
+        self.env["PATH"] = str(bin_dir)
+        self.script("format", "check")
 
     def test_explicit_targets_require_formatter(self):
         self.file.write_bytes(b"BAD\n")
         for executable in ("/missing/clang-format", str(self.fake)):
             self.env["LO6RS_CLANG_FORMAT"] = executable
-            self.fake.write_text(self.fake.read_text().replace("18.1.8", "99.0.0"))
+            self.fake.write_text(self.fake.read_text().replace("18.1.8", "17.0.6"))
             for mode in ("format", "check"):
                 with self.subTest(executable=executable, mode=mode):
                     result = self.script("format", mode, ok=False)
-                    self.assertIn(b"18.1.8 required", result.stderr)
+                    self.assertIn(b"18 or newer required", result.stderr)
                     self.assertEqual(self.file.read_bytes(), b"BAD\n")
 
     def test_strict_hook_requires_formatter(self):
@@ -175,7 +228,7 @@ else:
         self.env["LO6RS_CLANG_FORMAT"] = "/missing/clang-format"
         self.git("commit", "-qm", "missing", ok=False)
         self.env["LO6RS_CLANG_FORMAT"] = str(self.fake)
-        self.fake.write_text(self.fake.read_text().replace("18.1.8", "99.0.0"))
+        self.fake.write_text(self.fake.read_text().replace("18.1.8", "17.0.6"))
         self.git("commit", "-qm", "wrong", ok=False)
 
     def test_formatter_execution_failure_still_rejects_commit(self):
