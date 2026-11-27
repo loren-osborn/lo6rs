@@ -384,3 +384,38 @@ these configurations. No core implementation or default persistence schema
 changes, full library regression run, new sanitizer run, or native platform
 verification in this checkpoint. Canonical clang-format normalization remains
 outstanding.
+
+## Engine-neutral scripting extensions and ALife allocation profiling
+
+The scripting checkpoint (`f931411`) adds generic field enumeration, read,
+creation, replacement and erasure; session-local custom value conversions;
+explicit read-only bindings; and an optional Duktape adapter borrowing a
+host-configured session. Opaque field operations share serialization helpers
+with the editor. The allocation checkpoint (`d352fd8`) gives ALife a counting
+link-selected provider and optional stderr reporting. No sample fixtures or
+persistence schemas changed. The core remains independent of a JavaScript engine.
+
+Fresh GCC 14.2 Debug (`-O0 -g0`) with the optional Duktape Debian ABI adapter:
+69 affected CTest entries passed (32 scripting, editor, unknown-data and
+presentation tests; 36 alternate-format/binary-only and PMR tests; one complete
+ALife acceptance suite, 21.25 s). The configured inventory is 323 entries;
+this is not a full regression run. Clang 17 Debug ASan/UBSan with leak detection:
+both scripting extension and Duktape integration tests passed. The standalone
+engine-neutral scripting test and ALife link no JavaScript engine library.
+
+ALife's seed-default generation-400 maze run reported 18,838 successful provider
+allocations, 1,959,798 cumulative requested bytes, 178,954 peak live requested
+bytes and 22,658 live requested bytes at command exit before static teardown.
+These are one measured run, not performance thresholds, whole-process memory,
+or proof of leak freedom. Acceptance verifies counter balance and canonical
+save equivalence against the existing fixtures. The self-test exercises aligned,
+zero-byte, shared-control-block and PMR allocations.
+
+No new historical format, script-class registration, native-to-script virtual
+method dispatch, general callback architecture, complete allocator coverage or
+sandbox guarantee. Qt/ImGui, macOS, Windows, 32-bit, full compiler regression
+matrices and canonical clang-format remain outside this checkpoint.
+
+A dependency-free GCC 14.2 Release build through `make alife
+BUILD_DIR=build/profile-release CONFIG=Release CMAKE_ARGS='-G Ninja'` also
+passed the full ALife acceptance entry (6.79 s).

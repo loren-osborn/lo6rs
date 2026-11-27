@@ -15,7 +15,7 @@ This is an independently implemented C++20 development baseline, not a completed
 | Serialization | Standard streams, three illustrative formats, fourth-format contract, per-class profiles, graph reconstruction, optional 32-bit address-derived identities, unknown-field reject/ignore/preserve/delegate, typed unknown-class placeholders with build-time obligations, original graph ID preservation, opaque field-header spelling and optional named object layout, nested collection and field limits, symmetric unknown-class authorization, structural unknown-base inference, known-class table and body-count preflight, nested opaque graph export guard | Historical Velocity grammar and fixtures, Krisztián editor comparison (not available here), byte-exact formatting, opaque cross-format conversion, inference through arbitrary custom codecs (explicit hints supported), hardened untrusted-input audit |
 | Editor | Startup backend injection, headless/stream/curses, nested collection mutation and terminal commands, inline and smart-pointer navigation, grouped undo/redo and history clearing, reference selection, five-tier overrides, application-configured readable codec fallback (including configurations without Text), generic field editing, undoable generic field membership and duplication, read-only metadata | Qt/ImGui SDK verification, rich native specialized controls, deletion/ownership and arbitrary native side-effect transactions |
 | Localization | Source/context keys, language packs, source fallback, invariant serialization, opt-in extraction, separate executable/resource files and manifest, file-backed extraction example/test | Asset selection and application language selection remain application-defined; concurrent pack changes and atomic directory replacement not implemented |
-| JavaScript | Existing optional engine-neutral bridge and Duktape regression tests | Expansion deliberately deferred: script-defined classes, native virtual dispatch, arbitrary custom marshaling, dynamic generic properties, callbacks, engine choice and sandboxing |
+| JavaScript | Optional engine-neutral bridge with explicit read-only bindings, session-local custom copyable value conversions and generic-field CRUD in originating codecs; Duktape regression tests | Script-defined classes, native virtual dispatch, arbitrary structured marshaling beyond the bridge value algebra, callbacks, engine choice and sandboxing remain deferred |
 | Networking | Format extension contract and illustrative wire codec | Synchronization, negotiation, delta encoding and protocol design deferred |
 | Documentation and packaging | Current usage guides, complete quick-start examples, migration notes, typed placeholder instructions, compiled examples, relocatable header-only core CMake package, GNU Make launcher, direct-source optional adapter targets, source-consumer test with host C++ allocation replacements | Stable API, exhaustive signature-level reference, further tutorials; remaining allocator coverage and SDK-specific hooks as described above |
 
@@ -36,7 +36,9 @@ round-trips an illustrative alternative terrain schema using a compatibility
 profile, and loads an external context-aware language pack for selected UI
 strings without altering saves. See the [ALife guide](../example/alife/README.md)
 for commands and a feature coverage map. Core APIs and default fixtures are
-unchanged.
+unchanged for those ALife additions. ALife now links a counting application
+provider, with optional end-of-command reports on stderr; the counts cover
+provider requests rather than total process memory.
 
 ## Integrated application and correctness checkpoint
 
