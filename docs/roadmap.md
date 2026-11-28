@@ -176,8 +176,11 @@ world isolation and cross-format replay. A table-graph embedded-alias regression
 was exposed and corrected. The ecology scenario now exercises actual semantic
 points/polygons, RGBA, optional waypoints, raw entity aliases and packed flags
 in food supply and steering; it checks world ownership before graph detachment.
-Candidate follow-ups are script-defined terrain, mutable environmental image
-fields and runtime-defined heritable traits. These are acceptance
+The mutable trail world now exercises per-generation indexed image mutation,
+bounded byte histories, nested fixed arrays, numeric/enum policies and nullable
+labels. Its separate dynamic title mode demonstrates learned preferences, and
+exposed a dynamic editor reset defect that was fixed. Candidate follow-ups
+are script-defined terrain and runtime-defined heritable traits. These are acceptance
 strategies, not new release gates or a substitute for independent historical
 format evidence. Existing R01–R04, serialization semantics and outstanding
 release requirements remain in force.

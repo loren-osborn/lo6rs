@@ -414,6 +414,19 @@ struct Game : CObject {
     std::weak_ptr<Creature> tracked;
     LO6RS_DECLARE_CLASS(Game, CObject);
 };
+// A mutable indexed image is simulation state, not a renderer cache.
+enum class TrailPolicy { follow, avoid, ignore };
+using DiffusionKernel = std::array<std::array<int, 3>, 3>;
+struct TrailGame : Game {
+    Image trails;
+    ByteBuffer history; // peak concentration, last 256 generations
+    DiffusionKernel kernel{{{0, 1, 0}, {1, 4, 1}, {0, 1, 0}}};
+    int decay = 2, deposit = 48;
+    double sensitivity = 0.5;
+    TrailPolicy policy = TrailPolicy::follow;
+    CString label;
+    LO6RS_DECLARE_CLASS(TrailGame, Game);
+};
 // A persistent collection of independent experiments and value snapshots.
 struct EvolutionExperiment : CObject {
     std::map<std::string, std::shared_ptr<Game>> worlds;
@@ -721,6 +734,19 @@ LO6RS_PROFILE("legacy_save", "Legacy save",
                {"creatures", "Creatures"},
                {"tracked", "Tracked creature"}});
 LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::TrailGame, "Trail world")
+LO6RS_PROPERTY(trails, "Pheromone field", image_type());
+LO6RS_PROPERTY(history, "Peak history", byte_buffer_type());
+LO6RS_PROPERTY(kernel, "Diffusion kernel", array_type<std::array<int, 3>, 3>(array_type<int, 3>(integer_type<int>(0, 8))));
+LO6RS_PROPERTY(decay, "Decay", integer_type<int>(0, 255, 2));
+LO6RS_PROPERTY(deposit, "Deposit", integer_type<int>(0, 255, 48));
+LO6RS_PROPERTY(sensitivity, "Sensitivity", float_type<double>(0.0, 1.0, 0.5));
+LO6RS_PROPERTY(policy, "Trail policy", enum_type<alife::TrailPolicy>(
+    {{alife::TrailPolicy::follow, {"follow", "Follow"}},
+     {alife::TrailPolicy::avoid, {"avoid", "Avoid"}},
+     {alife::TrailPolicy::ignore, {"ignore", "Ignore"}}}, alife::TrailPolicy::follow));
+LO6RS_PROPERTY(label, "Label", cstring_type(64, true));
+LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::EvolutionExperiment, "Evolution experiment")
 LO6RS_PROPERTY(worlds, "Worlds",
                map_type<std::string, std::shared_ptr<alife::Game>>(
@@ -864,6 +890,7 @@ Context context(bool canonical = false, bool legacy_level = false) {
                &t == &Food::static_class_info() || &t == &Hazard::static_class_info() ||
                &t == &FertilityZone::static_class_info() ||
                &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
+               &t == &TrailGame::static_class_info() ||
                &t == &Creature::static_class_info() ||
                &t == &CooperativeCreature::static_class_info() ||
                &t == &EcologicalCreature::static_class_info() ||
@@ -1212,6 +1239,23 @@ void validate(const Game& game) {
                                         game.landmark) != level.terrain.end(),
             "landmark not in world");
     auto terrain = grid(level);
+    if (auto trails = dynamic_cast<const TrailGame*>(&game)) {
+        trails->trails.validate();
+        require(trails->trails.format == PixelFormat::indexed8 &&
+                    trails->trails.width == static_cast<unsigned>(level.width) &&
+                    trails->trails.height == static_cast<unsigned>(level.height) &&
+                    trails->trails.palette.bytes.size() == 1024 &&
+                    trails->history.bytes.size() <= 256 &&
+                    trails->history.bytes.size() <= static_cast<std::size_t>(game.generation),
+                "invalid trail world raster or history");
+        for (auto p : TrailGame::static_class_info().properties())
+            p->type().validate(p->address(*trails));
+        int weight = 0;
+        for (const auto& row : trails->kernel)
+            for (int v : row)
+                weight += v;
+        require(weight > 0, "empty diffusion kernel");
+    }
     require(game.rng != 0 && game.generation >= 0 && game.generation <= max_generation &&
                 game.next_id > 0 && game.creatures.size() <= max_population,
             "invalid game settings");
@@ -1384,10 +1428,61 @@ int target_bias(const Creature& c, int x, int y) {
     }
     return bias;
 }
+// Integer convolution with edge renormalization; no floating point feedback
+// in the field evolution. The palette is visual, not a concentration scale.
+void diffuse(TrailGame& game, const Level& level) {
+    auto& bytes = game.trails.pixels.bytes;
+    auto next = bytes;
+    for (int y = 0; y < level.height; ++y)
+        for (int x = 0; x < level.width; ++x) {
+            int sum = 0, weight = 0;
+            for (int ky = 0; ky < 3; ++ky)
+                for (int kx = 0; kx < 3; ++kx) {
+                    const int nx = x + kx - 1, ny = y + ky - 1;
+                    if (!inside(level, nx, ny))
+                        continue;
+                    const int w = game.kernel[ky][kx];
+                    sum += w * bytes[cell(level, nx, ny)];
+                    weight += w;
+                }
+            const int p = cell(level, x, y);
+            next[p] = static_cast<std::uint8_t>(std::max(0, (weight ? sum / weight : int(bytes[p])) - game.decay));
+        }
+    bytes.swap(next);
+}
+int trail_bias(const TrailGame& game, const Creature& creature, int from, int to) {
+    const auto& bytes = game.trails.pixels.bytes;
+    const int gain = static_cast<int>(game.sensitivity * 16.0);
+    const auto policy = hunter(creature) ? TrailPolicy::follow : game.policy;
+    const int bias = (int(bytes[to]) - int(bytes[from])) * gain / 16;
+    // Acquired preferences are intentional instance properties in the
+    // opt-in dynamic title mode, not part of the class or the inherited genome.
+    for (const auto& entry : creature.dynamic_properties())
+        if (entry.key == "Trail response" && entry.tag == "trail-response")
+            return bias * entry.value.get<int>();
+    if (policy == TrailPolicy::ignore)
+        return 0;
+    return policy == TrailPolicy::avoid ? -bias : bias;
+}
+void record_trails(TrailGame& game, const Level& level) {
+    auto& bytes = game.trails.pixels.bytes;
+    for (const auto& c : game.creatures)
+        if (!hunter(*c)) {
+            auto& v = bytes[cell(level, c->x, c->y)];
+            v = static_cast<std::uint8_t>(std::min(255, int(v) + game.deposit));
+        }
+    auto& history = game.history.bytes;
+    if (history.size() == 256)
+        history.erase(history.begin());
+    history.push_back(*std::max_element(bytes.begin(), bytes.end()));
+}
 // Sequential turns with a deterministic randomized direction tie-break.
 // Newborns act next generation; dead creatures are removed after this turn.
 void step(Game& game, const Level& level, const Grid& terrain) {
     const auto nutrients = fertility(level);
+    auto trails = dynamic_cast<TrailGame*>(&game);
+    if (trails)
+        diffuse(*trails, level);
     std::vector<Creature*> occupied(terrain.size());
     for (auto& c : game.creatures)
         occupied[cell(level, c->x, c->y)] = c.get();
@@ -1441,6 +1536,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             // Small exploration term avoids completely stationary agents.
             int score = effect + (prey ? 20 : 0) + random(game.rng, 13) - (p == old ? 2 : 0) +
                         target_bias(*c, x, y);
+            if (trails)
+                score += trail_bias(*trails, *c, old, p);
             if (score > best_score) {
                 best = p;
                 best_score = score;
@@ -1476,6 +1573,19 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             continue;
         }
         occupied[best] = c.get();
+        if (trails) {
+            // Learning is local to this living creature. Newborns deliberately
+            // do not inherit acquired preferences (their dynamic bag is empty).
+            for (const auto& entry : c->dynamic_properties()) {
+                if (entry.key != "Trail response" || entry.tag != "trail-response")
+                    continue;
+                int previous = entry.value.get<int>();
+                int learned = std::clamp(previous + (effect > 0) - (effect < 0), -2, 2);
+                if (learned != previous)
+                    c->set_dynamic_property("Trail response", learned);
+                break; // the bag may have been replaced
+            }
+        }
         // Stable map order makes multiple donations reproducible. Share only
         // surplus, with adjacent living allies below this creature's reserve.
         if (auto cooperative = dynamic_cast<CooperativeCreature*>(c.get())) {
@@ -1567,6 +1677,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         if (!game.creatures.empty())
             game.tracked = game.creatures.front();
     }
+    if (trails)
+        record_trails(*trails, level);
     ++game.generation;
 }
 void advance(Game& game, int count) {
@@ -2047,6 +2159,156 @@ void test_ecology() {
     }
     require(encode(*game, format<Binary>(), false, true) == initial, "ecology branch mutated original");
     std::cout << "ALife ecology properties PASS\n";
+}
+
+std::shared_ptr<TrailGame> trail_demo() {
+    auto base = ecology_demo();
+    auto game = memory::make_shared<TrailGame>();
+    // Transfer the existing independent baseline and world, retaining all aliases.
+    static_cast<Game&>(*game) = *base;
+    auto& image = game->trails;
+    image.width = static_cast<unsigned>(game->level->width);
+    image.height = static_cast<unsigned>(game->level->height);
+    image.format = PixelFormat::indexed8;
+    image.pixels.bytes.resize(image.width * image.height);
+    for (int i = 0; i < 256; ++i) {
+        image.palette.bytes.push_back(0);
+        image.palette.bytes.push_back(static_cast<std::uint8_t>(i));
+        image.palette.bytes.push_back(0);
+        image.palette.bytes.push_back(255);
+    }
+    validate(*game);
+    return game;
+}
+// Mutable raster state, nested fixed arrays, nullable labels and bounded history.
+void test_trails() {
+    auto game = trail_demo();
+    auto& field = game->trails;
+    require(field.pixels.bytes.size() == 144 && field.palette.bytes.size() == 1024,
+            "missing trail raster");
+    const auto original = encode(*game, format<Binary>(), false, true);
+    {
+        auto probe = trail_demo();
+        auto& level = *probe->level;
+        auto& bytes = probe->trails.pixels.bytes;
+        const int p = cell(level, 5, 5), q = cell(level, 6, 5);
+        bytes[p] = 80;
+        diffuse(*probe, level);
+        require(bytes[p] == 38 && bytes[q] == 8 && bytes[cell(level, 4, 4)] == 0,
+                "diffusion or decay changed");
+        auto& creature = *probe->creatures.front();
+        require(trail_bias(*probe, creature, q, p) == 15, "trail attraction not applied");
+        probe->policy = TrailPolicy::avoid;
+        require(trail_bias(*probe, creature, q, p) == -15, "trail avoidance not applied");
+        probe->policy = TrailPolicy::ignore;
+        require(trail_bias(*probe, creature, q, p) == 0, "ignored trail still affects movement");
+        probe->kernel = {};
+        bool rejected = false;
+        try { validate(*probe); } catch (const std::exception&) { rejected = true; }
+        require(rejected, "all-zero diffusion kernel accepted");
+        probe->kernel = game->kernel;
+        probe->trails.width += 1;
+        rejected = false;
+        try { validate(*probe); } catch (const std::exception&) { rejected = true; }
+        require(rejected, "wrong raster dimensions accepted");
+    }
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        std::istringstream input(encode(*game, *f, false));
+        auto restored = decode<TrailGame>(input, *f, false);
+        validate(*restored);
+        require(encode(*restored, format<Binary>(), false, true) == original,
+                "trail checkpoint changed");
+        {
+            editor::Session edit;
+            edit.select(*restored);
+            edit.edit_path("kernel", {1, 1}, 8);
+            require(restored->kernel[1][1] == 8 && edit.undo() && restored->kernel == game->kernel,
+                    "nested diffusion kernel edit/undo");
+            edit.edit("label", CString(""));
+            require(restored->label.c_str() && *restored->label.c_str() == '\0' && edit.undo() &&
+                        !restored->label.c_str(), "null versus empty label undo");
+            edit.edit("sensitivity", 0.25);
+            require(restored->sensitivity == 0.25 && edit.undo() && restored->sensitivity == 0.5,
+                    "floating-point edit/undo");
+            edit.edit("policy", TrailPolicy::avoid);
+            require(restored->policy == TrailPolicy::avoid && edit.undo() &&
+                        restored->policy == TrailPolicy::follow, "enum edit/undo");
+            auto changed = field;
+            changed.pixels.bytes[0] = 255;
+            edit.edit("trails", changed);
+            require(restored->trails == changed && edit.undo() && restored->trails == field,
+                    "raster snapshot undo");
+            changed.palette.bytes.clear();
+            bool rejected = false;
+            try { edit.edit("trails", changed); } catch (const std::exception&) { rejected = true; }
+            require(rejected && restored->trails == field, "invalid raster edit mutated field");
+        }
+        require(encode(*restored, format<Binary>(), false, true) == original,
+                "editor changed checkpoint");
+        alife::advance(*restored, 20);
+        require(restored->trails != field && restored->history.bytes.size() == 20 &&
+                    restored->history.bytes.back() > 0, "trail simulation did not change raster");
+        std::istringstream checkpoint(encode(*restored, *f, false));
+        auto resumed = decode<TrailGame>(checkpoint, *f, false);
+        alife::advance(*restored, 30);
+        alife::advance(*resumed, 30);
+        require(encode(*restored, format<Binary>(), false, true) ==
+                    encode(*resumed, format<Binary>(), false, true), "trail replay diverged");
+    }
+    require(encode(*game, format<Binary>(), false, true) == original, "branch mutated original trail raster");
+    auto long_run = trail_demo();
+    alife::advance(*long_run, 300);
+    require(long_run->history.bytes.size() == 256, "trail history not bounded");
+    std::cout << "ALife mutable trail fields PASS\n";
+}
+
+// Separate process: title-wide dynamic vocabulary is configured before use.
+void test_learned_trails() {
+    configure_dynamic_properties({{"trail-response", integer_type<int>(-2, 2)}});
+    auto game = trail_demo();
+    auto& founder = *game->creatures.front();
+    founder.add_dynamic_property("Trail response", "trail-response", 0);
+    founder.status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
+    founder.energy = 40; // fertile stationary founder can reproduce
+    const auto original = encode(*game, format<Binary>(), false, true);
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        std::istringstream input(encode(*game, *f, false));
+        auto branch = decode<TrailGame>(input, *f, false);
+        auto& learner = *branch->creatures.front();
+        require(!learner.generic_data() && learner.dynamic_property("Trail response").value.get<int>() == 0,
+                "dynamic learned trait reconstructed as unknown data");
+        const int p = cell(*branch->level, learner.x, learner.y);
+        const int q = p + 1;
+        branch->trails.pixels.bytes[q] = 80;
+        {
+            editor::Session edit;
+            edit.select(learner);
+            edit.edit("Trail response", -2);
+            require(trail_bias(*branch, learner, p, q) == -80, "learned avoidance ignored");
+            edit.reset("Trail response");
+            require(trail_bias(*branch, learner, p, q) == 0 && edit.undo() &&
+                        trail_bias(*branch, learner, p, q) == -80, "learned trait reset/undo failed");
+            require(edit.undo() && trail_bias(*branch, learner, p, q) == 0, "learned trait undo failed");
+            bool rejected = false;
+            try { edit.edit("Trail response", 3); } catch (const std::exception&) { rejected = true; }
+            require(rejected && learner.dynamic_property("Trail response").value.get<int>() == 0,
+                    "invalid learned response accepted");
+        }
+        alife::advance(*branch, 1);
+        require(learner.dynamic_property("Trail response").value.get<int>() == 1,
+                "fertile habitat did not teach the creature");
+        require(branch->creatures.size() > game->creatures.size() &&
+                    branch->creatures.back()->dynamic_properties().empty(),
+                "acquired preference unexpectedly inherited");
+        std::istringstream checkpoint(encode(*branch, *f, false));
+        auto resumed = decode<TrailGame>(checkpoint, *f, false);
+        alife::advance(*branch, 10);
+        alife::advance(*resumed, 10);
+        require(encode(*branch, format<Binary>(), false, true) ==
+                    encode(*resumed, format<Binary>(), false, true), "learned behavior replay diverged");
+    }
+    require(encode(*game, format<Binary>(), false, true) == original, "learning changed founder checkpoint");
+    std::cout << "ALife dynamic learned trails PASS\n";
 }
 
 std::shared_ptr<EvolutionExperiment> experiment_demo() {
@@ -3844,7 +4106,15 @@ int main(int argc, char** argv) try {
         ++argv;
     }
     std::string_view command = argv[1];
-    if (command == "ecology-self-test" && argc == 2) {
+    if (command == "trail-self-test" && argc == 2) {
+        test_trails();
+    } else if (command == "learned-trail-self-test" && argc == 2) {
+        test_learned_trails();
+    } else if (command == "trail-demo" && argc == 3) {
+        auto game = trail_demo();
+        save(argv[2], *game, false);
+        display(*game->level, game.get());
+    } else if (command == "ecology-self-test" && argc == 2) {
         test_ecology();
     } else if (command == "ecology-demo" && argc == 3) {
         auto game = ecology_demo();

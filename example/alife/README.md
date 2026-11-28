@@ -242,6 +242,45 @@ The acceptance test also exercises component-level edits and undo via the
 headless editor, native copy/reproduction, validation and cross-format replay.
 The legacy counted terrain migration deliberately cannot represent area zones.
 
+## Mutable pheromone fields and acquired preferences (opt-in)
+
+`trail-demo` starts the ecological world with a derived `TrailGame` save root.
+The indexed8 `Image` contains one concentration byte per cell and an inline
+256-entry RGBA palette. It is persistent simulation state, not a renderer
+cache. Each turn diffuses the old field through a bounded, reflected 3×3
+integer kernel (renormalized at the edges), subtracts decay, then lets surviving
+grazers and newborns deposit a saturating concentration. A floating-point
+sensitivity is quantized to sixteenths for movement scoring; the actual diffusion
+uses integer arithmetic. Hunters follow trails, while grazers have a named
+follow/avoid/ignore policy. The `ByteBuffer` history records the last 256
+peak concentrations. A nullable `CString` label distinguishes absent and empty.
+Existing `Game` save layouts and ordinary simulation behavior are unchanged.
+
+```sh
+./build/lo6rs_alife trail-demo build/alife-data/trails.save
+./build/lo6rs_alife resume build/alife-data/trails.save build/alife-data/trails-50.wire 50
+./build/lo6rs_alife play build/alife-data/trails-50.wire
+./build/lo6rs_alife trail-self-test
+./build/lo6rs_alife learned-trail-self-test
+```
+
+The second self-test enables a title-wide dynamic vocabulary in its own process.
+An intentional per-creature integer property `Trail response` overrides the
+normal gradient policy, in the range −2 to +2. Positive or negative terrain
+food effects modify an existing preference during a turn. Newborns do not
+inherit this acquired property. The test reconstructs the scenario using the
+same vocabulary in all three default formats, demonstrates actual learning,
+and edits, resets and undoes the preference through ordinary reflection. This
+mode is an isolated acceptance scenario; the ordinary CLI does not enable the
+dynamic vocabulary for reading or writing a learned-trail save.
+
+The tests verify exact diffusion, decay and steering, nested kernel edits,
+null/empty labels, image and enum edits/undo, invalid image rejection,
+independent branching and canonical replay, and the rolling history bound.
+A zero-weight kernel or a raster whose dimensions do not match the world is
+rejected by application validation. This is a deliberately simple field model,
+not a physical diffusion simulator or a specialized graphical image editor.
+
 ## Command reference
 
 | Command | Arguments |
@@ -257,6 +296,9 @@ The legacy counted terrain migration deliberately cannot represent area zones.
 | `cooperative-self-test` | (small and maximum-population network acceptance) |
 | `ecology-demo` | `OUTPUT_SAVE` (habitat polygon and color-sensitive creatures) |
 | `ecology-self-test` | (geometry, color, packed flags, borrowed alias and replay acceptance) |
+| `trail-demo` | `OUTPUT_SAVE` (mutable pheromone field) |
+| `trail-self-test` | (diffusion, image history, editing and replay acceptance) |
+| `learned-trail-self-test` | (intentional dynamic preference, reset/undo, learning and replay) |
 | `genome-demo` | `OUTPUT_SAVE` (one native genetic creature) |
 | `genome-self-test` | (heritable nested values and independent reconstruction) |
 | `experiment-demo` | `OUTPUT_SAVE` (three independently evolving worlds) |
@@ -642,6 +684,8 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 | Custom native value codecs | Cell bookmarks stored/restored in Text, Binary and Wire |
 | Shared, weak and borrowed reference semantics | Landmark aliases, tracked creatures and gameplay targets; cooperative weak-reference maps; world-scoped ecological companion pointer |
 | Semantic points, polygons, colors and optional values | Fertility zones and ecological steering, predator prey-color preference; nested editing and undo |
+| Images, bulk bytes, fixed arrays, named enums and nullable C-strings | Mutable pheromone concentration, rolling history, diffusion kernel, trail policy and optional label |
+| Intentional dynamic properties | Per-creature acquired trail preference, learning, reset/undo and separate title-mode replay |
 | Text tree and address32 graph modes; Binary and Wire | Baselines, checkpoints and exact restored aliases |
 | Static and dynamic catalogs, dependencies, lazy load, purge | Level/wall assets, dynamic living prototypes, gate restrictions and checked retirement |
 | Reflected native edits and reference selection | Paused inspector, hidden/non-editable fields, composite position control and undo/redo |
@@ -651,7 +695,7 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 | Compatibility profile | Alternate terrain field names and order |
 | Localization | Context-aware separate language pack, invariant save state and executable/resource extraction |
 
-The additional tree, runtime, dynamic, cooperative, genome, experiment and ecology acceptance suites cover explicit legacy migration, opaque recovery/editing and engine-neutral/optional JavaScript behavior. Resource cycles and GUI backends are not exercised by ALife; these have separate library tests/examples where implemented;
+The additional tree, runtime, dynamic, cooperative, genome, experiment, ecology, trail and learned-trail acceptance suites cover explicit legacy migration, opaque recovery/editing and engine-neutral/optional JavaScript behavior. Resource cycles and GUI backends are not exercised by ALife; these have separate library tests/examples where implemented;
 ALife is not a substitute for them. See [library status](../../docs/status.md)
 and [roadmap](../../docs/roadmap.md).
 

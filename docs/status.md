@@ -402,3 +402,15 @@ them before removing the referenced population member; raw references are not
 safe outside the owning world's lifetime. Existing coordinate fields and old
 serialized layouts remain unchanged. See the ALife guide and verification
 history for acceptance and limitations.
+
+## Application-driven mutable environmental fields checkpoint
+
+TrailGame adds an opt-in mutable indexed pheromone raster, a bounded peak
+history, nested fixed diffusion kernel, numeric sensitivity, named trail
+policy and nullable label. The field diffuses, decays, receives deposits and
+influences movement. The separate learned-trail acceptance title mode uses
+intentional dynamic instance preferences, not unknown fields or inherited
+class layout. The new scenario exposed a native-only assumption in editor
+reset; dynamic properties now reset to the registered semantic default via
+the ordinary transactional property-view path. Inferred fields remain
+non-resettable. See the ALife guide and verification history.
