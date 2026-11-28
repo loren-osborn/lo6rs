@@ -1852,3 +1852,21 @@ optimized/sanitizer, native macOS and independent installed adapter
 qualification were not run. Node is a source-only native addon target.
 QuickJS SDK unavailable; attempts to download failed. No QuickJS adapter
 or historical compatibility evidence added.
+
+Engine-free CMake configuration with both engine options OFF succeeded
+and enumerated 191 tests; no fresh full engine-free compilation or test
+run was performed in this iteration.
+
+## 2026-11-28: Lua language-independence research
+
+The research-only Lua class probe compiled with GCC 14.2 C++20 Debug
+(`-O0 -g0`) against the installed Debian Lua 5.4.7 runtime. Temporary
+local ABI declarations outside the repository were necessary because
+matching official SDK headers were absent. Red compile: Value rather than
+Array passed to the class declaration API; green: corrected argument and
+all executable assertions passed. This includes Lua-originated class
+definition, generated native dispatch, three strict tree formats, const
+validation, retained closure after global removal, and expired runtime
+rejection with a live Session. No core change, production Lua adapter,
+ALife Lua integration or normal SDK qualification. See
+[lua probe](research/lua-integration-probe-2026-11-28.md).

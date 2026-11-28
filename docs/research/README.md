@@ -10,6 +10,7 @@
 | [Original Velocity three-format acceptance](velocity-three-format-acceptance-2026-11-27.md) | FreeRS42 level schema, pinned engine source, Stats.dat and bounded Wire investigation |
 | [Native derivative experiment](automatic-native-derivatives-2026-11-27.md) | Historical standalone method-layer experiment, preceding production R04 |
 | [Dynamic properties and image data](nuvelocity-dynamic-properties-and-images.md) | Owner's latest interpretation and concrete candidate architecture/acceptance scenarios; unresolved decisions |
+| [Lua integration probe](lua-integration-probe-2026-11-28.md) | Research-only language-independence experiment, executed with the installed Lua 5.4 runtime; SDK and production adapter remain open |
 | [Continuation prompt](continuation-prompt.md) | Standalone handoff for a new ChatGPT thread, including established project decisions, release gates and research boundaries |
 
 The authoritative direction remains [agreed design](../design-decisions-2026-11-25.md), with [roadmap](../roadmap.md), [release plan](../release-plan.md) and [status](../status.md) for planning and evidence. The original research checkpoint did not change these files' requirements. The subsequent owner direction makes external compatibility a development acceptance target; see the release-plan addendum. No exact compatibility is yet established.

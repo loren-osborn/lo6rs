@@ -456,3 +456,8 @@ persistence code as the Duktape executable, without a new serialized class
 layout. Enable both engine options to exercise the cross-engine replay test.
 QuickJS is a candidate third engine; no QuickJS SDK or verified adapter is
 included in this checkpoint.
+
+A separate [Lua research probe](research/lua-integration-probe-2026-11-28.md)
+has also exercised the existing language-neutral class and callable contracts.
+It is not an optional production adapter or ALife integration; the matching
+Lua development SDK is unavailable in the verification environment.

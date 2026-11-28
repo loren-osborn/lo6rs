@@ -304,3 +304,20 @@ already on demand. Safe embedded native object navigation, broader
 property factories, callable marshaling, and script-defined heritable
 properties remain valuable ALife stress tests. Preserve R01–R04 and
 engine independence; no default grammar or existing save layout changed.
+
+### Lua language-independence research
+
+The owner suggested Lua in lieu of unavailable QuickJS. The host has Lua
+5.4.7 shared library but not the official SDK headers. A standalone
+research executable (`docs/research/experiments/lua-class-probe.cpp`)
+passed actual Lua-originated authoritative declaration, generated native
+virtual dispatch, Session access and validation, const rejection,
+retained closure and expiry, and strict Text/Binary/Wire reconstruction.
+Built with temporary local ABI declarations outside the repository;
+normal SDK compilation is not yet verified. No production Lua adapter
+or Lua ALife integration exists. Read `docs/research/lua-integration-probe-2026-11-28.md`
+for limitations, notably raw numeric probe tokens, restricted tables,
+Lua nil and integer semantics, and nonlocal errors. Prefer an optional
+proper SDK-backed Lua target and language-independent conformance
+scenarios; do not change core policy without review. Engine-free CMake
+configuration enumerated 191 tests, not a new build/run.

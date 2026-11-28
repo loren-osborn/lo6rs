@@ -193,3 +193,7 @@ on-demand script definitions, more general callable marshaling and broader
 lifetime/error/platform qualification remain open. A different scripting
 language is a useful further acceptance experiment, not a new mandatory
 engine dependency or publication requirement.
+
+The research-only Lua class probe passed against the local Lua 5.4 runtime;
+normal SDK compilation and a complete Lua adapter remain open. See the
+[research record](research/lua-integration-probe-2026-11-28.md).
