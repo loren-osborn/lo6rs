@@ -164,6 +164,29 @@ switching Text, Binary and Wire, and compares canonical state against a
 continuous Duktape run. JavaScript closure state and engine-specific objects are
 not serialized. See [scripting](../../docs/scripting.md#v8-through-node-api).
 
+### Running species under Lua
+
+With a matching Lua 5.4 development SDK installed, configure and build the
+experimental embedded Lua executable independently of Duktape or Node:
+
+```sh
+cmake -S . -B build-lua -DLO6RS_WITH_LUA=ON
+cmake --build build-lua --target lo6rs_alife_lua
+mkdir -p build-lua/alife-data
+build-lua/lo6rs_alife_lua --species example/alife/samples/scripts/genetic-species.lua species-demo AlertScout build-lua/alife-data/scout.save
+build-lua/lo6rs_alife_lua --species example/alife/samples/scripts/genetic-species.lua resume build-lua/alife-data/scout.save build-lua/alife-data/scout.bin 24
+```
+
+The Lua and JavaScript sample files define the same reflected class names,
+metadata, defaults and behavior. Saves can move between the engines when the
+compatible definition file is explicitly supplied. Lua uses `traits[1]`
+where JavaScript uses `traits[0]`. No separate native bridge or persisted
+layout is needed. The older `--js` built-in behavior option is an internal
+legacy spelling in this Lua-specific executable; external definitions use
+`--species`. This experiment still uses eager trusted definition loading.
+Lua closure state is not persisted. See [Lua scripting](../../docs/scripting.md#lua-54-experimental)
+for limitations, including the outstanding official SDK qualification.
+
 ## Cooperative colonies (opt-in stress scenario)
 
 A native `CooperativeCreature` subtype introduces social relationships rather

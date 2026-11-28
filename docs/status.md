@@ -444,3 +444,15 @@ adapter is a source-tree addon target, not a standalone embedded V8 SDK
 or an installed core dependency. Full release qualification, lazy external
 script loading and safe embedded-object access remain open. QuickJS was
 not available. See [scripting](scripting.md) and verification history.
+
+## Cross-language acceptance checkpoint
+
+Experimental Lua 5.4 adapter and separate ALife Lua executable now support
+independently authored equivalent species definitions. Three-runtime replay
+across Lua, Duktape and Node-hosted V8 matches a continuous canonical state
+through all three formats; final selected tests 20/20, focused Lua adapter
+ASan/UBSan pass. Lua runtime verification used temporary local ABI declarations
+because the official development SDK was unavailable; SDK qualification,
+Lua nonlocal allocation-failure safety and full language conformance are
+outstanding. Core stays engine-independent. See [scripting](scripting.md#lua-54-experimental)
+and verification history.

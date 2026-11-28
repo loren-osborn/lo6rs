@@ -321,3 +321,32 @@ Lua nil and integer semantics, and nonlocal errors. Prefer an optional
 proper SDK-backed Lua target and language-independent conformance
 scenarios; do not change core policy without review. Engine-free CMake
 configuration enumerated 191 tests, not a new build/run.
+
+## 2026-11-28 experimental Lua adapter and ALife cross-language replay
+
+From `80645ae`, add optional source-built `lo6rs_lua` (OFF by default;
+matching Lua 5.4 SDK required), `include/lo6rs/lua.hpp`, `src/lua.cpp` and
+`lo6rs_alife_lua`. This is no longer solely the standalone research probe.
+ALife's `genetic-species.lua` supplies the same logical classes, defaults,
+metadata and behavior as the JS file; its arrays are one-based. The same
+ClassDeclarations and generated native bridges are used. Three-runtime
+acceptance alternates Lua/Duktape/Node in fresh processes, with all three
+formats; both orders match 24-generation canonical Lua state. The Lua
+adapter uses checked userdata, registry-rooted callables, protected script
+calls, dense plain tables and `lo6rsNull` for array nulls. Packed fields,
+opaque edits and callable root lifetime tested. No core or save layout change.
+
+Selected GCC Debug 20/20 (15.48 s), focused Clang ASan/UBSan with leak
+checking pass; earlier Duktape/Node executables reused; Lua targets rebuilt.
+Combined test inventory 201; engine-free configuration 191, not full runs.
+Local runtime Lua 5.4.7 with temporary outside-repo ABI declarations; no
+matching official SDK available, official host DNS failed. Normal SDK build
+not established; no ABI declarations shipped. Lua internal allocation and
+nonlocal OOM safety, coroutines, general reentrancy, full JS/Lua API parity,
+full release matrix remain unqualified. `--species` is common; Lua-specific
+executable retains historical `--js` option for built-in scripted behavior.
+QuickJS unavailable. Next priorities: safe embedded reflected object views,
+trusted on-demand external definitions (existing Context loader), broader
+semantic type factories, script-defined terrain, and final stabilization.
+Do not change exact integer or format semantics without review. R01–R04
+remain resolved, preserve both histories and independent external workstream.

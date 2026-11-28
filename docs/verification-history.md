@@ -1870,3 +1870,45 @@ validation, retained closure after global removal, and expired runtime
 rejection with a live Session. No core change, production Lua adapter,
 ALife Lua integration or normal SDK qualification. See
 [lua probe](research/lua-integration-probe-2026-11-28.md).
+
+## 2026-11-28: Experimental Lua adapter and three-runtime ALife replay
+
+Starting from `80645ae`, the Lua research probe progressed to a separate
+source-built `lo6rs_lua` target, a focused adapter regression, the same ALife
+species host, and an independently authored Lua definition of the same
+logical species. No engine-neutral core header or serialized layout changed.
+TDD starting failure: missing `lo6rs/lua.hpp`. The first adapter compile
+required explicit string-view comparison of provider-backed names. The first
+CMake link also duplicated the default metadata provider; the corrected
+target uses the existing automatic provider and excludes the Lua ALife
+executable from it, because that executable has its own providers.
+
+GCC 14.2 Linux C++20 Debug (`-O0 -g0`), local Lua 5.4.7 runtime, Duktape
+2.7, Node 22.16.0: rebuilt the Lua adapter and Lua ALife executable; reused
+previously built Duktape/Node targets (their conditional source behavior
+unchanged). Final selected CTest **20/20 passed** in 15.48 s, two workers.
+Includes all eleven existing ALife suites, both previous Node-specific
+suites, previous cross-engine replay, three adapter tests, Lua-specific
+species/runtime acceptance and three-runtime replay. Both cross-language
+orders match uninterrupted Lua canonical state at generation 24, using
+fresh processes and Text/Binary/Wire. Lua negative cases reject missing
+class definitions, const receiver edits, late publication, invalid defaults
+and unexposed bases. Focused adapter tests include property and method
+access, constness, dense-array/null semantics, malformed/cyclic/metatable
+tables, safe integer limits, packed fields, opaque editing, object expiry,
+host errors, shared callable root release, and raw global access.
+
+Clang ASan/UBSan with fail-fast undefined behavior and leak detection:
+focused Lua adapter executable passed (Lua shared library itself was not
+instrumented). No warnings/errors in the final build logs. Engine-free
+configuration with all three options OFF succeeded and enumerated 191
+entries; combined configuration enumerated 201. No fresh full suite run.
+
+Lua SDK headers could not be obtained (official download DNS failure).
+Local verification used temporary hand-written ABI declarations outside the
+repository with Debian Lua 5.4.7 x86-64, as in the earlier probe. The actual
+adapter source includes public SDK headers; normal SDK compilation, Lua
+allocator/nonlocal allocation failure safety, complete scripting parity,
+other platforms, and full release qualification remain open. The Lua engine
+uses its own internal allocator, not a provider-backed Lua heap. No new
+historical format evidence or owner policy decisions.

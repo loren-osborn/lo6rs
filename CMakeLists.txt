@@ -194,6 +194,21 @@ if(LO6RS_WITH_NODE)
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/node_runner.js" "$<TARGET_FILE:lo6rs_node_tests>")
   endif()
 endif()
+option(LO6RS_WITH_LUA "Build the experimental embedded Lua 5.4 adapter" OFF)
+if(LO6RS_WITH_LUA)
+  find_package(Lua 5.4 REQUIRED)
+  if(NOT LUA_VERSION_STRING MATCHES "^5\\.4\\.")
+    message(FATAL_ERROR "LO6RS Lua adapter requires the Lua 5.4 SDK")
+  endif()
+  add_library(lo6rs_lua INTERFACE)
+  target_sources(lo6rs_lua INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/lua.cpp")
+  target_include_directories(lo6rs_lua SYSTEM INTERFACE "${LUA_INCLUDE_DIR}")
+  target_link_libraries(lo6rs_lua INTERFACE lo6rs ${LUA_LIBRARIES})
+  if(lo6rs_testing)
+    lo6rs_test(lo6rs_lua_tests tests/lua.cpp)
+    target_link_libraries(lo6rs_lua_tests PRIVATE lo6rs_lua)
+  endif()
+endif()
 if(lo6rs_testing)
   add_test(NAME lo6rs_installed_consumer COMMAND ${CMAKE_COMMAND}
     "-DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DGENERATOR=${CMAKE_GENERATOR}"
@@ -420,6 +435,35 @@ if(LO6RS_BUILD_EXAMPLES)
       endif()
     endif()
   endif()
+  if(LO6RS_WITH_LUA)
+    add_executable(lo6rs_alife_lua example/alife/main.cpp example/alife/allocation_profile.cpp
+      example/alife/metadata_provider.cpp example/alife/javascript_behavior.cpp)
+    target_include_directories(lo6rs_alife_lua PRIVATE example/alife)
+    target_compile_definitions(lo6rs_alife_lua PRIVATE LO6RS_ALIFE_JS=1 LO6RS_ALIFE_LUA=1 LO6RS_FORMAT_CONFIG="format_config.hpp")
+    target_link_libraries(lo6rs_alife_lua PRIVATE lo6rs_lua Threads::Threads)
+    if(MSVC)
+      target_compile_options(lo6rs_alife_lua PRIVATE /W4)
+    else()
+      target_compile_options(lo6rs_alife_lua PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    if(lo6rs_testing)
+      add_test(NAME lo6rs_alife_lua_species_acceptance COMMAND ${CMAKE_COMMAND}
+        "-DLUA_TOOL=$<TARGET_FILE:lo6rs_alife_lua>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-lua-species"
+        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/lua_acceptance.cmake")
+      add_test(NAME lo6rs_alife_lua_runtime_acceptance COMMAND ${CMAKE_COMMAND}
+        "-DTOOL=$<TARGET_FILE:lo6rs_alife_lua>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-lua-runtime"
+        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" -DWITH_JS=ON
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/runtime_acceptance.cmake")
+      if(LO6RS_WITH_DUKTAPE AND LO6RS_WITH_NODE)
+        add_test(NAME lo6rs_alife_cross_language_acceptance COMMAND ${CMAKE_COMMAND}
+          "-DLUA_TOOL=$<TARGET_FILE:lo6rs_alife_lua>" "-DDUKTAPE_TOOL=$<TARGET_FILE:lo6rs_alife>" "-DNODE_TOOL=${node_cli}"
+          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-cross-language"
+          "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/lua_acceptance.cmake")
+      endif()
+    endif()
+  endif()
   add_custom_target(alife DEPENDS lo6rs_alife)
   if(lo6rs_testing)
     add_test(NAME lo6rs_alife_acceptance COMMAND ${CMAKE_COMMAND}
@@ -534,7 +578,7 @@ target_link_libraries(lo6rs_empty_metadata_provider PRIVATE lo6rs)
 foreach(target IN LISTS lo6rs_local_targets)
   get_target_property(kind ${target} TYPE)
   if(kind STREQUAL "EXECUTABLE")
-    if(NOT target STREQUAL "lo6rs_alife")
+    if(NOT target STREQUAL "lo6rs_alife" AND NOT target STREQUAL "lo6rs_alife_lua")
       target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp"
         $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
     endif()

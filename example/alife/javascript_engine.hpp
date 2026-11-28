@@ -2,6 +2,8 @@
 #include <lo6rs/scripting.hpp>
 #ifdef LO6RS_ALIFE_NODE
 #include <lo6rs/node.hpp>
+#elif defined(LO6RS_ALIFE_LUA)
+#include <lo6rs/lua.hpp>
 #else
 #include <lo6rs/duktape.hpp>
 #endif
@@ -27,7 +29,11 @@ make_javascript_engine(lo6rs::scripting::Session& session) {
     return std::make_shared<JavaScriptEngine>(command_env, realm, evaluator, session);
 }
 #else
+#ifdef LO6RS_ALIFE_LUA
+using JavaScriptEngine = lo6rs::scripting::LuaEngine;
+#else
 using JavaScriptEngine = lo6rs::scripting::DuktapeEngine;
+#endif
 inline std::shared_ptr<JavaScriptEngine>
 make_javascript_engine(lo6rs::scripting::Session& session) {
     return std::make_shared<JavaScriptEngine>(session);

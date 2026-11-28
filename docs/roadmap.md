@@ -194,6 +194,9 @@ lifetime/error/platform qualification remain open. A different scripting
 language is a useful further acceptance experiment, not a new mandatory
 engine dependency or publication requirement.
 
-The research-only Lua class probe passed against the local Lua 5.4 runtime;
-normal SDK compilation and a complete Lua adapter remain open. See the
-[research record](research/lua-integration-probe-2026-11-28.md).
+The Lua class probe has progressed to an optional experimental adapter and
+ALife species acceptance. Cross-language replay uses equivalent logical
+schemas rather than serializing source or closures. Normal SDK compilation,
+Lua allocation-failure qualification, comprehensive language conformance and
+lazy class loading remain open. See [scripting](scripting.md#lua-54-experimental)
+and the historical [research record](research/lua-integration-probe-2026-11-28.md).

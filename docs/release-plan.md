@@ -215,3 +215,12 @@ acceptance and cross-process replay through Text/Binary/Wire in both
 engine orders. Selected 16/16 GCC Debug tests passed. Engine-free core
 remains independent; no publication or historical-format qualification
 claim follows. See verification history for precise boundaries.
+
+### Cross-language acceptance follow-up
+
+Gates C/D now have additional Lua-originated species and three-runtime
+cross-process reconstruction evidence. Lua remains experimental: the normal
+5.4 SDK build and nonlocal allocation-failure handling are not qualified.
+The combined selected 20/20 and focused Lua sanitizer result do not close
+Gate E or historical compatibility. No new mandatory scripting dependency
+or release scope change.

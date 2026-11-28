@@ -1,5 +1,9 @@
 # Lua as an independent scripting language — 2026-11-28
 
+This is the original research checkpoint. A subsequent experimental adapter
+and Lua ALife species acceptance are documented in [scripting](../scripting.md#lua-54-experimental).
+The historical probe evidence and limitations below remain unchanged.
+
 The owner suggested testing Lua instead of QuickJS while the latter SDK is
 unavailable. This is an acceptance experiment, not a mandatory dependency,
 publication requirement or choice of the eventual application language.

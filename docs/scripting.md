@@ -1,6 +1,6 @@
-# Optional JavaScript bridge
+# Optional scripting bridges
 
-> **Experimental, tested with Duktape and Node-hosted V8.** The core does not select, include, link,
+> **Experimental, tested with Duktape and Node-hosted V8; local Lua 5.4 runtime acceptance also available.** The core does not select, include, link,
 > initialize, or own a JavaScript engine. See [development direction](roadmap.md)
 > for the remaining scripting interoperability work.
 
@@ -461,3 +461,62 @@ A separate [Lua research probe](research/lua-integration-probe-2026-11-28.md)
 has also exercised the existing language-neutral class and callable contracts.
 It is not an optional production adapter or ALife integration; the matching
 Lua development SDK is unavailable in the verification environment.
+
+
+## Lua 5.4 (experimental)
+
+`-DLO6RS_WITH_LUA=ON` enables the source-built `lo6rs_lua` target. It uses
+matching public Lua 5.4 headers and library through CMake FindLua. No Lua SDK
+or implementation is required by `lo6rs::core`. Like the other adapters, it
+borrows an engine-neutral `Session` or owns a private one. `LuaEngine` has
+`bind`, `bind_list_item`, `evaluate`, `call_global`, `has_global_callable`,
+`retain_global_callable` and `bind_host_callable`. Lua chunks return a value
+explicitly; no return means null. This is trusted, synchronous execution on
+the owning thread, not a sandbox or a coroutine/multithread API.
+
+Example (with a previously reflected `Actor` and live `actor` instance):
+
+```cpp
+lo6rs::scripting::Session session;
+lo6rs::scripting::LuaEngine lua(session);
+lua.bind("actor", actor);
+lua.evaluate("function behavior(self) return self.energy >= 25 end");
+auto behavior = lua.retain_global_callable("behavior");
+auto result = behavior({session.bind(actor)});
+```
+
+Lua scripts use native userdata for object and list tokens. Properties use
+`actor.energy`; methods use `actor:method(arg)`. Native methods win a name
+collision; `lo6rsProperties.get/set` gives explicit property access. The
+`lo6rsBitfield`, `lo6rsGeneric` and `lo6rsHost.call` tables expose the same
+Session operations as the JS wrappers. Returned arrays are detached
+value tables, not live element proxies; write the whole changed array back.
+Plain dense one-based tables are accepted (including empty tables); holes,
+non-array keys, metatables and excessive nesting/length are rejected.
+`lo6rsNull` represents null within an array, while scalar null is `nil`.
+Lua integers outside the shared safe-number interval are rejected rather
+than silently rounded; native 64-bit integer marshaling remains a future
+language-neutral design decision. Object tokens retain Session's access and
+lifetime checks; they do not own referenced objects. List tokens borrow the
+same catalog lifetime as the other adapters.
+
+Registry references retain actual functions/closures, with copies sharing
+a root. The last owning-thread handle releases it, and calls after engine
+destruction reject. Ordinary native errors are returned to a Lua wrapper
+which raises after the C++ callback returns; protected calls report script
+errors. Raw global lookup avoids running global-table metamethods outside
+protected execution. Lua's allocation-failure/nonlocal-error handling,
+C API allocation budgets and general reentrancy are not qualified. Lua's
+internal allocator remains its own; adapter C++ shared objects use the
+LO6RS provider. Do not use arbitrary untrusted scripts, and do not interpret
+this experiment as production OOM safety or full Lua/JS API parity.
+
+ALife's `genetic-species.lua` defines exactly the same logical classes and
+behavior as `genetic-species.js` with Lua indexing. The separate process
+replay test mixes Lua, Duktape and Node-hosted V8 through Text/Binary/Wire.
+It compares canonical state, not language source or engine-owned closure
+state. Lazy external class loading, embedded reflected subobject navigation,
+full Lua SDK and platform qualification remain open. See the [ALife guide](../example/alife/README.md#running-species-under-lua)
+and verification history. The local Lua 5.4.7 runtime tests used temporary
+ABI declarations (not shipped); a normal official SDK build remains to be
+verified.
