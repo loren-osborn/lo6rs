@@ -118,6 +118,15 @@ Ordinary reflected integration of inferred fields remains outstanding. No defaul
 
 ## Verification
 
+The latest complete owner-supplied native macOS Debug regression at `3f6c387`
+passed **149/149** configured CTest entries in **145.35 s serial**, including
+both ALife acceptance suites, consumer builds and negative compile/link
+contracts. The log shows no compiler warnings; clean build plus test took
+7m 11s with two build jobs. The corrected hero artwork and real clang-format
+commits are retained. The inventory does not include optional Duktape or
+ncurses adapter tests, and the 45-second target remains unmet. See
+[verification history](verification-history.md#project-owner-synchronization-and-native-macos-regression-2026-11-27).
+
 The authoritative runtime-layout checkpoint (`80f123c`) passed **13/13**
 selected GCC 14.2 Debug CTest entries (0.10 s serial test execution), including
 late-bound classes, runtime values, native and runtime editor/graph tests,

@@ -779,3 +779,27 @@ were rerun. Actual clang-format remains unavailable. ALife uses a command-scoped
 provider and host-originated declaration records; arbitrary script-file loading,
 long-lived session scaling and runtime-owned resource retention are not yet
 integrated in the application. Recovery is explicitly Text-only and non-simulating.
+
+## Project-owner synchronization and native macOS regression (2026-11-27)
+
+The project owner supplied a complete bundle at `3f6c387`, directly
+fast-forwarding `fbe9d8b` through `9230fbf` (corrected C++ logo and added
+editable GIMP XCF artwork) and `3f6c387` (17-file real clang-format pass).
+Both original commits and artwork are retained. The supplied terminal log
+records a clean native macOS Debug build with two build jobs and a serial
+CTest run: **149/149 passed in 145.35 s**, with no compiler warnings in the
+log. The clean build plus test phase took 7m 11s (16:09:27–16:16:38 PST);
+subsequent `make all` finished at 16:16:43. The transcript does not print
+the compiler version or full CMake cache, so these are not independently
+verified here. The configured inventory contains no Duktape or ncurses
+adapter acceptance entries.
+
+The original ALife acceptance passed in 32.18 s, runtime ALife acceptance
+in 5.88 s, formatting tools in 16.78 s, independent source consumer in
+12.44 s and installed consumer in 6.34 s. These five entries total 73.62 s
+of the serial run. The 45-second objective remains unmet; this is a new
+149-entry inventory, not a like-for-like comparison with the earlier
+135-entry Mac run. No tests were removed or parallelized to obtain this
+result. This is owner-supplied evidence, not a new execution on the Linux
+development host. Optional adapters, Release and other native platform
+matrices are not established by this log.
