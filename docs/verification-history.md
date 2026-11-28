@@ -927,3 +927,24 @@ custom text fixture is known-schema/tree-only and the custom binary graph is
 known-schema; contextual unknown graph scanning itself is not independently
 verified. Full verification, macOS, sanitizers, optional adapters, authentic
 external fixtures and the remaining structural extensions remain outstanding.
+
+## Bounded multi-root tree sections (2026-11-27)
+
+The new `tree_sections.cpp` contract initially failed compilation because
+`encode_tree_section` / `read_tree_section` did not exist. The implementation
+reuses single-root tree traversal with aggregate byte and object limits,
+checks parser/writer progress, preserves the following payload on nonseekable
+streams, rejects truncation/null roots/aliases/incompatible roots, and allows
+an empty forest. The synthetic mixed-format example uses a little-endian
+length prefix and Text metadata, not actual NuVelocity bytes. Text, Binary
+and Wire acceptance, including exact boundary rejection and round-trip
+comparison to standalone roots, passed. ALife's integrated test now also
+reconstructs an independent level and bookmark from a bounded metadata section
+and compares the following binary bytes and original semantic state.
+
+GCC 14.2 Debug, CMake, engine-free: 11/11 rebuilt selected CTest entries
+passed in 18.59 seconds: tree sections, contextual sequence, formats, limits,
+compatibility, polymorphic tree, inline graph, framed recovery and all three
+ALife suites. No compiler warnings in the selected build log; `git diff
+--check` passed. Full release verification remains outstanding, as do authentic
+NuVelocity fixtures and the remaining structural/recovery/property work.

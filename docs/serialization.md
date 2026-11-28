@@ -10,6 +10,50 @@ With the default format configuration, use `write_tree(stream, root, format<Text
 
 `write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text.cpp`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
 
+### Bounded multi-root tree sections
+
+A mixed-format asset can contain an ordered forest of reflected roots inside a
+length-delimited section, followed by independently encoded data. Use
+`encode_tree_section(std::span<const CObject* const>, format, context)` to stage
+just the forest bytes and `read_tree_section(stream, byte_count, format,
+context, expected_base)` to reconstruct the entire forest. The optional
+expected base defaults to `CObject`. Both operations reuse ordinary tree
+traversal and a single object-count/byte budget across all roots; repeated
+identity across roots is rejected just as within a root. The returned PMR
+vector owns the reconstructed roots. An empty section is valid; null roots
+are not. The caller can enforce a particular number/order of root types
+before publishing the section.
+
+```cpp
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+const CObject* roots[] = {&first, &second};
+auto bytes = encode_tree_section(roots, format<Text>());
+if (bytes.size() > UINT32_MAX)
+    throw Error("metadata size exceeds envelope length field");
+Codec<std::uint32_t, Binary>::write(out, static_cast<std::uint32_t>(bytes.size()), {});
+out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+// On input, the envelope owns its length field and trailing payload:
+auto count = Codec<std::uint32_t, Binary>::read(in, {});
+auto restored = read_tree_section(in, count, format<Text>());
+// in now points at the next physical section.
+```
+
+The reader consumes exactly the declared section length, without seeking or
+reading into the following section, and rejects truncation, unrecognized
+trailing data, incompatible classes, limits or lack of parser progress. On
+failure it does not return a partial forest, but input consumption and
+external factory/loader side effects are not rolled back. Binary and Wire
+have no inter-root padding by default; Text accepts inter-root and trailing
+whitespace through the optional format hook `tree_section_separator_read`.
+A custom format may consume its own separators (or omit the hook) and use
+`tree_finish_write` after each root. A format whose roots cannot be delimited
+by parsing or that needs zero-byte roots is not suitable for this API.
+Single-root `read_tree` remains a stream operation, not a trailing-data check.
+The envelope controls compression, length-field encoding and subsequent
+payloads. No image format or external grammar is implied by this example.
+See `tests/tree_sections.cpp` and ALife's integrated metadata fixture.
+
 ## Usage and format contract
 
 Use `serialization::write_object(std::ostream&, const CObject&, const Format&, const Context&)` and `read_object` with a mutable object. `format<Text>()`, `format<Binary>()`, `format<Wire>()` and `formats()` supply descriptors. The caller chooses the format and profile, constructs the destination class, and manages framing. Standard streams are not assumed seekable. Open physical binary files in binary mode. Errors throw `serialization::Error` or a native validation exception. Do not reuse a partially written stream as though the write were atomic.
@@ -186,7 +230,8 @@ input, limit and rollback checks exercise the general hooks. The binary graph
 fixture uses known classes; the text fixture deliberately disables generic
 capture and graph capabilities. These are not NuVelocity fixtures. Contextual
 counts, implied class headers, parameterized reconstruction and arbitrary
-sectioned graph framing are still open.
+sectioned graph framing are still open; bounded multi-root tree sections
+are available as documented above.
 
 ### Agreed extensibility target (not fully implemented)
 

@@ -770,6 +770,7 @@ struct Text : LegacyText {
         return string_read(s, c.max_string);
     }
     static void tree_finish_write(std::ostream& s) { detail::put(s, '\n'); }
+    static void tree_section_separator_read(std::istream& s) { s >> std::ws; }
     static const InlineGraphFraming& inline_graph_codec();
     static void write_generic(std::ostream&, const GenericValue&, const Context&);
 };
@@ -1185,6 +1186,8 @@ struct Format {
     // property collections and do not use these hooks.
     void (*sequence_item_prefix_write)(std::ostream&, const Context&, std::size_t){};
     void (*sequence_item_prefix_read)(std::istream&, const Context&, std::size_t){};
+    // Optional inter-root/trailing separator for a bounded tree section.
+    void (*tree_section_separator_read)(std::istream&){};
 
 };
 namespace detail {
@@ -1305,6 +1308,8 @@ template <class F> const Format& format() {
         }
         if constexpr (requires { &F::tree_finish_write; })
             result.tree_finish_write = &F::tree_finish_write;
+        if constexpr (requires { &F::tree_section_separator_read; })
+            result.tree_section_separator_read = &F::tree_section_separator_read;
         if constexpr (requires { F::named_enumerations; })
             result.named_enumerations = F::named_enumerations;
         if constexpr (requires { F::inline_graph_codec(); })

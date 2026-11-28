@@ -1,0 +1,112 @@
+#include <lo6rs/lo6rs.hpp>
+#include <iostream>
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
+#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } catch (const Error&) { caught = true; } CHECK(caught); } while (false)
+struct FrameInfo : CObject {
+    std::int32_t offset = 7;
+    LO6RS_DECLARE_CLASS(FrameInfo, CObject);
+};
+LO6RS_DEFINE_UNKNOWN_OBJECT(FrameInfo, UnknownFrameInfo, "Unknown Frame Info")
+struct SequenceInfo : CObject {
+    std::shared_ptr<FrameInfo> frame = std::make_shared<FrameInfo>();
+    LO6RS_DECLARE_CLASS(SequenceInfo, CObject);
+};
+LO6RS_BEGIN_CLASS(FrameInfo, "Frame Info")
+LO6RS_PROPERTY(offset, "Offset", integer_type<std::int32_t>());
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(SequenceInfo, "Sequence Info")
+LO6RS_PROPERTY(frame, "Frame", shared_object_type<FrameInfo>());
+LO6RS_END_CLASS()
+class Nonseekable : public std::streambuf {
+    std::string bytes_;
+public:
+    explicit Nonseekable(std::string bytes) : bytes_(std::move(bytes)) {
+        setg(bytes_.data(), bytes_.data(), bytes_.data() + bytes_.size());
+    }
+};
+int main() {
+    try {
+        SequenceInfo sequence;
+        FrameInfo other;
+        other.offset = -9;
+        const std::array<const CObject*,2> roots{&sequence, &other};
+        const std::string expected = R"("Sequence Info" {
+    "Frame" = "Frame Info" {
+        "Offset" = 7;
+    };
+}
+"Frame Info" {
+    "Offset" = -9;
+}
+)";
+        auto& text = format<Text>();
+        auto section = encode_tree_section(roots, text);
+        CHECK(section == expected);
+        // Synthetic mixed asset envelope: little-endian byte length, two
+        // reflected roots, then raw binary bytes. No seek or read-ahead.
+        const std::string pixels("\x00\xff\x20\x0a",4);
+        std::ostringstream mixed;
+        Codec<std::uint32_t,Binary>::write(mixed,static_cast<std::uint32_t>(section.size()),{});
+        mixed << section << pixels;
+        Nonseekable buffer(mixed.str());
+        std::istream in(&buffer);
+        const auto n = Codec<std::uint32_t,Binary>::read(in,{});
+        auto copies = read_tree_section(in,n,text);
+        CHECK(copies.size() == 2);
+        CHECK(dynamic_cast<SequenceInfo&>(*copies[0]).frame->offset == 7);
+        CHECK(dynamic_cast<FrameInfo&>(*copies[1]).offset == -9);
+        CHECK(std::string(std::istreambuf_iterator<char>(in),{}) == pixels);
+        for (auto f : {&format<Binary>(), &format<Wire>()}) {
+            std::ostringstream singles;
+            for (auto root : roots) write_tree(singles,*root,*f);
+            auto bytes = encode_tree_section(roots,*f);
+            CHECK(bytes == singles.str());
+            Nonseekable binary_buffer(bytes + pixels);
+            std::istream binary(&binary_buffer);
+            auto decoded = read_tree_section(binary,bytes.size(),*f);
+            CHECK(decoded.size() == 2 && dynamic_cast<FrameInfo&>(*decoded[1]).offset == -9);
+            CHECK(std::string(std::istreambuf_iterator<char>(binary),{}) == pixels);
+            std::istringstream cut(bytes + pixels);
+            THROWS(read_tree_section(cut,bytes.size()-1,*f));
+            CHECK(cut.peek() == static_cast<unsigned char>(bytes.back()));
+        }
+        // Exact byte boundary: trailing whitespace is text framing, other
+        // trailing bytes must be a complete root or a failure.
+        auto read = [&](std::string bytes, std::size_t size, Context c = {}) {
+            std::istringstream s(std::move(bytes));
+            return read_tree_section(s,size,text,c);
+        };
+        CHECK(read(expected + " \t\n",expected.size()+3).size() == 2);
+        CHECK(read(" \t\n",3).empty());
+        CHECK(read("",0).empty());
+        CHECK(encode_tree_section({},text).empty());
+        THROWS(read(expected,expected.size()+1));
+        THROWS(read(expected,expected.size()-2));
+        Nonseekable truncated_buffer(expected + pixels);
+        std::istream truncated(&truncated_buffer);
+        THROWS(read_tree_section(truncated,expected.size()-2,text));
+        CHECK(truncated.peek() == '}');
+        THROWS(read(expected+"x",expected.size()+1));
+        THROWS(read(expected+"\"\"",expected.size()+2));
+        Context limited;
+        limited.max_collection = 2; // three actual objects across two roots
+        THROWS(read(expected,expected.size(),limited));
+        THROWS(encode_tree_section(roots,text,limited));
+        limited.max_collection = 3;
+        CHECK(read(expected,expected.size(),limited).size() == 2);
+        limited.max_graph_bytes = expected.size()-1;
+        std::istringstream untouched(expected);
+        THROWS(read_tree_section(untouched,expected.size(),text,limited));
+        CHECK(untouched.peek() == '"');
+        THROWS(encode_tree_section(roots,text,limited));
+        const std::array<const CObject*,2> repeated{&sequence,sequence.frame.get()};
+        THROWS(encode_tree_section(repeated,text));
+        const std::array<const CObject*,1> null{nullptr};
+        THROWS(encode_tree_section(null,text));
+        std::istringstream wrong_base(expected);
+        THROWS(read_tree_section(wrong_base,expected.size(),text,{},FrameInfo::static_class_info()));
+        std::cout << "tree sections PASS\n";
+    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+}

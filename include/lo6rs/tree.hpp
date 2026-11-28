@@ -1,10 +1,13 @@
 #pragma once
 #include <lo6rs/graph.hpp>
+#include <span>
 namespace lo6rs::serialization {
 // Tree documents own their children through shared_ptr or embedded values.
 // They do not represent aliases, cycles or non-null borrowed references.
-inline void write_tree(std::ostream& s, const CObject& root, const Format& f,
-                       const Context& options = {}) {
+// A section is an ordered forest: one traversal budget and identity set
+// across its roots. The enclosing format owns the length prefix, if any.
+inline std::string encode_tree_section(std::span<const CObject* const> roots, const Format& f,
+                                       const Context& options = {}) {
     detail::check_format(f);
     detail::graph_context(options);
     if (!f.tree_class_write || !f.tree_class_read)
@@ -37,23 +40,28 @@ inline void write_tree(std::ostream& s, const CObject& root, const Format& f,
     auto remaining = c.max_graph_bytes;
     detail::LimitedOutput bounded(&buffer, remaining);
     std::ostream out(&bounded);
-    c.write_tree_object(out, &root, c);
-    if (f.tree_finish_write)
-        f.tree_finish_write(out);
+    for (auto root : roots) {
+        if (!root)
+            throw Error("null tree root");
+        auto before = remaining;
+        c.write_tree_object(out, root, c);
+        if (f.tree_finish_write)
+            f.tree_finish_write(out);
+        if (remaining >= before)
+            throw Error("tree section writer made no progress");
+    }
     if (!out)
         throw Error("tree write failed or byte budget exceeded");
-    detail::literal(s, buffer.str());
+    return std::move(buffer).str();
 }
-inline std::shared_ptr<CObject> read_tree(std::istream& s, const Format& f,
-                                         const Context& options = {},
-                                         const CClassInfo& expected = CObject::static_class_info()) {
-    detail::check_format(f);
-    detail::graph_context(options);
-    if (!f.tree_class_read || !f.tree_class_write)
-        throw Error("format does not support self-describing trees");
-    Context c = options;
-    std::size_t count = 0;
-    auto resolve = [&](std::string_view name, const Context& child) -> const CClassInfo& {
+inline void write_tree(std::ostream& s, const CObject& root, const Format& f,
+                       const Context& options = {}) {
+    const CObject* roots[] = {&root};
+    detail::literal(s, encode_tree_section(roots, f, options));
+}
+namespace detail {
+inline void install_tree_reader(Context& c, const Format& f, std::size_t& count) {
+    auto resolve = [&f, &count](std::string_view name, const Context& child) -> const CClassInfo& {
         if (!child.max_depth || count >= child.max_collection)
             throw Error("tree object limit exceeded");
         ++count;
@@ -66,7 +74,7 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const Format& f,
             throw Error("unknown or rejected tree class: " + std::string(name));
         return *cls;
     };
-    c.read_tree_object = [&](std::istream& in, const CClassInfo& base, const Context& child)
+    c.read_tree_object = [&f, resolve](std::istream& in, const CClassInfo& base, const Context& child)
         -> std::shared_ptr<CObject> {
         auto name = f.tree_class_read(in, child);
         if (name.empty())
@@ -78,19 +86,68 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const Format& f,
         read_object(in, *object, f, child);
         return object;
     };
-    c.read_tree_value = [&](std::istream& in, CObject& object, const Context& child) {
+    c.read_tree_value = [&f, resolve](std::istream& in, CObject& object, const Context& child) {
         auto name = f.tree_class_read(in, child);
         if (name.empty() || &resolve(name, child) != &object.class_info())
             throw Error("incompatible embedded tree class");
         read_object(in, object, f, child);
     };
+}
+inline void check_tree_read(const std::istream& s, const Format& f, const Context& options) {
+    check_format(f);
+    graph_context(options);
+    if (!f.tree_class_read || !f.tree_class_write)
+        throw Error("format does not support self-describing trees");
     if (!s)
         throw Error("tree input stream is invalid");
-    detail::LimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
-    std::istream in(&bounded);
+}
+inline std::shared_ptr<CObject> read_tree_root(std::istream& in, const CClassInfo& expected,
+                                               const Context& c) {
     auto root = c.read_tree_object(in, expected, c);
     if (!root || in.bad() || in.fail())
         throw Error("invalid tree root or input");
     return root;
+}
+} // namespace detail
+inline std::shared_ptr<CObject> read_tree(std::istream& s, const Format& f,
+                                         const Context& options = {},
+                                         const CClassInfo& expected = CObject::static_class_info()) {
+    detail::check_tree_read(s, f, options);
+    std::size_t count = 0;
+    Context c = options;
+    detail::install_tree_reader(c, f, count);
+    detail::LimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
+    std::istream in(&bounded);
+    return detail::read_tree_root(in, expected, c);
+}
+// Read exactly the externally framed byte count, with no seeking or reads
+// past the section. An empty section is a valid empty forest. A caller can
+// enforce its own exact root count/types before publishing the result.
+inline memory::Vector<std::shared_ptr<CObject>>
+read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
+                  const Context& options = {},
+                  const CClassInfo& expected = CObject::static_class_info()) {
+    detail::check_tree_read(s, f, options);
+    if (byte_count > options.max_graph_bytes)
+        throw Error("tree section byte limit exceeded");
+    std::size_t count = 0;
+    Context c = options;
+    detail::install_tree_reader(c, f, count);
+    detail::LimitedInput bounded(s.rdbuf(), byte_count);
+    std::istream in(&bounded);
+    memory::Vector<std::shared_ptr<CObject>> roots;
+    while (bounded.remaining()) {
+        if (f.tree_section_separator_read)
+            f.tree_section_separator_read(in);
+        if (in.bad() || in.fail() || (in.eof() && bounded.remaining()))
+            throw Error("truncated tree section or invalid separator");
+        if (!bounded.remaining())
+            break;
+        auto before = bounded.remaining();
+        roots.push_back(detail::read_tree_root(in, expected, c));
+        if (bounded.remaining() >= before)
+            throw Error("tree section reader made no progress");
+    }
+    return roots;
 }
 } // namespace lo6rs::serialization

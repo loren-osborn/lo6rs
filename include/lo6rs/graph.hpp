@@ -280,6 +280,7 @@ protected:
 public:
     LimitedInput(std::streambuf* source, std::size_t remaining)
         : source_(source), remaining_(remaining) {}
+    std::size_t remaining() const noexcept { return remaining_; }
 };
 inline std::string graph_id(std::size_t i) {
     return std::to_string(i + 1);

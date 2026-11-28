@@ -1997,6 +1997,26 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             const auto& original = *reference->data;
             auto initial = encode(original, format<Text>(), true);
             require(levels().resident(index), "dereference did not load");
+            if (std::string_view(name) == filenames[0]) {
+                // Mixed-format acceptance: independent reflected level and
+                // bookmark roots in a bounded text section followed by data.
+                Bookmark bookmark;
+                bookmark.position = {7, 12};
+                const CObject* roots[] = {&original, &bookmark};
+                auto section = encode_tree_section(roots, format<Text>(), context());
+                const std::string tail("\0\xff", 2);
+                std::istringstream stream(section + tail, std::ios::binary);
+                auto restored = read_tree_section(stream, section.size(), format<Text>(), context());
+                require(restored.size() == 2, "bounded ALife metadata root count");
+                auto level = std::dynamic_pointer_cast<Level>(restored[0]);
+                auto saved_bookmark = std::dynamic_pointer_cast<Bookmark>(restored[1]);
+                require(level && saved_bookmark, "bounded ALife metadata root classes");
+                validate(*level);
+                require(encode(*level, format<Text>(), true) == initial &&
+                            saved_bookmark->position.x == 7 && saved_bookmark->position.y == 12 &&
+                            std::string(std::istreambuf_iterator<char>(stream), {}) == tail,
+                        "bounded ALife metadata or following payload changed");
+            }
             // Round-trip each baseline through every configured illustrative codec.
             for (auto f : {&format<LegacyText>(), &format<Binary>(), &format<Wire>()}) {
                 auto legacy_bytes = encode(baseline_from(original), *f, true, false, true);

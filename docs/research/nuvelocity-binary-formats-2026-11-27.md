@@ -78,3 +78,16 @@ calling an independent writer compatible.
 
 See also [earlier property survey](nuvelocity-compatibility-2026-11-27.md)
 and [dynamic properties and images](nuvelocity-dynamic-properties-and-images.md).
+
+## Subsequent implementation: bounded metadata forests
+
+The generic `encode_tree_section` / `read_tree_section` APIs now stage and
+reconstruct a byte-bounded ordered forest using ordinary LO6RS reflection
+with a single object budget and no seeking past the declared boundary. A
+synthetic test combines a 32-bit little-endian metadata length, two reflected
+Text roots and following binary bytes; Binary/Wire forest sections are also
+tested. ALife exercises a level and independent bookmark followed by binary
+bytes. This closes the generic bounded multi-root tree capability, not the
+Mode 4 grammar, image payloads or exact external acceptance. The enclosing
+format still chooses its length/compression/image codecs. No source copied
+from upstream and no authentic external fixture is asserted.
