@@ -91,3 +91,14 @@ bytes. This closes the generic bounded multi-root tree capability, not the
 Mode 4 grammar, image payloads or exact external acceptance. The enclosing
 format still chooses its length/compression/image codecs. No source copied
 from upstream and no authentic external fixture is asserted.
+
+## Later original-source observations (2026-11-28)
+
+The owner reports original Velocity `ReadBin`/`WriteBin` (including Zax model
+use), apparently unused XML methods, and different list-reference encodings
+for binary persistence (names) and network deltas (numeric indices). A
+class-specific native-layout frame header is a candidate separate mechanism.
+See [owner observations](velocity-owner-source-observations-2026-11-28.md)
+for provenance and uncertainties. This does not change what was actually
+observed in the public NuVelocity readers above; it makes the original
+general binary persistence investigation a separate explicit work item.
