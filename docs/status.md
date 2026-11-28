@@ -321,3 +321,15 @@ missing custom factory rejected by the optimized linker. The owned-value
 failure sweep passed 179 injections over five codecs. Generic A–D acceptance
 is traced in the gate audit; exact historical formats and specialized GUI
 verification remain open. Gate E release qualification is not undertaken.
+
+## Reconciled integration checkpoint (2026-11-28)
+
+Both divergent histories were merged in `7ff3b8c`. R01–R04 are resolved;
+canonical name revival and strict/permissive loading coexist with generated
+native bridges. `3f8c500` rejects direct recovery-only destinations before
+strict I/O. The integrated selected regression passed 20/20 (21.90 s),
+including all four ALife suites and fuzz smoke; see verification history for
+build boundaries. The 173-entry full suite has not been rerun. Gate E
+qualification began before the merge and remains incomplete. Legacy alias
+migration, complete strict/permissive binary isolation and historical format
+acceptance remain open.

@@ -1450,3 +1450,42 @@ Named entry points still use a shared runtime policy implementation; full
 recovery code isolation, automatic base enumeration and production derivative
 macros are not complete. No external format codec was added. Full regression
 and other release qualifications remain pending.
+
+## Reconciled owner decisions and strict loader hardening (2026-11-28)
+
+Merge `7ff3b8c` retains both histories (`4f182a1`, `b531985`) from common
+ancestor `2ae9df3`; 21 files conflicted. The later population recovery and
+X-macro implementations were retained while canonical resource identities,
+revival of tombstoned indices, separate strict/permissive entry points and
+recovered research were integrated. Legacy name-domain migration is explicit;
+custom resource dictionary hooks receive canonical asset names. Class names
+are unaffected. The legacy APIs and shared modal implementation remain for
+migration; typed permissive base packs do not yet enumerate the schema
+implicitly or establish complete binary isolation.
+
+Regression from recovered tests: graph-origin opaque data could be written as
+ordinary tree data (`expected exception: write_nested(opaque_graph.root(),
+tree_policy)`). Restoring graph identity provenance and the tree guard made
+that test pass. Strict-only consumers link without an exceptional unknown
+factory, round-trip native and authoritative runtime-defined classes, including
+nested map/optional pointers; explicit unsupported permissive packs still
+fail compilation or linkage. The missing custom factory also failed linkage
+under GCC `-O2 -DNDEBUG -flto -g0` with the expected undefined reference to
+`Base::lo6rs_make_custom_unknown()`.
+
+Follow-up `3f8c500` TDD: direct strict loading into a recovery-only descriptor
+without an unresolved name was accepted (test exit 10); reject the descriptor
+before consuming any bytes. The same test then passed (exit 0).
+
+Linux GCC 14.2, C++20, Debug `-O0 -g0`, engine-free: final selected CTest
+run **20/20 passed (21.90 s, `-j2`)**: strict-only, split-TU unknown,
+generated bridges, two negative factory contracts, catalogs, randomized
+catalog mutations, resource identity and collections, unknown classes and
+framing, merge text/graph, sectioned graph, graph rollback, deterministic
+serialization fuzz smoke and all four ALife acceptance suites. The strict
+fixture and ALife were rebuilt after the follow-up; some unaffected selected
+binaries were built at the merge checkpoint. This is not a clean full 173-entry
+regression of the final revision. No fresh sanitizer campaign, full optimized
+matrix, optional adapter matrix, macOS run or external oracle was undertaken.
+No compatible clang-format was available. Earlier pre-merge evidence remains
+historical; no new release qualification or external compatibility claim.

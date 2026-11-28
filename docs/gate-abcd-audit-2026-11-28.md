@@ -19,7 +19,7 @@ external historical integration are separate. R01–R03 were resolved on the rec
 | D: provider lifetime and failure behavior | `tests/memory/`, `tests/graph_rollback.cpp`, `tests/catalog_loading.cpp`, `tests/catalog_mutations.cpp`, `tests/editor_transactions.cpp`, `tests/build_contracts/`, packaging consumers | Providers are link-selected and must survive their consumers. Shared owning cycles in arbitrary application code are not a garbage collection contract. Throwing external native side effects cannot be guaranteed transactional. |
 | D: public API and documentation audit | `runtime-classes.md`, `serialization.md`, `unknown-recovery.md`, `metadata-contract.md`, `roadmap.md`, `release-plan.md`, `research/continuation-prompt.md` | Record tested revisions and remaining limitations; no promise of arbitrary external layouts, universal platform support, or final release API freeze. |
 
-## Final current integration evidence
+## Pre-merge integration evidence
 
 Source checkpoint `baa6943`: clean engine-free GCC 14.2 C++20 Linux Debug
 build (`-O0 -g0`), **172/172 CTest entries passed**, 100.37 s. Includes all
@@ -34,7 +34,7 @@ configurations.
 Gate A exit evidence is met. The generic B and C acceptance obligations in the
 release-plan gate table have executable evidence in the supported format
 contracts; the R04 implementation and build-enforcement checks are verified.
-Gate D current Linux integration run and focused API/provider/ownership audit
+Gate D pre-merge Linux integration run and focused API/provider/ownership audit
 are complete. This is a generic A–D checkpoint, not closure of the separate
 external C.1/C.2/C.5 workstream or final release qualification. Broader format
 combinations and specialized GUI controls remain unverified as listed above.
@@ -45,7 +45,7 @@ combinations and specialized GUI controls remain unverified as listed above.
   compatibility with historical files. The external C.1/C.2/C.5 workstream still
   requires a pinned authorized source revision, representative fixtures and
   executable validation. No new external information was acquired here.
-- Gate D requires a completed current integration test run, now recorded above;
+- Gate D required a completed integration test run, recorded above for the pre-merge checkpoint;
   selected successes and successful compilation alone do not establish that run.
   Further platform and release qualification is Gate E work.
 - The public native bridge contract has source changes for exceptional definitions:
