@@ -83,7 +83,7 @@ WallTypes& wall_types() {
 using WallRef = ResourceIndex<wall_types, true>;
 void init_prototypes(bool shifted = false) {
     auto living = [](const char* name, bool predator, int metabolism, int birth, int life) {
-        living_types().append({name, name}, [=] {
+        living_types().append_named(name, [=] {
             auto p = std::make_unique<LivingType>();
             p->predator = predator;
             p->metabolism = metabolism;
@@ -99,12 +99,12 @@ void init_prototypes(bool shifted = false) {
     living("scout", false, 1, 35, 75);
     // Built-in entries remain stable by application convention.
     auto wall = [](const char* name, int hp, bool destructible, bool gate) {
-        wall_types().append({name, name}, [=] {
+        wall_types().append_named(name, [=] {
             auto p = std::make_unique<WallType>();
             p->max_hp = hp;
             p->destructible = destructible;
             if (gate)
-                p->passable.emplace_back(living_types().find_id("scout"));
+                p->passable.emplace_back(living_types().find_canonical_id("scout"));
             return p;
         });
     };
@@ -314,7 +314,7 @@ struct Creature : CObject {
     }
     char glyph() const {
         return living_type->predator                                    ? 'H'
-               : living_type.index() == living_types().find_id("scout") ? 's'
+               : living_type.index() == living_types().find_canonical_id("scout") ? 's'
                                                                         : 'g';
     }
     LO6RS_DECLARE_CLASS(Creature, CObject);
@@ -822,7 +822,7 @@ template <class T> std::shared_ptr<T> place(Level& level, int x, int y) {
     t->x = x;
     t->y = y;
     if constexpr (std::is_same_v<T, Wall>)
-        t->set_type(wall_types().find_id("stone"));
+        t->set_type(wall_types().find_canonical_id("stone"));
     level.terrain.push_back(t);
     return t;
 }
@@ -884,11 +884,11 @@ std::shared_ptr<Level> clone_level(const Level& level) {
 void discover(const fs::path& directory) {
     discover_directory(
         levels(), directory,
-        [](const fs::path& path) -> std::optional<Name> {
+        [](const fs::path& path) -> std::optional<std::string> {
             if (path.extension() != ".level")
                 return {};
             auto name = path.filename().generic_string();
-            return Name{name, name};
+            return name;
         },
         [](const fs::path& path) {
             auto level = load<Level>(path, true);
@@ -920,7 +920,7 @@ std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
                     if (y < gap || y >= gap + 3) {
                         auto wall = place<Wall>(*level, x, y);
                         if (y % 7 == 0 || y % 7 == 1) {
-                            wall->set_type(wall_types().find_id(y % 7 == 0 ? "brittle" : "gate"));
+                            wall->set_type(wall_types().find_canonical_id(y % 7 == 0 ? "brittle" : "gate"));
                             wall->hp = wall->wall_type->max_hp;
                         }
                     }
@@ -956,7 +956,7 @@ std::shared_ptr<Creature> create(bool hunter, const CClassInfo* runtime = nullpt
     auto c = runtime ? std::dynamic_pointer_cast<Creature>(memory::share(runtime->create()))
                      : memory::make_shared<Creature>();
     require(bool(c), "invalid creature factory");
-    c->set_type(living_types().find_id(hunter ? "hunter" : "grazer"));
+    c->set_type(living_types().find_canonical_id(hunter ? "hunter" : "grazer"));
     return c;
 }
 bool hunter(const Creature& creature) {
@@ -964,7 +964,7 @@ bool hunter(const Creature& creature) {
 }
 std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_t> seed = {}) {
     auto game = memory::make_shared<Game>();
-    LevelRef source(levels().find_id(name));
+    LevelRef source(levels().find_canonical_id(name));
     game->baseline = *source->data;
     game->level = clone_level(game->baseline);
     const auto& level = *game->level;
@@ -984,7 +984,7 @@ std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_
                                   : nullptr;
         auto c = create(h, runtime);
         if (i < level.grazer_start && i % 5 == 0)
-            c->set_type(living_types().find_id("scout"));
+            c->set_type(living_types().find_canonical_id("scout"));
         auto index = random(game->rng, static_cast<int>(free.size()));
         int position = free[index];
         free[index] = free.back();
@@ -1362,8 +1362,8 @@ void test_runtime_behavior() {
     Level arena;
     arena.width = arena.height = 8;
     arena.ambient_food = 10;
-    const auto grazer_id = living_types().find_id("grazer");
-    const auto hunter_id = living_types().find_id("hunter");
+    const auto grazer_id = living_types().find_canonical_id("grazer");
+    const auto hunter_id = living_types().find_canonical_id("hunter");
     const auto grazer_count = living_types().count(grazer_id);
     const auto hunter_count = living_types().count(hunter_id);
     const auto terrain = grid(arena);
@@ -1466,7 +1466,7 @@ void show_metadata(const fs::path& directory, std::optional<std::string_view> na
     discover(directory);
     std::optional<LevelRef> retained;
     if (name) {
-        retained.emplace(levels().find_id(*name));
+        retained.emplace(levels().find_canonical_id(*name));
         (void)(*retained)->data; // intentionally load only this level
     }
     metadata::Snapshot snapshot;
@@ -1613,8 +1613,8 @@ void test_mechanics() {
     }
 }
 void test_prototype_retention() {
-    auto gate = wall_types().find_id("gate");
-    auto scout = living_types().find_id("scout");
+    auto gate = wall_types().find_canonical_id("gate");
+    auto scout = living_types().find_canonical_id("scout");
     require(!wall_types().resident(gate) && !living_types().resident(scout),
             "prototypes initially resident");
     {
@@ -1637,7 +1637,7 @@ void test_dynamic_properties() {
     configure_dynamic_properties({{"wall", resource_index_type<WallRef>()},
                                   {"label", string_type()},
                                   {"priority", integer_type<int>(0, 10)}});
-    auto gate = wall_types().find_id("gate");
+    auto gate = wall_types().find_canonical_id("gate");
     auto count = wall_types().count(gate);
     {
         Bookmark bookmark;
@@ -1697,11 +1697,11 @@ static_assert(native_object_conventions<LivingType, WallType, Terrain, Wall, Foo
                                         Bookmark, TerrainPreview>);
 
 void test_native_object_copy() {
-    const auto grazer = living_types().find_id("grazer");
-    const auto hunter = living_types().find_id("hunter");
-    const auto scout = living_types().find_id("scout");
-    const auto stone = wall_types().find_id("stone");
-    const auto brittle = wall_types().find_id("brittle");
+    const auto grazer = living_types().find_canonical_id("grazer");
+    const auto hunter = living_types().find_canonical_id("hunter");
+    const auto scout = living_types().find_canonical_id("scout");
+    const auto stone = wall_types().find_canonical_id("stone");
+    const auto brittle = wall_types().find_canonical_id("brittle");
     const auto g = living_types().count(grazer), h = living_types().count(hunter);
     const auto s = living_types().count(scout), w = wall_types().count(stone);
     const auto b = wall_types().count(brittle);
@@ -1879,17 +1879,17 @@ void test_prototypes() {
     Level level;
     auto a = place<Wall>(level, 1, 1);
     auto b = place<Wall>(level, 2, 1);
-    a->set_type(wall_types().find_id("brittle"));
+    a->set_type(wall_types().find_canonical_id("brittle"));
     b->set_type(a->wall_type.index());
     a->hp = 1;
     b->hp = b->wall_type->max_hp;
     require(&a->wall_type.get() == &b->wall_type.get() && a->hp != b->hp,
             "wall prototype sharing or instance HP lost");
     auto gate = place<Wall>(level, 3, 1);
-    gate->set_type(wall_types().find_id("gate"));
+    gate->set_type(wall_types().find_canonical_id("gate"));
     gate->hp = gate->wall_type->max_hp;
     auto c = create(false), d = create(false);
-    d->set_type(living_types().find_id("scout"));
+    d->set_type(living_types().find_canonical_id("scout"));
     require(!gate->permits(c->living_type) && gate->permits(d->living_type), "typed wall passage");
     auto another = create(false);
     c->energy = 14;
@@ -1908,14 +1908,14 @@ void test_prototypes() {
                     continue;
                 auto barrier = place<Wall>(corridor, x, y);
                 if (x == 3 && y == 3) {
-                    barrier->set_type(wall_types().find_id("gate"));
+                    barrier->set_type(wall_types().find_canonical_id("gate"));
                     barrier->hp = barrier->wall_type->max_hp;
                 }
             }
         Game simulation;
         auto creature = create(false);
         if (scout)
-            creature->set_type(living_types().find_id("scout"));
+            creature->set_type(living_types().find_canonical_id("scout"));
         creature->id = simulation.next_id++;
         creature->x = 2;
         creature->y = 3;
@@ -1933,7 +1933,7 @@ void test_prototypes() {
     game.level->title = "test";
     game.level->grazer_start = game.level->hunter_start = 0;
     auto wall = place<Wall>(*game.level, 2, 1);
-    wall->set_type(wall_types().find_id("brittle"));
+    wall->set_type(wall_types().find_canonical_id("brittle"));
     wall->hp = 1;
     game.landmark = wall;
     game.baseline = *clone_level(*game.level);
@@ -2158,7 +2158,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
     }
     {
         auto& catalog = living_types();
-        auto temporary = catalog.append({"temporary", "Temporary"}, [] {
+        auto temporary = catalog.append_named("Temporary", [] {
             auto p = std::make_unique<LivingType>();
             p->metabolism = 3;
             return p;
@@ -2181,13 +2181,13 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
         }
         require(catalog.count(temporary) == 0, "temporary prototype leaked retain");
         catalog.erase(temporary);
-        auto replacement = catalog.append({"replacement", "Replacement"},
+        auto replacement = catalog.append_named("Replacement",
                                           [] { return std::make_unique<LivingType>(); });
         require(replacement > temporary && !catalog.valid_id(temporary),
                 "retired prototype slot reused");
         catalog.erase(replacement);
         const auto extent = catalog.extent();
-        auto reinstated = catalog.append({"temporary", "Temporary"}, [] {
+        auto reinstated = catalog.append_named("Temporary", [] {
             auto p = std::make_unique<LivingType>();
             p->metabolism = 7;
             return p;
@@ -2253,7 +2253,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
     test_target_graph();
     discover(directory);
     {
-        const auto index = levels().find_id(filenames[0]);
+        const auto index = levels().find_canonical_id(filenames[0]);
         LevelRef ref(index);
         metadata::Snapshot snapshot;
         editor::Session inspector;
@@ -2264,7 +2264,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 "metadata inspection loaded or retained a level");
     }
     for (const auto* name : filenames) {
-        auto index = levels().find_id(name);
+        auto index = levels().find_canonical_id(name);
         require(!levels().resident(index), "level should start unloaded");
         {
             LevelRef reference(index);
@@ -2967,7 +2967,7 @@ int main(int argc, char** argv) try {
         self_test(argv[2], argc == 4 ? std::optional<fs::path>(argv[3]) : std::nullopt);
     } else if (command == "level" && argc == 4) {
         discover(argv[2]);
-        LevelRef reference(levels().find_id(argv[3]));
+        LevelRef reference(levels().find_canonical_id(argv[3]));
         display(*reference->data);
     } else if (command == "tune" && argc == 6) {
         auto level = load<Level>(argv[2], true);

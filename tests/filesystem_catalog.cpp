@@ -67,6 +67,27 @@ int main() {
         CHECK(discover_directory(flat, root, name, load).size() == 2 && loads == 2);
         THROWS(discover_directory(flat, root, name, load));
         CHECK(flat.size() == 2);
+        DynamicResourceList<int, Tag> canonical({"canonical", "Canonical"});
+        auto canonical_name = [](const std::filesystem::path& relative)
+            -> std::optional<std::string> {
+            if (relative.extension() != ".res")
+                return {};
+            return "Art/" + relative.generic_string();
+        };
+        auto canonical_ids = discover_directory(canonical, root, canonical_name, load, true);
+        CHECK(canonical_ids.size() == 3 && loads == 2);
+        const auto canonical_id = canonical.find_canonical_id("Art/sub/b.res");
+        THROWS(canonical.find_canonical_id("art/sub/b.res"));
+        THROWS(discover_directory(canonical, root, canonical_name, load, true));
+        canonical.erase(canonical_id);
+        auto only_b = [](const std::filesystem::path& relative) -> std::optional<std::string> {
+            if (relative.generic_string() == "sub/b.res")
+                return "Art/sub/b.res";
+            return {};
+        };
+        CHECK(discover_directory(canonical, root, only_b, load, true) ==
+              std::vector<std::int32_t>{canonical_id});
+        CHECK(canonical.extent() == 3 && !canonical.resident(canonical_id) && loads == 2);
         DynamicResourceList<int, Tag> duplicate({"duplicates", "Duplicates"});
         auto collision = [](const std::filesystem::path&) -> std::optional<Name> {
             return Name{"same", "Same"};

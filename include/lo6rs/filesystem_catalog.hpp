@@ -12,7 +12,8 @@
 
 namespace lo6rs::resources {
 // Optional discovery policy, not a dependency of the core catalog API.
-// Map receives a relative path and returns optional<Name>; Load receives an
+// Map receives a relative path and returns optional<string> (canonical name)
+// or transitional optional<Name>; Load receives an
 // absolute path when the resource is first dereferenced or explicitly loaded.
 // The default scans only direct children; recursive scans do not follow symlinks.
 template <class List, class Map, class Load>
@@ -51,14 +52,22 @@ std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::
         }
     };
     for (auto& relative : files) {
-        std::optional<Name> name = std::invoke(map, relative);
-        if (!name)
+        auto mapped = std::invoke(map, relative);
+        if (!mapped)
             continue;
-        name->validate();
-        if (existing(name->programmatic, false) || existing(name->human, true) ||
-            !programmatic.insert(name->programmatic).second || !human.insert(name->human).second)
+        auto name = [&] {
+            if constexpr (std::same_as<std::remove_cvref_t<decltype(*mapped)>, Name>)
+                return std::move(*mapped);
+            else {
+                std::string_view canonical(*mapped);
+                return Name{canonical, canonical};
+            }
+        }();
+        name.validate();
+        if (existing(name.programmatic, false) || existing(name.human, true) ||
+            !programmatic.insert(name.programmatic).second || !human.insert(name.human).second)
             throw std::invalid_argument("duplicate discovered resource name");
-        pending.push_back({std::move(*name), root / relative});
+        pending.push_back({std::move(name), root / relative});
     }
     if constexpr (!List::dynamic)
         if (list.sealed() && !pending.empty())

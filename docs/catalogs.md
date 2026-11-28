@@ -22,7 +22,7 @@ using Models = DynamicResourceList<Model, ModelsTag>;
 
 A canonical name is permanently associated with its index within the catalog. Deletion leaves the reserved refcount tombstone and hides the entry from live lookup and iteration. Re-registering the same canonical name restores that index, with zero references, a new loader and no resident payload. A different name always receives a new index. Failed reinstatement preserves the tombstone. `extent()` includes tombstones; `size()` does not. `ids()` and range iteration visit live indices in the ordering policy, not payloads or physical storage order. The default compares canonical names lexically as unsigned bytes; custom strict weak orderings can be supplied. A rename creates a different named resource and explicitly migrates references. No persisted index manifest is required.
 
-**Transitional API:** `append(Name{programmatic, human}, loader)` and `find_id(name, human)` are retained temporarily for existing consumers. The human name is the canonical asset identity; the programmatic name is a legacy live alias, not the reinstatement key. Both domains must still be unique among live entries during migration. `find_canonical_id` ignores the alias domain. The shared `Name` representation and old directory-discovery API still store both strings; removing those redundant asset-specific aliases is outstanding. Classes, properties and enums retain their own dual names.
+**Transitional API:** `append(Name{programmatic, human}, loader)` and `find_id(name, human)` are retained temporarily for existing consumers. The human name is the canonical asset identity; the programmatic name is a legacy live alias, not the reinstatement key. Both domains must still be unique among live entries during migration. `find_canonical_id` ignores the alias domain. The shared `Name` representation still stores both strings, and directory discovery accepts a legacy dual-name mapper; removing those redundant asset-specific aliases is outstanding. Classes, properties and enums retain their own dual names.
 
 Normal Text, Binary and Wire resource references now persist the canonical asset name. For older Binary/Wire data, explicitly set `serialization::Context::legacy_resource_name_domain = true` when reading with the original legacy alias registrations, then write with a normal Context. The same flag permits writing the old representation for migration tests. Do not try one name domain and then the other: collisions could silently bind the wrong asset. Class catalog references and ordinary non-resource list descriptors retain their existing naming rules. The empty serialized resource name represents null only for nullable references.
 
@@ -112,15 +112,14 @@ The implementation tracks purge candidates for catalogs that forbid same-list de
 
 ## File discovery and dependency audits
 
-Include `<lo6rs/filesystem_catalog.hpp>` to discover actual directory entries without coupling the catalog to a filesystem-specific policy. The application maps a relative path to a `Name` or `std::nullopt` (skip), and provides the decoder that will run later:
+Include `<lo6rs/filesystem_catalog.hpp>` to discover actual directory entries without coupling the catalog to a filesystem-specific policy. The application maps a relative path to an exact canonical `std::string` (or `std::nullopt` to skip) and provides the decoder that will run later:
 
 ```cpp
 using namespace lo6rs::resources;
 auto indices = discover_directory(images(), asset_directory,
-    [](const std::filesystem::path& relative) -> std::optional<lo6rs::Name> {
+    [](const std::filesystem::path& relative) -> std::optional<std::string> {
         if (relative.extension() != ".png") return std::nullopt;
-        auto name = relative.generic_string();
-        return lo6rs::Name{name, name};
+        return relative.generic_string();
     },
     [](const std::filesystem::path& full_path) {
         return decode_image(full_path); // unique_ptr<Image>, supplied by application
@@ -128,7 +127,7 @@ auto indices = discover_directory(images(), asset_directory,
 images().seal();
 ```
 
-The helper enumerates regular files without following directory or file symlinks and sorts relative paths by UTF-8 code-unit order before calling the name mapper. It preflights programmatic and human names against each other and existing entries before registration. Mapper errors, duplicate names and directory enumeration errors do not append any entries. The lazy decoder receives an absolute path and may hold move-only state (shared by the registered loader closures). No resource payload is loaded by discovery. The filesystem may change after enumeration; a later missing or unreadable file is an ordinary loader failure, not a change of catalog identity. Registration can still be partial if `append` itself fails for a later entry, for example through allocation failure or a throwing application comparator. This is not a transactional asset database; archive and virtual filesystem discovery can keep using explicit `append`.
+The helper enumerates regular files without following directory or file symlinks and sorts relative paths by UTF-8 code-unit order before calling the name mapper. It preflights exact canonical names against existing entries before registration (and checks the legacy alias domain during migration). A transitional mapper returning `std::optional<Name>` is still supported. Mapper errors, duplicate names and directory enumeration errors do not append any entries. The lazy decoder receives an absolute path and may hold move-only state (shared by the registered loader closures). No resource payload is loaded by discovery. The filesystem may change after enumeration; a later missing or unreadable file is an ordinary loader failure, not a change of catalog identity. Registration can still be partial if `append` itself fails for a later entry, for example through allocation failure or a throwing application comparator. This is not a transactional asset database; archive and virtual filesystem discovery can keep using explicit `append`.
 
 All reflected `CObject` payloads are checked for owned retaining resource references before the new payload is published, even if it was constructed outside the loader and moved in. The audit follows the same reflected containment structure as the default edge visitor, including inline objects, arrays, vectors and optionals. It never dereferences resource payloads, or follows arbitrary shared/raw pointers. `catalog.validate_dependencies(index)` performs the same audit on a resident reflected payload after native edits, or does nothing for a valid unloaded entry. It does not load a payload. An undeclared dependency rejects publication or audit; it does not evict completed prerequisites. Use explicit `OwnerTag` arguments for compile-time enforcement. An unreflected member, manually managed count, or later native mutation can still evade automatic enforcement; automatic detection of all such writes would require explicit owner tracking or restricting native C++ access, contrary to the current thin-index/native-member design. In particular, a decrement-only collector cannot assume that every transfer of ownership of an existing index generates a count change.
 

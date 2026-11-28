@@ -71,11 +71,11 @@ namespace scene {
 void discover(const std::filesystem::path& directory) {
     discover_directory(
         assets(), directory,
-        [](const std::filesystem::path& relative) -> std::optional<Name> {
+        [](const std::filesystem::path& relative) -> std::optional<std::string> {
             if (relative.extension() != ".asset")
                 return {};
             auto key = relative.generic_string();
-            return Name{key, key};
+            return key;
         },
         [](const std::filesystem::path& path) {
             std::ifstream in(path);
@@ -172,7 +172,7 @@ int main(int argc, char** argv) try {
         auto actor = std::make_shared<Actor>();
         actor->label = "Scout";
         actor->waypoints = {Point{2, 3}, std::nullopt, Point{5, 8}};
-        actor->set_asset(assets().find_id(argv[4]));
+        actor->set_asset(assets().find_canonical_id(argv[4]));
         document.actors = {actor, actor};
         document.focus = actor;
         save(argv[3], document, context);
