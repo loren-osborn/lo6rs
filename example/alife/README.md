@@ -638,3 +638,12 @@ The independent asset-header acceptance format additionally places a raw
 one-byte-per-cell occupancy preview before the reflected level body. The
 reader checks the preview against reconstructed terrain; a tampered byte is
 rejected. The ordinary default level files and gameplay are unchanged.
+
+### Recovery of unavailable terrain classes
+
+The integrated self-test renames a serialized food-patch class to an unavailable
+terrain class, checks strict rejection, then explicitly authorizes the native
+terrain placeholder in recovery mode. It verifies the recovered coordinates,
+opaque nutrition field and shared inference evidence, and re-exports the
+original class label and bytes. This inspection-only fixture does not simulate
+unknown terrain or change normal level loading policy.

@@ -1989,6 +1989,49 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
         }
     }
     {
+        // Recovery is an inspection-only path. An unavailable terrain class
+        // retains its coordinates and original fields; do not simulate it.
+        Level level;
+        auto food = std::make_shared<Food>();
+        food->x = 3;
+        food->y = 4;
+        food->nutrition = 17;
+        level.terrain.push_back(food);
+        auto bytes = encode(level, format<Text>(), true);
+        const std::string known = "\"Food patch\"";
+        const auto offset = bytes.find(known);
+        require(offset != std::string::npos, "missing native terrain class header");
+        bytes.replace(offset, known.size(), "\"Unavailable terrain\"");
+        bool rejected = false;
+        try {
+            std::istringstream strict(bytes);
+            (void)read_tree(strict, format<Text>(), context(), Level::static_class_info());
+        } catch (const Error&) { rejected = true; }
+        require(rejected, "strict level load accepted missing terrain");
+        auto recovery = context();
+        auto native = recovery.allow_graph_class;
+        recovery.allow_graph_class = [native](const CClassInfo& cls) {
+            return native(cls) || &cls == &UnknownALifeTerrain::static_class_info();
+        };
+        recovery.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
+            return name == "Unavailable terrain" && &base == &Terrain::static_class_info();
+        };
+        recovery.unknown_classes = UnknownClassPolicy::preserve;
+        std::istringstream input(bytes);
+        auto restored = std::dynamic_pointer_cast<Level>(
+            read_tree(input, format<Text>(), recovery, Level::static_class_info()));
+        require(restored && restored->terrain.size() == 1, "missing terrain recovery failed");
+        auto unknown = std::dynamic_pointer_cast<UnknownALifeTerrain>(restored->terrain.front());
+        require(unknown && unknown->x == 3 && unknown->y == 4 && unknown->generic_data() &&
+                    unknown->generic_data()->unknown_class &&
+                    unknown->generic_data()->unknown_class->name() == "Unavailable terrain" &&
+                    unknown->generic_properties().size() == 1 &&
+                    unknown->generic_properties().front().key == "Nutrition", "terrain recovery evidence lost");
+        std::ostringstream output;
+        write_tree(output, *restored, format<Text>(), recovery);
+        require(output.str() == bytes, "recovered terrain changed original bytes");
+    }
+    {
         auto& catalog = living_types();
         auto temporary = catalog.append({"temporary", "Temporary"}, [] {
             auto p = std::make_unique<LivingType>();

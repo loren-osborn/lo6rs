@@ -506,6 +506,7 @@ inline TypedType<std::string> string_type() {
 class CObject : public std::enable_shared_from_this<CObject>, public memory::Allocated {
     friend class ObjectView;
     friend class serialization::ObjectGraph;
+    friend class serialization::detail::UnknownDefinitionSnapshot;
     mutable std::shared_ptr<int> life_;
     std::unique_ptr<serialization::GenericData> generic_;
     std::weak_ptr<int> lifetime() const {

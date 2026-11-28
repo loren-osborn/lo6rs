@@ -6,9 +6,48 @@
 
 ## Self-describing tree and inline graph APIs
 
-With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities, cycles and non-null borrowed references are rejected in trees; unknown-class fallback remains graph-only.
+With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities, cycles and non-null borrowed references are rejected in trees; opt-in unknown-class fallback is available for compatible named-field tree formats (see below).
 
 `write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text.cpp`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
+
+### Recovering unknown classes in trees
+
+Strict loading remains the default. With `Context::unknown_classes =
+UnknownClassPolicy::preserve`, an ordinary named-field tree format with opaque
+read/write support can reconstruct an unknown root or owned child using the
+registered placeholder factory for its declared native base. The trusted
+`load_graph_class` hook is tried once per missing name per read before fallback.
+The existing `allow_graph_class` / `allow_unknown_graph_class` authorization
+contracts apply both to loading and re-export. Known but forbidden classes do
+not fall back to placeholders. Embedded native values still require their exact
+class, and unknown parameterized or specialized-body classes are rejected.
+
+```cpp
+Context recovery;
+recovery.unknown_classes = UnknownClassPolicy::preserve;
+recovery.unknown_fields = UnknownFieldPolicy::preserve;
+auto root = read_tree(input, format<Text>(), recovery);
+// Inspect generic_data()->unknown_class / unknown_definitions on each object.
+write_tree(output, *root, format<Text>(), recovery);
+```
+
+Unknown instances retain their original serialized class label, known inherited
+values, absent inherited-field information, and opaque property values. An
+allocated tree object shares the same read-scoped inferred-definition and
+optional candidate/promotion machinery as an allocated graph node. The complete
+successful tree or bounded forest is the population scope; directly embedded
+values are not yet included. See [unknown recovery](unknown-recovery.md).
+
+This initial tree recovery implementation requires a consistent native base
+for each missing class name. Supply `unknown_base_for` to resolve a class used
+through different declared bases, or `unknown_root_base` for an unknown root
+(where compatible with the declared root constraint). Automatic fixed-point
+base narrowing is not yet implemented for trees; conflicting inferred bases
+fail rather than returning inconsistent placeholders. Named generic data read
+with graph identities cannot be re-exported as a tree. The original format and
+compatible selected schema are required for opaque re-export. Whole-file
+lexical identity is not guaranteed. Unknown classes are soft errors suitable
+for recovery/inspection; do not assume they can safely execute original logic.
 
 ### Bounded multi-root tree sections
 
@@ -84,7 +123,7 @@ See `examples/graph.cpp` and `tests/graph.cpp` for complete runnable examples, r
 
 ## On-demand class definitions
 
-Graphs can optionally call `Context::load_graph_class` for a serialized class
+Graphs and self-describing trees can optionally call `Context::load_graph_class` for a serialized class
 name absent from the registry. The trusted application can register a fully
 built descriptor with `register_runtime_class` and a native bridge factory.
 Lookup and authorization then run normally; unresolved names follow the
@@ -114,7 +153,7 @@ Resource references continue to serialize by the format's canonical name, regard
 
 ## Unknown fields and classes
 
-The `Context::unknown_fields` policy is reject (default), ignore, preserve, or delegate. Delegate calls `CObject::handle_unknown_property(key, GenericValue)`; a true return consumes the property, a false return uses `unknown_fallback`. `GenericData` in the base object is allocated on demand and contains dynamic properties, the originating format and source order. `generic_properties()` exposes a read-only structured view (a `memory::Vector<GenericProperty>`); retained opaque field names, spellings, layout and ordering strings use the linked provider; `edit_generic_property` and the generic editor support explicit edits. The token tree keeps original quoted/fragment spellings and balanced nesting; it does not infer arbitrary native type identities. Generic names cannot shadow declared properties. A failing parse leaves previous generic data intact. Native handler side effects outside registered properties cannot be rolled back. Unknown values must be emitted in their originating capable format; positional binary/wire reject them instead of inventing a representation. Text and LegacyText preserve an unknown field's escaped key spelling and whitespace surrounding its `=` separator via optional `next_field_header` / `write_preserved_header` hooks. The header is revalidated against the logical key before output, preventing injection through manually created generic metadata. The original value spelling, including trailing whitespace, is retained. LegacyText additionally implements the optional `NamedFieldLayoutCodec` framing capability, which captures the whitespace before each field and before the closing brace, as well as the original known field headers. Layout is retained only with opaque data and the matching format/schema. Known values still use their native codecs (their original lexical spelling and whitespace before their terminating semicolon are not generally retained); new fields use canonical spacing. The closing brace still uses the ordinary LegacyText trailing newline. The reader bounds retained layout metadata with `max_graph_bytes`; the writer validates preserved spacing and headers before emitting them. Generic field removal drops its saved layout; undo restores it. Other named formats may supply their own layout hooks or fall back to their ordinary field writer. A codec with changed framing does not silently inherit the LegacyText layout writer. Default Text retains opaque values and key spellings but does not currently capture the full enclosing field layout. This is improved semantic/lexical preservation, not guaranteed byte-exact document preservation.
+The `Context::unknown_fields` policy is reject (default), ignore, preserve, or delegate. Delegate calls `CObject::handle_unknown_property(key, GenericValue)`; a true return consumes the property, a false return uses `unknown_fallback`. `GenericData` in the base object is allocated on demand and contains retained opaque properties, the originating format and source order. `generic_properties()` exposes a read-only structured view (a `memory::Vector<GenericProperty>`); retained opaque field names, spellings, layout and ordering strings use the linked provider; `edit_generic_property` and the generic editor support explicit edits. The token tree keeps original quoted/fragment spellings and balanced nesting; it does not infer arbitrary native type identities. Generic names cannot shadow declared properties. A failing parse leaves previous generic data intact. Native handler side effects outside registered properties cannot be rolled back. Unknown values must be emitted in their originating capable format; positional binary/wire reject them instead of inventing a representation. Text and LegacyText preserve an unknown field's escaped key spelling and whitespace surrounding its `=` separator via optional `next_field_header` / `write_preserved_header` hooks. The header is revalidated against the logical key before output, preventing injection through manually created generic metadata. The original value spelling, including trailing whitespace, is retained. LegacyText additionally implements the optional `NamedFieldLayoutCodec` framing capability, which captures the whitespace before each field and before the closing brace, as well as the original known field headers. Layout is retained only with opaque data and the matching format/schema. Known values still use their native codecs (their original lexical spelling and whitespace before their terminating semicolon are not generally retained); new fields use canonical spacing. The closing brace still uses the ordinary LegacyText trailing newline. The reader bounds retained layout metadata with `max_graph_bytes`; the writer validates preserved spacing and headers before emitting them. Generic field removal drops its saved layout; undo restores it. Other named formats may supply their own layout hooks or fall back to their ordinary field writer. A codec with changed framing does not silently inherit the LegacyText layout writer. Default Text retains opaque values and key spellings but does not currently capture the full enclosing field layout. This is improved semantic/lexical preservation, not guaranteed byte-exact document preservation.
 
 `Context::unknown_classes=UnknownClassPolicy::preserve` permits unknown graph class names in formats providing `read_generic` / `write_generic`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
 

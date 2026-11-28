@@ -328,7 +328,7 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
     if (!f.next_field && fields.size() > c.max_collection)
         throw Error("object field limit exceeded");
     auto field_policy = unknown_class ? UnknownFieldPolicy::preserve : c.unknown_fields;
-    if (unknown_class && !f.next_field)
+    if (unknown_class && (!f.next_field || !f.read_generic))
         throw Error("unknown object requires a named-field format");
     std::unique_ptr<GenericData> generic;
     memory::Vector<GenericProperty> unknown;
@@ -398,6 +398,9 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
             generic->format = f.id;
             generic->unknown_class_name = unknown_class;
             generic->unknown_base = unknown_base;
+            generic->graph_identity_context = !c.read_tree_object &&
+                (c.read_graph_reference || !c.objects.empty() || !c.const_objects.empty() ||
+                 c.resolve_object);
             generic->order = std::move(order);
             generic->layout = std::move(layout);
             for (auto& field : fields)

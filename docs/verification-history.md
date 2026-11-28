@@ -1021,3 +1021,33 @@ external NuVelocity reader/writer or a first-class image property. Arbitrary
 body replacement/interleaving, graph extensions, nested unknown tree recovery,
 associative and dynamic properties, and full release verification remain open.
 R01–R03 are pending; no new owner policy approval inferred.
+
+## Named-field tree recovery (2026-11-27)
+
+From `2ae9df3`, the expanded `unknown_classes.cpp` test first failed at
+`unknown or rejected tree class: Missing` (CTest exit 8). The reader/writer
+now preserve missing classes in ordinary named-field trees/forests using
+registered compatible native placeholders. Allocated roots and owned children
+reuse graph-node inference/promotion without creating graph identities. Tests
+cover strict rejection, authorization, one loader attempt per missing name,
+known inherited values and absent fields, class-qualified sample promotion,
+independent read snapshots, exact canonical fixture re-export, explicit base
+hints across mixed declared types, conflicting hints, bounded multi-root
+sections, malformed fields, all truncated prefixes, unsupported positional
+formats, cross-format rejection, and refusal to export graph-origin opaque
+fields as trees (including known classes with opaque fields). ALife's new
+inspection-only fixture recovers an unavailable terrain class's coordinates
+and nutrition field, preserving the original class label and bytes.
+
+GCC 14.2 Debug, CMake, engine-free: 15/15 freshly rebuilt selected CTest entries
+passed in 18.58 seconds (formats, unknown fields/classes/inference/definitions,
+limits, rollback, bounded sections, parameterized/specialized tree, polymorphic
+tree, inline graph, framed recovery, and three ALife suites). No compiler
+warnings in selected build logs; `ldd` reports no JavaScript engine dependency
+for ALife; `git diff --check` passed. No real clang-format available. Automatic
+class-wide base narrowing in trees, embedded population aggregation, ordinary
+inferred-property reflection, custom construction/body recovery, associative
+containers, title-wide dynamic properties, image properties, exact external
+formats and full release qualification remain open. This is a conservative
+implementation checkpoint, not a change to the agreed inference requirement.
+R01–R03 remain pending.

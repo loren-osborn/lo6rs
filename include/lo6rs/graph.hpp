@@ -4,12 +4,9 @@
 #include <sstream>
 #include <unordered_set>
 namespace lo6rs::serialization {
-// Owns a shared reference to each reconstructed node. Raw pointer fields remain borrowed.
-class ObjectGraph {
-    memory::Vector<std::shared_ptr<CObject>> nodes_;
-    memory::Vector<std::string> identities_;
-    ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::sequential;
-    friend ObjectGraph read_graph(std::istream&, const Format&, const Context&);
+namespace detail {
+// Shared read-scoped inference for graph nodes and allocated tree objects.
+class UnknownDefinitionSnapshot {
     memory::Vector<std::shared_ptr<const CUnknownClass>> unknown_classes_;
     memory::Vector<std::shared_ptr<const CUnknownPropertySet>> unknown_property_sets_;
     // Candidate decoders are trusted, opt-in and must be value-only. Reject
@@ -38,7 +35,9 @@ class ObjectGraph {
         }
         return std::nullopt;
     }
-    void finalize_unknown_definitions(const Format& f, const Context& c) {
+public:
+    void finalize(const memory::Vector<std::shared_ptr<CObject>>& nodes_,
+                  const Format& f, const Context& c) {
         if (std::none_of(nodes_.begin(), nodes_.end(),
                          [](const auto& node) { return node->generic_data(); }))
             return;
@@ -181,6 +180,22 @@ public:
     }
     const auto& unknown_property_sets() const noexcept {
         return unknown_property_sets_;
+    }
+};
+} // namespace detail
+// Owns a shared reference to each reconstructed node. Raw pointer fields remain borrowed.
+class ObjectGraph {
+    memory::Vector<std::shared_ptr<CObject>> nodes_;
+    memory::Vector<std::string> identities_;
+    ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::sequential;
+    friend ObjectGraph read_graph(std::istream&, const Format&, const Context&);
+    detail::UnknownDefinitionSnapshot unknown_definitions_;
+public:
+    const auto& unknown_classes() const noexcept {
+        return unknown_definitions_.unknown_classes();
+    }
+    const auto& unknown_property_sets() const noexcept {
+        return unknown_definitions_.unknown_property_sets();
     }
     std::size_t size() const noexcept {
         return nodes_.size();
@@ -958,7 +973,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
         }
         if (in.bad() || in.fail())
             throw Error("graph read failed or byte budget exceeded");
-        result.finalize_unknown_definitions(f, c);
+        result.unknown_definitions_.finalize(result.nodes_, f, c);
     } catch (...) {
         // Continue restoring independent properties even if a native setter
         // fails. In particular, later snapshots may break owning graph cycles.

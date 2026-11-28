@@ -32,6 +32,7 @@ class RuntimeValue;
 } // namespace lo6rs
 namespace lo6rs::serialization {
 class ObjectGraph;
+namespace detail { class UnknownDefinitionSnapshot; }
 struct Error : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
@@ -114,7 +115,9 @@ struct GenericData : memory::Allocated {
     // Non-owning program-lifetime descriptor of the inferred placeholder base.
     const CClassInfo* unknown_base = nullptr;
     std::optional<ObjectLayout> layout;
-    // Immutable evidence from the graph read; independent values stay above.
+    // Opaque values read with graph identities cannot be exported as trees.
+    bool graph_identity_context = false;
+    // Immutable evidence from the document read; independent values stay above.
     std::shared_ptr<const CUnknownPropertySet> unknown_definitions;
     std::shared_ptr<const CUnknownClass> unknown_class;
 };

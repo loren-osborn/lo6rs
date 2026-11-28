@@ -1,10 +1,38 @@
-# Graph-scoped unknown definitions and candidate inference
+# Read-scoped unknown definitions and candidate inference
 
 The recovery reader can preserve an unrecognized class or property even when
 its application definition is unavailable. The recovered class is a soft error,
 not an authoritative runtime implementation. No new class is published to the
 permanent registry. Native pointer compatibility is still established by the
 existing placeholder factory and structural base inference mechanisms.
+
+## Tree recovery (initial supported subset)
+
+`read_tree` and `read_tree_section` now also recover missing classes in ordinary
+named-field formats with opaque capture and re-export. Enable
+`Context::unknown_classes = UnknownClassPolicy::preserve` explicitly; known
+classes with unknown fields still use the separately selected field policy.
+The placeholder must satisfy the declared native base, and application class
+and unknown-class authorization are enforced. Missing inherited fields remain
+absent on output even though native defaults are available for inspection.
+
+Allocated objects (roots and owned children) in a successful tree or bounded
+forest share the same class-qualified definition snapshots, required-metadata
+reports, and opt-in candidate/promotion logic described below. A tree has no
+`ObjectGraph` envelope: access the snapshots through `generic_data()` on the
+recovered objects. No graph identity tables are created. Opaque graph values
+that may depend on original identities cannot be exported as trees.
+
+The tree traversal presently rejects inconsistent base choices for the same
+missing name, even when a narrower compatible native base could theoretically
+be inferred. Explicit `unknown_base_for` hints can supply that shared base;
+automatic class-wide discovery/narrowing remains outstanding for trees.
+Embedded native objects must retain their exact class; embedded values are not
+yet counted in inference populations. Formats with custom construction headers
+or specialized bodies reject unknown-class fallback until they can safely
+capture and reconstruct those sections. This does not change the graph
+recovery contract below. See `tests/unknown_classes.cpp` and ALife's integrated
+missing-terrain fixture.
 
 ## Inspecting the original population
 
@@ -24,8 +52,8 @@ existing placeholder factory and structural base inference mechanisms.
   or null. Each `CUnknownProperty` has `name`, `observed_instances`,
   `missing_required_metadata`, and `suggested_type` (possibly null).
 
-The scopes are **one successful graph read** and one logical class within
-that graph. Recognized classes are keyed by authoritative descriptor; unresolved
+The scopes are **one successful graph, tree or bounded forest read** and one
+logical class within that document. Recognized classes are keyed by authoritative descriptor; unresolved
 classes are keyed by their serialized names in the selected format/profile
 context. They are separate key domains, not a global string dictionary.
 Every instance of an unresolved class shares the same `CUnknownClass`, and
@@ -33,7 +61,7 @@ all instances with retained generic data for one population share the same
 property set. Known instances with no opaque properties count in the
 population denominator without acquiring a `GenericData` allocation. Property
 names are exact logical serialized keys returned by the codec. Absent values
-are not samples. Order is first encounter in the graph and within the fields.
+are not samples. Order is first encounter in the allocated population and within the fields.
 
 For each object, `generic_data()->unknown_class` and `unknown_definitions`
 provide access to the shared evidence. `generic_properties()` remains the

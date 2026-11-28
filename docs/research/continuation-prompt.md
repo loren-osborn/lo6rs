@@ -71,8 +71,10 @@ contract is retained, and returned objects undergo class/runtime bridge
 validation. The new synthetic `ParameterizedTree` contract was red before
 implementation; ALife also exercises non-default level dimensions in a header
 with an explicit profile that omits the dimensions from the reflected body.
-Nested unknown tree class recovery, ordinary inferred-property reflection,
-reflected constructor-signature metadata remain outstanding. Paired tree body
+Initial named-field nested tree recovery now shares population inference for
+allocated objects; automatic class-wide base narrowing, embedded aggregation,
+ordinary inferred-property reflection and reflected constructor-signature
+metadata remain outstanding. Paired tree body
 framing hooks now allow specialized bytes before/after the mandatory ordinary
 reflected continuation; synthetic raw pixel and ALife occupancy-preview
 fixtures demonstrate the pattern. Arbitrary body replacement/interleaving and
@@ -82,8 +84,9 @@ grammars and authentic external fixtures remain open.
 
 The next development priority is to finish Gate A qualification (including
 remaining consumers, semantic enum migration and full regression), then
-complete unknown nested tree recovery and integrate inferred property
-reflection/editing. In parallel, build independent acceptance fixtures for
+complete automatic class-wide tree base narrowing and embedded aggregation,
+and integrate inferred property reflection/editing. In parallel, build
+independent acceptance fixtures for
 context-dependent structural labels, bounded multi-root sections, and
 parameterized tree construction (now available); extend specialized body
 codecs as evidence requires, then associative containers, legitimate title-mode
@@ -98,6 +101,17 @@ general networking synchronization, arbitrary vtable synthesis, hot unloading,
 renderer or GUI SDK core dependency is necessary to first stabilize this
 independent library. Exact supported platform/version/publication policy remains
 to be reviewed.
+
+The named-field recovery checkpoint after `2ae9df3` passed 15/15 selected
+GCC 14.2 Debug engine-free tests, including all three ALife suites. It shares
+read-scoped inferred definitions and candidate promotion across allocated
+tree/forest objects; preserves missing class labels, inherited-field presence
+and opaque values; and rejects graph-origin opaque data in tree exports.
+The test was red before implementation. Mixed native-base constraints require
+a consistent explicit hint until tree structural discovery/narrowing is
+implemented; do not treat this limitation as a reduction of the specification.
+ALife exercises inspection-only missing terrain recovery. See verification
+history for details.
 
 ## Newly discovered NuVelocity research (not an approved replacement roadmap)
 
