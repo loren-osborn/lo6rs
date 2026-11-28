@@ -110,6 +110,20 @@ int main() {
         auto token = js.bind(r);
         js.set(token, "Count", 5.0);
         CHECK(r.dynamic_property("Count").value.get<int>() == 5);
+        // Dynamic fields have authoritative type defaults, even though they
+        // have no native CProperty. Reset uses ordinary undo/redo semantics.
+        ed.reset("Count");
+        CHECK(r.dynamic_property("Count").value.get<int>() == 0);
+        CHECK(ed.undo() && r.dynamic_property("Count").value.get<int>() == 5);
+        CHECK(ed.redo() && r.dynamic_property("Count").value.get<int>() == 0);
+        CHECK(ed.undo() && r.dynamic_property("Count").value.get<int>() == 5);
+        THROWS(ed.reset("Missing"));
+        {
+            editor::Session read_only;
+            read_only.select(std::as_const(r));
+            THROWS(read_only.reset("Count"));
+            CHECK(r.dynamic_property("Count").value.get<int>() == 5);
+        }
         CHECK(!r.generic_data());
         {
             editor::Session duplicate;

@@ -49,7 +49,9 @@ Native C++ constructors and class factories retain their existing initialization
 semantics. `CProperty::reset(object)`, `CType::reset_value(initialized_storage)`,
 `editor::Session::reset(property)` and `insert_default(collection, index)` are
 explicit uses of type defaults. The editor records reset and insertion in the
-ordinary undo history. Managed properties still use their registered setter.
+ordinary undo history. Intentional dynamic properties reset to their registered
+type default with the same undo/redo contract; inferred unknown properties do
+not have authoritative defaults. Managed properties still use their registered setter.
 This is not raw-memory construction, universal noncopyable-value support, or
 an implicit reset of omitted serialized fields. `read_default(stream, ...)` is the
 existing parser for a value without a current snapshot; it does not mean "return

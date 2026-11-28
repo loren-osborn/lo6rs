@@ -237,7 +237,10 @@ ALife uses this to move terrain and creatures while preserving occupancy rules.
 See `tests/editor_presentation.cpp` for positive, rejection and cancellation cases.
 
 For a title with enabled dynamic properties, ordinary instance reflection and
-editor `edit`/`edit_text` include those fields. The structural editor methods
+editor `edit`/`edit_text` include those fields. `reset` uses the registered
+semantic type default and records an undoable dynamic-property edit; no native
+member descriptor is needed. Inferred fields still have no authoritative
+default and cannot be reset. The structural editor methods
 `add_dynamic`, `rename_dynamic` and `erase_dynamic` use the same transactional
 history as native edits. Engine-neutral scripting get/set resolves existing
 dynamic fields through the reflected view; explicit structural scripting and

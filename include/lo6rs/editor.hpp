@@ -767,7 +767,7 @@ public:
         auto p = reflected(n);
         if (p.inferred())
             throw std::invalid_argument("inferred property has no authoritative default");
-        commit(*p.native_property(), p.type().default_value());
+        edit_value(p, p.type().default_value());
     }
     std::any bitfield_value(std::string_view n, std::string_view member) const {
         auto p = reflected(n);
