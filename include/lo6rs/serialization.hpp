@@ -1062,7 +1062,8 @@ struct Codec<T, F> {
 // available for compatibility, including ignore/delegate policies.
 inline void read_object_strict(std::istream& s, CObject& object, const Format& f,
                                const Context& options = {}) {
-    if (object.generic_data() && object.generic_data()->unknown_class_name)
+    if (object.class_info().recovery_only() ||
+        (object.generic_data() && object.generic_data()->unknown_class_name))
         throw Error("strict reconstruction requires an authoritative object class");
     read_object(s, object, f, detail::strict_read_options(options));
 }

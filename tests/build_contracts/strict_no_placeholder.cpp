@@ -96,5 +96,14 @@ int main() {
     if (!rejects([&] { (void)read_tree_permissive<>(missing, format<Text>(), recovery,
                                                    NativeOnly::static_class_info()); }, "factory"))
         return 9;
+    // A recovery-only descriptor is not an authoritative destination even
+    // before it has received its unresolved logical name and opaque fields.
+    CUnknownObject unresolved;
+    std::istringstream unresolved_input("{}");
+    if (!rejects([&] { read_object_strict(unresolved_input, unresolved, format<Text>()); },
+                 "authoritative") || unresolved_input.peek() != '{') {
+        std::cerr << "strict reader accepted a recovery-only descriptor\n";
+        return 10;
+    }
     std::cout << "strict-only native pointer round trip PASS\n";
 }
