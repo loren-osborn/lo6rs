@@ -53,7 +53,7 @@ Context bounded() {
 }
 // First byte selects a reader. No application-side effects, shared ownership
 // cycles, external resources or arbitrary constructors are allowed in this fixture.
-bool exercise(const std::uint8_t* data, std::size_t size) {
+bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure = nullptr) {
     if (!size || size > 16384)
         return false;
     auto fs = formats();
@@ -80,11 +80,13 @@ bool exercise(const std::uint8_t* data, std::size_t size) {
             read_object(in, node, f, c);
         }
         return true;
-    } catch (const std::exception&) {
+    } catch (const std::exception& e) {
+        if (failure)
+            *failure = e.what();
         return false;
     }
 }
-std::vector<std::string> seeds() {
+std::vector<std::string> seeds(std::vector<std::string>& conflicting) {
     std::vector<std::string> result;
     unsigned mode = 0;
     for (auto f : formats()) {
@@ -112,11 +114,38 @@ std::vector<std::string> seeds() {
             result.push_back(std::string(1, char(mode | 1 | addressed)) + graph.str());
             if (f->human_readable) {
                 auto future = graph.str();
-                auto pos = future.find("Fuzz Node");
+                auto pos = future.find("\"Fuzz Node\"");
                 if (pos == std::string::npos)
                     throw std::runtime_error("no class name in graph");
-                future.replace(pos, 9, "Future Node");
-                result.push_back(std::string(1, char(mode | 1 | addressed | 32)) + future);
+                auto selector = std::string(1, char(mode | 1 | addressed | 32));
+                if (f->inline_graph) {
+                    // Every reference to the same identity carries its class label.
+                    // Retain the old, definition-only rename as a rejection fixture.
+                    auto inconsistent = future;
+                    inconsistent.replace(pos + 1, 9, "Future Node");
+                    conflicting.push_back(selector + inconsistent);
+
+                    // Rename only the first node, including its weak and shared
+                    // aliases. The second node must remain a known Fuzz Node.
+                    std::istringstream reference(future.substr(pos));
+                    auto ref = f->inline_graph->read_reference(reference, c);
+                    std::ostringstream before, after;
+                    f->inline_graph->write_reference(before, ref, c);
+                    ref.name = "Future Node";
+                    f->inline_graph->write_reference(after, ref, c);
+                    const auto old_token = before.str(), new_token = after.str();
+                    std::size_t replaced = 0;
+                    for (; (pos = future.find(old_token, pos)) != std::string::npos;
+                         pos += new_token.size()) {
+                        future.replace(pos, old_token.size(), new_token);
+                        ++replaced;
+                    }
+                    if (replaced != 3)
+                        throw std::runtime_error("unexpected graph alias count in corpus");
+                } else {
+                    future.replace(pos + 1, 9, "Future Node");
+                }
+                result.push_back(selector + future);
             }
         }
         mode += 2;
@@ -131,7 +160,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
 }
 #else
 int main(int argc, char** argv) try {
-    auto corpus = seeds();
+    std::vector<std::string> conflicting;
+    auto corpus = seeds(conflicting);
     if (argc == 2) {
         std::filesystem::create_directories(argv[1]);
         for (std::size_t i = 0; i < corpus.size(); ++i) {
@@ -143,8 +173,9 @@ int main(int argc, char** argv) try {
     } else if (argc != 1)
         throw std::invalid_argument("optional corpus directory only");
     std::size_t accepted = 0, rejected = 0;
-    auto check = [&](const std::string& bytes) {
-        bool ok = exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size());
+    auto check = [&](const std::string& bytes, std::string* failure = nullptr) {
+        bool ok = exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(),
+                           failure);
         (ok ? accepted : rejected)++;
         return ok;
     };
@@ -155,9 +186,25 @@ int main(int argc, char** argv) try {
         rng ^= rng << 5;
         return rng;
     };
-    for (auto& original : corpus) {
-        if (!check(original))
-            throw std::runtime_error("valid corpus rejected");
+    for (const auto& original : conflicting) {
+        std::string failure;
+        if (check(original, &failure) || failure != "conflicting class labels for graph identity")
+            throw std::runtime_error("inconsistent graph class labels not rejected: " + failure);
+    }
+    for (std::size_t index = 0; index < corpus.size(); ++index) {
+        const auto& original = corpus[index];
+        std::string failure;
+        if (!check(original, &failure))
+            throw std::runtime_error("valid corpus rejected at seed " + std::to_string(index) +
+                                     " (mode " +
+                                     std::to_string(static_cast<unsigned char>(original[0])) +
+                                     "): " + failure);
+        if (original[0] & 32) {
+            auto strict = original;
+            strict[0] &= ~32;
+            if (check(strict))
+                throw std::runtime_error("unknown class corpus accepted in strict mode");
+        }
         for (std::size_t n = 1; n < original.size(); ++n)
             check(original.substr(0, n));
         for (int i = 0; i < 512; ++i) {

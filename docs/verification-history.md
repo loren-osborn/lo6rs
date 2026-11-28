@@ -1049,3 +1049,34 @@ Whole-tree automatic base narrowing and population inference, first-class maps,
 images, intentional dynamic properties and external exact-format verification
 remain outstanding. R01–R03 still pending. The separate owner source report
 is research evidence, not a verified historical codec or new network/XML scope.
+
+## Repair default Text fuzz corpus (2026-11-28)
+
+Owner bundle HEAD `511e682` (formatting after `4a657cd`): the supplied native
+macOS clean build succeeded and CTest passed 154/155 entries, including all
+three ALife acceptance suites. Only `lo6rs_serialization_fuzz_smoke` failed
+with `valid corpus rejected`. This is owner-reported verification of the
+pre-fix revision, not a local macOS run.
+
+Red: a fresh GCC 14.2 Linux Debug build of the same revision reproduced exit
+1 and `valid corpus rejected`. The exported seed at index 3 (mode 33) and
+its address32 counterpart at index 5 (mode 41) renamed a definition but
+not the weak and shared aliases for that same inline graph identity. The
+parser correctly rejects inconsistent labels. The correction renames exactly
+three occurrences of one typed reference, retains the other known node,
+checks that the old malformed seeds fail with the identity-conflict diagnostic,
+and requires strict mode to reject the valid recovery seeds. The harness now
+reports the rejected valid seed index, mode and underlying exception. No
+production code or public serialization contract changed.
+
+Green: GCC 14.2 Linux Debug, CMake/Ninja, freshly rebuilt fuzz smoke, graph,
+unknown-class and inline-graph tests: 4/4 CTest entries passed (0.73 s).
+Clang 17 Linux Debug independently built and passed the fuzz smoke (0.65 s).
+The smoke accepts all 14 original valid seeds after repair; one GCC run
+reported 1789 accepted and 9643 rejected inputs (including explicit negative
+cases, truncations and deterministic mutations). Repeated runs including
+corpus export passed; address32 seed bytes and the accepted/rejected split
+can vary. No compiler warnings in these build logs; `git diff --check` passed.
+No real clang-format, native macOS post-fix rerun, full CTest rerun, sanitizer
+or libFuzzer qualification was performed for this repair. The next feature
+milestone remains population-aware tree recovery.

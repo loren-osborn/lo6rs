@@ -141,3 +141,19 @@ properties, exact historical format acceptance and full release qualification.
 ALife exercises a missing wall definition without simulating the recovered
 level. See serialization, unknown recovery and verification history.
 R01–R03 are still pending; no approval inferred.
+
+## 2026-11-28 owner formatting and fuzz corpus repair
+
+Resume from the latest bundle, which includes the owner's formatting commit
+`511e682` after `4a657cd`. The owner reported a clean native macOS build and
+154/155 passing CTest entries; `lo6rs_serialization_fuzz_smoke` alone failed
+with `valid corpus rejected`. Reproduced on GCC/Linux. The default Text
+migration made graph class labels part of every typed reference, but the
+old valid unknown-class seed changed only the definition. Repair the corpus,
+not the parser: consistently rename one identity (including its weak and
+shared aliases), retain the other known node, require strict rejection, and
+retain the inconsistent seed as a negative test for both identity encodings.
+No library code, public contract or research conclusion changed. See testing
+and verification history. The next feature milestone remains population-aware
+tree recovery; do not infer native macOS re-verification or a full release
+qualification from focused Linux regression results.

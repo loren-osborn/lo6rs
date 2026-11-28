@@ -284,8 +284,14 @@ constructs valid tree and graph seeds, including packed fields, shared/weak
 aliases and alternate compatibility profiles, then truncates and mutates
 bounded documents with a fixed xorshift sequence. Address32 seed bytes vary
 between processes. The harness permits documented parser rejection and checks
-that valid seeds are accepted. Input size, collection size, string size, depth
-and graph bytes are capped; native factories are restricted to the fixture.
+that valid seeds are accepted. Inline Text recovery seeds rename one object
+consistently across its definition and every typed reference, leaving the other
+object known. Both sequential and address32 seeds must load with explicit
+recovery, fail in strict mode, and reject the original definition-only rename
+as conflicting class labels for a single identity. A rejected valid seed reports
+its corpus index, reader mode and exception diagnostic. Input size, collection
+size, string size, depth and graph bytes are capped; native factories are
+restricted to the fixture.
 
 For coverage-guided fuzzing with Clang/libFuzzer:
 
