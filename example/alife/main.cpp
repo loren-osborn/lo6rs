@@ -726,13 +726,13 @@ std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level,
                           bool legacy_level = false) {
     std::shared_ptr<T> root;
     if (level && !legacy_level && f.tree_class_read) {
-        root = std::dynamic_pointer_cast<T>(read_tree(in, f, context(false, legacy_level),
+        root = std::dynamic_pointer_cast<T>(read_tree_strict(in, f, context(false, legacy_level),
                                                       T::static_class_info()));
     } else if (level) {
         root = memory::make_shared<T>();
-        read_object(in, *root, f, context(false, legacy_level));
+        read_object_strict(in, *root, f, context(false, legacy_level));
     } else {
-        auto graph = read_graph(in, f, context());
+        auto graph = read_graph_strict(in, f, context());
         root = std::dynamic_pointer_cast<T>(graph.shared_root());
     }
     if (f.human_readable)
@@ -1055,7 +1055,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
         return {boolean_type(), integer_type<int>(), string_type()};
     };
     c.promote_unknown_properties = true;
-    auto graph = read_graph(in, format<Text>(), c);
+    auto graph = read_graph_permissive<Creature>(in, format<Text>(), c);
     in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
     auto* game = dynamic_cast<Game*>(&graph.root());
@@ -2005,7 +2005,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
         bool rejected = false;
         try {
             std::istringstream strict(bytes);
-            (void)read_tree(strict, format<Text>(), context(), Level::static_class_info());
+            (void)read_tree_strict(strict, format<Text>(), context(), Level::static_class_info());
         } catch (const Error&) { rejected = true; }
         require(rejected, "strict level load accepted missing terrain");
         auto recovery = context();
@@ -2019,7 +2019,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
         recovery.unknown_classes = UnknownClassPolicy::preserve;
         std::istringstream input(bytes);
         auto restored = std::dynamic_pointer_cast<Level>(
-            read_tree(input, format<Text>(), recovery, Level::static_class_info()));
+            read_tree_permissive<Terrain>(input, format<Text>(), recovery, Level::static_class_info()));
         require(restored && restored->terrain.size() == 1, "missing terrain recovery failed");
         auto unknown = std::dynamic_pointer_cast<UnknownALifeTerrain>(restored->terrain.front());
         require(unknown && unknown->x == 3 && unknown->y == 4 && unknown->generic_data() &&
@@ -2157,7 +2157,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto section = encode_tree_section(roots, format<Text>(), context());
                 const std::string tail("\0\xff", 2);
                 std::istringstream stream(section + tail, std::ios::binary);
-                auto restored = read_tree_section(stream, section.size(), format<Text>(), context());
+                auto restored = read_tree_section_strict(stream, section.size(), format<Text>(), context());
                 require(restored.size() == 2, "bounded ALife metadata root count");
                 auto level = std::dynamic_pointer_cast<Level>(restored[0]);
                 auto saved_bookmark = std::dynamic_pointer_cast<Bookmark>(restored[1]);
@@ -2182,7 +2182,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 const auto& asset_format = format<AssetHeaderBinary>();
                 auto asset = encode_tree_section(asset_roots, asset_format, asset_context);
                 std::istringstream asset_stream(asset + tail, std::ios::binary);
-                auto decoded_asset = read_tree_section(asset_stream, asset.size(), asset_format,
+                auto decoded_asset = read_tree_section_strict(asset_stream, asset.size(), asset_format,
                                                        asset_context);
                 require(decoded_asset.size() == 2, "asset header root count");
                 auto asset_level = std::dynamic_pointer_cast<Level>(decoded_asset[0]);
@@ -2208,7 +2208,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 bool rejected = false;
                 try {
                     std::istringstream invalid(invalid_asset);
-                    (void)read_tree_section(invalid, invalid_asset.size(), asset_format, asset_context);
+                    (void)read_tree_section_strict(invalid, invalid_asset.size(), asset_format, asset_context);
                 } catch (const Error&) { rejected = true; }
                 require(rejected, "invalid asset dimensions accepted");
                 // Independently locate the raw preview from the two dimensions.
@@ -2228,7 +2228,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 rejected = false;
                 try {
                     std::istringstream invalid(invalid_asset);
-                    (void)read_tree_section(invalid, invalid_asset.size(), asset_format, asset_context);
+                    (void)read_tree_section_strict(invalid, invalid_asset.size(), asset_format, asset_context);
                 } catch (const Error&) { rejected = true; }
                 require(rejected, "inconsistent asset preview accepted");
             }
@@ -2634,7 +2634,7 @@ int main(int argc, char** argv) try {
         require(bool(in), "cannot open legacy save");
         auto c = context();
         c.select(Game::static_class_info(), "legacy_save");
-        auto graph = read_graph(in, format<LegacyText>(), c);
+        auto graph = read_graph_strict(in, format<LegacyText>(), c);
         in >> std::ws;
         require(in.peek() == EOF, "trailing legacy data");
         auto* game = dynamic_cast<Game*>(&graph.root());

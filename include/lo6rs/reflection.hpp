@@ -1847,25 +1847,18 @@ inline auto& unknown_factories() {
     static memory::Vector<std::pair<ClassAccessor, UnknownMaker>> v;
     return v;
 }
-template <class T> struct UnknownContract {
-    static void require() {}
-};
-template <class T> struct UnknownContract<T*> {
-    static void require() {
-        using B = std::remove_cv_t<T>;
-        if constexpr (std::derived_from<B, CObject> && !std::is_final_v<B>) {
-            auto accessor = &B::static_class_info;
-            auto& v = unknown_factories();
-            if (std::none_of(v.begin(), v.end(), [&](auto& x) { return x.first == accessor; }))
-                v.emplace_back(accessor, &B::lo6rs_make_unknown);
-        }
-    }
-};
-template <class T> struct UnknownContract<std::shared_ptr<T>> : UnknownContract<T*> {};
-template <class T> struct UnknownContract<std::weak_ptr<T>> : UnknownContract<T*> {};
-template <class T, class A> struct UnknownContract<std::vector<T, A>> : UnknownContract<T> {};
-template <class T, std::size_t N> struct UnknownContract<std::array<T, N>> : UnknownContract<T> {};
-template <class T> struct UnknownContract<std::optional<T>> : UnknownContract<T> {};
+// Registration is explicit recovery infrastructure, not a side effect of
+// describing a polymorphic pointer property. Store accessors without invoking
+// them so registration order across translation units remains independent.
+inline void register_unknown_factory(ClassAccessor accessor, UnknownMaker maker) {
+    auto& factories = unknown_factories();
+    auto found = std::find_if(factories.begin(), factories.end(),
+                              [&](const auto& entry) { return entry.first == accessor; });
+    if (found == factories.end())
+        factories.emplace_back(accessor, maker);
+    else if (found->second != maker)
+        throw std::logic_error("conflicting unknown-object factories");
+}
 } // namespace detail
 struct CSerializedField {
     std::string property, human;
@@ -1883,7 +1876,6 @@ struct CSerializedField {
     static CSerializedField adapt(std::string human, TypedType<T> type, Get getter, Set setter) {
         static_assert(serialization::FullySerializable<T>,
                       "compatibility field must support all configured formats");
-        detail::UnknownContract<T>::require();
         static_assert(std::is_invocable_r_v<T, Get, const C&> && std::is_invocable_v<Set, C&, T>,
                       "invalid compatibility accessor");
         if (!type)
@@ -1964,7 +1956,6 @@ protected:
         for (auto p : properties())
             if (p->name().programmatic == name.programmatic || p->name().human == name.human)
                 throw std::invalid_argument("duplicate property name");
-        detail::UnknownContract<T>::require();
         properties_.push_back(CProperty(std::move(name), std::move(type), presentation));
     }
 
@@ -2147,7 +2138,6 @@ public:
         for (auto p : properties())
             if (p->name().programmatic == n.programmatic || p->name().human == n.human)
                 throw std::invalid_argument("duplicate property name");
-        detail::UnknownContract<T>::require();
         properties_.emplace_back(std::move(n), member, std::move(type), presentation);
     }
     template <class C, class T, class Setter>
@@ -2162,7 +2152,6 @@ public:
         for (auto p : properties())
             if (p->name().programmatic == n.programmatic || p->name().human == n.human)
                 throw std::invalid_argument("duplicate property name");
-        detail::UnknownContract<T>::require();
         properties_.emplace_back(std::move(n), member, std::move(type), std::move(setter),
                                  presentation);
     }
@@ -2313,6 +2302,12 @@ public:                                                                         
                           !std::is_abstract_v<PLACEHOLDER>,                                        \
                       "unknown placeholder must be a concrete compatible subclass");               \
         return std::make_unique<PLACEHOLDER>();                                                    \
+    }                                                                                              \
+    namespace {                                                                                    \
+    [[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_unknown_registrar_, __LINE__) = [] {         \
+        ::lo6rs::detail::register_unknown_factory(&BASE::static_class_info, &BASE::lo6rs_make_unknown); \
+        return true;                                                                               \
+    }();                                                                                           \
     }
 #define LO6RS_DEFINE_UNKNOWN_OBJECT(BASE, PLACEHOLDER, HUMAN)                                      \
     struct PLACEHOLDER : BASE {                                                                    \
@@ -2345,6 +2340,23 @@ namespace detail {
 // exception to the startup-registration contract. Its accessor initializes CObject first.
 [[maybe_unused]] inline const auto* const unknown_object_registration =
     &CUnknownObject::static_class_info();
+// A named permissive entry point establishes a link-time obligation for
+// each statically specified target, and verifies its registration before I/O.
+// Dynamically discovered targets still require a compatible registered factory.
+template <class Base> void require_unknown_factory() {
+    static_assert(std::derived_from<Base, CObject> && !std::is_final_v<Base>,
+                  "unknown recovery target must be a non-final CObject class");
+    if constexpr (!std::same_as<Base, CObject>) {
+        const auto accessor = &Base::static_class_info;
+        const auto maker = &Base::lo6rs_make_unknown;
+        const auto& factories = unknown_factories();
+        if (std::none_of(factories.begin(), factories.end(), [&](const auto& entry) {
+                return entry.first == accessor && entry.second == maker;
+            }))
+            throw serialization::Error("unregistered unknown-object factory: " +
+                                       std::string(accessor().name().programmatic));
+    }
+}
 inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
     if (&base == &CObject::static_class_info())
         return CObject::lo6rs_make_unknown();

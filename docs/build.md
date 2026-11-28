@@ -173,7 +173,7 @@ All participating translation units **within the same final program** (including
 - Unresolved or duplicate allocation provider functions: define exactly one provider, using the convenience macro or the application functions. See [memory.md](memory.md).
 
 - A reflected class missing from startup enumeration when linked from a static archive: retain its defining TU with `LO6RS_LINK_CLASS` or equivalent; see [architecture.md](architecture.md).
-- Compile/link failures for a custom value: ensure paired codecs for **every** configured format, and visible declarations/out-of-line definitions. For non-final polymorphic deserialization targets, ensure the typed unknown factory is defined.
+- Compile/link failures for a custom value: ensure paired codecs for **every** configured format, and visible declarations/out-of-line definitions. For bases explicitly named in permissive reconstruction, ensure the typed unknown factory is defined and registered. Strict-only reflection does not require it.
 - A missing SDK or Python error: install the requested dependency or explicitly select a reduced configuration for that run; do not count absent tests as passing.
 - A resource reference default constructor fails: register index 0 before constructing non-nullable references, or choose a nullable descriptor. Catalogs must outlive their references.
 

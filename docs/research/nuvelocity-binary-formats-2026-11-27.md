@@ -91,3 +91,13 @@ bytes. This closes the generic bounded multi-root tree capability, not the
 Mode 4 grammar, image payloads or exact external acceptance. The enclosing
 format still chooses its length/compression/image codecs. No source copied
 from upstream and no authentic external fixture is asserted.
+
+## Built-in versus external format clarification
+
+LO6RS Text, Binary and Wire are independently designed defaults, not
+NuVelocity-compatible codecs. The inspected reflected text grammar differs
+from default LO6RS Text; the inspected binary asset envelopes are not evidence
+of a general reflected Binary or Wire equivalent. Exact compatible external
+formats remain an explicit acceptance obligation: independently authored
+codecs and authenticated fixture/oracle verification in each supported
+direction. Synthetic framing tests do not satisfy that gate.

@@ -145,3 +145,20 @@ actual single-source metadata and native derivative generation, plus strict-only
 positive build/negative permissive factory contracts. Keep previous release gates,
 including tree-wide inference, maps, dynamic properties, images, and verified
 NuVelocity compatibility. No pending approval remains for R01–R03.
+
+### R03 explicit loader contract checkpoint
+
+Ordinary pointer reflection no longer imposes an unknown-factory link
+obligation. Explicit `read_{object,tree,tree_section,graph}_strict` and
+`*_permissive<Bases...>` entry points are available. Permissive base packs
+validate the explicitly named factory registrations before I/O; dynamically
+encountered bases still require registered factories. Existing Context-based
+entry points remain for migration. ALife uses named strict and permissive
+paths. The strict-only consumer and split-TU positive/negative contracts plus
+all three ALife acceptance tests passed (6/6, GCC Debug). This is a first
+slice: shared modal implementation, complete isolation, automatic schema
+coverage and production macro generation remain outstanding. Continue the
+method-list/inheritance experiment into production via TDD. Also explicitly
+confirmed to the owner: LO6RS Text/Binary/Wire are independent defaults, not
+NuVelocity encodings. Implement separate external codecs, verify genuine
+fixtures and both directions where an upstream writer/reader is available.

@@ -1082,3 +1082,19 @@ GCC 14.2 and Clang 17 (`-std=c++20 -Wall -Wextra -Wpedantic -Werror`). See
 dependency. This does not qualify production derivative generation or
 strict/permissive separation. Full regression and release qualification remain
 outstanding, including old consumer migration and optional adapters.
+
+## R03 first slice — explicit loader contracts (2026-11-27 Pacific)
+
+TDD: the new strict-only executable failed to link on the original implementation
+(`Base::lo6rs_make_unknown` referenced by `UnknownContract<Base*>`). It now
+links without an unknown factory and round-trips native and authoritative
+runtime-defined classes in Text/Binary/Wire. Split-TU permissive tests exercise
+object/tree/forest/graph entry points, and strict loading rejects unresolved
+classes and a recovered destination. The explicit missing-placeholder test
+still fails linkage as intended. Fresh GCC Debug build, no warnings observed,
+CTest 6/6 (23.92 s): strict-only, split unknown, negative missing placeholder,
+and all three ALife acceptance suites. ALife `ldd` shows no JS dependency.
+Named entry points still use a shared runtime policy implementation; full
+recovery code isolation, automatic base enumeration and production derivative
+macros are not complete. No external format codec was added. Full regression
+and other release qualifications remain pending.

@@ -128,8 +128,8 @@ native placeholders) are recovery substitutes with provisional descriptors and
 soft-error diagnostics. `CRuntimeDefinedClass`/`CRuntimeDefinedObject` are
 normal, explicitly defined runtime classes, potentially supplied by JavaScript
 or another trusted source. A runtime-defined bridge is opt-in for a native
-base; the existing unknown-placeholder factory obligation for polymorphic
-serialized targets remains independent. Both can share storage and metadata
+base; the unknown-placeholder factory obligation for applicable permissive
+reconstruction targets remains independent of ordinary reflection and strict loading. Both can share storage and metadata
 mechanisms without merging their responsibilities. The recovery descriptors are now implemented as graph-scoped evidence; the
 separate authoritative runtime family now has an initial implementation.
 

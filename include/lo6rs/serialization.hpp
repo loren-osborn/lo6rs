@@ -304,6 +304,23 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     if (!s)
         throw Error("write failed");
 }
+namespace detail {
+inline const Context& strict_read_options(const Context& options) {
+    if (options.unknown_classes != UnknownClassPolicy::reject ||
+        options.unknown_fields != UnknownFieldPolicy::reject ||
+        options.unknown_fallback != UnknownFieldPolicy::reject ||
+        options.promote_unknown_properties)
+        throw Error("strict reconstruction does not accept recovery options");
+    return options;
+}
+template <class... Bases> Context permissive_read_options(const Context& options) {
+    (::lo6rs::detail::require_unknown_factory<Bases>(), ...);
+    Context c = options;
+    c.unknown_classes = UnknownClassPolicy::preserve;
+    c.unknown_fields = UnknownFieldPolicy::preserve;
+    return c;
+}
+} // namespace detail
 inline void read_object(std::istream& s, CObject& o, const Format& f, const Context& c = {}) {
     detail::check_format(f);
     if (!c.max_depth)
@@ -489,6 +506,19 @@ struct Codec<T, F> {
         return v;
     }
 };
+// Explicit loading entry points; the original Context-based API remains
+// available for compatibility, including ignore/delegate policies.
+inline void read_object_strict(std::istream& s, CObject& object, const Format& f,
+                               const Context& options = {}) {
+    if (object.generic_data() && object.generic_data()->unknown_class_name)
+        throw Error("strict reconstruction requires an authoritative object class");
+    read_object(s, object, f, detail::strict_read_options(options));
+}
+template <class... Bases>
+void read_object_permissive(std::istream& s, CObject& object, const Format& f,
+                            const Context& options = {}) {
+    read_object(s, object, f, detail::permissive_read_options<Bases...>(options));
+}
 } // namespace lo6rs::serialization
 namespace lo6rs {
 template <class T>

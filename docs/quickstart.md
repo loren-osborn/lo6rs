@@ -59,7 +59,7 @@ c++ -std=c++20 -Iinclude actor.cpp -o actor
 
 The output contains the canonical human-readable field name `Current Health` with value `75`. The program exits successfully only if reading, editing, validation failure and undo all behave as intended. `health` is an ordinary `int`; bounds are enforced at reflected boundaries, not on arbitrary native assignments. `health` is the stable programmatic property identifier used by the editor API; `Current Health` is the canonical human name used by the readable format. Neither is translated. The default built-in readable encoding is not JSON and is not a historical Velocity format.
 
-To serialize a graph rather than a single already-constructed object, use `write_graph`/`read_graph` and keep the returned `ObjectGraph` alive for borrowed references. Polymorphic pointer target types may need a typed unknown-class factory, even if you only use strict deserialization. See [serialization.md](serialization.md) before adding raw, shared or weak pointer fields.
+To serialize a graph rather than a single already-constructed object, use `write_graph`/`read_graph_strict` and keep the returned `ObjectGraph` alive for borrowed references. Strict-only consumers do not need typed unknown-class factories. Permissive reconstruction requires applicable recovery factories. See [serialization.md](serialization.md) before adding raw, shared or weak pointer fields.
 
 ## 2. Discover, retain, load and purge a resource
 

@@ -6,6 +6,17 @@ not an authoritative runtime implementation. No new class is published to the
 permanent registry. Native pointer compatibility is still established by the
 existing placeholder factory and structural base inference mechanisms.
 
+## Explicit loading APIs
+
+Use the strict or permissive entry point for the desired operation. For example,
+`read_tree_strict(in, format<Text>())` or
+`read_tree_permissive<Creature, Terrain>(in, format<Text>())`. The latter
+establishes the explicitly named recovery factory contracts before reading.
+Ordinary reflected pointers do not impose these factory dependencies. The
+Context-based APIs below are retained during migration; the underlying
+implementation is still shared and complete recovery-code isolation and
+automatic derivative generation remain pending.
+
 ## Tree recovery (initial supported subset)
 
 `read_tree` and `read_tree_section` now also recover missing classes in ordinary
