@@ -34,4 +34,6 @@ construction, specialized graph bodies, file-local resource-name dictionaries,
 per-field payload wrapping, revised Text opaque layout preservation and staged
 framed binary recovery with an opaque context key. No authentic historical
 format evidence was added. The owner's concern about explicit placeholder
-macros in ordinary examples is recorded as review R04 in the release plan.
+macros in ordinary examples is recorded as R04 in the release plan; the
+owner has clarified that both bridge types belong in the normal class
+definition terminator. Implementation remains open.

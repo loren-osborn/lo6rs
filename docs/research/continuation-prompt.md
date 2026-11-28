@@ -343,3 +343,22 @@ claim. The placeholder abstraction issue additionally includes ALife's explicit
 allowlisting and casting of its placeholder descriptors; the proposed review
 should eliminate those from ordinary consumer code while preserving native
 compatibility and explicit authorization of unknown logical classes.
+
+## Owner clarification: internal native bridge generation (R04)
+
+The owner clarified that both unknown and runtime-defined native bridge
+implementations should be hidden in the ordinary CObject class-definition
+terminator (`LO6RS_END_CLASS()`), with implementation-only names such as
+`CUnknown_Internal_CWall` and `CRuntimeDefined_Internal_CWall`. Do not
+require separate declarations, registrations, casts or allowlist entries
+for ordinary concrete classes. Keep unknown recovery and authoritative
+runtime definitions separate, preserve native type safety, explicit policy
+authorization, and engine independence. Abstract/exceptionally constructed
+bases and native virtual behavior still need typed customization when
+necessary. Use TDD and ordinary examples as acceptance fixtures; the
+current `RuntimeCreature` behavior override is a special case to migrate
+without losing actual native dispatch. The existing terminator is
+parameterless and uses `lo6rs_self`; a collision-free internal template
+implementation is a candidate, not a public naming contract. Design §§7
+and 9 and release-plan R04 now record the clarified requirement. R04 is
+resolved as a design direction, not yet implemented. R01–R03 remain open.
