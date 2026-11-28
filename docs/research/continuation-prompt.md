@@ -155,3 +155,43 @@ branching simulation and richer networks. Prioritize actual core issues
 revealed, TDD, documented changes and continued release scope, including
 canonical resource API, strict/permissive isolation and authentic external
 format acceptance once owner supplies files. No final publication decision.
+
+## Genome and branching evolution checkpoint (2026-11-28)
+
+Parent `fc98f50` (cooperative colonies). Continuing the owner's instruction
+to deliberately stress LO6RS through ALife rather than add isolated speculative
+mechanisms. Native `GeneticCreature` embeds `Genome`, a map of bounded allele
+pairs and a nested map of retaining prototype-index sequences. Offspring copy
+the value genome, mutate at the level rate and express thrift. No change to
+existing native or runtime creature schema or behavior. `EvolutionExperiment`
+persists a map of independent full Game graphs, archived embedded genomes and
+a weak selected world. The three branches fork a single checkpoint; their
+internal aliases are preserved, mutable worlds are not aliased, catalog
+resources are still application-global. `genome-demo`, `experiment-demo` and
+`experiment-resume` demonstrate normal Text/Binary/Wire persistence without
+a new codec. Two new acceptance entries exercise nested editor undo, invalid
+alleles, resource retention (including archive history), 0/100% mutation,
+phenotype, replay, alias rejection and destruction. No new graphical UI or
+script-defined genetic type in this slice.
+
+The new experiment exposed a concrete core error: table graph writers accepted
+a reference to an embedded Genome and emitted a separate identity, unlike
+Text. `e273c9c` records the fix and focused unit tests (both property encounter
+orders and valid separate object control) in `tests/graph.cpp`. The ALife
+probe with a cross-node pointer into an archived map value failed before the
+fix (`embedded archive alias accepted by binary`). Table graph writing now
+tracks addresses of embedded objects through ordinary object-value codecs
+across staged bodies and rejects conflicts before envelope emission. The
+physical representation of valid objects is unchanged; arbitrary custom
+handwritten bodies must still uphold the identity contract. The test-only
+invalid pointer class is not a member of the experiment save schema.
+
+See `docs/verification-history.md` for the final selected regression and
+sanitizer results, not a claim of full release qualification. Continue
+application-driven stabilization: environmental image/bulk fields, native and
+runtime-defined genetic traits, terrain behavior, and resource/history stress
+are useful candidates. Keep R01–R04, canonical resource migration, strict /
+permissive loader isolation and external historical compatibility requirements
+intact. The owner intends to supply authentic Velocity files when back at
+the computer; no historical compatibility claim, release freeze or publication
+authorization has been added.

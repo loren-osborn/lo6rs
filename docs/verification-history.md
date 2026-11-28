@@ -1648,3 +1648,67 @@ No compatible clang-format was available. No change to agreed R01–R04 or
 release scope. Text indentation growth and inherited-list ergonomics are
 concrete future stabilization investigations, not new release obligations
 by themselves.
+
+## Genetic creatures, branching experiments and graph alias safety (2026-11-28)
+
+Starting from `fc98f50`, added genome inheritance as an opt-in native ALife
+subtype and a persistent three-world experiment. The first genome acceptance
+was red at compile time (new subtype/schema absent), then passed. Nested
+reflected editor navigation, bounded allele edits and invalid-value rollback,
+map erase/undo, child value independence and retaining prototype counts are
+checked across Text/Binary/Wire. A new experiment archive exposed a production
+bug: references to embedded values inside ordinary table graph bodies could
+silently produce separate graph nodes. The independent `tests/graph.cpp`
+regression failed the expected exception check; the application probe then
+failed with `ALife: embedded archive alias accepted by binary`. Core commit
+`e273c9c` tracks embedded addresses across table body traversal and rejects
+conflicts before the envelope is emitted, in either encounter order. The
+unit test checks the configured Text/Binary/Wire/LegacyText formats and a
+positive independently addressable object. The integrated probe crosses node
+boundaries to an embedded genome map value. Custom handwritten bodies must
+honor the same contract; this is not a new embedded-identity encoding.
+
+The experiment contains three worlds (control 0% mutation, mutation 100%,
+selected negative thrift with 0% mutation), an embedded value archive, a
+weak selected-world link, and internal landmark/terrain identities. A first
+positive-thrift branch had no energy effect because standard grazer metabolism
+already hits its minimum; the final scenario deliberately selects negative
+thrift and asserts its higher metabolic cost. Invalid branch sharing and
+negative generation requests reject. Each format verifies canonical semantic
+continuation, archive undo and exact resource count balance, distinct mutable
+world identities and expiration. No existing saved-class layouts or normal
+creature behavior changed. The test-only invalid pointer schema is not part of
+normal experiment files. Global prototype catalogs are shared across worlds;
+multi-world stepping is not a general transactional operation.
+
+Final engine-free Linux GCC 14.2 C++20 Debug (`-O0 -g0`), Ninja: 15/15
+selected CTest entries passed in 15.47 s, two CTest workers, including all
+seven ALife suites, graph/merge graph/sectioned graph/rollback/address identity/
+graph mutation/unknown framed recovery tests and serialization fuzz smoke.
+The affected core test executables and ALife were rebuilt after the header fix;
+ALife was rebuilt again for the final phenotype and error-path tests. Clang 17
+`-O1 -g0 -fsanitize=address,undefined -fno-sanitize-recover=undefined`, leak
+detection enabled: the focused `tests/graph.cpp` executable passed. No reported
+sanitizer finding. This was not a full sanitizer run.
+
+Final direct experiment test observed initial save sizes Text 11,723 bytes,
+Binary 1,669, Wire 1,036 (address values can change across executions). CLI
+experiment-demo and experiment-resume continued Binary -> Wire -> Text ->
+Binary to generations 100, 200 and 400. Population counts for control/mutation/
+selected respectively: 25/26/8 at 100, 26/24/8 at 200, 24/21/10 at 400. A
+separate direct generation-400 run produced an identical displayed state
+(including population, RNG and grid) to the split run. The permanent acceptance
+uses canonical serialized state, rather than display equality, for its shorter
+11-generation replay comparison. No claim of byte-identical ordinary address
+IDs across runs.
+
+Final optional Duktape/ncurses configuration rebuilt ALife: all seven ALife
+CTest entries passed in 15.44 s (GCC 14.2 Debug, two workers), including the
+existing runtime behavior acceptance. New genetic creatures are native, not
+script-defined, and the new experiment itself does not exercise a JS closure.
+No compiler warnings/errors in the final successful selected build logs. The
+configured engine-free test inventory is now 187; the full inventory was not
+rebuilt/run. No complete optimized or sanitizer suite, actual Qt/ImGui, native
+platform, historical format or release qualification in this iteration.
+A compatible clang-format was unavailable. R01–R04 and release scope remain
+unchanged.

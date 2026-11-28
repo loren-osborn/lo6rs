@@ -327,6 +327,24 @@ struct CooperativeCreature : Creature {
     int reserve = 12;
     LO6RS_DECLARE_CLASS(CooperativeCreature, Creature);
 };
+// Genome is an embedded value, never a shared identity. Preferences retain
+// prototype names independently of the population and of editor snapshots.
+using Alleles = std::array<int, 2>;
+using Preferences = std::map<std::string, std::vector<LivingRef>>;
+struct Genome : CObject {
+    std::map<std::string, Alleles> loci{{"thrift", {0, 0}}};
+    Preferences preferences;
+    LO6RS_DECLARE_CLASS(Genome, CObject);
+};
+struct GeneticCreature : Creature {
+    Genome genome;
+    void express_genome() {
+        const auto& alleles = genome.loci.at("thrift");
+        const int sum = alleles[0] + alleles[1];
+        thrift = (sum > 0) - (sum < 0);
+    }
+    LO6RS_DECLARE_CLASS(GeneticCreature, Creature);
+};
 // A user bookmark is a separate document, not a change to the game schema.
 struct CellPosition {
     int x = 0, y = 0;
@@ -351,6 +369,19 @@ struct Game : CObject {
     std::vector<std::shared_ptr<Creature>> creatures;
     std::weak_ptr<Creature> tracked;
     LO6RS_DECLARE_CLASS(Game, CObject);
+};
+// A persistent collection of independent experiments and value snapshots.
+struct EvolutionExperiment : CObject {
+    std::map<std::string, std::shared_ptr<Game>> worlds;
+    std::map<std::string, Genome> archive;
+    std::weak_ptr<Game> selected;
+    LO6RS_DECLARE_CLASS(EvolutionExperiment, CObject);
+};
+// Test-only: attempt to persist an address into another node's embedded map.
+struct ArchiveAliasProbe : CObject {
+    std::shared_ptr<EvolutionExperiment> experiment;
+    Genome* alias = nullptr;
+    LO6RS_DECLARE_CLASS(ArchiveAliasProbe, CObject);
 };
 // Legacy schema conversion is used only by explicit migration/profile tests.
 Baseline baseline_from(const Level& level);
@@ -569,6 +600,18 @@ LO6RS_PROPERTY(allies, "Allies",
 LO6RS_PROPERTY(reserve, "Energy reserve", integer_type<int>(1, 100, 12));
 LO6RS_END_CLASS()
 
+LO6RS_BEGIN_CLASS(alife::Genome, "Genome")
+LO6RS_PROPERTY(loci, "Loci",
+               map_type<std::string, alife::Alleles>(
+                   string_type(), array_type<int, 2>(integer_type<int>(-1, 1))));
+LO6RS_PROPERTY(preferences, "Prototype affinities",
+               map_type<std::string, std::vector<alife::LivingRef>>(
+                   string_type(), sequence_type<alife::LivingRef>(resource_index_type<alife::LivingRef>())));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::GeneticCreature, "Genetic creature")
+LO6RS_PROPERTY(genome, "Genome", object_type<alife::Genome>());
+LO6RS_END_CLASS()
+
 LO6RS_BEGIN_CLASS(alife::Bookmark, "ALife cell bookmark")
 LO6RS_PROPERTY(position, "Position", value_type<alife::CellPosition>());
 LO6RS_END_CLASS()
@@ -607,6 +650,18 @@ LO6RS_PROFILE("legacy_save", "Legacy save",
                {"rng", "Random state"},
                {"creatures", "Creatures"},
                {"tracked", "Tracked creature"}});
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::EvolutionExperiment, "Evolution experiment")
+LO6RS_PROPERTY(worlds, "Worlds",
+               map_type<std::string, std::shared_ptr<alife::Game>>(
+                   string_type(), shared_object_type<alife::Game>(false)));
+LO6RS_PROPERTY(archive, "Genome archive",
+               map_type<std::string, alife::Genome>(string_type(), object_type<alife::Genome>()));
+LO6RS_PROPERTY(selected, "Selected world", weak_object_type<alife::Game>(false));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::ArchiveAliasProbe, "Archive alias probe")
+LO6RS_PROPERTY(experiment, "Experiment", shared_object_type<alife::EvolutionExperiment>(false));
+LO6RS_PROPERTY(alias, "Alias", object_pointer_type<alife::Genome>());
 LO6RS_END_CLASS()
 
 namespace alife {
@@ -740,6 +795,8 @@ Context context(bool canonical = false, bool legacy_level = false) {
                &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
                &t == &Creature::static_class_info() ||
                &t == &CooperativeCreature::static_class_info() ||
+               &t == &GeneticCreature::static_class_info() || &t == &Genome::static_class_info() ||
+               &t == &EvolutionExperiment::static_class_info() ||
                &t == &Bookmark::static_class_info() ||
                &t == &TerrainPreview::static_class_info();
     };
@@ -1075,6 +1132,11 @@ void validate(const Game& game) {
                         "invalid cooperative ally");
             }
         }
+        if (auto genetic = dynamic_cast<const GeneticCreature*>(c.get())) {
+            require(genetic->genome.loci.contains("thrift"), "missing thrift locus");
+            for (auto p : Genome::static_class_info().properties())
+                p->type().validate(p->address(genetic->genome));
+        }
         if (c == tracked)
             found = true;
         if (hunter(*c))
@@ -1198,6 +1260,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         if (c->energy <= 0)
             continue;
         bool h = hunter(*c);
+        if (auto genetic = dynamic_cast<GeneticCreature*>(c.get()))
+            genetic->express_genome();
         choose_targets(*c, game, level);
         int old = cell(level, c->x, c->y), best = old, best_score = -10000;
         int rotation = random(game.rng, 5);
@@ -1305,7 +1369,18 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             child->energy = c->energy / 2;
             c->energy -= child->energy;
             child->thrift = c->thrift;
-            if (random(game.rng, 100) < level.mutation_rate)
+            if (auto genetic = dynamic_cast<GeneticCreature*>(c.get())) {
+                auto& offspring = dynamic_cast<GeneticCreature&>(*child);
+                auto& inherited = offspring.genome;
+                inherited = genetic->genome;
+                if (random(game.rng, 100) < level.mutation_rate) {
+                    auto& alleles = inherited.loci.at("thrift");
+                    auto& allele = alleles[random(game.rng, 2)];
+                    // Force a different valid allele when mutation occurs.
+                    allele = ((allele + 2 + random(game.rng, 2)) % 3) - 1;
+                }
+                offspring.express_genome();
+            } else if (random(game.rng, 100) < level.mutation_rate)
                 child->thrift = random(game.rng, 3) - 1;
             game.creatures.push_back(child);
             occupied[p] = child.get();
@@ -1540,6 +1615,261 @@ void test_cooperative_colony() {
     require(living_types().count(grazer_id) == retained, "dense colony leaked resources");
     std::cout << "ALife cooperative colony PASS (" << max_population << " creatures, "
               << max_population * (max_population - 1) << " weak edges)\n";
+}
+std::shared_ptr<Game> genome_demo() {
+    auto game = memory::make_shared<Game>();
+    game->level = memory::make_shared<Level>(8, 8);
+    game->level->title = "Genome experiment";
+    game->level->grazer_start = 1;
+    game->level->hunter_start = 0;
+    game->level->hunter_limit = 0;
+    game->level->ambient_food = 1;
+    game->landmark = place<Spring>(*game->level, 1, 1);
+    place<Food>(*game->level, 6, 6);
+    game->baseline = *clone_level(*game->level);
+    auto founder = memory::make_shared<GeneticCreature>();
+    founder->set_type(living_types().find_canonical_id("grazer"));
+    founder->genome.preferences["affinity"].emplace_back(living_types().find_canonical_id("scout"));
+    founder->id = game->next_id++;
+    founder->x = founder->y = 3;
+    founder->energy = 70;
+    founder->status &= ~(1u << enabled_bit);
+    game->creatures.push_back(founder);
+    game->tracked = founder;
+    validate(*game);
+    return game;
+}
+// Independent branches exercise nested reflected values, retention and history.
+void test_genome_branches() {
+    const auto grazer = living_types().find_canonical_id("grazer");
+    const auto scout = living_types().find_canonical_id("scout");
+    const auto grazer_count = living_types().count(grazer);
+    const auto scout_count = living_types().count(scout);
+    {
+        auto game = genome_demo();
+        auto parent = std::dynamic_pointer_cast<GeneticCreature>(game->creatures.front());
+        require(parent && parent->genome.loci.at("thrift") == Alleles{0, 0}, "missing founder genome");
+        const auto initial = encode(*game, format<Binary>(), false, true);
+        for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            std::istringstream in(encode(*game, *f, false));
+            auto branch = decode<Game>(in, *f, false);
+            auto founder = std::dynamic_pointer_cast<GeneticCreature>(branch->creatures.front());
+            require(founder && founder.get() != parent.get(), "branch lost native class");
+            require(founder->genome.loci == parent->genome.loci &&
+                        founder->genome.preferences.at("affinity").front().index() == scout,
+                    "nested genome values lost");
+            {
+                editor::Session edit;
+                edit.select(*founder);
+                edit.follow("genome");
+                edit.set_map_entry("loci", std::string("thrift"), Alleles{1, 1});
+                require(founder->genome.loci.at("thrift") == Alleles{1, 1}, "nested editor failed");
+                bool rejected = false;
+                try {
+                    edit.set_map_entry("loci", std::string("thrift"), Alleles{2, 1});
+                } catch (const std::exception&) {
+                    rejected = true;
+                }
+                require(rejected && founder->genome.loci.at("thrift") == Alleles{1, 1},
+                        "invalid allele changed genome");
+                require(edit.undo() && founder->genome.loci == parent->genome.loci,
+                        "nested genome undo failed");
+                edit.erase_map_entry("preferences", std::string("affinity"));
+                require(founder->genome.preferences.empty() && edit.undo() &&
+                            founder->genome.preferences.at("affinity").front().index() == scout,
+                        "nested resource map undo failed");
+            }
+            branch->level->mutation_rate = 0;
+            advance(*branch, 1);
+            require(branch->creatures.size() == 2, "genetic founder failed to reproduce");
+            auto child = std::dynamic_pointer_cast<GeneticCreature>(branch->creatures.back());
+            require(child && child->genome.loci == founder->genome.loci &&
+                        child->genome.preferences.at("affinity").front().index() == scout,
+                    "offspring lost inherited genome");
+            child->genome.loci.at("thrift")[0] = 1;
+            require(founder->genome.loci.at("thrift") == Alleles{0, 0}, "child aliases parent genome");
+            require(encode(*game, format<Binary>(), false, true) == initial,
+                    "branch mutation changed original world");
+            for (auto next_format : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+                std::istringstream next(encode(*branch, *next_format, false));
+                auto restored = decode<Game>(next, *next_format, false);
+                auto restored_child = std::dynamic_pointer_cast<GeneticCreature>(restored->creatures.back());
+                require(restored_child && restored_child->genome.loci.at("thrift") == Alleles{1, 0},
+                        "edited genotype failed cross-format reconstruction");
+                advance(*restored, 4);
+                std::istringstream control_input(encode(*branch, format<Binary>(), false));
+                auto control = decode<Game>(control_input, format<Binary>(), false);
+                advance(*control, 4);
+                require(encode(*restored, format<Binary>(), false, true) ==
+                            encode(*control, format<Binary>(), false, true), "genome replay diverged");
+            }
+        }
+    }
+    require(living_types().count(grazer) == grazer_count && living_types().count(scout) == scout_count,
+            "genome branches leaked prototype retention");
+    std::cout << "ALife genome branches PASS\n";
+}
+std::shared_ptr<EvolutionExperiment> experiment_demo() {
+    auto experiment = memory::make_shared<EvolutionExperiment>();
+    auto seed = genome_demo();
+    const auto checkpoint = encode(*seed, format<Binary>(), false);
+    const auto& founder = dynamic_cast<const GeneticCreature&>(*seed->creatures.front());
+    experiment->archive.emplace("original", founder.genome);
+    for (const auto& name : {"control", "mutation", "selected"}) {
+        std::istringstream input(checkpoint);
+        auto world = decode<Game>(input, format<Binary>(), false);
+        world->level->mutation_rate = std::string_view(name) == "mutation" ? 100 : 0;
+        if (std::string_view(name) == "selected") {
+            auto& genetic = dynamic_cast<GeneticCreature&>(*world->creatures.front());
+            genetic.genome.loci.at("thrift") = {-1, -1};
+            experiment->selected = world;
+        }
+        experiment->worlds.emplace(name, std::move(world));
+    }
+    return experiment;
+}
+void validate_experiment(const EvolutionExperiment& experiment) {
+    std::unordered_set<const CObject*> identities;
+    bool selected_found = false;
+    for (const auto& [name, world] : experiment.worlds) {
+        require(!name.empty() && world, "invalid experiment branch");
+        validate(*world);
+        require(identities.insert(world.get()).second &&
+                    identities.insert(world->level.get()).second,
+                "shared world state across branches");
+        require(world->landmark && world->landmark == world->level->terrain.front(),
+                "branch lost landmark identity");
+        for (const auto& creature : world->creatures)
+            require(identities.insert(creature.get()).second, "shared creature across branches");
+        for (const auto& terrain : world->level->terrain)
+            require(identities.insert(terrain.get()).second, "shared terrain across branches");
+        for (const auto& terrain : world->baseline.terrain)
+            require(identities.insert(terrain.get()).second, "shared baseline across branches");
+        if (world == experiment.selected.lock())
+            selected_found = true;
+    }
+    require(selected_found && !experiment.archive.empty(), "missing experiment selection or archive");
+    for (const auto& [name, genome] : experiment.archive) {
+        require(!name.empty() && genome.loci.contains("thrift"), "invalid archived genome");
+        for (auto p : Genome::static_class_info().properties())
+            p->type().validate(p->address(genome));
+    }
+}
+void advance_experiment(EvolutionExperiment& experiment, int generations) {
+    validate_experiment(experiment);
+    // Validate all generation bounds before changing any branch.
+    for (const auto& [name, world] : experiment.worlds)
+        require(generations >= 0 && generations <= max_generation - world->generation,
+                "invalid experiment generation count");
+    for (auto& [name, world] : experiment.worlds)
+        advance(*world, generations);
+    validate_experiment(experiment);
+}
+void test_experiment() {
+    const auto grazer = living_types().find_canonical_id("grazer");
+    const auto scout = living_types().find_canonical_id("scout");
+    const auto grazer_count = living_types().count(grazer);
+    const auto scout_count = living_types().count(scout);
+    {
+        auto experiment = experiment_demo();
+        validate_experiment(*experiment);
+        require(living_types().count(grazer) == grazer_count + 3 &&
+                    living_types().count(scout) == scout_count + 4, "unexpected initial retention");
+        const auto expected = encode(*experiment, format<Binary>(), false, true);
+        experiment->worlds.emplace("aliased", experiment->worlds.at("control"));
+        bool aliased = false;
+        try {
+            validate_experiment(*experiment);
+        } catch (const std::exception&) {
+            aliased = true;
+        }
+        require(aliased, "experiment accepted shared branch identity");
+        experiment->worlds.erase("aliased");
+        bool rejected_count = false;
+        try {
+            advance_experiment(*experiment, -1);
+        } catch (const std::exception&) {
+            rejected_count = true;
+        }
+        require(rejected_count && encode(*experiment, format<Binary>(), false, true) == expected,
+                "invalid continuation changed source");
+        // Editor snapshots must retain every nested resource, even while the
+        // archived entry is absent. Undo restores the exact copy, not a live alias.
+        {
+            editor::Session edit;
+            edit.select(*experiment);
+            edit.erase_map_entry("archive", std::string("original"));
+            require(experiment->archive.empty(), "archive erase failed");
+            require(living_types().count(scout) == scout_count + 4,
+                    "archive history lost retained prototype");
+            require(edit.undo() && experiment->archive.at("original").loci.at("thrift") == Alleles{0, 0},
+                    "archive undo failed");
+            // An embedded archive item cannot be a persistent graph identity.
+            ArchiveAliasProbe probe;
+            probe.experiment = experiment;
+            probe.alias = &experiment->archive.at("original");
+            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+                std::ostringstream rejected;
+                bool caught = false;
+                auto options = context();
+                auto allow = options.allow_graph_class;
+                options.allow_graph_class = [allow](const CClassInfo& cls) {
+                    return &cls == &ArchiveAliasProbe::static_class_info() || allow(cls);
+                };
+                try {
+                    write_graph(rejected, probe, *f, options);
+                } catch (const serialization::Error&) {
+                    caught = true;
+                }
+                require(caught && rejected.str().empty(),
+                        "embedded archive alias accepted by " + std::string(f->id));
+            }
+        }
+        require(encode(*experiment, format<Binary>(), false, true) == expected,
+                "archive edit/undo changed experiment");
+        for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            const auto bytes = encode(*experiment, *f, false);
+            std::istringstream input(bytes);
+            auto restored = decode<EvolutionExperiment>(input, *f, false);
+            validate_experiment(*restored);
+            require(restored->selected.lock() == restored->worlds.at("selected"),
+                    "wrong selected world");
+            require(encode(*restored, format<Binary>(), false, true) == expected,
+                    "multi-world reconstruction diverged");
+            advance_experiment(*restored, 1);
+            auto child = [&](const char* name) -> const GeneticCreature& {
+                const auto& world = *restored->worlds.at(name);
+                require(world.creatures.size() == 2, "branch reproduction failed");
+                return dynamic_cast<const GeneticCreature&>(*world.creatures.back());
+            };
+            require(child("control").genome.loci.at("thrift") == Alleles{0, 0} &&
+                        child("mutation").genome.loci.at("thrift") != Alleles{0, 0} &&
+                        child("selected").genome.loci.at("thrift") == Alleles{-1, -1} &&
+                        child("selected").thrift == -1 && child("control").thrift == 0,
+                    "branch inheritance, mutation or expression policy failed");
+            auto& selected_world = *restored->worlds.at("selected");
+            auto& control_world = *restored->worlds.at("control");
+            require(selected_world.creatures.front()->energy + child("selected").energy + 1 ==
+                        control_world.creatures.front()->energy + child("control").energy,
+                    "selected genotype did not change metabolic cost");
+            advance_experiment(*restored, 10);
+            const auto continued = encode(*restored, format<Binary>(), false, true);
+            std::istringstream control_input(encode(*experiment, format<Binary>(), false));
+            auto control = decode<EvolutionExperiment>(control_input, format<Binary>(), false);
+            advance_experiment(*control, 11);
+            require(encode(*control, format<Binary>(), false, true) == continued,
+                    "multi-world replay diverged");
+            require(encode(*experiment, format<Binary>(), false, true) == expected,
+                    "multi-world replay mutated source");
+            std::cout << f->id << " three-world checkpoint: " << bytes.size() << " bytes\n";
+            std::weak_ptr<Game> selected = restored->selected;
+            restored.reset();
+            require(selected.expired(), "experiment retained a destroyed world");
+        }
+    }
+    require(living_types().count(grazer) == grazer_count && living_types().count(scout) == scout_count,
+            "experiment leaked resources");
+    std::cout << "ALife branching experiment PASS\n";
 }
 void test_runtime_behavior() {
     require(behavior_host, "behavior-test requires runtime provider");
@@ -3145,7 +3475,27 @@ int main(int argc, char** argv) try {
         ++argv;
     }
     std::string_view command = argv[1];
-    if (command == "cooperative-self-test" && argc == 2) {
+    if (command == "genome-self-test" && argc == 2) {
+        test_genome_branches();
+    } else if (command == "experiment-self-test" && argc == 2) {
+        test_experiment();
+    } else if (command == "experiment-demo" && argc == 3) {
+        auto experiment = experiment_demo();
+        validate_experiment(*experiment);
+        save(argv[2], *experiment, false);
+    } else if (command == "experiment-resume" && argc == 5) {
+        auto experiment = load<EvolutionExperiment>(argv[2], false);
+        advance_experiment(*experiment, number(argv[4], 0, max_generation));
+        save(argv[3], *experiment, false);
+        for (auto& [name, world] : experiment->worlds) {
+            std::cout << name << ":\n";
+            display(*world->level, world.get());
+        }
+    } else if (command == "genome-demo" && argc == 3) {
+        auto game = genome_demo();
+        save(argv[2], *game, false);
+        display(*game->level, game.get());
+    } else if (command == "cooperative-self-test" && argc == 2) {
         test_cooperative_colony();
     } else if (command == "cooperative-demo" && argc == 3) {
         auto game = cooperative_demo();

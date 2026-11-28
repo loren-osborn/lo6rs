@@ -170,8 +170,11 @@ reconstruction cases to expose real problems; write focused regressions before
 changing the core. Prefer bounded opt-in scenarios that preserve existing
 samples and stable contracts. The cooperative-colony scenario exercises native
 inheritance, maps of weak graph references, deterministic replay and resource
-retention. Candidate follow-ups are script-defined terrain, evolving typed
-genomes, environmental fields and branching experiments. These are acceptance
+retention. Genetic creatures and the three-world experiment now exercise embedded
+reflected genomes, resource maps and archive history, inheritance/mutation,
+world isolation and cross-format replay. A table-graph embedded-alias regression
+was exposed and corrected. Candidate follow-ups are script-defined terrain,
+environmental fields and runtime-defined heritable traits. These are acceptance
 strategies, not new release gates or a substitute for independent historical
 format evidence. Existing R01–R04, serialization semantics and outstanding
 release requirements remain in force.

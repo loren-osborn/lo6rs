@@ -140,6 +140,57 @@ method signatures to the header-visible `LO6RS_DECLARE_INHERITABLE_METHODS`
 contract, even in the same translation unit. The generated bridges still use
 the single signature list; no native bridge implementations are hand-written.
 
+## Genetic creatures and branching evolution experiments (opt-in)
+
+A `GeneticCreature` contains an ordinary embedded reflected `Genome`. Each
+named locus is a pair of bounded integer alleles (-1, 0, 1). The sign of the
+sum of the `thrift` locus determines expressed thrift (and thus metabolism,
+subject to the existing minimum metabolic cost). Reproduction copies the
+whole genome by value; the level's mutation probability changes one allele
+to a different valid value. Existing native and runtime creatures retain
+their original thrift mutation and runtime-default behavior. The genome
+also carries a map of vectors of retaining prototype references as archived
+affinity data; the current simulation does not interpret these affinities.
+
+An `EvolutionExperiment` owns a map of independent complete `Game` worlds,
+an archive of embedded genomes, and a weak reference to the selected world.
+The demo forks one founder checkpoint into control (0% mutation), mutation
+(100% mutation), and selected (negative thrift alleles, 0% mutation) worlds.
+The negative thrift branch has a higher metabolic cost; positive thrift alone
+would hit the grazer's existing minimum cost. Each branch has its own terrain,
+population, RNG and generation count; shared
+landmark and tracking identities stay within their world. Resource catalogs
+are application-global: world isolation does not mean separate prototype
+catalogs. The genome archive contains independent value copies and retains
+its named resources even through editor history. All three formats use normal
+LO6RS graph persistence, not a bespoke experiment codec.
+
+```sh
+mkdir -p build/alife-data
+./build/lo6rs_alife genome-demo build/alife-data/genome.save
+./build/lo6rs_alife resume build/alife-data/genome.save build/alife-data/genome-4.bin 4
+./build/lo6rs_alife experiment-demo build/alife-data/experiment.save
+./build/lo6rs_alife experiment-resume build/alife-data/experiment.save build/alife-data/experiment-10.wire 10
+./build/lo6rs_alife experiment-resume build/alife-data/experiment-10.wire build/alife-data/experiment-12.bin 2
+./build/lo6rs_alife genome-self-test
+./build/lo6rs_alife experiment-self-test
+```
+
+Experiment continuation validates every world's generation bounds before
+stepping and displays the independent worlds. It is not a general transactional
+multi-world simulation API. Use `experiment-resume` with experiment files;
+ordinary `resume` expects a single `Game`. The experiment tests verify
+cross-format reconstruction and replay, invalid allele rejection, nested
+map editing and undo, retained archived resources, mutation at both extreme
+rates, offspring independence, graph alias safety and clean release. In
+particular, attempting to persist a raw pointer into an embedded archived
+Genome must reject before writing a graph; it must not silently create a
+separate node. This test exposed and drove a correction to table-based graph
+writers. A legitimate live inspector can hold an ordinary nonpersistent
+borrowed view, or a persistent logical key/path to select an archive value.
+The test-only invalid-alias schema is not part of the normal experiment save.
+No existing saved-class layouts changed.
+
 ## Command reference
 
 | Command | Arguments |
@@ -153,6 +204,11 @@ the single signature list; no native bridge implementations are hand-written.
 | `behavior-test` | (requires `--runtime` or `--js`) |
 | `cooperative-demo` | `OUTPUT_SAVE` (two cooperating grazers) |
 | `cooperative-self-test` | (small and maximum-population network acceptance) |
+| `genome-demo` | `OUTPUT_SAVE` (one native genetic creature) |
+| `genome-self-test` | (heritable nested values and independent reconstruction) |
+| `experiment-demo` | `OUTPUT_SAVE` (three independently evolving worlds) |
+| `experiment-resume` | `INPUT_SAVE OUTPUT_SAVE GENERATIONS` (advance and display all worlds) |
+| `experiment-self-test` | (multi-world graph, archive and identity acceptance) |
 | `recover` | `INPUT_TEXT_SAVE OUTPUT_TEXT_SAVE` (no provider) |
 | `play` | `SAVE [LANGUAGE_PACK]` |
 | `play-new` | `LEVEL_DIRECTORY LEVEL_NAME [GAMEPLAY_SEED]` |

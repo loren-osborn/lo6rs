@@ -374,3 +374,18 @@ The experiment exposes Text indentation scalability and the need for inheritable
 method lists even for a native descendant in the same translation unit. No
 core implementation or previous native layout changed. Historical format
 qualification and the remaining stabilization obligations are unchanged.
+
+## Application-driven genome and branching experiment checkpoint
+
+Native GeneticCreature adds an embedded reflected genome with bounded allele
+pairs and nested maps of retaining prototype references. A separate experiment
+root persists three independently reconstructed worlds, an embedded genome
+archive and a weak selected-world reference. The scenarios exercise ordinary
+editor navigation/undo, invalid values, mutation, value copying, deterministic
+cross-format continuation and balanced retention. This exposed a core bug:
+table-based graph writers previously accepted a pointer to an embedded value
+and serialized it as a distinct graph node. All graph writers now reject that
+unsupported identity relationship encountered by ordinary reflected traversal
+in either encounter order. Valid encodings and earlier ALife layouts remain
+unchanged. See verification history for tested configurations and remaining
+qualification. No new historical format evidence or release-policy decision.
