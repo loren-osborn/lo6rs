@@ -1212,3 +1212,12 @@ passed. Final freshly rebuilt selected Linux GCC Debug run: 8/8, 15.73 s,
 including serialization fuzz smoke, images, geometric values, scripting,
 editor collections and all three ALife acceptance suites. Native macOS and
 full release qualification not performed.
+
+### Intentional title-mode dynamic properties (2026-11-28)
+
+Dedicated test failed to compile before implementation, then passed. Expanded
+fresh GCC Debug 14/14 (15.50 s), including fuzz, maps, images, geometry,
+reflection/editor/script, graph rollback, runtime classes and four ALife suites.
+Added a disabled-title ignore test (red then green), opaque preservation and
+failed dynamic owning-cycle cleanup; dedicated test passed again. No exact
+Velocity fixture or full release qualification performed.

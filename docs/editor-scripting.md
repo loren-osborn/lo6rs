@@ -245,3 +245,10 @@ is one undo operation; exceptions trigger existing rollback semantics. Undo and
 redo are reflected snapshots, not general rollback of external side effects.
 ALife uses this to move terrain and creatures while preserving occupancy rules.
 See `tests/editor_presentation.cpp` for positive, rejection and cancellation cases.
+
+For a title with enabled dynamic properties, ordinary instance reflection and
+editor `edit`/`edit_text` include those fields. The structural editor methods
+`add_dynamic`, `rename_dynamic` and `erase_dynamic` use the same transactional
+history as native edits. Engine-neutral scripting get/set resolves existing
+dynamic fields through the reflected view; explicit structural scripting and
+specialized dynamic UI are not yet supplied.

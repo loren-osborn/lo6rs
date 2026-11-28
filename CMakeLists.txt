@@ -116,7 +116,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_tests tests/main.cpp)
   lo6rs_test(lo6rs_runtime_dispatch_tests tests/runtime_dispatch.cpp)
   lo6rs_test(lo6rs_serialization_fuzz_smoke tests/serialization_fuzz.cpp)
-  foreach(area types associative images geometric_values methods semantic_defaults lists catalog_retention editor scripting scripting_extensions compatibility formats graph composition metadata list_editing catalogs resource_properties smart_objects editor_overrides editor_presentation unknown unknown_classes localization class_catalog catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates serialization_limits unknown_inference unknown_definitions sparse_cycles editor_navigation editor_collections graph_mutations catalog_mutations cross_catalog_loading editor_transactions static_enum address_identity resource_identity filesystem_catalog name_validation graph_rollback)
+  foreach(area types associative images geometric_values dynamic_properties methods semantic_defaults lists catalog_retention editor scripting scripting_extensions compatibility formats graph composition metadata list_editing catalogs resource_properties smart_objects editor_overrides editor_presentation unknown unknown_classes localization class_catalog catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates serialization_limits unknown_inference unknown_definitions sparse_cycles editor_navigation editor_collections graph_mutations catalog_mutations cross_catalog_loading editor_transactions static_enum address_identity resource_identity filesystem_catalog name_validation graph_rollback)
     lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
   endforeach()
   add_executable(lo6rs_runtime_classes_tests tests/runtime_classes.cpp)
@@ -355,6 +355,7 @@ if(LO6RS_BUILD_EXAMPLES)
       "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
       "-DLEGACY=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/alife-legacy"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/tree_acceptance.cmake")
+    add_test(NAME lo6rs_alife_dynamic_acceptance COMMAND lo6rs_alife dynamic-self-test)
     add_test(NAME lo6rs_alife_runtime_acceptance COMMAND ${CMAKE_COMMAND}
       "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-runtime-acceptance"
       "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" "-DWITH_JS=${LO6RS_WITH_DUKTAPE}"

@@ -281,3 +281,9 @@ palette/format mapping and exact compatibility remain open.
 Geometry and safe C-string slice: reusable point, polygon and RGBA descriptors,
 nullable owned C strings, component validation, script conversion and undo are
 implemented. Selected Linux Debug regressions 8/8; no historical byte claim.
+
+Intentional dynamic properties: once-per-title registered type vocabulary,
+lazy per-instance owned values, explicit CRUD, ordinary reflection/editor/script
+access, undo, default enabled-mode persistence, graph/tree discovery and
+retention implemented. Disabled title encoding is unchanged. External syntax
+and specialized UI remain open.

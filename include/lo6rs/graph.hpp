@@ -225,8 +225,17 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
         f.field_end_read(in);
         auto field = std::find_if(schema.begin(), schema.end(),
                                   [&](const auto& item) { return item.name == *key; });
-        if (field == schema.end())
+        if (field == schema.end()) {
+            if (*key == dynamic_section_name && dynamic_property_schema()) {
+                std::istringstream body(value.render());
+                read_dynamic_entries(body, f, c, [&](auto&, auto&, const CType& type, const Context& item) {
+                    auto captured = f.read_generic(body, opaque_context);
+                    std::istringstream member(captured.render());
+                    scan_reference_value(member, type, f, item, visit);
+                });
+            }
             continue;
+        }
         auto& type = field->adapter ? *field->adapter->type : field->property->type();
         std::istringstream body(value.render());
         auto scoped = field_context(f, c, cls, *field);
@@ -826,6 +835,9 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
         // Continue restoring independent properties even if a native setter
         // fails. In particular, later snapshots may break owning graph cycles.
         bool rollback_failed = false;
+        for (auto& node : result.nodes_)
+            if (node)
+                node->replace_dynamic_data(nullptr);
         for (auto i = initial.rbegin(); i != initial.rend(); ++i) {
             try {
                 i->property->restore(*i->object, i->value);

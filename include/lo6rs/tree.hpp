@@ -246,8 +246,21 @@ public:
                 auto found = std::find_if(schema.begin(), schema.end(), [&](const auto& item) {
                     return item.name == field.key;
                 });
-                if (found == schema.end())
+                if (found == schema.end()) {
+                    if (field.key == dynamic_section_name && dynamic_property_schema()) {
+                        field.scanned = true;
+                        std::istringstream body(field.value.render());
+                        auto opaque = c;
+                        opaque.max_string = c.max_graph_bytes;
+                        read_dynamic_entries(body, f_, c, [&](auto&, auto&, const CType& type, const Context& item) {
+                            auto captured = f_.read_generic(body, opaque);
+                            std::istringstream member(captured.render());
+                            scan_value(member, type, item);
+                        });
+                        field.value = {};
+                    }
                     continue;
+                }
                 field.scanned = true;
                 auto& type = found->adapter ? *found->adapter->type : found->property->type();
                 std::istringstream body(field.value.render());

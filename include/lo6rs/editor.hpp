@@ -124,6 +124,7 @@ struct Field {
     PropertyPresentation presentation = PropertyPresentation::normal;
     bool inferred = false;
     TypePtr type_owner{}; // retain provisional descriptors in field snapshots
+    bool dynamic = false;
 };
 class Session {
     ObjectView selected_;
@@ -136,6 +137,7 @@ class Session {
         std::any before, after;
         std::string generic_key{};
         bool generic_structure = false;
+        bool dynamic_structure = false;
     };
     using Batch = memory::Vector<Change>;
     memory::Vector<Batch> undo_, redo_;
@@ -236,6 +238,8 @@ class Session {
             return c.property->type().copy_value(c.property->address(o));
         if (c.generic_structure)
             return generic_snapshot(o);
+        if (c.dynamic_structure)
+            return o.dynamic_snapshot();
         for (auto& field : o.generic_properties())
             if (field.key == std::string_view(c.generic_key))
                 return field;
@@ -247,6 +251,8 @@ class Session {
             assign_transaction(*c.property, o, value, current);
         else if (c.generic_structure)
             replace_generic(o, value);
+        else if (c.dynamic_structure)
+            o.set_dynamic_properties(std::any_cast<const DynamicPropertyBag&>(value));
         else
             o.replace_generic_property(std::any_cast<const serialization::GenericProperty&>(value));
     }
@@ -318,7 +324,12 @@ class Session {
     void edit_value(const ReflectedPropertyView& p, std::any next) {
         if (auto native = p.native_property())
             commit(*native, std::move(next));
-        else
+        else if (p.dynamic()) {
+            auto before = selected().dynamic_snapshot();
+            auto after = before;
+            after.set(p.name().programmatic, next);
+            commit_dynamic_structure(std::move(before), std::move(after));
+        } else
             edit_promoted(p.name().programmatic, next);
     }
     template <class Edit>
@@ -365,6 +376,13 @@ class Session {
         record(std::move(change), [&](const Change& edit) { replace_generic(object, edit.after); });
     }
 
+    void commit_dynamic_structure(DynamicPropertyBag before, DynamicPropertyBag after) {
+        auto& object = selected();
+        Change change{selected_, nullptr, std::move(before), std::move(after), {}, false, true};
+        record(std::move(change), [&](const Change& edit) {
+            object.set_dynamic_properties(std::any_cast<const DynamicPropertyBag&>(edit.after));
+        });
+    }
 public:
     explicit Session(Backend* backend = nullptr, EditorRegistry* editors = nullptr,
                      const serialization::Format* readable = nullptr)
@@ -474,7 +492,7 @@ public:
             }
         throw std::out_of_range("unknown class");
     }
-    // Copies declared and preserved generic values, not unregistered native state
+    // Copies declared, dynamic and preserved generic values, not unregistered native state
     // or referred-to objects. Opaque graph IDs still require original graph context.
     CObject& duplicate(std::string id) {
         require_no_group();
@@ -486,6 +504,7 @@ public:
         }
         if (auto data = source.generic_data())
             obj->replace_generic_data(std::make_unique<serialization::GenericData>(*data));
+        obj->set_dynamic_properties(source.dynamic_snapshot());
         owned_.reserve(owned_.size() + 1);
         bind(std::move(id), *obj);
         owned_.push_back(std::move(obj));
@@ -567,7 +586,7 @@ public:
         for (auto& p : reflected_properties(selected_))
             if (p.presentation() != PropertyPresentation::hidden)
                 v.push_back({p.name(), &p.type(), p.boxed(), p.presentation(), p.inferred(),
-                             p.type_descriptor()});
+                             p.type_descriptor(), p.dynamic()});
         return v;
     }
     bool editable(std::string_view name) const {
@@ -689,6 +708,24 @@ public:
         auto before = generic_snapshot(selected());
         auto after = serialization::with_generic_erased(selected(), key);
         commit_generic_structure(std::move(before), std::move(after));
+    }
+    void add_dynamic(std::string_view key, std::string_view tag, const std::any& value) {
+        auto before = selected().dynamic_snapshot();
+        auto after = before;
+        after.add(key, tag, value);
+        commit_dynamic_structure(std::move(before), std::move(after));
+    }
+    void rename_dynamic(std::string_view key, std::string_view replacement) {
+        auto before = selected().dynamic_snapshot();
+        auto after = before;
+        after.rename(key, replacement);
+        commit_dynamic_structure(std::move(before), std::move(after));
+    }
+    void erase_dynamic(std::string_view key) {
+        auto before = selected().dynamic_snapshot();
+        auto after = before;
+        after.erase(key);
+        commit_dynamic_structure(std::move(before), std::move(after));
     }
     std::string text(std::string_view n) const {
         auto p = reflected(n);

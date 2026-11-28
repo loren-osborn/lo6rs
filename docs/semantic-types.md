@@ -268,3 +268,28 @@ Null and empty are distinct. Explicit copies from valid C strings are supported;
 embedded NULs and over-limit strings are rejected. No writable raw pointer or
 borrowed lifetime is exposed. Scripting and ordinary serialization use the
 nullable string value contract.
+
+## Intentional dynamic instance properties
+
+`configure_dynamic_properties({{"label", string_type()}, {"count", integer_type<int>()}})`
+selects an immutable, process-wide title vocabulary before title I/O. By default
+it is disabled, with no dynamic allocation in ordinary objects. The vocabulary
+is shared by all `CObject` instances, including authoritative runtime classes.
+An entry has a name, explicit stable type tag and an owned typed `RuntimeValue`;
+there is no implicit inference, class mutation, or missing-definition warning.
+Two objects may use the same entry name with different registered types.
+Native names (programmatic and human), recovered names, duplicates and the
+reserved section name may not be shadowed. `add_dynamic_property`,
+`set_dynamic_property`, `erase_dynamic_property`, `rename_dynamic_property` and
+`dynamic_properties()` provide explicit access. Retyping is erase/add, not an
+implicit coercion. Configure once at title startup; simultaneous different title
+vocabularies and reconfiguration are not supported by this implementation.
+
+Dynamic entries participate in `reflected_properties`, `reflected_property`,
+ordinary typed editing, scripting, graph discovery, tree reconstruction and
+resource retention. `ReflectedPropertyView::dynamic()` distinguishes them from
+promoted recovery fields; view addresses are borrowed until mutation. Editor
+`add_dynamic`, `erase_dynamic` and `rename_dynamic` are undoable; the undo record
+retains value snapshots (and thus any owning references). There is no separate
+writable raw pointer or native member offset. Application-specific physical
+section syntax and specialized UI remain separate extension work.

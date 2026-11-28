@@ -69,3 +69,16 @@ layouts. Explicit consumer codecs can provide alternate physical encodings.
 Image replacement and undo use ordinary reflected values; SDK preview/import
 widgets, external named palette integration and historical binary fixtures
 remain separate work. Dynamic property proposals above remain open.
+
+### Implementation follow-up: intentional title-mode properties (2026-11-28)
+
+LO6RS now supplies a disabled-by-default, once-per-title vocabulary of stable
+type tags and lazily allocated owned typed instance entries on all CObjects.
+Normal reflected get/set, explicit editor CRUD/undo, tree/graph discovery,
+resource retention and population recovery participate. The built-in enabled
+mode uses a sorted triple collection in a dedicated `Dynamic Properties` field
+(or appended positional section). This is a candidate independent LO6RS
+representation, **not** NuVelocity's exact physical syntax. No inferred unknown
+field is automatically promoted into the intentional bag. The disabled-mode
+named reader rejects dedicated sections unless explicitly preserved as opaque.
+The original owner observations above remain distinct from this implementation.

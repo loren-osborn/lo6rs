@@ -553,3 +553,18 @@ Points and RGBA values delegate to fixed-array framing; polygons delegate to
 sequence framing. Owned `CString` uses optional string framing, retaining the
 null/empty distinction. Existing property encodings are unaffected; these
 new semantic values do not assert any historical Velocity ABI or grammar.
+
+### Intentional dynamic property sections
+
+When the title vocabulary is enabled, named formats emit a reserved `Dynamic
+Properties` field only if nonempty; positional formats append a section even
+if empty. It is a collection of three-element entries (name, registered type
+ tag, typed value), sorted by name. The existing collection hooks, scalar
+codecs, reference traversal, type validation and per-read budgets apply. An
+unknown type tag, duplicate, missing triple item or name collision fails the
+read, including in unknown-field recovery mode. A disabled title keeps the old
+encoding; a named dynamic section is rejected unless explicitly preserved as
+opaque unknown data (a declared ordinary field is still treated normally).
+Enabled positional files require matching title mode; there is no automatic
+mode detection or change of existing default encodings for disabled titles.
+The section is a new LO6RS convention, not authenticated Velocity syntax.

@@ -529,11 +529,205 @@ TypedType<T> integer_type(T min = std::numeric_limits<T>::lowest(),
 inline TypedType<std::string> string_type() {
     return make_type<NativeType<std::string>>();
 }
+// Own one actual native value with its descriptor, alignment and lifetime.
+// This is not a member of the reflected CObject and has no member offset.
+// Exposed addresses are borrowed until assignment, move or destruction.
+class RuntimeValue {
+    TypePtr type_;
+    void* storage_ = nullptr;
+
+    static void check(const TypePtr& type) {
+        if (!type || !type->supports_owned_value() || !type->size() || !type->alignment() ||
+            (type->alignment() & (type->alignment() - 1)))
+            throw std::invalid_argument("unsupported runtime value type");
+    }
+    void initialize(const std::any& value) {
+        storage_ = memory::allocate(type_->size(), type_->alignment());
+        try {
+            type_->construct_owned_value(storage_, value);
+        } catch (...) {
+            memory::deallocate(storage_, type_->size(), type_->alignment());
+            storage_ = nullptr;
+            throw;
+        }
+    }
+    void clear() noexcept {
+        if (storage_) {
+            type_->destroy_owned_value(storage_);
+            memory::deallocate(storage_, type_->size(), type_->alignment());
+        }
+    }
+
+public:
+    explicit RuntimeValue(TypePtr type) : type_(std::move(type)) {
+        check(type_);
+        initialize(type_->default_value());
+    }
+    RuntimeValue(TypePtr type, const std::any& value) : type_(std::move(type)) {
+        check(type_);
+        initialize(value);
+    }
+    RuntimeValue(const RuntimeValue& other) : type_(other.type_) {
+        if (other)
+            initialize(other.boxed());
+    }
+    RuntimeValue(RuntimeValue&& other) noexcept
+        : type_(std::move(other.type_)), storage_(std::exchange(other.storage_, nullptr)) {}
+    ~RuntimeValue() {
+        clear();
+    }
+    void swap(RuntimeValue& other) noexcept {
+        type_.swap(other.type_);
+        std::swap(storage_, other.storage_);
+    }
+    RuntimeValue& operator=(const RuntimeValue& other) {
+        if (this != &other) {
+            RuntimeValue next(other);
+            swap(next);
+        }
+        return *this;
+    }
+    RuntimeValue& operator=(RuntimeValue&& other) noexcept {
+        if (this != &other) {
+            RuntimeValue next(std::move(other));
+            swap(next);
+        }
+        return *this;
+    }
+    explicit operator bool() const noexcept {
+        return storage_ != nullptr;
+    }
+    const CType& type() const {
+        if (!storage_)
+            throw std::logic_error("empty runtime value");
+        return *type_;
+    }
+    TypePtr descriptor() const noexcept {
+        return type_;
+    }
+    const void* address() const {
+        (void)type();
+        return storage_;
+    }
+    std::any boxed() const {
+        return type().copy_value(address());
+    }
+    template <class T> const T& get() const {
+        if (type().native_type() != typeid(T))
+            throw std::invalid_argument("runtime value native type mismatch");
+        return *static_cast<const T*>(address());
+    }
+    void assign(const std::any& value) {
+        (void)type();
+        RuntimeValue next(type_, value);
+        swap(next);
+    }
+    void reset() {
+        assign(type().default_value());
+    }
+};
+// An explicit once-per-title type vocabulary. No dynamic properties exist
+// unless the application enables the mode before its title's I/O and edits.
+struct DynamicPropertyType {
+    memory::String tag;
+    TypePtr type;
+};
+class DynamicPropertySchema {
+    memory::Vector<DynamicPropertyType> types_;
+public:
+    DynamicPropertySchema(std::initializer_list<DynamicPropertyType> types) {
+        for (const auto& type : types) {
+            if (type.tag.empty() || !type.type || !type.type->supports_owned_value() || find(type.tag))
+                throw std::invalid_argument("invalid or duplicate dynamic type tag");
+            types_.push_back(type);
+        }
+    }
+    const DynamicPropertyType* find(std::string_view tag) const noexcept {
+        for (auto& entry : types_)
+            if (entry.tag == tag)
+                return &entry;
+        return nullptr;
+    }
+    const DynamicPropertyType& require(std::string_view tag) const {
+        if (auto p = find(tag))
+            return *p;
+        throw std::invalid_argument("unregistered dynamic property type: " + std::string(tag));
+    }
+};
+namespace detail {
+inline std::optional<DynamicPropertySchema>& dynamic_schema_storage() {
+    static std::optional<DynamicPropertySchema> schema;
+    return schema;
+}
+} // namespace detail
+inline const DynamicPropertySchema* dynamic_property_schema() noexcept {
+    auto& schema = detail::dynamic_schema_storage();
+    return schema ? &*schema : nullptr;
+}
+inline void configure_dynamic_properties(DynamicPropertySchema schema) {
+    auto& storage = detail::dynamic_schema_storage();
+    if (storage)
+        throw std::logic_error("dynamic property mode already configured");
+    storage.emplace(std::move(schema));
+}
+inline constexpr std::string_view dynamic_section_name = "Dynamic Properties";
+struct DynamicProperty {
+    memory::String key, tag;
+    RuntimeValue value;
+};
+class DynamicPropertyBag : public memory::Allocated {
+    memory::Vector<DynamicProperty> entries_;
+    friend class serialization::detail::UnknownPopulationBuilder;
+    auto locate(std::string_view key) {
+        return std::find_if(entries_.begin(), entries_.end(), [&](const auto& p) { return p.key == key; });
+    }
+public:
+    const auto& entries() const noexcept { return entries_; }
+    bool empty() const noexcept { return entries_.empty(); }
+    const DynamicProperty& at(std::string_view key) const {
+        for (const auto& entry : entries_)
+            if (entry.key == key)
+                return entry;
+        throw std::out_of_range("unknown dynamic property: " + std::string(key));
+    }
+    void add(std::string_view key, std::string_view tag, const std::any& value) {
+        auto schema = dynamic_property_schema();
+        if (!schema)
+            throw std::logic_error("dynamic property mode disabled");
+        if (key.empty() || key == dynamic_section_name || locate(key) != entries_.end())
+            throw std::invalid_argument("empty, reserved or duplicate dynamic property name");
+        auto& type = schema->require(tag);
+        entries_.push_back({memory::String(key), type.tag, RuntimeValue(type.type, value)});
+    }
+    void set(std::string_view key, const std::any& value) {
+        auto p = locate(key);
+        if (p == entries_.end())
+            throw std::out_of_range("unknown dynamic property");
+        p->value.assign(value);
+    }
+    void erase(std::string_view key) {
+        auto p = locate(key);
+        if (p == entries_.end())
+            throw std::out_of_range("unknown dynamic property");
+        entries_.erase(p);
+    }
+    void rename(std::string_view key, std::string_view replacement) {
+        auto p = locate(key);
+        if (p == entries_.end())
+            throw std::out_of_range("unknown dynamic property");
+        if (key == replacement)
+            return;
+        if (replacement.empty() || replacement == dynamic_section_name || locate(replacement) != entries_.end())
+            throw std::invalid_argument("empty, reserved or duplicate dynamic property name");
+        p->key = memory::String(replacement);
+    }
+};
 class CObject : public std::enable_shared_from_this<CObject>, public memory::Allocated {
     friend class ObjectView;
     friend class serialization::detail::UnknownPopulationBuilder;
     mutable std::shared_ptr<int> life_;
     std::unique_ptr<serialization::GenericData> generic_;
+    std::unique_ptr<DynamicPropertyBag> dynamic_;
     std::weak_ptr<int> lifetime() const {
         if (!life_)
             life_ = memory::make_shared<int>(0);
@@ -545,19 +739,63 @@ public:
     CObject(const CObject& other)
         : std::enable_shared_from_this<CObject>(),
           generic_(other.generic_ ? std::make_unique<serialization::GenericData>(*other.generic_)
-                                  : nullptr) {}
-    CObject(CObject&& other) noexcept : generic_(std::move(other.generic_)) {}
+                                  : nullptr), dynamic_(other.copy_dynamic_data()) {}
+    CObject(CObject&& other) noexcept
+        : generic_(std::move(other.generic_)), dynamic_(std::move(other.dynamic_)) {}
     CObject& operator=(const CObject& other) {
-        if (this != &other)
-            generic_ = other.generic_
-                           ? std::make_unique<serialization::GenericData>(*other.generic_)
-                           : nullptr;
+        if (this != &other) {
+            auto next_generic = other.generic_ ? std::make_unique<serialization::GenericData>(*other.generic_) : nullptr;
+            auto next_dynamic = other.copy_dynamic_data();
+            generic_ = std::move(next_generic);
+            dynamic_ = std::move(next_dynamic);
+        }
         return *this;
     }
     CObject& operator=(CObject&& other) noexcept {
-        if (this != &other)
+        if (this != &other) {
             generic_ = std::move(other.generic_);
+            dynamic_ = std::move(other.dynamic_);
+        }
         return *this;
+    }
+    std::span<const DynamicProperty> dynamic_properties() const noexcept {
+        return dynamic_ ? std::span<const DynamicProperty>(dynamic_->entries()) : std::span<const DynamicProperty>{};
+    }
+    const DynamicProperty& dynamic_property(std::string_view key) const {
+        if (!dynamic_)
+            throw std::out_of_range("unknown dynamic property");
+        return dynamic_->at(key);
+    }
+    DynamicPropertyBag dynamic_snapshot() const {
+        return dynamic_ ? *dynamic_ : DynamicPropertyBag{};
+    }
+    std::unique_ptr<DynamicPropertyBag> copy_dynamic_data() const {
+        return dynamic_ ? std::make_unique<DynamicPropertyBag>(*dynamic_) : nullptr;
+    }
+    // Trusted transaction rollback, analogous to replace_generic_data.
+    void replace_dynamic_data(std::unique_ptr<DynamicPropertyBag> data) noexcept {
+        dynamic_ = std::move(data);
+    }
+    void set_dynamic_properties(DynamicPropertyBag next);
+    void add_dynamic_property(std::string_view key, std::string_view tag, const std::any& value) {
+        auto next = dynamic_snapshot();
+        next.add(key, tag, value);
+        set_dynamic_properties(std::move(next));
+    }
+    void set_dynamic_property(std::string_view key, const std::any& value) {
+        auto next = dynamic_snapshot();
+        next.set(key, value);
+        set_dynamic_properties(std::move(next));
+    }
+    void erase_dynamic_property(std::string_view key) {
+        auto next = dynamic_snapshot();
+        next.erase(key);
+        set_dynamic_properties(std::move(next));
+    }
+    void rename_dynamic_property(std::string_view key, std::string_view replacement) {
+        auto next = dynamic_snapshot();
+        next.rename(key, replacement);
+        set_dynamic_properties(std::move(next));
     }
     const serialization::GenericData* generic_data() const noexcept {
         return generic_.get();
@@ -2399,10 +2637,28 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
     return *descriptor;
 }
 
+inline void CObject::set_dynamic_properties(DynamicPropertyBag next) {
+    if (!next.empty() && !dynamic_property_schema())
+        throw std::logic_error("dynamic property mode disabled");
+    for (const auto& entry : next.entries()) {
+        for (auto p : class_info().properties())
+            if (p->name().programmatic == entry.key || p->name().human == entry.key)
+                throw std::invalid_argument("dynamic property collides with declared property");
+        for (const auto& field : generic_properties())
+            if (field.key == entry.key)
+                throw std::invalid_argument("dynamic property collides with recovered property");
+        entry.value.type().validate(entry.value.address());
+    }
+    auto staged = next.empty() ? nullptr : std::make_unique<DynamicPropertyBag>(std::move(next));
+    replace_dynamic_data(std::move(staged));
+}
+
 inline void visit_owned_resource_references(const CObject& obj,
                                             const ResourceReferenceVisitor& visit) {
     for (auto p : obj.class_info().properties())
         p->type().visit_resource_references(p->address(obj), visit);
+    for (const auto& entry : obj.dynamic_properties())
+        entry.value.type().visit_resource_references(entry.value.address(), visit);
 }
 inline const memory::Vector<const CClassInfo*>& class_registry() {
     return detail::registry();

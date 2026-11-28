@@ -137,6 +137,11 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
     for (auto p : object.class_info().properties())
         if (p->name().programmatic == key || p->name().human == key)
             throw std::invalid_argument("generic property collides with declared property");
+    if (dynamic_property_schema() && key == dynamic_section_name)
+        throw std::invalid_argument("reserved dynamic property section");
+    for (auto& p : object.dynamic_properties())
+        if (p.key == key)
+            throw std::invalid_argument("generic property collides with dynamic property");
     auto after = generic_snapshot(object);
     if (!after) {
         if (!initial_format || !initial_format->human_readable)
@@ -177,12 +182,103 @@ inline GenericSnapshot with_generic_erased(const CObject& object, std::string_vi
 inline void replace_generic_snapshot(CObject& object, const GenericSnapshot& data) {
     object.replace_generic_data(data ? std::make_unique<GenericData>(*data) : nullptr);
 }
+namespace detail {
+inline void write_dynamic_section(std::ostream& out, const CObject& object, const Format& f,
+                                  const Context& c) {
+    auto entries = object.dynamic_properties();
+    if (entries.size() > c.max_collection || (!entries.empty() && c.max_collection < 3))
+        throw Error("dynamic property collection limit exceeded");
+    memory::Vector<const DynamicProperty*> sorted;
+    for (auto& p : entries)
+        sorted.push_back(&p);
+    std::sort(sorted.begin(), sorted.end(), [](auto a, auto b) { return a->key < b->key; });
+    auto entry = c.sequence_element();
+    auto item = entry.sequence_element();
+    sequence_begin(out, f, sorted.size(), c);
+    std::size_t i = 0;
+    for (auto p : sorted) {
+        sequence_item_begin(out, f, c, i++);
+        sequence_begin(out, f, 3, entry);
+        sequence_item_begin(out, f, entry, 0);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->key), item);
+        f.sequence_item_write(out);
+        sequence_item_begin(out, f, entry, 1);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->tag), item);
+        f.sequence_item_write(out);
+        sequence_item_begin(out, f, entry, 2);
+        p->value.type().write(out, p->value.address(), f, item);
+        f.sequence_item_write(out);
+        f.sequence_end_write(out);
+        f.sequence_item_write(out);
+    }
+    f.sequence_end_write(out);
+}
+template <class Visit>
+void read_dynamic_entries(std::istream& in, const Format& f, const Context& c, Visit visit) {
+    auto schema = dynamic_property_schema();
+    if (!schema)
+        throw Error("dynamic property mode disabled");
+    auto entry = c.sequence_element();
+    auto item = entry.sequence_element();
+    auto outer = sequence_reader(in, f, c.max_collection, c);
+    memory::UnorderedSet<memory::String> keys;
+    while (outer.next()) {
+        outer.begin_item();
+        if (c.max_collection < 3)
+            throw Error("dynamic property entry limit exceeded");
+        auto triple = sequence_reader(in, f, 3, entry);
+        auto string_item = [&] {
+            if (!triple.next())
+                throw Error("missing dynamic property entry item");
+            triple.begin_item();
+            auto value = read_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f, in, item);
+            triple.item();
+            return value;
+        };
+        auto key = string_item();
+        auto tag = string_item();
+        if (key.empty() || key == dynamic_section_name || !keys.insert(memory::String(key)).second)
+            throw Error("invalid or duplicate dynamic property name");
+        auto type = schema->find(tag);
+        if (!type)
+            throw Error("unregistered dynamic property type: " + tag);
+        if (!triple.next())
+            throw Error("missing dynamic property value");
+        triple.begin_item();
+        visit(key, tag, *type->type, item);
+        triple.item();
+        triple.finish();
+        outer.item();
+    }
+    outer.finish();
+}
+inline DynamicPropertyBag read_dynamic_section(std::istream& in, const Format& f, const Context& c) {
+    DynamicPropertyBag bag;
+    read_dynamic_entries(in, f, c, [&](auto& key, auto& tag, const CType& type, const Context& item) {
+        bag.add(key, tag, type.read_default(in, f, item));
+    });
+    return bag;
+}
+inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<BoundField>& fields) {
+    if (!dynamic_property_schema())
+        return;
+    for (auto& field : fields)
+        if (field.name == dynamic_section_name)
+            throw Error("declared field uses reserved dynamic section name");
+    for (auto p : cls.properties())
+        if (p->name().programmatic == dynamic_section_name || p->name().human == dynamic_section_name)
+            throw Error("declared property uses reserved dynamic section name");
+}
+} // namespace detail
 inline void write_object(std::ostream& s, const CObject& o, const Format& f,
                          const Context& c = {}) {
     detail::check_format(f);
     if (!c.max_depth)
         throw Error("object depth limit exceeded");
     auto fields = detail::fields(o.class_info(), c);
+    detail::check_dynamic_schema(o.class_info(), fields);
+    const bool dynamic_section = dynamic_property_schema() &&
+        (!f.next_field || !o.dynamic_properties().empty());
     const auto* generic = o.generic_data();
     if (generic && (!generic->properties.empty() || generic->unknown_class_name)) {
         if (c.require_original_graph_for_opaque)
@@ -191,6 +287,11 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
             throw Error("opaque properties require their original named-field format");
         memory::UnorderedSet<std::string_view> keys;
         for (auto& p : generic->properties) {
+            if (dynamic_property_schema() && p.key == dynamic_section_name)
+                throw Error("opaque field uses reserved dynamic section name");
+            for (auto& entry : o.dynamic_properties())
+                if (entry.key == p.key)
+                    throw Error("opaque field collides with dynamic property");
             if (p.key.empty())
                 throw Error("empty generic property name");
             if (!keys.insert(p.key).second)
@@ -230,6 +331,8 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     if (generic)
         for (auto& p : generic->properties)
             count_field(p.key);
+    if (dynamic_section)
+        count_field(dynamic_section_name);
     memory::Vector<memory::String> schema;
     for (auto& field : fields)
         schema.emplace_back(field.name);
@@ -298,6 +401,11 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         for (std::size_t i = 0; i < generic->properties.size(); ++i)
             if (!opaque_emitted[i])
                 write_generic(generic->properties[i]);
+    if (dynamic_section) {
+        start_field(dynamic_section_name, {}, false);
+        detail::write_dynamic_section(s, o, f, c);
+        end_field();
+    }
     if (layout)
         f.field_layout->end(s, layout->closing, c);
     else
@@ -392,6 +500,9 @@ class UnknownPopulationBuilder {
             if (contains_inline(type, depth))
                 collect_value(type, field.property->address(object), c, depth, nodes, seen);
         }
+        if (object.dynamic_)
+            for (auto& entry : object.dynamic_->entries_)
+                collect_value(entry.value.type(), const_cast<void*>(entry.value.address()), c, depth, nodes, seen);
     }
     static CObject* root_pointer(CObject* node) noexcept {
         return node;
@@ -575,6 +686,8 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
     if (!c.max_depth)
         throw Error("object depth limit exceeded");
     auto fields = detail::fields(o.class_info(), c);
+    detail::check_dynamic_schema(o.class_info(), fields);
+    DynamicPropertyBag dynamic;
     memory::Vector<std::function<void()>> staged;
     staged.reserve(fields.size());
     auto stage = [&](const detail::BoundField& field) {
@@ -591,7 +704,8 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
     auto unknown_class =
         o.generic_data() ? o.generic_data()->unknown_class_name : std::optional<memory::String>{};
     auto unknown_base = o.generic_data() ? o.generic_data()->unknown_base : nullptr;
-    if (!f.next_field && fields.size() > c.max_collection)
+    if (!f.next_field && (fields.size() > c.max_collection ||
+        (dynamic_property_schema() && fields.size() == c.max_collection)))
         throw Error("object field limit exceeded");
     auto field_policy = unknown_class ? UnknownFieldPolicy::preserve : c.unknown_fields;
     if (unknown_class && !f.next_field)
@@ -647,7 +761,11 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
             if (i != fields.end()) {
                 seen[static_cast<std::size_t>(i - fields.begin())] = true;
                 stage(*i);
+            } else if (*key == dynamic_section_name && dynamic_property_schema()) {
+                dynamic = detail::read_dynamic_section(s, f, c);
             } else {
+                if (*key == dynamic_section_name && field_policy != UnknownFieldPolicy::preserve)
+                    throw Error("dynamic property section requires enabled title mode or explicit opaque preservation");
                 if (field_policy == UnknownFieldPolicy::reject)
                     throw Error("unknown serialized field: " + *key);
                 auto value = f.read_generic(s, c);
@@ -669,12 +787,18 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
             for (auto& field : fields)
                 generic->schema.emplace_back(field.name);
         }
-    } else
+    } else {
         for (auto& field : fields) {
             f.field_read(s, field.name);
             stage(field);
             f.field_end_read(s);
         }
+        if (dynamic_property_schema()) {
+            f.field_read(s, dynamic_section_name);
+            dynamic = detail::read_dynamic_section(s, f, c);
+            f.field_end_read(s);
+        }
+    }
     f.end_read(s);
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
@@ -682,6 +806,7 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
     for (auto p : o.class_info().properties())
         snapshots.emplace_back(p, p->type().copy_value(p->address(o)));
     auto previous = o.generic_data() ? std::make_unique<GenericData>(*o.generic_data()) : nullptr;
+    auto previous_dynamic = o.copy_dynamic_data();
     try {
         for (auto& apply : staged)
             apply();
@@ -706,6 +831,7 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
         if (generic && generic->properties.empty() && !generic->unknown_class_name)
             generic.reset();
         o.replace_generic_data(std::move(generic));
+        o.set_dynamic_properties(std::move(dynamic));
         if (deferred) {
             CObject* roots[] = {&o};
             auto root_span = std::span(roots);
@@ -718,6 +844,7 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
             for (auto& [p, v] : snapshots)
                 p->restore(o, v);
             o.replace_generic_data(std::move(previous));
+            o.replace_dynamic_data(std::move(previous_dynamic));
         } catch (...) {
             throw Error("rollback failed: native assignment threw");
         }

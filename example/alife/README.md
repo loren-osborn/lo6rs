@@ -669,3 +669,8 @@ document does not add an image field to ordinary level or save files.
 The independent preview acceptance fixture also reflects an actual level's
 boundary polygon, RGBA tint and nullable owned C-string label and checks
 round trips without changing the normal level schema.
+
+`lo6rs_alife dynamic-self-test` runs in a separate opted-in title process. It
+roundtrips a bookmark with a dynamic retained wall reference and label, checks
+that the wall stays unloaded, and exercises transactional structural/edit undo
+and native copy/erase retention. Normal ALife commands leave mode disabled.

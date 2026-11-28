@@ -1583,6 +1583,57 @@ void test_prototype_retention() {
                 living_types().count(scout) == 0,
             "prototype purge failed to release typed dependency");
 }
+// A separate process enables the title-wide property vocabulary. Ordinary
+// ALife files and gameplay continue to use the disabled mode.
+void test_dynamic_properties() {
+    configure_dynamic_properties({{"wall", resource_index_type<WallRef>()},
+                                  {"label", string_type()},
+                                  {"priority", integer_type<int>(0, 10)}});
+    auto gate = wall_types().find_id("gate");
+    auto count = wall_types().count(gate);
+    {
+        Bookmark bookmark;
+        bookmark.position = {7, 12};
+        bookmark.add_dynamic_property("Suggested wall", "wall", WallRef(gate));
+        bookmark.add_dynamic_property("Label", "label", std::string("North"));
+        require(wall_types().count(gate) == count + 1 && !wall_types().resident(gate),
+                "dynamic property must retain without loading");
+        std::size_t edges = 0;
+        visit_owned_resource_references(bookmark, [&](const CListBase& list, int id) {
+            require(&list == &wall_types() && id == gate, "wrong dynamic resource edge");
+            ++edges;
+        });
+        require(edges == 1, "missing dynamic resource edge");
+        for (auto f : formats()) {
+            std::stringstream out;
+            write_object(out, bookmark, *f, context());
+            Bookmark restored;
+            read_object(out, restored, *f, context());
+            require(restored.position.x == 7 && restored.position.y == 12 &&
+                    restored.dynamic_property("Suggested wall").value.get<WallRef>().index() == gate &&
+                    restored.dynamic_property("Label").value.get<std::string>() == "North" &&
+                    !restored.generic_data() && wall_types().count(gate) == count + 2 &&
+                    !wall_types().resident(gate), "dynamic property persistence or retention");
+            editor::Session edit;
+            edit.select(restored);
+            edit.add_dynamic("Priority", "priority", 2);
+            edit.edit("Priority", 7);
+            require(restored.dynamic_property("Priority").value.get<int>() == 7 && edit.undo() &&
+                    restored.dynamic_property("Priority").value.get<int>() == 2,
+                    "ordinary dynamic editor undo");
+            edit.erase_dynamic("Suggested wall");
+            require(edit.undo() && restored.dynamic_property("Suggested wall").value.get<WallRef>().index() == gate,
+                    "dynamic erase/undo");
+        }
+        require(wall_types().count(gate) == count + 1, "dynamic editor retention leaked");
+        Bookmark copy = bookmark;
+        require(wall_types().count(gate) == count + 2, "dynamic copy retention");
+        copy.erase_dynamic_property("Suggested wall");
+        require(wall_types().count(gate) == count + 1, "dynamic erase retention");
+    }
+    require(wall_types().count(gate) == count && !wall_types().resident(gate),
+            "dynamic object lifetime leaked resource retention");
+}
 // Check the intended native conventions for every concrete ALife object.
 template <class... T>
 constexpr bool native_object_conventions =
@@ -2746,7 +2797,9 @@ int main(int argc, char** argv) try {
         ++argv;
     }
     std::string_view command = argv[1];
-    if (command == "behavior-test" && argc == 2) {
+    if (command == "dynamic-self-test" && argc == 2) {
+        test_dynamic_properties();
+    } else if (command == "behavior-test" && argc == 2) {
         test_runtime_behavior();
     } else if (command == "recover" && argc == 4) {
         recover_game(argv[2], argv[3]);

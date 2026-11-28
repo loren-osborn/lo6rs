@@ -268,3 +268,16 @@ independent preview fixture uses actual level-boundary geometry. TDD red
 (compilation) then green; final 8/8 including fuzz and all ALife suites. No
 historical struct encoding inferred. Intentional dynamic properties remain
 next, plus metadata/structural gaps and Gate D hardening. Gate E not requested.
+
+## 2026-11-28 intentional dynamic-property checkpoint
+
+Process-wide startup vocabulary, explicit registered tags, lazy CObject bag,
+ordinary reflection/edit/script get/set, structural editor CRUD/undo, shared
+graph identity, tree discovery, embedded population and resource retention.
+Default disabled-title encoding unchanged. Enabled named formats use a sorted
+triple section; positional append section requires matching title mode. The
+implementation is not the exact historical section grammar. ALife has an
+isolated `dynamic-self-test` process checking actual wall-reference retention
+and edit/undo. Focused 14/14 then added disabled-section and failed owning-cycle
+checks (red then green). Broader format organization, metadata capture and
+Gate D hardening remain; exact external evidence and R01–R03 remain pending.
