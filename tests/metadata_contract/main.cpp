@@ -185,6 +185,90 @@ int main() {
               missing.definitions->find("Future")->missing_required_metadata);
         CHECK(trees[2]->generic_data()->unknown_definitions->find("Future")
                   ->missing_required_metadata.front() == "priority");
+        // A consumer's independently parsed descriptor section supplies original
+        // value bytes; no metadata placement is imposed on the object grammar.
+        auto external = recovery;
+        external.capture_unknown_metadata = [](const CUnknownPropertySet& set,
+                                                const CUnknownProperty* property,
+                                                const Format&) {
+            memory::Vector<SerializedMetadata> values;
+            if (!property && set.class_name == "Missing") {
+                values.push_back({"version", "3"});
+                values.push_back({"note", "\"\""});
+                values.push_back({"foreign", "  opaque  "});
+                values.push_back({"enabled", "true"});
+                values.push_back({"enabled", "false"});
+                values.push_back({"tag", "<consumer:42>", Tag{42}});
+            } else if (property && property->name == "Future") {
+                values.push_back({"priority", set.unresolved_class ? "4" : "99"});
+                values.push_back({"visible", "false"});
+            }
+            return values;
+        };
+        std::istringstream external_tree(forest);
+        auto external_trees = read_tree_section(external_tree, forest.size(), format<Text>(), external);
+        auto inferred = external_trees[0]->generic_data()->unknown_class;
+        CHECK(inferred == external_trees[1]->generic_data()->unknown_class);
+        CHECK(inferred->missing_required_metadata.empty());
+        CHECK(std::any_cast<int>(inferred->find_metadata("version")->value) == 3);
+        CHECK(std::any_cast<std::string>(inferred->find_metadata("note")->value).empty());
+        CHECK(!inferred->find_metadata("foreign") && !inferred->find_metadata("enabled"));
+        CHECK(inferred->metadata[2].source.bytes == "  opaque  ");
+        CHECK(inferred->metadata[2].status == RecoveredMetadataStatus::unknown_key);
+        CHECK(inferred->metadata[3].status == RecoveredMetadataStatus::duplicate_key);
+        CHECK(inferred->metadata[4].status == RecoveredMetadataStatus::duplicate_key);
+        CHECK(std::any_cast<Tag>(inferred->find_metadata("tag")->value).code == 42);
+        CHECK(inferred->metadata[5].source.bytes == "<consumer:42>");
+        auto field = inferred->definitions->find("Future");
+        CHECK(field->missing_required_metadata.empty());
+        CHECK(std::any_cast<int>(field->find_metadata("priority")->value) == 4);
+        CHECK(!std::any_cast<bool>(field->find_metadata("visible")->value));
+        auto invalid = external_trees[2]->generic_data()->unknown_definitions->find("Future");
+        CHECK(invalid->missing_required_metadata.size() == 1 && !invalid->find_metadata("priority"));
+        CHECK(invalid->metadata[0].status == RecoveredMetadataStatus::invalid_value);
+        CHECK(invalid->metadata[0].source.bytes == "99");
+        metadata::Snapshot recovered_snapshot(*external_trees[0]);
+        const metadata::Node* recovered_node = nullptr;
+        for (auto child : recovered_snapshot.root().children)
+            if (child->kind == "recovered definition") recovered_node = child;
+        CHECK(recovered_node);
+        bool found_version = false, found_foreign = false;
+        for (auto child : recovered_node->children) {
+            if (child->programmatic == "version" && child->attribute)
+                found_version = std::any_cast<int>(child->attribute->value) == 3;
+            if (child->programmatic == "foreign" && child->raw_metadata)
+                found_foreign = !child->attribute && child->raw_metadata->bytes == "  opaque  ";
+        }
+        CHECK(found_version && found_foreign);
+        std::istringstream external_graph(R"({
+            "Classes" = [3;"Missing";"Missing";"Native";];
+            "Objects" = [3;{"Future" = 12;};
+                            {"Future" = 15;};
+                            {"Value" = 3;"Future" = 9;};];
+        })");
+        auto graph_metadata = read_graph(external_graph, format<LegacyText>(), external);
+        CHECK(std::any_cast<int>(graph_metadata.unknown_classes()[0]->find_metadata("version")->value) == 3);
+        // Metadata callback failure participates in direct-object rollback.
+        Native destination;
+        destination.value = 7;
+        auto rejected = recovery;
+        rejected.capture_unknown_metadata = [](auto&, auto*, auto&) -> memory::Vector<SerializedMetadata> {
+            throw std::runtime_error("consumer capture failure");
+        };
+        std::istringstream changed(R"({"Value" = 2; "Future" = 10;})");
+        auto read_rejects = [](auto action) {
+            try { action(); } catch (const std::runtime_error&) { return; }
+            throw std::logic_error("expected read rejection");
+        };
+        read_rejects([&] { read_object(changed, destination, format<Text>(), rejected); });
+        CHECK(destination.value == 7 && !destination.generic_data());
+        rejected.capture_unknown_metadata = [](auto&, auto*, auto&) {
+            return memory::Vector<SerializedMetadata>{{"priority", memory::String(100, '1')}};
+        };
+        rejected.max_graph_bytes = 32;
+        std::istringstream oversized(R"({"Value" = 2; "Future" = 10;})");
+        read_rejects([&] { read_object(oversized, destination, format<Text>(), rejected); });
+        CHECK(destination.value == 7 && !destination.generic_data());
         CHECK(class_registry().size() == count);
         CHECK(provider_calls() == 1);
     } catch (const std::exception& e) {

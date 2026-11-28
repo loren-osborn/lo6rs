@@ -9,6 +9,7 @@ struct Node final : CObject {
     std::vector<const Node*> children, references;
     // Snapshot-only typed payload; not an instance serialization field.
     std::optional<MetadataValue> attribute;
+    std::optional<SerializedMetadata> raw_metadata;
     LO6RS_DECLARE_CLASS(Node, CObject);
 };
 inline const CClassInfo& Node::static_class_info() {
@@ -131,6 +132,27 @@ class Snapshot {
         }
     }
 
+    void recovered_attributes(const RecoveredMetadata& values, MetadataTarget target, Node& parent) {
+        for (auto& entry : values) {
+            auto definition = metadata_schema().find(entry.source.key, target);
+            auto key = std::string(entry.source.key);
+            auto& node = make(key, definition ? std::string(definition->name.human) : key,
+                              "recovered metadata", &parent);
+            node.raw_metadata = entry.source;
+            switch (entry.status) {
+            case RecoveredMetadataStatus::valid: node.details.push_back("valid provisional evidence"); break;
+            case RecoveredMetadataStatus::unknown_key: node.details.push_back("unknown key"); break;
+            case RecoveredMetadataStatus::duplicate_key: node.details.push_back("duplicate key"); break;
+            case RecoveredMetadataStatus::invalid_value: node.details.push_back("invalid value"); break;
+            case RecoveredMetadataStatus::unsupported_encoding: node.details.push_back("unsupported encoding"); break;
+            }
+            node.details.push_back("source bytes: " + std::to_string(entry.source.bytes.size()));
+            if (auto& value = entry.validated) {
+                node.attribute = MetadataValue{value->key, value->type->copy_boxed(value->value), value->type};
+                type(*value->type, node);
+            }
+        }
+    }
 public:
     Snapshot() {
         auto& root = make("lo6rs", "LO6RS Metadata", "registry");
@@ -223,6 +245,33 @@ public:
         }
         for (auto f : serialization::formats())
             make(std::string(f->id), std::string(f->label), "format", &formats);
+    }
+    // Add the read-scoped evidence for one recovered population, without
+    // publishing it into the authoritative registry snapshot.
+    explicit Snapshot(const CObject& recovered) : Snapshot() {
+        auto data = recovered.generic_data();
+        if (!data || !data->unknown_definitions)
+            return;
+        auto& set = *data->unknown_definitions;
+        auto name = std::string(set.class_name);
+        auto& node = make(name, name, "recovered definition", nodes_.front().get());
+        node.details = {"format: " + std::string(set.format),
+                        "instances: " + std::to_string(set.instance_count)};
+        if (auto cls = data->unknown_class) {
+            for (auto& key : cls->missing_required_metadata)
+                node.details.push_back("missing required metadata: " + std::string(key));
+            recovered_attributes(cls->metadata, MetadataTarget::class_definition, node);
+        }
+        for (auto& property : set.properties) {
+            auto name = std::string(property.name);
+            auto& field = make(name, name, "recovered property", &node);
+            field.details.push_back("present instances: " + std::to_string(property.observed_instances));
+            for (auto& key : property.missing_required_metadata)
+                field.details.push_back("missing required metadata: " + std::string(key));
+            recovered_attributes(property.metadata, MetadataTarget::property, field);
+            if (property.suggested_type)
+                type(*property.suggested_type, field);
+        }
     }
     const Node& root() const {
         return *nodes_.front();

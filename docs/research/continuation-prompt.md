@@ -281,3 +281,16 @@ isolated `dynamic-self-test` process checking actual wall-reference retention
 and edit/undo. Focused 14/14 then added disabled-section and failed owning-cycle
 checks (red then green). Broader format organization, metadata capture and
 Gate D hardening remain; exact external evidence and R01–R03 remain pending.
+
+## 2026-11-28 inferred metadata checkpoint
+
+`Context::capture_unknown_metadata` accepts raw bounded source records and
+optional trusted independently decoded values per inferred definition. The
+linked consumer contract validates values; raw invalid/unknown/duplicate
+values retained without publication. Valid values satisfy missing-required-key
+checks. `metadata::Snapshot(recovered)` projects provisional typed evidence
+and raw source values. No default metadata placement or automatic external
+envelope export. TDD metadata contract test red/green, including tree/graph,
+projection, invalid/duplicate entries, custom metadata type, limits and direct
+transaction rollback. Broader external grammar and structural organization
+remain open; Gates A–D target, not Gate E.

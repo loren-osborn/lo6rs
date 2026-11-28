@@ -1,10 +1,32 @@
 #pragma once
-#include <lo6rs/memory.hpp>
+#include <lo6rs/metadata_contract.hpp>
+#include <optional>
 #include <stdexcept>
 
 namespace lo6rs {
 class CClassInfo;
 class CType;
+// Raw metadata capture belongs to the consumer/format's physical grammar.
+// An optional already interpreted value is allowed for a distinct metadata codec;
+// its semantic type and constraints still come from the linked schema.
+struct SerializedMetadata {
+    memory::String key, bytes;
+    std::any interpreted{};
+};
+enum class RecoveredMetadataStatus { valid, unknown_key, duplicate_key, invalid_value, unsupported_encoding };
+struct CRecoveredMetadata {
+    SerializedMetadata source;
+    RecoveredMetadataStatus status = RecoveredMetadataStatus::unsupported_encoding;
+    std::optional<MetadataValue> validated;
+};
+using RecoveredMetadata = memory::Vector<CRecoveredMetadata>;
+inline const MetadataValue* find_recovered_metadata(const RecoveredMetadata& entries,
+                                                     std::string_view key) noexcept {
+    for (auto& entry : entries)
+        if (entry.source.key == key && entry.validated)
+            return &*entry.validated;
+    return nullptr;
+}
 // Read-scoped evidence, not authoritative reflected definitions.
 struct CUnknownProperty {
     memory::String name;
@@ -12,6 +34,10 @@ struct CUnknownProperty {
     memory::Vector<memory::String> missing_required_metadata;
     // A provisional representation candidate, not promoted instance storage.
     std::shared_ptr<const CType> suggested_type;
+    RecoveredMetadata metadata{};
+    const MetadataValue* find_metadata(std::string_view key) const noexcept {
+        return find_recovered_metadata(metadata, key);
+    }
 };
 struct CUnknownPropertySet {
     memory::String class_name, format;
@@ -29,12 +55,17 @@ struct CUnknownPropertySet {
 struct CUnknownClass {
     const std::shared_ptr<const CUnknownPropertySet> definitions;
     const memory::Vector<memory::String> missing_required_metadata;
+    const RecoveredMetadata metadata;
     CUnknownClass(std::shared_ptr<const CUnknownPropertySet> properties,
-                  memory::Vector<memory::String> missing)
-        : definitions(std::move(properties)), missing_required_metadata(std::move(missing)) {
+                  memory::Vector<memory::String> missing, RecoveredMetadata captured = {})
+        : definitions(std::move(properties)), missing_required_metadata(std::move(missing)),
+          metadata(std::move(captured)) {
         if (!definitions || !definitions->native_class || !definitions->unresolved_class ||
             definitions->class_name.empty())
             throw std::invalid_argument("invalid unknown class definition");
+    }
+    const MetadataValue* find_metadata(std::string_view key) const noexcept {
+        return find_recovered_metadata(metadata, key);
     }
     std::string_view name() const noexcept {
         return definitions->class_name;

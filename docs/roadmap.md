@@ -124,3 +124,9 @@ C.4 intentional dynamic property support now uses an explicit title-wide type
 vocabulary and owned typed instance bag; graph/tree and direct-object reads,
 ordinary reflection, editor history and retention participate. Historical
 physical syntax is not established.
+
+Gate B/C metadata capture: inferred descriptor evidence can now be supplied
+by a read-scoped consumer hook, validated against the linked schema and
+projected with raw bytes and diagnostics. Independent physical envelope
+parsing/re-emission is the consumer's responsibility, not automatic default
+format metadata persistence.

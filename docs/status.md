@@ -287,3 +287,8 @@ lazy per-instance owned values, explicit CRUD, ordinary reflection/editor/script
 access, undo, default enabled-mode persistence, graph/tree discovery and
 retention implemented. Disabled title encoding is unchanged. External syntax
 and specialized UI remain open.
+
+Consumer-supplied inferred descriptor metadata: read-scoped capture, raw
+invalid/unknown/duplicate evidence, typed validation and missing-key checks,
+read-only metadata projection, budget enforcement and transactional callback
+failure implemented. Physical placement and re-export belong to the consumer.

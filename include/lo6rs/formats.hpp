@@ -168,6 +168,12 @@ struct Context {
         const CUnknownPropertySet&, const CUnknownProperty&, const Format&)>
         unknown_property_candidates;
     bool promote_unknown_properties = false;
+    // A trusted, read-scoped consumer supplies original metadata values from
+    // its own physical schema/metadata placement, once per inferred definition.
+    // Null property denotes the unresolved class itself.
+    std::function<memory::Vector<SerializedMetadata>(
+        const CUnknownPropertySet&, const CUnknownProperty*, const Format&)>
+        capture_unknown_metadata;
     // Internal read transaction: defer population finalization to the outer
     // direct object, tree or graph reader, not temporary embedded values.
     bool defer_unknown_population = false;

@@ -1221,3 +1221,12 @@ reflection/editor/script, graph rollback, runtime classes and four ALife suites.
 Added a disabled-title ignore test (red then green), opaque preservation and
 failed dynamic owning-cycle cleanup; dedicated test passed again. No exact
 Velocity fixture or full release qualification performed.
+
+### Inferred metadata evidence (2026-11-28)
+
+Metadata-contract red compilation before capture API and before projection API;
+both green on Linux GCC Debug. Expanded test covers class-qualified tree/graph
+capture, valid and invalid required keys, empty optional value, duplicate and
+unknown raw bytes, independent custom value codec, read-only projection,
+consumer failure and budget rollback. Dedicated test passed; no claim of
+historical format verification.

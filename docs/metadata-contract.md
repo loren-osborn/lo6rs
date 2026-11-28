@@ -64,7 +64,7 @@ The provider returns an immutable, first-use schema with application lifetime. L
 
 Native declaration macros accumulate metadata before `LO6RS_END_CLASS()`; property metadata must name an already declared own property. Native final-validation failures print the class, property (when relevant) and key, then fail startup. Invalid builder operations carry contextual exception messages. `CClassInfo::add_metadata` and `add_property_metadata` are the builder APIs for `register_runtime_class`; they use the same validation before publication. Rejected authoritative registrations do not add catalog entries. Metadata cannot be changed or new properties added after publication. Class metadata is not inherited; inherited properties expose their original definition and metadata. Optional defaults, class metadata inheritance/override policies and other extension namespaces are deliberately not implemented.
 
-The internal root, built-in unknown placeholder, metadata inspection nodes and macro-generated unknown placeholders are exempt from **required** application keys. For a manually defined recovery-only placeholder, end its native descriptor with `LO6RS_END_UNKNOWN_CLASS()` before `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)`. Ordinary native and runtime class definitions must use strict validation, not this exemption. Any metadata supplied even by exempt descriptors is validated against the contract. The graph recovery reader now reports missing required programmatic keys on its shared `CUnknownClass` and `CUnknownProperty` descriptors. See [unknown recovery](unknown-recovery.md). Inferred serialized metadata capture and validation are not yet implemented; no metadata values or defaults are fabricated.
+The internal root, built-in unknown placeholder, metadata inspection nodes and macro-generated unknown placeholders are exempt from **required** application keys. For a manually defined recovery-only placeholder, end its native descriptor with `LO6RS_END_UNKNOWN_CLASS()` before `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)`. Ordinary native and runtime class definitions must use strict validation, not this exemption. Any metadata supplied even by exempt descriptors is validated against the contract. The graph recovery reader now reports missing required programmatic keys on its shared `CUnknownClass` and `CUnknownProperty` descriptors. See [unknown recovery](unknown-recovery.md). Inferred metadata capture is available through a consumer-supplied read-scoped hook (see below); no metadata defaults are fabricated.
 
 ## Inspection and persistence
 
@@ -73,3 +73,31 @@ The opt-in `metadata::Snapshot` projection includes `metadata attribute` childre
 ## Verification
 
 `tests/metadata_contract/` exercises a nonempty provider in a different TU, required/optional values, custom CType, invalid/missing keys, duplicate definitions/assignments, wrong targets, inherited property access, publication rollback, sealed metadata, internal exemptions, typed snapshots, pre-main diagnostics and missing/duplicate link providers. Use `ctest --test-dir build -R 'metadata|reject_.*metadata_provider' --output-on-failure` after building. Independent installed and source consumers explicitly provide an empty contract. See [testing.md](testing.md) and [verification-history.md](verification-history.md) for actual execution scope.
+
+### Metadata evidence from an independent format
+
+`Context::capture_unknown_metadata` is an optional trusted, read-scoped
+callback invoked once per inferred class/property definition after the
+population is collected. It receives the class-qualified property set, a
+nullable property pointer (null for an unresolved class), and the originating
+format. The consumer parses its own physical metadata placement and returns
+`SerializedMetadata` records (logical key, original value bytes, optional
+independently interpreted `std::any`). The core validates known metadata against
+the linked schema and attempts ordinary bounded complete-value decoding when
+supported. No graph resolution or speculative object construction is used for
+value-only decoding. An independently decoded value still needs the exact
+native type and semantic validation. No metadata is automatically written in
+the default object format; custom writers can retrieve preserved source records
+and emit them in their own layout. The hook does not itself parse or preserve
+an arbitrary external metadata envelope.
+
+The shared inferred class/property exposes raw `metadata` entries with a status
+(valid, unknown key, duplicate key, invalid value, unsupported encoding) and
+`find_metadata` for validated values only. Duplicate values are all kept but
+none validated. Invalid or absent required keys remain soft diagnostics. Raw
+bytes are bounded by per-value and aggregate read limits; callback failure or
+budget violation rejects transactionally. Valid evidence remains provisional,
+not an authoritative descriptor or a fabricated default. The ordinary
+`metadata::Snapshot(recovered_object)` projects a population's evidence and
+missing-key diagnostics, including typed attribute copies and original source
+bytes on read-only snapshot nodes.

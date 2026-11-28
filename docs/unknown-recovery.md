@@ -271,7 +271,7 @@ resource-edge traversal, live schema evolution and cross-file reconciliation
 are not implemented for inferred values. Direct `read_object` finalizes the
 root and ordinary embedded population transactionally; it does not follow
 external references or aggregate arbitrary independent raw codec reads. The separate [authoritative runtime class family](runtime-classes.md#authoritative-runtime-layouts)
-is unchanged. Broader format support and inferred metadata capture remain open.
+is unchanged. Broader format support remains open; inferred metadata capture is available via a read-scoped consumer callback.
 
 ## Owning-tree recovery and whole-population narrowing
 
@@ -298,3 +298,9 @@ Instance-level typed reflection now includes present promoted properties. Direct
 and class-specific unknown construction/body codecs are rejected. Opaque nested
 values are not guessed to be separate objects. The scanner is not a security
 sandbox for trusted consumer codecs.
+
+Captured descriptor metadata is independent of opaque instance fields. A
+consumer may supply read-scoped metadata evidence through
+`Context::capture_unknown_metadata`; valid entries satisfy required-key
+checks, while raw invalid/unknown/duplicate entries remain provisional evidence.
+See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).

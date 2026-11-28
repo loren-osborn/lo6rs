@@ -444,6 +444,72 @@ class UnknownPopulationBuilder {
         }
         return std::nullopt;
     }
+    static RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
+                                              const CUnknownProperty* property,
+                                              const Format& f, const Context& c,
+                                              std::size_t& remaining) {
+        RecoveredMetadata result;
+        if (!c.capture_unknown_metadata)
+            return result;
+        auto values = c.capture_unknown_metadata(definition, property, f);
+        if (values.size() > c.max_collection)
+            throw Error("metadata entry limit exceeded");
+        memory::UnorderedMap<std::string_view, std::size_t> counts;
+        for (auto& value : values) {
+            if (value.key.size() > c.max_string || value.key.size() > remaining)
+                throw Error("metadata key limit exceeded");
+            remaining -= value.key.size();
+            if (value.bytes.size() > c.max_string || value.bytes.size() > remaining)
+                throw Error("metadata value byte limit exceeded");
+            remaining -= value.bytes.size();
+            ++counts[value.key];
+        }
+        const auto target = property ? MetadataTarget::property : MetadataTarget::class_definition;
+        auto probe = value_probe_context(c);
+        result.reserve(values.size());
+        for (auto& value : values) {
+            // Resolve duplicate keys before moving/copying their backing strings.
+            CRecoveredMetadata entry{value, RecoveredMetadataStatus::unsupported_encoding, std::nullopt};
+            auto type = metadata_schema().find(value.key, target);
+            if (counts.at(value.key) != 1)
+                entry.status = RecoveredMetadataStatus::duplicate_key;
+            else if (!type)
+                entry.status = RecoveredMetadataStatus::unknown_key;
+            else if (value.interpreted.has_value() || (f.complete_generic_value &&
+                     f.read_generic && f.write_generic && value_candidate(*type->type, c.max_depth))) {
+                try {
+                    auto interpreted = value.interpreted.has_value() ? value.interpreted :
+                        decode_generic_candidate(*type->type,
+                            parse_generic_value(value.bytes, f, probe), f, probe);
+                    type->type->validate_boxed(interpreted);
+                    entry.validated = MetadataValue{value.key,
+                        type->type->copy_boxed(interpreted), type->type};
+                    entry.status = RecoveredMetadataStatus::valid;
+                } catch (const Error&) {
+                    entry.status = RecoveredMetadataStatus::invalid_value;
+                } catch (const std::invalid_argument&) {
+                    entry.status = RecoveredMetadataStatus::invalid_value;
+                } catch (const std::out_of_range&) {
+                    entry.status = RecoveredMetadataStatus::invalid_value;
+                } catch (const std::bad_any_cast&) {
+                    entry.status = RecoveredMetadataStatus::invalid_value;
+                } catch (const std::logic_error&) {
+                    entry.status = RecoveredMetadataStatus::unsupported_encoding;
+                }
+            }
+            // The independent interpreted value is an input aid, not retained
+            // as a second unvalidated native value or owning reference.
+            entry.source.interpreted.reset();
+            result.push_back(std::move(entry));
+        }
+        return result;
+    }
+    static void account_metadata(memory::Vector<memory::String>& required,
+                                 const RecoveredMetadata& captured) {
+        std::erase_if(required, [&](const auto& key) {
+            return find_recovered_metadata(captured, key) != nullptr;
+        });
+    }
     // Native inline values may have been moved or copied by staged setters.
     // Walk final reflected storage, never pointers to temporary codec values.
     static bool contains_inline(const CType& type, std::size_t depth) {
@@ -578,13 +644,8 @@ public:
                 definitions->native_class = native;
                 definitions->unresolved_class = data->unknown_class_name.has_value();
                 definitions->format = data->format;
-                auto unknown = data->unknown_class_name
-                                   ? memory::make_shared<CUnknownClass>(definitions, required_class)
-                                   : nullptr;
-                populations.push_back({definitions, unknown, {}, {}, {}});
+                populations.push_back({definitions, nullptr, {}, {}, {}});
                 unknown_property_sets_.push_back(definitions);
-                if (unknown)
-                    unknown_classes_.push_back(std::move(unknown));
             }
             auto& population = populations[index];
             auto& definitions = *population.definitions;
@@ -603,7 +664,7 @@ public:
                 if (infer)
                     population.samples[it->second].push_back(&property);
             }
-            if (population.unknown)
+            if (definitions.unresolved_class)
                 ++definitions.instance_count;
             population.members.push_back(data);
         }
@@ -613,6 +674,25 @@ public:
             if (!node->generic_ || !node->generic_->unknown_class_name)
                 if (auto it = authoritative.find(&node->class_info()); it != authoritative.end())
                     ++populations[it->second].definitions->instance_count;
+        // A format may have captured its descriptor metadata separately from
+        // object bodies. Retain raw samples and validate the known keys without
+        // publishing authoritative definitions or inventing absent defaults.
+        auto metadata_budget = c.max_graph_bytes;
+        for (auto& population : populations) {
+            auto& definition = *population.definitions;
+            if (definition.unresolved_class) {
+                auto captured = recover_metadata(definition, nullptr, f, c, metadata_budget);
+                auto missing = required_class;
+                account_metadata(missing, captured);
+                population.unknown = memory::make_shared<CUnknownClass>(
+                    population.definitions, std::move(missing), std::move(captured));
+                unknown_classes_.push_back(population.unknown);
+            }
+            for (auto& property : definition.properties) {
+                property.metadata = recover_metadata(definition, &property, f, c, metadata_budget);
+                account_metadata(property.missing_required_metadata, property.metadata);
+            }
+        }
         if (infer) {
             // Deliberately omit graph identities, resolvers and definition loaders.
             auto probe = detail::value_probe_context(c);
