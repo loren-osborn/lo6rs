@@ -520,3 +520,11 @@ See verification history for the exact runs and limitations. No historical
 compatibility evidence, platform support promise or R01–R03 disposition changed.
 Continue qualification and address any confirmed defects using TDD. Do not
 claim the full optimized/sanitizer/native macOS matrix or final release readiness.
+The new test checkpoint is `1303e09`. Final results: GCC 14.2 Release 9/9
+selected CTest entries (including independent installed and source consumers),
+Clang 17 final non-recovering ASan/UBSan libFuzzer 20,000 runs without a
+reported diagnostic, and expanded smoke 19,028 reader invocations in the
+recorded run. The local linker diagnostic and verification limits are in
+`docs/verification-history.md`. The next slice should broaden the optimized
+and sanitizer matrix and continue unresolved release decisions without
+assuming any new approval.

@@ -1349,3 +1349,55 @@ macOS rerun, full sanitizer or optimized release matrix, final clang-format
 normalization or Gate E publication qualification is claimed. R01–R03 remain
 pending. The external C.1/C.2/C.5 workstream is still open; the audit does not
 waive it or any other agreed requirement.
+
+### Initial Gate E qualification after owner formatting (2026-11-28)
+
+Owner checkpoint `ad79a71` descends from the recorded A–D verification and
+is preserved unchanged. Implementation/test checkpoint `1303e09` adds reader
+coverage in the serialization harness, not a public grammar or API change.
+The added owning-tree seeds were first tested with the original dispatch:
+`valid corpus rejected at seed 6 (mode 64): unexpected text delimiter`.
+The additional reader modes made the corpus green. Final Clang 17 Linux
+`-O0 -g0` smoke: 2,647 accepted and 16,381 rejected inputs, 22 valid seeds,
+including strict rejection of unresolved classes and four explicitly rejected
+partial second roots (three default formats plus Text recovery). The exact
+mutation counts can vary with address-derived graph identity tokens. Both
+legacy graph conflict rejection fixtures remain intact. The fuzz fixture
+uses generated native bridges, not an explicitly declared placeholder.
+
+A disposable signed-overflow probe compiled with the previous ASan/UBSan
+flags reported undefined behavior but exited 0. The same probe with
+`-fno-sanitize-recover=undefined` exited 1. The optional libFuzzer target now
+sets this flag at compile time; it does not change ordinary consumer flags.
+Baseline Clang 17 Linux `-O1 -g0` ASan/UBSan libFuzzer run: 10,000 inputs,
+14 s, exit 0 and no sanitizer diagnostics. Intermediate expanded harness:
+20,000 inputs, 33 s, exit 0, ASan leak detection and UBSan halt-on-error
+explicitly enabled. Both used `-seed=123456 -max_len=16384`. These are
+bounded fixture campaigns, not a claim of general hostile-input safety.
+
+GCC 14.2 Linux engine-free Release (`-O2 -DNDEBUG`) freshly built and passed
+7/7 selected CTest entries (0.49 s test time): generated bridges, expanded
+serialization mutation smoke, serialization limits, graph rollback, bounded
+tree sections, sectioned graphs and framed unknown recovery. The smoke took
+0.42 s in this selection. This is not the full 172-test matrix. No production
+header or wire encoding changed. The 45-second serial goal remains open.
+
+Final fail-fast libFuzzer rebuild at the test checkpoint: Clang 17 Linux
+`-O1 -g0`, `-fsanitize=fuzzer,address,undefined`,
+`-fno-sanitize-recover=undefined`, `ASAN_OPTIONS=detect_leaks=1`,
+`-max_len=16384 -seed=123456 -runs=20000` and 22 fresh valid corpus files.
+Completed 20,000 runs in 32 s, exit 0 with no ASan/UBSan/leak diagnostics.
+The local Swift Clang 17 runtime archive emitted a GNU linker diagnostic
+about `.eh_frame` and omission of `.eh_frame_hdr`; linking and execution
+succeeded. This is recorded as a toolchain limitation, not warning-free
+qualification. No formatter executable was available for this pass.
+
+The independent installed and source-embedded CMake consumers also passed
+2/2 in 27.94 s (GCC 14.2 Release, nested default Release flags, engine-free).
+The installed license at `share/licenses/lo6rs/LICENSE` matched the repository
+MIT license byte-for-byte. This is a package check, not a completed license
+or attribution audit. Across the focused Release and consumer selections,
+9 distinct CTest entries passed. Native macOS, full optimized and sanitizer
+CTest runs, broader fuzz types/custom codecs, SDK/platform checks, external
+historical C.1/C.2/C.5 evidence and final publication/license decisions remain
+outstanding. R01–R03 are unchanged and awaiting owner review.
