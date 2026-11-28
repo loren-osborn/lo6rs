@@ -546,3 +546,10 @@ existing enclosing tree/graph byte budget remains independent. The reader
 uses the declared image size as a tighter pixel budget and limits palette
 bytes before allocation. Direct unframed blob reads do not imply a whole-file
 budget. This is a new LO6RS value encoding, not a historical CFrame format.
+
+### Geometry and C-string values
+
+Points and RGBA values delegate to fixed-array framing; polygons delegate to
+sequence framing. Owned `CString` uses optional string framing, retaining the
+null/empty distinction. Existing property encodings are unaffected; these
+new semantic values do not assert any historical Velocity ABI or grammar.

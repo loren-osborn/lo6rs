@@ -183,3 +183,7 @@ The image/bulk semantic gap has likewise advanced: owned packed image data,
 strided import, named layout, inline palette, bounded bulk codecs and ordinary
 replacement/undo are implemented. See [focused research](nuvelocity-dynamic-properties-and-images.md#implementation-follow-up-owned-images-2026-11-28).
 Historical image layout and decoder interoperability remain unverified.
+
+Geometry and safe C-string semantic coverage has also advanced: reusable
+point/polygon/color descriptors and nullable owned C strings are implemented.
+These do not establish the original point, polygon or string wire layouts.

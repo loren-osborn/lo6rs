@@ -4,6 +4,8 @@
 #include <lo6rs/runtime_class.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <lo6rs/image.hpp>
+#include <lo6rs/geometry.hpp>
+#include <lo6rs/cstring.hpp>
 #include <lo6rs/graph.hpp>
 #include <lo6rs/tree.hpp>
 #include <lo6rs/lists.hpp>

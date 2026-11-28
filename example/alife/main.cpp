@@ -329,6 +329,9 @@ struct Bookmark : CObject {
 };
 struct TerrainPreview : CObject {
     Image image;
+    std::vector<Point2<int>> boundary;
+    Rgba8 color;
+    CString label;
     LO6RS_DECLARE_CLASS(TerrainPreview, CObject);
 };
 struct Game : CObject {
@@ -554,6 +557,9 @@ LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::TerrainPreview, "ALife terrain preview")
 LO6RS_PROPERTY(image, "Image", image_type());
+LO6RS_PROPERTY(boundary, "Boundary", polygon_type(integer_type<int>(0, 64)));
+LO6RS_PROPERTY(color, "Color", rgba8_type());
+LO6RS_PROPERTY(label, "Label", cstring_type(64, true));
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::Game, "ALife save")
@@ -2320,6 +2326,10 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 preview.image.format = PixelFormat::indexed8;
                 preview.image.palette.bytes = {0, 0, 0, 255, 255, 255, 255, 255};
                 preview.image.pixels.bytes.assign(expected_preview.begin(), expected_preview.end());
+                preview.boundary = {{0, 0}, {asset_source.width, 0},
+                                    {asset_source.width, asset_source.height}, {0, asset_source.height}};
+                preview.color = {50, 80, 120, 255};
+                preview.label = CString("Terrain occupancy");
                 for (auto f : formats()) {
                     std::stringstream bytes;
                     std::shared_ptr<TerrainPreview> copy;
@@ -2331,12 +2341,18 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                         copy = std::make_shared<TerrainPreview>();
                         read_object(bytes, *copy, *f, context());
                     }
-                    require(copy && copy->image == preview.image, "terrain image round trip changed bytes");
+                    require(copy && copy->image == preview.image && copy->boundary == preview.boundary &&
+                                copy->color == preview.color && copy->label == preview.label,
+                            "terrain preview round trip changed values");
                     editor::Session image_editor;
                     image_editor.select(*copy);
                     image_editor.edit("image", Image{});
                     require(copy->image.width == 0 && image_editor.undo() && copy->image == preview.image,
                             "terrain image replacement/undo failed");
+                    image_editor.edit_path("boundary", {1, 0}, asset_source.width - 1);
+                    require(copy->boundary[1].x == asset_source.width - 1 && image_editor.undo() &&
+                                copy->boundary == preview.boundary,
+                            "terrain polygon coordinate edit/undo failed");
                 }
 
             }

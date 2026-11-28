@@ -1204,3 +1204,11 @@ for that codec. The test filter also selected an unbuilt editor-format test.
 After correcting both, GCC 14.2 Linux Debug engine-free **12/12** selected
 entries passed (15.74 s), including fuzz smoke, map, metadata, format,
 scripting, tree/graph and all ALife suites. No historical image bytes claimed.
+
+### Geometry and owned C strings (2026-11-28)
+
+New geometric_values fixture failed to compile before implementation, then
+passed. Final freshly rebuilt selected Linux GCC Debug run: 8/8, 15.73 s,
+including serialization fuzz smoke, images, geometric values, scripting,
+editor collections and all three ALife acceptance suites. Native macOS and
+full release qualification not performed.

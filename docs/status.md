@@ -277,3 +277,7 @@ bulk codecs, indexed palette and RGB/RGBA layout validation, strided import,
 ordinary reflected replacement and undo. ALife exercises a separately reflected
 terrain preview, not a changed level/save schema. SDK preview editors, historical
 palette/format mapping and exact compatibility remain open.
+
+Geometry and safe C-string slice: reusable point, polygon and RGBA descriptors,
+nullable owned C strings, component validation, script conversion and undo are
+implemented. Selected Linux Debug regressions 8/8; no historical byte claim.

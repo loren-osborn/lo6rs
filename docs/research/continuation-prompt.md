@@ -259,3 +259,12 @@ checks edit/undo; LegacyText uses direct object I/O. Selected final 12/12
 passed, including fuzz and all ALife tests. No SDK preview widget, original
 CFrame codec, or authenticated external fixture yet. Dynamic properties,
 geometry, C-string and broader structural/metadata/hardening work remain.
+
+## 2026-11-28 geometry and safe C-string checkpoint
+
+Reusable point, polygon, RGBA and nullable owned C-string descriptors now use
+ordinary reflection, validation, serialization, scripting and undo. ALife's
+independent preview fixture uses actual level-boundary geometry. TDD red
+(compilation) then green; final 8/8 including fuzz and all ALife suites. No
+historical struct encoding inferred. Intentional dynamic properties remain
+next, plus metadata/structural gaps and Gate D hardening. Gate E not requested.

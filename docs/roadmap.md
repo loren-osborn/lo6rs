@@ -116,3 +116,6 @@ Independent owned `Image`/`ByteBuffer` values, provider-backed storage, bounded
 bulk encodings, strided import and ordinary editing are implemented. Historical
 CFrame codecs, specialized preview UI and named palette integration remain
 unverified; no SDL dependency is imposed.
+
+C.4 geometry and safe C-string semantic values are implemented; historical
+codec evidence and specialized presentation remain independent obligations.

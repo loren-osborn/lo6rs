@@ -665,3 +665,7 @@ The specialized asset self-test also derives a separate reflected indexed
 terrain-preview image from the actual level's occupied cells, round-trips
 it through the configured codecs, and checks replacement/undo. This acceptance
 document does not add an image field to ordinary level or save files.
+
+The independent preview acceptance fixture also reflects an actual level's
+boundary polygon, RGBA tint and nullable owned C-string label and checks
+round trips without changing the normal level schema.

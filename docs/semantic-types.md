@@ -253,3 +253,18 @@ palette size and indices before replacing a destination. The optional editor
 can replace an image with a validated owned value; image preview/crop widgets
 and application-specific scripting conversions are not built in. Custom
 script value conversion registration works for these descriptors.
+
+## Geometry and owned C strings
+
+`Point2<T>` and `point_type<T>(component)` expose two real native components
+through the fixed-array contract, including component validation, scripting and
+editing. `polygon_type` is an ordinary ordered sequence of points; it does not
+impose a winding or topology policy. `Rgba8` / `rgba8_type()` represent four
+8-bit channels, with opaque alpha as the semantic default. These are reusable
+semantic values, not a claim about historical Velocity struct layouts.
+
+`CString` / `cstring_type()` represent nullable owned NUL-terminated text.
+Null and empty are distinct. Explicit copies from valid C strings are supported;
+embedded NULs and over-limit strings are rejected. No writable raw pointer or
+borrowed lifetime is exposed. Scripting and ordinary serialization use the
+nullable string value contract.
