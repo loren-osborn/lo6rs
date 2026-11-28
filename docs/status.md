@@ -12,7 +12,7 @@ This is an independently implemented C++20 development baseline, not a completed
 | Retention | Exclusive resource payloads, counted indices independent of loading, explicit preload/purge, checked sentinel arithmetic, owner-tag and runtime loader dependency restrictions, reflected publication and explicit resident dependency audits, same-list cycle reclamation, reflected edge discovery, independent loading with recursive dereference rejection and cached prerequisites, intrusive sparse purge/resident queues, model-based tests and microbenchmark | Unobservable native/manual changes outside typed/loader/audit paths, decrement-triggered cycle candidate tracking (optional optimization), concurrency, asynchronous loading |
 | Allocation | Required link-selected default/custom provider, standard allocator adapters, `memory::String`, process-lifetime PMR resource, allocator-aware string and PMR-vector codecs and reflected values, provider-backed reflection/catalog names and preserved opaque field/layout text, localized text/context/translation storage, allocator-aware shared control blocks, principal library-owned registries/catalog/graph/editor storage, Duktape heap callbacks, first-use and failure tests | Remaining ordinary storage and temporary strings; arbitrary non-PMR stateful-allocator policies and standard PMR copy semantics; standard-library opaque/native allocations via application global replacements as applicable, other SDK hooks, no universal interception claim; see [memory.md](memory.md) |
 | Ownership | Ordinary `shared_ptr`/`weak_ptr` properties and collections, common control blocks in graph reconstruction and editor | Application must break arbitrary shared-pointer cycles; resource collector is not general object GC; borrowed reference lifetimes and graph-wide external side effects remain application responsibilities |
-| Serialization | Standard streams, three illustrative formats, fourth-format contract, per-class profiles, graph reconstruction, optional 32-bit address-derived identities, unknown-field reject/ignore/preserve/delegate, typed unknown-class placeholders with generated native bridges (ordinary incompatible targets fail at build time; dynamically selected descriptors are checked at use), original graph ID preservation, opaque field-header spelling and optional named object layout, nested collection and field limits, symmetric unknown-class authorization, class-wide structural unknown-base inference in capable formats, shared graph- and owning-tree-scoped unknown class/property definitions, missing required metadata and opt-in ranked candidate suggestions and typed promotion/editing with byte-preserving undo, consumer framed binary recovery, contextual collection opening/count and item-prefix hooks plus implied tree class headers (synthetic binary/text fixtures), bounded multi-root tree sections on nonseekable mixed-format streams, opt-in parameterized tree construction and embedded header validation, specialized tree body framing with mandatory reflected continuation, initial owning-tree unknown-class recovery with compatible native base/hints and same-format export, known-class table and body-count preflight, nested opaque graph export guard, optional trusted on-demand class-definition callback, consumer-supplied inferred metadata capture/validation, independent staged graph envelopes and alternate identities, contextual staged graph factories and bodies, per-field payload wrappers, resource-name dictionary hooks, Text opaque layout and staged opaque-context preservation | Historical Velocity grammar and fixtures, broader exact preservation, opaque cross-format conversion, broader composition and recovery cases, hardened untrusted-input audit |
+| Serialization | Standard streams, three illustrative formats, fourth-format contract, per-class profiles, graph reconstruction, optional 32-bit address-derived identities, unknown-field reject/ignore/preserve/delegate, typed unknown-class placeholders with generated native bridges (explicit permissive base packs enforce factory contracts at compile/link time; dynamically selected descriptors are checked at use; strict-only reflection has no exceptional unknown-factory dependency), original graph ID preservation, opaque field-header spelling and optional named object layout, nested collection and field limits, symmetric unknown-class authorization, class-wide structural unknown-base inference in capable formats, shared graph- and owning-tree-scoped unknown class/property definitions, missing required metadata and opt-in ranked candidate suggestions and typed promotion/editing with byte-preserving undo, consumer framed binary recovery, contextual collection opening/count and item-prefix hooks plus implied tree class headers (synthetic binary/text fixtures), bounded multi-root tree sections on nonseekable mixed-format streams, opt-in parameterized tree construction and embedded header validation, specialized tree body framing with mandatory reflected continuation, initial owning-tree unknown-class recovery with compatible native base/hints and same-format export, known-class table and body-count preflight, nested opaque graph export guard, optional trusted on-demand class-definition callback, consumer-supplied inferred metadata capture/validation, independent staged graph envelopes and alternate identities, contextual staged graph factories and bodies, per-field payload wrappers, resource-name dictionary hooks, Text opaque layout and staged opaque-context preservation | Historical Velocity grammar and fixtures, broader exact preservation, opaque cross-format conversion, broader composition and recovery cases, hardened untrusted-input audit |
 | Editor | Startup backend injection, headless/stream/curses, nested collection mutation and terminal commands, inline and smart-pointer navigation, grouped undo/redo and history clearing, reference selection, five-tier overrides, application-configured readable codec fallback (including configurations without Text), generic field editing, undoable generic field membership and duplication, semantic reset/default insertion, packed-field edits, read-only metadata, normal/non-editable/hidden property policies and class-level composite controls with grouped edits | Qt/ImGui SDK verification, rich native specialized controls, deletion/ownership and arbitrary native side-effect transactions |
 | Localization | Source/context keys, language packs, source fallback, invariant serialization, opt-in extraction, separate executable/resource files and manifest, file-backed extraction example/test | Asset selection and application language selection remain application-defined; concurrent pack changes and atomic directory replacement not implemented |
 | JavaScript | Optional engine-neutral bridge with explicit read-only bindings, session-local custom copyable value conversions, named packed-field access, optional method arguments and generic-field CRUD in originating codecs, synchronous typed native-to-script callables; optional Duktape named-global invocation, explicit native virtual trampolines and class-specific runtime dispatch into host-bound JavaScript functions | Engine-neutral script-declared classes with host-selected types/bridges and optional Duktape adapter are implemented; arbitrary structured marshaling beyond the bridge value algebra, persistent function handles, engine choice and sandboxing remain unresolved |
@@ -23,9 +23,9 @@ The core remains toolkit- and engine-independent and C++20. Initial single-threa
 
 See [testing.md](testing.md) for verified compiler/test configurations and [catalogs.md](catalogs.md) for the current retention semantics and migration notes.
 
-## Pending default serialization revision (requirements only)
+## Implemented default serialization revision
 
-The [merge-friendly format revision](text-format-revision.md) now has count-free indented `Text` (with `MergeText` as a source alias), named polymorphic tree I/O, first-encounter typed inline graph framing with fresh write-time address-derived IDs for normal saves, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands using the independently selectable `LegacyText` codec; normal ALife editor and scripting defaults select `Text`. The global default now selects the revised grammar; migration regression qualification is outstanding; initial named-field owning-tree class recovery/re-export with consistent native bases or trusted hints is implemented; owning-tree population inference/promotion, class-wide base discovery in capable named-field trees, and embedded population aggregation in selected ordinary reflected fields are implemented; instance-level inferred-property reflection and transactional direct-object population aggregation implemented. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.
+The [merge-friendly format revision](text-format-revision.md) now has count-free indented `Text` (with `MergeText` as a source alias), named polymorphic tree I/O, first-encounter typed inline graph framing with fresh write-time address-derived IDs for normal saves, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands using the independently selectable `LegacyText` codec; normal ALife editor and scripting defaults select `Text`. The global default now selects the revised grammar; migration regression is covered by the integrated suite; initial named-field owning-tree class recovery/re-export with consistent native bases or trusted hints is implemented; owning-tree population inference/promotion, class-wide base discovery in capable named-field trees, and embedded population aggregation in selected ordinary reflected fields are implemented; instance-level inferred-property reflection and transactional direct-object population aggregation implemented. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.
 
 ## Native object scope
 
@@ -47,6 +47,10 @@ for commands and a feature coverage map. Core APIs and default fixtures are
 unchanged for those ALife additions. ALife now links a counting application
 provider, with optional end-of-command reports on stderr; the counts cover
 provider requests rather than total process memory.
+
+## Historical implementation checkpoints
+
+The following dated and sequential checkpoint notes record how the implementation evolved; limitations stated within a checkpoint may be superseded by later work. For the current contract use the capability table above and the individual guides.
 
 ## Semantic types checkpoint
 
@@ -70,13 +74,12 @@ The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy 
 reflection at the start of a graph read to be registered by trusted host code,
 using a native bridge factory and a permanently resident descriptor. The graph
 reader repeats lookup and enforces ordinary class authorization before native
-instance creation. Unknown-class fallback and the serialized envelope remain
-unchanged. Authoritative runtime-owned property slots now support normal
+instance creation. Unknown-class fallback and the serialized envelope were unchanged at that checkpoint. Authoritative runtime-owned property slots now support normal
 reflection, editor and engine-neutral script property access; [script-declared classes](scripting.md#engine-neutral-script-class-declarations) now use the same authoritative builder through the engine-neutral `ClassDeclarations` interface. Class-specific native virtual dispatch
 now supports required/optional bindings, inheritance and host-supplied JS behavior;
 see the independent producer/consumer and optional Duktape tests.
 
-## Design revision (2026-11-27; requirements only)
+## Historical design revision (2026-11-27; superseded implementation notes)
 
 The [agreed design](design-decisions-2026-11-25.md) now separates inferred
 `CUnknownClass`/`CUnknownObject` recovery from authoritative
@@ -95,7 +98,7 @@ explicit empty one). Native and late-registered authoritative class definitions
 are validated before publication; their typed values are available through
 reflection and the C++ metadata snapshot projection. Internal and recovery-only
 placeholder descriptors are exempt from missing required keys. Missing required keys are now exposed on graph-scoped inferred class and property
-descriptors; reading serialized metadata onto those definitions remains outstanding.
+descriptors; read-scoped consumer metadata capture was subsequently implemented.
 See [consumer metadata](metadata-contract.md) for the integration change and
 limitations. No new historical version/alias vocabulary is mandated.
 
@@ -223,7 +226,7 @@ All four exact CTest inventories contain the same 319 distinct entries, none dis
 - **Current API:** new resource code should use `StaticResourceList`, `DynamicResourceList`, and `ResourceIndex`. The legacy eager API has been removed; [migration notes](catalogs.md#migration-from-the-eager-lease-api) describe intentionally lost capabilities. Successful prerequisites remain resident after failures; recursive dereference is rejected without affecting support for circular retaining references.
 - **Experimental but exercised:** Duktape bridge and terminal inspectors. The bridge is for trusted scripts only, not a sandbox. **Experimental and unverified:** Qt/ImGui source and SDK-specific tests.
 - **Not yet established:** historical file compatibility, byte-exact document preservation, arbitrary cross-format opaque conversion, stable API/ABI, general native side-effect rollback, general thread safety, real-time safety and network synchronization.
-- **Open or deferred:** see [roadmap.md](roadmap.md). Persistent resource index manifests, staged initialization and coordinated load rollback are not outstanding requirements. The present implementation permits reusing deleted names with fresh indices; this is not a finalized policy.
+- **Open or deferred:** see [roadmap.md](roadmap.md). Persistent resource index manifests, staged initialization and coordinated load rollback are not outstanding requirements. Deleted canonical names reinstate their original indices (R02 resolved); transitional alias removal remains open.
 
 ## Property presentation, verification tooling and callbacks checkpoint
 
@@ -311,7 +314,7 @@ No authenticated historical compatibility or final platform/SDK matrix is
 claimed by this checkpoint.
 
 
-## Current full integration baseline (2026-11-28)
+## Pre-merge full integration baseline (2026-11-28)
 
 `baa6943` passed a fresh Linux GCC 14.2 engine-free C++20 Debug build and
 172/172 CTest entries (100.37 s). The standalone optional Duktape/ncurses
@@ -320,7 +323,7 @@ Clang 17 and optimized/LTO GCC cross-TU bridge checks passed, with the
 missing custom factory rejected by the optimized linker. The owned-value
 failure sweep passed 179 injections over five codecs. Generic A–D acceptance
 is traced in the gate audit; exact historical formats and specialized GUI
-verification remain open. Gate E release qualification is not undertaken.
+verification remain open. Gate E qualification had not yet begun at that checkpoint.
 
 ## Reconciled integration checkpoint (2026-11-28)
 
@@ -329,7 +332,20 @@ canonical name revival and strict/permissive loading coexist with generated
 native bridges. `3f8c500` rejects direct recovery-only destinations before
 strict I/O. The integrated selected regression passed 20/20 (21.90 s),
 including all four ALife suites and fuzz smoke; see verification history for
-build boundaries. The 173-entry full suite has not been rerun. Gate E
+build boundaries. The later documentation-audit checkpoint below records the full integrated regression. Gate E
 qualification began before the merge and remains incomplete. Legacy alias
 migration, complete strict/permissive binary isolation and historical format
 acceptance remain open.
+
+## Documentation and full integrated regression checkpoint (2026-11-28)
+
+Reconciled implementation `e5eaf4b`: full Linux GCC 14.2 engine-free Debug
+regression **173/173 passed**, 98.40 s (`-j2`). All 11 new executable
+published-documentation tests also passed in a separate matching configuration;
+the normal inventory is now 184. See the [file-by-file documentation and design
+audit](documentation-audit-2026-11-28.md) and [verification history](verification-history.md).
+No production encoding, class or resource implementation changed in this audit.
+Full optimized/sanitized and optional-adapter qualification after reconciliation,
+canonical asset API migration, strict/permissive isolation, lossless typed
+inference, borrowed-payload lifetime and script callable contracts, and original
+Velocity format acceptance remain outstanding. Gate E is not complete.

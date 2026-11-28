@@ -144,7 +144,7 @@ JavaScript. The alternate-format and binary-only contracts in
 `tests/build_contracts/editor_formats.cpp` verify format independence.
 
 This is trusted-script integration, **not a security sandbox**. It does not
-provide instruction/memory quotas, sandbox policy, persistent engine function handles, or automatic generation of native virtual overrides. Duktape uses nonlocal error handling internally; unusual
+provide instruction/memory quotas, sandbox policy, persistent engine function handles, or arbitrary runtime synthesis of native virtual overrides. Declared C++ virtual extension points use the generated native bridges in the core. Duktape uses nonlocal error handling internally; unusual
 engine failures such as allocation failure are not exhaustively tested. The
 long-term engine choice remains open. Script-defined class registration and virtual method bridges remain independent of any chosen engine.
 
@@ -264,9 +264,9 @@ parser or an engine-specific schema API. A native test double can use it without
 linking any engine. A consumer can expose it to any script adapter.
 
 The host owns a `std::shared_ptr<Session>`, supplies a callable resolver, and
-explicitly exposes native bridge factories and semantic type factories. For
-example, assuming `NativeDecision` is a published native base with an extensible
-`decide` method, and `RuntimeDecision` is its compiled `CRuntimeDefined` bridge:
+explicitly authorizes native bases and exposes semantic type factories. For
+example, assuming `NativeDecision` is a published native base with a generated
+extensible `decide` method:
 
 ```cpp
 using namespace lo6rs;
@@ -275,8 +275,7 @@ using namespace lo6rs::scripting;
 // session is a shared_ptr<Session>; resolve is a host-supplied
 // ClassDeclarations::CallableResolver, returning a checked Session::Callable.
 ClassDeclarations definitions(session, resolve);
-definitions.allow_base(NativeDecision::static_class_info(),
-    [](const CClassInfo& info) { return std::make_unique<RuntimeDecision>(info); });
+definitions.allow_base(NativeDecision::static_class_info());
 definitions.allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
     auto type = integer_type<int>(0, 100);
     return initial ? integer_type<int>(0, 100,
@@ -291,8 +290,7 @@ Custom types can use existing registered conversions; no new built-in semantic
 vocabulary is imposed. A factory must honor or reject an explicit default; it
 must not silently discard it. Native bridge selection uses the exact published
 programmatic parent name and requires an exposed native base. A published
-runtime parent may be used if its ultimate native base is exposed. The host is
-responsible for the compatibility of its bridge with that native base.
+runtime parent may be used if its ultimate native base is exposed. The normal overload uses the generated bridge; the exceptional explicit factory overload is available when necessary, and the host is responsible for its compatibility.
 
 `definitions.define(array)` accepts the following record (all names are
 nonempty strings; references use programmatic names):

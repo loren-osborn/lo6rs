@@ -60,15 +60,12 @@ values, not the snapshot. Physically embedded values reached through selected or
 (including arrays, sequences and optionals) are included after staged assignment
 completes. Omitted profile fields, absent unresolved native fields, and custom
 adapter destinations are excluded; opaque values are not treated as native
-objects. Direct `read_object` population aggregation remains outstanding. The new descriptors are not `CClassInfo`/`CProperty` subclasses
-and do not yet appear as ordinary reflected native properties.
+objects. Direct `read_object` now aggregates its root and ordinary embedded population within its assignment rollback boundary. The provisional descriptors are not `CClassInfo`/`CProperty` subclasses; present promoted values participate in ordinary instance-level reflection via `ReflectedPropertyView`.
 
 Required consumer metadata missing from inferred definitions is reported as a
 list of programmatic keys on each unresolved class and unknown property. Known
 class/property contracts remain valid and are not reinterpreted. Optional keys
-are not reported. This checkpoint does not parse serialized metadata on
-inferred descriptors, so these lists describe absent authoritative metadata;
-no defaults or valid values are invented.
+are not reported. The read-scoped `Context::capture_unknown_metadata` hook can supply and validate consumer-parsed metadata evidence; absent or invalid required keys remain diagnostics. No default or authoritative value is invented. See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
 
 ## Optional population-based type suggestions
 
@@ -108,6 +105,8 @@ consumers should keep the ranked list small.
 
 ### Complete program
 
+<!-- lo6rs-example: unknown_recovery -->
+
 ```cpp
 #include <lo6rs/lo6rs.hpp>
 #include <cassert>
@@ -133,7 +132,7 @@ int main() {
             "Weight" = 2.5;
         };
     })");
-    auto graph = read_graph(in, format<Text>(), c);
+    auto graph = read_graph_permissive<CObject>(in, format<Text>(), c);
     assert(graph.unknown_classes().size() == 1);
     auto definition = graph.unknown_classes().front();
     assert(definition->definitions->instance_count == 2);

@@ -222,9 +222,7 @@ not embedded consumers, and do not run during ordinary builds or installs.
 The rollout requires an initial dedicated normalization commit: run `make format`,
 review the diff, run `make format-check`, build and compare regression inventories
 and results, and commit the formatting changes separately from behavioral changes.
-The repository has not yet been normalized because
-a compatible executable was unavailable. Install hooks after that baseline, so
-touching an old file does not force incidental normalization into feature commits.
+The owner has performed dedicated real clang-format normalization passes, including `ad79a71`. Subsequent reconciliation may introduce drift; use `make format-check` on a host with the compatible formatter before publication. Install hooks optionally; avoid unrelated normalization in feature commits.
 
 The installer copies `tools/scripts/pre-commit` into Git's actual hooks directory.
 Installation is opt-in and idempotent; no existing nonidentical hook or configured
@@ -333,3 +331,16 @@ state. The original ALife acceptance suite remains separate and unchanged.
 
 The first `MergeText` acceptance targets are `lo6rs_merge_text_tests` and `lo6rs_merge_graph_tests`; `lo6rs_alife_tree_acceptance` compares regenerated levels and migration of the frozen Maze level/save pair. The original ALife and runtime acceptance targets now use the new grammar. The default now uses revised Text. Counted-format fixtures that intentionally test the older envelope or exact legacy layout opt into LegacyText; ordinary editor and collection inputs use the count-free grammar. The ALife tree suite also performs an actual Git three-way merge when Git is installed, then reads and reserializes the result. The full engine-free Linux Debug migration regression passed at `baa6943`;
 see the verification history. Final release-matrix qualification is outstanding.
+
+## Executable documentation examples
+
+Complete C++ examples in the quick start, runtime classes/values, metadata,
+unknown recovery and memory guides carry `lo6rs-example` markers. The CMake
+test configuration extracts the exact fenced text into generated sources and
+builds them with the same C++20 core target; no second copy of the examples
+is maintained. The linked-provider example compiles one caller and links it
+against each documented provider. Assertions remain active in Release for
+these examples. Run `ctest --test-dir build -R '^lo6rs_doc_' --output-on-failure`
+after the ordinary build. Add a marker and register new standalone examples in
+`tests/documentation/examples.cmake`; illustrative fragments remain identified
+as such and are checked against their corresponding implementation tests.

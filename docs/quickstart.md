@@ -6,6 +6,8 @@ These examples use only the dependency-free core. Both are standalone C++20 prog
 
 Save as `actor.cpp`:
 
+<!-- lo6rs-example: quickstart_actor -->
+
 ```cpp
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
@@ -16,14 +18,17 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 struct Actor : lo6rs::CObject {
     int health = 75;
-    int damage(int amount) { return health -= amount; }
+    virtual int damage(int amount) { return health -= amount; }
     LO6RS_DECLARE_CLASS(Actor, lo6rs::CObject);
 };
 LO6RS_BEGIN_CLASS(Actor, "Actor")
     LO6RS_PROPERTY(health, "Current Health", lo6rs::integer_type<int>(0, 100));
-    LO6RS_METHOD(damage, "Take Damage", lo6rs::integer_type<int>(),
-                 lo6rs::integer_type<int>(0, 100));
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
+    X(fallback_allowed, int, damage, "damage", (int amount), , (amount), "Take Damage", \
+      { return lo6rs_self::damage(amount); }, \
+      lo6rs::integer_type<int>(), lo6rs::integer_type<int>(0, 100))
 LO6RS_END_CLASS()
+#undef DEFINE_EACH_METHOD_FOR_LO6RS
 
 int main() {
     using namespace lo6rs::serialization;
@@ -32,7 +37,7 @@ int main() {
     write_object(bytes, original, format<Text>());
     Actor restored;
     restored.health = 0;
-    read_object(bytes, restored, format<Text>());
+    read_object_strict(bytes, restored, format<Text>());
     if (restored.health != 75) return 1;
 
     lo6rs::editor::Session session;
@@ -46,6 +51,15 @@ int main() {
         if (restored.health != 90) return 4;
     }
     if (!session.undo() || restored.health != 75) return 5;
+    if (restored.damage(5) != 70) return 6;
+    // The generated native runtime bridge uses the explicit fallback
+    // when no runtime override is installed.
+    auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
+        lo6rs::Name{"hero", "Hero"}, &Actor::static_class_info());
+    const auto* hero = definition.get();
+    lo6rs::register_runtime_class(std::move(definition));
+    auto instance = hero->create();
+    if (dynamic_cast<Actor&>(*instance).damage(5) != 70) return 7;
     std::cout << bytes.str();
 }
 ```
@@ -59,11 +73,15 @@ c++ -std=c++20 -Iinclude actor.cpp -o actor
 
 The output contains the canonical human-readable field name `Current Health` with value `75`. The program exits successfully only if reading, editing, validation failure and undo all behave as intended. `health` is an ordinary `int`; bounds are enforced at reflected boundaries, not on arbitrary native assignments. `health` is the stable programmatic property identifier used by the editor API; `Current Health` is the canonical human name used by the readable format. Neither is translated. The default built-in readable encoding is not JSON and is not a historical Velocity format.
 
-To serialize a graph rather than a single already-constructed object, use `write_graph`/`read_graph` and keep the returned `ObjectGraph` alive for borrowed references. The normal class terminator generates compatible recovery and runtime bridges for eligible native types; abstract or exceptional types may need a method list or a custom factory. See [serialization.md](serialization.md) before adding raw, shared or weak pointer fields.
+The scoped X-macro defines a virtual extension point once for reflected invocation and both generated native derivatives. Its bare `fallback_allowed` token permits a runtime class to use the native fallback when no override is installed; `required` instead requires a binding before publication. Unknown objects always use the explicit fallback body. Ordinary non-extensible methods still use `LO6RS_METHOD`; no empty X-macro is necessary. For separately compiled native descendants, use the header-visible contract in [runtime classes](runtime-classes.md#inherited-native-methods-and-exceptional-definitions).
+
+To serialize a graph rather than a single already-constructed object, use `write_graph`/`read_graph_strict` and keep the returned `ObjectGraph` alive for borrowed references. The normal class terminator generates compatible recovery and runtime bridges for eligible native types; abstract or exceptional types may need a method list or a custom factory. See [serialization.md](serialization.md) before adding raw, shared or weak pointer fields.
 
 ## 2. Discover, retain, load and purge a resource
 
 Save as `asset.cpp`:
+
+<!-- lo6rs-example: quickstart_asset -->
 
 ```cpp
 #include <lo6rs/lo6rs.hpp>
@@ -85,7 +103,7 @@ using ImageRef = ResourceIndex<images>;
 int main() {
     auto& catalog = images();
     static int loads = 0;
-    auto id = catalog.append({"none", "!None"}, [] {
+    auto id = catalog.append_named("!None", [] {
         ++loads;
         return std::make_unique<std::string>("pixels");
     });

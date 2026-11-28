@@ -1,7 +1,6 @@
 # Late-bound and authoritative runtime-defined classes (experimental)
 
-The native C++ runtime-class infrastructure has two paths: registration of
-compiled bridge members, and authoritative runtime-owned property layouts. A class may be
+For ordinary runtime-defined classes use [authoritative runtime layouts](#authoritative-runtime-layouts) and [generated native bridges](#generated-native-bridges) below. The native C++ runtime-class infrastructure also supports a lower-level exceptional path: registration of compiled bridge members. A class may be
 absent from the permanent class catalog when a graph is opened and be registered
 by the application before its instances are constructed. No JavaScript engine
 is involved. The persisted graph envelope and existing codecs are unchanged.
@@ -14,7 +13,7 @@ semantic type, allowed range, default, virtual behavior or resource dependencies
 The application chooses how to locate **trusted definitions**. LO6RS does not
 execute code, load a library, or interpret a filename supplied by a save file.
 
-The example below assumes a reflected native `Behavior` base and a compiled
+The following **exceptional, low-level** example illustrates explicitly supplied compiled storage, not the normal generated bridge workflow. It assumes a reflected native `Behavior` base and a compiled
 concrete `Bridge : Behavior` that contains an `int weight` member, accepts a
 `const CClassInfo&` in its constructor, and overrides `class_info()` to return
 that exact descriptor. See `tests/runtime_classes.cpp` for complete compilable
@@ -41,7 +40,7 @@ options.load_graph_class = [](std::string_view name, const Format& codec) {
         define_weighted_behavior();
     // Decline any other name, without registering anything.
 };
-auto graph = read_graph(input, format<Text>(), options);
+auto graph = read_graph_strict(input, format<Text>(), options);
 ```
 
 ### Registration contract
@@ -72,13 +71,13 @@ auto graph = read_graph(input, format<Text>(), options);
 
 ### Loading contract
 
-1. The reader parses class names, identities and the declared object-body count.
+1. The reader stages class names, identities and bodies according to the format (the declared object-body count applies to counted graph envelopes, not ordinary inline Text).
 2. If `Context::load_graph_class` is set, it requests each distinct unresolved
    serialized name at most once per read. Already-known names do not invoke the
    callback. The callback receives the selected `Format`, allowing it to distinguish
    human-readable from programmatic names. It can register classes, including
    required parent classes, or decline. It must not assume the input is trusted.
-3. The reader resolves the class table again and checks constructibility and
+3. The reader resolves the staged classes again and checks constructibility and
    `allow_graph_class` for known classes before constructing any graph instance.
    The callback is not called during writing. `allow_graph_class` authorizes
    instance construction, **not** execution of the definition-loading callback;
@@ -130,7 +129,7 @@ normal, explicitly defined runtime classes, potentially supplied by JavaScript
 or another trusted source. Publishing a runtime definition is opt-in; generated factories normally supply the native
 bridge. The unknown-placeholder factory obligation for polymorphic
 serialized targets remains independent. Both can share storage and metadata
-mechanisms without merging their responsibilities. The recovery descriptors are now implemented as graph-scoped evidence; the
+mechanisms without merging their responsibilities. The recovery descriptors are now implemented as read-scoped evidence (graph, owning tree/forest, or direct object); the
 separate authoritative runtime family now has an initial implementation.
 
 The current registration API remains a useful first slice. It publishes
@@ -161,30 +160,17 @@ known-schema use of that format. See [design §7](design-decisions-2026-11-25.md
 for the normative distinctions and future acceptance tests. This is a design
 requirement, not a new runtime API.
 
-## Next slices
+## Remaining runtime and recovery work
 
-1. Extend the existing recovery snapshots to ordinary reflection, typed metadata
-   capture and direct/embedded inline objects where meaningful (design §7, §15).
-   Missing consumer-required keys are already reported without losing recoverable
-   graph data.
-2. Extend coordinated promotion into ordinary reflection. Candidate-matched
-   graph fields now have runtime-owned values, original-byte replay, typed
-   editing and undo/redo in Text and consumer-framed binary (design §7).
-3. Engine-neutral script-supplied schemas now extend the initial authoritative layouts;
-   add additional custom types, resource-retention acceptance and richer construction
-   policies where required (design §9).
-4. Native virtual dispatch now selects class-specific, engine-neutral method
-   implementations; host-registered classes can use the optional Duktape adapter.
-   Script-declared authoritative class schemas now use the engine-neutral declaration
-   API; extend trusted definition loading. Missing definitions follow the ordinary unknown-class recovery path.
-   Persistent script function ownership, reentrancy, unloading and sandboxing
-   still need explicit contracts.
-
-See the [roadmap](roadmap.md) for implementation sequencing and the
-[acceptance obligations](design-decisions-2026-11-25.md#acceptance-obligations-for-the-revised-design)
-for the red-test inventory. These stages can overlap where the shared slot
-implementation is needed for property promotion.
-
+Ordinary promoted-property reflection, direct/embedded population aggregation,
+consumer-supplied typed metadata capture and coordinated promotion are implemented.
+The outstanding work is broader recovery in independently framed formats, richer
+context-dependent construction/defaults, complete strict/permissive dependency
+isolation, persistent engine-owned callables and their lifetime/error contracts.
+Runtime resource retention and independent engine-free/optional-engine ALife
+acceptance are exercised; do not infer support for arbitrary external schemas,
+engine reentrancy, class unloading or sandboxing. See the [roadmap](roadmap.md)
+and [release plan](release-plan.md).
 
 ## Authoritative runtime layouts
 
@@ -193,6 +179,8 @@ implementation is needed for property promotion.
 (`CRuntimeDefined<CObject>`). The ordinary convenience header includes it.
 These are authoritative definitions, not unknown-data recovery substitutes.
 A simple data-only class needs no custom native bridge:
+
+<!-- lo6rs-example: runtime_layout -->
 
 ```cpp
 #include <lo6rs/lo6rs.hpp>
@@ -210,9 +198,7 @@ int main() {
     builder->add_runtime_property(Name{"aggression", "Aggression"},
                                   integer_type<int>(1, 9, 4));
     const auto* cls = builder.get();
-    register_runtime_class(std::move(builder), [](const CClassInfo& info) {
-        return std::make_unique<CRuntimeDefinedObject>(info);
-    });
+    register_runtime_class(std::move(builder));
     auto original = cls->create();
     const auto& prop = cls->property("aggression");
     assert(prop.is_runtime() && prop.get<int>(*original) == 4);
@@ -227,7 +213,7 @@ int main() {
     assert(prop.get<int>(*original) == 4);
     std::stringstream stream;
     write_graph(stream, copy, format<Text>());
-    auto graph = read_graph(stream, format<Text>());
+    auto graph = read_graph_strict(stream, format<Text>());
     assert(prop.get<int>(graph.root()) == 6);
 }
 ```
@@ -253,7 +239,7 @@ struct Behavior : lo6rs::CObject {
 LO6RS_BEGIN_CLASS(Behavior, "Behavior")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
     X(required, int, score, "score", (int energy), const, (energy), "Score", \
-      { throw std::runtime_error("unknown score"); }, \
+      { (void)energy; throw std::runtime_error("unknown score"); }, \
       lo6rs::integer_type<int>(), lo6rs::integer_type<int>()) \
     X(fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline", \
       { return lo6rs_self::baseline(); }, lo6rs::integer_type<int>())
@@ -300,7 +286,7 @@ its header, **once**, immediately after the complete native class definition:
 ```cpp
 #define BEHAVIOR_METHODS(X) \
     X(required, int, score, "score", (int energy), const, (energy), "Score", \
-      { throw std::runtime_error("unknown score"); }, \
+      { (void)energy; throw std::runtime_error("unknown score"); }, \
       lo6rs::integer_type<int>(), lo6rs::integer_type<int>()) \
     X(fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline", \
       { return lo6rs_self::baseline(); }, lo6rs::integer_type<int>())
@@ -426,26 +412,22 @@ ctest --test-dir build/runtime -R '^lo6rs_runtime_layouts_tests$' --output-on-fa
 ```
 
 Script-defined schemas now use host-selected semantic type factories. Persistent
-script function ownership, richer engine lifetime contracts, context-dependent
-initial values, resource-catalog ownership acceptance, and ordinary reflection
-of *inferred* promoted fields remain outstanding. No new physical format
+script function ownership, richer engine lifetime contracts and context-dependent
+initial values remain outstanding. Resource-bearing runtime slots and ordinary
+instance-level reflection of promoted fields are implemented; see runtime values
+and unknown recovery. No new physical format
 assumptions are introduced by the runtime layout mechanism.
 
 
 ## Runtime method dispatch
 
-A native class opts individual reflected methods into runtime overriding with
-`CClassInfo::mark_runtime_extensible(name, required = false)` **after** declaring
-its reflected method and **before** publishing the native definition. This
-preserves the original `CMethod` signature (native types, semantic bounds,
-constness and independent trailing defaults); it does not discover C++ virtual
-methods or alter a vtable. A consumer supplies a compiled bridge explicitly.
-For an abstract virtual method that needs a runtime implementation, set
-`required` to true. Missing required implementations reject publication of an
+Use the generated method X-macro above for ordinary native virtual extension points. It registers the method and generates both compiled overrides from one declaration, preserving the reflected signature, semantic bounds and constness. For an exceptional manually supplied bridge, the lower-level descriptor API is `CClassInfo::mark_runtime_extensible(name, RuntimeOverride::required)` (or `fallback_allowed`), after declaring the method and before publishing the native definition. Missing required implementations reject publication of an
 authoritative runtime class, including derived layouts; native classes and
 unknown recovery placeholders retain their own ordinary implementations.
 
 Complete engine-independent example:
+
+<!-- lo6rs-example: runtime_methods -->
 
 ```cpp
 #include <lo6rs/lo6rs.hpp>
@@ -460,17 +442,12 @@ struct Behavior : CObject {
     LO6RS_DECLARE_CLASS(Behavior, CObject);
 };
 LO6RS_BEGIN_CLASS(Behavior, "Behavior")
-LO6RS_METHOD(decide, "Decide", integer_type<int>(0, 100),
-             parameter("energy", integer_type<int>(0, 10)));
-builder->mark_runtime_extensible("decide", true);
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
+    X(required, int, decide, "decide", (int energy), const, (energy), "Decide", \
+      { (void)energy; throw std::runtime_error("unresolved behavior"); }, \
+      integer_type<int>(0, 100), parameter("energy", integer_type<int>(0, 10)))
 LO6RS_END_CLASS()
-
-struct Bridge : CRuntimeDefined<Behavior> {
-    using CRuntimeDefined<Behavior>::CRuntimeDefined;
-    int decide(int energy) const override {
-        return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
-    }
-};
+#undef DEFINE_EACH_METHOD_FOR_LO6RS
 
 int main() {
     auto cls = std::make_unique<CRuntimeDefinedClass>(
@@ -482,9 +459,7 @@ int main() {
                         std::any_cast<int>(args.at(0)));
     });
     const auto* descriptor = cls.get();
-    register_runtime_class(std::move(cls), [](const CClassInfo& info) {
-        return std::make_unique<Bridge>(info);
-    });
+    register_runtime_class(std::move(cls));
     auto object = descriptor->create();
     const auto& behavior = dynamic_cast<const Behavior&>(*object);
     assert(behavior.decide(4) == 12);

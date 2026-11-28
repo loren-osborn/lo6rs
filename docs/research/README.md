@@ -42,6 +42,5 @@ definition terminator. Generated unknown and runtime bridges now consume the sco
 
 The subsequent native-bridge conformance checkpoint adds header-visible method
 contracts for automatic inherited bridge generation across translation units,
-and reinstates compile/link enforcement for ordinary and exceptional native
-bridge declarations. These are LO6RS implementation findings, not new
+and adds compile/link enforcement for native bridge declarations. The subsequent two-parent reconciliation restores R03: exceptional unknown-factory obligations belong to explicit permissive base packs, not ordinary reflection or strict loading. These are LO6RS implementation findings, not new
 Velocity-format evidence. See the continuation prompt and Gate A–D audit.

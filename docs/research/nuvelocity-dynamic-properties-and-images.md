@@ -68,7 +68,7 @@ not a claim about historical pitch, palette associations or CFrame structure
 layouts. Explicit consumer codecs can provide alternate physical encodings.
 Image replacement and undo use ordinary reflected values; SDK preview/import
 widgets, external named palette integration and historical binary fixtures
-remain separate work. Dynamic property proposals above remain open.
+remain separate work. The dynamic-property proposals were subsequently implemented in the generic title-mode contract described below; historical grammar and specialized UI remain open.
 
 ### Implementation follow-up: intentional title-mode properties (2026-11-28)
 

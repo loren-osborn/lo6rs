@@ -32,7 +32,7 @@ Each live entry has an unsigned count and an optional unique payload. `retain(in
 
 | Operation | Retention effect | Residency effect |
 |---|---|---|
-| `append`, `find_id`, enumeration | No retaining reference created | No load |
+| `append_named`, `find_canonical_id`, enumeration (and transitional registration/lookup) | No retaining reference created | No load |
 | Construct/copy `ResourceIndex` | Increment target count | No load |
 | Move `ResourceIndex` | Transfer reference | No load |
 | Destroy reference | Decrement count | No unload |

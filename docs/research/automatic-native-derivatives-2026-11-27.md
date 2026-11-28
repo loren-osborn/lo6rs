@@ -38,7 +38,9 @@ callbacks through ancestor references, errors for unavailable pure implementatio
 concreteness of both generated families, and preservation of implemented native
 methods in unknown derivatives.
 
-## Remaining implementation work
+## Remaining implementation work at the time of the experiment
+
+This is a historical section. Production automatic bridges and inherited method composition now exist; explicit strict/permissive entry points isolate exceptional factory dependencies as described in the [current runtime-class guide](../runtime-classes.md). Full automatic enumeration and implementation isolation remain open.
 
 This prototype deliberately uses toy callbacks, manually composed type aliases,
 public unoverloaded integer methods and simple single inheritance. It does not

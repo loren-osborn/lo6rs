@@ -497,14 +497,14 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 | Compatibility profile | Alternate terrain field names and order |
 | Localization | Context-aware separate language pack, invariant save state and executable/resource extraction |
 
-Not yet covered here: resource cycles, nontrivial migration adapters, opaque future-data editing, scripted behavior, or GUI backends. These have separate library tests/examples where implemented;
+The additional tree, runtime and dynamic acceptance suites below cover explicit legacy migration, opaque recovery/editing and engine-neutral/optional JavaScript behavior. Resource cycles and GUI backends are not exercised by ALife; these have separate library tests/examples where implemented;
 ALife is not a substitute for them. See [library status](../../docs/status.md)
 and [roadmap](../../docs/roadmap.md).
 
 ## Verification
 
 ```sh
-ctest --test-dir build -R '^lo6rs_alife_acceptance$' --output-on-failure
+ctest --test-dir build -R '^lo6rs_alife_.*acceptance$' --output-on-failure
 ```
 
 `acceptance.cmake` runs the actual CLI in fresh processes, verifies plain-tree
@@ -535,7 +535,7 @@ translation fallback, invalid packs and unchanged saves after localized play. Pa
 
 The small example validates composition of existing library facilities, not
 large-scale simulation performance, resource-cycle collection, general-purpose
-AI, script-driven behavior, GUI editing or all remaining roadmap items.
+AI, general script lifetime semantics, GUI editing or all remaining roadmap items.
 
 ## Native object copy conventions
 
@@ -613,8 +613,9 @@ extraction may leave partial files; no atomic directory replacement is claimed.
 The living-type catalog is now dynamic; built-in entries remain fixed by
 application convention. `self-test` adds a temporary prototype, creates and
 copies creatures retaining it, verifies deletion is refused while referenced,
-then retires it after the references are gone and checks that its slot is not
-reused. This is a bounded exercise, not a persistent custom-prototype editor;
+then retires it after the references are gone, reinstates the same canonical
+name in its original slot, and checks the new loader. A different canonical
+name must not receive that slot. This is a bounded exercise, not a persistent custom-prototype editor;
 save files still assume the application supplies the named prototype definitions.
 
 ### Cell bookmarks: a custom native value codec

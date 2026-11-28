@@ -6,14 +6,14 @@
 
 ## Self-describing tree and inline graph APIs
 
-With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities, cycles and non-null borrowed references are rejected in trees. Explicit recovery of unknown owning tree classes is available for ordinary named-field formats; see below.
+With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree_strict(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities, cycles and non-null borrowed references are rejected in trees. Explicit recovery of unknown owning tree classes is available for ordinary named-field formats; see below.
 
 `write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text.cpp`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
 
 ### Recovering unresolved tree classes
 
 Strict class resolution is the default. For a capable named-field tree format
-such as Text, `Context::unknown_classes = UnknownClassPolicy::preserve` permits
+such as Text, `read_tree_permissive<Bases...>` permits
 reconstructing an unresolved root or owning child with the registered native
 placeholder factory for the expected base. The same `GenericData` as in graph
 recovery retains the serialized class name, original format, known native
@@ -32,7 +32,7 @@ recovery.unknown_classes = UnknownClassPolicy::preserve;
 recovery.unknown_base_for = [](std::string_view name) -> const CClassInfo* {
     return name == "Future type" ? &NativeBase::static_class_info() : nullptr;
 };
-auto recovered = read_tree(input, format<Text>(), recovery);
+auto recovered = read_tree_permissive<NativeBase>(input, format<Text>(), recovery);
 write_tree(output, *recovered, format<Text>(), recovery);
 ```
 
@@ -83,7 +83,7 @@ See `tests/merge_text.cpp` and ALife's recovery-only level acceptance fixture.
 A mixed-format asset can contain an ordered forest of reflected roots inside a
 length-delimited section, followed by independently encoded data. Use
 `encode_tree_section(std::span<const CObject* const>, format, context)` to stage
-just the forest bytes and `read_tree_section(stream, byte_count, format,
+just the forest bytes and `read_tree_section_strict(stream, byte_count, format,
 context, expected_base)` to reconstruct the entire forest. The optional
 expected base defaults to `CObject`. Both operations reuse ordinary tree
 traversal and a single object-count/byte budget across all roots; repeated
@@ -103,7 +103,7 @@ Codec<std::uint32_t, Binary>::write(out, static_cast<std::uint32_t>(bytes.size()
 out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
 // On input, the envelope owns its length field and trailing payload:
 auto count = Codec<std::uint32_t, Binary>::read(in, {});
-auto restored = read_tree_section(in, count, format<Text>());
+auto restored = read_tree_section_strict(in, count, format<Text>());
 // in now points at the next physical section.
 ```
 
@@ -136,13 +136,13 @@ Exact byte fixtures, malformed input and numerical boundary tests are in `tests/
 
 ## Automatic graph serialization
 
-Include `lo6rs/graph.hpp` (also in the umbrella header). `write_graph(stream, root, format, context)` traverses the **serialized** references encountered in codec writes, including pointers inside collections and compatibility adapters. By default it assigns local IDs in first-discovery order (`1` is the root), preserving shared references, cycles and actual registered derived classes. `read_graph` reads the class table, creates all objects with their reflected default factories, binds every identity, and then reads the bodies. The returned movable `ObjectGraph` holds one shared owner per reconstructed node. `root()`, `at(i)` and `size()` expose the result; `shared_root()` and `shared_at(i)` expose the existing shared control blocks. Raw pointers remain borrowed; reflected shared and weak pointers use ordinary C++ ownership semantics and preserve identity. Strong shared-pointer cycles in application objects must be broken by the application; the resource cycle collector does not collect arbitrary CObjects. A normal root-only write discovers reachable objects and assigns fresh traversal tokens. The explicit original-ObjectGraph export retains input bindings; counted formats also retain all original nodes and their identity order. Inline formats traverse reachable nodes, including opaque references. Borrowed references require their target to remain alive; native destructors must not assume other graph nodes survive destruction.
+Include `lo6rs/graph.hpp` (also in the umbrella header). `write_graph(stream, root, format, context)` traverses the **serialized** references encountered in codec writes, including pointers inside collections and compatibility adapters. By default it assigns local IDs in first-discovery order (`1` is the root), preserving shared references, cycles and actual registered derived classes. Counted graph formats stage the class table; ordinary Text stages inline records; consumer envelopes may stage records in a different physical order. Reconstruction resolves and authorizes classes, creates objects with applicable native or format-specific factories, binds identities, then reads the bodies. The returned movable `ObjectGraph` holds one shared owner per reconstructed node. `root()`, `at(i)` and `size()` expose the result; `shared_root()` and `shared_at(i)` expose the existing shared control blocks. Raw pointers remain borrowed; reflected shared and weak pointers use ordinary C++ ownership semantics and preserve identity. Strong shared-pointer cycles in application objects must be broken by the application; the resource cycle collector does not collect arbitrary CObjects. A normal root-only write discovers reachable objects and assigns fresh traversal tokens. The explicit original-ObjectGraph export retains input bindings; counted formats also retain all original nodes and their identity order. Inline formats traverse reachable nodes, including opaque references. Borrowed references require their target to remain alive; native destructors must not assume other graph nodes survive destruction.
 
 ```cpp
 std::stringstream bytes;
 const auto& format = lo6rs::serialization::format<lo6rs::serialization::Text>();
 lo6rs::serialization::write_graph(bytes, root, format);
-auto owned = lo6rs::serialization::read_graph(bytes, format);
+auto owned = lo6rs::serialization::read_graph_strict(bytes, format);
 // owned.root() has the original dynamic class and reconstructed references.
 ```
 
@@ -171,7 +171,7 @@ Context options;
 options.object_identity = ObjectIdentityEncoding::address32;
 std::stringstream bytes;
 write_graph(bytes, root, format<Binary>(), options);
-auto restored = read_graph(bytes, format<Binary>(), options);
+auto restored = read_graph_strict(bytes, format<Binary>(), options);
 ```
 
 The writer uses the canonical `CObject` address, folds the high and low 32-bit halves with XOR, and assigns a nonzero unused token by probing upward on collisions (wrapping past zero). On a 32-bit platform the candidate is the native address. Repeated references reuse the same token. These are opaque identities, not addresses to dereference, and zero denotes null. `Binary` encodes a token in four little-endian bytes, `LegacyText` uses unsigned decimal numbers, and `Wire` uses unsigned varints. Default Text graph references use typed eight-digit hexadecimal tokens. The counted graph envelope includes a matching `Identities` sequence between `Classes` and `Objects`; the reader validates count, nonzero values and uniqueness before binding all known nodes. Unknown-class inference and typed placeholders use the same ID map. The caller must select the same mode on read and write; the format is not automatically detected. This is an illustrative encoding, not verified historical Velocity grammar.
@@ -186,7 +186,7 @@ The `Context::unknown_fields` policy is reject (default), ignore, preserve, or d
 
 `Context::unknown_classes=UnknownClassPolicy::preserve` permits unknown graph class names in formats providing `read_generic` / `write_generic`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
 
-Every non-final polymorphic class used as a permissive deserialization target needs a compatible unknown factory. `LO6RS_END_CLASS()` generates one for eligible concrete bases and for abstract bases with a complete scoped method list (see [runtime classes](runtime-classes.md#generated-native-bridges)). The internal subclass uses the native descriptor; unresolved logical identity lives in recovery evidence, not a registered generated class name. Exceptional construction and behavior use `LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Base, Parent)` together with `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)` and a compatible concrete type; the missing factory is a link error when explicitly named in a permissive base pack. The legacy convenience macro still supplies an explicit placeholder for eligible bases. Use `LO6RS_DECLARE_CLASS_NO_BRIDGES` and `LO6RS_END_UNKNOWN_CLASS()` for an explicitly recovery-only descriptor, which is exempt from required consumer metadata and not ordinarily constructible through reflection. CObject has a built-in recovery-only placeholder. Final classes cannot have unknown subclasses. The split-TU and archive-anchor tests cover generated factories. The normal terminator rejects unconstructible automatic bridges at compilation. Non-final native opt-outs cannot be named as explicit permissive targets, and missing explicitly required exceptional factories fail linkage. Strict-only pointer reflection does not impose either requirement. Inherited signatures available in a native header compose automatically; hidden scoped-only signatures require explicit composition or a header-visible contract. Dynamically selected root bases and arbitrary manually constructed descriptors still require runtime checks (R04).
+Every non-final polymorphic class explicitly used as a permissive deserialization target needs a compatible unknown factory. `LO6RS_END_CLASS()` generates one for eligible concrete bases and for abstract bases with a complete scoped method list (see [runtime classes](runtime-classes.md#generated-native-bridges)). The internal subclass uses the native descriptor; unresolved logical identity lives in recovery evidence, not a registered generated class name. Exceptional construction and behavior use `LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Base, Parent)` together with `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)` and a compatible concrete type; the missing factory is a link error when explicitly named in a permissive base pack. The legacy convenience macro still supplies an explicit placeholder for eligible bases. Use `LO6RS_DECLARE_CLASS_NO_BRIDGES` and `LO6RS_END_UNKNOWN_CLASS()` for an explicitly recovery-only descriptor, which is exempt from required consumer metadata and not ordinarily constructible through reflection. CObject has a built-in recovery-only placeholder. Final classes cannot have unknown subclasses. The split-TU and archive-anchor tests cover generated factories. The normal terminator rejects unconstructible automatic bridges at compilation. Non-final native opt-outs cannot be named as explicit permissive targets, and missing explicitly required exceptional factories fail linkage. Strict-only pointer reflection does not impose either requirement. Inherited signatures available in a native header compose automatically; hidden scoped-only signatures require explicit composition or a header-visible contract. Dynamically selected root bases and arbitrary manually constructed descriptors still require runtime checks (R04).
 
 The graph reader allocates known classes first. For Text graphs containing unknown classes it then scans the declared structural schemas for incoming reference constraints, before constructing placeholders. It now narrows all unknown instances sharing a serialized class name in the current graph to the most specific compatible base, including constraints found in inherited fields of other unknown objects, and in arrays, sequences, optional values and inline objects. Incompatible sibling requirements, even on different instances of one unknown class, are rejected before placeholder construction. A root without typed incoming references defaults to `CUnknownObject`; `unknown_root_base` supplies a lower bound, and `unknown_base_for(original_name)` supplies an explicit base when application knowledge is needed. The scanner does not execute native getters, setters, migration functions or arbitrary custom codecs, and never guesses that an opaque field is a reference. Custom named formats can opt into this scan with `generic_reference_scan=true` if their generic reader delimits both field and sequence values using the configured format grammar; derived formats that change that contract should explicitly disable it. Formats without this capability use the earlier lazy, expected-base factory selection and may need explicit hints. `allow_graph_class` restricts known factories; when present, unknown factories also require explicit permission through `allow_unknown_graph_class`. These restrictions do not constitute a security sandbox.
 
@@ -207,7 +207,7 @@ and supports typed edits with exact undo through the originating format.
 The same population includes physically embedded objects through selected ordinary
 reflected fields and collection elements, counted at their final native addresses.
 Instance-level reflection and transactional direct `read_object` aggregation
-are implemented. Typed metadata capture remains outstanding. Independent raw
+are implemented. Consumer-supplied typed metadata capture and read-only projection are implemented; physical envelope parsing/re-export remains the consumer’s responsibility. Independent raw
 collection codec reads are not treated as one object population.
 
 The revised [design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
@@ -416,7 +416,7 @@ ALife additionally relocates non-default level dimensions to an illustrative
 asset header using a compatibility profile that omits them from the ordinary
 reflected body. The default Text/Binary/Wire formats and ordinary level files
 are unchanged. These are independent synthetic formats, not NuVelocity
-compatibility claims. Image descriptors and graph constructor headers remain open.
+compatibility claims. Image descriptors and staged graph construction headers were implemented in subsequent checkpoints (see the semantic-types guide and graph hooks below).
 
 ### Specialized tree body framing
 

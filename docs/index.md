@@ -15,7 +15,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Semantic types and defaults](semantic-types.md) | Preset values, named method parameters, enumeration and bitfield descriptors |
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
-| [Unknown recovery](unknown-recovery.md) | Graph-scoped shared definitions, missing metadata, population inference, typed promotion and byte-preserving edits |
+| [Unknown recovery](unknown-recovery.md) | Read-scoped graph/tree/direct-object shared definitions, missing metadata, population inference, typed promotion and byte-preserving edits |
 | [Runtime-owned values](runtime-values.md) | Independent native value lifetime, alignment, validation, copy/assignment and allocation contract |
 | [Graph editing](editor-scripting.md) | Backend-independent session, overrides, navigation, grouped edits, generic data |
 | [Localization](localization.md) | Source/context keys, language selection, extraction and provenance |
@@ -28,7 +28,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 |---|---|
 | [Current status](status.md) | What exists, how it was verified, limitations and experimental surfaces |
 | [Agreed design decisions](design-decisions-2026-11-25.md) | Normative requirements, including the 2026-11-27 customizable-format, unknown-data, runtime-class and consumer metadata revisions; not a usage guide |
-| [Merge-friendly format and ALife migration](text-format-revision.md) | Planned incompatible default-format revision, illustrative syntax, staged TDD and isolated legacy migration |
+| [Merge-friendly format and ALife migration](text-format-revision.md) | Implemented default-format revision, illustrative syntax, staged TDD and isolated legacy migration |
 | [Roadmap](roadmap.md) | Requirements-to-code/test traceability, remaining obligations, blockers, open questions and deferred work |
 | [Stable-release plan and design review](release-plan.md) | Proposed release gates, verification criteria and short owner-review batches |
 | [Testing and contributing](testing.md) | TDD process, durable behavioral tests, build contracts and inventory parity |
@@ -36,6 +36,8 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |
 
 When a requirement conflicts with an existing implementation, the design document governs future changes; the current usage guides must still describe actual behavior. Update the status and roadmap with implementation changes. Do not turn a proposed feature into a usage example until it exists and has appropriate verification.
+
+See the [documentation audit](documentation-audit-2026-11-28.md) for the file-by-file review and outstanding design obligations.
 
 ## Research (non-normative)
 
@@ -51,7 +53,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `bitfield.hpp` | Named packed fields over integral native storage |
 | `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |
 | `formats.hpp`, `serialization.hpp` | Format tags, `Codec`, `Context`, stream I/O, reflected value and object codecs |
-| `graph.hpp` | `ObjectGraph`, `write_graph`, `read_graph` |
+| `graph.hpp`, `tree.hpp` | Graph and tree I/O, explicit strict/permissive loading, bounded forests |
 | `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |
 | `runtime_value.hpp` | `RuntimeValue`, descriptor-directed native storage and lifetime |
 | `unknown_definitions.hpp` | `CUnknownClass`, `CUnknownPropertySet`, `CUnknownProperty` recovery evidence |

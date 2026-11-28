@@ -23,7 +23,7 @@ These commands use the dependency-free configuration, with all generated build f
 
 ## Start here
 
-- [Quick start](docs/quickstart.md): two complete programs showing reflection, stream serialization, validated editing, lazy resource loading and explicit purge.
+- [Quick start](docs/quickstart.md): two tested complete programs showing reflection, X-macro virtual extension points, automatic native bridges, strict stream reconstruction, validated editing, lazy resource loading and explicit purge.
 - [Documentation index](docs/index.md): current guides and header/API map.
 - [`examples/catalog.cpp`](examples/catalog.cpp): integrated example using the current resource catalog API.
 - [`examples/graph.cpp`](examples/graph.cpp): object identity and graph navigation.

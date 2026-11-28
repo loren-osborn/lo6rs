@@ -198,9 +198,7 @@ See [ALife](../example/alife/README.md) for a live packed status property,
 [optional scripting](scripting.md) for the engine boundary, and
 `tests/semantic_defaults.cpp` for positive and negative contracts. These APIs
 are provisional. Arbitrary noncopyable reflected member construction is outside the current
-required scope. Context-dependent reference defaults, generalized default
-initialization of dynamic classes, rich specialized UI widgets and script-defined
-classes remain separate work. Enumeration labels may omit the human-readable name; `Name{"seekingFood"}` derives `Seeking Food` deterministically. Explicit labels override this behavior.
+required scope. Context-dependent reference defaults and rich specialized UI widgets remain open. Authoritative runtime-defined classes support ordinary typed defaults and trusted script-defined layouts; context-dependent runtime construction and persistent callable lifetimes remain separate work. Enumeration labels may omit the human-readable name; `Name{"seekingFood"}` derives `Seeking Food` deterministically. Explicit labels override this behavior.
 
 ## Associative collections
 

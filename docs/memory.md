@@ -63,6 +63,8 @@ tracking implementation. This example does not replace global `new`/`delete`.
 
 `memory_provider.cpp`:
 
+<!-- lo6rs-example: custom_provider -->
+
 ```cpp
 #include <lo6rs/memory.hpp>
 #include <cstdio>
@@ -82,6 +84,8 @@ void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept {
 ```
 
 `consumer.cpp` (the identical file is used with either provider):
+
+<!-- lo6rs-example: memory_consumer -->
 
 ```cpp
 #include <lo6rs/lo6rs.hpp>
@@ -108,6 +112,8 @@ int main() {
 ```
 
 `default_provider.cpp` (alternative to `memory_provider.cpp`):
+
+<!-- lo6rs-example: default_provider -->
 
 ```cpp
 #include <lo6rs/memory.hpp>
@@ -298,6 +304,8 @@ The provider still needs to be safe during startup and teardown.
 
 Here is a complete program using both standard allocator interfaces:
 
+<!-- lo6rs-example: pmr_strings -->
+
 ```cpp
 #include <lo6rs/memory.hpp>
 #include <memory_resource>
@@ -344,6 +352,8 @@ plain `std::string`. Use the standard `memory::String` alias (no stateful
 resource pointer) or explicitly construct `std::pmr::string` with the provider
 resource. For example:
 
+<!-- lo6rs-example: reflected_strings -->
+
 ```cpp
 #include <lo6rs/lo6rs.hpp>
 LO6RS_DEFINE_DEFAULT_ALLOCATOR()
@@ -366,7 +376,7 @@ int main() {
     std::stringstream bytes;
     auto& format = lo6rs::serialization::format<lo6rs::serialization::Text>();
     lo6rs::serialization::write_object(bytes, a, format);
-    lo6rs::serialization::read_object(bytes, b, format);
+    lo6rs::serialization::read_object_strict(bytes, b, format);
     return a.title == b.title && a.body == b.body ? 0 : 1;
 }
 ```

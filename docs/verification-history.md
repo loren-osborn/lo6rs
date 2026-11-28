@@ -1489,3 +1489,30 @@ regression of the final revision. No fresh sanitizer campaign, full optimized
 matrix, optional adapter matrix, macOS run or external oracle was undertaken.
 No compatible clang-format was available. Earlier pre-merge evidence remains
 historical; no new release qualification or external compatibility claim.
+
+## 2026-11-28 — reconciled full Debug regression and executable documentation audit
+
+Production source `e5eaf4b`, Linux GCC 14.2 C++20 Debug `-O0 -g0`, engine-free,
+examples/tests ON, no optional GUI/scripting adapter. Full incremental build
+completed with no compiler warning/error found in the build log. All 173
+original CTest entries passed, 98.40 s real (`-j2`), including four ALife suites,
+scene acceptance, fuzz smoke, independent installed/source consumers and
+negative build contracts. This supersedes the earlier selected-only merged
+baseline, but does not transfer pre-merge optimized/sanitizer evidence.
+
+The documentation audit adds CMake extraction of 12 complete fenced C++ TUs
+in six guides, including a single caller object linked against separate default
+and custom providers. All 11 new documentation CTest entries passed (0.04 s)
+in a separate matching Ninja Debug configuration; configured total 184. All
+published examples' actual C++ source was used. Other fragments are illustrative.
+No production library source changed; no single clean combined 184-test run,
+optional SDK/engine rerun, native macOS, Windows, 32-bit, full optimized,
+sanitizer, formatter or external-format qualification was undertaken.
+See [documentation and design audit](documentation-audit-2026-11-28.md).
+
+Baseline obsolete runtime-method example reproduced the compile-time
+`automatic native bridge requires a compatible unknown factory; supply a method
+list or declare custom bridges` error. Its replacement builds/runs. After final
+prose and CRLF-safe extraction updates, all 11 documentation tests passed again
+(0.10 s); no generated source needed rebuilding. Relative Markdown link paths
+were checked and no missing paths were found.

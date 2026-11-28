@@ -17,6 +17,8 @@ This is separate from the allocation provider (`LO6RS_DEFINE_DEFAULT_ALLOCATOR()
 
 The following single-TU example can also be split into an application provider TU and any number of class definition TUs. The same header configuration must be used in all reflection-using TUs.
 
+<!-- lo6rs-example: metadata_contract -->
+
 ```cpp
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>

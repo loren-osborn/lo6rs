@@ -55,8 +55,11 @@ These commands build the dependency-free configuration, tests and examples. On a
 | `BUILD_TESTING` (ON in standalone) | Standard top-level CTest switch; not imposed on a consuming parent project. |
 | `LO6RS_BUILD_TESTS` (ON standalone, OFF embedded) | Enable LO6RS's test targets; standalone also respects `BUILD_TESTING`. Embedded testing requires the parent to enable CTest and installation support. |
 | `LO6RS_INSTALL` (ON standalone or when LO6RS tests requested, OFF otherwise) | Generate header/core package installation rules; required for the installed-consumer test. |
-| `LO6RS_BUILD_EXAMPLES` (ON standalone, OFF embedded) | Build three demonstrations; also register demo tests when testing is enabled. |
+| `LO6RS_BUILD_EXAMPLES` (ON standalone, OFF embedded) | Build the demonstrations, file-backed scene tool and ALife; also register acceptance tests when testing is enabled. |
 | `LO6RS_BUILD_BENCHMARKS` (OFF) | Build both resource purge benchmarks; when testing is enabled, register small correctness-only smoke runs. See [performance.md](performance.md). |
+| `LO6RS_BUILD_FUZZER` (OFF) | Build the optional Clang/libFuzzer target with ASan and fail-fast UBSan. |
+| `LO6RS_ENABLE_COVERAGE` (OFF) | Instrument a standalone GCC build for gcov. |
+| `LO6RS_ISOLATED_CONTRACTS` (OFF) | Register individual behavioral contract cases rather than batched suites. |
 | `LO6RS_COLLECT_LOCALIZATION` (OFF) | Enable source-string extraction in consumers of `lo6rs::core`. |
 | `LO6RS_WITH_DUKTAPE` (OFF) | Expose `lo6rs_duktape` source target; Duktape 2.x development headers and library. Experimental bridge, verified with available Linux runtime. |
 | `LO6RS_WITH_NCURSES` (OFF) | Expose `lo6rs_ncurses` source target; curses headers and library. Unix tests require Python 3 and PTY support. |

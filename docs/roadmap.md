@@ -57,8 +57,8 @@ The [stable-release plan and design review](release-plan.md) organizes these obl
    - Isolated scalar/string overrides and composition characterized in the independent source consumer; consumer framed binary recovery and opaque-only variant now tested. Independent sectioned layout and alternate identity fixture now implemented (§7); independent framed unknown records and staged graph-specific construction/body and field payload hooks are now tested. Broader external grammar composition and exact historical fixtures remain open.
    - Class-wide native-parent narrowing implemented for structural-scan-capable formats (§7). Shared graph-scoped class-qualified definitions are now populated; owning-tree and embedded recovery now share this machinery; direct-object recovery also uses the shared finalizer within its rollback boundary; preserve placeholder build contracts and identity.
    - Provider-backed single-value storage and opt-in coordinated promotion now support typed edits, undo/redo, byte replay, copying, assignment and lifetime. Instance-level typed reflection now includes promoted fields in ordinary editor/script access; add built-in or consumer format ranking policy as needed, and determine live inferred schema evolution. No changes to positional Binary/Wire solely to force unsupported inference. See [unknown recovery](unknown-recovery.md).
-   - Initial separate authoritative `CRuntimeDefinedClass`/`CRuntimeDefinedObject` family (§9) now supports explicit layouts, defaults, construction, copy/assignment, validation, editing and independent-process persistence. Extend to context-dependent construction, script-supplied types and resource-catalog retention acceptance as required. Reuse lower-level machinery, not an inferred/defined mode switch.
-   - Engine-neutral class-specific native virtual dispatch and required/optional method binding are implemented; host-registered runtime classes can dispatch to JavaScript through the optional adapter. Trusted script-declared authoritative schemas now work through the same engine-neutral declaration API; ALife now demonstrates mixed native/runtime creatures, optional JavaScript callable execution, ordinary runtime edits and missing-definition recovery with deterministic replay. Next extend integrated runtime resource retention, arbitrary trusted script-originated ALife schemas, inferred metadata and function ownership/lifetime contracts as needed.
+   - Initial separate authoritative `CRuntimeDefinedClass`/`CRuntimeDefinedObject` family (§9) now supports explicit layouts, defaults, construction, copy/assignment, validation, editing and independent-process persistence. Script-supplied types and resource retention are exercised; extend to context-dependent construction and further retention/failure cases where required. Reuse lower-level machinery, not an inferred/defined mode switch.
+   - Engine-neutral class-specific native virtual dispatch and required/optional method binding are implemented; host-registered runtime classes can dispatch to JavaScript through the optional adapter. Trusted script-declared authoritative schemas now work through the same engine-neutral declaration API; ALife now demonstrates mixed native/runtime creatures, optional JavaScript callable execution, ordinary runtime edits and missing-definition recovery with deterministic replay. Integrated runtime resource retention and inferred metadata capture have evidence; next extend trusted script-originated ALife schemas and persistent function ownership/lifetime contracts as needed.
 
    These slices may be interleaved where a test establishes a shared storage dependency. No JavaScript engine is required for the metadata, recovery or native runtime-layout tests. See [runtime classes](runtime-classes.md) for the existing experimental API and [design §15 acceptance obligations](design-decisions-2026-11-25.md#acceptance-obligations-for-the-revised-design) for the detailed red-test inventory.
 2. **Property presentation and composite editing.** Initial §14 policies, explicit class-level controls, ALife X/Y composite and derived enum labels implemented. Extend specialized widgets based on application needs and actual SDK tests.
@@ -75,7 +75,7 @@ The [stable-release plan and design review](release-plan.md) organizes these obl
 | Qt / ImGui | Installed development SDKs and a usable host/event-loop environment | Compile/link adapter with actual SDK; pass integration tests and test relevant editing interactions. |
 | Windows and 32-bit (native macOS Debug now verified) | Access to corresponding toolchains and execution environments | Build and run actual platform inventories; report missing tests and ABI issues rather than extrapolating from Linux. |
 
-See [current status](status.md) for the revision and scope of the latest full optimized Linux runs. Measured code coverage remains **verification work**, not a blocked architectural feature; GCC instrumentation and report tooling are available. Sanitizer and mutation tests do not establish security of arbitrary untrusted files or scripts.
+See [current status](status.md) and [verification history](verification-history.md) for the exact revisions and scope of full Debug and optimized Linux runs. Measured code coverage remains **verification work**, not a blocked architectural feature; GCC instrumentation and report tooling are available. Sanitizer and mutation tests do not establish security of arbitrary untrusted files or scripts.
 
 ## 4. Unresolved semantics — ask only when they matter
 
@@ -130,3 +130,16 @@ by a read-scoped consumer hook, validated against the linked schema and
 projected with raw bytes and diagnostics. Independent physical envelope
 parsing/re-emission is the consumer's responsibility, not automatic default
 format metadata persistence.
+
+### Documentation and design traceability follow-up (2026-11-28)
+
+The [file-by-file audit](documentation-audit-2026-11-28.md) identifies several
+undertracked obligations. Prioritize §7 conservative **lossless** candidate
+inference (original bytes alone do not make rounded typed values lossless),
+§1 enforceable borrowed-resource lifetime, independent combined format framing
+and mapping evidence, and §9 script-originated generated native dispatch with
+persistent function lifetime. These are refinements of agreed scope; the
+unresolved ranking, borrowing, metadata and context-default policies need
+concrete use cases and owner review rather than invented defaults. Full
+reconciled engine-free Debug passed 173/173, and 11 executable documentation
+tests passed; other qualification remains open.

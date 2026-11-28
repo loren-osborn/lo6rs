@@ -172,16 +172,6 @@ Membership operations retain a copy of the generic-data structure in undo histor
 `tests/build_contracts/editor_formats.cpp` runs in separate binaries with different application-wide format configurations: two readable alternatives with distinct scalar prefixes and no `Text`, and a binary-only configuration. The tests cover default/explicit selection, rejection of invalid formats, the interactive fallback, nested edit/insert and undo/redo, reflected method text invocation, opaque field editing/round-trip, and typed/specialized editing without a readable format.
 
 
-## Planned property presentation and composite controls
-
-The current editor supports read-only object views and grouped transactions, but
-not yet per-property normal/non-editable/hidden presentation policies or explicit
-class-level composite editor registration. See [design §14](design-decisions-2026-11-25.md#14-native-object-conventions-and-property-presentation-2026-11-26)
-for the new requirements and open interface choices. Hidden members will remain
-serializable; a composite control should group validated edits to its underlying
-native properties into a single undo operation. This section describes planned
-behavior, not a currently available API.
-
 ## Property presentation and composite controls
 
 `PropertyPresentation::normal` is the default. Use the explicit macros when a

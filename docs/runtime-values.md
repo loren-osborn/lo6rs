@@ -7,6 +7,8 @@ not a `CClassInfo`, a class layout, or an object instance. Both the inferred
 and authoritative runtime class families may use it without sharing their
 public responsibilities.
 
+<!-- lo6rs-example: runtime_value -->
+
 ```cpp
 #include <lo6rs/lo6rs.hpp>
 #include <cassert>
@@ -87,8 +89,7 @@ undo snapshots can retain an exact interpretation without sharing mutable
 state. Every typed edit creates a new holder and new serialized bytes; raw
 edits invalidate the old interpretation. Authoritative multi-property layouts now reuse this holder through
 [ordinary reflected runtime properties](runtime-classes.md#authoritative-runtime-layouts).
-Inferred promotion still uses a separate snapshot path. Engine-provided class
-definitions and method dispatch remain outstanding. This header does not require a particular
+Inferred promotion still uses a separate snapshot path. Engine-neutral class declarations and native virtual method dispatch are implemented; see [runtime classes](runtime-classes.md) and [scripting](scripting.md). Persistent engine-owned callable lifetimes remain open. This header does not require a particular
 file format or scripting engine.
 
 Tests: `tests/runtime_values.cpp` uses the tracking allocator for exact
