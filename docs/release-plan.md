@@ -178,3 +178,18 @@ format equivalence hooks. See [unknown recovery](unknown-recovery.md). Ranking
 and cross-read provisional-schema reconciliation remain owner-policy questions.
 Historical format acceptance and remaining borrowed-resource, script-callable and
 qualification obligations are unchanged.
+
+### Scoped borrowing, canonical discovery and retained callable follow-up
+
+Gate D now has an explicit scoped retaining payload access mechanism, including
+cycle roots, reassignment, and failed-load rollback. Direct raw access and
+catalog lifetime remain caller preconditions. R02 ordinary examples and directory
+discovery use exact canonical names; transitional internal alias storage remains.
+Gate C now has a Duktape function snapshot with closure state, final-root release,
+engine-expiry rejection, and generated native dispatch from JavaScript-originated
+classes reconstructed through normal strict persistence. The engine-neutral core
+remains independent. ALife's optional provider uses retained handles. Gate B
+strict/permissive isolation, richer recovery and the exact-decimal versus
+format-round-trip candidate policy remain under review; no requirement has been
+waived. Combined independent and historical format acceptance and full Gate E
+qualification remain outstanding. See verification history for actual runs.

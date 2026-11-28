@@ -1560,3 +1560,45 @@ The preceding documentation-audit full and documentation runs remain historical
 baseline evidence. No native macOS, Windows, SDK/engine adapter, full optimized
 or historical-format qualification was performed. A compatible clang-format
 was unavailable. No R01–R04, format-compatibility or publication decision changed.
+
+## Scoped resource and retained script callable checkpoint (2026-11-28)
+
+Source checkpoint `c39624c`, descending from `d9407ab` and the reconciled
+branch histories. Commits `344c0d4`, `79e647f`, `51a043a`, and `c39624c` add
+scoped resource borrows, retained Duktape closures, canonical filesystem
+registration and application migration, and ALife retained behavior handles.
+
+TDD: the catalog fixture failed compilation for the missing `borrow` API;
+the Duktape fixture failed compilation for missing `retain_global_callable`;
+the filesystem fixture failed compilation converting `optional<string>` to
+`optional<Name>`. All three subsequently passed. The integrated Duktape test
+uses the automatically generated native bridge, verifies rebinding/removal of
+globals, actual closure state, finalizer evidence for last-handle root removal,
+engine expiry and strict tree reconstruction in all normal formats.
+
+- GCC 14.2 C++20 Linux Debug, `-O0 -g0`, Ninja, two build workers, engine-free:
+  18/18 selected CTest entries passed in 15.75 s (`ctest -j2`); nine catalog,
+  resource and filesystem tests, all four ALife suites, scene acceptance,
+  catalog and ordinary demo round trips (including legacy), and resource
+  quick-start documentation test. All selected executable targets rebuilt.
+- GCC 14.2 same Debug settings with Duktape 2.7 and ncursesw 6 Debian ABI
+  options: 7/7 selected entries passed in 16.58 s (`ctest -j2`), including
+  Duktape, both ncurses PTY tests and all four ALife acceptance suites.
+- Standalone Clang 17 C++20 Linux `-O1 -g0`, ASan + fail-fast UBSan and
+  `ASAN_OPTIONS=detect_leaks=1`: catalog and Duktape tests compiled, linked,
+  executed and passed; repeated direct execution also passed. Duktape uses
+  the system runtime shared library (not itself sanitizer-instrumented).
+- Successful build logs had no reported compiler errors or warnings. No
+  full 184-entry rebuild/run, broader optimized matrix, historical format
+  validation or additional native macOS/Windows/32-bit/Qt/ImGui qualification
+  was performed. No real clang-format executable was available.
+
+The guard's lifetime is bounded by its catalog; arbitrary escaped native raw
+references are not checked. The Duktape adapter is for trusted, serialized
+owning-thread use: off-thread destruction or failed root cleanup leaves the
+root for heap teardown; closure state is not serialized. Ordinary examples
+no longer require dual-name asset registration, but shared Name and legacy
+alias storage remain. Existing R01–R04 and format semantics are unchanged;
+no external format evidence or publication decision was added. The exact
+mathematical-decimal vs originating-format round-trip inference policy remains
+an open clarification; the existing conservative implementation was retained.

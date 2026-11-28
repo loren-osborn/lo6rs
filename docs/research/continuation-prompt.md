@@ -91,3 +91,38 @@ introducing shared payload ownership), canonical-name API migration, loader
 isolation, persistent script callable lifetime and combined external format
 acceptance. Preserve R01–R04; do not claim historical compatibility or complete
 Gate E. Keep the actual published examples under test as the API evolves.
+
+## Scoped resource and retained callable checkpoint (2026-11-28)
+
+Source `c39624c` after `d9407ab`, with both branch histories intact. New
+`ResourceBorrow<List>` / `list.borrow(index)` / `ResourceIndex::borrow()`
+provide move-only, scoped retaining payload access across purge, deletion
+attempts and originating-index reassignment. Failed loads restore counts;
+cycle collection treats external borrows as roots. No shared payload ownership,
+change to thin index size or automatic unload. Raw escaped references and
+catalog lifetime remain caller preconditions. See catalogs guide.
+
+Duktape `retain_global_callable(name)` retains the current actual function
+object and closure; copies share one root, final owning-thread handle release
+removes it, engine destruction invalidates calls. The JavaScript class
+fixture uses generated native bridges and strict persisted tree reconstruction
+across normal formats. Optional ALife uses retained behavior handles. Engine
+neutral core unchanged; not a sandbox, general reentrancy or arbitrary function
+value marshaling contract. Closure state itself is not persisted. Filesystem
+discovery accepts optional canonical strings, examples and ALife use canonical
+asset registration/lookup, legacy dual-name migration APIs remain supported.
+
+Focused engine-free GCC Debug 18/18 and optional Duktape/ncurses 7/7 passed;
+standalone Clang ASan/UBSan catalog and Duktape tests passed with leak detection.
+Read verification history. A full current 184-entry regression is still due.
+Next priorities: complete R02 internal alias/name migration without losing
+explicit legacy conversion, R03 dependency isolation, combined independent
+format acceptance, metadata and provider audits, and clean release matrix.
+Do not silently change the conservative exact-decimal witness policy; owner
+confirmed lossless round-trip but the precise format-equivalence versus exact
+mathematical-value semantics are still a clarification. Historical Text,
+Binary and Wire require authentic lawful fixtures and independent evidence;
+Qt/ImGui actual SDKs and native platform qualification require environments.
+Do not treat the new lifetime mechanisms as a guarantee for arbitrary raw
+pointer escape or general engine concurrency. Keep all four owner decisions
+resolved, preserve history, update docs and tests. Gate E is not closed.
