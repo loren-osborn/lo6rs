@@ -445,7 +445,12 @@ struct Codec<T, F> {
             throw Error("object depth limit exceeded");
         auto child = c;
         --child.max_depth;
-        write_object(s, v, format<F>(), child);
+        if (child.write_tree_object)
+            child.write_tree_object(s, &v, child);
+        else if (child.write_graph_value)
+            child.write_graph_value(s, v, child);
+        else
+            write_object(s, v, format<F>(), child);
     }
     static T read(std::istream& s, const Context& c) {
         if (c.max_depth < 2)
@@ -453,7 +458,12 @@ struct Codec<T, F> {
         auto child = c;
         --child.max_depth;
         T v;
-        read_object(s, v, format<F>(), child);
+        if (child.read_tree_value)
+            child.read_tree_value(s, v, child);
+        else if (child.read_graph_value)
+            child.read_graph_value(s, v, child);
+        else
+            read_object(s, v, format<F>(), child);
         return v;
     }
 };

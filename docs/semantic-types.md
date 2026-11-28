@@ -114,17 +114,7 @@ choice. If omitted, the first declared choice is the default (not necessarily
 zero). `enum_type<int>` can describe the same semantics without a C++ enum.
 `enum_type(static_labels, chosen_default)` also supports compile-time labels.
 `choices()`, `enum_value(internal_name)` and `enum_name(boxed_value)` expose the
-vocabulary. Human-readable serialization uses human-readable choice names;
-packed formats use the native integral representation as encoded by the codec.
-Scripts use internal names. Invalid codes and names are rejected.
-
-This is the current behavior, not the revised persistence requirement. See
-[design §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27):
-enum values (including integral-backed and packed semantic fields) identify
-named constant list entries. Default persistent encodings must preserve that
-identity by name or explicit mapping to names rather than native code. Existing
-Text already writes standalone enum names; numeric Binary/Wire and packed
-encodings need a revision and explicit legacy conversion tests.
+vocabulary. Human-readable serialization uses human-readable choice names; Binary and Wire now use programmatic choice names for semantic enumerations. Scripts use internal names. Invalid codes and names are rejected. This preserves named choice identity even when the native code changes. Consumer formats can explicitly choose a historical numeric encoding or supply a stable external mapping. Raw C++ enum codecs without a semantic descriptor have no named vocabulary and retain their integral representation.
 
 A choice may use `{"seekingFood"}` instead of `{"seekingFood", "Seeking Food"}`. The one-argument `Name` constructor uppercases an initial ASCII lowercase letter and inserts spaces before subsequent ASCII capitals; digits and non-ASCII bytes are unchanged. Explicit labels remain authoritative, e.g. `{"maxHP", "Maximum HP"}`. Generated labels participate in the same duplicate checks and persistence semantics.
 
@@ -181,10 +171,7 @@ For example, the readable Text representation is a structured named value:
 
 All fields must be present exactly once. Text accepts field reordering; readable
 codecs without a next-field facility use declaration order. Unknown, duplicate,
-missing or invalid fields are rejected. Non-readable codecs encode the packed
-unsigned storage through their normal integral codec (Binary is fixed-width,
-Wire is not necessarily the same physical representation). No special binary
-endian convention is introduced by the bitfield descriptor.
+missing or invalid fields are rejected. Binary and Wire encode semantic fields individually when the descriptor includes an enum, so native codes and bit positions can change without changing the logical choice. Purely numeric packed descriptors still encode the packed unsigned storage through the integral codec.
 
 ## Editors and scripts
 

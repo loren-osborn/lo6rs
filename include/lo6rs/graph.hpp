@@ -4,6 +4,16 @@
 #include <sstream>
 #include <unordered_set>
 namespace lo6rs::serialization {
+// Retain document identities without extending object lifetime. An editor may
+// keep this history after releasing the owning ObjectGraph.
+struct GraphIdentitySnapshot {
+    struct Entry {
+        std::weak_ptr<const CObject> object;
+        std::string identity;
+    };
+    ObjectIdentityEncoding encoding = ObjectIdentityEncoding::sequential;
+    memory::Vector<Entry> entries;
+};
 // Owns a shared reference to each reconstructed node. Raw pointer fields remain borrowed.
 class ObjectGraph {
     memory::Vector<std::shared_ptr<CObject>> nodes_;
@@ -209,6 +219,14 @@ public:
     std::shared_ptr<const CObject> shared_at(std::size_t i) const {
         return nodes_.at(i);
     }
+    GraphIdentitySnapshot identity_snapshot() const {
+        GraphIdentitySnapshot result;
+        result.encoding = encoding_;
+        result.entries.reserve(nodes_.size());
+        for (std::size_t i = 0; i < nodes_.size(); ++i)
+            result.entries.push_back({nodes_[i], identities_[i]});
+        return result;
+    }
     std::shared_ptr<CObject> shared_root() {
         return shared_at(0);
     }
@@ -314,6 +332,8 @@ inline void graph_identity_write(std::ostream& s, const std::string& id, const F
         graph_string(s, id, f, c);
 }
 inline std::string graph_identity_read(std::istream& s, const Format& f, const Context& c) {
+    if (c.read_graph_reference)
+        return c.read_graph_reference(s, c);
     if (c.object_identity == ObjectIdentityEncoding::address32) {
         auto n = read_dispatch<std::uint32_t>(static_cast<ConfiguredFormats*>(nullptr), f, s, c);
         return n ? std::to_string(n) : std::string{};
@@ -322,7 +342,9 @@ inline std::string graph_identity_read(std::istream& s, const Format& f, const C
 }
 inline void graph_context(const Context& c) {
     if (!c.objects.empty() || !c.const_objects.empty() || !c.object_ids.empty() ||
-        c.discover_object || c.resolve_object)
+        c.discover_object || c.resolve_object || c.write_tree_object || c.read_tree_object ||
+        c.read_tree_value || c.write_graph_reference || c.read_graph_reference ||
+        c.write_graph_value || c.read_graph_value || c.write_opaque_graph_reference)
         throw Error("graph requires an independent identity context");
 }
 inline const Name& graph_class_name(const CClassInfo& cls, const Context& c) {
@@ -391,6 +413,10 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
         if (!id.empty())
             visit(id, *type.referenced_class());
     } else if (type.kind() == TypeKind::object && type.class_accessor()) {
+        if (f.inline_graph) {
+            if (!f.tree_class_read || graph_class(f.tree_class_read(in, c), f, c) != type.referenced_class())
+                throw Error("incompatible embedded graph class");
+        }
         scan_reference_fields(in, *type.referenced_class(), f, c.nested(), visit);
     } else if (type.element_type() &&
                (type.kind() == TypeKind::array || type.kind() == TypeKind::sequence ||
@@ -398,16 +424,16 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
         auto child = c.nested();
         auto opaque_context = child;
         opaque_context.max_string = c.max_graph_bytes;
-        auto n = f.sequence_begin_read(in);
-        if (n > c.max_collection || (type.kind() == TypeKind::optional && n > 1))
-            throw Error("collection limit exceeded");
-        for (std::size_t i = 0; i < n; ++i) {
+        auto sequence = sequence_reader(in, f, type.kind() == TypeKind::optional
+                                                   ? std::min<std::size_t>(1, c.max_collection)
+                                                   : c.max_collection);
+        while (sequence.next()) {
             auto value = f.read_generic(in, opaque_context);
-            f.sequence_item_read(in);
+            sequence.item();
             std::istringstream body(value.render());
             scan_reference_value(body, *type.element_type(), f, child, visit);
         }
-        f.sequence_end_read(in);
+        sequence.finish();
     }
 }
 inline memory::Vector<const CClassInfo*>
@@ -487,10 +513,142 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
     return bases;
 }
 } // namespace detail
+namespace detail {
+inline std::string inline_class_name(const CObject& object, const Format& f, const Context& c,
+                                     bool original) {
+    const auto& cls = object.class_info();
+    if (c.allow_graph_class && !c.allow_graph_class(cls))
+        throw Error("rejected graph class");
+    if (auto data = object.generic_data(); data && data->unknown_class_name) {
+        if (!original || c.unknown_classes != UnknownClassPolicy::preserve)
+            throw Error("unresolved class requires original graph preservation");
+        auto& base = data->unknown_base ? *data->unknown_base : cls;
+        if ((c.allow_graph_class && !c.allow_unknown_graph_class) ||
+            (c.allow_unknown_graph_class && !c.allow_unknown_graph_class(*data->unknown_class_name, base)))
+            throw Error("rejected unknown graph class");
+        return std::string(*data->unknown_class_name);
+    }
+    const auto& names = graph_class_name(cls, c);
+    auto name = f.human_readable ? names.human : names.programmatic;
+    if (graph_class(name, f, c) != &cls)
+        throw Error("ambiguous or unregistered graph class");
+    return std::string(name);
+}
+inline void write_inline_graph(std::ostream& s, const CObject& root, const Format& f,
+                               const Context& options, const ObjectGraph* original) {
+    Context c = options;
+    c.require_original_graph_for_opaque = !original;
+    if (original && c.retained_graph_identities)
+        throw Error("select one graph identity history");
+    if (!f.tree_class_write || !f.tree_class_read)
+        throw Error("inline graph requires embedded class framing");
+    AddressIdentity32 allocator;
+    memory::UnorderedMap<const CObject*, std::string> ids;
+    memory::UnorderedMap<std::string, const CObject*> by_id;
+    memory::UnorderedSet<const CObject*> emitted, embedded;
+    auto retain = [&](const CObject* node, const std::string& id) {
+        allocator.reserve(address_identity(id));
+        if (node) {
+            if (!ids.emplace(node, id).second || !by_id.emplace(id, node).second)
+                throw Error("duplicate retained graph identity");
+        }
+    };
+    if (original) {
+        if (original->identity_encoding() != c.object_identity)
+            throw Error("original graph requires its identity encoding");
+        for (std::size_t i = 0; i < original->size(); ++i)
+            retain(&original->at(i), original->identity(i));
+    } else if (auto history = c.retained_graph_identities) {
+        if (history->encoding != c.object_identity)
+            throw Error("retained graph requires its identity encoding");
+        for (auto& entry : history->entries) {
+            auto owner = entry.object.lock();
+            retain(owner.get(), entry.identity);
+        }
+    }
+    std::uint32_t next_sequence = 1;
+    auto identity = [&](const CObject& object) -> std::string {
+        if (auto it = ids.find(&object); it != ids.end())
+            return it->second;
+        auto value = c.object_identity == ObjectIdentityEncoding::address32
+                         ? allocator.assign(reinterpret_cast<std::uintptr_t>(&object))
+                         : allocator.assign(next_sequence);
+        if (c.object_identity == ObjectIdentityEncoding::sequential)
+            next_sequence = value == UINT32_MAX ? 1 : value + 1;
+        auto id = std::to_string(value);
+        ids.emplace(&object, id);
+        by_id.emplace(id, &object);
+        return id;
+    };
+    c.discover_object = identity;
+    auto write_node = [&](std::ostream& out, const CObject* object, const Context& child,
+                          bool root_node, std::string_view opaque_spelling = {},
+                          bool has_separator = false) {
+        if (!object) {
+            f.inline_graph->write_reference(out, {}, child);
+            return;
+        }
+        if (embedded.contains(object))
+            throw Error("graph cannot reference an embedded value object");
+        auto name = inline_class_name(*object, f, child, original != nullptr);
+        auto id = identity(*object);
+        if (opaque_spelling.empty())
+            f.inline_graph->write_reference(out, {name, id}, child);
+        else
+            literal(out, opaque_spelling);
+        if (!emitted.insert(object).second)
+            return;
+        if (emitted.size() > child.max_collection || !object->class_info().constructible())
+            throw Error("graph node limit exceeded or nonconstructible class");
+        auto body_context = root_node ? child : child.nested();
+        if (!has_separator)
+            f.inline_graph->definition_separator(out);
+        write_object(out, *object, f, body_context);
+    };
+    c.write_graph_reference = [&](std::ostream& out, const CObject* object, const Context& child) {
+        write_node(out, object, child, false);
+    };
+    c.write_graph_value = [&](std::ostream& out, const CObject& value, const Context& child) {
+        if (ids.contains(&value) || !embedded.insert(&value).second)
+            throw Error("graph cannot alias an embedded value object");
+        auto name = inline_class_name(value, f, child, original != nullptr);
+        f.tree_class_write(out, name, child);
+        write_object(out, value, f, child);
+    };
+    c.write_opaque_graph_reference = [&](std::ostream& out, const InlineGraphReference& ref,
+                                         std::string_view spelling, bool has_separator, const Context& child) {
+        auto it = by_id.find(ref.identity);
+        if (!original || it == by_id.end() ||
+            inline_class_name(*it->second, f, child, true) != ref.name)
+            throw Error("unresolved opaque graph reference");
+        write_node(out, it->second, child, false, spelling, has_separator);
+    };
+    if (!s)
+        throw Error("graph output stream is invalid");
+    auto remaining = c.max_graph_bytes;
+    std::stringbuf buffer;
+    LimitedOutput bounded(&buffer, remaining);
+    std::ostream out(&bounded);
+    write_node(out, &root, c, true);
+    if (f.tree_finish_write)
+        f.tree_finish_write(out);
+    if (!out)
+        throw Error("graph write failed or byte budget exceeded");
+    literal(s, buffer.str());
+}
+} // namespace detail
 inline void write_graph_impl(std::ostream& s, const CObject& root, const Format& f,
                              const Context& options, const ObjectGraph* original) {
     detail::check_format(f);
     detail::graph_context(options);
+    if (f.inline_graph) {
+        detail::write_inline_graph(s, root, f, options, original);
+        return;
+    }
+    if (f.sequence_has_item)
+        throw Error("count-free format needs an inline graph envelope");
+    if (options.retained_graph_identities)
+        throw Error("retained identity snapshots require inline graph framing");
     Context c = options;
     c.require_original_graph_for_opaque = !original;
     memory::Vector<const CObject*> nodes;
@@ -605,14 +763,25 @@ inline void write_graph(std::ostream& s, const ObjectGraph& graph, const Format&
 inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& options = {}) {
     detail::check_format(f);
     detail::graph_context(options);
+    if (f.sequence_has_item && !f.inline_graph)
+        throw Error("count-free format needs an inline graph envelope");
+    if (options.retained_graph_identities)
+        throw Error("read requires independent identity context");
     Context c = options;
     if (!s)
         throw Error("graph input stream is invalid");
     detail::LimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
     std::istream in(&bounded);
-    f.begin_read(in);
-    f.field_read(in, "Classes");
-    auto n = f.sequence_begin_read(in);
+    memory::Vector<InlineGraphRecord> inline_records;
+    std::size_t n;
+    if (f.inline_graph) {
+        inline_records = f.inline_graph->read_document(in, c);
+        n = inline_records.size();
+    } else {
+        f.begin_read(in);
+        f.field_read(in, "Classes");
+        n = f.sequence_begin_read(in);
+    }
     if (!n || n > c.max_collection)
         throw Error("invalid graph node count");
     ObjectGraph result;
@@ -635,33 +804,57 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
                 {result.nodes_[i].get(), p, p->type().copy_value(p->address(*result.nodes_[i]))});
         c.bind(result.identities_[i], *result.nodes_[i]);
     };
-    for (std::size_t i = 0; i < n; ++i) {
-        names[i] = detail::graph_string(in, f, c);
-        f.sequence_item_read(in);
-    }
-    f.sequence_end_read(in);
-    f.field_end_read(in);
-    if (c.object_identity == ObjectIdentityEncoding::address32) {
-        f.field_read(in, "Identities");
-        if (f.sequence_begin_read(in) != n)
-            throw Error("graph identity count mismatch");
-        for (auto& id : result.identities_) {
-            id = detail::graph_identity_read(in, f, c);
+    if (f.inline_graph) {
+        for (std::size_t i = 0; i < n; ++i) {
+            names[i] = std::move(inline_records[i].reference.name);
+            result.identities_[i] = std::move(inline_records[i].reference.identity);
+            (void)detail::address_identity(result.identities_[i]);
+        }
+    } else {
+        for (std::size_t i = 0; i < n; ++i) {
+            names[i] = detail::graph_string(in, f, c);
             f.sequence_item_read(in);
         }
         f.sequence_end_read(in);
         f.field_end_read(in);
-    } else
-        for (std::size_t i = 0; i < n; ++i)
-            result.identities_[i] = detail::graph_id(i);
+        if (c.object_identity == ObjectIdentityEncoding::address32) {
+            f.field_read(in, "Identities");
+            if (f.sequence_begin_read(in) != n)
+                throw Error("graph identity count mismatch");
+            for (auto& id : result.identities_) {
+                id = detail::graph_identity_read(in, f, c);
+                f.sequence_item_read(in);
+            }
+            f.sequence_end_read(in);
+            f.field_end_read(in);
+        } else
+            for (std::size_t i = 0; i < n; ++i)
+                result.identities_[i] = detail::graph_id(i);
+    }
     for (std::size_t i = 0; i < n; ++i)
         if (result.identities_[i].empty() || !indices.emplace(result.identities_[i], i).second)
             throw Error("duplicate or zero graph identity");
     // Check the body count before invoking application code, including the
     // optional definition loader. Definitions are not inferred from instance bytes.
-    f.field_read(in, "Objects");
-    if (f.sequence_begin_read(in) != n)
-        throw Error("graph body count mismatch");
+    if (f.inline_graph) {
+        c.read_graph_reference = [&](std::istream& stream, const Context& child) {
+            auto ref = f.inline_graph->read_reference(stream, child);
+            if (!ref.identity.empty() &&
+                names[detail::graph_index(ref.identity, indices)] != ref.name)
+                throw Error("conflicting class labels for graph identity");
+            return ref.identity;
+        };
+        c.read_graph_value = [&](std::istream& stream, CObject& value, const Context& child) {
+            if (!f.tree_class_read || detail::graph_class(f.tree_class_read(stream, child), f, child) !=
+                                          &value.class_info())
+                throw Error("incompatible embedded graph class");
+            read_object(stream, value, f, child);
+        };
+    } else {
+        f.field_read(in, "Objects");
+        if (f.sequence_begin_read(in) != n)
+            throw Error("graph body count mismatch");
+    }
     if (c.load_graph_class) {
         memory::UnorderedSet<std::string> requested;
         for (auto& name : names)
@@ -721,7 +914,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             return placeholder(detail::graph_index(id, indices), expected);
         };
     try {
-        if (!opaque) {
+        if (!opaque && !f.inline_graph) {
             for (std::size_t i = 0; i < n; ++i) {
                 read_object(in, result.at(i), f, c);
                 f.sequence_item_read(in);
@@ -731,10 +924,14 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             auto body_context = c;
             body_context.max_string = c.max_graph_bytes;
             for (std::size_t i = 0; i < n; ++i) {
-                bodies.push_back(f.read_generic(in, body_context).render());
-                f.sequence_item_read(in);
+                if (f.inline_graph)
+                    bodies.push_back(std::move(inline_records[i].body));
+                else {
+                    bodies.push_back(f.read_generic(in, body_context).render());
+                    f.sequence_item_read(in);
+                }
             }
-            if (f.generic_reference_scan) {
+            if (opaque && f.generic_reference_scan) {
                 if (!f.next_field)
                     throw Error("generic reference scan requires named field support");
                 memory::Vector<bool> known(n);
@@ -779,9 +976,11 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
                     parse(i);
                 }
         }
-        f.sequence_end_read(in);
-        f.field_end_read(in);
-        f.end_read(in);
+        if (!f.inline_graph) {
+            f.sequence_end_read(in);
+            f.field_end_read(in);
+            f.end_read(in);
+        }
         if (in.bad() || in.fail())
             throw Error("graph read failed or byte budget exceeded");
         result.finalize_unknown_definitions(f, c);

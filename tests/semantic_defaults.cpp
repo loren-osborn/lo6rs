@@ -183,7 +183,7 @@ int main() {
             if (f->human_readable)
                 CHECK(field.str().find("\"Mode\" = \"Active\"") != std::string::npos);
             if (f->id == "binary")
-                CHECK(field.str().size() == 2);
+                CHECK(field.str().find("active") != std::string::npos);
             CHECK(std::any_cast<std::uint16_t>(packed->read_default(field, *f, {})) == initial);
         }
         std::istringstream malformed("{\"Enabled\" = true; \"Mode\" = \"Active\";}");

@@ -86,6 +86,12 @@ class CBitfieldType final : public NativeType<U> {
     std::vector<BitfieldMember> members_;
     std::uint64_t used_{};
     U default_{};
+    bool semantic_encoding(const serialization::Format& f) const {
+        return f.human_readable || (f.named_enumerations && std::any_of(
+            members_.begin(), members_.end(), [](const BitfieldMember& m) {
+                return m.type->kind() == TypeKind::enumeration;
+            }));
+    }
     const BitfieldField& field(std::string_view name) const {
         for (auto& f : fields_)
             if (f.member_.name.programmatic == name)
@@ -163,7 +169,7 @@ public:
     }
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
-        if (!f.human_readable) {
+        if (!semantic_encoding(f)) {
             NativeType<U>::write(s, p, f, c);
             return;
         }
@@ -183,7 +189,7 @@ public:
     }
     void read(std::istream& s, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
-        if (!f.human_readable) {
+        if (!semantic_encoding(f)) {
             NativeType<U>::read(s, p, f, c);
             return;
         }

@@ -608,6 +608,16 @@ template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct Codec<T*, F> {
     static void write(std::ostream& s, T* const& p, const Context& c) {
+        if (c.write_graph_reference) {
+            c.write_graph_reference(s, p, c);
+            return;
+        }
+        if (c.write_tree_object) {
+            if (p)
+                throw Error("tree cannot represent a non-owning object reference");
+            c.write_tree_object(s, nullptr, c);
+            return;
+        }
         std::string id;
         if (p) {
             auto i = c.object_ids.find(p);
@@ -623,7 +633,14 @@ struct Codec<T*, F> {
         detail::write_object_identity<F>(s, id, c);
     }
     static T* read(std::istream& s, const Context& c) {
-        auto id = detail::read_object_identity<F>(s, c);
+        if (c.read_tree_object) {
+            auto& f = format<F>();
+            if (!f.tree_class_read || !f.tree_class_read(s, c).empty())
+                throw Error("tree cannot represent a non-owning object reference");
+            return nullptr;
+        }
+        auto id = c.read_graph_reference ? c.read_graph_reference(s, c)
+                                         : detail::read_object_identity<F>(s, c);
         if (id.empty())
             return nullptr;
         auto i = c.objects.find(id);
@@ -655,9 +672,20 @@ template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct Codec<std::shared_ptr<T>, F> {
     static void write(std::ostream& s, const std::shared_ptr<T>& p, const Context& c) {
+        if (c.write_tree_object) {
+            c.write_tree_object(s, p.get(), c.nested());
+            return;
+        }
         Codec<T*, F>::write(s, p.get(), c);
     }
     static std::shared_ptr<T> read(std::istream& s, const Context& c) {
+        if (c.read_tree_object) {
+            auto owner = c.read_tree_object(s, std::remove_const_t<T>::static_class_info(), c.nested());
+            auto result = std::dynamic_pointer_cast<T>(owner);
+            if (owner && !result)
+                throw Error("incompatible native tree object");
+            return result;
+        }
         auto p = Codec<T*, F>::read(s, c);
         if (!p)
             return {};
@@ -671,9 +699,18 @@ template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct Codec<std::weak_ptr<T>, F> {
     static void write(std::ostream& s, const std::weak_ptr<T>& p, const Context& c) {
+        if (c.write_tree_object) {
+            auto owner = p.lock();
+            Codec<T*, F>::write(s, owner.get(), c);
+            return;
+        }
         Codec<std::shared_ptr<T>, F>::write(s, p.lock(), c);
     }
     static std::weak_ptr<T> read(std::istream& s, const Context& c) {
+        if (c.read_tree_object) {
+            (void)Codec<T*, F>::read(s, c);
+            return {};
+        }
         return Codec<std::shared_ptr<T>, F>::read(s, c);
     }
 };
@@ -1025,6 +1062,7 @@ public:
             throw serialization::Error("collection limit exceeded");
         f.sequence_begin_write(s, N);
         for (auto& x : *static_cast<const std::array<T, N>*>(p)) {
+            serialization::detail::sequence_item_begin(s, f);
             element_->write(s, &x, f, child);
             f.sequence_item_write(s);
         }
@@ -1033,15 +1071,18 @@ public:
     std::any read_default(std::istream& s, const serialization::Format& f,
                           const serialization::Context& c) const override {
         auto child = c.nested();
-        if (N > c.max_collection || f.sequence_begin_read(s) != N)
+        if (N > c.max_collection)
             throw serialization::Error("array size mismatch");
+        auto sequence = serialization::detail::sequence_reader(s, f, N);
         std::vector<std::any> values;
         values.reserve(N);
         for (std::size_t i = 0; i < N; ++i) {
+            if (!sequence.next())
+                throw serialization::Error("array size mismatch");
             values.push_back(element_->read_default(s, f, child));
-            f.sequence_item_read(s);
+            sequence.item();
         }
-        f.sequence_end_read(s);
+        sequence.finish();
         return compose(values);
     }
     std::any read_value(std::istream& s, const void*, const serialization::Format& f,
@@ -1148,6 +1189,7 @@ public:
             throw serialization::Error("collection limit exceeded");
         f.sequence_begin_write(s, v.size());
         for (auto& x : v) {
+            serialization::detail::sequence_item_begin(s, f);
             element_->write(s, &x, f, child);
             f.sequence_item_write(s);
         }
@@ -1156,17 +1198,15 @@ public:
     void read(std::istream& s, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
         auto child = c.nested();
-        auto n = f.sequence_begin_read(s);
-        if (n > c.max_collection)
-            throw serialization::Error("collection limit exceeded");
+        auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection);
         auto& target = *static_cast<std::vector<T, A>*>(p);
         std::vector<T, A> next(target.get_allocator());
-        next.reserve(n);
-        for (std::size_t i = 0; i < n; ++i) {
+        next.reserve(sequence.reserve_hint());
+        while (sequence.next()) {
             next.emplace_back(std::any_cast<T>(element_->read_default(s, f, child)));
-            f.sequence_item_read(s);
+            sequence.item();
         }
-        f.sequence_end_read(s);
+        sequence.finish();
         validate(&next);
         target.swap(next);
     }
@@ -1251,6 +1291,7 @@ public:
             throw serialization::Error("collection limit exceeded");
         f.sequence_begin_write(s, v ? 1 : 0);
         if (v) {
+            serialization::detail::sequence_item_begin(s, f);
             element_->write(s, &*v, f, child);
             f.sequence_item_write(s);
         }
@@ -1259,15 +1300,13 @@ public:
     std::any read_default(std::istream& s, const serialization::Format& f,
                           const serialization::Context& c) const override {
         auto child = c.nested();
-        auto n = f.sequence_begin_read(s);
-        if (n > 1 || n > c.max_collection)
-            throw serialization::Error("invalid optional count");
+        auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection ? 1 : 0);
         Value next;
-        if (n) {
+        if (sequence.next()) {
             next.emplace(std::any_cast<T>(element_->read_default(s, f, child)));
-            f.sequence_item_read(s);
+            sequence.item();
         }
-        f.sequence_end_read(s);
+        sequence.finish();
         validate(&next);
         return next;
     }
@@ -1359,23 +1398,23 @@ public:
     }
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
-        if (f.human_readable) {
+        if (f.human_readable || f.named_enumerations) {
             auto& n = name_of(*static_cast<const T*>(p));
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
-                                          f, s, n.human, c);
+                                          f, s, f.human_readable ? n.human : n.programmatic, c);
         } else
             NativeType<T>::write(s, p, f, c);
     }
     void read(std::istream& s, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
-        if (!f.human_readable) {
+        if (!f.human_readable && !f.named_enumerations) {
             NativeType<T>::read(s, p, f, c);
             return;
         }
         auto n = serialization::read_dispatch<std::string>(
             static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : choices_)
-            if (std::string_view(n) == name.human) {
+            if (std::string_view(n) == (f.human_readable ? name.human : name.programmatic)) {
                 *static_cast<T*>(p) = v;
                 return;
             }

@@ -1,10 +1,6 @@
 # Merge-friendly serialization and ALife migration plan
 
-**Status:** agreed direction and proposed implementation sequence, 2026-11-27.
-[Design §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27)
-is normative. This is not a grammar specification or a description of an
-implemented format. The synchronized baseline (`9d0a51a`) still uses counted
-Text sequences, schema-implied inline classes and a table-based graph envelope.
+**Status:** implementation checkpoint, 2026-11-27. [Design §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27) remains normative. The new `MergeText` tag and library tree/inline graph APIs are implemented and ALife's six normal sample files have been migrated. The existing global `Text` tag and counted graph envelope remain available during the test/consumer transition; changing the global default is still outstanding. No permanent dual-format ALife mode is intended.
 
 ## Goals and boundaries
 
@@ -18,7 +14,7 @@ The built-in formats remain useful defaults; their structural conventions are
 not compulsory for consumer formats. No Velocity compatibility is implied.
 The JavaScript-free configuration remains first-class.
 
-## Illustrative output (not frozen syntax)
+## Implemented grammar (examples omit other required properties)
 
 A level is a genuine tree of terrain objects. Each object declares its class;
 there are no graph pseudo-addresses, element counts or artificial terrain kinds.
@@ -33,12 +29,12 @@ For brevity the examples omit other required level/game settings.
             "Y" = 0;
             "Wall type" = "stone";
             "Current HP" = 100;
-        }
+        };
         "Food patch" {
             "X" = 4;
             "Y" = 7;
             "Nutrition" = 6;
-        }
+        };
     ];
 }
 ```
@@ -57,7 +53,7 @@ bare class/address pair for a reference and a following body for a definition:
                 "Y" = 0;
                 "Wall type" = "stone";
                 "Current HP" = 100;
-            }
+            };
         ];
     };
     "Landmark" = "Wall" 0x00003000;
@@ -68,9 +64,7 @@ bare class/address pair for a reference and a following body for a definition:
 The `Landmark` must resolve to the actual wall inside `Terrain`, including its
 shared control block where applicable. Definition placement follows first
 encounter in deterministic traversal, not a separately emitted object table.
-A separate reference marker is also reasonable; no final decision on that
-punctuation, null spelling, indentation width, scalar delimiters or version
-marker is made here. Use the canonical nonlocalized human name in Text;
+The implemented syntax uses four spaces per level, semicolons after fields and list elements (including object bodies), an empty quoted class name for a null tree pointer, and `null` for a null graph pointer. A class/address pair followed by a body is a definition; otherwise it is a reference. No version marker is currently emitted. Use the canonical nonlocalized human name in Text;
 consumer formats may map the same logical name differently.
 
 ## Merge behavior and identity
@@ -99,10 +93,9 @@ explicit copy/value policy; no silent identity loss.
 
 The original Maze level and generation-400 save are now frozen under
 [`tests/fixtures/alife-legacy`](../tests/fixtures/alife-legacy/README.md),
-with provenance and byte checksums. This preserves input evidence only; the
-semantic characterization and migration tests are still to be implemented.
+with provenance and byte checksums. The explicit `migrate-legacy-level` and `migrate-legacy-save` commands now convert these inputs; the ALife tree acceptance test compares the level bytes, canonical save state and original-level extraction.
 
-## Proposed TDD sequence
+## TDD acceptance sequence
 
 Each implementation step begins with independent expected output and/or a
 hand-authored input. Characterization tests for already-correct behavior (such
@@ -144,3 +137,13 @@ merges, require every custom format to use this grammar, or maintain all
 experimental LO6RS encodings indefinitely. Exact grammar/API decisions,
 new-token allocation policy, tree ownership representation and format version
 selection remain TDD-driven; they are not excuses to relax the requirements.
+
+## Implementation API and remaining boundaries
+
+Configure `MergeText` in the program-wide `LO6RS_FORMAT_CONFIG` tuple (see `tests/build_contracts/merge_text_config.hpp`). Include `lo6rs/tree.hpp` or the umbrella header. `write_tree`/`read_tree` support `MergeText`, `Binary` and `Wire`; the root and owning shared children are constructed by name from the registered descriptors, including a trusted on-demand loader. Embedded value objects carry class headers; their native class must match exactly. Tree mode rejects repeated identity, cycles and non-null raw/weak references. It does not yet preserve unresolved tree classes. Use a graph for aliases.
+
+`write_graph`/`read_graph` with `MergeText` use an inline structural framing contract. First encounter, even through a weak/raw reference, defines the independently addressable node. Embedded native values carry class names but no independent ID; aliases to such values are unsupported. A bounded structural scan stages node records, validates class/ID consistency and resolves definitions before ordinary construction, class-wide inference and binding. Both the old counted and new inline graph paths use the core reconstruction machinery. `GraphIdentitySnapshot` retains weak handles and reserves retired IDs without retaining nodes. After reading a graph, retain `graph.identity_snapshot()` and pass it through `Context::retained_graph_identities` on later root-only inline writes, with the same identity encoding. Use the owning `ObjectGraph` overload when opaque references must be retained. A snapshot alone cannot resolve references stored only in opaque data. ALife uses address32 for normal saves, a separate sequential-ID canonical export for semantic comparison, and retains the identity snapshot after releasing graph-wide ownership.
+
+Canonical generated graphs with unknown classes/properties can be re-exported byte-for-byte in the tested cases, including a first definition inside an opaque field. Arbitrary whitespace of known headers/fields is normalized; preserved raw opaque values are not a guarantee of exact whole-document reproduction after arbitrary hand editing. The inline scanner recognizes the reserved quoted-class/hex-address syntax; custom formats can supply their own framing hooks. Binary/Wire still use counted graph envelopes. Semantic enum names are persisted in Binary/Wire, including named packed fields; raw native enum codecs without a semantic vocabulary cannot infer names. Consumer formats can explicitly opt out to supply their own historical mapping. These are intentional encoding changes, not universal compatibility promises.
+
+Remaining: switch the global default Text and migrate its consumers/fixtures, extend unknown tree recovery and ordinary inferred reflection, broaden independent custom structural framing tests, and expand merge, allocation-failure and cross-process schema-change coverage. See [testing](testing.md) and [verification history](verification-history.md) for executed tests rather than treating the full acceptance inventory as already complete.

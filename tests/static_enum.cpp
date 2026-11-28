@@ -1,6 +1,7 @@
 #include <lo6rs/static_enum_labels.hpp>
 #include <lo6rs/static_enum.hpp>
 #include <lo6rs/editor.hpp>
+#include <lo6rs/bitfield.hpp>
 #include <iostream>
 using namespace lo6rs;
 #define CHECK(...)                                                                                 \
@@ -26,6 +27,7 @@ static_assert(labels.size() == 3 && labels.entries()[0].value == Mode::patrol);
 static_assert(labels.find("idle") == Mode::idle && labels.find("On Patrol", true) == Mode::patrol);
 static_assert(!labels.find("missing") && labels.name(Mode::attack, true) == "Attack");
 static_assert(!labels.name(static_cast<Mode>(0)));
+enum class RevisedMode : int { idle = 20, patrol = 4, attack = -3 };
 struct Actor : CObject {
     Mode mode = Mode::idle;
     LO6RS_DECLARE_CLASS(Actor, CObject);
@@ -52,6 +54,27 @@ int main() {
             CHECK(b.mode == a.mode);
             if (f->human_readable)
                 CHECK(out.str().find("Attack") != std::string::npos);
+        }
+        // Same persistent choice names, different native codes and declaration order.
+        auto revised = enum_type<RevisedMode>({
+            {RevisedMode::attack, {"attack", "Attack"}},
+            {RevisedMode::idle, {"idle", "Idle"}},
+            {RevisedMode::patrol, {"patrol", "On Patrol"}}});
+        auto old_packed = bitfield_type<unsigned>({{{"mode", "Mode"}, 0, 6, type}});
+        auto new_packed = bitfield_type<unsigned>({{{"mode", "Mode"}, 2, 6, revised}});
+        for (auto f : serialization::formats()) {
+            std::stringstream encoded;
+            type->write_value(encoded, Mode::attack, *f, {});
+            CHECK(encoded.str().find(f->human_readable ? "Attack" : "attack") != std::string::npos);
+            CHECK(std::any_cast<RevisedMode>(revised->read_default(encoded, *f, {})) == RevisedMode::attack);
+            std::stringstream packed;
+            auto old_value = old_packed->bitfield_set(old_packed->default_value(), "mode", Mode::attack);
+            old_packed->write_value(packed, old_value, *f, {});
+            auto new_value = new_packed->read_default(packed, *f, {});
+            CHECK(std::any_cast<RevisedMode>(new_packed->bitfield_get(new_value, "mode")) == RevisedMode::attack);
+            std::stringstream invalid;
+            serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr), *f, invalid, std::string("unknown"), {});
+            THROWS(revised->read_default(invalid, *f, {}));
         }
         THROWS(edit.edit("mode", static_cast<Mode>(0)));
         CHECK(a.mode == Mode::attack);

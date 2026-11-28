@@ -172,6 +172,12 @@ if(lo6rs_testing)
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/consumer/run.cmake)
   set_tests_properties(lo6rs_installed_consumer PROPERTIES RUN_SERIAL TRUE)
   set(contract_dir ${CMAKE_CURRENT_SOURCE_DIR}/tests/build_contracts)
+  lo6rs_test(lo6rs_merge_text_tests tests/merge_text.cpp)
+  target_include_directories(lo6rs_merge_text_tests PRIVATE ${contract_dir})
+  target_compile_definitions(lo6rs_merge_text_tests PRIVATE LO6RS_FORMAT_CONFIG="merge_text_config.hpp")
+  lo6rs_test(lo6rs_merge_graph_tests tests/merge_graph.cpp)
+  target_include_directories(lo6rs_merge_graph_tests PRIVATE ${contract_dir})
+  target_compile_definitions(lo6rs_merge_graph_tests PRIVATE LO6RS_FORMAT_CONFIG="merge_text_config.hpp")
   lo6rs_test(lo6rs_unknown_framed_tests tests/unknown_framed.cpp)
   target_include_directories(lo6rs_unknown_framed_tests PRIVATE ${contract_dir})
   target_compile_definitions(lo6rs_unknown_framed_tests PRIVATE LO6RS_FORMAT_CONFIG="framed_config.hpp")
@@ -316,6 +322,8 @@ option(LO6RS_BUILD_EXAMPLES "Build demonstration applications" ${lo6rs_standalon
 if(LO6RS_BUILD_EXAMPLES)
   add_executable(lo6rs_alife example/alife/main.cpp example/alife/allocation_profile.cpp
     example/alife/metadata_provider.cpp)
+  target_include_directories(lo6rs_alife PRIVATE example/alife)
+  target_compile_definitions(lo6rs_alife PRIVATE LO6RS_FORMAT_CONFIG="format_config.hpp")
   if(LO6RS_WITH_DUKTAPE)
     target_sources(lo6rs_alife PRIVATE example/alife/javascript_behavior.cpp)
     target_link_libraries(lo6rs_alife PRIVATE lo6rs_duktape)
@@ -334,6 +342,11 @@ if(LO6RS_BUILD_EXAMPLES)
       "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-acceptance"
       "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/acceptance.cmake")
+    add_test(NAME lo6rs_alife_tree_acceptance COMMAND ${CMAKE_COMMAND}
+      "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-tree-acceptance"
+      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
+      "-DLEGACY=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/alife-legacy"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/tree_acceptance.cmake")
     add_test(NAME lo6rs_alife_runtime_acceptance COMMAND ${CMAKE_COMMAND}
       "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-runtime-acceptance"
       "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" "-DWITH_JS=${LO6RS_WITH_DUKTAPE}"

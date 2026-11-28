@@ -200,7 +200,7 @@ struct LevelSettings : CObject {
     std::uint32_t seed = 1;
     LO6RS_DECLARE_CLASS(LevelSettings, CObject);
 };
-// The on-disk baseline has only inline values, no object identity table.
+// Historical migration schema only; ordinary levels contain actual terrain objects.
 struct TerrainSpec : CObject {
     int kind = 0, x = 0, y = 0, parameter = 0;
     WallRef wall_type;
@@ -231,7 +231,7 @@ struct Level : LevelSettings {
     LO6RS_DECLARE_CLASS(Level, LevelSettings);
 };
 struct LevelAsset {
-    std::shared_ptr<const Baseline> data;
+    std::shared_ptr<const Level> data;
 };
 struct LevelTag {
     using dependencies = Dependencies<WallTag, LivingTag>;
@@ -323,15 +323,19 @@ struct Bookmark : CObject {
     LO6RS_DECLARE_CLASS(Bookmark, CObject);
 };
 struct Game : CObject {
-    Baseline baseline; // original tree, independent of the mutable world
+    Level baseline; // original terrain, independent of the mutable world
     std::shared_ptr<Level> level;
     std::shared_ptr<Terrain> landmark; // second owning path into the world (DAG)
     int generation = 0, next_id = 1;
     std::uint32_t rng = 1;
     std::vector<std::shared_ptr<Creature>> creatures;
     std::weak_ptr<Creature> tracked;
+    std::shared_ptr<const GraphIdentitySnapshot> identity_history; // document-local, not reflected
     LO6RS_DECLARE_CLASS(Game, CObject);
 };
+// Legacy schema conversion is used only by explicit migration/profile tests.
+Baseline baseline_from(const Level& level);
+std::shared_ptr<Level> materialize(const Baseline& baseline);
 } // namespace alife
 
 namespace lo6rs::serialization {
@@ -446,7 +450,7 @@ LO6RS_PROPERTY(position, "Position", value_type<alife::CellPosition>());
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::Game, "ALife save")
-LO6RS_PROPERTY(baseline, "Original level", object_type<alife::Baseline>());
+LO6RS_PROPERTY(baseline, "Original level", object_type<alife::Level>());
 LO6RS_PROPERTY(level, "Level", shared_object_type<alife::Level>(false));
 LO6RS_PROPERTY(landmark, "Landmark", shared_object_type<alife::Terrain>());
 LO6RS_PROPERTY(generation, "Generation", integer_type<int>(0, alife::max_generation));
@@ -456,6 +460,18 @@ LO6RS_PROPERTY(
     creatures, "Creatures",
     sequence_type<std::shared_ptr<alife::Creature>>(shared_object_type<alife::Creature>()));
 LO6RS_PROPERTY(tracked, "Tracked creature", weak_object_type<alife::Creature>());
+LO6RS_PROFILE("legacy_save", "Legacy save",
+              {CSerializedField::adapt<alife::Game, alife::Baseline>(
+                   "Original level", object_type<alife::Baseline>(),
+                   [](const alife::Game&) -> alife::Baseline {
+                       throw serialization::Error("legacy save writing unsupported");
+                   },
+                   [](alife::Game& game, const alife::Baseline& old) {
+                       game.baseline = *alife::materialize(old);
+                   }),
+               {"level", "Level"}, {"landmark", "Landmark"}, {"generation", "Generation"},
+               {"next_id", "Next ID"}, {"rng", "Random state"}, {"creatures", "Creatures"},
+               {"tracked", "Tracked creature"}});
 LO6RS_END_CLASS()
 
 namespace alife {
@@ -591,7 +607,7 @@ Context context(bool canonical = false, bool legacy_level = false) {
         return &t == &Level::static_class_info() || &t == &Wall::static_class_info() ||
                &t == &Food::static_class_info() || &t == &Hazard::static_class_info() ||
                &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
-               &t == &Creature::static_class_info();
+               &t == &Creature::static_class_info() || &t == &Bookmark::static_class_info();
     };
     return c;
 }
@@ -600,29 +616,42 @@ const Format& file_format(const fs::path& path) {
         return format<Binary>();
     if (path.extension() == ".wire")
         return format<Wire>();
-    return format<Text>();
+    return format<MergeText>();
 }
 std::string encode(const CObject& object, const Format& f, bool level, bool canonical = false,
                    bool legacy_level = false) {
     std::ostringstream out(std::ios::binary);
-    if (level)
+    if (level && !legacy_level && f.tree_class_write)
+        write_tree(out, object, f, context(false, legacy_level));
+    else if (level)
         write_object(out, object, f, context(false, legacy_level));
-    else
-        write_graph(out, object, f, context(canonical));
+    else {
+        auto c = context(canonical);
+        if (!canonical && f.inline_graph)
+            if (auto game = dynamic_cast<const Game*>(&object))
+                c.retained_graph_identities = game->identity_history.get();
+        write_graph(out, object, f, c);
+    }
     return out.str();
 }
 template <class T>
 std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level,
                           bool legacy_level = false) {
     std::shared_ptr<T> root;
-    if (level) {
+    if (level && !legacy_level && f.tree_class_read) {
+        root = std::dynamic_pointer_cast<T>(read_tree(in, f, context(false, legacy_level),
+                                                      T::static_class_info()));
+    } else if (level) {
         root = memory::make_shared<T>();
         read_object(in, *root, f, context(false, legacy_level));
     } else {
         auto graph = read_graph(in, f, context());
         root = std::dynamic_pointer_cast<T>(graph.shared_root());
+        if constexpr (std::is_same_v<T, Game>)
+            if (root)
+                root->identity_history = memory::make_shared<GraphIdentitySnapshot>(graph.identity_snapshot());
     }
-    if (&f == &format<Text>())
+    if (f.human_readable)
         in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
     require(root != nullptr, "wrong document root");
@@ -745,6 +774,11 @@ std::shared_ptr<Level> materialize(const Baseline& baseline) {
     validate(*level);
     return level;
 }
+std::shared_ptr<Level> clone_level(const Level& level) {
+    auto bytes = encode(level, format<MergeText>(), true);
+    std::istringstream in(bytes);
+    return decode<Level>(in, format<MergeText>(), true);
+}
 void discover(const fs::path& directory) {
     discover_directory(
         levels(), directory,
@@ -755,8 +789,8 @@ void discover(const fs::path& directory) {
             return Name{name, name};
         },
         [](const fs::path& path) {
-            auto level = load<Baseline>(path, true);
-            (void)materialize(*level);
+            auto level = load<Level>(path, true);
+            validate(*level);
             return std::make_unique<LevelAsset>(LevelAsset{level});
         });
     levels().seal();
@@ -813,7 +847,7 @@ void generate_files(const fs::path& directory, std::uint32_t seed) {
     fs::create_directories(directory);
     for (int kind = 0; kind < 3; ++kind) {
         auto level = generate(kind, seed + static_cast<std::uint32_t>(kind));
-        save(directory / filenames[kind], baseline_from(*level), true);
+        save(directory / filenames[kind], *level, true);
     }
 }
 std::shared_ptr<Creature> create(bool hunter, const CClassInfo* runtime = nullptr) {
@@ -830,7 +864,7 @@ std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_
     auto game = memory::make_shared<Game>();
     LevelRef source(levels().find_id(name));
     game->baseline = *source->data;
-    game->level = materialize(game->baseline);
+    game->level = clone_level(game->baseline);
     const auto& level = *game->level;
     if (!level.terrain.empty())
         game->landmark = level.terrain.front();
@@ -866,8 +900,13 @@ std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_
 }
 void validate(const Game& game) {
     require(bool(game.level), "save has no level");
-    (void)materialize(game.baseline);
+    validate(game.baseline);
     const auto& level = *game.level;
+    std::unordered_set<const Terrain*> original_terrain;
+    for (const auto& t : game.baseline.terrain)
+        original_terrain.insert(t.get());
+    for (const auto& t : level.terrain)
+        require(!original_terrain.contains(t.get()), "original level aliases mutable terrain");
     require(!game.landmark || std::find(level.terrain.begin(), level.terrain.end(),
                                         game.landmark) != level.terrain.end(),
             "landmark not in world");
@@ -912,7 +951,7 @@ void validate(const Game& game) {
 // original ObjectGraph so opaque fields retain their original identity context.
 void recover_game(const fs::path& input, const fs::path& output) {
     require(!behavior_host, "recovery requires definitions to be withheld");
-    require(&file_format(input) == &format<Text>() && &file_format(output) == &format<Text>(),
+    require(&file_format(input) == &format<MergeText>() && &file_format(output) == &format<MergeText>(),
             "recovery requires Text input and output");
     std::ifstream in(input, std::ios::binary);
     require(bool(in), "cannot open recovery input");
@@ -932,7 +971,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
         return {boolean_type(), integer_type<int>(), string_type()};
     };
     c.promote_unknown_properties = true;
-    auto graph = read_graph(in, format<Text>(), c);
+    auto graph = read_graph(in, format<MergeText>(), c);
     in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
     auto* game = dynamic_cast<Game*>(&graph.root());
@@ -956,7 +995,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
     }
     std::ostringstream out(std::ios::binary);
     c.object_identity = graph.identity_encoding();
-    write_graph(out, graph, format<Text>(), c);
+    write_graph(out, graph, format<MergeText>(), c);
     write_new(output, out.str());
 }
 template <class T> int distance(int x, int y, const T& target) {
@@ -1316,7 +1355,7 @@ public:
         require(bool(in), "cannot open language pack");
         require(fs::file_size(path) <= (8u << 20), "language pack too large");
         pack_.read(in, file_format(path), context());
-        if (&file_format(path) == &format<Text>())
+        if (file_format(path).human_readable)
             in >> std::ws;
         require(in.peek() == EOF, "trailing language pack data");
         localization::select_language(&pack_);
@@ -1567,20 +1606,21 @@ void test_native_object_copy() {
     {
         Game source;
         source.baseline.title = "Original";
-        source.baseline.terrain.emplace_back();
-        source.baseline.terrain.front().set_type(brittle);
+        auto original_wall = memory::make_shared<Wall>();
+        original_wall->set_type(brittle);
+        source.baseline.terrain.push_back(original_wall);
         source.level = memory::make_shared<Level>();
         source.landmark = memory::make_shared<Wall>();
         source.level->terrain.push_back(source.landmark);
         source.creatures.push_back(memory::make_shared<Creature>());
         source.tracked = source.creatures.front();
         Game copy(source), destination;
-        destination.baseline.terrain.emplace_back();
-        destination.baseline.terrain.front().set_type(stone);
+        destination.baseline.terrain.push_back(memory::make_shared<Wall>());
+        static_cast<Wall&>(*destination.baseline.terrain.front()).set_type(stone);
         destination = source;
-        require(copy.baseline.terrain.front().wall_type.index() == brittle &&
-                    destination.baseline.terrain.front().wall_type.index() == brittle &&
-                    wall_types().count(brittle) == b + 3 && wall_types().count(stone) == w,
+        require(copy.baseline.terrain.front() == original_wall &&
+                    destination.baseline.terrain.front() == original_wall &&
+                    wall_types().count(brittle) == b + 1 && wall_types().count(stone) == w,
                 "baseline assignment failed");
         require(copy.level == source.level && destination.level == source.level &&
                     destination.landmark == source.landmark &&
@@ -1588,11 +1628,11 @@ void test_native_object_copy() {
                     destination.creatures.front() == source.creatures.front() &&
                     destination.tracked.lock() == source.tracked.lock(),
                 "native copy deep-cloned shared references");
-        destination.baseline.terrain.front().parameter = 17;
+        destination.baseline.terrain.clear();
         destination.baseline.title = "Changed";
-        require(source.baseline.terrain.front().parameter == 0 &&
+        require(source.baseline.terrain.size() == 1 && copy.baseline.terrain.size() == 1 &&
                     copy.baseline.title == "Original" && source.baseline.title == "Original",
-                "inline baseline copy was not independent");
+                "baseline container/scalar copy was not independent");
     }
     require(living_types().count(grazer) == g && living_types().count(hunter) == h &&
                 living_types().count(scout) == s && wall_types().count(stone) == w &&
@@ -1683,7 +1723,7 @@ void test_prototypes() {
     wall->set_type(wall_types().find_id("brittle"));
     wall->hp = 1;
     game.landmark = wall;
-    game.baseline = baseline_from(*game.level);
+    game.baseline = *clone_level(*game.level);
     auto h = create(true);
     h->id = game.next_id++;
     h->x = 1;
@@ -1701,7 +1741,7 @@ void test_target_graph() {
     game.level->grazer_start = game.level->hunter_start = 0;
     auto food = place<Food>(*game.level, 5, 2);
     auto other_food = place<Food>(*game.level, 1, 1);
-    game.baseline = baseline_from(*game.level);
+    game.baseline = *clone_level(*game.level);
     auto spawn = [&](bool predator, int x, int y) {
         auto c = create(predator);
         c->id = game.next_id++;
@@ -1721,7 +1761,7 @@ void test_target_graph() {
     require(a->food_target.lock() == food, "existing food intention replaced by nearer food");
     require(target_bias(*a, 3, 2) > target_bias(*a, 2, 2), "food/threat steering ignored");
     require(target_bias(*h, 2, 2) > target_bias(*h, 1, 2), "pursuit steering ignored");
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<MergeText>(), &format<Binary>(), &format<Wire>()}) {
         auto bytes = encode(game, *f, false);
         std::istringstream in(bytes, std::ios::binary);
         auto copy = decode<Game>(in, *f, false);
@@ -1949,29 +1989,32 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             require(!levels().resident(index) && levels().count(index) == 1,
                     "retaining loaded the level");
             const auto& original = *reference->data;
-            auto initial = encode(original, format<Binary>(), true);
+            auto initial = encode(original, format<MergeText>(), true);
             require(levels().resident(index), "dereference did not load");
             // Round-trip each baseline through every configured illustrative codec.
             for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
-                auto legacy_bytes = encode(original, *f, true, false, true);
+                auto legacy_bytes = encode(baseline_from(original), *f, true, false, true);
                 std::istringstream legacy_stream(legacy_bytes, std::ios::binary);
                 auto migrated = decode<Baseline>(legacy_stream, *f, true, true);
-                require(encode(*migrated, format<Binary>(), true) == initial,
+                require(encode(*materialize(*migrated), format<MergeText>(), true) == initial,
                         "legacy profile changed level data");
+            }
+            for (auto f : {&format<MergeText>(), &format<Binary>(), &format<Wire>()}) {
                 auto bytes = encode(original, *f, true);
                 std::istringstream in(bytes, std::ios::binary);
-                auto copy = decode<Baseline>(in, *f, true);
-                (void)materialize(*copy);
-                require(encode(*copy, format<Binary>(), true) == initial &&
+                auto copy = decode<Level>(in, *f, true);
+                validate(*copy);
+                require(encode(*copy, format<MergeText>(), true) == initial &&
+                            copy->terrain.front() != original.terrain.front() &&
                             encode(*copy, *f, true) == bytes,
-                        "level round trip differs");
+                        "level round trip differs or aliases original");
                 editor::Session editor;
                 editor.select(*copy);
                 auto previous = copy->mutation_rate;
                 editor.edit("mutation_rate", previous + 1);
                 require(copy->mutation_rate == previous + 1, "reflection edit failed");
                 editor.undo();
-                require(encode(*copy, format<Binary>(), true) == initial, "undo failed");
+                require(encode(*copy, format<MergeText>(), true) == initial, "undo failed");
                 editor.redo();
                 require(copy->mutation_rate == previous + 1, "redo failed");
             }
@@ -1980,15 +2023,15 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     "baseline lease was purged");
             // A weak reference to a live object must resolve to the exact
             // shared object from the population, not a duplicate allocation.
-            auto before = encode(*game, format<Text>(), false);
+            auto before = encode(*game, format<MergeText>(), false);
             std::istringstream initial_stream(before);
-            auto initial_copy = decode<Game>(initial_stream, format<Text>(), false);
+            auto initial_copy = decode<Game>(initial_stream, format<MergeText>(), false);
             validate(*initial_copy);
             require(initial_copy->tracked.lock() == initial_copy->creatures.front(),
                     "weak identity lost");
             require(initial_copy->landmark == initial_copy->level->terrain.front(),
                     "DAG identity lost");
-            require(encode(initial_copy->baseline, format<Binary>(), true) == initial,
+            require(encode(initial_copy->baseline, format<MergeText>(), true) == initial,
                     "original tree not embedded");
             auto wall = std::dynamic_pointer_cast<Wall>(initial_copy->landmark);
             editor::Session alias_editor;
@@ -2012,7 +2055,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             // decoding an intermediate Binary copy three times. The CLI tests
             // consume these exact checked bytes in fresh processes.
             std::vector<std::shared_ptr<Game>> standalone_replays;
-            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto f : {&format<MergeText>(), &format<Binary>(), &format<Wire>()}) {
                 auto bytes = encode(*game, *f, false);
                 std::istringstream in(bytes, std::ios::binary);
                 auto resumed = decode<Game>(in, *f, false);
@@ -2022,7 +2065,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
                 check_target_aliases(*game, *resumed);
                 if (checkpoints) {
-                    const char* extension = f == &format<Text>()     ? ".save"
+                    const char* extension = f == &format<MergeText>() ? ".save"
                                             : f == &format<Binary>() ? ".bin"
                                                                      : ".wire";
                     write_new(*checkpoints / "saves" /
@@ -2044,7 +2087,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                             "resumed simulation diverged");
                 }
             }
-            require(encode(original, format<Binary>(), true) == initial,
+            require(encode(original, format<MergeText>(), true) == initial,
                     "simulation changed level");
             display(*game->level, game.get());
         }
@@ -2326,18 +2369,47 @@ int main(int argc, char** argv) try {
     } else if ((command == "export-legacy-level" || command == "import-legacy-level") &&
                argc == 4) {
         const bool importing = command == "import-legacy-level";
-        auto level = load<Baseline>(argv[2], true, importing);
-        (void)materialize(*level);
-        save(argv[3], *level, true, !importing);
+        const fs::path legacy_path = importing ? argv[2] : argv[3];
+        const auto& legacy_format = legacy_path.extension() == ".bin" ? format<Binary>()
+                                  : legacy_path.extension() == ".wire" ? format<Wire>()
+                                                                        : format<Text>();
+        if (importing) {
+            std::ifstream in(argv[2], std::ios::binary);
+            require(bool(in), "cannot open legacy level");
+            auto old = decode<Baseline>(in, legacy_format, true, true);
+            save(argv[3], *materialize(*old), true);
+        } else {
+            auto level = load<Level>(argv[2], true);
+            validate(*level);
+            write_new(argv[3], encode(baseline_from(*level), legacy_format, true, false, true));
+        }
+    } else if (command == "migrate-legacy-level" && argc == 4) {
+        std::ifstream in(argv[2], std::ios::binary);
+        require(bool(in), "cannot open legacy level");
+        auto old = decode<Baseline>(in, format<Text>(), true);
+        save(argv[3], *materialize(*old), true);
+    } else if (command == "migrate-legacy-save" && argc == 4) {
+        std::ifstream in(argv[2], std::ios::binary);
+        require(bool(in), "cannot open legacy save");
+        auto c = context();
+        c.select(Game::static_class_info(), "legacy_save");
+        auto graph = read_graph(in, format<Text>(), c);
+        in >> std::ws;
+        require(in.peek() == EOF, "trailing legacy data");
+        auto* game = dynamic_cast<Game*>(&graph.root());
+        require(game, "wrong legacy save root");
+        game->identity_history = memory::make_shared<GraphIdentitySnapshot>(graph.identity_snapshot());
+        validate(*game);
+        save(argv[3], *game, false);
     } else if (command == "self-test" && (argc == 3 || argc == 4)) {
         self_test(argv[2], argc == 4 ? std::optional<fs::path>(argv[3]) : std::nullopt);
     } else if (command == "level" && argc == 4) {
         discover(argv[2]);
         LevelRef reference(levels().find_id(argv[3]));
-        display(*materialize(*reference->data));
+        display(*reference->data);
     } else if (command == "tune" && argc == 6) {
-        auto level = load<Baseline>(argv[2], true);
-        (void)materialize(*level);
+        auto level = load<Level>(argv[2], true);
+        validate(*level);
         std::string_view property = argv[4];
         // Limit this simple CLI to settings that have native int semantics.
         constexpr std::string_view settings[] = {"grazer_start", "hunter_start", "hunter_limit",
@@ -2347,7 +2419,7 @@ int main(int argc, char** argv) try {
         editor::Session editor;
         editor.select(*level);
         editor.edit(std::string(property), number(argv[5], 0, max_population));
-        (void)materialize(*level);
+        validate(*level);
         save(argv[3], *level, true);
     } else if (command == "new" && (argc == 6 || argc == 7)) {
         const auto seed =
@@ -2374,7 +2446,7 @@ int main(int argc, char** argv) try {
     } else if (command == "canonical" && argc == 3) {
         auto game = load<Game>(argv[2], false);
         validate(*game);
-        std::cout << encode(*game, format<Text>(), false, true);
+        std::cout << encode(*game, format<MergeText>(), false, true);
     } else if (command == "play" && (argc == 3 || argc == 4)) {
         LanguageSelection language(argc == 4 ? argv[3] : nullptr);
         auto game = load<Game>(argv[2], false);

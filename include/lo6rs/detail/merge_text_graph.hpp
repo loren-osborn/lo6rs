@@ -1,0 +1,230 @@
+#pragma once
+// Included by formats.hpp after MergeText's framing contract is declared.
+namespace lo6rs::serialization::detail {
+inline bool merge_space(int ch) {
+    return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || ch == '\f' || ch == '\v';
+}
+inline std::string merge_space_read(std::istream& in, std::size_t limit) {
+    std::string result;
+    while (merge_space(in.peek())) {
+        if (result.size() >= limit)
+            throw Error("graph whitespace limit exceeded");
+        result += get(in);
+    }
+    return result;
+}
+inline bool merge_reference_boundary(int ch) {
+    return ch == EOF || merge_space(ch) || ch == '{' || ch == '}' || ch == ']' ||
+           ch == ')' || ch == ';' || ch == ',';
+}
+inline std::string merge_hex_read(std::istream& in, std::string& spelling) {
+    std::uint32_t id = 0;
+    for (int i = 0; i < 8; ++i) {
+        auto ch = get(in);
+        spelling += ch;
+        unsigned digit;
+        if (ch >= '0' && ch <= '9')
+            digit = static_cast<unsigned>(ch - '0');
+        else if (ch >= 'a' && ch <= 'f')
+            digit = static_cast<unsigned>(ch - 'a' + 10);
+        else if (ch >= 'A' && ch <= 'F')
+            digit = static_cast<unsigned>(ch - 'A' + 10);
+        else
+            throw Error("invalid hexadecimal graph identity");
+        id = (id << 4) | digit;
+    }
+    if (!id || !merge_reference_boundary(in.peek()))
+        throw Error("zero or malformed hexadecimal graph identity");
+    return std::to_string(id);
+}
+inline InlineGraphReference merge_reference_read(std::istream& in, const Context& c) {
+    in >> std::ws;
+    if (in.peek() == 'n') {
+        for (char ch : std::string_view("null"))
+            if (get(in) != ch)
+                throw Error("invalid graph null reference");
+        if (!merge_reference_boundary(in.peek()))
+            throw Error("invalid graph null reference");
+        return {};
+    }
+    auto name = quoted_read(in, c.max_string);
+    if (name.empty() || !merge_space(in.peek()))
+        throw Error("invalid typed graph reference");
+    in >> std::ws;
+    if (get(in) != '0')
+        throw Error("missing hexadecimal graph identity");
+    auto prefix = get(in);
+    if (prefix != 'x' && prefix != 'X')
+        throw Error("missing hexadecimal graph identity");
+    std::string spelling;
+    return {std::move(name), merge_hex_read(in, spelling)};
+}
+inline void merge_reference_write(std::ostream& out, const InlineGraphReference& ref,
+                                  const Context& c) {
+    if (ref.identity.empty()) {
+        if (!ref.name.empty())
+            throw Error("class on null graph reference");
+        literal(out, "null");
+        return;
+    }
+    if (ref.name.empty() || ref.name.size() > c.max_string)
+        throw Error("invalid graph class name");
+    quoted_write(out, ref.name);
+    literal(out, " 0x");
+    auto id = address_identity(ref.identity);
+    constexpr char hex[] = "0123456789ABCDEF";
+    for (int shift = 28; shift >= 0; shift -= 4)
+        put(out, hex[(id >> shift) & 15]);
+}
+// This is the physical format's structural discovery pass, not a reflected
+// property parser. Typed class/address pairs are reserved grammar. Quoted
+// strings and balanced ordinary values retain their lexical bytes.
+class MergeGraphScanner {
+    std::istream& in_;
+    const Context& c_;
+    memory::Vector<InlineGraphRecord> records_;
+    memory::UnorderedMap<std::string, std::string> names_;
+    memory::UnorderedMap<std::string, std::size_t> definitions_;
+    bool reading_;
+    std::string quoted_spelling() {
+        std::string raw;
+        auto take = [&] {
+            if (raw.size() >= c_.max_graph_bytes)
+                throw Error("graph quoted token limit exceeded");
+            auto ch = get(in_);
+            raw += ch;
+            return ch;
+        };
+        if (take() != '"')
+            throw Error("expected quoted graph token");
+        for (;;) {
+            auto ch = take();
+            if (ch == '"')
+                return raw;
+            if (ch == '\\')
+                take();
+        }
+    }
+    void note(const InlineGraphReference& ref) {
+        if (ref.name.empty() || ref.identity.empty())
+            throw Error("invalid graph reference");
+        auto [it, inserted] = names_.emplace(ref.identity, ref.name);
+        if (!inserted && it->second != ref.name)
+            throw Error("conflicting class labels for graph identity");
+        if (names_.size() > c_.max_collection)
+            throw Error("graph identity limit exceeded");
+    }
+    void definition(const InlineGraphReference& ref, std::size_t depth) {
+        note(ref);
+        if (records_.size() >= c_.max_collection || definitions_.contains(ref.identity))
+            throw Error("duplicate graph definition or node limit exceeded");
+        auto index = records_.size();
+        definitions_.emplace(ref.identity, index);
+        records_.push_back({ref, {}});
+        std::ostringstream body;
+        if (get(in_) != '{')
+            throw Error("expected graph object body");
+        put(body, '{');
+        walk(body, '}', depth);
+        records_[index].body = body.str();
+    }
+    void quoted(std::ostream& out, std::size_t depth) {
+        auto raw = quoted_spelling();
+        auto space = merge_space_read(in_, c_.max_graph_bytes);
+        if (space.empty() || in_.peek() != '0') {
+            literal(out, raw);
+            literal(out, space);
+            return;
+        }
+        auto zero = get(in_);
+        if (in_.peek() != 'x' && in_.peek() != 'X') {
+            literal(out, raw);
+            literal(out, space);
+            put(out, zero);
+            return;
+        }
+        raw += space;
+        raw += zero;
+        raw += get(in_);
+        auto id = merge_hex_read(in_, raw);
+        std::istringstream name_stream(raw);
+        InlineGraphReference ref{quoted_read(name_stream, c_.max_string), std::move(id)};
+        auto after = merge_space_read(in_, c_.max_graph_bytes);
+        if (reading_) {
+            note(ref);
+            literal(out, raw);
+            // Keep the original whitespace preceding a definition in opaque
+            // values; a recognized pointer codec ignores it when reading.
+            literal(out, after);
+            if (in_.peek() == '{')
+                definition(ref, depth + 1);
+        } else {
+            if (in_.peek() == '{')
+                throw Error("opaque value contains an unstaged graph definition");
+            c_.write_opaque_graph_reference(out, ref, raw + after, !after.empty(), c_);
+        }
+    }
+    void walk(std::ostream& out, char close, std::size_t depth) {
+        if (depth >= c_.max_depth)
+            throw Error("graph structural depth limit exceeded");
+        for (;;) {
+            auto ch = in_.peek();
+            if (ch == EOF) {
+                if (close)
+                    throw Error("truncated inline graph body");
+                return;
+            }
+            if (close && ch == close) {
+                put(out, get(in_));
+                return;
+            }
+            if (ch == '}' || ch == ']' || ch == ')')
+                throw Error("mismatched inline graph delimiter");
+            if (ch == '"')
+                quoted(out, depth);
+            else if (ch == '{' || ch == '[' || ch == '(') {
+                put(out, get(in_));
+                walk(out, ch == '{' ? '}' : ch == '[' ? ']' : ')', depth + 1);
+            } else
+                put(out, get(in_));
+        }
+    }
+public:
+    MergeGraphScanner(std::istream& in, const Context& c, bool reading)
+        : in_(in), c_(c), reading_(reading) {}
+    memory::Vector<InlineGraphRecord> document() {
+        auto root = merge_reference_read(in_, c_);
+        in_ >> std::ws;
+        definition(root, 0);
+        for (auto& [id, name] : names_)
+            if (!definitions_.contains(id))
+                throw Error("unresolved typed graph reference: " + id);
+        return std::move(records_);
+    }
+    void opaque(std::ostream& out) { walk(out, 0, 0); }
+};
+} // namespace lo6rs::serialization::detail
+namespace lo6rs::serialization {
+inline const InlineGraphFraming& MergeText::inline_graph_codec() {
+    static const InlineGraphFraming codec{
+        &detail::merge_reference_write, &detail::merge_reference_read,
+        [](std::ostream& out) { detail::put(out, ' '); },
+        [](std::istream& in, const Context& c) {
+            return detail::MergeGraphScanner(in, c, true).document();
+        }};
+    return codec;
+}
+inline void MergeText::write_generic(std::ostream& out, const GenericValue& value,
+                                     const Context& c) {
+    if (!c.write_opaque_graph_reference) {
+        Text::write_generic(out, value, c);
+        return;
+    }
+    // Retain existing generic-value validation, then expand only reserved
+    // class/address pairs through the graph's identity-aware writer.
+    std::ostringstream checked;
+    Text::write_generic(checked, value, c);
+    std::istringstream in(checked.str());
+    detail::MergeGraphScanner(in, c, false).opaque(out);
+}
+} // namespace lo6rs::serialization

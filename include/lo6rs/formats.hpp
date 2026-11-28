@@ -118,6 +118,14 @@ struct GenericData : memory::Allocated {
     std::shared_ptr<const CUnknownClass> unknown_class;
 };
 struct Format;
+struct GraphIdentitySnapshot;
+struct InlineGraphReference {
+    std::string name, identity;
+};
+struct InlineGraphRecord {
+    InlineGraphReference reference;
+    std::string body;
+};
 struct Context {
     std::size_t max_string = 1u << 20;
     std::size_t max_collection = 1u << 20;
@@ -148,6 +156,20 @@ struct Context {
         const CUnknownPropertySet&, const CUnknownProperty&, const Format&)>
         unknown_property_candidates;
     bool promote_unknown_properties = false;
+    // Internal tree traversal callbacks; installed only by write_tree/read_tree.
+    std::function<void(std::ostream&, const CObject*, const Context&)> write_tree_object;
+    std::function<std::shared_ptr<CObject>(std::istream&, const CClassInfo&, const Context&)>
+        read_tree_object;
+    std::function<void(std::istream&, CObject&, const Context&)> read_tree_value;
+    // Internal inline graph traversal callbacks and optional weak identity history.
+    const GraphIdentitySnapshot* retained_graph_identities = nullptr;
+    std::function<void(std::ostream&, const CObject*, const Context&)> write_graph_reference;
+    std::function<std::string(std::istream&, const Context&)> read_graph_reference;
+    std::function<void(std::ostream&, const CObject&, const Context&)> write_graph_value;
+    std::function<void(std::istream&, CObject&, const Context&)> read_graph_value;
+    std::function<void(std::ostream&, const InlineGraphReference&, std::string_view, bool,
+                       const Context&)> write_opaque_graph_reference;
+
     Context nested() const {
         if (max_depth < 2)
             throw Error("serialization depth limit exceeded");
@@ -646,9 +668,102 @@ struct Text {
         detail::expect(s, ']');
     }
 };
+// Transition format for the merge-friendly tree grammar. Count-free sequences
+// are an independent capability; consumers can provide their own framing.
+struct InlineGraphFraming {
+    void (*write_reference)(std::ostream&, const InlineGraphReference&, const Context&);
+    InlineGraphReference (*read_reference)(std::istream&, const Context&);
+    void (*definition_separator)(std::ostream&);
+    memory::Vector<InlineGraphRecord> (*read_document)(std::istream&, const Context&);
+};
+struct MergeText : Text {
+    static constexpr std::string_view id = "merge-text", label = "Merge-friendly Text";
+    static constexpr bool generic_reference_scan = true;
+    static int depth_slot() {
+        static const int slot = std::ios_base::xalloc();
+        return slot;
+    }
+    static int empty_slot() {
+        static const int slot = std::ios_base::xalloc();
+        return slot;
+    }
+    static void line(std::ostream& s) {
+        detail::put(s, '\n');
+        for (long i = 0; i < s.iword(depth_slot()); ++i)
+            detail::literal(s, "    ");
+    }
+    static void begin_write(std::ostream& s) {
+        detail::put(s, '{');
+        ++s.iword(depth_slot());
+    }
+    static void end_write(std::ostream& s) {
+        --s.iword(depth_slot());
+        line(s);
+        detail::put(s, '}');
+    }
+    static void field_write(std::ostream& s, std::string_view name) {
+        line(s);
+        detail::quoted_write(s, name);
+        detail::literal(s, " = ");
+    }
+    static void field_end_write(std::ostream& s) { detail::put(s, ';'); }
+    static void write_preserved_header(std::ostream& s, std::string_view key,
+                                       std::string_view spelling, const Context& c) {
+        validate_preserved_header(key, spelling, c);
+        line(s);
+        detail::literal(s, spelling);
+    }
+    static void sequence_begin_write(std::ostream& s, std::size_t) {
+        detail::put(s, '[');
+        ++s.iword(depth_slot());
+        s.iword(empty_slot()) = 1;
+    }
+    static void sequence_item_begin_write(std::ostream& s) {
+        s.iword(empty_slot()) = 0;
+        line(s);
+    }
+    static void sequence_item_write(std::ostream& s) {
+        s.iword(empty_slot()) = 0;
+        detail::put(s, ';');
+    }
+    static void sequence_end_write(std::ostream& s) {
+        --s.iword(depth_slot());
+        if (!s.iword(empty_slot()))
+            line(s);
+        detail::put(s, ']');
+        s.iword(empty_slot()) = 0;
+    }
+    // The count is unused whenever sequence_has_item is present.
+    static std::size_t sequence_begin_read(std::istream& s) {
+        detail::expect(s, '[');
+        return 0;
+    }
+    static bool sequence_has_item(std::istream& s) {
+        s >> std::ws;
+        if (s.peek() == EOF)
+            throw Error("truncated sequence");
+        return s.peek() != ']';
+    }
+    static void tree_class_write(std::ostream& s, std::string_view name, const Context& c) {
+        if (name.size() > c.max_string)
+            throw Error("tree class name limit exceeded");
+        string_write(s, name);
+        if (!name.empty())
+            detail::put(s, ' ');
+    }
+    static std::string tree_class_read(std::istream& s, const Context& c) {
+        return string_read(s, c.max_string);
+    }
+    static void tree_finish_write(std::ostream& s) { detail::put(s, '\n'); }
+    static const InlineGraphFraming& inline_graph_codec();
+    static void write_generic(std::ostream&, const GenericValue&, const Context&);
+};
 struct Binary {
     static constexpr std::string_view id = "binary", label = "Packed Binary";
     static constexpr bool human_readable = false;
+    // Semantic enumeration names, not native ordinal values, are persistent.
+    static constexpr bool named_enumerations = true;
+    static constexpr bool self_describing_tree = true;
     static void begin_write(std::ostream&) {}
     static void end_write(std::ostream&) {}
     static void field_write(std::ostream&, std::string_view) {}
@@ -749,6 +864,49 @@ struct Wire : Binary {
         return string_read_into(s, max, std::string{});
     }
 };
+namespace detail {
+// A cursor accommodates both counted and terminator-framed formats. Check the
+// limit before decoding each item, including for streams that cannot seek.
+class SequenceReader {
+    std::istream& in_;
+    std::size_t count_, limit_, consumed_{};
+    bool (*has_item_)(std::istream&);
+    void (*item_)(std::istream&);
+    void (*end_)(std::istream&);
+public:
+    SequenceReader(std::istream& in, std::size_t limit,
+                   std::size_t (*begin)(std::istream&), bool (*has_item)(std::istream&),
+                   void (*item)(std::istream&), void (*end)(std::istream&))
+        : in_(in), count_(begin(in)), limit_(limit), has_item_(has_item), item_(item), end_(end) {
+        if (!has_item_ && count_ > limit_)
+            throw Error("collection limit exceeded");
+    }
+    std::size_t reserve_hint() const { return has_item_ ? 0 : count_; }
+    bool next() {
+        if (has_item_ ? !has_item_(in_) : consumed_ == count_)
+            return false;
+        if (consumed_ >= limit_)
+            throw Error("collection limit exceeded");
+        return true;
+    }
+    void item() { item_(in_); ++consumed_; }
+    void finish() {
+        if (next())
+            throw Error("unexpected extra sequence item");
+        end_(in_);
+    }
+};
+template <class F> SequenceReader sequence_reader(std::istream& in, std::size_t limit) {
+    bool (*has_item)(std::istream&) = nullptr;
+    if constexpr (requires { &F::sequence_has_item; })
+        has_item = &F::sequence_has_item;
+    return {in, limit, F::sequence_begin_read, has_item, F::sequence_item_read, F::sequence_end_read};
+}
+template <class F> void sequence_item_begin(std::ostream& out) {
+    if constexpr (requires { &F::sequence_item_begin_write; })
+        F::sequence_item_begin_write(out);
+}
+} // namespace detail
 template <class T, class F> struct Codec;
 template <class T, class F>
     requires((std::integral<T> && sizeof(T) <= 8) ||
@@ -831,6 +989,7 @@ struct Codec<std::array<T, N>, F> {
             throw Error("collection limit exceeded");
         F::sequence_begin_write(s, N);
         for (auto& x : v) {
+            detail::sequence_item_begin<F>(s);
             Codec<T, F>::write(s, x, child);
             F::sequence_item_write(s);
         }
@@ -838,17 +997,20 @@ struct Codec<std::array<T, N>, F> {
     }
     static std::array<T, N> read(std::istream& s, const Context& c) {
         auto child = c.nested();
-        if (N > c.max_collection || F::sequence_begin_read(s) != N)
+        if (N > c.max_collection)
             throw Error("array size mismatch");
+        auto sequence = detail::sequence_reader<F>(s, N);
         auto item = [&] {
+            if (!sequence.next())
+                throw Error("array size mismatch");
             auto value = Codec<T, F>::read(s, child);
-            F::sequence_item_read(s);
+            sequence.item();
             return value;
         };
         auto v = [&]<std::size_t... I>(std::index_sequence<I...>) {
             return std::array<T, N>{((void)I, item())...};
         }(std::make_index_sequence<N>{});
-        F::sequence_end_read(s);
+        sequence.finish();
         return v;
     }
 };
@@ -862,6 +1024,7 @@ struct Codec<std::vector<T, A>, F> {
             throw Error("collection limit exceeded");
         F::sequence_begin_write(s, v.size());
         for (auto& x : v) {
+            detail::sequence_item_begin<F>(s);
             Codec<T, F>::write(s, x, child);
             F::sequence_item_write(s);
         }
@@ -869,21 +1032,19 @@ struct Codec<std::vector<T, A>, F> {
     }
     static std::vector<T, A> read(std::istream& s, const Context& c) {
         auto child = c.nested();
-        auto n = F::sequence_begin_read(s);
-        if (n > c.max_collection)
-            throw Error("collection limit exceeded");
+        auto sequence = detail::sequence_reader<F>(s, c.max_collection);
         std::vector<T, A> v = [] {
             if constexpr (memory::is_pmr_allocator<A, T>)
                 return std::vector<T, A>(memory::resource());
             else
                 return std::vector<T, A>{};
         }();
-        v.reserve(n);
-        for (std::size_t i = 0; i < n; ++i) {
+        v.reserve(sequence.reserve_hint());
+        while (sequence.next()) {
             v.push_back(Codec<T, F>::read(s, child));
-            F::sequence_item_read(s);
+            sequence.item();
         }
-        F::sequence_end_read(s);
+        sequence.finish();
         return v;
     }
 };
@@ -896,6 +1057,7 @@ struct Codec<std::optional<T>, F> {
             throw Error("collection limit exceeded");
         F::sequence_begin_write(s, v ? 1 : 0);
         if (v) {
+            detail::sequence_item_begin<F>(s);
             Codec<T, F>::write(s, *v, child);
             F::sequence_item_write(s);
         }
@@ -903,15 +1065,13 @@ struct Codec<std::optional<T>, F> {
     }
     static std::optional<T> read(std::istream& s, const Context& c) {
         auto child = c.nested();
-        auto n = F::sequence_begin_read(s);
-        if (n > 1 || n > c.max_collection)
-            throw Error("invalid optional count");
+        auto sequence = detail::sequence_reader<F>(s, c.max_collection ? 1 : 0);
         std::optional<T> v;
-        if (n) {
+        if (sequence.next()) {
             v.emplace(Codec<T, F>::read(s, child));
-            F::sequence_item_read(s);
+            sequence.item();
         }
-        F::sequence_end_read(s);
+        sequence.finish();
         return v;
     }
 };
@@ -970,7 +1130,25 @@ struct Format {
     // The candidate decoder receives the captured value alone. The format
     // decides whether any unconsumed bytes are acceptable (e.g. whitespace).
     bool (*complete_generic_value)(std::istream&){};
+    bool (*sequence_has_item)(std::istream&){};
+    void (*sequence_item_begin_write)(std::ostream&){};
+    void (*tree_class_write)(std::ostream&, std::string_view, const Context&){};
+    std::string (*tree_class_read)(std::istream&, const Context&){};
+    void (*tree_finish_write)(std::ostream&){};
+    bool named_enumerations{};
+    const InlineGraphFraming* inline_graph{};
+
 };
+namespace detail {
+inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit) {
+    return {in, limit, f.sequence_begin_read, f.sequence_has_item,
+            f.sequence_item_read, f.sequence_end_read};
+}
+inline void sequence_item_begin(std::ostream& out, const Format& f) {
+    if (f.sequence_item_begin_write)
+        f.sequence_item_begin_write(out);
+}
+} // namespace detail
 template <class F> const Format& format() {
     static const Format result = [] {
         Format result{typeid(F),
@@ -1042,11 +1220,36 @@ template <class F> const Format& format() {
         }
         if constexpr (requires { F::generic_reference_scan; })
             result.generic_reference_scan = F::generic_reference_scan;
+        if constexpr (requires { &F::sequence_has_item; })
+            result.sequence_has_item = &F::sequence_has_item;
+        if constexpr (requires { &F::sequence_item_begin_write; })
+            result.sequence_item_begin_write = &F::sequence_item_begin_write;
+        if constexpr (requires { &F::tree_class_write; &F::tree_class_read; }) {
+            result.tree_class_write = &F::tree_class_write;
+            result.tree_class_read = &F::tree_class_read;
+        } else if constexpr (requires { F::self_describing_tree; }) {
+            if constexpr (F::self_describing_tree) {
+                result.tree_class_write = [](std::ostream& out, std::string_view name,
+                                             const Context& c) {
+                    Codec<std::string, F>::write(out, std::string(name), c);
+                };
+                result.tree_class_read = [](std::istream& in, const Context& c) {
+                    return Codec<std::string, F>::read(in, c);
+                };
+            }
+        }
+        if constexpr (requires { &F::tree_finish_write; })
+            result.tree_finish_write = &F::tree_finish_write;
+        if constexpr (requires { F::named_enumerations; })
+            result.named_enumerations = F::named_enumerations;
+        if constexpr (requires { F::inline_graph_codec(); })
+            result.inline_graph = &F::inline_graph_codec();
         return result;
     }();
     return result;
 }
 } // namespace lo6rs::serialization
+#include <lo6rs/detail/merge_text_graph.hpp>
 // Optional header must define lo6rs::serialization::ConfiguredFormats as a tuple of format types.
 #ifdef LO6RS_FORMAT_CONFIG
 #include LO6RS_FORMAT_CONFIG

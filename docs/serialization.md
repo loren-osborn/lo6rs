@@ -2,7 +2,13 @@
 
 > **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
-> **Planned incompatible revision:** the current counted Text sequences, unnamed inline objects and parallel graph tables described below are the existing experimental implementation, not the target grammar. The [merge-friendly format revision](text-format-revision.md) requires named polymorphic trees, first-encounter inline graph definitions, typed hexadecimal references, nested indentation, count-free Text lists and named enum persistence. Legacy support will be exercised through explicit migration fixtures rather than a second normal ALife format.
+> **In-progress incompatible revision:** `MergeText` is implemented and used for all normal ALife text documents. The existing `Text` tag and global default tuple are not yet replaced. See [merge-friendly serialization](text-format-revision.md) for the implemented grammar, explicit migration tests and remaining transition. The counted Text and table graph descriptions below refer to the older tag; Binary/Wire still use counted graph envelopes, with revised named semantic enumeration encoding.
+
+## Self-describing tree and inline graph APIs
+
+With a program-wide format configuration including `MergeText`, use `write_tree(stream, root, format<MergeText>())` and `read_tree(stream, format<MergeText>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities, cycles and non-null borrowed references are rejected in trees; unknown-class fallback remains graph-only.
+
+`write_graph` and `read_graph` with `MergeText` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. `graph.identity_snapshot()` and `Context::retained_graph_identities` permit root-only editing without renumbering or retaining removed nodes; use the owning graph overload for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text.cpp`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
 
 ## Usage and format contract
 

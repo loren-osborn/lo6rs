@@ -25,7 +25,7 @@ See [testing.md](testing.md) for verified compiler/test configurations and [cata
 
 ## Pending default serialization revision (requirements only)
 
-The agreed [merge-friendly format revision](text-format-revision.md) takes immediate priority. Current Text uses count-prefixed sequences and fixed indentation, inline objects omit class names, graph headers use parallel tables, and non-text enum codecs use native codes. ALife still translates `TerrainSpec` records to polymorphic terrain; the new library-driven tree/graph APIs, named persistence, legacy migration reader/tests and regenerated normal ALife assets are not implemented at this checkpoint. An unchanged old Maze level/save pair is frozen under `tests/fixtures/alife-legacy/` for the migration tests. Existing verification applies to the old grammar only.
+The [merge-friendly format revision](text-format-revision.md) now has count-free indented `MergeText`, named polymorphic tree I/O, first-encounter typed inline graph framing, weak identity history, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands. The global default `Text` tag/tuple still use the old counted grammar until the remaining consumer and regression migration; unknown-class tree recovery and general inferred-property reflection are outstanding. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.
 
 ## Native object scope
 

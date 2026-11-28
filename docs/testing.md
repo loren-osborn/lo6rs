@@ -12,7 +12,7 @@ Write positive, boundary, rejection and recovery tests. Check that failed operat
 
 ### Format extension and recovery tests
 
-Keep default-format byte fixtures except for explicitly agreed revisions, and characterize existing consumer overrides. For the planned incompatible Text/named-enum revision, isolate representative old ALife level/save fixtures before changing codecs. Require independent fixtures, line-oriented merge tests, stable graph identities, tree/graph polymorphism, name-based enum migration across differing native values, and preservation/rollback checks; regenerate normal assets only after semantic comparison. See the [staged TDD plan](text-format-revision.md).
+Keep default-format byte fixtures except for explicitly agreed revisions, and characterize existing consumer overrides. For the incompatible Text/named-enum revision, isolate representative old ALife level/save fixtures before changing codecs. Require independent fixtures, line-oriented merge tests, stable graph identities, tree/graph polymorphism, name-based enum migration across differing native values, and preservation/rollback checks; regenerate normal assets only after semantic comparison. See the [staged TDD plan](text-format-revision.md).
 Use hand-authored independent fixtures for small, composable encoding changes
 as well as alternate identifiers, framing, graph layouts and reference schemes.
 Exercise unknown-data policies separately for formats that can capture and
@@ -313,3 +313,5 @@ checks invalid edits and disallowed recovery names. With Duktape disabled it
 checks that `--js` is rejected; with Duktape enabled it compares actual JS
 virtual behavior and continuation with the engine-free provider's canonical
 state. The original ALife acceptance suite remains separate and unchanged.
+
+The first `MergeText` acceptance targets are `lo6rs_merge_text_tests` and `lo6rs_merge_graph_tests`; `lo6rs_alife_tree_acceptance` compares regenerated levels and migration of the frozen Maze level/save pair. The original ALife and runtime acceptance targets now use the new grammar. The global old-Text regression fixtures are not yet migrated.

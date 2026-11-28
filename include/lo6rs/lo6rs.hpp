@@ -4,6 +4,7 @@
 #include <lo6rs/runtime_class.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <lo6rs/graph.hpp>
+#include <lo6rs/tree.hpp>
 #include <lo6rs/lists.hpp>
 #include <lo6rs/catalogs.hpp>
 #include <lo6rs/localization.hpp>

@@ -119,6 +119,8 @@ file repair or a guarantee of byte-exact replay of arbitrary external files.
 | `metadata` | `LEVEL_DIRECTORY [LEVEL_NAME]` (read-only snapshot; optionally retain and load one level) |
 | `export-legacy-level` | `INPUT_LEVEL OUTPUT_LEGACY` |
 | `import-legacy-level` | `INPUT_LEGACY OUTPUT_LEVEL` |
+| `migrate-legacy-level` | `OLD_COUNTED_LEVEL OUTPUT_LEVEL` |
+| `migrate-legacy-save` | `OLD_TABLE_SAVE OUTPUT_SAVE` |
 | `extract-localization` | `LEVEL_DIRECTORY OUTPUT_DIRECTORY` (new directory, separate executable and level source files) |
 | `language-pack` | `OUTPUT_PACK` (generate example Spanish translations) |
 | `self-test` | `LEVEL_DIRECTORY [CHECKPOINT_DIRECTORY]` (expects the three default names and representative viable settings) |
@@ -129,7 +131,7 @@ non-overwriting writes, not transactional or concurrency-safe file replacement.
 A failed write may leave an incomplete output; discard it and retry with a new
 path. Generation counts are bounded to 1,000,000 total. A zero-generation resume
 is useful for lossless format conversion. `.bin` and `.wire` use the illustrative
-Binary and Wire codecs; `.save` and `.level` use Text. Level discovery only reads
+Binary and Wire codecs; `.save` and `.level` use MergeText. Level discovery only reads
 `.level` files. Use `.level` for tuned baselines to be discovered.
 
 The current commands accept all six committed sample files. The level files are
@@ -359,23 +361,9 @@ files are outside the scope of this small demo.
 
 ## Persistence and architecture
 
-The following describes the current experimental files. The agreed
-[format revision and migration plan](../../docs/text-format-revision.md) will
-replace these with library-driven named polymorphic terrain trees, count-free
-indented Text and first-encounter inline graph definitions with typed
-hexadecimal references. `TerrainSpec`/`Kind`/`Parameter` will be removed from
-normal level persistence, and all normal sample levels and saves will be
-regenerated. A small isolated [old-level/old-save pair](../../tests/fixtures/alife-legacy/README.md)
-has been retained for explicit legacy migration tests; continued normal reading/writing of the old format is not
-a requirement. The format and application changes are not implemented in this checkpoint.
+ALife's normal files now use the library's `MergeText` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it.
 
-- **Baseline** (`samples/levels/*.level`): a `Baseline` derived from reflected
-  `LevelSettings`, with an inline `vector<TerrainSpec>`. `write_object` /
-  `read_object` and `object_type<TerrainSpec>()` produce an actual nested value
-  tree, without graph identity tables. Each terrain record has kind (0 wall,
-  1 food, 2 hazard, 3 spring), X/Y and a parameter (current HP, nutrition,
-  damage or healing); the wall-only field is a typed named resource reference.
-  There are no living creatures or shared object references in the baseline.
+- **Baseline** (`samples/levels/*.level`): a reflected `Level` with a heterogeneous `vector<shared_ptr<Terrain>>`, serialized by `write_tree` / `read_tree`. Each actual terrain class supplies its own meaningful properties. There are no graph IDs, counts, artificial kind discriminators or living creatures. Named prototype references remain separate from object identity.
 - **Checkpoint** (`samples/saves/*-400.save`): a reflected `Game` owns an inline
   copy of the original baseline, a shared mutable `Level` materialized from
   it, ordered shared `Creature` objects, generation, next ID and RNG state.
@@ -398,21 +386,9 @@ a requirement. The format and application changes are not implemented in this ch
   Movement and energy updates are ordinary C++; reflection is not used for
   every operation in the simulation kernel.
 
-The human-readable `Text` codec is exercised in two distinct document grammars:
-plain inline object-tree documents (`write_object`/`read_object`) and addressed
-object-graph documents (`write_graph`/`read_graph`, with `Classes`, `Identities`
-and `Objects` tables). These are two modes of the existing codec rather than two
-separately registered `Format` types. The tree does not contain object references;
-named prototype resource references are a separate mechanism. No graph identity
-context is needed for the baseline.
+The human-readable `MergeText` codec writes class-named, count-free nested trees and inline graph definitions. In graph mode the first encounter of an independently addressable object emits its class, `0x` plus eight hexadecimal digits and its body. Later encounters emit just the class/address pair. The embedded original `Level` value has its own class header but no separate graph identity. The three parallel graph tables are no longer present in normal text saves. Binary and Wire retain their compact counted graph envelopes and now write semantic enum names.
 
-Saves use LO6RS `ObjectIdentityEncoding::address32`: 32-bit session-local opaque
-identities derived from native addresses, with collision resolution. They are
-not memory addresses to dereference after loading. Different processes can
-produce different identity tokens even for equivalent game state. Accordingly,
-`canonical` exports a sequential-ID graph for deterministic comparison, and
-regression tests also assert pointer equality of reconstructed aliases. Normal
-save files continue to use address32 in Text, Binary and Wire.
+Normal saves use `ObjectIdentityEncoding::address32`, with collision resolution. IDs are document-local opaque tokens, never dereferenced memory addresses. ALife retains the weak identity snapshot from the loaded graph, so surviving objects keep their IDs across ordinary Text save operations without extending dead creature lifetimes. `canonical` uses fresh sequential IDs for deterministic semantic comparisons.
 
 The original level catalog remains a useful lazy source for new games and level
 inspection. Creating a game materializes a separate world and copies the tree;
@@ -430,6 +406,15 @@ within the same game rules and compatible prototype definitions. This is not a
 security audit or a stable cross-version game protocol.
 
 ## Additional library demonstrations
+
+### Explicit old-format migration
+
+```bash
+./build/lo6rs_alife migrate-legacy-level tests/fixtures/alife-legacy/maze.level build/alife-data/migrated.level
+./build/lo6rs_alife migrate-legacy-save tests/fixtures/alife-legacy/maze-400.save build/alife-data/migrated.save
+```
+
+The legacy schema conversion is the only place where old terrain discriminators are translated into current classes; ordinary persistence uses reflection. The original fixtures remain unchanged.
 
 ### Inspect metadata without loading assets
 
@@ -456,7 +441,7 @@ mkdir -p build/alife-data
 cmp example/alife/samples/levels/maze.level build/alife-data/maze-current.level
 ```
 
-`TerrainSpec` has a reflected `legacy` profile that changes field order and
+The migration-only `TerrainSpec` has a reflected `legacy` profile that changes field order and
 maps `X`/`Y`/`Parameter` to `Column`/`Row`/`Strength`. The native values and
 resource names are unchanged. The application selects the profile through
 `Context::select`; it does not implement a separate parser. Text, Binary and
