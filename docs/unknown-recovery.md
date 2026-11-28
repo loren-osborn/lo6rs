@@ -267,9 +267,10 @@ See [editor](editor-scripting.md) and [scripting](scripting.md).
 
 Current limitations: this is an instance reflection overlay, not a new
 native CProperty or globally registered class. Metadata registry snapshots,
-resource-edge traversal, live schema evolution, direct `read_object`
-population aggregation and cross-file reconciliation are not implemented for
-inferred values. The separate [authoritative runtime class family](runtime-classes.md#authoritative-runtime-layouts)
+resource-edge traversal, live schema evolution and cross-file reconciliation
+are not implemented for inferred values. Direct `read_object` finalizes the
+root and ordinary embedded population transactionally; it does not follow
+external references or aggregate arbitrary independent raw codec reads. The separate [authoritative runtime class family](runtime-classes.md#authoritative-runtime-layouts)
 is unchanged. Broader format support and inferred metadata capture remain open.
 
 ## Owning-tree recovery and whole-population narrowing

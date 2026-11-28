@@ -333,6 +333,7 @@ inline void finalize_tree_population(const TreePopulation& nodes, const Format& 
 inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
                                 TreeUnknownBases& unknown_bases, TreePopulation& nodes,
                                 bool discovered = false) {
+    c.defer_unknown_population = true;
     const bool recover = c.unknown_classes == UnknownClassPolicy::preserve ||
                          c.unknown_fields == UnknownFieldPolicy::preserve ||
                          c.unknown_fields == UnknownFieldPolicy::delegate;

@@ -69,8 +69,9 @@ opt-in behavior as in graph reads; the original bytes remain authoritative.
 Unknown embedded values cannot change their fixed native class. Opaque nested
 values are not scanned as separate native objects. Specialized construction/body
 hooks and positional formats are not supported for unknown-class fallback;
-reject rather than guess the framing. Ordinary reflected inferred-property
-integration and direct `read_object` population inference remain outstanding.
+reject rather than guess the framing. Present promoted fields participate in ordinary instance-level reflection.
+Direct `read_object` also finalizes the root and ordinary embedded population
+inside its assignment rollback boundary.
 The original class name and compatible originating format/schema are required
 for re-export, with explicit preserve policy and symmetric authorization. As
 with ordinary tree writes, validation failures leave the destination untouched.
@@ -206,8 +207,9 @@ trusted-code requirements, snapshot scope and limitations. Opt-in promotion stag
 and supports typed edits with exact undo through the originating format.
 The same population includes physically embedded objects through selected ordinary
 reflected fields and collection elements, counted at their final native addresses.
-Ordinary reflected property integration, direct `read_object` aggregation and
-typed metadata capture are still outstanding.
+Instance-level reflection and transactional direct `read_object` aggregation
+are implemented. Typed metadata capture remains outstanding. Independent raw
+collection codec reads are not treated as one object population.
 
 The revised [design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
 requires coordinated promotion preserving original bytes when untouched. The

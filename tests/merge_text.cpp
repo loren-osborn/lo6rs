@@ -397,6 +397,33 @@ int main() {
         auto embedded_result = std::dynamic_pointer_cast<EmbeddedRoot>(read(embedded_bytes, known_recovery));
         CHECK(embedded_result);
         check_embedded(*embedded_result);
+        // Direct reflected reads must aggregate the same final locations, not
+        // create unrelated definitions while decoding temporary nested values.
+        std::ostringstream direct_output;
+        write_object(direct_output, embedded, f);
+        const auto direct_bytes = add_extra(direct_output.str());
+        EmbeddedRoot direct;
+        std::istringstream direct_input(direct_bytes);
+        read_object(direct_input, direct, f, known_recovery);
+        check_embedded(direct);
+        auto direct_definitions = direct.single.generic_data()->unknown_definitions;
+        std::ostringstream direct_before;
+        write_object(direct_before, direct, f, known_recovery);
+        auto callback_failure = known_recovery;
+        callback_failure.unknown_property_candidates = [](const auto&, const auto&, const auto&)
+            -> memory::Vector<TypePtr> { throw std::runtime_error("candidate policy failure"); };
+        auto changed_bytes = direct_bytes;
+        auto changed = changed_bytes.find("41;");
+        CHECK(changed != std::string::npos);
+        changed_bytes.replace(changed, 3, "91;");
+        std::istringstream invalid_direct(changed_bytes);
+        THROWS(read_object(invalid_direct, direct, f, callback_failure));
+        CHECK(direct.single.value == 41);
+        CHECK(direct.single.generic_data()->unknown_definitions == direct_definitions);
+        check_embedded(direct);
+        std::ostringstream direct_after;
+        write_object(direct_after, direct, f, known_recovery);
+        CHECK(direct_after.str() == direct_before.str());
         std::ostringstream graph_output;
         write_graph(graph_output, embedded, f);
         std::istringstream graph_input(add_extra(graph_output.str()));

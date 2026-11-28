@@ -304,8 +304,262 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     if (!s)
         throw Error("write failed");
 }
-inline void read_object(std::istream& s, CObject& o, const Format& f, const Context& c = {}) {
+namespace detail {
+class UnknownPopulationBuilder {
+    // Candidate decoders are trusted, opt-in and must be value-only. Reject
+    // descriptors that expose reference/resource semantics before probing.
+    static bool value_candidate(const CType& type, std::size_t remaining) {
+        if (!remaining || type.class_accessor())
+            return false;
+        switch (type.kind()) {
+        case TypeKind::pointer:
+        case TypeKind::reference:
+        case TypeKind::list_item:
+        case TypeKind::object:
+        case TypeKind::void_type:
+            return false;
+        default:
+            return !type.element_type() || value_candidate(*type.element_type(), remaining - 1);
+        }
+    }
+    static std::optional<std::any> decode_candidate(const CType& type, const GenericValue& sample,
+                                                    const Format& f, const Context& probe) {
+        try {
+            return detail::decode_generic_candidate(type, sample, f, probe);
+        } catch (const Error&) {
+        } catch (const std::invalid_argument&) {
+        } catch (const std::out_of_range&) {
+        }
+        return std::nullopt;
+    }
+    // Native inline values may have been moved or copied by staged setters.
+    // Walk final reflected storage, never pointers to temporary codec values.
+    static bool contains_inline(const CType& type, std::size_t depth) {
+        if (!depth)
+            return false;
+        if (type.kind() == TypeKind::object)
+            return true;
+        if (type.kind() != TypeKind::array && type.kind() != TypeKind::sequence &&
+            type.kind() != TypeKind::optional)
+            return false;
+        auto element = type.element_type();
+        return element && contains_inline(*element, depth - 1);
+    }
+    using PopulationNodes = memory::Vector<CObject*>;
+    using PopulationSeen = memory::UnorderedSet<const CObject*>;
+    static void collect_value(const CType& type, void* address, const Context& c,
+                              std::size_t depth, PopulationNodes& nodes, PopulationSeen& seen) {
+        if (!contains_inline(type, depth))
+            return;
+        if (type.kind() == TypeKind::object) {
+            // The address originates in a mutable reflected property or element.
+            auto* object = const_cast<CObject*>(type.object_target(address));
+            if (object && seen.insert(object).second) {
+                nodes.push_back(object);
+                collect_fields(*object, c, depth - 1, nodes, seen);
+            }
+            return;
+        }
+        auto n = type.element_count(address);
+        for (std::size_t i = 0; i < n; ++i)
+            collect_value(*type.element_type(), type.element_address(address, i), c, depth - 1,
+                          nodes, seen);
+    }
+    static void collect_fields(CObject& object, const Context& c, std::size_t depth,
+                               PopulationNodes& nodes, PopulationSeen& seen) {
+        if (!depth)
+            return;
+        auto data = object.generic_data();
+        for (auto& field : detail::fields(object.class_info(), c)) {
+            // Custom adapters need not represent a native member. Omitted fields
+            // of a placeholder are defaults, not instances from the document.
+            if (!field.property || (data && data->unknown_class_name &&
+                std::find(data->order.begin(), data->order.end(), field.name) == data->order.end()))
+                continue;
+            auto& type = field.property->type();
+            if (contains_inline(type, depth))
+                collect_value(type, field.property->address(object), c, depth, nodes, seen);
+        }
+    }
+    static CObject* root_pointer(CObject* node) noexcept {
+        return node;
+    }
+    static CObject* root_pointer(const std::shared_ptr<CObject>& node) noexcept {
+        return node.get();
+    }
+public:
+    template <class Roots>
+    static void finalize(const Roots& owned,
+                         const Format& f, const Context& c,
+                         memory::Vector<std::shared_ptr<const CUnknownClass>>& unknown_classes_,
+                         memory::Vector<std::shared_ptr<const CUnknownPropertySet>>&
+                             unknown_property_sets_) {
+        if (c.unknown_classes != UnknownClassPolicy::preserve &&
+            c.unknown_fields != UnknownFieldPolicy::preserve &&
+            c.unknown_fields != UnknownFieldPolicy::delegate &&
+            std::none_of(owned.begin(), owned.end(),
+                         [](const auto& node) { return root_pointer(node)->generic_data(); }))
+            return;
+        PopulationNodes nodes_;
+        PopulationSeen seen;
+        for (auto& node : owned)
+            if (seen.insert(root_pointer(node)).second)
+                nodes_.push_back(root_pointer(node));
+        for (auto& node : owned)
+            collect_fields(*root_pointer(node), c, c.max_depth, nodes_, seen);
+        if (std::none_of(nodes_.begin(), nodes_.end(),
+                         [](const auto& node) { return node->generic_data(); }))
+            return;
+        struct Population {
+            std::shared_ptr<CUnknownPropertySet> definitions;
+            std::shared_ptr<const CUnknownClass> unknown;
+            memory::UnorderedMap<std::string_view, std::size_t> fields;
+            memory::Vector<GenericData*> members;
+            memory::Vector<memory::Vector<GenericProperty*>> samples;
+        };
+        const bool infer = c.unknown_property_candidates && f.complete_generic_value;
+        memory::Vector<memory::String> required_class, required_property;
+        for (auto& definition : metadata_schema().definitions()) {
+            if (!definition.required)
+                continue;
+            if (metadata_applies(definition.target, MetadataTarget::class_definition))
+                required_class.push_back(definition.name.programmatic);
+            if (metadata_applies(definition.target, MetadataTarget::property))
+                required_property.push_back(definition.name.programmatic);
+        }
+        memory::Vector<Population> populations;
+        memory::UnorderedMap<std::string_view, std::size_t> unresolved;
+        memory::UnorderedMap<const CClassInfo*, std::size_t> authoritative;
+        // Establish populations only for classes with retained recovery evidence.
+        // The key views refer to stable per-instance values, not the growing catalog.
+        for (auto& node : nodes_) {
+            auto data = node->generic_.get();
+            if (!data)
+                continue;
+            const auto* native =
+                data->unknown_class_name ? data->unknown_base : &node->class_info();
+            auto [index, inserted] = [&]() -> std::pair<std::size_t, bool> {
+                if (data->unknown_class_name) {
+                    auto [it, fresh] =
+                        unresolved.emplace(*data->unknown_class_name, populations.size());
+                    return {it->second, fresh};
+                }
+                auto [it, fresh] = authoritative.emplace(native, populations.size());
+                return {it->second, fresh};
+            }();
+            if (inserted) {
+                auto definitions = memory::make_shared<CUnknownPropertySet>();
+                definitions->class_name = data->unknown_class_name
+                                              ? std::string_view(*data->unknown_class_name)
+                                              : std::string_view(native->name().programmatic);
+                definitions->native_class = native;
+                definitions->unresolved_class = data->unknown_class_name.has_value();
+                definitions->format = data->format;
+                auto unknown = data->unknown_class_name
+                                   ? memory::make_shared<CUnknownClass>(definitions, required_class)
+                                   : nullptr;
+                populations.push_back({definitions, unknown, {}, {}, {}});
+                unknown_property_sets_.push_back(definitions);
+                if (unknown)
+                    unknown_classes_.push_back(std::move(unknown));
+            }
+            auto& population = populations[index];
+            auto& definitions = *population.definitions;
+            if (definitions.native_class != native || definitions.format != data->format)
+                throw Error("inconsistent unknown class population: " +
+                            std::string(definitions.class_name));
+            for (auto& property : data->properties) {
+                auto [it, fresh] =
+                    population.fields.emplace(property.key, definitions.properties.size());
+                if (fresh) {
+                    definitions.properties.push_back({property.key, 0, required_property, {}});
+                    if (infer)
+                        population.samples.emplace_back();
+                }
+                ++definitions.properties[it->second].observed_instances;
+                if (infer)
+                    population.samples[it->second].push_back(&property);
+            }
+            if (population.unknown)
+                ++definitions.instance_count;
+            population.members.push_back(data);
+        }
+        // Include authoritative instances with no opaque fields in denominators,
+        // without allocating empty GenericData or altering their serialization.
+        for (auto& node : nodes_)
+            if (!node->generic_ || !node->generic_->unknown_class_name)
+                if (auto it = authoritative.find(&node->class_info()); it != authoritative.end())
+                    ++populations[it->second].definitions->instance_count;
+        if (infer) {
+            // Deliberately omit graph identities, resolvers and definition loaders.
+            auto probe = detail::value_probe_context(c);
+            for (auto& population : populations) {
+                auto& definitions = *population.definitions;
+                for (std::size_t i = 0; i < definitions.properties.size(); ++i) {
+                    auto& property = definitions.properties[i];
+                    auto candidates = c.unknown_property_candidates(definitions, property, f);
+                    if (candidates.size() > c.max_collection)
+                        throw Error("unknown property candidate limit exceeded");
+                    for (auto& type : candidates)
+                        if (!type || !value_candidate(*type, c.max_depth))
+                            throw std::invalid_argument("invalid unknown property type candidate");
+                    for (auto& type : candidates) {
+                        auto& samples = population.samples[i];
+                        memory::Vector<std::any> decoded;
+                        if (c.promote_unknown_properties)
+                            decoded.reserve(samples.size());
+                        bool matches = true;
+                        for (auto* sample : samples) {
+                            auto value = decode_candidate(*type, sample->value, f, probe);
+                            if (!value) {
+                                matches = false;
+                                break;
+                            }
+                            if (c.promote_unknown_properties)
+                                decoded.push_back(std::move(*value));
+                        }
+                        if (!matches)
+                            continue;
+                        if (c.promote_unknown_properties) {
+                            // Stage every native lifetime before publishing any instance.
+                            memory::Vector<std::shared_ptr<const RuntimeValue>> staged;
+                            staged.reserve(samples.size());
+                            for (auto& value : decoded)
+                                staged.push_back(memory::make_shared<RuntimeValue>(type, value));
+                            for (std::size_t j = 0; j < samples.size(); ++j)
+                                samples[j]->promoted = std::move(staged[j]);
+                        }
+                        property.suggested_type = type;
+                        break;
+                    }
+                }
+            }
+        }
+        // Publish only complete snapshots. The reconstructed population has not escaped its reader.
+        for (auto& population : populations)
+            for (auto* data : population.members) {
+                data->unknown_definitions = population.definitions;
+                data->unknown_class = population.unknown;
+            }
+    }
+};
+} // namespace detail
+inline void read_object(std::istream& s, CObject& o, const Format& f,
+                        const Context& options = {}) {
     detail::check_format(f);
+    // The outer transaction aggregates final native locations only after all
+    // nested temporary values have been assigned. Graph/tree readers defer
+    // this step until their complete population is available.
+    std::optional<Context> deferred;
+    if (!options.defer_unknown_population &&
+        (options.unknown_classes == UnknownClassPolicy::preserve ||
+         options.unknown_fields == UnknownFieldPolicy::preserve ||
+         options.unknown_fields == UnknownFieldPolicy::delegate ||
+         (o.generic_data() && o.generic_data()->unknown_class_name))) {
+        deferred = options;
+        deferred->defer_unknown_population = true;
+    }
+    const Context& c = deferred ? *deferred : options;
     if (!c.max_depth)
         throw Error("object depth limit exceeded");
     auto fields = detail::fields(o.class_info(), c);
@@ -440,6 +694,13 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
         if (generic && generic->properties.empty() && !generic->unknown_class_name)
             generic.reset();
         o.replace_generic_data(std::move(generic));
+        if (deferred) {
+            CObject* roots[] = {&o};
+            auto root_span = std::span(roots);
+            memory::Vector<std::shared_ptr<const CUnknownClass>> classes;
+            memory::Vector<std::shared_ptr<const CUnknownPropertySet>> properties;
+            detail::UnknownPopulationBuilder::finalize(root_span, f, c, classes, properties);
+        }
     } catch (...) {
         try {
             for (auto& [p, v] : snapshots)

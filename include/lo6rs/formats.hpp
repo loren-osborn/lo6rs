@@ -167,6 +167,9 @@ struct Context {
         const CUnknownPropertySet&, const CUnknownProperty&, const Format&)>
         unknown_property_candidates;
     bool promote_unknown_properties = false;
+    // Internal read transaction: defer population finalization to the outer
+    // direct object, tree or graph reader, not temporary embedded values.
+    bool defer_unknown_population = false;
     // Internal tree traversal callbacks; installed only by write_tree/read_tree.
     std::function<void(std::ostream&, const CObject*, const Context&, const CClassInfo*)>
         write_tree_object;

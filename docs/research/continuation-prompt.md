@@ -217,3 +217,16 @@ when an inferred key coincides with a native method name, preserving native
 method dispatch. Duktape 2.7/ncursesw 6 optional runtime ABI regressions passed
 after repairing the old counted Text input in the ncurses collection fixture.
 See verification history for exact selected results. Qt/ImGui remain unverified.
+
+## 2026-11-28 direct-object recovery checkpoint
+
+After `1d81f3f`, the shared population finalizer moved from graph.hpp to
+serialization.hpp. An ordinary direct `read_object` with recovery enabled
+finalizes the root and its selected physically embedded values after staging
+assignments, within the existing rollback boundary. Graph and tree readers
+defer to their larger document population; independent raw collection codec
+reads are not implicitly grouped and external pointers are not followed.
+A failing candidate callback restores native and opaque/typed state. See
+verification history for actual tests. No default encoding, historical format
+evidence or pending review decision changed. Inferred metadata capture, broader
+format preservation, new property families and release qualification remain open.

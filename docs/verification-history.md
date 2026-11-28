@@ -1163,3 +1163,18 @@ after repairing the remaining old counted-Text collection command in the
 optional fixture. Final selected adapter run **3/3**, 1.55 s. Qt/ImGui SDKs
 not verified. No default encoding changed. No full candidate qualification
 or pending policy approval. `git diff --check` passed.
+
+## Transactional direct-object population recovery (2026-11-28)
+
+Starting from `1d81f3f`. Red: the new direct-object case in
+`lo6rs_merge_text_tests` lacked shared definitions for embedded samples.
+Green: move the common population finalizer into the serialization path;
+finalize once inside the direct object's assignment/rollback transaction and
+once per larger tree or graph. A throwing candidate policy restores the
+previous native values, opaque bytes and prior promoted interpretation.
+GCC 14.2 Linux Debug, engine-free: **16/16** freshly rebuilt selected CTest
+entries passed (20.38 s), including fuzz smoke, formats, unknown fields,
+classes, inference, definitions, framed recovery, limits, graph rollback,
+tree sections, merge text/graph, all three ALife suites and metadata contract.
+No default format encoding change. Independent raw codec calls and external
+reference populations are not implicitly aggregated. `git diff --check` passed.
