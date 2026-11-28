@@ -2016,6 +2016,13 @@ public:
             throw std::logic_error("class has no default factory");
         return factory_();
     }
+    // Independent reconstruction factories must satisfy the same descriptor
+    // and runtime bridge contract as registered runtime factories.
+    void validate_factory_result(CObject& object) const {
+        if (&object.class_info() != this)
+            throw std::logic_error("factory returned an incompatible object");
+        validate_runtime_instance(object);
+    }
     const CClassInfo* parent() const noexcept {
         return parent_;
     }

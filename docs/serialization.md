@@ -230,8 +230,9 @@ input, limit and rollback checks exercise the general hooks. The binary graph
 fixture uses known classes; the text fixture deliberately disables generic
 capture and graph capabilities. These are not NuVelocity fixtures. Contextual
 counts and implied tree class headers are now available as described below;
-parameterized reconstruction and arbitrary sectioned graph framing are still open; bounded multi-root tree sections
-are available as documented above.
+parameterized tree reconstruction is described below. Arbitrary sectioned
+graph framing remains open; bounded multi-root tree sections are available
+as documented above.
 
 ### Context-dependent collection opening and count labels
 
@@ -296,8 +297,56 @@ and format hooks rather than install the internal traversal callbacks.
 The synthetic `ImpliedClass` fixture uses a marker for an exact declared
 class, null, or an explicit subtype. It exercises nested shared, embedded and
 borrowed values, profile aliases, malformed headers, truncation, incompatible
-classes and authorization. It is not an external NuVelocity grammar. Headers
-with construction parameters and custom object bodies remain outstanding.
+classes and authorization. It is not an external NuVelocity grammar. Construction parameters can be added independently of the class-name codec
+as described below; custom object bodies remain outstanding.
+
+### Parameterized tree construction
+
+A configured tree format can add a construction header after its non-null
+class name and before its ordinary reflected body. Supply all three hooks:
+
+```cpp
+static void tree_parameters_write(std::ostream&, const CObject&, const Context&);
+static std::unique_ptr<CObject> tree_construct_read(std::istream&, const CClassInfo&,
+                                                    const Context&);
+static void tree_embedded_parameters_read(std::istream&, CObject&, const Context&);
+```
+
+The write hook sees the actual object. The owned read hook sees the resolved,
+authorized, constructible class descriptor (not merely a file-supplied name).
+It reads the parameters and returns a fresh object of exactly that class.
+Use `cls.create()` for classes without parameters. The ordinary native
+constructor and runtime factory requirements are unchanged: this extension
+is not a general registration system for non-default-constructible native
+classes, nor a reflected constructor-signature API. The core rejects null
+or wrong-class factory results and checks the runtime bridge contract before
+sharing the object with the ordinary tree reconstruction path.
+
+For embedded objects the same write hook emits the parameters. The embedded
+read hook operates on the staged, default-constructed native value; it can
+initialize mutable state or validate immutable/default constructor state.
+It must not try to replace the native value or its class. If a format cannot
+represent an embedded value faithfully, its hooks must reject it. Neither
+write nor read construction hooks run for null references. All hooks can
+use the borrowed `Context::field` scope. The hooks are synchronous, trusted
+consumer code; do not retain the context, publish partial objects, or bypass
+normal class authorization. Validate header-specific constraints (including
+sizes and products before allocating) and use the supplied limits and stream.
+The core enforces the enclosing tree byte/object/depth budget and still
+reconstructs and validates the ordinary reflected body. Exceptions destroy
+fresh/staged objects. External side effects by a consumer hook are not
+transactional. Graph and direct object codecs do not invoke these hooks.
+
+The independent `ParameterizedTree` fixture adds a width to a class header,
+including an owned child and an embedded value. It tests exact bytes, all
+truncated prefixes, invalid parameters, wrong/null factory results, denied
+classes, semantic field validation, liveness, and bounded multi-root streams.
+ALife additionally relocates non-default level dimensions to an illustrative
+asset header using a compatibility profile that omits them from the ordinary
+reflected body. The default Text/Binary/Wire formats and ordinary level files
+are unchanged. These are independent synthetic formats, not NuVelocity
+compatibility claims. Specialized object bodies, image descriptors and graph
+constructor headers remain open.
 
 ### Agreed extensibility target (not fully implemented)
 

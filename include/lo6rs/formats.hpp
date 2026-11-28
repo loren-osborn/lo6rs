@@ -1210,6 +1210,14 @@ struct Format {
     void (*tree_class_context_write)(std::ostream&, std::string_view, const CClassInfo*,
                                      const Context&){};
     std::string (*tree_class_context_read)(std::istream&, const CClassInfo*, const Context&){};
+    // Optional construction parameters following a non-null tree class header.
+    // The owned reader returns a fresh object; the embedded reader receives
+    // the staged native value. All three hooks are required together.
+    void (*tree_parameters_write)(std::ostream&, const CObject&, const Context&){};
+    std::unique_ptr<CObject> (*tree_construct_read)(std::istream&, const CClassInfo&,
+                                                    const Context&){};
+    void (*tree_embedded_parameters_read)(std::istream&, CObject&, const Context&){};
+
 
 };
 namespace detail {
@@ -1375,6 +1383,16 @@ template <class F> const Format& format() {
                                                 const Context& c) -> std::string {
                 return F::tree_class_context_read(s, base, c);
             };
+        }
+        constexpr bool parameters_write = requires { &F::tree_parameters_write; };
+        constexpr bool construct_read = requires { &F::tree_construct_read; };
+        constexpr bool embedded_read = requires { &F::tree_embedded_parameters_read; };
+        static_assert(parameters_write == construct_read && construct_read == embedded_read,
+                      "tree construction parameters require all three hooks");
+        if constexpr (parameters_write && construct_read && embedded_read) {
+            result.tree_parameters_write = &F::tree_parameters_write;
+            result.tree_construct_read = &F::tree_construct_read;
+            result.tree_embedded_parameters_read = &F::tree_embedded_parameters_read;
         }
         if constexpr (requires { &F::tree_class_write; &F::tree_class_read; }) {
             result.tree_class_write = &F::tree_class_write;

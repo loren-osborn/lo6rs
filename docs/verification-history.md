@@ -982,3 +982,16 @@ optimized, sanitizer, optional-adapter and native macOS verification are
 outstanding, as are authentic external fixtures, parameterized construction,
 specialized bodies, contextual graph headers and nested unknown-tree recovery.
 R01–R03 remain pending; no new owner policy approval was inferred.
+
+## Parameterized tree construction (2026-11-27)
+
+The independent ParameterizedTree fixture initially failed at `out.str() ==
+expected` (CTest exit 8), then passed with the three paired construction-header
+hooks. Coverage includes constructor parameters, staged embedded values, nulls,
+authorization, incompatible and null factory results, a missing runtime bridge,
+invalid properties, byte budgets, truncation and cleanup. ALife's independent
+header profile stores non-default dimensions outside its ordinary property body.
+The final selected GCC 14.2 Debug engine-free run passed 13/13 entries in 18.62 s,
+including all three ALife suites. No compiler warnings in the selected logs.
+These are synthetic fixtures, not authenticated NuVelocity compatibility.
+Full release, native macOS, sanitizer and optional adapter checks remain open.

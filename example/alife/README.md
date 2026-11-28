@@ -407,6 +407,21 @@ security audit or a stable cross-version game protocol.
 
 ## Additional library demonstrations
 
+### Illustrative parameterized asset header
+
+The integrated self-test uses `AssetHeaderBinary`, an independent configured
+format, with the explicitly selected `asset-header` LevelSettings profile.
+A copy of an actual level is enlarged to non-default dimensions; its width
+and height are encoded as two checked one-byte parameters
+immediately after its Binary class name. The reader constructs the level
+with those dimensions before reconstructing its remaining reflected fields.
+The profile omits the dimensions from the body, so the test cannot succeed
+by reconstructing them later. The fixture also includes an independent
+bookmark root, a following raw binary payload, and invalid-header rejection.
+This is not a supported new normal file extension or a NuVelocity format;
+ordinary ALife saves, editor defaults and explicit legacy migration retain
+their existing behavior.
+
 ### Explicit old-format migration
 
 ```bash

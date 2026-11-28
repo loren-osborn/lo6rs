@@ -143,3 +143,15 @@ They establish one generic capability, not the actual NuVelocity grammar,
 and do not close contextual count labels, omitted class names, unknown-data
 scanning of custom labels, or title-specific syntax. No upstream source was
 incorporated. Authentic fixture/oracle work remains outstanding.
+
+## Subsequent implementation checkpoint: parameterized tree reconstruction
+
+The independent `ParameterizedTree` fixture and ALife asset-header profile
+exercise format-defined parameters after class resolution and before ordinary
+reflected property reconstruction, including embedded values and bounded
+sections. This is a partial implementation of C.3, not verified NuVelocity
+bytes. The hooks preserve the existing default factory contract and validate
+the returned class and runtime bridge. A specialized raw pixel body, an image
+descriptor, exact external grammar, and equivalent graph header capabilities
+remain open. See [serialization](../serialization.md#parameterized-tree-construction)
+and the verification history.

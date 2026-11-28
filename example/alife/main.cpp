@@ -228,6 +228,8 @@ struct Baseline : LevelSettings {
 };
 struct Level : LevelSettings {
     std::vector<std::shared_ptr<Terrain>> terrain;
+    Level() = default;
+    Level(int w, int h) { width = w; height = h; }
     LO6RS_DECLARE_CLASS(Level, LevelSettings);
 };
 struct LevelAsset {
@@ -354,6 +356,48 @@ template <class F> struct Codec<alife::CellPosition, F> {
         return p;
     }
 };
+// Dimensions are physically in the asset header, not repeated in its body.
+// The profile remains explicitly selected only for this illustrative fixture.
+static bool asset_header_profile(const Context& c) {
+    auto it = c.profiles.find(&alife::LevelSettings::static_class_info());
+    return it != c.profiles.end() && it->second == "asset-header";
+}
+static void check_asset_dimensions(int w, int h) {
+    if (w < 8 || w > 64 || h < 8 || h > 64)
+        throw Error("invalid ALife asset dimensions");
+}
+static std::pair<int,int> read_asset_dimensions(std::istream& in, const Context& c) {
+    const auto w = Codec<std::uint8_t, Binary>::read(in, c);
+    const auto h = Codec<std::uint8_t, Binary>::read(in, c);
+    check_asset_dimensions(w, h);
+    return {w, h};
+}
+void AssetHeaderBinary::tree_parameters_write(std::ostream& out, const CObject& object,
+                                               const Context& c) {
+    if (auto level = dynamic_cast<const alife::Level*>(&object)) {
+        if (!asset_header_profile(c)) throw Error("ALife asset header profile required");
+        check_asset_dimensions(level->width, level->height);
+        Codec<std::uint8_t, Binary>::write(out, static_cast<std::uint8_t>(level->width), c);
+        Codec<std::uint8_t, Binary>::write(out, static_cast<std::uint8_t>(level->height), c);
+    }
+}
+std::unique_ptr<CObject> AssetHeaderBinary::tree_construct_read(std::istream& in,
+                                                               const CClassInfo& cls,
+                                                               const Context& c) {
+    if (&cls != &alife::Level::static_class_info()) return cls.create();
+    if (!asset_header_profile(c)) throw Error("ALife asset header profile required");
+    auto [w, h] = read_asset_dimensions(in, c);
+    return std::make_unique<alife::Level>(w, h);
+}
+void AssetHeaderBinary::tree_embedded_parameters_read(std::istream& in, CObject& object,
+                                                       const Context& c) {
+    if (auto level = dynamic_cast<alife::Level*>(&object)) {
+        if (!asset_header_profile(c)) throw Error("ALife asset header profile required");
+        auto [w, h] = read_asset_dimensions(in, c);
+        level->width = w;
+        level->height = h;
+    }
+}
 } // namespace lo6rs::serialization
 
 using namespace lo6rs;
@@ -402,6 +446,15 @@ LO6RS_PROPERTY(ambient_food, "Ambient food", integer_type<int>(0, 8));
 LO6RS_PROPERTY(prey_reward, "Prey energy", integer_type<int>(1, 50));
 LO6RS_PROPERTY(mutation_rate, "Mutation percent", integer_type<int>(0, 100));
 LO6RS_PROPERTY(seed, "Seed", integer_type<std::uint32_t>(1));
+LO6RS_PROFILE("asset-header", "Asset header settings",
+              {{"title", "Title"},
+               {"grazer_start", "Initial grazers"},
+               {"hunter_start", "Initial hunters"},
+               {"hunter_limit", "Hunter population limit"},
+               {"ambient_food", "Ambient food"},
+               {"prey_reward", "Prey energy"},
+               {"mutation_rate", "Mutation percent"},
+               {"seed", "Seed"}});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::TerrainSpec, "Terrain record")
 LO6RS_PROPERTY(kind, "Kind", integer_type<int>(0, 3));
@@ -2016,6 +2069,50 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                             saved_bookmark->position.x == 7 && saved_bookmark->position.y == 12 &&
                             std::string(std::istreambuf_iterator<char>(stream), {}) == tail,
                         "bounded ALife metadata or following payload changed");
+                // Move the actual level dimensions out of its reflected body
+                // and into the construction header of an independent format.
+                Level asset_source = original;
+                // Non-default dimensions make the constructor contract
+                // observable even when the input sample has default values.
+                asset_source.width = original.width + 1;
+                asset_source.height = original.height + 1;
+                validate(asset_source);
+                auto asset_initial = encode(asset_source, format<Text>(), true);
+                const CObject* asset_roots[] = {&asset_source, &bookmark};
+                auto asset_context = context();
+                asset_context.select(LevelSettings::static_class_info(), "asset-header");
+                const auto& asset_format = format<AssetHeaderBinary>();
+                auto asset = encode_tree_section(asset_roots, asset_format, asset_context);
+                std::istringstream asset_stream(asset + tail, std::ios::binary);
+                auto decoded_asset = read_tree_section(asset_stream, asset.size(), asset_format,
+                                                       asset_context);
+                require(decoded_asset.size() == 2, "asset header root count");
+                auto asset_level = std::dynamic_pointer_cast<Level>(decoded_asset[0]);
+                auto asset_bookmark = std::dynamic_pointer_cast<Bookmark>(decoded_asset[1]);
+                require(asset_level && asset_bookmark, "asset header root classes");
+                validate(*asset_level);
+                require(encode(*asset_level, format<Text>(), true) == asset_initial &&
+                            asset_bookmark->position.x == 7 && asset_bookmark->position.y == 12 &&
+                            std::string(std::istreambuf_iterator<char>(asset_stream), {}) == tail,
+                        "asset header dimensions, reflected body or tail changed");
+                const CObject* decoded_roots[] = {asset_level.get(), asset_bookmark.get()};
+                require(encode_tree_section(decoded_roots, asset_format, asset_context) == asset,
+                        "asset header round trip changed bytes");
+                // The one-byte dimensions follow the ordinary Binary class name.
+                auto invalid_asset = asset;
+                std::istringstream class_header(asset);
+                (void)Codec<std::string, Binary>::read(class_header, asset_context);
+                const auto width_offset = static_cast<std::size_t>(class_header.tellg());
+                require(width_offset < asset.size() &&
+                            static_cast<unsigned char>(asset[width_offset]) == asset_source.width,
+                        "asset width not in construction header");
+                invalid_asset[width_offset] = 0;
+                bool rejected = false;
+                try {
+                    std::istringstream invalid(invalid_asset);
+                    (void)read_tree_section(invalid, invalid_asset.size(), asset_format, asset_context);
+                } catch (const Error&) { rejected = true; }
+                require(rejected, "invalid asset dimensions accepted");
             }
             // Round-trip each baseline through every configured illustrative codec.
             for (auto f : {&format<LegacyText>(), &format<Binary>(), &format<Wire>()}) {

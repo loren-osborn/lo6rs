@@ -64,8 +64,16 @@ receives the declared native descriptor (null for roots) and preserves
 ordinary class resolution, authorization, ownership and validation. The hooks
 are tree-only for class headers, not graph envelopes; collection hooks work
 in known-schema graphs as well. See serialization and verification history.
+The next checkpoint adds three optional tree construction-header hooks for
+fresh owned values and staged embedded values, after core class resolution
+and before ordinary reflected body reconstruction. The native default factory
+contract is retained, and returned objects undergo class/runtime bridge
+validation. The new synthetic `ParameterizedTree` contract was red before
+implementation; ALife also exercises non-default level dimensions in a header
+with an explicit profile that omits the dimensions from the reflected body.
 Nested unknown tree class recovery, ordinary inferred-property reflection,
-parameterized construction and specialized object bodies remain outstanding.
+custom specialized object bodies and reflected constructor-signature metadata
+remain outstanding.
 Arbitrary sectioned graph reconstruction, exact external metadata/pixel
 grammars and authentic external fixtures remain open.
 
@@ -73,8 +81,9 @@ The next development priority is to finish Gate A qualification (including
 remaining consumers, semantic enum migration and full regression), then
 complete unknown nested tree recovery and integrate inferred property
 reflection/editing. In parallel, build independent acceptance fixtures for
-context-dependent structural labels, bounded multi-root sections, parameterized
-construction and body codecs, then associative containers, legitimate title-mode
+context-dependent structural labels, bounded multi-root sections, and
+parameterized tree construction (now available); complete specialized body
+codecs, then associative containers, legitimate title-mode
 dynamic properties and image/bulk data. The external evidence must determine
 specific physical syntax and binary details; synthetic tests alone cannot prove
 exact external compatibility. Continue runtime resource retention, callable

@@ -33,6 +33,8 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             (child.allow_graph_class && !child.allow_graph_class(cls)))
             throw Error("unregistered or rejected tree class");
         detail::tree_header_write(out, f, name, declared, child);
+        if (f.tree_parameters_write)
+            f.tree_parameters_write(out, *object, child);
         write_object(out, *object, f, child);
     };
     // Stage the complete document so an alias or invalid property does not
@@ -83,7 +85,13 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count)
         auto& cls = resolve(name, child);
         if (!cls.is_a(base) || !cls.constructible())
             throw Error("incompatible or nonconstructible tree class: " + name);
-        auto object = memory::share(cls.create());
+        auto constructed = f.tree_construct_read ? f.tree_construct_read(in, cls, child)
+                                                 : cls.create();
+        if (!constructed || &constructed->class_info() != &cls || !in)
+            throw Error("invalid tree construction result or parameters: " + name);
+        if (f.tree_construct_read)
+            cls.validate_factory_result(*constructed);
+        auto object = memory::share(std::move(constructed));
         read_object(in, *object, f, child);
         return object;
     };
@@ -91,6 +99,11 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count)
         auto name = tree_header_read(in, f, &object.class_info(), child);
         if (name.empty() || &resolve(name, child) != &object.class_info())
             throw Error("incompatible embedded tree class");
+        if (f.tree_embedded_parameters_read) {
+            f.tree_embedded_parameters_read(in, object, child);
+            if (!in)
+                throw Error("invalid embedded tree construction parameters");
+        }
         read_object(in, object, f, child);
     };
 }

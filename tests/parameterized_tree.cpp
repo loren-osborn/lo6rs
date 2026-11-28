@@ -1,0 +1,164 @@
+#include <lo6rs/lo6rs.hpp>
+#include <iostream>
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
+#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } catch (const Error&) { caught = true; } CHECK(caught); } while (false)
+struct Sized : CObject {
+    static inline int live = 0;
+    std::uint32_t width;
+    int value = 7;
+    explicit Sized(std::uint32_t n = 1) : width(n) { ++live; }
+    Sized(const Sized& other) : CObject(other), width(other.width), value(other.value) { ++live; }
+    Sized& operator=(const Sized&) = default;
+    ~Sized() override { --live; }
+    LO6RS_DECLARE_CLASS(Sized, CObject);
+};
+struct Holder : CObject {
+    std::shared_ptr<Sized> child = std::make_shared<Sized>(3);
+    Sized embedded;
+    std::shared_ptr<Sized> absent;
+    LO6RS_DECLARE_CLASS(Holder, CObject);
+};
+LO6RS_BEGIN_CLASS(Sized, "Sized")
+LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 100));
+LO6RS_END_CLASS()
+LO6RS_DEFINE_UNKNOWN_OBJECT(Sized, UnknownSized, "Unknown Sized")
+LO6RS_BEGIN_CLASS(Holder, "Holder")
+LO6RS_PROPERTY(child, "Child", shared_object_type<Sized>());
+LO6RS_PROPERTY(embedded, "Embedded", object_type<Sized>());
+LO6RS_PROPERTY(absent, "Absent", shared_object_type<Sized>());
+LO6RS_END_CLASS()
+struct WrongRuntimeBridge : CObject {
+    const CClassInfo& descriptor;
+    explicit WrongRuntimeBridge(const CClassInfo& cls) : descriptor(cls) {}
+    const CClassInfo& class_info() const override { return descriptor; }
+};
+static bool wrong_runtime_bridge = false;
+static int factory_calls = 0;
+void ParameterizedTree::tree_parameters_write(std::ostream& out, const CObject& object, const Context& c) {
+    if (auto sized = dynamic_cast<const Sized*>(&object)) {
+        if (!sized->width || sized->width > c.max_collection) throw Error("invalid construction width");
+        Codec<std::uint32_t, Binary>::write(out, sized->width, c);
+    }
+}
+std::unique_ptr<CObject> ParameterizedTree::tree_construct_read(std::istream& in, const CClassInfo& cls, const Context& c) {
+    ++factory_calls;
+    if (wrong_runtime_bridge && cls.name().programmatic == "ParameterizedRuntime")
+        return std::make_unique<WrongRuntimeBridge>(cls);
+    if (&cls != &Sized::static_class_info()) return cls.create();
+    auto width = Codec<std::uint32_t, Binary>::read(in,c);
+    if (width == 99) return {};
+    if (width == 98) return std::make_unique<Holder>();
+    if (!width || width > c.max_collection) throw Error("invalid construction width");
+    return std::make_unique<Sized>(width);
+}
+void ParameterizedTree::tree_embedded_parameters_read(std::istream& in, CObject& object, const Context& c) {
+    if (auto sized = dynamic_cast<Sized*>(&object)) {
+        if (c.field.name != "Embedded" || !c.field.property) throw Error("missing embedded field context");
+        auto width = Codec<std::uint32_t, Binary>::read(in,c);
+        if (!width || width > c.max_collection) throw Error("invalid embedded width");
+        sized->width = width;
+    }
+}
+int main() {
+    try {
+        const auto& f = format<ParameterizedTree>();
+        Sized source(4);
+        std::string expected("\5\0\0\0Sized\4\0\0\0\7\0\0\0",17);
+        std::ostringstream out;
+        write_tree(out,source,f);
+        CHECK(out.str() == expected);
+        auto read = [&](std::string bytes, Context c = {}, const CClassInfo& base = CObject::static_class_info()) {
+            std::istringstream in(std::move(bytes));
+            return read_tree(in,f,c,base);
+        };
+        {
+            auto copy = std::dynamic_pointer_cast<Sized>(read(expected));
+            CHECK(copy && copy->width == 4 && copy->value == 7);
+        }
+        CHECK(Sized::live == 1);
+        for (std::size_t i = 0; i < expected.size(); ++i) {
+            THROWS(read(expected.substr(0,i)));
+            CHECK(Sized::live == 1);
+        }
+        for (unsigned width : {0,98,99}) {
+            auto bad = expected; bad[9] = static_cast<char>(width);
+            THROWS(read(bad));
+            CHECK(Sized::live == 1);
+        }
+        auto bad_value = expected; bad_value[13] = char(101);
+        bool invalid_value = false;
+        try { (void)read(bad_value); } catch (const std::out_of_range&) { invalid_value = true; }
+        CHECK(invalid_value);
+        CHECK(Sized::live == 1);
+        Context denied;
+        denied.allow_graph_class = [](const CClassInfo&) { return false; };
+        auto before = factory_calls;
+        THROWS(read(expected,denied));
+        THROWS(read(expected,{},Holder::static_class_info()));
+        CHECK(factory_calls == before);
+        Context limited; limited.max_collection = 3;
+        THROWS(read(expected,limited));
+        std::ostringstream no_partial;
+        THROWS(write_tree(no_partial,source,f,limited));
+        CHECK(no_partial.str().empty());
+        Context byte_limited;
+        byte_limited.max_graph_bytes = expected.size() - 1;
+        THROWS(read(expected,byte_limited));
+        CHECK(Sized::live == 1);
+        std::ostringstream over_budget;
+        THROWS(write_tree(over_budget,source,f,byte_limited));
+        CHECK(over_budget.str().empty());
+        std::stringstream regular;
+        write_tree(regular,source,format<Binary>());
+        auto ordinary = std::dynamic_pointer_cast<Sized>(read_tree(regular,format<Binary>()));
+        CHECK(ordinary && ordinary->width == 1 && ordinary->value == 7);
+        Holder holder;
+        holder.embedded.width = 6;
+        std::ostringstream nested;
+        write_tree(nested,holder,f);
+        const std::string expected_holder = std::string("\6\0\0\0Holder\5\0\0\0Sized\3\0\0\0\7\0\0\0\5\0\0\0Sized\6\0\0\0\7\0\0\0\0\0\0\0",48);
+        CHECK(nested.str() == expected_holder);
+        const auto nested_calls = factory_calls;
+        auto nested_copy = std::dynamic_pointer_cast<Holder>(read(expected_holder));
+        CHECK(factory_calls == nested_calls + 2); // root + owned child, not embedded/null
+        CHECK(nested_copy && nested_copy->child->width == 3 && nested_copy->child->value == 7 && nested_copy->embedded.width == 6 && !nested_copy->absent);
+        const auto live = Sized::live;
+        for (std::size_t i = 0; i < expected_holder.size(); ++i) {
+            THROWS(read(expected_holder.substr(0,i)));
+            CHECK(Sized::live == live);
+        }
+        const CObject* roots[] = {&source,&holder};
+        auto bytes = encode_tree_section(roots,f);
+        CHECK(bytes == expected + expected_holder);
+        std::istringstream section(bytes + "payload");
+        auto decoded = read_tree_section(section,bytes.size(),f);
+        CHECK(decoded.size() == 2 && section.peek() == 'p');
+        // A consumer factory must not evade authoritative runtime layout
+        // validation just by returning the advertised class descriptor.
+        auto definition = std::make_unique<CRuntimeDefinedClass>(
+            Name{"ParameterizedRuntime", "Parameterized runtime"}, &CObject::static_class_info());
+        definition->add_runtime_property(Name{"value", "Value"}, integer_type<int>());
+        const auto* descriptor = definition.get();
+        register_runtime_class(std::move(definition),
+            [](const CClassInfo& cls) { return std::make_unique<CRuntimeDefinedObject>(cls); });
+        const auto& runtime_class = *descriptor;
+        auto runtime = runtime_class.create();
+        runtime_class.property("value").set(*runtime, 42);
+        std::ostringstream runtime_out;
+        write_tree(runtime_out,*runtime,f);
+        auto runtime_copy = read(runtime_out.str());
+        CHECK(&runtime_copy->class_info() == &runtime_class &&
+              runtime_class.property("value").get<int>(*runtime_copy) == 42);
+        wrong_runtime_bridge = true;
+        bool bad_bridge = false;
+        try { (void)read(runtime_out.str()); } catch (const std::logic_error& e) {
+            bad_bridge = std::string_view(e.what()).find("runtime-defined bridge") != std::string_view::npos;
+        }
+        wrong_runtime_bridge = false;
+        CHECK(bad_bridge);
+        std::cout << "parameterized tree tests passed\n";
+        return 0;
+    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+}
