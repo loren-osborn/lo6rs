@@ -36,6 +36,21 @@ public:
 int main() {
     try {
         auto& f = format<MergeText>();
+        // Old counted data must have an explicit, independently selectable tag.
+        auto& legacy = format<LegacyText>();
+        CHECK(legacy.id == "legacy-text" && !legacy.sequence_has_item && !legacy.inline_graph);
+        std::stringstream counted;
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), legacy, counted,
+                       std::vector<int>{3, 4}, {});
+        CHECK(counted.str() == "[2;3;4;]");
+        CHECK(read_dispatch<std::vector<int>>(static_cast<ConfiguredFormats*>(nullptr), legacy,
+                                              counted, {}) == std::vector<int>({3, 4}));
+        std::istringstream truncated("[2;3;]");
+        THROWS(read_dispatch<std::vector<int>>(static_cast<ConfiguredFormats*>(nullptr), legacy,
+                                               truncated, {}));
+        std::istringstream uncounted("[3;4;]");
+        THROWS(read_dispatch<std::vector<int>>(static_cast<ConfiguredFormats*>(nullptr), legacy,
+                                               uncounted, {}));
         Root root;
         auto a = std::make_shared<Leaf>();
         auto b = std::make_shared<Other>();

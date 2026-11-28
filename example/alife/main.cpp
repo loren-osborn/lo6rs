@@ -1861,6 +1861,18 @@ void test_allocation_profile() {
 }
 void self_test(const fs::path& directory, const std::optional<fs::path>& checkpoints = {}) {
     test_allocation_profile();
+    require(formats().front() == &format<MergeText>(), "revised text must be ALife's primary format");
+    require(std::find(formats().begin(), formats().end(), &format<Text>()) == formats().end(),
+            "implicit counted Text must not be configured for ALife");
+    {
+        Bookmark bookmark;
+        editor::Session session;
+        session.select(bookmark);
+        session.add_generic_text("Future bookmark field", "42");
+        require(bookmark.generic_data()->format == format<MergeText>().id,
+                "editor created opaque data in a different format from normal saves");
+        require(session.undo() && !bookmark.generic_data(), "generic field undo failed");
+    }
     {
         Bookmark bookmark;
         bookmark.position = {7, 12};
@@ -1983,7 +1995,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             auto initial = encode(original, format<MergeText>(), true);
             require(levels().resident(index), "dereference did not load");
             // Round-trip each baseline through every configured illustrative codec.
-            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto f : {&format<LegacyText>(), &format<Binary>(), &format<Wire>()}) {
                 auto legacy_bytes = encode(baseline_from(original), *f, true, false, true);
                 std::istringstream legacy_stream(legacy_bytes, std::ios::binary);
                 auto migrated = decode<Baseline>(legacy_stream, *f, true, true);
@@ -2363,7 +2375,7 @@ int main(int argc, char** argv) try {
         const fs::path legacy_path = importing ? argv[2] : argv[3];
         const auto& legacy_format = legacy_path.extension() == ".bin" ? format<Binary>()
                                   : legacy_path.extension() == ".wire" ? format<Wire>()
-                                                                        : format<Text>();
+                                                                        : format<LegacyText>();
         if (importing) {
             std::ifstream in(argv[2], std::ios::binary);
             require(bool(in), "cannot open legacy level");
@@ -2377,14 +2389,14 @@ int main(int argc, char** argv) try {
     } else if (command == "migrate-legacy-level" && argc == 4) {
         std::ifstream in(argv[2], std::ios::binary);
         require(bool(in), "cannot open legacy level");
-        auto old = decode<Baseline>(in, format<Text>(), true);
+        auto old = decode<Baseline>(in, format<LegacyText>(), true);
         save(argv[3], *materialize(*old), true);
     } else if (command == "migrate-legacy-save" && argc == 4) {
         std::ifstream in(argv[2], std::ios::binary);
         require(bool(in), "cannot open legacy save");
         auto c = context();
         c.select(Game::static_class_info(), "legacy_save");
-        auto graph = read_graph(in, format<Text>(), c);
+        auto graph = read_graph(in, format<LegacyText>(), c);
         in >> std::ws;
         require(in.peek() == EOF, "trailing legacy data");
         auto* game = dynamic_cast<Game*>(&graph.root());

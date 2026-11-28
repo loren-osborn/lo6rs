@@ -5,7 +5,8 @@
 | Record | Contents |
 |---|---|
 | [NuVelocity compatibility survey, 2026-11-27](nuvelocity-compatibility-2026-11-27.md) | Source-based inventory of reflection, property kinds, persistence, editing implications, gaps and proposed validation |
+| [Binary asset decoder survey](nuvelocity-binary-formats-2026-11-27.md) | Mode 3/4 frame and sequence envelopes, mixed text/binary requirements and verification boundaries |
 | [Dynamic properties and image data](nuvelocity-dynamic-properties-and-images.md) | Owner's latest interpretation and concrete candidate architecture/acceptance scenarios; unresolved decisions |
 | [Continuation prompt](continuation-prompt.md) | Standalone handoff for a new ChatGPT thread, including established project decisions, release gates and research boundaries |
 
-The authoritative direction remains [agreed design](../design-decisions-2026-11-25.md), with [roadmap](../roadmap.md), [release plan](../release-plan.md) and [status](../status.md) for planning and evidence. The research checkpoint does not change these files' requirements or assert verified Velocity compatibility.
+The authoritative direction remains [agreed design](../design-decisions-2026-11-25.md), with [roadmap](../roadmap.md), [release plan](../release-plan.md) and [status](../status.md) for planning and evidence. The original research checkpoint did not change these files' requirements. The subsequent owner direction makes external compatibility a development acceptance target; see the release-plan addendum. No exact compatibility is yet established.

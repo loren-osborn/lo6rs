@@ -16,7 +16,7 @@ when the project owner accepts it; a proposed default is not an accepted policy.
 
 | Gate | Work and exit evidence | Current position |
 |---|---|---|
-| A. Finish default persistence | Make the revised human-readable format the normal `Text` configuration; migrate ordinary examples, guides, and test inputs; retain the two frozen legacy ALife files and explicit migration; check named enum identity under changed codes, actual three-way tree merges, polymorphic tree/graph ownership, and malformed-input rejection. Independent custom format acceptance must remain intact. | ALife uses `MergeText` and all six normal assets are migrated; other consumers still default to counted Text. |
+| A. Finish default persistence | Make the revised human-readable format the normal `Text` configuration; migrate ordinary examples, guides, and test inputs; retain the two frozen legacy ALife files and explicit migration; check named enum identity under changed codes, actual three-way tree merges, polymorphic tree/graph ownership, and malformed-input rejection. Independent custom format acceptance must remain intact. | ALife uses `MergeText` and all six normal assets are migrated; explicit `LegacyText` separates its migration operations. Other consumers still default to counted Text. |
 | B. Complete recovery and reflection | Recover unknown nested tree classes/properties, class-qualified population inference/promotion, missing required metadata diagnostics, ordinary reflected inspection/editing, copies and undo. Preserve opaque data with the originating format and any required graph identity context. Recover authoritative definitions on reread. | Graph recovery works in tested cases; tree unknown classes are rejected and inferred property access is separate. |
 | C. Validate extension boundaries | Independently customize structure (e.g. sectioned/offset-based graphs and alternate identities), not only scalar encodings. Verify runtime-owned resource retention and defaults, trusted script class declaration, dispatch/lifetime and no-engine operation. Close consumer metadata capture/validation gaps for capable formats. | Initial scalar overrides, consumer framed binary, runtime layouts and optional Duktape dispatch are exercised; broader contracts remain. |
 | D. Integrated acceptance and hardening | Keep ALife and other examples usable throughout A–C. Test native and runtime populations, resource lifetime/retention, editing, recovery, deterministic replay and explicit migration. Exercise long-running runtime population turnover, failures, allocation limits, rollback and malformed input. Audit public APIs, provider lifetimes and documentation for contradictions. | Existing acceptance is substantial, but a full current integration regression and further coverage are needed. |
@@ -101,4 +101,30 @@ not changes to existing behavior.
 
 Record owner decisions here or in a subsequent review record, cross-link the
 normative clause and the regression test, and mark the entry confirmed,
-corrected or deferred. This checkpoint has no implementation/test changes.
+corrected or deferred. The original planning checkpoint had no implementation/test changes.
+
+## External-format acceptance workstream (owner direction, 2026-11-27)
+
+Use NuVelocity compatibility as a concrete target for the existing extensible
+reflection, reconstruction and persistence contract, not a replacement for
+LO6RS's semantic model or default Text. This updates the priority of the
+research workstream; it does not approve every proposed API, upstream quirk,
+additional dependency or release/platform policy. Maintain independent
+implementation, provenance, TDD and ALife acceptance.
+
+| Work item | Evidence required to close it | State |
+|---|---|---|
+| A.1 Explicit counted legacy codec | Distinct opt-in tag; same bytes; migration of original Maze assets; normal ALife editor uses revised text | Implemented in this slice; see verification history |
+| A.2 Global default Text | Ordinary consumer/test migration including legacy recovery layouts and scene/localization tools; no competing normal default | Open |
+| C.1 Text format | Pinned upstream grammar and representative legal fixtures; independently configured exact reader/writer | Open |
+| C.2 Binary formats | Pin and investigate decoder variants, distinguish mixed asset envelopes from generic object persistence | Source survey of Mode 3/4 begun; no external execution |
+| C.3 Structural extensibility | Context-aware labels, implied types, multi-root bounded sections, parameterized construction/body; common core reconstruction | Open |
+| C.4 Property coverage | Associative types, legitimate title-mode dynamic properties, image/bulk data, geometry and safe C-string semantics; editing/undo/retention | Open |
+| C.5 External verification | Both directions where upstream support exists, deterministic bytes where applicable, malformed input and allocation/rollback cases | Open |
+| D/E Integrated and release acceptance | ALife and full release-gate verification, engine-free and applicable optional adapters | Open |
+
+See the [binary survey](research/nuvelocity-binary-formats-2026-11-27.md) for
+new evidence and candidate fixtures. The current blockers to asserting exact
+external compatibility are lack of a pinned upstream snapshot, executable
+oracle and authentic, authorized fixtures; these do not block generic work.
+The review questions R01–R03 above remain pending; silence is not approval.

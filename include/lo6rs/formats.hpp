@@ -457,8 +457,9 @@ struct NamedFieldLayoutCodec {
     void (*field_end)(std::ostream&);
     void (*end)(std::ostream&, std::string_view, const Context&);
 };
-struct Text {
-    static constexpr std::string_view id = "text", label = "Readable Text";
+// Explicit old counted grammar for consumers that need to import legacy data.
+struct LegacyText {
+    static constexpr std::string_view id = "legacy-text", label = "Legacy counted text";
     static constexpr bool human_readable = true;
     // Generic values can be read at both named-field and sequence-item boundaries.
     static constexpr bool generic_reference_scan = true;
@@ -666,6 +667,10 @@ struct Text {
         detail::expect(s, ']');
     }
 };
+// Temporary source-compatible default until ordinary consumers and fixtures migrate.
+struct Text : LegacyText {
+    static constexpr std::string_view id = "text", label = "Readable Text";
+};
 // Transition format for the merge-friendly tree grammar. Count-free sequences
 // are an independent capability; consumers can provide their own framing.
 struct InlineGraphFraming {
@@ -674,7 +679,7 @@ struct InlineGraphFraming {
     void (*definition_separator)(std::ostream&);
     memory::Vector<InlineGraphRecord> (*read_document)(std::istream&, const Context&);
 };
-struct MergeText : Text {
+struct MergeText : LegacyText {
     static constexpr std::string_view id = "merge-text", label = "Merge-friendly Text";
     static constexpr bool generic_reference_scan = true;
     static int depth_slot() {
@@ -935,7 +940,8 @@ template <class A, class F>
 struct Codec<std::basic_string<char, std::char_traits<char>, A>, F> {
     using S = std::basic_string<char, std::char_traits<char>, A>;
     static constexpr bool builtin =
-        std::same_as<F, Text> || std::same_as<F, Binary> || std::same_as<F, Wire>;
+        std::same_as<F, Text> || std::same_as<F, LegacyText> || std::same_as<F, Binary> ||
+        std::same_as<F, Wire>;
     static void write(std::ostream& s, const S& v, const Context& c) {
         if (v.size() > c.max_string)
             throw Error("string limit exceeded");
@@ -1181,10 +1187,10 @@ template <class F> const Format& format() {
                           &F::next_field_header;
                           &F::write_preserved_header;
                       }) {
-            // A derived format that overrides field parsing but inherits Text's
+            // A derived format that overrides field parsing but inherits LegacyText's
             // optional lexical hook must not silently bypass its custom parser.
-            if constexpr (&F::next_field_header != &Text::next_field_header ||
-                          &F::next_field == &Text::next_field) {
+            if constexpr (&F::next_field_header != &LegacyText::next_field_header ||
+                          &F::next_field == &LegacyText::next_field) {
                 result.next_field_header = &F::next_field_header;
                 result.write_preserved_header = &F::write_preserved_header;
             }
@@ -1194,26 +1200,27 @@ template <class F> const Format& format() {
                           &F::next_field_header;
                           &F::next_field;
                       }) {
-            // Inherited Text hooks must not replace a custom framing grammar.
-            if constexpr (&F::layout_codec != &Text::layout_codec ||
-                          (&F::begin_write == &Text::begin_write &&
-                           &F::end_write == &Text::end_write &&
-                           &F::field_write == &Text::field_write &&
-                           &F::field_end_write == &Text::field_end_write &&
-                           &F::begin_read == &Text::begin_read && &F::end_read == &Text::end_read &&
-                           &F::field_read == &Text::field_read &&
-                           &F::field_end_read == &Text::field_end_read &&
-                           &F::next_field == &Text::next_field &&
-                           &F::next_field_header == &Text::next_field_header))
+            // Inherited LegacyText hooks must not replace a custom framing grammar.
+            if constexpr (&F::layout_codec != &LegacyText::layout_codec ||
+                          (&F::begin_write == &LegacyText::begin_write &&
+                           &F::end_write == &LegacyText::end_write &&
+                           &F::field_write == &LegacyText::field_write &&
+                           &F::field_end_write == &LegacyText::field_end_write &&
+                           &F::begin_read == &LegacyText::begin_read &&
+                           &F::end_read == &LegacyText::end_read &&
+                           &F::field_read == &LegacyText::field_read &&
+                           &F::field_end_read == &LegacyText::field_end_read &&
+                           &F::next_field == &LegacyText::next_field &&
+                           &F::next_field_header == &LegacyText::next_field_header))
                 result.field_layout = &F::layout_codec();
         }
         if constexpr (requires {
                           &F::complete_generic_value;
                           &F::read_generic;
                       }) {
-            // Do not automatically apply Text's end rules to another grammar.
-            if constexpr (&F::complete_generic_value != &Text::complete_generic_value ||
-                          &F::read_generic == &Text::read_generic)
+            // Do not automatically apply LegacyText's end rules to another grammar.
+            if constexpr (&F::complete_generic_value != &LegacyText::complete_generic_value ||
+                          &F::read_generic == &LegacyText::read_generic)
                 result.complete_generic_value = &F::complete_generic_value;
         }
         if constexpr (requires { F::generic_reference_scan; })

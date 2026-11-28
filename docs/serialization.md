@@ -2,7 +2,7 @@
 
 > **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
-> **In-progress incompatible revision:** `MergeText` is implemented and used for all normal ALife text documents. The existing `Text` tag and global default tuple are not yet replaced. See [merge-friendly serialization](text-format-revision.md) for the implemented grammar, explicit migration tests and remaining transition. The counted Text and table graph descriptions below refer to the older tag; Binary/Wire still use counted graph envelopes, with revised named semantic enumeration encoding.
+> **In-progress incompatible revision:** `MergeText` is implemented and used for all normal ALife text documents. The existing `Text` tag and global default tuple are not yet replaced. `LegacyText` is the opt-in counted grammar (`legacy-text`); configure it explicitly for old files. ALife no longer configures the transitional counted `Text` tag. See [merge-friendly serialization](text-format-revision.md) for the implemented grammar, explicit migration tests and remaining transition. The counted Text and table graph descriptions below refer to the older tag; Binary/Wire still use counted graph envelopes, with revised named semantic enumeration encoding.
 
 ## Self-describing tree and inline graph APIs
 

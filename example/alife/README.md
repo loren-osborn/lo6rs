@@ -361,7 +361,7 @@ files are outside the scope of this small demo.
 
 ## Persistence and architecture
 
-ALife's normal files now use the library's `MergeText` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it.
+ALife's normal files now use the library's `MergeText` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it. The configured `LegacyText` codec is used explicitly for legacy operations; normal editor and scripting operations select `MergeText`.
 
 - **Baseline** (`samples/levels/*.level`): a reflected `Level` with a heterogeneous `vector<shared_ptr<Terrain>>`, serialized by `write_tree` / `read_tree`. Each actual terrain class supplies its own meaningful properties. There are no graph IDs, counts, artificial kind discriminators or living creatures. Named prototype references remain separate from object identity.
 - **Checkpoint** (`samples/saves/*-400.save`): a reflected `Game` owns an inline

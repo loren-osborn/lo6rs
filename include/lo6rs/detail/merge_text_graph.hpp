@@ -217,13 +217,13 @@ inline const InlineGraphFraming& MergeText::inline_graph_codec() {
 inline void MergeText::write_generic(std::ostream& out, const GenericValue& value,
                                      const Context& c) {
     if (!c.write_opaque_graph_reference) {
-        Text::write_generic(out, value, c);
+        LegacyText::write_generic(out, value, c);
         return;
     }
     // Retain existing generic-value validation, then expand only reserved
     // class/address pairs through the graph's identity-aware writer.
     std::ostringstream checked;
-    Text::write_generic(checked, value, c);
+    LegacyText::write_generic(checked, value, c);
     std::istringstream in(checked.str());
     detail::MergeGraphScanner(in, c, false).opaque(out);
 }

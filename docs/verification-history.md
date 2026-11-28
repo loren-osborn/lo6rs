@@ -837,3 +837,37 @@ passed. No full regression, sanitizer, optional adapter, Release, native
 verification above records the superseded no-op graph byte-equality contract,
 not a current requirement. The address32 encoding remains unchanged (native
 32-bit candidate, XOR-folded candidate on wider platforms, collision probing).
+
+## Explicit legacy codec and NuVelocity acceptance direction (2026-11-27)
+
+Starting from `2106e61`, a prospective default-format regression failed at
+`f.id == "text" && f.sequence_has_item && f.tree_class_read && f.inline_graph`.
+Inspection revealed remaining counted-format fixtures, including layout and
+opaque graph contracts. Rather than switch the global default before those
+contracts migrate, this slice isolates the old grammar under the opt-in
+`LegacyText` tag. A second red build failed because `LegacyText` was not
+declared. The green test verifies its distinct descriptor, counted vector bytes
+and round-trip, truncated input and rejection of a count-free sample. Existing
+`Text` is temporarily a compatibility wrapper; the lexical framing capability
+checks compare against the legacy implementation, not that wrapper.
+
+ALife selects the explicit legacy codec for migration and the revised codec for
+normal operations and the default editor. The new integrated check confirms
+that editor-created opaque data uses the save-format ID and can be undone.
+No normal or frozen legacy sample data was modified.
+
+GCC 14.2.0 Debug, CMake, engine-free (`LO6RS_WITH_DUKTAPE=OFF`): the two
+merge-format tests and all three ALife acceptance suites passed, 5/5 in
+19.11 seconds excluding compilation. The ordinary and runtime integration
+suites and frozen Maze migration remained green. `ldd` showed no JS runtime.
+The prospective global Text red remains an open requirement; it is not part of
+the passing suite. No full regression, optimized build, sanitizer, native
+macOS, optional adapter or actual clang-format run was performed. External
+source findings are documented separately; no external-format codec or
+upstream runtime verification is claimed.
+
+A further five focused regression entries passed in 0.02 seconds: built-in
+formats, legacy unknown-field and lexical-layout preservation, address
+identity, independent framed binary recovery, and configurable editor formats.
+Total selected CTest entries: 10/10. No warnings appeared in these build logs.
+`git diff --check` passed.

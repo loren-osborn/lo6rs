@@ -1,6 +1,6 @@
 # Merge-friendly serialization and ALife migration plan
 
-**Status:** implementation checkpoint, 2026-11-27. [Design §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27) remains normative. The new `MergeText` tag and library tree/inline graph APIs are implemented and ALife's six normal sample files have been migrated. The existing global `Text` tag and counted graph envelope remain available during the test/consumer transition; changing the global default is still outstanding. No permanent dual-format ALife mode is intended.
+**Status:** implementation checkpoint, 2026-11-27. [Design §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27) remains normative. The new `MergeText` tag and library tree/inline graph APIs are implemented and ALife's six normal sample files have been migrated. The existing global `Text` tag and counted graph envelope remain available during the test/consumer transition; changing the global default is still outstanding. No permanent dual-format ALife mode is intended. `LegacyText` (`legacy-text`) now explicitly identifies the counted codec; ALife configures it only for migration/explicit compatibility and places `MergeText` first for its default editor and scripting operations. The global `Text` transition is still outstanding.
 
 ## Goals and boundaries
 
