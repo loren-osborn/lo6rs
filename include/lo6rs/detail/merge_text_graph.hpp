@@ -14,8 +14,8 @@ inline std::string merge_space_read(std::istream& in, std::size_t limit) {
     return result;
 }
 inline bool merge_reference_boundary(int ch) {
-    return ch == EOF || merge_space(ch) || ch == '{' || ch == '}' || ch == ']' ||
-           ch == ')' || ch == ';' || ch == ',';
+    return ch == EOF || merge_space(ch) || ch == '{' || ch == '}' || ch == ']' || ch == ')' ||
+           ch == ';' || ch == ',';
 }
 inline std::string merge_hex_read(std::istream& in, std::string& spelling) {
     std::uint32_t id = 0;
@@ -189,6 +189,7 @@ class MergeGraphScanner {
                 put(out, get(in_));
         }
     }
+
 public:
     MergeGraphScanner(std::istream& in, const Context& c, bool reading)
         : in_(in), c_(c), reading_(reading) {}
@@ -201,7 +202,9 @@ public:
                 throw Error("unresolved typed graph reference: " + id);
         return std::move(records_);
     }
-    void opaque(std::ostream& out) { walk(out, 0, 0); }
+    void opaque(std::ostream& out) {
+        walk(out, 0, 0);
+    }
 };
 } // namespace lo6rs::serialization::detail
 namespace lo6rs::serialization {
@@ -214,8 +217,7 @@ inline const InlineGraphFraming& Text::inline_graph_codec() {
         }};
     return codec;
 }
-inline void Text::write_generic(std::ostream& out, const GenericValue& value,
-                                     const Context& c) {
+inline void Text::write_generic(std::ostream& out, const GenericValue& value, const Context& c) {
     if (!c.write_opaque_graph_reference) {
         LegacyText::write_generic(out, value, c);
         return;

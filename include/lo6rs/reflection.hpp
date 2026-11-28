@@ -636,7 +636,8 @@ struct Codec<T*, F> {
         if (c.read_tree_object) {
             auto& f = format<F>();
             if (!detail::tree_headers(f) ||
-                !detail::tree_header_read(s, f, &std::remove_const_t<T>::static_class_info(), c).empty())
+                !detail::tree_header_read(s, f, &std::remove_const_t<T>::static_class_info(), c)
+                     .empty())
                 throw Error("tree cannot represent a non-owning object reference");
             return nullptr;
         }
@@ -674,14 +675,16 @@ template <class T, class F>
 struct Codec<std::shared_ptr<T>, F> {
     static void write(std::ostream& s, const std::shared_ptr<T>& p, const Context& c) {
         if (c.write_tree_object) {
-            c.write_tree_object(s, p.get(), c.nested(), &std::remove_const_t<T>::static_class_info());
+            c.write_tree_object(s, p.get(), c.nested(),
+                                &std::remove_const_t<T>::static_class_info());
             return;
         }
         Codec<T*, F>::write(s, p.get(), c);
     }
     static std::shared_ptr<T> read(std::istream& s, const Context& c) {
         if (c.read_tree_object) {
-            auto owner = c.read_tree_object(s, std::remove_const_t<T>::static_class_info(), c.nested(), false);
+            auto owner = c.read_tree_object(s, std::remove_const_t<T>::static_class_info(),
+                                            c.nested(), false);
             auto result = std::dynamic_pointer_cast<T>(owner);
             if (owner && !result)
                 throw Error("incompatible native tree object");

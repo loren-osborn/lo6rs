@@ -87,10 +87,11 @@ class CBitfieldType final : public NativeType<U> {
     std::uint64_t used_{};
     U default_{};
     bool semantic_encoding(const serialization::Format& f) const {
-        return f.human_readable || (f.named_enumerations && std::any_of(
-            members_.begin(), members_.end(), [](const BitfieldMember& m) {
-                return m.type->kind() == TypeKind::enumeration;
-            }));
+        return f.human_readable ||
+               (f.named_enumerations &&
+                std::any_of(members_.begin(), members_.end(), [](const BitfieldMember& m) {
+                    return m.type->kind() == TypeKind::enumeration;
+                }));
     }
     const BitfieldField& field(std::string_view name) const {
         for (auto& f : fields_)

@@ -56,24 +56,27 @@ int main() {
                 CHECK(out.str().find("Attack") != std::string::npos);
         }
         // Same persistent choice names, different native codes and declaration order.
-        auto revised = enum_type<RevisedMode>({
-            {RevisedMode::attack, {"attack", "Attack"}},
-            {RevisedMode::idle, {"idle", "Idle"}},
-            {RevisedMode::patrol, {"patrol", "On Patrol"}}});
+        auto revised = enum_type<RevisedMode>({{RevisedMode::attack, {"attack", "Attack"}},
+                                               {RevisedMode::idle, {"idle", "Idle"}},
+                                               {RevisedMode::patrol, {"patrol", "On Patrol"}}});
         auto old_packed = bitfield_type<unsigned>({{{"mode", "Mode"}, 0, 6, type}});
         auto new_packed = bitfield_type<unsigned>({{{"mode", "Mode"}, 2, 6, revised}});
         for (auto f : serialization::formats()) {
             std::stringstream encoded;
             type->write_value(encoded, Mode::attack, *f, {});
             CHECK(encoded.str().find(f->human_readable ? "Attack" : "attack") != std::string::npos);
-            CHECK(std::any_cast<RevisedMode>(revised->read_default(encoded, *f, {})) == RevisedMode::attack);
+            CHECK(std::any_cast<RevisedMode>(revised->read_default(encoded, *f, {})) ==
+                  RevisedMode::attack);
             std::stringstream packed;
-            auto old_value = old_packed->bitfield_set(old_packed->default_value(), "mode", Mode::attack);
+            auto old_value =
+                old_packed->bitfield_set(old_packed->default_value(), "mode", Mode::attack);
             old_packed->write_value(packed, old_value, *f, {});
             auto new_value = new_packed->read_default(packed, *f, {});
-            CHECK(std::any_cast<RevisedMode>(new_packed->bitfield_get(new_value, "mode")) == RevisedMode::attack);
+            CHECK(std::any_cast<RevisedMode>(new_packed->bitfield_get(new_value, "mode")) ==
+                  RevisedMode::attack);
             std::stringstream invalid;
-            serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr), *f, invalid, std::string("unknown"), {});
+            serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
+                                          *f, invalid, std::string("unknown"), {});
             THROWS(revised->read_default(invalid, *f, {}));
         }
         THROWS(edit.edit("mode", static_cast<Mode>(0)));

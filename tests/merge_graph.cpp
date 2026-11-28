@@ -2,8 +2,21 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
-#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } catch (const std::exception&) { caught = true; } CHECK(caught); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const std::exception&) {                                                          \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
 struct Node : CObject {
     int value = 10;
     std::shared_ptr<Node> child, alias;
@@ -92,9 +105,10 @@ int main() {
         replace_all(wrong, "0x00000002", "0x00000001");
         THROWS(read(wrong));
         wrong = expected;
-        replace_all(wrong, "\"Alias\" = \"Graph future\" 0x00000002", "\"Alias\" = \"Graph future\" 0x00000003");
+        replace_all(wrong, "\"Alias\" = \"Graph future\" 0x00000002",
+                    "\"Alias\" = \"Graph future\" 0x00000003");
         THROWS(read(wrong));
-        THROWS(read(expected.substr(0, expected.size()-3)));
+        THROWS(read(expected.substr(0, expected.size() - 3)));
         auto unknown = expected;
         replace_all(unknown, "Graph future", "Missing future");
         THROWS(read(unknown));
@@ -107,7 +121,8 @@ int main() {
         preserve.promote_unknown_properties = true;
         auto recovered = read(unknown, preserve);
         auto& recovered_root = dynamic_cast<Node&>(recovered.root());
-        CHECK(dynamic_cast<UnknownNode*>(recovered_root.child.get()) && recovered_root.child == recovered_root.alias);
+        CHECK(dynamic_cast<UnknownNode*>(recovered_root.child.get()) &&
+              recovered_root.child == recovered_root.alias);
         CHECK(recovered.unknown_classes().size() == 1);
         CHECK(recovered_root.child->generic_properties().front().promoted);
         std::ostringstream exported;
@@ -130,10 +145,12 @@ int main() {
         write_graph(address_output, *surviving, f, addressed);
         auto address_graph = read(address_output.str(), addressed);
         serialization::detail::AddressIdentity32 expected_addresses;
-        CHECK(address_graph.identity(0) == std::to_string(expected_addresses.assign(
-            reinterpret_cast<std::uintptr_t>(static_cast<const CObject*>(surviving.get())))));
-        CHECK(address_graph.identity(1) == std::to_string(expected_addresses.assign(
-            reinterpret_cast<std::uintptr_t>(static_cast<const CObject*>(surviving->child.get())))));
+        CHECK(address_graph.identity(0) ==
+              std::to_string(expected_addresses.assign(
+                  reinterpret_cast<std::uintptr_t>(static_cast<const CObject*>(surviving.get())))));
+        CHECK(address_graph.identity(1) ==
+              std::to_string(expected_addresses.assign(reinterpret_cast<std::uintptr_t>(
+                  static_cast<const CObject*>(surviving->child.get())))));
         auto& address_root = dynamic_cast<Node&>(address_graph.root());
         CHECK(address_root.child == address_root.alias && address_root.value == 11);
         // A new normal save of the reconstructed objects uses their current
@@ -144,9 +161,10 @@ int main() {
         auto fresh = read(resaved.str(), addressed);
         serialization::detail::AddressIdentity32 fresh_addresses;
         CHECK(fresh.identity(0) == std::to_string(fresh_addresses.assign(
-            reinterpret_cast<std::uintptr_t>(&address_graph.root()))));
-        CHECK(fresh.identity(1) == std::to_string(fresh_addresses.assign(
-            reinterpret_cast<std::uintptr_t>(static_cast<const CObject*>(address_root.child.get())))));
+                                       reinterpret_cast<std::uintptr_t>(&address_graph.root()))));
+        CHECK(fresh.identity(1) ==
+              std::to_string(fresh_addresses.assign(reinterpret_cast<std::uintptr_t>(
+                  static_cast<const CObject*>(address_root.child.get())))));
         CHECK(dynamic_cast<Node&>(fresh.root()).child == dynamic_cast<Node&>(fresh.root()).alias);
         auto opaque = expected;
         opaque.insert(opaque.rfind("}\n"), R"(    "Opaque" = "Graph future" 0x00000003 {
@@ -170,5 +188,8 @@ int main() {
         THROWS(write_graph(too_large, *root, f, limited));
         CHECK(too_large.str().empty());
         std::cout << "merge graph PASS\n";
-    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }

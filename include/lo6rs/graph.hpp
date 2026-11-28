@@ -280,7 +280,9 @@ protected:
 public:
     LimitedInput(std::streambuf* source, std::size_t remaining)
         : source_(source), remaining_(remaining) {}
-    std::size_t remaining() const noexcept { return remaining_; }
+    std::size_t remaining() const noexcept {
+        return remaining_;
+    }
 };
 inline std::string graph_id(std::size_t i) {
     return std::to_string(i + 1);
@@ -398,7 +400,8 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
             visit(id, *type.referenced_class());
     } else if (type.kind() == TypeKind::object && type.class_accessor()) {
         if (f.inline_graph) {
-            if (!f.tree_class_read || graph_class(f.tree_class_read(in, c), f, c) != type.referenced_class())
+            if (!f.tree_class_read ||
+                graph_class(f.tree_class_read(in, c), f, c) != type.referenced_class())
                 throw Error("incompatible embedded graph class");
         }
         scan_reference_fields(in, *type.referenced_class(), f, c.nested(), visit);
@@ -408,9 +411,11 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
         auto child = c.sequence_element();
         auto opaque_context = child;
         opaque_context.max_string = c.max_graph_bytes;
-        auto sequence = sequence_reader(in, f, type.kind() == TypeKind::optional
-                                                   ? std::min<std::size_t>(1, c.max_collection)
-                                                   : c.max_collection, c);
+        auto sequence = sequence_reader(in, f,
+                                        type.kind() == TypeKind::optional
+                                            ? std::min<std::size_t>(1, c.max_collection)
+                                            : c.max_collection,
+                                        c);
         while (sequence.next()) {
             sequence.begin_item();
             auto value = f.read_generic(in, opaque_context);
@@ -509,7 +514,8 @@ inline std::string inline_class_name(const CObject& object, const Format& f, con
             throw Error("unresolved class requires original graph preservation");
         auto& base = data->unknown_base ? *data->unknown_base : cls;
         if ((c.allow_graph_class && !c.allow_unknown_graph_class) ||
-            (c.allow_unknown_graph_class && !c.allow_unknown_graph_class(*data->unknown_class_name, base)))
+            (c.allow_unknown_graph_class &&
+             !c.allow_unknown_graph_class(*data->unknown_class_name, base)))
             throw Error("rejected unknown graph class");
         return std::string(*data->unknown_class_name);
     }
@@ -592,7 +598,8 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
         write_object(out, value, f, child);
     };
     c.write_opaque_graph_reference = [&](std::ostream& out, const InlineGraphReference& ref,
-                                         std::string_view spelling, bool has_separator, const Context& child) {
+                                         std::string_view spelling, bool has_separator,
+                                         const Context& child) {
         auto it = by_id.find(ref.identity);
         if (!original || it == by_id.end() ||
             inline_class_name(*it->second, f, child, true) != ref.name)
@@ -820,8 +827,8 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             return ref.identity;
         };
         c.read_graph_value = [&](std::istream& stream, CObject& value, const Context& child) {
-            if (!f.tree_class_read || detail::graph_class(f.tree_class_read(stream, child), f, child) !=
-                                          &value.class_info())
+            if (!f.tree_class_read || detail::graph_class(f.tree_class_read(stream, child), f,
+                                                          child) != &value.class_info())
                 throw Error("incompatible embedded graph class");
             read_object(stream, value, f, child);
         };

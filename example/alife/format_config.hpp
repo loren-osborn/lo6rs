@@ -15,4 +15,4 @@ struct AssetHeaderBinary : Binary {
                                const std::function<void()>&);
 };
 using ConfiguredFormats = std::tuple<Text, Binary, Wire, AssetHeaderBinary, LegacyText>;
-}
+} // namespace lo6rs::serialization

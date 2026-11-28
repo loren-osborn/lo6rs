@@ -4,25 +4,35 @@ namespace lo6rs::serialization {
 struct ContextualSequence : Binary {
     static constexpr std::string_view id = "contextual-sequence";
     static constexpr std::string_view label = "Contextual sequence";
-    template<class C> static char tag(const C& c) {
-        if (c.field.name == "Historical First") return 'H';
-        if (c.field.name == "First") return 'A';
-        if (c.field.name == "Second") return 'B';
-        if (c.field.name == "Nested") return 'N';
-        if (c.field.name == "Maybe") return 'M';
-        if (c.field.name == "Children") return 'C';
-        if (c.field.name.empty()) return 'U';
+    template <class C> static char tag(const C& c) {
+        if (c.field.name == "Historical First")
+            return 'H';
+        if (c.field.name == "First")
+            return 'A';
+        if (c.field.name == "Second")
+            return 'B';
+        if (c.field.name == "Nested")
+            return 'N';
+        if (c.field.name == "Maybe")
+            return 'M';
+        if (c.field.name == "Children")
+            return 'C';
+        if (c.field.name.empty())
+            return 'U';
         throw Error("unexpected sequence field");
     }
-    template<class C> static void sequence_item_prefix_write(std::ostream& s, const C& c, std::size_t index) {
+    template <class C>
+    static void sequence_item_prefix_write(std::ostream& s, const C& c, std::size_t index) {
         if (!c.field.name.empty() && (!c.field.owner || !c.field.type || !c.field.property))
             throw Error("missing field descriptor");
         detail::put(s, tag(c));
         detail::put(s, static_cast<char>(c.field.sequence_depth));
         detail::put(s, static_cast<char>(index));
     }
-    template<class C> static void sequence_item_prefix_read(std::istream& s, const C& c, std::size_t index) {
-        if (detail::get(s) != tag(c) || detail::get(s) != static_cast<char>(c.field.sequence_depth) ||
+    template <class C>
+    static void sequence_item_prefix_read(std::istream& s, const C& c, std::size_t index) {
+        if (detail::get(s) != tag(c) ||
+            detail::get(s) != static_cast<char>(c.field.sequence_depth) ||
             detail::get(s) != static_cast<char>(index))
             throw Error("incorrect contextual item prefix");
     }
@@ -66,32 +76,50 @@ struct ContextualCount : Binary {
 struct ImpliedClass : Binary {
     static constexpr std::string_view id = "implied-class";
     static constexpr std::string_view label = "Implied class";
-    template<class B> static std::string_view declared_name(const B& base, const Context& c) {
+    template <class B> static std::string_view declared_name(const B& base, const Context& c) {
         if (auto i = c.profiles.find(&base); i != c.profiles.end()) {
             const auto& p = base.profile(i->second);
-            if (p.serialized_class_name) return p.serialized_class_name->programmatic;
+            if (p.serialized_class_name)
+                return p.serialized_class_name->programmatic;
         }
         return base.name().programmatic;
     }
-    template<class B> static void tree_class_context_write(std::ostream& s, std::string_view name,
-                                                           const B* base, const Context& c) {
-        if (!base) { Binary::string_write(s, name); return; }
-        if (!c.field.owner || !c.field.property) throw Error("missing header field scope");
-        if (name.empty()) detail::put(s, 0);
-        else if (name == declared_name(*base, c)) detail::put(s, 1);
-        else { detail::put(s, 2); Binary::string_write(s, name); }
+    template <class B>
+    static void tree_class_context_write(std::ostream& s, std::string_view name, const B* base,
+                                         const Context& c) {
+        if (!base) {
+            Binary::string_write(s, name);
+            return;
+        }
+        if (!c.field.owner || !c.field.property)
+            throw Error("missing header field scope");
+        if (name.empty())
+            detail::put(s, 0);
+        else if (name == declared_name(*base, c))
+            detail::put(s, 1);
+        else {
+            detail::put(s, 2);
+            Binary::string_write(s, name);
+        }
     }
-    template<class B> static std::string tree_class_context_read(std::istream& s, const B* base,
-                                                               const Context& c) {
-        if (!base) return Binary::string_read(s, c.max_string);
-        if (!c.field.owner || !c.field.property) throw Error("missing header field scope");
+    template <class B>
+    static std::string tree_class_context_read(std::istream& s, const B* base, const Context& c) {
+        if (!base)
+            return Binary::string_read(s, c.max_string);
+        if (!c.field.owner || !c.field.property)
+            throw Error("missing header field scope");
         switch (detail::get(s)) {
-        case 0: return {};
-        case 1: return std::string(declared_name(*base, c));
-        case 2: return Binary::string_read(s, c.max_string);
-        default: throw Error("invalid class header marker");
+        case 0:
+            return {};
+        case 1:
+            return std::string(declared_name(*base, c));
+        case 2:
+            return Binary::string_read(s, c.max_string);
+        default:
+            throw Error("invalid class header marker");
         }
     }
 };
-using ConfiguredFormats = std::tuple<Text, Binary, Wire, ContextualSequence, ContextualText, ContextualCount, ImpliedClass>;
-}
+using ConfiguredFormats = std::tuple<Text, Binary, Wire, ContextualSequence, ContextualText,
+                                     ContextualCount, ImpliedClass>;
+} // namespace lo6rs::serialization

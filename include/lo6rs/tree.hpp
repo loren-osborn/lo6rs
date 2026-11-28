@@ -5,8 +5,7 @@ namespace lo6rs::serialization {
 namespace detail {
 // Do not allow a custom body to silently omit, repeat, or suppress a failure
 // of the ordinary reflected reconstruction. Hooks are synchronous consumer code.
-template <class Hook, class Reflected>
-void tree_body(Hook&& hook, Reflected&& reflected) {
+template <class Hook, class Reflected> void tree_body(Hook&& hook, Reflected&& reflected) {
     bool invoked = false, repeated = false, completed = false;
     const std::function<void()> once = [&] {
         if (invoked) {
@@ -30,8 +29,7 @@ inline void write_tree_body(std::ostream& out, const CObject& object, const Form
     if (!out)
         throw Error("custom tree body write failed");
 }
-inline void read_tree_body(std::istream& in, CObject& object, const Format& f,
-                           const Context& c) {
+inline void read_tree_body(std::istream& in, CObject& object, const Format& f, const Context& c) {
     if (!f.tree_body_read)
         return read_object(in, object, f, c);
     tree_body([&](const auto& next) { f.tree_body_read(in, object, c, next); },
@@ -42,9 +40,9 @@ inline void read_tree_body(std::istream& in, CObject& object, const Format& f,
 // Unresolved classes can use ordinary named-field framing only. A custom
 // construction/body contract may depend on the missing class's schema.
 inline bool recoverable_tree_class(const Format& f) {
-    return f.next_field && f.read_generic && f.write_generic &&
-           !f.tree_parameters_write && !f.tree_construct_read &&
-           !f.tree_embedded_parameters_read && !f.tree_body_write && !f.tree_body_read;
+    return f.next_field && f.read_generic && f.write_generic && !f.tree_parameters_write &&
+           !f.tree_construct_read && !f.tree_embedded_parameters_read && !f.tree_body_write &&
+           !f.tree_body_read;
 }
 using TreeUnknownBases = memory::UnorderedMap<std::string, const CClassInfo*>;
 inline void remember_tree_unknown_base(TreeUnknownBases& bases, std::string_view name,
@@ -87,8 +85,8 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             auto& name = *data->unknown_class_name;
             auto base = data->unknown_base;
             if (child.unknown_classes != UnknownClassPolicy::preserve ||
-                !detail::recoverable_tree_class(f) || data->format != f.id ||
-                !base || !cls.is_a(*base) || (declared && !base->is_a(*declared)) ||
+                !detail::recoverable_tree_class(f) || data->format != f.id || !base ||
+                !cls.is_a(*base) || (declared && !base->is_a(*declared)) ||
                 !detail::allow_unknown_tree_class(name, *base, child) ||
                 (child.allow_graph_class && !child.allow_graph_class(cls)))
                 throw Error("unresolved tree class cannot be written: " + std::string(name));
@@ -151,14 +149,14 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
         return cls;
     };
     c.read_tree_object = [&f, resolve, &unknown_bases](std::istream& in, const CClassInfo& base,
-                                      const Context& child, bool root) -> std::shared_ptr<CObject> {
+                                                       const Context& child,
+                                                       bool root) -> std::shared_ptr<CObject> {
         auto name = tree_header_read(in, f, root ? nullptr : &base, child);
         if (name.empty())
             return {};
         auto known = resolve(name, child);
         if (!known) {
-            if (child.unknown_classes != UnknownClassPolicy::preserve ||
-                !recoverable_tree_class(f))
+            if (child.unknown_classes != UnknownClassPolicy::preserve || !recoverable_tree_class(f))
                 throw Error("unknown tree class: " + name);
             auto native = child.unknown_base_for ? child.unknown_base_for(name) : nullptr;
             if (!native && root)
@@ -185,8 +183,8 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
         const auto& cls = *known;
         if (!cls.is_a(base) || !cls.constructible())
             throw Error("incompatible or nonconstructible tree class: " + name);
-        auto constructed = f.tree_construct_read ? f.tree_construct_read(in, cls, child)
-                                                 : cls.create();
+        auto constructed =
+            f.tree_construct_read ? f.tree_construct_read(in, cls, child) : cls.create();
         if (!constructed || &constructed->class_info() != &cls || !in)
             throw Error("invalid tree construction result or parameters: " + name);
         if (f.tree_construct_read)
@@ -223,9 +221,9 @@ inline std::shared_ptr<CObject> read_tree_root(std::istream& in, const CClassInf
     return root;
 }
 } // namespace detail
-inline std::shared_ptr<CObject> read_tree(std::istream& s, const Format& f,
-                                         const Context& options = {},
-                                         const CClassInfo& expected = CObject::static_class_info()) {
+inline std::shared_ptr<CObject>
+read_tree(std::istream& s, const Format& f, const Context& options = {},
+          const CClassInfo& expected = CObject::static_class_info()) {
     detail::check_tree_read(s, f, options);
     std::size_t count = 0;
     Context c = options;

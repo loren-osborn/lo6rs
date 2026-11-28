@@ -229,7 +229,10 @@ struct Baseline : LevelSettings {
 struct Level : LevelSettings {
     std::vector<std::shared_ptr<Terrain>> terrain;
     Level() = default;
-    Level(int w, int h) { width = w; height = h; }
+    Level(int w, int h) {
+        width = w;
+        height = h;
+    }
     LO6RS_DECLARE_CLASS(Level, LevelSettings);
 };
 struct LevelAsset {
@@ -366,33 +369,36 @@ static void check_asset_dimensions(int w, int h) {
     if (w < 8 || w > 64 || h < 8 || h > 64)
         throw Error("invalid ALife asset dimensions");
 }
-static std::pair<int,int> read_asset_dimensions(std::istream& in, const Context& c) {
+static std::pair<int, int> read_asset_dimensions(std::istream& in, const Context& c) {
     const auto w = Codec<std::uint8_t, Binary>::read(in, c);
     const auto h = Codec<std::uint8_t, Binary>::read(in, c);
     check_asset_dimensions(w, h);
     return {w, h};
 }
 void AssetHeaderBinary::tree_parameters_write(std::ostream& out, const CObject& object,
-                                               const Context& c) {
+                                              const Context& c) {
     if (auto level = dynamic_cast<const alife::Level*>(&object)) {
-        if (!asset_header_profile(c)) throw Error("ALife asset header profile required");
+        if (!asset_header_profile(c))
+            throw Error("ALife asset header profile required");
         check_asset_dimensions(level->width, level->height);
         Codec<std::uint8_t, Binary>::write(out, static_cast<std::uint8_t>(level->width), c);
         Codec<std::uint8_t, Binary>::write(out, static_cast<std::uint8_t>(level->height), c);
     }
 }
-std::unique_ptr<CObject> AssetHeaderBinary::tree_construct_read(std::istream& in,
-                                                               const CClassInfo& cls,
-                                                               const Context& c) {
-    if (&cls != &alife::Level::static_class_info()) return cls.create();
-    if (!asset_header_profile(c)) throw Error("ALife asset header profile required");
+std::unique_ptr<CObject>
+AssetHeaderBinary::tree_construct_read(std::istream& in, const CClassInfo& cls, const Context& c) {
+    if (&cls != &alife::Level::static_class_info())
+        return cls.create();
+    if (!asset_header_profile(c))
+        throw Error("ALife asset header profile required");
     auto [w, h] = read_asset_dimensions(in, c);
     return std::make_unique<alife::Level>(w, h);
 }
 void AssetHeaderBinary::tree_embedded_parameters_read(std::istream& in, CObject& object,
-                                                       const Context& c) {
+                                                      const Context& c) {
     if (auto level = dynamic_cast<alife::Level*>(&object)) {
-        if (!asset_header_profile(c)) throw Error("ALife asset header profile required");
+        if (!asset_header_profile(c))
+            throw Error("ALife asset header profile required");
         auto [w, h] = read_asset_dimensions(in, c);
         level->width = w;
         level->height = h;
@@ -410,24 +416,25 @@ static std::size_t asset_preview_size(const alife::Level& level, const Context& 
 static std::string asset_preview(const alife::Level& level, const Context& c) {
     std::string pixels(asset_preview_size(level, c), '\0');
     for (const auto& terrain : level.terrain) {
-        if (!terrain || terrain->x < 0 || terrain->x >= level.width ||
-            terrain->y < 0 || terrain->y >= level.height)
+        if (!terrain || terrain->x < 0 || terrain->x >= level.width || terrain->y < 0 ||
+            terrain->y >= level.height)
             throw Error("invalid terrain for ALife asset preview");
         pixels[static_cast<std::size_t>(terrain->y) * level.width + terrain->x] = '\1';
     }
     return pixels;
 }
-void AssetHeaderBinary::tree_body_write(std::ostream& out, const CObject& object,
-                                       const Context& c, const std::function<void()>& reflected) {
+void AssetHeaderBinary::tree_body_write(std::ostream& out, const CObject& object, const Context& c,
+                                        const std::function<void()>& reflected) {
     if (auto level = dynamic_cast<const alife::Level*>(&object)) {
         auto pixels = asset_preview(*level, c);
         out.write(pixels.data(), pixels.size());
-        if (!out) throw Error("ALife asset preview write failed");
+        if (!out)
+            throw Error("ALife asset preview write failed");
     }
     reflected();
 }
-void AssetHeaderBinary::tree_body_read(std::istream& in, CObject& object,
-                                      const Context& c, const std::function<void()>& reflected) {
+void AssetHeaderBinary::tree_body_read(std::istream& in, CObject& object, const Context& c,
+                                       const std::function<void()>& reflected) {
     if (auto level = dynamic_cast<alife::Level*>(&object)) {
         std::string pixels(asset_preview_size(*level, c), '\0');
         if (!in.read(pixels.data(), pixels.size()))
@@ -561,8 +568,12 @@ LO6RS_PROFILE("legacy_save", "Legacy save",
                    [](alife::Game& game, const alife::Baseline& old) {
                        game.baseline = *alife::materialize(old);
                    }),
-               {"level", "Level"}, {"landmark", "Landmark"}, {"generation", "Generation"},
-               {"next_id", "Next ID"}, {"rng", "Random state"}, {"creatures", "Creatures"},
+               {"level", "Level"},
+               {"landmark", "Landmark"},
+               {"generation", "Generation"},
+               {"next_id", "Next ID"},
+               {"rng", "Random state"},
+               {"creatures", "Creatures"},
                {"tracked", "Tracked creature"}});
 LO6RS_END_CLASS()
 
@@ -726,8 +737,8 @@ std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level,
                           bool legacy_level = false) {
     std::shared_ptr<T> root;
     if (level && !legacy_level && f.tree_class_read) {
-        root = std::dynamic_pointer_cast<T>(read_tree(in, f, context(false, legacy_level),
-                                                      T::static_class_info()));
+        root = std::dynamic_pointer_cast<T>(
+            read_tree(in, f, context(false, legacy_level), T::static_class_info()));
     } else if (level) {
         root = memory::make_shared<T>();
         read_object(in, *root, f, context(false, legacy_level));
@@ -2099,7 +2110,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto section = encode_tree_section(roots, format<Text>(), context());
                 const std::string tail("\0\xff", 2);
                 std::istringstream stream(section + tail, std::ios::binary);
-                auto restored = read_tree_section(stream, section.size(), format<Text>(), context());
+                auto restored =
+                    read_tree_section(stream, section.size(), format<Text>(), context());
                 require(restored.size() == 2, "bounded ALife metadata root count");
                 auto level = std::dynamic_pointer_cast<Level>(restored[0]);
                 auto saved_bookmark = std::dynamic_pointer_cast<Bookmark>(restored[1]);
@@ -2120,21 +2132,25 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 try {
                     std::istringstream strict(missing);
                     (void)read_tree(strict, format<Text>(), context());
-                } catch (const Error&) { rejected_missing = true; }
+                } catch (const Error&) {
+                    rejected_missing = true;
+                }
                 require(rejected_missing, "normal level load accepted an unknown terrain class");
                 auto recovery = context();
                 const auto allow_native = recovery.allow_graph_class;
                 recovery.allow_graph_class = [allow_native](const CClassInfo& cls) {
                     return allow_native(cls) || &cls == &UnknownALifeTerrain::static_class_info();
                 };
-                recovery.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
+                recovery.allow_unknown_graph_class = [](std::string_view name,
+                                                        const CClassInfo& base) {
                     return name == "Future wall" && &base == &Terrain::static_class_info();
                 };
                 recovery.unknown_classes = UnknownClassPolicy::preserve;
                 std::istringstream missing_input(missing);
                 auto recovered_level = std::dynamic_pointer_cast<Level>(
                     read_tree(missing_input, format<Text>(), recovery));
-                require(recovered_level && recovered_level->terrain.size() == original.terrain.size(),
+                require(recovered_level &&
+                            recovered_level->terrain.size() == original.terrain.size(),
                         "recovered level lost terrain");
                 auto placeholder = std::dynamic_pointer_cast<UnknownALifeTerrain>(
                     recovered_level->terrain.front());
@@ -2146,7 +2162,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 write_tree(recovered_text, *recovered_level, format<Text>(), recovery);
                 require(recovered_text.str() == missing, "unknown terrain re-export changed bytes");
                 auto repaired = recovered_text.str();
-                repaired.replace(wall_header, std::string_view("\"Future wall\"").size(), "\"Wall\"");
+                repaired.replace(wall_header, std::string_view("\"Future wall\"").size(),
+                                 "\"Wall\"");
                 std::istringstream repaired_input(repaired);
                 auto restored_level = std::dynamic_pointer_cast<Level>(
                     read_tree(repaired_input, format<Text>(), context()));
@@ -2168,8 +2185,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 const auto& asset_format = format<AssetHeaderBinary>();
                 auto asset = encode_tree_section(asset_roots, asset_format, asset_context);
                 std::istringstream asset_stream(asset + tail, std::ios::binary);
-                auto decoded_asset = read_tree_section(asset_stream, asset.size(), asset_format,
-                                                       asset_context);
+                auto decoded_asset =
+                    read_tree_section(asset_stream, asset.size(), asset_format, asset_context);
                 require(decoded_asset.size() == 2, "asset header root count");
                 auto asset_level = std::dynamic_pointer_cast<Level>(decoded_asset[0]);
                 auto asset_bookmark = std::dynamic_pointer_cast<Bookmark>(decoded_asset[1]);
@@ -2194,19 +2211,22 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 bool rejected = false;
                 try {
                     std::istringstream invalid(invalid_asset);
-                    (void)read_tree_section(invalid, invalid_asset.size(), asset_format, asset_context);
-                } catch (const Error&) { rejected = true; }
+                    (void)read_tree_section(invalid, invalid_asset.size(), asset_format,
+                                            asset_context);
+                } catch (const Error&) {
+                    rejected = true;
+                }
                 require(rejected, "invalid asset dimensions accepted");
                 // Independently locate the raw preview from the two dimensions.
                 const auto preview_offset = width_offset + 2;
-                const auto preview_size = static_cast<std::size_t>(asset_source.width) *
-                                          asset_source.height;
+                const auto preview_size =
+                    static_cast<std::size_t>(asset_source.width) * asset_source.height;
                 require(asset.size() >= preview_offset + preview_size,
                         "missing asset body preview");
                 std::string expected_preview(preview_size, '\0');
                 for (const auto& terrain : asset_source.terrain)
-                    expected_preview[static_cast<std::size_t>(terrain->y) *
-                                     asset_source.width + terrain->x] = '\1';
+                    expected_preview[static_cast<std::size_t>(terrain->y) * asset_source.width +
+                                     terrain->x] = '\1';
                 require(asset.substr(preview_offset, preview_size) == expected_preview,
                         "specialized asset preview bytes differ");
                 invalid_asset = asset;
@@ -2214,8 +2234,11 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 rejected = false;
                 try {
                     std::istringstream invalid(invalid_asset);
-                    (void)read_tree_section(invalid, invalid_asset.size(), asset_format, asset_context);
-                } catch (const Error&) { rejected = true; }
+                    (void)read_tree_section(invalid, invalid_asset.size(), asset_format,
+                                            asset_context);
+                } catch (const Error&) {
+                    rejected = true;
+                }
                 require(rejected, "inconsistent asset preview accepted");
             }
             // Round-trip each baseline through every configured illustrative codec.
@@ -2292,7 +2315,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
                 check_target_aliases(*game, *resumed);
                 if (checkpoints) {
-                    const char* extension = f == &format<Text>() ? ".save"
+                    const char* extension = f == &format<Text>()     ? ".save"
                                             : f == &format<Binary>() ? ".bin"
                                                                      : ".wire";
                     write_new(*checkpoints / "saves" /
@@ -2314,8 +2337,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                             "resumed simulation diverged");
                 }
             }
-            require(encode(original, format<Text>(), true) == initial,
-                    "simulation changed level");
+            require(encode(original, format<Text>(), true) == initial, "simulation changed level");
             display(*game->level, game.get());
         }
         require(levels().count(index) == 0 && levels().purge() == 1 && !levels().resident(index),
@@ -2597,9 +2619,9 @@ int main(int argc, char** argv) try {
                argc == 4) {
         const bool importing = command == "import-legacy-level";
         const fs::path legacy_path = importing ? argv[2] : argv[3];
-        const auto& legacy_format = legacy_path.extension() == ".bin" ? format<Binary>()
-                                  : legacy_path.extension() == ".wire" ? format<Wire>()
-                                                                        : format<LegacyText>();
+        const auto& legacy_format = legacy_path.extension() == ".bin"    ? format<Binary>()
+                                    : legacy_path.extension() == ".wire" ? format<Wire>()
+                                                                         : format<LegacyText>();
         if (importing) {
             std::ifstream in(argv[2], std::ios::binary);
             require(bool(in), "cannot open legacy level");

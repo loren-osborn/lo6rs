@@ -2,16 +2,29 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
-#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } catch (const Error&) { caught = true; } CHECK(caught); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const Error&) {                                                                   \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
 struct Item : CObject {
     std::vector<int> first{8};
     LO6RS_DECLARE_CLASS(Item, CObject);
 };
 LO6RS_DEFINE_UNKNOWN_OBJECT(Item, UnknownItem, "Unknown Item")
 struct Record : CObject {
-    std::vector<int> first{1,2}, second{3};
-    std::vector<std::array<int,2>> nested{{4,5}};
+    std::vector<int> first{1, 2}, second{3};
+    std::vector<std::array<int, 2>> nested{{4, 5}};
     std::optional<int> maybe{6};
     std::vector<std::shared_ptr<Item>> children{std::make_shared<Item>()};
     LO6RS_DECLARE_CLASS(Record, CObject);
@@ -23,7 +36,7 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Record, "Record")
 LO6RS_PROPERTY(first, "First", sequence_type(integer_type<int>()));
 LO6RS_PROPERTY(second, "Second", sequence_type(integer_type<int>()));
-LO6RS_PROPERTY(nested, "Nested", sequence_type(array_type<int,2>(integer_type<int>())));
+LO6RS_PROPERTY(nested, "Nested", sequence_type(array_type<int, 2>(integer_type<int>())));
 LO6RS_PROPERTY(maybe, "Maybe", optional_type(integer_type<int>()));
 LO6RS_PROPERTY(children, "Children", sequence_type(shared_object_type<Item>()));
 LO6RS_END_CLASS()
@@ -32,7 +45,8 @@ struct DerivedItem : Item {
     LO6RS_DECLARE_CLASS(DerivedItem, Item);
 };
 struct HeaderRecord : CObject {
-    std::vector<std::shared_ptr<Item>> children{std::make_shared<Item>(), std::make_shared<DerivedItem>(), nullptr};
+    std::vector<std::shared_ptr<Item>> children{std::make_shared<Item>(),
+                                                std::make_shared<DerivedItem>(), nullptr};
     Item embedded;
     Item* borrowed{};
     LO6RS_DECLARE_CLASS(HeaderRecord, CObject);
@@ -53,37 +67,68 @@ int main() {
         write_tree(out, source, f);
         const auto bytes = out.str();
         std::string expected;
-        auto u32 = [&](unsigned n) { for (int i=0;i<4;++i) expected.push_back(static_cast<char>(n >> (i*8))); };
-        auto str = [&](std::string_view s) { u32(s.size()); expected += s; };
-        auto prefix = [&](char tag, char depth, char index) { expected += tag; expected += depth; expected += index; };
+        auto u32 = [&](unsigned n) {
+            for (int i = 0; i < 4; ++i)
+                expected.push_back(static_cast<char>(n >> (i * 8)));
+        };
+        auto str = [&](std::string_view s) {
+            u32(s.size());
+            expected += s;
+        };
+        auto prefix = [&](char tag, char depth, char index) {
+            expected += tag;
+            expected += depth;
+            expected += index;
+        };
         str("Record");
-        u32(2); prefix('A',0,0); u32(1); prefix('A',0,1); u32(2);
-        u32(1); prefix('B',0,0); u32(3);
-        u32(1); prefix('N',0,0); u32(2); prefix('N',1,0); u32(4); prefix('N',1,1); u32(5);
-        u32(1); prefix('M',0,0); u32(6);
-        u32(1); prefix('C',0,0); str("Item"); u32(1); prefix('A',0,0); u32(8);
+        u32(2);
+        prefix('A', 0, 0);
+        u32(1);
+        prefix('A', 0, 1);
+        u32(2);
+        u32(1);
+        prefix('B', 0, 0);
+        u32(3);
+        u32(1);
+        prefix('N', 0, 0);
+        u32(2);
+        prefix('N', 1, 0);
+        u32(4);
+        prefix('N', 1, 1);
+        u32(5);
+        u32(1);
+        prefix('M', 0, 0);
+        u32(6);
+        u32(1);
+        prefix('C', 0, 0);
+        str("Item");
+        u32(1);
+        prefix('A', 0, 0);
+        u32(8);
         CHECK(bytes == expected);
         std::istringstream in(expected);
         auto copy = std::dynamic_pointer_cast<Record>(read_tree(in, f));
-        CHECK(copy && copy->first == source.first && copy->second == source.second && copy->nested == source.nested && copy->maybe == source.maybe && copy->children[0]->first == source.children[0]->first);
-        for (char tag : {'A','B','N','M','C'}) {
+        CHECK(copy && copy->first == source.first && copy->second == source.second &&
+              copy->nested == source.nested && copy->maybe == source.maybe &&
+              copy->children[0]->first == source.children[0]->first);
+        for (char tag : {'A', 'B', 'N', 'M', 'C'}) {
             auto bad = expected;
             const auto pos = bad.find(std::string{tag, '\0', '\0'});
             CHECK(pos != std::string::npos);
             bad[pos] = 'X';
             std::istringstream broken(bad);
-            THROWS(read_tree(broken,f));
+            THROWS(read_tree(broken, f));
         }
-        for (std::size_t i=0;i<expected.size();++i) {
-            std::istringstream truncated(expected.substr(0,i));
-            THROWS(read_tree(truncated,f));
+        for (std::size_t i = 0; i < expected.size(); ++i) {
+            std::istringstream truncated(expected.substr(0, i));
+            THROWS(read_tree(truncated, f));
         }
         Context legacy;
         legacy.select(Item::static_class_info(), "old");
         Item item;
         std::stringstream historical;
         write_object(historical, item, f, legacy);
-        CHECK(historical.str() == std::string("\1\0\0\0H\0\0\10\0\0\0",11));
+        CHECK(historical.str() == std::string("\1\0\0\0H\0\0\10\0\0\0", 11));
         Item target;
         target.first = {99};
         auto broken_item = historical.str();
@@ -101,17 +146,18 @@ int main() {
         THROWS(write_tree(no_partial, source, f, limited));
         CHECK(no_partial.str().empty());
         std::stringstream raw;
-        Codec<std::vector<int>,ContextualSequence>::write(raw,{7},{});
-        CHECK(raw.str() == std::string("\1\0\0\0U\0\0\7\0\0\0",11));
-        CHECK((Codec<std::vector<int>,ContextualSequence>::read(raw,{}) == std::vector<int>{7}));
+        Codec<std::vector<int>, ContextualSequence>::write(raw, {7}, {});
+        CHECK(raw.str() == std::string("\1\0\0\0U\0\0\7\0\0\0", 11));
+        CHECK((Codec<std::vector<int>, ContextualSequence>::read(raw, {}) == std::vector<int>{7}));
         std::stringstream graph;
         write_graph(graph, source, f);
-        auto restored = read_graph(graph,f);
+        auto restored = read_graph(graph, f);
         CHECK(dynamic_cast<Record&>(restored.at(0)).children[0]->first == std::vector<int>{8});
         const auto& text = format<ContextualText>();
         std::ostringstream labelled;
         write_tree(labelled, item, text);
-        const std::string expected_text = "\"Item\" {\n    \"First\" = [\n        A:8;\n    ];\n}\n";
+        const std::string expected_text =
+            "\"Item\" {\n    \"First\" = [\n        A:8;\n    ];\n}\n";
         CHECK(labelled.str() == expected_text);
         std::istringstream text_in(expected_text);
         auto text_copy = std::dynamic_pointer_cast<Item>(read_tree(text_in, text));
@@ -123,34 +169,51 @@ int main() {
         // Independent counted format: no contextual item hooks at all.
         const auto& counted = format<ContextualCount>();
         expected.clear();
-        auto count = [&](char tag, char depth, unsigned n) { expected += tag; expected += depth; u32(n); };
+        auto count = [&](char tag, char depth, unsigned n) {
+            expected += tag;
+            expected += depth;
+            u32(n);
+        };
         str("Record");
-        count('A',0,2); u32(1); u32(2);
-        count('B',0,1); u32(3);
-        count('N',0,1); count('N',1,2); u32(4); u32(5);
-        count('M',0,1); u32(6);
-        count('C',0,1); str("Item"); count('A',0,1); u32(8);
+        count('A', 0, 2);
+        u32(1);
+        u32(2);
+        count('B', 0, 1);
+        u32(3);
+        count('N', 0, 1);
+        count('N', 1, 2);
+        u32(4);
+        u32(5);
+        count('M', 0, 1);
+        u32(6);
+        count('C', 0, 1);
+        str("Item");
+        count('A', 0, 1);
+        u32(8);
         std::ostringstream counted_out;
         write_tree(counted_out, source, counted);
         CHECK(counted_out.str() == expected);
         std::istringstream counted_in(expected);
         auto counted_copy = std::dynamic_pointer_cast<Record>(read_tree(counted_in, counted));
-        CHECK(counted_copy && counted_copy->first == source.first && counted_copy->second == source.second && counted_copy->nested == source.nested && counted_copy->maybe == source.maybe && counted_copy->children[0]->first == source.children[0]->first);
-        for (std::size_t i=0;i<expected.size();++i) {
-            std::istringstream truncated(expected.substr(0,i));
-            THROWS(read_tree(truncated,counted));
+        CHECK(counted_copy && counted_copy->first == source.first &&
+              counted_copy->second == source.second && counted_copy->nested == source.nested &&
+              counted_copy->maybe == source.maybe &&
+              counted_copy->children[0]->first == source.children[0]->first);
+        for (std::size_t i = 0; i < expected.size(); ++i) {
+            std::istringstream truncated(expected.substr(0, i));
+            THROWS(read_tree(truncated, counted));
         }
         auto wrong_count = expected;
         wrong_count[10] = 'B'; // first field label, after length-prefixed Record
         std::istringstream wrong_count_in(wrong_count);
-        THROWS(read_tree(wrong_count_in,counted));
+        THROWS(read_tree(wrong_count_in, counted));
         auto excessive = expected;
         excessive[15] = char(0x7f); // high count byte
         std::istringstream excessive_in(excessive);
-        THROWS(read_tree(excessive_in,counted));
+        THROWS(read_tree(excessive_in, counted));
         std::stringstream counted_alias;
         write_object(counted_alias, item, counted, legacy);
-        CHECK(counted_alias.str() == std::string("H\0\1\0\0\0\10\0\0\0",10));
+        CHECK(counted_alias.str() == std::string("H\0\1\0\0\0\10\0\0\0", 10));
         Item count_target;
         count_target.first = {99};
         auto wrong_count_alias = counted_alias.str();
@@ -161,26 +224,37 @@ int main() {
         read_object(counted_alias, count_target, counted, legacy);
         CHECK(count_target.first == std::vector<int>{8});
         std::stringstream raw_count;
-        Codec<std::vector<int>,ContextualCount>::write(raw_count,{7},{});
-        CHECK(raw_count.str() == std::string("U\0\1\0\0\0\7\0\0\0",10));
-        CHECK((Codec<std::vector<int>,ContextualCount>::read(raw_count,{}) == std::vector<int>{7}));
+        Codec<std::vector<int>, ContextualCount>::write(raw_count, {7}, {});
+        CHECK(raw_count.str() == std::string("U\0\1\0\0\0\7\0\0\0", 10));
+        CHECK(
+            (Codec<std::vector<int>, ContextualCount>::read(raw_count, {}) == std::vector<int>{7}));
         std::stringstream counted_graph;
         write_graph(counted_graph, source, counted);
-        auto counted_restored = read_graph(counted_graph,counted);
-        CHECK(dynamic_cast<Record&>(counted_restored.at(0)).children[0]->first == std::vector<int>{8});
+        auto counted_restored = read_graph(counted_graph, counted);
+        CHECK(dynamic_cast<Record&>(counted_restored.at(0)).children[0]->first ==
+              std::vector<int>{8});
         // Implied class names must not erase actual polymorphism, nullness,
         // or the distinction between owned, embedded and borrowed objects.
         const auto& implied = format<ImpliedClass>();
         HeaderRecord headers;
         expected.clear();
-        str("HeaderRecord"); u32(3);
+        str("HeaderRecord");
+        u32(3);
         const auto implied_offset = expected.size();
-        expected += char(1); u32(1); u32(8);
+        expected += char(1);
+        u32(1);
+        u32(8);
         const auto derived_offset = expected.size();
-        expected += char(2); str("DerivedItem"); u32(1); u32(8); u32(13);
+        expected += char(2);
+        str("DerivedItem");
+        u32(1);
+        u32(8);
+        u32(13);
         expected += char(0);
         const auto embedded_offset = expected.size();
-        expected += char(1); u32(1); u32(8);
+        expected += char(1);
+        u32(1);
+        u32(8);
         expected += char(0);
         std::ostringstream header_out;
         write_tree(header_out, headers, implied);
@@ -190,8 +264,13 @@ int main() {
             return std::dynamic_pointer_cast<HeaderRecord>(read_tree(input, implied, options));
         };
         auto header_copy = read_header(expected);
-        CHECK(header_copy && header_copy->children.size() == 3 && header_copy->children[0]->first == std::vector<int>{8} && dynamic_cast<DerivedItem&>(*header_copy->children[1]).extra == 13 && !header_copy->children[2] && header_copy->embedded.first == std::vector<int>{8} && !header_copy->borrowed);
-        for (std::size_t i=0;i<expected.size();++i) THROWS(read_header(expected.substr(0,i)));
+        CHECK(header_copy && header_copy->children.size() == 3 &&
+              header_copy->children[0]->first == std::vector<int>{8} &&
+              dynamic_cast<DerivedItem&>(*header_copy->children[1]).extra == 13 &&
+              !header_copy->children[2] && header_copy->embedded.first == std::vector<int>{8} &&
+              !header_copy->borrowed);
+        for (std::size_t i = 0; i < expected.size(); ++i)
+            THROWS(read_header(expected.substr(0, i)));
         auto malformed = expected;
         malformed[implied_offset] = char(3);
         THROWS(read_header(malformed));
@@ -206,7 +285,9 @@ int main() {
         malformed[derived_offset + 1] = char(12);
         THROWS(read_header(malformed));
         Context denied;
-        denied.allow_graph_class = [](const CClassInfo& cls) { return &cls != &Item::static_class_info(); };
+        denied.allow_graph_class = [](const CClassInfo& cls) {
+            return &cls != &Item::static_class_info();
+        };
         THROWS(read_header(expected, denied));
         std::ostringstream denied_out;
         THROWS(write_tree(denied_out, headers, implied, denied));
@@ -220,5 +301,8 @@ int main() {
         THROWS(write_tree(borrowed_out, headers, implied));
         CHECK(borrowed_out.str().empty());
         std::cout << "contextual sequence PASS\n";
-    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }
