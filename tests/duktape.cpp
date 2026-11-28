@@ -176,6 +176,37 @@ static void runtime_script_dispatch() {
     THROWS(a.decide(15));
     THROWS(b.decide(15));
 }
+static void retained_callable_lifetime() {
+    Session::Callable retained;
+    {
+        DuktapeEngine engine;
+        engine.evaluate("var persistent = (function(){var n=0; return function(x){return n+=x;};})(); void 0;");
+        retained = engine.retain_global_callable("persistent");
+        CHECK(std::get<double>(retained({2.0})) == 2);
+        auto copy = retained;
+        engine.evaluate("persistent=function(){return -1;}; void 0;");
+        CHECK(std::get<double>(engine.call_global("persistent", {})) == -1);
+        CHECK(std::get<double>(copy({3.0})) == 5);
+        CHECK(std::get<double>(retained({4.0})) == 9);
+        THROWS(engine.retain_global_callable("missing"));
+        THROWS(engine.retain_global_callable(""));
+        engine.evaluate("var throwing=function(){throw new Error('retained error');}; void 0;");
+        auto throwing = engine.retain_global_callable("throwing");
+        THROWS(throwing({}));
+        CHECK(std::get<double>(retained({1.0})) == 10);
+        // Verify actual heap-root removal after the last native handle is released.
+        engine.evaluate("var finalized=0; var collectible=function(){return 7;}; "
+                        "Duktape.fin(collectible,function(){finalized++;}); void 0;");
+        {
+            auto root = engine.retain_global_callable("collectible");
+            engine.evaluate("collectible=null; Duktape.gc(); void 0;");
+            CHECK(std::get<double>(engine.evaluate("finalized")) == 0);
+            CHECK(std::get<double>(root({})) == 7);
+        }
+        CHECK(std::get<double>(engine.evaluate("Duktape.gc(); Duktape.gc(); finalized")) == 1);
+    }
+    THROWS(retained({1.0}));
+}
 // A complete class declaration originating in JavaScript. The host exposes
 // only the engine-neutral declaration API and selected native capabilities.
 static void script_class_declarations() {
@@ -184,18 +215,11 @@ static void script_class_declarations() {
     auto declarations = std::make_shared<ClassDeclarations>(
         session, [weak = std::weak_ptr(engine)](std::string_view name) -> Session::Callable {
             auto active = weak.lock();
-            if (!active || !active->has_global_callable(name))
-                throw std::invalid_argument("unavailable script callable");
-            return [weak, name = std::string(name)](const Array& args) -> Value {
-                auto active = weak.lock();
-                if (!active)
-                    throw std::runtime_error("script engine expired");
-                return active->call_global(name, args);
-            };
+            if (!active)
+                throw std::invalid_argument("unavailable script engine");
+            return active->retain_global_callable(name);
         });
-    declarations->allow_base(NativeDecision::static_class_info(), [](const CClassInfo& info) {
-        return std::make_unique<RuntimeDecision>(info);
-    });
+    declarations->allow_base(NativeDecision::static_class_info());
     declarations->allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
         auto type = integer_type<int>(0, 100);
         return initial
@@ -238,6 +262,17 @@ static void script_class_declarations() {
     CHECK(dynamic_cast<NativeDecision&>(*b).decide(15) == 3);
     hunter->property("threshold").set(*a, 30);
     CHECK(dynamic_cast<NativeDecision&>(*a).decide(15) == 1);
+    engine->evaluate("chooseHunt=function(){return 9;}; chooseGraze=null; void 0;");
+    CHECK(dynamic_cast<NativeDecision&>(*a).decide(15) == 1);
+    CHECK(dynamic_cast<NativeDecision&>(*b).decide(15) == 3);
+    for (auto f : serialization::formats()) {
+        std::stringstream stream;
+        serialization::write_tree(stream, *a, *f);
+        auto restored = serialization::read_tree_strict(stream, *f);
+        CHECK(&restored->class_info() == hunter);
+        CHECK(dynamic_cast<NativeDecision&>(*restored).decide(15) == 1);
+        CHECK(hunter->property("threshold").get<int>(*restored) == 30);
+    }
     auto count = class_registry().size();
     THROWS(engine->evaluate("lo6rsHost.call('defineClass', ['BadScript','Bad "
                             "script','NativeDecision',[],[],[['decide','missing']]])"));
@@ -253,6 +288,7 @@ static void script_class_declarations() {
 }
 int main() {
     try {
+        retained_callable_lifetime();
         // Test ordinary and explicit typed access to a genuinely promoted
         // field, including read-only views and native method-name collisions.
         Marker source;

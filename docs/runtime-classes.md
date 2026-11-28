@@ -166,7 +166,9 @@ Ordinary promoted-property reflection, direct/embedded population aggregation,
 consumer-supplied typed metadata capture and coordinated promotion are implemented.
 The outstanding work is broader recovery in independently framed formats, richer
 context-dependent construction/defaults, complete strict/permissive dependency
-isolation, persistent engine-owned callables and their lifetime/error contracts.
+isolation, and more general callable lifetime/error contracts. The optional
+Duktape adapter now supports retained named-function snapshots, closure state
+and checked engine expiry; see the scripting guide.
 Runtime resource retention and independent engine-free/optional-engine ALife
 acceptance are exercised; do not infer support for arbitrary external schemas,
 engine reentrancy, class unloading or sandboxing. See the [roadmap](roadmap.md)
@@ -507,4 +509,4 @@ layout tests now verify class-specific virtual behavior across Text, Binary and
 Wire and ordinary unknown fallback if a definition is unavailable.
 
 See [scripting](scripting.md#runtime-methods-with-an-optional-engine) for the
-optional Duktape example. [Engine-neutral script class declarations](scripting.md#engine-neutral-script-class-declarations) now expose the same authoritative definition builder, with explicit host-selected native bridges, type factories and callable resolution. Engine-owned function handles, hot replacement, concurrent calls and general reentrancy remain outstanding.
+optional Duktape example. [Engine-neutral script class declarations](scripting.md#engine-neutral-script-class-declarations) now expose the same authoritative definition builder, with explicit host-selected native bridges, type factories and callable resolution. Duktape retained function handles and generated native dispatch are exercised; arbitrary function-value marshaling, hot replacement, concurrent calls and general reentrancy remain outstanding.

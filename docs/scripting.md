@@ -144,7 +144,7 @@ JavaScript. The alternate-format and binary-only contracts in
 `tests/build_contracts/editor_formats.cpp` verify format independence.
 
 This is trusted-script integration, **not a security sandbox**. It does not
-provide instruction/memory quotas, sandbox policy, persistent engine function handles, or arbitrary runtime synthesis of native virtual overrides. Declared C++ virtual extension points use the generated native bridges in the core. Duktape uses nonlocal error handling internally; unusual
+provide instruction/memory quotas, sandbox policy, or arbitrary runtime synthesis of native virtual overrides. Persistent Duktape function handles are available for trusted scripts (see below). Declared C++ virtual extension points use the generated native bridges in the core. Duktape uses nonlocal error handling internally; unusual
 engine failures such as allocation failure are not exhaustively tested. The
 long-term engine choice remains open. Script-defined class registration and virtual method bridges remain independent of any chosen engine.
 
@@ -345,19 +345,38 @@ lo6rsHost.call('defineClass', [
 ]);
 ```
 
-The host resolver can use `has_global_callable` and `call_global`; this is
-an adapter choice, not a requirement of `ClassDeclarations`. For example,
-when `engine` is a shared pointer, a resolver can capture a weak pointer to it,
-check that the global is callable at definition time and return a callable
-that locks the engine on every invocation. See the complete, executable host
-setup in `tests/duktape.cpp` (`script_class_declarations`). Avoid retaining the
-engine through permanent class descriptors. `ClassDeclarations` stores a
-weak session reference and checks it at declaration and invocation time. The
-host must ensure its engine, session and callable resources are live and used
-synchronously on their owning thread. Duktape's named globals remain late-bound;
-replacing or removing a global changes or invalidates subsequent calls. Stable
-engine-owned function handles, arbitrary object-literal marshaling, general
-reentrancy, sandboxing, class redefinition and unloading remain open.
+### Persistent callables and generated dispatch
+
+The optional adapter's `retain_global_callable(name)` returns an engine-neutral
+`Session::Callable` which roots the **current function object**, including its
+closure, independently of subsequent global rebinding. Copies share a root;
+the last handle removes the root on the owning thread. The handle does not own
+the engine. Invocation after engine destruction or from another thread throws.
+For example, a trusted class resolver can capture a weak engine reference:
+
+```cpp
+[weak = std::weak_ptr(engine)](std::string_view name) -> scripting::Session::Callable {
+    auto active = weak.lock();
+    if (!active) throw std::runtime_error("script engine expired");
+    return active->retain_global_callable(name);
+}
+```
+
+`tests/duktape.cpp` (`script_class_declarations`) uses this resolver and
+`allow_base(NativeDecision::static_class_info())` to exercise the generated
+native derivative, class-specific dispatch and strict tree reconstruction in
+all ordinary formats. A separate test verifies closure state, copies, errors,
+heap finalization after the last handle, and engine expiry. `call_global`
+remains deliberately late-bound for callers wanting that behavior.
+
+Avoid retaining the engine through permanent descriptors. `ClassDeclarations`
+stores a weak session reference. The host must ensure engine/session operations
+and teardown occur on their owning thread without concurrent or destructive
+reentrant use. Off-thread last-handle destruction, or a failed root cleanup,
+leaves the root to be released with the heap; it never enters another thread's
+engine. Rooting arbitrary anonymous functions directly through the value algebra,
+general reentrancy, arbitrary object-literal marshaling, sandboxing, class
+redefinition and unloading remain open. Closure state is not serialized.
 
 No scripts or callable identifiers are automatically executed from a data file.
 A trusted application may use its existing `Context::load_graph_class` callback

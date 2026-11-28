@@ -1,4 +1,5 @@
 #include <lo6rs/duktape.hpp>
+#include <thread>
 #ifdef LO6RS_DUKTAPE_DEBIAN_ABI
 // Narrow public C API declarations for Debian's Duktape 2.7 Linux ABI only.
 // See https://duktape.org/api.html and https://wiki.duktape.org/apictypes.
@@ -146,6 +147,18 @@ constexpr std::string_view bootstrap = R"JS(
         var args=pack(Array.prototype.slice.call(arguments,1));
         return unpack(hostCall(name,args[0],args[1]));
     }});
+    // Keep retained functions private to this bootstrap closure, independently
+    // of later global rebinding. Trusted scripts are not a security boundary.
+    var retained=Object.create(null);
+    Object.defineProperty(global,'__lo6rs_capture',{value:function(name,id){
+        var fn=global[name];if(typeof fn!=='function')throw new TypeError('not a callable global');
+        retained[id]=fn;
+    }});
+    Object.defineProperty(global,'__lo6rs_release',{value:function(id){delete retained[id];}});
+    Object.defineProperty(global,'__lo6rs_call_retained',{value:function(id,args){
+        var fn=retained[id];if(typeof fn!=='function')throw new TypeError('invalid retained callable');
+        return pack(fn.apply(undefined,unpack(args)));
+    }});
     global.__lo6rs_has_callable=function(name){return typeof global[name]==='function';};
     global.__lo6rs_wrap=wrap;global.__lo6rs_list=list;
     global.__lo6rs_call=function(name,args){
@@ -202,6 +215,35 @@ struct DuktapeEngine::Impl {
     Session& session;
     memory::Vector<ListToken> list_tokens;
     memory::UnorderedMap<std::string, Session::Callable> host_callables;
+    // Permanent runtime descriptors may own callables, but must never extend
+    // the engine's lifetime or dereference a destroyed heap.
+    struct Lifetime {
+        Impl* engine;
+        std::thread::id owner;
+    };
+    std::shared_ptr<Lifetime> lifetime =
+        memory::make_shared<Lifetime>(Lifetime{this, std::this_thread::get_id()});
+    std::uint64_t next_retained = 1;
+    struct Retained {
+        std::weak_ptr<Lifetime> lifetime;
+        std::thread::id owner;
+        std::uint32_t id = 0;
+        ~Retained() {
+            // Destruction on another thread cannot enter the engine. Its
+            // remaining root will be reclaimed with the heap instead.
+            if (id && std::this_thread::get_id() == owner)
+                if (auto live = lifetime.lock(); live && live->engine)
+                    live->engine->release_retained(id);
+        }
+        Value invoke(const Array& args) const {
+            if (std::this_thread::get_id() != owner)
+                throw std::logic_error("retained callable used on another thread");
+            auto live = lifetime.lock();
+            if (!live || !live->engine)
+                throw std::runtime_error("retained script engine expired");
+            return live->engine->call_retained(id, args);
+        }
+    };
     static auto& instances() {
         static thread_local memory::UnorderedMap<duk_context*, Impl*> map;
         return map;
@@ -227,6 +269,8 @@ struct DuktapeEngine::Impl {
         }
     }
     ~Impl() {
+        // Invalidate all external callables before destroying any heap roots.
+        lifetime->engine = nullptr;
         instances().erase(ctx);
         duk_destroy_heap(ctx);
     }
@@ -486,12 +530,54 @@ struct DuktapeEngine::Impl {
         push_string(ctx, name);
         push_value(ctx, Value(args));
         check_call(ctx, 2);
+        return read_callable_result();
+    }
+    Value read_callable_result() {
         auto pair = duk_get_top(ctx) - 1;
         if (!duk_is_array(ctx, pair) || duk_get_length(ctx, pair) != 2)
             throw std::invalid_argument("invalid callable result");
         duk_get_prop_index(ctx, pair, 0);
         duk_get_prop_index(ctx, pair, 1);
         return read_value(ctx, pair + 1);
+    }
+    Session::Callable retain_global_callable(std::string_view name) {
+        validate_callable_name(name);
+        if (std::this_thread::get_id() != lifetime->owner)
+            throw std::logic_error("retained callable created on another thread");
+        if (next_retained > std::numeric_limits<std::uint32_t>::max())
+            throw std::overflow_error("retained callable identity exhausted");
+        auto handle = memory::make_shared<Retained>();
+        handle->lifetime = lifetime;
+        handle->owner = lifetime->owner;
+        const auto id = static_cast<std::uint32_t>(next_retained++);
+        // Allocate the native callable before rooting the engine function.
+        Session::Callable callable = [handle](const Array& args) { return handle->invoke(args); };
+        StackRestore restore{ctx, duk_get_top(ctx)};
+        duk_get_global_string(ctx, "__lo6rs_capture");
+        push_string(ctx, name);
+        duk_push_number(ctx, id);
+        check_call(ctx, 2);
+        handle->id = id;
+        return callable;
+    }
+    void release_retained(std::uint32_t id) noexcept {
+        try {
+            StackRestore restore{ctx, duk_get_top(ctx)};
+            duk_get_global_string(ctx, "__lo6rs_release");
+            duk_push_number(ctx, id);
+            check_call(ctx, 1);
+        } catch (...) {
+            // No exceptions from callable destruction. A failed cleanup root
+            // remains confined to this heap and is freed at engine teardown.
+        }
+    }
+    Value call_retained(std::uint32_t id, const Array& args) {
+        StackRestore restore{ctx, duk_get_top(ctx)};
+        duk_get_global_string(ctx, "__lo6rs_call_retained");
+        duk_push_number(ctx, id);
+        push_value(ctx, Value(args));
+        check_call(ctx, 2);
+        return read_callable_result();
     }
     void bind_global(std::string_view name, const char* helper, std::size_t id) {
         if (name.empty() || name.find('\0') != std::string_view::npos ||
@@ -528,6 +614,9 @@ Value DuktapeEngine::call_global(std::string_view name, const Array& args) {
 }
 bool DuktapeEngine::has_global_callable(std::string_view name) {
     return impl_->has_global_callable(name);
+}
+Session::Callable DuktapeEngine::retain_global_callable(std::string_view name) {
+    return impl_->retain_global_callable(name);
 }
 void DuktapeEngine::bind_host_callable(std::string name, Session::Callable callable) {
     Impl::validate_callable_name(name);

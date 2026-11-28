@@ -21,6 +21,10 @@ public:
     // Late-bound named global, invoked synchronously with reflected values.
     Value call_global(std::string_view name, const Array& args);
     bool has_global_callable(std::string_view name);
+    // Snapshot the current function (including its closure), not its global
+    // name. Copies share one engine root; invocation after engine destruction
+    // fails. Like other adapter operations, use on the owning thread only.
+    Session::Callable retain_global_callable(std::string_view name);
     // Expose an explicitly named engine-neutral host operation to trusted
     // scripts through lo6rsHost.call(name, ...args).
     void bind_host_callable(std::string name, Session::Callable callable);
