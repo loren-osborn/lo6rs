@@ -13,15 +13,7 @@ javascript_behavior_resolver(const std::shared_ptr<lo6rs::scripting::Session>& s
     // The resolver owns the adapter for the command's duration. Published class
     // implementations use weak handles, not an engine owned by the registry.
     return [engine](std::string_view name) -> Session::Callable {
-        if (!engine->has_global_callable(name))
-            throw std::invalid_argument("unavailable JavaScript behavior");
-        return
-            [weak = std::weak_ptr(engine), name = std::string(name)](const Array& args) -> Value {
-                auto active = weak.lock();
-                if (!active)
-                    throw std::runtime_error("expired JavaScript behavior engine");
-                return active->call_global(name, args);
-            };
+        return engine->retain_global_callable(name);
     };
 }
 } // namespace alife
