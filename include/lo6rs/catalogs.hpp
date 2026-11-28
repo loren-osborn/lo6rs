@@ -5,6 +5,56 @@
 #include <tuple>
 
 namespace lo6rs::resources {
+// A short-lived external retain for safe payload access across explicit purge.
+// The catalog remains the sole payload owner and must outlive the borrow.
+template <class List> class ResourceBorrow {
+    using Payload = typename List::payload_type;
+    List* list_ = nullptr;
+    std::int32_t index_ = null_resource_index;
+    Payload* payload_ = nullptr;
+
+public:
+    explicit ResourceBorrow(List& list, std::int32_t index) {
+        list.retain(index);
+        try {
+            payload_ = std::addressof(list.get(index));
+        } catch (...) {
+            list.release(index);
+            throw;
+        }
+        list_ = &list;
+        index_ = index;
+    }
+    ResourceBorrow(const ResourceBorrow&) = delete;
+    ResourceBorrow& operator=(const ResourceBorrow&) = delete;
+    ResourceBorrow(ResourceBorrow&& other) noexcept
+        : list_(std::exchange(other.list_, nullptr)),
+          index_(std::exchange(other.index_, null_resource_index)),
+          payload_(std::exchange(other.payload_, nullptr)) {}
+    ResourceBorrow& operator=(ResourceBorrow&&) = delete;
+    ~ResourceBorrow() {
+        if (list_)
+            list_->release(index_);
+    }
+    explicit operator bool() const noexcept {
+        return payload_ != nullptr;
+    }
+    Payload& get() const & {
+        if (!payload_)
+            throw std::logic_error("empty resource borrow");
+        return *payload_;
+    }
+    Payload& get() const && = delete;
+    Payload& operator*() const & {
+        return get();
+    }
+    Payload& operator*() const && = delete;
+    Payload* operator->() const & {
+        return std::addressof(get());
+    }
+    Payload* operator->() const && = delete;
+};
+
 // Visit must enumerate each actual, counted same-list reference in a payload
 // exactly once. No lookup or loading is performed by the visitor.
 template <class T, class Tag, bool Dynamic, class Order = Asciibetical, bool Permanent = false>
@@ -357,6 +407,9 @@ public:
     T& get(std::int32_t i) {
         return load_resource(i);
     }
+    [[nodiscard]] ResourceBorrow<BasicResourceList> borrow(std::int32_t i) {
+        return ResourceBorrow<BasicResourceList>(*this, i);
+    }
     void preload(std::int32_t i) override {
         (void)get(i);
     }
@@ -622,6 +675,9 @@ public:
     }
     decltype(auto) get() const {
         return Accessor().get(index_);
+    }
+    [[nodiscard]] ResourceBorrow<List> borrow() const {
+        return ResourceBorrow<List>(Accessor(), index_);
     }
     decltype(auto) operator*() const {
         return get();

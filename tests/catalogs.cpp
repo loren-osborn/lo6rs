@@ -67,7 +67,9 @@ Cycles& cycles() {
     });
     return l;
 }
+template <class T> concept RvalueBorrowGet = requires(T&& value) { std::move(value).get(); };
 static_assert(sizeof(ImageRef) == sizeof(std::int32_t));
+static_assert(!RvalueBorrowGet<ResourceBorrow<Images>>);
 static_assert(!std::is_assignable_v<ImageRef&, int> && !std::is_copy_assignable_v<ImageRef> &&
               !std::is_move_assignable_v<ImageRef>);
 static_assert(dependency_allowed<ModelTag, ImageTag> && !dependency_allowed<ImageTag, ModelTag>);
@@ -186,6 +188,35 @@ int main() {
             CHECK(rollback.append({"new_alias", "Old"}, loader) == old);
             CHECK(rollback.ids() == std::vector<std::int32_t>({old, other}));
         }
+        // A borrow retains the slot, not shared ownership of the payload.
+        // It is independent of a ResourceIndex that can subsequently change.
+        {
+            ModelRef source(a);
+            auto hold = source.borrow();
+            CHECK(m.count(a) == 2 && *hold == 1);
+            CHECK(source.try_set(c, [](auto&, int, int) {}).success);
+            CHECK(m.count(a) == 1 && m.count(c) == 1);
+            CHECK(m.purge() == 0 && *hold == 1);
+            THROWS(m.erase(a));
+            auto moved = std::move(hold);
+            CHECK(!hold && moved && *moved == 1 && m.count(a) == 1);
+            THROWS(hold.get());
+        }
+        CHECK(m.count(a) == 0 && m.purge() == 1 && !m.resident(a));
+        {
+            auto hold = m.borrow(a);
+            CHECK(m.count(a) == 1 && *hold == 1);
+            CHECK(m.purge() == 0);
+            static_assert(!std::is_copy_constructible_v<decltype(hold)>);
+        }
+        CHECK(m.count(a) == 0 && m.purge() == 1);
+        THROWS(m.borrow(broken));
+        CHECK(m.count(broken) == 0 && !m.resident(broken));
+        THROWS(m.borrow(-1));
+        {
+            ModelRef empty;
+            THROWS(empty.borrow());
+        }
         MasterResourceList master(m, im);
         CHECK(master.order()[0] == &im && master.order()[1] == &m);
         auto& cy = cycles();
@@ -205,6 +236,11 @@ int main() {
             cy.preload(0);
             cy.preload(1);
             CHECK(cy.count(0) == 2 && cy.count(1) == 1 && cy.purge() == 0);
+        }
+        {
+            auto hold = cy.borrow(0);
+            CHECK(cy.count(0) == 2 && cy.purge() == 0);
+            CHECK(hold->links.size() == 1);
         }
         CHECK(cy.count(0) == 1 && cy.count(1) == 1);
         CHECK(cy.purge() == 2 && cy.count(0) == 0 && cy.count(1) == 0 && !cy.resident(0) &&

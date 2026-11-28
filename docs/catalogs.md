@@ -37,8 +37,29 @@ Each live entry has an unsigned count and an optional unique payload. `retain(in
 | Move `ResourceIndex` | Transfer reference | No load |
 | Destroy reference | Decrement count | No unload |
 | `get`, `preload`, `operator*`, `operator->` | No additional count | Demand-load if necessary |
+| `borrow(index)` / `ResourceIndex::borrow()` | Scoped extra retain; release on destruction | Demand-load, roll back retain if loading fails |
 | `purge` | Releases references owned by reclaimed payloads | Unloads eligible payloads; keeps identity |
 | Dynamic `erase` | Requires zero count | Destroys resident payload, if any; leaves tombstone |
+
+### Scoped payload borrowing
+
+Use `auto borrow = images().borrow(index);` or `auto borrow = image_ref.borrow();`
+when a payload must remain alive across arbitrary explicit purge or changes to
+its originating reference. `ResourceBorrow<List>` is move-constructible, not
+copyable or assignable; access through `get()`, `*borrow`, or `borrow->member`
+requires a live lvalue guard. A moved-from guard rejects access. It retains the
+index before loading and releases on failed loading or guard destruction.
+The exclusive catalog-owned payload is never shared or unloaded by the guard.
+A live borrow is an external root for cycle collection, so reachable cyclic
+payloads remain resident. `ResourceIndex` itself remains a thin integer.
+
+Use borrows as temporary external access guards, not as unreported owning edges
+inside catalog payloads. The catalog must outlive the guard. C++ permits raw
+references and pointers obtained through a guard to escape its lifetime; such
+escapes are the caller's responsibility and must not be used after the guard
+or another sufficient retain ends. Direct `get()` and dereference remain
+low-level borrowed access for callers controlling the retention lifetime.
+No concurrent access or shutdown synchronization is implied.
 
 A zero-count resident may own references to other resources. They are released only when that payload is destroyed. `get` returns a borrowed reference: retain an index for as long as that reference must survive an explicit purge. The accessor in `ResourceIndex` must consistently resolve the catalog instance throughout the reference's lifetime. Do not switch the instance while wrappers are alive. Low-level `retain`/`release` must be balanced; RAII wrappers assume a valid catalog and valid counts at destruction.
 
