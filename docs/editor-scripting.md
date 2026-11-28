@@ -24,6 +24,21 @@ session.present(ui);
 
 See `tests/editor.cpp` for a headless backend and command tests, `tests/terminal_pty.py` for both actual ncurses terminal tests, and `examples/demo.cpp` for startup selection. Type-specific controls, rich custom value editors, full graph deletion and GUI equivalence remain work.
 
+### Promoted recovery fields
+
+Ordinary field enumeration and typed/serialized edits include promoted
+properties through `ReflectedPropertyView`, without changing native class
+registration. `Field::inferred` marks provenance; `Field::type_owner` retains
+the descriptor for a copied field snapshot. Edits and collection changes
+participate in the ordinary transaction/undo path. `set "Current HP" 7`
+illustrates quoting a property key containing spaces; `edit` and indexed
+collection commands also accept quoted names. Unpromoted fields remain in
+the generic interface. No default is inferred from samples, so reset and
+default insertion are not available for a promoted field. Native-property
+specialized editors do not receive a fabricated CProperty; a backend may
+implement `prompt_inferred` or use its ordinary inline text control.
+See [unknown recovery](unknown-recovery.md#instance-level-typed-reflection).
+
 ### Nested editing and choices
 
 `edit_path("values", {1, 0}, std::any(5))` edits the first child of the second collection element. `insert_element` and `erase_element` reconstruct a collection from typed values; fixed-size arrays reject resizing and optionals permit at most one element. Undo/redo stores complete property values, rather than pointers into a vector that could be invalidated. Failed native assignments attempt restoration from the previous snapshot; if restoration itself throws, an explicit rollback error is raised. Irreversible side effects of arbitrary user code are outside that guarantee. `list_choices` enumerates named valid list entries, `choose_list_item` selects one (or `-1` when nullable), `object_choices` lists bound compatible object identities and `choose_object` selects one or `std::nullopt` for nullable references. `Session::bind(id, const_object)` and `select(const_object)` support inspection without mutation. `inspect()` returns a const reference, `selected()` requests mutable access, and `read_only()` describes the current view. Following a const reference does not grant mutable access.

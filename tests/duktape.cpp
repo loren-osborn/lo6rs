@@ -1,4 +1,5 @@
 #include <lo6rs/duktape.hpp>
+#include <lo6rs/tree.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <lo6rs/runtime_class.hpp>
 #include <lo6rs/script_class_declarations.hpp>
@@ -249,6 +250,55 @@ static void script_class_declarations() {
 }
 int main() {
     try {
+        // Test ordinary and explicit typed access to a genuinely promoted
+        // field, including read-only views and native method-name collisions.
+        Marker source;
+        std::ostringstream encoded;
+        serialization::write_tree(encoded, source, serialization::format<serialization::Text>());
+        auto text = encoded.str();
+        auto close = text.rfind('}');
+        text.insert(close, "\"Future rating\" = 12;\n");
+        serialization::Context recovery;
+        recovery.unknown_fields = serialization::UnknownFieldPolicy::preserve;
+        recovery.promote_unknown_properties = true;
+        recovery.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
+            return memory::Vector<TypePtr>{integer_type<int>()};
+        };
+        std::istringstream recovered_input(text);
+        auto recovered = serialization::read_tree(
+            recovered_input, serialization::format<serialization::Text>(), recovery);
+        DuktapeEngine recovery_js;
+        recovery_js.bind("recovered", *recovered);
+        recovery_js.bind("observer", std::as_const(*recovered));
+        CHECK(std::get<double>(recovery_js.evaluate("recovered['Future rating']")) == 12);
+        CHECK(std::get<double>(recovery_js.evaluate(
+            "recovered['Future rating']=17; lo6rsProperties.get(observer,'Future rating')")) == 17);
+        THROWS(recovery_js.evaluate("observer['Future rating']=19"));
+        CHECK(std::get<std::string>(recovery_js.evaluate(
+            "lo6rsGeneric.get(recovered,'Future rating')")) == "17");
+        THROWS(recovery_js.evaluate("lo6rsProperties.set(observer,'Future rating',19)"));
+        THROWS(recovery_js.bind("lo6rsProperties", *recovered));
+        // The method name is legal as an unknown serialized field, but must
+        // not prevent the native method from being called in JavaScript.
+        Actor actor_source;
+        std::ostringstream actor_encoded;
+        serialization::write_tree(actor_encoded, actor_source,
+                                  serialization::format<serialization::Text>());
+        auto actor_text = actor_encoded.str();
+        actor_text.insert(actor_text.rfind('}'), "\"damage\" = 12;\n");
+        std::istringstream actor_input(actor_text);
+        auto actor_recovered = serialization::read_tree(
+            actor_input, serialization::format<serialization::Text>(), recovery);
+        recovery_js.bind("futureActor", *actor_recovered);
+        CHECK(std::get<double>(recovery_js.evaluate("futureActor.damage(5)")) == 70);
+        CHECK(std::get<double>(recovery_js.evaluate(
+            "lo6rsProperties.get(futureActor,'damage')")) == 12);
+        CHECK(std::get<double>(recovery_js.evaluate(
+            "lo6rsProperties.set(futureActor,'damage',13); "
+            "lo6rsProperties.get(futureActor,'damage')")) == 13);
+        CHECK(std::get<double>(recovery_js.evaluate("futureActor.damage(1)")) == 69);
+        recovery_js.evaluate("lo6rsGeneric.set(futureActor,'damage','opaque')");
+        THROWS(recovery_js.evaluate("lo6rsProperties.get(futureActor,'damage')"));
         DuktapeEngine js;
         Actor a;
         Hero b;

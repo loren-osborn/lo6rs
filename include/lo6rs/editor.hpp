@@ -1,6 +1,6 @@
 #pragma once
 #include <lo6rs/lists.hpp>
-#include <lo6rs/serialization.hpp>
+#include <lo6rs/property_view.hpp>
 #include <sstream>
 namespace lo6rs::editor {
 class Session;
@@ -12,6 +12,10 @@ public:
     // Returning no value means cancel or unavailable; an immediate-mode UI
     // can instead provide its normal inline serialized-value control.
     virtual std::optional<std::string> prompt(const CProperty&, std::string_view) {
+        return std::nullopt;
+    }
+    virtual std::optional<std::string> prompt_inferred(const ReflectedPropertyView&,
+                                                       std::string_view) {
         return std::nullopt;
     }
 };
@@ -118,6 +122,8 @@ struct Field {
     const CType* type;
     std::any value;
     PropertyPresentation presentation = PropertyPresentation::normal;
+    bool inferred = false;
+    TypePtr type_owner{}; // retain provisional descriptors in field snapshots
 };
 class Session {
     ObjectView selected_;
@@ -181,6 +187,12 @@ class Session {
     }
     const CProperty& property(std::string_view n) const {
         auto& p = inspect().class_info().property(n);
+        if (p.presentation() == PropertyPresentation::hidden)
+            throw std::invalid_argument("hidden property");
+        return p;
+    }
+    ReflectedPropertyView reflected(std::string_view name) const {
+        auto p = reflected_property(selected_, name);
         if (p.presentation() == PropertyPresentation::hidden)
             throw std::invalid_argument("hidden property");
         return p;
@@ -303,6 +315,12 @@ class Session {
         record(std::move(change),
                [&](const Change& edit) { assign_transaction(p, o, edit.after, edit.before); });
     }
+    void edit_value(const ReflectedPropertyView& p, std::any next) {
+        if (auto native = p.native_property())
+            commit(*native, std::move(next));
+        else
+            edit_promoted(p.name().programmatic, next);
+    }
     template <class Edit>
     static std::any transform_path(const CType& type, const std::any& value,
                                    std::span<const std::size_t> path, const Edit& edit) {
@@ -318,15 +336,15 @@ class Session {
     }
     template <class Edit>
     void modify_path(std::string_view name, std::span<const std::size_t> path, const Edit& edit) {
-        auto& p = property(name);
-        auto value = p.type().copy_value(p.address(selected()));
-        commit(p, transform_path(p.type(), value, path, edit));
+        (void)selected();
+        auto p = reflected(name);
+        edit_value(p, transform_path(p.type(), p.boxed(), path, edit));
     }
     std::pair<const CType*, const void*> locate_path(std::string_view name,
                                                      std::span<const std::size_t> path) const {
-        auto& p = property(name);
+        auto p = reflected(name);
         auto type = &p.type();
-        auto value = p.address(inspect());
+        auto value = p.address();
         for (auto i : path) {
             auto element = type->element_type();
             if (!element)
@@ -385,14 +403,21 @@ public:
         return application_context_;
     }
     bool try_specialized_editor(std::string_view name, Backend& backend) {
-        require_editable(property(name));
-        return editors_ && editors_->resolve(*this, backend, property(name));
+        auto p = reflected(name);
+        (void)selected();
+        if (auto native = p.native_property()) {
+            require_editable(*native);
+            return editors_ && editors_->resolve(*this, backend, *native);
+        }
+        return false; // a provisional field has no native CProperty
     }
     bool edit_interactively(std::string_view name, Backend& backend) {
         if (try_specialized_editor(name, backend))
             return true;
-        auto& p = property(name);
-        auto input = backend.prompt(p, text(name));
+        auto p = reflected(name);
+        auto current = text(name);
+        auto input = p.native_property() ? backend.prompt(*p.native_property(), current)
+                                         : backend.prompt_inferred(p, current);
         if (!input)
             return false;
         edit_text(name, *input);
@@ -539,15 +564,14 @@ public:
     }
     std::vector<Field> fields() const {
         std::vector<Field> v;
-        auto& o = inspect();
-        for (auto p : o.class_info().properties())
-            if (p->presentation() != PropertyPresentation::hidden)
-                v.push_back({p->name(), &p->type(), p->type().copy_value(p->address(o)),
-                             p->presentation()});
+        for (auto& p : reflected_properties(selected_))
+            if (p.presentation() != PropertyPresentation::hidden)
+                v.push_back({p.name(), &p.type(), p.boxed(), p.presentation(), p.inferred(),
+                             p.type_descriptor()});
         return v;
     }
     bool editable(std::string_view name) const {
-        return !read_only() && property(name).presentation() == PropertyPresentation::normal;
+        return !read_only() && reflected(name).presentation() == PropertyPresentation::normal;
     }
     std::vector<EditorRegistry::Composite> composites() const {
         return editors_ ? editors_->composites(inspect().class_info())
@@ -667,37 +691,42 @@ public:
         commit_generic_structure(std::move(before), std::move(after));
     }
     std::string text(std::string_view n) const {
-        auto& p = property(n);
+        auto p = reflected(n);
         std::ostringstream s;
-        p.type().write(s, p.address(inspect()), readable_format(), context());
+        p.type().write(s, p.address(), readable_format(), context());
         return s.str();
     }
     void edit(std::string_view n, std::any next) {
-        commit(property(n), std::move(next));
+        edit_value(reflected(n), std::move(next));
     }
     void edit_text(std::string_view n, std::string_view value) {
-        auto& p = property(n);
+        (void)selected();
+        auto p = reflected(n);
         std::istringstream s{std::string(value)};
-        auto next = p.type().read_value(s, p.address(selected()), readable_format(), context());
+        auto next = p.type().read_value(s, p.address(), readable_format(), context());
         s >> std::ws;
         if (s.peek() != EOF)
             throw serialization::Error("trailing edit input");
-        commit(p, std::move(next));
+        edit_value(p, std::move(next));
     }
     void reset(std::string_view n) {
-        auto& p = property(n);
-        commit(p, p.type().default_value());
+        auto p = reflected(n);
+        if (p.inferred())
+            throw std::invalid_argument("inferred property has no authoritative default");
+        commit(*p.native_property(), p.type().default_value());
     }
     std::any bitfield_value(std::string_view n, std::string_view member) const {
-        auto& p = property(n);
-        return p.type().bitfield_get(p.type().copy_value(p.address(inspect())), member);
+        auto p = reflected(n);
+        return p.type().bitfield_get(p.boxed(), member);
     }
     void edit_bitfield(std::string_view n, std::string_view member, const std::any& next) {
-        auto& p = property(n);
-        commit(p, p.type().bitfield_set(p.type().copy_value(p.address(selected())), member, next));
+        (void)selected();
+        auto p = reflected(n);
+        edit_value(p, p.type().bitfield_set(p.boxed(), member, next));
     }
     void edit_bitfield_text(std::string_view n, std::string_view member, std::string_view text) {
-        auto& field = property(n).type().bitfield_member(member);
+        auto p = reflected(n);
+        auto& field = p.type().bitfield_member(member);
         std::istringstream in{std::string(text)};
         auto next = field.type->read_default(in, readable_format(), context());
         require_end(in);
@@ -748,7 +777,10 @@ public:
         erase_path(n, {}, index);
     }
     void insert_default(std::string_view n, std::size_t index) {
-        auto element = property(n).type().element_type();
+        auto p = reflected(n);
+        if (p.inferred())
+            throw std::invalid_argument("inferred property has no authoritative element default");
+        auto element = p.type().element_type();
         if (!element)
             throw std::invalid_argument("not a collection");
         insert_element(n, index, element->default_value());
@@ -914,6 +946,8 @@ public:
             }
             if (f.presentation == PropertyPresentation::non_editable)
                 line += " [non-editable]";
+            if (f.inferred)
+                line += " [inferred]";
             lines.push_back(std::move(line));
         }
         for (auto& c : session_.composites()) {
@@ -928,7 +962,8 @@ public:
             lines.push_back(std::move(line));
         }
         for (auto& field : session_.generic_fields())
-            lines.push_back("Unknown " + std::string(field.key) + " = " + field.value.render());
+            if (!field.promoted)
+                lines.push_back("Unknown " + std::string(field.key) + " = " + field.value.render());
         std::string objects = "Objects:";
         for (auto& id : session_.object_names())
             objects += " " + id;
@@ -956,6 +991,13 @@ public:
             std::istringstream cmd{std::string(line)};
             std::string op, n;
             cmd >> op;
+            auto read_field_name = [&] {
+                cmd >> std::ws;
+                if (cmd.peek() == '"')
+                    n = serialization::detail::quoted_read(cmd, 4096);
+                else if (!(cmd >> n))
+                    throw std::invalid_argument("missing property name");
+            };
             if (op == "quit")
                 return {false, {}};
             if (op == "edit-composite") {
@@ -967,16 +1009,12 @@ public:
                 cmd >> n;
                 session_.edit_composite_text(n, cmd);
             } else if (op == "set") {
-                cmd >> n;
+                read_field_name();
                 std::string value;
                 std::getline(cmd >> std::ws, value);
                 session_.edit_text(n, value);
             } else if (op == "set-generic" || op == "add-generic" || op == "erase-generic") {
-                cmd >> std::ws;
-                if (cmd.peek() == '"')
-                    n = serialization::detail::quoted_read(cmd, 4096);
-                else
-                    cmd >> n;
+                read_field_name();
                 if (op == "erase-generic") {
                     cmd >> std::ws;
                     if (cmd.peek() != EOF)
@@ -992,7 +1030,8 @@ public:
                 }
             } else if (op == "set-at" || op == "insert-at" || op == "erase-at") {
                 std::string path, index, value;
-                if (!(cmd >> n >> path))
+                read_field_name();
+                if (!(cmd >> path))
                     throw std::invalid_argument("missing collection path");
                 auto indices = path_token(path);
                 if (op == "set-at") {
@@ -1013,7 +1052,7 @@ public:
                     }
                 }
             } else if (op == "edit") {
-                cmd >> n;
+                read_field_name();
                 if (!backend_)
                     throw std::logic_error("no interactive editor backend");
                 session_.edit_interactively(n, *backend_);
@@ -1063,11 +1102,11 @@ class StreamBackend : public Backend {
 public:
     StreamBackend(std::istream& in, std::ostream& out) : in_(in), out_(out) {}
     std::optional<std::string> prompt(const CProperty& p, std::string_view current) override {
-        out_ << p.name().human << " [" << current << "]: ";
-        std::string v;
-        if (!std::getline(in_, v))
-            return std::nullopt;
-        return v;
+        return prompt_text(p.name().human, current);
+    }
+    std::optional<std::string> prompt_inferred(const ReflectedPropertyView& p,
+                                               std::string_view current) override {
+        return prompt_text(p.name().human, current);
     }
     void present(Session& s) override {
         CommandModel model(s, this);
@@ -1083,6 +1122,15 @@ public:
             if (!result.message.empty())
                 out_ << result.message << '\n';
         }
+    }
+
+private:
+    std::optional<std::string> prompt_text(std::string_view name, std::string_view current) {
+        out_ << name << " [" << current << "]: ";
+        std::string v;
+        if (!std::getline(in_, v))
+            return std::nullopt;
+        return v;
     }
 };
 } // namespace lo6rs::editor

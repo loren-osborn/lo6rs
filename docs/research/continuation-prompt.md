@@ -194,3 +194,26 @@ Level in one inferred population. Ordinary inferred reflection, direct-object
 aggregation, broader preservation and property families remain open. Continue
 TDD and include the serialization fuzz smoke in regression selection. No
 new external-format evidence or review approval; R01–R03 remain pending.
+
+## 2026-11-28 instance-level promoted-property reflection
+
+Starting after `8ab3133`, `property_view.hpp` introduces `ReflectedPropertyView`
+and `reflected_properties` / `reflected_property`. Present promoted fields
+use original logical keys and shared definition evidence without registering
+speculative CProperty members. Native descriptors remain unchanged. Views
+check object lifetime, constness and current field/type availability; typed
+assignment uses the originating codec and preserves the existing opaque/typed
+edit contract. Ordinary editor fields/text/edits/collection paths and the
+engine-neutral scripting session use the view. The editor marks provenance,
+retains descriptor lifetime in field snapshots, allows quoted field names,
+and rejects inferred semantic defaults. ALife edits an inferred recovered
+wall HP through the ordinary command model and undoes before re-export.
+Direct-object aggregation, inferred metadata, property families (maps, images,
+intentional dynamic fields) and broader structural codecs are still open.
+Do not turn inferred views into authoritative global schema or silently drop
+opaque preservation. No historical format evidence or review approval changed.
+The Duktape adapter now provides explicit `lo6rsProperties` typed access
+when an inferred key coincides with a native method name, preserving native
+method dispatch. Duktape 2.7/ncursesw 6 optional runtime ABI regressions passed
+after repairing the old counted Text input in the ncurses collection fixture.
+See verification history for exact selected results. Qt/ImGui remain unverified.

@@ -22,11 +22,18 @@ int noecho();
 #endif
 namespace lo6rs::editor {
 std::optional<std::string> NcursesBackend::prompt(const CProperty& p, std::string_view current) {
+    return prompt_text(p.name().human, current);
+}
+std::optional<std::string> NcursesBackend::prompt_inferred(const ReflectedPropertyView& property,
+                                                   std::string_view current) {
+    return prompt_text(property.name().human, current);
+}
+std::optional<std::string> NcursesBackend::prompt_text(std::string_view label, std::string_view current) {
     auto* window = static_cast<WINDOW*>(active_window_);
     if (!window)
         return std::nullopt;
     werase(window);
-    std::string heading = std::string(p.name().human) + " [" + std::string(current) + "]:";
+    std::string heading = std::string(label) + " [" + std::string(current) + "]:";
     for (char& ch : heading)
         if (static_cast<unsigned char>(ch) < 32 || ch == 127)
             ch = ' ';

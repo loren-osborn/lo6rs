@@ -100,6 +100,9 @@ constexpr std::string_view bootstrap = R"JS(
         if (objects[id]) return objects[id];
         var d=checked(describe(id))[1], o=Object.create(null);
         d[0].forEach(function(n) {
+            // Recovered keys may coincide with a declared method. Preserve
+            // method dispatch; lo6rsProperties gives explicit typed access.
+            if(d[1].indexOf(n)>=0)return;
             Object.defineProperty(o,n,{enumerable:true,
                 get:function(){return unpack(get(id,n));},
                 set:function(v){var p=pack(v);checked(set(id,n,p[0],p[1]));}});
@@ -124,6 +127,10 @@ constexpr std::string_view bootstrap = R"JS(
     }
     function unpack(r) { checked(r);if(r[0]==='object')return wrap(r[1]);if(r[0]==='list')return list(r[1]);if(r[0]==='array')return r[1].map(unpack);return r[1]; }
     function objectId(o) { var i=objects.indexOf(o); if(i<0) throw new TypeError('expected reflected object'); return i; }
+    global.lo6rsProperties=Object.freeze({
+        get:function(o,k){return unpack(get(objectId(o),k));},
+        set:function(o,k,v){var p=pack(v);return unpack(set(objectId(o),k,p[0],p[1]));}
+    });
     global.lo6rsGeneric=Object.freeze({
         keys:function(o){return unpack(generic('keys',objectId(o)));},
         get:function(o,k){return unpack(generic('get',objectId(o),k));},
@@ -489,7 +496,7 @@ struct DuktapeEngine::Impl {
     void bind_global(std::string_view name, const char* helper, std::size_t id) {
         if (name.empty() || name.find('\0') != std::string_view::npos ||
             name.starts_with("__lo6rs_") || name == "lo6rsGeneric" || name == "lo6rsBitfield" ||
-            name == "lo6rsHost")
+            name == "lo6rsHost" || name == "lo6rsProperties")
             throw std::invalid_argument("invalid global name");
         StackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, helper);

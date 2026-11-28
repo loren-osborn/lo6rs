@@ -17,10 +17,17 @@ QString qtext(std::string_view s) {
 }
 } // namespace
 std::optional<std::string> QtBackend::prompt(const CProperty& property, std::string_view current) {
+    return prompt_text(property.name().human, current);
+}
+std::optional<std::string> QtBackend::prompt_inferred(const ReflectedPropertyView& property,
+                                                   std::string_view current) {
+    return prompt_text(property.name().human, current);
+}
+std::optional<std::string> QtBackend::prompt_text(std::string_view label, std::string_view current) {
     bool ok = false;
     auto result =
-        QInputDialog::getText(QApplication::activeModalWidget(), qtext(property.name().human),
-                              qtext(property.name().human), QLineEdit::Normal, qtext(current), &ok);
+        QInputDialog::getText(QApplication::activeModalWidget(), qtext(label),
+                              qtext(label), QLineEdit::Normal, qtext(current), &ok);
     if (!ok)
         return std::nullopt;
     return result.toStdString();
@@ -84,7 +91,7 @@ void QtBackend::present(Session& s) {
         auto key = item->data(0, Qt::UserRole).toString().toStdString();
         QSignalBlocker block(tree);
         if (col != 1) {
-            item->setText(0, qtext(s.inspect().class_info().property(key).name().human));
+            item->setText(0, qtext(reflected_property(ObjectView(s.inspect()), key).name().human));
             return;
         }
         auto value = item->text(1).toStdString();

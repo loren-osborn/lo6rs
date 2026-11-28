@@ -1,6 +1,6 @@
 #pragma once
 #include <lo6rs/lists.hpp>
-#include <lo6rs/serialization.hpp>
+#include <lo6rs/property_view.hpp>
 #include <variant>
 namespace lo6rs::scripting {
 struct ObjectToken {
@@ -355,38 +355,33 @@ public:
     Description describe(ObjectToken t) const {
         Description d;
         auto& cls = object(t).class_info();
-        for (auto p : cls.properties())
-            d.properties.push_back(p->name());
+        for (auto& p : reflected_properties(view(t)))
+            d.properties.push_back(p.name());
         for (auto m : cls.methods())
             d.methods.push_back(m->name());
         return d;
     }
     Value get(ObjectToken t, std::string_view n) const {
-        auto& o = object(t);
-        auto& p = o.class_info().property(n);
-        return script(p.type(), p.type().copy_value(p.address(o)));
+        auto p = reflected_property(view(t), n);
+        return script(p.type(), p.boxed());
     }
     void set(ObjectToken t, std::string_view n, const Value& v) const {
-        auto& o = view(t).get();
-        auto& p = o.class_info().property(n);
-        auto a = native(p.type(), v);
-        p.assign(o, a);
+        (void)view(t).get();
+        auto p = reflected_property(view(t), n);
+        p.assign(native(p.type(), v));
     }
     Value get_bitfield(ObjectToken token, std::string_view property,
                        std::string_view member) const {
-        auto& o = object(token);
-        auto& p = o.class_info().property(property);
+        auto p = reflected_property(view(token), property);
         auto& field = p.type().bitfield_member(member);
-        return script(*field.type,
-                      p.type().bitfield_get(p.type().copy_value(p.address(o)), member));
+        return script(*field.type, p.type().bitfield_get(p.boxed(), member));
     }
     void set_bitfield(ObjectToken token, std::string_view property, std::string_view member,
                       const Value& next) const {
-        auto& o = view(token).get();
-        auto& p = o.class_info().property(property);
+        (void)view(token).get();
+        auto p = reflected_property(view(token), property);
         auto& field = p.type().bitfield_member(member);
-        p.assign(o, p.type().bitfield_set(p.type().copy_value(p.address(o)), member,
-                                          native(*field.type, next)));
+        p.assign(p.type().bitfield_set(p.boxed(), member, native(*field.type, next)));
     }
     Value invoke(ObjectToken t, std::string_view n, const std::vector<Value>& args) const {
         auto& o = object(t);

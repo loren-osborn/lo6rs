@@ -13,7 +13,7 @@ if scenario == "scalar":
     expected = b"NCURSES_VALUE=42"
 elif scenario == "collections":
     commands = (b"set-at rows 0/1 7\ninsert-at rows 1 0 5\n"
-                b"erase-at rows 1 2\nundo\ninsert-at rows . 2 [2;9;10;]\nquit\n")
+                b"erase-at rows 1 2\nundo\ninsert-at rows . 2 [9;10;]\nquit\n")
     expected = b"NCURSES_COLLECTIONS=PASS"
 else:
     raise ValueError(f"unknown terminal scenario: {scenario}")

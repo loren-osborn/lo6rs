@@ -7,6 +7,16 @@ using namespace lo6rs::serialization;
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const std::exception&) {                                                          \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
 struct Sample : CObject {
     int value = 0;
     LO6RS_DECLARE_CLASS(Sample, CObject);
@@ -113,7 +123,56 @@ int main() {
         assigned = typed_copy;
         editor::Session typed_session(nullptr, nullptr, &format<LegacyText>());
         typed_session.select(typed_copy);
-        typed_session.edit_promoted("Extra", 42.25);
+        auto fields = typed_session.fields();
+        CHECK(fields.size() == 2);
+        CHECK(fields[0].name.programmatic == "Extra" && fields[0].type->equals(*floating));
+        CHECK(fields[1].name.programmatic == "Nested" && fields[1].type->equals(*collection));
+        CHECK(fields[0].inferred && fields[0].type_owner == floating);
+        CHECK(typed_session.editable("Extra"));
+        auto inferred = reflected_property(ObjectView(typed_copy), "Extra");
+        CHECK(inferred.inferred() && !inferred.native_property());
+        CHECK(inferred.inferred_definition() ==
+              typed_copy.generic_data()->unknown_definitions->find("Extra"));
+        CHECK(std::any_cast<double>(inferred.boxed()) == 12.0);
+        CHECK(reflected_properties(ObjectView(typed.at(2))).empty());
+        THROWS(reflected_property(ObjectView(typed_copy), "Mixed"));
+        THROWS(typed_session.reset("Extra"));
+        THROWS(typed_session.insert_default("Nested", 0));
+        auto native = reflected_property(ObjectView(typed.at(4)), "value");
+        CHECK(!native.inferred() && native.native_property() &&
+              std::any_cast<int>(native.boxed()) == 1);
+        CHECK(reflected_properties(ObjectView(typed.at(4))).size() == 2);
+        auto readonly = reflected_property(ObjectView(std::as_const(typed_copy)), "Extra");
+        CHECK(readonly.read_only());
+        THROWS(readonly.assign(4.0));
+        inferred.assign(14.5);
+        CHECK(std::any_cast<double>(inferred.boxed()) == 14.5);
+        typed_copy = dynamic_cast<CUnknownObject&>(typed.at(0));
+        CHECK(typed_session.text("Extra") == "12");
+        std::istringstream prompt_input("17.5\n");
+        std::ostringstream prompt_output;
+        editor::StreamBackend stream(prompt_input, prompt_output);
+        CHECK(typed_session.edit_interactively("Extra", stream));
+        CHECK(std::any_cast<double>(inferred.boxed()) == 17.5);
+        CHECK(typed_session.undo());
+        typed_session.edit_element("Nested", 1, 7);
+        CHECK(typed_copy.generic_properties()[1].promoted->get<std::vector<int>>()[1] == 7);
+        CHECK(typed_session.undo());
+        scripting::Session script;
+        auto token = script.bind(typed_copy);
+        CHECK(script.describe(token).properties.size() == 2);
+        CHECK(std::get<double>(script.get(token, "Extra")) == 12.0);
+        auto readonly_token = script.bind(std::as_const(typed_copy));
+        THROWS(script.set(readonly_token, "Extra", 5.0));
+        THROWS(script.set(token, "Extra", std::string("wrong")));
+        CHECK(std::get<double>(script.get(token, "Extra")) == 12.0);
+        script.set(token, "Extra", 13.0);
+        CHECK(typed_copy.generic_properties()[0].promoted->get<double>() == 13.0);
+        typed_session.edit_text("Extra", "12");
+        CHECK(typed_session.undo());
+        // Restore exact original spelling before the existing undo checks.
+        typed_copy = dynamic_cast<CUnknownObject&>(typed.at(0));
+        typed_session.edit("Extra", 42.25);
         CHECK(typed_copy.generic_properties()[0].promoted->get<double>() == 42.25);
         CHECK(typed.at(0).generic_properties()[0].promoted->get<double>() == 12.0);
         CHECK(assigned.generic_properties()[0].value.render() == "0012 \t");
@@ -131,11 +190,16 @@ int main() {
         CHECK(typed_copy.generic_properties()[0].promoted->get<double>() == 42.25);
         typed_session.edit_generic_text("Extra", "not_a_number");
         CHECK(!typed_copy.generic_properties()[0].promoted);
+        THROWS(inferred.boxed());
+        THROWS(inferred.assign(9.0));
+        THROWS(script.get(token, "Extra"));
+        CHECK(typed_session.fields().size() == 1);
         CHECK(typed_session.undo());
         CHECK(typed_copy.generic_properties()[0].promoted->get<double>() == 42.25);
         CHECK(typed_session.redo());
         CHECK(!typed_copy.generic_properties()[0].promoted);
         CHECK(typed_session.undo());
+        CHECK(std::any_cast<double>(inferred.boxed()) == 42.25);
         typed_session.select(typed.at(0));
         typed_session.edit_promoted("Extra", 51.5);
         std::ostringstream edited_export;
@@ -153,6 +217,12 @@ int main() {
         CHECK(again.at(0).generic_data()->unknown_definitions != definition);
         CHECK(again.at(0).generic_properties() == graph.at(0).generic_properties());
         CHECK(class_registry().size() == registry_size);
+        auto expired = [&] {
+            auto local = dynamic_cast<CUnknownObject&>(typed_copy);
+            return reflected_property(ObjectView(local), "Extra");
+        }();
+        THROWS(expired.boxed());
+        THROWS(expired.assign(3.0));
         auto survivor = graph.shared_at(0);
         auto copied = dynamic_cast<CUnknownObject&>(*survivor);
         CHECK(copied.generic_data()->unknown_definitions == definition);

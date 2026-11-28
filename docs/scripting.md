@@ -85,6 +85,18 @@ reference passing are not supported by this extension.
 
 ## Generic/dynamic fields
 
+When recovery explicitly promotes an instance's unknown field, the
+engine-neutral session includes it in `describe`, and `get`/`set` use the
+validated typed representation with the exact original logical key. Typed
+assignment also updates the bytes through the originating codec. This does
+not declare an authoritative field or invent a default. A raw edit clears
+its promotion, so subsequent typed access rejects until it is promoted
+again. The Duktape wrapper's property list is captured when first exposed;
+it is not a live schema registry. The reserved `lo6rsProperties.get(object, key)`
+and `.set(object, key, value)` operations resolve the typed field at each call;
+a native method retains its ordinary JS name if a recovered field shares it.
+See [unknown recovery](unknown-recovery.md#instance-level-typed-reflection).
+
 Generic properties retain an opaque value in the originating named-field
 codec. They do not acquire an inferred C++ type just because a script sees a
 number or array in their spelling. The script API therefore uses **encoded

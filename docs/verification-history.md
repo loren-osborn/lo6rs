@@ -1141,3 +1141,25 @@ capable named-field formats with ordinary class/collection framing and no
 specialized body/constructor; direct `read_object`, arbitrary adapter
 destinations, opaque nested data and ordinary inferred reflection remain
 open. No new external evidence or pending design-review approval.
+
+## Instance-scoped promoted-property reflection (2026-11-28)
+
+Starting from `8ab3133`. Red: `lo6rs_unknown_definitions_tests` failed at
+`fields.size() == 2` before the reflected-property view. Green: native and
+present promoted values share instance-level discovery, typed editor and
+engine-neutral script access. Tests check exact field names, metadata evidence,
+known and inferred fields, copied values, read-only/expired views, invalid
+assignment, raw-edit invalidation, collection edits and undo. ALife exercises
+ordinary quoted-key wall HP editing and exact recovery re-export after undo.
+GCC 14.2 Linux Debug, engine-free: **14/14** selected rebuilt CTest entries
+passed (20.03 s); after adding the stream prompt, the freshly rebuilt unknown
+definitions test also passed. The selected set covered fuzz smoke, editor
+scalar/presentation/collection/transaction, scripting and scripting extensions,
+unknown definitions, runtime classes, merge text/graph and three ALife tests.
+Duktape 2.7 and ncursesw 6 Debian runtime ABI opt-ins: initial Duktape test red
+for explicit typed access; then Duktape tests passed with real JS, read-only
+views and method-name collision coverage. Both real ncurses PTY tests passed
+after repairing the remaining old counted-Text collection command in the
+optional fixture. Final selected adapter run **3/3**, 1.55 s. Qt/ImGui SDKs
+not verified. No default encoding changed. No full candidate qualification
+or pending policy approval. `git diff --check` passed.

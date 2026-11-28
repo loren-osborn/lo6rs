@@ -227,16 +227,50 @@ native addresses. Candidate and edit codecs use a restricted value-only
 context without graph resolution. `RuntimeValue::address()` is read-only;
 its lifetime is bounded by the owning handle. No native member offset exists.
 
-Current limitations: promoted values are not ordinary `CProperty` instances,
-so native-property discovery, specialized toolkit widgets, script dispatch,
-resource-edge traversal and ordinary reflection metadata do not yet see them.
-Graph-record and owning-tree recovery participate. The current immutable read snapshot
-is not a live evolving class schema, and an explicit opaque edit can leave
-one instance unpromoted while other original instances retain their typed
-values. Inline recovery, cross-file reconciliation and general structural
-format extensions remain outstanding. The separate [authoritative runtime
-class family](runtime-classes.md#authoritative-runtime-layouts) now exists;
-inferred values do not yet use ordinary reflected property descriptors.
+### Instance-level typed reflection
+
+Include `<lo6rs/property_view.hpp>` (also included by `<lo6rs/lo6rs.hpp>`).
+`reflected_properties(ObjectView(object))` enumerates the declared native
+properties and the **present promoted** instance values. Use
+`reflected_property(ObjectView(object), key)` for exact lookup. For native
+properties this uses the programmatic name; for promoted properties the
+original logical serialized key is both names. The view's `inferred()` and
+`inferred_definition()` distinguish provisional evidence from a declared
+`CProperty`; `native_property()` is null for inferred fields. The definition
+is a historical shared read snapshot. `type_descriptor()` retains the type;
+`boxed()` copies the typed value and `address()` is a borrowed const address
+valid until mutation or destruction. `assign(value)` performs normal native
+assignment or stages the promoted value and bytes through the original
+codec. The view checks the object lifetime, constness, class identity and
+continued availability of the promoted field. It never publishes inferred
+schema to the authoritative class registry.
+
+```cpp
+// recovered is a live CObject with a promoted property named Extra.
+auto field = lo6rs::reflected_property(lo6rs::ObjectView(recovered), "Extra");
+if (field.inferred() && field.type().native_type() == typeid(double)) {
+    auto before = std::any_cast<double>(field.boxed());
+    field.assign(before + 1.0);
+}
+```
+
+`editor::Session::fields`, `text`, `edit`, `edit_text` and collection path
+operations and engine-neutral `scripting::Session::describe/get/set` use
+this typed view. Editor history retains the whole opaque/typed field so undo
+restores original bytes. Raw edits remove the promoted interpretation;
+ordinary lookup then fails until a typed value is restored (e.g. by undo).
+Absent or unpromoted fields are not synthesized. Native descriptors and
+registered native-property editors remain authoritative. The generic prompt
+and ordinary serialized-value editor can edit inferred fields; reset and
+default insertion reject inferred values rather than guessing defaults.
+See [editor](editor-scripting.md) and [scripting](scripting.md).
+
+Current limitations: this is an instance reflection overlay, not a new
+native CProperty or globally registered class. Metadata registry snapshots,
+resource-edge traversal, live schema evolution, direct `read_object`
+population aggregation and cross-file reconciliation are not implemented for
+inferred values. The separate [authoritative runtime class family](runtime-classes.md#authoritative-runtime-layouts)
+is unchanged. Broader format support and inferred metadata capture remain open.
 
 ## Owning-tree recovery and whole-population narrowing
 
@@ -258,8 +292,8 @@ editing and exact opaque-value undo work without a graph identity table.
 Shared snapshots outlive the section through instance ownership. No change to
 the ordinary class registry is made.
 
-Ordinary reflection of inferred properties, direct `read_object` population
-aggregation, and broader format support remain open. Unknown embedded classes
+Instance-level typed reflection now includes present promoted properties. Direct
+`read_object` population aggregation and broader format support remain open. Unknown embedded classes
 and class-specific unknown construction/body codecs are rejected. Opaque nested
 values are not guessed to be separate objects. The scanner is not a security
 sandbox for trusted consumer codecs.
