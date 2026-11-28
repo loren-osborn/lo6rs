@@ -67,29 +67,41 @@ encounter in deterministic traversal, not a separately emitted object table.
 The implemented syntax uses four spaces per level, semicolons after fields and list elements (including object bodies), an empty quoted class name for a null tree pointer, and `null` for a null graph pointer. A class/address pair followed by a body is a definition; otherwise it is a reference. No version marker is currently emitted. Use the canonical nonlocalized human name in Text;
 consumer formats may map the same logical name differently.
 
-## Merge behavior and identity
+## Tree merging and graph identity
 
-Readable nesting is necessary but not sufficient for merging. A normal edit
-and re-export of a loaded document should retain its surviving pseudo-addresses,
-including those referenced by untouched opaque fields. Do not renumber all
-objects on insertion/deletion. Fresh objects need unique document-local tokens;
-address-derived IDs with collision resolution remain one possible allocator, not
-an on-disk dependency on process addresses. The allocation strategy for new
-objects and retention across application editing sessions must be tested.
-Deterministic sequential output remains useful for a separate semantic replay
-comparison, not as the merge-preserving editor default.
-
-Independent branches can allocate conflicting new IDs or move a first-definition
-site. The reader must report duplicate definitions, inconsistent class labels,
-unresolved references and incompatible types instead of silently unifying
-unrelated objects. A syntactically valid merge is not necessarily semantically
-valid. Automatic merge/conflict repair is not promised. Preserve declared order
-for order-sensitive collections; never sort a list merely to make diffs nicer.
-Weak/raw references must not acquire permanent ownership as a side effect of
-being encountered first. Define and test external/expired reference handling
-and graph lifetime independently of traversal order. Tree mode instead rejects
+Tree files are intended for version control, hand editing and ordinary line-based
+three-way text merges. Named classes, count-free collections and deterministic
+indentation localize changes. Preserve declared order for order-sensitive
+collections; never sort a list merely to make diffs nicer. Tree mode rejects
 identity-sharing or cycles it cannot represent faithfully, or requires an
 explicit copy/value policy; no silent identity loss.
+
+Graph/DAG files are reconstruction snapshots. They are readable, but ordinary
+line-based merging is not a requirement. A normal address32 graph write derives
+its identities from the live `CObject` addresses **at write time**. On a 32-bit
+host the address is the candidate; on a wider host the default eight-digit
+encoding folds the halves with XOR and probes for a nonzero unused token. The
+assignment table lasts only for the write. Repeated references within that
+write reuse the token. Read-time tokens are lookup keys, never pointers to
+reinterpret or dereference. After reconstruction, a normal save generates new
+tokens from the current objects; a no-op save may differ throughout the file.
+A deleted object's address may be reused in another document. Do not maintain
+weak identity histories, persist source IDs as object metadata, or reserve
+retired IDs across saves. Compare canonical sequential exports or reconstructed
+state when testing deterministic simulation, rather than address-derived bytes.
+Address-derived tokens disclose address information; sequential encoding is
+available when this is undesirable. Custom encodings remain independent.
+
+Explicit lossless recovery is the exception: opaque serialized fields can
+contain references to input tokens, possibly to otherwise unreachable nodes.
+Retain the owning `ObjectGraph` and export it using its original identity
+context. Do not renumber bytes that cannot be interpreted safely. This is an
+explicit preservation operation, not an ordinary save or a guarantee of
+mergeability. Readers still reject duplicate definitions, inconsistent class
+labels, unresolved references and incompatible types; well-formed forward
+references remain supported. Weak/raw references must not acquire permanent
+ownership as a side effect of first encounter. Define and test external/expired
+reference handling and graph lifetime independently of traversal order.
 
 The original Maze level and generation-400 save are now frozen under
 [`tests/fixtures/alife-legacy`](../tests/fixtures/alife-legacy/README.md),
@@ -108,7 +120,7 @@ and do not remove coverage solely because a previous encoding is retired.
 | 1. Establish legacy baseline | The representative old level and matching save are frozen (with provenance/checksums). Before modifying codecs, characterize named resource references and enum behavior, actual terrain classes and graph aliases. |
 | 2. Readable Text framing | Count-free sequences, balanced multiline blocks, depth-aware indentation, empty and nested collections, escaping and truncation, depth/cardinality limits. Test line-local insertion/deletion and independent edits merged into a valid file without count changes. Extend consumer hooks rather than embedding Text grammar in reflection. |
 | 3. Polymorphic tree I/O | LO6RS constructs the named root and heterogeneous derived children, including runtime-defined classes and a trusted late loader. Verify defaults, class authorization, wrong base, unknown classes/properties, independent round trips and failure cleanup. Define explicit tree ownership/copy contracts; no address IDs. |
-| 4. First-encounter graph I/O | Independent fixtures with inline typed definitions and class/address references; eight-digit hex, nulls, shared/raw/weak edges, cycles, first encounter through an alias, typed forward reference after a text merge, duplicate/conflicting definitions, bounded staging and rollback. Preserve document IDs when editing; test that a localized property edit produces a localized diff. Reuse discovery, class-wide inference and construction; no application graph walker. |
+| 4. First-encounter graph I/O | Independent fixtures with inline typed definitions and class/address references; eight-digit hex, nulls, shared/raw/weak edges, cycles, first encounter through an alias, typed forward reference, duplicate/conflicting definitions, bounded staging and rollback. Verify that normal writes derive IDs from live addresses and that a second write after loading does the same. Compare semantic state, not graph bytes; reserve original-ID replay for explicit recovery. Reuse discovery, class-wide inference and construction; no application graph walker. |
 | 5. Name-based enum persistence | Same named value after reordering/reassigning native codes across independent writer/reader schemas; validate ordinary enums, integral-backed enums, nested/collection and runtime properties and packed semantic fields. Names remain canonical regardless of locale. Reject invalid names and unrecognized codes; test legacy mapping explicitly. Default persistent binary formats must not dump native enum codes as identity. |
 | 6. Unknown recovery on new grammar | Capture complete nested spans including class/address headers and references, preserve original unmodified bytes and IDs, infer native base class-wide and types across samples, promote/edit/undo, restore authoritative definitions. Reject unsafe relocation or malformed framing. Repeat equivalent cases in independent consumer formats; keep default and custom format capabilities separate. |
 | 7. ALife migration and integrated acceptance | Isolate old parser/format/profile and historical `TerrainSpec` translation in explicit migration support. Switch the live reflected baseline to actual polymorphic terrain; generate all three normal levels and all three generation-400 saves in revised formats, compare semantic state to old fixtures, verify exact alias identity, independent catalog order, extraction of original level, resource retention and 400+100 vs 500 replay. Run engine-free and optional JS acceptance, including runtime class withholding/recovery. |
@@ -142,8 +154,8 @@ selection remain TDD-driven; they are not excuses to relax the requirements.
 
 Configure `MergeText` in the program-wide `LO6RS_FORMAT_CONFIG` tuple (see `tests/build_contracts/merge_text_config.hpp`). Include `lo6rs/tree.hpp` or the umbrella header. `write_tree`/`read_tree` support `MergeText`, `Binary` and `Wire`; the root and owning shared children are constructed by name from the registered descriptors, including a trusted on-demand loader. Embedded value objects carry class headers; their native class must match exactly. Tree mode rejects repeated identity, cycles and non-null raw/weak references. It does not yet preserve unresolved tree classes. Use a graph for aliases.
 
-`write_graph`/`read_graph` with `MergeText` use an inline structural framing contract. First encounter, even through a weak/raw reference, defines the independently addressable node. Embedded native values carry class names but no independent ID; aliases to such values are unsupported. A bounded structural scan stages node records, validates class/ID consistency and resolves definitions before ordinary construction, class-wide inference and binding. Both the old counted and new inline graph paths use the core reconstruction machinery. `GraphIdentitySnapshot` retains weak handles and reserves retired IDs without retaining nodes. After reading a graph, retain `graph.identity_snapshot()` and pass it through `Context::retained_graph_identities` on later root-only inline writes, with the same identity encoding. Use the owning `ObjectGraph` overload when opaque references must be retained. A snapshot alone cannot resolve references stored only in opaque data. ALife uses address32 for normal saves, a separate sequential-ID canonical export for semantic comparison, and retains the identity snapshot after releasing graph-wide ownership.
+`write_graph`/`read_graph` with `MergeText` use an inline structural framing contract. First encounter, even through a weak/raw reference, defines the independently addressable node. Embedded native values carry class names but no independent ID; aliases to such values are unsupported. A bounded structural scan stages node records, validates class/ID consistency and resolves definitions before ordinary construction, class-wide inference and binding. Both the old counted and new inline graph paths use the core reconstruction machinery. Normal root-only graph writes allocate tokens afresh. Use the owning `ObjectGraph` overload explicitly when the original identity context (including nodes reachable only through opaque references) must be retained. ALife uses address32 for normal saves and a separate sequential-ID canonical export for semantic comparison. The application drops graph-wide ownership once ordinary reconstruction is complete and keeps no old identity history.
 
 Canonical generated graphs with unknown classes/properties can be re-exported byte-for-byte in the tested cases, including a first definition inside an opaque field. Arbitrary whitespace of known headers/fields is normalized; preserved raw opaque values are not a guarantee of exact whole-document reproduction after arbitrary hand editing. The inline scanner recognizes the reserved quoted-class/hex-address syntax; custom formats can supply their own framing hooks. Binary/Wire still use counted graph envelopes. Semantic enum names are persisted in Binary/Wire, including named packed fields; raw native enum codecs without a semantic vocabulary cannot infer names. Consumer formats can explicitly opt out to supply their own historical mapping. These are intentional encoding changes, not universal compatibility promises.
 
-Remaining: switch the global default Text and migrate its consumers/fixtures, extend unknown tree recovery and ordinary inferred reflection, broaden independent custom structural framing tests, and expand merge, allocation-failure and cross-process schema-change coverage. See [testing](testing.md) and [verification history](verification-history.md) for executed tests rather than treating the full acceptance inventory as already complete.
+Remaining: switch the global default Text and migrate its consumers/fixtures, extend unknown tree recovery and ordinary inferred reflection, broaden independent custom structural framing tests, and expand tree-merge, allocation-failure and cross-process schema-change coverage. See [testing](testing.md) and [verification history](verification-history.md) for executed tests rather than treating the full acceptance inventory as already complete.

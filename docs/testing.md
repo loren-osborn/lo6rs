@@ -12,7 +12,7 @@ Write positive, boundary, rejection and recovery tests. Check that failed operat
 
 ### Format extension and recovery tests
 
-Keep default-format byte fixtures except for explicitly agreed revisions, and characterize existing consumer overrides. For the incompatible Text/named-enum revision, isolate representative old ALife level/save fixtures before changing codecs. Require independent fixtures, line-oriented merge tests, stable graph identities, tree/graph polymorphism, name-based enum migration across differing native values, and preservation/rollback checks; regenerate normal assets only after semantic comparison. See the [staged TDD plan](text-format-revision.md).
+Keep default-format byte fixtures except for explicitly agreed revisions, and characterize existing consumer overrides. For the incompatible Text/named-enum revision, isolate representative old ALife level/save fixtures before changing codecs. Require independent fixtures, line-oriented tree merge tests, fresh write-time graph identities with correct alias resolution and explicit opaque recovery, tree/graph polymorphism, name-based enum migration across differing native values, and preservation/rollback checks; regenerate normal assets only after semantic comparison. See the [staged TDD plan](text-format-revision.md).
 Use hand-authored independent fixtures for small, composable encoding changes
 as well as alternate identifiers, framing, graph layouts and reference schemes.
 Exercise unknown-data policies separately for formats that can capture and

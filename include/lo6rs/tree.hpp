@@ -7,8 +7,6 @@ inline void write_tree(std::ostream& s, const CObject& root, const Format& f,
                        const Context& options = {}) {
     detail::check_format(f);
     detail::graph_context(options);
-    if (options.retained_graph_identities)
-        throw Error("tree does not accept graph identity history");
     if (!f.tree_class_write || !f.tree_class_read)
         throw Error("format does not support self-describing trees");
     Context c = options;
@@ -51,8 +49,6 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const Format& f,
                                          const CClassInfo& expected = CObject::static_class_info()) {
     detail::check_format(f);
     detail::graph_context(options);
-    if (options.retained_graph_identities)
-        throw Error("tree does not accept graph identity history");
     if (!f.tree_class_read || !f.tree_class_write)
         throw Error("format does not support self-describing trees");
     Context c = options;

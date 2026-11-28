@@ -118,7 +118,6 @@ struct GenericData : memory::Allocated {
     std::shared_ptr<const CUnknownClass> unknown_class;
 };
 struct Format;
-struct GraphIdentitySnapshot;
 struct InlineGraphReference {
     std::string name, identity;
 };
@@ -161,8 +160,7 @@ struct Context {
     std::function<std::shared_ptr<CObject>(std::istream&, const CClassInfo&, const Context&)>
         read_tree_object;
     std::function<void(std::istream&, CObject&, const Context&)> read_tree_value;
-    // Internal inline graph traversal callbacks and optional weak identity history.
-    const GraphIdentitySnapshot* retained_graph_identities = nullptr;
+    // Internal inline graph traversal callbacks.
     std::function<void(std::ostream&, const CObject*, const Context&)> write_graph_reference;
     std::function<std::string(std::istream&, const Context&)> read_graph_reference;
     std::function<void(std::ostream&, const CObject&, const Context&)> write_graph_value;

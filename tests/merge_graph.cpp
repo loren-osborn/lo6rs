@@ -113,8 +113,8 @@ int main() {
         std::ostringstream exported;
         write_graph(exported, recovered, f, preserve);
         CHECK(exported.str() == unknown);
-        // A snapshot is independent of the owning graph and does not retain dead nodes.
-        auto snapshot = graph.identity_snapshot();
+        // Normal graph writes depend only on the current live addresses, not
+        // the IDs from the document that originally created the objects.
         auto surviving = std::dynamic_pointer_cast<Node>(graph.shared_root());
         std::weak_ptr<Node> removed = surviving->child;
         graph = ObjectGraph{};
@@ -123,12 +123,31 @@ int main() {
         surviving->raw = nullptr;
         CHECK(removed.expired());
         surviving->child = std::make_shared<Node>();
-        Context retained;
-        retained.retained_graph_identities = &snapshot;
-        std::ostringstream history_output;
-        write_graph(history_output, *surviving, f, retained);
-        CHECK(history_output.str().starts_with("\"Graph node\" 0x00000001 {"));
-        CHECK(history_output.str().find("\"Graph node\" 0x00000003 {") != std::string::npos);
+        surviving->alias = surviving->child;
+        Context addressed;
+        addressed.object_identity = ObjectIdentityEncoding::address32;
+        std::ostringstream address_output;
+        write_graph(address_output, *surviving, f, addressed);
+        auto address_graph = read(address_output.str(), addressed);
+        serialization::detail::AddressIdentity32 expected_addresses;
+        CHECK(address_graph.identity(0) == std::to_string(expected_addresses.assign(
+            reinterpret_cast<std::uintptr_t>(static_cast<const CObject*>(surviving.get())))));
+        CHECK(address_graph.identity(1) == std::to_string(expected_addresses.assign(
+            reinterpret_cast<std::uintptr_t>(static_cast<const CObject*>(surviving->child.get())))));
+        auto& address_root = dynamic_cast<Node&>(address_graph.root());
+        CHECK(address_root.child == address_root.alias && address_root.value == 11);
+        // A new normal save of the reconstructed objects uses their current
+        // addresses again; compare the exact allocator result, not inequality
+        // with the previous IDs (which could coincidentally be the same).
+        std::ostringstream resaved;
+        write_graph(resaved, address_graph.root(), f, addressed);
+        auto fresh = read(resaved.str(), addressed);
+        serialization::detail::AddressIdentity32 fresh_addresses;
+        CHECK(fresh.identity(0) == std::to_string(fresh_addresses.assign(
+            reinterpret_cast<std::uintptr_t>(&address_graph.root()))));
+        CHECK(fresh.identity(1) == std::to_string(fresh_addresses.assign(
+            reinterpret_cast<std::uintptr_t>(static_cast<const CObject*>(address_root.child.get())))));
+        CHECK(dynamic_cast<Node&>(fresh.root()).child == dynamic_cast<Node&>(fresh.root()).alias);
         auto opaque = expected;
         opaque.insert(opaque.rfind("}\n"), R"(    "Opaque" = "Graph future" 0x00000003 {
         "Value" = 30;

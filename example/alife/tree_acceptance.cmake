@@ -33,6 +33,18 @@ endif()
 run(extract-level "${WORK}/migrated.save" "${WORK}/extracted.level")
 same("${WORK}/extracted.level" "${WORK}/migrated.level")
 
-# A no-op independent-process load/save must not churn any document IDs.
-run(resume "${SAMPLES}/saves/maze-400.save" "${WORK}/unchanged.save" 0)
-same("${WORK}/unchanged.save" "${SAMPLES}/saves/maze-400.save")
+# A normal save assigns current-address-derived IDs, not IDs inherited from
+# a prior document. Use sequential canonical input to distinguish the policies,
+# without relying on ASLR or comparing arbitrary addresses across processes.
+run(canonical "${SAMPLES}/saves/maze-400.save")
+set(canonical "${last_output}")
+file(WRITE "${WORK}/sequential.save" "${canonical}")
+run(resume "${WORK}/sequential.save" "${WORK}/resaved.save" 0)
+file(READ "${WORK}/resaved.save" resaved)
+if(resaved STREQUAL canonical)
+  message(FATAL_ERROR "Normal graph write retained input identities instead of assigning address-derived tokens")
+endif()
+run(canonical "${WORK}/resaved.save")
+if(NOT canonical STREQUAL last_output)
+  message(FATAL_ERROR "Fresh graph identities changed the game state")
+endif()

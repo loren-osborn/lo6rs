@@ -83,9 +83,33 @@ int main() {
             CHECK(dynamic_cast<Other&>(*restored->children[1]).label == "a");
         }
         auto read = [&](std::string text, Context c = {}) { std::istringstream s(std::move(text)); return read_tree(s, f, c); };
-        auto merged = expected;
-        merged.insert(merged.find("        \"\";"), "        \"Leaf\" {\n            \"Value\" = 9;\n        };\n");
-        CHECK(dynamic_cast<Root&>(*read(merged)).children.size() == 4);
+        // Independent branches of a tree document edit a property and insert
+        // an element. Neither requires rewriting a count or assigning IDs.
+        auto edit_branch = std::dynamic_pointer_cast<Root>(read(expected));
+        edit_branch->children[0]->value = 8;
+        auto edited = expected;
+        edited.replace(edited.find("\"Value\" = 1;"), 12, "\"Value\" = 8;");
+        std::ostringstream edited_out;
+        write_tree(edited_out, *edit_branch, f);
+        CHECK(edited_out.str() == edited);
+        auto insert_branch = std::dynamic_pointer_cast<Root>(read(expected));
+        auto added = std::make_shared<Leaf>();
+        added->value = 9;
+        insert_branch->children.insert(insert_branch->children.begin() + 2, added);
+        const std::string insertion = "        \"Leaf\" {\n            \"Value\" = 9;\n        };\n";
+        auto inserted = expected;
+        inserted.insert(inserted.find("        \"\";"), insertion);
+        std::ostringstream inserted_out;
+        write_tree(inserted_out, *insert_branch, f);
+        CHECK(inserted_out.str() == inserted);
+        auto merged = edited;
+        merged.insert(merged.find("        \"\";"), insertion);
+        auto combined = std::dynamic_pointer_cast<Root>(read(merged));
+        CHECK(combined && combined->children.size() == 4);
+        CHECK(combined->children[0]->value == 8 && combined->children[2]->value == 9);
+        std::ostringstream combined_out;
+        write_tree(combined_out, *combined, f);
+        CHECK(combined_out.str() == merged);
         auto wrong = expected;
         wrong.replace(wrong.find("\"Leaf\""), 6, "\"Root\"");
         THROWS(read(wrong));

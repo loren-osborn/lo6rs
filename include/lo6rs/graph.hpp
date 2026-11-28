@@ -4,16 +4,6 @@
 #include <sstream>
 #include <unordered_set>
 namespace lo6rs::serialization {
-// Retain document identities without extending object lifetime. An editor may
-// keep this history after releasing the owning ObjectGraph.
-struct GraphIdentitySnapshot {
-    struct Entry {
-        std::weak_ptr<const CObject> object;
-        std::string identity;
-    };
-    ObjectIdentityEncoding encoding = ObjectIdentityEncoding::sequential;
-    memory::Vector<Entry> entries;
-};
 // Owns a shared reference to each reconstructed node. Raw pointer fields remain borrowed.
 class ObjectGraph {
     memory::Vector<std::shared_ptr<CObject>> nodes_;
@@ -218,14 +208,6 @@ public:
     }
     std::shared_ptr<const CObject> shared_at(std::size_t i) const {
         return nodes_.at(i);
-    }
-    GraphIdentitySnapshot identity_snapshot() const {
-        GraphIdentitySnapshot result;
-        result.encoding = encoding_;
-        result.entries.reserve(nodes_.size());
-        for (std::size_t i = 0; i < nodes_.size(); ++i)
-            result.entries.push_back({nodes_[i], identities_[i]});
-        return result;
     }
     std::shared_ptr<CObject> shared_root() {
         return shared_at(0);
@@ -538,8 +520,6 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
                                const Context& options, const ObjectGraph* original) {
     Context c = options;
     c.require_original_graph_for_opaque = !original;
-    if (original && c.retained_graph_identities)
-        throw Error("select one graph identity history");
     if (!f.tree_class_write || !f.tree_class_read)
         throw Error("inline graph requires embedded class framing");
     AddressIdentity32 allocator;
@@ -558,13 +538,6 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
             throw Error("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original->size(); ++i)
             retain(&original->at(i), original->identity(i));
-    } else if (auto history = c.retained_graph_identities) {
-        if (history->encoding != c.object_identity)
-            throw Error("retained graph requires its identity encoding");
-        for (auto& entry : history->entries) {
-            auto owner = entry.object.lock();
-            retain(owner.get(), entry.identity);
-        }
     }
     std::uint32_t next_sequence = 1;
     auto identity = [&](const CObject& object) -> std::string {
@@ -647,8 +620,6 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     }
     if (f.sequence_has_item)
         throw Error("count-free format needs an inline graph envelope");
-    if (options.retained_graph_identities)
-        throw Error("retained identity snapshots require inline graph framing");
     Context c = options;
     c.require_original_graph_for_opaque = !original;
     memory::Vector<const CObject*> nodes;
@@ -756,6 +727,9 @@ inline void write_graph(std::ostream& s, const CObject& root, const Format& f,
                         const Context& options = {}) {
     write_graph_impl(s, root, f, options, nullptr);
 }
+// Explicit original-document export: keep the source identity context for
+// opaque values and nodes reachable only through those values. For normal
+// saves, use the root overload to allocate fresh traversal identities.
 inline void write_graph(std::ostream& s, const ObjectGraph& graph, const Format& f,
                         const Context& options = {}) {
     write_graph_impl(s, graph.root(), f, options, &graph);
@@ -765,8 +739,6 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
     detail::graph_context(options);
     if (f.sequence_has_item && !f.inline_graph)
         throw Error("count-free format needs an inline graph envelope");
-    if (options.retained_graph_identities)
-        throw Error("read requires independent identity context");
     Context c = options;
     if (!s)
         throw Error("graph input stream is invalid");

@@ -330,7 +330,6 @@ struct Game : CObject {
     std::uint32_t rng = 1;
     std::vector<std::shared_ptr<Creature>> creatures;
     std::weak_ptr<Creature> tracked;
-    std::shared_ptr<const GraphIdentitySnapshot> identity_history; // document-local, not reflected
     LO6RS_DECLARE_CLASS(Game, CObject);
 };
 // Legacy schema conversion is used only by explicit migration/profile tests.
@@ -625,13 +624,8 @@ std::string encode(const CObject& object, const Format& f, bool level, bool cano
         write_tree(out, object, f, context(false, legacy_level));
     else if (level)
         write_object(out, object, f, context(false, legacy_level));
-    else {
-        auto c = context(canonical);
-        if (!canonical && f.inline_graph)
-            if (auto game = dynamic_cast<const Game*>(&object))
-                c.retained_graph_identities = game->identity_history.get();
-        write_graph(out, object, f, c);
-    }
+    else
+        write_graph(out, object, f, context(canonical));
     return out.str();
 }
 template <class T>
@@ -647,9 +641,6 @@ std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level,
     } else {
         auto graph = read_graph(in, f, context());
         root = std::dynamic_pointer_cast<T>(graph.shared_root());
-        if constexpr (std::is_same_v<T, Game>)
-            if (root)
-                root->identity_history = memory::make_shared<GraphIdentitySnapshot>(graph.identity_snapshot());
     }
     if (f.human_readable)
         in >> std::ws;
@@ -2398,7 +2389,6 @@ int main(int argc, char** argv) try {
         require(in.peek() == EOF, "trailing legacy data");
         auto* game = dynamic_cast<Game*>(&graph.root());
         require(game, "wrong legacy save root");
-        game->identity_history = memory::make_shared<GraphIdentitySnapshot>(graph.identity_snapshot());
         validate(*game);
         save(argv[3], *game, false);
     } else if (command == "self-test" && (argc == 3 || argc == 4)) {

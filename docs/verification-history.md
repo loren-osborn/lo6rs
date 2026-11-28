@@ -809,3 +809,31 @@ matrices are not established by this log.
 From `7acd942`, independent tree and graph fixtures drove the new `MergeText` framing and core I/O APIs. Initial reds: missing tree APIs/count-free format, unsupported Binary/Wire self-describing tree, native-code enum bytes instead of the named choice, old ALife level lacking a polymorphic header, and a count-free graph envelope not implemented. These contracts now pass. The two new CTest executables verify hand-authored bytes, heterogeneous classes, nested and empty collections, nonseekable tree reads, malformed/denied/unknown inputs, tree identity rejection, typed graph aliases and weak/raw cycles, forward references, conflicting/duplicate/missing IDs, localized edits, weak snapshot lifetime, allocation of non-reused IDs, staged byte limits, opaque first definitions, and unknown-class promotion/re-export. Named enum and packed enum tests use different native representations in the writer and reader descriptors.
 
 GCC 14.2 Debug, no JS engine: 14 selected CTest entries passed (new tree and graph tests, static enum, semantic defaults, formats, graphs, graph rollback, serialization limits, unknown definitions, independent framed binary recovery, address identity, original ALife, ALife tree/migration, ALife runtime). Seven including the ALife tests took 18.88 s; the other seven 0.05 s, excluding build. The additional no-op independent-process save comparison in the ALife tree test passed (0.71 s for that suite). Both new tests passed with Clang 17 ASan/UBSan and leak detection. No warnings were reported in the selected GCC builds. `ldd` confirms engine-free ALife links no JavaScript runtime. Both frozen legacy file checksums match; all six normal assets regenerated, original 400+100 versus 500 replay and runtime missing-definition recovery passed. `git diff --check` passed. The full regression suite, optional JS/GUI adapter builds, native macOS, release matrix and actual clang-format were not rerun. The global default Text-tag switch is deliberately incomplete, and unknown-class tree recovery remains outstanding; see `text-format-revision.md`.
+
+## Tree-only merge requirement and write-time graph identities (2026-11-27)
+
+From `c93f7e1`, changed the requirements to scope ordinary text merging to
+identity-free trees. The new ALife CLI acceptance test ran against the previous
+checkpoint and failed with `Normal graph write retained input identities instead
+of assigning address-derived tokens`: canonical sequential input was replayed
+as an ordinary address32 save. Removed the weak identity snapshot API and all
+ALife history bookkeeping. The same test now passes and compares reconstructed
+canonical state rather than requiring identical graph bytes. The graph unit
+test computes expected tokens from current live addresses on two successive
+writes, checks shared aliases, and verifies removed objects expire. Explicit
+original-graph export still preserves opaque references and their IDs. The
+new tree assertions compare independent property-edit and insertion outputs
+against exact localized changes and read/re-export their manually combined
+text (not an invocation of a three-way merge tool).
+
+GCC 14.2 Debug, engine-free: eight selected CTest entries passed (MergeText
+tree and graph, address identity, framed unknown recovery, graph, and all three
+ALife acceptance suites). No reported compiler warnings. The three ALife
+suites check the existing levels and canonical save states, generation replay,
+explicit migration and unknown runtime recovery. No normal or legacy fixtures
+were changed: old graph tokens are valid input lookup keys. `git diff --check`
+passed. No full regression, sanitizer, optional adapter, Release, native
+32-bit or macOS rerun; real clang-format was unavailable. The historical
+verification above records the superseded no-op graph byte-equality contract,
+not a current requirement. The address32 encoding remains unchanged (native
+32-bit candidate, XOR-folded candidate on wider platforms, collision probing).

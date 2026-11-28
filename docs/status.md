@@ -25,7 +25,7 @@ See [testing.md](testing.md) for verified compiler/test configurations and [cata
 
 ## Pending default serialization revision (requirements only)
 
-The [merge-friendly format revision](text-format-revision.md) now has count-free indented `MergeText`, named polymorphic tree I/O, first-encounter typed inline graph framing, weak identity history, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands. The global default `Text` tag/tuple still use the old counted grammar until the remaining consumer and regression migration; unknown-class tree recovery and general inferred-property reflection are outstanding. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.
+The [merge-friendly format revision](text-format-revision.md) now has count-free indented `MergeText`, named polymorphic tree I/O, first-encounter typed inline graph framing with fresh write-time address-derived IDs for normal saves, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands. The global default `Text` tag/tuple still use the old counted grammar until the remaining consumer and regression migration; unknown-class tree recovery and general inferred-property reflection are outstanding. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.
 
 ## Native object scope
 
