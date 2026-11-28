@@ -1712,3 +1712,43 @@ rebuilt/run. No complete optimized or sanitizer suite, actual Qt/ImGui, native
 platform, historical format or release qualification in this iteration.
 A compatible clang-format was unavailable. R01–R04 and release scope remain
 unchanged.
+
+## 2026-11-28: Ecology property acceptance
+
+Starting at `b45addc`, the new ecology test was written before the scenario
+implementation; the first build failed for the missing ecological classes
+and demo factory, and the implemented test then passed. FertilityZone and
+EcologicalCreature add actual polygon, point, color, optional, raw pointer,
+and packed-Boolean gameplay properties. Existing saved classes, default
+formats, and library headers are unchanged. The expanded test covers all
+three default formats, standalone level trees, graph identity, nested
+coordinate/color and packed-field edits and undo, invalid geometry,
+world-membership rejection (including a raw-only node in an input graph
+before detaching graph ownership), overlapping zones, steering, nutrition,
+reproduction, dead companion cleanup, and canonical replay. The application
+explicitly bounds area terrain and keeps raw aliases scoped to a live owning
+world; this is not a general lifetime-tracked raw pointer mechanism.
+
+GCC 14.2 C++20 Debug (`-O0 -g0`), engine-free: final selected CTest run passed
+14/14 in 15.64 s with two workers, including all eight ALife suites,
+geometric values, static enums, editor navigation, graph and rollback tests,
+and serialization fuzz smoke. The first selected run had three unbuilt
+executables (Not Run, not test assertion failures); these were built and
+included in the final passing selection. ALife and the three initially
+missing targets were rebuilt; unchanged graph/rollback/fuzz binaries were
+reused. Optional Duktape/ncurses configuration rebuilt ALife, and all eight
+ALife suites passed in 15.42 s. No reported compiler warnings or errors in
+the final successful build logs. The configured engine-free inventory is
+188; this is not a full inventory or sanitizer run.
+
+Independent CLI demo: Text checkpoint 5792 bytes; after 20 generations
+Binary checkpoint 1243 bytes; after another 20 generations Wire checkpoint
+2087 bytes. At generation 40, the direct and resumed runs both reported
+22 grazers, one hunter, 30 births, RNG 3902301447, and identical canonical
+serialized state. The paused inspector edited/undid the food bonus and
+companion selection, rejected a self companion, and produced the same
+canonical state after saving. The earlier attempted unquoted `null` input
+was rejected by the ordinary Text syntax; valid reference selection uses
+quoted session labels (or the ordinary reset command). No historical codec,
+full Release or native platform qualification is claimed. No compatible
+clang-format executable was available. R01–R04 remain unchanged.

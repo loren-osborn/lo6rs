@@ -389,3 +389,16 @@ unsupported identity relationship encountered by ordinary reflected traversal
 in either encounter order. Valid encodings and earlier ALife layouts remain
 unchanged. See verification history for tested configurations and remaining
 qualification. No new historical format evidence or release-policy decision.
+
+## Application-driven ecology property checkpoint
+
+Opt-in FertilityZone and EcologicalCreature exercise actual polygon, point,
+RGBA, optional, raw entity pointer and named bitfield properties during ALife
+simulation, persistence and editing. Area terrain can overlap ordinary cells;
+its validated polygon supplies food, and colored prey influence target choice.
+Waypoint and companion steering are independently enabled by packed flags.
+The world checks raw aliases before dropping ObjectGraph ownership and clears
+them before removing the referenced population member; raw references are not
+safe outside the owning world's lifetime. Existing coordinate fields and old
+serialized layouts remain unchanged. See the ALife guide and verification
+history for acceptance and limitations.

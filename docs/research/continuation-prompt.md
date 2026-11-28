@@ -195,3 +195,31 @@ permissive loader isolation and external historical compatibility requirements
 intact. The owner intends to supply authentic Velocity files when back at
 the computer; no historical compatibility claim, release freeze or publication
 authorization has been added.
+
+## 2026-11-28 ecology property coverage checkpoint
+
+The owner requested actual gameplay use of diverse reflected properties:
+entity pointers, fertile polygons, predator color sensitivity, points and
+bitfields. The previous creature already used weak creature/food targets,
+separate integer X/Y (composite editor), and a packed bool/enum/signed/
+unsigned status. The opt-in `FertilityZone` and `EcologicalCreature` add
+`polygon_type`, `rgba8_type`, optional semantic `point_type`, a raw
+`object_pointer_type<Creature>` companion and a named Boolean bitfield.
+Food bonus is additive within bounded, overlapping polygons; target choice
+considers RGB distance, and enabled waypoint/companion senses steer motion.
+Offspring inherit value traits but not the live raw alias. World ownership
+is checked before ObjectGraph detachment; dead aliases are cleared before
+population erasure. Raw pointer use outside the owning world's lifetime is
+unsupported. No changes to core headers or existing saved class layouts.
+The CLI `ecology-demo`, `ecology-self-test` and paused `edit-zone INDEX`
+expose the scenario. See the ALife README and verification history.
+
+Final selected GCC Debug 14/14 (including all eight ALife tests and geometry,
+static enums, editor navigation, graph/rollback and fuzz smoke); optional
+Duktape-enabled ALife 8/8. Independent 40-generation Text -> Binary -> Wire
+resume matched a direct run's canonical state. Full 188-test regression,
+optimized/sanitizer qualification and authentic Velocity compatibility
+remain outstanding. Continue application-driven stabilization, especially
+mutable image/bulk fields and script-defined inherited behavior. Do not
+change R01–R04, the existing default persistence formats, or the outstanding
+release requirements without owner approval.

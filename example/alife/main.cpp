@@ -173,6 +173,29 @@ struct Food : Terrain {
     }
     LO6RS_DECLARE_CLASS(Food, Terrain);
 };
+// Area terrain coexists with ordinary cell terrain. The polygon uses cell
+// coordinates, implicit closure, and includes its boundary.
+struct FertilityZone : Terrain {
+    std::vector<Point2<int>> vertices{{1, 1}, {5, 1}, {5, 5}, {1, 5}};
+    int bonus = 3;
+    bool contains(Point2<int> point) const {
+        if (vertices.size() < 3)
+            return false;
+        bool inside = false;
+        for (std::size_t i = 0, j = vertices.size() - 1; i < vertices.size(); j = i++) {
+            const auto& a = vertices[j];
+            const auto& b = vertices[i];
+            const auto cross = (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x);
+            if (cross == 0 && point.x >= std::min(a.x, b.x) && point.x <= std::max(a.x, b.x) &&
+                point.y >= std::min(a.y, b.y) && point.y <= std::max(a.y, b.y))
+                return true;
+            if ((a.y > point.y) != (b.y > point.y) && ((cross > 0) == (b.y > a.y)))
+                inside = !inside;
+        }
+        return inside;
+    }
+    LO6RS_DECLARE_CLASS(FertilityZone, Terrain);
+};
 struct Hazard : Terrain {
     int damage = 5;
     int effect() const override {
@@ -327,6 +350,27 @@ struct CooperativeCreature : Creature {
     int reserve = 12;
     LO6RS_DECLARE_CLASS(CooperativeCreature, Creature);
 };
+constexpr unsigned color_bit = 0, waypoint_bit = 1, companion_bit = 2;
+TypedType<std::uint8_t> ecology_senses_type() {
+    static const auto type = bitfield_type<std::uint8_t>(
+        {{{"color", "Color-sensitive hunting"}, color_bit, 1, boolean_type(true)},
+         {{"waypoint", "Seek waypoint"}, waypoint_bit, 1, boolean_type(true)},
+         {{"companion", "Follow companion"}, companion_bit, 1, boolean_type(true)}});
+    return type;
+}
+struct EcologicalCreature : Creature {
+    Rgba8 color;
+    Rgba8 preferred_color;
+    std::optional<Point2<int>> waypoint;
+    // Borrowed alias, deliberately not a weak_ptr: the owning Game validates
+    // membership before detaching the ObjectGraph, and clears it before removal.
+    Creature* companion = nullptr;
+    std::uint8_t senses = std::any_cast<std::uint8_t>(ecology_senses_type()->default_value());
+    bool senses_enabled(unsigned bit) const {
+        return (senses >> bit) & 1;
+    }
+    LO6RS_DECLARE_CLASS(EcologicalCreature, Creature);
+};
 // Genome is an embedded value, never a shared identity. Preferences retain
 // prototype names independently of the population and of editor snapshots.
 using Alleles = std::array<int, 2>;
@@ -377,6 +421,20 @@ struct EvolutionExperiment : CObject {
     std::weak_ptr<Game> selected;
     LO6RS_DECLARE_CLASS(EvolutionExperiment, CObject);
 };
+// Called while ObjectGraph still owns all reconstructed nodes. Raw edges must
+// not be the sole reason a creature survives reconstruction.
+void validate_companions(const Game& game) {
+    for (const auto& member : game.creatures) {
+        auto ecological = dynamic_cast<const EcologicalCreature*>(member.get());
+        if (!ecological || !ecological->companion)
+            continue;
+        const auto target = ecological->companion;
+        if (target == member.get() ||
+            std::none_of(game.creatures.begin(), game.creatures.end(),
+                         [&](const auto& other) { return other.get() == target; }))
+            throw std::runtime_error("companion must belong to the same world");
+    }
+}
 // Test-only: attempt to persist an address into another node's embedded map.
 struct ArchiveAliasProbe : CObject {
     std::shared_ptr<EvolutionExperiment> experiment;
@@ -526,6 +584,10 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Food, "Food patch")
 LO6RS_PROPERTY(nutrition, "Nutrition", integer_type<int>(1, 30));
 LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::FertilityZone, "Fertility zone")
+LO6RS_PROPERTY(vertices, "Vertices", polygon_type(integer_type<int>(0, 63)));
+LO6RS_PROPERTY(bonus, "Food bonus", integer_type<int>(1, 12, 3));
+LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::Hazard, "Hazard")
 LO6RS_PROPERTY(damage, "Damage", integer_type<int>(1, 30));
 LO6RS_END_CLASS()
@@ -598,6 +660,14 @@ LO6RS_PROPERTY(allies, "Allies",
                map_type<int, std::weak_ptr<alife::Creature>>(integer_type<int>(1),
                                                             weak_object_type<alife::Creature>()));
 LO6RS_PROPERTY(reserve, "Energy reserve", integer_type<int>(1, 100, 12));
+LO6RS_END_CLASS()
+
+LO6RS_BEGIN_CLASS(alife::EcologicalCreature, "Ecological creature")
+LO6RS_PROPERTY(color, "Color", rgba8_type());
+LO6RS_PROPERTY(preferred_color, "Preferred prey color", rgba8_type());
+LO6RS_PROPERTY(waypoint, "Waypoint", optional_type(point_type(integer_type<int>(0, 63))));
+LO6RS_PROPERTY(companion, "Companion", object_pointer_type<alife::Creature>());
+LO6RS_PROPERTY(senses, "Senses", alife::ecology_senses_type());
 LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::Genome, "Genome")
@@ -792,9 +862,11 @@ Context context(bool canonical = false, bool legacy_level = false) {
             return true;
         return &t == &Level::static_class_info() || &t == &Wall::static_class_info() ||
                &t == &Food::static_class_info() || &t == &Hazard::static_class_info() ||
+               &t == &FertilityZone::static_class_info() ||
                &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
                &t == &Creature::static_class_info() ||
                &t == &CooperativeCreature::static_class_info() ||
+               &t == &EcologicalCreature::static_class_info() ||
                &t == &GeneticCreature::static_class_info() || &t == &Genome::static_class_info() ||
                &t == &EvolutionExperiment::static_class_info() ||
                &t == &Bookmark::static_class_info() ||
@@ -833,13 +905,19 @@ std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level,
     } else {
         auto graph = read_graph_strict(in, f, context());
         root = std::dynamic_pointer_cast<T>(graph.shared_root());
+        if (auto game = dynamic_cast<const Game*>(root.get()))
+            validate_companions(*game);
+        if (auto experiment = dynamic_cast<const EvolutionExperiment*>(root.get()))
+            for (const auto& entry : experiment->worlds)
+                if (entry.second)
+                    validate_companions(*entry.second);
     }
     if (f.human_readable)
         in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
     require(root != nullptr, "wrong document root");
-    // No borrowed raw pointers in ALife; keep the root, not ObjectGraph's
-    // additional ownership of every node. Dead creatures can then expire.
+    // Keep only the root after checking borrowed ecological aliases against
+    // owning world membership. Dead creatures can then expire.
     return root;
 }
 template <class T>
@@ -867,13 +945,52 @@ int cell(const Level& level, int x, int y) {
 bool inside(const Level& level, int x, int y) {
     return x >= 0 && x < level.width && y >= 0 && y < level.height;
 }
+void validate_zone(const Level& level, const FertilityZone& zone) {
+    require(zone.vertices.size() >= 3 && zone.vertices.size() <= 64 &&
+                zone.bonus >= 1 && zone.bonus <= 12, "invalid fertility zone");
+    int area = 0;
+    for (std::size_t i = 0; i < zone.vertices.size(); ++i) {
+        const auto& a = zone.vertices[i];
+        const auto& b = zone.vertices[(i + 1) % zone.vertices.size()];
+        require(inside(level, a.x, a.y) && inside(level, b.x, b.y) && a != b,
+                "invalid fertility vertex");
+        area += a.x * b.y - b.x * a.y;
+    }
+    require(area != 0, "degenerate fertility polygon");
+}
+// No allocations for ordinary levels; overlapping zones add up to a bounded
+// food supplement. Separate from the solid/single-cell terrain grid.
+std::vector<int> fertility(const Level& level) {
+    std::vector<int> result;
+    for (const auto& t : level.terrain) {
+        auto zone = dynamic_cast<const FertilityZone*>(t.get());
+        if (!zone)
+            continue;
+        if (result.empty())
+            result.resize(static_cast<std::size_t>(level.width * level.height));
+        for (int y = 0; y < level.height; ++y)
+            for (int x = 0; x < level.width; ++x)
+                if (zone->contains({x, y})) {
+                    auto& value = result[cell(level, x, y)];
+                    value = std::min(24, value + zone->bonus);
+                }
+    }
+    return result;
+}
 using Grid = std::vector<Terrain*>;
 Grid grid(const Level& level) {
     require(level.width >= 8 && level.width <= 64 && level.height >= 8 && level.height <= 64,
             "invalid level dimensions");
     Grid result(static_cast<std::size_t>(level.width * level.height));
+    std::unordered_set<const FertilityZone*> zones;
     for (const auto& t : level.terrain) {
         require(t && inside(level, t->x, t->y), "invalid terrain coordinate");
+        if (auto zone = dynamic_cast<const FertilityZone*>(t.get())) {
+            validate_zone(level, *zone);
+            require(zones.insert(zone).second && zones.size() <= 32,
+                    "duplicate or too many fertility zones");
+            continue;
+        }
         if (auto wall = dynamic_cast<Wall*>(t.get()))
             require(wall->wall_type && wall->hp > 0 && wall->hp <= wall->wall_type->max_hp,
                     "invalid wall type or HP");
@@ -1083,6 +1200,7 @@ std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_
 }
 void validate(const Game& game) {
     require(bool(game.level), "save has no level");
+    validate_companions(game);
     validate(game.baseline);
     const auto& level = *game.level;
     std::unordered_set<const Terrain*> original_terrain;
@@ -1131,6 +1249,11 @@ void validate(const Game& game) {
                             members.contains(ally.get()) && hunter(*ally) == hunter(*c),
                         "invalid cooperative ally");
             }
+        }
+        if (auto ecological = dynamic_cast<const EcologicalCreature*>(c.get())) {
+            ecology_senses_type()->validate(&ecological->senses);
+            require(!ecological->waypoint || inside(level, ecological->waypoint->x,
+                                                    ecological->waypoint->y), "waypoint outside level");
         }
         if (auto genetic = dynamic_cast<const GeneticCreature*>(c.get())) {
             require(genetic->genome.loci.contains("thrift"), "missing thrift locus");
@@ -1207,6 +1330,17 @@ void choose_targets(Creature& c, const Game& game, const Level& level) {
             if (other.get() == &c || other->energy <= 0 || hunter(*other) == h)
                 continue;
             int d = distance(c.x, c.y, *other);
+            if (auto observer = dynamic_cast<const EcologicalCreature*>(&c);
+                h && observer && observer->senses_enabled(color_bit)) {
+                if (auto prey = dynamic_cast<const EcologicalCreature*>(other.get())) {
+                    const auto& desired = observer->preferred_color;
+                    const auto& actual = prey->color;
+                    d += (std::abs(int(desired.r) - int(actual.r)) +
+                          std::abs(int(desired.g) - int(actual.g)) +
+                          std::abs(int(desired.b) - int(actual.b))) / 32;
+                } else
+                    d += 24; // no known coloration
+            }
             if (d < best) {
                 best = d;
                 c.creature_target = other;
@@ -1241,11 +1375,19 @@ int target_bias(const Creature& c, int x, int y) {
     }
     if (auto food = c.food_target.lock())
         bias += c.drive() * (distance(c.x, c.y, *food) - distance(x, y, *food));
+    if (auto ecological = dynamic_cast<const EcologicalCreature*>(&c)) {
+        if (ecological->senses_enabled(waypoint_bit) && ecological->waypoint)
+            bias += 2 * (distance(c.x, c.y, *ecological->waypoint) - distance(x, y, *ecological->waypoint));
+        if (ecological->senses_enabled(companion_bit) && ecological->companion &&
+            ecological->companion->energy > 0)
+            bias += 2 * (distance(c.x, c.y, *ecological->companion) - distance(x, y, *ecological->companion));
+    }
     return bias;
 }
 // Sequential turns with a deterministic randomized direction tie-break.
 // Newborns act next generation; dead creatures are removed after this turn.
 void step(Game& game, const Level& level, const Grid& terrain) {
+    const auto nutrients = fertility(level);
     std::vector<Creature*> occupied(terrain.size());
     for (auto& c : game.creatures)
         occupied[cell(level, c->x, c->y)] = c.get();
@@ -1292,6 +1434,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             if (other && other != c.get() && !prey)
                 continue;
             int effect = terrain[p] ? terrain[p]->effect() : 0;
+            if (!h && !nutrients.empty())
+                effect += nutrients[p];
             if (h && dynamic_cast<const Food*>(terrain[p]))
                 effect = 0;
             // Small exploration term avoids completely stationary agents.
@@ -1314,6 +1458,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         c->y = best / level.width;
         auto t = terrain[best];
         int effect = t ? t->effect() : 0;
+        if (!h && !nutrients.empty())
+            effect += nutrients[best];
         if (h && dynamic_cast<const Food*>(t))
             effect = 0;
         c->energy =
@@ -1369,6 +1515,14 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             child->energy = c->energy / 2;
             c->energy -= child->energy;
             child->thrift = c->thrift;
+            if (auto ecological = dynamic_cast<EcologicalCreature*>(c.get())) {
+                auto& offspring = dynamic_cast<EcologicalCreature&>(*child);
+                offspring.color = ecological->color;
+                offspring.preferred_color = ecological->preferred_color;
+                offspring.waypoint = ecological->waypoint;
+                offspring.senses = ecological->senses;
+                // An individual relationship is not a heritable trait.
+            }
             if (auto genetic = dynamic_cast<GeneticCreature*>(c.get())) {
                 auto& offspring = dynamic_cast<GeneticCreature&>(*child);
                 auto& inherited = offspring.genome;
@@ -1394,6 +1548,10 @@ void step(Game& game, const Level& level, const Grid& terrain) {
     for (auto& c : game.creatures) {
         if (auto target = c->creature_target.lock(); target && target->energy <= 0)
             c->creature_target.reset();
+        if (auto ecological = dynamic_cast<EcologicalCreature*>(c.get());
+            ecological && ecological->companion &&
+            (c->energy <= 0 || ecological->companion->energy <= 0))
+            ecological->companion = nullptr;
         if (auto cooperative = dynamic_cast<CooperativeCreature*>(c.get())) {
             std::erase_if(cooperative->allies, [](const auto& entry) {
                 auto ally = entry.second.lock();
@@ -1709,6 +1867,188 @@ void test_genome_branches() {
             "genome branches leaked prototype retention");
     std::cout << "ALife genome branches PASS\n";
 }
+std::shared_ptr<Game> ecology_demo() {
+    auto game = memory::make_shared<Game>();
+    game->level = memory::make_shared<Level>(12, 12);
+    auto& level = *game->level;
+    level.title = "Color and habitat ecology";
+    level.grazer_start = 2;
+    level.hunter_start = 1;
+    level.hunter_limit = 1;
+    level.ambient_food = 1;
+    auto zone = place<FertilityZone>(level, 1, 1);
+    zone->vertices = {{1, 1}, {9, 1}, {9, 3}, {3, 3}, {3, 9}, {1, 9}};
+    zone->bonus = 3;
+    game->landmark = zone;
+    game->baseline = *clone_level(level);
+    auto add = [&](bool predatory, int x, int y, Rgba8 color) {
+        auto creature = std::dynamic_pointer_cast<EcologicalCreature>(
+            create(predatory, &EcologicalCreature::static_class_info()));
+        creature->id = game->next_id++;
+        creature->x = x;
+        creature->y = y;
+        creature->color = color;
+        creature->energy = 20;
+        game->creatures.push_back(creature);
+        return creature;
+    };
+    auto red = add(false, 2, 2, {255, 0, 0, 255});
+    auto blue = add(false, 8, 8, {0, 0, 255, 255});
+    auto predator = add(true, 8, 7, {255, 255, 0, 255});
+    predator->preferred_color = red->color;
+    red->companion = blue.get();
+    red->waypoint = Point2<int>{2, 2};
+    game->tracked = red;
+    validate(*game);
+    return game;
+}
+// Exercise geometry, color, raw aliases and packed policies in actual behavior.
+void test_ecology() {
+    auto game = ecology_demo();
+    auto& zone = dynamic_cast<FertilityZone&>(*game->level->terrain.front());
+    auto& red = dynamic_cast<EcologicalCreature&>(*game->creatures[0]);
+    auto& blue = dynamic_cast<EcologicalCreature&>(*game->creatures[1]);
+    auto& predator = dynamic_cast<EcologicalCreature&>(*game->creatures[2]);
+    const auto initial = encode(*game, format<Binary>(), false, true);
+    require(zone.contains({2, 2}) && zone.contains({1, 1}) &&
+                !zone.contains({8, 8}) && !zone.contains({0, 0}),
+            "concave polygon or boundary classification failed");
+    require(red.companion == &blue && red.waypoint == Point2<int>{2, 2}, "missing ecological traits");
+    // Two independent area records may overlap without occupying a cell twice.
+    auto overlap = memory::make_shared<FertilityZone>(zone);
+    overlap->bonus = 12;
+    game->level->terrain.push_back(overlap);
+    (void)grid(*game->level);
+    require(fertility(*game->level)[cell(*game->level, 2, 2)] == 15,
+            "overlapping fertility regions not added");
+    game->level->terrain.pop_back();
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        std::istringstream tree(encode(game->baseline, *f, true));
+        auto original_level = decode<Level>(tree, *f, true);
+        validate(*original_level);
+        auto* original_zone = dynamic_cast<FertilityZone*>(original_level->terrain.front().get());
+        require(original_zone && original_zone->vertices == zone.vertices,
+                "fertility polygon lost in standalone level");
+        std::istringstream in(encode(*game, *f, false));
+        auto world = decode<Game>(in, *f, false);
+        validate(*world);
+        auto& region = dynamic_cast<FertilityZone&>(*world->level->terrain.front());
+        auto& a = dynamic_cast<EcologicalCreature&>(*world->creatures[0]);
+        auto& b = dynamic_cast<EcologicalCreature&>(*world->creatures[1]);
+        auto& h = dynamic_cast<EcologicalCreature&>(*world->creatures[2]);
+        require(a.companion == &b && a.companion != &blue &&
+                    a.waypoint == red.waypoint && a.color == red.color &&
+                    h.preferred_color == predator.preferred_color && h.senses == predator.senses &&
+                    region.vertices == zone.vertices && region.bonus == zone.bonus,
+                "ecological property round trip failed");
+        require(encode(*world, format<Binary>(), false, true) == initial,
+                "ecology reconstruction changed canonical state");
+        {
+            editor::Session edit;
+            edit.select(region);
+            edit.edit_path("vertices", {0, 0}, 0);
+            require(region.vertices[0].x == 0 && edit.undo() && region.vertices == zone.vertices,
+                    "polygon coordinate undo failed");
+            bool rejected = false;
+            try { edit.edit_path("vertices", {0, 0}, 64); }
+            catch (const std::exception&) { rejected = true; }
+            require(rejected && region.vertices == zone.vertices, "invalid polygon coordinate accepted");
+        }
+        {
+            editor::Session edit;
+            edit.select(h);
+            edit.edit_bitfield("senses", "color", false);
+            choose_targets(h, *world, *world->level);
+            require(h.creature_target.lock().get() == &b, "nearest prey not selected without color");
+            h.creature_target.reset();
+            require(edit.undo(), "sense flag undo failed");
+            choose_targets(h, *world, *world->level);
+            require(h.creature_target.lock().get() == &a, "color-sensitive predator ignored preferred prey");
+            h.creature_target.reset();
+            edit.edit_element("preferred_color", 0, std::uint8_t(0));
+            require(h.preferred_color.r == 0 && edit.undo() && h.preferred_color == predator.preferred_color,
+                    "color component undo failed");
+        }
+        {
+            editor::Session edit;
+            edit.select(a);
+            edit.edit("waypoint", std::optional<Point2<int>>{Point2<int>{4, 4}});
+            require(a.waypoint == Point2<int>{4, 4} && edit.undo() && a.waypoint == red.waypoint,
+                    "point edit/undo failed");
+            edit.edit("companion", static_cast<Creature*>(nullptr));
+            require(!a.companion && edit.undo() && a.companion == &b, "entity alias edit/undo failed");
+            edit.edit_bitfield("senses", "waypoint", false);
+            require(target_bias(a, a.x + 1, a.y) > 0, "companion did not attract creature");
+            edit.edit_bitfield("senses", "companion", false);
+            require(target_bias(a, a.x + 1, a.y) == 0, "disabled companion still attracts creature");
+            require(edit.undo() && edit.undo(), "packed steering flag undo failed");
+            edit.edit_bitfield("senses", "companion", false);
+            edit.edit("waypoint", std::optional<Point2<int>>{Point2<int>{a.x + 1, a.y}});
+            require(target_bias(a, a.x + 1, a.y) > 0 && target_bias(a, a.x - 1, a.y) < 0,
+                    "point did not steer creature");
+            require(edit.undo() && edit.undo(), "waypoint steering undo failed");
+        }
+        const auto original = region.vertices;
+        region.vertices = {{1, 1}, {2, 2}, {3, 3}};
+        bool rejected = false;
+        try { validate(*world); } catch (const std::exception&) { rejected = true; }
+        require(rejected, "degenerate habitat accepted");
+        region.vertices = original;
+        a.companion = &blue;
+        rejected = false;
+        try { validate(*world); } catch (const std::exception&) { rejected = true; }
+        require(rejected, "cross-world raw alias accepted");
+        // A raw edge can cause a graph to contain an extra node, but that
+        // node would be freed when the temporary ObjectGraph is detached.
+        // Reject such a document while the graph still owns it.
+        rejected = false;
+        try {
+            std::istringstream invalid(encode(*world, *f, false));
+            (void)decode<Game>(invalid, *f, false);
+        } catch (const std::exception& error) {
+            rejected = std::string_view(error.what()).find("companion must belong") != std::string_view::npos;
+        }
+        require(rejected, "raw-only external creature not rejected on reconstruction");
+        a.companion = &b;
+        // Actual metabolism: the grazer inside the polygon receives extra food.
+        for (auto& c : world->creatures) c->status &= ~(1u << enabled_bit);
+        const int energy_a = a.energy, energy_b = b.energy;
+        advance(*world, 1);
+        require(a.energy - energy_a == region.bonus && b.energy == energy_b,
+                "polygon did not affect actual food supply");
+        // Death invalidates a borrowed alias before the owner leaves the population.
+        auto retained = world->creatures[1];
+        retained->energy = 1;
+        retained->age = retained->living_type->lifespan - 1;
+        // Controlled step: age is deliberately accelerated for this test.
+        step(*world, *world->level, grid(*world->level));
+        require(!a.companion && retained->energy == 0 &&
+                    std::find(world->creatures.begin(), world->creatures.end(), retained) == world->creatures.end(),
+                "dead companion alias was not cleared");
+        validate(*world);
+        std::istringstream seed_input(encode(*game, *f, false));
+        auto breeding = decode<Game>(seed_input, *f, false);
+        auto& parent = dynamic_cast<EcologicalCreature&>(*breeding->creatures.front());
+        parent.energy = 40;
+        for (auto& c : breeding->creatures)
+            c->status &= ~(1u << enabled_bit);
+        advance(*breeding, 1);
+        require(breeding->creatures.size() == 4, "ecological creature did not reproduce");
+        auto& child = dynamic_cast<EcologicalCreature&>(*breeding->creatures.back());
+        require(child.color == parent.color && child.preferred_color == parent.preferred_color &&
+                    child.waypoint == parent.waypoint && child.senses == parent.senses && !child.companion,
+                "offspring lost ecological traits or inherited a live alias");
+        std::istringstream next(encode(*breeding, *f, false));
+        auto resumed = decode<Game>(next, *f, false);
+        advance(*breeding, 20);
+        advance(*resumed, 20);
+        require(encode(*breeding, format<Binary>(), false, true) ==
+                    encode(*resumed, format<Binary>(), false, true), "ecological replay diverged");
+    }
+    require(encode(*game, format<Binary>(), false, true) == initial, "ecology branch mutated original");
+    std::cout << "ALife ecology properties PASS\n";
+}
+
 std::shared_ptr<EvolutionExperiment> experiment_demo() {
     auto experiment = memory::make_shared<EvolutionExperiment>();
     auto seed = genome_demo();
@@ -1983,14 +2323,25 @@ void test_runtime_behavior() {
 void display(const Level& level, const Game* game = nullptr) {
     auto terrain = grid(level);
     std::string cells(terrain.size(), '.');
+    const auto nutrients = fertility(level);
     for (std::size_t i = 0; i < terrain.size(); ++i)
         if (terrain[i])
             cells[i] = terrain[i]->glyph();
+        else if (!nutrients.empty() && nutrients[i] > 0)
+            cells[i] = ':';
     int grazers = 0, hunters = 0;
     if (game)
         for (const auto& c : game->creatures) {
-            cells[cell(level, c->x, c->y)] = dynamic_cast<const CooperativeCreature*>(c.get())
-                                                ? 'C' : c->glyph();
+            char glyph = dynamic_cast<const CooperativeCreature*>(c.get()) ? 'C' : c->glyph();
+            if (auto ecological = dynamic_cast<const EcologicalCreature*>(c.get());
+                ecological && !hunter(*c)) {
+                const auto& color = ecological->color;
+                if (color.r > color.g && color.r > color.b)
+                    glyph = 'r';
+                else if (color.b > color.r && color.b > color.g)
+                    glyph = 'b';
+            }
+            cells[cell(level, c->x, c->y)] = glyph;
             (hunter(*c) ? hunters : grazers)++;
         }
     std::cout << localization::translate(localization::LocalizedString(level.title, "level title"));
@@ -2010,6 +2361,10 @@ void display(const Level& level, const Game* game = nullptr) {
     for (int y = 0; y < level.height; ++y)
         std::cout << (y < 10 ? " " : "") << y << ' ' << cells.substr(y * level.width, level.width)
                   << '\n';
+    for (std::size_t i = 0; i < level.terrain.size(); ++i)
+        if (auto zone = dynamic_cast<const FertilityZone*>(level.terrain[i].get()))
+            std::cout << "zone " << i << ": bonus=" << zone->bonus << " vertices="
+                      << zone->vertices.size() << '\n';
     std::cout << std::flush;
 }
 int number(std::string_view value, int min, int max) {
@@ -3243,8 +3598,13 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
     // Convenient session labels, distinct from saved address32 tokens.
     for (auto& c : game.creatures)
         session.bind("creature-" + std::to_string(c->id), *c);
-    for (auto& t : game.level->terrain)
-        session.bind("terrain-" + std::to_string(t->x) + "-" + std::to_string(t->y), *t);
+    for (std::size_t i = 0; i < game.level->terrain.size(); ++i) {
+        auto& t = game.level->terrain[i];
+        if (dynamic_cast<FertilityZone*>(t.get()))
+            session.bind("zone-" + std::to_string(i), *t);
+        else
+            session.bind("terrain-" + std::to_string(t->x) + "-" + std::to_string(t->y), *t);
+    }
     session.select(object);
     auto prototype = [&](const CObject& value) {
         editor::Session readonly;
@@ -3360,7 +3720,7 @@ void play(Game& game) {
     });
     auto help = [] {
         std::cout << "run | pause | step N | show | edit X Y [terrain|creature] | bookmark X Y "
-                     "FILE | edit-bookmark FILE [terrain|creature] | save FILE | quit\n"
+                     "FILE | edit-bookmark FILE [terrain|creature] | edit-zone INDEX | save FILE | quit\n"
                   << std::flush;
     };
     display(*game.level, &game);
@@ -3401,6 +3761,15 @@ void play(Game& game) {
                     bookmark.position = {number(xs, 0, game.level->width - 1),
                                          number(ys, 0, game.level->height - 1)};
                     save(path, bookmark, true);
+                } else if (op == "edit-zone") {
+                    std::string index, extra;
+                    require(bool(cmd >> index) && !(cmd >> extra) && !game.level->terrain.empty(),
+                            "expected edit-zone INDEX");
+                    auto i = number(index, 0, static_cast<int>(game.level->terrain.size()) - 1);
+                    auto* zone = dynamic_cast<FertilityZone*>(game.level->terrain[i].get());
+                    require(zone, "terrain index is not a fertility zone");
+                    inspect_object(game, *zone, std::cin, std::cout);
+                    display(*game.level, &game);
                 } else if (op == "edit" || op == "edit-bookmark") {
                     std::string kind, extra;
                     int x, y;
@@ -3428,7 +3797,7 @@ void play(Game& game) {
                                 target = c.get();
                     if (!target && kind != "creature")
                         for (const auto& t : game.level->terrain)
-                            if (t->x == x && t->y == y)
+                            if (!dynamic_cast<FertilityZone*>(t.get()) && t->x == x && t->y == y)
                                 target = t.get();
                     require(target, "no object at cell");
                     inspect_object(game, *target, std::cin, std::cout);
@@ -3475,7 +3844,13 @@ int main(int argc, char** argv) try {
         ++argv;
     }
     std::string_view command = argv[1];
-    if (command == "genome-self-test" && argc == 2) {
+    if (command == "ecology-self-test" && argc == 2) {
+        test_ecology();
+    } else if (command == "ecology-demo" && argc == 3) {
+        auto game = ecology_demo();
+        save(argv[2], *game, false);
+        display(*game->level, game.get());
+    } else if (command == "genome-self-test" && argc == 2) {
         test_genome_branches();
     } else if (command == "experiment-self-test" && argc == 2) {
         test_experiment();

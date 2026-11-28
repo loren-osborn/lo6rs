@@ -191,6 +191,57 @@ borrowed view, or a persistent logical key/path to select an archive value.
 The test-only invalid-alias schema is not part of the normal experiment save.
 No existing saved-class layouts changed.
 
+## Habitat polygons and color-sensitive creatures (opt-in)
+
+`ecology-demo` creates a world with a concave `FertilityZone` and red and blue
+`EcologicalCreature` grazers plus a color-sensitive hunter. The ordinary
+reflected properties have actual simulation effects:
+
+| Property | Descriptor | Behavior |
+|---|---|---|
+| `vertices` | `polygon_type(integer_type<int>(0, 63))` | Cells inside the region, including its boundary, receive additional food. |
+| `bonus` | Bounded integer | Grazers gain the bonus in the region; hunters do not. Overlapping regions add up to a cap of 24. |
+| `color`, `preferred_color` | `rgba8_type()` | An enabled predator ranks new prey targets by Manhattan distance plus RGB mismatch (alpha is not used). An existing live intention is retained. |
+| `waypoint` | `optional_type(point_type(...))` | A present point attracts the creature when its waypoint sense is enabled. |
+| `companion` | `object_pointer_type<Creature>()` | A borrowed alias attracts the creature when enabled. The population owns the companion, not the pointer. |
+| `senses` | Three named Boolean bitfield members | Independently enable color-sensitive target selection, waypoint steering and companion steering. |
+
+Coordinates use integer cell positions. Polygons close implicitly, with an
+even-odd containment rule and inclusive boundary. The world accepts at most
+32 distinct zones with 3–64 vertices each, rejects out-of-level vertices,
+zero-length edges and zero signed area, and allows overlapping zones without
+occupying additional single-cell terrain slots. This is not a general polygon
+geometry validator. Existing native terrain and creature positions remain the
+historical two hidden integer properties with a composite point-like editor;
+the new waypoint and vertices use the actual semantic Point2 descriptor.
+
+The raw companion alias is deliberately different from existing weak gameplay
+targets. It is valid only inside its owning world. Before releasing the temporary
+ObjectGraph ownership on load, ALife checks that every companion is a different
+member of the same world. It clears aliases before removing dead creatures,
+even if an external owner retains the deceased object. Native code must not keep
+or dereference this borrowed pointer outside the world's lifetime. Offspring
+inherit color, preference, waypoint and packed senses by value, not the live
+companion relationship. The demo and tests use ordinary LO6RS serialization,
+not a new physical format or changes to old saved class layouts.
+
+```sh
+mkdir -p build/alife-data
+./build/lo6rs_alife ecology-demo build/alife-data/ecology.save
+./build/lo6rs_alife resume build/alife-data/ecology.save build/alife-data/ecology-20.bin 20
+./build/lo6rs_alife play build/alife-data/ecology.save
+./build/lo6rs_alife ecology-self-test
+```
+
+The display uses `:` for fertile cells and `r`/`b` for predominantly red/blue
+grazers. The zone list shows terrain-array indices. In paused play, `edit-zone 0`
+opens the first zone in the demo; `edit 2 2 creature` opens its initial red grazer.
+The ordinary inspector exposes the new properties and named bitfield controls.
+The `creature-N` labels select actual members for the borrowed companion field.
+The acceptance test also exercises component-level edits and undo via the
+headless editor, native copy/reproduction, validation and cross-format replay.
+The legacy counted terrain migration deliberately cannot represent area zones.
+
 ## Command reference
 
 | Command | Arguments |
@@ -204,6 +255,8 @@ No existing saved-class layouts changed.
 | `behavior-test` | (requires `--runtime` or `--js`) |
 | `cooperative-demo` | `OUTPUT_SAVE` (two cooperating grazers) |
 | `cooperative-self-test` | (small and maximum-population network acceptance) |
+| `ecology-demo` | `OUTPUT_SAVE` (habitat polygon and color-sensitive creatures) |
+| `ecology-self-test` | (geometry, color, packed flags, borrowed alias and replay acceptance) |
 | `genome-demo` | `OUTPUT_SAVE` (one native genetic creature) |
 | `genome-self-test` | (heritable nested values and independent reconstruction) |
 | `experiment-demo` | `OUTPUT_SAVE` (three independently evolving worlds) |
@@ -587,7 +640,8 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 | Native reflection, inheritance, bounds | Terrain hierarchy, validated properties and settings |
 | Inline native values and sequences | Baseline tree and terrain records |
 | Custom native value codecs | Cell bookmarks stored/restored in Text, Binary and Wire |
-| Shared and weak reference semantics | Landmark aliases, tracked creatures and gameplay targets; cooperative weak-reference maps |
+| Shared, weak and borrowed reference semantics | Landmark aliases, tracked creatures and gameplay targets; cooperative weak-reference maps; world-scoped ecological companion pointer |
+| Semantic points, polygons, colors and optional values | Fertility zones and ecological steering, predator prey-color preference; nested editing and undo |
 | Text tree and address32 graph modes; Binary and Wire | Baselines, checkpoints and exact restored aliases |
 | Static and dynamic catalogs, dependencies, lazy load, purge | Level/wall assets, dynamic living prototypes, gate restrictions and checked retirement |
 | Reflected native edits and reference selection | Paused inspector, hidden/non-editable fields, composite position control and undo/redo |
@@ -597,7 +651,7 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 | Compatibility profile | Alternate terrain field names and order |
 | Localization | Context-aware separate language pack, invariant save state and executable/resource extraction |
 
-The additional tree, runtime, dynamic and cooperative acceptance suites cover explicit legacy migration, opaque recovery/editing and engine-neutral/optional JavaScript behavior. Resource cycles and GUI backends are not exercised by ALife; these have separate library tests/examples where implemented;
+The additional tree, runtime, dynamic, cooperative, genome, experiment and ecology acceptance suites cover explicit legacy migration, opaque recovery/editing and engine-neutral/optional JavaScript behavior. Resource cycles and GUI backends are not exercised by ALife; these have separate library tests/examples where implemented;
 ALife is not a substitute for them. See [library status](../../docs/status.md)
 and [roadmap](../../docs/roadmap.md).
 

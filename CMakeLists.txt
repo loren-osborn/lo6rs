@@ -379,6 +379,7 @@ if(LO6RS_BUILD_EXAMPLES)
       -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/tree_acceptance.cmake")
     add_test(NAME lo6rs_alife_dynamic_acceptance COMMAND lo6rs_alife dynamic-self-test)
     add_test(NAME lo6rs_alife_experiment_acceptance COMMAND lo6rs_alife experiment-self-test)
+    add_test(NAME lo6rs_alife_ecology_acceptance COMMAND lo6rs_alife ecology-self-test)
     add_test(NAME lo6rs_alife_genome_acceptance COMMAND lo6rs_alife genome-self-test)
     add_test(NAME lo6rs_alife_cooperative_acceptance COMMAND lo6rs_alife cooperative-self-test)
     add_test(NAME lo6rs_alife_runtime_acceptance COMMAND ${CMAKE_COMMAND}
