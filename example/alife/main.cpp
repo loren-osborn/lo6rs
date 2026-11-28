@@ -544,7 +544,7 @@ LO6RS_PROPERTY(status, "Status", alife::creature_status_type());
 LO6RS_METHOD(heal, "Heal", integer_type<int>(1, 100),
              parameter("amount", integer_type<int>(1, 30, 5), 10));
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
-    X(lo6rs::RuntimeOverride::required, bool, permits_movement, "permits_movement", (), const, (), "Permits movement", \
+    X(required, bool, permits_movement, "permits_movement", (), const, (), "Permits movement",      \
       { throw std::logic_error("unresolved creature cannot simulate movement"); }, boolean_type())
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS

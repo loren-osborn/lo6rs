@@ -252,17 +252,17 @@ struct Behavior : lo6rs::CObject {
 };
 LO6RS_BEGIN_CLASS(Behavior, "Behavior")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
-    X(lo6rs::RuntimeOverride::required, int, score, "score", (int energy), const, (energy), "Score", \
+    X(required, int, score, "score", (int energy), const, (energy), "Score", \
       { throw std::runtime_error("unknown score"); }, \
       lo6rs::integer_type<int>(), lo6rs::integer_type<int>()) \
-    X(lo6rs::RuntimeOverride::fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline", \
+    X(fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline", \
       { return lo6rs_self::baseline(); }, lo6rs::integer_type<int>())
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 ```
 
-Each entry supplies: a `lo6rs::RuntimeOverride` policy (`required` or
-`fallback_allowed`), return type, native
+Each entry supplies: a bare policy token (`required` or `fallback_allowed`),
+return type, native
 method name, stable reflected key, parenthesized formal parameter declarations,
 qualifier (`const` or empty), parenthesized argument expressions, human label,
 fallback body, result type descriptor and parameter descriptors. The last
@@ -275,7 +275,17 @@ The fallback body is always used for unknown objects, regardless of policy.
 present, otherwise executes the explicit fallback body (which can invoke a
 native implementation or reject the operation). Qualify native calls with
 `lo6rs_self::` to avoid recursively calling the generated override. Raw
-Boolean arguments and invalid enum values are compile-time errors. Reference
+Boolean arguments, unknown policy tokens and qualified enum expressions are
+not accepted in the macro list. The registration expansion supplies the
+`::lo6rs::RuntimeOverride::` prefix itself. The runtime expansion selects
+policy-specific macros by token pasting (with an expansion layer for aliases):
+required methods dispatch directly; fallback-allowed methods test for a binding
+before executing their explicit fallback. The underlying C++ policy type remains
+a scoped enum. Direct descriptor builders may now call
+`builder->mark_runtime_extensible("score", lo6rs::RuntimeOverride::required)`
+or pass `RuntimeOverride::fallback_allowed`. An out-of-domain enum value is
+rejected before altering the method descriptor; the older Boolean/defaulted
+registration overload is retained as a compatibility wrapper. Reference
 arguments/results, noexcept and ref-qualified signatures are not supported by
 this generated contract. The compiler rejects final
 method overrides and incomplete abstract bridge implementations.

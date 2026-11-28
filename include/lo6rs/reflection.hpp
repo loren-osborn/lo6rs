@@ -1978,13 +1978,6 @@ enum class Passing { value, mutable_reference, const_reference };
 // Policy for a generated virtual override. Unknown-class behavior is supplied
 // separately by the method row's explicit fallback body.
 enum class RuntimeOverride { required, fallback_allowed };
-namespace detail {
-template <RuntimeOverride Policy> constexpr bool generated_method_required() noexcept {
-    static_assert(Policy == RuntimeOverride::required || Policy == RuntimeOverride::fallback_allowed,
-                  "invalid RuntimeOverride policy");
-    return Policy == RuntimeOverride::required;
-}
-} // namespace detail
 struct ObjectRef {
     const CObject* object{};
     bool read_only{};
@@ -2503,8 +2496,10 @@ public:
     }
     // Method descriptor addresses are stable once published; runtime bindings
     // refer to these exact descriptors rather than duplicating their signatures.
-    void mark_runtime_extensible(std::string_view name, bool required = false) {
+    void mark_runtime_extensible(std::string_view name, RuntimeOverride policy) {
         require_unpublished();
+        if (policy != RuntimeOverride::required && policy != RuntimeOverride::fallback_allowed)
+            throw std::invalid_argument("invalid RuntimeOverride policy");
         for (auto& m : methods_) {
             if (m.name().programmatic != name)
                 continue;
@@ -2514,10 +2509,15 @@ public:
                 if (p.passing != Passing::value || p.type->kind() == TypeKind::void_type)
                     throw std::invalid_argument("runtime methods require value parameters");
             m.runtime_extensible_ = true;
-            m.runtime_implementation_required_ = required;
+            m.runtime_implementation_required_ = policy == RuntimeOverride::required;
             return;
         }
         throw std::out_of_range("no own method to mark runtime extensible");
+    }
+    // Preserve the original direct-registration API for existing consumers.
+    void mark_runtime_extensible(std::string_view name, bool required = false) {
+        mark_runtime_extensible(name, required ? RuntimeOverride::required
+                                              : RuntimeOverride::fallback_allowed);
     }
     template <class Fn, class... D> void add_method(Name n, Fn fn, D... d) {
         require_unpublished();
@@ -2753,15 +2753,25 @@ public:                                                                         
         "generated methods require non-noexcept const or nonconst value signatures");             \
     builder->add_method(::lo6rs::Name{KEY, HUMAN},                                                \
         static_cast<RESULT (lo6rs_self::*) PARAMS QUAL>(&lo6rs_self::METHOD), __VA_ARGS__);       \
-    builder->mark_runtime_extensible(KEY, ::lo6rs::detail::generated_method_required<POLICY>());
+    builder->mark_runtime_extensible(KEY, ::lo6rs::RuntimeOverride::POLICY);
 #define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
     RESULT METHOD PARAMS QUAL override FALLBACK
-#define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
+// Select the runtime implementation at preprocessing time. The outer JOIN
+// expands aliases before pasting the policy token onto the implementation.
+#define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, ...)                                                    \
+    LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY)(__VA_ARGS__)
+#define LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                              \
+    return ::lo6rs::detail::invoke_generated<RESULT>(::lo6rs::ObjectView(*this), KEY,                 \
+                                                     {LO6RS_DETAIL_UNPAREN ARGS});
+#define LO6RS_DETAIL_RUNTIME_METHOD_required(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
     RESULT METHOD PARAMS QUAL override {                                                          \
-        if (::lo6rs::detail::generated_method_required<POLICY>() ||                               \
-            ::lo6rs::detail::has_generated_implementation(*this, KEY))                            \
-            return ::lo6rs::detail::invoke_generated<RESULT>(::lo6rs::ObjectView(*this), KEY,     \
-                {LO6RS_DETAIL_UNPAREN ARGS});                                                     \
+        LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                              \
+    }
+#define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
+    RESULT METHOD PARAMS QUAL override {                                                          \
+        if (::lo6rs::detail::has_generated_implementation(*this, KEY)) {                           \
+            LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                          \
+        }                                                                                         \
         FALLBACK                                                                                  \
     }
 #define LO6RS_DETAIL_GENERATE_0() ::lo6rs::detail::install_default_bridges<lo6rs_self>(*builder);

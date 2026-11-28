@@ -412,8 +412,10 @@ Gate E was not requested. R01–R03 remain pending. Do not claim full Gates A–
 
 Prefer domain-specific scoped enums to generic Boolean policy parameters when
 they communicate intent more clearly. The generated X-macro's first argument
-is now `lo6rs::RuntimeOverride::required` or
-`lo6rs::RuntimeOverride::fallback_allowed`. Unknown behavior always uses the
+was initially `lo6rs::RuntimeOverride::required` or
+`lo6rs::RuntimeOverride::fallback_allowed`; the owner has since clarified that
+the macro should accept bare `required` or `fallback_allowed` tokens and supply
+qualification itself. Unknown behavior always uses the
 explicit fallback body. A required authoritative runtime method must be
 bound before publication; a fallback-allowed runtime method uses an override
 if present and otherwise executes the same explicit fallback. The fallback
@@ -421,3 +423,38 @@ may throw or call a qualified native implementation. Boolean arguments and
 out-of-domain enum constants are deliberately compile-rejected. This is not
 a blanket conversion of unrelated existing Boolean APIs. See design §9, the
 runtime-class guide and the generated bridge/negative compile fixtures.
+
+### Owner clarification: bare policy tokens and preprocessor dispatch
+
+Starting from `7d033b6`, method rows now use `X(required, ...)` or
+`X(fallback_allowed, ...)`. The registration pass qualifies the scoped enum;
+the runtime pass uses a two-stage token paste to select distinct expansions.
+Required runtime dispatch contains no fallback body or binding-presence test;
+the unknown bridge still emits the explicit fallback for either policy.
+Fallback-allowed runtime dispatch checks for an implementation, otherwise
+executes that same fallback. Policy aliases expand before token pasting.
+The ordinary example and split-TU method lists use the new syntax. Invalid
+policy tokens and generic Booleans are compile-rejected. This is an intentional
+source change to the new, not-yet-released X-macro interface; serialized bytes
+and method keys are unchanged. R04's inherited-list composition and exceptional
+factory build-time enforcement issues remain open; no change to release scope.
+
+The direct C++ descriptor API also accepts the scoped policy in
+`CClassInfo::mark_runtime_extensible(name, RuntimeOverride::required)` (or
+`fallback_allowed`). Invalid enum values are rejected transactionally; the
+legacy Boolean/defaulted overload forwards to the typed implementation.
+The generated registration pass supplies the enum directly. The macro
+contract is tested with aliases for both policy tokens and an unknown-only
+required fallback that cannot compile into an authoritative runtime bridge.
+
+Verification: the bare-token, prefix-only structural and direct enum API
+regressions demonstrated their intended compile failures before the respective
+fixes. Final GCC 14.2 Linux Debug selected CTest passed 15/15 (28.92 s),
+including ALife's four suites, fuzz smoke, allocation-failure testing and
+five negative compile tests. Clang 17 generated-bridge and runtime-dispatch
+fixtures also passed. See `docs/verification-history.md`. Full 168-test
+regression, unconditional build-time factory enforcement for unsupported
+polymorphic targets, explicit inherited-list composition, independent-format
+coverage and Gate D audits remain outstanding. Keep the complete scoped method
+list contract rather than attempting to infer named virtual signatures from
+member pointers across translation units. R01–R03 remain pending.

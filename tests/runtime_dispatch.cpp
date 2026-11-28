@@ -39,12 +39,12 @@ LO6RS_METHOD(ordinary, "Ordinary", integer_type<int>());
 LO6RS_METHOD(reference, "Reference", integer_type<int>());
 LO6RS_METHOD(reference_argument, "Reference argument", void_type(), integer_type<int>());
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
-    X(lo6rs::RuntimeOverride::required, int, score, "score", ([[maybe_unused]] int energy, [[maybe_unused]] int bias), const, (energy, bias), "Score", \
+    X(required, int, score, "score", ([[maybe_unused]] int energy, [[maybe_unused]] int bias), const, (energy, bias), "Score",\
       { throw std::runtime_error("missing score"); }, integer_type<int>(0, 100), \
       parameter("energy", integer_type<int>(0, 10)), parameter("bias", integer_type<int>(0, 10), 2)) \
-    X(lo6rs::RuntimeOverride::fallback_allowed, void, adjust, "adjust", ([[maybe_unused]] int amount), , (amount), "Adjust", \
+    X(fallback_allowed, void, adjust, "adjust", ([[maybe_unused]] int amount), , (amount), "Adjust",\
       { throw std::runtime_error("missing adjust"); }, void_type(), integer_type<int>(0, 10)) \
-    X(lo6rs::RuntimeOverride::fallback_allowed, int, resting_score, "resting_score", (), const, (), "Resting score", \
+    X(fallback_allowed, int, resting_score, "resting_score", (), const, (), "Resting score",        \
       { return lo6rs_self::resting_score(); }, integer_type<int>(0, 100))
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
@@ -200,6 +200,17 @@ int main() {
                              &Behavior::reference_argument, void_type(), integer_type<int>());
         rejects([&] { malformed.mark_runtime_extensible("reference_argument"); });
         rejects([&] { malformed.mark_runtime_extensible("missing"); });
+        // Direct C++ registration uses the same strongly typed policies as
+        // the macro registration pass, including validation before mutation.
+        malformed.add_method(Name{"typed", "Typed"}, &Behavior::ordinary, integer_type<int>());
+        malformed.mark_runtime_extensible("typed", RuntimeOverride::required);
+        CHECK(malformed.method("typed").is_runtime_extensible());
+        CHECK(malformed.method("typed").requires_runtime_implementation());
+        rejects([&] { malformed.mark_runtime_extensible("typed", static_cast<RuntimeOverride>(99)); });
+        CHECK(malformed.method("typed").requires_runtime_implementation());
+        malformed.mark_runtime_extensible("typed", RuntimeOverride::fallback_allowed);
+        CHECK(!malformed.method("typed").requires_runtime_implementation());
+        rejects([&] { malformed.mark_runtime_extensible("missing", RuntimeOverride::required); });
         auto unpublished = definition("UnpublishedParent", malformed);
         rejects([&] { unpublished->implement_method("score", noop); });
         rejects([&] { builder->mark_runtime_extensible("score"); });

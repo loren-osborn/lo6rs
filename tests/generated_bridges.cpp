@@ -29,12 +29,18 @@ struct Behavior : Plain {
     LO6RS_DECLARE_CLASS(Behavior, Plain);
 };
 // A reusable effective native contract, composed by a derived class below.
+// Policy aliases must expand before the runtime-specific token-paste pass.
+#define TEST_FALLBACK_POLICY fallback_allowed
+#define TEST_REQUIRED_POLICY required
 #define BEHAVIOR_METHODS(X)                                                                        \
-    X(lo6rs::RuntimeOverride::required, int, score, "score_n", ([[maybe_unused]] int n), const, (n), "Score N",                 \
-      { throw std::logic_error("unknown behavior"); }, integer_type<int>(), integer_type<int>())   \
-    X(lo6rs::RuntimeOverride::fallback_allowed, void, adjust, "adjust", (int n), , (n), "Adjust",                                      \
+    X(TEST_REQUIRED_POLICY, int, score, "score_n", ([[maybe_unused]] int n), const, (n), "Score N", \
+      { static_assert(!std::derived_from<std::remove_cvref_t<decltype(*this)>,                    \
+                                         CRuntimeDefined<lo6rs_self>>,                           \
+                      "required runtime override must not emit its unknown fallback");          \
+        throw std::logic_error("unknown behavior"); }, integer_type<int>(), integer_type<int>()) \
+    X(fallback_allowed, void, adjust, "adjust", (int n), , (n), "Adjust",                           \
       { lo6rs_self::adjust(n); }, void_type(), integer_type<int>())                                 \
-    X(lo6rs::RuntimeOverride::fallback_allowed, int, score, "score", (), const, (), "Score",                                          \
+    X(fallback_allowed, int, score, "score", (), const, (), "Score",                                \
       { return lo6rs_self::score(); }, integer_type<int>())
 LO6RS_BEGIN_CLASS(Behavior, "Behavior")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) BEHAVIOR_METHODS(X)
@@ -47,11 +53,13 @@ struct Derived : Behavior {
 LO6RS_BEGIN_CLASS(Derived, "Derived")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
     BEHAVIOR_METHODS(X)                                                                            \
-    X(lo6rs::RuntimeOverride::fallback_allowed, int, bonus, "bonus", (), const, (), "Bonus",                                         \
+    X(TEST_FALLBACK_POLICY, int, bonus, "bonus", (), const, (), "Bonus",                            \
       { return lo6rs_self::bonus(); }, integer_type<int>())
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 #undef BEHAVIOR_METHODS
+#undef TEST_FALLBACK_POLICY
+#undef TEST_REQUIRED_POLICY
 struct Incomplete : Behavior {
     int score(int n) const override { return n; }
     LO6RS_DECLARE_CLASS(Incomplete, Behavior);

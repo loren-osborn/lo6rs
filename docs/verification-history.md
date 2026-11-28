@@ -1283,3 +1283,31 @@ targets, and inherited effective method lists require explicit composition.
 A final targeted rebuild and rerun of runtime dispatch, split-TU recovery
 and generated-placeholder linking passed 3/3 after adding unused-parameter
 annotations to the generated-method test and rebuilding the link fixture.
+
+### Bare X-macro tokens and typed override registration (2026-11-28)
+
+Starting at `7d033b6`, the changed generated-bridge fixture failed to compile
+with bare policy tokens before implementation. The registration expansion
+now qualifies `RuntimeOverride`; two-stage token-paste dispatch generates a
+required override without the unknown fallback body and a fallback-allowed
+override with the binding-presence check. Both policy aliases are tested.
+A disposable prefix-only version of the old conditional expansion failed the
+new unknown-only fallback static assertion, confirming the structural test.
+The direct enum-valued registration test failed compilation before adding
+`CClassInfo::mark_runtime_extensible(name, RuntimeOverride)`; invalid enum
+values then reject without changing the descriptor. The old Boolean overload
+forwards to the typed API. No default encoding or method key changed.
+
+Intermediate GCC 14.2 Linux Debug bridge-contract run: 9/9 (8.25 s), including
+five negative compile cases. The macro-only integration run passed 13/13
+(20.09 s), including graph/tree recovery, fuzz, allocation-failure sweep and
+four ALife suites. After the typed API and final structural fixture changes,
+the freshly rebuilt GCC 14.2 engine-free Debug selection passed 15/15
+(28.92 s, serial CTest), including runtime dispatch, generated bridges,
+placeholder linking, split-TU recovery, all five negative compile tests,
+serialization fuzz smoke, all four ALife suites and owned-value failure
+injection. Clang 17 separately compiled and ran the final generated-bridge
+and runtime-dispatch fixtures successfully. No compiler warnings were
+reported in the final selected builds. The full 168-test suite, exceptional
+factory build-time enforcement and broader release-gate evidence remain
+outstanding; no platform/adapter or historical-format qualification is claimed.

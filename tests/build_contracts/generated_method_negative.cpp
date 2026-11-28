@@ -18,13 +18,13 @@ LO6RS_BEGIN_CLASS(Native, "Native")
     X(true, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
 #elif defined(REJECT_INVALID_POLICY)
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
-    X(static_cast<lo6rs::RuntimeOverride>(99), int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
+    X(unknown_policy, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
 #elif defined(REJECT_REFERENCE_METHOD)
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
-    X(lo6rs::RuntimeOverride::required, int&, run, "run", (), , (), "Run", { throw 1; }, lo6rs::integer_type<int>())
+    X(required, int&, run, "run", (), , (), "Run", { throw 1; }, lo6rs::integer_type<int>())
 #else
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
-    X(lo6rs::RuntimeOverride::required, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
+    X(required, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())
 #endif
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
