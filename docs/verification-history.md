@@ -1311,3 +1311,41 @@ and runtime-dispatch fixtures successfully. No compiler warnings were
 reported in the final selected builds. The full 168-test suite, exceptional
 factory build-time enforcement and broader release-gate evidence remain
 outstanding; no platform/adapter or historical-format qualification is claimed.
+
+
+### Inherited native bridges and Gates A–D integration (2026-11-28)
+
+Implementation checkpoint `baa6943`, descending from `f95075a`.
+Red tests demonstrated the missing header-visible inheritance contract, an
+incorrectly accepted unconstructible automatic native bridge, a derived
+ordinary descriptor shadowing an inherited dispatch key (exit 8), and an
+incorrectly accepted final class's inheritable method list. Green tests cover
+both generated bridge families across translation units, inherited-only and
+additional derived methods, most-derived qualified native fallback, descriptor
+identity, rejected shadowing, incompatible native types and promised custom
+factory linkage. The intermediate focused GCC run passed 8/8 (18.60 s).
+
+Final fresh Linux GCC 14.2 C++20 Debug engine-free build (`-O0 -g0`, three
+parallel build jobs) succeeded without reported compiler warnings. Full CTest
+passed **172/172**, zero failures, 100.37 s (`ctest --test-dir build
+--output-on-failure -j3`). Includes the source and installed consumer, fuzz
+smoke, four ALife suites, native/generated/runtime reflection, recovery,
+allocation, format and negative compile/link contracts. Direct owned-value
+failure sweep passed 179 injected allocation failures across five codecs.
+The engine-free ALife executable had no JavaScript-engine linkage.
+
+Separate Debug adapter build enabled Duktape and ncurses using the existing
+Linux Debian ABI options: Duktape and both ncurses PTY tests passed 3/3
+(1.87 s); ALife with Duktape enabled passed 4/4 (20.29 s). Final split-TU
+fixture passed independently with Clang 17 and with GCC `-O2 -flto
+-ffunction-sections -fdata-sections -Wl,--gc-sections`. The corresponding
+optimized negative link test failed as required, specifically for missing
+`Base::lo6rs_make_custom_unknown()`; LTO noted serial LTRANS compilation.
+
+The generic Gate A–D executable acceptance and focused API/ownership/provider
+and documentation audit are now recorded in `gate-abcd-audit-2026-11-28.md`.
+No authenticated external historical compatibility, GUI SDK matrix, native
+macOS rerun, full sanitizer or optimized release matrix, final clang-format
+normalization or Gate E publication qualification is claimed. R01–R03 remain
+pending. The external C.1/C.2/C.5 workstream is still open; the audit does not
+waive it or any other agreed requirement.

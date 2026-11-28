@@ -489,3 +489,20 @@ new missing-factory compile/link rejection tests and final/inherited descriptor
 shadowing checks. Check the latest verification history and gate audit for
 actual completed runs; never infer a full suite pass from a build or focused run.
 No external historical format evidence has been added; R01–R03 remain pending.
+
+
+### Current verified A–D integration checkpoint
+
+Source commit `baa6943` (subsequent documentation commit records results).
+The final clean Linux GCC 14.2 engine-free Debug build passed all 172 CTest
+entries, 100.37 s. Separate Duktape/ncurses tests passed 3/3; Duktape-enabled
+ALife passed 4/4. Final split-TU fixture passed Clang 17 and optimized/LTO
+GCC; the missing custom factory was rejected under LTO. Direct failure
+sweep passed 179 injections across five codecs. See the gate audit and
+verification history. The generic A–D acceptance evidence is now recorded;
+do not claim exact Velocity/NuVelocity compatibility or specialized GUI
+coverage. C.1/C.2/C.5 external work remains open until authorized evidence
+is available. R01–R03 remain pending; R04 has implementation and regression
+evidence. Gate E final publication qualification, native macOS rerun,
+real clang-format normalization, full optimized/sanitizer/platform matrix
+and final license audit have not been undertaken in this checkpoint.
