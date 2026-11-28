@@ -283,3 +283,24 @@ heritable runtime slots, arbitrary script CType semantics and user-script
 permissive recovery are separate work; do not confuse a runtime-defined
 CObject class with a fundamental CType. No historical evidence or new
 release scope decision. See verification history for exact tests and limits.
+
+## 2026-11-28 second JavaScript engine acceptance
+
+The Node-hosted V8 adapter (`include/lo6rs/node.hpp`, `src/node.cpp`) uses
+Node-API v8 and the existing engine-neutral Session/ClassDeclarations.
+`src/script_bootstrap.hpp` shares wrappers with Duktape, and the same
+`tests/duktape.cpp` conformance source runs in both. `LO6RS_WITH_NODE` is
+OFF by default. Node is a native-addon host, not standalone embedded V8;
+use a fresh exclusive realm/evaluator and owning-thread lifetime. ALife's
+Node CLI uses the same native simulation, scripts and persisted layouts.
+Both cross-engine replay orders match the 24-generation control through
+Text/Binary/Wire in fresh processes. Selected GCC Debug 16/16 (16.75 s),
+including both adapters, eleven Duktape ALife suites and three Node/cross-
+engine suites. No full current regression, sanitizer, native macOS or
+QuickJS qualification. QuickJS SDK and download unavailable.
+
+External species loading is still eager; trusted core class resolution is
+already on demand. Safe embedded native object navigation, broader
+property factories, callable marshaling, and script-defined heritable
+properties remain valuable ALife stress tests. Preserve R01–R04 and
+engine independence; no default grammar or existing save layout changed.

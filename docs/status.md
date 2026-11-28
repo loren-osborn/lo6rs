@@ -224,7 +224,7 @@ All four exact CTest inventories contain the same 319 distinct entries, none dis
 ## What to use and what not to assume
 
 - **Current API:** new resource code should use `StaticResourceList`, `DynamicResourceList`, and `ResourceIndex`. The legacy eager API has been removed; [migration notes](catalogs.md#migration-from-the-eager-lease-api) describe intentionally lost capabilities. Successful prerequisites remain resident after failures; recursive dereference is rejected without affecting support for circular retaining references.
-- **Experimental but exercised:** Duktape bridge and terminal inspectors. The bridge is for trusted scripts only, not a sandbox. **Experimental and unverified:** Qt/ImGui source and SDK-specific tests.
+- **Experimental but exercised:** Duktape and Node-hosted V8 bridges and terminal inspectors. The bridge is for trusted scripts only, not a sandbox. **Experimental and unverified:** Qt/ImGui source and SDK-specific tests.
 - **Not yet established:** historical file compatibility, byte-exact document preservation, arbitrary cross-format opaque conversion, stable API/ABI, general native side-effect rollback, general thread safety, real-time safety and network synchronization.
 - **Open or deferred:** see [roadmap.md](roadmap.md). Persistent resource index manifests, staged initialization and coordinated load rollback are not outstanding requirements. Deleted canonical names reinstate their original indices (R02 resolved); transitional alias removal remains open.
 
@@ -430,3 +430,17 @@ ordinary native scalar/array properties and native genome persistence work.
 Safe embedded-object script access, a general script property-type vocabulary,
 and lifetime/scaling work remain open. No core headers or default formats
 changed. See the ALife guide and verification history.
+
+## Second-engine acceptance checkpoint
+
+The optional Node-API V8 adapter and Duktape share the JavaScript wrapper
+protocol and conformance fixture, while native engine operations remain
+separate. ALife uses the same species definitions and simulation for both
+engines. Fresh-process Text/Binary/Wire replay alternates engines in both
+orders and matches a continuous 24-generation control. GCC 14.2 Debug
+with Node 22.16.0 and Duktape: selected 16/16 passed (16.75 s). The core
+remains engine-free; no existing persistence layout changed. The Node
+adapter is a source-tree addon target, not a standalone embedded V8 SDK
+or an installed core dependency. Full release qualification, lazy external
+script loading and safe embedded-object access remain open. QuickJS was
+not available. See [scripting](scripting.md) and verification history.

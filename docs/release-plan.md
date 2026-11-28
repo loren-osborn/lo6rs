@@ -206,3 +206,12 @@ interop boundary. No arbitrary JavaScript-defined CType, script closure
 serialization, general hot reload or new release policy is implied.
 See the verification history; Gate E and independent historical-format
 acceptance remain open.
+
+### Second-engine acceptance follow-up
+
+Gates C/D now have concrete evidence for Node-hosted V8 and Duktape through
+the same JavaScript conformance source, ordinary species/runtime ALife
+acceptance and cross-process replay through Text/Binary/Wire in both
+engine orders. Selected 16/16 GCC Debug tests passed. Engine-free core
+remains independent; no publication or historical-format qualification
+claim follows. See verification history for precise boundaries.

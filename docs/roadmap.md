@@ -183,3 +183,13 @@ exposed a dynamic editor reset defect that was fixed. The JavaScript species mod
 strategies, not new release gates or a substitute for independent historical
 format evidence. Existing R01–R04, serialization semantics and outstanding
 release requirements remain in force.
+
+### Second-engine acceptance (2026-11-28)
+
+Node-hosted V8 is implemented alongside Duktape. Both exercise a common
+JavaScript conformance suite and ALife cross-process, cross-engine replay.
+The core contract is unchanged. Safe embedded-object views, external
+on-demand script definitions, more general callable marshaling and broader
+lifetime/error/platform qualification remain open. A different scripting
+language is a useful further acceptance experiment, not a new mandatory
+engine dependency or publication requirement.

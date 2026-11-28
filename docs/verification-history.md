@@ -1828,3 +1828,27 @@ no JavaScript conversion`. This is an outstanding embedded-object interop
 boundary, not a failure of the successful species scenario. No library
 implementation was modified. Full regression, optimized/sanitized ALife,
 platform qualification and historical format acceptance were not repeated.
+
+## 2026-11-28: Shared JavaScript conformance and Node-hosted V8
+
+Starting at `3e81651`, the Node adapter implements the existing Session
+and callable vocabulary through Node-API v8, with shared JS bootstrap and
+conformance source. Initial addon linkage exposed required allocation and
+metadata providers; explicit default providers resolved the test linkage.
+Node uses its own supplied private realm and evaluator; neither the core
+nor persisted class definitions depend on Node. The ALife Node launcher
+uses the same species and behavior sources as the Duktape executable.
+
+GCC 14.2 C++20 Linux Debug (`-O0 -g0`), Node.js 22.16.0, Duktape 2.7
+Debian ABI option, Node option enabled: rebuilt both adapters and ALife
+targets. Selected CTest **16/16 passed** in 16.75 s with two workers,
+including eleven Duktape ALife tests, two shared-conformance executions,
+Node species/runtime tests and the cross-engine test. A separate verbose
+cross-engine repeat passed 1/1 (0.39 s). Both alternating engine orders
+matched the 24-generation Duktape control in canonical state after
+Text/Binary/Wire reconstruction in fresh processes. No compiler warning
+or error appeared in the final successful build log. Full inventory,
+optimized/sanitizer, native macOS and independent installed adapter
+qualification were not run. Node is a source-only native addon target.
+QuickJS SDK unavailable; attempts to download failed. No QuickJS adapter
+or historical compatibility evidence added.

@@ -1,0 +1,29 @@
+#pragma once
+#include <lo6rs/scripting.hpp>
+#include <node_api.h>
+
+namespace lo6rs::scripting {
+// Node-hosted V8 adapter. The supplied private realm and evaluator must belong
+// to env. The evaluator accepts source text and evaluates it in that realm.
+// Construct, use and destroy on the Node thread, before env is torn down.
+// The session (if supplied) must outlive the adapter. Trusted scripts only.
+class NodeEngine {
+    struct Impl;
+    std::shared_ptr<Impl> impl_;
+
+public:
+    NodeEngine(napi_env env, napi_value realm, napi_value evaluator);
+    NodeEngine(napi_env env, napi_value realm, napi_value evaluator, Session& session);
+    ~NodeEngine();
+    NodeEngine(const NodeEngine&) = delete;
+    NodeEngine& operator=(const NodeEngine&) = delete;
+    void bind(std::string_view global, CObject& object);
+    void bind(std::string_view global, const CObject& object);
+    void bind_list_item(std::string_view global, const CListBase& list, std::int32_t index);
+    Value evaluate(std::string_view source);
+    Value call_global(std::string_view name, const Array& args);
+    bool has_global_callable(std::string_view name);
+    Session::Callable retain_global_callable(std::string_view name);
+    void bind_host_callable(std::string name, Session::Callable callable);
+};
+} // namespace lo6rs::scripting

@@ -1,4 +1,8 @@
+#ifdef LO6RS_TEST_NODE
+#include <lo6rs/node.hpp>
+#else
 #include <lo6rs/duktape.hpp>
+#endif
 #include <lo6rs/tree.hpp>
 #include <lo6rs/bitfield.hpp>
 #include <lo6rs/runtime_class.hpp>
@@ -6,6 +10,36 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::scripting;
+#ifdef LO6RS_TEST_NODE
+// All engines run the same tests in independent realms. The Node runner
+// supplies a fresh context/evaluator pair for each adapter instance.
+static thread_local napi_env test_env;
+static thread_local napi_value realm_factory;
+static void node_check(napi_status status) {
+    if (status != napi_ok)
+        throw std::runtime_error("Node conformance harness operation failed");
+}
+class TestEngine : public NodeEngine {
+    struct Realm { napi_value global, evaluator; };
+    static Realm fresh() {
+        napi_value global{}, pair{};
+        node_check(napi_get_global(test_env, &global));
+        node_check(napi_call_function(test_env, global, realm_factory, 0, nullptr, &pair));
+        Realm r{};
+        node_check(napi_get_element(test_env, pair, 0, &r.global));
+        node_check(napi_get_element(test_env, pair, 1, &r.evaluator));
+        return r;
+    }
+    explicit TestEngine(Realm r) : NodeEngine(test_env, r.global, r.evaluator) {}
+    TestEngine(Realm r, Session& s) : NodeEngine(test_env, r.global, r.evaluator, s) {}
+public:
+    TestEngine() : TestEngine(fresh()) {}
+    explicit TestEngine(Session& s) : TestEngine(fresh(), s) {}
+};
+#else
+using TestEngine = DuktapeEngine;
+#endif
+
 #define CHECK(...)                                                                                 \
     do {                                                                                           \
         if (!(__VA_ARGS__))                                                                        \
@@ -98,8 +132,8 @@ LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 struct ScriptDecision final : NativeDecision {
     Session& session;
-    DuktapeEngine& engine;
-    ScriptDecision(Session& s, DuktapeEngine& e) : session(s), engine(e) {}
+    TestEngine& engine;
+    ScriptDecision(Session& s, TestEngine& e) : session(s), engine(e) {}
     int decide(int energy) const override {
         return std::any_cast<int>(session.invoke_callable(
             [&](const Array& args) { return engine.call_global("decision", args); },
@@ -117,7 +151,7 @@ LO6RS_END_CLASS() struct RuntimeDecision : CRuntimeDefined<NativeDecision> {
 };
 struct RuntimeScriptHost {
     Session session;
-    DuktapeEngine engine{session};
+    TestEngine engine{session};
 };
 static std::unique_ptr<CObject>
 define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const char* class_name,
@@ -179,7 +213,7 @@ static void runtime_script_dispatch() {
 static void retained_callable_lifetime() {
     Session::Callable retained;
     {
-        DuktapeEngine engine;
+        TestEngine engine;
         engine.evaluate("var persistent = (function(){var n=0; return function(x){return n+=x;};})(); void 0;");
         retained = engine.retain_global_callable("persistent");
         CHECK(std::get<double>(retained({2.0})) == 2);
@@ -194,6 +228,18 @@ static void retained_callable_lifetime() {
         auto throwing = engine.retain_global_callable("throwing");
         THROWS(throwing({}));
         CHECK(std::get<double>(retained({1.0})) == 10);
+        // Inspect the adapter's root table through the shared test protocol.
+        // The ordinary user-facing API never needs these private helpers.
+        engine.evaluate("var rootProbe=function(){return 11;}; void 0;");
+        {
+            auto root = engine.retain_global_callable("rootProbe");
+            CHECK(std::get<double>(root({})) == 11);
+            CHECK(std::get<double>(engine.evaluate("__lo6rs_call_retained(4,['array',[]])[1]")) == 11);
+        }
+        // IDs 1, 2 (failed capture of missing), 3 (throwing), 4 (probe).
+        THROWS(engine.evaluate("__lo6rs_call_retained(4,['array',[]])[1]"));
+
+#ifndef LO6RS_TEST_NODE
         // Verify actual heap-root removal after the last native handle is released.
         engine.evaluate("var finalized=0; var collectible=function(){return 7;}; "
                         "Duktape.fin(collectible,function(){finalized++;}); void 0;");
@@ -204,6 +250,7 @@ static void retained_callable_lifetime() {
             CHECK(std::get<double>(root({})) == 7);
         }
         CHECK(std::get<double>(engine.evaluate("Duktape.gc(); Duktape.gc(); finalized")) == 1);
+#endif
     }
     THROWS(retained({1.0}));
 }
@@ -211,7 +258,7 @@ static void retained_callable_lifetime() {
 // only the engine-neutral declaration API and selected native capabilities.
 static void script_class_declarations() {
     auto session = std::make_shared<Session>();
-    auto engine = std::make_shared<DuktapeEngine>(*session);
+    auto engine = std::make_shared<TestEngine>(*session);
     auto declarations = std::make_shared<ClassDeclarations>(
         session, [weak = std::weak_ptr(engine)](std::string_view name) -> Session::Callable {
             auto active = weak.lock();
@@ -286,7 +333,7 @@ static void script_class_declarations() {
     engine.reset();
     THROWS(dynamic_cast<NativeDecision&>(*a).decide(15));
 }
-int main() {
+static int run_conformance() {
     try {
         retained_callable_lifetime();
         // Test ordinary and explicit typed access to a genuinely promoted
@@ -306,7 +353,7 @@ int main() {
         std::istringstream recovered_input(text);
         auto recovered = serialization::read_tree(
             recovered_input, serialization::format<serialization::Text>(), recovery);
-        DuktapeEngine recovery_js;
+        TestEngine recovery_js;
         recovery_js.bind("recovered", *recovered);
         recovery_js.bind("observer", std::as_const(*recovered));
         CHECK(std::get<double>(recovery_js.evaluate("recovered['Future rating']")) == 12);
@@ -340,7 +387,7 @@ int main() {
         CHECK(std::get<double>(recovery_js.evaluate("futureActor.damage(1)")) == 69);
         recovery_js.evaluate("lo6rsGeneric.set(futureActor,'damage','opaque')");
         THROWS(recovery_js.evaluate("lo6rsProperties.get(futureActor,'damage')"));
-        DuktapeEngine js;
+        TestEngine js;
         Actor a;
         Hero b;
         Other o;
@@ -405,7 +452,7 @@ int main() {
                 };
                 return Point{integer(a[0]), integer(a[1])};
             });
-        DuktapeEngine custom(session);
+        TestEngine custom(session);
         Marker marker;
         custom.bind("marker", marker);
         custom.bind("readonly", std::as_const(marker));
@@ -463,9 +510,74 @@ int main() {
         CHECK(!scripted.class_info().constructible());
         runtime_script_dispatch();
         script_class_declarations();
-        std::cout << "embedded Duktape: PASS\n";
+        std::cout << "JavaScript adapter conformance: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }
+#ifdef LO6RS_TEST_NODE
+static void node_realm_lifetime() {
+    napi_value global{}, pair{}, realm{}, evaluator{};
+    node_check(napi_get_global(test_env, &global));
+    node_check(napi_call_function(test_env, global, realm_factory, 0, nullptr, &pair));
+    node_check(napi_get_element(test_env, pair, 0, &realm));
+    node_check(napi_get_element(test_env, pair, 1, &evaluator));
+    Session::Callable saved;
+    {
+        NodeEngine engine(test_env, realm, evaluator);
+        THROWS(NodeEngine(test_env, realm, evaluator));
+        engine.bind_host_callable("sample", [](const Array&) -> Value { return 9.0; });
+        CHECK(std::get<double>(engine.evaluate("lo6rsHost.call('sample')")) == 9);
+        engine.evaluate("var held=function(){return 19;}; void 0;");
+        saved = engine.retain_global_callable("held");
+        CHECK(std::get<double>(saved({})) == 19);
+        CHECK(std::get<double>(engine.evaluate("__lo6rs_call_retained(1,['array',[]])[1]")) == 19);
+    }
+    THROWS(saved({}));
+    auto reject = [&](const char* source) {
+        napi_value text{}, result{}, exception{};
+        node_check(napi_create_string_utf8(test_env, source, NAPI_AUTO_LENGTH, &text));
+        CHECK(napi_call_function(test_env, global, evaluator, 1, &text, &result) == napi_pending_exception);
+        node_check(napi_get_and_clear_last_exception(test_env, &exception));
+    };
+    reject("lo6rsHost.call('sample')");
+    reject("__lo6rs_call_retained(1,['array',[]])");
+}
+static napi_value run_node(napi_env env, napi_callback_info info) noexcept {
+    try {
+        std::size_t argc = 1;
+        napi_value factory{};
+        node_check(napi_get_cb_info(env, info, &argc, &factory, nullptr, nullptr));
+        if (argc != 1 || test_env)
+            throw std::invalid_argument("expected one realm factory and one test invocation");
+        test_env = env;
+        realm_factory = factory;
+        node_realm_lifetime();
+        auto result = run_conformance();
+        test_env = nullptr;
+        realm_factory = nullptr;
+        if (result)
+            throw std::runtime_error("Node adapter conformance failed");
+        napi_value undefined{};
+        node_check(napi_get_undefined(env, &undefined));
+        return undefined;
+    } catch (const std::exception& e) {
+        napi_throw_error(env, nullptr, e.what());
+        return nullptr;
+    } catch (...) {
+        napi_throw_error(env, nullptr, "native exception");
+        return nullptr;
+    }
+}
+NAPI_MODULE_INIT() {
+    napi_value fn{};
+    if (napi_create_function(env, "run", NAPI_AUTO_LENGTH, run_node, nullptr, &fn) != napi_ok ||
+        napi_set_named_property(env, exports, "run", fn) != napi_ok)
+        return nullptr;
+    return exports;
+}
+#else
+int main() { return run_conformance(); }
+#endif

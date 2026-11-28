@@ -100,7 +100,7 @@ file repair or a guarantee of byte-exact replay of arbitrary external files.
 
 ### Independently authored JavaScript species
 
-With the Duktape-enabled build, explicitly select a trusted script before
+With a JavaScript-enabled build, explicitly select a trusted script before
 creating or loading a world. The sample declares both `RoamingGrazer`, derived
 from native `alife::GeneticCreature`, and `AlertScout`, derived from the first
 script-defined class. Their logical names, reflected properties, defaults,
@@ -140,6 +140,29 @@ The cross-process acceptance test also authors a second script with new names
 and defaults without compiling C++, and verifies rejection of missing definitions,
 invalid types/defaults and unexposed bases.
 
+
+### Running the same species under Node-hosted V8
+
+With `-DLO6RS_WITH_NODE=ON`, the `lo6rs_alife_node` native addon uses the same
+ALife simulation and declaration host through the optional Node-API adapter.
+Each invocation runs one command in one fresh Node process. It is not an
+embedded standalone V8 engine, a multi-command addon service, or a security
+sandbox. The engine-free/native CLI remains available.
+
+```sh
+cmake -S . -B build-node -DLO6RS_WITH_NODE=ON
+cmake --build build-node --target lo6rs_alife_node
+mkdir -p build-node/alife-data
+node example/alife/node_cli.js ./build-node/lo6rs_alife_node.node --species example/alife/samples/scripts/genetic-species.js species-demo AlertScout build-node/alife-data/scout.save
+node example/alife/node_cli.js ./build-node/lo6rs_alife_node.node --species example/alife/samples/scripts/genetic-species.js resume build-node/alife-data/scout.save build-node/alife-data/scout.bin 24
+```
+
+The addon path may be absolute or relative to the working directory. The same
+trusted script is supplied when reconstructing a world with either adapter.
+The cross-engine acceptance test runs separate processes in both directions,
+switching Text, Binary and Wire, and compares canonical state against a
+continuous Duktape run. JavaScript closure state and engine-specific objects are
+not serialized. See [scripting](../../docs/scripting.md#v8-through-node-api).
 
 ## Cooperative colonies (opt-in stress scenario)
 

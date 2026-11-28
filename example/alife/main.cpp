@@ -6,7 +6,7 @@
 #include <lo6rs/script_class_declarations.hpp>
 #ifdef LO6RS_ALIFE_JS
 #include "javascript_behavior.hpp"
-#include <lo6rs/duktape.hpp>
+#include "javascript_engine.hpp"
 #endif
 #include <algorithm>
 #include <array>
@@ -862,8 +862,7 @@ BehaviorHost* behavior_host = nullptr;
 class ScriptSpeciesHost {
     using Declarations = scripting::ClassDeclarations;
     std::shared_ptr<scripting::Session> session_ = std::make_shared<scripting::Session>();
-    std::shared_ptr<scripting::DuktapeEngine> engine_ =
-        std::make_shared<scripting::DuktapeEngine>(*session_);
+    std::shared_ptr<JavaScriptEngine> engine_ = make_javascript_engine(*session_);
     struct Registration {
         Declarations declarations;
         std::vector<const CClassInfo*> species;
@@ -4239,7 +4238,11 @@ void play(Game& game) {
 }
 } // namespace alife
 
+#ifdef LO6RS_ALIFE_NODE
+int alife_main(int argc, char** argv) try {
+#else
 int main(int argc, char** argv) try {
+#endif
     // Scope exit occurs after command-local game objects are destroyed, but
     // before process-wide registries are torn down. Never change saved bytes.
     struct ReportAllocations {

@@ -167,6 +167,33 @@ if(LO6RS_WITH_DUKTAPE)
     add_test(NAME lo6rs_duktape_tests COMMAND lo6rs_duktape_tests)
   endif()
 endif()
+option(LO6RS_WITH_NODE "Build the optional Node-hosted V8 adapter (Linux/macOS)" OFF)
+if(LO6RS_WITH_NODE)
+  if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin)$")
+    message(FATAL_ERROR "The Node addon build is currently supported on Linux and macOS")
+  endif()
+  find_program(LO6RS_NODE_EXECUTABLE node REQUIRED)
+  get_filename_component(lo6rs_node_bin "${LO6RS_NODE_EXECUTABLE}" DIRECTORY)
+  find_path(LO6RS_NODE_INCLUDE_DIR node_api.h
+    HINTS "${lo6rs_node_bin}/../include/node" /usr/include/node REQUIRED)
+  add_library(lo6rs_node INTERFACE)
+  target_sources(lo6rs_node INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/node.cpp")
+  target_link_libraries(lo6rs_node INTERFACE lo6rs)
+  target_include_directories(lo6rs_node SYSTEM INTERFACE "${LO6RS_NODE_INCLUDE_DIR}")
+  target_compile_definitions(lo6rs_node INTERFACE NAPI_VERSION=8)
+  if(APPLE)
+    target_link_options(lo6rs_node INTERFACE "LINKER:-undefined,dynamic_lookup")
+  endif()
+  if(lo6rs_testing)
+    add_library(lo6rs_node_tests MODULE tests/duktape.cpp tests/memory/default.cpp tests/metadata_contract/empty.cpp)
+    target_link_libraries(lo6rs_node_tests PRIVATE lo6rs_node)
+    target_compile_definitions(lo6rs_node_tests PRIVATE LO6RS_TEST_NODE=1)
+    set_target_properties(lo6rs_node_tests PROPERTIES PREFIX "" SUFFIX ".node")
+    target_compile_options(lo6rs_node_tests PRIVATE -Wall -Wextra -Wpedantic)
+    add_test(NAME lo6rs_node_tests COMMAND "${LO6RS_NODE_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/node_runner.js" "$<TARGET_FILE:lo6rs_node_tests>")
+  endif()
+endif()
 if(lo6rs_testing)
   add_test(NAME lo6rs_installed_consumer COMMAND ${CMAKE_COMMAND}
     "-DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DGENERATOR=${CMAKE_GENERATOR}"
@@ -365,6 +392,33 @@ if(LO6RS_BUILD_EXAMPLES)
     target_compile_options(lo6rs_alife PRIVATE /W4)
   else()
     target_compile_options(lo6rs_alife PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
+  if(LO6RS_WITH_NODE)
+    add_library(lo6rs_alife_node MODULE example/alife/main.cpp example/alife/allocation_profile.cpp
+      example/alife/metadata_provider.cpp example/alife/javascript_behavior.cpp example/alife/node_main.cpp)
+    target_include_directories(lo6rs_alife_node PRIVATE example/alife)
+    target_compile_definitions(lo6rs_alife_node PRIVATE LO6RS_ALIFE_JS=1 LO6RS_ALIFE_NODE=1 LO6RS_FORMAT_CONFIG="format_config.hpp")
+    target_link_libraries(lo6rs_alife_node PRIVATE lo6rs_node Threads::Threads)
+    target_compile_options(lo6rs_alife_node PRIVATE -Wall -Wextra -Wpedantic)
+    set_target_properties(lo6rs_alife_node PROPERTIES PREFIX "" SUFFIX ".node")
+    if(lo6rs_testing)
+      set(node_cli "${LO6RS_NODE_EXECUTABLE};${CMAKE_CURRENT_SOURCE_DIR}/example/alife/node_cli.js;$<TARGET_FILE:lo6rs_alife_node>")
+      add_test(NAME lo6rs_alife_node_species_acceptance COMMAND ${CMAKE_COMMAND}
+        "-DTOOL=${node_cli}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-node-species"
+        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" -DWITH_JS=ON
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/species_acceptance.cmake")
+      add_test(NAME lo6rs_alife_node_runtime_acceptance COMMAND ${CMAKE_COMMAND}
+        "-DTOOL=${node_cli}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-node-runtime"
+        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" -DWITH_JS=ON
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/runtime_acceptance.cmake")
+      if(LO6RS_WITH_DUKTAPE)
+        add_test(NAME lo6rs_alife_cross_engine_acceptance COMMAND ${CMAKE_COMMAND}
+          "-DDUKTAPE_TOOL=$<TARGET_FILE:lo6rs_alife>" "-DNODE_TOOL=${node_cli}"
+          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-cross-engine"
+          "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/cross_engine_acceptance.cmake")
+      endif()
+    endif()
   endif()
   add_custom_target(alife DEPENDS lo6rs_alife)
   if(lo6rs_testing)

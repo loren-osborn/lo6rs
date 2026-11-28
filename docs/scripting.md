@@ -1,8 +1,8 @@
 # Optional JavaScript bridge
 
-> **Experimental, tested with Duktape.** The core does not select, include, link,
+> **Experimental, tested with Duktape and Node-hosted V8.** The core does not select, include, link,
 > initialize, or own a JavaScript engine. See [development direction](roadmap.md)
-> for future script-defined classes and native virtual dispatch.
+> for the remaining scripting interoperability work.
 
 ## Architecture and build
 
@@ -16,8 +16,8 @@ property semantics or serialization grammar.
 The optional `DuktapeEngine` adapter embeds Duktape and builds JavaScript
 wrappers for explicitly bound native objects. Enable it with
 `-DLO6RS_WITH_DUKTAPE=ON`; normal builds do not need an engine. Run the demo
-with `--script` to exercise native fields and methods. Another adapter may
-use the same `Session` without depending on Duktape.
+with `--script` to exercise native fields and methods. The optional `NodeEngine` uses the same `Session` via Node-API, without
+linking Duktape. Both share the JavaScript wrapper protocol.
 
 ```cpp
 lo6rs::scripting::Session session;
@@ -91,7 +91,7 @@ validated typed representation with the exact original logical key. Typed
 assignment also updates the bytes through the originating codec. This does
 not declare an authoritative field or invent a default. A raw edit clears
 its promotion, so subsequent typed access rejects until it is promoted
-again. The Duktape wrapper's property list is captured when first exposed;
+again. The adapters' wrapper property list is captured when first exposed;
 it is not a live schema registry. The reserved `lo6rsProperties.get(object, key)`
 and `.set(object, key, value)` operations resolve the typed field at each call;
 a native method retains its ordinary JS name if a recovered field shares it.
@@ -111,7 +111,7 @@ session.generic_set(token, "Quest state", "42");
 session.generic_erase(token, "Quest state");
 ```
 
-The Duktape adapter exposes these operations through a reserved global,
+Both adapters expose these operations through a reserved global,
 `lo6rsGeneric`, separate from reflected member names:
 
 ```javascript
@@ -139,12 +139,13 @@ context requirements continue to apply.
 
 `tests/scripting_extensions.cpp` exercises the core without an engine, including
 custom nested values, methods, bounds, const/expired bindings, generic mutation
-and persistence. `tests/duktape.cpp` exercises the same operations through real
-JavaScript. The alternate-format and binary-only contracts in
+and persistence. `tests/duktape.cpp` is compiled once for each enabled adapter and exercises
+the same operations through real JavaScript. The Duktape-specific GC finalizer
+probe runs only in Duktape; both adapters verify retained-root removal. The alternate-format and binary-only contracts in
 `tests/build_contracts/editor_formats.cpp` verify format independence.
 
 This is trusted-script integration, **not a security sandbox**. It does not
-provide instruction/memory quotas, sandbox policy, or arbitrary runtime synthesis of native virtual overrides. Persistent Duktape function handles are available for trusted scripts (see below). Declared C++ virtual extension points use the generated native bridges in the core. Duktape uses nonlocal error handling internally; unusual
+provide instruction/memory quotas, sandbox policy, or arbitrary runtime synthesis of native virtual overrides. Persistent function handles in both adapters are available for trusted scripts (see below). Declared C++ virtual extension points use the generated native bridges in the core. Duktape uses nonlocal error handling internally; unusual
 engine failures such as allocation failure are not exhaustively tested. The
 long-term engine choice remains open. Script-defined class registration and virtual method bridges remain independent of any chosen engine.
 
@@ -154,8 +155,8 @@ Method parameter names and independent defaults are registered in the core
 reflection layer. Trailing optional arguments may be omitted; an explicitly
 passed null/undefined is a value, not omission. See [semantic types](semantic-types.md).
 Packed values are detached arrays in declaration order, with named field access
-through engine-neutral `Session::get_bitfield` and `set_bitfield`. The optional
-Duktape adapter exposes `lo6rsBitfield.get(object, property, member)` and
+through engine-neutral `Session::get_bitfield` and `set_bitfield`. Both optional
+adapters expose `lo6rsBitfield.get(object, property, member)` and
 `lo6rsBitfield.set(object, property, member, value)`. The adapter never computes
 bit masks or validates enum codes itself. Read-only bindings still apply.
 
@@ -185,7 +186,7 @@ return types. Argument checks occur before invocation; a callback may have side
 effects before a return validation error. Exceptions propagate. It does not
 own script functions, create a security sandbox or provide asynchronous calls.
 
-The optional Duktape adapter implements `call_global(name, args)` using the
+Both optional adapters implement `call_global(name, args)` using the
 same value algebra, including arrays and already-bound object/list tokens. The
 name is resolved at invocation time, not a persisted function identity. Example:
 
@@ -313,7 +314,7 @@ required method checks, read-only const receivers and native runtime defaults
 use existing core contracts. Failed declarations do not publish their class;
 external side effects of consumer callbacks are not rolled back.
 
-### Optional Duktape binding
+### Optional engine binding
 
 The adapter now provides a generic `bind_host_callable(name, callable)` API,
 exposed as `lo6rsHost.call(name, ...args)`. It has no special knowledge of class
@@ -322,7 +323,7 @@ and returning the published programmatic class name. For example:
 
 ```cpp
 // definitions is a shared_ptr<ClassDeclarations> configured as above;
-// engine is a DuktapeEngine using the same session.
+// engine is a DuktapeEngine or NodeEngine using the same session.
 engine.bind_host_callable("defineClass", [definitions](const Array& args) -> Value {
     if (args.size() != 1)
         throw std::invalid_argument("expected one declaration");
@@ -403,3 +404,55 @@ ordinary runtime arrays and inherited native scalar fields. An attempted
 no JavaScript conversion`; safe embedded-object views are a separate open
 interop capability. These are runtime-defined reflected object classes, not
 arbitrary new fundamental `CType` implementations in JavaScript.
+
+
+## V8 through Node-API
+
+The experimental `lo6rs_node` source target is enabled with
+`-DLO6RS_WITH_NODE=ON` (default OFF). It requires Node.js and the matching
+`node_api.h` development headers. The target uses Node-API v8 and is compiled
+into a **Node native addon**, not a standalone V8 embedding executable. Linux
+has executable evidence; the macOS addon-link configuration remains untested.
+The installed header-only core does not import any Node headers or library.
+
+```sh
+cmake -S . -B build-node -DLO6RS_WITH_NODE=ON
+cmake --build build-node --target lo6rs_node_tests lo6rs_alife_node
+ctest --test-dir build-node -R 'lo6rs_node_tests|lo6rs_alife_node_' --output-on-failure
+```
+
+A native addon host supplies an exclusive fresh realm object and a function
+that evaluates source text in that realm, for example the `node:vm` context
+and evaluator in `tests/node_runner.js` or `example/alife/node_cli.js`. The C++
+constructor is `NodeEngine(napi_env, napi_value realm, napi_value evaluator)`
+for an owned Session, or the same arguments followed by `Session&` for a
+borrowed Session. Both realm and evaluator must originate in that `napi_env`;
+construct, use and destroy the adapter on the owning Node thread before its
+environment shuts down. A borrowed session must outlive the adapter. Each
+realm can be initialized only once. Hosts must not destroy an adapter from
+inside a running adapter callback. The VM context is **not** a security
+boundary. The addon supplies its normal linked memory and metadata providers.
+V8's own heap remains engine-managed; provider-controlled native storage is
+separate. See the shared conformance fixture and the ALife Node entry point
+for complete host examples.
+
+The same methods are available on both adapters: `bind`, `bind_list_item`,
+`evaluate`, `call_global`, `has_global_callable`, `retain_global_callable`, and
+`bind_host_callable`. `evaluate` returns only a primitive/null/undefined;
+ordinary calls use the shared tagged `Value` algebra (including arrays and
+bound tokens). Node preserves retained functions using private realm roots;
+last-handle release on the owning thread drops the root. Adapter destruction
+also clears those roots, and native callback data remains weakly associated
+with the destroyed adapter until the JS functions are collected. A stale
+native wrapper or retained callable rejects use. Do not assume asynchronous
+execution, general reentrancy, Node worker support, identical non-ASCII string
+encoding across engines, or security isolation. Embedded native CObject views,
+external script lazy-loading, arbitrary JavaScript CType definitions and general
+function-value marshaling remain separate work. The core's trusted on-demand
+class loader remains available, independently of these adapters.
+
+The ALife Node CLI uses the same species declarations, native simulation and
+persistence code as the Duktape executable, without a new serialized class
+layout. Enable both engine options to exercise the cross-engine replay test.
+QuickJS is a candidate third engine; no QuickJS SDK or verified adapter is
+included in this checkpoint.
