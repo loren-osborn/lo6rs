@@ -174,8 +174,8 @@ int main(int argc, char** argv) try {
         throw std::invalid_argument("optional corpus directory only");
     std::size_t accepted = 0, rejected = 0;
     auto check = [&](const std::string& bytes, std::string* failure = nullptr) {
-        bool ok = exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(),
-                           failure);
+        bool ok =
+            exercise(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(), failure);
         (ok ? accepted : rejected)++;
         return ok;
     };
@@ -195,10 +195,9 @@ int main(int argc, char** argv) try {
         const auto& original = corpus[index];
         std::string failure;
         if (!check(original, &failure))
-            throw std::runtime_error("valid corpus rejected at seed " + std::to_string(index) +
-                                     " (mode " +
-                                     std::to_string(static_cast<unsigned char>(original[0])) +
-                                     "): " + failure);
+            throw std::runtime_error(
+                "valid corpus rejected at seed " + std::to_string(index) + " (mode " +
+                std::to_string(static_cast<unsigned char>(original[0])) + "): " + failure);
         if (original[0] & 32) {
             auto strict = original;
             strict[0] &= ~32;
