@@ -9,7 +9,7 @@ int main() {
     c.unknown_classes = UnknownClassPolicy::preserve;
     std::istringstream s(
         R"({"Classes"=[2;"Split Holder";"Future Split";];"Objects"=[2;{"Target"="2";};{"Data"=42;};];})");
-    auto graph = read_graph(s, format<Text>(), c);
+    auto graph = read_graph(s, format<LegacyText>(), c);
     auto& root = dynamic_cast<split::Holder&>(graph.root());
     if (!root.target || root.target->action() != -1 ||
         root.target->generic_properties().size() != 1)

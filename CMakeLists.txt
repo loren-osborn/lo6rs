@@ -187,6 +187,7 @@ if(lo6rs_testing)
     target_compile_definitions(lo6rs_${area}_tests PRIVATE LO6RS_FORMAT_CONFIG="editor_formats_config.hpp")
   endforeach()
   target_compile_definitions(lo6rs_editor_binary_only_tests PRIVATE LO6RS_EDITOR_BINARY_ONLY=1)
+
   add_test(NAME lo6rs_failure_diagnostics COMMAND ${CMAKE_COMMAND} -P ${contract_dir}/failure_diagnostics_test.cmake)
   add_library(lo6rs_contract_archive STATIC ${contract_dir}/archive.cpp)
   target_link_libraries(lo6rs_contract_archive PRIVATE lo6rs)
@@ -522,4 +523,15 @@ if(lo6rs_testing)
     "-DPROGRAM=$<TARGET_FILE:lo6rs_script_class_declarations_tests>"
     "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/script-class-fixtures"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_classes.cmake)
+endif()
+
+if(lo6rs_testing)
+  # Frozen counted-format fixtures remain explicitly selectable in these test programs.
+  foreach(target lo6rs_unknown_tests lo6rs_unknown_classes_tests lo6rs_unknown_inference_tests
+      lo6rs_unknown_definitions_tests lo6rs_runtime_classes_tests lo6rs_runtime_values_tests
+      lo6rs_graph_rollback_tests lo6rs_address_identity_tests lo6rs_graph_tests lo6rs_split_unknown
+      lo6rs_pmr_contracts lo6rs_metadata_contract_tests)
+    target_include_directories(${target} PRIVATE ${contract_dir})
+    target_compile_definitions(${target} PRIVATE LO6RS_FORMAT_CONFIG="merge_text_config.hpp")
+  endforeach()
 endif()

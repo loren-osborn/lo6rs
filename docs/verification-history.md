@@ -871,3 +871,37 @@ formats, legacy unknown-field and lexical-layout preservation, address
 identity, independent framed binary recovery, and configurable editor formats.
 Total selected CTest entries: 10/10. No warnings appeared in these build logs.
 `git diff --check` passed.
+
+## Revised Text becomes the ordinary default (2026-11-27)
+
+Starting from `560ff27`, the regression requiring default `Text` to provide
+count-free sequences, class-aware tree I/O, inline graph framing and named enum
+persistence failed before implementation, then passed. `Text` now names the
+revised codec (`text`); `MergeText` is a source alias, not a distinct tag.
+The default tuple is Text/Binary/Wire; explicitly configured LegacyText keeps
+its counted grammar and legacy layout contract. No automatic format detection.
+ALife's original obsolete assertion excluding Text caught the transition and
+was replaced with tests of the new default capabilities and unique identity.
+Old table/lexical-layout fixtures are explicitly legacy; ordinary graph,
+resource, editor, localization and scene fixtures exercise revised Text.
+Full enclosing named-field layout preservation remains a LegacyText capability;
+new Text preserves opaque values/key spellings but not exact surrounding layout.
+
+GCC 14.2 Debug, CMake, no JavaScript engine: 59 distinct selected CTest entries
+passed after rebuild (three format/tree/graph tests; three ALife suites; nine
+graph, unknown, localization, resource, editor and independent-framing tests;
+44 additional entries including scene, object, recovery, rollback, runtime,
+metadata, split-TU and 34 PMR cases). The final three ALife suites passed in
+18.34 s before adding an actual Git merge check; the expanded tree suite then
+passed in 1.11 s. Git merged two independently edited ALife level documents
+produced by reflection, compared identical to the sequential edits, and the
+merged document reconstructed and reserialized identically. This is a
+characterization test of the existing grammar, not a forced red. The original
+unit tree edit/insertion combined-output coverage remains. Git is test-only;
+if unavailable, the actual merge check is explicitly skipped. No frozen or
+normal sample assets were changed. The extended batch passed 44/44 in 0.28 s.
+`git diff --check` passed; no compiler warnings were reported in selected builds.
+Full Debug/Release, installed/source consumer, sanitizer, native macOS and
+optional-adapter verification remain outstanding. Upstream Git pin/checkout
+failed (network/DNS unavailable); no exact external format compatibility is
+claimed. All existing review questions remain pending.

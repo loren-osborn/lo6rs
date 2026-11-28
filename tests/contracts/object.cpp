@@ -278,7 +278,7 @@ CASE(editor_expired_selection_reports_failure) {
 }
 CASE(named_fields_can_be_reordered) {
     Node a;
-    load<Text>(R"({"Weak"="";"Child"="";"Next"="";"Values"=[0;];"Label"="reordered";"Value"=9;})",
+    load<Text>(R"({"Weak"="";"Child"="";"Next"="";"Values"=[];"Label"="reordered";"Value"=9;})",
                a);
     CHECK(a.value == 9 && a.label == "reordered" && a.values.empty());
 }

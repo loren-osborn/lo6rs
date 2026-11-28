@@ -41,12 +41,12 @@ int main() {
         auto collection = sequence_type<int>(integer);
         c.unknown_property_candidates = [&](const CUnknownPropertySet& population,
                                             const CUnknownProperty&, const Format& format) {
-            CHECK(population.instance_count > 0 && format.id == "text");
+            CHECK(population.instance_count > 0 && format.id == "legacy-text");
             return memory::Vector<TypePtr>{integer, floating, boolean, string, collection};
         };
         auto read_with = [](const std::string& text, const Context& options) {
             std::istringstream stream(text);
-            return read_graph(stream, format<Text>(), options);
+            return read_graph(stream, format<LegacyText>(), options);
         };
         auto read = [&](const std::string& text) { return read_with(text, c); };
         auto graph = read(input);
@@ -68,7 +68,7 @@ int main() {
         CHECK(definition == second->unknown_definitions &&
               definition == empty->unknown_definitions);
         CHECK(definition == first->unknown_class->definitions);
-        CHECK(definition->instance_count == 3 && definition->format == "text");
+        CHECK(definition->instance_count == 3 && definition->format == "legacy-text");
         CHECK(definition->properties.size() == 4);
         CHECK(definition->find("Extra")->suggested_type == floating);
         CHECK(definition->find("Nested")->suggested_type == collection);
@@ -95,7 +95,7 @@ int main() {
         CHECK(second->properties[0].value.render() == "2.5");
         CHECK(empty->properties.empty());
         std::ostringstream exported;
-        write_graph(exported, graph, format<Text>(), c);
+        write_graph(exported, graph, format<LegacyText>(), c);
         CHECK(exported.str().find("\"Extra\"  =  0012 \t;") != std::string::npos);
         auto promoting = c;
         promoting.promote_unknown_properties = true;
@@ -106,12 +106,12 @@ int main() {
         CHECK(typed.at(2).generic_properties().empty());
         CHECK(!typed.at(0).generic_properties()[2].promoted);
         std::ostringstream typed_export;
-        write_graph(typed_export, typed, format<Text>(), promoting);
+        write_graph(typed_export, typed, format<LegacyText>(), promoting);
         CHECK(typed_export.str() == exported.str());
         auto typed_copy = dynamic_cast<CUnknownObject&>(typed.at(0));
         auto assigned = dynamic_cast<CUnknownObject&>(typed.at(1));
         assigned = typed_copy;
-        editor::Session typed_session;
+        editor::Session typed_session(nullptr, nullptr, &format<LegacyText>());
         typed_session.select(typed_copy);
         typed_session.edit_promoted("Extra", 42.25);
         CHECK(typed_copy.generic_properties()[0].promoted->get<double>() == 42.25);
@@ -139,15 +139,15 @@ int main() {
         typed_session.select(typed.at(0));
         typed_session.edit_promoted("Extra", 51.5);
         std::ostringstream edited_export;
-        write_graph(edited_export, typed, format<Text>(), promoting);
+        write_graph(edited_export, typed, format<LegacyText>(), promoting);
         auto reconstructed = read_with(edited_export.str(), promoting);
         CHECK(reconstructed.at(0).generic_properties()[0].promoted->get<double>() == 51.5);
         CHECK(reconstructed.at(1).generic_properties()[0].promoted->get<double>() == 2.5);
         CHECK(typed_session.undo());
         std::ostringstream undone_export;
-        write_graph(undone_export, typed, format<Text>(), promoting);
+        write_graph(undone_export, typed, format<LegacyText>(), promoting);
         CHECK(undone_export.str() == exported.str());
-        typed.at(0).edit_generic_property("Extra", parse_generic_value("99", format<Text>()));
+        typed.at(0).edit_generic_property("Extra", parse_generic_value("99", format<LegacyText>()));
         CHECK(!typed.at(0).generic_properties()[0].promoted);
         auto again = read(exported.str());
         CHECK(again.at(0).generic_data()->unknown_definitions != definition);
@@ -156,7 +156,7 @@ int main() {
         auto survivor = graph.shared_at(0);
         auto copied = dynamic_cast<CUnknownObject&>(*survivor);
         CHECK(copied.generic_data()->unknown_definitions == definition);
-        editor::Session session;
+        editor::Session session(nullptr, nullptr, &format<LegacyText>());
         session.select(copied);
         session.edit_generic_text("Extra", "42");
         CHECK(copied.generic_properties()[0].value.render() == "42");

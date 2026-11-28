@@ -131,7 +131,7 @@ non-overwriting writes, not transactional or concurrency-safe file replacement.
 A failed write may leave an incomplete output; discard it and retry with a new
 path. Generation counts are bounded to 1,000,000 total. A zero-generation resume
 is useful for lossless format conversion. `.bin` and `.wire` use the illustrative
-Binary and Wire codecs; `.save` and `.level` use MergeText. Level discovery only reads
+Binary and Wire codecs; `.save` and `.level` use Text. Level discovery only reads
 `.level` files. Use `.level` for tuned baselines to be discovered.
 
 The current commands accept all six committed sample files. The level files are
@@ -361,7 +361,7 @@ files are outside the scope of this small demo.
 
 ## Persistence and architecture
 
-ALife's normal files now use the library's `MergeText` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it. The configured `LegacyText` codec is used explicitly for legacy operations; normal editor and scripting operations select `MergeText`.
+ALife's normal files now use the library's `Text` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it. The configured `LegacyText` codec is used explicitly for legacy operations; normal editor and scripting operations select `Text`.
 
 - **Baseline** (`samples/levels/*.level`): a reflected `Level` with a heterogeneous `vector<shared_ptr<Terrain>>`, serialized by `write_tree` / `read_tree`. Each actual terrain class supplies its own meaningful properties. There are no graph IDs, counts, artificial kind discriminators or living creatures. Named prototype references remain separate from object identity.
 - **Checkpoint** (`samples/saves/*-400.save`): a reflected `Game` owns an inline
@@ -386,7 +386,7 @@ ALife's normal files now use the library's `MergeText` format and self-describin
   Movement and energy updates are ordinary C++; reflection is not used for
   every operation in the simulation kernel.
 
-The human-readable `MergeText` codec writes class-named, count-free nested trees and inline graph definitions. In graph mode the first encounter of an independently addressable object emits its class, `0x` plus eight hexadecimal digits and its body. Later encounters emit just the class/address pair. The embedded original `Level` value has its own class header but no separate graph identity. The three parallel graph tables are no longer present in normal text saves. Binary and Wire retain their compact counted graph envelopes and now write semantic enum names.
+The human-readable `Text` codec writes class-named, count-free nested trees and inline graph definitions. In graph mode the first encounter of an independently addressable object emits its class, `0x` plus eight hexadecimal digits and its body. Later encounters emit just the class/address pair. The embedded original `Level` value has its own class header but no separate graph identity. The three parallel graph tables are no longer present in normal text saves. Binary and Wire retain their compact counted graph envelopes and now write semantic enum names.
 
 Normal saves use `ObjectIdentityEncoding::address32`: current native addresses on a 32-bit host (subject to nonzero/collision handling), folded address-derived tokens on wider hosts. IDs are document-local opaque read-time lookup keys, never dereferenced memory addresses. ALife retains no input identity history; even a zero-generation resume may change all tokens. `canonical` uses fresh sequential IDs for deterministic semantic comparisons. Only tree `.level` files are intended for ordinary text merging. The explicit `recover` command preserves the original graph identity context because opaque values can contain references to those IDs.
 

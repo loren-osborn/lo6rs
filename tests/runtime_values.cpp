@@ -135,7 +135,7 @@ int main() {
         before = probe::outstanding();
         rejects<std::bad_alloc>([&] {
             std::istringstream input(bytes);
-            (void)read_graph(input, format<Text>(), c);
+            (void)read_graph(input, format<LegacyText>(), c);
         });
         CHECK(candidate->constructed == 1 && candidate->destroyed == 1);
         CHECK(probe::outstanding() == before);

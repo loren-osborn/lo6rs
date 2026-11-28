@@ -41,13 +41,16 @@ public:
 };
 int main() {
     try {
+        CHECK(formats().front() == &format<Text>());
+        CHECK(format<Text>().sequence_has_item && format<Text>().tree_class_read &&
+              format<Text>().inline_graph && format<Text>().named_enumerations);
         Record r;
         std::ostringstream text, bin, wire;
         write_object(text, r, format<Text>());
         write_object(bin, r, format<Binary>());
         write_object(wire, r, format<Wire>());
         CHECK(text.str() ==
-              "{\n  \"Number\" = 305419896;\n  \"Flag\" = true;\n  \"Name\" = \"A\\n\\\"B\";\n}\n");
+              "{\n    \"Number\" = 305419896;\n    \"Flag\" = true;\n    \"Name\" = \"A\\n\\\"B\";\n}");
         CHECK(bin.str() == std::string("\x78\x56\x34\x12\x01\x04\x00\x00\x00"
                                        "A\n\"B",
                                        13));

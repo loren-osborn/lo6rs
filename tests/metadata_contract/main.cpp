@@ -159,7 +159,7 @@ int main() {
                             {"Future" = 15;};
                             {"Value" = 3;"Future" = 9;};];
         })");
-        auto recovered = read_graph(future, format<Text>(), recovery);
+        auto recovered = read_graph(future, format<LegacyText>(), recovery);
         CHECK(recovered.unknown_classes().size() == 1);
         auto& missing = *recovered.unknown_classes().front();
         CHECK(missing.missing_required_metadata.size() == 1);

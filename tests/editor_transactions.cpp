@@ -98,7 +98,7 @@ int main() {
         Node g;
         serialization::Context c;
         c.unknown_fields = serialization::UnknownFieldPolicy::preserve;
-        std::istringstream in(R"({"X"=1;"Values"=[2;2;3;];"Future"=42;})");
+        std::istringstream in(R"({"X"=1;"Values"=[2;3;];"Future"=42;})");
         serialization::read_object(in, g, serialization::format<serialization::Text>(), c);
         Session other;
         other.select(g);

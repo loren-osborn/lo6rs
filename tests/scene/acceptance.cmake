@@ -31,9 +31,35 @@ set(moved "${WORK}/moved.scene")
 run(created new "${assets}" "${original}" scout.asset)
 contains("${created}" "purged=0")
 file(READ "${original}" text)
-contains("${text}" [=["Actors" = [2;"2";"2";];]=])
-contains("${text}" [=["Focus" = "2";]=])
-contains("${text}" [=["Waypoints" = [3;[1;[2;2;3;];];[0;];[1;[2;5;8;];];];]=])
+contains("${text}" [=["Scene" 0x00000001 {]=])
+contains("${text}" [=["Actors" = [
+        "Scene Actor" 0x00000002 {]=])
+contains("${text}" [=["Scene Actor" 0x00000002;
+    ];
+    "Focus" = "Scene Actor" 0x00000002;]=])
+contains("${text}" [=["Waypoints" = [
+                [
+                    [
+                        2;
+                        3;
+                    ];
+                ];
+                [];
+                [
+                    [
+                        5;
+                        8;
+                    ];
+                ];
+            ];]=])
+set(old_position [=["Position" = [
+                0;
+                0;
+            ];]=])
+set(new_position [=["Position" = [
+                7;
+                -3;
+            ];]=])
 run(inspected inspect "${assets}" "${original}")
 contains("${inspected}" "actors=2")
 contains("${inspected}" "Scout position=0,0 waypoints=3 focused=1 generic=0 asset=scout.asset resident-before=0 payload=sprite data")
@@ -47,7 +73,7 @@ contains("${edited}" "purged=0")
 run(inspected inspect "${assets}" "${moved}")
 contains("${inspected}" "Scout position=7,-3 waypoints=3 focused=1 generic=0 asset=scout.asset resident-before=0 payload=sprite data")
 file(READ "${moved}" actual)
-string(REPLACE [=["Position" = [2;0;0;];]=] [=["Position" = [2;7;-3;];]=] expected "${text}")
+string(REPLACE "${old_position}" "${new_position}" expected "${text}")
 if(NOT actual STREQUAL expected)
   message(FATAL_ERROR "native edit changed unrelated data")
 endif()
@@ -56,7 +82,7 @@ endif()
 foreach(kind known unknown)
   set(future "${WORK}/${kind}.scene")
   set(export "${WORK}/${kind}-edited.scene")
-  string(REPLACE [=["Label" = "Scout";]=] "\"Label\" = \"Scout\";\n  \"Future field\" = [2;5;7;];" future_text "${text}")
+  string(REPLACE [=["Label" = "Scout";]=] "\"Label\" = \"Scout\";\n            \"Future field\" = [5;7;];" future_text "${text}")
   if(kind STREQUAL "unknown")
     string(REPLACE [=["Scene Actor"]=] [=["Future Actor"]=] future_text "${future_text}")
   endif()
@@ -64,7 +90,7 @@ foreach(kind known unknown)
   run(edited move "${assets}" "${future}" "${export}" 7 -3)
   contains("${edited}" "purged=0")
   file(READ "${export}" actual)
-  string(REPLACE [=["Position" = [2;0;0;];]=] [=["Position" = [2;7;-3;];]=] expected "${future_text}")
+  string(REPLACE "${old_position}" "${new_position}" expected "${future_text}")
   if(NOT actual STREQUAL expected)
     message(FATAL_ERROR "future document lost data during ${kind} edit:\n${actual}")
   endif()

@@ -303,7 +303,7 @@ int main(int argc, char** argv) {
                 Context c;
                 c.unknown_fields = UnknownFieldPolicy::preserve;
                 TextObject o;
-                read_object(in, o, format<Text>(), c);
+                read_object(in, o, format<LegacyText>(), c);
                 auto& g = *o.generic_data();
                 CHECK(probe::owns(g.properties[0].key.data()) &&
                       probe::owns(g.properties[0].header_spelling.data()) &&
@@ -312,14 +312,14 @@ int main(int argc, char** argv) {
                 CHECK(probe::owns(layout.prefix.data()) && probe::owns(layout.header.data()) &&
                       probe::owns(g.layout->closing.data()));
                 std::stringstream out;
-                write_object(out, o, format<Text>());
+                write_object(out, o, format<LegacyText>());
                 CHECK(out.str() == document);
-                editor::Session e;
+                editor::Session e(nullptr, nullptr, &format<LegacyText>());
                 e.select(o);
                 e.erase_generic(key);
                 CHECK(e.undo());
                 std::stringstream restored;
-                write_object(restored, o, format<Text>());
+                write_object(restored, o, format<LegacyText>());
                 CHECK(restored.str() == document);
             }
             CHECK(probe::outstanding() == before);

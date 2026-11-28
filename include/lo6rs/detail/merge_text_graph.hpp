@@ -205,7 +205,7 @@ public:
 };
 } // namespace lo6rs::serialization::detail
 namespace lo6rs::serialization {
-inline const InlineGraphFraming& MergeText::inline_graph_codec() {
+inline const InlineGraphFraming& Text::inline_graph_codec() {
     static const InlineGraphFraming codec{
         &detail::merge_reference_write, &detail::merge_reference_read,
         [](std::ostream& out) { detail::put(out, ' '); },
@@ -214,7 +214,7 @@ inline const InlineGraphFraming& MergeText::inline_graph_codec() {
         }};
     return codec;
 }
-inline void MergeText::write_generic(std::ostream& out, const GenericValue& value,
+inline void Text::write_generic(std::ostream& out, const GenericValue& value,
                                      const Context& c) {
     if (!c.write_opaque_graph_reference) {
         LegacyText::write_generic(out, value, c);

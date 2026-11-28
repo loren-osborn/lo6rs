@@ -123,7 +123,7 @@ int main() {
             THROWS(read_graph(denied, *f, policy));
             CHECK(Node::constructions == constructed);
             // No factory runs for a known-invalid body-count header either.
-            if (f->human_readable) {
+            if (f == &format<LegacyText>()) {
                 auto bad = bytes;
                 auto pos = bad.find("\"Objects\" = [2;");
                 CHECK(pos != std::string::npos);
@@ -139,7 +139,7 @@ int main() {
         Node hidden;
         envelope.reference = &hidden;
         std::stringstream serialized;
-        write_graph(serialized, envelope, format<Text>());
+        write_graph(serialized, envelope, format<LegacyText>());
         auto opaque = serialized.str();
         auto position = opaque.find("\"Value\" = 3;");
         CHECK(position != std::string::npos);
@@ -152,16 +152,16 @@ int main() {
         Context preserve;
         preserve.unknown_fields = UnknownFieldPolicy::preserve;
         std::istringstream unknown(opaque);
-        auto original = read_graph(unknown, format<Text>(), preserve);
+        auto original = read_graph(unknown, format<LegacyText>(), preserve);
         auto& restored = dynamic_cast<Envelope&>(original.root());
         CHECK(!restored.reference && restored.nested.generic_properties().size() == 1 &&
               original.size() == 2);
         std::ostringstream incomplete;
-        THROWS(write_graph(incomplete, restored, format<Text>(), preserve));
+        THROWS(write_graph(incomplete, restored, format<LegacyText>(), preserve));
         CHECK(incomplete.str().empty());
         std::stringstream complete;
-        write_graph(complete, original, format<Text>(), preserve);
-        auto reconstructed = read_graph(complete, format<Text>(), preserve);
+        write_graph(complete, original, format<LegacyText>(), preserve);
+        auto reconstructed = read_graph(complete, format<LegacyText>(), preserve);
         CHECK(reconstructed.size() == 2 && dynamic_cast<Envelope&>(reconstructed.root())
                                                    .nested.generic_properties()[0]
                                                    .value.render() == "\"2\"");

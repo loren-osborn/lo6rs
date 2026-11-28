@@ -91,7 +91,7 @@ For a `rows` property of type `std::vector<std::vector<int>>`:
 set-at rows 0/1 7
 insert-at rows 1 0 5
 erase-at rows 1 2
-insert-at rows . 2 [2;9;10;]
+insert-at rows . 2 [9;10;]
 undo
 redo
 ```

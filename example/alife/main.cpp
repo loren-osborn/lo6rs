@@ -615,7 +615,7 @@ const Format& file_format(const fs::path& path) {
         return format<Binary>();
     if (path.extension() == ".wire")
         return format<Wire>();
-    return format<MergeText>();
+    return format<Text>();
 }
 std::string encode(const CObject& object, const Format& f, bool level, bool canonical = false,
                    bool legacy_level = false) {
@@ -766,9 +766,9 @@ std::shared_ptr<Level> materialize(const Baseline& baseline) {
     return level;
 }
 std::shared_ptr<Level> clone_level(const Level& level) {
-    auto bytes = encode(level, format<MergeText>(), true);
+    auto bytes = encode(level, format<Text>(), true);
     std::istringstream in(bytes);
-    return decode<Level>(in, format<MergeText>(), true);
+    return decode<Level>(in, format<Text>(), true);
 }
 void discover(const fs::path& directory) {
     discover_directory(
@@ -942,7 +942,7 @@ void validate(const Game& game) {
 // original ObjectGraph so opaque fields retain their original identity context.
 void recover_game(const fs::path& input, const fs::path& output) {
     require(!behavior_host, "recovery requires definitions to be withheld");
-    require(&file_format(input) == &format<MergeText>() && &file_format(output) == &format<MergeText>(),
+    require(&file_format(input) == &format<Text>() && &file_format(output) == &format<Text>(),
             "recovery requires Text input and output");
     std::ifstream in(input, std::ios::binary);
     require(bool(in), "cannot open recovery input");
@@ -962,7 +962,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
         return {boolean_type(), integer_type<int>(), string_type()};
     };
     c.promote_unknown_properties = true;
-    auto graph = read_graph(in, format<MergeText>(), c);
+    auto graph = read_graph(in, format<Text>(), c);
     in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
     auto* game = dynamic_cast<Game*>(&graph.root());
@@ -986,7 +986,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
     }
     std::ostringstream out(std::ios::binary);
     c.object_identity = graph.identity_encoding();
-    write_graph(out, graph, format<MergeText>(), c);
+    write_graph(out, graph, format<Text>(), c);
     write_new(output, out.str());
 }
 template <class T> int distance(int x, int y, const T& target) {
@@ -1752,7 +1752,7 @@ void test_target_graph() {
     require(a->food_target.lock() == food, "existing food intention replaced by nearer food");
     require(target_bias(*a, 3, 2) > target_bias(*a, 2, 2), "food/threat steering ignored");
     require(target_bias(*h, 2, 2) > target_bias(*h, 1, 2), "pursuit steering ignored");
-    for (auto f : {&format<MergeText>(), &format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
         auto bytes = encode(game, *f, false);
         std::istringstream in(bytes, std::ios::binary);
         auto copy = decode<Game>(in, *f, false);
@@ -1861,15 +1861,18 @@ void test_allocation_profile() {
 }
 void self_test(const fs::path& directory, const std::optional<fs::path>& checkpoints = {}) {
     test_allocation_profile();
-    require(formats().front() == &format<MergeText>(), "revised text must be ALife's primary format");
-    require(std::find(formats().begin(), formats().end(), &format<Text>()) == formats().end(),
-            "implicit counted Text must not be configured for ALife");
+    require(formats().front() == &format<Text>(), "revised text must be ALife's primary format");
+    require(format<Text>().inline_graph && format<Text>().tree_class_read &&
+                format<Text>().sequence_has_item &&
+                std::count(formats().begin(), formats().end(), &format<Text>()) == 1 &&
+                formats().back() == &format<LegacyText>(),
+            "ALife must select revised Text once and retain explicit legacy migration");
     {
         Bookmark bookmark;
         editor::Session session;
         session.select(bookmark);
         session.add_generic_text("Future bookmark field", "42");
-        require(bookmark.generic_data()->format == format<MergeText>().id,
+        require(bookmark.generic_data()->format == format<Text>().id,
                 "editor created opaque data in a different format from normal saves");
         require(session.undo() && !bookmark.generic_data(), "generic field undo failed");
     }
@@ -1992,22 +1995,22 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             require(!levels().resident(index) && levels().count(index) == 1,
                     "retaining loaded the level");
             const auto& original = *reference->data;
-            auto initial = encode(original, format<MergeText>(), true);
+            auto initial = encode(original, format<Text>(), true);
             require(levels().resident(index), "dereference did not load");
             // Round-trip each baseline through every configured illustrative codec.
             for (auto f : {&format<LegacyText>(), &format<Binary>(), &format<Wire>()}) {
                 auto legacy_bytes = encode(baseline_from(original), *f, true, false, true);
                 std::istringstream legacy_stream(legacy_bytes, std::ios::binary);
                 auto migrated = decode<Baseline>(legacy_stream, *f, true, true);
-                require(encode(*materialize(*migrated), format<MergeText>(), true) == initial,
+                require(encode(*materialize(*migrated), format<Text>(), true) == initial,
                         "legacy profile changed level data");
             }
-            for (auto f : {&format<MergeText>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
                 auto bytes = encode(original, *f, true);
                 std::istringstream in(bytes, std::ios::binary);
                 auto copy = decode<Level>(in, *f, true);
                 validate(*copy);
-                require(encode(*copy, format<MergeText>(), true) == initial &&
+                require(encode(*copy, format<Text>(), true) == initial &&
                             copy->terrain.front() != original.terrain.front() &&
                             encode(*copy, *f, true) == bytes,
                         "level round trip differs or aliases original");
@@ -2017,7 +2020,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 editor.edit("mutation_rate", previous + 1);
                 require(copy->mutation_rate == previous + 1, "reflection edit failed");
                 editor.undo();
-                require(encode(*copy, format<MergeText>(), true) == initial, "undo failed");
+                require(encode(*copy, format<Text>(), true) == initial, "undo failed");
                 editor.redo();
                 require(copy->mutation_rate == previous + 1, "redo failed");
             }
@@ -2026,15 +2029,15 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     "baseline lease was purged");
             // A weak reference to a live object must resolve to the exact
             // shared object from the population, not a duplicate allocation.
-            auto before = encode(*game, format<MergeText>(), false);
+            auto before = encode(*game, format<Text>(), false);
             std::istringstream initial_stream(before);
-            auto initial_copy = decode<Game>(initial_stream, format<MergeText>(), false);
+            auto initial_copy = decode<Game>(initial_stream, format<Text>(), false);
             validate(*initial_copy);
             require(initial_copy->tracked.lock() == initial_copy->creatures.front(),
                     "weak identity lost");
             require(initial_copy->landmark == initial_copy->level->terrain.front(),
                     "DAG identity lost");
-            require(encode(initial_copy->baseline, format<MergeText>(), true) == initial,
+            require(encode(initial_copy->baseline, format<Text>(), true) == initial,
                     "original tree not embedded");
             auto wall = std::dynamic_pointer_cast<Wall>(initial_copy->landmark);
             editor::Session alias_editor;
@@ -2058,7 +2061,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             // decoding an intermediate Binary copy three times. The CLI tests
             // consume these exact checked bytes in fresh processes.
             std::vector<std::shared_ptr<Game>> standalone_replays;
-            for (auto f : {&format<MergeText>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
                 auto bytes = encode(*game, *f, false);
                 std::istringstream in(bytes, std::ios::binary);
                 auto resumed = decode<Game>(in, *f, false);
@@ -2068,7 +2071,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
                 check_target_aliases(*game, *resumed);
                 if (checkpoints) {
-                    const char* extension = f == &format<MergeText>() ? ".save"
+                    const char* extension = f == &format<Text>() ? ".save"
                                             : f == &format<Binary>() ? ".bin"
                                                                      : ".wire";
                     write_new(*checkpoints / "saves" /
@@ -2090,7 +2093,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                             "resumed simulation diverged");
                 }
             }
-            require(encode(original, format<MergeText>(), true) == initial,
+            require(encode(original, format<Text>(), true) == initial,
                     "simulation changed level");
             display(*game->level, game.get());
         }
@@ -2448,7 +2451,7 @@ int main(int argc, char** argv) try {
     } else if (command == "canonical" && argc == 3) {
         auto game = load<Game>(argv[2], false);
         validate(*game);
-        std::cout << encode(*game, format<MergeText>(), false, true);
+        std::cout << encode(*game, format<Text>(), false, true);
     } else if (command == "play" && (argc == 3 || argc == 4)) {
         LanguageSelection language(argc == 4 ? argv[3] : nullptr);
         auto game = load<Game>(argv[2], false);

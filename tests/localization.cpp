@@ -73,7 +73,7 @@ int main() {
             CHECK(catalog.resource("levels/test.map").size() == 2);
         }
         std::stringstream malformed(
-            "[2; {\"Source\" = \"x\"; \"Context\" = [0;]; \"Translation\" = \"y\";};");
+            "[ {\"Source\" = \"x\"; \"Context\" = []; \"Translation\" = \"y\";};");
         THROWS(pack.read(malformed, format<Text>()));
         CHECK(pack.translate(verb) == "Jouer");
         {

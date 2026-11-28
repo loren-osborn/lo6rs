@@ -69,16 +69,16 @@ int main() {
             {
                 editor::Session s;
                 s.select(a);
-                s.edit_text("refs", R"([2;"B";"B";])");
+                s.edit_text("refs", R"(["B";"B";])");
                 CHECK(a.refs[0].index() == 1 && a.refs[1].index() == 1);
                 CHECK(s.undo() && a.refs[0].index() == 0);
-                s.edit_text("pair", R"([2;"B";"A";])");
+                s.edit_text("pair", R"(["B";"A";])");
                 CHECK(a.pair[0].index() == 1 && a.pair[1].index() == 0);
                 CHECK(s.undo() && !a.pair[1]);
-                s.edit_text("maybe", "[0;]");
+                s.edit_text("maybe", "[]");
                 CHECK(!a.maybe);
                 CHECK(s.undo() && a.maybe->index() == 1);
-                THROWS(s.edit_text("refs", R"([1;"missing";])"));
+                THROWS(s.edit_text("refs", R"(["missing";])"));
                 CHECK(a.refs[0].index() == 0);
             }
             CHECK(c.count(0) == 2 && c.count(1) == 2 && loads == 0);

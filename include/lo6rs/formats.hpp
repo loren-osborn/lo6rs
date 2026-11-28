@@ -667,11 +667,7 @@ struct LegacyText {
         detail::expect(s, ']');
     }
 };
-// Temporary source-compatible default until ordinary consumers and fixtures migrate.
-struct Text : LegacyText {
-    static constexpr std::string_view id = "text", label = "Readable Text";
-};
-// Transition format for the merge-friendly tree grammar. Count-free sequences
+// Merge-friendly default text grammar. Count-free sequences
 // are an independent capability; consumers can provide their own framing.
 struct InlineGraphFraming {
     void (*write_reference)(std::ostream&, const InlineGraphReference&, const Context&);
@@ -679,8 +675,9 @@ struct InlineGraphFraming {
     void (*definition_separator)(std::ostream&);
     memory::Vector<InlineGraphRecord> (*read_document)(std::istream&, const Context&);
 };
-struct MergeText : LegacyText {
-    static constexpr std::string_view id = "merge-text", label = "Merge-friendly Text";
+struct Text : LegacyText {
+    static constexpr std::string_view id = "text", label = "Readable Text";
+    static constexpr bool named_enumerations = true;
     static constexpr bool generic_reference_scan = true;
     static int depth_slot() {
         static const int slot = std::ios_base::xalloc();
@@ -761,6 +758,8 @@ struct MergeText : LegacyText {
     static const InlineGraphFraming& inline_graph_codec();
     static void write_generic(std::ostream&, const GenericValue&, const Context&);
 };
+// Transitional spelling is a source alias, not a competing format identity.
+using MergeText = Text;
 struct Binary {
     static constexpr std::string_view id = "binary", label = "Packed Binary";
     static constexpr bool human_readable = false;

@@ -114,9 +114,11 @@ int main() {
                                         const CUnknownProperty&, const Format&) {
         return memory::Vector<TypePtr>{integer, floating};
     };
-    std::istringstream in(R"({
-        "Classes" = [2;"Missing";"Missing";];
-        "Objects" = [2;{"Weight" = 0012 ;};{"Weight" = 2.5;};];
+    std::istringstream in(R"("Missing" 0x00000001 {
+        "Weight" = 0012 ;
+        "Next" = "Missing" 0x00000002 {
+            "Weight" = 2.5;
+        };
     })");
     auto graph = read_graph(in, format<Text>(), c);
     assert(graph.unknown_classes().size() == 1);

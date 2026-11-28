@@ -50,7 +50,7 @@ int main() {
         CHECK(commands.execute("insert-at rows 1 0 5").message.empty() &&
               g.rows[1] == Row({5, 3, 8, 4}));
         CHECK(commands.execute("erase-at rows 1 2").message.empty() && g.rows[1] == Row({5, 3, 4}));
-        CHECK(commands.execute("insert-at rows . 2 [2;9;10;]").message.empty() &&
+        CHECK(commands.execute("insert-at rows . 2 [9;10;]").message.empty() &&
               g.rows[2] == Row({9, 10}));
         auto before = g.rows;
         for (auto bad : {"set-at rows 0//1 5", "set-at rows 0/1 6 trailing",

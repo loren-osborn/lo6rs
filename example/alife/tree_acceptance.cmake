@@ -48,3 +48,25 @@ run(canonical "${WORK}/resaved.save")
 if(NOT canonical STREQUAL last_output)
   message(FATAL_ERROR "Fresh graph identities changed the game state")
 endif()
+
+# Exercise an actual three-way merge of independent edits produced by the
+# reflection editor. Git is a test-only dependency, never a library dependency.
+find_program(GIT_TOOL git)
+if(GIT_TOOL)
+  set(base "${WORK}/levels/maze.level")
+  run(tune "${base}" "${WORK}/left.level" grazer_start 46)
+  run(tune "${base}" "${WORK}/right.level" mutation_rate 9)
+  run(tune "${WORK}/left.level" "${WORK}/expected-merge.level" mutation_rate 9)
+  execute_process(COMMAND "${GIT_TOOL}" merge-file -p
+    "${WORK}/left.level" "${base}" "${WORK}/right.level"
+    RESULT_VARIABLE merge_result OUTPUT_FILE "${WORK}/merged.level" ERROR_VARIABLE merge_error)
+  if(NOT merge_result STREQUAL "0")
+    message(FATAL_ERROR "Independent ALife tree edits did not merge: ${merge_error}")
+  endif()
+  same("${WORK}/merged.level" "${WORK}/expected-merge.level")
+  # Reconstruct the merge and serialize it through the ordinary reflection editor.
+  run(tune "${WORK}/merged.level" "${WORK}/merged-roundtrip.level" mutation_rate 9)
+  same("${WORK}/merged-roundtrip.level" "${WORK}/merged.level")
+else()
+  message(STATUS "Git unavailable: actual three-way tree merge check not run")
+endif()
