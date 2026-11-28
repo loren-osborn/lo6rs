@@ -3,28 +3,11 @@
 #include <span>
 namespace lo6rs::serialization {
 namespace detail {
-// Do not allow a custom body to silently omit, repeat, or suppress a failure
-// of the ordinary reflected reconstruction. Hooks are synchronous consumer code.
-template <class Hook, class Reflected> void tree_body(Hook&& hook, Reflected&& reflected) {
-    bool invoked = false, repeated = false, completed = false;
-    const std::function<void()> once = [&] {
-        if (invoked) {
-            repeated = true;
-            throw Error("repeated reflected tree body");
-        }
-        invoked = true;
-        reflected();
-        completed = true;
-    };
-    hook(once);
-    if (!completed || repeated)
-        throw Error("custom tree body must complete the reflected body exactly once");
-}
 inline void write_tree_body(std::ostream& out, const CObject& object, const Format& f,
                             const Context& c) {
     if (!f.tree_body_write)
         return write_object(out, object, f, c);
-    tree_body([&](const auto& next) { f.tree_body_write(out, object, c, next); },
+    reflected_body([&](const auto& next) { f.tree_body_write(out, object, c, next); },
               [&] { write_object(out, object, f, c); });
     if (!out)
         throw Error("custom tree body write failed");
@@ -32,7 +15,7 @@ inline void write_tree_body(std::ostream& out, const CObject& object, const Form
 inline void read_tree_body(std::istream& in, CObject& object, const Format& f, const Context& c) {
     if (!f.tree_body_read)
         return read_object(in, object, f, c);
-    tree_body([&](const auto& next) { f.tree_body_read(in, object, c, next); },
+    reflected_body([&](const auto& next) { f.tree_body_read(in, object, c, next); },
               [&] { read_object(in, object, f, c); });
     if (in.bad() || in.fail())
         throw Error("custom tree body read failed");

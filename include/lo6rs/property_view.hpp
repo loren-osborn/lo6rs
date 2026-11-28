@@ -95,9 +95,10 @@ public:
             (void)dynamic_entry();
             o.set_dynamic_property(name_.programmatic, value);
         } else {
-            auto next = serialization::edited_promoted_property(
-                inferred_field(), serialization::generic_format(o.generic_data()->format),
-                value, context);
+            auto& field = inferred_field();
+            auto& format = serialization::generic_format(o.generic_data()->format);
+            serialization::require_opaque_context(*o.generic_data(), format, context);
+            auto next = serialization::edited_promoted_property(field, format, value, context);
             o.replace_generic_property(std::move(next));
         }
     }

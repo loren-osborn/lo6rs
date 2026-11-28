@@ -28,3 +28,10 @@ metadata evidence and synthetic staged graph sections/alternate identities.
 These are independent implementation results, not recovered Velocity bytes.
 The binary persistence survey and owner source observations remain the evidence
 for original-format hypotheses; exact compatibility is still unverified.
+
+The next Gate B/C synthetic fixtures exercise parameterized staged graph
+construction, specialized graph bodies, file-local resource-name dictionaries,
+per-field payload wrapping, revised Text opaque layout preservation and staged
+framed binary recovery with an opaque context key. No authentic historical
+format evidence was added. The owner's concern about explicit placeholder
+macros in ordinary examples is recorded as review R04 in the release plan.

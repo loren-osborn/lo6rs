@@ -670,18 +670,45 @@ inline std::int32_t require_resource_change(SetResourceResult result) {
 namespace lo6rs::serialization {
 template <auto A, bool N, class O, class F> struct Codec<resources::ResourceIndex<A, N, O>, F> {
     using Ref = resources::ResourceIndex<A, N, O>;
+    static constexpr bool custom_write = requires(std::ostream& out, const CListBase& list,
+                                                    std::string_view name, const Context& c) {
+        F::resource_name_write(out, list, name, c);
+    };
+    static constexpr bool custom_read = requires(std::istream& in, const CListBase& list,
+                                                   const Context& c) {
+        { F::resource_name_read(in, list, c) } -> std::convertible_to<std::string>;
+    };
+    static_assert(custom_write == custom_read, "resource name mapping requires paired hooks");
     static void write(std::ostream& s, const Ref& r, const Context& c) {
         std::string n;
         if (r) {
             auto& name = r.name();
-            n = F::human_readable ? name.human : name.programmatic;
+            n = !custom_write && F::human_readable ? name.human : name.programmatic;
         } else if constexpr (!N)
             throw Error("empty nonnullable resource reference");
-        Codec<std::string, F>::write(s, n, c);
+        if constexpr (custom_write) {
+            if (n.size() > c.max_string)
+                throw Error("resource name limit exceeded");
+            F::resource_name_write(s, A(), n, c);
+            if (!s)
+                throw Error("resource reference write failed");
+        } else
+            Codec<std::string, F>::write(s, n, c);
     }
     static Ref read(std::istream& s, const Context& c) {
-        auto n = Codec<std::string, F>::read(s, c);
-        return Ref(n.empty() ? resources::null_resource_index : A().find_id(n, F::human_readable));
+        std::string n;
+        if constexpr (custom_read) {
+            n = F::resource_name_read(s, A(), c);
+            if (!s || n.size() > c.max_string)
+                throw Error("resource reference read failed or name limit exceeded");
+        } else
+            n = Codec<std::string, F>::read(s, c);
+        if (n.empty()) {
+            if constexpr (!N)
+                throw Error("empty nonnullable resource reference");
+            return Ref(resources::null_resource_index);
+        }
+        return Ref(A().find_id(n, !custom_read && F::human_readable));
     }
 };
 } // namespace lo6rs::serialization

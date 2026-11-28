@@ -554,6 +554,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
             if (!original)
                 throw Error("opaque graph fields require the original ObjectGraph identity order");
             if (data->unknown_class_name) {
+                if (f.graph_parameters_write || f.graph_body_write)
+                    throw Error("unknown class requires ordinary graph construction and body framing");
                 if (data->format != f.id)
                     throw Error("unknown object requires original format");
                 name = *data->unknown_class_name;
@@ -576,7 +578,15 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         std::stringbuf buffer;
         detail::LimitedOutput bounded(&buffer, remaining);
         std::ostream payload(&bounded);
-        write_object(payload, *node, f, c);
+        if (f.graph_parameters_write)
+            f.graph_parameters_write(payload, *node, c);
+        if (f.graph_body_write)
+            detail::reflected_body([&](const auto& next) { f.graph_body_write(payload, *node, c, next); },
+                                   [&] { write_object(payload, *node, f, c); });
+        else
+            write_object(payload, *node, f, c);
+        if (!payload)
+            throw Error("graph body write failed or byte budget exceeded");
         records.push_back({std::move(name), buffer.str()});
     }
     if (!s)
@@ -777,14 +787,32 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             if (!cls->constructible() || (c.allow_graph_class && !c.allow_graph_class(*cls)))
                 throw Error("nonconstructible or rejected graph class: " + names[i]);
         } else {
-            if (c.unknown_classes != UnknownClassPolicy::preserve || !f.read_generic)
+            if (c.unknown_classes != UnknownClassPolicy::preserve || !f.read_generic ||
+                f.graph_construct_read || f.graph_body_read)
                 throw Error("unknown graph class: " + names[i]);
             opaque = true;
         }
     }
-    for (std::size_t i = 0; i < n; ++i)
-        if (classes[i])
+    for (std::size_t i = 0; i < n; ++i) {
+        if (!classes[i])
+            continue;
+        if (!f.graph_construct_read) {
             install(i, memory::share(classes[i]->create()));
+            continue;
+        }
+        // Factories run after class/identity authorization, before references
+        // are decoded. Retain only the unread suffix for the reflected body.
+        std::istringstream parameters(inline_records[i].body);
+        auto object = f.graph_construct_read(parameters, *classes[i], c);
+        if (!object || &object->class_info() != classes[i] || !parameters)
+            throw Error("invalid graph construction result or parameters: " + names[i]);
+        classes[i]->validate_factory_result(*object);
+        const auto position = parameters.tellg();
+        if (position < 0 || static_cast<std::size_t>(position) > inline_records[i].body.size())
+            throw Error("invalid graph construction parameter boundary");
+        inline_records[i].body.erase(0, static_cast<std::size_t>(position));
+        install(i, memory::share(std::move(object)));
+    }
     memory::Vector<const CClassInfo*> inferred;
     auto placeholder = [&](std::size_t i, const CClassInfo& expected) -> CObject* {
         if (result.nodes_[i]) {
@@ -850,7 +878,13 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             memory::Vector<bool> done(n);
             auto parse = [&](std::size_t i) {
                 std::istringstream body(bodies[i]);
-                read_object(body, result.at(i), f, c);
+                if (f.graph_body_read)
+                    detail::reflected_body([&](const auto& next) { f.graph_body_read(body, result.at(i), c, next); },
+                                           [&] { read_object(body, result.at(i), f, c); });
+                else
+                    read_object(body, result.at(i), f, c);
+                if (body.bad() || body.fail())
+                    throw Error("graph object body read failed");
                 if (f.complete_generic_value) {
                     if (!f.complete_generic_value(body))
                         throw Error("trailing graph object data");

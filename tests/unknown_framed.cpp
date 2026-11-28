@@ -47,8 +47,137 @@ static std::string sequence(std::initializer_list<std::string> values) {
         bytes += value;
     return bytes;
 }
+static std::uint8_t& version(const Context& c) {
+    auto state = std::any_cast<std::shared_ptr<std::uint8_t>>(&c.format_state);
+    if (!state || !*state) throw Error("missing staged schema context");
+    return **state;
+}
+static std::uint8_t slot(std::string_view id) {
+    if (id.empty()) return 0;
+    if (!id.starts_with("slot/")) throw Error("invalid slot id");
+    unsigned n = 0;
+    auto parsed = std::from_chars(id.data() + 5, id.data() + id.size(), n);
+    if (parsed.ec != std::errc{} || parsed.ptr != id.data() + id.size() || !n || n > 255)
+        throw Error("invalid slot");
+    return static_cast<std::uint8_t>(n);
+}
+static std::string logical_slot(std::uint8_t n) {
+    return n ? "slot/" + std::to_string(n) : std::string{};
+}
+std::string StagedFramed::graph_allocate_identity(const CObject&, std::size_t index, const Context&) {
+    if (index > 124) throw Error("slot limit");
+    return logical_slot(static_cast<std::uint8_t>(7 + 2 * index));
+}
+void StagedFramed::graph_reference_write(std::ostream& s, std::string_view id, const Context&) {
+    scalar_write<std::uint8_t>(s, slot(id));
+}
+std::string StagedFramed::graph_reference_read(std::istream& s, const Context&) {
+    return logical_slot(scalar_read<std::uint8_t>(s));
+}
+std::string StagedFramed::opaque_context_key(const Context& c) {
+    return std::string(1, static_cast<char>(version(c)));
+}
+void StagedFramed::graph_envelope_write(std::ostream& s, std::span<const InlineGraphRecord> records,
+                                       const Context& c) {
+    if (records.empty() || records.size() > 255) throw Error("record count");
+    detail::put(s, 'Q'); detail::put(s, static_cast<char>(version(c)));
+    detail::put(s, static_cast<char>(records.size()));
+    for (auto i = records.rbegin(); i != records.rend(); ++i)
+        Binary::string_write(s, i->body);
+    for (auto i = records.rbegin(); i != records.rend(); ++i) {
+        Binary::string_write(s, i->reference.name);
+        detail::put(s, static_cast<char>(slot(i->reference.identity)));
+    }
+}
+memory::Vector<InlineGraphRecord> StagedFramed::graph_envelope_read(std::istream& s, const Context& c) {
+    if (detail::get(s) != 'Q') throw Error("bad staged header");
+    version(c) = static_cast<std::uint8_t>(detail::get(s));
+    auto count = static_cast<std::uint8_t>(detail::get(s));
+    if (!count || count > c.max_collection) throw Error("record count");
+    memory::Vector<InlineGraphRecord> records(count);
+    for (auto i = records.rbegin(); i != records.rend(); ++i)
+        i->body = Binary::string_read(s, c.max_graph_bytes);
+    for (auto i = records.rbegin(); i != records.rend(); ++i)
+        i->reference = {Binary::string_read(s, c.max_string),
+                        logical_slot(static_cast<std::uint8_t>(detail::get(s)))};
+    return records;
+}
+static void staged_recovery_test() {
+    const auto& f = format<StagedFramed>();
+    auto ref = [](char n) { return blob(std::string(1, n)); };
+    auto body = [&](int n, std::string extra) {
+        return object(field("Value", blob(le32(n))) + field("Opaque", blob(extra)));
+    };
+    auto sized = [](const std::string& v) { return le32(static_cast<std::uint32_t>(v.size())) + v; };
+    const auto root = object(field("Broad", ref(9)) + field("Narrow", ref(11)) + field("Hidden", ref(13)));
+    const auto leaf = object(field("Value", blob(le32(15))));
+    const auto bytes = std::string("Q\x03\x04", 3) + sized(leaf) + sized(body(2, "xyz")) +
+        sized(body(1, "abc")) + sized(root) + sized("Sample") + '\x0d' +
+        sized("Missing") + '\x0b' + sized("Missing") + '\x09' + sized("World") + '\x07';
+    Context c;
+    auto schema = std::make_shared<std::uint8_t>(0);
+    c.format_state = schema;
+    c.unknown_fields = UnknownFieldPolicy::preserve;
+    c.unknown_classes = UnknownClassPolicy::preserve;
+    c.promote_unknown_properties = true;
+    c.unknown_property_candidates = [](const auto&, const CUnknownProperty& p, const auto&) {
+        return p.name == "Opaque" ? memory::Vector<TypePtr>{string_type()} : memory::Vector<TypePtr>{};
+    };
+    auto load = [&](const std::string& input, const Context& options) {
+        std::istringstream in(input);
+        return read_graph(in, f, options);
+    };
+    auto graph = load(bytes, c);
+    CHECK(*schema == 3 && graph.size() == 4 && graph.identity(3) == "slot/13");
+    auto& world = dynamic_cast<World&>(graph.root());
+    CHECK(dynamic_cast<UnknownSample&>(*world.broad).value == 1 && world.narrow->value == 2);
+    CHECK(graph.unknown_classes().size() == 1);
+    CHECK(graph.unknown_classes()[0]->definitions->instance_count == 2);
+    CHECK(dynamic_cast<Sample&>(graph.at(3)).value == 15);
+    CHECK(world.generic_properties()[0].value.render() == ref(13));
+    CHECK(world.broad->generic_properties()[0].promoted->get<std::string>() == "abc");
+    auto output = [&](const Context& options) {
+        std::ostringstream out;
+        write_graph(out, graph, f, options);
+        return out.str();
+    };
+    CHECK(output(c) == bytes);
+    // Original graph identity context is mandatory, as is the physical schema
+    // context in which the opaque bytes were captured.
+    auto rejects = [](auto action) {
+        try { action(); } catch (const Error&) { return; }
+        throw std::runtime_error("expected rejection");
+    };
+    rejects([&] { std::ostringstream out; write_graph(out, world, f, c); });
+    *schema = 4;
+    rejects([&] { (void)output(c); });
+    auto property = reflected_property(ObjectView(*world.broad), "Opaque");
+    rejects([&] { property.assign(std::string("changed"), c); });
+    CHECK(std::any_cast<std::string>(property.boxed()) == "abc");
+    *schema = 3;
+    editor::Session session;
+    session.select(*world.broad);
+    session.format_state() = schema;
+    session.edit_promoted("Opaque", std::string("new"));
+    CHECK(output(c) != bytes);
+    CHECK(session.undo() && output(c) == bytes);
+    CHECK(session.redo() && std::any_cast<std::string>(property.boxed()) == "new");
+    CHECK(session.undo() && output(c) == bytes);
+    Context absent = c;
+    absent.format_state.reset();
+    rejects([&] { (void)output(absent); });
+    // A malformed slot, truncation and strict policy still fail.
+    auto invalid = bytes;
+    invalid[invalid.find(ref(9)) + ref(9).size() - 1] = 99;
+    rejects([&] { (void)load(invalid, c); });
+    rejects([&] { (void)load(bytes.substr(0, bytes.size() - 1), c); });
+    auto strict = c;
+    strict.unknown_classes = UnknownClassPolicy::reject;
+    rejects([&] { (void)load(bytes, strict); });
+}
 int main() {
     try {
+        staged_recovery_test();
         const std::string opaque1{"\0\n\xf1\xf3\xff", 5};
         const std::string opaque2{"\xf5\0\r\x20", 4};
         auto bytes = object(

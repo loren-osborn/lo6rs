@@ -2,6 +2,7 @@
 #include <lo6rs/memory.hpp>
 #include <lo6rs/unknown_definitions.hpp>
 #include <algorithm>
+#include <any>
 #include <array>
 #include <bit>
 #include <charconv>
@@ -27,6 +28,7 @@
 
 namespace lo6rs {
 class CClassInfo;
+class CListBase;
 class CType;
 class CProperty;
 class CObject;
@@ -119,6 +121,8 @@ struct GenericData : memory::Allocated {
     // Non-owning program-lifetime descriptor of the inferred placeholder base.
     const CClassInfo* unknown_base = nullptr;
     std::optional<ObjectLayout> layout;
+    // Consumer-defined physical schema/dictionary identity for opaque bytes.
+    std::optional<memory::String> opaque_context;
     // Immutable evidence from the graph or tree read; independent values stay above.
     std::shared_ptr<const CUnknownPropertySet> unknown_definitions;
     std::shared_ptr<const CUnknownClass> unknown_class;
@@ -195,6 +199,9 @@ struct Context {
     SerializationFieldContext field{};
     // Per bulk value budget, independent of ordinary sequence limits.
     std::size_t max_blob_bytes = 16u << 20;
+    // Optional consumer-owned document state. Use a shared handle for state
+    // that must survive nested Context copies; the core never interprets it.
+    std::any format_state;
 
     Context nested() const {
         if (max_depth < 2)
@@ -489,6 +496,9 @@ struct NamedFieldLayoutCodec {
                   const Context&);
     void (*field_end)(std::ostream&);
     void (*end)(std::ostream&, std::string_view, const Context&);
+    // Optional canonical opening of a newly inserted field, for layouts whose
+    // indentation depends on the current nesting level.
+    void (*new_field)(std::ostream&, std::string_view){};
 };
 // Explicit old counted grammar for consumers that need to import legacy data.
 struct LegacyText {
@@ -747,6 +757,29 @@ struct Text : LegacyText {
         validate_preserved_header(key, spelling, c);
         line(s);
         detail::literal(s, spelling);
+    }
+    static const NamedFieldLayoutCodec& layout_codec() {
+        static const NamedFieldLayoutCodec codec{
+            &read_layout_space, &begin_write,
+            [](std::ostream& s, std::string_view key, std::string_view prefix,
+               std::string_view spelling, const Context& c) {
+                write_layout_space(s, prefix, c);
+                if (spelling.empty()) {
+                    detail::quoted_write(s, key);
+                    detail::literal(s, " = ");
+                } else {
+                    validate_preserved_header(key, spelling, c);
+                    detail::literal(s, spelling);
+                }
+            },
+            &field_end_write,
+            [](std::ostream& s, std::string_view closing, const Context& c) {
+                --s.iword(depth_slot());
+                write_layout_space(s, closing, c);
+                detail::put(s, '}');
+            },
+            &field_write};
+        return codec;
     }
     static void sequence_begin_write(std::ostream& s, std::size_t) {
         detail::put(s, '[');
@@ -1265,6 +1298,21 @@ struct Format {
     std::string (*graph_allocate_identity)(const CObject&, std::size_t, const Context&){};
     void (*graph_reference_write)(std::ostream&, std::string_view, const Context&){};
     std::string (*graph_reference_read)(std::istream&, const Context&){};
+    // Staged graph records may prefix the reflected body with constructor
+    // parameters, then wrap it with format-specific payloads.
+    void (*graph_parameters_write)(std::ostream&, const CObject&, const Context&){};
+    std::unique_ptr<CObject> (*graph_construct_read)(std::istream&, const CClassInfo&,
+                                                     const Context&){};
+    void (*graph_body_write)(std::ostream&, const CObject&, const Context&,
+                             const std::function<void()>&){};
+    void (*graph_body_read)(std::istream&, CObject&, const Context&,
+                            const std::function<void()>&){};
+    // Interleave format-specific data around each selected reflected field.
+    // Unknown-field capture is separate and must delimit the entire payload.
+    void (*field_payload_write)(std::ostream&, const Context&, const std::function<void()>&){};
+    void (*field_payload_read)(std::istream&, const Context&, const std::function<void()>&){};
+    // Stable key for the physical context needed to interpret opaque values.
+    std::string (*opaque_context_key)(const Context&){};
 };
 namespace detail {
 inline bool tree_headers(const Format& f) {
@@ -1358,18 +1406,25 @@ template <class F> const Format& format() {
                           &F::next_field_header;
                           &F::next_field;
                       }) {
-            // Inherited LegacyText hooks must not replace a custom framing grammar.
-            if constexpr (&F::layout_codec != &LegacyText::layout_codec ||
-                          (&F::begin_write == &LegacyText::begin_write &&
-                           &F::end_write == &LegacyText::end_write &&
-                           &F::field_write == &LegacyText::field_write &&
-                           &F::field_end_write == &LegacyText::field_end_write &&
-                           &F::begin_read == &LegacyText::begin_read &&
-                           &F::end_read == &LegacyText::end_read &&
-                           &F::field_read == &LegacyText::field_read &&
-                           &F::field_end_read == &LegacyText::field_end_read &&
-                           &F::next_field == &LegacyText::next_field &&
-                           &F::next_field_header == &LegacyText::next_field_header))
+            // Inherited layout hooks must not replace a custom framing grammar.
+            constexpr auto same_layout_grammar = []<class Base>() {
+                return &F::begin_write == &Base::begin_write &&
+                       &F::end_write == &Base::end_write &&
+                       &F::field_write == &Base::field_write &&
+                       &F::field_end_write == &Base::field_end_write &&
+                       &F::begin_read == &Base::begin_read &&
+                       &F::end_read == &Base::end_read &&
+                       &F::field_read == &Base::field_read &&
+                       &F::field_end_read == &Base::field_end_read &&
+                       &F::next_field == &Base::next_field &&
+                       &F::next_field_header == &Base::next_field_header;
+            };
+            if constexpr ((&F::layout_codec != &LegacyText::layout_codec &&
+                           &F::layout_codec != &Text::layout_codec) ||
+                          (&F::layout_codec == &LegacyText::layout_codec &&
+                           same_layout_grammar.template operator()<LegacyText>()) ||
+                          (&F::layout_codec == &Text::layout_codec &&
+                           same_layout_grammar.template operator()<Text>()))
                 result.field_layout = &F::layout_codec();
         }
         if constexpr (requires {
@@ -1501,6 +1556,35 @@ template <class F> const Format& format() {
             result.graph_reference_write = &F::graph_reference_write;
             result.graph_reference_read = &F::graph_reference_read;
         }
+        constexpr bool graph_parameters_write = requires { &F::graph_parameters_write; };
+        constexpr bool graph_construct_read = requires { &F::graph_construct_read; };
+        constexpr bool graph_body_write = requires { &F::graph_body_write; };
+        constexpr bool graph_body_read = requires { &F::graph_body_read; };
+        static_assert(graph_parameters_write == graph_construct_read,
+                      "graph construction parameters require paired hooks");
+        static_assert(graph_body_write == graph_body_read, "graph body framing requires paired hooks");
+        static_assert(envelope_write || (!graph_parameters_write && !graph_body_write),
+                      "custom graph construction and bodies require a staged envelope");
+        if constexpr (graph_parameters_write && graph_construct_read) {
+            result.graph_parameters_write = &F::graph_parameters_write;
+            result.graph_construct_read = &F::graph_construct_read;
+        }
+        if constexpr (graph_body_write && graph_body_read) {
+            result.graph_body_write = &F::graph_body_write;
+            result.graph_body_read = &F::graph_body_read;
+        }
+        constexpr bool field_payload_write = requires { &F::field_payload_write; };
+        constexpr bool field_payload_read = requires { &F::field_payload_read; };
+        static_assert(field_payload_write == field_payload_read, "field payload framing requires paired hooks");
+        if constexpr (field_payload_write && field_payload_read) {
+            if constexpr (requires { F::generic_reference_scan; })
+                static_assert(!F::generic_reference_scan,
+                              "field payload wrappers need a separate structural discovery grammar");
+            result.field_payload_write = &F::field_payload_write;
+            result.field_payload_read = &F::field_payload_read;
+        }
+        if constexpr (requires { &F::opaque_context_key; })
+            result.opaque_context_key = &F::opaque_context_key;
         return result;
     }();
     return result;

@@ -8,6 +8,24 @@ inline void Context::select(const CClassInfo& cls, std::string name) {
     profiles[&cls] = std::move(name);
 }
 namespace detail {
+// Do not allow a custom body to silently omit, repeat, or suppress a failure
+// of the ordinary reflected reconstruction. Hooks are synchronous consumer code.
+template <class Hook, class Reflected> void reflected_body(Hook&& hook, Reflected&& reflected) {
+    bool invoked = false, repeated = false, completed = false;
+    const std::function<void()> once = [&] {
+        if (invoked) {
+            repeated = true;
+            throw Error("repeated reflected body");
+        }
+        invoked = true;
+        reflected();
+        completed = true;
+    };
+    hook(once);
+    if (!completed || repeated)
+        throw Error("custom object body must complete the reflected body exactly once");
+}
+
 struct BoundField {
     const CProperty* property;
     const CSerializedField* adapter;
@@ -38,7 +56,7 @@ inline std::optional<Context> field_context(const Format& f, const Context& c,
         !f.sequence_begin_context_write && !f.sequence_begin_context_read &&
         !f.tree_class_context_write && !f.tree_class_context_read && !f.tree_parameters_write &&
         !f.tree_construct_read && !f.tree_embedded_parameters_read && !f.tree_body_write &&
-        !f.tree_body_read)
+        !f.tree_body_read && !f.field_payload_write && !f.field_payload_read)
         return std::nullopt;
     auto scoped = c;
     scoped.field = {&owner, field.property,
@@ -60,6 +78,24 @@ inline const Format& generic_format(std::string_view id) {
         if (f->id == id && f->read_generic && f->write_generic)
             return *f;
     throw Error("generic fields unavailable for format");
+}
+// Stateful independent formats must explicitly identify the physical context
+// on which opaque data depends. A constant key is valid if the format proves
+// its opaque bytes are independent of its state.
+inline std::optional<memory::String> opaque_context_key(const Format& f, const Context& c) {
+    if (!f.opaque_context_key) {
+        if (c.format_state.has_value())
+            throw Error("stateful format has no opaque context identity");
+        return std::nullopt;
+    }
+    auto key = f.opaque_context_key(c);
+    if (key.size() > c.max_string || key.size() > c.max_graph_bytes)
+        throw Error("opaque context identity limit exceeded");
+    return memory::String(key);
+}
+inline void require_opaque_context(const GenericData& data, const Format& f, const Context& c) {
+    if (data.format != f.id || data.opaque_context != opaque_context_key(f, c))
+        throw Error("opaque data requires its originating format and physical context");
 }
 inline GenericValue parse_generic_value(std::string_view value, const Format& f,
                                         const Context& c = {}) {
@@ -89,6 +125,7 @@ inline Context value_probe_context(const Context& c) {
     probe.max_graph_bytes = c.max_graph_bytes;
     probe.max_blob_bytes = c.max_blob_bytes;
     probe.object_identity = c.object_identity;
+    probe.format_state = c.format_state;
     return probe;
 }
 inline std::any decode_generic_candidate(const CType& type, const GenericValue& sample,
@@ -149,6 +186,7 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
         detail::check_format(*initial_format);
         after.emplace();
         after->format = initial_format->id;
+        after->opaque_context = opaque_context_key(*initial_format, c);
         for (auto& field : detail::fields(object.class_info(), c))
             after->schema.emplace_back(field.name);
         after->order = after->schema;
@@ -158,7 +196,9 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
         std::any_of(after->properties.begin(), after->properties.end(),
                     [&](auto& p) { return p.key == key; }))
         throw std::invalid_argument("duplicate generic property name");
-    auto next = parse_generic_value(value, generic_format(after->format), c);
+    auto& format = generic_format(after->format);
+    require_opaque_context(*after, format, c);
+    auto next = parse_generic_value(value, format, c);
     after->order.emplace_back(key);
     after->properties.emplace_back(key, std::move(next));
     return after;
@@ -285,6 +325,7 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
             throw Error("opaque graph fields require the original ObjectGraph identity order");
         if (!f.write_generic || generic->format != f.id)
             throw Error("opaque properties require their original named-field format");
+        require_opaque_context(*generic, f, c);
         memory::UnorderedSet<std::string_view> keys;
         for (auto& p : generic->properties) {
             if (dynamic_property_schema() && p.key == dynamic_section_name)
@@ -343,6 +384,10 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     auto start_field = [&](std::string_view name, std::string_view spelling, bool opaque) {
         if (layout) {
             auto it = layout->fields.find(memory::String(name));
+            if (it == layout->fields.end() && f.field_layout->new_field && spelling.empty()) {
+                f.field_layout->new_field(s, name);
+                return;
+            }
             auto prefix = it == layout->fields.end() ? std::string_view("\n  ")
                                                      : std::string_view(it->second.prefix);
             if (!opaque && it != layout->fields.end())
@@ -363,10 +408,16 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         start_field(field.name, {}, false);
         auto scoped = detail::field_context(f, c, o.class_info(), field);
         const auto& field_options = scoped ? *scoped : c;
-        if (field.adapter)
-            field.adapter->custom_write(s, o, f, field_options);
+        auto write = [&] {
+            if (field.adapter)
+                field.adapter->custom_write(s, o, f, field_options);
+            else
+                field.property->type().write(s, field.property->address(o), f, field_options);
+        };
+        if (f.field_payload_write)
+            detail::reflected_body([&](const auto& next) { f.field_payload_write(s, field_options, next); }, write);
         else
-            field.property->type().write(s, field.property->address(o), f, field_options);
+            write();
         end_field();
     };
     auto write_generic = [&](const GenericProperty& p) {
@@ -773,13 +824,21 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
     auto stage = [&](const detail::BoundField& field) {
         auto scoped = detail::field_context(f, c, o.class_info(), field);
         const auto& field_options = scoped ? *scoped : c;
-        if (field.adapter)
-            staged.push_back(field.adapter->custom_stage(s, o, f, field_options));
-        else {
-            auto p = field.property;
-            auto v = p->type().read_value(s, p->address(o), f, field_options);
-            staged.push_back([p, &o, v = std::move(v)] { p->assign(o, v); });
-        }
+        auto read = [&] {
+            if (field.adapter)
+                staged.push_back(field.adapter->custom_stage(s, o, f, field_options));
+            else {
+                auto p = field.property;
+                auto v = p->type().read_value(s, p->address(o), f, field_options);
+                staged.push_back([p, &o, v = std::move(v)] { p->assign(o, v); });
+            }
+        };
+        if (f.field_payload_read) {
+            detail::reflected_body([&](const auto& next) { f.field_payload_read(s, field_options, next); }, read);
+            if (s.bad() || s.fail())
+                throw Error("field payload read failed");
+        } else
+            read();
     };
     auto unknown_class =
         o.generic_data() ? o.generic_data()->unknown_class_name : std::optional<memory::String>{};
@@ -860,6 +919,7 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
         if (!unknown.empty() || unknown_class) {
             generic = std::make_unique<GenericData>();
             generic->format = f.id;
+            generic->opaque_context = opaque_context_key(f, c);
             generic->unknown_class_name = unknown_class;
             generic->unknown_base = unknown_base;
             generic->order = std::move(order);

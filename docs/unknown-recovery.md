@@ -294,7 +294,7 @@ Shared snapshots outlive the section through instance ownership. No change to
 the ordinary class registry is made.
 
 Instance-level typed reflection now includes present promoted properties. Direct
-`read_object` population aggregation and broader format support remain open. Unknown embedded classes
+`read_object` population aggregation is implemented transactionally; broader format support remains open. Unknown embedded classes
 and class-specific unknown construction/body codecs are rejected. Opaque nested
 values are not guessed to be separate objects. The scanner is not a security
 sandbox for trusted consumer codecs.
@@ -304,3 +304,13 @@ consumer may supply read-scoped metadata evidence through
 `Context::capture_unknown_metadata`; valid entries satisfy required-key
 checks, while raw invalid/unknown/duplicate entries remain provisional evidence.
 See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
+
+Revised Text retains enclosing opaque field layout, including CRLF, indentation
+and escaped names; ordinary known values may still be canonicalized. Staged
+framed binary recovery can retain original external graph IDs, including
+otherwise unreachable nodes, and a consumer-defined opaque context key.
+Mismatched context rejects export and typed editing. Specialized unknown
+construction or bodies still require trustworthy schema/codec evidence.
+See release-plan review R04 for the proposed automatic native placeholder
+factory refinement; the existing explicit factory requirement remains in
+force until reviewed.

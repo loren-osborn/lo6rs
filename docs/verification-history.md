@@ -1245,3 +1245,15 @@ waves (256 generations, at least 384 creatures), both runtime definitions,
 weak expiration and exact named prototype retention counts. Fresh GCC 14.2
 Linux engine-free Debug selected regression: 12/12, 20.06 s, including graph
 rollback, identity, unknown recovery, fuzz smoke and all four ALife suites.
+
+### Further Gate B/C structural and recovery fixtures (2026-11-28)
+
+Independent staged graph constructor/body and per-field payload framing,
+file-local resource-name dictionaries, revised Text opaque layout capture,
+and framed staged-graph recovery with document-context checking have focused
+red/green fixtures. The final freshly rebuilt GCC 14.2 Linux engine-free Debug
+selection passed 12/12 in 15.77 s (CTest parallel 2), including graph rollback,
+unknown-class recovery, inline graph, serialization fuzz smoke and all four
+ALife acceptance suites. This is not a full-suite or historical-format
+qualification. The explicit unknown placeholder macros remain unchanged;
+owner concern and proposed automatic concrete-base factory review are R04.

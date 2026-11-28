@@ -183,7 +183,7 @@ Resource references continue to serialize by the format's canonical name, regard
 
 ## Unknown fields and classes
 
-The `Context::unknown_fields` policy is reject (default), ignore, preserve, or delegate. Delegate calls `CObject::handle_unknown_property(key, GenericValue)`; a true return consumes the property, a false return uses `unknown_fallback`. `GenericData` in the base object is allocated on demand and contains retained opaque unknown properties, the originating format and source order (distinct from intentional title-wide dynamic properties). `generic_properties()` exposes a read-only structured view (a `memory::Vector<GenericProperty>`); retained opaque field names, spellings, layout and ordering strings use the linked provider; `edit_generic_property` and the generic editor support explicit edits. The token tree keeps original quoted/fragment spellings and balanced nesting; it does not infer arbitrary native type identities. Generic names cannot shadow declared properties. A failing parse leaves previous generic data intact. Native handler side effects outside registered properties cannot be rolled back. Unknown values must be emitted in their originating capable format; positional binary/wire reject them instead of inventing a representation. Text and LegacyText preserve an unknown field's escaped key spelling and whitespace surrounding its `=` separator via optional `next_field_header` / `write_preserved_header` hooks. The header is revalidated against the logical key before output, preventing injection through manually created generic metadata. The original value spelling, including trailing whitespace, is retained. LegacyText additionally implements the optional `NamedFieldLayoutCodec` framing capability, which captures the whitespace before each field and before the closing brace, as well as the original known field headers. Layout is retained only with opaque data and the matching format/schema. Known values still use their native codecs (their original lexical spelling and whitespace before their terminating semicolon are not generally retained); new fields use canonical spacing. The closing brace still uses the ordinary LegacyText trailing newline. The reader bounds retained layout metadata with `max_graph_bytes`; the writer validates preserved spacing and headers before emitting them. Generic field removal drops its saved layout; undo restores it. Other named formats may supply their own layout hooks or fall back to their ordinary field writer. A codec with changed framing does not silently inherit the LegacyText layout writer. Default Text retains opaque values and key spellings but does not currently capture the full enclosing field layout. This is improved semantic/lexical preservation, not guaranteed byte-exact document preservation.
+The `Context::unknown_fields` policy is reject (default), ignore, preserve, or delegate. Delegate calls `CObject::handle_unknown_property(key, GenericValue)`; a true return consumes the property, a false return uses `unknown_fallback`. `GenericData` in the base object is allocated on demand and contains retained opaque unknown properties, the originating format and source order (distinct from intentional title-wide dynamic properties). `generic_properties()` exposes a read-only structured view (a `memory::Vector<GenericProperty>`); retained opaque field names, spellings, layout and ordering strings use the linked provider; `edit_generic_property` and the generic editor support explicit edits. The token tree keeps original quoted/fragment spellings and balanced nesting; it does not infer arbitrary native type identities. Generic names cannot shadow declared properties. A failing parse leaves previous generic data intact. Native handler side effects outside registered properties cannot be rolled back. Unknown values must be emitted in their originating capable format; positional binary/wire reject them instead of inventing a representation. Text and LegacyText preserve an unknown field's escaped key spelling and whitespace surrounding its `=` separator via optional `next_field_header` / `write_preserved_header` hooks. The header is revalidated against the logical key before output, preventing injection through manually created generic metadata. The original value spelling, including trailing whitespace, is retained. LegacyText additionally implements the optional `NamedFieldLayoutCodec` framing capability, which captures the whitespace before each field and before the closing brace, as well as the original known field headers. Layout is retained only with opaque data and the matching format/schema. Known values still use their native codecs (their original lexical spelling and whitespace before their terminating semicolon are not generally retained); new fields use canonical spacing. The closing brace still uses the ordinary LegacyText trailing newline. The reader bounds retained layout metadata with `max_graph_bytes`; the writer validates preserved spacing and headers before emitting them. Generic field removal drops its saved layout; undo restores it. Other named formats may supply their own layout hooks or fall back to their ordinary field writer. A codec with changed framing does not silently inherit the LegacyText layout writer. Default Text now also captures the enclosing field layout when opaque data is retained, including CRLF, indentation and escaped field-name spelling. Known native values may still be canonicalized; whole-document byte identity is not promised. This is improved semantic/lexical preservation, not guaranteed byte-exact document preservation.
 
 `Context::unknown_classes=UnknownClassPolicy::preserve` permits unknown graph class names in formats providing `read_generic` / `write_generic`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
 
@@ -480,12 +480,10 @@ mode. The paired `graph_reference_write/read` hooks map identities to their
 physical representation (empty logical identity means null). Without an
 allocator, normal sequential/address32 identities apply. Original-document
 export of custom identities requires the same registered format ID; a normal
-root write creates fresh traversal identities. Named resource references are
-not affected. Binary bodies require exact consumption, including trailing
+root write creates fresh traversal identities. Named resource references retain their semantic identity; independent codecs may customize their physical representation as described below. Binary bodies require exact consumption, including trailing
 whitespace-valued bytes. Recovery of unknown classes still requires a generic
 value parser and a compatible reference scan; an unframed positional codec
-must reject them. The envelope does not supply parameterized graph factories,
-individual-field interleaving, or automatic relocation of opaque references.
+must reject them. Staged envelopes can opt into parameterized graph factories and body hooks, and independent formats can opt into per-field framing. Automatic relocation of opaque references remains unsupported.
 
 The synthetic `SectionedGraph` fixture encodes bodies before reverse-order
 class/identity tables, uses one-byte class tags and one-byte reference slots,
@@ -601,3 +599,30 @@ opaque unknown data (a declared ordinary field is still treated normally).
 Enabled positional files require matching title mode; there is no automatic
 mode detection or change of existing default encodings for disabled titles.
 The section is a new LO6RS convention, not authenticated Velocity syntax.
+
+### Contextual staged graph and field framing
+
+Independent staged graph formats can provide paired `graph_parameters_write` /
+`graph_construct_read` hooks and paired `graph_body_write` / `graph_body_read`
+hooks. The factory receives the resolved, authorized class and consumes the
+construction prefix of its bounded record before reference binding. The body
+hooks wrap ordinary reflection, whose continuation must complete exactly once.
+Unresolved classes with custom construction/body hooks are rejected rather
+than guessing a constructor or body layout. Paired `field_payload_write` /
+`field_payload_read` hooks similarly wrap a selected reflected value; a format
+using these hooks must not claim the built-in generic structural scan without
+a compatible discovery grammar. These hooks are trusted synchronous code.
+
+`Context::format_state` allows a consumer to pass shared document-specific
+state through nested contexts. Paired codec methods `resource_name_write` /
+`resource_name_read` receive the target catalog and stable programmatic name
+(empty for null); a format can encode file-local dictionary slots and decode
+them to names before normal catalog resolution. They do not serialize native
+execution-local indices. The default formats are unchanged.
+
+A format may provide `opaque_context_key(Context)` to identify the schema or
+dictionary context required to interpret preserved opaque bytes. Export and
+explicit typed edits require that context to match. This is not automatic
+relocation or verification of arbitrary opaque bytes; the consumer must
+supply a reliable key. The staged framed-binary recovery fixture tests hidden
+references, original identities, and context mismatch rejection.

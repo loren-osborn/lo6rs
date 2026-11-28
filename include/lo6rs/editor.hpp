@@ -158,6 +158,7 @@ class Session {
     EditorRegistry* editors_{};
     const serialization::Format* readable_{};
     std::any application_context_;
+    std::any format_state_;
     static const serialization::Format* select_readable(const serialization::Format* requested) {
         const serialization::Format* first = nullptr;
         for (auto f : serialization::formats())
@@ -178,6 +179,7 @@ class Session {
     }
     serialization::Context context() const {
         serialization::Context c;
+        c.format_state = format_state_;
         for (auto& [id, v] : objects_)
             if (v.alive()) {
                 if (v.read_only())
@@ -420,6 +422,9 @@ public:
     const std::any& application_context() const noexcept {
         return application_context_;
     }
+    // Consumer-supplied shared document codec state, not editor UI context.
+    std::any& format_state() noexcept { return format_state_; }
+    const std::any& format_state() const noexcept { return format_state_; }
     bool try_specialized_editor(std::string_view name, Backend& backend) {
         auto p = reflected(name);
         (void)selected();
@@ -667,6 +672,7 @@ public:
         if (!data)
             throw std::out_of_range("unknown generic property");
         auto& f = serialization::generic_format(data->format);
+        serialization::require_opaque_context(*data, f, context());
         auto item = std::find_if(data->properties.begin(), data->properties.end(),
                                  [&](auto& p) { return p.key == std::string_view(key); });
         if (item == data->properties.end())
@@ -689,8 +695,10 @@ public:
                                  [&](auto& p) { return p.key == key; });
         if (item == data->properties.end())
             throw std::out_of_range("unknown generic property");
-        auto next = serialization::edited_promoted_property(
-            *item, serialization::generic_format(data->format), value, context());
+        auto& f = serialization::generic_format(data->format);
+        auto options = context();
+        serialization::require_opaque_context(*data, f, options);
+        auto next = serialization::edited_promoted_property(*item, f, value, options);
         Change change{selected_, nullptr, *item, std::move(next), std::string(key)};
         record(std::move(change), [&](const Change& edit) {
             object.replace_generic_property(

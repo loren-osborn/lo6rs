@@ -313,3 +313,33 @@ and pending review decisions remain open. Gate E not requested.
 The fresh selected regression run passed 12/12 in 20.06 s, including all
 four ALife suites. Runtime turnover checks 128 waves / 256 generations and at
 least 384 constructed creatures. Full current suite remains to be run.
+
+## 2026-11-28 further Gate B/C structural and recovery checkpoint
+
+Working implementation from `f666c76` adds staged graph factory and body
+hooks, per-field continuation framing, `Context::format_state`, paired
+resource-name codec hooks, revised Text opaque layout capture, and staged
+framed binary opaque-context checks. Dedicated sectioned graph, merge Text
+and unknown framed regressions pass; fuzz smoke also passes. Exact historical
+compatibility is not verified. Unknown classes with custom body/factory
+grammars still reject; specialized graph/field combinations require more
+coverage.
+
+Owner raised a new design concern: ordinary examples should not need explicit
+unknown or runtime implementation classes. Current §7 explicitly mandates
+per-base unknown factories, and examples expose this via
+`LO6RS_DEFINE_UNKNOWN_OBJECT`. Proposed R04: automatically generate internal
+placeholders for eligible concrete bases, preserve explicit native bridge
+requirements only when construction or abstract virtual behavior requires
+application code, and avoid exposing generated placeholder identity to normal
+consumers. This is pending review, not implemented. Preserve distinction
+between unresolved classes and authoritative runtime classes.
+
+Final focused regression: 12/12, GCC 14.2 Linux engine-free Debug, 15.77 s
+with CTest parallel 2, including serialization fuzz smoke, graph rollback,
+unknown classes, sectioned graph, revised Text, framed recovery and all four
+ALife suites. No full suite, native macOS, sanitizer or historical compatibility
+claim. The placeholder abstraction issue additionally includes ALife's explicit
+allowlisting and casting of its placeholder descriptors; the proposed review
+should eliminate those from ordinary consumer code while preserving native
+compatibility and explicit authorization of unknown logical classes.

@@ -11,5 +11,23 @@ struct SectionedGraph : Binary {
     static void graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>, const Context&);
     static memory::Vector<InlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
 };
-using ConfiguredFormats = std::tuple<Text, Binary, Wire, SectionedGraph>;
+struct ParameterizedGraph : SectionedGraph {
+    static constexpr std::string_view id = "parameterized-graph";
+    static constexpr std::string_view label = "Parameterized graph";
+    static void graph_parameters_write(std::ostream&, const CObject&, const Context&);
+    static std::unique_ptr<CObject> graph_construct_read(std::istream&, const CClassInfo&, const Context&);
+    static void graph_body_write(std::ostream&, const CObject&, const Context&, const std::function<void()>&);
+    static void graph_body_read(std::istream&, CObject&, const Context&, const std::function<void()>&);
+    static void field_payload_write(std::ostream&, const Context&, const std::function<void()>&);
+    static void field_payload_read(std::istream&, const Context&, const std::function<void()>&);
+};
+struct DictionaryGraph : Binary {
+    static constexpr std::string_view id = "dictionary-graph";
+    static constexpr std::string_view label = "Dictionary graph";
+    static void resource_name_write(std::ostream&, const CListBase&, std::string_view, const Context&);
+    static std::string resource_name_read(std::istream&, const CListBase&, const Context&);
+    static void graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>, const Context&);
+    static memory::Vector<InlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
+};
+using ConfiguredFormats = std::tuple<Text, Binary, Wire, SectionedGraph, ParameterizedGraph, DictionaryGraph>;
 } // namespace lo6rs::serialization

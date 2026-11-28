@@ -30,6 +30,12 @@ class Session {
     };
     memory::UnorderedMap<std::type_index, Conversion> conversions_;
     const serialization::Format* generic_default_{};
+    std::any format_state_;
+    serialization::Context format_context() const {
+        serialization::Context c;
+        c.format_state = format_state_;
+        return c;
+    }
     ObjectToken bind_view(ObjectView view) {
         for (std::size_t i = 0; i < objects_.size(); ++i)
             if (objects_[i].alive() && objects_[i].identity() == view.identity() &&
@@ -271,6 +277,8 @@ public:
             throw std::invalid_argument(
                 "generic format must be configured, readable and support opaque fields");
     }
+    std::any& format_state() noexcept { return format_state_; }
+    const std::any& format_state() const noexcept { return format_state_; }
     // A synchronous, borrowed callable boundary. The engine adapter and its
     // session must remain alive for the call; no engine handle is retained here.
     using Callable = std::function<Value(const Array&)>;
@@ -362,14 +370,16 @@ public:
         auto& o = view(t).get();
         if (!o.generic_data())
             throw std::out_of_range("unknown generic property");
-        auto next = serialization::parse_generic_value(
-            value, serialization::generic_format(o.generic_data()->format));
+        auto& format = serialization::generic_format(o.generic_data()->format);
+        auto c = format_context();
+        serialization::require_opaque_context(*o.generic_data(), format, c);
+        auto next = serialization::parse_generic_value(value, format, c);
         o.edit_generic_property(key, std::move(next));
     }
     void generic_add(ObjectToken t, std::string_view key, std::string_view value) const {
         auto& o = view(t).get();
         serialization::replace_generic_snapshot(
-            o, serialization::with_generic_added(o, key, value, generic_default_));
+            o, serialization::with_generic_added(o, key, value, generic_default_, format_context()));
     }
     void generic_erase(ObjectToken t, std::string_view key) const {
         auto& o = view(t).get();
@@ -391,7 +401,7 @@ public:
     void set(ObjectToken t, std::string_view n, const Value& v) const {
         (void)view(t).get();
         auto p = reflected_property(view(t), n);
-        p.assign(native(p.type(), v));
+        p.assign(native(p.type(), v), format_context());
     }
     Value get_bitfield(ObjectToken token, std::string_view property,
                        std::string_view member) const {
@@ -404,7 +414,7 @@ public:
         (void)view(token).get();
         auto p = reflected_property(view(token), property);
         auto& field = p.type().bitfield_member(member);
-        p.assign(p.type().bitfield_set(p.boxed(), member, native(*field.type, next)));
+        p.assign(p.type().bitfield_set(p.boxed(), member, native(*field.type, next)), format_context());
     }
     Value invoke(ObjectToken t, std::string_view n, const std::vector<Value>& args) const {
         auto& o = object(t);

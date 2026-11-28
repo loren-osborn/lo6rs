@@ -154,5 +154,16 @@ struct FramedOpaqueOnly : Framed {
     static constexpr bool generic_reference_scan = false;
     static bool complete_generic_value(std::istream&) = delete;
 };
-using ConfiguredFormats = std::tuple<Text, Binary, Wire, Framed, FramedOpaqueOnly>;
+// Consumer-defined physical table and identity domain, using the same
+// framed field grammar for ordinary core reconstruction and recovery.
+struct StagedFramed : Framed {
+    static constexpr std::string_view id = "staged-framed", label = "Staged framed recovery";
+    static std::string graph_allocate_identity(const CObject&, std::size_t, const Context&);
+    static void graph_reference_write(std::ostream&, std::string_view, const Context&);
+    static std::string graph_reference_read(std::istream&, const Context&);
+    static void graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>, const Context&);
+    static memory::Vector<InlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
+    static std::string opaque_context_key(const Context&);
+};
+using ConfiguredFormats = std::tuple<Text, Binary, Wire, Framed, FramedOpaqueOnly, StagedFramed>;
 } // namespace lo6rs::serialization
