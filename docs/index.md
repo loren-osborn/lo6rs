@@ -37,6 +37,10 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 
 When a requirement conflicts with an existing implementation, the design document governs future changes; the current usage guides must still describe actual behavior. Update the status and roadmap with implementation changes. Do not turn a proposed feature into a usage example until it exists and has appropriate verification.
 
+## Research (non-normative)
+
+[External compatibility research](research/README.md) contains observations, owner hypotheses, comparison and proposed acceptance tests. It does not change the agreed design or roadmap.
+
 ## Public header map
 
 Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capability you need.
