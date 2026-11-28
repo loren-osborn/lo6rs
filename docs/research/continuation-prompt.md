@@ -46,7 +46,7 @@ External acceptance: read `docs/research/nuvelocity-compatibility-2026-11-27.md`
 ## Next work
 
 1. Confirm actual HEAD and both branch ancestors, clean build and regression status. The reconciled full Debug and documentation test runs now pass. Run optimized, sanitizer and applicable optional adapters, and rerun full regressions after further changes; do not claim old results qualify current revisions. Keep fuzz smoke in relevant selections; expand to specialized values and custom codec boundaries.
-2. Continue R02 migration toward one canonical resource name (retaining explicit old alias migration) and R03 separation as evidence requires. Write tests first; maintain compatibility and do not reopen the decisions. Do not invent a new feature scope or replace generated X-macro bridges with manual implementation types.
+2. Continue borrowed-resource lifetime safety, R02 migration toward one canonical resource name (retaining explicit old alias migration), and R03 separation as evidence requires. Write tests first; maintain compatibility and do not reopen the decisions. Do not invent a new feature scope or replace generated X-macro bridges with manual implementation types.
 3. Continue authorized, independently authored external codec acceptance with real source revisions and fixtures as available; all three original formats remain targets. Keep specialized UI and external format work separate from generic A–D evidence.
 4. Present only genuinely unresolved policy decisions (resource borrowing, class registration, metadata and publication), a few at a time. Do not stop independent development waiting on approval. Deliver verified full Git bundle and up-to-date handoff. Document actual tests, unsupported platforms and limits; never promise asynchronous completion.
 
@@ -61,3 +61,33 @@ combined physical-format evidence, script-originated generated native dispatch
 and persistent engine callables. Do not reopen R01–R04. No core code changes in
 this audit. 173 original + 11 documentation tests passed separately; remaining
 qualification and owner-policy boundaries are explicit in the audit.
+
+## Current lossless inference checkpoint (2026-11-28)
+
+Source `1ce962c` follows the documentation audit `a0713fe` and preserves both
+reconciled branches. §7 population inference now requires both a complete
+bounded decoder and a format-specific `candidate_value_equivalent` proof.
+Text/LegacyText compare exact decimal representations of binary floating values
+and lexical/semantic equivalent decimal and quoted spellings, with negative zero
+preserved. Rounded candidates are rejected for the whole population, including
+suggestion-only mode and nested values; valid candidates are staged once and
+promoted transactionally. A nonrepresentable decimal such as `0.1` may stay
+opaque rather than be guessed as a float. Ordinary known-schema codecs and
+ordinary shortest decimal writing are unchanged. Independent formats must
+explicitly supply an equivalence proof, even when exact byte equality is their
+contract; absence of proof disables inference, not opaque capture. Custom proofs
+are trusted, not universal semantic guarantees. Witnesses are bounded by the
+smaller of `max_string` and `max_graph_bytes`. Ranking and cross-read inference
+reconciliation remain open policies. See `docs/unknown-recovery.md`,
+`tests/unknown_definitions.cpp`, `tests/unknown_framed.cpp`.
+
+Final focused GCC Debug regression passed 15/15, including all four ALife suites,
+provider rollback, two executable documentation programs and expanded fuzz smoke
+(19,870 reader invocations). Clang 17 ASan/fail-fast UBSan/leak detection libFuzzer
+passed 10,000 runs. See verification history for exact configurations; the full
+184-entry regression has not been repeated since this code change. Continue with
+borrowed-resource lifetime safety (§1; establish the precise scope without
+introducing shared payload ownership), canonical-name API migration, loader
+isolation, persistent script callable lifetime and combined external format
+acceptance. Preserve R01–R04; do not claim historical compatibility or complete
+Gate E. Keep the actual published examples under test as the API evolves.

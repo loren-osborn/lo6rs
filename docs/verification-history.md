@@ -1516,3 +1516,47 @@ list or declare custom bridges` error. Its replacement builds/runs. After final
 prose and CRLF-safe extraction updates, all 11 documentation tests passed again
 (0.10 s); no generated source needed rebuilding. Relative Markdown link paths
 were checked and no missing paths were found.
+
+## Lossless population-inference checkpoint (2026-11-28)
+
+Source commit `1ce962c`, parent `a0713fe`. The first precision regression was
+observed red on the unchanged decoder: the population containing `1.25` and
+`16777217` suggested binary32 (`float`) instead of binary64 (`double`). The
+corrected implementation requires a bounded format-equivalence witness for
+all samples, stages exactly the native values that were proved, and keeps
+unmatched fields opaque. Text/LegacyText use exact binary-float decimal
+witnesses, semantic quoted-string and decimal equivalence, and structural
+lexical comparison; ordinary float writing/known-schema reading are unchanged.
+Independent formats now explicitly opt in to `candidate_value_equivalent` in
+addition to `complete_generic_value`. The framed acceptance fixture verifies
+exact byte equivalence, an accepted alternate spelling, rejection of a lossy
+spelling, missing-proof gating, and proof veto of even identical bytes. Further
+checks cover 64-bit precision boundaries, exact subnormals, signed zero,
+nonrepresentable decimal fractions, nested sequences, bounded witnesses,
+quoted escapes and coordinated fallback. Existing provider-failure rollback
+continues to pass. The consumer-ranked preference order is unchanged.
+
+Verification on this source checkpoint:
+
+- GCC 14.2 C++20 Linux engine-free Debug (`-O0 -g0`), Ninja, two build workers:
+  rebuilt 15-test relevant selection. First pass **15/15** (15.79 s). After
+  adding the final two fixture refinements, both selected tests passed and
+  final **15/15** passed again in **15.28 s** (`ctest -j2`). Includes all four
+  ALife suites, unknown class/definition and framed recovery, Text tree/graph,
+  associative values, provider-backed runtime values, consumer metadata, the
+  runtime-method and unknown-recovery documentation programs, and fuzz smoke.
+  No warnings/errors in the successful GCC build logs.
+- Expanded deterministic serialization mutation smoke: **19,870** reader
+  invocations (2,893 accepted, 16,977 rejected). Candidate inference and
+  promotion are enabled in the bounded harness; new valid seeds include
+  large integers, high-precision fractions, nested sequences and signed zero.
+- Clang 17 Linux libFuzzer with ASan and fail-fast UBSan, leak detection
+  enabled, seed `20261128`, `-max_len=4096`, **10,000** runs, 37 seconds,
+  exit status 0, no reported sanitizer failure. The existing Clang runtime
+  linker diagnostic about `.eh_frame_hdr` recurred; executable linked and ran.
+
+The 184-entry full inventory was not rebuilt/run on this code checkpoint.
+The preceding documentation-audit full and documentation runs remain historical
+baseline evidence. No native macOS, Windows, SDK/engine adapter, full optimized
+or historical-format qualification was performed. A compatible clang-format
+was unavailable. No R01–R04, format-compatibility or publication decision changed.
