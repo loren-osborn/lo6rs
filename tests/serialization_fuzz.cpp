@@ -17,7 +17,6 @@ struct FuzzRoot : CObject {
     std::vector<std::shared_ptr<FuzzNode>> nodes;
     LO6RS_DECLARE_CLASS(FuzzRoot, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(FuzzNode, UnknownFuzzNode, "Unknown Fuzz Node")
 LO6RS_BEGIN_CLASS(FuzzNode, "Fuzz Node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 100));
 LO6RS_PROPERTY(label, "Label", string_type());
@@ -38,20 +37,23 @@ LO6RS_PROPERTY(nodes, "Nodes",
                sequence_type<std::shared_ptr<FuzzNode>>(shared_object_type<FuzzNode>()));
 LO6RS_END_CLASS()
 namespace {
+constexpr unsigned tree_mode = 64u;
+constexpr unsigned forest_mode = 128u;
 Context bounded() {
     Context c;
     c.max_string = 4096;
     c.max_collection = 128;
     c.max_depth = 16;
     c.max_graph_bytes = 16384;
+    c.max_blob_bytes = 4096;
     c.unknown_fields = UnknownFieldPolicy::preserve;
     c.allow_graph_class = [](const CClassInfo& cl) {
-        return &cl == &FuzzNode::static_class_info() || &cl == &FuzzRoot::static_class_info() ||
-               &cl == &UnknownFuzzNode::static_class_info();
+        return &cl == &FuzzNode::static_class_info() || &cl == &FuzzRoot::static_class_info();
     };
     return c;
 }
-// First byte selects a reader. No application-side effects, shared ownership
+// First byte selects a format, reader (forest > tree > graph > direct), and
+// options. No application-side effects, shared ownership
 // cycles, external resources or arbitrary constructors are allowed in this fixture.
 bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure = nullptr) {
     if (!size || size > 16384)
@@ -72,7 +74,13 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
         };
     }
     try {
-        if (mode & 1) {
+        if (mode & forest_mode) {
+            auto roots = read_tree_section(in, size - 1, f, c);
+            (void)roots;
+        } else if (mode & tree_mode) {
+            auto root = read_tree(in, f, c);
+            (void)root;
+        } else if (mode & 1) {
             auto g = read_graph(in, f, c);
             (void)g.root();
         } else {
@@ -86,7 +94,8 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
         return false;
     }
 }
-std::vector<std::string> seeds(std::vector<std::string>& conflicting) {
+std::vector<std::string> seeds(std::vector<std::string>& conflicting,
+                               std::vector<std::string>& truncated_forests) {
     std::vector<std::string> result;
     unsigned mode = 0;
     for (auto f : formats()) {
@@ -148,6 +157,34 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting) {
                 result.push_back(selector + future);
             }
         }
+        // Owning trees use distinct children and no borrowed relationships.
+        a->link.reset();
+        b->link.reset();
+        root.nodes = {a, b};
+        std::ostringstream owning;
+        write_tree(owning, root, *f, bounded());
+        result.push_back(std::string(1, char(mode | tree_mode)) + owning.str());
+        const std::array<const CObject*, 2> roots{&root, &node};
+        auto forest = encode_tree_section(roots, *f, bounded());
+        result.push_back(std::string(1, char(mode | forest_mode)) + forest);
+        std::ostringstream second;
+        write_tree(second, node, *f, bounded());
+        const auto second_root = second.str();
+        // A forest may have a valid prefix, but a partial second root must fail.
+        truncated_forests.push_back(std::string(1, char(mode | forest_mode)) + owning.str() +
+                                    second_root.substr(0, second_root.size() / 2));
+        if (f->human_readable) {
+            auto future = owning.str();
+            auto pos = future.find("\"Fuzz Node\"");
+            if (pos == std::string::npos)
+                throw std::runtime_error("no child class name in tree");
+            future.replace(pos + 1, 9, "Future Node");
+            result.push_back(std::string(1, char(mode | tree_mode | 32)) + future);
+            // A known second root plus an unresolved child in the first root.
+            result.push_back(std::string(1, char(mode | forest_mode | 32)) + future + second_root);
+            truncated_forests.push_back(std::string(1, char(mode | forest_mode | 32)) + future +
+                                        second_root.substr(0, second_root.size() / 2));
+        }
         mode += 2;
     }
     return result;
@@ -160,8 +197,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
 }
 #else
 int main(int argc, char** argv) try {
-    std::vector<std::string> conflicting;
-    auto corpus = seeds(conflicting);
+    std::vector<std::string> conflicting, truncated_forests;
+    auto corpus = seeds(conflicting, truncated_forests);
     if (argc == 2) {
         std::filesystem::create_directories(argv[1]);
         for (std::size_t i = 0; i < corpus.size(); ++i) {
@@ -190,6 +227,10 @@ int main(int argc, char** argv) try {
         std::string failure;
         if (check(original, &failure) || failure != "conflicting class labels for graph identity")
             throw std::runtime_error("inconsistent graph class labels not rejected: " + failure);
+    }
+    for (const auto& truncated : truncated_forests) {
+        if (check(truncated))
+            throw std::runtime_error("partial second tree accepted in bounded forest");
     }
     for (std::size_t index = 0; index < corpus.size(); ++index) {
         const auto& original = corpus[index];

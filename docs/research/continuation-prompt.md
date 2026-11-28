@@ -506,3 +506,17 @@ is available. R01–R03 remain pending; R04 has implementation and regression
 evidence. Gate E final publication qualification, native macOS rerun,
 real clang-format normalization, full optimized/sanitizer/platform matrix
 and final license audit have not been undertaken in this checkpoint.
+
+### Initial Gate E qualification after owner formatting (2026-11-28)
+
+Resume from the newest bundle, preserving owner formatting commit `ad79a71`.
+Generic Gates A–D remain supported by the preceding full 172-entry run. The
+new work begins incremental Gate E verification, not a public API freeze or
+publication decision. The deterministic serialization harness now covers direct
+objects, graphs, owning trees and bounded forests, including Text unknown-child
+recovery and explicitly rejected partial second roots. It uses ordinary native
+bridge generation. The libFuzzer target makes UBSan failures non-recoverable.
+See verification history for the exact runs and limitations. No historical
+compatibility evidence, platform support promise or R01–R03 disposition changed.
+Continue qualification and address any confirmed defects using TDD. Do not
+claim the full optimized/sanitizer/native macOS matrix or final release readiness.

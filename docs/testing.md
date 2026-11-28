@@ -280,18 +280,28 @@ The JSON gives raw hit/total counts and per-file line totals. No Python or gcov
 is needed for normal builds.
 
 `lo6rs_serialization_fuzz_smoke` is an ordinary dependency-free CTest entry. It
-constructs valid tree and graph seeds, including packed fields, shared/weak
-aliases and alternate compatibility profiles, then truncates and mutates
-bounded documents with a fixed xorshift sequence. Address32 seed bytes vary
+constructs valid direct-object, graph, owning-tree and bounded-forest seeds in
+all three default formats, including packed fields, shared/weak graph aliases
+and alternate compatibility profiles, then truncates and mutates bounded
+documents with a fixed xorshift sequence. The first byte selects a format
+(bits 1–2), graph (bit 0), address32 (bit 3), legacy profile (bit 4), explicit
+unknown-class recovery (bit 5), owning tree (bit 6), or bounded forest (bit 7).
+Forest takes precedence over tree, then graph, then direct-object reading.
+These are harness selectors, not LO6RS format identifiers or serialized flags. Address32 seed bytes vary
 between processes. The harness permits documented parser rejection and checks
 that valid seeds are accepted. Inline Text recovery seeds rename one object
 consistently across its definition and every typed reference, leaving the other
 object known. Both sequential and address32 seeds must load with explicit
 recovery, fail in strict mode, and reject the original definition-only rename
-as conflicting class labels for a single identity. A rejected valid seed reports
-its corpus index, reader mode and exception diagnostic. Input size, collection
-size, string size, depth and graph bytes are capped; native factories are
-restricted to the fixture.
+as conflicting class labels for a single identity. Additional Text recovery
+seeds contain one unresolved owning child alongside known objects, with and
+without a second root; strict mode must reject them. Bounded forests containing
+a complete first root and a partial second root must reject in all three
+formats, including Text recovery. A rejected valid seed reports its corpus
+index, reader mode and exception diagnostic. Input size, collection size,
+string size, depth, blob size and graph bytes are capped; native factories are
+restricted to the fixture, using automatically generated unknown bridges and
+logical-name/base authorization.
 
 For coverage-guided fuzzing with Clang/libFuzzer:
 
@@ -302,7 +312,8 @@ build/fuzz/lo6rs_serialization_fuzz_smoke build/fuzz/corpus
 build/fuzz/lo6rs_serialization_fuzzer -max_len=16384 -runs=10000 build/fuzz/corpus
 ```
 
-The optional fuzzer uses ASan and UBSan. Save crash artifacts and reproduce
+The optional fuzzer uses ASan and non-recovering UBSan instrumentation (a
+UBSan diagnostic terminates the run). Save crash artifacts and reproduce
 with the same executable before fixing a bug. This is a bounded parser fixture,
 not a general security audit; custom codecs, application callbacks and all
 historical/opaque policies require their own campaigns. Ordinary compilation,
@@ -320,4 +331,5 @@ checks that `--js` is rejected; with Duktape enabled it compares actual JS
 virtual behavior and continuation with the engine-free provider's canonical
 state. The original ALife acceptance suite remains separate and unchanged.
 
-The first `MergeText` acceptance targets are `lo6rs_merge_text_tests` and `lo6rs_merge_graph_tests`; `lo6rs_alife_tree_acceptance` compares regenerated levels and migration of the frozen Maze level/save pair. The original ALife and runtime acceptance targets now use the new grammar. The default now uses revised Text. Counted-format fixtures that intentionally test the older envelope or exact legacy layout opt into LegacyText; ordinary editor and collection inputs use the count-free grammar. The ALife tree suite also performs an actual Git three-way merge when Git is installed, then reads and reserializes the result. Full migration regression qualification is outstanding.
+The first `MergeText` acceptance targets are `lo6rs_merge_text_tests` and `lo6rs_merge_graph_tests`; `lo6rs_alife_tree_acceptance` compares regenerated levels and migration of the frozen Maze level/save pair. The original ALife and runtime acceptance targets now use the new grammar. The default now uses revised Text. Counted-format fixtures that intentionally test the older envelope or exact legacy layout opt into LegacyText; ordinary editor and collection inputs use the count-free grammar. The ALife tree suite also performs an actual Git three-way merge when Git is installed, then reads and reserializes the result. The full engine-free Linux Debug migration regression passed at `baa6943`;
+see the verification history. Final release-matrix qualification is outstanding.
