@@ -674,3 +674,14 @@ round trips without changing the normal level schema.
 roundtrips a bookmark with a dynamic retained wall reference and label, checks
 that the wall stays unloaded, and exercises transactional structural/edit undo
 and native copy/erase retention. Normal ALife commands leave mode disabled.
+
+### Runtime population turnover
+
+The `--runtime behavior-test` command now exercises 128 controlled waves of
+real simulation-kernel births and deaths across both runtime creature classes.
+It checks newborn class/defaults, clearing tracked world membership when a dead
+creature is still externally owned, expiration after release, and exact named
+prototype retention baselines. The scenario runs 256 generations with at
+least 384 creatures created and is also run by `--js behavior-test` when the
+optional adapter is built. This complements the separate deterministic replay
+acceptance cases; it is not a claim of arbitrary runtime lifetime safety.

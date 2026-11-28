@@ -458,6 +458,41 @@ reconstructed terrain, and rejects corrupted previews. The ordinary save
 format and authoritative terrain representation are unchanged. These examples
 are not authenticated NuVelocity grammars or an image property implementation.
 
+### Independent staged graph envelopes
+
+A configured format can replace the default graph envelope by declaring paired
+`graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>, const Context&)`
+and `graph_envelope_read(std::istream&, const Context&)`. The latter returns a
+`memory::Vector<InlineGraphRecord>` in logical root-first order. Each record
+contains a serialized class name, a nonempty logical identity and an ordinary
+encoded reflected body. Physical order, section markers, class tags and
+length/offset tables are entirely the consumer's responsibility. No default
+codec or class layout changes. The writer discovers nodes and stages bodies
+before invoking the envelope; the reader validates the staged records and
+class authorization before binding nodes and reconstructing bodies with the
+existing graph machinery. Byte, string and node limits apply to staged records
+and physical I/O; trusted consumer callbacks must enforce limits during their
+own allocation and parsing, and cannot rely on post-return validation alone.
+
+An optional `graph_allocate_identity(const CObject&, std::size_t, const Context&)`
+assigns nonempty unique logical identities, enabling `format_defined` identity
+mode. The paired `graph_reference_write/read` hooks map identities to their
+physical representation (empty logical identity means null). Without an
+allocator, normal sequential/address32 identities apply. Original-document
+export of custom identities requires the same registered format ID; a normal
+root write creates fresh traversal identities. Named resource references are
+not affected. Binary bodies require exact consumption, including trailing
+whitespace-valued bytes. Recovery of unknown classes still requires a generic
+value parser and a compatible reference scan; an unframed positional codec
+must reject them. The envelope does not supply parameterized graph factories,
+individual-field interleaving, or automatic relocation of opaque references.
+
+The synthetic `SectionedGraph` fixture encodes bodies before reverse-order
+class/identity tables, uses one-byte class tags and one-byte reference slots,
+and checks exact bytes, cyclic ownership, aliases, custom identity export,
+truncations, duplicates, invalid slots, denied classes and byte/node limits.
+It is not a historical Velocity fixture.
+
 ### Agreed extensibility target (not fully implemented)
 
 The [governing design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
@@ -473,11 +508,9 @@ name string. Consumer metadata and compatibility profiles may inform the format
 without imposing a particular metadata/version field on every document.
 
 The current format tags, `Codec<T,F>`, profiles and optional named-field hooks
-are existing extension points. The current automatic graph envelope and scan
-are not yet demonstrated to support arbitrary structural layouts. Future
-extensions must expose reusable reconstruction operations without forcing that
-envelope on a consumer. Exact APIs for composition and structural discovery
-remain open. The existing default formats and compile-time paired-codec
+are existing extension points. The independent staged graph envelope demonstrates alternate section order and
+reference identities with common reconstruction; arbitrary individual-field
+interleaving and scan capabilities for other grammars remain open. The existing default formats and compile-time paired-codec
 completeness contract are retained.
 
 Unknown recovery is a format/schema capability, not a requirement for every

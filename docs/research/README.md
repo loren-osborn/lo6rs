@@ -21,3 +21,10 @@ discovery for capable named-field trees and physically embedded population
 aggregation. These are LO6RS implementation findings, not new evidence about
 Velocity or NuVelocity's actual grammar. See the updated continuation prompt
 and verification history.
+
+The following Gate C development checkpoints add maps, image/bulk values,
+geometry, nullable C strings, intentional title-mode properties, consumer
+metadata evidence and synthetic staged graph sections/alternate identities.
+These are independent implementation results, not recovered Velocity bytes.
+The binary persistence survey and owner source observations remain the evidence
+for original-format hypotheses; exact compatibility is still unverified.

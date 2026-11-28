@@ -14,6 +14,7 @@
 #include <locale>
 #include <ostream>
 #include <sstream>
+#include <span>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -42,7 +43,7 @@ struct Error : std::runtime_error {
 enum class UnknownFieldPolicy { reject, ignore, preserve, delegate };
 enum class UnknownClassPolicy { reject, preserve };
 // Explicitly select the identity representation independently of resource names.
-enum class ObjectIdentityEncoding { sequential, address32 };
+enum class ObjectIdentityEncoding { sequential, address32, format_defined };
 // A lossless token tree for an opaque value within a named-field format.
 // Structural delimiters are represented explicitly; leaf spellings are kept
 // verbatim rather than guessed to be a particular native type.
@@ -1174,12 +1175,18 @@ inline std::uint32_t address_identity(std::string_view id) {
 }
 template <class F>
 void write_object_identity(std::ostream& s, const std::string& id, const Context& c) {
+    if constexpr (requires { F::graph_reference_write(s, std::string_view(id), c); }) {
+        F::graph_reference_write(s, std::string_view(id), c);
+        return;
+    }
     if (c.object_identity == ObjectIdentityEncoding::address32)
         Codec<std::uint32_t, F>::write(s, address_identity(id), c);
     else
         Codec<std::string, F>::write(s, id, c);
 }
 template <class F> std::string read_object_identity(std::istream& s, const Context& c) {
+    if constexpr (requires { F::graph_reference_read(s, c); })
+        return F::graph_reference_read(s, c);
     if (c.object_identity == ObjectIdentityEncoding::address32) {
         auto n = Codec<std::uint32_t, F>::read(s, c);
         return n ? std::to_string(n) : std::string{};
@@ -1251,6 +1258,13 @@ struct Format {
     void (*tree_body_write)(std::ostream&, const CObject&, const Context&,
                             const std::function<void()>&){};
     void (*tree_body_read)(std::istream&, CObject&, const Context&, const std::function<void()>&){};
+    // Independent staged graph envelopes exchange bounded root-first records.
+    // The consumer determines physical order and class/identity representation.
+    void (*graph_envelope_write)(std::ostream&, std::span<const InlineGraphRecord>, const Context&){};
+    memory::Vector<InlineGraphRecord> (*graph_envelope_read)(std::istream&, const Context&){};
+    std::string (*graph_allocate_identity)(const CObject&, std::size_t, const Context&){};
+    void (*graph_reference_write)(std::ostream&, std::string_view, const Context&){};
+    std::string (*graph_reference_read)(std::istream&, const Context&){};
 };
 namespace detail {
 inline bool tree_headers(const Format& f) {
@@ -1467,6 +1481,26 @@ template <class F> const Format& format() {
             result.named_enumerations = F::named_enumerations;
         if constexpr (requires { F::inline_graph_codec(); })
             result.inline_graph = &F::inline_graph_codec();
+        constexpr bool envelope_write = requires { &F::graph_envelope_write; };
+        constexpr bool envelope_read = requires { &F::graph_envelope_read; };
+        constexpr bool reference_write = requires { &F::graph_reference_write; };
+        constexpr bool reference_read = requires { &F::graph_reference_read; };
+        constexpr bool identity_allocate = requires { &F::graph_allocate_identity; };
+        static_assert(envelope_write == envelope_read, "graph envelope requires paired hooks");
+        static_assert(reference_write == reference_read, "graph references require paired hooks");
+        static_assert(envelope_write || (!reference_write && !identity_allocate),
+                      "custom graph identities require an independent envelope");
+        if constexpr (envelope_write && envelope_read) {
+            result.graph_envelope_write = &F::graph_envelope_write;
+            result.graph_envelope_read = &F::graph_envelope_read;
+            result.inline_graph = nullptr;
+        }
+        if constexpr (identity_allocate)
+            result.graph_allocate_identity = &F::graph_allocate_identity;
+        if constexpr (reference_write && reference_read) {
+            result.graph_reference_write = &F::graph_reference_write;
+            result.graph_reference_read = &F::graph_reference_read;
+        }
         return result;
     }();
     return result;

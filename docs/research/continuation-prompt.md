@@ -294,3 +294,22 @@ envelope export. TDD metadata contract test red/green, including tree/graph,
 projection, invalid/duplicate entries, custom metadata type, limits and direct
 transaction rollback. Broader external grammar and structural organization
 remain open; Gates A–D target, not Gate E.
+
+## 2026-11-28 sectioned graph and Gate D turnover checkpoint
+
+Independent paired graph envelope hooks exchange root-first staged records,
+allow physical sections in a different order, and optionally use format-defined
+logical IDs and physical reference codecs. Existing graph allocation,
+authorization, binding and reflection machinery is retained. SectionedGraph
+synthetic binary fixture is red/green and checks exact bytes, cycles, aliases,
+identity provenance, truncations, invalid slots, duplicate IDs and budgets.
+General field interleaving and contextual graph factories remain open.
+ALife runtime behavior test reproduced a dead tracked creature retained by an
+external owner; tracking is now cleared/reselected on death, not only weak
+expiration. Controlled repeated runtime birth/death waves exercise class
+defaults, weak expiration and prototype counts. Exact historical compatibility
+and pending review decisions remain open. Gate E not requested.
+
+The fresh selected regression run passed 12/12 in 20.06 s, including all
+four ALife suites. Runtime turnover checks 128 waves / 256 generations and at
+least 384 constructed creatures. Full current suite remains to be run.

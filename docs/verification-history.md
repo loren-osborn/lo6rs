@@ -1230,3 +1230,18 @@ capture, valid and invalid required keys, empty optional value, duplicate and
 unknown raw bytes, independent custom value codec, read-only projection,
 consumer failure and budget rollback. Dedicated test passed; no claim of
 historical format verification.
+
+The subsequent selected metadata regression run passed 10/10 in 15.72 s,
+including the four ALife acceptance suites and fuzz smoke.
+
+### Independent sectioned graph and runtime turnover (2026-11-28)
+
+Sectioned graph test failed to compile before the extension API, then passed
+with an independently specified binary layout, custom IDs, cycles, aliases,
+limits, original export provenance and malformed/truncated input rejection.
+ALife behavior-test first failed with `tracked creature remained after death`,
+then passed after correcting world tracking. It exercises 128 birth/death
+waves (256 generations, at least 384 creatures), both runtime definitions,
+weak expiration and exact named prototype retention counts. Fresh GCC 14.2
+Linux engine-free Debug selected regression: 12/12, 20.06 s, including graph
+rollback, identity, unknown recovery, fuzz smoke and all four ALife suites.

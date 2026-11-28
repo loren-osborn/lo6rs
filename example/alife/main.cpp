@@ -1281,8 +1281,13 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         if (auto target = c->creature_target.lock(); target && target->energy <= 0)
             c->creature_target.reset();
     std::erase_if(game.creatures, [](const auto& c) { return c->energy <= 0; });
-    if (game.tracked.expired() && !game.creatures.empty())
-        game.tracked = game.creatures.front();
+    // Tracking is a world-membership relation, not merely a weak lifetime
+    // relation: an editor or script may still own a dead creature.
+    if (auto tracked = game.tracked.lock(); !tracked || tracked->energy <= 0) {
+        game.tracked.reset();
+        if (!game.creatures.empty())
+            game.tracked = game.creatures.front();
+    }
     ++game.generation;
 }
 void advance(Game& game, int count) {
@@ -1355,6 +1360,61 @@ void test_runtime_behavior() {
     require(&child.class_info() == &grazer && child.age == 0 &&
                 grazer.property("threshold").get<int>(child) == 24,
             "newborn runtime class or default lost");
+    // A UI or script may retain a shared owner of a dead creature. Its weak
+    // world references must still be cleared, even before the owner releases it.
+    game.tracked = a;
+    a->energy = 0;
+    step(game, level, grid(level));
+    require(game.tracked.lock() != a, "tracked creature remained after death");
+    require(std::find(game.creatures.begin(), game.creatures.end(), a) == game.creatures.end(),
+            "dead runtime creature remained in population");
+    // Force repeated actual kernel turnover with both logical runtime classes.
+    // Holding external owners deliberately tests removal independently of death.
+    Game turnover;
+    Level arena;
+    arena.width = arena.height = 8;
+    arena.ambient_food = 10;
+    const auto grazer_id = living_types().find_id("grazer");
+    const auto hunter_id = living_types().find_id("hunter");
+    const auto grazer_count = living_types().count(grazer_id);
+    const auto hunter_count = living_types().count(hunter_id);
+    const auto terrain = grid(arena);
+    for (int wave = 0; wave < 128; ++wave) {
+        auto parent = create(false, &grazer);
+        auto predator = create(true, &hunter);
+        parent->id = turnover.next_id++;
+        predator->id = turnover.next_id++;
+        parent->x = parent->y = 2;
+        predator->x = predator->y = 6;
+        parent->energy = 80;
+        predator->energy = 25;
+        grazer.property("threshold").set(*parent, 100);
+        turnover.creatures = {parent, predator};
+        turnover.tracked = parent;
+        step(turnover, arena, terrain);
+        require(turnover.creatures.size() >= 3, "runtime turnover did not reproduce");
+        std::vector<std::weak_ptr<Creature>> observed;
+        for (const auto& member : turnover.creatures) {
+            observed.push_back(member);
+            if (member != parent && member != predator)
+                require(&member->class_info() == &grazer &&
+                            grazer.property("threshold").get<int>(*member) == 24,
+                        "runtime turnover lost newborn class/defaults");
+            member->energy = 0;
+        }
+        step(turnover, arena, terrain);
+        require(turnover.creatures.empty() && turnover.tracked.expired(),
+                "runtime turnover left dead world members");
+        parent.reset();
+        predator.reset();
+        for (const auto& observer : observed)
+            require(observer.expired(), "runtime turnover leaked a creature");
+        require(living_types().count(grazer_id) == grazer_count &&
+                    living_types().count(hunter_id) == hunter_count,
+                "runtime turnover leaked prototype retention");
+    }
+    require(turnover.generation == 256 && turnover.next_id >= 385,
+            "runtime turnover did not exercise the planned population");
     std::cout << "ALife runtime behavior: PASS\n";
 }
 void display(const Level& level, const Game* game = nullptr) {
