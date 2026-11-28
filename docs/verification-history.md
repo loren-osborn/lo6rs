@@ -1752,3 +1752,47 @@ was rejected by the ordinary Text syntax; valid reference selection uses
 quoted session labels (or the ordinary reset command). No historical codec,
 full Release or native platform qualification is claimed. No compatible
 clang-format executable was available. R01–R04 remain unchanged.
+
+## 2026-11-28: Mutable pheromone fields and learned preferences
+
+Starting from `58be14d`, the new trail acceptance test was compiled before
+implementation and failed for the missing TrailGame and demo factory. During
+implementation an unqualified `advance` on the derived type selected
+`std::advance`; the fixture now qualifies the application function. The
+first simultaneous engine-free and optional builds also exceeded the host's
+4 GiB cgroup memory budget; successful builds were subsequently serialized.
+The optional configuration initially passed both new scenarios before the
+core editor correction.
+
+The acquired dynamic preference exposed a native-only assumption in
+`editor::Session::reset`: the focused dynamic-property suite exited 139
+(segmentation fault) at the new reset regression before the fix. Commit
+`916605d` routes reset through the ordinary transactional property view;
+registered type defaults, undo/redo, missing-property rejection and const
+selection rejection pass. Inferred properties remain non-resettable.
+Commit `cdec07a` adds the derived TrailGame and isolated learned-trail title
+mode. No existing class layout or default format changes.
+
+Final GCC 14.2 C++20 Debug (`-O0 -g0`), engine-free: selected CTest 18/18
+passed in 15.34 s with two workers. All ten ALife suites plus rebuilt image,
+dynamic properties, editor, editor presentation, navigation, transactions,
+and unknown inference tests passed; the unchanged fuzz smoke executable
+was reused. The Duktape-enabled build rebuilt ALife and all ten ALife
+acceptance tests passed in 15.22 s. Successful builds had no compiler
+warnings or errors. The configured engine-free inventory is 190, not a
+full regression result.
+
+Independent CLI: starting Text 8,598 bytes, generation-20 Binary 2,014,
+generation-50 Wire 1,589, generation-100 Text 5,541; uninterrupted
+generation-100 Binary 1,848 bytes. Direct and resumed canonical Text are
+identical. At generations 0/20/50/100, the trail simulation had 2/1/0/0
+grazers and the original ecology had 2/5/39/117 grazers. This is an
+unbalanced demonstration of behavior, not a validated ecology model.
+Full optimized/sanitizer suite, native platforms and historical formats
+remain unqualified. No compatible clang-format was available.
+
+The final focused Clang 17 ASan/UBSan dynamic-property executable passed
+with leak detection and fail-fast UBSan. The first standalone link omitted
+the required empty metadata provider; adding `tests/metadata_contract/empty.cpp`
+matched the CMake target's contract. This was a test invocation correction,
+not a library source change or a sanitizer finding.

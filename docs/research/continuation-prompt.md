@@ -223,3 +223,37 @@ remain outstanding. Continue application-driven stabilization, especially
 mutable image/bulk fields and script-defined inherited behavior. Do not
 change R01–R04, the existing default persistence formats, or the outstanding
 release requirements without owner approval.
+
+## 2026-11-28 mutable environmental fields and learned preferences
+
+Starting at `58be14d`, `916605d` fixes a real editor crash: reset of an
+intentional dynamic field dereferenced its absent native CProperty. Reset
+now uses ordinary transactional property-view editing with the authoritative
+registered semantic default; inferred fields still reject reset. Red was
+exit 139; green covers undo/redo, missing and const selection rejection.
+`cdec07a` adds an opt-in TrailGame derived save root with mutable indexed8
+Image pheromone concentration, 256-sample ByteBuffer history, nested 3x3
+integer diffusion kernel, float sensitivity quantized for steering, named
+enum policy and nullable CString. A separate learned-trail-self-test
+configures a title-wide dynamic vocabulary and exercises acquired signed
+preferences (not inherited by newborns), editor reset and replay. Actual
+food/hazard effects change the instance preference. Existing layouts are
+unchanged; learned-trail title mode is an isolated acceptance command,
+not enabled by normal CLI loading. `trail-demo`, `resume`, `play` and
+`trail-self-test` exercise ordinary trail saves. The model is deliberately
+unbalanced: a 100-generation trail run reached extinction, whereas its
+original ecology control had 117 grazers. Direct and cross-format resumed
+canonical state matched. Tests also cover exact convolution, decay,
+steering, invalid raster/kernel, image snapshot undo, null versus empty
+labels, nested edits, independent branches and bounded history.
+
+Engine-free GCC Debug selected 18/18 (15.34 s) including all ten ALife
+suites and focused editor/image/dynamic/inference regressions; optional
+Duktape-enabled ALife 10/10 (15.22 s). Engine-free inventory 190; full
+current regression and historical/optimized/platform qualification remain
+open. Simultaneous large ALife builds exceeded the host's memory budget;
+use serial compilation of the two configurations. Continue application-
+driven stabilization with script-defined species/terrain and runtime
+heritable traits, preserving all approved R01–R04 and default formats.
+The focused Clang 17 ASan/UBSan dynamic-property suite also passed with
+leak detection and fail-fast UBSan; no complete sanitized ALife run is claimed.
