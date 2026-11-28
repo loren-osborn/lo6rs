@@ -35,41 +35,25 @@ struct Behavior : CObject {
 };
 LO6RS_BEGIN_CLASS(Behavior, "Dispatch Behavior")
 LO6RS_PROPERTY(rank, "Rank", integer_type<int>(0, 10, 2));
-LO6RS_METHOD(score, "Score", integer_type<int>(0, 100),
-             parameter("energy", integer_type<int>(0, 10)),
-             parameter("bias", integer_type<int>(0, 10), 2));
-LO6RS_METHOD(adjust, "Adjust", void_type(), integer_type<int>(0, 10));
-LO6RS_METHOD(resting_score, "Resting score", integer_type<int>(0, 100));
 LO6RS_METHOD(ordinary, "Ordinary", integer_type<int>());
 LO6RS_METHOD(reference, "Reference", integer_type<int>());
 LO6RS_METHOD(reference_argument, "Reference argument", void_type(), integer_type<int>());
-builder->mark_runtime_extensible("score", true);
-builder->mark_runtime_extensible("adjust");
-builder->mark_runtime_extensible("resting_score");
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
+    X(lo6rs::RuntimeOverride::required, int, score, "score", ([[maybe_unused]] int energy, [[maybe_unused]] int bias), const, (energy, bias), "Score", \
+      { throw std::runtime_error("missing score"); }, integer_type<int>(0, 100), \
+      parameter("energy", integer_type<int>(0, 10)), parameter("bias", integer_type<int>(0, 10), 2)) \
+    X(lo6rs::RuntimeOverride::fallback_allowed, void, adjust, "adjust", ([[maybe_unused]] int amount), , (amount), "Adjust", \
+      { throw std::runtime_error("missing adjust"); }, void_type(), integer_type<int>(0, 10)) \
+    X(lo6rs::RuntimeOverride::fallback_allowed, int, resting_score, "resting_score", (), const, (), "Resting score", \
+      { return lo6rs_self::resting_score(); }, integer_type<int>(0, 100))
 LO6RS_END_CLASS()
-struct Bridge : CRuntimeDefined<Behavior> {
-    using CRuntimeDefined<Behavior>::CRuntimeDefined;
-    int score(int energy, int bias) const override {
-        return std::any_cast<int>(
-            dispatch_runtime_method(ObjectView(*this), "score", {energy, bias}));
-    }
-    void adjust(int amount) override {
-        dispatch_runtime_method(ObjectView(*this), "adjust", {amount});
-    }
-    int resting_score() const override {
-        const auto& cls = dynamic_cast<const CRuntimeDefinedClass&>(class_info());
-        if (!cls.has_runtime_implementation("resting_score"))
-            return Behavior::resting_score();
-        return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "resting_score"));
-    }
-};
+#undef DEFINE_EACH_METHOD_FOR_LO6RS
 std::unique_ptr<CRuntimeDefinedClass>
 definition(const char* name, const CClassInfo& parent = Behavior::static_class_info()) {
     return std::make_unique<CRuntimeDefinedClass>(Name{name, name}, &parent);
 }
 const CClassInfo* publish(std::unique_ptr<CRuntimeDefinedClass> cls) {
-    return &register_runtime_class(
-        std::move(cls), [](const CClassInfo& info) { return std::make_unique<Bridge>(info); });
+    return &register_runtime_class(std::move(cls));
 }
 int main() {
     try {

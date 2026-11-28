@@ -520,7 +520,7 @@ int main() {
         root_hint.unknown_root_base = &Leaf::static_class_info();
         CHECK(std::dynamic_pointer_cast<UnknownLeaf>(read(unknown_root, root_hint)));
         root_hint.unknown_root_base = &Other::static_class_info();
-        THROWS(read(unknown_root, root_hint)); // no placeholder factory for Other
+        CHECK(std::dynamic_pointer_cast<Other>(read(unknown_root, root_hint)));
         const auto& custom = format<CustomTreeBody>();
         std::istringstream custom_known(expected);
         CHECK(read_tree(custom_known, custom, preserve));

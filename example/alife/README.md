@@ -42,7 +42,7 @@ class demonstration build without a JavaScript engine. Prefix a command with
 `--runtime` to opt into the engine-neutral declaration and native callable
 provider. A new game uses a mixture of ordinary creatures and two logical
 runtime classes, **Cautious grazer** and **Patient hunter**, alternating within
-each role. Both use the same compiled `RuntimeCreature` bridge; neither
+each role. Both use the same internally generated native `Creature` runtime bridge; neither
 threshold nor patient flag is a compiled member. Their reflected, bounded
 `threshold` property is the minimum energy for movement (defaults 24 and 30).
 The hunter also has a `patient` Boolean (default true); false disallows

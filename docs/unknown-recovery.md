@@ -313,5 +313,4 @@ Mismatched context rejects export and typed editing. Specialized unknown
 construction or bodies still require trustworthy schema/codec evidence.
 See release-plan R04 and design §7 for the owner-clarified requirement
 that ordinary class-definition termination supplies both internal native
-bridge families. The explicit factory requirement described above is the
-current implementation, pending migration to automatic internal factories.
+bridge families. Eligible ordinary classes now receive automatic internal factories at the class terminator. See [runtime classes](runtime-classes.md#generated-native-bridges) for the scoped method-list contract. The known-class allowlist no longer has to recognize an implementation placeholder: recovery authorization uses the unresolved logical name and inferred native base. Unsupported bases without a compatible factory fail when recovery requests one; unconditional compile/link enforcement remains open.

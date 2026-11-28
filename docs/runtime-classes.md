@@ -127,8 +127,8 @@ of one public class family. `CUnknownClass`/`CUnknownObject` (including typed
 native placeholders) are recovery substitutes with provisional descriptors and
 soft-error diagnostics. `CRuntimeDefinedClass`/`CRuntimeDefinedObject` are
 normal, explicitly defined runtime classes, potentially supplied by JavaScript
-or another trusted source. A runtime-defined bridge is opt-in for a native
-base; the existing unknown-placeholder factory obligation for polymorphic
+or another trusted source. Publishing a runtime definition is opt-in; generated factories normally supply the native
+bridge. The unknown-placeholder factory obligation for polymorphic
 serialized targets remains independent. Both can share storage and metadata
 mechanisms without merging their responsibilities. The recovery descriptors are now implemented as graph-scoped evidence; the
 separate authoritative runtime family now has an initial implementation.
@@ -237,6 +237,66 @@ Supply the application's own linked metadata and allocation providers instead
 of the two macros if already configured. Add class/property metadata to the
 builder before registration exactly as for native definitions.
 
+### Generated native bridges
+
+The normal `LO6RS_END_CLASS()` generates private unknown and authoritative runtime
+bridge factories for eligible default-constructible, non-final native classes.
+For virtual extension points, declare their signatures once after the ordinary
+properties and non-extensible methods:
+
+```cpp
+struct Behavior : lo6rs::CObject {
+    virtual int score(int energy) const = 0;
+    virtual int baseline() const { return 2; }
+    LO6RS_DECLARE_CLASS(Behavior, lo6rs::CObject);
+};
+LO6RS_BEGIN_CLASS(Behavior, "Behavior")
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
+    X(lo6rs::RuntimeOverride::required, int, score, "score", (int energy), const, (energy), "Score", \
+      { throw std::runtime_error("unknown score"); }, \
+      lo6rs::integer_type<int>(), lo6rs::integer_type<int>()) \
+    X(lo6rs::RuntimeOverride::fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline", \
+      { return lo6rs_self::baseline(); }, lo6rs::integer_type<int>())
+LO6RS_END_CLASS()
+#undef DEFINE_EACH_METHOD_FOR_LO6RS
+```
+
+Each entry supplies: a `lo6rs::RuntimeOverride` policy (`required` or
+`fallback_allowed`), return type, native
+method name, stable reflected key, parenthesized formal parameter declarations,
+qualifier (`const` or empty), parenthesized argument expressions, human label,
+fallback body, result type descriptor and parameter descriptors. The last
+items follow the ordinary method reflection rules, including named parameters
+and defaults. Distinct overloads require distinct stable keys. Use aliases for
+comma-containing type expressions and protect commas within macro arguments.
+The fallback body is always used for unknown objects, regardless of policy.
+`RuntimeOverride::required` requires a runtime binding before publication.
+`RuntimeOverride::fallback_allowed` dispatches to a runtime binding when
+present, otherwise executes the explicit fallback body (which can invoke a
+native implementation or reject the operation). Qualify native calls with
+`lo6rs_self::` to avoid recursively calling the generated override. Raw
+Boolean arguments and invalid enum values are compile-time errors. Reference
+arguments/results, noexcept and ref-qualified signatures are not supported by
+this generated contract. The compiler rejects final
+method overrides and incomplete abstract bridge implementations.
+
+For derived native classes, factor the inherited method descriptions into a
+reusable macro and compose the complete effective list. The terminator checks
+that every inherited reflected runtime extension key is covered; it cannot
+synthesize arbitrary named inherited signatures from member pointers in
+another translation unit. A class with no extensible contract needs no list.
+A class with an inherited or manually registered extensible contract but no
+list does not get an incomplete automatic bridge. Explicit factories remain
+available for such classes and non-default construction.
+
+Publish an authoritative definition with
+`register_runtime_class(std::move(definition))` (or authorize its native base
+with `ClassDeclarations::allow_base(base)`). The factory comes from the nearest
+native ancestor. No application-level name, cast or registration of a generated
+subclass is needed. Runtime registration and recovery authorization remain
+independent. See `tests/generated_bridges.cpp`, `tests/runtime_dispatch.cpp`,
+`tests/build_contracts/unknown_*` and ALife for executable examples.
+
 ### Layout and lifetime contracts
 
 - A runtime property declares a `TypedType<T>`, dual names and optional ordinary
@@ -251,7 +311,7 @@ builder before registration exactly as for native definitions.
   parent-first append-only publication remain unchanged. The bridge cannot be
   constructed with an unpublished definition. Runtime property descriptors are
   immutable after publication; do not modify a retained builder pointer.
-- For an application native base, define e.g. `class Bridge : public
+- For exceptional custom construction or behavior, define e.g. `class Bridge : public
   CRuntimeDefined<Behavior>` and inherit its constructor. Implement the native
   pure virtual methods in that compiled subclass. The nearest non-runtime
   ancestor of the descriptor must exactly match `Behavior::static_class_info()`;
@@ -292,7 +352,7 @@ embedded in the file. The class loader can publish a definition before graph
 construction. Without it, a capable format uses the existing typed unknown
 placeholder and soft-error metadata; rereading after registration constructs
 ordinary authoritative objects with no unknown-class diagnostic. The compiled
-native bridge is opt-in and does not replace the independent unknown-placeholder
+native bridge may be supplied automatically and does not replace the independent unknown-placeholder
 obligation. The core does not depend on JavaScript.
 
 `tests/runtime_layouts.cpp` uses a separate required-metadata provider, the

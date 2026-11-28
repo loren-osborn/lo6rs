@@ -286,8 +286,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             if (child.unknown_classes != UnknownClassPolicy::preserve ||
                 !detail::recoverable_tree_class(f) || data->format != f.id || !base ||
                 !cls.is_a(*base) || (declared && !base->is_a(*declared)) ||
-                !detail::allow_unknown_tree_class(name, *base, child) ||
-                (child.allow_graph_class && !child.allow_graph_class(cls)))
+                !detail::allow_unknown_tree_class(name, *base, child))
                 throw Error("unresolved tree class cannot be written: " + std::string(name));
             detail::remember_tree_unknown_base(unknown_bases, name, *base);
             detail::tree_header_write(out, f, name, declared, child);
@@ -296,7 +295,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         }
         const auto& names = detail::graph_class_name(cls, child);
         auto name = f.human_readable ? names.human : names.programmatic;
-        if (name.empty() || detail::graph_class(name, f, child) != &cls ||
+        if (cls.recovery_only() || name.empty() || detail::graph_class(name, f, child) != &cls ||
             (child.allow_graph_class && !child.allow_graph_class(cls)))
             throw Error("unregistered or rejected tree class");
         detail::tree_header_write(out, f, name, declared, child);
@@ -383,8 +382,7 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
                 throw Error("incompatible or rejected unknown tree class: " + name);
             remember_tree_unknown_base(unknown_bases, name, *native);
             auto object = memory::share(::lo6rs::detail::make_unknown(*native));
-            if (!object->class_info().is_a(*native) ||
-                (child.allow_graph_class && !child.allow_graph_class(object->class_info())))
+            if (!object->class_info().is_a(*native))
                 throw Error("rejected unknown tree placeholder: " + name);
             auto data = std::make_unique<GenericData>();
             data->format = f.id;

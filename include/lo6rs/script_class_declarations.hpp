@@ -62,10 +62,17 @@ public:
                 "class declarations require a session and callable resolver");
     }
     void allow_base(const CClassInfo& base, RuntimeClassFactory factory) {
-        if (!base.is_published() || dynamic_cast<const CRuntimeDefinedClass*>(&base) || !factory)
+        if (!base.is_published() || base.recovery_only() ||
+            dynamic_cast<const CRuntimeDefinedClass*>(&base) || !factory)
             throw std::invalid_argument("expected published native base and bridge factory");
         if (!bases_.emplace(&base, std::move(factory)).second)
             throw std::invalid_argument("duplicate declaration base");
+    }
+    void allow_base(const CClassInfo& base) {
+        auto factory = base.generated_runtime_factory();
+        if (!factory && &base == &CObject::static_class_info())
+            factory = [](const CClassInfo& cls) { return std::make_unique<CRuntimeDefinedObject>(cls); };
+        allow_base(base, std::move(factory));
     }
     // The consumer controls which semantic types and default overrides are
     // permitted. The factory must return a descriptor encoding the requested

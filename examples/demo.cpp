@@ -88,7 +88,6 @@ struct Hero : Actor {
     LO6RS_DECLARE_CLASS(Hero, Actor);
 };
 } // namespace demo
-LO6RS_DEFINE_UNKNOWN_OBJECT(demo::Actor, UnknownActor, "Unknown Actor")
 LO6RS_BEGIN_CLASS(demo::Actor, "Actor")
 LO6RS_PROPERTY(name, "Name", lo6rs::string_type());
 LO6RS_PROPERTY(health, "Current Health", lo6rs::integer_type<int>(0, 100));

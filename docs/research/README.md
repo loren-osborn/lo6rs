@@ -36,4 +36,4 @@ framed binary recovery with an opaque context key. No authentic historical
 format evidence was added. The owner's concern about explicit placeholder
 macros in ordinary examples is recorded as R04 in the release plan; the
 owner has clarified that both bridge types belong in the normal class
-definition terminator. Implementation remains open.
+definition terminator. Generated unknown and runtime bridges now consume the scoped X-macro method contract; ordinary examples have migrated. See the continuation prompt for inheritance and enforcement limitations. No new historical-format evidence was obtained.

@@ -1974,6 +1974,17 @@ public:
     }
 };
 enum class Passing { value, mutable_reference, const_reference };
+
+// Policy for a generated virtual override. Unknown-class behavior is supplied
+// separately by the method row's explicit fallback body.
+enum class RuntimeOverride { required, fallback_allowed };
+namespace detail {
+template <RuntimeOverride Policy> constexpr bool generated_method_required() noexcept {
+    static_assert(Policy == RuntimeOverride::required || Policy == RuntimeOverride::fallback_allowed,
+                  "invalid RuntimeOverride policy");
+    return Policy == RuntimeOverride::required;
+}
+} // namespace detail
 struct ObjectRef {
     const CObject* object{};
     bool read_only{};
@@ -2252,15 +2263,9 @@ template <class T> struct UnknownContract {
     static void require() {}
 };
 template <class T> struct UnknownContract<T*> {
-    static void require() {
-        using B = std::remove_cv_t<T>;
-        if constexpr (std::derived_from<B, CObject> && !std::is_final_v<B>) {
-            auto accessor = &B::static_class_info;
-            auto& v = unknown_factories();
-            if (std::none_of(v.begin(), v.end(), [&](auto& x) { return x.first == accessor; }))
-                v.emplace_back(accessor, &B::lo6rs_make_unknown);
-        }
-    }
+    // The native class definition supplies the factory, independently of the
+    // first property that refers to it. Ineligible bases fail on recovery.
+    static void require() {}
 };
 template <class T> struct UnknownContract<std::shared_ptr<T>> : UnknownContract<T*> {};
 template <class T> struct UnknownContract<std::weak_ptr<T>> : UnknownContract<T*> {};
@@ -2328,6 +2333,7 @@ class CClassInfo : public memory::Allocated {
                                                     RuntimeClassFactory);
     MetadataValues metadata_;
     bool metadata_sealed_ = false;
+    bool recovery_only_ = false;
     void validate_property_metadata(bool require_keys) {
         for (auto& property : properties_)
             validate_metadata(property.metadata_, MetadataTarget::property,
@@ -2345,6 +2351,8 @@ class CClassInfo : public memory::Allocated {
     memory::Vector<CCompatibilityProfile> profiles_;
     memory::Vector<CMethod> methods_;
     std::function<std::unique_ptr<CObject>()> factory_;
+    detail::UnknownMaker generated_unknown_ = nullptr;
+    RuntimeClassFactory generated_runtime_;
     virtual void validate_runtime_instance(CObject&) const {}
     virtual void validate_runtime_definition() const {}
 
@@ -2414,12 +2422,30 @@ public:
                       !std::is_abstract_v<C>)
             factory_ = []() -> std::unique_ptr<CObject> { return std::make_unique<C>(); };
     }
+    void set_generated_bridges(detail::UnknownMaker unknown, RuntimeClassFactory runtime) {
+        require_unpublished();
+        generated_unknown_ = unknown;
+        generated_runtime_ = std::move(runtime);
+    }
+    detail::UnknownMaker generated_unknown_factory() const noexcept {
+        return generated_unknown_;
+    }
+    const RuntimeClassFactory& generated_runtime_factory() const noexcept {
+        return generated_runtime_;
+    }
+    void mark_recovery_only() {
+        require_unpublished();
+        recovery_only_ = true;
+    }
+    bool recovery_only() const noexcept {
+        return recovery_only_;
+    }
     bool constructible() const noexcept {
-        return bool(factory_);
+        return bool(factory_) && !recovery_only_;
     }
     std::unique_ptr<CObject> create() const {
-        if (!factory_)
-            throw std::logic_error("class has no default factory");
+        if (!constructible())
+            throw std::logic_error("class has no public default factory");
         return factory_();
     }
     // Independent reconstruction factories must satisfy the same descriptor
@@ -2613,7 +2639,7 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
     if (!info || !factory)
         throw std::invalid_argument("runtime class requires a descriptor and factory");
     auto& registry = detail::registry();
-    if (!info->parent() ||
+    if (!info->parent() || info->parent()->recovery_only() ||
         std::find(registry.begin(), registry.end(), info->parent()) == registry.end())
         throw std::invalid_argument("runtime class requires a registered parent");
     auto* descriptor = info.get();
@@ -2660,6 +2686,9 @@ inline void visit_owned_resource_references(const CObject& obj,
     for (const auto& entry : obj.dynamic_properties())
         entry.value.type().visit_resource_references(entry.value.address(), visit);
 }
+namespace detail {
+inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base);
+}
 inline const memory::Vector<const CClassInfo*>& class_registry() {
     return detail::registry();
 }
@@ -2680,7 +2709,9 @@ public:                                                                         
     using lo6rs_self = CLASS;                                                                      \
     using lo6rs_parent = PARENT;                                                                   \
     static const ::lo6rs::CClassInfo& static_class_info();                                         \
-    static std::unique_ptr<::lo6rs::CObject> lo6rs_make_unknown();                                 \
+    static std::unique_ptr<::lo6rs::CObject> lo6rs_make_unknown() {                                 \
+        return ::lo6rs::detail::make_unknown(static_class_info());                                \
+    }                                                                                             \
     const ::lo6rs::CClassInfo& class_info() const override {                                       \
         return static_class_info();                                                                \
     }
@@ -2710,8 +2741,53 @@ public:                                                                         
 #define LO6RS_CLASS_METADATA(KEY, ...) builder->add_metadata((KEY), (__VA_ARGS__))
 #define LO6RS_PROPERTY_METADATA(MEMBER, KEY, ...)                                                  \
     builder->add_property_metadata(#MEMBER, (KEY), (__VA_ARGS__))
-#define LO6RS_END_CLASS() LO6RS_DETAIL_END_CLASS(false)
-#define LO6RS_END_UNKNOWN_CLASS() LO6RS_DETAIL_END_CLASS(true)
+// Detect a nonempty scoped X-macro list without requiring an empty default
+// definition (which would otherwise conflict with the consumer's #define).
+#define LO6RS_DETAIL_METHOD_PROBE(...) , 1
+#define LO6RS_DETAIL_METHOD_PRESENT_I(_0, _1, ...) _1
+#define LO6RS_DETAIL_METHOD_PRESENT(...) LO6RS_DETAIL_METHOD_PRESENT_I(__VA_ARGS__, 0)
+#define LO6RS_DETAIL_HAS_METHODS LO6RS_DETAIL_METHOD_PRESENT(DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_PROBE))
+#define LO6RS_DETAIL_UNPAREN(...) __VA_ARGS__
+#define LO6RS_DETAIL_REGISTER_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
+    static_assert(::lo6rs::detail::GeneratedSignature<RESULT (lo6rs_self::*) PARAMS QUAL>::value, \
+        "generated methods require non-noexcept const or nonconst value signatures");             \
+    builder->add_method(::lo6rs::Name{KEY, HUMAN},                                                \
+        static_cast<RESULT (lo6rs_self::*) PARAMS QUAL>(&lo6rs_self::METHOD), __VA_ARGS__);       \
+    builder->mark_runtime_extensible(KEY, ::lo6rs::detail::generated_method_required<POLICY>());
+#define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
+    RESULT METHOD PARAMS QUAL override FALLBACK
+#define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
+    RESULT METHOD PARAMS QUAL override {                                                          \
+        if (::lo6rs::detail::generated_method_required<POLICY>() ||                               \
+            ::lo6rs::detail::has_generated_implementation(*this, KEY))                            \
+            return ::lo6rs::detail::invoke_generated<RESULT>(::lo6rs::ObjectView(*this), KEY,     \
+                {LO6RS_DETAIL_UNPAREN ARGS});                                                     \
+        FALLBACK                                                                                  \
+    }
+#define LO6RS_DETAIL_GENERATE_0() ::lo6rs::detail::install_default_bridges<lo6rs_self>(*builder);
+#define LO6RS_DETAIL_GENERATE_1()                                                                 \
+    DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_REGISTER_METHOD)                                    \
+    [&]<class Native>() {                                                                         \
+        if constexpr (!std::is_final_v<Native>) {                                                 \
+            using lo6rs_self [[maybe_unused]] = Native;                                           \
+            struct CUnknown_Internal final : Native {                                             \
+                DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                         \
+            };                                                                                    \
+            struct CRuntimeDefined_Internal final : ::lo6rs::CRuntimeDefined<Native> {            \
+                using ::lo6rs::CRuntimeDefined<Native>::CRuntimeDefined;                          \
+                DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_RUNTIME_METHOD)                         \
+            };                                                                                    \
+            ::lo6rs::detail::install_method_bridges<CUnknown_Internal, CRuntimeDefined_Internal>( \
+                *builder, {DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_KEY)});               \
+        } else {                                                                                  \
+            static_assert(!std::is_final_v<Native>, "final class cannot expose generated overrides");\
+        }                                                                                         \
+    }.template operator()<lo6rs_self>();
+#define LO6RS_DETAIL_METHOD_KEY(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) KEY,
+#define LO6RS_END_CLASS()                                                                         \
+    LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()                            \
+    LO6RS_DETAIL_END_CLASS(false)
+#define LO6RS_END_UNKNOWN_CLASS() builder->mark_recovery_only(); LO6RS_DETAIL_END_CLASS(true)
 #define LO6RS_DETAIL_END_CLASS(INTERNAL)                                                           \
     builder->set_factory<lo6rs_self>();                                                            \
     ::lo6rs::detail::register_native_class(*builder, INTERNAL);                                    \
@@ -2728,14 +2804,19 @@ public:                                                                         
                                                          __LINE__) = &CLASS::static_class_info();  \
     }
 
-// One out-of-line factory definition per polymorphic deserialization target.
+// Exceptional explicit factories remain supported. Register the override
+// without requiring every other native class to define a linker symbol.
 #define LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)                                                  \
-    std::unique_ptr<::lo6rs::CObject> BASE::lo6rs_make_unknown() {                                 \
+    namespace {                                                                                   \
+    [[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_unknown_override_, __LINE__) = [] {         \
         static_assert(std::derived_from<PLACEHOLDER, BASE> && !std::same_as<PLACEHOLDER, BASE> &&  \
                           std::default_initializable<PLACEHOLDER> &&                               \
                           !std::is_abstract_v<PLACEHOLDER>,                                        \
                       "unknown placeholder must be a concrete compatible subclass");               \
-        return std::make_unique<PLACEHOLDER>();                                                    \
+        ::lo6rs::detail::unknown_factories().emplace_back(&BASE::static_class_info,                 \
+            +[]() -> std::unique_ptr<::lo6rs::CObject> { return std::make_unique<PLACEHOLDER>(); }); \
+        return true;                                                                              \
+    }();                                                                                          \
     }
 #define LO6RS_DEFINE_UNKNOWN_OBJECT(BASE, PLACEHOLDER, HUMAN)                                      \
     struct PLACEHOLDER : BASE {                                                                    \
@@ -2751,6 +2832,7 @@ public:
             auto p = std::make_unique<CClassInfo>(Name{"lo6rs::CUnknownObject", "Unknown Object"},
                                                   &CObject::static_class_info());
             p->set_factory<CUnknownObject>();
+            p->mark_recovery_only();
             detail::register_native_class(*p, true);
             return p;
         }();
@@ -2774,8 +2856,13 @@ inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
     for (auto [accessor, factory] : unknown_factories())
         if (&accessor() == &base)
             return factory();
+    if (auto factory = base.generated_unknown_factory())
+        return factory();
     throw serialization::Error("no compatible unknown-object factory: " +
                                std::string(base.name().programmatic));
 }
 } // namespace detail
 } // namespace lo6rs
+
+// Generated native bridges are part of the engine-free reflection contract.
+#include <lo6rs/detail/runtime_class_impl.hpp>

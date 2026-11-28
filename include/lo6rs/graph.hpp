@@ -375,8 +375,6 @@ namespace detail {
 inline std::string inline_class_name(const CObject& object, const Format& f, const Context& c,
                                      bool original) {
     const auto& cls = object.class_info();
-    if (c.allow_graph_class && !c.allow_graph_class(cls))
-        throw Error("rejected graph class");
     if (auto data = object.generic_data(); data && data->unknown_class_name) {
         if (!original || c.unknown_classes != UnknownClassPolicy::preserve)
             throw Error("unresolved class requires original graph preservation");
@@ -387,6 +385,8 @@ inline std::string inline_class_name(const CObject& object, const Format& f, con
             throw Error("rejected unknown graph class");
         return std::string(*data->unknown_class_name);
     }
+    if (cls.recovery_only() || (c.allow_graph_class && !c.allow_graph_class(cls)))
+        throw Error("rejected graph class");
     const auto& names = graph_class_name(cls, c);
     auto name = f.human_readable ? names.human : names.programmatic;
     if (graph_class(name, f, c) != &cls)
@@ -448,7 +448,9 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
             literal(out, opaque_spelling);
         if (!emitted.insert(object).second)
             return;
-        if (emitted.size() > child.max_collection || !object->class_info().constructible())
+        if (emitted.size() > child.max_collection ||
+            (!object->class_info().constructible() &&
+             !(object->generic_data() && object->generic_data()->unknown_class_name)))
             throw Error("graph node limit exceeded or nonconstructible class");
         auto body_context = root_node ? child : child.nested();
         if (!has_separator)
@@ -545,7 +547,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     for (std::size_t i = 0; i < nodes.size(); ++i) {
         auto* node = nodes[i];
         auto& cls = node->class_info();
-        if (!cls.constructible() || (c.allow_graph_class && !c.allow_graph_class(cls)))
+        const auto* evidence = node->generic_data();
+        if (!(evidence && evidence->unknown_class_name) &&
+            (!cls.constructible() || (c.allow_graph_class && !c.allow_graph_class(cls))))
             throw Error("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
         std::string name(f.human_readable ? names.human : names.programmatic);
@@ -554,6 +558,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
             if (!original)
                 throw Error("opaque graph fields require the original ObjectGraph identity order");
             if (data->unknown_class_name) {
+                if (c.unknown_classes != UnknownClassPolicy::preserve)
+                    throw Error("unresolved class requires original graph preservation");
                 if (f.graph_parameters_write || f.graph_body_write)
                     throw Error("unknown class requires ordinary graph construction and body framing");
                 if (data->format != f.id)
@@ -831,8 +837,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             (c.allow_unknown_graph_class && !c.allow_unknown_graph_class(names[i], *base)))
             throw Error("rejected unknown graph class: " + names[i]);
         auto obj = memory::share(::lo6rs::detail::make_unknown(*base));
-        if (!obj->class_info().is_a(expected) ||
-            (c.allow_graph_class && !c.allow_graph_class(obj->class_info())))
+        if (!obj->class_info().is_a(*base))
             throw Error("rejected unknown placeholder");
         auto data = std::make_unique<GenericData>();
         data->format = f.id;

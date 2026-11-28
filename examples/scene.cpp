@@ -53,7 +53,6 @@ template <class F> struct Codec<scene::Point, F> {
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-LO6RS_DEFINE_UNKNOWN_OBJECT(scene::Actor, UnknownSceneActor, "Unknown Scene Actor")
 LO6RS_BEGIN_CLASS(scene::Actor, "Scene Actor")
 LO6RS_PROPERTY(label, "Label", string_type());
 LO6RS_PROPERTY(position, "Position", value_type<scene::Point>());

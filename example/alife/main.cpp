@@ -455,10 +455,6 @@ void AssetHeaderBinary::tree_body_read(std::istream& in, CObject& object, const 
 } // namespace lo6rs::serialization
 
 using namespace lo6rs;
-LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Terrain, UnknownALifeTerrain, "Unknown ALife terrain")
-LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Food, UnknownALifeFood, "Unknown ALife food")
-LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Creature, UnknownALifeCreature, "Unknown ALife creature")
-LO6RS_DEFINE_UNKNOWN_OBJECT(alife::Level, UnknownALifeLevel, "Unknown ALife level")
 LO6RS_BEGIN_CLASS(alife::LivingType, "Living type")
 LO6RS_PROPERTY(predator, "Predator", boolean_type());
 LO6RS_PROPERTY(metabolism, "Metabolism", integer_type<int>(1, 20));
@@ -545,11 +541,13 @@ LO6RS_RESOURCE_PROPERTY(living_type, "Living type");
 LO6RS_PROPERTY(creature_target, "Creature target", weak_object_type<alife::Creature>());
 LO6RS_PROPERTY(food_target, "Food target", weak_object_type<alife::Food>());
 LO6RS_PROPERTY(status, "Status", alife::creature_status_type());
-LO6RS_METHOD(permits_movement, "Permits movement", boolean_type());
-builder->mark_runtime_extensible("permits_movement", true);
 LO6RS_METHOD(heal, "Heal", integer_type<int>(1, 100),
              parameter("amount", integer_type<int>(1, 30, 5), 10));
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
+    X(lo6rs::RuntimeOverride::required, bool, permits_movement, "permits_movement", (), const, (), "Permits movement", \
+      { throw std::logic_error("unresolved creature cannot simulate movement"); }, boolean_type())
 LO6RS_END_CLASS()
+#undef DEFINE_EACH_METHOD_FOR_LO6RS
 
 LO6RS_BEGIN_CLASS(alife::Bookmark, "ALife cell bookmark")
 LO6RS_PROPERTY(position, "Position", value_type<alife::CellPosition>());
@@ -598,12 +596,6 @@ void require(bool condition, std::string_view message) {
 }
 // Two logical creature layouts, one compiled bridge, and no engine types in
 // the simulation. The optional adapter supplies only a callable resolver.
-struct RuntimeCreature : CRuntimeDefined<Creature> {
-    using CRuntimeDefined<Creature>::CRuntimeDefined;
-    bool permits_movement() const override {
-        return std::any_cast<bool>(dispatch_runtime_method(ObjectView(*this), "permits_movement"));
-    }
-};
 struct BehaviorDefinition {
     const char* programmatic;
     const char* human;
@@ -655,9 +647,7 @@ public:
     explicit BehaviorHost(bool javascript)
         : declarations_(session_, resolver(javascript, session_)) {
         using namespace scripting;
-        declarations_.allow_base(Creature::static_class_info(), [](const CClassInfo& info) {
-            return std::make_unique<RuntimeCreature>(info);
-        });
+        declarations_.allow_base(Creature::static_class_info());
         declarations_.allow_type<int>(
             "energy", [](Session& session, const std::optional<Value>& value) {
                 auto type = integer_type<int>(0, 100);
@@ -1067,10 +1057,6 @@ void recover_game(const fs::path& input, const fs::path& output) {
     require(bool(in), "cannot open recovery input");
     require(fs::file_size(input) <= (8u << 20), "input too large");
     auto c = context();
-    const auto allow_native = c.allow_graph_class;
-    c.allow_graph_class = [allow_native](const CClassInfo& cls) {
-        return allow_native(cls) || &cls == &UnknownALifeCreature::static_class_info();
-    };
     c.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
         return behavior_definition(name, true) && &base == &Creature::static_class_info();
     };
@@ -1090,7 +1076,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
     require(!graph.unknown_classes().empty(), "no unresolved behavior classes");
     for (std::size_t i = 0; i < graph.size(); ++i) {
         const auto& object = graph.at(i);
-        if (&object.class_info() == &UnknownALifeCreature::static_class_info())
+        if (auto data = object.generic_data(); data && data->unknown_class_name)
             require(object.generic_data() && object.generic_data()->unknown_class_name,
                     "unexpected directly serialized placeholder");
     }
@@ -2291,10 +2277,6 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 }
                 require(rejected_missing, "normal level load accepted an unknown terrain class");
                 auto recovery = context();
-                const auto allow_native = recovery.allow_graph_class;
-                recovery.allow_graph_class = [allow_native](const CClassInfo& cls) {
-                    return allow_native(cls) || &cls == &UnknownALifeTerrain::static_class_info();
-                };
                 recovery.allow_unknown_graph_class = [](std::string_view name,
                                                         const CClassInfo& base) {
                     return name == "Future wall" && &base == &Terrain::static_class_info();
@@ -2314,7 +2296,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(recovered_level &&
                             recovered_level->terrain.size() == original.terrain.size(),
                         "recovered level lost terrain");
-                auto placeholder = std::dynamic_pointer_cast<UnknownALifeTerrain>(
+                auto placeholder = std::dynamic_pointer_cast<Terrain>(
                     recovered_level->terrain.front());
                 require(placeholder && placeholder->x == original.terrain.front()->x &&
                             placeholder->y == original.terrain.front()->y &&

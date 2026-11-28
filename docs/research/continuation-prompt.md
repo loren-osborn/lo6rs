@@ -367,3 +367,57 @@ resolved as a design direction, not yet implemented. R01–R03 remain open.
 ### R04 follow-up: single-source extensible method declarations
 
 The owner clarified the missing virtual-dispatch wrinkle: define an X-macro list `DEFINE_EACH_METHOD_FOR_LO6RS(X)` immediately after the ordinary reflected property definitions, invoke `LO6RS_END_CLASS()`, then `#undef DEFINE_EACH_METHOD_FOR_LO6RS`. The terminator should emit both internal bridge families with their required overridable methods. Do not require the consumer to hand-write separate unknown and runtime overrides. The previous template-only suggestion does not solve named C++ override generation. Inspect `tests/runtime_dispatch.cpp` (manual `Bridge`, pure `score`, concrete `adjust` and `resting_score`) and `example/alife/main.cpp` (manual `RuntimeCreature`) as concrete migration targets. Test method registration, native dispatch through base pointers, unknown safety, qualified native fallback, inherited method composition, signature/overload preservation and engine independence. The exact X-list row syntax, fallback defaults, and mechanism for preserving inherited extensible methods across native subclasses remain open implementation choices; document them rather than silently selecting behavior. This is a design-only follow-up, not implemented or tested. See design §9 and release-plan R04.
+
+
+## Generated native bridge checkpoint (2026-11-28)
+
+Parent: `4dd369e`. Owner's R04 X-macro direction is now implemented in the
+engine-free core. `LO6RS_END_CLASS()` generates ordinary concrete unknown and
+runtime bridges, or consumes `DEFINE_EACH_METHOD_FOR_LO6RS(X)` to generate
+both virtual override sets and register the reflected methods. See
+`docs/runtime-classes.md#generated-native-bridges` and
+`tests/generated_bridges.cpp` for the exact entry contract. Composed effective
+lists cover inherited methods; do not silently manufacture incomplete
+trampolines. Exceptional explicit factories remain supported. No JavaScript
+or platform SDK dependency was introduced. Internal types are not ordinary
+registered classes. Recovery-only legacy descriptors and the built-in
+CUnknownObject are non-authorable via public default creation. Unknown
+read/write authorization now uses logical name and inferred native base;
+editor duplication reconstructs through the compatible recovery factory.
+All four ordinary examples and ALife were migrated; runtime dispatch and
+split-TU tests now use generated bridges. Archive anchor testing exercises
+the generated factory. See verification history for actual runs.
+
+Important open conformance issue: earlier unconditional compile/link-time
+requirement for unsupported pointer-target native types was not restored by
+this implementation; a missing compatible generated or exceptional factory
+fails at recovery or runtime registration. The normative design retains the
+build-time requirement, so do not declare this resolved without owner review.
+Inherited virtual lists must be explicitly composed from reusable descriptions;
+there is no automatic cross-TU synthesis of arbitrary named C++ overrides.
+Legacy explicit custom factories remain valid. Final methods, reference
+signatures and incomplete abstract lists have negative compile coverage.
+
+Gate A persistence implementation remains in place; Gates B/C generic bridge
+and extension coverage advanced, but broader independent recovery layouts,
+specialized presentation work and the authenticated external C.1/C.2/C.5
+compatibility workstream remain open. Gate D has focused ALife acceptance,
+not a new complete 168-test regression or comprehensive audit. The
+previously unexported allocation failure sweep has been reproduced as
+`tests/memory/owned_value_failure.cpp`, a permanent test exercising five
+configured codecs with destination rollback and provider-allocation balance.
+Gate E was not requested. R01–R03 remain pending. Do not claim full Gates A–D completion from this checkpoint.
+
+### Owner clarification: descriptive policy parameters
+
+Prefer domain-specific scoped enums to generic Boolean policy parameters when
+they communicate intent more clearly. The generated X-macro's first argument
+is now `lo6rs::RuntimeOverride::required` or
+`lo6rs::RuntimeOverride::fallback_allowed`. Unknown behavior always uses the
+explicit fallback body. A required authoritative runtime method must be
+bound before publication; a fallback-allowed runtime method uses an override
+if present and otherwise executes the same explicit fallback. The fallback
+may throw or call a qualified native implementation. Boolean arguments and
+out-of-domain enum constants are deliberately compile-rejected. This is not
+a blanket conversion of unrelated existing Boolean APIs. See design §9, the
+runtime-class guide and the generated bridge/negative compile fixtures.

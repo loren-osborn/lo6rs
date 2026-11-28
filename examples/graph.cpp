@@ -15,7 +15,6 @@ struct WeightedNode : Node {
     LO6RS_DECLARE_CLASS(WeightedNode, Node);
 };
 } // namespace demo
-LO6RS_DEFINE_UNKNOWN_OBJECT(demo::Node, UnknownNode, "Unknown Node")
 LO6RS_BEGIN_CLASS(demo::Node, "Graph Node")
 LO6RS_PROPERTY(label, "Label", string_type());
 LO6RS_PROPERTY(neighbours, "Neighbours",

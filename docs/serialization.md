@@ -21,9 +21,8 @@ properties, opaque unknown fields and field order. Missing base properties
 retain their defaults; unknown fields are preserved even when the ordinary
 unknown-field policy is strict. Known but denied or incompatible classes never
 fall back to a placeholder. A class loader is tried before recovery; with an
-allowlist, explicitly authorize both the missing name/base via
-`allow_unknown_graph_class` and the resulting native placeholder via
-`allow_graph_class`. Use recovery objects only for inspection/editing and
+allowlist, explicitly authorize the missing name and inferred native base via
+`allow_unknown_graph_class`. Use recovery objects only for inspection/editing and
 re-export, not as authoritative runtime objects.
 
 ```cpp
@@ -187,7 +186,7 @@ The `Context::unknown_fields` policy is reject (default), ignore, preserve, or d
 
 `Context::unknown_classes=UnknownClassPolicy::preserve` permits unknown graph class names in formats providing `read_generic` / `write_generic`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
 
-Every non-final polymorphic class used as a raw/shared/weak pointer deserialization target (including within standard collections and custom profile adapters) requires an out-of-line factory definition. Use `LO6RS_DEFINE_UNKNOWN_OBJECT(Base, Placeholder, "Unknown …")` for a default-constructible concrete base, or define a derived class that implements necessary pure virtual methods and register it with `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)`. End a manual recovery-only placeholder descriptor with `LO6RS_END_UNKNOWN_CLASS()` to exempt it from required consumer metadata. The macro checks compatibility, non-abstractness and constructibility. It defines the base's static factory declared by `LO6RS_DECLARE_CLASS`; missing factories fail linking even across translation units. CObject has a built-in generic placeholder. Method-only argument types do not impose this obligation. Final classes cannot have unknown subclasses. The `tests/build_contracts/unknown_*` files demonstrate split-TU definitions.
+Every non-final polymorphic class used as a deserialization target needs a compatible unknown factory. `LO6RS_END_CLASS()` generates one for eligible concrete bases and for abstract bases with a complete scoped method list (see [runtime classes](runtime-classes.md#generated-native-bridges)). The internal subclass uses the native descriptor; unresolved logical identity lives in recovery evidence, not a registered generated class name. Exceptional construction and behavior can still use `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)` with a compatible concrete type, or the legacy `LO6RS_DEFINE_UNKNOWN_OBJECT` convenience macro. End an explicitly recovery-only descriptor with `LO6RS_END_UNKNOWN_CLASS()` to exempt it from required consumer metadata and prevent ordinary direct construction. CObject has a built-in recovery-only placeholder. Final classes cannot have unknown subclasses. The split-TU and archive-anchor tests cover generated factories. An unsupported native base without an explicit compatible factory currently rejects recovery when the factory is requested; the earlier unconditional build-time enforcement for every pointer target is not yet restored (R04).
 
 The graph reader allocates known classes first. For Text graphs containing unknown classes it then scans the declared structural schemas for incoming reference constraints, before constructing placeholders. It now narrows all unknown instances sharing a serialized class name in the current graph to the most specific compatible base, including constraints found in inherited fields of other unknown objects, and in arrays, sequences, optional values and inline objects. Incompatible sibling requirements, even on different instances of one unknown class, are rejected before placeholder construction. A root without typed incoming references defaults to `CUnknownObject`; `unknown_root_base` supplies a lower bound, and `unknown_base_for(original_name)` supplies an explicit base when application knowledge is needed. The scanner does not execute native getters, setters, migration functions or arbitrary custom codecs, and never guesses that an opaque field is a reference. Custom named formats can opt into this scan with `generic_reference_scan=true` if their generic reader delimits both field and sequence values using the configured format grammar; derived formats that change that contract should explicitly disable it. Formats without this capability use the earlier lazy, expected-base factory selection and may need explicit hints. `allow_graph_class` restricts known factories; when present, unknown factories also require explicit permission through `allow_unknown_graph_class`. These restrictions do not constitute a security sandbox.
 
@@ -545,7 +544,7 @@ limits, not an aggregate memory budget or a guarantee of all-or-nothing I/O.
 retains the inferred native base descriptor in its `GenericData` (an in-process
 metadata pointer, not a serialized address), so authorization receives the
 same base on subsequent writes, rather than the placeholder's concrete class.
-The actual native placeholder remains independently subject to `allow_graph_class`.
+The known-class allowlist applies to authoritative classes; recovery instead uses the unresolved logical name and inferred native base, not an internal implementation descriptor.
 For manually manufactured generic data without an inferred base, the writer
 uses the placeholder's parent, or its class if it has no parent.
 Regression coverage is in `tests/serialization_limits.cpp` and

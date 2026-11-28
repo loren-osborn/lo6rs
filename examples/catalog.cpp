@@ -52,7 +52,6 @@ struct Level : CObject {
     LO6RS_DECLARE_CLASS(Level, CObject);
 };
 } // namespace example
-LO6RS_DEFINE_UNKNOWN_OBJECT(example::CCharacter, UnknownCharacter, "Unknown Character")
 LO6RS_BEGIN_CLASS(example::CCharacter, "Character")
 LO6RS_RESOURCE_PROPERTY(model, "Model");
 LO6RS_PROPERTY(title, "Title", value_type<LocalizedString>());

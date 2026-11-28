@@ -1257,3 +1257,29 @@ unknown-class recovery, inline graph, serialization fuzz smoke and all four
 ALife acceptance suites. This is not a full-suite or historical-format
 qualification. The explicit unknown placeholder macros remain unchanged;
 owner concern and proposed automatic concrete-base factory review are R04.
+
+### Generated native bridge and descriptive method policies (2026-11-28)
+
+The generated bridge fixture failed to compile before bridge generation was
+implemented, then passed. The first engine-free GCC Debug integration selection
+passed 10/10 (20.00 s); an expanded generated bridge fixture also passed with
+Clang. All four ALife suites and ordinary example acceptance tests passed in
+the pre-enum integration run. Three original negative compile cases checked
+final methods, reference signatures and incomplete abstract contracts.
+
+After the owner's enum clarification, the fixture failed to compile before
+`RuntimeOverride` was defined. The final policy names are `required` and
+`fallback_allowed`; invalid enum values and raw Boolean arguments each have
+negative compile tests. A GCC 14.2 Linux Debug focused run passed 14/14
+(25.78 s, CTest parallel 2), including both policy rejections, all four ALife
+suites, fuzz smoke, generated bridges, runtime dispatch, split-TU recovery
+and the new allocation-failure sweep. The sweep exercised 179 injected
+provider allocation failures across five codecs, preserving the destination
+and outstanding tracked allocation count after each failure. The current
+full CTest inventory is 168; no full new run, native macOS or release
+qualification is claimed. The generated bridge implementation does not yet
+restore unconditional build-time enforcement for unsupported native pointer
+targets, and inherited effective method lists require explicit composition.
+A final targeted rebuild and rerun of runtime dispatch, split-TU recovery
+and generated-placeholder linking passed 3/3 after adding unused-parameter
+annotations to the generated-method test and rebuilding the link fixture.
