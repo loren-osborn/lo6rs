@@ -24,8 +24,8 @@ existing placeholder factory and structural base inference mechanisms.
   or null. Each `CUnknownProperty` has `name`, `observed_instances`,
   `missing_required_metadata`, and `suggested_type` (possibly null).
 
-The scopes are **one successful graph read** and one logical class within
-that graph. Recognized classes are keyed by authoritative descriptor; unresolved
+The scopes are **one successful graph, tree or bounded forest read** and one
+logical class within that document. Recognized classes are keyed by authoritative descriptor; unresolved
 classes are keyed by their serialized names in the selected format/profile
 context. They are separate key domains, not a global string dictionary.
 Every instance of an unresolved class shares the same `CUnknownClass`, and
@@ -45,9 +45,11 @@ A retained instance or shared descriptor can outlive the graph. Separate
 reads never merge populations. Editing, erasing or adding opaque values does
 not revise this historical snapshot or type suggestion; reread the updated
 file to obtain fresh evidence. Re-serialization continues to use the instance
-values, not the snapshot. Direct `read_object` and embedded inline objects are
-not yet included in population collection; their existing opaque value behavior
-is unchanged. The new descriptors are not `CClassInfo`/`CProperty` subclasses
+values, not the snapshot. Physically embedded values reached through selected ordinary reflected fields
+(including arrays, sequences and optionals) are included after staged assignment
+completes. Omitted profile fields, absent unresolved native fields, and custom
+adapter destinations are excluded; opaque values are not treated as native
+objects. Direct `read_object` population aggregation remains outstanding. The new descriptors are not `CClassInfo`/`CProperty` subclasses
 and do not yet appear as ordinary reflected native properties.
 
 Required consumer metadata missing from inferred definitions is reported as a
@@ -236,23 +238,28 @@ format extensions remain outstanding. The separate [authoritative runtime
 class family](runtime-classes.md#authoritative-runtime-layouts) now exists;
 inferred values do not yet use ordinary reflected property descriptors.
 
-## Initial owning-tree recovery
+## Owning-tree recovery and whole-population narrowing
 
-Ordinary named-field trees now support explicit unresolved-class placeholders
-and re-export through the originating compatible format. The native base is
-selected from the expected type or trusted hint and must remain consistent
-across one read/section. See [tree recovery](serialization.md#recovering-unresolved-tree-classes-initial-capability)
-for strict defaults, authorization and the limits of the first single-pass
-implementation. Owning trees and bounded forests now share the graph's
-population finalizer. A read-scoped `CUnknownClass` / `CUnknownPropertySet`
-snapshot groups owning instances by unresolved serialized class name or
-known class descriptor. Missing required metadata and opt-in ranked candidate
-inference/promotion apply across the entire owning population. Absent fields
-contribute no sample; existing typed editing and exact opaque-value undo work
-without a graph identity table. Shared snapshots outlive the section through
-instance ownership. No change to the ordinary class registry is made.
+Ordinary named-field trees support explicit unresolved-class placeholders
+and re-export through the originating compatible format. Text and compatible
+named formats opting into structural scanning discover base constraints for all
+roots and nested declared properties before constructing placeholders. The
+worklist revisits members when a newly exposed native schema narrows the
+class-wide base, rejecting incompatible constraints. Formats without this
+capability retain single-pass recovery with consistent bases or trusted hints.
+See [tree recovery](serialization.md#recovering-unresolved-tree-classes) for
+strict defaults, authorization, stream boundaries and limits. Owning trees and
+bounded forests share the graph's population finalizer. A read-scoped
+`CUnknownClass` / `CUnknownPropertySet` snapshot groups owning and physically
+embedded instances by unresolved serialized class name or known class descriptor.
+Missing required metadata and opt-in ranked candidate inference/promotion apply
+across this population. Absent fields contribute no sample; existing typed
+editing and exact opaque-value undo work without a graph identity table.
+Shared snapshots outlive the section through instance ownership. No change to
+the ordinary class registry is made.
 
-Automatic whole-population native-base narrowing, aggregation of embedded
-values and ordinary reflection of inferred properties remain open. Unknown
-embedded classes and class-specific unknown construction/body codecs are
-rejected. Opaque nested values are not guessed to be separate objects.
+Ordinary reflection of inferred properties, direct `read_object` population
+aggregation, and broader format support remain open. Unknown embedded classes
+and class-specific unknown construction/body codecs are rejected. Opaque nested
+values are not guessed to be separate objects. The scanner is not a security
+sandbox for trusted consumer codecs.

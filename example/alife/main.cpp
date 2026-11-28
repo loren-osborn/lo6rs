@@ -2292,6 +2292,50 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(copy->mutation_rate == previous + 1, "redo failed");
             }
             auto game = new_game(name);
+            if (std::string_view(name) == filenames[0]) {
+                // Baseline is an inline Level, the running Level is owned.
+                // Recovery must aggregate both instances of the same class.
+                auto future = encode(*game, format<Text>(), false, true);
+                const auto title = std::string_view("\"Title\" = ");
+                auto first = future.find(title);
+                auto second = future.find(title, first + title.size());
+                require(first != std::string::npos && second != std::string::npos,
+                        "embedded level population fixture");
+                auto add_rating = [&](std::size_t at, std::string_view value) {
+                    auto end = future.find(';', at);
+                    require(end != std::string::npos, "missing level title terminator");
+                    future.insert(end + 1, " \"Future rating\" = " + std::string(value) + ";");
+                };
+                add_rating(second, "2.5");
+                add_rating(first, "12");
+                auto recovery = context(true);
+                recovery.unknown_fields = UnknownFieldPolicy::preserve;
+                recovery.promote_unknown_properties = true;
+                recovery.unknown_property_candidates =
+                    [](const CUnknownPropertySet&, const CUnknownProperty& property,
+                       const Format&) -> memory::Vector<TypePtr> {
+                    if (property.name == "Future rating")
+                        return {integer_type<int>(), float_type<double>()};
+                    return {};
+                };
+                std::istringstream future_input(future);
+                auto graph = read_graph(future_input, format<Text>(), recovery);
+                auto& restored_game = dynamic_cast<Game&>(graph.at(0));
+                auto* baseline = restored_game.baseline.generic_data();
+                auto* running = restored_game.level->generic_data();
+                require(baseline && running && baseline->unknown_definitions &&
+                            baseline->unknown_definitions == running->unknown_definitions &&
+                            baseline->unknown_definitions->instance_count == 2,
+                        "embedded and owning levels did not share a recovery population");
+                auto* rating = baseline->unknown_definitions->find("Future rating");
+                require(rating && rating->observed_instances == 2 && rating->suggested_type &&
+                            rating->suggested_type->native_type() == typeid(double),
+                        "whole-level population rating inference failed");
+                require(baseline->properties.front().promoted->get<double>() == 12 &&
+                            running->properties.front().promoted->get<double>() == 2.5,
+                        "level rating promotion failed");
+                // Recovery-only fixture; never simulate or replace the live game.
+            }
             require(levels().count(index) == 1 && levels().purge() == 0,
                     "baseline lease was purged");
             // A weak reference to a live object must resolve to the exact

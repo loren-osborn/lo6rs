@@ -1110,3 +1110,34 @@ ordinary traversal; embedded values, opaque nested objects, automatic
 whole-tree base narrowing, ordinary inferred-property reflection and the
 external-format acceptance workstream remain open. No research observations
 were changed and no pending design-review question was implicitly approved.
+
+## Structural tree discovery and embedded population aggregation (2026-11-28)
+
+Starting point `f1628aa`. Red 1: `lo6rs_merge_text_tests` failed at the
+shared definitions check for a directly embedded Leaf and a sequence/optional
+Leaf. Green: collect the final native inline values through selected ordinary
+properties rather than scratch objects, in both graph and tree finalization.
+Red 2: the unhinted broad-root/narrow-child forest failed with
+`incompatible or rejected unknown tree class: Missing`. Green: capture
+bounded root bytes, scan declared fields and narrow unresolved populations
+using a worklist, then replay through the usual factories. Tests cover
+root-order independence, iterative inherited constraints, sibling conflicts,
+explicit incompatible hints, unknown loader called once per name, untouched
+opaque nested values, nonseekable following bytes, byte limits, known-class
+profile omissions, legacy graph and inline graph embedded populations,
+absent values, mixed owning/inline inference, copied values, typed edits and
+undo. ALife's integrated acceptance combines embedded original Level and
+owned running Level with different samples of one unknown rating.
+
+GCC 14.2.0 Linux CMake/Ninja Debug (`-g`, C++20), engine-free: **14/14**
+selected freshly rebuilt CTest entries passed (19.21 s excluding compilation):
+fuzz smoke, unknown classes, serialization limits, unknown inference, unknown
+definitions, tree sections, parameterized trees, merge text, merge graph,
+framed recovery, three ALife suites and metadata contract. Independent fuzz
+smoke: 1788 accepted/9644 rejected on one run. No warnings in selected build
+log. `git diff --check` passed. No clang-format available. Full candidate
+qualification remains outstanding. The structural scan applies only to
+capable named-field formats with ordinary class/collection framing and no
+specialized body/constructor; direct `read_object`, arbitrary adapter
+destinations, opaque nested data and ordinary inferred reflection remain
+open. No new external evidence or pending design-review approval.

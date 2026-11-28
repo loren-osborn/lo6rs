@@ -56,6 +56,196 @@ inline bool allow_unknown_tree_class(std::string_view name, const CClassInfo& ba
     return (!c.allow_graph_class || c.allow_unknown_graph_class) &&
            (!c.allow_unknown_graph_class || c.allow_unknown_graph_class(name, base));
 }
+// A capable named format can discover all structural base constraints before
+// allocating a placeholder. Capture only the bytes consumed by one root; the
+// enclosing LimitedInput still owns the section/document byte budget.
+class TreeCaptureInput final : public std::streambuf {
+    std::streambuf* source_;
+    std::string bytes_;
+
+protected:
+    int_type underflow() override {
+        return source_->sgetc();
+    }
+    int_type uflow() override {
+        auto ch = source_->sbumpc();
+        if (!traits_type::eq_int_type(ch, traits_type::eof()))
+            bytes_.push_back(traits_type::to_char_type(ch));
+        return ch;
+    }
+    std::streamsize xsgetn(char* p, std::streamsize n) override {
+        if (n <= 0)
+            return 0;
+        auto read = source_->sgetn(p, n);
+        if (read > 0)
+            bytes_.append(p, static_cast<std::size_t>(read));
+        return read;
+    }
+
+public:
+    explicit TreeCaptureInput(std::streambuf* source) : source_(source) {}
+    std::string take() {
+        return std::move(bytes_);
+    }
+};
+inline bool tree_discovery_supported(const Format& f, const Context& c) {
+    // This capability describes generic field/item delimitation. Contextual
+    // headers/prefixes require their own discovery contract and are not guessed.
+    return c.unknown_classes == UnknownClassPolicy::preserve && f.generic_reference_scan &&
+           recoverable_tree_class(f) && f.tree_class_read && !f.tree_class_context_read &&
+           !f.sequence_begin_context_read && !f.sequence_item_prefix_read;
+}
+class TreeDiscovery {
+    struct Field {
+        std::string key;
+        GenericValue value;
+        bool scanned = false;
+    };
+    struct Record : memory::Allocated {
+        std::string name;
+        std::size_t depth;
+        const CClassInfo* known;
+        const CClassInfo* scanned = nullptr;
+        memory::Vector<Field> fields;
+        Record(std::string n, std::size_t d, const CClassInfo* k)
+            : name(std::move(n)), depth(d), known(k) {}
+    };
+    struct Population {
+        const CClassInfo* base = nullptr;
+        bool hinted = false;
+        memory::Vector<std::size_t> members;
+    };
+    const Format& f_;
+    const Context& c_;
+    memory::Vector<std::unique_ptr<Record>> records_;
+    memory::Vector<std::size_t> work_;
+    memory::UnorderedMap<std::string, Population> groups_;
+
+    void narrow(Population& group, const CClassInfo& expected, std::string_view name) {
+        if (group.base && group.base->is_a(expected))
+            return;
+        if (group.hinted || (group.base && !expected.is_a(*group.base)))
+            throw Error("incompatible unknown tree class base constraints: " + std::string(name));
+        group.base = &expected;
+        for (auto index : group.members)
+            work_.push_back(index);
+    }
+    void capture_record(std::istream& in, std::string name, const CClassInfo& expected,
+                         const Context& c, bool root, bool embedded) {
+        if (name.empty() || !c.max_depth || records_.size() >= c.max_collection)
+            throw Error("invalid tree class or object limit exceeded during discovery");
+        auto cls = graph_class(name, f_, c);
+        if (!cls && c.load_graph_class && !groups_.contains(name)) {
+            c.load_graph_class(name, f_);
+            cls = graph_class(name, f_, c);
+        }
+        if (cls) {
+            if (groups_.contains(name) || !cls->is_a(expected) || (embedded && cls != &expected))
+                throw Error("incompatible tree class during discovery: " + name);
+        } else if (embedded) {
+            throw Error("incompatible embedded tree class");
+        }
+        auto record = std::make_unique<Record>(std::move(name), c.max_depth, cls);
+        auto index = records_.size();
+        if (!cls) {
+            auto [it, fresh] = groups_.try_emplace(record->name);
+            auto& group = it->second;
+            if (fresh && c.unknown_base_for) {
+                group.base = c.unknown_base_for(record->name);
+                group.hinted = bool(group.base);
+            }
+            narrow(group, expected, record->name);
+            if (root && c.unknown_root_base)
+                narrow(group, *c.unknown_root_base, record->name);
+            group.members.push_back(index);
+        }
+        auto opaque = c;
+        opaque.max_string = c.max_graph_bytes;
+        f_.begin_read(in);
+        memory::UnorderedSet<std::string> keys;
+        while (auto key = f_.next_field(in, c)) {
+            if (record->fields.size() >= c.max_collection || !keys.insert(*key).second)
+                throw Error("duplicate tree field or field limit exceeded during discovery");
+            record->fields.push_back({std::move(*key), f_.read_generic(in, opaque)});
+            f_.field_end_read(in);
+        }
+        f_.end_read(in);
+        if (in.bad() || in.fail())
+            throw Error("invalid tree body during discovery");
+        records_.push_back(std::move(record));
+        work_.push_back(index);
+    }
+    void scan_value(std::istream& in, const CType& type, const Context& c) {
+        if (type.class_accessor() &&
+            (type.kind() == TypeKind::object || type.kind() == TypeKind::pointer)) {
+            auto name = f_.tree_class_read(in, c);
+            if (name.empty() && type.kind() == TypeKind::pointer)
+                return;
+            capture_record(in, std::move(name), *type.referenced_class(), c.nested(), false,
+                           type.kind() == TypeKind::object);
+        } else if (type.element_type() &&
+                   (type.kind() == TypeKind::array || type.kind() == TypeKind::sequence ||
+                    type.kind() == TypeKind::optional)) {
+            auto child = c.sequence_element();
+            auto opaque = child;
+            opaque.max_string = c.max_graph_bytes;
+            auto sequence = sequence_reader(in, f_,
+                                            type.kind() == TypeKind::optional
+                                                ? std::min<std::size_t>(1, c.max_collection)
+                                                : c.max_collection,
+                                            c);
+            while (sequence.next()) {
+                sequence.begin_item();
+                auto value = f_.read_generic(in, opaque);
+                sequence.item();
+                std::istringstream body(value.render());
+                scan_value(body, *type.element_type(), child);
+            }
+            sequence.finish();
+        }
+    }
+
+public:
+    TreeDiscovery(const Format& f, const Context& c) : f_(f), c_(c) {}
+    std::string capture_root(std::istream& in, const CClassInfo& expected) {
+        TreeCaptureInput capture(in.rdbuf());
+        std::istream stream(&capture);
+        auto name = f_.tree_class_read(stream, c_);
+        capture_record(stream, std::move(name), expected, c_, true, false);
+        return capture.take();
+    }
+    void finish(TreeUnknownBases& bases) {
+        // Narrowing only moves down a finite native inheritance hierarchy.
+        // A newly exposed field is scanned once per occurrence; previous
+        // constraints remain valid and no opaque field is guessed to be an object.
+        for (std::size_t next = 0; next < work_.size(); ++next) {
+            auto& record = *records_[work_[next]];
+            auto base = record.known ? record.known : groups_.at(record.name).base;
+            if (record.scanned == base)
+                continue;
+            record.scanned = base;
+            auto c = c_;
+            c.max_depth = record.depth;
+            auto schema = fields(*base, c);
+            for (auto& field : record.fields) {
+                if (field.scanned)
+                    continue;
+                auto found = std::find_if(schema.begin(), schema.end(), [&](const auto& item) {
+                    return item.name == field.key;
+                });
+                if (found == schema.end())
+                    continue;
+                field.scanned = true;
+                auto& type = found->adapter ? *found->adapter->type : found->property->type();
+                std::istringstream body(field.value.render());
+                scan_value(body, type, c);
+                field.value = {};
+            }
+        }
+        for (auto& [name, group] : groups_)
+            bases.emplace(name, group.base);
+    }
+};
 } // namespace detail
 // Tree documents own their children through shared_ptr or embedded values.
 // They do not represent aliases, cycles or non-null borrowed references.
@@ -132,7 +322,7 @@ inline void write_tree(std::ostream& s, const CObject& root, const Format& f,
 }
 namespace detail {
 // Retain owning instances until the entire tree/forest has been read. Embedded
-// values can be moved during staged assignment and are not tracked here.
+// values can move during staged assignment; the finalizer discovers their final addresses.
 using TreePopulation = memory::Vector<std::shared_ptr<CObject>>;
 inline void finalize_tree_population(const TreePopulation& nodes, const Format& f,
                                      const Context& c) {
@@ -141,7 +331,8 @@ inline void finalize_tree_population(const TreePopulation& nodes, const Format& 
     UnknownPopulationBuilder::finalize(nodes, f, c, classes, properties);
 }
 inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
-                                TreeUnknownBases& unknown_bases, TreePopulation& nodes) {
+                                TreeUnknownBases& unknown_bases, TreePopulation& nodes,
+                                bool discovered = false) {
     const bool recover = c.unknown_classes == UnknownClassPolicy::preserve ||
                          c.unknown_fields == UnknownFieldPolicy::preserve ||
                          c.unknown_fields == UnknownFieldPolicy::delegate;
@@ -160,7 +351,7 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
             throw Error("rejected tree class: " + std::string(name));
         return cls;
     };
-    c.read_tree_object = [&f, resolve, &unknown_bases, &nodes, recover](
+    c.read_tree_object = [&f, resolve, &unknown_bases, &nodes, recover, discovered](
                              std::istream& in, const CClassInfo& base, const Context& child,
                              bool root) -> std::shared_ptr<CObject> {
         auto name = tree_header_read(in, f, root ? nullptr : &base, child);
@@ -170,13 +361,14 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
         if (!known) {
             if (child.unknown_classes != UnknownClassPolicy::preserve || !recoverable_tree_class(f))
                 throw Error("unknown tree class: " + name);
-            auto native = child.unknown_base_for ? child.unknown_base_for(name) : nullptr;
+            auto prior = unknown_bases.find(name);
+            auto native = discovered && prior != unknown_bases.end() ? prior->second : nullptr;
+            if (!native && child.unknown_base_for)
+                native = child.unknown_base_for(name);
             if (!native && root)
                 native = child.unknown_root_base;
-            if (!native) {
-                auto prior = unknown_bases.find(name);
+            if (!native)
                 native = prior == unknown_bases.end() ? &base : prior->second;
-            }
             if (!native->is_a(base) || !allow_unknown_tree_class(name, *native, child))
                 throw Error("incompatible or rejected unknown tree class: " + name);
             remember_tree_unknown_base(unknown_bases, name, *native);
@@ -244,10 +436,23 @@ read_tree(std::istream& s, const Format& f, const Context& options = {},
     Context c = options;
     detail::TreeUnknownBases unknown_bases;
     detail::TreePopulation nodes;
-    detail::install_tree_reader(c, f, count, unknown_bases, nodes);
     detail::LimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
     std::istream in(&bounded);
-    auto root = detail::read_tree_root(in, expected, c);
+    std::optional<std::string> captured;
+    if (detail::tree_discovery_supported(f, options)) {
+        detail::TreeDiscovery discovery(f, options);
+        captured = discovery.capture_root(in, expected);
+        discovery.finish(unknown_bases);
+    }
+    detail::install_tree_reader(c, f, count, unknown_bases, nodes, captured.has_value());
+    std::shared_ptr<CObject> root;
+    if (captured) {
+        std::istringstream replay(std::move(*captured));
+        root = detail::read_tree_root(replay, expected, c);
+        if (replay.rdbuf()->sgetc() != EOF)
+            throw Error("trailing captured tree data");
+    } else
+        root = detail::read_tree_root(in, expected, c);
     detail::finalize_tree_population(nodes, f, c);
     return root;
 }
@@ -265,10 +470,16 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
     Context c = options;
     detail::TreeUnknownBases unknown_bases;
     detail::TreePopulation nodes;
-    detail::install_tree_reader(c, f, count, unknown_bases, nodes);
+    const bool discover = detail::tree_discovery_supported(f, options);
+    std::optional<detail::TreeDiscovery> discovery;
+    if (discover)
+        discovery.emplace(f, options);
+    else
+        detail::install_tree_reader(c, f, count, unknown_bases, nodes);
     detail::LimitedInput bounded(s.rdbuf(), byte_count);
     std::istream in(&bounded);
     memory::Vector<std::shared_ptr<CObject>> roots;
+    memory::Vector<std::string> captured;
     while (bounded.remaining()) {
         if (f.tree_section_separator_read)
             f.tree_section_separator_read(in);
@@ -277,9 +488,23 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
         if (!bounded.remaining())
             break;
         auto before = bounded.remaining();
-        roots.push_back(detail::read_tree_root(in, expected, c));
+        if (discovery)
+            captured.push_back(discovery->capture_root(in, expected));
+        else
+            roots.push_back(detail::read_tree_root(in, expected, c));
         if (bounded.remaining() >= before)
             throw Error("tree section reader made no progress");
+    }
+    if (discovery) {
+        discovery->finish(unknown_bases);
+        discovery.reset();
+        detail::install_tree_reader(c, f, count, unknown_bases, nodes, true);
+        for (auto& bytes : captured) {
+            std::istringstream replay(std::move(bytes));
+            roots.push_back(detail::read_tree_root(replay, expected, c));
+            if (replay.rdbuf()->sgetc() != EOF)
+                throw Error("trailing captured tree data");
+        }
     }
     detail::finalize_tree_population(nodes, f, c);
     return roots;

@@ -45,6 +45,37 @@ LO6RS_PROPERTY(values, "Values",
                sequence_type<std::optional<std::array<int, 2>>>(
                    optional_type(array_type<int, 2>(integer_type<int>()))));
 LO6RS_END_CLASS()
+struct EmbeddedRoot : CObject {
+    Leaf single;
+    std::vector<std::optional<Leaf>> nested;
+    Leaf omitted;
+    LO6RS_DECLARE_CLASS(EmbeddedRoot, CObject);
+};
+LO6RS_BEGIN_CLASS(EmbeddedRoot, "Embedded Root")
+LO6RS_PROPERTY(single, "Single", object_type<Leaf>());
+LO6RS_PROPERTY(nested, "Nested",
+               sequence_type<std::optional<Leaf>>(optional_type(object_type<Leaf>())));
+LO6RS_PROPERTY(omitted, "Omitted", object_type<Leaf>());
+LO6RS_PROFILE("partial", "Partial Embedded Root", {{"single", "Single"}, {"nested", "Nested"}});
+LO6RS_END_CLASS()
+struct Branch : CObject {
+    std::shared_ptr<Leaf> link;
+    LO6RS_DECLARE_CLASS(Branch, CObject);
+};
+LO6RS_BEGIN_CLASS(Branch, "Branch")
+LO6RS_PROPERTY(link, "Link", shared_object_type<Leaf>());
+LO6RS_END_CLASS()
+LO6RS_DEFINE_UNKNOWN_OBJECT(Branch, UnknownBranch, "Unknown Merge Branch")
+struct NarrowRoot : CObject {
+    std::shared_ptr<CObject> broad_leaf, broad_branch;
+    std::shared_ptr<Branch> narrow_branch;
+    LO6RS_DECLARE_CLASS(NarrowRoot, CObject);
+};
+LO6RS_BEGIN_CLASS(NarrowRoot, "Narrow Root")
+LO6RS_PROPERTY(broad_leaf, "Broad Leaf", shared_object_type<CObject>());
+LO6RS_PROPERTY(broad_branch, "Broad Branch", shared_object_type<CObject>());
+LO6RS_PROPERTY(narrow_branch, "Narrow Branch", shared_object_type<Branch>());
+LO6RS_END_CLASS()
 class Nonseekable : public std::streambuf {
     std::string bytes_;
 
@@ -199,7 +230,63 @@ int main() {
         const std::string unknown_root = "\"Missing\" {\n    \"Value\" = 4;\n}\n";
         const auto forest = unknown_root + missing;
         std::istringstream ambiguous(forest);
-        THROWS(read_tree_section(ambiguous, forest.size(), f, preserve));
+        auto narrowed = read_tree_section(ambiguous, forest.size(), f, preserve);
+        CHECK(narrowed.size() == 2 && dynamic_cast<UnknownLeaf&>(*narrowed[0]).value == 4);
+        const std::string iterative = R"("Narrow Root" {
+    "Broad Leaf" = "Future Leaf" {
+        "Value" = 9;
+    };
+    "Broad Branch" = "Future Branch" {
+        "Link" = "Future Leaf" {
+            "Value" = 8;
+        };
+    };
+    "Narrow Branch" = "Future Branch" {
+        "Link" = "";
+    };
+})";
+        Context narrowing = preserve;
+        narrowing.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
+            return (name == "Future Leaf" && &base == &Leaf::static_class_info()) ||
+                   (name == "Future Branch" && &base == &Branch::static_class_info());
+        };
+        memory::UnorderedMap<std::string, int> loads;
+        narrowing.load_graph_class = [&](std::string_view name, const Format&) {
+            ++loads[std::string(name)];
+        };
+        Nonseekable iterative_input(iterative + "TAIL");
+        std::istream iterative_stream(&iterative_input);
+        auto iterative_root = std::dynamic_pointer_cast<NarrowRoot>(read_tree(iterative_stream, f, narrowing));
+        CHECK(iterative_root && dynamic_cast<UnknownLeaf&>(*iterative_root->broad_leaf).value == 9);
+        auto& branch = dynamic_cast<UnknownBranch&>(*iterative_root->broad_branch);
+        CHECK(dynamic_cast<UnknownLeaf&>(*branch.link).value == 8);
+        CHECK(branch.link->generic_data()->unknown_class ==
+              iterative_root->broad_leaf->generic_data()->unknown_class);
+        CHECK(branch.link->generic_data()->unknown_definitions->instance_count == 2);
+        CHECK(dynamic_cast<UnknownBranch*>(iterative_root->narrow_branch.get()));
+        CHECK(std::string(std::istreambuf_iterator<char>(iterative_stream), {}) == "TAIL");
+        CHECK(loads.size() == 2 && loads.at("Future Leaf") == 1 && loads.at("Future Branch") == 1);
+        std::ostringstream iterative_out;
+        write_tree(iterative_out, *iterative_root, f, narrowing);
+        CHECK(iterative_out.str() == iterative + "\n");
+        Context truncated_discovery = preserve;
+        truncated_discovery.max_graph_bytes = iterative.size() - 1;
+        THROWS(read(iterative, truncated_discovery));
+        auto opaque = iterative;
+        auto leaf_end = opaque.find(";", opaque.find("Value"));
+        opaque.insert(leaf_end + 1, "\n        \"Opaque\" = \"Future opaque\" {\"Value\" = 7;};");
+        auto opaque_root = std::dynamic_pointer_cast<NarrowRoot>(read(opaque, narrowing));
+        CHECK(opaque_root->broad_leaf->generic_properties().size() == 1);
+        CHECK(!loads.contains("Future opaque"));
+        auto conflict = iterative;
+        auto leaf_at = conflict.find("Future Leaf", conflict.find("Link"));
+        conflict.replace(leaf_at, std::string_view("Future Leaf").size(), "Future Branch");
+        THROWS(read(conflict, preserve));
+        auto rejected_hint = preserve;
+        rejected_hint.unknown_base_for = [](std::string_view name) -> const CClassInfo* {
+            return name == "Future Leaf" ? &CObject::static_class_info() : nullptr;
+        };
+        THROWS(read(iterative, rejected_hint));
         Context hinted = preserve;
         hinted.unknown_base_for = [](std::string_view name) -> const CClassInfo* {
             return name == "Missing" ? &Leaf::static_class_info() : nullptr;
@@ -273,6 +360,83 @@ int main() {
         const CObject* known_views[] = {known_roots[0].get(), known_roots[1].get(),
                                         known_roots[2].get()};
         CHECK(encode_tree_section(known_views, f, known_recovery) == known_forest);
+        // Embedded values move through staged native assignments; population
+        // evidence must be attached to their final locations, not scratch values.
+        EmbeddedRoot embedded;
+        embedded.single.value = 41;
+        embedded.nested.resize(3);
+        embedded.nested[0].emplace().value = 42;
+        embedded.nested[2].emplace().value = 43;
+        auto add_extra = [](std::string bytes) {
+            for (auto [value, extra] : {std::pair{41, "12"}, std::pair{42, "2.5"}}) {
+                const auto field = "\"Value\" = " + std::to_string(value) + ";";
+                const auto at = bytes.find(field);
+                CHECK(at != std::string::npos);
+                bytes.insert(at + field.size(), " \"Extra\" = " + std::string(extra) + ";");
+            }
+            return bytes;
+        };
+        auto check_embedded = [&](EmbeddedRoot& result, std::size_t count = 4) {
+            CHECK(result.single.generic_data());
+            CHECK(result.nested[0]->generic_data());
+            auto definitions = result.single.generic_data()->unknown_definitions;
+            CHECK(definitions && definitions == result.nested[0]->generic_data()->unknown_definitions);
+            CHECK(definitions->instance_count == count);
+            auto inferred_extra = definitions->find("Extra");
+            CHECK(inferred_extra && inferred_extra->observed_instances == 2 &&
+                  inferred_extra->suggested_type == floating);
+            CHECK(result.single.generic_properties()[0].promoted->get<double>() == 12);
+            CHECK(result.nested[0]->generic_properties()[0].promoted->get<double>() == 2.5);
+            CHECK(!result.nested[1] && !result.nested[2]->generic_data());
+            CHECK(!result.omitted.generic_data());
+        };
+        std::ostringstream embedded_output;
+        write_tree(embedded_output, embedded, f);
+        auto embedded_bytes = add_extra(embedded_output.str());
+        THROWS(read(embedded_bytes));
+        auto embedded_result = std::dynamic_pointer_cast<EmbeddedRoot>(read(embedded_bytes, known_recovery));
+        CHECK(embedded_result);
+        check_embedded(*embedded_result);
+        std::ostringstream graph_output;
+        write_graph(graph_output, embedded, f);
+        std::istringstream graph_input(add_extra(graph_output.str()));
+        auto embedded_graph = read_graph(graph_input, f, known_recovery);
+        check_embedded(dynamic_cast<EmbeddedRoot&>(embedded_graph.at(0)));
+        std::ostringstream legacy_embedded_output;
+        write_graph(legacy_embedded_output, embedded, legacy);
+        std::istringstream legacy_embedded_input(add_extra(legacy_embedded_output.str()));
+        auto legacy_embedded_graph = read_graph(legacy_embedded_input, legacy, known_recovery);
+        check_embedded(dynamic_cast<EmbeddedRoot&>(legacy_embedded_graph.at(0)));
+        auto partial = known_recovery;
+        partial.select(EmbeddedRoot::static_class_info(), "partial");
+        std::ostringstream partial_output;
+        write_tree(partial_output, embedded, f, partial);
+        auto partial_root = std::dynamic_pointer_cast<EmbeddedRoot>(
+            read(add_extra(partial_output.str()), partial));
+        CHECK(partial_root);
+        check_embedded(*partial_root, 3);
+        // Separate owning and inline occurrences of the same class belong to
+        // one population. Their original lexical values survive typed undo.
+        auto mixed_forest = known_forest + embedded_bytes;
+        std::istringstream mixed_input(mixed_forest);
+        auto mixed = read_tree_section(mixed_input, mixed_forest.size(), f, known_recovery);
+        auto& inline_root = dynamic_cast<EmbeddedRoot&>(*mixed.back());
+        auto shared_definitions = inline_root.single.generic_data()->unknown_definitions;
+        CHECK(shared_definitions == mixed.front()->generic_data()->unknown_definitions);
+        CHECK(shared_definitions->instance_count == 7);
+        CHECK(shared_definitions->find("Extra")->observed_instances == 4);
+        auto original_value = inline_root.single.generic_properties().front();
+        editor::Session inline_editor;
+        inline_editor.select(inline_root.single);
+        inline_editor.edit_promoted("Extra", 3.5);
+        CHECK(inline_root.single.generic_properties().front().promoted->get<double>() == 3.5);
+        CHECK(inline_editor.undo());
+        CHECK(inline_root.single.generic_properties().front() == original_value);
+        EmbeddedRoot inline_copy = inline_root;
+        CHECK(inline_copy.single.generic_data()->unknown_definitions == shared_definitions);
+        inline_editor.select(inline_copy.single);
+        inline_editor.edit_promoted("Extra", 4.5);
+        CHECK(inline_root.single.generic_properties().front().promoted->get<double>() == 12);
         auto suggestion_only = known_recovery;
         suggestion_only.promote_unknown_properties = false;
         std::istringstream suggested_input(known_forest);

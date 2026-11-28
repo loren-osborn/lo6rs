@@ -32,12 +32,74 @@ class UnknownPopulationBuilder {
         }
         return std::nullopt;
     }
+    // Native inline values may have been moved or copied by staged setters.
+    // Walk final reflected storage, never pointers to temporary codec values.
+    static bool contains_inline(const CType& type, std::size_t depth) {
+        if (!depth)
+            return false;
+        if (type.kind() == TypeKind::object)
+            return true;
+        if (type.kind() != TypeKind::array && type.kind() != TypeKind::sequence &&
+            type.kind() != TypeKind::optional)
+            return false;
+        auto element = type.element_type();
+        return element && contains_inline(*element, depth - 1);
+    }
+    using PopulationNodes = memory::Vector<CObject*>;
+    using PopulationSeen = memory::UnorderedSet<const CObject*>;
+    static void collect_value(const CType& type, void* address, const Context& c,
+                              std::size_t depth, PopulationNodes& nodes, PopulationSeen& seen) {
+        if (!contains_inline(type, depth))
+            return;
+        if (type.kind() == TypeKind::object) {
+            // The address originates in a mutable reflected property or element.
+            auto* object = const_cast<CObject*>(type.object_target(address));
+            if (object && seen.insert(object).second) {
+                nodes.push_back(object);
+                collect_fields(*object, c, depth - 1, nodes, seen);
+            }
+            return;
+        }
+        auto n = type.element_count(address);
+        for (std::size_t i = 0; i < n; ++i)
+            collect_value(*type.element_type(), type.element_address(address, i), c, depth - 1,
+                          nodes, seen);
+    }
+    static void collect_fields(CObject& object, const Context& c, std::size_t depth,
+                               PopulationNodes& nodes, PopulationSeen& seen) {
+        if (!depth)
+            return;
+        auto data = object.generic_data();
+        for (auto& field : detail::fields(object.class_info(), c)) {
+            // Custom adapters need not represent a native member. Omitted fields
+            // of a placeholder are defaults, not instances from the document.
+            if (!field.property || (data && data->unknown_class_name &&
+                std::find(data->order.begin(), data->order.end(), field.name) == data->order.end()))
+                continue;
+            auto& type = field.property->type();
+            if (contains_inline(type, depth))
+                collect_value(type, field.property->address(object), c, depth, nodes, seen);
+        }
+    }
 public:
-    static void finalize(const memory::Vector<std::shared_ptr<CObject>>& nodes_,
+    static void finalize(const memory::Vector<std::shared_ptr<CObject>>& owned,
                          const Format& f, const Context& c,
                          memory::Vector<std::shared_ptr<const CUnknownClass>>& unknown_classes_,
                          memory::Vector<std::shared_ptr<const CUnknownPropertySet>>&
                              unknown_property_sets_) {
+        if (c.unknown_classes != UnknownClassPolicy::preserve &&
+            c.unknown_fields != UnknownFieldPolicy::preserve &&
+            c.unknown_fields != UnknownFieldPolicy::delegate &&
+            std::none_of(owned.begin(), owned.end(),
+                         [](const auto& node) { return node->generic_data(); }))
+            return;
+        PopulationNodes nodes_;
+        PopulationSeen seen;
+        for (auto& node : owned)
+            if (seen.insert(node.get()).second)
+                nodes_.push_back(node.get());
+        for (auto& node : owned)
+            collect_fields(*node, c, c.max_depth, nodes_, seen);
         if (std::none_of(nodes_.begin(), nodes_.end(),
                          [](const auto& node) { return node->generic_data(); }))
             return;

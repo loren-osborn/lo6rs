@@ -650,3 +650,8 @@ uses ordinary LO6RS Text tree serialization. Restoring the authoritative class
 label reconstructs the original level. The recovered placeholder level is
 never simulated; this is a controlled compatibility fixture, not an automatic
 recovery mode for gameplay or a claim of historical Velocity compatibility.
+
+The recovery-only integrated acceptance also adds an unknown rating to the
+embedded original level and independently owned running level in a Text graph.
+The shared class-qualified population selects a floating candidate across both
+samples and promotes both values; no recovered game is simulated.

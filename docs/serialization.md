@@ -10,7 +10,7 @@ With the default format configuration, use `write_tree(stream, root, format<Text
 
 `write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text.cpp`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
 
-### Recovering unresolved tree classes (initial capability)
+### Recovering unresolved tree classes
 
 Strict class resolution is the default. For a capable named-field tree format
 such as Text, `Context::unknown_classes = UnknownClassPolicy::preserve` permits
@@ -37,24 +37,40 @@ auto recovered = read_tree(input, format<Text>(), recovery);
 write_tree(output, *recovered, format<Text>(), recovery);
 ```
 
-The first occurrence selects a base (explicit hint, root hint where applicable,
-or declared native base); later occurrences of that unresolved name must be
-compatible with that same base, including across bounded section roots. A later
-more-specific constraint that requires replacing an earlier placeholder fails;
-provide a trusted `unknown_base_for` hint for that population. Automatic
-whole-tree narrowing and ordinary inferred property reflection are not yet
-implemented. After a successful owning tree/section read, the same population
-finalizer as graph recovery attaches shared `CUnknownClass` and
-`CUnknownPropertySet` evidence to the retained instances, including missing
-required metadata diagnostics. Known owning objects with no opaque fields
-contribute to their class denominator without gaining empty generic storage.
+For Text and ordinary named-field formats opting into `generic_reference_scan`,
+the reader performs a bounded structural discovery pass before constructing any
+tree objects. It captures one root (or all roots of a bounded section) without
+seeking or reading past its framing, then examines only declared structural
+properties. Constraints from all occurrences of an unresolved class name are
+combined monotonically; newly exposed inherited fields are scanned until the
+most specific compatible base stabilizes. Incompatible sibling constraints or
+conflicting explicit `unknown_base_for` hints fail before construction. The
+root's expected native class and optional `unknown_root_base` are constraints;
+`unknown_base_for` is an explicit base selection. Authorization and normal
+native factory/field validation still occur during replay. Trusted class loaders
+are tried before fallback; the scanner does not invoke native setters or
+constructors. Generic capture uses the document byte, depth and opaque-node
+limits, including while scanning otherwise known fields. It retains bounded
+root bytes until replay. For named formats without this scan contract (including
+contextual class headers/counts/item prefixes), fallback is still single-pass:
+provide a trusted base hint if later occurrences require a narrower base.
+
+After a successful tree/section read, the same population finalizer as graph
+recovery attaches shared `CUnknownClass` and `CUnknownPropertySet` evidence to
+the retained instances, including missing required metadata diagnostics. It
+also collects physically embedded objects through selected ordinary reflected
+properties, arrays, sequences and optionals at their final native locations.
+Known instances without opaque fields contribute to their class denominator
+without gaining empty generic storage. Omitted profile fields and absent fields
+on unresolved placeholders are not instances in the serialized population;
+custom migration adapters do not automatically expose their native destinations.
 `unknown_property_candidates` and `promote_unknown_properties` have the same
 opt-in behavior as in graph reads; the original bytes remain authoritative.
-Embedded value objects are not yet included in the population finalizer.
-Unknown embedded values cannot
-change their fixed native class. Opaque nested values are not scanned as separate
-native objects. Specialized construction/body hooks and positional formats are
-not supported for unknown-class fallback; reject rather than guess the framing.
+Unknown embedded values cannot change their fixed native class. Opaque nested
+values are not scanned as separate native objects. Specialized construction/body
+hooks and positional formats are not supported for unknown-class fallback;
+reject rather than guess the framing. Ordinary reflected inferred-property
+integration and direct `read_object` population inference remain outstanding.
 The original class name and compatible originating format/schema are required
 for re-export, with explicit preserve policy and symmetric authorization. As
 with ordinary tree writes, validation failures leave the destination untouched.
@@ -188,8 +204,10 @@ originating format's `CType` decoder and an explicit complete-value capability.
 See [unknown recovery](unknown-recovery.md) for the current API, working example,
 trusted-code requirements, snapshot scope and limitations. Opt-in promotion stages all matching samples into [runtime-owned values](runtime-values.md)
 and supports typed edits with exact undo through the originating format.
-Ordinary reflected property integration, direct/embedded inline aggregation
-and typed metadata capture are still outstanding.
+The same population includes physically embedded objects through selected ordinary
+reflected fields and collection elements, counted at their final native addresses.
+Ordinary reflected property integration, direct `read_object` aggregation and
+typed metadata capture are still outstanding.
 
 The revised [design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
 requires coordinated promotion preserving original bytes when untouched. The

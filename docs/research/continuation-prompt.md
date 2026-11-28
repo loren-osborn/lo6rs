@@ -174,3 +174,23 @@ and ordinary reflected inferred-property descriptors remain Gate B work.
 Keep the fuzz smoke in serialization regression selections. See verification
 history for actual tests. No new original Velocity or NuVelocity evidence;
 research conclusions, named Wire persistence, and pending R01–R03 are unchanged.
+
+## 2026-11-28 structural tree discovery and embedded population checkpoint
+
+The latest recovery work starts from `f1628aa`. A bounded discovery pass for
+Text and compatible named-field formats (`generic_reference_scan`, ordinary
+class/sequence framing, no specialized construction/body hooks) captures root
+bytes, infers most-specific compatible class-wide native bases via a worklist,
+and replays through the ordinary reader only after inference stabilizes.
+Nonseekable inputs and bounded section payload boundaries are preserved.
+Incompatible sibling constraints and incompatible explicit base hints reject;
+unknown-root constraints and trusted loaders are respected. Formats lacking
+this capability retain the earlier single-pass/hint behavior. Graph and tree
+populations also collect final physically embedded native objects through
+selected ordinary reflected properties and array/sequence/optional elements.
+No guessing opaque data or custom adapter destinations; profile-omitted fields
+are not counted. ALife exercises its embedded original Level and owned running
+Level in one inferred population. Ordinary inferred reflection, direct-object
+aggregation, broader preservation and property families remain open. Continue
+TDD and include the serialization fuzz smoke in regression selection. No
+new external-format evidence or review approval; R01–R03 remain pending.

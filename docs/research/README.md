@@ -15,3 +15,9 @@ The authoritative direction remains [agreed design](../design-decisions-2026-11-
 The 2026-11-28 owning-tree population checkpoint updates the continuation prompt
 and implementation documents; it adds no external format evidence. The exact
 Velocity/NuVelocity grammar, upstream revision and authentic fixtures remain open.
+
+The subsequent 2026-11-28 recovery checkpoint adds bounded structural base
+discovery for capable named-field trees and physically embedded population
+aggregation. These are LO6RS implementation findings, not new evidence about
+Velocity or NuVelocity's actual grammar. See the updated continuation prompt
+and verification history.
