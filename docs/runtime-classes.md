@@ -153,7 +153,7 @@ references in a different order than the default graph envelope. The core
 should collect class-qualified samples and typed reference constraints through
 format-provided capabilities; it must not assume a textual value or a binary
 length prefix. Inferred property promotion tests all present samples using
-the relevant format's decoder (or its supplied lossless interpretation),
+the relevant format's complete decoder and candidate equivalence proof,
 retains untouched original bytes where supported, and keeps uninterpretable
 values opaque. A lack of safe boundaries prevents recovery, not ordinary
 known-schema use of that format. See [design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)

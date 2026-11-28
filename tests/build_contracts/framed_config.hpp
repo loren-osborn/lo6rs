@@ -136,6 +136,12 @@ struct Framed : Binary {
     static bool complete_generic_value(std::istream& in) {
         return !in.fail() && in.rdbuf()->sgetc() == EOF;
     }
+    // This fixture's scalar/collection payloads are fixed-width or length
+    // framed and byte round-tripping is its explicit losslessness contract.
+    static bool candidate_value_equivalent(const RuntimeValue&, std::string_view source,
+                                           std::string_view witness, const Context&) {
+        return source == witness;
+    }
     static void write_generic(std::ostream& out, const GenericValue& value, const Context& c) {
         auto bytes = value.render();
         std::istringstream check(bytes);
@@ -154,6 +160,12 @@ struct FramedOpaqueOnly : Framed {
     static constexpr bool generic_reference_scan = false;
     static bool complete_generic_value(std::istream&) = delete;
 };
+// A complete decoder is not by itself evidence of lossless inference.
+struct FramedCompleteOnly : Framed {
+    static constexpr std::string_view id = "framed-complete", label = "Complete-only framed binary";
+    static bool candidate_value_equivalent(const RuntimeValue&, std::string_view, std::string_view,
+                                           const Context&) = delete;
+};
 // Consumer-defined physical table and identity domain, using the same
 // framed field grammar for ordinary core reconstruction and recovery.
 struct StagedFramed : Framed {
@@ -165,6 +177,8 @@ struct StagedFramed : Framed {
                                      const Context&);
     static memory::Vector<InlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
     static std::string opaque_context_key(const Context&);
+    static bool candidate_value_equivalent(const RuntimeValue&, std::string_view, std::string_view,
+                                           const Context&);
 };
-using ConfiguredFormats = std::tuple<Text, Binary, Wire, Framed, FramedOpaqueOnly, StagedFramed>;
+using ConfiguredFormats = std::tuple<Text, Binary, Wire, Framed, FramedOpaqueOnly, FramedCompleteOnly, StagedFramed>;
 } // namespace lo6rs::serialization

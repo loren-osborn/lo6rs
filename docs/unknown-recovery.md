@@ -72,34 +72,65 @@ are not reported. The read-scoped `Context::capture_unknown_metadata` hook can s
 A trusted consumer can set `Context::unknown_property_candidates` to a callback
 returning a provider-backed `memory::Vector<TypePtr>` in preference order. It
 receives the entire class population, one property descriptor, and the actual
-originating `Format`. Only a format opting into `complete_generic_value`
-participates. A candidate must successfully decode **every present sample**
-through its normal `CType::read_default` and pass boxed validation and the
-format's complete-value check. The first matching candidate is stored as
-`suggested_type`. No candidates or no matches leaves the field opaque. The
-callback is not called for ordinary known graphs with no preserved unknown
-properties, or formats without the capability. Candidates are not synthesized
-from values; the consumer supplies ranking. No inferred type is chosen by
-library default yet.
+originating `Format`. Only a format providing both `complete_generic_value`
+and `candidate_value_equivalent` participates. A candidate must successfully
+decode **every present sample** through its normal `CType::read_default`, pass
+boxed validation and the format's complete-value check, then construct a
+native value and establish equivalence with the observed sample. The first
+matching candidate is stored as `suggested_type`. No candidates or no matches
+leaves the field opaque. The callback is not called for ordinary known graphs
+with no preserved unknown properties, or formats lacking either capability.
+Candidates are not synthesized from values; the consumer supplies ranking.
+No inferred type is chosen by library default yet.
 
-This is representation evidence only. Observed values cannot determine
-semantic bounds, defaults, enumerator vocabulary, intent, or exact original
-native precision. Binary bytes may match multiple equally valid codecs. A
-candidate's decoder may round values; the original bytes remain authoritative
-for lossless recovery. Promotion is separately opt-in through
-`Context::promote_unknown_properties = true`; suggestion-only behavior is
-unchanged by default.
+Built-in Text and LegacyText compare structured lexical evidence: insignificant
+whitespace, equivalent quoted escapes and decimal spellings (leading/trailing
+zeros, decimal point and exponent) need not match byte-for-byte. Binary floating
+candidates produce an **exact decimal witness** of the stored binary value,
+not the usual shortest round-trip decimal. For example, `16777217` cannot be
+represented by binary32, and `1000000000000000100` is not an exact binary64
+integer even if a shortest decimal writer happens to reproduce the source.
+`1.25` is exact; `0.1` is not exact in binary floating point and remains opaque
+if no other lossless candidate is supplied. Negative zero is preserved as
+separate evidence. The same rule applies inside nested collections; arbitrary
+reordering or structural rewrites are not assumed equivalent. Ordinary known
+property decoding and ordinary output spelling are unchanged. A typed edit may
+use the normal rounded output spelling; a fresh recovery read of that file
+may therefore no longer infer the same type without an authoritative schema.
 
-The callback and custom candidate codecs are trusted host code. They must not
+Independent formats opt in with the static function
+`bool candidate_value_equivalent(const RuntimeValue&, std::string_view source,
+std::string_view witness, const Context&)`. It is invoked for every successfully
+decoded, bounded candidate, even when the two byte strings match. The witness is
+the ordinary value-only encoding for independent formats; a trusted consumer
+may inspect the native value to establish a stronger proof. A format whose
+encoding really is lossless may explicitly compare exact bytes; it may also
+recognize equivalent alternate representations. Do not claim equivalence for
+an encoding that hides rounding or other information loss. The probe does not
+assume any external grammar. A complete-value capability alone no longer
+enables inferred suggestions; opaque capture and ordinary loading are unaffected.
+
+This is provisional representation evidence only. Observed values cannot
+determine semantic bounds, defaults, enumerator vocabulary, intent, or original
+native precision. Binary bytes may match multiple equally valid codecs; ranking
+is still supplied by the consumer, not resolved by the proof. Promotion is
+separately opt-in through `Context::promote_unknown_properties = true`.
+Unmodified original bytes remain authoritative for recovery.
+
+The callback, custom candidate codecs and equivalence proof are trusted host code. They must not
 mutate the graph, retain references to unfinished population builders or have
 external side effects. The probe context has the original resource limits
 and identity encoding, but no graph objects, resolver, profiles or class loader.
 Exposed object, pointer, reference, list-item and void descriptors (including
 collection elements) are not valid candidates. The reader rejects null or
 unsupported candidates and candidate lists exceeding `max_collection`.
-Ordinary codec `Error`, `std::invalid_argument` and `std::out_of_range` during
-decoding indicate a nonmatch; callback exceptions, allocation failures and
-unexpected exceptions propagate. This is not a sandbox for arbitrary custom
+Candidates without an owned-value contract cannot be proved and are skipped.
+The witness is bounded by the smaller of `max_string` and `max_graph_bytes`;
+a witness exceeding that budget is a conservative nonmatch. Ordinary codec or
+proof `Error`, `std::invalid_argument` and `std::out_of_range` indicate a
+nonmatch; candidate-list callback exceptions, native lifetime failures,
+allocation failures and unexpected exceptions propagate. Promotion retains the
+same native values that were proved, publishing only after all samples match. This is not a sandbox for arbitrary custom
 codecs. Candidate work scales with the number of present samples and candidates;
 consumers should keep the ranked list small.
 

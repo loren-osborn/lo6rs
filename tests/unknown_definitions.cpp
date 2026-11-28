@@ -278,6 +278,79 @@ int main() {
                   .unknown_property_sets()[0]
                   ->find("Extra")
                   ->suggested_type == floating);
+        // The second sample disqualifies float for the whole population.
+        const std::string precision = R"({"Classes" = [2;"Sample";"Sample";];
+            "Objects" = [2;{"Value" = 1;"Extra" = 1.25;};{"Value" = 2;"Extra" = 16777217;};];})";
+        auto precise = promoting;
+        auto single = float_type<float>();
+        auto wide_integer = integer_type<std::int64_t>();
+        precise.unknown_property_candidates = [&](const auto&, const auto&, const auto&) {
+            return memory::Vector<TypePtr>{single, floating, wide_integer};
+        };
+        auto precise_graph = read_with(precision, precise);
+        CHECK(precise_graph.unknown_property_sets()[0]->find("Extra")->suggested_type == floating);
+        CHECK(precise_graph.at(0).generic_properties()[0].promoted->get<double>() == 1.25);
+        CHECK(precise_graph.at(1).generic_properties()[0].promoted->get<double>() == 16777217.0);
+        // A shortest floating spelling can conceal rounding. Require exact value evidence.
+        auto check_direct = [&](std::string_view sample, TypePtr expected) {
+            Sample target;
+            std::istringstream stream("{\"Value\" = 0;\"Extra\" = " + std::string(sample) + ";}");
+            read_object(stream, target, format<Text>(), precise);
+            auto data = target.generic_data();
+            CHECK(data && data->unknown_definitions->find("Extra")->suggested_type == expected);
+            CHECK(static_cast<bool>(data->properties[0].promoted) == static_cast<bool>(expected));
+            CHECK(data->properties[0].value.render() == sample);
+        };
+        check_direct("9007199254740993", wide_integer);
+        check_direct("1000000000000000100", wide_integer);
+        check_direct("0.10000000000000001", {});
+        check_direct("0.1", {});
+        check_direct("00125e-2", single);
+        check_direct("-0.00e+12", single);
+        check_direct("1.000000000000000000000000000001", {});
+        // Exact subnormal binary32, expressed as a decimal scientific token.
+        check_direct("1.40129846432481707092372958328991613128026194187651577175706828388979108268586060148663818836212158203125e-45",
+                     single);
+        // Ordinary formatting is unchanged, even for a value that cannot be inferred exactly.
+        std::ostringstream ordinary_float;
+        LegacyText::scalar_write(ordinary_float, 0.1);
+        CHECK(ordinary_float.str() == "0.1");
+        // Exact witnesses are bounded, independently of the source spelling.
+        check_direct("1e20", floating);
+        auto limited = precise;
+        limited.max_string = 16;
+        Sample limited_target;
+        std::istringstream short_source(R"({"Value" = 0;"Extra" = 1e20;})");
+        read_object(short_source, limited_target, format<Text>(), limited);
+        CHECK(!limited_target.generic_data()->unknown_definitions->find("Extra")->suggested_type);
+        CHECK(!limited_target.generic_properties()[0].promoted);
+        CHECK(limited_target.generic_properties()[0].value.render() == "1e20");
+        // Equivalent escaped string spelling does not require byte equality.
+        auto quoted = precise;
+        quoted.unknown_property_candidates = [&](const auto&, const auto&, const auto&) {
+            return memory::Vector<TypePtr>{string};
+        };
+        Sample quoted_target;
+        std::istringstream quoted_source(R"({"Value" = 0;"Extra" = "\x41\x09";})");
+        read_object(quoted_source, quoted_target, format<Text>(), quoted);
+        CHECK(quoted_target.generic_properties()[0].promoted->get<std::string>() == "A\t");
+        CHECK(quoted_target.generic_properties()[0].value.render() == R"("\x41\x09")");
+        auto narrow_list = sequence_type<float>(single);
+        auto wide_list = sequence_type<double>(floating);
+        precise.unknown_property_candidates = [&](const auto&, const auto&, const auto&) {
+            return memory::Vector<TypePtr>{narrow_list, wide_list};
+        };
+        std::istringstream nested(R"("Sample" {"Value" = 0;"Extra" = [ 1.25; 16777217; ];})");
+        auto precise_tree = read_tree(nested, format<Text>(), precise);
+        CHECK(precise_tree->generic_data()->unknown_definitions->find("Extra")->suggested_type ==
+              wide_list);
+        CHECK(precise_tree->generic_properties()[0].promoted->get<std::vector<double>>()[1] ==
+              16777217.0);
+        precise.promote_unknown_properties = false;
+        std::istringstream lossy(R"("Sample" {"Value" = 0;"Extra" = [1.25; 0.1;];})");
+        auto opaque_tree = read_tree(lossy, format<Text>(), precise);
+        CHECK(!opaque_tree->generic_data()->unknown_definitions->find("Extra")->suggested_type);
+        CHECK(!opaque_tree->generic_properties()[0].promoted);
         auto invalid = c;
         invalid.unknown_property_candidates = [&](const CUnknownPropertySet&,
                                                   const CUnknownProperty&, const Format&) {

@@ -346,6 +346,16 @@ the normal inventory is now 184. See the [file-by-file documentation and design
 audit](documentation-audit-2026-11-28.md) and [verification history](verification-history.md).
 No production encoding, class or resource implementation changed in this audit.
 Full optimized/sanitized and optional-adapter qualification after reconciliation,
-canonical asset API migration, strict/permissive isolation, lossless typed
-inference, borrowed-payload lifetime and script callable contracts, and original
+canonical asset API migration, strict/permissive isolation, borrowed-payload lifetime and script callable contracts, and original
 Velocity format acceptance remain outstanding. Gate E is not complete.
+
+## Lossless candidate inference checkpoint
+
+Population inference now requires a complete decoder and a format-defined
+equivalence proof. Text/LegacyText compare exact numeric witnesses (not rounded
+shortest floating representations), decoded quoted strings and structural lexical
+tokens. Independent formats must explicitly establish equivalence, including any
+noncanonical spellings they accept. No proof or failed proof leaves the property
+opaque. Typed suggestions still use consumer ranking; cross-read reconciliation
+and additional external-format proof contracts remain open. See
+[unknown recovery](unknown-recovery.md) and verification history.

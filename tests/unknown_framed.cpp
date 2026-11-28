@@ -67,6 +67,68 @@ static std::uint8_t slot(std::string_view id) {
 static std::string logical_slot(std::uint8_t n) {
     return n ? "slot/" + std::to_string(n) : std::string{};
 }
+// Test-only decoder with a historical alternate prefix. It also accepts a
+// deliberately lossy prefix so complete decoding cannot serve as the proof.
+class AlternateStringCandidate final : public NativeType<std::string> {
+public:
+    std::any read_default(std::istream& in, const Format& f, const Context& c) const override {
+        auto value = std::any_cast<std::string>(NativeType<std::string>::read_default(in, f, c));
+        if (!value.empty() && (value.front() == '~' || value.front() == '!'))
+            value.erase(0, 1);
+        return value;
+    }
+};
+bool StagedFramed::candidate_value_equivalent(const RuntimeValue& value, std::string_view source,
+                                              std::string_view witness, const Context& c) {
+    if (dynamic_cast<const AlternateStringCandidate*>(&value.type()) && version(c) != 3)
+        return false;
+    if (source == witness)
+        return true;
+    if (!dynamic_cast<const AlternateStringCandidate*>(&value.type()))
+        return false;
+    return source == blob("~" + value.get<std::string>()) &&
+           witness == blob(value.get<std::string>());
+}
+static void candidate_contract_test() {
+    auto candidate = make_type<AlternateStringCandidate>();
+    Context c;
+    c.unknown_fields = UnknownFieldPolicy::preserve;
+    c.promote_unknown_properties = true;
+    unsigned calls = 0;
+    c.unknown_property_candidates = [&](const auto&, const auto&, const auto&) {
+        ++calls;
+        return memory::Vector<TypePtr>{candidate};
+    };
+    auto test = [&](const Format& f, const Context& options, const std::string& input,
+                    bool promoted) {
+        Sample target;
+        auto bytes = object(field("Value", blob(le32(7))) + field("Extra", blob(input)));
+        std::istringstream in(bytes);
+        read_object(in, target, f, options);
+        const auto& property = target.generic_properties()[0];
+        CHECK(static_cast<bool>(property.promoted) == promoted);
+        CHECK(static_cast<bool>(target.generic_data()->unknown_definitions->find("Extra")
+                                    ->suggested_type) == promoted);
+        CHECK(property.value.render() == blob(input));
+        if (promoted)
+            CHECK(property.promoted->get<std::string>() == "value");
+        std::ostringstream out;
+        write_object(out, target, f, options);
+        CHECK(out.str() == bytes);
+    };
+    const auto& incomplete = format<FramedCompleteOnly>();
+    CHECK(incomplete.complete_generic_value && !incomplete.candidate_value_equivalent);
+    test(incomplete, c, "value", false);
+    CHECK(calls == 0);
+    test(format<Framed>(), c, "value", true);
+    test(format<Framed>(), c, "~value", false);
+    c.format_state = std::make_shared<std::uint8_t>(3);
+    test(format<StagedFramed>(), c, "~value", true);
+    test(format<StagedFramed>(), c, "!value", false);
+    // The proof may reject even byte-identical encodings in a different context.
+    *std::any_cast<std::shared_ptr<std::uint8_t>>(c.format_state) = 4;
+    test(format<StagedFramed>(), c, "value", false);
+}
 std::string StagedFramed::graph_allocate_identity(const CObject&, std::size_t index,
                                                   const Context&) {
     if (index > 124)
@@ -200,6 +262,7 @@ static void staged_recovery_test() {
 int main() {
     try {
         staged_recovery_test();
+        candidate_contract_test();
         const std::string opaque1{"\0\n\xf1\xf3\xff", 5};
         const std::string opaque2{"\xf5\0\r\x20", 4};
         auto bytes = object(

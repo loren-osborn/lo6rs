@@ -139,6 +139,48 @@ inline std::any decode_generic_candidate(const CType& type, const GenericValue& 
         throw Error("incomplete candidate decoding");
     return value;
 }
+// Bound the additional witness independently of the retained opaque input.
+// A writer that exceeds the budget is a nonmatch, not a partial proof.
+class CandidateOutput final : public std::streambuf {
+    memory::String bytes_;
+    std::size_t limit_;
+
+protected:
+    int_type overflow(int_type ch) override {
+        if (!traits_type::eq_int_type(ch, traits_type::eof())) {
+            if (bytes_.size() == limit_)
+                throw Error("candidate evidence byte limit exceeded");
+            bytes_.push_back(traits_type::to_char_type(ch));
+        }
+        return traits_type::not_eof(ch);
+    }
+    std::streamsize xsputn(const char* p, std::streamsize n) override {
+        if (n < 0 || static_cast<std::size_t>(n) > limit_ - bytes_.size())
+            throw Error("candidate evidence byte limit exceeded");
+        bytes_.append(p, static_cast<std::size_t>(n));
+        return n;
+    }
+
+public:
+    explicit CandidateOutput(std::size_t limit) : limit_(limit) {}
+    std::string_view bytes() const noexcept {
+        return bytes_;
+    }
+};
+inline bool candidate_matches(const RuntimeValue& value, const GenericValue& sample,
+                              const Format& f, const Context& probe) {
+    CandidateOutput buffer(std::min(probe.max_string, probe.max_graph_bytes));
+    std::ostream out(&buffer);
+    out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
+    if (f.type == typeid(Text) || f.type == typeid(LegacyText))
+        out.iword(exact_numeric_evidence_slot()) = 1;
+    value.type().write(out, value.address(), f, probe);
+    if (!out)
+        return false;
+    auto original = sample.render();
+    return f.candidate_value_equivalent &&
+           f.candidate_value_equivalent(value, original, buffer.bytes(), probe);
+}
 } // namespace detail
 // Stage a typed edit through the originating codec. The current opaque bytes
 // and typed value change together, or neither changes. Decode the actual
@@ -490,15 +532,33 @@ class UnknownPopulationBuilder {
             return !type.element_type() || value_candidate(*type.element_type(), remaining - 1);
         }
     }
-    static std::optional<std::any> decode_candidate(const CType& type, const GenericValue& sample,
-                                                    const Format& f, const Context& probe) {
+    static std::shared_ptr<const RuntimeValue> decode_candidate(const TypePtr& type,
+                                                                const GenericValue& sample,
+                                                                const Format& f,
+                                                                const Context& probe) {
+        if (!type->supports_owned_value())
+            return {};
+        std::any decoded;
         try {
-            return detail::decode_generic_candidate(type, sample, f, probe);
+            decoded = detail::decode_generic_candidate(*type, sample, f, probe);
+        } catch (const Error&) {
+            return {};
+        } catch (const std::invalid_argument&) {
+            return {};
+        } catch (const std::out_of_range&) {
+            return {};
+        }
+        // Construct once: promotion retains exactly the value that was proved.
+        // Native lifetime failures are not codec mismatches.
+        auto value = memory::make_shared<RuntimeValue>(type, decoded);
+        try {
+            if (detail::candidate_matches(*value, sample, f, probe))
+                return value;
         } catch (const Error&) {
         } catch (const std::invalid_argument&) {
         } catch (const std::out_of_range&) {
         }
-        return std::nullopt;
+        return {};
     }
     static RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
                                               const CUnknownProperty* property, const Format& f,
@@ -668,7 +728,8 @@ public:
             memory::Vector<GenericData*> members;
             memory::Vector<memory::Vector<GenericProperty*>> samples;
         };
-        const bool infer = c.unknown_property_candidates && f.complete_generic_value;
+        const bool infer = c.unknown_property_candidates && f.complete_generic_value &&
+                           f.candidate_value_equivalent;
         memory::Vector<memory::String> required_class, required_property;
         for (auto& definition : metadata_schema().definitions()) {
             if (!definition.required)
@@ -770,27 +831,23 @@ public:
                             throw std::invalid_argument("invalid unknown property type candidate");
                     for (auto& type : candidates) {
                         auto& samples = population.samples[i];
-                        memory::Vector<std::any> decoded;
+                        memory::Vector<std::shared_ptr<const RuntimeValue>> staged;
                         if (c.promote_unknown_properties)
-                            decoded.reserve(samples.size());
+                            staged.reserve(samples.size());
                         bool matches = true;
                         for (auto* sample : samples) {
-                            auto value = decode_candidate(*type, sample->value, f, probe);
+                            auto value = decode_candidate(type, sample->value, f, probe);
                             if (!value) {
                                 matches = false;
                                 break;
                             }
                             if (c.promote_unknown_properties)
-                                decoded.push_back(std::move(*value));
+                                staged.push_back(std::move(value));
                         }
                         if (!matches)
                             continue;
                         if (c.promote_unknown_properties) {
-                            // Stage every native lifetime before publishing any instance.
-                            memory::Vector<std::shared_ptr<const RuntimeValue>> staged;
-                            staged.reserve(samples.size());
-                            for (auto& value : decoded)
-                                staged.push_back(memory::make_shared<RuntimeValue>(type, value));
+                            // All samples were staged and proved before publishing any.
                             for (std::size_t j = 0; j < samples.size(); ++j)
                                 samples[j]->promoted = std::move(staged[j]);
                         }

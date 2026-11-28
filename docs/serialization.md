@@ -200,7 +200,10 @@ absent fields. `ObjectGraph::unknown_classes()` and `unknown_property_sets()`
 expose the read-scoped evidence and missing required metadata keys, and instances
 share these descriptors through `GenericData`. An optional ranked
 `Context::unknown_property_candidates` policy tests all present values using the
-originating format's `CType` decoder and an explicit complete-value capability.
+originating format's `CType` decoder, complete-value capability and explicit
+`candidate_value_equivalent` proof. Text and LegacyText use exact decimal
+floating witnesses and lexical equivalence; independent formats must opt in
+to their own equivalence contract.
 See [unknown recovery](unknown-recovery.md) for the current API, working example,
 trusted-code requirements, snapshot scope and limitations. Opt-in promotion stages all matching samples into [runtime-owned values](runtime-values.md)
 and supports typed edits with exact undo through the originating format.
@@ -517,7 +520,8 @@ capabilities. A format with capture but no inference can retain opaque bytes;
 a format that cannot delimit an unknown value must reject rather than guess,
 even when ignore/preserve was requested. Use the originating codec or its
 provided lossless interpretation to test all samples of a class-qualified
-property. Unchanged promoted values retain their original bytes where supported;
+property. Complete decoding is necessary but not sufficient: the staged native
+value must satisfy the format's bounded equivalence proof. Unchanged promoted values retain their original bytes where supported;
 modified values use the applicable encoding. Keep the inferred schema provisional
 and separate from authoritative runtime classes. Unsupported relocation or
 cross-format conversion must be reported rather than silently corrupting data.

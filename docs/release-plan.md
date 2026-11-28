@@ -169,3 +169,12 @@ lossless typed candidate inference (§7), borrowed resource payload lifetime
 (§1), combined physical-format acceptance (§7), and script-originated native
 dispatch and persistent callable expiry (§9). No new owner disposition or
 scope reduction was made. A complete Debug result does not finish Gate E.
+
+### Lossless inference follow-up
+
+The §7 population requirement now has exact-decimal Text/LegacyText evidence,
+whole-population candidate rejection, bounded witness generation and independent
+format equivalence hooks. See [unknown recovery](unknown-recovery.md). Ranking
+and cross-read provisional-schema reconciliation remain owner-policy questions.
+Historical format acceptance and remaining borrowed-resource, script-callable and
+qualification obligations are unchanged.

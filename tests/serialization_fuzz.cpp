@@ -63,6 +63,16 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
     const auto& f = *fs[((mode & 7) / 2) % fs.size()];
     std::istringstream in(std::string(reinterpret_cast<const char*>(data + 1), size - 1));
     auto c = bounded();
+    // Exercise provisional inference, bounded witness generation and coordinated
+    // promotion on mutated unknown fields as well as opaque capture.
+    c.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
+        static const auto integer = integer_type<std::int64_t>();
+        static const auto floating = float_type<double>();
+        static const auto string = string_type();
+        static const auto sequence = sequence_type<double>(floating);
+        return memory::Vector<TypePtr>{integer, floating, string, sequence};
+    };
+    c.promote_unknown_properties = true;
     if (mode & 8)
         c.object_identity = ObjectIdentityEncoding::address32;
     if (mode & 16)
@@ -103,6 +113,19 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         std::ostringstream tree;
         write_object(tree, node, *f, bounded());
         result.push_back(std::string(1, char(mode)) + tree.str());
+        if (f->human_readable) {
+            auto recovered = tree.str();
+            auto closing = recovered.rfind('}');
+            if (closing == std::string::npos)
+                throw std::runtime_error("no object closing delimiter in text corpus");
+            auto collection = f->sequence_has_item ? "[1.25;0.1;]" : "[2;1.25;0.1;]";
+            recovered.insert(closing,
+                             std::string("\n\"Future Integer\" = 9007199254740993;\n") +
+                                 "\"Future Fraction\" = 0.10000000000000001;\n" +
+                                 "\"Future Collection\" = " + collection + ";\n" +
+                                 "\"Future Zero\" = -0.00e+12;\n");
+            result.push_back(std::string(1, char(mode)) + recovered);
+        }
         auto old = bounded();
         old.select(FuzzNode::static_class_info(), "old");
         std::ostringstream legacy;

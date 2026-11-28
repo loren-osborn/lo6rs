@@ -134,8 +134,9 @@ format metadata persistence.
 ### Documentation and design traceability follow-up (2026-11-28)
 
 The [file-by-file audit](documentation-audit-2026-11-28.md) identifies several
-undertracked obligations. Prioritize §7 conservative **lossless** candidate
-inference (original bytes alone do not make rounded typed values lossless),
+undertracked obligations. §7 conservative **lossless** candidate inference now
+requires format-specific equivalence and exact decimal witnesses for built-in
+Text floating candidates (see [unknown recovery](unknown-recovery.md)). Continue
 §1 enforceable borrowed-resource lifetime, independent combined format framing
 and mapping evidence, and §9 script-originated generated native dispatch with
 persistent function lifetime. These are refinements of agreed scope; the

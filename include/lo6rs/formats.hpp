@@ -170,7 +170,7 @@ struct Context {
     // Register definitions explicitly; the reader repeats ordinary lookup afterward.
     std::function<void(std::string_view, const Format&)> load_graph_class;
     // Optional trusted policy, highest-priority candidate first. Only formats
-    // with an explicit complete-value capability participate; no default guesses.
+    // with complete-value and equivalence capabilities participate; no default guesses.
     std::function<memory::Vector<std::shared_ptr<const CType>>(
         const CUnknownPropertySet&, const CUnknownProperty&, const Format&)>
         unknown_property_candidates;
@@ -363,7 +363,42 @@ inline std::string token(std::istream& s) {
         throw Error("missing numeric token");
     return v;
 }
+// Only inference witnesses use exact binary-float expansions. Ordinary Text
+// writes retain the existing shortest round-trip spelling.
+inline int exact_numeric_evidence_slot() {
+    static const int slot = std::ios_base::xalloc();
+    return slot;
+}
+template <std::floating_point T> void exact_float_write(std::ostream& s, T value) {
+    if (!std::isfinite(value) || std::numeric_limits<T>::radix != 2)
+        throw Error("no exact binary floating evidence");
+    int exponent = 0;
+    (void)std::frexp(value, &exponent);
+    // A binary floating value is an integer times a power of two. This
+    // many fractional decimal places suffice to express it exactly, even
+    // for subnormals; no floating comparison of decimal spellings is needed.
+    const int precision = value == T{} ? 0 : std::max(0, std::numeric_limits<T>::digits - exponent);
+    memory::Vector<char> buffer(static_cast<std::size_t>(precision) +
+                                std::numeric_limits<T>::max_exponent10 + 8);
+    auto r = std::to_chars(buffer.data(), buffer.data() + buffer.size(), value,
+                           std::chars_format::fixed, precision);
+    if (r.ec != std::errc{})
+        throw Error("exact numeric conversion failed");
+    if (precision) {
+        while (r.ptr[-1] == '0')
+            --r.ptr;
+        if (r.ptr[-1] == '.')
+            --r.ptr;
+    }
+    literal(s, {buffer.data(), static_cast<std::size_t>(r.ptr - buffer.data())});
+}
 template <class T> void number_write(std::ostream& s, T value) {
+    if constexpr (std::floating_point<T>) {
+        if (s.iword(exact_numeric_evidence_slot())) {
+            exact_float_write(s, value);
+            return;
+        }
+    }
     char b[128];
     auto r = std::to_chars(b, b + sizeof b, value);
     if (r.ec != std::errc{})
@@ -490,6 +525,126 @@ public:
         return v;
     }
 };
+// Compare the *values* of decimal tokens without parsing them as floats.
+// Normalize sign, significant digits and base-ten exponent. Negative zero
+// is kept distinct because a floating candidate can preserve that evidence.
+struct DecimalEvidence {
+    bool negative{};
+    memory::String digits;
+    std::int64_t exponent{};
+    bool operator==(const DecimalEvidence&) const = default;
+};
+inline std::optional<DecimalEvidence> decimal_evidence(std::string_view token) {
+    DecimalEvidence result;
+    if (token.empty())
+        return std::nullopt;
+    if (token.front() == '-' || token.front() == '+') {
+        result.negative = token.front() == '-';
+        token.remove_prefix(1);
+    }
+    bool point = false;
+    std::int64_t fraction = 0;
+    // Keep exponent arithmetic bounded even for consumer-supplied large limits.
+    constexpr std::int64_t bound = 1000000000;
+    if (token.size() > static_cast<std::size_t>(bound))
+        return std::nullopt;
+    while (!token.empty()) {
+        char ch = token.front();
+        if (ch >= '0' && ch <= '9') {
+            result.digits.push_back(ch);
+            if (point)
+                ++fraction;
+        } else if (ch == '.' && !point) {
+            point = true;
+        } else {
+            break;
+        }
+        token.remove_prefix(1);
+    }
+    if (result.digits.empty())
+        return std::nullopt;
+    if (!token.empty()) {
+        if (token.front() != 'e' && token.front() != 'E')
+            return std::nullopt;
+        token.remove_prefix(1);
+        if (!token.empty() && token.front() == '+') {
+            token.remove_prefix(1);
+            if (token.empty() || token.front() < '0' || token.front() > '9')
+                return std::nullopt;
+        }
+        if (token.empty())
+            return std::nullopt;
+        auto end = token.data() + token.size();
+        auto r = std::from_chars(token.data(), end, result.exponent);
+        if (r.ec != std::errc{} || r.ptr != end || result.exponent < -bound ||
+            result.exponent > bound)
+            return std::nullopt;
+    }
+    auto first = result.digits.find_first_not_of('0');
+    if (first == memory::String::npos) {
+        result.digits = "0";
+        result.exponent = 0;
+        return result;
+    }
+    auto last = result.digits.find_last_not_of('0');
+    result.exponent += static_cast<std::int64_t>(result.digits.size() - 1 - last) - fraction;
+    result.digits.erase(last + 1);
+    result.digits.erase(0, first);
+    return result;
+}
+inline bool evidence_space(char ch) {
+    return std::string_view(" \t\r\n\v\f").find(ch) != std::string_view::npos;
+}
+inline bool evidence_delimiter(char ch) {
+    return std::string_view("{}[]();,=").find(ch) != std::string_view::npos;
+}
+inline std::string_view next_evidence_token(std::string_view& text) {
+    while (!text.empty() && evidence_space(text.front()))
+        text.remove_prefix(1);
+    if (text.empty())
+        return {};
+    std::size_t end = 1;
+    if (text.front() == '"') {
+        while (end < text.size()) {
+            auto ch = text[end++];
+            if (ch == '"') {
+                auto token = text.substr(0, end);
+                text.remove_prefix(end);
+                return token;
+            }
+            if (ch == '\\' && end < text.size())
+                ++end;
+        }
+        throw Error("unterminated candidate evidence string");
+    }
+    if (!evidence_delimiter(text.front()))
+        while (end < text.size() && !evidence_space(text[end]) &&
+               !evidence_delimiter(text[end]) && text[end] != '"')
+            ++end;
+    auto token = text.substr(0, end);
+    text.remove_prefix(end);
+    return token;
+}
+inline bool text_candidate_equivalent(const RuntimeValue&, std::string_view original,
+                                      std::string_view witness, const Context& c) {
+    for (;;) {
+        auto a = next_evidence_token(original), b = next_evidence_token(witness);
+        if (a.empty() || b.empty())
+            return a.empty() && b.empty();
+        if (a == b)
+            continue;
+        if (a.front() == '"' && b.front() == '"') {
+            std::istringstream left{std::string(a)}, right{std::string(b)};
+            if (quoted_read(left, c.max_string) == quoted_read(right, c.max_string))
+                continue;
+        } else {
+            auto x = decimal_evidence(a), y = decimal_evidence(b);
+            if (x && y && *x == *y)
+                continue;
+        }
+        return false;
+    }
+}
 } // namespace detail
 
 // Optional lexical framing for named formats. Core serialization never
@@ -1320,6 +1475,11 @@ struct Format {
     void (*field_payload_read)(std::istream&, const Context&, const std::function<void()>&){};
     // Stable key for the physical context needed to interpret opaque values.
     std::string (*opaque_context_key)(const Context&){};
+    // Trusted proof of equivalence between a complete captured value and the
+    // staged candidate. A format may use the witness encoding or inspect the
+    // native value directly. Without this opt-in, inference is unavailable.
+    bool (*candidate_value_equivalent)(const RuntimeValue&, std::string_view, std::string_view,
+                                       const Context&){};
 };
 namespace detail {
 inline bool tree_headers(const Format& f) {
@@ -1593,6 +1753,10 @@ template <class F> const Format& format() {
         }
         if constexpr (requires { &F::opaque_context_key; })
             result.opaque_context_key = &F::opaque_context_key;
+        if constexpr (requires { &F::candidate_value_equivalent; })
+            result.candidate_value_equivalent = &F::candidate_value_equivalent;
+        else if constexpr (std::same_as<F, Text> || std::same_as<F, LegacyText>)
+            result.candidate_value_equivalent = &detail::text_candidate_equivalent;
         return result;
     }();
     return result;
