@@ -362,3 +362,8 @@ parameterless and uses `lo6rs_self`; a collision-free internal template
 implementation is a candidate, not a public naming contract. Design §§7
 and 9 and release-plan R04 now record the clarified requirement. R04 is
 resolved as a design direction, not yet implemented. R01–R03 remain open.
+
+
+### R04 follow-up: single-source extensible method declarations
+
+The owner clarified the missing virtual-dispatch wrinkle: define an X-macro list `DEFINE_EACH_METHOD_FOR_LO6RS(X)` immediately after the ordinary reflected property definitions, invoke `LO6RS_END_CLASS()`, then `#undef DEFINE_EACH_METHOD_FOR_LO6RS`. The terminator should emit both internal bridge families with their required overridable methods. Do not require the consumer to hand-write separate unknown and runtime overrides. The previous template-only suggestion does not solve named C++ override generation. Inspect `tests/runtime_dispatch.cpp` (manual `Bridge`, pure `score`, concrete `adjust` and `resting_score`) and `example/alife/main.cpp` (manual `RuntimeCreature`) as concrete migration targets. Test method registration, native dispatch through base pointers, unknown safety, qualified native fallback, inherited method composition, signature/overload preservation and engine independence. The exact X-list row syntax, fallback defaults, and mechanism for preserving inherited extensible methods across native subclasses remain open implementation choices; document them rather than silently selecting behavior. This is a design-only follow-up, not implemented or tested. See design §9 and release-plan R04.
