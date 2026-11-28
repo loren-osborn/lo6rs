@@ -90,9 +90,8 @@ inline std::any decode_generic_candidate(const CType& type, const GenericValue& 
 // Stage a typed edit through the originating codec. The current opaque bytes
 // and typed value change together, or neither changes. Decode the actual
 // emitted representation so lossy codecs cannot leave stale typed state.
-inline GenericProperty edited_promoted_property(const GenericProperty& field,
-                                                const Format& f, const std::any& value,
-                                                const Context& c = {}) {
+inline GenericProperty edited_promoted_property(const GenericProperty& field, const Format& f,
+                                                const std::any& value, const Context& c = {}) {
     detail::check_format(f);
     if (!field.promoted || !f.complete_generic_value || !f.read_generic || !f.write_generic)
         throw std::invalid_argument("property has no promoted value for this format");

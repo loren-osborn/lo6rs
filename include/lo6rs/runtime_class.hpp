@@ -50,8 +50,8 @@ class CRuntimeDefinedClass final : public CClassInfo {
     }
 
 public:
-    using CClassInfo::CClassInfo;
     using CClassInfo::add_runtime_property;
+    using CClassInfo::CClassInfo;
     CRuntimeDefinedClass(const CRuntimeDefinedClass&) = delete;
     CRuntimeDefinedClass& operator=(const CRuntimeDefinedClass&) = delete;
 
@@ -156,8 +156,8 @@ template <class Base> class CRuntimeDefined : public Base, public detail::Runtim
 public:
     explicit CRuntimeDefined(const CClassInfo& info) : descriptor_(&check_definition(info)) {
         auto layout = descriptor_->properties();
-        slots_.reserve(static_cast<std::size_t>(std::count_if(
-            layout.begin(), layout.end(), [](auto p) { return p->is_runtime(); })));
+        slots_.reserve(static_cast<std::size_t>(
+            std::count_if(layout.begin(), layout.end(), [](auto p) { return p->is_runtime(); })));
         for (auto p : layout)
             if (p->is_runtime())
                 slots_.push_back({p, RuntimeValue(p->type_descriptor())});

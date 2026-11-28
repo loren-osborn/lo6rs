@@ -491,8 +491,8 @@ class BehaviorHost {
     using Declarations = scripting::ClassDeclarations;
     std::shared_ptr<scripting::Session> session_ = std::make_shared<scripting::Session>();
     Declarations declarations_;
-    static Declarations::CallableResolver native_resolver(
-        const std::shared_ptr<scripting::Session>& session) {
+    static Declarations::CallableResolver
+    native_resolver(const std::shared_ptr<scripting::Session>& session) {
         using namespace scripting;
         return [weak = std::weak_ptr(session)](std::string_view name) -> Session::Callable {
             require(name == "hunt" || name == "graze", "unknown behavior callable");
@@ -507,8 +507,8 @@ class BehaviorHost {
             };
         };
     }
-    static Declarations::CallableResolver resolver(
-        bool javascript, const std::shared_ptr<scripting::Session>& session) {
+    static Declarations::CallableResolver
+    resolver(bool javascript, const std::shared_ptr<scripting::Session>& session) {
         if (!javascript)
             return native_resolver(session);
 #ifdef LO6RS_ALIFE_JS
@@ -528,26 +528,26 @@ public:
         declarations_.allow_type<int>(
             "energy", [](Session& session, const std::optional<Value>& value) {
                 auto type = integer_type<int>(0, 100);
-                return value ? integer_type<int>(0, 100, std::any_cast<int>(
-                                                             session.decode_value(*type, *value)))
+                return value ? integer_type<int>(
+                                   0, 100, std::any_cast<int>(session.decode_value(*type, *value)))
                              : type;
             });
-        declarations_.allow_type<bool>(
-            "flag", [](Session& session, const std::optional<Value>& value) {
-                return value ? boolean_type(std::any_cast<bool>(
-                                   session.decode_value(*boolean_type(), *value)))
-                             : boolean_type();
-            });
+        declarations_.allow_type<bool>("flag", [](Session& session,
+                                                  const std::optional<Value>& value) {
+            return value ? boolean_type(
+                               std::any_cast<bool>(session.decode_value(*boolean_type(), *value)))
+                         : boolean_type();
+        });
     }
     const CClassInfo& ensure(const BehaviorDefinition& definition) {
         using namespace scripting;
         for (auto cls : class_registry())
             if (cls->name().programmatic == definition.programmatic)
                 return *cls;
-        Array properties{Value(Array{
-            std::string("threshold"), std::string("Movement threshold"), std::string("energy"),
-            Array{double(definition.threshold)},
-            Array{Value(Array{std::string("units"), std::string("energy")})}})};
+        Array properties{
+            Value(Array{std::string("threshold"), std::string("Movement threshold"),
+                        std::string("energy"), Array{double(definition.threshold)},
+                        Array{Value(Array{std::string("units"), std::string("energy")})}})};
         if (definition.predator)
             properties.push_back(Array{std::string("patient"), std::string("Patient"),
                                        std::string("flag"), Array{true}, Array{}});
@@ -555,7 +555,8 @@ public:
             std::string(definition.programmatic), std::string(definition.human),
             std::string(Creature::static_class_info().name().programmatic), properties,
             Array{Value(Array{std::string("behavior_family"), std::string(definition.callable)})},
-            Array{Value(Array{std::string("permits_movement"), std::string(definition.callable)})}});
+            Array{
+                Value(Array{std::string("permits_movement"), std::string(definition.callable)})}});
     }
 };
 // Command-scoped, non-owning pointer. No provider is required for native play.
@@ -947,8 +948,8 @@ void recover_game(const fs::path& input, const fs::path& output) {
     for (const auto& set : graph.unknown_property_sets())
         require(set->unresolved_class, "unexpected unknown property on native class");
     for (const auto& cls : graph.unknown_classes()) {
-        std::cout << "soft error: unresolved class " << cls->name() << " instances="
-                  << cls->definitions->instance_count << '\n';
+        std::cout << "soft error: unresolved class " << cls->name()
+                  << " instances=" << cls->definitions->instance_count << '\n';
         for (const auto& p : cls->definitions->properties)
             std::cout << "  property " << p.name << " samples=" << p.observed_instances
                       << (p.suggested_type ? " promoted" : " opaque") << '\n';
@@ -1030,8 +1031,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         int old = cell(level, c->x, c->y), best = old, best_score = -10000;
         int rotation = random(game.rng, 5);
         bool attacked = false;
-        const bool can_move = c->movement_enabled() && c->behavior() != Behavior::rest &&
-                              c->permits_movement();
+        const bool can_move =
+            c->movement_enabled() && c->behavior() != Behavior::rest && c->permits_movement();
         for (int j = 0; j < 5; ++j) {
             int d = (j + rotation) % 5, x = c->x + dx[d], y = c->y + dy[d];
             if (d && !can_move)
@@ -1165,7 +1166,8 @@ void test_runtime_behavior() {
     a->energy = b->energy = 25;
     require(a->permits_movement() && !b->permits_movement(), "runtime dispatch mismatch");
     require(std::any_cast<std::string>(grazer.metadata("behavior_family").value) == "graze" &&
-                std::any_cast<std::string>(grazer.property("threshold").metadata("units").value) == "energy",
+                std::any_cast<std::string>(grazer.property("threshold").metadata("units").value) ==
+                    "energy",
             "runtime metadata missing");
     editor::Session editor;
     editor.select(*a);
@@ -1181,8 +1183,7 @@ void test_runtime_behavior() {
     } catch (const std::exception&) {
         rejected = true;
     }
-    require(rejected && grazer.property("threshold").get<int>(*a) == 24 &&
-                a->permits_movement(),
+    require(rejected && grazer.property("threshold").get<int>(*a) == 24 && a->permits_movement(),
             "invalid runtime edit changed behavior");
     hunter.property("patient").set(*b, false);
     b->energy = 100;

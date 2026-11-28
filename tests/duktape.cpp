@@ -104,8 +104,8 @@ struct ScriptDecision final : NativeDecision {
     }
     LO6RS_DECLARE_CLASS(ScriptDecision, NativeDecision);
 };
-LO6RS_BEGIN_CLASS(ScriptDecision, "Script decision") LO6RS_END_CLASS()
-struct RuntimeDecision : CRuntimeDefined<NativeDecision> {
+LO6RS_BEGIN_CLASS(ScriptDecision, "Script decision")
+LO6RS_END_CLASS() struct RuntimeDecision : CRuntimeDefined<NativeDecision> {
     using CRuntimeDefined<NativeDecision>::CRuntimeDefined;
     int decide(int energy) const override {
         return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
@@ -115,16 +115,17 @@ struct RuntimeScriptHost {
     Session session;
     DuktapeEngine engine{session};
 };
-static std::unique_ptr<CObject> define_script_decision(
-    const std::shared_ptr<RuntimeScriptHost>& host, const char* class_name,
-    std::string function_name, int threshold) {
-    auto definition = std::make_unique<CRuntimeDefinedClass>(
-        Name{class_name, class_name}, &NativeDecision::static_class_info());
+static std::unique_ptr<CObject>
+define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const char* class_name,
+                       std::string function_name, int threshold) {
+    auto definition = std::make_unique<CRuntimeDefinedClass>(Name{class_name, class_name},
+                                                             &NativeDecision::static_class_info());
     definition->add_runtime_property(Name{"threshold", "Threshold"},
                                      integer_type<int>(0, 100, threshold));
     definition->implement_method(
-        "decide", [weak = std::weak_ptr(host), function = std::move(function_name)](
-                      ObjectView receiver, const std::vector<std::any>& args) -> std::any {
+        "decide",
+        [weak = std::weak_ptr(host), function = std::move(function_name)](
+            ObjectView receiver, const std::vector<std::any>& args) -> std::any {
             auto active = weak.lock();
             if (!active)
                 throw std::runtime_error("runtime script host expired");
@@ -135,7 +136,8 @@ static std::unique_ptr<CObject> define_script_decision(
                     Array with_receiver{token};
                     with_receiver.insert(with_receiver.end(), values.begin(), values.end());
                     return active->engine.call_global(function, with_receiver);
-                }, signature.return_type(), signature.parameters(), args);
+                },
+                signature.return_type(), signature.parameters(), args);
         });
     const auto* descriptor = definition.get();
     register_runtime_class(std::move(definition), [](const CClassInfo& info) {
@@ -192,12 +194,14 @@ static void script_class_declarations() {
     });
     declarations->allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
         auto type = integer_type<int>(0, 100);
-        return initial ? integer_type<int>(0, 100, std::any_cast<int>(s.decode_value(*type, *initial)))
-                       : type;
+        return initial
+                   ? integer_type<int>(0, 100, std::any_cast<int>(s.decode_value(*type, *initial)))
+                   : type;
     });
     declarations->allow_type<bool>("boolean", [](Session& s, const std::optional<Value>& initial) {
-        return initial ? boolean_type(std::any_cast<bool>(s.decode_value(*boolean_type(), *initial)))
-                       : boolean_type();
+        return initial
+                   ? boolean_type(std::any_cast<bool>(s.decode_value(*boolean_type(), *initial)))
+                   : boolean_type();
     });
     engine->bind_host_callable("defineClass", [declarations](const Array& args) -> Value {
         if (args.size() != 1)
@@ -216,8 +220,10 @@ static void script_class_declarations() {
     const CClassInfo* hunter = nullptr;
     const CClassInfo* grazer = nullptr;
     for (auto cls : class_registry()) {
-        if (cls->name().programmatic == "DeclaredHunter") hunter = cls;
-        if (cls->name().programmatic == "DeclaredGrazer") grazer = cls;
+        if (cls->name().programmatic == "DeclaredHunter")
+            hunter = cls;
+        if (cls->name().programmatic == "DeclaredGrazer")
+            grazer = cls;
     }
     CHECK(hunter && grazer);
     auto a = hunter->create(), b = grazer->create();
@@ -229,8 +235,10 @@ static void script_class_declarations() {
     hunter->property("threshold").set(*a, 30);
     CHECK(dynamic_cast<NativeDecision&>(*a).decide(15) == 1);
     auto count = class_registry().size();
-    THROWS(engine->evaluate("lo6rsHost.call('defineClass', ['BadScript','Bad script','NativeDecision',[],[],[['decide','missing']]])"));
-    THROWS(engine->evaluate("lo6rsHost.call('defineClass', ['BadScript','Bad script','NativeDecision',[],[],[]])"));
+    THROWS(engine->evaluate("lo6rsHost.call('defineClass', ['BadScript','Bad "
+                            "script','NativeDecision',[],[],[['decide','missing']]])"));
+    THROWS(engine->evaluate(
+        "lo6rsHost.call('defineClass', ['BadScript','Bad script','NativeDecision',[],[],[]])"));
     THROWS(engine->evaluate("lo6rsHost.call('unexposed')"));
     THROWS(engine->evaluate("lo6rsHost.call('defineClass', [])"));
     THROWS(engine->bind_host_callable("defineClass", [](const Array&) -> Value { return {}; }));

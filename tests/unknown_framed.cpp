@@ -51,20 +51,22 @@ int main() {
     try {
         const std::string opaque1{"\0\n\xf1\xf3\xff", 5};
         const std::string opaque2{"\xf5\0\r\x20", 4};
-        auto bytes = object(field("Classes", sequence({blob("World"), blob("Missing"),
-                                                       blob("Missing"), blob("Sample")})) +
-                            field("Objects", sequence({
-                                object(field("Broad", blob("2")) + field("Narrow", blob("3"))),
-                                object(field("Value", blob(le32(4))) + field("Opaque", blob(opaque1))),
-                                object(field("Value", blob(le32(9))) + field("Opaque", blob(opaque2))),
-                                object(field("Value", blob(le32(7))) + field("Opaque", blob("native")))})));
+        auto bytes = object(
+            field("Classes",
+                  sequence({blob("World"), blob("Missing"), blob("Missing"), blob("Sample")})) +
+            field("Objects",
+                  sequence(
+                      {object(field("Broad", blob("2")) + field("Narrow", blob("3"))),
+                       object(field("Value", blob(le32(4))) + field("Opaque", blob(opaque1))),
+                       object(field("Value", blob(le32(9))) + field("Opaque", blob(opaque2))),
+                       object(field("Value", blob(le32(7))) + field("Opaque", blob("native")))})));
         Context c;
         c.unknown_classes = UnknownClassPolicy::preserve;
         c.unknown_fields = UnknownFieldPolicy::preserve;
         auto integer = integer_type<int>();
         auto string = string_type();
-        c.unknown_property_candidates = [&](const CUnknownPropertySet&,
-                                            const CUnknownProperty&, const Format&) {
+        c.unknown_property_candidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
+                                            const Format&) {
             return memory::Vector<TypePtr>{integer, string};
         };
         auto load = [&](const std::string& input, const Context& options,
@@ -107,7 +109,8 @@ int main() {
         write_graph(edited, typed, format<Framed>(), promoting);
         CHECK(edited.str() == expected);
         auto reconstructed = load(edited.str(), promoting);
-        CHECK(reconstructed.at(1).generic_properties()[0].promoted->get<std::string>() == new_value);
+        CHECK(reconstructed.at(1).generic_properties()[0].promoted->get<std::string>() ==
+              new_value);
         CHECK(session.undo());
         std::ostringstream undone;
         write_graph(undone, typed, format<Framed>(), promoting);
@@ -145,17 +148,17 @@ int main() {
         // an explicit common base hint enables safe preservation.
         CHECK(!format<FramedOpaqueOnly>().complete_generic_value);
         auto opaque = c;
-        opaque.unknown_property_candidates = [](const CUnknownPropertySet&,
-                                                  const CUnknownProperty&, const Format&)
-            -> memory::Vector<TypePtr> {
+        opaque.unknown_property_candidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
+                                                const Format&) -> memory::Vector<TypePtr> {
             throw std::runtime_error("unexpected inference callback");
         };
         rejected = false;
         try {
             (void)load(bytes, opaque, format<FramedOpaqueOnly>());
         } catch (const Error& error) {
-            rejected = std::string_view(error.what()).find("inconsistent unknown class population") !=
-                       std::string_view::npos;
+            rejected =
+                std::string_view(error.what()).find("inconsistent unknown class population") !=
+                std::string_view::npos;
         }
         CHECK(rejected);
         opaque.unknown_base_for = [](std::string_view name) -> const CClassInfo* {

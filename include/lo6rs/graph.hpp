@@ -29,7 +29,7 @@ class ObjectGraph {
         }
     }
     static std::optional<std::any> decode_candidate(const CType& type, const GenericValue& sample,
-                                                     const Format& f, const Context& probe) {
+                                                    const Format& f, const Context& probe) {
         try {
             return detail::decode_generic_candidate(type, sample, f, probe);
         } catch (const Error&) {
@@ -68,11 +68,12 @@ class ObjectGraph {
             auto data = node->generic_.get();
             if (!data)
                 continue;
-            const auto* native = data->unknown_class_name ? data->unknown_base : &node->class_info();
+            const auto* native =
+                data->unknown_class_name ? data->unknown_base : &node->class_info();
             auto [index, inserted] = [&]() -> std::pair<std::size_t, bool> {
                 if (data->unknown_class_name) {
-                    auto [it, fresh] = unresolved.emplace(*data->unknown_class_name,
-                                                          populations.size());
+                    auto [it, fresh] =
+                        unresolved.emplace(*data->unknown_class_name, populations.size());
                     return {it->second, fresh};
                 }
                 auto [it, fresh] = authoritative.emplace(native, populations.size());
@@ -100,8 +101,8 @@ class ObjectGraph {
                 throw Error("inconsistent unknown class population: " +
                             std::string(definitions.class_name));
             for (auto& property : data->properties) {
-                auto [it, fresh] = population.fields.emplace(property.key,
-                                                              definitions.properties.size());
+                auto [it, fresh] =
+                    population.fields.emplace(property.key, definitions.properties.size());
                 if (fresh) {
                     definitions.properties.push_back({property.key, 0, required_property, {}});
                     if (infer)

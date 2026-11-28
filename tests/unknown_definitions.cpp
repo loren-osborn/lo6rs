@@ -65,7 +65,8 @@ int main() {
         CHECK(first->unknown_class->name() == "Missing A");
         CHECK(&first->unknown_class->native_base() == &CObject::static_class_info());
         auto definition = first->unknown_definitions;
-        CHECK(definition == second->unknown_definitions && definition == empty->unknown_definitions);
+        CHECK(definition == second->unknown_definitions &&
+              definition == empty->unknown_definitions);
         CHECK(definition == first->unknown_class->definitions);
         CHECK(definition->instance_count == 3 && definition->format == "text");
         CHECK(definition->properties.size() == 4);
@@ -164,11 +165,11 @@ int main() {
         CHECK(copied.generic_data()->unknown_definitions == definition);
         graph = {};
         CHECK(survivor->generic_data()->unknown_class->name() == "Missing A");
-        CHECK(survivor->generic_data()->unknown_definitions->find("Extra")->observed_instances == 2);
+        CHECK(survivor->generic_data()->unknown_definitions->find("Extra")->observed_instances ==
+              2);
         auto malformed = input;
         const std::string needle = "\"Extra\" = 2.5;";
-        malformed.replace(malformed.find(needle), needle.size(),
-                          "\"Extra\" = 2.5;\"Extra\" = 3;");
+        malformed.replace(malformed.find(needle), needle.size(), "\"Extra\" = 2.5;\"Extra\" = 3;");
         bool rejected = false;
         try {
             (void)read(malformed);
@@ -192,20 +193,24 @@ int main() {
         auto no_candidates = c;
         no_candidates.unknown_property_candidates = {};
         CHECK(!read_with(input, no_candidates)
-                   .unknown_classes()[0]->definitions->find("Extra")->suggested_type);
+                   .unknown_classes()[0]
+                   ->definitions->find("Extra")
+                   ->suggested_type);
         // The callback's ordering is a policy, and semantic bounds reject a
         // candidate even when its primitive decoder accepts the spelling.
         auto ranked = c;
         auto bounded = integer_type<int>(0, 4);
         ranked.unknown_property_candidates = [&](const CUnknownPropertySet&,
-                                                  const CUnknownProperty&, const Format&) {
+                                                 const CUnknownProperty&, const Format&) {
             return memory::Vector<TypePtr>{bounded, floating, integer};
         };
         CHECK(read_with(known_only, ranked)
-                  .unknown_property_sets()[0]->find("Extra")->suggested_type == floating);
+                  .unknown_property_sets()[0]
+                  ->find("Extra")
+                  ->suggested_type == floating);
         auto invalid = c;
         invalid.unknown_property_candidates = [&](const CUnknownPropertySet&,
-                                                   const CUnknownProperty&, const Format&) {
+                                                  const CUnknownProperty&, const Format&) {
             return memory::Vector<TypePtr>{integer, shared_object_type<CObject>()};
         };
         rejected = false;
@@ -215,9 +220,9 @@ int main() {
             rejected = true;
         }
         CHECK(rejected);
-        invalid.unknown_property_candidates = [](const CUnknownPropertySet&,
-                                                   const CUnknownProperty&, const Format&)
-            -> memory::Vector<TypePtr> { throw std::bad_alloc(); };
+        invalid.unknown_property_candidates =
+            [](const CUnknownPropertySet&, const CUnknownProperty&,
+               const Format&) -> memory::Vector<TypePtr> { throw std::bad_alloc(); };
         rejected = false;
         try {
             (void)read_with(known_only, invalid);

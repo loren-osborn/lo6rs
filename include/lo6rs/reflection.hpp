@@ -1902,8 +1902,9 @@ protected:
     void add_runtime_property(Name name, TypedType<T> type,
                               PropertyPresentation presentation = PropertyPresentation::normal) {
         require_unpublished();
-        static_assert(serialization::FullySerializable<T>,
-                      "serializable property must implement both directions of every configured format");
+        static_assert(
+            serialization::FullySerializable<T>,
+            "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> &&
                           ((std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>) ||
                            detail::IsStructuredCollection<T>::value),

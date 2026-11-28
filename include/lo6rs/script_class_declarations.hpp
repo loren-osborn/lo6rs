@@ -11,8 +11,8 @@ public:
     using CallableResolver = std::function<Session::Callable(std::string_view)>;
 
 private:
-    using PropertyFactory = std::function<void(CRuntimeDefinedClass&, Name, Session&,
-                                               const std::optional<Value>&)>;
+    using PropertyFactory =
+        std::function<void(CRuntimeDefinedClass&, Name, Session&, const std::optional<Value>&)>;
     std::weak_ptr<Session> session_;
     CallableResolver resolve_;
     memory::UnorderedMap<const CClassInfo*, RuntimeClassFactory> bases_;
@@ -58,7 +58,8 @@ public:
     ClassDeclarations(const std::shared_ptr<Session>& session, CallableResolver resolver)
         : session_(session), resolve_(std::move(resolver)) {
         if (!session || !resolve_)
-            throw std::invalid_argument("class declarations require a session and callable resolver");
+            throw std::invalid_argument(
+                "class declarations require a session and callable resolver");
     }
     void allow_base(const CClassInfo& base, RuntimeClassFactory factory) {
         if (!base.is_published() || dynamic_cast<const CRuntimeDefinedClass*>(&base) || !factory)
@@ -74,15 +75,17 @@ public:
                     std::function<TypedType<T>(Session&, const std::optional<Value>&)> factory) {
         if (key.empty() || key.find('\0') != std::string::npos || !factory)
             throw std::invalid_argument("invalid declaration type factory");
-        if (!types_.emplace(std::move(key),
-                            [factory = std::move(factory)](CRuntimeDefinedClass& cls, Name name,
-                                                           Session& session,
-                                                           const std::optional<Value>& initial) {
-                                auto type = factory(session, initial);
-                                if (!type)
-                                    throw std::invalid_argument("null declaration property type");
-                                cls.add_runtime_property(std::move(name), std::move(type));
-                            }).second)
+        if (!types_
+                 .emplace(std::move(key),
+                          [factory = std::move(factory)](CRuntimeDefinedClass& cls, Name name,
+                                                         Session& session,
+                                                         const std::optional<Value>& initial) {
+                              auto type = factory(session, initial);
+                              if (!type)
+                                  throw std::invalid_argument("null declaration property type");
+                              cls.add_runtime_property(std::move(name), std::move(type));
+                          })
+                 .second)
             throw std::invalid_argument("duplicate declaration type");
     }
     // [programmatic, human, parent, properties, metadata, methods]
@@ -107,10 +110,11 @@ private:
         if (factory == bases_.end())
             throw std::invalid_argument("native declaration base not exposed");
         auto bridge = factory->second;
-        auto cls = std::make_unique<CRuntimeDefinedClass>(Name{name(fields[0]), name(fields[1])},
-                                                         &base);
-        metadata(session, fields[4], MetadataTarget::class_definition,
-                 [&](const auto& key, std::any value) { cls->add_metadata(key, std::move(value)); });
+        auto cls =
+            std::make_unique<CRuntimeDefinedClass>(Name{name(fields[0]), name(fields[1])}, &base);
+        metadata(
+            session, fields[4], MetadataTarget::class_definition,
+            [&](const auto& key, std::any value) { cls->add_metadata(key, std::move(value)); });
         for (const auto& entry : array(fields[3])) {
             const auto& property = record(entry, 5);
             const auto& key = name(property[0]);
@@ -136,22 +140,23 @@ private:
             auto callable = resolve_(name(method[1]));
             if (!callable)
                 throw std::invalid_argument("empty resolved callable");
-            cls->implement_method(key, [weak = session_, key,
-                                        callable = std::move(callable)](
-                                           ObjectView receiver,
-                                           const std::vector<std::any>& args) -> std::any {
-                auto active = weak.lock();
-                if (!active)
-                    throw std::runtime_error("runtime script session expired");
-                const auto& signature = receiver.read().class_info().method(key);
-                auto token = active->bind_receiver(std::move(receiver));
-                return active->invoke_callable(
-                    [&](const Array& values) {
-                        Array with_receiver{token};
-                        with_receiver.insert(with_receiver.end(), values.begin(), values.end());
-                        return callable(with_receiver);
-                    }, signature.return_type(), signature.parameters(), args);
-            });
+            cls->implement_method(
+                key,
+                [weak = session_, key, callable = std::move(callable)](
+                    ObjectView receiver, const std::vector<std::any>& args) -> std::any {
+                    auto active = weak.lock();
+                    if (!active)
+                        throw std::runtime_error("runtime script session expired");
+                    const auto& signature = receiver.read().class_info().method(key);
+                    auto token = active->bind_receiver(std::move(receiver));
+                    return active->invoke_callable(
+                        [&](const Array& values) {
+                            Array with_receiver{token};
+                            with_receiver.insert(with_receiver.end(), values.begin(), values.end());
+                            return callable(with_receiver);
+                        },
+                        signature.return_type(), signature.parameters(), args);
+                });
         }
         return register_runtime_class(std::move(cls), std::move(bridge));
     }

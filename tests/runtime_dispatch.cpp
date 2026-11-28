@@ -50,7 +50,8 @@ LO6RS_END_CLASS()
 struct Bridge : CRuntimeDefined<Behavior> {
     using CRuntimeDefined<Behavior>::CRuntimeDefined;
     int score(int energy, int bias) const override {
-        return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "score", {energy, bias}));
+        return std::any_cast<int>(
+            dispatch_runtime_method(ObjectView(*this), "score", {energy, bias}));
     }
     void adjust(int amount) override {
         dispatch_runtime_method(ObjectView(*this), "adjust", {amount});
@@ -62,14 +63,13 @@ struct Bridge : CRuntimeDefined<Behavior> {
         return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "resting_score"));
     }
 };
-std::unique_ptr<CRuntimeDefinedClass> definition(
-    const char* name, const CClassInfo& parent = Behavior::static_class_info()) {
+std::unique_ptr<CRuntimeDefinedClass>
+definition(const char* name, const CClassInfo& parent = Behavior::static_class_info()) {
     return std::make_unique<CRuntimeDefinedClass>(Name{name, name}, &parent);
 }
 const CClassInfo* publish(std::unique_ptr<CRuntimeDefinedClass> cls) {
-    return &register_runtime_class(std::move(cls), [](const CClassInfo& info) {
-        return std::make_unique<Bridge>(info);
-    });
+    return &register_runtime_class(
+        std::move(cls), [](const CClassInfo& info) { return std::make_unique<Bridge>(info); });
 }
 int main() {
     try {
@@ -92,10 +92,12 @@ int main() {
                            std::any_cast<int>(args.at(0)) +
                        std::any_cast<int>(args.at(1));
             });
-        a->implement_method("adjust", [](ObjectView self, const std::vector<std::any>& args) -> std::any {
-            self.read().class_info().property("rank").set(self.get(), std::any_cast<int>(args.at(0)));
-            return {};
-        });
+        a->implement_method("adjust",
+                            [](ObjectView self, const std::vector<std::any>& args) -> std::any {
+                                self.read().class_info().property("rank").set(
+                                    self.get(), std::any_cast<int>(args.at(0)));
+                                return {};
+                            });
         auto noop = [](ObjectView, const std::vector<std::any>&) -> std::any { return 0; };
         rejects([&] { a->implement_method("score", noop); });
         rejects([&] { a->implement_method("adjust", {}); });
@@ -105,20 +107,19 @@ int main() {
         const auto& hunter = *publish(std::move(a));
         rejects([&] { builder->implement_method("score", noop); });
         auto shadow = definition("ShadowDispatch", hunter);
-        shadow->add_method(Name{"score", "Shadow score"}, &Behavior::ordinary,
-                           integer_type<int>());
+        shadow->add_method(Name{"score", "Shadow score"}, &Behavior::ordinary, integer_type<int>());
         const auto prior = class_registry().size();
         rejects([&] { publish(std::move(shadow)); });
         CHECK(class_registry().size() == prior);
         auto b = definition("GrazerDispatch");
-        b->implement_method("score",
-                            [](ObjectView self, const std::vector<std::any>& args) -> std::any {
-                                return dynamic_cast<const Behavior&>(self.read()).rank +
-                                       std::any_cast<int>(args.at(0)) -
-                                       std::any_cast<int>(args.at(1));
-                            });
-        b->implement_method("resting_score",
-                            [](ObjectView, const std::vector<std::any>&) -> std::any { return 15; });
+        b->implement_method(
+            "score", [](ObjectView self, const std::vector<std::any>& args) -> std::any {
+                return dynamic_cast<const Behavior&>(self.read()).rank +
+                       std::any_cast<int>(args.at(0)) - std::any_cast<int>(args.at(1));
+            });
+        b->implement_method(
+            "resting_score",
+            [](ObjectView, const std::vector<std::any>&) -> std::any { return 15; });
         const auto& grazer = *publish(std::move(b));
         auto x = hunter.create(), y = grazer.create();
         auto& hx = dynamic_cast<Behavior&>(*x);
@@ -148,26 +149,23 @@ int main() {
         CHECK(inherited_runtime.has_runtime_implementation("score"));
         CHECK(!inherited_runtime.has_runtime_implementation("resting_score"));
         auto override = definition("OverrideDispatch", inherited);
-        override->implement_method("score", [](ObjectView, const std::vector<std::any>&) -> std::any {
-            return 42;
-        });
+        override->implement_method(
+            "score", [](ObjectView, const std::vector<std::any>&) -> std::any { return 42; });
         auto& derived = *publish(std::move(override));
         auto q = derived.create();
         CHECK(dynamic_cast<Behavior&>(*q).score(4) == 42);
         dynamic_cast<Behavior&>(*q).adjust(6);
         CHECK(dynamic_cast<Behavior&>(*q).rank == 6);
         auto bad = definition("BadReturn");
-        bad->implement_method("score", [](ObjectView, const std::vector<std::any>&) -> std::any {
-            return 101;
-        });
+        bad->implement_method(
+            "score", [](ObjectView, const std::vector<std::any>&) -> std::any { return 101; });
         bad->implement_method("adjust", noop);
         auto v = publish(std::move(bad))->create();
         rejects([&] { dynamic_cast<Behavior&>(*v).score(1); });
         rejects([&] { dynamic_cast<Behavior&>(*v).adjust(1); });
         auto wrong = definition("WrongReturn");
-        wrong->implement_method("score", [](ObjectView, const std::vector<std::any>&) -> std::any {
-            return 1.0;
-        });
+        wrong->implement_method(
+            "score", [](ObjectView, const std::vector<std::any>&) -> std::any { return 1.0; });
         auto w = publish(std::move(wrong))->create();
         rejects([&] { dynamic_cast<Behavior&>(*w).score(1); });
         auto throwing = definition("ThrowingDispatch");
@@ -185,8 +183,9 @@ int main() {
         auto session = std::make_shared<scripting::Session>();
         auto scripted = definition("EngineNeutralDispatch");
         scripted->implement_method(
-            "score", [weak = std::weak_ptr(session)](ObjectView self,
-                                                     const std::vector<std::any>& args) -> std::any {
+            "score",
+            [weak = std::weak_ptr(session)](ObjectView self,
+                                            const std::vector<std::any>& args) -> std::any {
                 auto engine = weak.lock();
                 if (!engine)
                     throw std::runtime_error("session expired");
@@ -208,7 +207,8 @@ int main() {
         ObjectView expired(*s);
         s.reset();
         rejects([&] { dispatch_runtime_method(expired, "score", {4}); });
-        auto malformed = CClassInfo(Name{"Unpublished", "Unpublished"}, &Behavior::static_class_info());
+        auto malformed =
+            CClassInfo(Name{"Unpublished", "Unpublished"}, &Behavior::static_class_info());
         malformed.add_method(Name{"reference", "Reference"}, &Behavior::reference,
                              integer_type<int>());
         rejects([&] { malformed.mark_runtime_extensible("reference"); });
@@ -219,8 +219,9 @@ int main() {
         auto unpublished = definition("UnpublishedParent", malformed);
         rejects([&] { unpublished->implement_method("score", noop); });
         rejects([&] { builder->mark_runtime_extensible("score"); });
-        rejects([&] { builder->add_method(Name{"late", "Late"}, &Behavior::ordinary,
-                                          integer_type<int>()); });
+        rejects([&] {
+            builder->add_method(Name{"late", "Late"}, &Behavior::ordinary, integer_type<int>());
+        });
         metadata::Snapshot snapshot;
         bool found = false;
         for (const auto* cls : snapshot.root().children.at(0)->children)

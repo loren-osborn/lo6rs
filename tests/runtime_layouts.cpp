@@ -12,10 +12,18 @@ std::size_t outstanding();
 bool owns(const void*);
 void fail_after(std::size_t);
 void cancel_failure();
-}
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
-template<class F> void rejects(F&& f) {
-    try { f(); } catch (const std::exception&) { return; }
+} // namespace probe
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+template <class F> void rejects(F&& f) {
+    try {
+        f();
+    } catch (const std::exception&) {
+        return;
+    }
     throw std::runtime_error("expected rejection");
 }
 struct Behavior : CObject {
@@ -24,7 +32,9 @@ struct Behavior : CObject {
     LO6RS_DECLARE_CLASS(Behavior, CObject);
 };
 struct UnknownBehavior : Behavior {
-    int score() const override { return -1; }
+    int score() const override {
+        return -1;
+    }
     LO6RS_DECLARE_CLASS(UnknownBehavior, Behavior);
 };
 LO6RS_REGISTER_UNKNOWN(Behavior, UnknownBehavior)
@@ -47,8 +57,12 @@ struct Bridge : CRuntimeDefined<Behavior> {
 struct WrongBridge : Behavior {
     const CClassInfo& descriptor;
     explicit WrongBridge(const CClassInfo& cls) : descriptor(cls) {}
-    const CClassInfo& class_info() const override { return descriptor; }
-    int score() const override { return 0; }
+    const CClassInfo& class_info() const override {
+        return descriptor;
+    }
+    int score() const override {
+        return 0;
+    }
 };
 struct World : CObject {
     std::vector<std::shared_ptr<Behavior>> objects;
@@ -57,7 +71,8 @@ struct World : CObject {
 };
 LO6RS_BEGIN_CLASS(World, "Layout World")
 LO6RS_CLASS_METADATA("version", 1);
-LO6RS_PROPERTY(objects, "Objects", sequence_type<std::shared_ptr<Behavior>>(shared_object_type<Behavior>()));
+LO6RS_PROPERTY(objects, "Objects",
+               sequence_type<std::shared_ptr<Behavior>>(shared_object_type<Behavior>()));
 LO6RS_PROPERTY_METADATA(objects, "priority", 1);
 LO6RS_PROPERTY(alias, "Alias", weak_object_type<Behavior>());
 LO6RS_PROPERTY_METADATA(alias, "priority", 1);
@@ -72,26 +87,31 @@ std::unique_ptr<CRuntimeDefinedClass> definition(bool hunter) {
     if (hunter) {
         cls->add_runtime_property(Name{"aggression", "Aggression"}, integer_type<int>(1, 9, 4));
         cls->add_property_metadata("aggression", "priority", 2);
-        cls->add_runtime_property(Name{"radius", "Pursuit Radius"}, float_type<double>(0, 100, 2.5));
+        cls->add_runtime_property(Name{"radius", "Pursuit Radius"},
+                                  float_type<double>(0, 100, 2.5));
         cls->add_property_metadata("radius", "priority", 3);
         cls->add_runtime_property(Name{"peer", "Peer"}, shared_object_type<Behavior>());
         cls->add_property_metadata("peer", "priority", 4);
     } else {
-        cls->add_runtime_property(Name{"food", "Preferred Food"}, enum_type<int>({{3, {"grass", "Grass"}}, {9, {"fruit", "Fruit"}}}, 3));
+        cls->add_runtime_property(
+            Name{"food", "Preferred Food"},
+            enum_type<int>({{3, {"grass", "Grass"}}, {9, {"fruit", "Fruit"}}}, 3));
         cls->add_property_metadata("food", "priority", 2);
         cls->add_runtime_property(Name{"caution", "Caution"}, integer_type<int>(0, 10, 5));
         cls->add_property_metadata("caution", "priority", 3);
     }
-    cls->implement_method("score", [property = hunter ? "aggression" : "caution"](
-                                       ObjectView self, const std::vector<std::any>&) -> std::any {
-        const auto& object = self.read();
-        return dynamic_cast<const Behavior&>(object).rank *
-               object.class_info().property(property).get<int>(object);
-    });
+    cls->implement_method("score",
+                          [property = hunter ? "aggression" : "caution"](
+                              ObjectView self, const std::vector<std::any>&) -> std::any {
+                              const auto& object = self.read();
+                              return dynamic_cast<const Behavior&>(object).rank *
+                                     object.class_info().property(property).get<int>(object);
+                          });
     return cls;
 }
 const CClassInfo& define(bool hunter) {
-    return register_runtime_class(definition(hunter), [](const CClassInfo& cls) { return std::make_unique<Bridge>(cls); });
+    return register_runtime_class(
+        definition(hunter), [](const CClassInfo& cls) { return std::make_unique<Bridge>(cls); });
 }
 void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
     auto a = hunter.create(), b = grazer.create();
@@ -170,40 +190,55 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
 }
 void invalid_definitions() {
     const auto size = class_registry().size();
-    auto cls = std::make_unique<CRuntimeDefinedClass>(Name{"bad", "Bad"}, &Behavior::static_class_info());
+    auto cls =
+        std::make_unique<CRuntimeDefinedClass>(Name{"bad", "Bad"}, &Behavior::static_class_info());
     rejects([&] { cls->add_runtime_property(Name{"rank", "Other"}, integer_type<int>()); });
     rejects([&] { cls->add_runtime_property(Name{"other", "Rank"}, integer_type<int>()); });
     rejects([&] { cls->add_runtime_property(Name{"null", "Null"}, TypedType<int>{}); });
-    rejects([&] { cls->add_runtime_property(Name{"nonnull", "Nonnull"}, shared_object_type<Behavior>(false)); });
+    rejects([&] {
+        cls->add_runtime_property(Name{"nonnull", "Nonnull"}, shared_object_type<Behavior>(false));
+    });
     rejects([&] { Bridge unregistered(*cls); });
-    rejects([&] { register_runtime_class(std::move(cls), [](const CClassInfo& c) { return std::make_unique<Bridge>(c); }); });
+    rejects([&] {
+        register_runtime_class(std::move(cls),
+                               [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
+    });
     CHECK(class_registry().size() == size);
-    auto missing = std::make_unique<CRuntimeDefinedClass>(Name{"missing", "Missing"}, &Behavior::static_class_info());
+    auto missing = std::make_unique<CRuntimeDefinedClass>(Name{"missing", "Missing"},
+                                                          &Behavior::static_class_info());
     missing->add_metadata("version", 1);
     missing->add_runtime_property(Name{"field", "Field"}, integer_type<int>());
-    rejects([&] { register_runtime_class(std::move(missing), [](const CClassInfo& c) { return std::make_unique<Bridge>(c); }); });
+    rejects([&] {
+        register_runtime_class(std::move(missing),
+                               [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
+    });
     CHECK(class_registry().size() == size);
-    auto wrong = std::make_unique<CRuntimeDefinedClass>(Name{"wrong", "Wrong"}, &World::static_class_info());
+    auto wrong =
+        std::make_unique<CRuntimeDefinedClass>(Name{"wrong", "Wrong"}, &World::static_class_info());
     wrong->add_metadata("version", 1);
     const auto* incompatible = wrong.get();
-    register_runtime_class(std::move(wrong), [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
+    register_runtime_class(std::move(wrong),
+                           [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
     rejects([&] { incompatible->create(); });
-    auto fake = std::make_unique<CRuntimeDefinedClass>(Name{"fake", "Fake"}, &Behavior::static_class_info());
+    auto fake = std::make_unique<CRuntimeDefinedClass>(Name{"fake", "Fake"},
+                                                       &Behavior::static_class_info());
     fake->add_metadata("version", 1);
-    fake->implement_method("score", [](ObjectView, const std::vector<std::any>&) -> std::any {
-        return 0;
-    });
+    fake->implement_method("score",
+                           [](ObjectView, const std::vector<std::any>&) -> std::any { return 0; });
     const auto* nonbridge = fake.get();
-    register_runtime_class(std::move(fake), [](const CClassInfo& c) { return std::make_unique<WrongBridge>(c); });
+    register_runtime_class(std::move(fake),
+                           [](const CClassInfo& c) { return std::make_unique<WrongBridge>(c); });
     rejects([&] { nonbridge->create(); });
 }
 void inherited_layout(const CClassInfo& parent) {
-    auto cls = std::make_unique<CRuntimeDefinedClass>(Name{"ExpertHunter", "Expert Hunter"}, &parent);
+    auto cls =
+        std::make_unique<CRuntimeDefinedClass>(Name{"ExpertHunter", "Expert Hunter"}, &parent);
     cls->add_metadata("version", 1);
     cls->add_runtime_property(Name{"experience", "Experience"}, integer_type<int>(0, 10, 2));
     cls->add_property_metadata("experience", "priority", 1);
     auto* builder = cls.get();
-    register_runtime_class(std::move(cls), [](const CClassInfo& info) { return std::make_unique<Bridge>(info); });
+    register_runtime_class(std::move(cls),
+                           [](const CClassInfo& info) { return std::make_unique<Bridge>(info); });
     const auto& derived = *builder;
     rejects([&] { builder->add_runtime_property(Name{"late", "Late"}, integer_type<int>()); });
     auto obj = derived.create();
@@ -212,12 +247,15 @@ void inherited_layout(const CClassInfo& parent) {
     parent.property("aggression").set(*obj, 6);
     CHECK(dynamic_cast<Behavior&>(*obj).score() == 12);
     CHECK(derived.property("experience").get<int>(*obj) == 2);
-    auto direct = std::make_unique<CRuntimeDefinedClass>(Name{"DataOnly", "Data Only"}, &CObject::static_class_info());
+    auto direct = std::make_unique<CRuntimeDefinedClass>(Name{"DataOnly", "Data Only"},
+                                                         &CObject::static_class_info());
     direct->add_metadata("version", 1);
     direct->add_runtime_property(Name{"text", "Text"}, string_type());
     direct->add_property_metadata("text", "priority", 1);
     auto* data = direct.get();
-    register_runtime_class(std::move(direct), [](const CClassInfo& info) { return std::make_unique<CRuntimeDefinedObject>(info); });
+    register_runtime_class(std::move(direct), [](const CClassInfo& info) {
+        return std::make_unique<CRuntimeDefinedObject>(info);
+    });
     auto value = data->create();
     data->property("text").set(*value, std::string("runtime"));
     CHECK(data->property("text").get<std::string>(*value) == "runtime");
@@ -268,7 +306,9 @@ void consume(const fs::path& dir) {
             auto& fallback = dynamic_cast<World&>(opaque.root());
             CHECK(dynamic_cast<UnknownBehavior*>(fallback.objects[0].get()));
             CHECK(fallback.objects[0]->score() == -1);
-            CHECK(fallback.objects[0]->generic_data()->unknown_class->missing_required_metadata.size() == 1);
+            CHECK(fallback.objects[0]
+                      ->generic_data()
+                      ->unknown_class->missing_required_metadata.size() == 1);
             std::ostringstream preserved;
             write_graph(preserved, opaque, *test_formats[i], recovery);
             CHECK(preserved.str() == bytes);
@@ -281,9 +321,11 @@ void consume(const fs::path& dir) {
         auto& x = dynamic_cast<Bridge&>(*world.objects[0]);
         auto& y = dynamic_cast<Bridge&>(*world.objects[1]);
         CHECK(x.score() == 12 && y.score() == 10);
-        CHECK(x.class_info().property("peer").get<std::shared_ptr<Behavior>>(x) == world.objects[1]);
+        CHECK(x.class_info().property("peer").get<std::shared_ptr<Behavior>>(x) ==
+              world.objects[1]);
         CHECK(y.class_info().property("food").get<int>(y) == 9);
-        CHECK(!x.generic_data() && !y.generic_data() && loads == 2 && graph.unknown_classes().empty());
+        CHECK(!x.generic_data() && !y.generic_data() && loads == 2 &&
+              graph.unknown_classes().empty());
         std::ostringstream out;
         write_graph(out, graph, *test_formats[i], c);
         CHECK(out.str() == bytes);
@@ -292,9 +334,15 @@ void consume(const fs::path& dir) {
 int main(int argc, char** argv) {
     try {
         CHECK(argc == 3);
-        if (std::string_view(argv[1]) == "produce") produce(argv[2]);
-        else if (std::string_view(argv[1]) == "consume") consume(argv[2]);
-        else throw std::runtime_error("unknown mode");
+        if (std::string_view(argv[1]) == "produce")
+            produce(argv[2]);
+        else if (std::string_view(argv[1]) == "consume")
+            consume(argv[2]);
+        else
+            throw std::runtime_error("unknown mode");
         std::cout << "runtime layouts " << argv[1] << ": PASS\n";
-    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }

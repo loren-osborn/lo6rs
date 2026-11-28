@@ -36,39 +36,43 @@ struct Bridge : CRuntimeDefined<Actor> {
     }
 };
 Array declaration(std::string name, std::string parent, double initial, std::string function) {
-    return {name, name, parent,
-            Array{Value(Array{std::string("threshold"), std::string("Threshold"),
-                              std::string("bounded"), Array{initial},
-                              Array{Value(Array{std::string("priority"), 2.0})}})},
-            Array{Value(Array{std::string("version"), 3.0}),
-                  Value(Array{std::string("tag"), 42.0})},
-            Array{Value(Array{std::string("decide"), function})}};
+    return {
+        name,
+        name,
+        parent,
+        Array{
+            Value(Array{std::string("threshold"), std::string("Threshold"), std::string("bounded"),
+                        Array{initial}, Array{Value(Array{std::string("priority"), 2.0})}})},
+        Array{Value(Array{std::string("version"), 3.0}), Value(Array{std::string("tag"), 42.0})},
+        Array{Value(Array{std::string("decide"), function})}};
 }
 struct Host {
     std::shared_ptr<Session> session = std::make_shared<Session>();
     ClassDeclarations declarations;
-    Host() : declarations(session, [weak = std::weak_ptr(session)](std::string_view name)
-                                      -> Session::Callable {
-        if (name != "hunt" && name != "graze")
-            throw std::invalid_argument("unknown callable");
-        return [weak, hunt = name == "hunt"](const Array& args) -> Value {
-            auto active = weak.lock();
-            if (!active)
-                throw std::runtime_error("expired");
-            auto token = std::get<ObjectToken>(args.at(0));
-            rejects([&] { active->set(token, "threshold", 0.0); });
-            auto threshold = std::get<double>(active->get(token, "threshold"));
-            return std::get<double>(args.at(1)) < threshold ? (hunt ? 1.0 : 3.0)
-                                                             : (hunt ? 2.0 : 4.0);
-        };
-    }) {
+    Host()
+        : declarations(session,
+                       [weak = std::weak_ptr(session)](std::string_view name) -> Session::Callable {
+                           if (name != "hunt" && name != "graze")
+                               throw std::invalid_argument("unknown callable");
+                           return [weak, hunt = name == "hunt"](const Array& args) -> Value {
+                               auto active = weak.lock();
+                               if (!active)
+                                   throw std::runtime_error("expired");
+                               auto token = std::get<ObjectToken>(args.at(0));
+                               rejects([&] { active->set(token, "threshold", 0.0); });
+                               auto threshold = std::get<double>(active->get(token, "threshold"));
+                               return std::get<double>(args.at(1)) < threshold ? (hunt ? 1.0 : 3.0)
+                                                                               : (hunt ? 2.0 : 4.0);
+                           };
+                       }) {
         declarations.allow_base(Actor::static_class_info(), [](const CClassInfo& info) {
             return std::make_unique<Bridge>(info);
         });
-        declarations.allow_type<int>("bounded", [](Session& s, const std::optional<Value>& initial) {
+        declarations.allow_type<int>("bounded", [](Session& s,
+                                                   const std::optional<Value>& initial) {
             auto type = integer_type<int>(0, 100);
             return initial ? integer_type<int>(0, 100,
-                                              std::any_cast<int>(s.decode_value(*type, *initial)))
+                                               std::any_cast<int>(s.decode_value(*type, *initial)))
                            : type;
         });
         session->register_value_conversion<Tag>(
@@ -151,9 +155,8 @@ void produce(Host& host, const std::filesystem::path& dir) {
     rejects([&] { declarations.define(declaration("Expired", "Actor", 10, "hunt")); });
 }
 void consume(Host& host, const std::filesystem::path& dir) {
-    CHECK(std::none_of(class_registry().begin(), class_registry().end(), [](auto cls) {
-        return cls->name().programmatic == "Hunter";
-    }));
+    CHECK(std::none_of(class_registry().begin(), class_registry().end(),
+                       [](auto cls) { return cls->name().programmatic == "Hunter"; }));
     Context context;
     int loads = 0;
     context.load_graph_class = [&](std::string_view name, const Format&) {

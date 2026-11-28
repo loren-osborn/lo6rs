@@ -6,7 +6,7 @@ namespace probe {
 std::size_t outstanding();
 bool owns(const void*);
 void fail();
-}
+} // namespace probe
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 #define CHECK(...)                                                                                 \

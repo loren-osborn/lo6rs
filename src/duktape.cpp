@@ -488,8 +488,8 @@ struct DuktapeEngine::Impl {
     }
     void bind_global(std::string_view name, const char* helper, std::size_t id) {
         if (name.empty() || name.find('\0') != std::string_view::npos ||
-            name.starts_with("__lo6rs_") ||
-            name == "lo6rsGeneric" || name == "lo6rsBitfield" || name == "lo6rsHost")
+            name.starts_with("__lo6rs_") || name == "lo6rsGeneric" || name == "lo6rsBitfield" ||
+            name == "lo6rsHost")
             throw std::invalid_argument("invalid global name");
         StackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, helper);
