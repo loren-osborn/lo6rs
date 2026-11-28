@@ -54,13 +54,20 @@ count-free text fixtures demonstrate different item labels on the same
 collection type, historical aliases, child scope, nesting and rejection.
 See `docs/serialization.md` and verification history. This is partial C.3
 progress, not exact NuVelocity compatibility. Do not reinterpret it as
-approval of any open review question. Nested unknown tree class recovery,
-ordinary inferred-property reflection, contextual counts, implied class tags
-and parameterized reconstruction remain outstanding. The next slice adds
+approval of any open review question. Commit `770d071` added
 `encode_tree_section` / `read_tree_section` for byte-bounded multi-root
 forests, including mixed text/binary stream acceptance and an ALife level +
-bookmark test. Arbitrary sectioned graph reconstruction, exact external
-metadata/pixel grammars and authentic external fixtures remain open.
+bookmark test. The subsequent checkpoint adds optional paired contextual
+collection opening/count hooks and contextual tree class header hooks. Both
+were driven by initially failing synthetic exact-byte tests; the latter
+receives the declared native descriptor (null for roots) and preserves
+ordinary class resolution, authorization, ownership and validation. The hooks
+are tree-only for class headers, not graph envelopes; collection hooks work
+in known-schema graphs as well. See serialization and verification history.
+Nested unknown tree class recovery, ordinary inferred-property reflection,
+parameterized construction and specialized object bodies remain outstanding.
+Arbitrary sectioned graph reconstruction, exact external metadata/pixel
+grammars and authentic external fixtures remain open.
 
 The next development priority is to finish Gate A qualification (including
 remaining consumers, semantic enum migration and full regression), then

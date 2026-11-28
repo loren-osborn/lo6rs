@@ -948,3 +948,37 @@ compatibility, polymorphic tree, inline graph, framed recovery and all three
 ALife suites. No compiler warnings in the selected build log; `git diff
 --check` passed. Full release verification remains outstanding, as do authentic
 NuVelocity fixtures and the remaining structural/recovery/property work.
+
+## Contextual collection counts and implied tree class headers (2026-11-27)
+
+From `770d071`, the new independent `ContextualCount` fixture built and
+failed at `counted_out.str() == expected` before implementation, then passed
+with paired contextual sequence-opening hooks in both reflected and raw
+collection paths. It independently assembles the expected bytes, checks
+nested depth, property-specific labels, historical aliases, truncation,
+excessive counts, rollback and known-schema binary graph reconstruction.
+The existing contextual item-prefix tests remain intact. Graph tables and
+string lengths retain their independent ordinary framing.
+
+The independent `ImpliedClass` fixture subsequently built and failed at
+`header_out.str() == expected` before the contextual tree header hooks were
+implemented, then passed. It exercises an implied declared class, explicit
+subclass, null shared and borrowed values, embedded objects, historical
+aliases, denied/incompatible classes, invalid markers, truncation and staged
+output rejection for non-null borrowed references. The core retains ordinary
+resolution and construction; the hooks are tree-only and do not change graph
+class framing. Internal tree callback signatures now carry declared class/root
+information; these are not public entry points. Both fixtures are synthetic,
+not authenticated NuVelocity formats.
+
+GCC 14.2.0 Debug, CMake, engine-free: 11/11 freshly rebuilt selected CTest
+entries passed in 18.46 seconds (compatibility, built-in formats, serialization
+limits, tree sections, contextual sequences/headers, polymorphic trees,
+inline graphs, independent framed recovery, and all three ALife suites).
+No compiler warnings in the selected build logs; `ldd` found no JavaScript
+engine dependency for ALife; `git diff --check` passed. No real clang-format
+available. No ALife asset or behavior changes in this slice. Full regression,
+optimized, sanitizer, optional-adapter and native macOS verification are
+outstanding, as are authentic external fixtures, parameterized construction,
+specialized bodies, contextual graph headers and nested unknown-tree recovery.
+R01–R03 remain pending; no new owner policy approval was inferred.

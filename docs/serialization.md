@@ -212,7 +212,7 @@ unless a calling codec supplies one. A format may choose its own unscoped
 behavior. An item prefix should reject malformed input with `Error`; it is
 not called to probe a terminator or for an empty collection.
 
-The core scopes context only for formats that supply one of these hooks;
+The core scopes context only for formats that supply contextual hooks;
 normal default formats do not copy graph maps for each field. Existing
 sequence framing and graph envelope tables do not change. The ordinary
 reflected and raw collection paths both participate. The reference scanner
@@ -229,9 +229,75 @@ prefixes; nesting, aliases, child scopes, ordinal, malformed prefix, truncated
 input, limit and rollback checks exercise the general hooks. The binary graph
 fixture uses known classes; the text fixture deliberately disables generic
 capture and graph capabilities. These are not NuVelocity fixtures. Contextual
-counts, implied class headers, parameterized reconstruction and arbitrary
-sectioned graph framing are still open; bounded multi-root tree sections
+counts and implied tree class headers are now available as described below;
+parameterized reconstruction and arbitrary sectioned graph framing are still open; bounded multi-root tree sections
 are available as documented above.
+
+### Context-dependent collection opening and count labels
+
+Formats may optionally replace the ordinary collection opening (including its
+count, where applicable) with paired static hooks:
+
+```cpp
+static void sequence_begin_context_write(std::ostream&, std::size_t count, const Context&);
+static std::size_t sequence_begin_context_read(std::istream&, const Context&);
+```
+
+The hooks receive the same borrowed field scope as item-prefix hooks, even if
+no item-prefix hooks are configured. They replace, rather than precede, the
+ordinary `sequence_begin_write/read` calls for reflected and raw vectors,
+arrays and optionals. They can delegate to those ordinary calls for the
+physical count encoding. The ordinary limits, item and closing hooks remain
+in effect. For terminator-framed formats the returned count is ignored, as
+with the original opening hook. Graph envelope table framing and string
+length encoding are deliberately unaffected. Both hooks must be supplied
+when registering a format. A custom generic scanner must understand any
+additional syntax before it can claim unknown-data recovery support.
+
+The independent `ContextualCount` test format adds a field tag and nesting
+depth to a binary count, without any item-prefix hooks. It tests exact bytes,
+truncation, excessive counts, profile aliases and rollback, and known-schema
+graph reconstruction. It is a synthetic fixture, not a NuVelocity codec.
+
+### Contextual and implied tree class headers
+
+A tree-capable configured format can supply paired optional hooks:
+
+```cpp
+static void tree_class_context_write(std::ostream&, std::string_view actual_name,
+                                    const CClassInfo* declared, const Context&);
+static std::string tree_class_context_read(std::istream&, const CClassInfo* declared,
+                                           const Context&);
+```
+
+These replace the ordinary tree class-name codec only for tree traversal,
+including bounded multi-root sections. `declared` is null at each root
+(regardless of the reader's expected root constraint), and is the declared
+native type for a nested shared pointer, embedded object or nullable borrowed
+reference. The writer receives the resolved physical class name selected by
+its profile, or an empty name for null. The reader must return a corresponding
+physical name, including any applicable compatibility profile alias, or an
+empty name for null. The format is responsible for unambiguous null/class
+encoding; for example it may omit a redundant name for the declared class but
+must encode the actual subtype where needed. `Context::field` is also scoped
+for these hooks, even in a format with no contextual collection hooks. A
+custom format must not retain this borrowed context after the call.
+
+The usual tree traversal checks class resolution, authorization, compatible
+subtypes, constructibility, exact embedded class, ownership and budgets. A
+header codec does not replace these checks or select an arbitrary factory.
+Non-null borrowed references remain forbidden, as do null embedded values.
+The ordinary class-name callbacks and built-in bytes are unchanged; the new
+hooks are not used by graph framing, including embedded graph objects. The
+internal tree traversal function signatures in `Context` changed to carry the
+declared type/root distinction; consumers should use public tree entry points
+and format hooks rather than install the internal traversal callbacks.
+
+The synthetic `ImpliedClass` fixture uses a marker for an exact declared
+class, null, or an explicit subtype. It exercises nested shared, embedded and
+borrowed values, profile aliases, malformed headers, truncation, incompatible
+classes and authorization. It is not an external NuVelocity grammar. Headers
+with construction parameters and custom object bodies remain outstanding.
 
 ### Agreed extensibility target (not fully implemented)
 

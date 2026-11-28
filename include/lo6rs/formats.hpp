@@ -165,8 +165,9 @@ struct Context {
         unknown_property_candidates;
     bool promote_unknown_properties = false;
     // Internal tree traversal callbacks; installed only by write_tree/read_tree.
-    std::function<void(std::ostream&, const CObject*, const Context&)> write_tree_object;
-    std::function<std::shared_ptr<CObject>(std::istream&, const CClassInfo&, const Context&)>
+    std::function<void(std::ostream&, const CObject*, const Context&, const CClassInfo*)>
+        write_tree_object;
+    std::function<std::shared_ptr<CObject>(std::istream&, const CClassInfo&, const Context&, bool)>
         read_tree_object;
     std::function<void(std::istream&, CObject&, const Context&)> read_tree_value;
     // Internal inline graph traversal callbacks.
@@ -895,11 +896,11 @@ class SequenceReader {
     void (*prefix_)(std::istream&, const Context&, std::size_t){};
 public:
     SequenceReader(std::istream& in, std::size_t limit,
-                   std::size_t (*begin)(std::istream&), bool (*has_item)(std::istream&),
+                   std::size_t count, bool (*has_item)(std::istream&),
                    void (*item)(std::istream&), void (*end)(std::istream&),
                    const Context* context = nullptr,
                    void (*prefix)(std::istream&, const Context&, std::size_t) = nullptr)
-        : in_(in), count_(begin(in)), limit_(limit), has_item_(has_item), item_(item), end_(end),
+        : in_(in), count_(count), limit_(limit), has_item_(has_item), item_(item), end_(end),
           context_(context), prefix_(prefix) {
         if (!has_item_ && count_ > limit_)
             throw Error("collection limit exceeded");
@@ -924,6 +925,18 @@ public:
         end_(in_);
     }
 };
+template <class F> void sequence_begin(std::ostream& out, std::size_t count, const Context& c) {
+    if constexpr (requires { F::sequence_begin_context_write(out, count, c); })
+        F::sequence_begin_context_write(out, count, c);
+    else
+        F::sequence_begin_write(out, count);
+}
+template <class F> std::size_t sequence_count(std::istream& in, const Context& c) {
+    if constexpr (requires { F::sequence_begin_context_read(in, c); })
+        return F::sequence_begin_context_read(in, c);
+    else
+        return F::sequence_begin_read(in);
+}
 template <class F> SequenceReader sequence_reader(std::istream& in, std::size_t limit, const Context& c) {
     bool (*has_item)(std::istream&) = nullptr;
     if constexpr (requires { &F::sequence_has_item; })
@@ -935,7 +948,7 @@ template <class F> SequenceReader sequence_reader(std::istream& in, std::size_t 
         prefix = [](std::istream& s, const Context& ctx, std::size_t i) {
             F::sequence_item_prefix_read(s, ctx, i);
         };
-    return {in, limit, F::sequence_begin_read, has_item, F::sequence_item_read,
+    return {in, limit, sequence_count<F>(in, c), has_item, F::sequence_item_read,
             F::sequence_end_read, &c, prefix};
 }
 template <class F> void sequence_item_begin(std::ostream& out, const Context& c, std::size_t index) {
@@ -1026,7 +1039,7 @@ struct Codec<std::array<T, N>, F> {
         auto child = c.sequence_element();
         if (N > c.max_collection)
             throw Error("collection limit exceeded");
-        F::sequence_begin_write(s, N);
+        detail::sequence_begin<F>(s, N, c);
         std::size_t index = 0;
         for (auto& x : v) {
             detail::sequence_item_begin<F>(s, c, index++);
@@ -1063,7 +1076,7 @@ struct Codec<std::vector<T, A>, F> {
         auto child = c.sequence_element();
         if (v.size() > c.max_collection)
             throw Error("collection limit exceeded");
-        F::sequence_begin_write(s, v.size());
+        detail::sequence_begin<F>(s, v.size(), c);
         std::size_t index = 0;
         for (auto& x : v) {
             detail::sequence_item_begin<F>(s, c, index++);
@@ -1098,7 +1111,7 @@ struct Codec<std::optional<T>, F> {
         auto child = c.sequence_element();
         if (v && !c.max_collection)
             throw Error("collection limit exceeded");
-        F::sequence_begin_write(s, v ? 1 : 0);
+        detail::sequence_begin<F>(s, v ? 1 : 0, c);
         if (v) {
             detail::sequence_item_begin<F>(s, c, 0);
             Codec<T, F>::write(s, *v, child);
@@ -1188,13 +1201,48 @@ struct Format {
     void (*sequence_item_prefix_read)(std::istream&, const Context&, std::size_t){};
     // Optional inter-root/trailing separator for a bounded tree section.
     void (*tree_section_separator_read)(std::istream&){};
+    // Optional replacement for property collection opening/count framing.
+    // Envelope tables and string lengths retain their own ordinary codecs.
+    void (*sequence_begin_context_write)(std::ostream&, std::size_t, const Context&){};
+    std::size_t (*sequence_begin_context_read)(std::istream&, const Context&){};
+    // Optional tree-only class header replacement. Null declared class means
+    // a root; nested values receive their declared native class descriptor.
+    void (*tree_class_context_write)(std::ostream&, std::string_view, const CClassInfo*,
+                                     const Context&){};
+    std::string (*tree_class_context_read)(std::istream&, const CClassInfo*, const Context&){};
 
 };
 namespace detail {
+inline bool tree_headers(const Format& f) {
+    return (f.tree_class_context_write && f.tree_class_context_read) ||
+           (f.tree_class_write && f.tree_class_read);
+}
+inline void tree_header_write(std::ostream& out, const Format& f, std::string_view name,
+                              const CClassInfo* declared, const Context& c) {
+    if (f.tree_class_context_write)
+        f.tree_class_context_write(out, name, declared, c);
+    else
+        f.tree_class_write(out, name, c);
+}
+inline std::string tree_header_read(std::istream& in, const Format& f,
+                                    const CClassInfo* declared, const Context& c) {
+    if (f.tree_class_context_read)
+        return f.tree_class_context_read(in, declared, c);
+    return f.tree_class_read(in, c);
+}
 inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit,
                                       const Context& c) {
-    return {in, limit, f.sequence_begin_read, f.sequence_has_item,
+    return {in, limit,
+            f.sequence_begin_context_read ? f.sequence_begin_context_read(in, c)
+                                          : f.sequence_begin_read(in), f.sequence_has_item,
             f.sequence_item_read, f.sequence_end_read, &c, f.sequence_item_prefix_read};
+}
+inline void sequence_begin(std::ostream& out, const Format& f, std::size_t count,
+                           const Context& c) {
+    if (f.sequence_begin_context_write)
+        f.sequence_begin_context_write(out, count, c);
+    else
+        f.sequence_begin_write(out, count);
 }
 inline void sequence_item_begin(std::ostream& out, const Format& f, const Context& c,
                                 std::size_t index) {
@@ -1292,6 +1340,42 @@ template <class F> const Format& format() {
             result.sequence_item_prefix_read = [](std::istream& s, const Context& c, std::size_t i) {
                 F::sequence_item_prefix_read(s, c, i);
             };
+        constexpr bool contextual_begin_write = requires(std::ostream& s, std::size_t n, const Context& c) {
+            F::sequence_begin_context_write(s, n, c);
+        };
+        constexpr bool contextual_begin_read = requires(std::istream& s, const Context& c) {
+            { F::sequence_begin_context_read(s, c) } -> std::convertible_to<std::size_t>;
+        };
+        static_assert(contextual_begin_write == contextual_begin_read,
+                      "contextual sequence opening requires paired read/write hooks");
+        if constexpr (contextual_begin_write && contextual_begin_read) {
+            result.sequence_begin_context_write = [](std::ostream& s, std::size_t n, const Context& c) {
+                F::sequence_begin_context_write(s, n, c);
+            };
+            result.sequence_begin_context_read = [](std::istream& s, const Context& c) -> std::size_t {
+                return F::sequence_begin_context_read(s, c);
+            };
+        }
+        constexpr bool contextual_class_write = requires(std::ostream& s, std::string_view name,
+                                                          const CClassInfo* base, const Context& c) {
+            F::tree_class_context_write(s, name, base, c);
+        };
+        constexpr bool contextual_class_read = requires(std::istream& s, const CClassInfo* base,
+                                                         const Context& c) {
+            { F::tree_class_context_read(s, base, c) } -> std::convertible_to<std::string>;
+        };
+        static_assert(contextual_class_write == contextual_class_read,
+                      "contextual tree class headers require paired read/write hooks");
+        if constexpr (contextual_class_write && contextual_class_read) {
+            result.tree_class_context_write = [](std::ostream& s, std::string_view name,
+                                                 const CClassInfo* base, const Context& c) {
+                F::tree_class_context_write(s, name, base, c);
+            };
+            result.tree_class_context_read = [](std::istream& s, const CClassInfo* base,
+                                                const Context& c) -> std::string {
+                return F::tree_class_context_read(s, base, c);
+            };
+        }
         if constexpr (requires { &F::tree_class_write; &F::tree_class_read; }) {
             result.tree_class_write = &F::tree_class_write;
             result.tree_class_read = &F::tree_class_read;

@@ -34,7 +34,9 @@ inline memory::Vector<BoundField> fields(const CClassInfo& cls, const Context& c
 // Avoid copying potentially large graph identity maps for ordinary formats.
 inline std::optional<Context> field_context(const Format& f, const Context& c,
                                             const CClassInfo& owner, const BoundField& field) {
-    if (!f.sequence_item_prefix_write && !f.sequence_item_prefix_read)
+    if (!f.sequence_item_prefix_write && !f.sequence_item_prefix_read &&
+        !f.sequence_begin_context_write && !f.sequence_begin_context_read &&
+        !f.tree_class_context_write && !f.tree_class_context_read)
         return std::nullopt;
     auto scoped = c;
     scoped.field = {&owner, field.property,
@@ -461,7 +463,7 @@ struct Codec<T, F> {
         auto child = c;
         --child.max_depth;
         if (child.write_tree_object)
-            child.write_tree_object(s, &v, child);
+            child.write_tree_object(s, &v, child, &T::static_class_info());
         else if (child.write_graph_value)
             child.write_graph_value(s, v, child);
         else

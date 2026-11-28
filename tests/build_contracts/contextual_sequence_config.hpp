@@ -45,5 +45,53 @@ struct ContextualText : Text {
         detail::expect(s, ':');
     }
 };
-using ConfiguredFormats = std::tuple<Text, Binary, Wire, ContextualSequence, ContextualText>;
+// Count labels are independent of item prefixes and graph-table framing.
+struct ContextualCount : Binary {
+    static constexpr std::string_view id = "contextual-count";
+    static constexpr std::string_view label = "Contextual count";
+    static void sequence_begin_context_write(std::ostream& s, std::size_t n, const Context& c) {
+        detail::put(s, ContextualSequence::tag(c));
+        detail::put(s, static_cast<char>(c.field.sequence_depth));
+        Binary::sequence_begin_write(s, n);
+    }
+    static std::size_t sequence_begin_context_read(std::istream& s, const Context& c) {
+        if (detail::get(s) != ContextualSequence::tag(c) ||
+            detail::get(s) != static_cast<char>(c.field.sequence_depth))
+            throw Error("incorrect contextual count prefix");
+        return Binary::sequence_begin_read(s);
+    }
+};
+// A separate grammar: explicit roots, nullable nested objects, and a
+// one-byte marker for an exactly implied declared class.
+struct ImpliedClass : Binary {
+    static constexpr std::string_view id = "implied-class";
+    static constexpr std::string_view label = "Implied class";
+    template<class B> static std::string_view declared_name(const B& base, const Context& c) {
+        if (auto i = c.profiles.find(&base); i != c.profiles.end()) {
+            const auto& p = base.profile(i->second);
+            if (p.serialized_class_name) return p.serialized_class_name->programmatic;
+        }
+        return base.name().programmatic;
+    }
+    template<class B> static void tree_class_context_write(std::ostream& s, std::string_view name,
+                                                           const B* base, const Context& c) {
+        if (!base) { Binary::string_write(s, name); return; }
+        if (!c.field.owner || !c.field.property) throw Error("missing header field scope");
+        if (name.empty()) detail::put(s, 0);
+        else if (name == declared_name(*base, c)) detail::put(s, 1);
+        else { detail::put(s, 2); Binary::string_write(s, name); }
+    }
+    template<class B> static std::string tree_class_context_read(std::istream& s, const B* base,
+                                                               const Context& c) {
+        if (!base) return Binary::string_read(s, c.max_string);
+        if (!c.field.owner || !c.field.property) throw Error("missing header field scope");
+        switch (detail::get(s)) {
+        case 0: return {};
+        case 1: return std::string(declared_name(*base, c));
+        case 2: return Binary::string_read(s, c.max_string);
+        default: throw Error("invalid class header marker");
+        }
+    }
+};
+using ConfiguredFormats = std::tuple<Text, Binary, Wire, ContextualSequence, ContextualText, ContextualCount, ImpliedClass>;
 }

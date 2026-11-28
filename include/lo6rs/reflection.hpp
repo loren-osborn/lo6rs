@@ -615,7 +615,7 @@ struct Codec<T*, F> {
         if (c.write_tree_object) {
             if (p)
                 throw Error("tree cannot represent a non-owning object reference");
-            c.write_tree_object(s, nullptr, c);
+            c.write_tree_object(s, nullptr, c, &std::remove_const_t<T>::static_class_info());
             return;
         }
         std::string id;
@@ -635,7 +635,8 @@ struct Codec<T*, F> {
     static T* read(std::istream& s, const Context& c) {
         if (c.read_tree_object) {
             auto& f = format<F>();
-            if (!f.tree_class_read || !f.tree_class_read(s, c).empty())
+            if (!detail::tree_headers(f) ||
+                !detail::tree_header_read(s, f, &std::remove_const_t<T>::static_class_info(), c).empty())
                 throw Error("tree cannot represent a non-owning object reference");
             return nullptr;
         }
@@ -673,14 +674,14 @@ template <class T, class F>
 struct Codec<std::shared_ptr<T>, F> {
     static void write(std::ostream& s, const std::shared_ptr<T>& p, const Context& c) {
         if (c.write_tree_object) {
-            c.write_tree_object(s, p.get(), c.nested());
+            c.write_tree_object(s, p.get(), c.nested(), &std::remove_const_t<T>::static_class_info());
             return;
         }
         Codec<T*, F>::write(s, p.get(), c);
     }
     static std::shared_ptr<T> read(std::istream& s, const Context& c) {
         if (c.read_tree_object) {
-            auto owner = c.read_tree_object(s, std::remove_const_t<T>::static_class_info(), c.nested());
+            auto owner = c.read_tree_object(s, std::remove_const_t<T>::static_class_info(), c.nested(), false);
             auto result = std::dynamic_pointer_cast<T>(owner);
             if (owner && !result)
                 throw Error("incompatible native tree object");
@@ -1060,7 +1061,7 @@ public:
         validate(p);
         if (N > c.max_collection)
             throw serialization::Error("collection limit exceeded");
-        f.sequence_begin_write(s, N);
+        serialization::detail::sequence_begin(s, f, N, c);
         std::size_t index = 0;
         for (auto& x : *static_cast<const std::array<T, N>*>(p)) {
             serialization::detail::sequence_item_begin(s, f, c, index++);
@@ -1189,7 +1190,7 @@ public:
         auto& v = *static_cast<const std::vector<T, A>*>(p);
         if (v.size() > c.max_collection)
             throw serialization::Error("collection limit exceeded");
-        f.sequence_begin_write(s, v.size());
+        serialization::detail::sequence_begin(s, f, v.size(), c);
         std::size_t index = 0;
         for (auto& x : v) {
             serialization::detail::sequence_item_begin(s, f, c, index++);
@@ -1293,7 +1294,7 @@ public:
         validate(p);
         if (v && !c.max_collection)
             throw serialization::Error("collection limit exceeded");
-        f.sequence_begin_write(s, v ? 1 : 0);
+        serialization::detail::sequence_begin(s, f, v ? 1 : 0, c);
         if (v) {
             serialization::detail::sequence_item_begin(s, f, c, 0);
             element_->write(s, &*v, f, child);

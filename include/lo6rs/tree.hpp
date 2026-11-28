@@ -10,13 +10,14 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
                                        const Context& options = {}) {
     detail::check_format(f);
     detail::graph_context(options);
-    if (!f.tree_class_write || !f.tree_class_read)
+    if (!detail::tree_headers(f))
         throw Error("format does not support self-describing trees");
     Context c = options;
     memory::UnorderedSet<const CObject*> seen;
-    c.write_tree_object = [&](std::ostream& out, const CObject* object, const Context& child) {
+    c.write_tree_object = [&](std::ostream& out, const CObject* object, const Context& child,
+                              const CClassInfo* declared) {
         if (!object) {
-            f.tree_class_write(out, {}, child);
+            detail::tree_header_write(out, f, {}, declared, child);
             return;
         }
         if (!child.max_depth || seen.size() >= child.max_collection)
@@ -31,7 +32,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (name.empty() || detail::graph_class(name, f, child) != &cls ||
             (child.allow_graph_class && !child.allow_graph_class(cls)))
             throw Error("unregistered or rejected tree class");
-        f.tree_class_write(out, name, child);
+        detail::tree_header_write(out, f, name, declared, child);
         write_object(out, *object, f, child);
     };
     // Stage the complete document so an alias or invalid property does not
@@ -44,7 +45,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (!root)
             throw Error("null tree root");
         auto before = remaining;
-        c.write_tree_object(out, root, c);
+        c.write_tree_object(out, root, c, nullptr);
         if (f.tree_finish_write)
             f.tree_finish_write(out);
         if (remaining >= before)
@@ -74,9 +75,9 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count)
             throw Error("unknown or rejected tree class: " + std::string(name));
         return *cls;
     };
-    c.read_tree_object = [&f, resolve](std::istream& in, const CClassInfo& base, const Context& child)
-        -> std::shared_ptr<CObject> {
-        auto name = f.tree_class_read(in, child);
+    c.read_tree_object = [&f, resolve](std::istream& in, const CClassInfo& base,
+                                      const Context& child, bool root) -> std::shared_ptr<CObject> {
+        auto name = tree_header_read(in, f, root ? nullptr : &base, child);
         if (name.empty())
             return {};
         auto& cls = resolve(name, child);
@@ -87,7 +88,7 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count)
         return object;
     };
     c.read_tree_value = [&f, resolve](std::istream& in, CObject& object, const Context& child) {
-        auto name = f.tree_class_read(in, child);
+        auto name = tree_header_read(in, f, &object.class_info(), child);
         if (name.empty() || &resolve(name, child) != &object.class_info())
             throw Error("incompatible embedded tree class");
         read_object(in, object, f, child);
@@ -96,14 +97,14 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count)
 inline void check_tree_read(const std::istream& s, const Format& f, const Context& options) {
     check_format(f);
     graph_context(options);
-    if (!f.tree_class_read || !f.tree_class_write)
+    if (!tree_headers(f))
         throw Error("format does not support self-describing trees");
     if (!s)
         throw Error("tree input stream is invalid");
 }
 inline std::shared_ptr<CObject> read_tree_root(std::istream& in, const CClassInfo& expected,
                                                const Context& c) {
-    auto root = c.read_tree_object(in, expected, c);
+    auto root = c.read_tree_object(in, expected, c, true);
     if (!root || in.bad() || in.fail())
         throw Error("invalid tree root or input");
     return root;
