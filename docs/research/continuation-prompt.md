@@ -162,3 +162,24 @@ method-list/inheritance experiment into production via TDD. Also explicitly
 confirmed to the owner: LO6RS Text/Binary/Wire are independent defaults, not
 NuVelocity encodings. Implement separate external codecs, verify genuine
 fixtures and both directions where an upstream writer/reader is available.
+
+### Original Velocity three-format research follow-up
+
+The owner recalls Ricochet used Wire for recorded gameplay played in
+interstitial ads and Binary for images; all three original formats (Text,
+Binary, Wire) are compatibility targets, not just what the reimplementations
+currently decode. See `docs/research/velocity-three-format-acceptance-2026-11-27.md`.
+FreeRS42's public gitlink pins the engine at
+`814f9c879de343bd57b5d875dc9119eb57496269`; selected raw engine sources at that
+SHA were inspected. FreeRS42 itself remains unpinned and the full tree was
+unavailable. `CBrickLayout` is a concrete integrated Text acceptance target
+with named collections, ordered map, image and nested objects. `Stats.dat` is
+a bidirectional compressed-text envelope, not evidence of generic Binary/Wire.
+Current scoreboard ads use standalone images; this neither confirms nor
+contradicts the original interstitial recording recollection. No Wire decoder
+or byte-level fixture was located. A third-party original-game run reports
+`.frm16`/`.seq16` caches; their encoding remains to be established. Maintain
+separate external acceptance gates for historical Text, Binary and Wire;
+ALife native Wire record/playback is a proposed controlled acceptance workload,
+not proof of external compatibility. No source code changed, no tests run,
+no upstream execution or authentic fixtures acquired in this research slice.

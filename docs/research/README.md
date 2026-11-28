@@ -6,6 +6,7 @@
 |---|---|
 | [NuVelocity compatibility survey, 2026-11-27](nuvelocity-compatibility-2026-11-27.md) | Source-based inventory of reflection, property kinds, persistence, editing implications, gaps and proposed validation |
 | [Binary asset decoder survey](nuvelocity-binary-formats-2026-11-27.md) | Mode 3/4 frame and sequence envelopes, mixed text/binary requirements and verification boundaries |
+| [Original Velocity three-format acceptance](velocity-three-format-acceptance-2026-11-27.md) | FreeRS42 level schema, pinned engine source, Stats.dat, original cache leads and bounded Wire investigation |
 | [Dynamic properties and image data](nuvelocity-dynamic-properties-and-images.md) | Owner's latest interpretation and concrete candidate architecture/acceptance scenarios; unresolved decisions |
 | [Continuation prompt](continuation-prompt.md) | Standalone handoff for a new ChatGPT thread, including established project decisions, release gates and research boundaries |
 

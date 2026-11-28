@@ -101,3 +101,15 @@ of a general reflected Binary or Wire equivalent. Exact compatible external
 formats remain an explicit acceptance obligation: independently authored
 codecs and authenticated fixture/oracle verification in each supported
 direction. Synthetic framing tests do not satisfy that gate.
+
+## Follow-up provenance and historical Wire scope
+
+The subsequent [three-format cross-check](velocity-three-format-acceptance-2026-11-27.md)
+located the FreeRS42 engine gitlink at `814f9c879de343bd57b5d875dc9119eb57496269`
+and inspected raw sources at that revision. The owner recalls original
+Ricochet Wire playback of recordings in interstitial ads. All three original
+formats are therefore acceptance targets, even where the current upstream
+implementation lacks coverage. The new note distinguishes actual pinned
+source observations, owner recollection and open questions. It also records
+FreeRS42's compressed-text Stats.dat reader/writer and a third-party original
+cache-format lead. No authentic fixture or external execution yet.

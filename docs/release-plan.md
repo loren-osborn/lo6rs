@@ -118,6 +118,7 @@ implementation, provenance, TDD and ALife acceptance.
 | A.2 Global default Text | Ordinary consumer/test migration including legacy recovery layouts and scene/localization tools; no competing normal default | Default switched; 59 targeted entries and actual ALife Git merge passed; full migration qualification required |
 | C.1 Text format | Pinned upstream grammar and representative legal fixtures; independently configured exact reader/writer | Open |
 | C.2 Binary formats | Pin and investigate decoder variants, distinguish mixed asset envelopes from generic object persistence | Source survey of Mode 3/4 begun; no external execution |
+| C.2w Historical Wire | Locate original recording/playback schema, authorized stream fixtures and independent playback oracle; implement independently selectable codec | Owner recalls Ricochet interstitial playback; bounded FreeRS42/NuVelocity source search did not locate the codec; open |
 | C.3 Structural extensibility | Context-aware labels, implied types, multi-root bounded sections, parameterized construction/body; common core reconstruction | Context-aware collection openings/item prefixes, implied tree class headers, bounded multi-root tree sections and parameterized tree construction and specialized tree body framing implemented with synthetic fixtures; arbitrary body replacement/interleaving, contextual graph headers and arbitrary graph sections open |
 | C.4 Property coverage | Associative types, legitimate title-mode dynamic properties, image/bulk data, geometry and safe C-string semantics; editing/undo/retention | Open |
 | C.5 External verification | Both directions where upstream support exists, deterministic bytes where applicable, malformed input and allocation/rollback cases | Open |
@@ -125,6 +126,7 @@ implementation, provenance, TDD and ALife acceptance.
 
 See the [binary survey](research/nuvelocity-binary-formats-2026-11-27.md) for
 new evidence and candidate fixtures. The current blockers to asserting exact
-external compatibility are lack of a pinned upstream snapshot, executable
-oracle and authentic, authorized fixtures; these do not block generic work.
+external compatibility are lack of complete pinned upstream checkouts, executable
+oracle and authentic, authorized fixtures; selected engine sources are now
+pinned via the FreeRS42 gitlink. See the [three-format follow-up](research/velocity-three-format-acceptance-2026-11-27.md). These gaps do not block generic work.
 The owner dispositions R01–R03 above govern the next implementation slices.
