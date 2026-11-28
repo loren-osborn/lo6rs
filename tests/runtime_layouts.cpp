@@ -29,13 +29,13 @@ template <class F> void rejects(F&& f) {
 struct Behavior : CObject {
     int rank = 2;
     virtual int score() const = 0;
-    LO6RS_DECLARE_CLASS(Behavior, CObject);
+    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Behavior, CObject);
 };
 struct UnknownBehavior : Behavior {
     int score() const override {
         return -1;
     }
-    LO6RS_DECLARE_CLASS(UnknownBehavior, Behavior);
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(UnknownBehavior, Behavior);
 };
 LO6RS_REGISTER_UNKNOWN(Behavior, UnknownBehavior)
 LO6RS_BEGIN_CLASS(Behavior, "Layout Behavior")

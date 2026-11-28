@@ -21,7 +21,7 @@ struct Behavior : CObject {
     int rank = 1;
     std::weak_ptr<Behavior> peer;
     virtual int score() const = 0;
-    LO6RS_DECLARE_CLASS(Behavior, CObject);
+    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Behavior, CObject);
 };
 struct UnknownBehavior : Behavior {
     int score() const override {

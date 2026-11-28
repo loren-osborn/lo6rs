@@ -290,14 +290,61 @@ arguments/results, noexcept and ref-qualified signatures are not supported by
 this generated contract. The compiler rejects final
 method overrides and incomplete abstract bridge implementations.
 
-For derived native classes, factor the inherited method descriptions into a
-reusable macro and compose the complete effective list. The terminator checks
-that every inherited reflected runtime extension key is covered; it cannot
-synthesize arbitrary named inherited signatures from member pointers in
-another translation unit. A class with no extensible contract needs no list.
-A class with an inherited or manually registered extensible contract but no
-list does not get an incomplete automatic bridge. Explicit factories remain
-available for such classes and non-default construction.
+### Inherited native methods and exceptional definitions
+
+A scoped method list at the terminator is sufficient for a native type whose
+contract does not need to be inherited by separately compiled bridge generators.
+For a base used by other extensible native classes, put the signature list in
+its header, **once**, immediately after the complete native class definition:
+
+```cpp
+#define BEHAVIOR_METHODS(X) \
+    X(required, int, score, "score", (int energy), const, (energy), "Score", \
+      { throw std::runtime_error("unknown score"); }, \
+      lo6rs::integer_type<int>(), lo6rs::integer_type<int>()) \
+    X(fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline", \
+      { return lo6rs_self::baseline(); }, lo6rs::integer_type<int>())
+LO6RS_DECLARE_INHERITABLE_METHODS(Behavior, BEHAVIOR_METHODS)
+#undef BEHAVIOR_METHODS
+```
+
+This is an **alternative** to the scoped list for `Behavior`, not a second
+registration. Use the usual `LO6RS_BEGIN_CLASS`/`LO6RS_END_CLASS()` pair in its
+implementation file, without repeating those methods. The specialization macro
+must appear at global namespace scope, after the complete class (a qualified
+class name is supported), and in every translation unit that generates a
+native descendant bridge. The terminator registers the class's own header
+contract and composes the ancestor layers automatically, base-first. Derived
+classes with no new extension points need no list; a scoped list can add new
+methods. An inherited descriptor is not re-registered on a descendant merely
+because its bridge overrides the method. Native fallback resolves against the
+actual native base, so a native derived override is honored without recursively
+entering a generated method. Final classes cannot declare generated override
+contracts. A reflected ordinary method cannot shadow a generated extension key.
+
+A list confined to a different implementation file cannot provide named C++
+overrides in C++20. For legacy scoped-only bases, share the signature macro
+with descendants and explicitly compose the effective list, or migrate the
+base contract to the header-visible declaration. An incomplete abstract
+contract fails compilation; a missing reflected inherited signature is
+rejected at native registration instead of silently losing virtual dispatch.
+
+For an ordinary non-final class, the terminator requires constructible
+compatible automatic unknown and runtime bridges. In exceptional cases use
+`LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Base, Parent)` and supply a compatible
+concrete unknown factory with `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)`;
+the class definition references that factory's out-of-line symbol, so omission
+fails linking even for strict loading. An exceptional runtime factory can be
+supplied with the existing explicit runtime registration API. For a native
+class intentionally not usable as a polymorphic deserialization target, use
+`LO6RS_DECLARE_CLASS_NO_BRIDGES(Class, Parent)`. Such a class can still have
+ordinary native reflection, but reflected raw/shared/weak pointers to a
+non-final opt-out class (including nested collections/maps) fail compilation.
+Final types do not need any bridge factory. Explicit recovery-only native
+placeholder definitions use the opt-out declaration and
+`LO6RS_END_UNKNOWN_CLASS()`. A consumer-selected untyped root base or a manually
+constructed descriptor still needs a compatible factory at runtime; compile-time
+checks cannot validate arbitrary runtime descriptor selections.
 
 Publish an authoritative definition with
 `register_runtime_class(std::move(definition))` (or authorize its native base

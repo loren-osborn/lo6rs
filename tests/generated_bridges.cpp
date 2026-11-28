@@ -62,7 +62,7 @@ LO6RS_END_CLASS()
 #undef TEST_REQUIRED_POLICY
 struct Incomplete : Behavior {
     int score(int n) const override { return n; }
-    LO6RS_DECLARE_CLASS(Incomplete, Behavior);
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(Incomplete, Behavior);
 };
 LO6RS_BEGIN_CLASS(Incomplete, "Incomplete")
 LO6RS_END_CLASS()
@@ -82,7 +82,7 @@ LO6RS_BEGIN_CLASS(Final, "Final")
 LO6RS_END_CLASS()
 struct Unsupported : CObject {
     explicit Unsupported(int) {}
-    LO6RS_DECLARE_CLASS(Unsupported, CObject);
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(Unsupported, CObject);
 };
 LO6RS_BEGIN_CLASS(Unsupported, "Unsupported")
 LO6RS_END_CLASS()

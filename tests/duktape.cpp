@@ -89,10 +89,12 @@ struct NativeDecision : CObject {
     LO6RS_DECLARE_CLASS(NativeDecision, CObject);
 };
 LO6RS_BEGIN_CLASS(NativeDecision, "Native decision")
-LO6RS_METHOD(decide, "Decide", integer_type<int>(0, 10),
-             parameter("energy", integer_type<int>(0, 100)));
-builder->mark_runtime_extensible("decide", true);
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
+    X(required, int, decide, "decide", ([[maybe_unused]] int energy), const, (energy), "Decide", \
+      { throw std::logic_error("unknown decision"); }, integer_type<int>(0, 10), \
+      parameter("energy", integer_type<int>(0, 100)))
 LO6RS_END_CLASS()
+#undef DEFINE_EACH_METHOD_FOR_LO6RS
 struct ScriptDecision final : NativeDecision {
     Session& session;
     DuktapeEngine& engine;

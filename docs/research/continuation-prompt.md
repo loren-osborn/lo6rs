@@ -458,3 +458,34 @@ polymorphic targets, explicit inherited-list composition, independent-format
 coverage and Gate D audits remain outstanding. Keep the complete scoped method
 list contract rather than attempting to infer named virtual signatures from
 member pointers across translation units. R01–R03 remain pending.
+
+### Header-visible inherited bridge contracts and factory enforcement
+
+Starting from `f95075a`, retain `LO6RS_END_CLASS()` and bare policy tokens.
+For a native base whose signatures must be inherited across TUs, the new
+`LO6RS_DECLARE_INHERITABLE_METHODS(Class, List)` declaration in the complete
+native class's header consumes the same single X-macro list, not a second
+method registration. The list may be undefined immediately. Base-first
+internal layers provide both bridge families for a descendant; its ordinary
+terminator registers its own header contract and optional scoped new methods.
+Inherited descriptors retain their identity; qualified fallback uses the final
+native base. Header visibility is a C++20 necessity. Final classes cannot expose
+generated contracts and non-extensible descriptor shadowing of inherited
+extension keys is rejected before a factory is installed.
+
+Ordinary non-final native macro definitions now require constructible automatic
+bridges; exceptional classes declare `LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES` and
+provide a typed `LO6RS_REGISTER_UNKNOWN` factory (missing symbol fails linkage).
+`LO6RS_DECLARE_CLASS_NO_BRIDGES` permits intentionally nonrecoverable native
+classes, but reflected non-final pointer targets, including nested maps and
+optionals, reject such opt-outs at compilation. Explicit recovery-only
+placeholders also use that declaration. Retain explicit authoritative runtime
+factory registration for exceptional behavior. Dynamically selected root hints
+and custom descriptors still require runtime validation. The original scoped
+list can be composed explicitly for legacy contracts hidden from descendants.
+
+The current changes add cross-TU inherited abstract and optional fallback tests,
+new missing-factory compile/link rejection tests and final/inherited descriptor
+shadowing checks. Check the latest verification history and gate audit for
+actual completed runs; never infer a full suite pass from a build or focused run.
+No external historical format evidence has been added; R01–R03 remain pending.

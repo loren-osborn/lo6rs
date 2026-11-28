@@ -26,9 +26,11 @@ struct Actor : CObject {
 };
 LO6RS_BEGIN_CLASS(Actor, "Actor")
 LO6RS_CLASS_METADATA("version", 1);
-LO6RS_METHOD(decide, "Decide", integer_type<int>(0, 100), integer_type<int>(0, 100));
-builder->mark_runtime_extensible("decide", true);
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
+    X(required, int, decide, "decide", ([[maybe_unused]] int energy), const, (energy), "Decide", \
+      { throw std::logic_error("unknown decision"); }, integer_type<int>(0, 100), integer_type<int>(0, 100))
 LO6RS_END_CLASS()
+#undef DEFINE_EACH_METHOD_FOR_LO6RS
 struct Bridge : CRuntimeDefined<Actor> {
     using CRuntimeDefined<Actor>::CRuntimeDefined;
     int decide(int energy) const override {

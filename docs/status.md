@@ -292,3 +292,20 @@ Consumer-supplied inferred descriptor metadata: read-scoped capture, raw
 invalid/unknown/duplicate evidence, typed validation and missing-key checks,
 read-only metadata projection, budget enforcement and transactional callback
 failure implemented. Physical placement and re-export belong to the consumer.
+
+## Current native bridge conformance checkpoint (2026-11-28)
+
+The ordinary native class-definition terminator generates unknown and authoritative
+runtime bridge implementations. A scoped method X-macro remains the ordinary
+local contract, with bare `required`/`fallback_allowed` tokens. For inherited
+contracts across TUs, a single header-visible
+`LO6RS_DECLARE_INHERITABLE_METHODS(Class, List)` declaration supplies the reusable
+method layers. Derived definitions do not repeat inherited signatures.
+Generated contracts reject incompatible ordinary native constructors/abstract
+methods at compilation; exceptional custom native factories require an
+out-of-line symbol; non-final no-bridge native opt-outs cannot be registered as
+polymorphic pointer targets. Runtime-selected descriptors remain checked at use.
+See [runtime classes](runtime-classes.md#generated-native-bridges), the
+[Gate A–D audit](gate-abcd-audit-2026-11-28.md) and verification history.
+No authenticated historical compatibility or final platform/SDK matrix is
+claimed by this checkpoint.

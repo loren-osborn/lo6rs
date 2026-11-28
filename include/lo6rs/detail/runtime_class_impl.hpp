@@ -199,37 +199,83 @@ template<class R> R invoke_generated(ObjectView receiver, std::string_view key,
     else
         return std::any_cast<R>(dispatch_runtime_method(receiver, key, args));
 }
-template<class Unknown, class Runtime>
+// A header-visible method contract supplies actual named C++ overrides, not
+// merely runtime descriptors. Unlisted classes contribute no template layer.
+// The base chain composes each contract once, starting with the least-derived
+// native type. All layers use the final native base for qualified fallback.
+template <class Declaring> struct GeneratedMethodContract {
+    static constexpr bool present = false;
+    static void register_methods(CClassInfo*) {}
+    static bool contains(std::string_view) { return false; }
+    template <class Native, class Parent> using Unknown = Parent;
+    template <class Native, class Parent> using Runtime = Parent;
+};
+template <class Native, class Current = Native> struct GeneratedBridgeLayers {
+    using Previous = GeneratedBridgeLayers<Native, typename Current::lo6rs_parent>;
+    using Contract = GeneratedMethodContract<Current>;
+    static constexpr bool present = Contract::present || Previous::present;
+    using Unknown = typename Contract::template Unknown<Native, typename Previous::Unknown>;
+    using Runtime = typename Contract::template Runtime<Native, typename Previous::Runtime>;
+    static bool contains(std::string_view key) {
+        return Contract::contains(key) || Previous::contains(key);
+    }
+};
+template <class Native> struct GeneratedBridgeLayers<Native, CObject> {
+    static constexpr bool present = false;
+    using Unknown = Native;
+    using Runtime = CRuntimeDefined<Native>;
+    static bool contains(std::string_view) { return false; }
+};
+template<class Unknown, class Runtime, class Native>
 void install_method_bridges(CClassInfo& builder, std::initializer_list<std::string_view> keys) {
     static_assert(!std::is_abstract_v<Unknown> && !std::is_abstract_v<Runtime>,
                   "generated bridge missing a native abstract method");
     // Check the complete effective contract even if construction is unavailable.
-    for (auto method : builder.methods())
-        if (method->is_runtime_extensible() &&
-            std::find(keys.begin(), keys.end(), method->name().programmatic) == keys.end())
+    for (auto method : builder.methods()) {
+        const auto& key = method->name().programmatic;
+        const bool covered = std::find(keys.begin(), keys.end(), key) != keys.end() ||
+                             GeneratedBridgeLayers<Native>::contains(key);
+        if (method->is_runtime_extensible() && !covered)
             throw std::invalid_argument("generated bridge missing inherited method: " +
-                                        std::string(method->name().programmatic));
-    UnknownMaker unknown = nullptr;
-    RuntimeClassFactory runtime;
-    if constexpr (std::default_initializable<Unknown>)
-        unknown = +[]() -> std::unique_ptr<CObject> { return std::make_unique<Unknown>(); };
-    if constexpr (!std::is_abstract_v<Runtime> && std::constructible_from<Runtime, const CClassInfo&>) {
-        runtime = [](const CClassInfo& info) -> std::unique_ptr<CObject> {
-            return std::make_unique<Runtime>(info);
-        };
+                                        std::string(key));
+        if (covered && !method->is_runtime_extensible())
+            throw std::invalid_argument("native method shadows generated runtime override: " +
+                                        std::string(key));
     }
-    builder.set_generated_bridges(unknown, std::move(runtime));
+    static_assert(std::default_initializable<Unknown>,
+                  "automatic native bridge requires a compatible unknown factory; declare custom bridges");
+    static_assert(std::constructible_from<Runtime, const CClassInfo&>,
+                  "automatic native bridge requires a compatible runtime factory; declare custom bridges");
+    builder.set_generated_bridges(
+        +[]() -> std::unique_ptr<CObject> { return std::make_unique<Unknown>(); },
+        [](const CClassInfo& info) -> std::unique_ptr<CObject> {
+            return std::make_unique<Runtime>(info);
+        });
 }
 template<class Native> void install_default_bridges(CClassInfo& builder) {
-    if constexpr (!std::is_final_v<Native> && !std::is_abstract_v<Native> &&
-                  std::default_initializable<Native>) {
-        struct CUnknown_Internal final : Native {};
-        // A manually declared runtime contract still needs an explicit bridge.
-        for (auto method : builder.methods())
-            if (method->is_runtime_extensible()) {
-                return;
+    if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::custom) {
+        static_assert(!std::is_final_v<Native>, "final class cannot supply derived native bridges");
+        // Refer directly to the exceptional factory symbol; ordinary consumers
+        // need no extra declaration, but a custom promise must be fulfilled.
+        builder.set_generated_bridges(&Native::lo6rs_make_custom_unknown, {});
+    } else if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::automatic &&
+                         !std::is_final_v<Native>) {
+        using Layers = GeneratedBridgeLayers<Native>;
+        if constexpr (Layers::present) {
+            struct CUnknown_Internal final : Layers::Unknown {};
+            using RuntimeParent = typename Layers::Runtime;
+            struct CRuntimeDefined_Internal final : RuntimeParent {
+                using RuntimeParent::RuntimeParent;
+            };
+            install_method_bridges<CUnknown_Internal, CRuntimeDefined_Internal, Native>(builder, {});
+        } else {
+            static_assert(!std::is_abstract_v<Native> && std::default_initializable<Native>,
+                          "automatic native bridge requires a compatible unknown factory; supply a method list or declare custom bridges");
+            if constexpr (!std::is_abstract_v<Native> && std::default_initializable<Native>) {
+                struct CUnknown_Internal final : Native {};
+                install_method_bridges<CUnknown_Internal, CRuntimeDefined<Native>, Native>(builder, {});
             }
-        install_method_bridges<CUnknown_Internal, CRuntimeDefined<Native>>(builder, {});
+        }
     }
 }
 inline const CClassInfo& native_runtime_base(const CClassInfo& cls) {

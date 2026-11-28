@@ -1,0 +1,63 @@
+# Gates A–D evidence audit (2026-11-28)
+
+Scope: generic LO6RS release requirements in `release-plan.md` and the agreed
+`design-decisions-2026-11-25.md`. This is a traceability record, not permission
+to remove a requirement. Gate E, final publication policies, and authenticated
+external historical integration are separate. R01–R03 remain undecided.
+
+| Gate / obligation | Executable or documented evidence | Boundary / remaining evidence |
+|---|---|---|
+| A: ordinary Text and explicit legacy migration | `tests/formats.cpp`, `tests/merge_text.cpp`, `tests/merge_graph.cpp`, `example/alife/tree_acceptance.cmake`, `tests/scene/acceptance.cmake` | Actual Git three-way tree merge and frozen legacy Maze migration are ALife acceptance cases; graph output does not promise tree mergeability. |
+| A: stable logical enum/resource identity, strict input | `tests/static_enum.cpp`, `tests/resource_identity.cpp`, `tests/address_identity.cpp`, `tests/serialization_limits.cpp`, `tests/serialization_fuzz.cpp` | Wire remains name-based; it is not a network synchronization protocol. |
+| B: shared class-qualified inference, narrowing, typed editing and rollback | `tests/unknown_inference.cpp`, `tests/unknown_definitions.cpp`, `tests/merge_text.cpp`, `tests/unknown_classes.cpp`, `tests/metadata_contract/main.cpp`, ALife | Capable structural scanners only; opaque values are not guessed to be typed references. Embedded native storage cannot be replaced with an unknown subtype. |
+| B: opaque layout, identity context and authoritative restoration | `tests/unknown.cpp`, `tests/unknown_framed.cpp`, `tests/merge_text.cpp`, `tests/runtime_classes.cpp`, `tests/graph_rollback.cpp` | Known native values may be canonicalized; same-format opaque preservation is not whole-document or cross-format fidelity. Specialized unknown construction requires trustworthy external schema. |
+| B: generated bridge abstraction and enforcement (R04) | `tests/generated_bridges.cpp`, `tests/build_contracts/unknown_*`, `tests/build_contracts/bridge_factory_negative.cpp`, `tests/build_contracts/final_inheritable_method.cpp`, `tests/runtime_dispatch.cpp`, examples and ALife | Header-visible signatures are required to compose automatically across TUs. Untyped root hints and manually supplied factories require runtime validation. |
+| C: independent structure and scalar composition | `tests/build_contracts/custom.cpp`, `tests/contextual_sequence.cpp`, `tests/tree_sections.cpp`, `tests/parameterized_tree.cpp`, `tests/sectioned_graph.cpp`, `tests/unknown_framed.cpp`, source/installed consumer tests | Exact synthetic bytes, alternate class/property/reference organization, graph factory/body and field payloads, bounded sections and file-local resource dictionaries are distinct from authenticated Velocity bytes. |
+| C: property families and typed retention | `tests/associative.cpp`, `tests/images.cpp`, `tests/geometric_values.cpp`, `tests/dynamic_properties.cpp`, `tests/resource_collections.cpp`, `tests/memory/owned_value_failure.cpp`, ALife | Specialized GUI controls are not established by generic reflection/editing; actual GUI SDK verification remains separate. |
+| C: runtime-owned layouts, metadata, trusted declarations and engine independence | `tests/runtime_layouts.cpp`, `tests/runtime_values.cpp`, `tests/runtime_classes.cpp`, `tests/script_class_declarations.cpp`, `tests/runtime_dispatch.cpp`, `tests/metadata_contract/main.cpp`, optional `tests/duktape.cpp` | Trusted callbacks are not a sandbox. Persistent engine-owned function handles, arbitrary native ABI synthesis, and general reentrancy are not established. |
+| D: integrated runtime populations, resource retention, determinism, migration, recovery/edit | ALife four acceptance suites, `tests/scene/acceptance.cmake`, ordinary demo round trips | Runtime turnover checks world membership, 256 generations, expiration and retention balance; unresolved objects are not simulated. |
+| D: provider lifetime and failure behavior | `tests/memory/`, `tests/graph_rollback.cpp`, `tests/catalog_loading.cpp`, `tests/catalog_mutations.cpp`, `tests/editor_transactions.cpp`, `tests/build_contracts/`, packaging consumers | Providers are link-selected and must survive their consumers. Shared owning cycles in arbitrary application code are not a garbage collection contract. Throwing external native side effects cannot be guaranteed transactional. |
+| D: public API and documentation audit | `runtime-classes.md`, `serialization.md`, `unknown-recovery.md`, `metadata-contract.md`, `roadmap.md`, `release-plan.md`, `research/continuation-prompt.md` | Record tested revisions and remaining limitations; no promise of arbitrary external layouts, universal platform support, or final release API freeze. |
+
+## Evidence boundaries
+
+- Synthetic exact-byte fixtures establish the generic extension boundary, not
+  compatibility with historical files. The external C.1/C.2/C.5 workstream still
+  requires a pinned authorized source revision, representative fixtures and
+  executable validation. No new external information was acquired here.
+- Gate D requires a completed current integration test run; selected successes
+  and successful compilation alone do not establish that run. Final verification
+  results are recorded in `verification-history.md`.
+- The public native bridge contract has source changes for exceptional definitions:
+  a custom promise is explicit, and intentionally nonrecoverable declarations
+  cannot be used as ordinary non-final pointer targets. Normal class declarations
+  and their serialized representations do not change. Header visibility is needed
+  for automatic inherited override composition, not duplicate declarations.
+- The review of existing documentation corrected stale descriptions of inferred
+  metadata and bridge construction, not the governing scope. Final publication,
+  platform/SDK qualification and license audits are Gate E work.
+
+## Ownership / extension review
+
+- `memory.hpp` deliberately keeps the PMR adapter alive through static teardown;
+  `memory::share` allocates the control block through the linked provider and
+  retains the native deletion contract. The application must keep its provider
+  callable during static initialization and destruction. Exact-type
+  `memory::UniquePtr` is not a polymorphic deletion mechanism.
+- `ObjectView` and `ReflectedPropertyView` validate object lifetime and
+  read-only status; retained boxed values are copies and raw view addresses
+  are borrowed until mutation or destruction. Inferred values do not expose
+  writable native addresses. Runtime-owned slots retain their descriptors and
+  ordinary reference ownership; opaque evidence does not become a native
+  resource edge without a validated typed interpretation.
+- Native descriptors and authoritative runtime definitions are permanent and
+  append-only; runtime registration is not a concurrent plugin/unload API.
+  Application callbacks must own their captured state or use checked weak
+  handles. A serialized class name is not permission to execute code.
+- Structural hooks must preserve exactly-once ordinary reflection or explicitly
+  supported staged reconstruction, forward the bounded Context, and reject
+  unknown layouts whose framing or identity cannot be recovered. The synthetic
+  sectioned graph and framed opaque tests exercise these independent capabilities.
+- The ordinary examples and ALife no longer declare generated bridge types or
+  authorize placeholder implementation descriptors. Explicit exceptional
+  factories remain in targeted test fixtures to verify that supported path.
