@@ -1,0 +1,2547 @@
+{
+  "Title" = "Maze";
+  "Width" = 32;
+  "Height" = 20;
+  "Initial grazers" = 45;
+  "Initial hunters" = 6;
+  "Hunter population limit" = 12;
+  "Ambient food" = 2;
+  "Prey energy" = 23;
+  "Mutation percent" = 8;
+  "Seed" = 20261126;
+  "Terrain" = [362;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 1;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 7;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 8;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 14;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 15;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 1;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 1;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 2;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 2;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 3;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 3;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 4;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 4;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 6;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 6;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 7;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 7;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 8;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 8;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 9;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 9;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 11;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 11;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 12;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 12;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 13;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 13;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 14;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 14;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 16;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 16;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 17;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 17;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 18;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 18;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 19;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 19;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 21;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 21;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 22;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 22;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 23;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 23;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 24;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 24;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 26;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 26;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 27;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 27;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 28;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 28;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 29;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 29;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 1;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 7;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 8;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 14;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 15;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 1;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 11;
+  "Y" = 1;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 1;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 1;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 24;
+  "Y" = 1;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 29;
+  "Y" = 1;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 2;
+  "Y" = 2;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 2;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 5;
+  "Y" = 2;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 7;
+  "Y" = 2;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 8;
+  "Y" = 2;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 9;
+  "Y" = 2;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 2;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 19;
+  "Y" = 2;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 2;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 27;
+  "Y" = 2;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 2;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 2;
+  "Y" = 3;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 3;
+  "Y" = 3;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 6;
+  "Y" = 3;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 7;
+  "Y" = 3;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 12;
+  "Y" = 3;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 15;
+  "Y" = 3;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 19;
+  "Y" = 3;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 22;
+  "Y" = 3;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 3;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 3;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 3;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 3;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 3;
+  "Y" = 4;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 6;
+  "Y" = 4;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 4;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 9;
+  "Y" = 4;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 4;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 4;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 15;
+  "Y" = 4;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 17;
+  "Y" = 4;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 4;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 4;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 4;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 1;
+  "Y" = 5;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 5;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 9;
+  "Y" = 5;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 5;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 13;
+  "Y" = 5;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 15;
+  "Y" = 5;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 5;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 5;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 5;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 5;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 29;
+  "Y" = 5;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 6;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 6;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 4;
+  "Y" = 6;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 6;
+  "Y" = 6;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 6;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 6;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 19;
+  "Y" = 6;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 24;
+  "Y" = 6;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 7;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 7;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 7;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 14;
+  "Y" = 7;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 7;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 28;
+  "Y" = 7;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 29;
+  "Y" = 7;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 2;
+  "Y" = 8;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 4;
+  "Y" = 8;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 11;
+  "Y" = 8;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 12;
+  "Y" = 8;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 14;
+  "Y" = 8;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 19;
+  "Y" = 8;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 21;
+  "Y" = 8;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 8;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 8;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 28;
+  "Y" = 8;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 1;
+  "Y" = 9;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 9;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 6;
+  "Y" = 9;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 9;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 9;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 9;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 9;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 17;
+  "Y" = 9;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 9;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 22;
+  "Y" = 9;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 9;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 9;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 1;
+  "Y" = 10;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 10;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 9;
+  "Y" = 10;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 11;
+  "Y" = 10;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 22;
+  "Y" = 10;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 10;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 10;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 3;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 4;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 6;
+  "Y" = 11;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 11;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 11;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 22;
+  "Y" = 11;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 24;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 11;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 27;
+  "Y" = 11;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 12;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 12;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 12;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 12;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 17;
+  "Y" = 12;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 22;
+  "Y" = 12;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 12;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 9;
+  "Y" = 13;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 13;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 13;
+  "Y" = 13;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 13;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 16;
+  "Y" = 13;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 17;
+  "Y" = 13;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 13;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 13;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 13;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 26;
+  "Y" = 13;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 4;
+  "Y" = 14;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 6;
+  "Y" = 14;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 14;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 21;
+  "Y" = 14;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 14;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 14;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 29;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 15;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 8;
+  "Y" = 15;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 11;
+  "Y" = 15;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 15;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 16;
+  "Y" = 15;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 15;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 15;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 15;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 15;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 16;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 2;
+  "Y" = 16;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 4;
+  "Y" = 16;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 8;
+  "Y" = 16;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 10;
+  "Y" = 16;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 16;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 16;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 19;
+  "Y" = 16;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 16;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 28;
+  "Y" = 16;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 2;
+  "Y" = 17;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 7;
+  "Y" = 17;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 17;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 9;
+  "Y" = 17;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 10;
+  "Y" = 17;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 16;
+  "Y" = 17;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 17;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 20;
+  "Y" = 17;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 22;
+  "Y" = 17;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 17;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 27;
+  "Y" = 17;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 28;
+  "Y" = 17;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 2;
+  "Y" = 18;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 7;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 18;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 18;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 13;
+  "Y" = 18;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 14;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 17;
+  "Y" = 18;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 21;
+  "Y" = 18;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 18;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 30;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;];
+}

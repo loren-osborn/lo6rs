@@ -2,6 +2,8 @@
 
 > **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
+> **Planned incompatible revision:** the current counted Text sequences, unnamed inline objects and parallel graph tables described below are the existing experimental implementation, not the target grammar. The [merge-friendly format revision](text-format-revision.md) requires named polymorphic trees, first-encounter inline graph definitions, typed hexadecimal references, nested indentation, count-free Text lists and named enum persistence. Legacy support will be exercised through explicit migration fixtures rather than a second normal ALife format.
+
 ## Usage and format contract
 
 Use `serialization::write_object(std::ostream&, const CObject&, const Format&, const Context&)` and `read_object` with a mutable object. `format<Text>()`, `format<Binary>()`, `format<Wire>()` and `formats()` supply descriptors. The caller chooses the format and profile, constructs the destination class, and manages framing. Standard streams are not assumed seekable. Open physical binary files in binary mode. Errors throw `serialization::Error` or a native validation exception. Do not reuse a partially written stream as though the write were atomic.

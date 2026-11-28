@@ -359,6 +359,16 @@ files are outside the scope of this small demo.
 
 ## Persistence and architecture
 
+The following describes the current experimental files. The agreed
+[format revision and migration plan](../../docs/text-format-revision.md) will
+replace these with library-driven named polymorphic terrain trees, count-free
+indented Text and first-encounter inline graph definitions with typed
+hexadecimal references. `TerrainSpec`/`Kind`/`Parameter` will be removed from
+normal level persistence, and all normal sample levels and saves will be
+regenerated. A small isolated [old-level/old-save pair](../../tests/fixtures/alife-legacy/README.md)
+has been retained for explicit legacy migration tests; continued normal reading/writing of the old format is not
+a requirement. The format and application changes are not implemented in this checkpoint.
+
 - **Baseline** (`samples/levels/*.level`): a `Baseline` derived from reflected
   `LevelSettings`, with an inline `vector<TerrainSpec>`. `write_object` /
   `read_object` and `object_type<TerrainSpec>()` produce an actual nested value

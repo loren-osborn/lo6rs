@@ -1,0 +1,146 @@
+# Merge-friendly serialization and ALife migration plan
+
+**Status:** agreed direction and proposed implementation sequence, 2026-11-27.
+[Design §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27)
+is normative. This is not a grammar specification or a description of an
+implemented format. The synchronized baseline (`9d0a51a`) still uses counted
+Text sequences, schema-implied inline classes and a table-based graph envelope.
+
+## Goals and boundaries
+
+The first acceptance consumer is [ALife](../example/alife/README.md). LO6RS,
+not ALife, must discover, serialize and reconstruct reflected polymorphic
+objects. The application supplies class declarations, semantic types,
+resources, authorization, gameplay validation and explicit historical schema
+conversions. No class-name switch, generic discriminator record, manual graph
+walk or hand-written text parser should be needed for ordinary level/save I/O.
+The built-in formats remain useful defaults; their structural conventions are
+not compulsory for consumer formats. No Velocity compatibility is implied.
+The JavaScript-free configuration remains first-class.
+
+## Illustrative output (not frozen syntax)
+
+A level is a genuine tree of terrain objects. Each object declares its class;
+there are no graph pseudo-addresses, element counts or artificial terrain kinds.
+For brevity the examples omit other required level/game settings.
+
+```text
+"ALife level" {
+    "Title" = "Meadow";
+    "Terrain" = [
+        "Wall" {
+            "X" = 0;
+            "Y" = 0;
+            "Wall type" = "stone";
+            "Current HP" = 100;
+        }
+        "Food patch" {
+            "X" = 4;
+            "Y" = 7;
+            "Nutrition" = 6;
+        }
+    ];
+}
+```
+
+In graph mode the first encounter emits the definition at its actual property
+or collection position, including both the class and the pseudo-address. Later
+encounters emit a typed reference, not another body. A candidate spelling is a
+bare class/address pair for a reference and a following body for a definition:
+
+```text
+"ALife save" 0x00001000 {
+    "Level" = "ALife level" 0x00002000 {
+        "Terrain" = [
+            "Wall" 0x00003000 {
+                "X" = 0;
+                "Y" = 0;
+                "Wall type" = "stone";
+                "Current HP" = 100;
+            }
+        ];
+    };
+    "Landmark" = "Wall" 0x00003000;
+    "Generation" = 400;
+}
+```
+
+The `Landmark` must resolve to the actual wall inside `Terrain`, including its
+shared control block where applicable. Definition placement follows first
+encounter in deterministic traversal, not a separately emitted object table.
+A separate reference marker is also reasonable; no final decision on that
+punctuation, null spelling, indentation width, scalar delimiters or version
+marker is made here. Use the canonical nonlocalized human name in Text;
+consumer formats may map the same logical name differently.
+
+## Merge behavior and identity
+
+Readable nesting is necessary but not sufficient for merging. A normal edit
+and re-export of a loaded document should retain its surviving pseudo-addresses,
+including those referenced by untouched opaque fields. Do not renumber all
+objects on insertion/deletion. Fresh objects need unique document-local tokens;
+address-derived IDs with collision resolution remain one possible allocator, not
+an on-disk dependency on process addresses. The allocation strategy for new
+objects and retention across application editing sessions must be tested.
+Deterministic sequential output remains useful for a separate semantic replay
+comparison, not as the merge-preserving editor default.
+
+Independent branches can allocate conflicting new IDs or move a first-definition
+site. The reader must report duplicate definitions, inconsistent class labels,
+unresolved references and incompatible types instead of silently unifying
+unrelated objects. A syntactically valid merge is not necessarily semantically
+valid. Automatic merge/conflict repair is not promised. Preserve declared order
+for order-sensitive collections; never sort a list merely to make diffs nicer.
+Weak/raw references must not acquire permanent ownership as a side effect of
+being encountered first. Define and test external/expired reference handling
+and graph lifetime independently of traversal order. Tree mode instead rejects
+identity-sharing or cycles it cannot represent faithfully, or requires an
+explicit copy/value policy; no silent identity loss.
+
+The original Maze level and generation-400 save are now frozen under
+[`tests/fixtures/alife-legacy`](../tests/fixtures/alife-legacy/README.md),
+with provenance and byte checksums. This preserves input evidence only; the
+semantic characterization and migration tests are still to be implemented.
+
+## Proposed TDD sequence
+
+Each implementation step begins with independent expected output and/or a
+hand-authored input. Characterization tests for already-correct behavior (such
+as named Text enum values) should be green without forcing a fake failure.
+Keep failures attributable to the new contract, test rejection and rollback,
+and do not remove coverage solely because a previous encoding is retired.
+
+| Stage | Red-test / acceptance checkpoint |
+|---|---|
+| 1. Establish legacy baseline | The representative old level and matching save are frozen (with provenance/checksums). Before modifying codecs, characterize named resource references and enum behavior, actual terrain classes and graph aliases. |
+| 2. Readable Text framing | Count-free sequences, balanced multiline blocks, depth-aware indentation, empty and nested collections, escaping and truncation, depth/cardinality limits. Test line-local insertion/deletion and independent edits merged into a valid file without count changes. Extend consumer hooks rather than embedding Text grammar in reflection. |
+| 3. Polymorphic tree I/O | LO6RS constructs the named root and heterogeneous derived children, including runtime-defined classes and a trusted late loader. Verify defaults, class authorization, wrong base, unknown classes/properties, independent round trips and failure cleanup. Define explicit tree ownership/copy contracts; no address IDs. |
+| 4. First-encounter graph I/O | Independent fixtures with inline typed definitions and class/address references; eight-digit hex, nulls, shared/raw/weak edges, cycles, first encounter through an alias, typed forward reference after a text merge, duplicate/conflicting definitions, bounded staging and rollback. Preserve document IDs when editing; test that a localized property edit produces a localized diff. Reuse discovery, class-wide inference and construction; no application graph walker. |
+| 5. Name-based enum persistence | Same named value after reordering/reassigning native codes across independent writer/reader schemas; validate ordinary enums, integral-backed enums, nested/collection and runtime properties and packed semantic fields. Names remain canonical regardless of locale. Reject invalid names and unrecognized codes; test legacy mapping explicitly. Default persistent binary formats must not dump native enum codes as identity. |
+| 6. Unknown recovery on new grammar | Capture complete nested spans including class/address headers and references, preserve original unmodified bytes and IDs, infer native base class-wide and types across samples, promote/edit/undo, restore authoritative definitions. Reject unsafe relocation or malformed framing. Repeat equivalent cases in independent consumer formats; keep default and custom format capabilities separate. |
+| 7. ALife migration and integrated acceptance | Isolate old parser/format/profile and historical `TerrainSpec` translation in explicit migration support. Switch the live reflected baseline to actual polymorphic terrain; generate all three normal levels and all three generation-400 saves in revised formats, compare semantic state to old fixtures, verify exact alias identity, independent catalog order, extraction of original level, resource retention and 400+100 vs 500 replay. Run engine-free and optional JS acceptance, including runtime class withholding/recovery. |
+
+Stages 2–6 can share implementation infrastructure or be interleaved (e.g.,
+name persistence may land early). Integrate a minimal ALife case as soon as the
+new tree writer/reader work; switch all normal assets only when the graph,
+recovery and migration paths are usable. No permanent dual-format ALife mode is
+required. Use explicit legacy selection or migration tooling; avoid ambiguous
+auto-detection and old-format output as a normal feature. Legacy fixtures are
+read-only inputs; migrated files are written only in the new format. Any
+historical schema interpretation belongs to the application-provided migration
+adapter, not generic core serialization. If the packed old numeric encoding
+cannot be decoded from the current enum declaration, the legacy adapter must
+supply the old vocabulary, not infer it from current numeric values.
+
+## Completion and deliberate non-goals
+
+The change is complete when all normal ALife assets use the new representation,
+ordinary loading and saving are library-driven, previous replay/retention/
+recovery assertions still pass, and the small isolated legacy fixture set
+proves migration. Run full engine-free regressions and optional adapters where
+available; document actual verification and intentional encoding changes.
+Do not claim support for historical Velocity files, guarantee conflict-free
+merges, require every custom format to use this grammar, or maintain all
+experimental LO6RS encodings indefinitely. Exact grammar/API decisions,
+new-token allocation policy, tree ownership representation and format version
+selection remain TDD-driven; they are not excuses to relax the requirements.

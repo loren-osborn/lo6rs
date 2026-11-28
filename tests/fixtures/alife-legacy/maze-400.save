@@ -1,0 +1,7029 @@
+{
+  "Classes" = [493;"ALife save";"ALife level";"Wall";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"ALife creature";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Wall";"Food patch";"Hazard";"Food patch";"Food patch";"Hazard";"Hazard";"Hazard";"Food patch";"Spring";"Hazard";"Hazard";"Hazard";"Food patch";"Food patch";"Food patch";"Spring";"Food patch";"Hazard";"Hazard";"Spring";"Hazard";"Spring";"Hazard";"Food patch";"Hazard";"Food patch";"Hazard";"Food patch";"Food patch";"Hazard";"Spring";"Food patch";"Spring";"Food patch";"Food patch";"Spring";"Hazard";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Hazard";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Hazard";"Food patch";"Spring";"Food patch";"Food patch";"Hazard";"Hazard";"Hazard";"Food patch";"Spring";"Hazard";"Food patch";"Food patch";"Hazard";"Hazard";"Hazard";"Hazard";"Hazard";"Food patch";"Food patch";"Hazard";"Spring";"Hazard";"Spring";"Hazard";"Food patch";"Food patch";"Hazard";"Hazard";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Food patch";"Hazard";"Food patch";"Spring";"Food patch";"Food patch";"Hazard";"Spring";"Hazard";"Food patch";"Hazard";"Hazard";"Hazard";"Hazard";"Food patch";"Hazard";"Hazard";"Hazard";"Food patch";"Spring";"Food patch";"Food patch";"Food patch";"Food patch";"Spring";"Hazard";"Food patch";"Food patch";"Food patch";"Hazard";"Food patch";"Hazard";"Hazard";"Food patch";"Food patch";"Food patch";"Spring";"Hazard";"Spring";"Food patch";"Hazard";"Food patch";"Food patch";"Hazard";"Food patch";"Hazard";"Spring";"Food patch";"Hazard";"Food patch";"Hazard";"Food patch";"Food patch";"Food patch";"Food patch";"Hazard";"Spring";"Food patch";"Hazard";"Food patch";"Hazard";"Hazard";"Hazard";"Food patch";"Hazard";"Food patch";"Hazard";"Food patch";"Hazard";"Food patch";"Food patch";"Spring";"Food patch";"Hazard";"Hazard";"Hazard";"Hazard";"Food patch";"Hazard";"Hazard";"Hazard";"Spring";"Spring";"Food patch";"Hazard";"Food patch";"Food patch";];
+  "Identities" = [493;4292458656;4292508464;4292498560;4292591168;4292589536;4292591456;4292603200;4292510112;4292509824;4292590560;4292600368;4292510272;4292579344;4292588064;4292577696;4292625008;4292580640;4292589248;4292602016;4292603648;4292633024;4292536624;4292511184;4292602464;4292633360;4292634544;4292600928;4292634256;4292590896;4292516912;4292629856;4292588352;4292624560;4292600288;4292632320;4292580192;4292630688;4292517200;4292590448;4292631312;4292583392;4292629408;4292630864;4292590160;4292628320;4292590720;4292629120;4292602192;4292580976;4292587616;4292602752;4292510448;4292511008;4292624672;4292602304;4292626320;4292588688;4292515520;4292588976;4292536736;4292579904;4292580816;4292589136;4292624848;4292630576;4292631872;4292590272;4292603824;4292577408;4292603536;4292626032;4292631424;4292633184;4292599888;4292602640;4292515408;4292591008;4292636384;4292515696;4292626144;4292509712;4292603088;4292639088;4292625744;4292536448;4292510560;4292580528;4292579632;4292632208;4292580352;4292635648;4292630976;4292513472;4292579744;4292577584;4292600176;4292628960;4292588528;4292602912;4292587808;4292633632;4292625296;4292515248;4292625120;4292639200;4292631584;4292629008;4292582992;4292632736;4292513360;4292628848;4292589424;4292600736;4292628672;4292510000;4292516576;4292588800;4292632496;4292603376;4292631760;4292587984;4292632912;4292636560;4292507632;4292583280;4292624384;4292579456;4292627472;4292591344;4292636272;4292580080;4292601104;4292590608;4292517024;4292629296;4292583104;4292629744;4292601904;4292600000;4292628560;4292601216;4292634368;4292510896;4292498464;4292499392;4292509488;4292509392;4292505776;4292488416;4292505872;4292505968;4292506064;4292512912;4292513008;4292513104;4292513200;4292512272;4292512368;4292512464;4292512560;4292512656;4292512752;4292511824;4292511920;4292512016;4292512112;4292512208;4292523568;4292523664;4292523760;4292523856;4292498656;4292498752;4292498848;4292497920;4292498112;4292498208;4292498304;4292498400;4292497472;4292497568;4292497664;4292497760;4292497856;4292501024;4292501120;4292501216;4292501312;4292501408;4292500480;4292500576;4292500672;4292500768;4292500864;4292500960;4292500032;4292495056;4292495152;4292495248;4292495344;4292494416;4292494512;4292494704;4292494800;4292493872;4292496000;4292496096;4292496192;4292495360;4292495456;4292495552;4292495648;4292495744;4292495840;4292507200;4292507296;4292507392;4292507488;4292502528;4292502624;4292502720;4292502816;4292503008;4292502080;4292502176;4292502272;4292502368;4292502464;4292501632;4292501728;4292501824;4292501920;4292505088;4292505184;4292505280;4292505376;4292505472;4292505568;4292504640;4292504736;4292504832;4292504928;4292505024;4292504096;4292504192;4292504288;4292504384;4292504480;4292503648;4292503744;4292503840;4292503936;4292504032;4292482624;4292482816;4292482912;4292483008;4292482080;4292482176;4292482272;4292482368;4292482464;4292481536;4292481632;4292493968;4292494064;4292494160;4292494256;4292493424;4292493520;4292493616;4292493712;4292493808;4292496976;4292497168;4292497264;4292497360;4292496432;4292496528;4292496624;4292496720;4292496816;4292495888;4292477680;4292477776;4292477872;4292476944;4292477040;4292477136;4292477232;4292477328;4292477424;4292480592;4292480688;4292480880;4292480976;4292480048;4292480144;4292480240;4292480336;4292479504;4292479600;4292479696;4292479792;4292479888;4292479984;4292479056;4292479152;4292479248;4292479344;4292479440;4292490800;4292490896;4292490992;4292491088;4292491184;4292490256;4292490352;4292490448;4292490544;4292490640;4292490736;4292489808;4292489904;4292490000;4292490096;4292490192;4292489264;4292489360;4292489456;4292489552;4292489648;4292492816;4292492912;4292493008;4292493104;4292493200;4292493296;4292492368;4292492464;4292492560;4292492656;4292492752;4292491824;4292491920;4292492016;4292492112;4292492208;4292491280;4292491376;4292491472;4292491568;4292491664;4292491760;4292486736;4292486832;4292486928;4292487024;4292487120;4292487696;4292487792;4292487888;4292487984;4292488080;4292488176;4292487248;4292487344;4292487440;4292487536;4292487632;4292531760;4292531856;4292531952;4292532048;4292532144;4292531216;4292531312;4292531408;4292531504;4292531600;4292531696;4292530768;4292530864;4292530960;4292531056;4292531152;4292530224;4292530320;4292481728;4292481824;4292481920;4292482016;4292481088;4292481184;4292481280;4292481376;4292481472;4292484640;4292484736;4292484832;4292484928;4292485024;4292484096;4292484192;4292484288;4292484384;4292484480;4292484576;4292483648;4292483744;4292483840;4292483936;4292484032;4292483104;4292483200;4292483296;4292483392;4292483488;4292478464;4292478560;4292478656;4292478752;4292478848;4292478944;4292478016;4292478112;4292478208;4292478304;4292478400;4292477472;4292538592;4292538688;4292538784;4292541952;4292542048;4292542144;4292542240;4292542336;4292542432;4292541504;4292541600;4292541696;4292541792;4292541888;4292540960;4292541056;4292541152;4292541248;4292541344;4292540416;4292540512;4292540608;4292540704;4292540800;4292540896;4292535872;4292535968;4292536064;4292536160;4292536256;4292535328;4292535424;4292535520;4292535616;4292535712;4292534784;4292534880;4292534976;4292535072;4292535168;4292535264;4292534336;4292534432;4292534528;4292534624;4292534720;4292537888;4292537984;4292538080;4292538176;4292538272;4292537344;4292537440;4292537536;4292537632;4292537728;4292537824;4292536896;4292536992;4292537088;4292537184;4292537280;4292536352;];
+  "Objects" = [493;{
+  "Original level" = {
+  "Title" = "Maze";
+  "Width" = 32;
+  "Height" = 20;
+  "Initial grazers" = 45;
+  "Initial hunters" = 6;
+  "Hunter population limit" = 12;
+  "Ambient food" = 2;
+  "Prey energy" = 23;
+  "Mutation percent" = 8;
+  "Seed" = 20261126;
+  "Terrain" = [362;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 1;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 7;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 8;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 14;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 15;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 0;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 1;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 1;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 2;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 2;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 3;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 3;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 4;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 4;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 5;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 6;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 6;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 7;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 7;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 8;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 8;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 9;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 9;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 10;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 11;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 11;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 12;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 12;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 13;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 13;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 14;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 14;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 15;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 16;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 16;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 17;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 17;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 18;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 18;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 19;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 19;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 20;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 21;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 21;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 22;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 22;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 23;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 23;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 24;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 24;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 25;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 26;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 26;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 27;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 27;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 28;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 28;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 29;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 29;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 1;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 7;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 8;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "brittle";
+}
+;{
+  "Kind" = 0;
+  "X" = 30;
+  "Y" = 15;
+  "Parameter" = 20;
+  "Wall type" = "gate";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 0;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 1;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 2;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 3;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 4;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 5;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 6;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 7;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 8;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 9;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 10;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 11;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 12;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 13;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 14;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 15;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 16;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 17;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 18;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 0;
+  "X" = 31;
+  "Y" = 19;
+  "Parameter" = 100;
+  "Wall type" = "stone";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 1;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 11;
+  "Y" = 1;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 1;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 1;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 24;
+  "Y" = 1;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 29;
+  "Y" = 1;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 2;
+  "Y" = 2;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 2;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 5;
+  "Y" = 2;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 7;
+  "Y" = 2;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 8;
+  "Y" = 2;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 9;
+  "Y" = 2;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 2;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 19;
+  "Y" = 2;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 2;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 27;
+  "Y" = 2;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 2;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 2;
+  "Y" = 3;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 3;
+  "Y" = 3;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 6;
+  "Y" = 3;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 7;
+  "Y" = 3;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 12;
+  "Y" = 3;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 15;
+  "Y" = 3;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 19;
+  "Y" = 3;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 22;
+  "Y" = 3;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 3;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 3;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 3;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 3;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 3;
+  "Y" = 4;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 6;
+  "Y" = 4;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 4;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 9;
+  "Y" = 4;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 4;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 4;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 15;
+  "Y" = 4;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 17;
+  "Y" = 4;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 4;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 25;
+  "Y" = 4;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 4;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 1;
+  "Y" = 5;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 5;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 9;
+  "Y" = 5;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 5;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 13;
+  "Y" = 5;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 15;
+  "Y" = 5;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 5;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 5;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 5;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 5;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 29;
+  "Y" = 5;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 6;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 6;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 4;
+  "Y" = 6;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 6;
+  "Y" = 6;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 6;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 6;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 19;
+  "Y" = 6;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 24;
+  "Y" = 6;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 7;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 7;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 7;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 14;
+  "Y" = 7;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 7;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 28;
+  "Y" = 7;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 29;
+  "Y" = 7;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 2;
+  "Y" = 8;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 4;
+  "Y" = 8;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 11;
+  "Y" = 8;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 12;
+  "Y" = 8;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 14;
+  "Y" = 8;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 19;
+  "Y" = 8;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 21;
+  "Y" = 8;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 8;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 8;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 28;
+  "Y" = 8;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 1;
+  "Y" = 9;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 3;
+  "Y" = 9;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 6;
+  "Y" = 9;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 9;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 9;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 9;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 9;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 17;
+  "Y" = 9;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 21;
+  "Y" = 9;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 22;
+  "Y" = 9;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 9;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 9;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 1;
+  "Y" = 10;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 10;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 9;
+  "Y" = 10;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 11;
+  "Y" = 10;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 22;
+  "Y" = 10;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 10;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 10;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 3;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 4;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 6;
+  "Y" = 11;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 11;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 16;
+  "Y" = 11;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 22;
+  "Y" = 11;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 24;
+  "Y" = 11;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 11;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 27;
+  "Y" = 11;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 6;
+  "Y" = 12;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 12;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 12;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 12;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 17;
+  "Y" = 12;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 22;
+  "Y" = 12;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 12;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 9;
+  "Y" = 13;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 11;
+  "Y" = 13;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 13;
+  "Y" = 13;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 14;
+  "Y" = 13;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 16;
+  "Y" = 13;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 17;
+  "Y" = 13;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 13;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 13;
+  "Parameter" = 8;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 24;
+  "Y" = 13;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 26;
+  "Y" = 13;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 4;
+  "Y" = 14;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 6;
+  "Y" = 14;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 14;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 21;
+  "Y" = 14;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 14;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 27;
+  "Y" = 14;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 29;
+  "Y" = 14;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 7;
+  "Y" = 15;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 8;
+  "Y" = 15;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 11;
+  "Y" = 15;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 12;
+  "Y" = 15;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 16;
+  "Y" = 15;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 17;
+  "Y" = 15;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 15;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 15;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 29;
+  "Y" = 15;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 1;
+  "Y" = 16;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 2;
+  "Y" = 16;
+  "Parameter" = 11;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 4;
+  "Y" = 16;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 8;
+  "Y" = 16;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 10;
+  "Y" = 16;
+  "Parameter" = 10;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 16;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 16;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 19;
+  "Y" = 16;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 23;
+  "Y" = 16;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 28;
+  "Y" = 16;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 2;
+  "Y" = 17;
+  "Parameter" = 14;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 7;
+  "Y" = 17;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 17;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 9;
+  "Y" = 17;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 10;
+  "Y" = 17;
+  "Parameter" = 9;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 16;
+  "Y" = 17;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 18;
+  "Y" = 17;
+  "Parameter" = 13;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 20;
+  "Y" = 17;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 22;
+  "Y" = 17;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 26;
+  "Y" = 17;
+  "Parameter" = 12;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 27;
+  "Y" = 17;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 28;
+  "Y" = 17;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 2;
+  "Y" = 18;
+  "Parameter" = 3;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 7;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 8;
+  "Y" = 18;
+  "Parameter" = 7;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 12;
+  "Y" = 18;
+  "Parameter" = 4;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 13;
+  "Y" = 18;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 14;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 17;
+  "Y" = 18;
+  "Parameter" = 2;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 3;
+  "X" = 21;
+  "Y" = 18;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 23;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 2;
+  "X" = 26;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 28;
+  "Y" = 18;
+  "Parameter" = 6;
+  "Wall type" = "";
+}
+;{
+  "Kind" = 1;
+  "X" = 30;
+  "Y" = 18;
+  "Parameter" = 5;
+  "Wall type" = "";
+}
+;];
+}
+;
+  "Level" = 4292508464;
+  "Landmark" = 4292498560;
+  "Generation" = 400;
+  "Next ID" = 1179;
+  "Random state" = 4094915365;
+  "Creatures" = [140;4292591168;4292589536;4292591456;4292603200;4292510112;4292509824;4292590560;4292600368;4292510272;4292579344;4292588064;4292577696;4292625008;4292580640;4292589248;4292602016;4292603648;4292633024;4292536624;4292511184;4292602464;4292633360;4292634544;4292600928;4292634256;4292590896;4292516912;4292629856;4292588352;4292624560;4292600288;4292632320;4292580192;4292630688;4292517200;4292590448;4292631312;4292583392;4292629408;4292630864;4292590160;4292628320;4292590720;4292629120;4292602192;4292580976;4292587616;4292602752;4292510448;4292511008;4292624672;4292602304;4292626320;4292588688;4292515520;4292588976;4292536736;4292579904;4292580816;4292589136;4292624848;4292630576;4292631872;4292590272;4292603824;4292577408;4292603536;4292626032;4292631424;4292633184;4292599888;4292602640;4292515408;4292591008;4292636384;4292515696;4292626144;4292509712;4292603088;4292639088;4292625744;4292536448;4292510560;4292580528;4292579632;4292632208;4292580352;4292635648;4292630976;4292513472;4292579744;4292577584;4292600176;4292628960;4292588528;4292602912;4292587808;4292633632;4292625296;4292515248;4292625120;4292639200;4292631584;4292629008;4292582992;4292632736;4292513360;4292628848;4292589424;4292600736;4292628672;4292510000;4292516576;4292588800;4292632496;4292603376;4292631760;4292587984;4292632912;4292636560;4292507632;4292583280;4292624384;4292579456;4292627472;4292591344;4292636272;4292580080;4292601104;4292590608;4292517024;4292629296;4292583104;4292629744;4292601904;4292600000;4292628560;4292601216;4292634368;4292510896;];
+  "Tracked creature" = 4292591168;
+}
+;{
+  "Title" = "Maze";
+  "Width" = 32;
+  "Height" = 20;
+  "Initial grazers" = 45;
+  "Initial hunters" = 6;
+  "Hunter population limit" = 12;
+  "Ambient food" = 2;
+  "Prey energy" = 23;
+  "Mutation percent" = 8;
+  "Seed" = 20261126;
+  "Terrain" = [351;4292498560;4292498464;4292499392;4292509488;4292509392;4292505776;4292488416;4292505872;4292505968;4292506064;4292512912;4292513008;4292513104;4292513200;4292512272;4292512368;4292512464;4292512560;4292512656;4292512752;4292511824;4292511920;4292512016;4292512112;4292512208;4292523568;4292523664;4292523760;4292523856;4292498656;4292498752;4292498848;4292497920;4292498112;4292498208;4292498304;4292498400;4292497472;4292497568;4292497664;4292497760;4292497856;4292501024;4292501120;4292501216;4292501312;4292501408;4292500480;4292500576;4292500672;4292500768;4292500864;4292500960;4292500032;4292495056;4292495152;4292495248;4292495344;4292494416;4292494512;4292494704;4292494800;4292493872;4292496000;4292496096;4292496192;4292495360;4292495456;4292495552;4292495648;4292495744;4292495840;4292507200;4292507296;4292507392;4292507488;4292502528;4292502624;4292502720;4292502816;4292503008;4292502080;4292502176;4292502272;4292502368;4292502464;4292501632;4292501728;4292501824;4292501920;4292505088;4292505184;4292505280;4292505376;4292505472;4292505568;4292504640;4292504736;4292504832;4292504928;4292505024;4292504096;4292504192;4292504288;4292504384;4292504480;4292503648;4292503744;4292503840;4292503936;4292504032;4292482624;4292482816;4292482912;4292483008;4292482080;4292482176;4292482272;4292482368;4292482464;4292481536;4292481632;4292493968;4292494064;4292494160;4292494256;4292493424;4292493520;4292493616;4292493712;4292493808;4292496976;4292497168;4292497264;4292497360;4292496432;4292496528;4292496624;4292496720;4292496816;4292495888;4292477680;4292477776;4292477872;4292476944;4292477040;4292477136;4292477232;4292477328;4292477424;4292480592;4292480688;4292480880;4292480976;4292480048;4292480144;4292480240;4292480336;4292479504;4292479600;4292479696;4292479792;4292479888;4292479984;4292479056;4292479152;4292479248;4292479344;4292479440;4292490800;4292490896;4292490992;4292491088;4292491184;4292490256;4292490352;4292490448;4292490544;4292490640;4292490736;4292489808;4292489904;4292490000;4292490096;4292490192;4292489264;4292489360;4292489456;4292489552;4292489648;4292492816;4292492912;4292493008;4292493104;4292493200;4292493296;4292492368;4292492464;4292492560;4292492656;4292492752;4292491824;4292491920;4292492016;4292492112;4292492208;4292491280;4292491376;4292491472;4292491568;4292491664;4292491760;4292486736;4292486832;4292486928;4292487024;4292487120;4292487696;4292487792;4292487888;4292487984;4292488080;4292488176;4292487248;4292487344;4292487440;4292487536;4292487632;4292531760;4292531856;4292531952;4292532048;4292532144;4292531216;4292531312;4292531408;4292531504;4292531600;4292531696;4292530768;4292530864;4292530960;4292531056;4292531152;4292530224;4292530320;4292481728;4292481824;4292481920;4292482016;4292481088;4292481184;4292481280;4292481376;4292481472;4292484640;4292484736;4292484832;4292484928;4292485024;4292484096;4292484192;4292484288;4292484384;4292484480;4292484576;4292483648;4292483744;4292483840;4292483936;4292484032;4292483104;4292483200;4292483296;4292483392;4292483488;4292478464;4292478560;4292478656;4292478752;4292478848;4292478944;4292478016;4292478112;4292478208;4292478304;4292478400;4292477472;4292538592;4292538688;4292538784;4292541952;4292542048;4292542144;4292542240;4292542336;4292542432;4292541504;4292541600;4292541696;4292541792;4292541888;4292540960;4292541056;4292541152;4292541248;4292541344;4292540416;4292540512;4292540608;4292540704;4292540800;4292540896;4292535872;4292535968;4292536064;4292536160;4292536256;4292535328;4292535424;4292535520;4292535616;4292535712;4292534784;4292534880;4292534976;4292535072;4292535168;4292535264;4292534336;4292534432;4292534528;4292534624;4292534720;4292537888;4292537984;4292538080;4292538176;4292538272;4292537344;4292537440;4292537536;4292537632;4292537728;4292537824;4292536896;4292536992;4292537088;4292537184;4292537280;4292536352;];
+}
+;{
+  "X" = 0;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "ID" = 1010;
+  "X" = 23;
+  "Y" = 8;
+  "Energy" = 33;
+  "Age" = 74;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292481280;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1011;
+  "X" = 18;
+  "Y" = 1;
+  "Energy" = 100;
+  "Age" = 73;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292632320;
+  "Food target" = 4292489904;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1012;
+  "X" = 13;
+  "Y" = 2;
+  "Energy" = 100;
+  "Age" = 72;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292632320;
+  "Food target" = 4292489904;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1013;
+  "X" = 29;
+  "Y" = 18;
+  "Energy" = 100;
+  "Age" = 72;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629408;
+  "Food target" = 4292536352;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1016;
+  "X" = 1;
+  "Y" = 9;
+  "Energy" = 94;
+  "Age" = 71;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292481728;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1017;
+  "X" = 7;
+  "Y" = 14;
+  "Energy" = 100;
+  "Age" = 71;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292540512;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1018;
+  "X" = 3;
+  "Y" = 8;
+  "Energy" = 100;
+  "Age" = 70;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292530768;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1020;
+  "X" = 2;
+  "Y" = 15;
+  "Energy" = 44;
+  "Age" = 70;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292535328;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1021;
+  "X" = 6;
+  "Y" = 13;
+  "Energy" = 100;
+  "Age" = 70;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292478208;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1025;
+  "X" = 1;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 67;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292536256;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1027;
+  "X" = 8;
+  "Y" = 1;
+  "Energy" = 83;
+  "Age" = 67;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292490736;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1029;
+  "X" = 9;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 66;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1030;
+  "X" = 3;
+  "Y" = 2;
+  "Energy" = 100;
+  "Age" = 66;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292632320;
+  "Food target" = 4292489904;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1034;
+  "X" = 11;
+  "Y" = 3;
+  "Energy" = 100;
+  "Age" = 64;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292632320;
+  "Food target" = 4292492912;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1035;
+  "X" = 7;
+  "Y" = 11;
+  "Energy" = 46;
+  "Age" = 64;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292483840;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1036;
+  "X" = 24;
+  "Y" = 3;
+  "Energy" = 100;
+  "Age" = 64;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629408;
+  "Food target" = 4292493104;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1037;
+  "X" = 7;
+  "Y" = 12;
+  "Energy" = 100;
+  "Age" = 64;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1038;
+  "X" = 29;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 64;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629120;
+  "Food target" = 4292536064;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1039;
+  "X" = 8;
+  "Y" = 3;
+  "Energy" = 85;
+  "Age" = 63;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292489360;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1041;
+  "X" = 7;
+  "Y" = 10;
+  "Energy" = 31;
+  "Age" = 63;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1042;
+  "X" = 29;
+  "Y" = 4;
+  "Energy" = 100;
+  "Age" = 62;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629408;
+  "Food target" = 4292483296;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1043;
+  "X" = 6;
+  "Y" = 10;
+  "Energy" = 100;
+  "Age" = 62;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292483840;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1045;
+  "X" = 10;
+  "Y" = 7;
+  "Energy" = 100;
+  "Age" = 62;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292632320;
+  "Food target" = 4292486832;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1047;
+  "X" = 15;
+  "Y" = 4;
+  "Energy" = 96;
+  "Age" = 60;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292631424;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1048;
+  "X" = 17;
+  "Y" = 17;
+  "Energy" = 48;
+  "Age" = 60;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292630976;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1049;
+  "X" = 6;
+  "Y" = 16;
+  "Energy" = 32;
+  "Age" = 60;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292478208;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1050;
+  "X" = 9;
+  "Y" = 11;
+  "Energy" = 35;
+  "Age" = 60;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1051;
+  "X" = 28;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 60;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292588976;
+  "Food target" = 4292536160;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1052;
+  "X" = 8;
+  "Y" = 10;
+  "Energy" = 100;
+  "Age" = 60;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292483936;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1053;
+  "X" = 12;
+  "Y" = 3;
+  "Energy" = 100;
+  "Age" = 60;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292486832;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1054;
+  "X" = 11;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 60;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292488176;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1055;
+  "X" = 16;
+  "Y" = 2;
+  "Energy" = 48;
+  "Age" = 59;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292591456;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1057;
+  "X" = 9;
+  "Y" = 13;
+  "Energy" = 100;
+  "Age" = 59;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1058;
+  "X" = 7;
+  "Y" = 13;
+  "Energy" = 100;
+  "Age" = 59;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292484928;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1059;
+  "X" = 6;
+  "Y" = 12;
+  "Energy" = 100;
+  "Age" = 58;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292478208;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1060;
+  "X" = 7;
+  "Y" = 16;
+  "Energy" = 23;
+  "Age" = 58;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1061;
+  "X" = 9;
+  "Y" = 12;
+  "Energy" = 16;
+  "Age" = 58;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292483936;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1062;
+  "X" = 14;
+  "Y" = 6;
+  "Energy" = 100;
+  "Age" = 58;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292486832;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1063;
+  "X" = 29;
+  "Y" = 10;
+  "Energy" = 96;
+  "Age" = 57;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292536448;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1064;
+  "X" = 4;
+  "Y" = 2;
+  "Energy" = 97;
+  "Age" = 57;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292625008;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1065;
+  "X" = 8;
+  "Y" = 7;
+  "Energy" = 65;
+  "Age" = 57;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292487248;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1066;
+  "X" = 2;
+  "Y" = 14;
+  "Energy" = 100;
+  "Age" = 57;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292535168;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1067;
+  "X" = 4;
+  "Y" = 8;
+  "Energy" = 100;
+  "Age" = 57;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292530768;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1068;
+  "X" = 23;
+  "Y" = 18;
+  "Energy" = 46;
+  "Age" = 57;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292630976;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1069;
+  "X" = 9;
+  "Y" = 8;
+  "Energy" = 42;
+  "Age" = 56;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1070;
+  "X" = 9;
+  "Y" = 10;
+  "Energy" = 100;
+  "Age" = 56;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292483936;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1071;
+  "X" = 4;
+  "Y" = 9;
+  "Energy" = 100;
+  "Age" = 56;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292530768;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1073;
+  "X" = 2;
+  "Y" = 11;
+  "Energy" = 100;
+  "Age" = 55;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292530768;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1074;
+  "X" = 7;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 55;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292487984;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1075;
+  "X" = 14;
+  "Y" = 11;
+  "Energy" = 100;
+  "Age" = 55;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292531408;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1076;
+  "X" = 10;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 55;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292478400;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1078;
+  "X" = 17;
+  "Y" = 14;
+  "Energy" = 100;
+  "Age" = 55;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292541056;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1079;
+  "X" = 1;
+  "Y" = 10;
+  "Energy" = 100;
+  "Age" = 54;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292487984;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1080;
+  "X" = 13;
+  "Y" = 7;
+  "Energy" = 100;
+  "Age" = 54;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292487248;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1081;
+  "X" = 14;
+  "Y" = 12;
+  "Energy" = 100;
+  "Age" = 54;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292542240;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1082;
+  "X" = 29;
+  "Y" = 12;
+  "Energy" = 31;
+  "Age" = 54;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292536448;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1083;
+  "X" = 13;
+  "Y" = 16;
+  "Energy" = 100;
+  "Age" = 53;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292531408;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1084;
+  "X" = 13;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 52;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292487248;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1085;
+  "X" = 24;
+  "Y" = 1;
+  "Energy" = 94;
+  "Age" = 52;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292632320;
+  "Food target" = 4292489904;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1086;
+  "X" = 28;
+  "Y" = 18;
+  "Energy" = 86;
+  "Age" = 52;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292629120;
+  "Food target" = 4292538080;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1088;
+  "X" = 26;
+  "Y" = 14;
+  "Energy" = 100;
+  "Age" = 51;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292629120;
+  "Food target" = 4292538080;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1089;
+  "X" = 22;
+  "Y" = 1;
+  "Energy" = 100;
+  "Age" = 51;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292587808;
+  "Food target" = 4292490000;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1090;
+  "X" = 13;
+  "Y" = 11;
+  "Energy" = 100;
+  "Age" = 50;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292484096;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1091;
+  "X" = 5;
+  "Y" = 15;
+  "Energy" = 48;
+  "Age" = 50;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292540512;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1092;
+  "X" = 6;
+  "Y" = 7;
+  "Energy" = 100;
+  "Age" = 49;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292530768;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1094;
+  "X" = 11;
+  "Y" = 13;
+  "Energy" = 100;
+  "Age" = 48;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292478400;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1097;
+  "X" = 9;
+  "Y" = 6;
+  "Energy" = 99;
+  "Age" = 48;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292487984;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1098;
+  "X" = 12;
+  "Y" = 9;
+  "Energy" = 51;
+  "Age" = 48;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292485024;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1099;
+  "X" = 14;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 47;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292486832;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1100;
+  "X" = 12;
+  "Y" = 12;
+  "Energy" = 100;
+  "Age" = 46;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292478400;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1101;
+  "X" = 3;
+  "Y" = 9;
+  "Energy" = 73;
+  "Age" = 45;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292484736;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1102;
+  "X" = 2;
+  "Y" = 8;
+  "Energy" = 100;
+  "Age" = 45;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292530320;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1103;
+  "X" = 7;
+  "Y" = 9;
+  "Energy" = 100;
+  "Age" = 44;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292484928;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1104;
+  "X" = 26;
+  "Y" = 11;
+  "Energy" = 58;
+  "Age" = 44;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292629120;
+  "Food target" = 4292538080;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1105;
+  "X" = 6;
+  "Y" = 14;
+  "Energy" = 100;
+  "Age" = 44;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1107;
+  "X" = 9;
+  "Y" = 9;
+  "Energy" = 100;
+  "Age" = 43;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292484928;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1108;
+  "X" = 17;
+  "Y" = 15;
+  "Energy" = 27;
+  "Age" = 42;
+  "Thrift" = 1;
+  "Living type" = "hunter";
+  "Creature target" = 4292602304;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1109;
+  "X" = 4;
+  "Y" = 18;
+  "Energy" = 86;
+  "Age" = 42;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292535168;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1110;
+  "X" = 30;
+  "Y" = 18;
+  "Energy" = 100;
+  "Age" = 42;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292588976;
+  "Food target" = 4292536352;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1111;
+  "X" = 14;
+  "Y" = 9;
+  "Energy" = 100;
+  "Age" = 42;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292477472;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1112;
+  "X" = 28;
+  "Y" = 2;
+  "Energy" = 100;
+  "Age" = 41;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292588976;
+  "Food target" = 4292487792;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1113;
+  "X" = 29;
+  "Y" = 9;
+  "Energy" = 100;
+  "Age" = 41;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629408;
+  "Food target" = 4292483648;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1114;
+  "X" = 1;
+  "Y" = 18;
+  "Energy" = 100;
+  "Age" = 41;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292536256;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1115;
+  "X" = 4;
+  "Y" = 17;
+  "Energy" = 78;
+  "Age" = 41;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292540512;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1116;
+  "X" = 12;
+  "Y" = 11;
+  "Energy" = 91;
+  "Age" = 41;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292478400;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1118;
+  "X" = 1;
+  "Y" = 14;
+  "Energy" = 67;
+  "Age" = 38;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292530320;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1119;
+  "X" = 11;
+  "Y" = 11;
+  "Energy" = 100;
+  "Age" = 38;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292478400;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1120;
+  "X" = 1;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 37;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292536256;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1121;
+  "X" = 18;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 37;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292534720;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1122;
+  "X" = 11;
+  "Y" = 6;
+  "Energy" = 100;
+  "Age" = 37;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292632320;
+  "Food target" = 4292492912;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1123;
+  "X" = 4;
+  "Y" = 7;
+  "Energy" = 100;
+  "Age" = 37;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292530768;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1125;
+  "X" = 9;
+  "Y" = 4;
+  "Energy" = 10;
+  "Age" = 34;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292632320;
+  "Food target" = 4292492912;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1126;
+  "X" = 10;
+  "Y" = 14;
+  "Energy" = 100;
+  "Age" = 34;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292534528;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1127;
+  "X" = 12;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 34;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292485024;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1128;
+  "X" = 10;
+  "Y" = 16;
+  "Energy" = 100;
+  "Age" = 33;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292534528;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1129;
+  "X" = 6;
+  "Y" = 4;
+  "Energy" = 100;
+  "Age" = 33;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292491664;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1130;
+  "X" = 25;
+  "Y" = 3;
+  "Energy" = 72;
+  "Age" = 33;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292602016;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1132;
+  "X" = 28;
+  "Y" = 14;
+  "Energy" = 36;
+  "Age" = 33;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292629856;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1133;
+  "X" = 24;
+  "Y" = 13;
+  "Energy" = 80;
+  "Age" = 32;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292588976;
+  "Food target" = 4292541248;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1134;
+  "X" = 28;
+  "Y" = 5;
+  "Energy" = 100;
+  "Age" = 32;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629408;
+  "Food target" = 4292483648;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1136;
+  "X" = 3;
+  "Y" = 17;
+  "Energy" = 41;
+  "Age" = 31;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292535328;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1137;
+  "X" = 9;
+  "Y" = 1;
+  "Energy" = 100;
+  "Age" = 30;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292492912;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1138;
+  "X" = 23;
+  "Y" = 5;
+  "Energy" = 86;
+  "Age" = 30;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292588976;
+  "Food target" = 4292481280;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1139;
+  "X" = 21;
+  "Y" = 9;
+  "Energy" = 100;
+  "Age" = 29;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292588976;
+  "Food target" = 4292484480;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1141;
+  "X" = 26;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 27;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292633632;
+  "Food target" = 4292541344;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1142;
+  "X" = 7;
+  "Y" = 7;
+  "Energy" = 42;
+  "Age" = 26;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292484928;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1143;
+  "X" = 26;
+  "Y" = 18;
+  "Energy" = 78;
+  "Age" = 26;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292633632;
+  "Food target" = 4292538080;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1144;
+  "X" = 8;
+  "Y" = 9;
+  "Energy" = 100;
+  "Age" = 26;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292481728;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1146;
+  "X" = 22;
+  "Y" = 12;
+  "Energy" = 85;
+  "Age" = 25;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292632320;
+  "Food target" = 4292484384;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1147;
+  "X" = 2;
+  "Y" = 17;
+  "Energy" = 100;
+  "Age" = 24;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292535168;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1148;
+  "X" = 24;
+  "Y" = 4;
+  "Energy" = 100;
+  "Age" = 24;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292587808;
+  "Food target" = 4292487696;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1149;
+  "X" = 8;
+  "Y" = 8;
+  "Energy" = 41;
+  "Age" = 24;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292626144;
+  "Food target" = 4292483936;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1151;
+  "X" = 12;
+  "Y" = 2;
+  "Energy" = 65;
+  "Age" = 23;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292492912;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1152;
+  "X" = 1;
+  "Y" = 6;
+  "Energy" = 100;
+  "Age" = 22;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292531952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1153;
+  "X" = 11;
+  "Y" = 4;
+  "Energy" = 100;
+  "Age" = 21;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292492912;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1154;
+  "X" = 16;
+  "Y" = 6;
+  "Energy" = 4;
+  "Age" = 21;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292583392;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1155;
+  "X" = 24;
+  "Y" = 12;
+  "Energy" = 100;
+  "Age" = 21;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629120;
+  "Food target" = 4292541600;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1156;
+  "X" = 3;
+  "Y" = 6;
+  "Energy" = 100;
+  "Age" = 20;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292532048;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1157;
+  "X" = 3;
+  "Y" = 13;
+  "Energy" = 36;
+  "Age" = 20;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292478208;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1158;
+  "X" = 6;
+  "Y" = 9;
+  "Energy" = 61;
+  "Age" = 20;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292603376;
+  "Food target" = 4292485024;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1159;
+  "X" = 3;
+  "Y" = 12;
+  "Energy" = 18;
+  "Age" = 19;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292478208;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1160;
+  "X" = 19;
+  "Y" = 2;
+  "Energy" = 100;
+  "Age" = 18;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292587808;
+  "Food target" = 4292490000;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1161;
+  "X" = 8;
+  "Y" = 13;
+  "Energy" = 50;
+  "Age" = 18;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1162;
+  "X" = 10;
+  "Y" = 15;
+  "Energy" = 83;
+  "Age" = 17;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292541952;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1163;
+  "X" = 6;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 17;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292540512;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1164;
+  "X" = 7;
+  "Y" = 15;
+  "Energy" = 100;
+  "Age" = 14;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292534336;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1165;
+  "X" = 2;
+  "Y" = 16;
+  "Energy" = 100;
+  "Age" = 14;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292630864;
+  "Food target" = 4292535328;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1166;
+  "X" = 11;
+  "Y" = 2;
+  "Energy" = 94;
+  "Age" = 14;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292492912;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1167;
+  "X" = 8;
+  "Y" = 18;
+  "Energy" = 100;
+  "Age" = 9;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292534336;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1168;
+  "X" = 14;
+  "Y" = 4;
+  "Energy" = 52;
+  "Age" = 8;
+  "Thrift" = -1;
+  "Living type" = "scout";
+  "Creature target" = 4292600928;
+  "Food target" = 4292486832;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1169;
+  "X" = 26;
+  "Y" = 8;
+  "Energy" = 77;
+  "Age" = 7;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629408;
+  "Food target" = 4292481376;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1170;
+  "X" = 22;
+  "Y" = 5;
+  "Energy" = 29;
+  "Age" = 6;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629408;
+  "Food target" = 4292481376;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1171;
+  "X" = 7;
+  "Y" = 18;
+  "Energy" = 41;
+  "Age" = 5;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292534336;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1172;
+  "X" = 8;
+  "Y" = 17;
+  "Energy" = 83;
+  "Age" = 4;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292537536;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1173;
+  "X" = 21;
+  "Y" = 18;
+  "Energy" = 58;
+  "Age" = 4;
+  "Thrift" = 0;
+  "Living type" = "hunter";
+  "Creature target" = 4292630976;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1174;
+  "X" = 6;
+  "Y" = 17;
+  "Energy" = 27;
+  "Age" = 3;
+  "Thrift" = 1;
+  "Living type" = "scout";
+  "Creature target" = 4292634256;
+  "Food target" = 4292537536;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1175;
+  "X" = 22;
+  "Y" = 13;
+  "Energy" = 69;
+  "Age" = 3;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292629120;
+  "Food target" = 4292541600;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1176;
+  "X" = 30;
+  "Y" = 16;
+  "Energy" = 52;
+  "Age" = 2;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292633632;
+  "Food target" = 4292536160;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1177;
+  "X" = 24;
+  "Y" = 9;
+  "Energy" = 51;
+  "Age" = 1;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 4292587808;
+  "Food target" = 4292481280;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "ID" = 1178;
+  "X" = 23;
+  "Y" = 9;
+  "Energy" = 32;
+  "Age" = 0;
+  "Thrift" = 0;
+  "Living type" = "scout";
+  "Creature target" = 0;
+  "Food target" = 0;
+  "Status" = {
+  "Movement enabled" = true;
+  "Behavior" = "Normal";
+  "Metabolic modifier" = 0;
+  "Target drive" = 2;
+}
+;
+}
+;{
+  "X" = 0;
+  "Y" = 1;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 2;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 3;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 4;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 5;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 7;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 8;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 14;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 15;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 16;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 17;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 18;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 0;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 1;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 1;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 2;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 2;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 3;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 3;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 4;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 4;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 1;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 5;
+  "Y" = 5;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 8;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 5;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 14;
+  "Wall type" = "brittle";
+  "Current HP" = 1;
+}
+;{
+  "X" = 5;
+  "Y" = 15;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 5;
+  "Y" = 16;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 17;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 5;
+  "Y" = 18;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 6;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 6;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 7;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 7;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 8;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 8;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 9;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 9;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 1;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 10;
+  "Y" = 2;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 3;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 4;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 5;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 8;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 10;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 10;
+  "Y" = 15;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 11;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 11;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 12;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 12;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 13;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 13;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 14;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 14;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 1;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 15;
+  "Y" = 2;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 8;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 15;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 15;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 15;
+  "Y" = 16;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 17;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 15;
+  "Y" = 18;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 16;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 16;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 17;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 17;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 18;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 18;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 19;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 19;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 1;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 20;
+  "Y" = 2;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 3;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 4;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 5;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 8;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 20;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 20;
+  "Y" = 15;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 21;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 21;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 22;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 22;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 23;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 23;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 24;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 24;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 1;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 25;
+  "Y" = 5;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 8;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 25;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 15;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 25;
+  "Y" = 16;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 17;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 25;
+  "Y" = 18;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 26;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 26;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 27;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 27;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 28;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 28;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 29;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 29;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 1;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 30;
+  "Y" = 2;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 3;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 4;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 5;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 8;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 30;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 30;
+  "Y" = 15;
+  "Wall type" = "gate";
+  "Current HP" = 20;
+}
+;{
+  "X" = 31;
+  "Y" = 0;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 1;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 2;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 3;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 4;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 5;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 6;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 7;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 8;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 9;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 10;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 11;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 12;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 13;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 14;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 15;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 16;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 17;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 18;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 31;
+  "Y" = 19;
+  "Wall type" = "stone";
+  "Current HP" = 100;
+}
+;{
+  "X" = 3;
+  "Y" = 1;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 11;
+  "Y" = 1;
+  "Damage" = 4;
+}
+;{
+  "X" = 18;
+  "Y" = 1;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 23;
+  "Y" = 1;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 24;
+  "Y" = 1;
+  "Damage" = 7;
+}
+;{
+  "X" = 29;
+  "Y" = 1;
+  "Damage" = 7;
+}
+;{
+  "X" = 2;
+  "Y" = 2;
+  "Damage" = 2;
+}
+;{
+  "X" = 3;
+  "Y" = 2;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 5;
+  "Y" = 2;
+  "Healing" = 6;
+}
+;{
+  "X" = 7;
+  "Y" = 2;
+  "Damage" = 6;
+}
+;{
+  "X" = 8;
+  "Y" = 2;
+  "Damage" = 3;
+}
+;{
+  "X" = 9;
+  "Y" = 2;
+  "Damage" = 7;
+}
+;{
+  "X" = 11;
+  "Y" = 2;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 19;
+  "Y" = 2;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 25;
+  "Y" = 2;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 27;
+  "Y" = 2;
+  "Healing" = 5;
+}
+;{
+  "X" = 28;
+  "Y" = 2;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 2;
+  "Y" = 3;
+  "Damage" = 7;
+}
+;{
+  "X" = 3;
+  "Y" = 3;
+  "Damage" = 7;
+}
+;{
+  "X" = 6;
+  "Y" = 3;
+  "Healing" = 2;
+}
+;{
+  "X" = 7;
+  "Y" = 3;
+  "Damage" = 4;
+}
+;{
+  "X" = 12;
+  "Y" = 3;
+  "Healing" = 5;
+}
+;{
+  "X" = 15;
+  "Y" = 3;
+  "Damage" = 7;
+}
+;{
+  "X" = 19;
+  "Y" = 3;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 22;
+  "Y" = 3;
+  "Damage" = 3;
+}
+;{
+  "X" = 24;
+  "Y" = 3;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 26;
+  "Y" = 3;
+  "Damage" = 6;
+}
+;{
+  "X" = 27;
+  "Y" = 3;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 29;
+  "Y" = 3;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 3;
+  "Y" = 4;
+  "Damage" = 6;
+}
+;{
+  "X" = 6;
+  "Y" = 4;
+  "Healing" = 2;
+}
+;{
+  "X" = 7;
+  "Y" = 4;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 9;
+  "Y" = 4;
+  "Healing" = 4;
+}
+;{
+  "X" = 11;
+  "Y" = 4;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 14;
+  "Y" = 4;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 15;
+  "Y" = 4;
+  "Healing" = 4;
+}
+;{
+  "X" = 17;
+  "Y" = 4;
+  "Damage" = 2;
+}
+;{
+  "X" = 24;
+  "Y" = 4;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 25;
+  "Y" = 4;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 29;
+  "Y" = 4;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 1;
+  "Y" = 5;
+  "Damage" = 7;
+}
+;{
+  "X" = 7;
+  "Y" = 5;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 9;
+  "Y" = 5;
+  "Damage" = 5;
+}
+;{
+  "X" = 11;
+  "Y" = 5;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 13;
+  "Y" = 5;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 15;
+  "Y" = 5;
+  "Damage" = 5;
+}
+;{
+  "X" = 17;
+  "Y" = 5;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 18;
+  "Y" = 5;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 26;
+  "Y" = 5;
+  "Damage" = 4;
+}
+;{
+  "X" = 28;
+  "Y" = 5;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 29;
+  "Y" = 5;
+  "Healing" = 6;
+}
+;{
+  "X" = 1;
+  "Y" = 6;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 3;
+  "Y" = 6;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 4;
+  "Y" = 6;
+  "Damage" = 4;
+}
+;{
+  "X" = 6;
+  "Y" = 6;
+  "Damage" = 3;
+}
+;{
+  "X" = 12;
+  "Y" = 6;
+  "Damage" = 5;
+}
+;{
+  "X" = 14;
+  "Y" = 6;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 19;
+  "Y" = 6;
+  "Healing" = 4;
+}
+;{
+  "X" = 24;
+  "Y" = 6;
+  "Damage" = 4;
+}
+;{
+  "X" = 1;
+  "Y" = 7;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 8;
+  "Y" = 7;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 12;
+  "Y" = 7;
+  "Damage" = 7;
+}
+;{
+  "X" = 14;
+  "Y" = 7;
+  "Damage" = 5;
+}
+;{
+  "X" = 23;
+  "Y" = 7;
+  "Damage" = 2;
+}
+;{
+  "X" = 28;
+  "Y" = 7;
+  "Damage" = 6;
+}
+;{
+  "X" = 29;
+  "Y" = 7;
+  "Damage" = 6;
+}
+;{
+  "X" = 2;
+  "Y" = 8;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 4;
+  "Y" = 8;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 11;
+  "Y" = 8;
+  "Damage" = 7;
+}
+;{
+  "X" = 12;
+  "Y" = 8;
+  "Healing" = 2;
+}
+;{
+  "X" = 14;
+  "Y" = 8;
+  "Damage" = 2;
+}
+;{
+  "X" = 19;
+  "Y" = 8;
+  "Healing" = 4;
+}
+;{
+  "X" = 21;
+  "Y" = 8;
+  "Damage" = 4;
+}
+;{
+  "X" = 23;
+  "Y" = 8;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 26;
+  "Y" = 8;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 28;
+  "Y" = 8;
+  "Damage" = 6;
+}
+;{
+  "X" = 1;
+  "Y" = 9;
+  "Damage" = 6;
+}
+;{
+  "X" = 3;
+  "Y" = 9;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 6;
+  "Y" = 9;
+  "Damage" = 2;
+}
+;{
+  "X" = 7;
+  "Y" = 9;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 12;
+  "Y" = 9;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 14;
+  "Y" = 9;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 16;
+  "Y" = 9;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 17;
+  "Y" = 9;
+  "Damage" = 5;
+}
+;{
+  "X" = 21;
+  "Y" = 9;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 22;
+  "Y" = 9;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 26;
+  "Y" = 9;
+  "Damage" = 3;
+}
+;{
+  "X" = 29;
+  "Y" = 9;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 1;
+  "Y" = 10;
+  "Healing" = 5;
+}
+;{
+  "X" = 6;
+  "Y" = 10;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 9;
+  "Y" = 10;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 11;
+  "Y" = 10;
+  "Damage" = 5;
+}
+;{
+  "X" = 22;
+  "Y" = 10;
+  "Healing" = 2;
+}
+;{
+  "X" = 26;
+  "Y" = 10;
+  "Damage" = 2;
+}
+;{
+  "X" = 29;
+  "Y" = 10;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 3;
+  "Y" = 11;
+  "Damage" = 7;
+}
+;{
+  "X" = 4;
+  "Y" = 11;
+  "Damage" = 7;
+}
+;{
+  "X" = 6;
+  "Y" = 11;
+  "Damage" = 2;
+}
+;{
+  "X" = 12;
+  "Y" = 11;
+  "Damage" = 4;
+}
+;{
+  "X" = 16;
+  "Y" = 11;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 22;
+  "Y" = 11;
+  "Damage" = 3;
+}
+;{
+  "X" = 23;
+  "Y" = 11;
+  "Damage" = 7;
+}
+;{
+  "X" = 24;
+  "Y" = 11;
+  "Damage" = 7;
+}
+;{
+  "X" = 26;
+  "Y" = 11;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 27;
+  "Y" = 11;
+  "Healing" = 6;
+}
+;{
+  "X" = 6;
+  "Y" = 12;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 7;
+  "Y" = 12;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 12;
+  "Y" = 12;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 14;
+  "Y" = 12;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 17;
+  "Y" = 12;
+  "Healing" = 4;
+}
+;{
+  "X" = 22;
+  "Y" = 12;
+  "Damage" = 4;
+}
+;{
+  "X" = 26;
+  "Y" = 12;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 9;
+  "Y" = 13;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 11;
+  "Y" = 13;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 13;
+  "Y" = 13;
+  "Damage" = 6;
+}
+;{
+  "X" = 14;
+  "Y" = 13;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 16;
+  "Y" = 13;
+  "Damage" = 4;
+}
+;{
+  "X" = 17;
+  "Y" = 13;
+  "Damage" = 2;
+}
+;{
+  "X" = 18;
+  "Y" = 13;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 23;
+  "Y" = 13;
+  "Nutrition" = 8;
+}
+;{
+  "X" = 24;
+  "Y" = 13;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 26;
+  "Y" = 13;
+  "Healing" = 2;
+}
+;{
+  "X" = 4;
+  "Y" = 14;
+  "Damage" = 7;
+}
+;{
+  "X" = 6;
+  "Y" = 14;
+  "Healing" = 6;
+}
+;{
+  "X" = 17;
+  "Y" = 14;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 21;
+  "Y" = 14;
+  "Damage" = 2;
+}
+;{
+  "X" = 26;
+  "Y" = 14;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 27;
+  "Y" = 14;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 29;
+  "Y" = 14;
+  "Damage" = 4;
+}
+;{
+  "X" = 7;
+  "Y" = 15;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 8;
+  "Y" = 15;
+  "Damage" = 4;
+}
+;{
+  "X" = 11;
+  "Y" = 15;
+  "Healing" = 6;
+}
+;{
+  "X" = 12;
+  "Y" = 15;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 16;
+  "Y" = 15;
+  "Damage" = 2;
+}
+;{
+  "X" = 17;
+  "Y" = 15;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 23;
+  "Y" = 15;
+  "Damage" = 4;
+}
+;{
+  "X" = 28;
+  "Y" = 15;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 29;
+  "Y" = 15;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 1;
+  "Y" = 16;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 2;
+  "Y" = 16;
+  "Nutrition" = 11;
+}
+;{
+  "X" = 4;
+  "Y" = 16;
+  "Damage" = 6;
+}
+;{
+  "X" = 8;
+  "Y" = 16;
+  "Healing" = 2;
+}
+;{
+  "X" = 10;
+  "Y" = 16;
+  "Nutrition" = 10;
+}
+;{
+  "X" = 12;
+  "Y" = 16;
+  "Damage" = 6;
+}
+;{
+  "X" = 18;
+  "Y" = 16;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 19;
+  "Y" = 16;
+  "Damage" = 7;
+}
+;{
+  "X" = 23;
+  "Y" = 16;
+  "Damage" = 3;
+}
+;{
+  "X" = 28;
+  "Y" = 16;
+  "Damage" = 7;
+}
+;{
+  "X" = 2;
+  "Y" = 17;
+  "Nutrition" = 14;
+}
+;{
+  "X" = 7;
+  "Y" = 17;
+  "Damage" = 3;
+}
+;{
+  "X" = 8;
+  "Y" = 17;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 9;
+  "Y" = 17;
+  "Damage" = 7;
+}
+;{
+  "X" = 10;
+  "Y" = 17;
+  "Nutrition" = 9;
+}
+;{
+  "X" = 16;
+  "Y" = 17;
+  "Damage" = 5;
+}
+;{
+  "X" = 18;
+  "Y" = 17;
+  "Nutrition" = 13;
+}
+;{
+  "X" = 20;
+  "Y" = 17;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 22;
+  "Y" = 17;
+  "Healing" = 3;
+}
+;{
+  "X" = 26;
+  "Y" = 17;
+  "Nutrition" = 12;
+}
+;{
+  "X" = 27;
+  "Y" = 17;
+  "Damage" = 5;
+}
+;{
+  "X" = 28;
+  "Y" = 17;
+  "Damage" = 2;
+}
+;{
+  "X" = 2;
+  "Y" = 18;
+  "Damage" = 3;
+}
+;{
+  "X" = 7;
+  "Y" = 18;
+  "Damage" = 5;
+}
+;{
+  "X" = 8;
+  "Y" = 18;
+  "Nutrition" = 7;
+}
+;{
+  "X" = 12;
+  "Y" = 18;
+  "Damage" = 4;
+}
+;{
+  "X" = 13;
+  "Y" = 18;
+  "Damage" = 6;
+}
+;{
+  "X" = 14;
+  "Y" = 18;
+  "Damage" = 5;
+}
+;{
+  "X" = 17;
+  "Y" = 18;
+  "Healing" = 2;
+}
+;{
+  "X" = 21;
+  "Y" = 18;
+  "Healing" = 6;
+}
+;{
+  "X" = 23;
+  "Y" = 18;
+  "Nutrition" = 5;
+}
+;{
+  "X" = 26;
+  "Y" = 18;
+  "Damage" = 5;
+}
+;{
+  "X" = 28;
+  "Y" = 18;
+  "Nutrition" = 6;
+}
+;{
+  "X" = 30;
+  "Y" = 18;
+  "Nutrition" = 5;
+}
+;];
+}

@@ -23,6 +23,10 @@ The core remains toolkit- and engine-independent and C++20. Initial single-threa
 
 See [testing.md](testing.md) for verified compiler/test configurations and [catalogs.md](catalogs.md) for the current retention semantics and migration notes.
 
+## Pending default serialization revision (requirements only)
+
+The agreed [merge-friendly format revision](text-format-revision.md) takes immediate priority. Current Text uses count-prefixed sequences and fixed indentation, inline objects omit class names, graph headers use parallel tables, and non-text enum codecs use native codes. ALife still translates `TerrainSpec` records to polymorphic terrain; the new library-driven tree/graph APIs, named persistence, legacy migration reader/tests and regenerated normal ALife assets are not implemented at this checkpoint. An unchanged old Maze level/save pair is frozen under `tests/fixtures/alife-legacy/` for the migration tests. Existing verification applies to the old grammar only.
+
 ## Native object scope
 
 Purpose-built CObject subclasses normally support default construction, copy construction and copy assignment (`operator=`); equality comparison (`operator==`) is not required. Copy assignment preserves destination identity. ALife implements checked assignment for resource-bearing classes and tests native copy/assignment, reference retention and lifetime. These are conventions with exceptions, not universal compile-time requirements. Copyable member snapshots are the current editor and rollback model. Arbitrary noncopyable reflected members are outside the agreed scope; noncopyable resource payloads are supported. See [design §14](design-decisions-2026-11-25.md#14-native-object-conventions-and-property-presentation-2026-11-26).

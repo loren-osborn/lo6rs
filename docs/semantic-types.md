@@ -118,6 +118,14 @@ vocabulary. Human-readable serialization uses human-readable choice names;
 packed formats use the native integral representation as encoded by the codec.
 Scripts use internal names. Invalid codes and names are rejected.
 
+This is the current behavior, not the revised persistence requirement. See
+[design §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27):
+enum values (including integral-backed and packed semantic fields) identify
+named constant list entries. Default persistent encodings must preserve that
+identity by name or explicit mapping to names rather than native code. Existing
+Text already writes standalone enum names; numeric Binary/Wire and packed
+encodings need a revision and explicit legacy conversion tests.
+
 A choice may use `{"seekingFood"}` instead of `{"seekingFood", "Seeking Food"}`. The one-argument `Name` constructor uppercases an initial ASCII lowercase letter and inserts spaces before subsequent ASCII capitals; digits and non-ASCII bytes are unchanged. Explicit labels remain authoritative, e.g. `{"maxHP", "Maximum HP"}`. Generated labels participate in the same duplicate checks and persistence semantics.
 
 ## Packed fields
