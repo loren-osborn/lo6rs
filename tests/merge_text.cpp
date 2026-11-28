@@ -23,6 +23,7 @@ LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Other, "Other")
 LO6RS_PROPERTY(label, "Label", string_type());
+LO6RS_PROFILE_NAMED("historical", "Historical Other", "missing", "Missing", {{"label", "Label"}});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Root, "Root")
 LO6RS_PROPERTY(children, "Children", sequence_type<std::shared_ptr<Leaf>>(shared_object_type<Leaf>()));
@@ -131,6 +132,71 @@ int main() {
         auto missing = expected;
         missing.replace(missing.find("\"Other\""), 7, "\"Missing\"");
         THROWS(read(missing));
+        Context preserve;
+        preserve.unknown_classes = UnknownClassPolicy::preserve;
+        auto recovered = std::dynamic_pointer_cast<Root>(read(missing, preserve));
+        CHECK(recovered && recovered->children.size() == 3);
+        auto unknown = std::dynamic_pointer_cast<UnknownLeaf>(recovered->children[1]);
+        CHECK(unknown && unknown->value == 2);
+        CHECK(unknown->generic_data()->unknown_class_name == "Missing" &&
+              unknown->generic_data()->unknown_base == &Leaf::static_class_info());
+        CHECK(unknown->generic_properties().size() == 1 &&
+              unknown->generic_properties()[0].key == "Label");
+        std::ostringstream recovered_out;
+        write_tree(recovered_out, *recovered, f, preserve);
+        CHECK(recovered_out.str() == missing);
+        std::ostringstream strict_out;
+        THROWS(write_tree(strict_out, *recovered, f));
+        CHECK(strict_out.str().empty());
+        std::ostringstream wrong_format;
+        THROWS(write_tree(wrong_format, *recovered, format<Binary>(), preserve));
+        CHECK(wrong_format.str().empty());
+        Context historical;
+        historical.select(Other::static_class_info(), "historical");
+        auto authoritative = std::dynamic_pointer_cast<Root>(read(recovered_out.str(), historical));
+        CHECK(dynamic_cast<Other&>(*authoritative->children[1]).label == "a");
+        Context reject_unknown = preserve;
+        reject_unknown.allow_graph_class = [](const CClassInfo&) { return true; };
+        THROWS(read(missing, reject_unknown));
+        reject_unknown.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
+            return name == "Missing" && &base == &Leaf::static_class_info();
+        };
+        CHECK(read(missing, reject_unknown));
+        reject_unknown.allow_unknown_graph_class = [](std::string_view, const CClassInfo&) { return false; };
+        THROWS(read(missing, reject_unknown));
+        std::ostringstream denied_unknown;
+        THROWS(write_tree(denied_unknown, *recovered, f, reject_unknown));
+        CHECK(denied_unknown.str().empty());
+        THROWS(read(missing.substr(0, missing.find("\"Label\"") + 12), preserve));
+        THROWS(read(wrong, preserve));
+        const std::string unknown_root = "\"Missing\" {\n    \"Value\" = 4;\n}\n";
+        const auto forest = unknown_root + missing;
+        std::istringstream ambiguous(forest);
+        THROWS(read_tree_section(ambiguous, forest.size(), f, preserve));
+        Context hinted = preserve;
+        hinted.unknown_base_for = [](std::string_view name) -> const CClassInfo* {
+            return name == "Missing" ? &Leaf::static_class_info() : nullptr;
+        };
+        std::istringstream hinted_forest(forest);
+        auto roots = read_tree_section(hinted_forest, forest.size(), f, hinted);
+        CHECK(roots.size() == 2 && dynamic_cast<UnknownLeaf&>(*roots[0]).value == 4);
+        const CObject* root_views[] = {roots[0].get(), roots[1].get()};
+        CHECK(encode_tree_section(root_views, f, hinted) == forest);
+        // Reversing the roots permits a later less-specific constraint.
+        const auto reversed = missing + unknown_root;
+        std::istringstream reversed_input(reversed);
+        auto reversed_roots = read_tree_section(reversed_input, reversed.size(), f, preserve);
+        CHECK(reversed_roots.size() == 2 && dynamic_cast<UnknownLeaf&>(*reversed_roots[1]).value == 4);
+        Context root_hint = preserve;
+        root_hint.unknown_root_base = &Leaf::static_class_info();
+        CHECK(std::dynamic_pointer_cast<UnknownLeaf>(read(unknown_root, root_hint)));
+        root_hint.unknown_root_base = &Other::static_class_info();
+        THROWS(read(unknown_root, root_hint)); // no placeholder factory for Other
+        const auto& custom = format<CustomTreeBody>();
+        std::istringstream custom_known(expected);
+        CHECK(read_tree(custom_known, custom, preserve));
+        std::istringstream custom_in(missing);
+        THROWS(read_tree(custom_in, custom, preserve));
         Context denied;
         denied.allow_graph_class = [](const CClassInfo& c) { return &c != &Other::static_class_info(); };
         THROWS(read(expected, denied));

@@ -155,7 +155,7 @@ struct Context {
     ObjectIdentityEncoding object_identity = ObjectIdentityEncoding::sequential;
     // Internal graph-writing constraint; nested codecs inherit it.
     bool require_original_graph_for_opaque = false;
-    // Trusted application hook for a missing serialized class name on graph read.
+    // Trusted application hook for a missing serialized class name on graph or tree read.
     // Register definitions explicitly; the reader repeats ordinary lookup afterward.
     std::function<void(std::string_view, const Format&)> load_graph_class;
     // Optional trusted policy, highest-priority candidate first. Only formats

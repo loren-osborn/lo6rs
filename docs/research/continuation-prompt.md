@@ -111,3 +111,33 @@ Key discoveries:
 ## What to do in the new conversation
 
 First acknowledge the context and inspect the attached latest bundle. Report current HEAD and whether it is the expected research checkpoint or a newer owner update. Summarize the next release-critical slice, explicitly distinguish approved requirements from research proposals, and offer a short incremental design review (including any pending decisions that genuinely affect the next slice). Do not spend a turn just re-planning if you can proceed with unambiguous work. Continue toward a stable release with TDD, keep ALife and docs current, and provide the verified updated bundle after completing the slice. If I correct a previous assumption, update the normative spec and tests rather than leaving contradictory guidance. Do not claim work occurred in the background or promise future delivery.
+
+## 2026-11-28 owner observations and initial tree recovery checkpoint
+
+Read `docs/research/velocity-owner-source-observations-2026-11-28.md` in
+addition to the public NuVelocity surveys. The owner found original Velocity
+`ReadBin` / `WriteBin` (Zax model use) and apparently unused `ReadXML` /
+`WriteXML` methods, and confirmed named list references in `WriteBin` versus
+numeric list references in `WriteDeltasToNetwork`. The owner suspects delta
+writing assumes synchronized mappings, not that it maintains them. The
+reported candidate CFrame header may be specialized native-layout resource
+persistence; exact layout/payload semantics unverified. Preserve separate
+research provenance and do not add XML, networking synchronization or a
+canonical delta protocol to the release scope. All existing LO6RS built-in
+formats (including Wire) persist resource names. Consumer numeric network
+references require compatible mappings; see normative §8. No original code or
+verified external fixtures were imported.
+
+Following `2ae9df3`, initial explicit unknown-class tree fallback/re-export
+now works for owning roots/children in ordinary named-field formats. It
+retains the original class name, native fields and opaque fields using
+registered compatible placeholders, applies symmetric authorization, and
+rejects conflicting bases across roots unless a suitable trusted hint is
+provided. Specialized construction/body formats and incompatible embedded
+classes reject recovery. Whole-tree automatic narrowing and class-qualified
+population inference/promotion (including metadata and ordinary reflection)
+remain open, as do maps, image properties, legitimate title-wide dynamic
+properties, exact historical format acceptance and full release qualification.
+ALife exercises a missing wall definition without simulating the recovered
+level. See serialization, unknown recovery and verification history.
+R01–R03 are still pending; no approval inferred.

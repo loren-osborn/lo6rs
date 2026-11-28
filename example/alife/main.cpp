@@ -2109,6 +2109,50 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                             saved_bookmark->position.x == 7 && saved_bookmark->position.y == 12 &&
                             std::string(std::istreambuf_iterator<char>(stream), {}) == tail,
                         "bounded ALife metadata or following payload changed");
+                // A missing terrain definition is a recovery-only asset,
+                // not a valid simulation level. Preserve its native position
+                // and opaque properties, then reread with the actual class.
+                auto missing = initial;
+                const auto wall_header = missing.find("\"Wall\" {");
+                require(wall_header != std::string::npos, "missing terrain fixture");
+                missing.replace(wall_header, 6, "\"Future wall\"");
+                bool rejected_missing = false;
+                try {
+                    std::istringstream strict(missing);
+                    (void)read_tree(strict, format<Text>(), context());
+                } catch (const Error&) { rejected_missing = true; }
+                require(rejected_missing, "normal level load accepted an unknown terrain class");
+                auto recovery = context();
+                const auto allow_native = recovery.allow_graph_class;
+                recovery.allow_graph_class = [allow_native](const CClassInfo& cls) {
+                    return allow_native(cls) || &cls == &UnknownALifeTerrain::static_class_info();
+                };
+                recovery.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
+                    return name == "Future wall" && &base == &Terrain::static_class_info();
+                };
+                recovery.unknown_classes = UnknownClassPolicy::preserve;
+                std::istringstream missing_input(missing);
+                auto recovered_level = std::dynamic_pointer_cast<Level>(
+                    read_tree(missing_input, format<Text>(), recovery));
+                require(recovered_level && recovered_level->terrain.size() == original.terrain.size(),
+                        "recovered level lost terrain");
+                auto placeholder = std::dynamic_pointer_cast<UnknownALifeTerrain>(
+                    recovered_level->terrain.front());
+                require(placeholder && placeholder->x == original.terrain.front()->x &&
+                            placeholder->y == original.terrain.front()->y &&
+                            placeholder->generic_properties().size() == 2,
+                        "unknown terrain lost position or opaque properties");
+                std::ostringstream recovered_text;
+                write_tree(recovered_text, *recovered_level, format<Text>(), recovery);
+                require(recovered_text.str() == missing, "unknown terrain re-export changed bytes");
+                auto repaired = recovered_text.str();
+                repaired.replace(wall_header, std::string_view("\"Future wall\"").size(), "\"Wall\"");
+                std::istringstream repaired_input(repaired);
+                auto restored_level = std::dynamic_pointer_cast<Level>(
+                    read_tree(repaired_input, format<Text>(), context()));
+                require(restored_level && encode(*restored_level, format<Text>(), true) == initial,
+                        "authoritative terrain reconstruction failed");
+                validate(*restored_level);
                 // Move the actual level dimensions out of its reflected body
                 // and into the construction header of an independent format.
                 Level asset_source = original;

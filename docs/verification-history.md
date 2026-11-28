@@ -1021,3 +1021,31 @@ external NuVelocity reader/writer or a first-class image property. Arbitrary
 body replacement/interleaving, graph extensions, nested unknown tree recovery,
 associative and dynamic properties, and full release verification remain open.
 R01–R03 are pending; no new owner policy approval inferred.
+
+## Initial owning-tree unknown-class recovery (2026-11-28)
+
+From `2ae9df3`, extended `tests/merge_text.cpp` and rebuilt before changing
+implementation. The new explicit-preserve read failed with `unknown or
+rejected tree class: Missing` (exit 1). After adding compatible native
+placeholder construction and same-format re-export, the executable passed.
+Expanded coverage includes a historical profile resolving the unchanged
+re-export to an authoritative class, strict rejection, symmetric allowlists,
+truncation, wrong known class, wrong output format, consistent bases across
+multiple roots, order-dependent narrowing rejection with an explicit hint
+workaround, root hints, missing factories and a configured named-field custom
+body format that accepts known classes but rejects unresolved ones. ALife
+exercises a missing Maze wall, preserving native position and opaque wall
+properties, re-export, and reconstruction with the authoritative class label;
+no unresolved terrain is simulated.
+
+GCC 14.2.0, CMake/Ninja Debug (`-O0 -g0`), engine-free: **10/10** freshly
+rebuilt selected CTest entries passed in 18.19 s: formats, unknown classes,
+unknown definitions, resource identity, tree sections, parameterized trees,
+merge text, and all three ALife acceptance suites. No warnings in selected
+build logs; `ldd` showed no JavaScript engine dependency; `git diff --check`
+passed. clang-format unavailable. No full release/sanitizer/native Mac/adapter
+qualification. The built-in resource-name behavior including Wire is retained.
+Whole-tree automatic base narrowing and population inference, first-class maps,
+images, intentional dynamic properties and external exact-format verification
+remain outstanding. R01–R03 still pending. The separate owner source report
+is research evidence, not a verified historical codec or new network/XML scope.

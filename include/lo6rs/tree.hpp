@@ -39,6 +39,25 @@ inline void read_tree_body(std::istream& in, CObject& object, const Format& f,
     if (in.bad() || in.fail())
         throw Error("custom tree body read failed");
 }
+// Unresolved classes can use ordinary named-field framing only. A custom
+// construction/body contract may depend on the missing class's schema.
+inline bool recoverable_tree_class(const Format& f) {
+    return f.next_field && f.read_generic && f.write_generic &&
+           !f.tree_parameters_write && !f.tree_construct_read &&
+           !f.tree_embedded_parameters_read && !f.tree_body_write && !f.tree_body_read;
+}
+using TreeUnknownBases = memory::UnorderedMap<std::string, const CClassInfo*>;
+inline void remember_tree_unknown_base(TreeUnknownBases& bases, std::string_view name,
+                                       const CClassInfo& base) {
+    auto [it, fresh] = bases.emplace(std::string(name), &base);
+    if (!fresh && it->second != &base)
+        throw Error("inconsistent unknown tree class base: " + std::string(name));
+}
+inline bool allow_unknown_tree_class(std::string_view name, const CClassInfo& base,
+                                     const Context& c) {
+    return (!c.allow_graph_class || c.allow_unknown_graph_class) &&
+           (!c.allow_unknown_graph_class || c.allow_unknown_graph_class(name, base));
+}
 } // namespace detail
 // Tree documents own their children through shared_ptr or embedded values.
 // They do not represent aliases, cycles or non-null borrowed references.
@@ -52,6 +71,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         throw Error("format does not support self-describing trees");
     Context c = options;
     memory::UnorderedSet<const CObject*> seen;
+    detail::TreeUnknownBases unknown_bases;
     c.write_tree_object = [&](std::ostream& out, const CObject* object, const Context& child,
                               const CClassInfo* declared) {
         if (!object) {
@@ -62,9 +82,21 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             throw Error("tree object limit exceeded");
         if (!seen.insert(object).second)
             throw Error("tree cannot represent repeated object identity");
-        if (auto data = object->generic_data(); data && data->unknown_class_name)
-            throw Error("unresolved class tree writing not implemented");
         const auto& cls = object->class_info();
+        if (auto data = object->generic_data(); data && data->unknown_class_name) {
+            auto& name = *data->unknown_class_name;
+            auto base = data->unknown_base;
+            if (child.unknown_classes != UnknownClassPolicy::preserve ||
+                !detail::recoverable_tree_class(f) || data->format != f.id ||
+                !base || !cls.is_a(*base) || (declared && !base->is_a(*declared)) ||
+                !detail::allow_unknown_tree_class(name, *base, child) ||
+                (child.allow_graph_class && !child.allow_graph_class(cls)))
+                throw Error("unresolved tree class cannot be written: " + std::string(name));
+            detail::remember_tree_unknown_base(unknown_bases, name, *base);
+            detail::tree_header_write(out, f, name, declared, child);
+            detail::write_tree_body(out, *object, f, child);
+            return;
+        }
         const auto& names = detail::graph_class_name(cls, child);
         auto name = f.human_readable ? names.human : names.programmatic;
         if (name.empty() || detail::graph_class(name, f, child) != &cls ||
@@ -101,26 +133,56 @@ inline void write_tree(std::ostream& s, const CObject& root, const Format& f,
     detail::literal(s, encode_tree_section(roots, f, options));
 }
 namespace detail {
-inline void install_tree_reader(Context& c, const Format& f, std::size_t& count) {
-    auto resolve = [&f, &count](std::string_view name, const Context& child) -> const CClassInfo& {
+inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
+                                TreeUnknownBases& unknown_bases) {
+    auto resolve = [&f, &count, &unknown_bases](std::string_view name,
+                                                const Context& child) -> const CClassInfo* {
         if (!child.max_depth || count >= child.max_collection)
             throw Error("tree object limit exceeded");
         ++count;
         auto cls = detail::graph_class(name, f, child);
-        if (!cls && child.load_graph_class) {
+        if (!cls && child.load_graph_class && !unknown_bases.contains(std::string(name))) {
             child.load_graph_class(name, f);
             cls = detail::graph_class(name, f, child);
         }
-        if (!cls || (child.allow_graph_class && !child.allow_graph_class(*cls)))
-            throw Error("unknown or rejected tree class: " + std::string(name));
-        return *cls;
+        if (cls && (unknown_bases.contains(std::string(name)) ||
+                    (child.allow_graph_class && !child.allow_graph_class(*cls))))
+            throw Error("rejected tree class: " + std::string(name));
+        return cls;
     };
-    c.read_tree_object = [&f, resolve](std::istream& in, const CClassInfo& base,
+    c.read_tree_object = [&f, resolve, &unknown_bases](std::istream& in, const CClassInfo& base,
                                       const Context& child, bool root) -> std::shared_ptr<CObject> {
         auto name = tree_header_read(in, f, root ? nullptr : &base, child);
         if (name.empty())
             return {};
-        auto& cls = resolve(name, child);
+        auto known = resolve(name, child);
+        if (!known) {
+            if (child.unknown_classes != UnknownClassPolicy::preserve ||
+                !recoverable_tree_class(f))
+                throw Error("unknown tree class: " + name);
+            auto native = child.unknown_base_for ? child.unknown_base_for(name) : nullptr;
+            if (!native && root)
+                native = child.unknown_root_base;
+            if (!native) {
+                auto prior = unknown_bases.find(name);
+                native = prior == unknown_bases.end() ? &base : prior->second;
+            }
+            if (!native->is_a(base) || !allow_unknown_tree_class(name, *native, child))
+                throw Error("incompatible or rejected unknown tree class: " + name);
+            remember_tree_unknown_base(unknown_bases, name, *native);
+            auto object = memory::share(::lo6rs::detail::make_unknown(*native));
+            if (!object->class_info().is_a(*native) ||
+                (child.allow_graph_class && !child.allow_graph_class(object->class_info())))
+                throw Error("rejected unknown tree placeholder: " + name);
+            auto data = std::make_unique<GenericData>();
+            data->format = f.id;
+            data->unknown_class_name = name;
+            data->unknown_base = native;
+            object->replace_generic_data(std::move(data));
+            read_tree_body(in, *object, f, child);
+            return object;
+        }
+        const auto& cls = *known;
         if (!cls.is_a(base) || !cls.constructible())
             throw Error("incompatible or nonconstructible tree class: " + name);
         auto constructed = f.tree_construct_read ? f.tree_construct_read(in, cls, child)
@@ -135,7 +197,7 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count)
     };
     c.read_tree_value = [&f, resolve](std::istream& in, CObject& object, const Context& child) {
         auto name = tree_header_read(in, f, &object.class_info(), child);
-        if (name.empty() || &resolve(name, child) != &object.class_info())
+        if (name.empty() || resolve(name, child) != &object.class_info())
             throw Error("incompatible embedded tree class");
         if (f.tree_embedded_parameters_read) {
             f.tree_embedded_parameters_read(in, object, child);
@@ -167,7 +229,8 @@ inline std::shared_ptr<CObject> read_tree(std::istream& s, const Format& f,
     detail::check_tree_read(s, f, options);
     std::size_t count = 0;
     Context c = options;
-    detail::install_tree_reader(c, f, count);
+    detail::TreeUnknownBases unknown_bases;
+    detail::install_tree_reader(c, f, count, unknown_bases);
     detail::LimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
     std::istream in(&bounded);
     return detail::read_tree_root(in, expected, c);
@@ -184,7 +247,8 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
         throw Error("tree section byte limit exceeded");
     std::size_t count = 0;
     Context c = options;
-    detail::install_tree_reader(c, f, count);
+    detail::TreeUnknownBases unknown_bases;
+    detail::install_tree_reader(c, f, count, unknown_bases);
     detail::LimitedInput bounded(s.rdbuf(), byte_count);
     std::istream in(&bounded);
     memory::Vector<std::shared_ptr<CObject>> roots;

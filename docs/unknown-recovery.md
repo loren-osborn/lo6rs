@@ -235,3 +235,16 @@ values. Inline recovery, cross-file reconciliation and general structural
 format extensions remain outstanding. The separate [authoritative runtime
 class family](runtime-classes.md#authoritative-runtime-layouts) now exists;
 inferred values do not yet use ordinary reflected property descriptors.
+
+## Initial owning-tree recovery
+
+Ordinary named-field trees now support explicit unresolved-class placeholders
+and re-export through the originating compatible format. The native base is
+selected from the expected type or trusted hint and must remain consistent
+across one read/section. See [tree recovery](serialization.md#recovering-unresolved-tree-classes-initial-capability)
+for strict defaults, authorization and the limits of the first single-pass
+implementation. Trees do **not** yet share the graph's population-level
+`CUnknownClass` / `CUnknownPropertySet` snapshots, automatic whole-population
+base narrowing, required metadata diagnostics or candidate promotion. Those
+remain required work. Unknown embedded classes and class-specific unknown
+construction/body codecs are rejected.

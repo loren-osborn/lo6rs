@@ -638,3 +638,13 @@ The independent asset-header acceptance format additionally places a raw
 one-byte-per-cell occupancy preview before the reflected level body. The
 reader checks the preview against reconstructed terrain; a tampered byte is
 rejected. The ordinary default level files and gameplay are unchanged.
+
+### Recovery-only level acceptance
+
+The integrated self-test replaces one Maze wall's class label with an unknown
+label, confirms strict loading rejects it, explicitly authorizes a native
+terrain placeholder and preserves its position and opaque fields. Re-export
+uses ordinary LO6RS Text tree serialization. Restoring the authoritative class
+label reconstructs the original level. The recovered placeholder level is
+never simulated; this is a controlled compatibility fixture, not an automatic
+recovery mode for gameplay or a claim of historical Velocity compatibility.

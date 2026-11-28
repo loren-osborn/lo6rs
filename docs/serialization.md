@@ -6,9 +6,53 @@
 
 ## Self-describing tree and inline graph APIs
 
-With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities, cycles and non-null borrowed references are rejected in trees; unknown-class fallback remains graph-only.
+With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities, cycles and non-null borrowed references are rejected in trees. Explicit recovery of unknown owning tree classes is available for ordinary named-field formats; see below.
 
 `write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text.cpp`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
+
+### Recovering unresolved tree classes (initial capability)
+
+Strict class resolution is the default. For a capable named-field tree format
+such as Text, `Context::unknown_classes = UnknownClassPolicy::preserve` permits
+reconstructing an unresolved root or owning child with the registered native
+placeholder factory for the expected base. The same `GenericData` as in graph
+recovery retains the serialized class name, original format, known native
+properties, opaque unknown fields and field order. Missing base properties
+retain their defaults; unknown fields are preserved even when the ordinary
+unknown-field policy is strict. Known but denied or incompatible classes never
+fall back to a placeholder. A class loader is tried before recovery; with an
+allowlist, explicitly authorize both the missing name/base via
+`allow_unknown_graph_class` and the resulting native placeholder via
+`allow_graph_class`. Use recovery objects only for inspection/editing and
+re-export, not as authoritative runtime objects.
+
+```cpp
+Context recovery;
+recovery.unknown_classes = UnknownClassPolicy::preserve;
+// Optional trusted native-base hint for all occurrences of a missing class:
+recovery.unknown_base_for = [](std::string_view name) -> const CClassInfo* {
+    return name == "Future type" ? &NativeBase::static_class_info() : nullptr;
+};
+auto recovered = read_tree(input, format<Text>(), recovery);
+write_tree(output, *recovered, format<Text>(), recovery);
+```
+
+The first occurrence selects a base (explicit hint, root hint where applicable,
+or declared native base); later occurrences of that unresolved name must be
+compatible with that same base, including across bounded section roots. A later
+more-specific constraint that requires replacing an earlier placeholder fails;
+provide a trusted `unknown_base_for` hint for that population. Automatic
+whole-tree narrowing, population definitions/inference and ordinary inferred
+property reflection are not yet implemented. Unknown embedded values cannot
+change their fixed native class. Opaque nested values are not scanned as separate
+native objects. Specialized construction/body hooks and positional formats are
+not supported for unknown-class fallback; reject rather than guess the framing.
+The original class name and compatible originating format/schema are required
+for re-export, with explicit preserve policy and symmetric authorization. As
+with ordinary tree writes, validation failures leave the destination untouched.
+The class name can later resolve to an authoritative definition or a selected
+historical class profile on reread. No new class is registered during fallback.
+See `tests/merge_text.cpp` and ALife's recovery-only level acceptance fixture.
 
 ### Bounded multi-root tree sections
 
@@ -64,7 +108,7 @@ The built-in formats are ready-to-use defaults, not recovered historical encodin
 - Binary: fixed-width little-endian scalar values, bit representations for supported floating-point values, explicit lengths and schema order. No raw native struct dumps or padding.
 - Wire: compact unsigned varints and signed ZigZag varints, binary floating-point values and length-prefixed strings; field order from the schema. No packet framing, session negotiation, replication/delta encoding or compression.
 
-Exact byte fixtures, malformed input and numerical boundary tests are in `tests/formats.cpp`. The `Context` bounds string lengths, collection counts and nesting depth; this is not a fully hardened parser for arbitrary adversarial input. The caller should bound the enclosing message and check trailing bytes when required. Resource and named list references serialize names, not process-local indices. Object references use opaque session-local identities, optionally derived from addresses as described below. For individual object operations, the caller prebinds live object identities with `Context::bind`; cycles among prebound references work without recursively serializing pointers. `Context::bind(id, const CObject&)` supports writing const objects and resolving const, but not mutable, pointer references. Automatic graph allocation is provided separately below.
+Exact byte fixtures, malformed input and numerical boundary tests are in `tests/formats.cpp`. The `Context` bounds string lengths, collection counts and nesting depth; this is not a fully hardened parser for arbitrary adversarial input. The caller should bound the enclosing message and check trailing bytes when required. Resource and named list references serialize names in all three built-in formats (including Wire), not process-local indices. Consumer network codecs may explicitly choose numeric indices with compatible mappings; the built-in Wire is not a delta or synchronization protocol. Object references use opaque session-local identities, optionally derived from addresses as described below. For individual object operations, the caller prebinds live object identities with `Context::bind`; cycles among prebound references work without recursively serializing pointers. `Context::bind(id, const CObject&)` supports writing const objects and resolving const, but not mutable, pointer references. Automatic graph allocation is provided separately below.
 
 ## Automatic graph serialization
 
@@ -84,7 +128,7 @@ See `examples/graph.cpp` and `tests/graph.cpp` for complete runnable examples, r
 
 ## On-demand class definitions
 
-Graphs can optionally call `Context::load_graph_class` for a serialized class
+Graphs and trees can optionally call `Context::load_graph_class` for a serialized class
 name absent from the registry. The trusted application can register a fully
 built descriptor with `register_runtime_class` and a native bridge factory.
 Lookup and authorization then run normally; unresolved names follow the
@@ -114,7 +158,7 @@ Resource references continue to serialize by the format's canonical name, regard
 
 ## Unknown fields and classes
 
-The `Context::unknown_fields` policy is reject (default), ignore, preserve, or delegate. Delegate calls `CObject::handle_unknown_property(key, GenericValue)`; a true return consumes the property, a false return uses `unknown_fallback`. `GenericData` in the base object is allocated on demand and contains dynamic properties, the originating format and source order. `generic_properties()` exposes a read-only structured view (a `memory::Vector<GenericProperty>`); retained opaque field names, spellings, layout and ordering strings use the linked provider; `edit_generic_property` and the generic editor support explicit edits. The token tree keeps original quoted/fragment spellings and balanced nesting; it does not infer arbitrary native type identities. Generic names cannot shadow declared properties. A failing parse leaves previous generic data intact. Native handler side effects outside registered properties cannot be rolled back. Unknown values must be emitted in their originating capable format; positional binary/wire reject them instead of inventing a representation. Text and LegacyText preserve an unknown field's escaped key spelling and whitespace surrounding its `=` separator via optional `next_field_header` / `write_preserved_header` hooks. The header is revalidated against the logical key before output, preventing injection through manually created generic metadata. The original value spelling, including trailing whitespace, is retained. LegacyText additionally implements the optional `NamedFieldLayoutCodec` framing capability, which captures the whitespace before each field and before the closing brace, as well as the original known field headers. Layout is retained only with opaque data and the matching format/schema. Known values still use their native codecs (their original lexical spelling and whitespace before their terminating semicolon are not generally retained); new fields use canonical spacing. The closing brace still uses the ordinary LegacyText trailing newline. The reader bounds retained layout metadata with `max_graph_bytes`; the writer validates preserved spacing and headers before emitting them. Generic field removal drops its saved layout; undo restores it. Other named formats may supply their own layout hooks or fall back to their ordinary field writer. A codec with changed framing does not silently inherit the LegacyText layout writer. Default Text retains opaque values and key spellings but does not currently capture the full enclosing field layout. This is improved semantic/lexical preservation, not guaranteed byte-exact document preservation.
+The `Context::unknown_fields` policy is reject (default), ignore, preserve, or delegate. Delegate calls `CObject::handle_unknown_property(key, GenericValue)`; a true return consumes the property, a false return uses `unknown_fallback`. `GenericData` in the base object is allocated on demand and contains retained opaque unknown properties, the originating format and source order (distinct from intentional title-wide dynamic properties). `generic_properties()` exposes a read-only structured view (a `memory::Vector<GenericProperty>`); retained opaque field names, spellings, layout and ordering strings use the linked provider; `edit_generic_property` and the generic editor support explicit edits. The token tree keeps original quoted/fragment spellings and balanced nesting; it does not infer arbitrary native type identities. Generic names cannot shadow declared properties. A failing parse leaves previous generic data intact. Native handler side effects outside registered properties cannot be rolled back. Unknown values must be emitted in their originating capable format; positional binary/wire reject them instead of inventing a representation. Text and LegacyText preserve an unknown field's escaped key spelling and whitespace surrounding its `=` separator via optional `next_field_header` / `write_preserved_header` hooks. The header is revalidated against the logical key before output, preventing injection through manually created generic metadata. The original value spelling, including trailing whitespace, is retained. LegacyText additionally implements the optional `NamedFieldLayoutCodec` framing capability, which captures the whitespace before each field and before the closing brace, as well as the original known field headers. Layout is retained only with opaque data and the matching format/schema. Known values still use their native codecs (their original lexical spelling and whitespace before their terminating semicolon are not generally retained); new fields use canonical spacing. The closing brace still uses the ordinary LegacyText trailing newline. The reader bounds retained layout metadata with `max_graph_bytes`; the writer validates preserved spacing and headers before emitting them. Generic field removal drops its saved layout; undo restores it. Other named formats may supply their own layout hooks or fall back to their ordinary field writer. A codec with changed framing does not silently inherit the LegacyText layout writer. Default Text retains opaque values and key spellings but does not currently capture the full enclosing field layout. This is improved semantic/lexical preservation, not guaranteed byte-exact document preservation.
 
 `Context::unknown_classes=UnknownClassPolicy::preserve` permits unknown graph class names in formats providing `read_generic` / `write_generic`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
 
