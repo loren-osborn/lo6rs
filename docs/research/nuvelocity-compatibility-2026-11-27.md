@@ -178,3 +178,8 @@ See [semantic types](../semantic-types.md#associative-collections) and
 coverage, not verified reproduction of NuVelocity's actual map byte syntax;
 context-specific key/value syntax and key-based object navigation still require
 acceptance evidence. The historical survey above is retained as a dated finding.
+
+The image/bulk semantic gap has likewise advanced: owned packed image data,
+strided import, named layout, inline palette, bounded bulk codecs and ordinary
+replacement/undo are implemented. See [focused research](nuvelocity-dynamic-properties-and-images.md#implementation-follow-up-owned-images-2026-11-28).
+Historical image layout and decoder interoperability remain unverified.

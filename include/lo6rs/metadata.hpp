@@ -81,6 +81,10 @@ class Snapshot {
             return "bitfield";
         case TypeKind::associative:
             return "associative";
+        case TypeKind::blob:
+            return "blob";
+        case TypeKind::image:
+            return "image";
         }
         return "unknown";
     }

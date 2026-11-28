@@ -1,0 +1,238 @@
+#pragma once
+#include <lo6rs/reflection.hpp>
+#include <span>
+
+namespace lo6rs {
+// Owned, provider-backed byte storage. Unlike a sequence of integers, this
+// has a single bulk encoding and a separate resource budget.
+struct ByteBuffer {
+    memory::Vector<std::uint8_t> bytes;
+    bool operator==(const ByteBuffer&) const = default;
+};
+
+enum class PixelFormat { indexed8, rgb565_le, rgb8, rgba8 };
+inline std::string_view pixel_format_name(PixelFormat f) {
+    switch (f) {
+    case PixelFormat::indexed8: return "indexed8";
+    case PixelFormat::rgb565_le: return "rgb565-le";
+    case PixelFormat::rgb8: return "rgb8";
+    case PixelFormat::rgba8: return "rgba8";
+    }
+    throw std::invalid_argument("unknown pixel format");
+}
+inline PixelFormat pixel_format_from_name(std::string_view name) {
+    for (auto f : {PixelFormat::indexed8, PixelFormat::rgb565_le, PixelFormat::rgb8,
+                   PixelFormat::rgba8})
+        if (pixel_format_name(f) == name)
+            return f;
+    throw std::invalid_argument("unknown pixel format name");
+}
+inline std::size_t bytes_per_pixel(PixelFormat f) {
+    switch (f) {
+    case PixelFormat::indexed8: return 1;
+    case PixelFormat::rgb565_le: return 2;
+    case PixelFormat::rgb8: return 3;
+    case PixelFormat::rgba8: return 4;
+    }
+    throw std::invalid_argument("unknown pixel format");
+}
+// Top-to-bottom, left-to-right packed rows. RGB565 uses little endian words,
+// RGB/RGBA use byte order as named, RGBA and palette alpha are straight.
+// Color space is deliberately unspecified. A palette is inline RGBA8, not a
+// native renderer object or a catalog reference. Named palettes can instead
+// be separate reflected properties in a consumer schema.
+struct Image {
+    std::uint32_t width = 0, height = 0;
+    PixelFormat format = PixelFormat::rgba8;
+    ByteBuffer pixels, palette;
+    bool operator==(const Image&) const = default;
+    std::size_t row_bytes() const {
+        auto bpp = bytes_per_pixel(format);
+        if (width > SIZE_MAX / bpp)
+            throw std::length_error("image row size overflow");
+        return std::size_t(width) * bpp;
+    }
+    std::size_t packed_size() const {
+        if ((width == 0) != (height == 0))
+            throw std::invalid_argument("inconsistent empty image dimensions");
+        auto row = row_bytes();
+        if (row && height > SIZE_MAX / row)
+            throw std::length_error("image size overflow");
+        return row * height;
+    }
+    void validate() const {
+        if (pixels.bytes.size() != packed_size())
+            throw std::invalid_argument("image pixel size mismatch");
+        if (format == PixelFormat::indexed8) {
+            auto size = palette.bytes.size();
+            if (size % 4 || size > 1024 || (!pixels.bytes.empty() && !size))
+                throw std::invalid_argument("invalid indexed image palette");
+            for (auto index : pixels.bytes)
+                if (index >= size / 4)
+                    throw std::invalid_argument("image palette index out of range");
+        } else if (!palette.bytes.empty())
+            throw std::invalid_argument("palette on nonindexed image");
+    }
+    static Image from_rows(std::uint32_t w, std::uint32_t h, PixelFormat f,
+                           std::span<const std::uint8_t> source, std::size_t stride,
+                           ByteBuffer palette = {}) {
+        Image result{w, h, f, {}, std::move(palette)};
+        auto size = result.packed_size();
+        auto row = result.row_bytes();
+        // Check the required source span without overflowing stride * height.
+        if (size && (stride < row || source.size() < row ||
+                     (h > 1 && (h - 1) > (source.size() - row) / stride)))
+            throw std::invalid_argument("image source rows out of bounds");
+        result.pixels.bytes.reserve(size);
+        for (std::size_t y = 0; y < h; ++y) {
+            auto bytes = source.subspan(y * stride, row);
+            result.pixels.bytes.insert(result.pixels.bytes.end(), bytes.begin(), bytes.end());
+        }
+        result.validate();
+        return result;
+    }
+};
+} // namespace lo6rs
+
+namespace lo6rs::serialization {
+// Explicit specializations of these codecs can use arbitrary independent
+// physical formats. Generic fallback uses a bounded hex string so even
+// NUL-terminated custom string codecs are safe for arbitrary pixel bytes.
+template <class F> struct Codec<ByteBuffer, F> {
+    static constexpr bool raw = std::same_as<F, Binary> || std::same_as<F, Wire>;
+    static void write(std::ostream& s, const ByteBuffer& v, const Context& c) {
+        auto n = v.bytes.size();
+        if (n > c.max_blob_bytes)
+            throw Error("blob byte limit exceeded");
+        if constexpr (raw) {
+            if (n > UINT32_MAX || n > std::size_t(std::numeric_limits<std::streamsize>::max()))
+                throw Error("blob size exceeds binary encoding");
+            Codec<std::uint32_t, F>::write(s, static_cast<std::uint32_t>(n), c);
+            if (n) {
+                s.write(reinterpret_cast<const char*>(v.bytes.data()), static_cast<std::streamsize>(n));
+                if (!s)
+                    throw Error("blob write failed");
+            }
+        } else {
+            if (n > c.max_string / 2)
+                throw Error("hex blob string limit exceeded");
+            constexpr char digits[] = "0123456789abcdef";
+            memory::String hex;
+            hex.reserve(n * 2);
+            for (auto b : v.bytes) {
+                hex.push_back(digits[b >> 4]);
+                hex.push_back(digits[b & 15]);
+            }
+            Codec<memory::String, F>::write(s, hex, c);
+        }
+    }
+    static ByteBuffer read(std::istream& s, const Context& c) {
+        ByteBuffer v;
+        if constexpr (raw) {
+            auto n = Codec<std::uint32_t, F>::read(s, c);
+            if (n > c.max_blob_bytes || n > std::size_t(std::numeric_limits<std::streamsize>::max()))
+                throw Error("blob byte limit exceeded");
+            v.bytes.resize(n);
+            if (n && !s.read(reinterpret_cast<char*>(v.bytes.data()), static_cast<std::streamsize>(n)))
+                throw Error("truncated blob");
+        } else {
+            auto limited = c;
+            limited.max_string = std::min(c.max_string, c.max_blob_bytes > SIZE_MAX / 2
+                                                            ? SIZE_MAX : c.max_blob_bytes * 2);
+            auto hex = Codec<memory::String, F>::read(s, limited);
+            if (hex.size() % 2 || hex.size() / 2 > c.max_blob_bytes)
+                throw Error("invalid hex blob size");
+            auto digit = [](char ch) -> unsigned {
+                if (ch >= '0' && ch <= '9') return ch - '0';
+                if (ch >= 'a' && ch <= 'f') return ch - 'a' + 10;
+                if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
+                throw Error("invalid hex blob digit");
+            };
+            v.bytes.reserve(hex.size() / 2);
+            for (std::size_t i = 0; i < hex.size(); i += 2)
+                v.bytes.push_back(static_cast<std::uint8_t>((digit(hex[i]) << 4) | digit(hex[i + 1])));
+        }
+        return v;
+    }
+};
+template <class F> struct Codec<Image, F> {
+    static void write(std::ostream& s, const Image& image, const Context& c) {
+        image.validate();
+        auto size = image.packed_size();
+        if (size > c.max_blob_bytes || image.palette.bytes.size() > c.max_blob_bytes - size)
+            throw Error("image byte limit exceeded");
+        if (c.max_collection < 5)
+            throw Error("image field limit exceeded");
+        auto child = c.sequence_element();
+        detail::sequence_begin<F>(s, 5, c);
+        std::size_t index = 0;
+        auto item = [&](const auto& v) {
+            detail::sequence_item_begin<F>(s, c, index++);
+            Codec<std::remove_cvref_t<decltype(v)>, F>::write(s, v, child);
+            F::sequence_item_write(s);
+        };
+        item(image.width);
+        item(image.height);
+        item(std::string(pixel_format_name(image.format)));
+        item(image.pixels);
+        item(image.palette);
+        F::sequence_end_write(s);
+    }
+    static Image read(std::istream& s, const Context& c) {
+        if (c.max_collection < 5)
+            throw Error("image field limit exceeded");
+        auto child = c.sequence_element();
+        auto sequence = detail::sequence_reader<F>(s, 5, c);
+        auto item = [&]<class T>(const Context& limits) {
+            if (!sequence.next())
+                throw Error("missing image field");
+            sequence.begin_item();
+            auto v = Codec<T, F>::read(s, limits);
+            sequence.item();
+            return v;
+        };
+        Image image;
+        image.width = item.template operator()<std::uint32_t>(child);
+        image.height = item.template operator()<std::uint32_t>(child);
+        image.format = pixel_format_from_name(item.template operator()<std::string>(child));
+        auto size = image.packed_size();
+        if (size > c.max_blob_bytes)
+            throw Error("image byte limit exceeded");
+        auto pixels = child;
+        pixels.max_blob_bytes = size;
+        image.pixels = item.template operator()<ByteBuffer>(pixels);
+        if (image.pixels.bytes.size() != size)
+            throw Error("image pixel size mismatch");
+        auto palette = child;
+        palette.max_blob_bytes = image.format == PixelFormat::indexed8
+            ? std::min<std::size_t>(1024, c.max_blob_bytes - size) : 0;
+        image.palette = item.template operator()<ByteBuffer>(palette);
+        sequence.finish();
+        image.validate();
+        return image;
+    }
+};
+} // namespace lo6rs::serialization
+
+namespace lo6rs {
+class CByteBufferType final : public NativeType<ByteBuffer> {
+public:
+    TypeKind kind() const noexcept override { return TypeKind::blob; }
+    // Copy before replacing storage, preserving the old value on allocation failure.
+    void restore_value(void* p, const std::any& value) const override {
+        auto next = std::any_cast<const ByteBuffer&>(value);
+        *static_cast<ByteBuffer*>(p) = std::move(next);
+    }
+};
+class CImageType final : public NativeType<Image> {
+public:
+    TypeKind kind() const noexcept override { return TypeKind::image; }
+    void validate(const void* p) const override { static_cast<const Image*>(p)->validate(); }
+    void restore_value(void* p, const std::any& value) const override {
+        auto next = std::any_cast<const Image&>(value);
+        *static_cast<Image*>(p) = std::move(next);
+    }
+};
+inline TypedType<ByteBuffer> byte_buffer_type() { return make_type<CByteBufferType>(); }
+inline TypedType<Image> image_type() { return make_type<CImageType>(); }
+} // namespace lo6rs

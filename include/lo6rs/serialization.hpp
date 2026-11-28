@@ -87,6 +87,7 @@ inline Context value_probe_context(const Context& c) {
     probe.max_collection = c.max_collection;
     probe.max_depth = c.max_depth;
     probe.max_graph_bytes = c.max_graph_bytes;
+    probe.max_blob_bytes = c.max_blob_bytes;
     probe.object_identity = c.object_identity;
     return probe;
 }

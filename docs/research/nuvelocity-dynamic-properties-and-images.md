@@ -56,3 +56,16 @@ Owner's direction: support the property capabilities NuVelocity exposes, includi
 | Unknown/alternate body | Preserve framed bytes and diagnose unavailable schema if capable; recover when authoritative definition is supplied; independent custom format acceptance. |
 
 The image proposal is a compatibility research result, not an approved change to serialization grammar, class registration or core dependencies. Discuss whether a reusable library module or core descriptor is the best fit, and verify historical variants before promising direct file compatibility.
+
+### Implementation follow-up: owned images (2026-11-28)
+
+The reusable image/bulk-value portion of the candidate contract is implemented
+in `include/lo6rs/image.hpp`. It covers indexed8 with inline RGBA palette,
+RGB565 little endian, RGB8 and RGBA8; strided imports normalize rows to packed
+storage. The new default blob encoding uses bounded hex for Text and raw
+length-prefixed bytes for Binary/Wire. This is an independent LO6RS encoding,
+not a claim about historical pitch, palette associations or CFrame structure
+layouts. Explicit consumer codecs can provide alternate physical encodings.
+Image replacement and undo use ordinary reflected values; SDK preview/import
+widgets, external named palette integration and historical binary fixtures
+remain separate work. Dynamic property proposals above remain open.

@@ -40,7 +40,9 @@ enum class TypeKind {
     enumeration,
     void_type,
     bitfield,
-    associative
+    associative,
+    blob,
+    image
 };
 using AssociativeEntries = std::vector<std::pair<std::any, std::any>>;
 struct NumericBounds {

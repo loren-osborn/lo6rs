@@ -269,3 +269,11 @@ serialization, editor keyed mutation/undo, scripting, mapped-value discovery,
 recovery and resource retention. See [semantic types](semantic-types.md) and
 [verification history](verification-history.md). Specialized map navigation/UI
 and historical exact-format acceptance remain open.
+
+## Image and bulk-value checkpoint
+
+`image.hpp` supplies owned byte buffers and packed image values with bounded
+bulk codecs, indexed palette and RGB/RGBA layout validation, strided import,
+ordinary reflected replacement and undo. ALife exercises a separately reflected
+terrain preview, not a changed level/save schema. SDK preview editors, historical
+palette/format mapping and exact compatibility remain open.

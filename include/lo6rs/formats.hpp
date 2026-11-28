@@ -186,6 +186,8 @@ struct Context {
                        const Context&)>
         write_opaque_graph_reference;
     SerializationFieldContext field{};
+    // Per bulk value budget, independent of ordinary sequence limits.
+    std::size_t max_blob_bytes = 16u << 20;
 
     Context nested() const {
         if (max_depth < 2)

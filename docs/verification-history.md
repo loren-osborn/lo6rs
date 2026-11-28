@@ -1191,3 +1191,16 @@ GCC 14.2 Linux Debug engine-free: expanded selected suite **47/47** (16.30 s),
 then after key rename **5/5** (16.15 s), including the associative test, fuzz
 smoke and all three ALife suites. No claim of native macOS or full post-map suite.
 The pre-map committed recovery baseline was **155/155** (61.08 s).
+
+## Owned images and bounded byte buffers (2026-11-28)
+
+Starting from `de0b181`. Red: dedicated image test failed to compile before
+`Image`/`ByteBuffer` descriptors existed. Green: padded multi-byte rows,
+indexed palette bounds, RGB565/RGB/RGBA, exact Binary blob bytes, malformed
+hex, every truncated prefix, byte budgets, tree/graph roundtrip and editor
+replacement/undo. The first expanded run exposed a test-harness mistake:
+LegacyText does not support self-describing trees; use direct reflected I/O
+for that codec. The test filter also selected an unbuilt editor-format test.
+After correcting both, GCC 14.2 Linux Debug engine-free **12/12** selected
+entries passed (15.74 s), including fuzz smoke, map, metadata, format,
+scripting, tree/graph and all ALife suites. No historical image bytes claimed.

@@ -109,3 +109,10 @@ Ordered and unordered maps, including supported PMR maps, now have native
 semantic descriptors, deterministic paired-entry codecs, keyed editor mutations
 and mapped-value retention/discovery/recovery. Key navigation and specialized
 GUI controls remain open; exact external grammar is unverified.
+
+### Image-property follow-up (2026-11-28)
+
+Independent owned `Image`/`ByteBuffer` values, provider-backed storage, bounded
+bulk encodings, strided import and ordinary editing are implemented. Historical
+CFrame codecs, specialized preview UI and named palette integration remain
+unverified; no SDL dependency is imposed.

@@ -223,3 +223,33 @@ Mapped values participate in graph traversal, native-base discovery, embedded
 recovery and resource-reference visits; map keys are not mutable navigation
 addresses. Key-based navigation into mapped objects and specialized GUI map
 widgets are not yet implemented. No default encoding for preexisting types changed.
+
+## Image and byte-buffer values
+
+`<lo6rs/image.hpp>` provides `ByteBuffer` (owned provider-backed bytes) and
+`Image` (dimensions, named pixel format, packed pixel bytes and optional inline
+RGBA palette). `byte_buffer_type()` and `image_type()` are normal copyable
+semantic descriptors; typed replacement participates in ordinary editor undo.
+
+```cpp
+const std::array<std::uint8_t, 8> rows{1, 2, 3, 0, 4, 5, 6, 0};
+auto image = lo6rs::Image::from_rows(1, 2, lo6rs::PixelFormat::rgb8, rows, 4);
+// image.pixels.bytes == {1, 2, 3, 4, 5, 6}; padding is not persistent.
+```
+
+Images use packed top-to-bottom rows, left-to-right pixels. Supported layouts
+are `indexed8`, `rgb565-le`, `rgb8`, `rgba8`. The palette is inline straight-alpha
+RGBA8, 1–256 entries for a nonempty indexed image. Indices must be in range.
+RGB565 words are little endian; channel byte order is explicit, alpha straight;
+color space is unspecified. A named palette resource can be modeled separately
+in the consumer class. Empty dimensions must both be zero. No native texture,
+renderer or SDK handle is part of persistent data.
+
+`Context::max_blob_bytes` (default 16 MiB) bounds bulk values and the combined
+image pixels/palette, independently of ordinary sequence counts. Hex fallback
+also respects `max_string` (two characters per byte). Reads check dimensional
+arithmetic and byte limits before allocating and validate exact payload size,
+palette size and indices before replacing a destination. The optional editor
+can replace an image with a validated owned value; image preview/crop widgets
+and application-specific scripting conversions are not built in. Custom
+script value conversion registration works for these descriptors.

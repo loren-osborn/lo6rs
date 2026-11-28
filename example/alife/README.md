@@ -660,3 +660,8 @@ The integrated self-test also verifies a hash-map of named level references:
 retention and roundtrips through configured formats never load the referenced
 level; destroying the map releases the additional references. No gameplay or
 normal save schema changes are needed for this acceptance case.
+
+The specialized asset self-test also derives a separate reflected indexed
+terrain-preview image from the actual level's occupied cells, round-trips
+it through the configured codecs, and checks replacement/undo. This acceptance
+document does not add an image field to ordinary level or save files.

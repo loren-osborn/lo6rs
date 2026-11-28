@@ -187,7 +187,7 @@ class Session {
         auto v = convert(static_cast<Numbers*>(nullptr));
         if (v)
             return std::move(*v);
-        if (t.kind() == TypeKind::value)
+        if (t.kind() == TypeKind::value || t.kind() == TypeKind::blob || t.kind() == TypeKind::image)
             if (auto i = conversions_.find(t.native_type()); i != conversions_.end())
                 return i->second.from_script(t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
@@ -250,7 +250,7 @@ class Session {
         auto v = convert(static_cast<Numbers*>(nullptr));
         if (v)
             return std::move(*v);
-        if (t.kind() == TypeKind::value)
+        if (t.kind() == TypeKind::value || t.kind() == TypeKind::blob || t.kind() == TypeKind::image)
             if (auto i = conversions_.find(t.native_type()); i != conversions_.end())
                 return i->second.to_script(a);
         throw std::invalid_argument("type has no JavaScript conversion");

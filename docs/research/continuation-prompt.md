@@ -246,3 +246,16 @@ release candidate. Images/bulk bytes, dynamic properties, metadata capture,
 geometry, C-string semantics and broader format organization remain open.
 Exact historical codecs still require verified authorized evidence. R01–R03
 remain pending. No default encoding changes for existing types.
+
+## 2026-11-28 image and bulk-value checkpoint
+
+After `de0b181`, `Image` and `ByteBuffer` provide owned provider-backed native
+storage and semantic descriptors. Supported layouts: indexed8, RGB565 LE,
+RGB8, RGBA8; inline RGBA palette; strided import strips row padding. New blob
+codec uses bounded hex or built-in Binary/Wire raw bytes. See semantic-types
+and serialization guides. `max_blob_bytes` is separate from string and graph
+budgets. ALife roundtrips a real level's separate terrain-preview image and
+checks edit/undo; LegacyText uses direct object I/O. Selected final 12/12
+passed, including fuzz and all ALife tests. No SDK preview widget, original
+CFrame codec, or authenticated external fixture yet. Dynamic properties,
+geometry, C-string and broader structural/metadata/hardening work remain.

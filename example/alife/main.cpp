@@ -327,6 +327,10 @@ struct Bookmark : CObject {
     CellPosition position;
     LO6RS_DECLARE_CLASS(Bookmark, CObject);
 };
+struct TerrainPreview : CObject {
+    Image image;
+    LO6RS_DECLARE_CLASS(TerrainPreview, CObject);
+};
 struct Game : CObject {
     Level baseline; // original terrain, independent of the mutable world
     std::shared_ptr<Level> level;
@@ -548,6 +552,10 @@ LO6RS_BEGIN_CLASS(alife::Bookmark, "ALife cell bookmark")
 LO6RS_PROPERTY(position, "Position", value_type<alife::CellPosition>());
 LO6RS_END_CLASS()
 
+LO6RS_BEGIN_CLASS(alife::TerrainPreview, "ALife terrain preview")
+LO6RS_PROPERTY(image, "Image", image_type());
+LO6RS_END_CLASS()
+
 LO6RS_BEGIN_CLASS(alife::Game, "ALife save")
 LO6RS_PROPERTY(baseline, "Original level", object_type<alife::Level>());
 LO6RS_PROPERTY(level, "Level", shared_object_type<alife::Level>(false));
@@ -710,7 +718,8 @@ Context context(bool canonical = false, bool legacy_level = false) {
         return &t == &Level::static_class_info() || &t == &Wall::static_class_info() ||
                &t == &Food::static_class_info() || &t == &Hazard::static_class_info() ||
                &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
-               &t == &Creature::static_class_info() || &t == &Bookmark::static_class_info();
+               &t == &Creature::static_class_info() || &t == &Bookmark::static_class_info() ||
+               &t == &TerrainPreview::static_class_info();
     };
     return c;
 }
@@ -1576,7 +1585,7 @@ constexpr bool native_object_conventions =
      ...);
 static_assert(native_object_conventions<LivingType, WallType, Terrain, Wall, Food, Hazard, Spring,
                                         LevelSettings, TerrainSpec, Baseline, Level, Creature, Game,
-                                        Bookmark>);
+                                        Bookmark, TerrainPreview>);
 
 void test_native_object_copy() {
     const auto grazer = living_types().find_id("grazer");
@@ -2303,6 +2312,33 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     rejected = true;
                 }
                 require(rejected, "inconsistent asset preview accepted");
+                // A separate reflected image document exercises the semantic
+                // image property without changing ordinary level/save schemas.
+                TerrainPreview preview;
+                preview.image.width = asset_source.width;
+                preview.image.height = asset_source.height;
+                preview.image.format = PixelFormat::indexed8;
+                preview.image.palette.bytes = {0, 0, 0, 255, 255, 255, 255, 255};
+                preview.image.pixels.bytes.assign(expected_preview.begin(), expected_preview.end());
+                for (auto f : formats()) {
+                    std::stringstream bytes;
+                    std::shared_ptr<TerrainPreview> copy;
+                    if (f->tree_class_read || f->tree_class_context_read) {
+                        write_tree(bytes, preview, *f, context());
+                        copy = std::dynamic_pointer_cast<TerrainPreview>(read_tree(bytes, *f, context()));
+                    } else {
+                        write_object(bytes, preview, *f, context());
+                        copy = std::make_shared<TerrainPreview>();
+                        read_object(bytes, *copy, *f, context());
+                    }
+                    require(copy && copy->image == preview.image, "terrain image round trip changed bytes");
+                    editor::Session image_editor;
+                    image_editor.select(*copy);
+                    image_editor.edit("image", Image{});
+                    require(copy->image.width == 0 && image_editor.undo() && copy->image == preview.image,
+                            "terrain image replacement/undo failed");
+                }
+
             }
             // Round-trip each baseline through every configured illustrative codec.
             for (auto f : {&format<LegacyText>(), &format<Binary>(), &format<Wire>()}) {

@@ -529,3 +529,20 @@ The reader verifies the entire known-class table (existence, constructibility an
 `tests/unknown.cpp` checks irregular CRLF/tab indentation, escaped field names, value spelling, closing whitespace, editing known values without disturbing opaque layout, membership undo, invalid layout injection and layout read limits. `tests/graph.cpp` includes a known graph class containing an inline object whose opaque reference is the only reference to another record. Root-only writing must fail before emitting the graph; exporting the original `ObjectGraph` must preserve the otherwise unreachable record.
 
 On failed graph reconstruction, restoration is attempted for every captured native property in reverse order, even if one restoration throws. This permits independent owning references to be released despite an unrelated failing setter. If any restoration fails, `read_graph` throws `serialization::Error` with the original reconstruction exception nested; otherwise the original exception propagates unchanged. This is best-effort cleanup, not a guarantee against leaks if the failing setter itself prevents an owning edge from being removed, or if application side effects escape the reconstructed graph.
+
+### Bulk bytes and images
+
+`Codec<ByteBuffer,F>` uses a length-prefixed raw byte block in built-in Binary
+and Wire (their ordinary `uint32_t` count encoding), or a lowercase hex string
+in Text, LegacyText and generic custom-format fallback. The reader also accepts
+uppercase hex. Hex must be even-length and contain only hex digits. Independent
+formats may specialize this codec (or `Codec<Image,F>`) to supply a different
+encoding; a custom NUL-terminated string codec never receives arbitrary raw
+pixel bytes by default. The default image value is a fixed five-element
+sequence: width, height, pixel-format name, packed pixels, inline palette.
+Image dimensions and palette semantics are described in [semantic types](semantic-types.md).
+`max_blob_bytes` caps decoded bytes, `max_string` caps hex spelling, and the
+existing enclosing tree/graph byte budget remains independent. The reader
+uses the declared image size as a tighter pixel budget and limits palette
+bytes before allocation. Direct unframed blob reads do not imply a whole-file
+budget. This is a new LO6RS value encoding, not a historical CFrame format.
