@@ -31,6 +31,17 @@ inline memory::Vector<BoundField> fields(const CClassInfo& cls, const Context& c
                 throw Error("conflicting serialized field names");
     return result;
 }
+// Avoid copying potentially large graph identity maps for ordinary formats.
+inline std::optional<Context> field_context(const Format& f, const Context& c,
+                                            const CClassInfo& owner, const BoundField& field) {
+    if (!f.sequence_item_prefix_write && !f.sequence_item_prefix_read)
+        return std::nullopt;
+    auto scoped = c;
+    scoped.field = {&owner, field.property,
+                    field.adapter ? field.adapter->type.get() : &field.property->type(),
+                    field.name, 0};
+    return scoped;
+}
 inline void check_format(const Format& f) {
     for (auto p : formats())
         if (p == &f)
@@ -242,10 +253,12 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     };
     auto write_field = [&](const detail::BoundField& field) {
         start_field(field.name, {}, false);
+        auto scoped = detail::field_context(f, c, o.class_info(), field);
+        const auto& field_options = scoped ? *scoped : c;
         if (field.adapter)
-            field.adapter->custom_write(s, o, f, c);
+            field.adapter->custom_write(s, o, f, field_options);
         else
-            field.property->type().write(s, field.property->address(o), f, c);
+            field.property->type().write(s, field.property->address(o), f, field_options);
         end_field();
     };
     auto write_generic = [&](const GenericProperty& p) {
@@ -295,11 +308,13 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
     memory::Vector<std::function<void()>> staged;
     staged.reserve(fields.size());
     auto stage = [&](const detail::BoundField& field) {
+        auto scoped = detail::field_context(f, c, o.class_info(), field);
+        const auto& field_options = scoped ? *scoped : c;
         if (field.adapter)
-            staged.push_back(field.adapter->custom_stage(s, o, f, c));
+            staged.push_back(field.adapter->custom_stage(s, o, f, field_options));
         else {
             auto p = field.property;
-            auto v = p->type().read_value(s, p->address(o), f, c);
+            auto v = p->type().read_value(s, p->address(o), f, field_options);
             staged.push_back([p, &o, v = std::move(v)] { p->assign(o, v); });
         }
     };

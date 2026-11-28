@@ -47,6 +47,17 @@ Do not treat R01–R03 as approved.
 
 The code at `c93f7e1` introduced count-free indented `MergeText`, `tree.hpp` polymorphic tree I/O (also Binary/Wire), inline graph framing, semantic named enum persistence including packed fields, and actual ALife polymorphic level/save migration. `b00fb53` removed an unnecessary weak graph-identity snapshot API and ALife history field after my clarification about tree-only merges. Eight focused GCC Debug tests passed at that checkpoint (tree/graph, address identity, framed unknown recovery, graph and three ALife suites); no new full regression since the larger serialization revision. `0aee08b` is a planning-only commit. The last full owner-supplied native Mac Debug regression at `3f6c387` was 149/149 in 145.35 s, before these revisions. Keep the target of serial test runtime <=45 s visible, eliminate redundant testing work without reducing effectiveness, not just parallelize; do not make this an unapproved hard release gate. Full current Debug/Release tests, native Mac, independent source/installed consumers, sanitizers/fuzz, optional adapters and supported platforms are still needed. Real clang-format was unavailable on prior assistant host; recheck now.
 
+After `ab4655c`, the contextual collection prefix slice added optional
+`sequence_item_prefix_write/read` hooks, borrowed `Context::field` schema
+information and collection depth/ordinal. Synthetic independent binary and
+count-free text fixtures demonstrate different item labels on the same
+collection type, historical aliases, child scope, nesting and rejection.
+See `docs/serialization.md` and verification history. This is partial C.3
+progress, not exact NuVelocity compatibility. Do not reinterpret it as
+approval of any open review question. Nested unknown tree class recovery,
+ordinary inferred-property reflection, contextual counts, implied class tags,
+parameterized reconstruction and bounded sections remain outstanding.
+
 The next development priority is to finish Gate A qualification (including
 remaining consumers, semantic enum migration and full regression), then
 complete unknown nested tree recovery and integrate inferred property

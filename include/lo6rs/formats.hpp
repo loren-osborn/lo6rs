@@ -26,6 +26,7 @@
 namespace lo6rs {
 class CClassInfo;
 class CType;
+class CProperty;
 class CObject;
 class RuntimeValue;
 } // namespace lo6rs
@@ -125,6 +126,14 @@ struct InlineGraphRecord {
     InlineGraphReference reference;
     std::string body;
 };
+// Borrowed schema information, valid only during a synchronous codec call.
+struct SerializationFieldContext {
+    const CClassInfo* owner{};
+    const CProperty* property{};
+    const CType* type{};
+    std::string_view name{};
+    std::size_t sequence_depth{};
+};
 struct Context {
     std::size_t max_string = 1u << 20;
     std::size_t max_collection = 1u << 20;
@@ -167,12 +176,18 @@ struct Context {
     std::function<void(std::istream&, CObject&, const Context&)> read_graph_value;
     std::function<void(std::ostream&, const InlineGraphReference&, std::string_view, bool,
                        const Context&)> write_opaque_graph_reference;
+    SerializationFieldContext field{};
 
     Context nested() const {
         if (max_depth < 2)
             throw Error("serialization depth limit exceeded");
         auto child = *this;
         --child.max_depth;
+        return child;
+    }
+    Context sequence_element() const {
+        auto child = nested();
+        ++child.field.sequence_depth;
         return child;
     }
     void select(const CClassInfo&, std::string);
@@ -875,11 +890,16 @@ class SequenceReader {
     bool (*has_item_)(std::istream&);
     void (*item_)(std::istream&);
     void (*end_)(std::istream&);
+    const Context* context_{};
+    void (*prefix_)(std::istream&, const Context&, std::size_t){};
 public:
     SequenceReader(std::istream& in, std::size_t limit,
                    std::size_t (*begin)(std::istream&), bool (*has_item)(std::istream&),
-                   void (*item)(std::istream&), void (*end)(std::istream&))
-        : in_(in), count_(begin(in)), limit_(limit), has_item_(has_item), item_(item), end_(end) {
+                   void (*item)(std::istream&), void (*end)(std::istream&),
+                   const Context* context = nullptr,
+                   void (*prefix)(std::istream&, const Context&, std::size_t) = nullptr)
+        : in_(in), count_(begin(in)), limit_(limit), has_item_(has_item), item_(item), end_(end),
+          context_(context), prefix_(prefix) {
         if (!has_item_ && count_ > limit_)
             throw Error("collection limit exceeded");
     }
@@ -891,6 +911,11 @@ public:
             throw Error("collection limit exceeded");
         return true;
     }
+    // Kept separate from next(): next() also probes for excess items in finish().
+    void begin_item() {
+        if (prefix_)
+            prefix_(in_, *context_, consumed_);
+    }
     void item() { item_(in_); ++consumed_; }
     void finish() {
         if (next())
@@ -898,15 +923,25 @@ public:
         end_(in_);
     }
 };
-template <class F> SequenceReader sequence_reader(std::istream& in, std::size_t limit) {
+template <class F> SequenceReader sequence_reader(std::istream& in, std::size_t limit, const Context& c) {
     bool (*has_item)(std::istream&) = nullptr;
     if constexpr (requires { &F::sequence_has_item; })
         has_item = &F::sequence_has_item;
-    return {in, limit, F::sequence_begin_read, has_item, F::sequence_item_read, F::sequence_end_read};
+    void (*prefix)(std::istream&, const Context&, std::size_t) = nullptr;
+    if constexpr (requires(std::istream& s, const Context& ctx, std::size_t i) {
+                      F::sequence_item_prefix_read(s, ctx, i);
+                  })
+        prefix = [](std::istream& s, const Context& ctx, std::size_t i) {
+            F::sequence_item_prefix_read(s, ctx, i);
+        };
+    return {in, limit, F::sequence_begin_read, has_item, F::sequence_item_read,
+            F::sequence_end_read, &c, prefix};
 }
-template <class F> void sequence_item_begin(std::ostream& out) {
+template <class F> void sequence_item_begin(std::ostream& out, const Context& c, std::size_t index) {
     if constexpr (requires { &F::sequence_item_begin_write; })
         F::sequence_item_begin_write(out);
+    if constexpr (requires { F::sequence_item_prefix_write(out, c, index); })
+        F::sequence_item_prefix_write(out, c, index);
 }
 } // namespace detail
 template <class T, class F> struct Codec;
@@ -987,25 +1022,27 @@ template <class T, std::size_t N, class F>
     requires SerializableIn<T, F>
 struct Codec<std::array<T, N>, F> {
     static void write(std::ostream& s, const std::array<T, N>& v, const Context& c) {
-        auto child = c.nested();
+        auto child = c.sequence_element();
         if (N > c.max_collection)
             throw Error("collection limit exceeded");
         F::sequence_begin_write(s, N);
+        std::size_t index = 0;
         for (auto& x : v) {
-            detail::sequence_item_begin<F>(s);
+            detail::sequence_item_begin<F>(s, c, index++);
             Codec<T, F>::write(s, x, child);
             F::sequence_item_write(s);
         }
         F::sequence_end_write(s);
     }
     static std::array<T, N> read(std::istream& s, const Context& c) {
-        auto child = c.nested();
+        auto child = c.sequence_element();
         if (N > c.max_collection)
             throw Error("array size mismatch");
-        auto sequence = detail::sequence_reader<F>(s, N);
+        auto sequence = detail::sequence_reader<F>(s, N, c);
         auto item = [&] {
             if (!sequence.next())
                 throw Error("array size mismatch");
+            sequence.begin_item();
             auto value = Codec<T, F>::read(s, child);
             sequence.item();
             return value;
@@ -1022,20 +1059,21 @@ template <class T, class A, class F>
              (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
 struct Codec<std::vector<T, A>, F> {
     static void write(std::ostream& s, const std::vector<T, A>& v, const Context& c) {
-        auto child = c.nested();
+        auto child = c.sequence_element();
         if (v.size() > c.max_collection)
             throw Error("collection limit exceeded");
         F::sequence_begin_write(s, v.size());
+        std::size_t index = 0;
         for (auto& x : v) {
-            detail::sequence_item_begin<F>(s);
+            detail::sequence_item_begin<F>(s, c, index++);
             Codec<T, F>::write(s, x, child);
             F::sequence_item_write(s);
         }
         F::sequence_end_write(s);
     }
     static std::vector<T, A> read(std::istream& s, const Context& c) {
-        auto child = c.nested();
-        auto sequence = detail::sequence_reader<F>(s, c.max_collection);
+        auto child = c.sequence_element();
+        auto sequence = detail::sequence_reader<F>(s, c.max_collection, c);
         std::vector<T, A> v = [] {
             if constexpr (memory::is_pmr_allocator<A, T>)
                 return std::vector<T, A>(memory::resource());
@@ -1044,6 +1082,7 @@ struct Codec<std::vector<T, A>, F> {
         }();
         v.reserve(sequence.reserve_hint());
         while (sequence.next()) {
+            sequence.begin_item();
             v.push_back(Codec<T, F>::read(s, child));
             sequence.item();
         }
@@ -1055,22 +1094,23 @@ template <class T, class F>
     requires SerializableIn<T, F>
 struct Codec<std::optional<T>, F> {
     static void write(std::ostream& s, const std::optional<T>& v, const Context& c) {
-        auto child = c.nested();
+        auto child = c.sequence_element();
         if (v && !c.max_collection)
             throw Error("collection limit exceeded");
         F::sequence_begin_write(s, v ? 1 : 0);
         if (v) {
-            detail::sequence_item_begin<F>(s);
+            detail::sequence_item_begin<F>(s, c, 0);
             Codec<T, F>::write(s, *v, child);
             F::sequence_item_write(s);
         }
         F::sequence_end_write(s);
     }
     static std::optional<T> read(std::istream& s, const Context& c) {
-        auto child = c.nested();
-        auto sequence = detail::sequence_reader<F>(s, c.max_collection ? 1 : 0);
+        auto child = c.sequence_element();
+        auto sequence = detail::sequence_reader<F>(s, c.max_collection ? 1 : 0, c);
         std::optional<T> v;
         if (sequence.next()) {
+            sequence.begin_item();
             v.emplace(Codec<T, F>::read(s, child));
             sequence.item();
         }
@@ -1140,16 +1180,25 @@ struct Format {
     void (*tree_finish_write)(std::ostream&){};
     bool named_enumerations{};
     const InlineGraphFraming* inline_graph{};
+    // Optional prefix before each collection element, after ordinary item
+    // opening/indentation and before the element codec. Graph tables are not
+    // property collections and do not use these hooks.
+    void (*sequence_item_prefix_write)(std::ostream&, const Context&, std::size_t){};
+    void (*sequence_item_prefix_read)(std::istream&, const Context&, std::size_t){};
 
 };
 namespace detail {
-inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit) {
+inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit,
+                                      const Context& c) {
     return {in, limit, f.sequence_begin_read, f.sequence_has_item,
-            f.sequence_item_read, f.sequence_end_read};
+            f.sequence_item_read, f.sequence_end_read, &c, f.sequence_item_prefix_read};
 }
-inline void sequence_item_begin(std::ostream& out, const Format& f) {
+inline void sequence_item_begin(std::ostream& out, const Format& f, const Context& c,
+                                std::size_t index) {
     if (f.sequence_item_begin_write)
         f.sequence_item_begin_write(out);
+    if (f.sequence_item_prefix_write)
+        f.sequence_item_prefix_write(out, c, index);
 }
 } // namespace detail
 template <class F> const Format& format() {
@@ -1228,6 +1277,18 @@ template <class F> const Format& format() {
             result.sequence_has_item = &F::sequence_has_item;
         if constexpr (requires { &F::sequence_item_begin_write; })
             result.sequence_item_begin_write = &F::sequence_item_begin_write;
+        if constexpr (requires(std::ostream& s, const Context& c, std::size_t i) {
+                          F::sequence_item_prefix_write(s, c, i);
+                      })
+            result.sequence_item_prefix_write = [](std::ostream& s, const Context& c, std::size_t i) {
+                F::sequence_item_prefix_write(s, c, i);
+            };
+        if constexpr (requires(std::istream& s, const Context& c, std::size_t i) {
+                          F::sequence_item_prefix_read(s, c, i);
+                      })
+            result.sequence_item_prefix_read = [](std::istream& s, const Context& c, std::size_t i) {
+                F::sequence_item_prefix_read(s, c, i);
+            };
         if constexpr (requires { &F::tree_class_write; &F::tree_class_read; }) {
             result.tree_class_write = &F::tree_class_write;
             result.tree_class_read = &F::tree_class_read;

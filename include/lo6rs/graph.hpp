@@ -384,7 +384,8 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
             continue;
         auto& type = field->adapter ? *field->adapter->type : field->property->type();
         std::istringstream body(value.render());
-        scan_reference_value(body, type, f, c, visit);
+        auto scoped = field_context(f, c, cls, *field);
+        scan_reference_value(body, type, f, scoped ? *scoped : c, visit);
     }
     f.end_read(in);
 }
@@ -403,13 +404,14 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
     } else if (type.element_type() &&
                (type.kind() == TypeKind::array || type.kind() == TypeKind::sequence ||
                 type.kind() == TypeKind::optional)) {
-        auto child = c.nested();
+        auto child = c.sequence_element();
         auto opaque_context = child;
         opaque_context.max_string = c.max_graph_bytes;
         auto sequence = sequence_reader(in, f, type.kind() == TypeKind::optional
                                                    ? std::min<std::size_t>(1, c.max_collection)
-                                                   : c.max_collection);
+                                                   : c.max_collection, c);
         while (sequence.next()) {
+            sequence.begin_item();
             auto value = f.read_generic(in, opaque_context);
             sequence.item();
             std::istringstream body(value.render());

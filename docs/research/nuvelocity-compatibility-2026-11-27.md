@@ -129,3 +129,17 @@ LO6RS evidence: [architecture](../architecture.md), [semantic types](../semantic
 ## 7. Independence, licensing, and unanswered questions
 
 NuVelocity is an unofficial reimplementation under MPL 2.0. Its contribution policy prohibits LLM-generated contribution code and asks humans to independently verify issue findings. Respect that policy; no contributions or issue submissions were requested or made. Keep LO6RS independently authored, do not copy upstream implementation or include proprietary executable/source/assets, and verify permissions/licenses before introducing any external fixture. The purpose is behavior research and a future independently implemented compatibility experiment. The owner believes historical fidelity matters; provenance by title, original format/version details, whether every title supports dynamic properties, whether every instance can carry them, palette representations and exact editing behavior are not verified. The next step is to review these questions with the owner and acquire authorized fixtures, not to assume NuVelocity is the historical specification.
+
+## Subsequent implementation checkpoint: contextual collection labels
+
+Starting at `ab4655c`, independent synthetic formats exercise field-specific
+item prefixes through ordinary reflection, including the selected historical
+field name, native descriptor, nested collection depth and ordinal. The
+[consumer extension guide](../serialization.md#context-dependent-collection-item-prefixes)
+documents the optional read/write hooks. Default encodings and graph tables
+remain unchanged. The text fixture tests a count-free tree with labelled
+items; the binary fixture tests counted collections and known-class graphs.
+They establish one generic capability, not the actual NuVelocity grammar,
+and do not close contextual count labels, omitted class names, unknown-data
+scanning of custom labels, or title-specific syntax. No upstream source was
+incorporated. Authentic fixture/oracle work remains outstanding.

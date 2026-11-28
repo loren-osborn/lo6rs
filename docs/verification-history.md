@@ -905,3 +905,25 @@ Full Debug/Release, installed/source consumer, sanitizer, native macOS and
 optional-adapter verification remain outstanding. Upstream Git pin/checkout
 failed (network/DNS unavailable); no exact external format compatibility is
 claimed. All existing review questions remain pending.
+
+## Context-dependent collection prefixes (2026-11-27)
+
+From `ab4655c`, the new independent binary fixture built and failed at
+`bytes == expected` before the core hooks were implemented (after adding the
+required unknown-placeholder factory to the test type). With contextual item
+prefix hooks the test passed. Expanded fixtures independently assemble expected
+binary bytes and count-free labelled text, exercise ordinary reflected and raw
+collection paths, child field scopes, nested depth and item ordinal, a profile
+alias, known-class binary graph reconstruction, wrong labels, truncation at
+every binary byte boundary, collection limits, staged tree output and read
+rollback. These are synthetic grammar fixtures, not external compatibility.
+
+GCC 14.2.0 Debug, CMake, engine-free: 10/10 rebuilt selected CTest entries passed
+in 17.85 seconds (contextual prefixes, formats, limits, compatibility profiles,
+polymorphic tree, inline graph, independent framed recovery and all three ALife
+suites). `ldd` found no JavaScript runtime for ALife. No compiler warnings in
+selected logs, `git diff --check` passed. No real clang-format available. The
+custom text fixture is known-schema/tree-only and the custom binary graph is
+known-schema; contextual unknown graph scanning itself is not independently
+verified. Full verification, macOS, sanitizers, optional adapters, authentic
+external fixtures and the remaining structural extensions remain outstanding.

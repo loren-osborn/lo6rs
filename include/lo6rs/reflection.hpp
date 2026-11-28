@@ -1056,13 +1056,14 @@ public:
     }
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
-        auto child = c.nested();
+        auto child = c.sequence_element();
         validate(p);
         if (N > c.max_collection)
             throw serialization::Error("collection limit exceeded");
         f.sequence_begin_write(s, N);
+        std::size_t index = 0;
         for (auto& x : *static_cast<const std::array<T, N>*>(p)) {
-            serialization::detail::sequence_item_begin(s, f);
+            serialization::detail::sequence_item_begin(s, f, c, index++);
             element_->write(s, &x, f, child);
             f.sequence_item_write(s);
         }
@@ -1070,15 +1071,16 @@ public:
     }
     std::any read_default(std::istream& s, const serialization::Format& f,
                           const serialization::Context& c) const override {
-        auto child = c.nested();
+        auto child = c.sequence_element();
         if (N > c.max_collection)
             throw serialization::Error("array size mismatch");
-        auto sequence = serialization::detail::sequence_reader(s, f, N);
+        auto sequence = serialization::detail::sequence_reader(s, f, N, c);
         std::vector<std::any> values;
         values.reserve(N);
         for (std::size_t i = 0; i < N; ++i) {
             if (!sequence.next())
                 throw serialization::Error("array size mismatch");
+            sequence.begin_item();
             values.push_back(element_->read_default(s, f, child));
             sequence.item();
         }
@@ -1182,14 +1184,15 @@ public:
     }
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
-        auto child = c.nested();
+        auto child = c.sequence_element();
         validate(p);
         auto& v = *static_cast<const std::vector<T, A>*>(p);
         if (v.size() > c.max_collection)
             throw serialization::Error("collection limit exceeded");
         f.sequence_begin_write(s, v.size());
+        std::size_t index = 0;
         for (auto& x : v) {
-            serialization::detail::sequence_item_begin(s, f);
+            serialization::detail::sequence_item_begin(s, f, c, index++);
             element_->write(s, &x, f, child);
             f.sequence_item_write(s);
         }
@@ -1197,12 +1200,13 @@ public:
     }
     void read(std::istream& s, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
-        auto child = c.nested();
-        auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection);
+        auto child = c.sequence_element();
+        auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection, c);
         auto& target = *static_cast<std::vector<T, A>*>(p);
         std::vector<T, A> next(target.get_allocator());
         next.reserve(sequence.reserve_hint());
         while (sequence.next()) {
+            sequence.begin_item();
             next.emplace_back(std::any_cast<T>(element_->read_default(s, f, child)));
             sequence.item();
         }
@@ -1284,14 +1288,14 @@ public:
     }
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
-        auto child = c.nested();
+        auto child = c.sequence_element();
         auto& v = *static_cast<const Value*>(p);
         validate(p);
         if (v && !c.max_collection)
             throw serialization::Error("collection limit exceeded");
         f.sequence_begin_write(s, v ? 1 : 0);
         if (v) {
-            serialization::detail::sequence_item_begin(s, f);
+            serialization::detail::sequence_item_begin(s, f, c, 0);
             element_->write(s, &*v, f, child);
             f.sequence_item_write(s);
         }
@@ -1299,10 +1303,11 @@ public:
     }
     std::any read_default(std::istream& s, const serialization::Format& f,
                           const serialization::Context& c) const override {
-        auto child = c.nested();
-        auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection ? 1 : 0);
+        auto child = c.sequence_element();
+        auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection ? 1 : 0, c);
         Value next;
         if (sequence.next()) {
+            sequence.begin_item();
             next.emplace(std::any_cast<T>(element_->read_default(s, f, child)));
             sequence.item();
         }

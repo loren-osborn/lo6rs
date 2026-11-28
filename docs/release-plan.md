@@ -118,7 +118,7 @@ implementation, provenance, TDD and ALife acceptance.
 | A.2 Global default Text | Ordinary consumer/test migration including legacy recovery layouts and scene/localization tools; no competing normal default | Default switched; 59 targeted entries and actual ALife Git merge passed; full migration qualification required |
 | C.1 Text format | Pinned upstream grammar and representative legal fixtures; independently configured exact reader/writer | Open |
 | C.2 Binary formats | Pin and investigate decoder variants, distinguish mixed asset envelopes from generic object persistence | Source survey of Mode 3/4 begun; no external execution |
-| C.3 Structural extensibility | Context-aware labels, implied types, multi-root bounded sections, parameterized construction/body; common core reconstruction | Open |
+| C.3 Structural extensibility | Context-aware labels, implied types, multi-root bounded sections, parameterized construction/body; common core reconstruction | Context-aware item-prefix hooks implemented and tested with independent synthetic text/binary fixtures; other boundaries open |
 | C.4 Property coverage | Associative types, legitimate title-mode dynamic properties, image/bulk data, geometry and safe C-string semantics; editing/undo/retention | Open |
 | C.5 External verification | Both directions where upstream support exists, deterministic bytes where applicable, malformed input and allocation/rollback cases | Open |
 | D/E Integrated and release acceptance | ALife and full release-gate verification, engine-free and applicable optional adapters | Open |

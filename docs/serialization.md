@@ -143,6 +143,51 @@ base implementation. Override those operations explicitly when their framing
 also differs. The test is an intentionally limited known-schema format, not a
 new built-in format or proof of arbitrary graph envelopes.
 
+### Context-dependent collection item prefixes
+
+A configured format may supply these optional static hooks (paired for
+round-trip use):
+
+```cpp
+static void sequence_item_prefix_write(std::ostream&, const Context&, std::size_t index);
+static void sequence_item_prefix_read(std::istream&, const Context&, std::size_t index);
+```
+
+They run once per element, after ordinary opening/indentation on write and
+before the element value codec on both read and write. The ordinary count or
+terminator, element suffix, and closing hooks still apply. The index is zero
+based within the immediate collection. `Context::field` supplies borrowed
+`owner` (actual containing class), `property` (native descriptor, nullable for
+custom profile adapters), `type` (selected field type), `name` (physical field
+name after profile selection), and `sequence_depth` (zero for the outermost
+collection in that field). Nested collections increment this depth; fields in a
+nested reflected object start a new field scope. Do not store the borrowed
+context, descriptors or name view past the synchronous codec call. Direct
+`Codec<std::vector<...>, F>`, array and optional use has no reflected field
+unless a calling codec supplies one. A format may choose its own unscoped
+behavior. An item prefix should reject malformed input with `Error`; it is
+not called to probe a terminator or for an empty collection.
+
+The core scopes context only for formats that supply one of these hooks;
+normal default formats do not copy graph maps for each field. Existing
+sequence framing and graph envelope tables do not change. The ordinary
+reflected and raw collection paths both participate. The reference scanner
+passes the same context to prefixes when the format opts in to structural
+scanning; a generic reader and inline graph grammar must themselves understand
+any newly introduced syntax. Do not inherit a generic scan/inline graph
+capability uncritically from a parent format. No automatic generic inference
+of field-dependent prefixes is provided.
+
+See `tests/build_contracts/contextual_sequence_config.hpp` and
+`tests/contextual_sequence.cpp` for independently configured, synthetic binary
+and count-free text fixtures: two fields of the same vector type use different
+prefixes; nesting, aliases, child scopes, ordinal, malformed prefix, truncated
+input, limit and rollback checks exercise the general hooks. The binary graph
+fixture uses known classes; the text fixture deliberately disables generic
+capture and graph capabilities. These are not NuVelocity fixtures. Contextual
+counts, implied class headers, parameterized reconstruction and arbitrary
+sectioned graph framing are still open.
+
 ### Agreed extensibility target (not fully implemented)
 
 The [governing design §7](design-decisions-2026-11-25.md#7-serialization-compatibility-and-unknown-data)
