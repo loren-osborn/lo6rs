@@ -42,8 +42,16 @@ or declared native base); later occurrences of that unresolved name must be
 compatible with that same base, including across bounded section roots. A later
 more-specific constraint that requires replacing an earlier placeholder fails;
 provide a trusted `unknown_base_for` hint for that population. Automatic
-whole-tree narrowing, population definitions/inference and ordinary inferred
-property reflection are not yet implemented. Unknown embedded values cannot
+whole-tree narrowing and ordinary inferred property reflection are not yet
+implemented. After a successful owning tree/section read, the same population
+finalizer as graph recovery attaches shared `CUnknownClass` and
+`CUnknownPropertySet` evidence to the retained instances, including missing
+required metadata diagnostics. Known owning objects with no opaque fields
+contribute to their class denominator without gaining empty generic storage.
+`unknown_property_candidates` and `promote_unknown_properties` have the same
+opt-in behavior as in graph reads; the original bytes remain authoritative.
+Embedded value objects are not yet included in the population finalizer.
+Unknown embedded values cannot
 change their fixed native class. Opaque nested values are not scanned as separate
 native objects. Specialized construction/body hooks and positional formats are
 not supported for unknown-class fallback; reject rather than guess the framing.

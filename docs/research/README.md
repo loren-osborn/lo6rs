@@ -11,3 +11,7 @@
 | [Continuation prompt](continuation-prompt.md) | Standalone handoff for a new ChatGPT thread, including established project decisions, release gates and research boundaries |
 
 The authoritative direction remains [agreed design](../design-decisions-2026-11-25.md), with [roadmap](../roadmap.md), [release plan](../release-plan.md) and [status](../status.md) for planning and evidence. The original research checkpoint did not change these files' requirements. The subsequent owner direction makes external compatibility a development acceptance target; see the release-plan addendum. No exact compatibility is yet established.
+
+The 2026-11-28 owning-tree population checkpoint updates the continuation prompt
+and implementation documents; it adds no external format evidence. The exact
+Velocity/NuVelocity grammar, upstream revision and authentic fixtures remain open.

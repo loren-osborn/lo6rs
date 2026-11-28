@@ -228,7 +228,7 @@ its lifetime is bounded by the owning handle. No native member offset exists.
 Current limitations: promoted values are not ordinary `CProperty` instances,
 so native-property discovery, specialized toolkit widgets, script dispatch,
 resource-edge traversal and ordinary reflection metadata do not yet see them.
-Only graph-record recovery participates. The current immutable read snapshot
+Graph-record and owning-tree recovery participate. The current immutable read snapshot
 is not a live evolving class schema, and an explicit opaque edit can leave
 one instance unpromoted while other original instances retain their typed
 values. Inline recovery, cross-file reconciliation and general structural
@@ -243,8 +243,16 @@ and re-export through the originating compatible format. The native base is
 selected from the expected type or trusted hint and must remain consistent
 across one read/section. See [tree recovery](serialization.md#recovering-unresolved-tree-classes-initial-capability)
 for strict defaults, authorization and the limits of the first single-pass
-implementation. Trees do **not** yet share the graph's population-level
-`CUnknownClass` / `CUnknownPropertySet` snapshots, automatic whole-population
-base narrowing, required metadata diagnostics or candidate promotion. Those
-remain required work. Unknown embedded classes and class-specific unknown
-construction/body codecs are rejected.
+implementation. Owning trees and bounded forests now share the graph's
+population finalizer. A read-scoped `CUnknownClass` / `CUnknownPropertySet`
+snapshot groups owning instances by unresolved serialized class name or
+known class descriptor. Missing required metadata and opt-in ranked candidate
+inference/promotion apply across the entire owning population. Absent fields
+contribute no sample; existing typed editing and exact opaque-value undo work
+without a graph identity table. Shared snapshots outlive the section through
+instance ownership. No change to the ordinary class registry is made.
+
+Automatic whole-population native-base narrowing, aggregation of embedded
+values and ordinary reflection of inferred properties remain open. Unknown
+embedded classes and class-specific unknown construction/body codecs are
+rejected. Opaque nested values are not guessed to be separate objects.

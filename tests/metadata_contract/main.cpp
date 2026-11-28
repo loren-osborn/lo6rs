@@ -1,5 +1,5 @@
 #include <lo6rs/metadata.hpp>
-#include <lo6rs/graph.hpp>
+#include <lo6rs/tree.hpp>
 #include "custom.hpp"
 #include <cstdlib>
 #include <iostream>
@@ -170,6 +170,21 @@ int main() {
         CHECK(!known->unknown_class);
         CHECK(known->unknown_definitions->find("Future")->missing_required_metadata.front() ==
               "priority");
+        const std::string forest = R"("Missing" { "Future" = 12; }
+"Missing" { "Future" = 15; }
+"Native" { "Value" = 3; "Future" = 9; }
+)";
+        std::istringstream tree_input(forest);
+        auto trees = read_tree_section(tree_input, forest.size(), format<Text>(), recovery);
+        CHECK(trees.size() == 3);
+        auto tree_missing = trees[0]->generic_data()->unknown_class;
+        CHECK(tree_missing && tree_missing == trees[1]->generic_data()->unknown_class);
+        CHECK(tree_missing->definitions->instance_count == 2);
+        CHECK(tree_missing->missing_required_metadata == missing.missing_required_metadata);
+        CHECK(tree_missing->definitions->find("Future")->missing_required_metadata ==
+              missing.definitions->find("Future")->missing_required_metadata);
+        CHECK(trees[2]->generic_data()->unknown_definitions->find("Future")
+                  ->missing_required_metadata.front() == "priority");
         CHECK(class_registry().size() == count);
         CHECK(provider_calls() == 1);
     } catch (const std::exception& e) {

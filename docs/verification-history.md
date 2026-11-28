@@ -1080,3 +1080,33 @@ can vary. No compiler warnings in these build logs; `git diff --check` passed.
 No real clang-format, native macOS post-fix rerun, full CTest rerun, sanitizer
 or libFuzzer qualification was performed for this repair. The next feature
 milestone remains population-aware tree recovery.
+
+## Shared owning-tree population inference (2026-11-28)
+
+Starting point: owner's complete bundle `43641ae`, including formatting
+following `f7e5fbc`; owner confirmed the fuzz repair on macOS (no new full
+native test log supplied). Red: freshly built `lo6rs_merge_text_tests` failed
+at `first && second && first->unknown_class && first->unknown_definitions`
+for two unresolved instances in a bounded forest. Green: extracted the existing
+population finalizer into an internal shared implementation and retained
+owning objects until tree/section reconstruction completes. Tests cover shared
+class identity, absent samples, integer-to-double candidate selection across
+known instances, suggestion versus promotion, invalid candidate rejection,
+single-root and forest reads, exact re-export and promoted edit/undo. The
+required-metadata provider test verifies missing class and property keys.
+ALife verifies recovery-only wall HP promotion and the absence of missing
+required keys under its optional-only provider. An initial ALife assertion
+incorrectly expected required keys and failed; corrected and rebuilt.
+
+GCC 14.2.0, Linux CMake/Ninja Debug (`-g`, C++20), engine-free: **11/11**
+selected entries passed in 19.07 s (excluding compilation): fuzz smoke,
+unknown definitions, bounded sections, parameterized trees, merge text,
+merge graph, framed recovery, all three ALife suites, metadata contract.
+No warnings in selected build logs; `ldd` shows no JavaScript engine.
+`git diff --check` passed. No clang-format executable, complete regression,
+sanitizer, optimized, optional adapter or native Mac run for this slice.
+Tree population collection is limited to owning objects reconstructed through
+ordinary traversal; embedded values, opaque nested objects, automatic
+whole-tree base narrowing, ordinary inferred-property reflection and the
+external-format acceptance workstream remain open. No research observations
+were changed and no pending design-review question was implicitly approved.

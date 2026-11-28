@@ -643,7 +643,9 @@ rejected. The ordinary default level files and gameplay are unchanged.
 
 The integrated self-test replaces one Maze wall's class label with an unknown
 label, confirms strict loading rejects it, explicitly authorizes a native
-terrain placeholder and preserves its position and opaque fields. Re-export
+terrain placeholder and preserves its position and opaque fields. The shared
+recovery snapshot reports the unresolved class and an explicitly selected
+integer candidate promotes Current HP without changing the original bytes. Re-export
 uses ordinary LO6RS Text tree serialization. Restoring the authoritative class
 label reconstructs the original level. The recovered placeholder level is
 never simulated; this is a controlled compatibility fixture, not an automatic

@@ -2146,6 +2146,14 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     return name == "Future wall" && &base == &Terrain::static_class_info();
                 };
                 recovery.unknown_classes = UnknownClassPolicy::preserve;
+                recovery.unknown_property_candidates =
+                    [](const CUnknownPropertySet&, const CUnknownProperty& property,
+                       const Format&) -> memory::Vector<TypePtr> {
+                    if (property.name == "Current HP")
+                        return {integer_type<int>(1, 100)};
+                    return {};
+                };
+                recovery.promote_unknown_properties = true;
                 std::istringstream missing_input(missing);
                 auto recovered_level = std::dynamic_pointer_cast<Level>(
                     read_tree(missing_input, format<Text>(), recovery));
@@ -2158,6 +2166,21 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                             placeholder->y == original.terrain.front()->y &&
                             placeholder->generic_properties().size() == 2,
                         "unknown terrain lost position or opaque properties");
+                auto* evidence = placeholder->generic_data();
+                require(evidence && evidence->unknown_class && evidence->unknown_definitions &&
+                            evidence->unknown_class->name() == "Future wall" &&
+                            evidence->unknown_definitions->instance_count == 1 &&
+                            evidence->unknown_class->missing_required_metadata.empty(),
+                        "unknown terrain population or metadata diagnostics missing");
+                auto hp = evidence->unknown_definitions->find("Current HP");
+                require(hp && hp->observed_instances == 1 && hp->suggested_type,
+                        "unknown terrain HP candidate missing");
+                auto field = std::find_if(evidence->properties.begin(), evidence->properties.end(),
+                                          [](const auto& p) { return p.key == "Current HP"; });
+                require(field != evidence->properties.end() && field->promoted &&
+                            field->promoted->get<int>() ==
+                                dynamic_cast<const Wall&>(*original.terrain.front()).hp,
+                        "unknown terrain HP promotion failed");
                 std::ostringstream recovered_text;
                 write_tree(recovered_text, *recovered_level, format<Text>(), recovery);
                 require(recovered_text.str() == missing, "unknown terrain re-export changed bytes");

@@ -157,3 +157,20 @@ No library code, public contract or research conclusion changed. See testing
 and verification history. The next feature milestone remains population-aware
 tree recovery; do not infer native macOS re-verification or a full release
 qualification from focused Linux regression results.
+
+## 2026-11-28 owning-tree population checkpoint
+
+Resume from the latest bundle; the owner's formatting commit `43641ae` follows
+`f7e5fbc` and the owner confirmed the fuzz repair on their machine. The new
+shared internal population finalizer uses the same class qualification,
+required metadata diagnostics, candidate ranking, coordinated promotion and
+opaque-value editing for owning trees/forests as graphs. Both single-root and
+bounded-section readers finalize before returning. Known owning objects with
+no opaque fields count in the denominator without allocating GenericData.
+ALife exercises recovery-only wall HP promotion. The first selected native
+base still must fit all instances; embedded values and opaque nested objects
+are not collected by this slice. Automatic structural whole-tree narrowing
+and ordinary reflected inferred-property descriptors remain Gate B work.
+Keep the fuzz smoke in serialization regression selections. See verification
+history for actual tests. No new original Velocity or NuVelocity evidence;
+research conclusions, named Wire persistence, and pending R01–R03 are unchanged.

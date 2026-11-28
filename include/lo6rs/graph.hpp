@@ -4,14 +4,8 @@
 #include <sstream>
 #include <unordered_set>
 namespace lo6rs::serialization {
-// Owns a shared reference to each reconstructed node. Raw pointer fields remain borrowed.
-class ObjectGraph {
-    memory::Vector<std::shared_ptr<CObject>> nodes_;
-    memory::Vector<std::string> identities_;
-    ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::sequential;
-    friend ObjectGraph read_graph(std::istream&, const Format&, const Context&);
-    memory::Vector<std::shared_ptr<const CUnknownClass>> unknown_classes_;
-    memory::Vector<std::shared_ptr<const CUnknownPropertySet>> unknown_property_sets_;
+namespace detail {
+class UnknownPopulationBuilder {
     // Candidate decoders are trusted, opt-in and must be value-only. Reject
     // descriptors that expose reference/resource semantics before probing.
     static bool value_candidate(const CType& type, std::size_t remaining) {
@@ -38,7 +32,12 @@ class ObjectGraph {
         }
         return std::nullopt;
     }
-    void finalize_unknown_definitions(const Format& f, const Context& c) {
+public:
+    static void finalize(const memory::Vector<std::shared_ptr<CObject>>& nodes_,
+                         const Format& f, const Context& c,
+                         memory::Vector<std::shared_ptr<const CUnknownClass>>& unknown_classes_,
+                         memory::Vector<std::shared_ptr<const CUnknownPropertySet>>&
+                             unknown_property_sets_) {
         if (std::none_of(nodes_.begin(), nodes_.end(),
                          [](const auto& node) { return node->generic_data(); }))
             return;
@@ -167,12 +166,26 @@ class ObjectGraph {
                 }
             }
         }
-        // Publish only complete snapshots. The graph has not escaped read_graph.
+        // Publish only complete snapshots. The reconstructed population has not escaped its reader.
         for (auto& population : populations)
             for (auto* data : population.members) {
                 data->unknown_definitions = population.definitions;
                 data->unknown_class = population.unknown;
             }
+    }
+};
+} // namespace detail
+// Owns a shared reference to each reconstructed node. Raw pointer fields remain borrowed.
+class ObjectGraph {
+    memory::Vector<std::shared_ptr<CObject>> nodes_;
+    memory::Vector<std::string> identities_;
+    ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::sequential;
+    friend ObjectGraph read_graph(std::istream&, const Format&, const Context&);
+    memory::Vector<std::shared_ptr<const CUnknownClass>> unknown_classes_;
+    memory::Vector<std::shared_ptr<const CUnknownPropertySet>> unknown_property_sets_;
+    void finalize_unknown_definitions(const Format& f, const Context& c) {
+        detail::UnknownPopulationBuilder::finalize(nodes_, f, c, unknown_classes_,
+                                                  unknown_property_sets_);
     }
 
 public:

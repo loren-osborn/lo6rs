@@ -131,8 +131,20 @@ inline void write_tree(std::ostream& s, const CObject& root, const Format& f,
     detail::literal(s, encode_tree_section(roots, f, options));
 }
 namespace detail {
+// Retain owning instances until the entire tree/forest has been read. Embedded
+// values can be moved during staged assignment and are not tracked here.
+using TreePopulation = memory::Vector<std::shared_ptr<CObject>>;
+inline void finalize_tree_population(const TreePopulation& nodes, const Format& f,
+                                     const Context& c) {
+    memory::Vector<std::shared_ptr<const CUnknownClass>> classes;
+    memory::Vector<std::shared_ptr<const CUnknownPropertySet>> properties;
+    UnknownPopulationBuilder::finalize(nodes, f, c, classes, properties);
+}
 inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
-                                TreeUnknownBases& unknown_bases) {
+                                TreeUnknownBases& unknown_bases, TreePopulation& nodes) {
+    const bool recover = c.unknown_classes == UnknownClassPolicy::preserve ||
+                         c.unknown_fields == UnknownFieldPolicy::preserve ||
+                         c.unknown_fields == UnknownFieldPolicy::delegate;
     auto resolve = [&f, &count, &unknown_bases](std::string_view name,
                                                 const Context& child) -> const CClassInfo* {
         if (!child.max_depth || count >= child.max_collection)
@@ -148,9 +160,9 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
             throw Error("rejected tree class: " + std::string(name));
         return cls;
     };
-    c.read_tree_object = [&f, resolve, &unknown_bases](std::istream& in, const CClassInfo& base,
-                                                       const Context& child,
-                                                       bool root) -> std::shared_ptr<CObject> {
+    c.read_tree_object = [&f, resolve, &unknown_bases, &nodes, recover](
+                             std::istream& in, const CClassInfo& base, const Context& child,
+                             bool root) -> std::shared_ptr<CObject> {
         auto name = tree_header_read(in, f, root ? nullptr : &base, child);
         if (name.empty())
             return {};
@@ -178,6 +190,7 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
             data->unknown_base = native;
             object->replace_generic_data(std::move(data));
             read_tree_body(in, *object, f, child);
+            nodes.push_back(object);
             return object;
         }
         const auto& cls = *known;
@@ -191,6 +204,8 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
             cls.validate_factory_result(*constructed);
         auto object = memory::share(std::move(constructed));
         read_tree_body(in, *object, f, child);
+        if (recover)
+            nodes.push_back(object);
         return object;
     };
     c.read_tree_value = [&f, resolve](std::istream& in, CObject& object, const Context& child) {
@@ -228,10 +243,13 @@ read_tree(std::istream& s, const Format& f, const Context& options = {},
     std::size_t count = 0;
     Context c = options;
     detail::TreeUnknownBases unknown_bases;
-    detail::install_tree_reader(c, f, count, unknown_bases);
+    detail::TreePopulation nodes;
+    detail::install_tree_reader(c, f, count, unknown_bases, nodes);
     detail::LimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
     std::istream in(&bounded);
-    return detail::read_tree_root(in, expected, c);
+    auto root = detail::read_tree_root(in, expected, c);
+    detail::finalize_tree_population(nodes, f, c);
+    return root;
 }
 // Read exactly the externally framed byte count, with no seeking or reads
 // past the section. An empty section is a valid empty forest. A caller can
@@ -246,7 +264,8 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
     std::size_t count = 0;
     Context c = options;
     detail::TreeUnknownBases unknown_bases;
-    detail::install_tree_reader(c, f, count, unknown_bases);
+    detail::TreePopulation nodes;
+    detail::install_tree_reader(c, f, count, unknown_bases, nodes);
     detail::LimitedInput bounded(s.rdbuf(), byte_count);
     std::istream in(&bounded);
     memory::Vector<std::shared_ptr<CObject>> roots;
@@ -262,6 +281,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
         if (bounded.remaining() >= before)
             throw Error("tree section reader made no progress");
     }
+    detail::finalize_tree_population(nodes, f, c);
     return roots;
 }
 } // namespace lo6rs::serialization
