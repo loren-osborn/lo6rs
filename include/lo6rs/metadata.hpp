@@ -79,6 +79,8 @@ class Snapshot {
             return "void";
         case TypeKind::bitfield:
             return "bitfield";
+        case TypeKind::associative:
+            return "associative";
         }
         return "unknown";
     }
@@ -100,6 +102,14 @@ class Snapshot {
             n.references.push_back(lists_.at(list));
         if (auto e = t.element_type())
             type(*e, n);
+        if (auto key = t.key_type()) {
+            auto& child = make("key", "Key", "associative key", &n);
+            type(*key, child);
+        }
+        if (auto value = t.mapped_type()) {
+            auto& child = make("mapped", "Mapped value", "associative value", &n);
+            type(*value, child);
+        }
         for (auto& field : t.bitfield_members()) {
             auto& child = make(field.name, "bitfield member", n);
             child.details = {"bit offset: " + std::to_string(field.offset),

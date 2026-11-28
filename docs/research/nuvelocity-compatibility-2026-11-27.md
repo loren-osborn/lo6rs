@@ -167,3 +167,14 @@ pixel fixture and ALife occupancy-preview fixture exercise this independently.
 This is not a first-class image descriptor or verified external grammar;
 full body replacement/interleaving and graph-specific framing remain open.
 See [serialization](../serialization.md#specialized-tree-body-framing).
+
+### Implementation follow-up (2026-11-28)
+
+The original map gap in this survey is now partially closed: LO6RS has ordinary
+ordered/hash map descriptors, paired collection framing, deterministic output,
+keyed transactional edits and mapped-value graph/recovery/retention traversal.
+See [semantic types](../semantic-types.md#associative-collections) and
+[verification history](../verification-history.md). This is synthetic semantic
+coverage, not verified reproduction of NuVelocity's actual map byte syntax;
+context-specific key/value syntax and key-based object navigation still require
+acceptance evidence. The historical survey above is retained as a dated finding.

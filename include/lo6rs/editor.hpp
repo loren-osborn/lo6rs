@@ -732,6 +732,21 @@ public:
         require_end(in);
         edit_bitfield(n, member, next);
     }
+    void set_map_entry(std::string_view n, const std::any& key, const std::any& value) {
+        (void)selected();
+        auto p = reflected(n);
+        edit_value(p, p.type().map_set(p.boxed(), key, value));
+    }
+    void erase_map_entry(std::string_view n, const std::any& key) {
+        (void)selected();
+        auto p = reflected(n);
+        edit_value(p, p.type().map_erase(p.boxed(), key));
+    }
+    void rename_map_key(std::string_view n, const std::any& old_key, const std::any& new_key) {
+        (void)selected();
+        auto p = reflected(n);
+        edit_value(p, p.type().map_rename(p.boxed(), old_key, new_key));
+    }
     void edit_path(std::string_view n, std::span<const std::size_t> path, const std::any& next) {
         modify_path(n, path,
                     [&](const CType& type, const std::any&) { return type.copy_boxed(next); });

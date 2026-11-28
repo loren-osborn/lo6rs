@@ -102,3 +102,10 @@ See [current status](status.md) for the revision and scope of the latest full op
 ## 6. Keeping this document current
 
 For each behavior change, update the relevant usage guide, status and this map as necessary, and add regression tests that protect the agreed contract rather than internal structures. Record new architectural decisions in the design specification with their scope and preserve prior commits. An experimental implementation belongs in current status only with its limitations and verification level. See [testing.md](testing.md) for the test policy and [verification-history.md](verification-history.md) for earlier evidence.
+
+### Associative-property follow-up (2026-11-28)
+
+Ordered and unordered maps, including supported PMR maps, now have native
+semantic descriptors, deterministic paired-entry codecs, keyed editor mutations
+and mapped-value retention/discovery/recovery. Key navigation and specialized
+GUI controls remain open; exact external grammar is unverified.

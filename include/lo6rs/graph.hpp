@@ -247,6 +247,19 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
                 throw Error("incompatible embedded graph class");
         }
         scan_reference_fields(in, *type.referenced_class(), f, c.nested(), visit);
+    } else if (type.kind() == TypeKind::associative) {
+        auto capture = [&](const Context& child) {
+            auto opaque = child;
+            opaque.max_string = c.max_graph_bytes;
+            return f.read_generic(in, opaque);
+        };
+        read_associative(in, f, c, capture, capture,
+            [&](GenericValue, GenericValue value) {
+                std::istringstream body(value.render());
+                scan_reference_value(body, *type.mapped_type(), f,
+                                     c.sequence_element().sequence_element(), visit);
+                return true;
+            });
     } else if (type.element_type() &&
                (type.kind() == TypeKind::array || type.kind() == TypeKind::sequence ||
                 type.kind() == TypeKind::optional)) {

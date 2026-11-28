@@ -201,3 +201,25 @@ are provisional. Arbitrary noncopyable reflected member construction is outside 
 required scope. Context-dependent reference defaults, generalized default
 initialization of dynamic classes, rich specialized UI widgets and script-defined
 classes remain separate work. Enumeration labels may omit the human-readable name; `Name{"seekingFood"}` derives `Seeking Food` deterministically. Explicit labels override this behavior.
+
+## Associative collections
+
+`map_type<K,V>(key_type, mapped_type)` and
+`unordered_map_type<K,V>(key_type, mapped_type)` reflect ordinary native maps,
+including supported PMR variants. Their entries are key/value pairs rather
+than indexed sequence elements. The initial key vocabulary is integral,
+enumeration and standard/provider/PMR strings; native ascending comparators
+and standard equality semantics are required. Arbitrary stateful comparators,
+mutable object keys and floating-point keys are not accepted by these codecs.
+
+Each entry uses exactly two framed elements, using the selected format's
+ordinary sequence hooks; unordered maps emit in ascending key order, independent
+of bucket order. Duplicate keys and invalid descriptors/values fail before
+assignment. `CType::entries`, `compose_entries`, `map_set`, `map_erase` and
+`map_rename` return snapshots or staged values. `editor::Session` provides
+`set_map_entry`, `erase_map_entry` and `rename_map_key` with normal undo/redo.
+Script values use arrays of `[key, value]` pairs, including nonstring keys.
+Mapped values participate in graph traversal, native-base discovery, embedded
+recovery and resource-reference visits; map keys are not mutable navigation
+addresses. Key-based navigation into mapped objects and specialized GUI map
+widgets are not yet implemented. No default encoding for preexisting types changed.

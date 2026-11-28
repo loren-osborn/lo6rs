@@ -183,6 +183,19 @@ class TreeDiscovery {
                 return;
             capture_record(in, std::move(name), *type.referenced_class(), c.nested(), false,
                            type.kind() == TypeKind::object);
+        } else if (type.kind() == TypeKind::associative) {
+            auto capture = [&](const Context& child) {
+                auto opaque = child;
+                opaque.max_string = c.max_graph_bytes;
+                return f_.read_generic(in, opaque);
+            };
+            read_associative(in, f_, c, capture, capture,
+                [&](GenericValue, GenericValue value) {
+                    std::istringstream body(value.render());
+                    scan_value(body, *type.mapped_type(),
+                               c.sequence_element().sequence_element());
+                    return true;
+                });
         } else if (type.element_type() &&
                    (type.kind() == TypeKind::array || type.kind() == TypeKind::sequence ||
                     type.kind() == TypeKind::optional)) {

@@ -92,6 +92,22 @@ class Session {
         return Value(d);
     }
     std::any native(const CType& t, const Value& value) const {
+        if (t.kind() == TypeKind::associative) {
+            auto array = std::get_if<Array>(&value);
+            if (!array)
+                throw std::invalid_argument("expected associative entry array");
+            AssociativeEntries entries;
+            entries.reserve(array->size());
+            for (auto& item : *array) {
+                auto pair = std::get_if<Array>(&item);
+                if (!pair || pair->size() != 2)
+                    throw std::invalid_argument("expected key/value pair");
+                entries.emplace_back(native(*t.key_type(), (*pair)[0]),
+                                     native(*t.mapped_type(), (*pair)[1]));
+            }
+            return t.compose_entries(entries);
+        }
+
         if (t.kind() == TypeKind::array || t.kind() == TypeKind::sequence) {
             auto a = std::get_if<Array>(&value);
             if (!a)
@@ -177,6 +193,13 @@ class Session {
         throw std::invalid_argument("type has no JavaScript conversion");
     }
     Value script(const CType& t, const std::any& a) const {
+        if (t.kind() == TypeKind::associative) {
+            Array result;
+            for (auto& [key, value] : t.entries(a))
+                result.push_back(Array{script(*t.key_type(), key), script(*t.mapped_type(), value)});
+            return result;
+        }
+
         if (t.kind() == TypeKind::void_type)
             return std::monostate{};
         if (t.kind() == TypeKind::array || t.kind() == TypeKind::sequence) {

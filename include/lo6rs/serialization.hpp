@@ -318,6 +318,9 @@ class UnknownPopulationBuilder {
         case TypeKind::object:
         case TypeKind::void_type:
             return false;
+        case TypeKind::associative:
+            return remaining > 2 && value_candidate(*type.key_type(), remaining - 2) &&
+                   value_candidate(*type.mapped_type(), remaining - 2);
         default:
             return !type.element_type() || value_candidate(*type.element_type(), remaining - 1);
         }
@@ -339,6 +342,8 @@ class UnknownPopulationBuilder {
             return false;
         if (type.kind() == TypeKind::object)
             return true;
+        if (type.kind() == TypeKind::associative)
+            return depth > 2 && contains_inline(*type.mapped_type(), depth - 2);
         if (type.kind() != TypeKind::array && type.kind() != TypeKind::sequence &&
             type.kind() != TypeKind::optional)
             return false;
@@ -358,6 +363,12 @@ class UnknownPopulationBuilder {
                 nodes.push_back(object);
                 collect_fields(*object, c, depth - 1, nodes, seen);
             }
+            return;
+        }
+        if (type.kind() == TypeKind::associative) {
+            type.visit_mapped_values(address, [&](void* value) {
+                collect_value(*type.mapped_type(), value, c, depth - 2, nodes, seen);
+            });
             return;
         }
         auto n = type.element_count(address);

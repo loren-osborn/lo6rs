@@ -39,8 +39,10 @@ enum class TypeKind {
     optional,
     enumeration,
     void_type,
-    bitfield
+    bitfield,
+    associative
 };
+using AssociativeEntries = std::vector<std::pair<std::any, std::any>>;
 struct NumericBounds {
     long double minimum, maximum;
 };
@@ -82,6 +84,28 @@ public:
     }
     virtual const CType* element_type() const noexcept {
         return nullptr;
+    }
+    virtual const CType* key_type() const noexcept { return nullptr; }
+    virtual const CType* mapped_type() const noexcept { return nullptr; }
+    virtual bool ordered_keys() const noexcept { return false; }
+    virtual AssociativeEntries entries(const std::any&) const {
+        throw std::logic_error("not an associative collection");
+    }
+    virtual std::any compose_entries(const AssociativeEntries&) const {
+        throw std::logic_error("not an associative collection");
+    }
+    virtual std::any map_set(const std::any&, const std::any&, const std::any&) const {
+        throw std::logic_error("not an associative collection");
+    }
+    virtual std::any map_erase(const std::any&, const std::any&) const {
+        throw std::logic_error("not an associative collection");
+    }
+    virtual std::any map_rename(const std::any&, const std::any&, const std::any&) const {
+        throw std::logic_error("not an associative collection");
+    }
+    // Visit only mutable mapped storage, never immutable native keys.
+    virtual void visit_mapped_values(void*, const std::function<void(void*)>&) const {
+        throw std::logic_error("not an associative collection");
     }
     virtual ClassAccessor class_accessor() const noexcept {
         return nullptr;
@@ -1225,6 +1249,141 @@ template <class T, class A = std::allocator<T>>
 TypedType<std::vector<T, A>> sequence_type(TypedType<T> e) {
     return make_type<CSequenceType<T, A>>(std::move(e));
 }
+template <class M> class CAssociativeType final : public NativeType<M> {
+    using K = typename M::key_type;
+    using V = typename M::mapped_type;
+    TypedType<K> key_;
+    TypedType<V> mapped_;
+    static M snapshot(const std::any& value) {
+        auto& native = std::any_cast<const M&>(value);
+        if constexpr (memory::is_pmr_value<M>)
+            return M(native, memory::resource());
+        else
+            return native;
+    }
+public:
+    CAssociativeType(TypedType<K> key, TypedType<V> mapped)
+        : key_(std::move(key)), mapped_(std::move(mapped)) {
+        if (!key_ || !mapped_ || key_->class_accessor() || key_->element_type() ||
+            key_->kind() == TypeKind::reference || key_->kind() == TypeKind::pointer ||
+            key_->kind() == TypeKind::list_item || key_->kind() == TypeKind::object)
+            throw std::invalid_argument("invalid associative key or mapped descriptor");
+    }
+    TypeKind kind() const noexcept override { return TypeKind::associative; }
+    bool ordered_keys() const noexcept override {
+        return serialization::detail::ordered_associative<M>;
+    }
+    const CType* key_type() const noexcept override { return key_.get(); }
+    const CType* mapped_type() const noexcept override { return mapped_.get(); }
+    bool equals(const CType& other) const noexcept override {
+        auto* map = dynamic_cast<const CAssociativeType*>(&other);
+        return map && key_->equals(*map->key_) && mapped_->equals(*map->mapped_);
+    }
+    void validate(const void* p) const override {
+        for (const auto& [key, value] : *static_cast<const M*>(p)) {
+            key_->validate(&key);
+            mapped_->validate(&value);
+        }
+    }
+    void visit_resource_references(const void* p,
+                                   const ResourceReferenceVisitor& visit) const override {
+        for (const auto& [key, value] : *static_cast<const M*>(p))
+            mapped_->visit_resource_references(&value, visit);
+    }
+    void visit_mapped_values(void* p, const std::function<void(void*)>& visit) const override {
+        for (auto& [key, value] : *static_cast<M*>(p))
+            visit(&value);
+    }
+    AssociativeEntries entries(const std::any& value) const override {
+        auto& native = std::any_cast<const M&>(value);
+        AssociativeEntries result;
+        result.reserve(native.size());
+        for (auto entry : serialization::detail::sorted_entries(native))
+            result.emplace_back(key_->copy_value(&entry->first), mapped_->copy_value(&entry->second));
+        return result;
+    }
+    std::any compose_entries(const AssociativeEntries& entries) const override {
+        auto result = serialization::detail::make_associative<M>();
+        for (auto& [key, value] : entries) {
+            key_->validate_boxed(key);
+            mapped_->validate_boxed(value);
+            if (!result.emplace(std::any_cast<const K&>(key), std::any_cast<const V&>(value)).second)
+                throw std::invalid_argument("duplicate associative key");
+        }
+        return std::any(std::move(result));
+    }
+    std::any map_set(const std::any& current, const std::any& key,
+                     const std::any& value) const override {
+        key_->validate_boxed(key);
+        mapped_->validate_boxed(value);
+        auto result = snapshot(current);
+        // Erase and insert on the staged copy, not the destination. This also
+        // avoids bypassing a mapped descriptor's value semantics via assignment.
+        result.erase(std::any_cast<const K&>(key));
+        result.emplace(std::any_cast<const K&>(key), std::any_cast<const V&>(value));
+        validate(&result);
+        return std::any(std::move(result));
+    }
+    std::any map_erase(const std::any& current, const std::any& key) const override {
+        key_->validate_boxed(key);
+        auto result = snapshot(current);
+        if (!result.erase(std::any_cast<const K&>(key)))
+            throw std::out_of_range("unknown associative key");
+        validate(&result);
+        return std::any(std::move(result));
+    }
+    std::any map_rename(const std::any& current, const std::any& old_key,
+                        const std::any& new_key) const override {
+        key_->validate_boxed(old_key);
+        key_->validate_boxed(new_key);
+        auto result = snapshot(current);
+        auto found = result.find(std::any_cast<const K&>(old_key));
+        if (found == result.end())
+            throw std::out_of_range("unknown associative key");
+        const auto& replacement = std::any_cast<const K&>(new_key);
+        if (found->first != replacement) {
+            if (!result.emplace(replacement, found->second).second)
+                throw std::invalid_argument("duplicate associative key");
+            result.erase(std::any_cast<const K&>(old_key));
+        }
+        validate(&result);
+        return std::any(std::move(result));
+    }
+    void restore_value(void* p, const std::any& value) const override {
+        auto& target = *static_cast<M*>(p);
+        M next(std::any_cast<const M&>(value), target.get_allocator());
+        target.swap(next);
+    }
+    void write(std::ostream& s, const void* p, const serialization::Format& f,
+               const serialization::Context& c) const override {
+        validate(p);
+        serialization::detail::write_associative(s, *static_cast<const M*>(p), f, c,
+            [&](const K& key, const auto& child) { key_->write(s, &key, f, child); },
+            [&](const V& value, const auto& child) { mapped_->write(s, &value, f, child); });
+    }
+    void read(std::istream& s, void* p, const serialization::Format& f,
+              const serialization::Context& c) const override {
+        auto& target = *static_cast<M*>(p);
+        M next(target.get_allocator());
+        serialization::detail::read_associative(s, f, c,
+            [&](const auto& child) { return std::any_cast<K>(key_->read_default(s, f, child)); },
+            [&](const auto& child) { return std::any_cast<V>(mapped_->read_default(s, f, child)); },
+            [&](K key, V value) { return next.emplace(std::move(key), std::move(value)).second; });
+        validate(&next);
+        target.swap(next);
+    }
+};
+template <class K, class V, class C = std::less<K>, class A = std::allocator<std::pair<const K, V>>>
+    requires serialization::FullySerializable<std::map<K, V, C, A>>
+TypedType<std::map<K, V, C, A>> map_type(TypedType<K> key, TypedType<V> mapped) {
+    return make_type<CAssociativeType<std::map<K, V, C, A>>>(std::move(key), std::move(mapped));
+}
+template <class K, class V, class H = std::hash<K>, class E = std::equal_to<K>,
+          class A = std::allocator<std::pair<const K, V>>>
+    requires serialization::FullySerializable<std::unordered_map<K, V, H, E, A>>
+TypedType<std::unordered_map<K, V, H, E, A>> unordered_map_type(TypedType<K> key, TypedType<V> mapped) {
+    return make_type<CAssociativeType<std::unordered_map<K, V, H, E, A>>>(std::move(key), std::move(mapped));
+}
 template <class T> class COptionalType final : public NativeType<std::optional<T>> {
     TypedType<T> element_;
     using Value = std::optional<T>;
@@ -1868,6 +2027,10 @@ template <class T> struct UnknownContract<std::weak_ptr<T>> : UnknownContract<T*
 template <class T, class A> struct UnknownContract<std::vector<T, A>> : UnknownContract<T> {};
 template <class T, std::size_t N> struct UnknownContract<std::array<T, N>> : UnknownContract<T> {};
 template <class T> struct UnknownContract<std::optional<T>> : UnknownContract<T> {};
+template <class K, class V, class C, class A>
+struct UnknownContract<std::map<K, V, C, A>> : UnknownContract<V> {};
+template <class K, class V, class H, class E, class A>
+struct UnknownContract<std::unordered_map<K, V, H, E, A>> : UnknownContract<V> {};
 } // namespace detail
 struct CSerializedField {
     std::string property, human;

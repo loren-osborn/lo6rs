@@ -230,3 +230,19 @@ A failing candidate callback restores native and opaque/typed state. See
 verification history for actual tests. No default encoding, historical format
 evidence or pending review decision changed. Inferred metadata capture, broader
 format preservation, new property families and release qualification remain open.
+
+## 2026-11-28 associative-property checkpoint
+
+After `20c4e7d` (full Linux Debug engine-free 155/155), the map milestone
+implements `map_type` / `unordered_map_type`, native and PMR storage, paired
+entry framing, deterministic hash-map output, validation, editor insertion,
+erasure and key rename with undo, and array-of-pairs scripting. Maps participate
+in graph/tree discovery, population aggregation and resource visitation. ALife
+verifies named level references retain without loading and release correctly.
+Initial supported keys and comparator/allocator restrictions are documented in
+semantic-types.md; key navigation and specialized UI remain open. The expanded
+47/47 and final 5/5 regression runs are documented. Continue Gates A–D, not a
+release candidate. Images/bulk bytes, dynamic properties, metadata capture,
+geometry, C-string semantics and broader format organization remain open.
+Exact historical codecs still require verified authorized evidence. R01–R03
+remain pending. No default encoding changes for existing types.

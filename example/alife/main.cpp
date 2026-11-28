@@ -2098,6 +2098,34 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             LevelRef reference(index);
             require(!levels().resident(index) && levels().count(index) == 1,
                     "retaining loaded the level");
+            // Associative properties retain named level resources without
+            // forcing loading, regardless of the map's native iteration order.
+            if (std::string_view(name) == filenames[0]) {
+                using NamedLevels = std::unordered_map<std::string, LevelRef>;
+                auto named_type = unordered_map_type<std::string, LevelRef>(
+                    string_type(), resource_index_type<LevelRef>());
+                NamedLevels named;
+                named.emplace("starting level", reference);
+                require(levels().count(index) == 2 && !levels().resident(index),
+                        "associative retention loaded a level");
+                std::size_t visited = 0;
+                named_type->visit_resource_references(&named, [&](const CListBase& list, int id) {
+                    require(&list == &levels() && id == index, "wrong associative resource edge");
+                    ++visited;
+                });
+                require(visited == 1, "missing associative resource edge");
+                for (auto f : formats()) {
+                    std::stringstream bytes;
+                    named_type->write(bytes, &named, *f, context());
+                    NamedLevels restored;
+                    named_type->read(bytes, &restored, *f, context());
+                    require(restored.at("starting level").index() == index &&
+                                levels().count(index) == 3 && !levels().resident(index),
+                            "associative named resource roundtrip");
+                }
+            }
+            require(levels().count(index) == 1 && !levels().resident(index),
+                    "associative resource retention leaked");
             const auto& original = *reference->data;
             auto initial = encode(original, format<Text>(), true);
             require(levels().resident(index), "dereference did not load");

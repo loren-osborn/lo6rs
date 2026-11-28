@@ -655,3 +655,8 @@ The recovery-only integrated acceptance also adds an unknown rating to the
 embedded original level and independently owned running level in a Text graph.
 The shared class-qualified population selects a floating candidate across both
 samples and promotes both values; no recovered game is simulated.
+
+The integrated self-test also verifies a hash-map of named level references:
+retention and roundtrips through configured formats never load the referenced
+level; destroying the map releases the additional references. No gameplay or
+normal save schema changes are needed for this acceptance case.

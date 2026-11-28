@@ -1,0 +1,218 @@
+#include <lo6rs/lo6rs.hpp>
+#include <iostream>
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
+#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } \
+    catch (const std::exception&) { caught = true; } CHECK(caught); } while (false)
+using Scores = std::map<std::string, int>;
+using HashScores = std::unordered_map<std::string, int>;
+struct Leaf : CObject {
+    int n = 0;
+    LO6RS_DECLARE_CLASS(Leaf, CObject);
+};
+LO6RS_DEFINE_UNKNOWN_OBJECT(Leaf, UnknownLeaf, "Unknown Leaf")
+LO6RS_BEGIN_CLASS(Leaf, "Leaf")
+LO6RS_PROPERTY(n, "N", integer_type<int>());
+LO6RS_END_CLASS()
+using Children = std::map<std::string, std::shared_ptr<Leaf>>;
+using Embedded = std::map<int, Leaf>;
+struct Holder : CObject {
+    Scores ordered;
+    HashScores hashed;
+    std::shared_ptr<CObject> broad;
+    Children children;
+    Embedded embedded;
+    LO6RS_DECLARE_CLASS(Holder, CObject);
+};
+LO6RS_BEGIN_CLASS(Holder, "Holder")
+LO6RS_PROPERTY(ordered, "Ordered", map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
+LO6RS_PROPERTY(hashed, "Hashed", unordered_map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
+LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
+LO6RS_PROPERTY(children, "Children", map_type<std::string, std::shared_ptr<Leaf>>(string_type(), shared_object_type<Leaf>()));
+LO6RS_PROPERTY(embedded, "Embedded", map_type<int, Leaf>(integer_type<int>(), object_type<Leaf>()));
+LO6RS_END_CLASS()
+int main() {
+    try {
+        Holder h;
+        h.ordered = {{"z", 2}, {"a", 1}};
+        h.hashed = {{"z", 2}, {"a", 1}};
+        auto type = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
+        CHECK(type->kind() == TypeKind::associative);
+        CHECK(type->ordered_keys() && type->key_type()->native_type() == typeid(std::string));
+        CHECK(type->mapped_type()->native_type() == typeid(int));
+        auto entries = type->entries(h.ordered);
+        CHECK(entries.size() == 2 && std::any_cast<std::string>(entries[0].first) == "a");
+        CHECK(std::any_cast<Scores>(type->compose_entries(entries)) == h.ordered);
+        entries.push_back(entries.front());
+        THROWS(type->compose_entries(entries));
+        auto* property = Holder::static_class_info().properties()[0];
+        CHECK(property->type().equals(*type));
+        for (auto f : formats()) {
+            std::ostringstream bytes;
+            write_object(bytes, h, *f);
+            Holder b;
+            std::istringstream in(bytes.str());
+            read_object(in, b, *f);
+            CHECK(b.ordered == h.ordered && b.hashed == h.hashed);
+            b.hashed.clear();
+            b.hashed.emplace("a", 1);
+            b.hashed.emplace("z", 2);
+            b.hashed.rehash(100);
+            std::ostringstream again;
+            write_object(again, b, *f);
+            CHECK(bytes.str() == again.str());
+            Context limit;
+            limit.max_collection = 1;
+            std::ostringstream bad;
+            THROWS(type->write(bad, &h.ordered, *f, limit));
+            std::ostringstream raw;
+            write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f, raw, h.ordered, {});
+            std::istringstream raw_in(raw.str());
+            CHECK(read_dispatch<Scores>(static_cast<ConfiguredFormats*>(nullptr), *f, raw_in, {}) == h.ordered);
+            for (std::size_t i = 0; i < raw.str().size(); ++i) {
+                std::istringstream truncated(raw.str().substr(0, i));
+                Scores unchanged{{"unchanged", 3}};
+                THROWS(type->read(truncated, &unchanged, *f, {}));
+                CHECK(unchanged == Scores({{"unchanged", 3}}));
+            }
+        }
+        for (auto bad : {R"([["a";1;];["a";2;];])", R"([["a";11;];])", R"([["a";];])", R"([["a";1;2;];])"}) {
+            std::istringstream in(bad);
+            auto before = h.ordered;
+            THROWS(type->read(in, &h.ordered, format<Text>(), {}));
+            CHECK(h.ordered == before);
+        }
+        editor::Session ed;
+        ed.select(h);
+        ed.set_map_entry("ordered", std::string("a"), 8);
+        CHECK(h.ordered.at("a") == 8 && ed.undo() && h.ordered.at("a") == 1);
+        ed.set_map_entry("ordered", std::string("new"), 3);
+        CHECK(h.ordered.at("new") == 3);
+        ed.erase_map_entry("ordered", std::string("new"));
+        CHECK(!h.ordered.contains("new") && ed.undo() && h.ordered.at("new") == 3);
+        ed.rename_map_key("ordered", std::string("new"), std::string("renamed"));
+        CHECK(!h.ordered.contains("new") && h.ordered.at("renamed") == 3);
+        CHECK(ed.undo() && h.ordered.at("new") == 3 && !h.ordered.contains("renamed"));
+        THROWS(ed.rename_map_key("ordered", std::string("new"), std::string("a")));
+        THROWS(ed.rename_map_key("ordered", std::string("missing"), std::string("absent")));
+        CHECK(h.ordered.at("new") == 3 && h.ordered.at("a") == 1);
+        THROWS(ed.set_map_entry("ordered", std::string("a"), 11));
+        THROWS(ed.erase_map_entry("ordered", std::string("missing")));
+        CHECK(h.ordered.at("a") == 1);
+        ed.select(std::as_const(h));
+        THROWS(ed.erase_map_entry("ordered", std::string("a")));
+        scripting::Session script;
+        auto token = script.bind(h);
+        script.set(token, "hashed", scripting::Array{scripting::Array{std::string("b"), 7.0}});
+        CHECK(h.hashed == HashScores({{"b", 7}}));
+        auto out = std::get<scripting::Array>(script.get(token, "hashed"));
+        CHECK(out.size() == 1 && std::get<double>(std::get<scripting::Array>(out[0])[1]) == 7);
+        THROWS(script.set(token, "hashed", scripting::Array{scripting::Array{std::string("b"), 1.0}, scripting::Array{std::string("b"), 2.0}}));
+        CHECK(h.hashed == HashScores({{"b", 7}}));
+        h.children["one"] = std::make_shared<Leaf>();
+        h.children["one"]->n = 6;
+        h.children["two"] = h.children["one"];
+        for (auto f : formats()) {
+            std::stringstream graph_bytes;
+            write_graph(graph_bytes, h, *f);
+            auto graph = read_graph(graph_bytes, *f);
+            auto& root = dynamic_cast<Holder&>(graph.root());
+            CHECK(root.children.at("one") == root.children.at("two") && root.children.at("one")->n == 6);
+            std::ostringstream tree_bytes;
+            THROWS(write_tree(tree_bytes, h, *f));
+        }
+        h.children.erase("two");
+        h.broad = std::make_shared<Leaf>();
+        static_cast<Leaf&>(*h.broad).n = 4;
+        std::ostringstream tree_bytes;
+        write_tree(tree_bytes, h, format<Text>());
+        auto unknown = tree_bytes.str();
+        std::size_t replacements = 0;
+        for (auto at = unknown.find("\"Leaf\""); at != std::string::npos;
+             at = unknown.find("\"Leaf\"", at + 14)) {
+            unknown.replace(at, 6, "\"Missing Leaf\"");
+            ++replacements;
+        }
+        CHECK(replacements == 2);
+        Context recover;
+        recover.unknown_classes = UnknownClassPolicy::preserve;
+        recover.unknown_fields = UnknownFieldPolicy::preserve;
+        std::istringstream unknown_in(unknown);
+        auto recovered = read_tree(unknown_in, format<Text>(), recover);
+        auto& recovered_holder = dynamic_cast<Holder&>(*recovered);
+        CHECK(recovered_holder.children.at("one")->generic_data()->unknown_class_name == "Missing Leaf");
+        CHECK(dynamic_cast<Leaf*>(recovered_holder.broad.get()));
+        CHECK(recovered_holder.broad->generic_data()->unknown_class ==
+              recovered_holder.children.at("one")->generic_data()->unknown_class);
+        // Graph scanning must find the same constraint in map values, even
+        // when the first encounter is through a broad property.
+        h.broad = h.children.at("one");
+        std::ostringstream graph_out;
+        write_graph(graph_out, h, format<Text>());
+        auto graph_unknown = graph_out.str();
+        for (auto at = graph_unknown.find("\"Leaf\""); at != std::string::npos;
+             at = graph_unknown.find("\"Leaf\"", at + 14))
+            graph_unknown.replace(at, 6, "\"Missing Leaf\"");
+        std::istringstream graph_in(graph_unknown);
+        auto recovered_graph = read_graph(graph_in, format<Text>(), recover);
+        auto& g = dynamic_cast<Holder&>(recovered_graph.root());
+        CHECK(g.broad == g.children.at("one") && dynamic_cast<Leaf*>(g.broad.get()));
+        h.broad.reset();
+        h.children.clear();
+        h.embedded[1].n = 3;
+        h.embedded[2].n = 4;
+        std::ostringstream embedded_out;
+        write_tree(embedded_out, h, format<Text>());
+        auto embedded_bytes = embedded_out.str();
+        for (auto [native, extra] : {std::pair{3, "8"}, std::pair{4, "2.5"}}) {
+            auto needle = "\"N\" = " + std::to_string(native) + ";";
+            auto at = embedded_bytes.find(needle);
+            CHECK(at != std::string::npos);
+            embedded_bytes.insert(at + needle.size(), std::string("\n\"Extra\" = ") + extra + ";");
+        }
+        recover.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
+            return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
+        };
+        recover.promote_unknown_properties = true;
+        std::istringstream embedded_in(embedded_bytes);
+        auto embedded = read_tree(embedded_in, format<Text>(), recover);
+        auto& values = dynamic_cast<Holder&>(*embedded).embedded;
+        auto first = values.at(1).generic_data();
+        auto second = values.at(2).generic_data();
+        CHECK(first && second && first->unknown_definitions &&
+              first->unknown_definitions == second->unknown_definitions);
+        CHECK(first->unknown_definitions->instance_count == 2);
+        CHECK(first->properties[0].promoted->get<double>() == 8.0);
+        CHECK(second->properties[0].promoted->get<double>() == 2.5);
+        // Provider-backed staging and destination allocator preservation.
+        using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
+        using PmrMap = std::pmr::map<int, int>;
+        auto pmr_type = map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
+                                                                       integer_type<int>());
+        std::pmr::monotonic_buffer_resource local;
+        PmrMap pmr(&local);
+        pmr.emplace(8, 9);
+        auto pmr_box = pmr_type->copy_value(&pmr);
+        CHECK(std::any_cast<const PmrMap&>(pmr_box).get_allocator().resource() == memory::resource());
+        auto pmr_next = pmr_type->map_set(pmr_box, 7, 6);
+        pmr_type->assign_value(&pmr, pmr_next);
+        CHECK(pmr.get_allocator().resource() == &local && pmr.at(7) == 6);
+        std::stringstream pmr_bytes;
+        pmr_type->write(pmr_bytes, &pmr, format<Binary>(), {});
+        PmrMap pmr_copy(&local);
+        pmr_type->read(pmr_bytes, &pmr_copy, format<Binary>(), {});
+        CHECK(pmr_copy == pmr && pmr_copy.get_allocator().resource() == &local);
+        using PmrHash = std::pmr::unordered_map<int, int>;
+        auto hash_type = unordered_map_type<int, int, std::hash<int>, std::equal_to<int>, PairAllocator>(
+            integer_type<int>(), integer_type<int>());
+        PmrHash pmr_hash(&local);
+        pmr_hash.emplace(9, 3);
+        std::stringstream hash_bytes;
+        hash_type->write(hash_bytes, &pmr_hash, format<Wire>(), {});
+        auto hash_box = hash_type->read_default(hash_bytes, format<Wire>(), {});
+        CHECK(std::any_cast<const PmrHash&>(hash_box) == pmr_hash);
+        CHECK(std::any_cast<const PmrHash&>(hash_box).get_allocator().resource() == memory::resource());
+        std::cout << "associative types PASS\n";
+    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+}

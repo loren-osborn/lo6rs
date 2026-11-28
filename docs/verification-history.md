@@ -1178,3 +1178,16 @@ classes, inference, definitions, framed recovery, limits, graph rollback,
 tree sections, merge text/graph, all three ALife suites and metadata contract.
 No default format encoding change. Independent raw codec calls and external
 reference populations are not implicitly aggregated. `git diff --check` passed.
+
+## Associative properties (2026-11-28)
+
+Starting from `20c4e7d`. Red: the dedicated associative test failed to compile
+before codecs/descriptors existed; additional red cases exposed missing map
+participation in graph/tree class discovery, and missing transactional key rename.
+Green: reflected and raw map codecs, duplicate/invalid entry rejection, deterministic
+hash order, editor and script conversion, shared graph references, embedded
+population inference, PMR destination preservation and ALife resource counts.
+GCC 14.2 Linux Debug engine-free: expanded selected suite **47/47** (16.30 s),
+then after key rename **5/5** (16.15 s), including the associative test, fuzz
+smoke and all three ALife suites. No claim of native macOS or full post-map suite.
+The pre-map committed recovery baseline was **155/155** (61.08 s).

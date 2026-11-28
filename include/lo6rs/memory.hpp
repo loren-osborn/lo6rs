@@ -94,6 +94,10 @@ template <class A, class T>
 inline constexpr bool is_pmr_allocator = std::same_as<A, std::pmr::polymorphic_allocator<T>>;
 template <class T> inline constexpr bool is_pmr_value = std::same_as<T, std::pmr::string>;
 template <class T> inline constexpr bool is_pmr_value<std::pmr::vector<T>> = true;
+template <class K, class V, class C>
+inline constexpr bool is_pmr_value<std::pmr::map<K, V, C>> = true;
+template <class K, class V, class H, class E>
+inline constexpr bool is_pmr_value<std::pmr::unordered_map<K, V, H, E>> = true;
 template <class T> using Vector = std::vector<T, Allocator<T>>;
 template <class K, class V, class Compare = std::less<K>>
 using Map = std::map<K, V, Compare, Allocator<std::pair<const K, V>>>;

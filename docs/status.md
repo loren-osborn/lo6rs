@@ -261,3 +261,11 @@ exercised in `example/alife/runtime_acceptance.cmake`. Explicit Text-only
 properties, and retains original graph identities for re-export; it never
 simulates unresolved creatures. The native mode and golden fixtures remain
 unchanged. See the [ALife guide](../example/alife/README.md#runtime-defined-creature-behavior-optional).
+
+## Associative properties checkpoint
+
+Ordered and unordered maps now participate in ordinary reflection, native/PMR
+serialization, editor keyed mutation/undo, scripting, mapped-value discovery,
+recovery and resource retention. See [semantic types](semantic-types.md) and
+[verification history](verification-history.md). Specialized map navigation/UI
+and historical exact-format acceptance remain open.
