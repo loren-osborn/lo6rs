@@ -2288,31 +2288,6 @@ inline auto& unknown_factories() {
     static memory::Vector<std::pair<ClassAccessor, UnknownMaker>> v;
     return v;
 }
-template <class T> struct UnknownContract {
-    static void require() {}
-};
-template <class T> struct UnknownContract<T*> {
-    static void require() {
-        using B = std::remove_cv_t<T>;
-        if constexpr (std::derived_from<B, CObject> && !std::is_final_v<B> &&
-                      !std::same_as<B, CObject>) {
-            if constexpr (requires { B::lo6rs_bridge_contract; }) {
-                static_assert(
-                    B::lo6rs_bridge_contract != NativeBridgeContract::disabled,
-                    "nonrecoverable native class cannot be a polymorphic deserialization target");
-            }
-        }
-    }
-};
-template <class T> struct UnknownContract<std::shared_ptr<T>> : UnknownContract<T*> {};
-template <class T> struct UnknownContract<std::weak_ptr<T>> : UnknownContract<T*> {};
-template <class T, class A> struct UnknownContract<std::vector<T, A>> : UnknownContract<T> {};
-template <class T, std::size_t N> struct UnknownContract<std::array<T, N>> : UnknownContract<T> {};
-template <class T> struct UnknownContract<std::optional<T>> : UnknownContract<T> {};
-template <class K, class V, class C, class A>
-struct UnknownContract<std::map<K, V, C, A>> : UnknownContract<V> {};
-template <class K, class V, class H, class E, class A>
-struct UnknownContract<std::unordered_map<K, V, H, E, A>> : UnknownContract<V> {};
 } // namespace detail
 struct CSerializedField {
     std::string property, human;
@@ -2330,7 +2305,6 @@ struct CSerializedField {
     static CSerializedField adapt(std::string human, TypedType<T> type, Get getter, Set setter) {
         static_assert(serialization::FullySerializable<T>,
                       "compatibility field must support all configured formats");
-        detail::UnknownContract<T>::require();
         static_assert(std::is_invocable_r_v<T, Get, const C&> && std::is_invocable_v<Set, C&, T>,
                       "invalid compatibility accessor");
         if (!type)
@@ -2414,7 +2388,6 @@ protected:
         for (auto p : properties())
             if (p->name().programmatic == name.programmatic || p->name().human == name.human)
                 throw std::invalid_argument("duplicate property name");
-        detail::UnknownContract<T>::require();
         properties_.push_back(CProperty(std::move(name), std::move(type), presentation));
     }
 
@@ -2622,7 +2595,6 @@ public:
         for (auto p : properties())
             if (p->name().programmatic == n.programmatic || p->name().human == n.human)
                 throw std::invalid_argument("duplicate property name");
-        detail::UnknownContract<T>::require();
         properties_.emplace_back(std::move(n), member, std::move(type), presentation);
     }
     template <class C, class T, class Setter>
@@ -2637,7 +2609,6 @@ public:
         for (auto p : properties())
             if (p->name().programmatic == n.programmatic || p->name().human == n.human)
                 throw std::invalid_argument("duplicate property name");
-        detail::UnknownContract<T>::require();
         properties_.emplace_back(std::move(n), member, std::move(type), std::move(setter),
                                  presentation);
     }
@@ -2965,6 +2936,29 @@ namespace detail {
 // exception to the startup-registration contract. Its accessor initializes CObject first.
 [[maybe_unused]] inline const auto* const unknown_object_registration =
     &CUnknownObject::static_class_info();
+// Strict reflection does not impose a recovery factory dependency. An explicit
+// permissive base pack requires exceptional custom factories at link time.
+template <class Base> void require_unknown_factory() {
+    static_assert(std::derived_from<Base, CObject> && !std::is_final_v<Base>,
+                  "unknown recovery target must be a non-final CObject class");
+    if constexpr (!std::same_as<Base, CObject>) {
+        static_assert(Base::lo6rs_bridge_contract != NativeBridgeContract::disabled,
+                      "nonrecoverable native class cannot be a permissive target");
+        const auto& descriptor = Base::static_class_info();
+        if constexpr (Base::lo6rs_bridge_contract == NativeBridgeContract::custom) {
+            const auto maker = &Base::lo6rs_make_custom_unknown;
+            const auto& factories = unknown_factories();
+            if (std::none_of(factories.begin(), factories.end(), [&](const auto& entry) {
+                    return &entry.first() == &descriptor && entry.second == maker;
+                }))
+                throw serialization::Error("unregistered unknown-object factory: " +
+                                           std::string(descriptor.name().programmatic));
+        } else if (!descriptor.generated_unknown_factory()) {
+            throw serialization::Error("unregistered unknown-object factory: " +
+                                       std::string(descriptor.name().programmatic));
+        }
+    }
+}
 inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
     if (&base == &CObject::static_class_info())
         return CObject::lo6rs_make_unknown();

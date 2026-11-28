@@ -3,7 +3,7 @@
 Scope: generic LO6RS release requirements in `release-plan.md` and the agreed
 `design-decisions-2026-11-25.md`. This is a traceability record, not permission
 to remove a requirement. Gate E, final publication policies, and authenticated
-external historical integration are separate. R01–R03 remain undecided.
+external historical integration are separate. R01–R03 were resolved on the recovered branch. This records pre-merge evidence, not post-merge qualification.
 
 | Gate / obligation | Executable or documented evidence | Boundary / remaining evidence |
 |---|---|---|
@@ -49,8 +49,8 @@ combinations and specialized GUI controls remain unverified as listed above.
   selected successes and successful compilation alone do not establish that run.
   Further platform and release qualification is Gate E work.
 - The public native bridge contract has source changes for exceptional definitions:
-  a custom promise is explicit, and intentionally nonrecoverable declarations
-  cannot be used as ordinary non-final pointer targets. Normal class declarations
+  at this pre-merge checkpoint a custom promise was unconditional and nonrecoverable declarations
+  could not be ordinary non-final pointer targets. The reconciliation moves those requirements to explicit permissive targets. Normal class declarations
   and their serialized representations do not change. Header visibility is needed
   for automatic inherited override composition, not duplicate declarations.
 - The review of existing documentation corrected stale descriptions of inferred

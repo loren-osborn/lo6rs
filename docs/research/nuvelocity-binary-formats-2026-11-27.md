@@ -102,3 +102,12 @@ See [owner observations](velocity-owner-source-observations-2026-11-28.md)
 for provenance and uncertainties. This does not change what was actually
 observed in the public NuVelocity readers above; it makes the original
 general binary persistence investigation a separate explicit work item.
+
+## Recovered three-format provenance
+
+See the [three-format cross-check](velocity-three-format-acceptance-2026-11-27.md)
+for the FreeRS42 engine gitlink at `814f9c879de343bd57b5d875dc9119eb57496269`,
+inspected raw sources, the owner's original Ricochet Wire playback recollection,
+and the compressed-text Stats.dat envelope. LO6RS Text/Binary/Wire are independent
+defaults; all three original encodings remain external acceptance targets. No
+authentic fixture or external execution has been established.

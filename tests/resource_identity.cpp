@@ -36,6 +36,26 @@ struct Model : CObject {
 };
 LO6RS_BEGIN_CLASS(Model, "Identity Model") LO6RS_RESOURCE_PROPERTY(resource, "Resource");
 LO6RS_END_CLASS()
+template <class F> void check_canonical_codec(int index) {
+    Ref ref(index);
+    std::ostringstream bytes, expected, legacy;
+    Codec<Ref, F>::write(bytes, ref, {});
+    Codec<std::string, F>::write(expected, "Original", {});
+    CHECK(bytes.str() == expected.str());
+    Codec<std::string, F>::write(legacy, F::human_readable ? "Original" : "original", {});
+    std::istringstream input(legacy.str());
+    if constexpr (!F::human_readable) {
+        THROWS((Codec<Ref, F>::read(input, {})));
+        input.clear();
+        input.seekg(0);
+    }
+    Context migration;
+    migration.legacy_resource_name_domain = true;
+    CHECK((Codec<Ref, F>::read(input, migration)).index() == index);
+    std::ostringstream old_output;
+    Codec<Ref, F>::write(old_output, ref, migration);
+    CHECK(old_output.str() == legacy.str());
+}
 int main() {
     try {
         std::vector<std::string> files;
@@ -52,6 +72,9 @@ int main() {
             Model model;
             model.set(old);
             CHECK(original.count(old) == 1);
+            check_canonical_codec<Text>(old);
+            check_canonical_codec<Binary>(old);
+            check_canonical_codec<Wire>(old);
             for (auto f : formats()) {
                 std::stringstream s;
                 write_object(s, model, *f);
@@ -62,18 +85,61 @@ int main() {
             CHECK(renamed != old && model.resource.index() == old &&
                   original.item_name(old).programmatic == "original");
             THROWS(original.erase(old));
-            model.set(renamed);
+            {
+                editor::Session edit;
+                edit.select(model);
+                edit.choose_list_item("resource", renamed);
+                THROWS(original.erase(old)); // undo retains the former value
+                CHECK(edit.undo() && model.resource.index() == old);
+                CHECK(edit.redo() && model.resource.index() == renamed);
+                THROWS(original.erase(old));
+                edit.clear_history();
+            }
             original.erase(old);
             CHECK(original.deleted(old) && model.resource.index() == renamed);
             THROWS(original.find_id("original"));
             THROWS(original.find_id("Original", true));
+            const auto extent = original.extent();
+            auto revived = original.append({"new_alias", "Original"}, [] {
+                return std::make_unique<int>(7);
+            });
+            CHECK(revived == old && original.extent() == extent);
+            CHECK(original.valid_id(old) && original.count(old) == 0 && !original.resident(old));
+            CHECK(original.find_id("Original", true) == old);
+            CHECK(original.find_id("new_alias") == old);
+            THROWS(original.find_id("original"));
+            THROWS(original.append({"different", "Original"}, load));
+            {
+                Ref reference(old);
+                THROWS(original.erase(old));
+                CHECK(*reference == 7);
+            }
+            original.erase(old);
+            CHECK(!original.resident(old));
+            THROWS(original.append({"other", "Original"}, load));
+            CHECK(original.deleted(old) && original.extent() == extent);
+            THROWS(original.append({"new_alias", "Original"}, {}));
+            CHECK(original.deleted(old));
+            auto distinct = original.append({"new_alias", "Different"}, load);
+            CHECK(distinct != old && original.extent() == extent + 1);
+            CHECK(original.append({"revived", "Original"}, load) == old);
+            for (int i = 0; i < 100; ++i) {
+                original.erase(old);
+                CHECK(original.append({"revived", "Original"}, load) == old);
+            }
+            CHECK(original.extent() == extent + 1 && loads == 0);
+            auto file = original.append_named("art/GreenGrass.tga", load);
+            CHECK(original.find_canonical_id("art/GreenGrass.tga") == file);
+            THROWS(original.find_canonical_id("Art/Green Grass.tga"));
+            original.erase(file);
+            CHECK(original.append_named("art/GreenGrass.tga", load) == file);
         }
         // Simulate a new execution where discovery order and local indices change.
         {
             Catalog reopened({"catalog", "Catalog"});
             current = &reopened;
             reopened.append({"other", "Other"}, load);
-            auto original = reopened.append({"original", "Original"}, load);
+            auto original = reopened.append({"other_alias", "Original"}, load);
             CHECK(original == 1);
             std::size_t n = 0;
             for (auto f : formats()) {
@@ -81,7 +147,7 @@ int main() {
                 std::istringstream s(files[n++]);
                 read_object(s, model, *f);
                 CHECK(model.resource.index() == original &&
-                      model.resource.name().programmatic == "original" &&
+                      model.resource.name().human == "Original" &&
                       reopened.count(original) == 1 && loads == 0);
             }
             CHECK(reopened.count(original) == 0);

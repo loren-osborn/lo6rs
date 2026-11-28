@@ -333,13 +333,13 @@ For an ordinary non-final class, the terminator requires constructible
 compatible automatic unknown and runtime bridges. In exceptional cases use
 `LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Base, Parent)` and supply a compatible
 concrete unknown factory with `LO6RS_REGISTER_UNKNOWN(Base, Placeholder)`;
-the class definition references that factory's out-of-line symbol, so omission
-fails linking even for strict loading. An exceptional runtime factory can be
+a named permissive base pack references that factory's out-of-line symbol, so omission
+fails linking for that entry point, not strict loading. An exceptional runtime factory can be
 supplied with the existing explicit runtime registration API. For a native
-class intentionally not usable as a polymorphic deserialization target, use
+class intentionally not usable as a permissive reconstruction target, use
 `LO6RS_DECLARE_CLASS_NO_BRIDGES(Class, Parent)`. Such a class can still have
-ordinary native reflection, but reflected raw/shared/weak pointers to a
-non-final opt-out class (including nested collections/maps) fail compilation.
+ordinary native reflection and strict reconstruction through raw/shared/weak pointers.
+Naming a non-final opt-out class in a permissive base pack fails compilation.
 Final types do not need any bridge factory. Explicit recovery-only native
 placeholder definitions use the opt-out declaration and
 `LO6RS_END_UNKNOWN_CLASS()`. A consumer-selected untyped root base or a manually

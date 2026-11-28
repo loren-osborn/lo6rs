@@ -1,10 +1,21 @@
-# Graph-scoped unknown definitions and candidate inference
+# Read-scoped unknown definitions and candidate inference
 
 The recovery reader can preserve an unrecognized class or property even when
 its application definition is unavailable. The recovered class is a soft error,
 not an authoritative runtime implementation. No new class is published to the
 permanent registry. Native pointer compatibility is still established by the
 existing placeholder factory and structural base inference mechanisms.
+
+## Explicit loading APIs
+
+Use the strict or permissive entry point for the desired operation. For example,
+`read_tree_strict(in, format<Text>())` or
+`read_tree_permissive<Creature, Terrain>(in, format<Text>())`. The latter
+establishes the explicitly named recovery factory contracts before reading.
+Ordinary reflected pointers do not impose these factory dependencies. The
+Context-based APIs below are retained during migration; the underlying
+implementation is still shared; complete recovery-code isolation and automatic
+base enumeration remain pending. Automatic native derivative generation is implemented.
 
 ## Inspecting the original population
 
@@ -33,7 +44,7 @@ all instances with retained generic data for one population share the same
 property set. Known instances with no opaque properties count in the
 population denominator without acquiring a `GenericData` allocation. Property
 names are exact logical serialized keys returned by the codec. Absent values
-are not samples. Order is first encounter in the graph and within the fields.
+are not samples. Order is first encounter in the allocated population and within the fields.
 
 For each object, `generic_data()->unknown_class` and `unknown_definitions`
 provide access to the shared evidence. `generic_properties()` remains the
@@ -313,4 +324,4 @@ Mismatched context rejects export and typed editing. Specialized unknown
 construction or bodies still require trustworthy schema/codec evidence.
 See release-plan R04 and design §7 for the owner-clarified requirement
 that ordinary class-definition termination supplies both internal native
-bridge families. Eligible ordinary classes now receive automatic internal factories at the class terminator. See [runtime classes](runtime-classes.md#generated-native-bridges) for the scoped method-list contract. The known-class allowlist no longer has to recognize an implementation placeholder: recovery authorization uses the unresolved logical name and inferred native base. Ordinary native definitions now enforce compatible automatic bridges at compilation; exceptional custom bridge promises require an out-of-line factory at linkage, and non-final no-bridge native classes cannot be reflected as typed pointer targets. Header-visible method contracts compose inherited native overrides automatically. Dynamically selected descriptors/root hints still require runtime factory validation. See the runtime-class guide.
+bridge families. Eligible ordinary classes now receive automatic internal factories at the class terminator. See [runtime classes](runtime-classes.md#generated-native-bridges) for the scoped method-list contract. The known-class allowlist no longer has to recognize an implementation placeholder: recovery authorization uses the unresolved logical name and inferred native base. Ordinary native definitions now enforce compatible automatic bridges at compilation; exceptional custom bridge promises require an out-of-line factory at linkage only when explicitly named as permissive targets, and non-final no-bridge native classes cannot be named in those packs. Strict pointer reflection is independent. Header-visible method contracts compose inherited native overrides automatically. Dynamically selected descriptors/root hints still require runtime factory validation. See the runtime-class guide.

@@ -809,6 +809,23 @@ public:
     }
 };
 } // namespace detail
+namespace detail {
+inline const Context& strict_read_options(const Context& options) {
+    if (options.unknown_classes != UnknownClassPolicy::reject ||
+        options.unknown_fields != UnknownFieldPolicy::reject ||
+        options.unknown_fallback != UnknownFieldPolicy::reject ||
+        options.promote_unknown_properties)
+        throw Error("strict reconstruction does not accept recovery options");
+    return options;
+}
+template <class... Bases> Context permissive_read_options(const Context& options) {
+    (::lo6rs::detail::require_unknown_factory<Bases>(), ...);
+    Context c = options;
+    c.unknown_classes = UnknownClassPolicy::preserve;
+    c.unknown_fields = UnknownFieldPolicy::preserve;
+    return c;
+}
+} // namespace detail
 inline void read_object(std::istream& s, CObject& o, const Format& f, const Context& options = {}) {
     detail::check_format(f);
     // The outer transaction aggregates final native locations only after all
@@ -932,6 +949,9 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
             generic = std::make_unique<GenericData>();
             generic->format = f.id;
             generic->opaque_context = opaque_context_key(f, c);
+            generic->graph_identity_context = !c.read_tree_object &&
+                (c.read_graph_reference || !c.objects.empty() || !c.const_objects.empty() ||
+                 c.resolve_object);
             generic->unknown_class_name = unknown_class;
             generic->unknown_base = unknown_base;
             generic->order = std::move(order);
@@ -1038,6 +1058,19 @@ struct Codec<T, F> {
         return v;
     }
 };
+// Explicit loading entry points; the original Context-based API remains
+// available for compatibility, including ignore/delegate policies.
+inline void read_object_strict(std::istream& s, CObject& object, const Format& f,
+                               const Context& options = {}) {
+    if (object.generic_data() && object.generic_data()->unknown_class_name)
+        throw Error("strict reconstruction requires an authoritative object class");
+    read_object(s, object, f, detail::strict_read_options(options));
+}
+template <class... Bases>
+void read_object_permissive(std::istream& s, CObject& object, const Format& f,
+                            const Context& options = {}) {
+    read_object(s, object, f, detail::permissive_read_options<Bases...>(options));
+}
 } // namespace lo6rs::serialization
 namespace lo6rs {
 template <class T>

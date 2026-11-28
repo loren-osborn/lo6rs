@@ -32,6 +32,14 @@ struct Reverse {
         return a.human > b.human;
     }
 };
+struct ThrowingOrder {
+    bool* fail;
+    bool operator()(const Name& a, const Name& b) const {
+        if (*fail)
+            throw std::runtime_error("ordering failed");
+        return a.human < b.human;
+    }
+};
 using Images = StaticResourceList<int, ImageTag>;
 using Models = DynamicResourceList<int, ModelTag, Reverse>;
 Images& images() {
@@ -150,7 +158,7 @@ int main() {
         THROWS(m.release(b));
         THROWS(m.find_id("b"));
         auto c = m.append({"b", "Beta"}, [] { return std::make_unique<int>(3); });
-        CHECK(c > b && m.ids() == std::vector<std::int32_t>({c, a}));
+        CHECK(c == b && m.ids() == std::vector<std::int32_t>({c, a}));
         auto broken = m.append({"bad", "Bad"}, [] {
             throw std::runtime_error("load error");
             return std::unique_ptr<int>{};
@@ -159,6 +167,24 @@ int main() {
             ModelRef r(broken);
             THROWS(*r);
             CHECK(m.count(broken) == 1 && !m.resident(broken));
+        }
+        {
+            bool fail = false;
+            DynamicResourceList<int, ModelTag, ThrowingOrder> rollback(
+                {"rollback", "Rollback"}, {}, ThrowingOrder{&fail});
+            auto loader = [] { return std::make_unique<int>(1); };
+            auto old = rollback.append({"old", "Old"}, loader);
+            auto other = rollback.append({"other", "Other"}, loader);
+            rollback.erase(old);
+            fail = true;
+            THROWS(rollback.append({"new_alias", "Old"}, loader));
+            CHECK(rollback.deleted(old) && rollback.count(old) == deleted_refcount &&
+                  rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
+            THROWS(rollback.find_canonical_id("Old"));
+            THROWS(rollback.find_id("new_alias"));
+            fail = false;
+            CHECK(rollback.append({"new_alias", "Old"}, loader) == old);
+            CHECK(rollback.ids() == std::vector<std::int32_t>({old, other}));
         }
         MasterResourceList master(m, im);
         CHECK(master.order()[0] == &im && master.order()[1] == &m);

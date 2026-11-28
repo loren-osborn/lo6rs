@@ -278,6 +278,8 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (!seen.insert(object).second)
             throw Error("tree cannot represent repeated object identity");
         const auto& cls = object->class_info();
+        if (auto data = object->generic_data(); data && data->graph_identity_context)
+            throw Error("graph opaque data requires original graph identity context");
         if (auto data = object->generic_data(); data && data->unknown_class_name) {
             auto& name = *data->unknown_class_name;
             auto base = data->unknown_base;
@@ -514,5 +516,27 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
     }
     detail::finalize_tree_population(nodes, f, c);
     return roots;
+}
+inline std::shared_ptr<CObject> read_tree_strict(
+    std::istream& s, const Format& f, const Context& options = {},
+    const CClassInfo& expected = CObject::static_class_info()) {
+    return read_tree(s, f, detail::strict_read_options(options), expected);
+}
+template <class... Bases>
+std::shared_ptr<CObject> read_tree_permissive(
+    std::istream& s, const Format& f, const Context& options = {},
+    const CClassInfo& expected = CObject::static_class_info()) {
+    return read_tree(s, f, detail::permissive_read_options<Bases...>(options), expected);
+}
+inline memory::Vector<std::shared_ptr<CObject>> read_tree_section_strict(
+    std::istream& s, std::size_t size, const Format& f, const Context& options = {},
+    const CClassInfo& expected = CObject::static_class_info()) {
+    return read_tree_section(s, size, f, detail::strict_read_options(options), expected);
+}
+template <class... Bases>
+memory::Vector<std::shared_ptr<CObject>> read_tree_section_permissive(
+    std::istream& s, std::size_t size, const Format& f, const Context& options = {},
+    const CClassInfo& expected = CObject::static_class_info()) {
+    return read_tree_section(s, size, f, detail::permissive_read_options<Bases...>(options), expected);
 }
 } // namespace lo6rs::serialization

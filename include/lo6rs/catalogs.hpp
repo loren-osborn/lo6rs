@@ -29,6 +29,8 @@ private:
     };
     memory::Vector<memory::UniquePtr<Entry>> entries_;
     using Hash = memory::UnorderedMap<memory::String, std::int32_t, StringHash, std::equal_to<>>;
+    // Canonical human names retain their index even while the entry is deleted.
+    // The programmatic map is a transitional live alias domain.
     Hash programmatic_, human_;
     std::vector<std::int32_t> order_;
     TypedType<std::unique_ptr<T>> element_ = value_type<std::unique_ptr<T>>();
@@ -239,9 +241,12 @@ public:
     std::int32_t find_id(std::string_view s, bool human = false) const override {
         auto& h = human ? human_ : programmatic_;
         auto i = h.find(s);
-        if (i == h.end())
+        if (i == h.end() || !valid_id(i->second))
             throw std::out_of_range("unknown resource name");
         return i->second;
+    }
+    std::int32_t find_canonical_id(std::string_view name) const {
+        return find_id(name, true);
     }
     const std::vector<std::int32_t>& ordered_ids() const noexcept override {
         return order_;
@@ -262,6 +267,10 @@ public:
         auto& e = slot(i);
         return bool(e.object);
     }
+    // Single-name registration does not apply Name's camel-case transformation.
+    std::int32_t append_named(std::string_view name, Loader load) {
+        return append(Name{name, name}, std::move(load));
+    }
     std::int32_t append(Name n, Loader load) {
         n.validate();
         check_mutation();
@@ -269,8 +278,29 @@ public:
             throw std::logic_error("sealed static resource list");
         if (!load)
             throw std::invalid_argument("empty loader");
-        if (programmatic_.contains(n.programmatic) || human_.contains(n.human))
+        auto previous = human_.find(n.human);
+        if (programmatic_.contains(n.programmatic) ||
+            (previous != human_.end() && valid_id(previous->second)))
             throw std::invalid_argument("duplicate resource name");
+        if (previous != human_.end()) {
+            const auto i = previous->second;
+            auto replacement = memory::make_unique<Entry>(Entry{std::move(n), 0, {}, std::move(load)});
+            // Stage the new metadata for the ordering policy. Keep the old
+            // tombstone alive until all potentially throwing operations succeed.
+            auto& entry = entries_[static_cast<std::size_t>(i)];
+            entry.swap(replacement);
+            try {
+                programmatic_.emplace(entry->name.programmatic, i);
+                auto position = std::lower_bound(order_.begin(), order_.end(), i,
+                                                 [&](auto a, auto b) { return before(a, b); });
+                order_.insert(position, i);
+            } catch (...) {
+                programmatic_.erase(entry->name.programmatic);
+                entry.swap(replacement);
+                throw;
+            }
+            return i;
+        }
         if (entries_.size() >= static_cast<std::size_t>(INT32_MAX))
             throw std::overflow_error("resource index exhausted");
         auto i = static_cast<std::int32_t>(entries_.size());
@@ -307,7 +337,6 @@ public:
             }
         }
         programmatic_.erase(e.name.programmatic);
-        human_.erase(e.name.human);
         order_.erase(std::find(order_.begin(), order_.end(), i));
         e.load = {};
         e.count = deleted_refcount;
@@ -678,11 +707,17 @@ template <auto A, bool N, class O, class F> struct Codec<resources::ResourceInde
             { F::resource_name_read(in, list, c) } -> std::convertible_to<std::string>;
         };
     static_assert(custom_write == custom_read, "resource name mapping requires paired hooks");
+    static bool use_human_name(const Context& c) {
+        if constexpr (requires { A().find_canonical_id(std::string_view{}); })
+            return !c.legacy_resource_name_domain || F::human_readable;
+        else
+            return !custom_write && F::human_readable; // class descriptors keep dual names
+    }
     static void write(std::ostream& s, const Ref& r, const Context& c) {
         std::string n;
         if (r) {
             auto& name = r.name();
-            n = !custom_write && F::human_readable ? name.human : name.programmatic;
+            n = use_human_name(c) ? name.human : name.programmatic;
         } else if constexpr (!N)
             throw Error("empty nonnullable resource reference");
         if constexpr (custom_write) {
@@ -707,7 +742,7 @@ template <auto A, bool N, class O, class F> struct Codec<resources::ResourceInde
                 throw Error("empty nonnullable resource reference");
             return Ref(resources::null_resource_index);
         }
-        return Ref(A().find_id(n, !custom_read && F::human_readable));
+        return Ref(A().find_id(n, use_human_name(c)));
     }
 };
 } // namespace lo6rs::serialization

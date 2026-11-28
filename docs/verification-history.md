@@ -1401,3 +1401,52 @@ or attribution audit. Across the focused Release and consumer selections,
 CTest runs, broader fuzz types/custom codecs, SDK/platform checks, external
 historical C.1/C.2/C.5 evidence and final publication/license decisions remain
 outstanding. R01–R03 are unchanged and awaiting owner review.
+
+## Recovered branch historical verification (not post-merge evidence)
+
+### Owner review and canonical resource identity (2026-11-27)
+
+
+From `a876668`, owner decisions R01–R03 are now normative (see release plan).
+Two revised tests initially failed at same-name index reinstatement assertions;
+then both passed after preserving the canonical name hash entry and staging
+replacement entries. The next red test failed at the Binary exact-byte name
+comparison. Normal asset codecs now persist canonical names; explicit
+`legacy_resource_name_domain` preserves the previous format-selected encoding.
+Tests exercise old-name migration, distinct aliases across discovery orders,
+zero-count/nonresident revival, duplicate rejection, 100 revival cycles,
+exact path spelling, unchanged extent, undo retention and throwing-comparator
+rollback. Old dual-name API/storage still exists for migration; class resource
+naming is unchanged. ALife exercises new loader data on revived prototype slots.
+
+GCC 14.2 Debug, CMake, engine-free: 11/11 selected entries passed in 18.54 s
+(contract.catalog, catalogs, resource properties, class catalog, resource
+collections, randomized catalog mutations, resource identity, filesystem
+catalog, and all three ALife acceptance suites). Two catalog/identity entries
+were rebuilt and rerun after adding the throwing-comparator check: 2/2 passed
+in 0.01 s. No compiler warnings in these build logs. ALife `ldd` shows no JS
+engine. `git diff --check` passed. No real clang-format available here.
+
+The independent three-level X-macro method-inheritance experiment was red for
+local-only override generation and green with composable layers under both
+GCC 14.2 and Clang 17 (`-std=c++20 -Wall -Wextra -Wpedantic -Werror`). See
+[research](research/automatic-native-derivatives-2026-11-27.md). No Boost
+dependency. This does not qualify production derivative generation or
+strict/permissive separation. Full regression and release qualification remain
+outstanding, including old consumer migration and optional adapters.
+
+## R03 first slice — explicit loader contracts (2026-11-27 Pacific)
+
+TDD: the new strict-only executable failed to link on the original implementation
+(`Base::lo6rs_make_unknown` referenced by `UnknownContract<Base*>`). It now
+links without an unknown factory and round-trips native and authoritative
+runtime-defined classes in Text/Binary/Wire. Split-TU permissive tests exercise
+object/tree/forest/graph entry points, and strict loading rejects unresolved
+classes and a recovered destination. The explicit missing-placeholder test
+still fails linkage as intended. Fresh GCC Debug build, no warnings observed,
+CTest 6/6 (23.92 s): strict-only, split unknown, negative missing placeholder,
+and all three ALife acceptance suites. ALife `ldd` shows no JS dependency.
+Named entry points still use a shared runtime policy implementation; full
+recovery code isolation, automatic base enumeration and production derivative
+macros are not complete. No external format codec was added. Full regression
+and other release qualifications remain pending.

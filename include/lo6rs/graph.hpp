@@ -960,4 +960,13 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
     }
     return result;
 }
+inline ObjectGraph read_graph_strict(std::istream& s, const Format& f,
+                                     const Context& options = {}) {
+    return read_graph(s, f, detail::strict_read_options(options));
+}
+template <class... Bases>
+ObjectGraph read_graph_permissive(std::istream& s, const Format& f,
+                                  const Context& options = {}) {
+    return read_graph(s, f, detail::permissive_read_options<Bases...>(options));
+}
 } // namespace lo6rs::serialization

@@ -123,6 +123,8 @@ struct GenericData : memory::Allocated {
     std::optional<ObjectLayout> layout;
     // Consumer-defined physical schema/dictionary identity for opaque bytes.
     std::optional<memory::String> opaque_context;
+    // Opaque graph values may refer to document-local identities.
+    bool graph_identity_context = false;
     // Immutable evidence from the graph or tree read; independent values stay above.
     std::shared_ptr<const CUnknownPropertySet> unknown_definitions;
     std::shared_ptr<const CUnknownClass> unknown_class;
@@ -202,6 +204,9 @@ struct Context {
     // Optional consumer-owned document state. Use a shared handle for state
     // that must survive nested Context copies; the core never interprets it.
     std::any format_state;
+    // Explicit migration of pre-canonical-name asset references. Class and
+    // enum naming domains are unaffected. Never guess the old domain.
+    bool legacy_resource_name_domain = false;
 
     Context nested() const {
         if (max_depth < 2)

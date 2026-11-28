@@ -393,14 +393,14 @@ memory::Vector<InlineGraphRecord> DictionaryGraph::graph_envelope_read(std::istr
 static void dictionary_test() {
     const auto& f = format<DictionaryGraph>();
     // Binary graph reference is a length-prefixed string (32-bit length).
-    const char raw[] = {'D', 2, 1, 'b', 1, 'a', 2, 6, 2, 1, 0, 0, 0, '2', 6, 1, 1, 0, 0, 0, '1'};
+    const char raw[] = {'D', 2, 1, 'B', 1, 'A', 2, 6, 2, 1, 0, 0, 0, '2', 6, 1, 1, 0, 0, 0, '1'};
     const std::string expected(raw, sizeof raw);
     int loads = 0;
     auto load = [&] {
         ++loads;
         return std::make_unique<int>(1);
     };
-    auto state = std::make_shared<DictionaryState>(DictionaryState{{"b", "a"}});
+    auto state = std::make_shared<DictionaryState>(DictionaryState{{"B", "A"}});
     Context c;
     c.format_state = state;
     {
@@ -436,7 +436,7 @@ static void dictionary_test() {
             first.next->next.reset();
         }
         CHECK(catalog.count(a) == 0 && catalog.count(b) == 0);
-        for (auto [pos, ch] : {std::pair{5, 'b'}, std::pair{8, char(3)}, std::pair{15, char(3)},
+        for (auto [pos, ch] : {std::pair{5, 'B'}, std::pair{8, char(3)}, std::pair{15, char(3)},
                                std::pair{5, 'x'}}) {
             auto bad = expected;
             bad[pos] = ch;

@@ -261,9 +261,8 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
 template <class Native> void install_default_bridges(CClassInfo& builder) {
     if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::custom) {
         static_assert(!std::is_final_v<Native>, "final class cannot supply derived native bridges");
-        // Refer directly to the exceptional factory symbol; ordinary consumers
-        // need no extra declaration, but a custom promise must be fulfilled.
-        builder.set_generated_bridges(&Native::lo6rs_make_custom_unknown, {});
+        // Exceptional factories are registered independently. Strict consumers
+        // need not link one; a typed permissive entry point checks its promise.
     } else if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::automatic &&
                          !std::is_final_v<Native>) {
         using Layers = GeneratedBridgeLayers<Native>;
