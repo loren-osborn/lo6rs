@@ -90,18 +90,18 @@ separation of unknown and authoritative runtime classes) without new evidence.
 
 ### Review batch 1 — ownership, names, and unresolved data
 
-All three entries below are **pending owner review**. Their recommendations are
-not changes to existing behavior.
+Owner review completed for the first batch. Implementation status is separate
+from the agreed direction; see normative §§2, 7, 9.
 
-| ID | Existing contract / evidence | Consequence and proposed disposition |
+| ID | Owner disposition | Implementation |
 |---|---|---|
-| R01 | Tree mode rejects repeated object identity, cycles and non-null raw/weak references. It accepts embedded values and owning shared children. `tree.hpp`, `tests/merge_text.cpp`, design §7. | Two fields holding the same object cannot be saved as a tree without an explicit choice. Recommend retaining rejection, rather than silently cloning a shared object; use graph mode for relationships. Does that match the intended tree ownership model? |
-| R02 | Deleted resource slots are never recycled in one execution. Current code permits the deleted **name** to be registered again with a new index; design §2 leaves that policy open. `catalogs.hpp`, `tests/resource_identity.cpp`, roadmap §4. | An old named reference can bind to a new resource with that same name. Recommend permitting intentional name reuse after deletion if the name denotes a replacement of the same logical asset; document that names, not slots, carry persistent meaning. Alternatively reject reuse for the lifetime of the catalog. Neither policy can guarantee a name is never reused by a different catalog in another process. |
-| R03 | `Context` defaults to rejection for unknown fields/classes; opt-in tree/graph preserve mode reports unresolved definitions and can retain the original identity context; promotion is also opt-in. `formats.hpp`, `graph.hpp`, [unknown recovery](unknown-recovery.md). | A missing definition stops an ordinary load but can be opened in a recovery/editor workflow. Recommend keeping strict loading as the safe default and explicit preservation for recovery, with soft errors for successfully preserved unknown data rather than silently pretending it is authoritative. Should ordinary asset loads instead preserve by default where possible? |
+| R01 | Confirm strict tree semantics: reject any ordinary object relationships requiring graph identity, including cycles and repeated objects. Named resource references remain names. | Existing behavior; retain tree/graph regression coverage. |
+| R02 | Corrected: canonical human/resource name is identity, same-name registration reinstates the original slot after zero-count deletion, never reassign a slot to a different name. Ordinary assets need no second programmatic identity; class/property/enum names remain separate. | Same-name reinstatement and canonical Text/Binary/Wire persistence implemented, with explicit legacy migration. Removal of transitional aliases and old API/storage remains. |
+| R03 | Corrected: separate strict/permissive reconstruction entry points and dependency contracts. Every native reflected class has a runtime derivative; automatically generate both native derivative types using shared declarations where possible. Unknown factories are obligations only of applicable permissive targets. Both loaders support authoritative runtime definitions. | Existing modal reader and manual bridge/factory registration must be refactored. [Method-list/inheritance experiment](research/automatic-native-derivatives-2026-11-27.md) passes GCC and Clang; production integration remains open. |
 
-Record owner decisions here or in a subsequent review record, cross-link the
-normative clause and the regression test, and mark the entry confirmed,
-corrected or deferred. The original planning checkpoint had no implementation/test changes.
+Do not reopen these decisions without new evidence. In the next review batch
+consider the concrete remaining policy questions for resource borrowing,
+class registration and metadata rather than re-asking R01–R03.
 
 ## External-format acceptance workstream (owner direction, 2026-11-27)
 
@@ -127,4 +127,4 @@ See the [binary survey](research/nuvelocity-binary-formats-2026-11-27.md) for
 new evidence and candidate fixtures. The current blockers to asserting exact
 external compatibility are lack of a pinned upstream snapshot, executable
 oracle and authentic, authorized fixtures; these do not block generic work.
-The review questions R01–R03 above remain pending; silence is not approval.
+The owner dispositions R01–R03 above govern the next implementation slices.

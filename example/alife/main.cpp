@@ -2061,6 +2061,21 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
         require(replacement > temporary && !catalog.valid_id(temporary),
                 "retired prototype slot reused");
         catalog.erase(replacement);
+        const auto extent = catalog.extent();
+        auto reinstated = catalog.append({"temporary", "Temporary"}, [] {
+            auto p = std::make_unique<LivingType>();
+            p->metabolism = 7;
+            return p;
+        });
+        require(reinstated == temporary && catalog.extent() == extent &&
+                    !catalog.resident(reinstated) && catalog.count(reinstated) == 0,
+                "same-name prototype did not reinstate its original slot");
+        {
+            Creature creature;
+            creature.set_type(reinstated);
+            require(creature.living_type->metabolism == 7, "reinstated prototype loader");
+        }
+        catalog.erase(reinstated);
     }
     {
         Creature c;

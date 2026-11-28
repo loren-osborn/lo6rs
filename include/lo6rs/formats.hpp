@@ -181,6 +181,9 @@ struct Context {
     std::function<void(std::ostream&, const InlineGraphReference&, std::string_view, bool,
                        const Context&)> write_opaque_graph_reference;
     SerializationFieldContext field{};
+    // Explicit migration of pre-canonical-name asset references. Class and
+    // enum naming domains are unaffected. Never guess the old domain.
+    bool legacy_resource_name_domain = false;
 
     Context nested() const {
         if (max_depth < 2)
