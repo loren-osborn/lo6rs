@@ -257,3 +257,29 @@ driven stabilization with script-defined species/terrain and runtime
 heritable traits, preserving all approved R01–R04 and default formats.
 The focused Clang 17 ASan/UBSan dynamic-property suite also passed with
 leak detection and fail-fast UBSan; no complete sanitized ALife run is claimed.
+
+## 2026-11-28 independently authored JavaScript species
+
+From `f3e7252`, the new optional `--species SCRIPT` path uses Duktape and
+engine-neutral ClassDeclarations with a generated GeneticCreature bridge.
+`example/alife/samples/scripts/genetic-species.js` declares RoamingGrazer
+and AlertScout, their typed runtime properties, defaults, metadata and
+native movement overrides. No per-class compiled code or core change;
+ordinary --runtime/--js behavior and engine-free commands remain supported.
+Explicit trusted startup selection only, class authorization is by exact
+published descriptor, registration closes after evaluation, and runtime
+slots initialize at defaults on reproduction (native Genome inherited).
+Cross-process tests use an alternate script and reject missing definitions,
+invalid types/defaults/bases, writes through const receivers and late class
+registration. Text/Binary/Wire persist logical class/data, not closure state.
+
+Optional GCC Debug 12/12 (11 ALife + existing Duktape test), native 11/11
+ALife plus 2/2 rebuilt bridge and class declaration tests. Inventory 191,
+not full qualification. A changed-script probe `self.genome.loci.length`
+failed with `type has no JavaScript conversion`; investigate safe lifetime-
+checked borrowed embedded-object views, preserving read-only policy and
+avoiding views into temporary boxed copies. Broader script-defined terrain,
+heritable runtime slots, arbitrary script CType semantics and user-script
+permissive recovery are separate work; do not confuse a runtime-defined
+CObject class with a fundamental CType. No historical evidence or new
+release scope decision. See verification history for exact tests and limits.

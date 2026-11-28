@@ -245,7 +245,7 @@ The optional Duktape adapter can invoke named global functions with bridge
 values; host-provided native virtual overrides can call through this interface.
 Authoritative runtime classes now have native dynamic storage and persistence,
 and explicit class-specific method dispatch can call host-installed JavaScript
-functions. Script-side class declarations are demonstrated through an optional Duktape generic host-call adapter; persistent function handles remain outstanding. See [scripting](scripting.md).
+functions. Script-side class declarations are demonstrated through an optional Duktape generic host-call adapter; Duktape retained global-function snapshots are implemented; broader function-value marshaling remains outstanding. See [scripting](scripting.md).
 
 Bounded serialization mutation tests, an opt-in Clang libFuzzer target and GCC
 coverage instrumentation/reporting are available; see [testing](testing.md).
@@ -414,3 +414,19 @@ class layout. The new scenario exposed a native-only assumption in editor
 reset; dynamic properties now reset to the registered semantic default via
 the ordinary transactional property-view path. Inferred fields remain
 non-resettable. See the ALife guide and verification history.
+
+## Application-driven JavaScript species checkpoint
+
+ALife's optional `--species SCRIPT` mode accepts independently authored trusted
+JavaScript class definitions. The sample declares two levels of runtime
+inheritance above native GeneticCreature, bounded integer/Boolean/array
+properties, metadata and generated native movement dispatch. Native genomes
+are inherited by offspring; runtime slots initialize from their descriptor
+defaults. Fresh processes must explicitly load a compatible script before
+strict reconstruction. A second script with different names and a changed
+default works without recompilation. Direct script access to an embedded
+Genome object fails the current value conversion contract, even though
+ordinary native scalar/array properties and native genome persistence work.
+Safe embedded-object script access, a general script property-type vocabulary,
+and lifetime/scaling work remain open. No core headers or default formats
+changed. See the ALife guide and verification history.

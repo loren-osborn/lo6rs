@@ -414,9 +414,9 @@ cmake --build build/runtime --target lo6rs_runtime_layouts_tests
 ctest --test-dir build/runtime -R '^lo6rs_runtime_layouts_tests$' --output-on-failure
 ```
 
-Script-defined schemas now use host-selected semantic type factories. Persistent
-script function ownership, richer engine lifetime contracts and context-dependent
-initial values remain outstanding. Resource-bearing runtime slots and ordinary
+Script-defined schemas now use host-selected semantic type factories. Duktape retained function snapshots and engine-expiry checks are implemented.
+Broader function-value marshaling, richer engine lifetime contracts and
+context-dependent initial values remain outstanding. Resource-bearing runtime slots and ordinary
 instance-level reflection of promoted fields are implemented; see runtime values
 and unknown recovery. No new physical format
 assumptions are introduced by the runtime layout mechanism.

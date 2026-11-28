@@ -81,11 +81,10 @@ The optional application adapter resolves two trusted built-in JavaScript
 functions, using exactly the same declarations and save layout. The C++
 provider and JS provider produce the same decisions and deterministic replay;
 no core or simulation algorithm depends on Duktape. `--js` fails clearly in
-an engine-free build. The ALife declaration records currently originate from
-the host, not a user-supplied JS file; the separate library script-declaration
-tests exercise script-originated schemas. No engine is required for native
-play or runtime classes. Long-lived callable/session scaling and user-supplied
-script discovery are future work.
+an engine-free build. The two built-in `--js` declaration records originate
+from the host; the separate `--species` mode below instead accepts a
+JavaScript-originated schema. No engine is required for native play or runtime
+classes. Long-lived callable/session scaling remains future work.
 
 Without a provider, normal `resume`/`play` rejects a save with unresolved
 classes. `recover INPUT.save OUTPUT.save` is an explicit recovery-only command:
@@ -98,6 +97,49 @@ properties on otherwise native classes and never executes recovered behavior.
 Default Binary/Wire are positional and cannot recover missing definitions;
 use the authoritative provider to load those formats. Recovery is not general
 file repair or a guarantee of byte-exact replay of arbitrary external files.
+
+### Independently authored JavaScript species
+
+With the Duktape-enabled build, explicitly select a trusted script before
+creating or loading a world. The sample declares both `RoamingGrazer`, derived
+from native `alife::GeneticCreature`, and `AlertScout`, derived from the first
+script-defined class. Their logical names, reflected properties, defaults,
+metadata and movement methods are authored in JavaScript; neither class
+requires a handwritten native bridge or recompilation when its script changes.
+The script uses the engine-neutral declaration vocabulary described in
+[`runtime-classes.md`](../../docs/runtime-classes.md).
+
+```sh
+mkdir -p build/alife-data
+./build/lo6rs_alife --species example/alife/samples/scripts/genetic-species.js species-demo AlertScout build/alife-data/scout.save
+./build/lo6rs_alife --species example/alife/samples/scripts/genetic-species.js resume build/alife-data/scout.save build/alife-data/scout-24.bin 24
+./build/lo6rs_alife --species example/alife/samples/scripts/genetic-species.js play build/alife-data/scout-24.bin
+./build/lo6rs_alife --species example/alife/samples/scripts/genetic-species.js species-self-test
+```
+
+The host exposes only the genetic creature native base and three property
+factory keys: `energy` (integer 0–100, optional scalar default), `flag`
+(Boolean, optional scalar default), and `alleles` (two integers −1…1, semantic
+default `[0,0]`, no supplied default override). `lo6rsHost.call('defineSpecies',
+record)` registers an authoritative class during script evaluation. Registration
+then closes; saves can instantiate only the exact classes registered by the
+selected script, not execute a script selected by a serialized class name.
+This is trusted code, not a sandbox or a plugin hot-reload system.
+
+The sample's additional runtime properties influence actual native movement
+via the inherited X-macro virtual override. Ordinary editor changes and
+undo/redo use the same semantic validation as compiled properties. Reproduction
+inherits the native genome, while newly created runtime slots use their declared
+defaults; no new automatic genetic inheritance policy for script fields is
+implied. Text, Binary and Wire persist the logical class and its property values,
+not the JavaScript source or closure state. Supply the compatible trusted script
+again in a fresh process. The old `recover` command remains restricted to its
+built-in demo names; arbitrary script-species recovery is not yet exposed by
+ALife. `--species` and `--runtime`/`--js` are alternative command prefixes.
+The cross-process acceptance test also authors a second script with new names
+and defaults without compiling C++, and verifies rejection of missing definitions,
+invalid types/defaults and unexposed bases.
+
 
 ## Cooperative colonies (opt-in stress scenario)
 

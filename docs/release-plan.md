@@ -193,3 +193,16 @@ strict/permissive isolation, richer recovery and the exact-decimal versus
 format-round-trip candidate policy remain under review; no requirement has been
 waived. Combined independent and historical format acceptance and full Gate E
 qualification remain outstanding. See verification history for actual runs.
+
+### JavaScript species acceptance follow-up
+
+Gates C/D have additional evidence from independent trusted scripts defining
+new reflected classes, runtime inheritance, metadata, array properties,
+ordinary editor undo/redo, generated native virtual dispatch, reproduction
+and cross-process strict Text/Binary/Wire replay. Engine-free operation
+continues to work; the optional mode rejects use without its adapter.
+The probe of native embedded Genome access exposed an outstanding script
+interop boundary. No arbitrary JavaScript-defined CType, script closure
+serialization, general hot reload or new release policy is implied.
+See the verification history; Gate E and independent historical-format
+acceptance remain open.

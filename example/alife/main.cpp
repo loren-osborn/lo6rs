@@ -6,6 +6,7 @@
 #include <lo6rs/script_class_declarations.hpp>
 #ifdef LO6RS_ALIFE_JS
 #include "javascript_behavior.hpp"
+#include <lo6rs/duktape.hpp>
 #endif
 #include <algorithm>
 #include <array>
@@ -855,6 +856,80 @@ public:
 };
 // Command-scoped, non-owning pointer. No provider is required for native play.
 BehaviorHost* behavior_host = nullptr;
+#ifdef LO6RS_ALIFE_JS
+// Only explicitly supplied, trusted scripts can publish species. A save's
+// class name is never a script filename or permission to execute code.
+class ScriptSpeciesHost {
+    using Declarations = scripting::ClassDeclarations;
+    std::shared_ptr<scripting::Session> session_ = std::make_shared<scripting::Session>();
+    std::shared_ptr<scripting::DuktapeEngine> engine_ =
+        std::make_shared<scripting::DuktapeEngine>(*session_);
+    struct Registration {
+        Declarations declarations;
+        std::vector<const CClassInfo*> species;
+        bool accepting = true;
+    };
+    std::shared_ptr<Registration> registration_;
+
+public:
+    explicit ScriptSpeciesHost(const fs::path& script)
+        : registration_(std::make_shared<Registration>(Registration{
+              Declarations(session_, [weak = std::weak_ptr(engine_)](std::string_view name) {
+                  auto active = weak.lock();
+                  require(bool(active), "expired species engine");
+                  return active->retain_global_callable(name);
+              }), {}, true})) {
+        using namespace scripting;
+        auto& declarations = registration_->declarations;
+        declarations.allow_base(GeneticCreature::static_class_info());
+        declarations.allow_type<int>("energy", [](Session& session, const std::optional<Value>& v) {
+            auto type = integer_type<int>(0, 100);
+            return v ? integer_type<int>(0, 100, std::any_cast<int>(session.decode_value(*type, *v)))
+                     : type;
+        });
+        declarations.allow_type<bool>("flag", [](Session& session, const std::optional<Value>& v) {
+            return v ? boolean_type(std::any_cast<bool>(session.decode_value(*boolean_type(), *v)))
+                     : boolean_type();
+        });
+        declarations.allow_type<Alleles>("alleles", [](Session&, const std::optional<Value>& v) {
+            require(!v, "alleles use the semantic default [0, 0]");
+            return array_type<int, 2>(integer_type<int>(-1, 1));
+        });
+        engine_->bind_host_callable("defineSpecies", [weak = std::weak_ptr(registration_)](
+                                                        const Array& args) -> Value {
+            auto active = weak.lock();
+            require(active && active->accepting, "species declarations are closed");
+            require(args.size() == 1, "expected one species declaration");
+            const auto& cls = active->declarations.define(std::get<Array>(args.front()));
+            active->species.push_back(&cls);
+            return std::string(cls.name().programmatic);
+        });
+        require(fs::file_size(script) <= (1u << 20), "species script too large");
+        std::ifstream input(script, std::ios::binary);
+        require(bool(input), "cannot open species script");
+        const std::string source((std::istreambuf_iterator<char>(input)), {});
+        try {
+            engine_->evaluate(source);
+        } catch (...) {
+            registration_->accepting = false;
+            throw;
+        }
+        registration_->accepting = false;
+        require(!registration_->species.empty(), "script declared no species");
+    }
+    bool allows(const CClassInfo& cls) const {
+        const auto& species = registration_->species;
+        return std::find(species.begin(), species.end(), &cls) != species.end();
+    }
+    const CClassInfo& find(std::string_view name) const {
+        for (auto cls : registration_->species)
+            if (cls->name().programmatic == name)
+                return *cls;
+        throw std::invalid_argument("species not declared by the supplied script");
+    }
+};
+ScriptSpeciesHost* script_species_host = nullptr;
+#endif
 // Explicit PRNG: no implementation-dependent standard distributions or hidden
 // state. Unsigned arithmetic and modulo define the reproducible demo sequence.
 int random(std::uint32_t& state, int limit) {
@@ -882,6 +957,10 @@ Context context(bool canonical = false, bool legacy_level = false) {
                 behavior_host->ensure(*definition);
         };
     c.allow_graph_class = [](const CClassInfo& t) {
+#ifdef LO6RS_ALIFE_JS
+        if (script_species_host && script_species_host->allows(t))
+            return true;
+#endif
         if (behavior_host && dynamic_cast<const CRuntimeDefinedClass*>(&t) &&
             t.is_a(Creature::static_class_info()) &&
             behavior_definition(t.name().programmatic, false))
@@ -1909,6 +1988,84 @@ std::shared_ptr<Game> genome_demo() {
     validate(*game);
     return game;
 }
+#ifdef LO6RS_ALIFE_JS
+std::shared_ptr<Game> species_demo(std::string_view name) {
+    require(script_species_host, "species-demo requires --species SCRIPT");
+    auto game = genome_demo();
+    const auto& cls = script_species_host->find(name);
+    auto founder = std::dynamic_pointer_cast<GeneticCreature>(create(false, &cls));
+    require(bool(founder), "invalid genetic species factory");
+    // Copy only the inherited native portion, keeping the authoritative runtime slots.
+    static_cast<GeneticCreature&>(*founder) =
+        dynamic_cast<const GeneticCreature&>(*game->creatures.front());
+    founder->status |= 1u << enabled_bit;
+    game->creatures.front() = founder;
+    game->tracked = founder;
+    validate(*game);
+    return game;
+}
+void test_script_species() {
+    require(script_species_host, "species-self-test requires --species SCRIPT");
+    const auto& cls = script_species_host->find("AlertScout");
+    const auto& parent = script_species_host->find("RoamingGrazer");
+    require(cls.parent() == &parent && parent.parent() == &GeneticCreature::static_class_info(),
+            "script class hierarchy lost");
+    require(&cls.property("threshold") == &parent.property("threshold") &&
+                std::any_cast<std::string>(cls.metadata("behavior_family").value) == "scout" &&
+                std::any_cast<std::string>(parent.property("threshold").metadata("units").value) ==
+                    "energy", "script property identity or metadata lost");
+    auto native_parent = create(false, &parent);
+    auto game = species_demo("AlertScout");
+    auto founder = std::dynamic_pointer_cast<GeneticCreature>(game->creatures.front());
+    require(&founder->class_info() == &cls && founder->permits_movement() &&
+                typeid(*founder) == typeid(*native_parent), "script founder dispatch failed");
+    require(cls.property("threshold").get<int>(*founder) == 25 &&
+                cls.property("traits").get<Alleles>(*founder) == Alleles{0, 0} &&
+                cls.property("alert").get<bool>(*founder), "script defaults lost");
+    editor::Session editor;
+    editor.select(*founder);
+    editor.edit("threshold", 70);
+    editor.edit("traits", Alleles{1, -1});
+    require(!founder->permits_movement(), "script did not read reflected array");
+    require(editor.undo() && founder->permits_movement(), "script array undo failed");
+    require(editor.redo() && !founder->permits_movement(), "script array redo failed");
+    bool rejected = false;
+    try {
+        editor.edit("traits", Alleles{2, 0});
+    } catch (const std::exception&) {
+        rejected = true;
+    }
+    require(rejected && cls.property("traits").get<Alleles>(*founder) == Alleles{1, -1},
+            "invalid script array edit changed value");
+    editor.edit("alert", false);
+    founder->energy = 100;
+    require(!founder->permits_movement(), "script override did not read child property");
+    const auto initial = encode(*game, format<Binary>(), false, true);
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        std::istringstream input(encode(*game, *f, false));
+        auto restored = decode<Game>(input, *f, false);
+        auto original = std::dynamic_pointer_cast<GeneticCreature>(restored->creatures.front());
+        require(original && &original->class_info() == &cls && !original->permits_movement() &&
+                    encode(*restored, format<Binary>(), false, true) == initial,
+                "script species round trip failed");
+        alife::advance(*restored, 1);
+        require(restored->creatures.size() >= 2, "script species failed to reproduce");
+        auto offspring = std::dynamic_pointer_cast<GeneticCreature>(restored->creatures.back());
+        require(offspring && &offspring->class_info() == &cls &&
+                    cls.property("threshold").get<int>(*offspring) == 25 &&
+                    cls.property("traits").get<Alleles>(*offspring) == Alleles{0, 0} &&
+                    cls.property("alert").get<bool>(*offspring) &&
+                    offspring->genome.preferences.contains("affinity"), "script offspring lost class or defaults");
+        std::istringstream next(encode(*restored, *f, false));
+        auto resumed = decode<Game>(next, *f, false);
+        alife::advance(*restored, 12);
+        alife::advance(*resumed, 12);
+        require(encode(*restored, format<Binary>(), false, true) ==
+                    encode(*resumed, format<Binary>(), false, true), "script species replay diverged");
+    }
+    std::cout << "ALife script-defined species: PASS\n";
+}
+#endif
 // Independent branches exercise nested reflected values, retention and history.
 void test_genome_branches() {
     const auto grazer = living_types().find_canonical_id("grazer");
@@ -4105,7 +4262,30 @@ int main(int argc, char** argv) try {
         --argc;
         ++argv;
     }
+#ifdef LO6RS_ALIFE_JS
+    std::unique_ptr<ScriptSpeciesHost> species_host;
+#endif
+    if (option == "--species") {
+        require(argc >= 4, "expected script and command after --species");
+#ifdef LO6RS_ALIFE_JS
+        species_host = std::make_unique<ScriptSpeciesHost>(argv[2]);
+        script_species_host = species_host.get();
+        argc -= 2;
+        argv += 2;
+#else
+        throw std::invalid_argument("JavaScript species adapter not built");
+#endif
+    }
     std::string_view command = argv[1];
+#ifdef LO6RS_ALIFE_JS
+    if (command == "species-self-test" && argc == 2) {
+        test_script_species();
+    } else if (command == "species-demo" && argc == 4) {
+        auto game = species_demo(argv[2]);
+        save(argv[3], *game, false);
+        display(*game->level, game.get());
+    } else
+#endif
     if (command == "trail-self-test" && argc == 2) {
         test_trails();
     } else if (command == "learned-trail-self-test" && argc == 2) {

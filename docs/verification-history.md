@@ -1796,3 +1796,35 @@ with leak detection and fail-fast UBSan. The first standalone link omitted
 the required empty metadata provider; adding `tests/metadata_contract/empty.cpp`
 matched the CMake target's contract. This was a test invocation correction,
 not a library source change or a sanitizer finding.
+
+## 2026-11-28: Independently authored JavaScript species
+
+Starting at `f3e7252`, the new external species command first failed against
+the old executable (exit 1, invalid command). The opt-in Duktape host now
+exposes the generated GeneticCreature bridge and three semantic factories;
+a trusted script declares a runtime parent and child. The acceptance checks
+logical descriptor inheritance, inherited property identity and metadata,
+shared native bridge RTTI, native virtual movement, array edits/undo/redo,
+invalid values, offspring defaults/native genome retention, and all three
+formats with deterministic continuation. Fresh processes exercise script
+selection, missing/incorrect definitions, alternate names/defaults without
+recompilation, rejection of invalid types/defaults/bases, const-receiver
+writes and attempts to register classes after startup. The engine-free
+mode explicitly rejects the JavaScript option.
+
+GCC 14.2 C++20 Debug (`-O0 -g0`): rebuilt optional ALife, final 12/12
+CTest selection in 16.99 s (eleven ALife suites and the existing Duktape
+adapter executable). Rebuilt engine-free ALife, 11/11 in 16.95 s. The
+engine-free generated bridges and script-class-declarations executables
+were also freshly built and passed 2/2 in 0.03 s. The initial wider optional
+selection reported two missing, unbuilt core executables; these were not
+behavioral test failures and the corresponding targets were built and run
+in the engine-free configuration instead. Current configured engine-free
+inventory: 191, not a full regression.
+
+A separate changed-script probe using `self.genome.loci.length` instead of
+the ordinary scalar/array behavior failed with exit 1 and `Error: type has
+no JavaScript conversion`. This is an outstanding embedded-object interop
+boundary, not a failure of the successful species scenario. No library
+implementation was modified. Full regression, optimized/sanitized ALife,
+platform qualification and historical format acceptance were not repeated.

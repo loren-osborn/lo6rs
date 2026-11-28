@@ -388,3 +388,18 @@ producer/consumer processes without any JS engine. The optional Duktape test
 exercises real script-originated declarations with different layouts and
 method implementations on the same native bridge. This declaration format is
 an initial adapter-neutral API, not a mandatory surface syntax for scripts.
+
+### Application-defined species acceptance
+
+The [ALife guide](../example/alife/README.md#independently-authored-javascript-species)
+shows a trusted script that declares two classes above the native genetic
+creature. The application chooses the native base, semantic factories and
+startup registration policy. Its classes, defaults, metadata and virtual
+movement implementations are supplied by JavaScript, with no per-species
+compiled bridge. Strict reconstruction in fresh processes requires the
+compatible script; no serialized class name executes code. The sample uses
+ordinary runtime arrays and inherited native scalar fields. An attempted
+`self.genome.loci` access to its native embedded object fails with `type has
+no JavaScript conversion`; safe embedded-object views are a separate open
+interop capability. These are runtime-defined reflected object classes, not
+arbitrary new fundamental `CType` implementations in JavaScript.
