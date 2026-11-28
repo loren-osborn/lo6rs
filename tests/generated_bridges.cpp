@@ -24,8 +24,12 @@ LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_END_CLASS()
 struct Behavior : Plain {
     virtual int score(int n) const = 0;
-    virtual void adjust(int n) { value += n; }
-    virtual int score() const { return value; }
+    virtual void adjust(int n) {
+        value += n;
+    }
+    virtual int score() const {
+        return value;
+    }
     LO6RS_DECLARE_CLASS(Behavior, Plain);
 };
 // A reusable effective native contract, composed by a derived class below.
@@ -33,35 +37,47 @@ struct Behavior : Plain {
 #define TEST_FALLBACK_POLICY fallback_allowed
 #define TEST_REQUIRED_POLICY required
 #define BEHAVIOR_METHODS(X)                                                                        \
-    X(TEST_REQUIRED_POLICY, int, score, "score_n", ([[maybe_unused]] int n), const, (n), "Score N", \
-      { static_assert(!std::derived_from<std::remove_cvref_t<decltype(*this)>,                    \
-                                         CRuntimeDefined<lo6rs_self>>,                           \
-                      "required runtime override must not emit its unknown fallback");          \
-        throw std::logic_error("unknown behavior"); }, integer_type<int>(), integer_type<int>()) \
-    X(fallback_allowed, void, adjust, "adjust", (int n), , (n), "Adjust",                           \
-      { lo6rs_self::adjust(n); }, void_type(), integer_type<int>())                                 \
-    X(fallback_allowed, int, score, "score", (), const, (), "Score",                                \
-      { return lo6rs_self::score(); }, integer_type<int>())
+    X(                                                                                             \
+        TEST_REQUIRED_POLICY, int, score, "score_n", ([[maybe_unused]] int n), const, (n),         \
+        "Score N",                                                                                 \
+        {                                                                                          \
+            static_assert(!std::derived_from<std::remove_cvref_t<decltype(*this)>,                 \
+                                             CRuntimeDefined<lo6rs_self>>,                         \
+                          "required runtime override must not emit its unknown fallback");         \
+            throw std::logic_error("unknown behavior");                                            \
+        },                                                                                         \
+        integer_type<int>(), integer_type<int>())                                                  \
+    X(                                                                                             \
+        fallback_allowed, void, adjust, "adjust", (int n), , (n), "Adjust",                        \
+        { lo6rs_self::adjust(n); }, void_type(), integer_type<int>())                              \
+    X(                                                                                             \
+        fallback_allowed, int, score, "score", (), const, (), "Score",                             \
+        { return lo6rs_self::score(); }, integer_type<int>())
 LO6RS_BEGIN_CLASS(Behavior, "Behavior")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X) BEHAVIOR_METHODS(X)
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 struct Derived : Behavior {
-    virtual int bonus() const { return 2; }
+    virtual int bonus() const {
+        return 2;
+    }
     LO6RS_DECLARE_CLASS(Derived, Behavior);
 };
 LO6RS_BEGIN_CLASS(Derived, "Derived")
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
     BEHAVIOR_METHODS(X)                                                                            \
-    X(TEST_FALLBACK_POLICY, int, bonus, "bonus", (), const, (), "Bonus",                            \
-      { return lo6rs_self::bonus(); }, integer_type<int>())
+    X(                                                                                             \
+        TEST_FALLBACK_POLICY, int, bonus, "bonus", (), const, (), "Bonus",                         \
+        { return lo6rs_self::bonus(); }, integer_type<int>())
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 #undef BEHAVIOR_METHODS
 #undef TEST_FALLBACK_POLICY
 #undef TEST_REQUIRED_POLICY
 struct Incomplete : Behavior {
-    int score(int n) const override { return n; }
+    int score(int n) const override {
+        return n;
+    }
     LO6RS_DECLARE_CLASS_NO_BRIDGES(Incomplete, Behavior);
 };
 LO6RS_BEGIN_CLASS(Incomplete, "Incomplete")
@@ -94,11 +110,12 @@ void replace_all(std::string& text, std::string_view from, std::string_view to) 
 const CClassInfo& define_runtime(std::string_view name, const CClassInfo& base) {
     auto cls = std::make_unique<CRuntimeDefinedClass>(Name{name, name}, &base);
     cls->add_runtime_property(Name{"extra", "Extra"}, integer_type<int>(0, 100, 7));
-    cls->implement_method("score_n", [](ObjectView self, const std::vector<std::any>& args) -> std::any {
-        CHECK(self.read_only());
-        return self.read().class_info().property("extra").get<int>(self.read()) +
-               std::any_cast<int>(args.at(0));
-    });
+    cls->implement_method(
+        "score_n", [](ObjectView self, const std::vector<std::any>& args) -> std::any {
+            CHECK(self.read_only());
+            return self.read().class_info().property("extra").get<int>(self.read()) +
+                   std::any_cast<int>(args.at(0));
+        });
     return register_runtime_class(std::move(cls));
 }
 void recovery(const CClassInfo& runtime_info) {
@@ -110,7 +127,9 @@ void recovery(const CClassInfo& runtime_info) {
     Context c;
     c.unknown_classes = UnknownClassPolicy::preserve;
     c.unknown_fields = UnknownFieldPolicy::preserve;
-    c.allow_graph_class = [](const CClassInfo& info) { return &info == &Holder::static_class_info(); };
+    c.allow_graph_class = [](const CClassInfo& info) {
+        return &info == &Holder::static_class_info();
+    };
     c.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
         return (name == "Missing plain" && &base == &Plain::static_class_info()) ||
                (name == "Missing behavior" && &base == &Behavior::static_class_info());
@@ -132,7 +151,8 @@ void recovery(const CClassInfo& runtime_info) {
         CHECK(holder.plain && holder.behavior && holder.behavior->value == 12);
         CHECK(holder.behavior->generic_data()->unknown_class_name == "Missing behavior");
         CHECK(holder.plain->generic_data()->unknown_class_name == "Missing plain");
-        CHECK(holder.plain->generic_data()->unknown_class != holder.behavior->generic_data()->unknown_class);
+        CHECK(holder.plain->generic_data()->unknown_class !=
+              holder.behavior->generic_data()->unknown_class);
         CHECK(holder.behavior->generic_properties().size() == 1);
         rejects([&] { holder.behavior->score(1); });
         CHECK(holder.behavior->score() == 12);
@@ -150,7 +170,7 @@ void recovery(const CClassInfo& runtime_info) {
         session.select(*holder.behavior);
         auto& duplicate = dynamic_cast<Behavior&>(session.duplicate("copy"));
         CHECK(duplicate.value == 12 && duplicate.generic_data()->unknown_class ==
-              holder.behavior->generic_data()->unknown_class);
+                                           holder.behavior->generic_data()->unknown_class);
         rejects([&] { duplicate.score(1); });
         CHECK(duplicate.generic_properties().size() == 1);
         CHECK(class_registry().size() == count);
@@ -185,7 +205,8 @@ int main() {
         rejects([] { Final::lo6rs_make_unknown(); });
         rejects([] { Unsupported::lo6rs_make_unknown(); });
         rejects([] { Incomplete::lo6rs_make_unknown(); });
-        auto missing = std::make_unique<CRuntimeDefinedClass>(Name{"Missing", "Missing"}, &Behavior::static_class_info());
+        auto missing = std::make_unique<CRuntimeDefinedClass>(Name{"Missing", "Missing"},
+                                                              &Behavior::static_class_info());
         rejects([&] { register_runtime_class(std::move(missing)); });
         const auto& info = define_runtime("RuntimeBehavior", Behavior::static_class_info());
         auto obj = info.create();
@@ -204,12 +225,15 @@ int main() {
         auto u = Derived::lo6rs_make_unknown();
         CHECK(dynamic_cast<Derived&>(*u).bonus() == 2);
         rejects([&] { dynamic_cast<Behavior&>(*u).score(3); });
-        auto p = std::make_unique<CRuntimeDefinedClass>(Name{"RuntimePlain", "Runtime plain"}, &Plain::static_class_info());
+        auto p = std::make_unique<CRuntimeDefinedClass>(Name{"RuntimePlain", "Runtime plain"},
+                                                        &Plain::static_class_info());
         const auto* pinfo = &register_runtime_class(std::move(p));
         CHECK(dynamic_cast<Plain*>(pinfo->create().get()));
-        for (const auto* base : {&Final::static_class_info(), &Unsupported::static_class_info(),
-                                 &Incomplete::static_class_info(), &CUnknownObject::static_class_info()}) {
-            auto forbidden = std::make_unique<CRuntimeDefinedClass>(Name{"RuntimeForbidden", "Runtime forbidden"}, base);
+        for (const auto* base :
+             {&Final::static_class_info(), &Unsupported::static_class_info(),
+              &Incomplete::static_class_info(), &CUnknownObject::static_class_info()}) {
+            auto forbidden = std::make_unique<CRuntimeDefinedClass>(
+                Name{"RuntimeForbidden", "Runtime forbidden"}, base);
             rejects([&] { register_runtime_class(std::move(forbidden)); });
         }
         CHECK(CUnknownObject::static_class_info().recovery_only());

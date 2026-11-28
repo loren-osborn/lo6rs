@@ -156,7 +156,8 @@ int main() {
         // Hand-authored recovery body: retain the original CRLF, field order,
         // escaped key, separator, and indentation. New fields use normal Text
         // indentation; undo restores the exact original layout.
-        const std::string unusual = "\"Leaf\" {\r\n\t\"Value\"=1;\r\n \t\"Ex\\\"tra\" \t= \t[3; 4;] \t;\r\n}\n";
+        const std::string unusual =
+            "\"Leaf\" {\r\n\t\"Value\"=1;\r\n \t\"Ex\\\"tra\" \t= \t[3; 4;] \t;\r\n}\n";
         Context layout_recovery;
         layout_recovery.unknown_fields = UnknownFieldPolicy::preserve;
         auto layout_leaf = std::dynamic_pointer_cast<Leaf>(read(unusual, layout_recovery));
@@ -289,7 +290,8 @@ int main() {
         };
         Nonseekable iterative_input(iterative + "TAIL");
         std::istream iterative_stream(&iterative_input);
-        auto iterative_root = std::dynamic_pointer_cast<NarrowRoot>(read_tree(iterative_stream, f, narrowing));
+        auto iterative_root =
+            std::dynamic_pointer_cast<NarrowRoot>(read_tree(iterative_stream, f, narrowing));
         CHECK(iterative_root && dynamic_cast<UnknownLeaf&>(*iterative_root->broad_leaf).value == 9);
         auto& branch = dynamic_cast<UnknownBranch&>(*iterative_root->broad_branch);
         CHECK(dynamic_cast<UnknownLeaf&>(*branch.link).value == 8);
@@ -366,18 +368,17 @@ int main() {
         THROWS(read_tree_section(rejected_population, forest.size(), f, rejected));
         // Known classes use their authoritative class identity as the population
         // key. Absence contributes to the denominator, not a default sample.
-        const std::string known_forest =
-            "\"Leaf\" {\n    \"Value\" = 1;\n    \"Extra\" = 12;\n}\n"
-            "\"Leaf\" {\n    \"Value\" = 2;\n    \"Extra\" = 2.5;\n}\n"
-            "\"Leaf\" {\n    \"Value\" = 3;\n}\n";
+        const std::string known_forest = "\"Leaf\" {\n    \"Value\" = 1;\n    \"Extra\" = 12;\n}\n"
+                                         "\"Leaf\" {\n    \"Value\" = 2;\n    \"Extra\" = 2.5;\n}\n"
+                                         "\"Leaf\" {\n    \"Value\" = 3;\n}\n";
         auto known_recovery = inferred;
         known_recovery.unknown_fields = UnknownFieldPolicy::preserve;
         auto integer = integer_type<int>();
         auto floating = float_type<double>();
-        known_recovery.unknown_property_candidates =
-            [=](const CUnknownPropertySet&, const CUnknownProperty&, const Format&) {
-                return memory::Vector<TypePtr>{integer, floating};
-            };
+        known_recovery.unknown_property_candidates = [=](const CUnknownPropertySet&,
+                                                         const CUnknownProperty&, const Format&) {
+            return memory::Vector<TypePtr>{integer, floating};
+        };
         std::istringstream known_input(known_forest);
         auto known_roots = read_tree_section(known_input, known_forest.size(), f, known_recovery);
         auto* known_first = known_roots[0]->generic_data();
@@ -413,7 +414,8 @@ int main() {
             CHECK(result.single.generic_data());
             CHECK(result.nested[0]->generic_data());
             auto definitions = result.single.generic_data()->unknown_definitions;
-            CHECK(definitions && definitions == result.nested[0]->generic_data()->unknown_definitions);
+            CHECK(definitions &&
+                  definitions == result.nested[0]->generic_data()->unknown_definitions);
             CHECK(definitions->instance_count == count);
             auto inferred_extra = definitions->find("Extra");
             CHECK(inferred_extra && inferred_extra->observed_instances == 2 &&
@@ -427,7 +429,8 @@ int main() {
         write_tree(embedded_output, embedded, f);
         auto embedded_bytes = add_extra(embedded_output.str());
         THROWS(read(embedded_bytes));
-        auto embedded_result = std::dynamic_pointer_cast<EmbeddedRoot>(read(embedded_bytes, known_recovery));
+        auto embedded_result =
+            std::dynamic_pointer_cast<EmbeddedRoot>(read(embedded_bytes, known_recovery));
         CHECK(embedded_result);
         check_embedded(*embedded_result);
         // Direct reflected reads must aggregate the same final locations, not
@@ -443,8 +446,10 @@ int main() {
         std::ostringstream direct_before;
         write_object(direct_before, direct, f, known_recovery);
         auto callback_failure = known_recovery;
-        callback_failure.unknown_property_candidates = [](const auto&, const auto&, const auto&)
-            -> memory::Vector<TypePtr> { throw std::runtime_error("candidate policy failure"); };
+        callback_failure.unknown_property_candidates = [](const auto&, const auto&,
+                                                          const auto&) -> memory::Vector<TypePtr> {
+            throw std::runtime_error("candidate policy failure");
+        };
         auto changed_bytes = direct_bytes;
         auto changed = changed_bytes.find("41;");
         CHECK(changed != std::string::npos);
@@ -471,8 +476,8 @@ int main() {
         partial.select(EmbeddedRoot::static_class_info(), "partial");
         std::ostringstream partial_output;
         write_tree(partial_output, embedded, f, partial);
-        auto partial_root = std::dynamic_pointer_cast<EmbeddedRoot>(
-            read(add_extra(partial_output.str()), partial));
+        auto partial_root =
+            std::dynamic_pointer_cast<EmbeddedRoot>(read(add_extra(partial_output.str()), partial));
         CHECK(partial_root);
         check_embedded(*partial_root, 3);
         // Separate owning and inline occurrences of the same class belong to
@@ -500,7 +505,8 @@ int main() {
         auto suggestion_only = known_recovery;
         suggestion_only.promote_unknown_properties = false;
         std::istringstream suggested_input(known_forest);
-        auto suggested = read_tree_section(suggested_input, known_forest.size(), f, suggestion_only);
+        auto suggested =
+            read_tree_section(suggested_input, known_forest.size(), f, suggestion_only);
         CHECK(suggested[0]->generic_data()->unknown_definitions->find("Extra")->suggested_type ==
               floating);
         CHECK(!suggested[0]->generic_properties().front().promoted);

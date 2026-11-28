@@ -2,9 +2,21 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
-#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } \
-    catch (const std::exception&) { caught = true; } CHECK(caught); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const std::exception&) {                                                          \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
 struct Leaf : CObject {
     int n = 0;
     LO6RS_DECLARE_CLASS(Leaf, CObject);
@@ -15,10 +27,16 @@ LO6RS_PROPERTY(n, "N", integer_type<int>());
 LO6RS_END_CLASS()
 struct Root : CObject {
     static inline int live = 0;
-    Root() { ++live; }
-    Root(const Root& other) : CObject(other), broad(other.broad), child(other.child) { ++live; }
+    Root() {
+        ++live;
+    }
+    Root(const Root& other) : CObject(other), broad(other.broad), child(other.child) {
+        ++live;
+    }
     Root& operator=(const Root&) = default;
-    ~Root() override { --live; }
+    ~Root() override {
+        --live;
+    }
     std::shared_ptr<CObject> broad;
     std::shared_ptr<Leaf> child;
     LO6RS_DECLARE_CLASS(Root, CObject);
@@ -49,9 +67,11 @@ int main() {
             CHECK(r.generic_data() && r.generic_properties().size() == 1);
             r.replace_generic_data(nullptr);
         }
-        configure_dynamic_properties({{"string", string_type()}, {"int", integer_type<int>(0,10)},
+        configure_dynamic_properties({{"string", string_type()},
+                                      {"int", integer_type<int>(0, 10)},
                                       {"leaf", shared_object_type<Leaf>()},
-                                      {"embedded", object_type<Leaf>()}, {"root", shared_object_type<Root>()}});
+                                      {"embedded", object_type<Leaf>()},
+                                      {"root", shared_object_type<Root>()}});
         THROWS(configure_dynamic_properties({{"string", string_type()}}));
         r.add_dynamic_property("Label", "string", std::string("hello"));
         r.add_dynamic_property("Count", "int", 3);
@@ -145,7 +165,9 @@ int main() {
         auto recovered = read_tree(unknown, format<Text>(), recover);
         auto& unknown_root = dynamic_cast<Root&>(*recovered);
         CHECK(dynamic_cast<Leaf*>(unknown_root.broad.get()));
-        CHECK(unknown_root.dynamic_property("Object").value.get<std::shared_ptr<Leaf>>()->generic_data());
+        CHECK(unknown_root.dynamic_property("Object")
+                  .value.get<std::shared_ptr<Leaf>>()
+                  ->generic_data());
         r.broad.reset();
         r.erase_dynamic_property("Object");
         std::ostringstream direct;
@@ -163,8 +185,10 @@ int main() {
         r.add_dynamic_property("Embedded", "embedded", Leaf{});
         for (bool graph : {false, true}) {
             std::ostringstream encoded;
-            if (graph) write_graph(encoded, r, format<Text>());
-            else write_tree(encoded, r, format<Text>());
+            if (graph)
+                write_graph(encoded, r, format<Text>());
+            else
+                write_tree(encoded, r, format<Text>());
             auto bytes = encoded.str();
             auto field = bytes.find("\"N\" =");
             CHECK(field != std::string::npos);
@@ -192,7 +216,8 @@ int main() {
             write_graph(out, *a, format<Text>());
             a->erase_dynamic_property("Next");
             b->erase_dynamic_property("Next");
-            a.reset(); b.reset();
+            a.reset();
+            b.reset();
             auto prior = Root::live;
             auto bytes = out.str();
             auto end = bytes.find_last_not_of(" \t\r\n");
@@ -203,5 +228,8 @@ int main() {
             CHECK(Root::live == prior);
         }
         std::cout << "intentional dynamic properties: pass\n";
-    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }

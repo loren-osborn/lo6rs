@@ -87,9 +87,15 @@ public:
     virtual const CType* element_type() const noexcept {
         return nullptr;
     }
-    virtual const CType* key_type() const noexcept { return nullptr; }
-    virtual const CType* mapped_type() const noexcept { return nullptr; }
-    virtual bool ordered_keys() const noexcept { return false; }
+    virtual const CType* key_type() const noexcept {
+        return nullptr;
+    }
+    virtual const CType* mapped_type() const noexcept {
+        return nullptr;
+    }
+    virtual bool ordered_keys() const noexcept {
+        return false;
+    }
     virtual AssociativeEntries entries(const std::any&) const {
         throw std::logic_error("not an associative collection");
     }
@@ -634,10 +640,12 @@ struct DynamicPropertyType {
 };
 class DynamicPropertySchema {
     memory::Vector<DynamicPropertyType> types_;
+
 public:
     DynamicPropertySchema(std::initializer_list<DynamicPropertyType> types) {
         for (const auto& type : types) {
-            if (type.tag.empty() || !type.type || !type.type->supports_owned_value() || find(type.tag))
+            if (type.tag.empty() || !type.type || !type.type->supports_owned_value() ||
+                find(type.tag))
                 throw std::invalid_argument("invalid or duplicate dynamic type tag");
             types_.push_back(type);
         }
@@ -679,11 +687,17 @@ class DynamicPropertyBag : public memory::Allocated {
     memory::Vector<DynamicProperty> entries_;
     friend class serialization::detail::UnknownPopulationBuilder;
     auto locate(std::string_view key) {
-        return std::find_if(entries_.begin(), entries_.end(), [&](const auto& p) { return p.key == key; });
+        return std::find_if(entries_.begin(), entries_.end(),
+                            [&](const auto& p) { return p.key == key; });
     }
+
 public:
-    const auto& entries() const noexcept { return entries_; }
-    bool empty() const noexcept { return entries_.empty(); }
+    const auto& entries() const noexcept {
+        return entries_;
+    }
+    bool empty() const noexcept {
+        return entries_.empty();
+    }
     const DynamicProperty& at(std::string_view key) const {
         for (const auto& entry : entries_)
             if (entry.key == key)
@@ -717,7 +731,8 @@ public:
             throw std::out_of_range("unknown dynamic property");
         if (key == replacement)
             return;
-        if (replacement.empty() || replacement == dynamic_section_name || locate(replacement) != entries_.end())
+        if (replacement.empty() || replacement == dynamic_section_name ||
+            locate(replacement) != entries_.end())
             throw std::invalid_argument("empty, reserved or duplicate dynamic property name");
         p->key = memory::String(replacement);
     }
@@ -739,12 +754,15 @@ public:
     CObject(const CObject& other)
         : std::enable_shared_from_this<CObject>(),
           generic_(other.generic_ ? std::make_unique<serialization::GenericData>(*other.generic_)
-                                  : nullptr), dynamic_(other.copy_dynamic_data()) {}
+                                  : nullptr),
+          dynamic_(other.copy_dynamic_data()) {}
     CObject(CObject&& other) noexcept
         : generic_(std::move(other.generic_)), dynamic_(std::move(other.dynamic_)) {}
     CObject& operator=(const CObject& other) {
         if (this != &other) {
-            auto next_generic = other.generic_ ? std::make_unique<serialization::GenericData>(*other.generic_) : nullptr;
+            auto next_generic = other.generic_
+                                    ? std::make_unique<serialization::GenericData>(*other.generic_)
+                                    : nullptr;
             auto next_dynamic = other.copy_dynamic_data();
             generic_ = std::move(next_generic);
             dynamic_ = std::move(next_dynamic);
@@ -759,7 +777,8 @@ public:
         return *this;
     }
     std::span<const DynamicProperty> dynamic_properties() const noexcept {
-        return dynamic_ ? std::span<const DynamicProperty>(dynamic_->entries()) : std::span<const DynamicProperty>{};
+        return dynamic_ ? std::span<const DynamicProperty>(dynamic_->entries())
+                        : std::span<const DynamicProperty>{};
     }
     const DynamicProperty& dynamic_property(std::string_view key) const {
         if (!dynamic_)
@@ -1501,6 +1520,7 @@ template <class M> class CAssociativeType final : public NativeType<M> {
         else
             return native;
     }
+
 public:
     CAssociativeType(TypedType<K> key, TypedType<V> mapped)
         : key_(std::move(key)), mapped_(std::move(mapped)) {
@@ -1509,12 +1529,18 @@ public:
             key_->kind() == TypeKind::list_item || key_->kind() == TypeKind::object)
             throw std::invalid_argument("invalid associative key or mapped descriptor");
     }
-    TypeKind kind() const noexcept override { return TypeKind::associative; }
+    TypeKind kind() const noexcept override {
+        return TypeKind::associative;
+    }
     bool ordered_keys() const noexcept override {
         return serialization::detail::ordered_associative<M>;
     }
-    const CType* key_type() const noexcept override { return key_.get(); }
-    const CType* mapped_type() const noexcept override { return mapped_.get(); }
+    const CType* key_type() const noexcept override {
+        return key_.get();
+    }
+    const CType* mapped_type() const noexcept override {
+        return mapped_.get();
+    }
     bool equals(const CType& other) const noexcept override {
         auto* map = dynamic_cast<const CAssociativeType*>(&other);
         return map && key_->equals(*map->key_) && mapped_->equals(*map->mapped_);
@@ -1539,7 +1565,8 @@ public:
         AssociativeEntries result;
         result.reserve(native.size());
         for (auto entry : serialization::detail::sorted_entries(native))
-            result.emplace_back(key_->copy_value(&entry->first), mapped_->copy_value(&entry->second));
+            result.emplace_back(key_->copy_value(&entry->first),
+                                mapped_->copy_value(&entry->second));
         return result;
     }
     std::any compose_entries(const AssociativeEntries& entries) const override {
@@ -1547,7 +1574,8 @@ public:
         for (auto& [key, value] : entries) {
             key_->validate_boxed(key);
             mapped_->validate_boxed(value);
-            if (!result.emplace(std::any_cast<const K&>(key), std::any_cast<const V&>(value)).second)
+            if (!result.emplace(std::any_cast<const K&>(key), std::any_cast<const V&>(value))
+                     .second)
                 throw std::invalid_argument("duplicate associative key");
         }
         return std::any(std::move(result));
@@ -1597,7 +1625,8 @@ public:
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
         validate(p);
-        serialization::detail::write_associative(s, *static_cast<const M*>(p), f, c,
+        serialization::detail::write_associative(
+            s, *static_cast<const M*>(p), f, c,
             [&](const K& key, const auto& child) { key_->write(s, &key, f, child); },
             [&](const V& value, const auto& child) { mapped_->write(s, &value, f, child); });
     }
@@ -1605,7 +1634,8 @@ public:
               const serialization::Context& c) const override {
         auto& target = *static_cast<M*>(p);
         M next(target.get_allocator());
-        serialization::detail::read_associative(s, f, c,
+        serialization::detail::read_associative(
+            s, f, c,
             [&](const auto& child) { return std::any_cast<K>(key_->read_default(s, f, child)); },
             [&](const auto& child) { return std::any_cast<V>(mapped_->read_default(s, f, child)); },
             [&](K key, V value) { return next.emplace(std::move(key), std::move(value)).second; });
@@ -1621,8 +1651,10 @@ TypedType<std::map<K, V, C, A>> map_type(TypedType<K> key, TypedType<V> mapped) 
 template <class K, class V, class H = std::hash<K>, class E = std::equal_to<K>,
           class A = std::allocator<std::pair<const K, V>>>
     requires serialization::FullySerializable<std::unordered_map<K, V, H, E, A>>
-TypedType<std::unordered_map<K, V, H, E, A>> unordered_map_type(TypedType<K> key, TypedType<V> mapped) {
-    return make_type<CAssociativeType<std::unordered_map<K, V, H, E, A>>>(std::move(key), std::move(mapped));
+TypedType<std::unordered_map<K, V, H, E, A>> unordered_map_type(TypedType<K> key,
+                                                                TypedType<V> mapped) {
+    return make_type<CAssociativeType<std::unordered_map<K, V, H, E, A>>>(std::move(key),
+                                                                          std::move(mapped));
 }
 template <class T> class COptionalType final : public NativeType<std::optional<T>> {
     TypedType<T> element_;
@@ -2265,8 +2297,9 @@ template <class T> struct UnknownContract<T*> {
         if constexpr (std::derived_from<B, CObject> && !std::is_final_v<B> &&
                       !std::same_as<B, CObject>) {
             if constexpr (requires { B::lo6rs_bridge_contract; }) {
-                static_assert(B::lo6rs_bridge_contract != NativeBridgeContract::disabled,
-                              "nonrecoverable native class cannot be a polymorphic deserialization target");
+                static_assert(
+                    B::lo6rs_bridge_contract != NativeBridgeContract::disabled,
+                    "nonrecoverable native class cannot be a polymorphic deserialization target");
             }
         }
     }
@@ -2528,7 +2561,7 @@ public:
     // Preserve the original direct-registration API for existing consumers.
     void mark_runtime_extensible(std::string_view name, bool required = false) {
         mark_runtime_extensible(name, required ? RuntimeOverride::required
-                                              : RuntimeOverride::fallback_allowed);
+                                               : RuntimeOverride::fallback_allowed);
     }
     template <class Fn, class... D> void add_method(Name n, Fn fn, D... d) {
         require_unpublished();
@@ -2715,23 +2748,21 @@ inline const CClassInfo& CObject::static_class_info() {
 
 #define LO6RS_DETAIL_JOIN2(a, b) a##b
 #define LO6RS_DETAIL_JOIN(a, b) LO6RS_DETAIL_JOIN2(a, b)
-#define LO6RS_DECLARE_CLASS(CLASS, PARENT)                                                        \
-    LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, automatic)
+#define LO6RS_DECLARE_CLASS(CLASS, PARENT) LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, automatic)
 #define LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(CLASS, PARENT)                                          \
     LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, custom)
 #define LO6RS_DECLARE_CLASS_NO_BRIDGES(CLASS, PARENT)                                              \
     LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, disabled)
-#define LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, CONTRACT)                                       \
+#define LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, CONTRACT)                                        \
 public:                                                                                            \
     using lo6rs_self = CLASS;                                                                      \
     using lo6rs_parent = PARENT;                                                                   \
-    static constexpr auto lo6rs_bridge_contract =                                                 \
-        ::lo6rs::detail::NativeBridgeContract::CONTRACT;                                          \
+    static constexpr auto lo6rs_bridge_contract = ::lo6rs::detail::NativeBridgeContract::CONTRACT; \
     static const ::lo6rs::CClassInfo& static_class_info();                                         \
-    static std::unique_ptr<::lo6rs::CObject> lo6rs_make_custom_unknown();                           \
-    static std::unique_ptr<::lo6rs::CObject> lo6rs_make_unknown() {                                 \
-        return ::lo6rs::detail::make_unknown(static_class_info());                                \
-    }                                                                                             \
+    static std::unique_ptr<::lo6rs::CObject> lo6rs_make_custom_unknown();                          \
+    static std::unique_ptr<::lo6rs::CObject> lo6rs_make_unknown() {                                \
+        return ::lo6rs::detail::make_unknown(static_class_info());                                 \
+    }                                                                                              \
     const ::lo6rs::CClassInfo& class_info() const override {                                       \
         return static_class_info();                                                                \
     }
@@ -2766,96 +2797,106 @@ public:                                                                         
 #define LO6RS_DETAIL_METHOD_PROBE(...) , 1
 #define LO6RS_DETAIL_METHOD_PRESENT_I(_0, _1, ...) _1
 #define LO6RS_DETAIL_METHOD_PRESENT(...) LO6RS_DETAIL_METHOD_PRESENT_I(__VA_ARGS__, 0)
-#define LO6RS_DETAIL_HAS_METHODS LO6RS_DETAIL_METHOD_PRESENT(DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_PROBE))
+#define LO6RS_DETAIL_HAS_METHODS                                                                   \
+    LO6RS_DETAIL_METHOD_PRESENT(DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_PROBE))
 #define LO6RS_DETAIL_UNPAREN(...) __VA_ARGS__
-#define LO6RS_DETAIL_REGISTER_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
-    static_assert(::lo6rs::detail::GeneratedSignature<RESULT (lo6rs_self::*) PARAMS QUAL>::value, \
-        "generated methods require non-noexcept const or nonconst value signatures");             \
-    builder->add_method(::lo6rs::Name{KEY, HUMAN},                                                \
-        static_cast<RESULT (lo6rs_self::*) PARAMS QUAL>(&lo6rs_self::METHOD), __VA_ARGS__);       \
+#define LO6RS_DETAIL_REGISTER_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,       \
+                                     FALLBACK, ...)                                                \
+    static_assert(::lo6rs::detail::GeneratedSignature<RESULT(lo6rs_self::*) PARAMS QUAL>::value,   \
+                  "generated methods require non-noexcept const or nonconst value signatures");    \
+    builder->add_method(::lo6rs::Name{KEY, HUMAN},                                                 \
+                        static_cast<RESULT(lo6rs_self::*) PARAMS QUAL>(&lo6rs_self::METHOD),       \
+                        __VA_ARGS__);                                                              \
     builder->mark_runtime_extensible(KEY, ::lo6rs::RuntimeOverride::POLICY);
-#define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
+#define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,        \
+                                    FALLBACK, ...)                                                 \
     RESULT METHOD PARAMS QUAL override FALLBACK
 // Select the runtime implementation at preprocessing time. The outer JOIN
 // expands aliases before pasting the policy token onto the implementation.
-#define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, ...)                                                    \
+#define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, ...)                                                   \
     LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY)(__VA_ARGS__)
-#define LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                              \
-    return ::lo6rs::detail::invoke_generated<RESULT>(::lo6rs::ObjectView(*this), KEY,                 \
+#define LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                             \
+    return ::lo6rs::detail::invoke_generated<RESULT>(::lo6rs::ObjectView(*this), KEY,              \
                                                      {LO6RS_DETAIL_UNPAREN ARGS});
-#define LO6RS_DETAIL_RUNTIME_METHOD_required(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
-    RESULT METHOD PARAMS QUAL override {                                                          \
-        LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                              \
+#define LO6RS_DETAIL_RUNTIME_METHOD_required(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,       \
+                                             FALLBACK, ...)                                        \
+    RESULT METHOD PARAMS QUAL override {                                                           \
+        LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                             \
     }
-#define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...)\
-    RESULT METHOD PARAMS QUAL override {                                                          \
+#define LO6RS_DETAIL_RUNTIME_METHOD_fallback_allowed(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS,      \
+                                                     HUMAN, FALLBACK, ...)                         \
+    RESULT METHOD PARAMS QUAL override {                                                           \
         if (::lo6rs::detail::has_generated_implementation(*this, KEY)) {                           \
-            LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                          \
-        }                                                                                         \
-        FALLBACK                                                                                  \
+            LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                         \
+        }                                                                                          \
+        FALLBACK                                                                                   \
     }
 // Place this declaration at global namespace scope in the native class's
 // header when descendants in other translation units need its method contract.
 // LIST is expanded here, so it can be undefined immediately afterward.
 #define LO6RS_DECLARE_INHERITABLE_METHODS(CLASS, LIST)                                             \
-    template <> struct lo6rs::detail::GeneratedMethodContract<CLASS> {                           \
-        static_assert(!std::is_final_v<CLASS>, "final class cannot expose generated overrides"); \
-        static_assert(CLASS::lo6rs_bridge_contract == NativeBridgeContract::automatic,            \
-                      "inheritable methods require automatic native bridges");                   \
-        static constexpr bool present = true;                                                     \
-        static void register_methods(::lo6rs::CClassInfo* builder) {                              \
+    template <> struct lo6rs::detail::GeneratedMethodContract<CLASS> {                             \
+        static_assert(!std::is_final_v<CLASS>, "final class cannot expose generated overrides");   \
+        static_assert(CLASS::lo6rs_bridge_contract == NativeBridgeContract::automatic,             \
+                      "inheritable methods require automatic native bridges");                     \
+        static constexpr bool present = true;                                                      \
+        static void register_methods(::lo6rs::CClassInfo* builder) {                               \
             using lo6rs_self = CLASS;                                                              \
-            LIST(LO6RS_DETAIL_REGISTER_METHOD)                                                    \
-        }                                                                                         \
+            LIST(LO6RS_DETAIL_REGISTER_METHOD)                                                     \
+        }                                                                                          \
         static bool contains(std::string_view key) {                                               \
             const std::initializer_list<std::string_view> keys{LIST(LO6RS_DETAIL_METHOD_KEY)};     \
             return std::find(keys.begin(), keys.end(), key) != keys.end();                         \
-        }                                                                                         \
-        template <class Native, class Parent> struct Unknown : Parent {                          \
-            using lo6rs_self [[maybe_unused]] = Native;                                           \
-            using Parent::Parent;                                                                 \
+        }                                                                                          \
+        template <class Native, class Parent> struct Unknown : Parent {                            \
+            using lo6rs_self [[maybe_unused]] = Native;                                            \
+            using Parent::Parent;                                                                  \
             LIST(LO6RS_DETAIL_UNKNOWN_METHOD)                                                      \
-        };                                                                                        \
-        template <class Native, class Parent> struct Runtime : Parent {                          \
-            using lo6rs_self [[maybe_unused]] = Native;                                           \
-            using Parent::Parent;                                                                 \
+        };                                                                                         \
+        template <class Native, class Parent> struct Runtime : Parent {                            \
+            using lo6rs_self [[maybe_unused]] = Native;                                            \
+            using Parent::Parent;                                                                  \
             LIST(LO6RS_DETAIL_RUNTIME_METHOD)                                                      \
-        };                                                                                        \
+        };                                                                                         \
     };
 #define LO6RS_DETAIL_GENERATE_0() ::lo6rs::detail::install_default_bridges<lo6rs_self>(*builder);
-#define LO6RS_DETAIL_GENERATE_1()                                                                 \
-    DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_REGISTER_METHOD)                                    \
-    [&]<class Native>() {                                                                         \
-        if constexpr (!std::is_final_v<Native>) {                                                 \
-            static_assert(Native::lo6rs_bridge_contract ==                                        \
-                              ::lo6rs::detail::NativeBridgeContract::automatic,                   \
-                          "scoped generated methods require automatic native bridges");          \
-            using lo6rs_self [[maybe_unused]] = Native;                                           \
+#define LO6RS_DETAIL_GENERATE_1()                                                                  \
+    DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_REGISTER_METHOD)                                     \
+    [&]<class Native>() {                                                                          \
+        if constexpr (!std::is_final_v<Native>) {                                                  \
+            static_assert(Native::lo6rs_bridge_contract ==                                         \
+                              ::lo6rs::detail::NativeBridgeContract::automatic,                    \
+                          "scoped generated methods require automatic native bridges");            \
+            using lo6rs_self [[maybe_unused]] = Native;                                            \
             using Layers = ::lo6rs::detail::GeneratedBridgeLayers<Native>;                         \
-            using RuntimeParent = typename Layers::Runtime;                                       \
-            struct CUnknown_Internal final : Layers::Unknown {                                    \
-                DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                         \
-            };                                                                                    \
-            struct CRuntimeDefined_Internal final : RuntimeParent {                               \
-                using RuntimeParent::RuntimeParent;                                               \
-                DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_RUNTIME_METHOD)                         \
-            };                                                                                    \
-            ::lo6rs::detail::install_method_bridges<CUnknown_Internal, CRuntimeDefined_Internal, Native>( \
-                *builder, {DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_KEY)});               \
-        } else {                                                                                  \
-            static_assert(!std::is_final_v<Native>, "final class cannot expose generated overrides");\
-        }                                                                                         \
+            using RuntimeParent = typename Layers::Runtime;                                        \
+            struct CUnknown_Internal final : Layers::Unknown {                                     \
+                DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                          \
+            };                                                                                     \
+            struct CRuntimeDefined_Internal final : RuntimeParent {                                \
+                using RuntimeParent::RuntimeParent;                                                \
+                DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_RUNTIME_METHOD)                          \
+            };                                                                                     \
+            ::lo6rs::detail::install_method_bridges<CUnknown_Internal, CRuntimeDefined_Internal,   \
+                                                    Native>(                                       \
+                *builder, {DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_METHOD_KEY)});                \
+        } else {                                                                                   \
+            static_assert(!std::is_final_v<Native>,                                                \
+                          "final class cannot expose generated overrides");                        \
+        }                                                                                          \
     }.template operator()<lo6rs_self>();
-#define LO6RS_DETAIL_METHOD_KEY(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK, ...) KEY,
-#define LO6RS_END_CLASS()                                                                         \
-    ::lo6rs::detail::GeneratedMethodContract<lo6rs_self>::register_methods(builder.get());          \
-    LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()                            \
-    LO6RS_DETAIL_END_CLASS(false)
-#define LO6RS_END_UNKNOWN_CLASS()                                                               \
-    static_assert(lo6rs_self::lo6rs_bridge_contract ==                                            \
-                      ::lo6rs::detail::NativeBridgeContract::disabled,                          \
-                  "recovery-only class requires LO6RS_DECLARE_CLASS_NO_BRIDGES");                \
-    builder->mark_recovery_only();                                                               \
+#define LO6RS_DETAIL_METHOD_KEY(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN, FALLBACK,  \
+                                ...)                                                               \
+    KEY,
+#define LO6RS_END_CLASS()                                                                          \
+    ::lo6rs::detail::GeneratedMethodContract<lo6rs_self>::register_methods(builder.get());         \
+    LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()                          \
+        LO6RS_DETAIL_END_CLASS(false)
+#define LO6RS_END_UNKNOWN_CLASS()                                                                  \
+    static_assert(lo6rs_self::lo6rs_bridge_contract ==                                             \
+                      ::lo6rs::detail::NativeBridgeContract::disabled,                             \
+                  "recovery-only class requires LO6RS_DECLARE_CLASS_NO_BRIDGES");                  \
+    builder->mark_recovery_only();                                                                 \
     LO6RS_DETAIL_END_CLASS(true)
 #define LO6RS_DETAIL_END_CLASS(INTERNAL)                                                           \
     builder->set_factory<lo6rs_self>();                                                            \
@@ -2877,20 +2918,20 @@ public:                                                                         
 // ordinary definition takes its address, so a missing custom implementation
 // cannot be deferred to recovery. Legacy overrides for otherwise eligible
 // classes remain available through the explicit registration table.
-#define LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)                                                 \
+#define LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)                                                  \
     std::unique_ptr<::lo6rs::CObject> BASE::lo6rs_make_custom_unknown() {                          \
         static_assert(std::derived_from<PLACEHOLDER, BASE> && !std::same_as<PLACEHOLDER, BASE> &&  \
                           std::default_initializable<PLACEHOLDER> &&                               \
                           !std::is_abstract_v<PLACEHOLDER>,                                        \
                       "unknown placeholder must be a concrete compatible subclass");               \
-        return std::make_unique<PLACEHOLDER>();                                                   \
-    }                                                                                             \
-    namespace {                                                                                   \
-    [[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_unknown_override_, __LINE__) = [] {         \
-        ::lo6rs::detail::unknown_factories().emplace_back(&BASE::static_class_info,                 \
-            &BASE::lo6rs_make_custom_unknown);                                                     \
-        return true;                                                                              \
-    }();                                                                                          \
+        return std::make_unique<PLACEHOLDER>();                                                    \
+    }                                                                                              \
+    namespace {                                                                                    \
+    [[maybe_unused]] const bool LO6RS_DETAIL_JOIN(lo6rs_unknown_override_, __LINE__) = [] {        \
+        ::lo6rs::detail::unknown_factories().emplace_back(&BASE::static_class_info,                \
+                                                          &BASE::lo6rs_make_custom_unknown);       \
+        return true;                                                                               \
+    }();                                                                                           \
     }
 #define LO6RS_DEFINE_UNKNOWN_OBJECT(BASE, PLACEHOLDER, HUMAN)                                      \
     struct PLACEHOLDER : BASE {                                                                    \

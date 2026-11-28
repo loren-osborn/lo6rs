@@ -13,26 +13,34 @@ struct ByteBuffer {
 enum class PixelFormat { indexed8, rgb565_le, rgb8, rgba8 };
 inline std::string_view pixel_format_name(PixelFormat f) {
     switch (f) {
-    case PixelFormat::indexed8: return "indexed8";
-    case PixelFormat::rgb565_le: return "rgb565-le";
-    case PixelFormat::rgb8: return "rgb8";
-    case PixelFormat::rgba8: return "rgba8";
+    case PixelFormat::indexed8:
+        return "indexed8";
+    case PixelFormat::rgb565_le:
+        return "rgb565-le";
+    case PixelFormat::rgb8:
+        return "rgb8";
+    case PixelFormat::rgba8:
+        return "rgba8";
     }
     throw std::invalid_argument("unknown pixel format");
 }
 inline PixelFormat pixel_format_from_name(std::string_view name) {
-    for (auto f : {PixelFormat::indexed8, PixelFormat::rgb565_le, PixelFormat::rgb8,
-                   PixelFormat::rgba8})
+    for (auto f :
+         {PixelFormat::indexed8, PixelFormat::rgb565_le, PixelFormat::rgb8, PixelFormat::rgba8})
         if (pixel_format_name(f) == name)
             return f;
     throw std::invalid_argument("unknown pixel format name");
 }
 inline std::size_t bytes_per_pixel(PixelFormat f) {
     switch (f) {
-    case PixelFormat::indexed8: return 1;
-    case PixelFormat::rgb565_le: return 2;
-    case PixelFormat::rgb8: return 3;
-    case PixelFormat::rgba8: return 4;
+    case PixelFormat::indexed8:
+        return 1;
+    case PixelFormat::rgb565_le:
+        return 2;
+    case PixelFormat::rgb8:
+        return 3;
+    case PixelFormat::rgba8:
+        return 4;
     }
     throw std::invalid_argument("unknown pixel format");
 }
@@ -109,7 +117,8 @@ template <class F> struct Codec<ByteBuffer, F> {
                 throw Error("blob size exceeds binary encoding");
             Codec<std::uint32_t, F>::write(s, static_cast<std::uint32_t>(n), c);
             if (n) {
-                s.write(reinterpret_cast<const char*>(v.bytes.data()), static_cast<std::streamsize>(n));
+                s.write(reinterpret_cast<const char*>(v.bytes.data()),
+                        static_cast<std::streamsize>(n));
                 if (!s)
                     throw Error("blob write failed");
             }
@@ -130,27 +139,33 @@ template <class F> struct Codec<ByteBuffer, F> {
         ByteBuffer v;
         if constexpr (raw) {
             auto n = Codec<std::uint32_t, F>::read(s, c);
-            if (n > c.max_blob_bytes || n > std::size_t(std::numeric_limits<std::streamsize>::max()))
+            if (n > c.max_blob_bytes ||
+                n > std::size_t(std::numeric_limits<std::streamsize>::max()))
                 throw Error("blob byte limit exceeded");
             v.bytes.resize(n);
-            if (n && !s.read(reinterpret_cast<char*>(v.bytes.data()), static_cast<std::streamsize>(n)))
+            if (n &&
+                !s.read(reinterpret_cast<char*>(v.bytes.data()), static_cast<std::streamsize>(n)))
                 throw Error("truncated blob");
         } else {
             auto limited = c;
-            limited.max_string = std::min(c.max_string, c.max_blob_bytes > SIZE_MAX / 2
-                                                            ? SIZE_MAX : c.max_blob_bytes * 2);
+            limited.max_string = std::min(
+                c.max_string, c.max_blob_bytes > SIZE_MAX / 2 ? SIZE_MAX : c.max_blob_bytes * 2);
             auto hex = Codec<memory::String, F>::read(s, limited);
             if (hex.size() % 2 || hex.size() / 2 > c.max_blob_bytes)
                 throw Error("invalid hex blob size");
             auto digit = [](char ch) -> unsigned {
-                if (ch >= '0' && ch <= '9') return ch - '0';
-                if (ch >= 'a' && ch <= 'f') return ch - 'a' + 10;
-                if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
+                if (ch >= '0' && ch <= '9')
+                    return ch - '0';
+                if (ch >= 'a' && ch <= 'f')
+                    return ch - 'a' + 10;
+                if (ch >= 'A' && ch <= 'F')
+                    return ch - 'A' + 10;
                 throw Error("invalid hex blob digit");
             };
             v.bytes.reserve(hex.size() / 2);
             for (std::size_t i = 0; i < hex.size(); i += 2)
-                v.bytes.push_back(static_cast<std::uint8_t>((digit(hex[i]) << 4) | digit(hex[i + 1])));
+                v.bytes.push_back(
+                    static_cast<std::uint8_t>((digit(hex[i]) << 4) | digit(hex[i + 1])));
         }
         return v;
     }
@@ -205,7 +220,8 @@ template <class F> struct Codec<Image, F> {
             throw Error("image pixel size mismatch");
         auto palette = child;
         palette.max_blob_bytes = image.format == PixelFormat::indexed8
-            ? std::min<std::size_t>(1024, c.max_blob_bytes - size) : 0;
+                                     ? std::min<std::size_t>(1024, c.max_blob_bytes - size)
+                                     : 0;
         image.palette = item.template operator()<ByteBuffer>(palette);
         sequence.finish();
         image.validate();
@@ -217,7 +233,9 @@ template <class F> struct Codec<Image, F> {
 namespace lo6rs {
 class CByteBufferType final : public NativeType<ByteBuffer> {
 public:
-    TypeKind kind() const noexcept override { return TypeKind::blob; }
+    TypeKind kind() const noexcept override {
+        return TypeKind::blob;
+    }
     // Copy before replacing storage, preserving the old value on allocation failure.
     void restore_value(void* p, const std::any& value) const override {
         auto next = std::any_cast<const ByteBuffer&>(value);
@@ -226,13 +244,21 @@ public:
 };
 class CImageType final : public NativeType<Image> {
 public:
-    TypeKind kind() const noexcept override { return TypeKind::image; }
-    void validate(const void* p) const override { static_cast<const Image*>(p)->validate(); }
+    TypeKind kind() const noexcept override {
+        return TypeKind::image;
+    }
+    void validate(const void* p) const override {
+        static_cast<const Image*>(p)->validate();
+    }
     void restore_value(void* p, const std::any& value) const override {
         auto next = std::any_cast<const Image&>(value);
         *static_cast<Image*>(p) = std::move(next);
     }
 };
-inline TypedType<ByteBuffer> byte_buffer_type() { return make_type<CByteBufferType>(); }
-inline TypedType<Image> image_type() { return make_type<CImageType>(); }
+inline TypedType<ByteBuffer> byte_buffer_type() {
+    return make_type<CByteBufferType>();
+}
+inline TypedType<Image> image_type() {
+    return make_type<CImageType>();
+}
 } // namespace lo6rs

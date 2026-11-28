@@ -161,7 +161,8 @@ struct StagedFramed : Framed {
     static std::string graph_allocate_identity(const CObject&, std::size_t, const Context&);
     static void graph_reference_write(std::ostream&, std::string_view, const Context&);
     static std::string graph_reference_read(std::istream&, const Context&);
-    static void graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>, const Context&);
+    static void graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>,
+                                     const Context&);
     static memory::Vector<InlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
     static std::string opaque_context_key(const Context&);
 };

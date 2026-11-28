@@ -193,7 +193,8 @@ class Session {
         auto v = convert(static_cast<Numbers*>(nullptr));
         if (v)
             return std::move(*v);
-        if (t.kind() == TypeKind::value || t.kind() == TypeKind::blob || t.kind() == TypeKind::image)
+        if (t.kind() == TypeKind::value || t.kind() == TypeKind::blob ||
+            t.kind() == TypeKind::image)
             if (auto i = conversions_.find(t.native_type()); i != conversions_.end())
                 return i->second.from_script(t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
@@ -202,7 +203,8 @@ class Session {
         if (t.kind() == TypeKind::associative) {
             Array result;
             for (auto& [key, value] : t.entries(a))
-                result.push_back(Array{script(*t.key_type(), key), script(*t.mapped_type(), value)});
+                result.push_back(
+                    Array{script(*t.key_type(), key), script(*t.mapped_type(), value)});
             return result;
         }
 
@@ -256,7 +258,8 @@ class Session {
         auto v = convert(static_cast<Numbers*>(nullptr));
         if (v)
             return std::move(*v);
-        if (t.kind() == TypeKind::value || t.kind() == TypeKind::blob || t.kind() == TypeKind::image)
+        if (t.kind() == TypeKind::value || t.kind() == TypeKind::blob ||
+            t.kind() == TypeKind::image)
             if (auto i = conversions_.find(t.native_type()); i != conversions_.end())
                 return i->second.to_script(a);
         throw std::invalid_argument("type has no JavaScript conversion");
@@ -277,8 +280,12 @@ public:
             throw std::invalid_argument(
                 "generic format must be configured, readable and support opaque fields");
     }
-    std::any& format_state() noexcept { return format_state_; }
-    const std::any& format_state() const noexcept { return format_state_; }
+    std::any& format_state() noexcept {
+        return format_state_;
+    }
+    const std::any& format_state() const noexcept {
+        return format_state_;
+    }
     // A synchronous, borrowed callable boundary. The engine adapter and its
     // session must remain alive for the call; no engine handle is retained here.
     using Callable = std::function<Value(const Array&)>;
@@ -379,7 +386,8 @@ public:
     void generic_add(ObjectToken t, std::string_view key, std::string_view value) const {
         auto& o = view(t).get();
         serialization::replace_generic_snapshot(
-            o, serialization::with_generic_added(o, key, value, generic_default_, format_context()));
+            o,
+            serialization::with_generic_added(o, key, value, generic_default_, format_context()));
     }
     void generic_erase(ObjectToken t, std::string_view key) const {
         auto& o = view(t).get();
@@ -414,7 +422,8 @@ public:
         (void)view(token).get();
         auto p = reflected_property(view(token), property);
         auto& field = p.type().bitfield_member(member);
-        p.assign(p.type().bitfield_set(p.boxed(), member, native(*field.type, next)), format_context());
+        p.assign(p.type().bitfield_set(p.boxed(), member, native(*field.type, next)),
+                 format_context());
     }
     Value invoke(ObjectToken t, std::string_view n, const std::vector<Value>& args) const {
         auto& o = object(t);

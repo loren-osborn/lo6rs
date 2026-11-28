@@ -71,7 +71,9 @@ public:
     void allow_base(const CClassInfo& base) {
         auto factory = base.generated_runtime_factory();
         if (!factory && &base == &CObject::static_class_info())
-            factory = [](const CClassInfo& cls) { return std::make_unique<CRuntimeDefinedObject>(cls); };
+            factory = [](const CClassInfo& cls) {
+                return std::make_unique<CRuntimeDefinedObject>(cls);
+            };
         allow_base(base, std::move(factory));
     }
     // The consumer controls which semantic types and default overrides are

@@ -15,7 +15,7 @@ class ObjectGraph {
     memory::Vector<std::shared_ptr<const CUnknownPropertySet>> unknown_property_sets_;
     void finalize_unknown_definitions(const Format& f, const Context& c) {
         detail::UnknownPopulationBuilder::finalize(nodes_, f, c, unknown_classes_,
-                                                  unknown_property_sets_);
+                                                   unknown_property_sets_);
     }
 
 public:
@@ -34,7 +34,9 @@ public:
     ObjectIdentityEncoding identity_encoding() const noexcept {
         return encoding_;
     }
-    std::string_view identity_format() const noexcept { return identity_format_; }
+    std::string_view identity_format() const noexcept {
+        return identity_format_;
+    }
     CObject& at(std::size_t i) {
         return *nodes_.at(i);
     }
@@ -232,11 +234,12 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
         if (field == schema.end()) {
             if (*key == dynamic_section_name && dynamic_property_schema()) {
                 std::istringstream body(value.render());
-                read_dynamic_entries(body, f, c, [&](auto&, auto&, const CType& type, const Context& item) {
-                    auto captured = f.read_generic(body, opaque_context);
-                    std::istringstream member(captured.render());
-                    scan_reference_value(member, type, f, item, visit);
-                });
+                read_dynamic_entries(body, f, c,
+                                     [&](auto&, auto&, const CType& type, const Context& item) {
+                                         auto captured = f.read_generic(body, opaque_context);
+                                         std::istringstream member(captured.render());
+                                         scan_reference_value(member, type, f, item, visit);
+                                     });
             }
             continue;
         }
@@ -266,13 +269,12 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
             opaque.max_string = c.max_graph_bytes;
             return f.read_generic(in, opaque);
         };
-        read_associative(in, f, c, capture, capture,
-            [&](GenericValue, GenericValue value) {
-                std::istringstream body(value.render());
-                scan_reference_value(body, *type.mapped_type(), f,
-                                     c.sequence_element().sequence_element(), visit);
-                return true;
-            });
+        read_associative(in, f, c, capture, capture, [&](GenericValue, GenericValue value) {
+            std::istringstream body(value.render());
+            scan_reference_value(body, *type.mapped_type(), f,
+                                 c.sequence_element().sequence_element(), visit);
+            return true;
+        });
     } else if (type.element_type() &&
                (type.kind() == TypeKind::array || type.kind() == TypeKind::sequence ||
                 type.kind() == TypeKind::optional)) {
@@ -494,7 +496,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
                              const Context& options, const ObjectGraph* original) {
     detail::check_format(f);
     detail::graph_context(options);
-    if (options.object_identity == ObjectIdentityEncoding::format_defined && !f.graph_allocate_identity)
+    if (options.object_identity == ObjectIdentityEncoding::format_defined &&
+        !f.graph_allocate_identity)
         throw Error("format does not allocate custom graph identities");
     if (f.inline_graph) {
         detail::write_inline_graph(s, root, f, options, original);
@@ -514,7 +517,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     auto append = [&](const CObject& o, std::string id) {
         if (nodes.size() >= c.max_collection)
             throw Error("graph node limit exceeded");
-        if (f.graph_envelope_write && (id.empty() || id.size() > c.max_string || !used_ids.insert(id).second))
+        if (f.graph_envelope_write &&
+            (id.empty() || id.size() > c.max_string || !used_ids.insert(id).second))
             throw Error("invalid or duplicate graph identity");
         nodes.push_back(&o);
         identity_order.push_back(id);
@@ -532,7 +536,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     };
     if (original) {
         if (original->identity_encoding() != c.object_identity ||
-            (c.object_identity == ObjectIdentityEncoding::format_defined && original->identity_format() != f.id))
+            (c.object_identity == ObjectIdentityEncoding::format_defined &&
+             original->identity_format() != f.id))
             throw Error("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original->size(); ++i) {
             auto id = original->identity(i);
@@ -561,7 +566,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
                 if (c.unknown_classes != UnknownClassPolicy::preserve)
                     throw Error("unresolved class requires original graph preservation");
                 if (f.graph_parameters_write || f.graph_body_write)
-                    throw Error("unknown class requires ordinary graph construction and body framing");
+                    throw Error(
+                        "unknown class requires ordinary graph construction and body framing");
                 if (data->format != f.id)
                     throw Error("unknown object requires original format");
                 name = *data->unknown_class_name;
@@ -587,8 +593,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         if (f.graph_parameters_write)
             f.graph_parameters_write(payload, *node, c);
         if (f.graph_body_write)
-            detail::reflected_body([&](const auto& next) { f.graph_body_write(payload, *node, c, next); },
-                                   [&] { write_object(payload, *node, f, c); });
+            detail::reflected_body(
+                [&](const auto& next) { f.graph_body_write(payload, *node, c, next); },
+                [&] { write_object(payload, *node, f, c); });
         else
             write_object(payload, *node, f, c);
         if (!payload)
@@ -656,7 +663,8 @@ inline void write_graph(std::ostream& s, const ObjectGraph& graph, const Format&
 inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& options = {}) {
     detail::check_format(f);
     detail::graph_context(options);
-    if (options.object_identity == ObjectIdentityEncoding::format_defined && !f.graph_allocate_identity)
+    if (options.object_identity == ObjectIdentityEncoding::format_defined &&
+        !f.graph_allocate_identity)
         throw Error("format does not allocate custom graph identities");
     if (f.sequence_has_item && !f.inline_graph && !f.graph_envelope_read)
         throw Error("count-free format needs a compatible graph envelope");
@@ -682,9 +690,11 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
         auto remaining = c.max_graph_bytes;
         for (auto& record : inline_records) {
             if (record.reference.name.empty() || record.reference.name.size() > c.max_string ||
-                record.reference.identity.empty() || record.reference.identity.size() > c.max_string)
+                record.reference.identity.empty() ||
+                record.reference.identity.size() > c.max_string)
                 throw Error("invalid graph envelope name or identity");
-            for (auto size : {record.reference.name.size(), record.reference.identity.size(), record.body.size()}) {
+            for (auto size : {record.reference.name.size(), record.reference.identity.size(),
+                              record.body.size()}) {
                 if (size > remaining)
                     throw Error("graph envelope staging limit exceeded");
                 remaining -= size;
@@ -884,8 +894,9 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             auto parse = [&](std::size_t i) {
                 std::istringstream body(bodies[i]);
                 if (f.graph_body_read)
-                    detail::reflected_body([&](const auto& next) { f.graph_body_read(body, result.at(i), c, next); },
-                                           [&] { read_object(body, result.at(i), f, c); });
+                    detail::reflected_body(
+                        [&](const auto& next) { f.graph_body_read(body, result.at(i), c, next); },
+                        [&] { read_object(body, result.at(i), f, c); });
                 else
                     read_object(body, result.at(i), f, c);
                 if (body.bad() || body.fail())

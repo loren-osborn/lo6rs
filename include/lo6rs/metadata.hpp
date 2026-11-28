@@ -132,7 +132,8 @@ class Snapshot {
         }
     }
 
-    void recovered_attributes(const RecoveredMetadata& values, MetadataTarget target, Node& parent) {
+    void recovered_attributes(const RecoveredMetadata& values, MetadataTarget target,
+                              Node& parent) {
         for (auto& entry : values) {
             auto definition = metadata_schema().find(entry.source.key, target);
             auto key = std::string(entry.source.key);
@@ -140,19 +141,31 @@ class Snapshot {
                               "recovered metadata", &parent);
             node.raw_metadata = entry.source;
             switch (entry.status) {
-            case RecoveredMetadataStatus::valid: node.details.push_back("valid provisional evidence"); break;
-            case RecoveredMetadataStatus::unknown_key: node.details.push_back("unknown key"); break;
-            case RecoveredMetadataStatus::duplicate_key: node.details.push_back("duplicate key"); break;
-            case RecoveredMetadataStatus::invalid_value: node.details.push_back("invalid value"); break;
-            case RecoveredMetadataStatus::unsupported_encoding: node.details.push_back("unsupported encoding"); break;
+            case RecoveredMetadataStatus::valid:
+                node.details.push_back("valid provisional evidence");
+                break;
+            case RecoveredMetadataStatus::unknown_key:
+                node.details.push_back("unknown key");
+                break;
+            case RecoveredMetadataStatus::duplicate_key:
+                node.details.push_back("duplicate key");
+                break;
+            case RecoveredMetadataStatus::invalid_value:
+                node.details.push_back("invalid value");
+                break;
+            case RecoveredMetadataStatus::unsupported_encoding:
+                node.details.push_back("unsupported encoding");
+                break;
             }
             node.details.push_back("source bytes: " + std::to_string(entry.source.bytes.size()));
             if (auto& value = entry.validated) {
-                node.attribute = MetadataValue{value->key, value->type->copy_boxed(value->value), value->type};
+                node.attribute =
+                    MetadataValue{value->key, value->type->copy_boxed(value->value), value->type};
                 type(*value->type, node);
             }
         }
     }
+
 public:
     Snapshot() {
         auto& root = make("lo6rs", "LO6RS Metadata", "registry");
@@ -265,7 +278,8 @@ public:
         for (auto& property : set.properties) {
             auto name = std::string(property.name);
             auto& field = make(name, name, "recovered property", &node);
-            field.details.push_back("present instances: " + std::to_string(property.observed_instances));
+            field.details.push_back("present instances: " +
+                                    std::to_string(property.observed_instances));
             for (auto& key : property.missing_required_metadata)
                 field.details.push_back("missing required metadata: " + std::string(key));
             recovered_attributes(property.metadata, MetadataTarget::property, field);

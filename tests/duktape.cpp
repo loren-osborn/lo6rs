@@ -89,10 +89,11 @@ struct NativeDecision : CObject {
     LO6RS_DECLARE_CLASS(NativeDecision, CObject);
 };
 LO6RS_BEGIN_CLASS(NativeDecision, "Native decision")
-#define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
-    X(required, int, decide, "decide", ([[maybe_unused]] int energy), const, (energy), "Decide", \
-      { throw std::logic_error("unknown decision"); }, integer_type<int>(0, 10), \
-      parameter("energy", integer_type<int>(0, 100)))
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
+    X(                                                                                             \
+        required, int, decide, "decide", ([[maybe_unused]] int energy), const, (energy), "Decide", \
+        { throw std::logic_error("unknown decision"); }, integer_type<int>(0, 10),                 \
+        parameter("energy", integer_type<int>(0, 100)))
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 struct ScriptDecision final : NativeDecision {
@@ -273,11 +274,13 @@ int main() {
         recovery_js.bind("recovered", *recovered);
         recovery_js.bind("observer", std::as_const(*recovered));
         CHECK(std::get<double>(recovery_js.evaluate("recovered['Future rating']")) == 12);
-        CHECK(std::get<double>(recovery_js.evaluate(
-            "recovered['Future rating']=17; lo6rsProperties.get(observer,'Future rating')")) == 17);
+        CHECK(
+            std::get<double>(recovery_js.evaluate(
+                "recovered['Future rating']=17; lo6rsProperties.get(observer,'Future rating')")) ==
+            17);
         THROWS(recovery_js.evaluate("observer['Future rating']=19"));
-        CHECK(std::get<std::string>(recovery_js.evaluate(
-            "lo6rsGeneric.get(recovered,'Future rating')")) == "17");
+        CHECK(std::get<std::string>(
+                  recovery_js.evaluate("lo6rsGeneric.get(recovered,'Future rating')")) == "17");
         THROWS(recovery_js.evaluate("lo6rsProperties.set(observer,'Future rating',19)"));
         THROWS(recovery_js.bind("lo6rsProperties", *recovered));
         // The method name is legal as an unknown serialized field, but must
@@ -293,11 +296,11 @@ int main() {
             actor_input, serialization::format<serialization::Text>(), recovery);
         recovery_js.bind("futureActor", *actor_recovered);
         CHECK(std::get<double>(recovery_js.evaluate("futureActor.damage(5)")) == 70);
-        CHECK(std::get<double>(recovery_js.evaluate(
-            "lo6rsProperties.get(futureActor,'damage')")) == 12);
-        CHECK(std::get<double>(recovery_js.evaluate(
-            "lo6rsProperties.set(futureActor,'damage',13); "
-            "lo6rsProperties.get(futureActor,'damage')")) == 13);
+        CHECK(std::get<double>(recovery_js.evaluate("lo6rsProperties.get(futureActor,'damage')")) ==
+              12);
+        CHECK(std::get<double>(recovery_js.evaluate("lo6rsProperties.set(futureActor,'damage',13); "
+                                                    "lo6rsProperties.get(futureActor,'damage')")) ==
+              13);
         CHECK(std::get<double>(recovery_js.evaluate("futureActor.damage(1)")) == 69);
         recovery_js.evaluate("lo6rsGeneric.set(futureActor,'damage','opaque')");
         THROWS(recovery_js.evaluate("lo6rsProperties.get(futureActor,'damage')"));

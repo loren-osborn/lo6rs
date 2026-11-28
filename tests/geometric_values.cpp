@@ -2,9 +2,21 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
-#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } \
-    catch (const std::exception&) { caught = true; } CHECK(caught); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const std::exception&) {                                                          \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
 struct Shape : CObject {
     Point2<int> origin;
     Point2<double> direction;
@@ -22,14 +34,14 @@ LO6RS_PROPERTY(label, "Label", cstring_type(12, true));
 LO6RS_END_CLASS()
 int main() {
     try {
-        auto point = point_type(integer_type<int>(-100,100,5));
-        CHECK(std::any_cast<Point2<int>>(point->default_value()) == Point2<int>{5,5});
+        auto point = point_type(integer_type<int>(-100, 100, 5));
+        CHECK(std::any_cast<Point2<int>>(point->default_value()) == Point2<int>{5, 5});
         CHECK(point->element_type()->numeric_bounds()->maximum == 100);
-        CHECK(std::any_cast<Point2<int>>(point->compose({-1,2})) == Point2<int>{-1,2});
-        THROWS(point->compose({1,101}));
+        CHECK(std::any_cast<Point2<int>>(point->compose({-1, 2})) == Point2<int>{-1, 2});
+        THROWS(point->compose({1, 101}));
         THROWS(point->compose({1}));
         auto color = rgba8_type();
-        CHECK(std::any_cast<Rgba8>(color->default_value()) == Rgba8{0,0,0,255});
+        CHECK(std::any_cast<Rgba8>(color->default_value()) == Rgba8{0, 0, 0, 255});
         auto text = cstring_type(12, true);
         auto required = cstring_type(2, false);
         CHECK(text->nullable() && !required->nullable());
@@ -37,22 +49,22 @@ int main() {
         CHECK(std::string_view(std::any_cast<CString>(required->default_value()).c_str()).empty());
         CHECK(CString{} != CString(""));
         CHECK(CString(static_cast<const char*>(nullptr)) == CString{});
-        THROWS(CString(std::string_view("a\0b",3)));
+        THROWS(CString(std::string_view("a\0b", 3)));
         THROWS(required->validate_boxed(CString{}));
         THROWS(required->validate_boxed(CString("abc")));
         Shape s;
-        s.origin = {-3,4};
-        s.direction = {-0.5,0.25};
-        s.outline = {{1,2},{3,4},{-5,6}};
-        s.color = {1,2,3,4};
+        s.origin = {-3, 4};
+        s.direction = {-0.5, 0.25};
+        s.outline = {{1, 2}, {3, 4}, {-5, 6}};
+        s.color = {1, 2, 3, 4};
         s.label = CString("polygon");
         for (auto f : formats()) {
             std::stringstream bytes;
             write_tree(bytes, s, *f);
             auto tree = read_tree(bytes, *f);
             auto& other = dynamic_cast<Shape&>(*tree);
-            CHECK(other.origin == s.origin && other.direction == s.direction && other.outline == s.outline &&
-                  other.color == s.color && other.label == s.label);
+            CHECK(other.origin == s.origin && other.direction == s.direction &&
+                  other.outline == s.outline && other.color == s.color && other.label == s.label);
             for (auto v : {CString{}, CString(""), CString("ab")}) {
                 std::ostringstream out;
                 text->write(out, &v, *f, {});
@@ -61,7 +73,7 @@ int main() {
                 text->read(in, &restored, *f, {});
                 CHECK(restored == v);
                 for (std::size_t i = 0; i < out.str().size(); ++i) {
-                    std::istringstream truncated(out.str().substr(0,i));
+                    std::istringstream truncated(out.str().substr(0, i));
                     restored = CString("before");
                     THROWS(text->read(truncated, &restored, *f, {}));
                     CHECK(restored == CString("before"));
@@ -78,24 +90,29 @@ int main() {
         editor::Session ed;
         ed.select(s);
         ed.edit_element("origin", 1, 42);
-        CHECK(s.origin == Point2<int>{-3,42} && ed.undo() && s.origin == Point2<int>{-3,4});
-        ed.edit_path("outline", {1,0}, 9);
-        CHECK(s.outline[1] == Point2<int>{9,4} && ed.undo());
+        CHECK(s.origin == Point2<int>{-3, 42} && ed.undo() && s.origin == Point2<int>{-3, 4});
+        ed.edit_path("outline", {1, 0}, 9);
+        CHECK(s.outline[1] == Point2<int>{9, 4} && ed.undo());
         ed.edit_element("color", 3, std::uint8_t(128));
         CHECK(s.color.a == 128 && ed.undo() && s.color.a == 4);
         ed.edit("label", CString("new"));
         CHECK(s.label == CString("new") && ed.undo() && s.label == CString("polygon"));
         THROWS(ed.edit_element("origin", 0, 101));
-        CHECK(s.origin == Point2<int>{-3,4});
+        CHECK(s.origin == Point2<int>{-3, 4});
         scripting::Session js;
         auto token = js.bind(s);
-        js.set(token, "origin", scripting::Array{7.0,8.0});
-        CHECK(s.origin == Point2<int>{7,8});
-        js.register_value_conversion<CString>([](const CString& v) -> scripting::Value {
-            return v.c_str() ? scripting::Value(std::string(v.c_str())) : scripting::Value(std::monostate{});
-        }, [](const scripting::Value& v) {
-            return std::holds_alternative<std::monostate>(v) ? CString{} : CString(std::get<std::string>(v));
-        });
+        js.set(token, "origin", scripting::Array{7.0, 8.0});
+        CHECK(s.origin == Point2<int>{7, 8});
+        js.register_value_conversion<CString>(
+            [](const CString& v) -> scripting::Value {
+                return v.c_str() ? scripting::Value(std::string(v.c_str()))
+                                 : scripting::Value(std::monostate{});
+            },
+            [](const scripting::Value& v) {
+                return std::holds_alternative<std::monostate>(v)
+                           ? CString{}
+                           : CString(std::get<std::string>(v));
+            });
         js.set(token, "label", std::string("script"));
         CHECK(s.label == CString("script"));
         js.set(token, "label", std::monostate{});
@@ -103,5 +120,8 @@ int main() {
         THROWS(js.set(token, "label", std::string(13, 'x')));
         CHECK(s.label == CString{});
         std::cout << "geometric values and safe C strings: pass\n";
-    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }

@@ -543,9 +543,11 @@ LO6RS_PROPERTY(food_target, "Food target", weak_object_type<alife::Food>());
 LO6RS_PROPERTY(status, "Status", alife::creature_status_type());
 LO6RS_METHOD(heal, "Heal", integer_type<int>(1, 100),
              parameter("amount", integer_type<int>(1, 30, 5), 10));
-#define DEFINE_EACH_METHOD_FOR_LO6RS(X) \
-    X(required, bool, permits_movement, "permits_movement", (), const, (), "Permits movement",      \
-      { throw std::logic_error("unresolved creature cannot simulate movement"); }, boolean_type())
+#define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
+    X(                                                                                             \
+        required, bool, permits_movement, "permits_movement", (), const, (), "Permits movement",   \
+        { throw std::logic_error("unresolved creature cannot simulate movement"); },               \
+        boolean_type())
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 
@@ -1656,19 +1658,23 @@ void test_dynamic_properties() {
             Bookmark restored;
             read_object(out, restored, *f, context());
             require(restored.position.x == 7 && restored.position.y == 12 &&
-                    restored.dynamic_property("Suggested wall").value.get<WallRef>().index() == gate &&
-                    restored.dynamic_property("Label").value.get<std::string>() == "North" &&
-                    !restored.generic_data() && wall_types().count(gate) == count + 2 &&
-                    !wall_types().resident(gate), "dynamic property persistence or retention");
+                        restored.dynamic_property("Suggested wall").value.get<WallRef>().index() ==
+                            gate &&
+                        restored.dynamic_property("Label").value.get<std::string>() == "North" &&
+                        !restored.generic_data() && wall_types().count(gate) == count + 2 &&
+                        !wall_types().resident(gate),
+                    "dynamic property persistence or retention");
             editor::Session edit;
             edit.select(restored);
             edit.add_dynamic("Priority", "priority", 2);
             edit.edit("Priority", 7);
             require(restored.dynamic_property("Priority").value.get<int>() == 7 && edit.undo() &&
-                    restored.dynamic_property("Priority").value.get<int>() == 2,
+                        restored.dynamic_property("Priority").value.get<int>() == 2,
                     "ordinary dynamic editor undo");
             edit.erase_dynamic("Suggested wall");
-            require(edit.undo() && restored.dynamic_property("Suggested wall").value.get<WallRef>().index() == gate,
+            require(edit.undo() &&
+                        restored.dynamic_property("Suggested wall").value.get<WallRef>().index() ==
+                            gate,
                     "dynamic erase/undo");
         }
         require(wall_types().count(gate) == count + 1, "dynamic editor retention leaked");
@@ -2296,8 +2302,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(recovered_level &&
                             recovered_level->terrain.size() == original.terrain.size(),
                         "recovered level lost terrain");
-                auto placeholder = std::dynamic_pointer_cast<Terrain>(
-                    recovered_level->terrain.front());
+                auto placeholder =
+                    std::dynamic_pointer_cast<Terrain>(recovered_level->terrain.front());
                 require(placeholder && placeholder->x == original.terrain.front()->x &&
                             placeholder->y == original.terrain.front()->y &&
                             placeholder->generic_properties().size() == 2,
@@ -2321,13 +2327,16 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 recovered_editor.select(*placeholder);
                 const auto before_hp = field->promoted->get<int>();
                 auto reflected_hp = reflected_property(ObjectView(*placeholder), "Current HP");
-                require(reflected_hp.inferred() && std::any_cast<int>(reflected_hp.boxed()) == before_hp,
+                require(reflected_hp.inferred() &&
+                            std::any_cast<int>(reflected_hp.boxed()) == before_hp,
                         "ordinary inferred terrain reflection failed");
                 editor::CommandModel recovery_commands(recovered_editor);
                 const auto edit_result = recovery_commands.execute("set \"Current HP\" 7");
-                require(edit_result.message.empty() && std::any_cast<int>(reflected_hp.boxed()) == 7,
+                require(edit_result.message.empty() &&
+                            std::any_cast<int>(reflected_hp.boxed()) == 7,
                         "ordinary inferred terrain command edit failed");
-                require(recovered_editor.undo() && std::any_cast<int>(reflected_hp.boxed()) == before_hp,
+                require(recovered_editor.undo() &&
+                            std::any_cast<int>(reflected_hp.boxed()) == before_hp,
                         "ordinary inferred terrain undo failed");
                 std::ostringstream recovered_text;
                 write_tree(recovered_text, *recovered_level, format<Text>(), recovery);
@@ -2419,8 +2428,10 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 preview.image.format = PixelFormat::indexed8;
                 preview.image.palette.bytes = {0, 0, 0, 255, 255, 255, 255, 255};
                 preview.image.pixels.bytes.assign(expected_preview.begin(), expected_preview.end());
-                preview.boundary = {{0, 0}, {asset_source.width, 0},
-                                    {asset_source.width, asset_source.height}, {0, asset_source.height}};
+                preview.boundary = {{0, 0},
+                                    {asset_source.width, 0},
+                                    {asset_source.width, asset_source.height},
+                                    {0, asset_source.height}};
                 preview.color = {50, 80, 120, 255};
                 preview.label = CString("Terrain occupancy");
                 for (auto f : formats()) {
@@ -2428,26 +2439,28 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     std::shared_ptr<TerrainPreview> copy;
                     if (f->tree_class_read || f->tree_class_context_read) {
                         write_tree(bytes, preview, *f, context());
-                        copy = std::dynamic_pointer_cast<TerrainPreview>(read_tree(bytes, *f, context()));
+                        copy = std::dynamic_pointer_cast<TerrainPreview>(
+                            read_tree(bytes, *f, context()));
                     } else {
                         write_object(bytes, preview, *f, context());
                         copy = std::make_shared<TerrainPreview>();
                         read_object(bytes, *copy, *f, context());
                     }
-                    require(copy && copy->image == preview.image && copy->boundary == preview.boundary &&
+                    require(copy && copy->image == preview.image &&
+                                copy->boundary == preview.boundary &&
                                 copy->color == preview.color && copy->label == preview.label,
                             "terrain preview round trip changed values");
                     editor::Session image_editor;
                     image_editor.select(*copy);
                     image_editor.edit("image", Image{});
-                    require(copy->image.width == 0 && image_editor.undo() && copy->image == preview.image,
+                    require(copy->image.width == 0 && image_editor.undo() &&
+                                copy->image == preview.image,
                             "terrain image replacement/undo failed");
                     image_editor.edit_path("boundary", {1, 0}, asset_source.width - 1);
                     require(copy->boundary[1].x == asset_source.width - 1 && image_editor.undo() &&
                                 copy->boundary == preview.boundary,
                             "terrain polygon coordinate edit/undo failed");
                 }
-
             }
             // Round-trip each baseline through every configured illustrative codec.
             for (auto f : {&format<LegacyText>(), &format<Binary>(), &format<Wire>()}) {

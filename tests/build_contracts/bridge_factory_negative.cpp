@@ -19,7 +19,11 @@ struct Holder : CObject {
     LO6RS_DECLARE_CLASS(Holder, CObject);
 };
 LO6RS_BEGIN_CLASS(Holder, "Holder")
-LO6RS_PROPERTY(values, "Values", map_type<int, std::optional<std::shared_ptr<Base>>>(
-    integer_type<int>(), optional_type<std::shared_ptr<Base>>(shared_object_type<Base>())));
+LO6RS_PROPERTY(values, "Values",
+               map_type<int, std::optional<std::shared_ptr<Base>>>(
+                   integer_type<int>(),
+                   optional_type<std::shared_ptr<Base>>(shared_object_type<Base>())));
 LO6RS_END_CLASS()
-int main() { return Holder::static_class_info().properties().size() != 1; }
+int main() {
+    return Holder::static_class_info().properties().size() != 1;
+}

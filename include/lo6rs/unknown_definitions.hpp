@@ -13,7 +13,13 @@ struct SerializedMetadata {
     memory::String key, bytes;
     std::any interpreted{};
 };
-enum class RecoveredMetadataStatus { valid, unknown_key, duplicate_key, invalid_value, unsupported_encoding };
+enum class RecoveredMetadataStatus {
+    valid,
+    unknown_key,
+    duplicate_key,
+    invalid_value,
+    unsupported_encoding
+};
 struct CRecoveredMetadata {
     SerializedMetadata source;
     RecoveredMetadataStatus status = RecoveredMetadataStatus::unsupported_encoding;
@@ -21,7 +27,7 @@ struct CRecoveredMetadata {
 };
 using RecoveredMetadata = memory::Vector<CRecoveredMetadata>;
 inline const MetadataValue* find_recovered_metadata(const RecoveredMetadata& entries,
-                                                     std::string_view key) noexcept {
+                                                    std::string_view key) noexcept {
     for (auto& entry : entries)
         if (entry.source.key == key && entry.validated)
             return &*entry.validated;

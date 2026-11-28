@@ -8,7 +8,7 @@ inline void write_tree_body(std::ostream& out, const CObject& object, const Form
     if (!f.tree_body_write)
         return write_object(out, object, f, c);
     reflected_body([&](const auto& next) { f.tree_body_write(out, object, c, next); },
-              [&] { write_object(out, object, f, c); });
+                   [&] { write_object(out, object, f, c); });
     if (!out)
         throw Error("custom tree body write failed");
 }
@@ -16,7 +16,7 @@ inline void read_tree_body(std::istream& in, CObject& object, const Format& f, c
     if (!f.tree_body_read)
         return read_object(in, object, f, c);
     reflected_body([&](const auto& next) { f.tree_body_read(in, object, c, next); },
-              [&] { read_object(in, object, f, c); });
+                   [&] { read_object(in, object, f, c); });
     if (in.bad() || in.fail())
         throw Error("custom tree body read failed");
 }
@@ -114,7 +114,7 @@ class TreeDiscovery {
             work_.push_back(index);
     }
     void capture_record(std::istream& in, std::string name, const CClassInfo& expected,
-                         const Context& c, bool root, bool embedded) {
+                        const Context& c, bool root, bool embedded) {
         if (name.empty() || !c.max_depth || records_.size() >= c.max_collection)
             throw Error("invalid tree class or object limit exceeded during discovery");
         auto cls = graph_class(name, f_, c);
@@ -172,13 +172,11 @@ class TreeDiscovery {
                 opaque.max_string = c.max_graph_bytes;
                 return f_.read_generic(in, opaque);
             };
-            read_associative(in, f_, c, capture, capture,
-                [&](GenericValue, GenericValue value) {
-                    std::istringstream body(value.render());
-                    scan_value(body, *type.mapped_type(),
-                               c.sequence_element().sequence_element());
-                    return true;
-                });
+            read_associative(in, f_, c, capture, capture, [&](GenericValue, GenericValue value) {
+                std::istringstream body(value.render());
+                scan_value(body, *type.mapped_type(), c.sequence_element().sequence_element());
+                return true;
+            });
         } else if (type.element_type() &&
                    (type.kind() == TypeKind::array || type.kind() == TypeKind::sequence ||
                     type.kind() == TypeKind::optional)) {
@@ -226,20 +224,20 @@ public:
             for (auto& field : record.fields) {
                 if (field.scanned)
                     continue;
-                auto found = std::find_if(schema.begin(), schema.end(), [&](const auto& item) {
-                    return item.name == field.key;
-                });
+                auto found = std::find_if(schema.begin(), schema.end(),
+                                          [&](const auto& item) { return item.name == field.key; });
                 if (found == schema.end()) {
                     if (field.key == dynamic_section_name && dynamic_property_schema()) {
                         field.scanned = true;
                         std::istringstream body(field.value.render());
                         auto opaque = c;
                         opaque.max_string = c.max_graph_bytes;
-                        read_dynamic_entries(body, f_, c, [&](auto&, auto&, const CType& type, const Context& item) {
-                            auto captured = f_.read_generic(body, opaque);
-                            std::istringstream member(captured.render());
-                            scan_value(member, type, item);
-                        });
+                        read_dynamic_entries(
+                            body, f_, c, [&](auto&, auto&, const CType& type, const Context& item) {
+                                auto captured = f_.read_generic(body, opaque);
+                                std::istringstream member(captured.render());
+                                scan_value(member, type, item);
+                            });
                         field.value = {};
                     }
                     continue;
@@ -360,9 +358,9 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count,
             throw Error("rejected tree class: " + std::string(name));
         return cls;
     };
-    c.read_tree_object = [&f, resolve, &unknown_bases, &nodes, recover, discovered](
-                             std::istream& in, const CClassInfo& base, const Context& child,
-                             bool root) -> std::shared_ptr<CObject> {
+    c.read_tree_object = [&f, resolve, &unknown_bases, &nodes, recover,
+                          discovered](std::istream& in, const CClassInfo& base,
+                                      const Context& child, bool root) -> std::shared_ptr<CObject> {
         auto name = tree_header_read(in, f, root ? nullptr : &base, child);
         if (name.empty())
             return {};

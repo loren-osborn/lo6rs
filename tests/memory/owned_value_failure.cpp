@@ -4,10 +4,14 @@ namespace probe {
 std::size_t outstanding();
 void fail_after(std::size_t n);
 void cancel_failure();
-}
+} // namespace probe
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
 using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
 struct OwnedValues : CObject {
     Image image;
@@ -20,7 +24,9 @@ LO6RS_BEGIN_CLASS(OwnedValues, "Owned values")
 LO6RS_PROPERTY(image, "Image", image_type());
 LO6RS_PROPERTY(bytes, "Bytes", byte_buffer_type());
 LO6RS_PROPERTY(label, "Label", cstring_type(4096, true));
-LO6RS_PROPERTY(values, "Values", (map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(), integer_type<int>())));
+LO6RS_PROPERTY(values, "Values",
+               (map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
+                                                                  integer_type<int>())));
 LO6RS_END_CLASS()
 std::string encode(const OwnedValues& obj, const Format& fmt) {
     std::ostringstream out;
@@ -30,7 +36,7 @@ std::string encode(const OwnedValues& obj, const Format& fmt) {
 int main() {
     try {
         OwnedValues source;
-        source.image = Image{2, 1, PixelFormat::indexed8, {{0,1}}, {{1,2,3,255,4,5,6,128}}};
+        source.image = Image{2, 1, PixelFormat::indexed8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
         source.bytes.bytes.assign(256, 42);
         source.label = CString(std::string(180, 'a'));
         source.values = {{1, 2}, {3, 4}, {5, 6}};
@@ -38,7 +44,11 @@ int main() {
         for (auto fmt : formats()) {
             auto document = encode(source, *fmt);
             // Warm up format-specific static caches before counting live allocations.
-            { OwnedValues warm; std::istringstream in(document); read_object(in, warm, *fmt); }
+            {
+                OwnedValues warm;
+                std::istringstream in(document);
+                read_object(in, warm, *fmt);
+            }
             bool reached_success = false;
             for (std::size_t i = 0; i < 2048 && !reached_success; ++i) {
                 const auto baseline = probe::outstanding();
@@ -69,7 +79,8 @@ int main() {
             CHECK(reached_success);
         }
         CHECK(failures > 0);
-        std::cout << "owned value failure sweep: " << failures << " allocation failures across " << formats().size() << " formats\n";
+        std::cout << "owned value failure sweep: " << failures << " allocation failures across "
+                  << formats().size() << " formats\n";
     } catch (const std::exception& e) {
         probe::cancel_failure();
         std::cerr << e.what() << '\n';

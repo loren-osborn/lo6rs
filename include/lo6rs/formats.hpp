@@ -176,8 +176,8 @@ struct Context {
     // A trusted, read-scoped consumer supplies original metadata values from
     // its own physical schema/metadata placement, once per inferred definition.
     // Null property denotes the unresolved class itself.
-    std::function<memory::Vector<SerializedMetadata>(
-        const CUnknownPropertySet&, const CUnknownProperty*, const Format&)>
+    std::function<memory::Vector<SerializedMetadata>(const CUnknownPropertySet&,
+                                                     const CUnknownProperty*, const Format&)>
         capture_unknown_metadata;
     // Internal read transaction: defer population finalization to the outer
     // direct object, tree or graph reader, not temporary embedded values.
@@ -760,7 +760,8 @@ struct Text : LegacyText {
     }
     static const NamedFieldLayoutCodec& layout_codec() {
         static const NamedFieldLayoutCodec codec{
-            &read_layout_space, &begin_write,
+            &read_layout_space,
+            &begin_write,
             [](std::ostream& s, std::string_view key, std::string_view prefix,
                std::string_view spelling, const Context& c) {
                 write_layout_space(s, prefix, c);
@@ -1293,7 +1294,8 @@ struct Format {
     void (*tree_body_read)(std::istream&, CObject&, const Context&, const std::function<void()>&){};
     // Independent staged graph envelopes exchange bounded root-first records.
     // The consumer determines physical order and class/identity representation.
-    void (*graph_envelope_write)(std::ostream&, std::span<const InlineGraphRecord>, const Context&){};
+    void (*graph_envelope_write)(std::ostream&, std::span<const InlineGraphRecord>,
+                                 const Context&){};
     memory::Vector<InlineGraphRecord> (*graph_envelope_read)(std::istream&, const Context&){};
     std::string (*graph_allocate_identity)(const CObject&, std::size_t, const Context&){};
     void (*graph_reference_write)(std::ostream&, std::string_view, const Context&){};
@@ -1408,12 +1410,10 @@ template <class F> const Format& format() {
                       }) {
             // Inherited layout hooks must not replace a custom framing grammar.
             constexpr auto same_layout_grammar = []<class Base>() {
-                return &F::begin_write == &Base::begin_write &&
-                       &F::end_write == &Base::end_write &&
+                return &F::begin_write == &Base::begin_write && &F::end_write == &Base::end_write &&
                        &F::field_write == &Base::field_write &&
                        &F::field_end_write == &Base::field_end_write &&
-                       &F::begin_read == &Base::begin_read &&
-                       &F::end_read == &Base::end_read &&
+                       &F::begin_read == &Base::begin_read && &F::end_read == &Base::end_read &&
                        &F::field_read == &Base::field_read &&
                        &F::field_end_read == &Base::field_end_read &&
                        &F::next_field == &Base::next_field &&
@@ -1562,7 +1562,8 @@ template <class F> const Format& format() {
         constexpr bool graph_body_read = requires { &F::graph_body_read; };
         static_assert(graph_parameters_write == graph_construct_read,
                       "graph construction parameters require paired hooks");
-        static_assert(graph_body_write == graph_body_read, "graph body framing requires paired hooks");
+        static_assert(graph_body_write == graph_body_read,
+                      "graph body framing requires paired hooks");
         static_assert(envelope_write || (!graph_parameters_write && !graph_body_write),
                       "custom graph construction and bodies require a staged envelope");
         if constexpr (graph_parameters_write && graph_construct_read) {
@@ -1575,11 +1576,13 @@ template <class F> const Format& format() {
         }
         constexpr bool field_payload_write = requires { &F::field_payload_write; };
         constexpr bool field_payload_read = requires { &F::field_payload_read; };
-        static_assert(field_payload_write == field_payload_read, "field payload framing requires paired hooks");
+        static_assert(field_payload_write == field_payload_read,
+                      "field payload framing requires paired hooks");
         if constexpr (field_payload_write && field_payload_read) {
             if constexpr (requires { F::generic_reference_scan; })
-                static_assert(!F::generic_reference_scan,
-                              "field payload wrappers need a separate structural discovery grammar");
+                static_assert(
+                    !F::generic_reference_scan,
+                    "field payload wrappers need a separate structural discovery grammar");
             result.field_payload_write = &F::field_payload_write;
             result.field_payload_read = &F::field_payload_read;
         }
@@ -1594,13 +1597,12 @@ namespace detail {
 // NaNs, references, mutable object keys and identity-dependent comparators are
 // not safe portable associative identities.
 template <class K>
-concept AssociativeKey = std::integral<K> || std::is_enum_v<K> ||
-    std::same_as<K, std::string> || std::same_as<K, memory::String> ||
-    std::same_as<K, std::pmr::string>;
+concept AssociativeKey = std::integral<K> || std::is_enum_v<K> || std::same_as<K, std::string> ||
+                         std::same_as<K, memory::String> || std::same_as<K, std::pmr::string>;
 template <class A, class K, class V>
-concept AssociativeAllocator = std::default_initializable<A> &&
-    (std::allocator_traits<A>::is_always_equal::value ||
-     memory::is_pmr_allocator<A, std::pair<const K, V>>);
+concept AssociativeAllocator =
+    std::default_initializable<A> && (std::allocator_traits<A>::is_always_equal::value ||
+                                      memory::is_pmr_allocator<A, std::pair<const K, V>>);
 template <class M> M make_associative() {
     if constexpr (memory::is_pmr_value<M>)
         return M(memory::resource());
@@ -1622,8 +1624,8 @@ template <class M> auto sorted_entries(const M& values) {
 // A map is a collection of exactly-two-element collections. The same
 // framing functions are used by raw and descriptor-directed codecs.
 template <class M, class KeyWriter, class ValueWriter>
-void write_associative(std::ostream& out, const M& values, const Format& f,
-                       const Context& c, KeyWriter key, ValueWriter value) {
+void write_associative(std::ostream& out, const M& values, const Format& f, const Context& c,
+                       KeyWriter key, ValueWriter value) {
     if (values.size() > c.max_collection || (!values.empty() && c.max_collection < 2))
         throw Error("associative collection limit exceeded");
     auto entry = c.sequence_element();
@@ -1645,8 +1647,8 @@ void write_associative(std::ostream& out, const M& values, const Format& f,
     f.sequence_end_write(out);
 }
 template <class KeyReader, class ValueReader, class Insert>
-void read_associative(std::istream& in, const Format& f, const Context& c,
-                      KeyReader key, ValueReader value, Insert insert) {
+void read_associative(std::istream& in, const Format& f, const Context& c, KeyReader key,
+                      ValueReader value, Insert insert) {
     auto entry = c.sequence_element();
     auto item = entry.sequence_element();
     auto outer = sequence_reader(in, f, c.max_collection, c);
@@ -1676,16 +1678,19 @@ template <class M, class F> struct AssociativeCodec {
     using K = typename M::key_type;
     using V = typename M::mapped_type;
     static void write(std::ostream& s, const M& v, const Context& c) {
-        write_associative(s, v, format<F>(), c,
+        write_associative(
+            s, v, format<F>(), c,
             [&](const K& key, const Context& child) { Codec<K, F>::write(s, key, child); },
             [&](const V& value, const Context& child) { Codec<V, F>::write(s, value, child); });
     }
     static M read(std::istream& s, const Context& c) {
         auto result = make_associative<M>();
-        read_associative(s, format<F>(), c,
-            [&](const Context& child) { return Codec<K, F>::read(s, child); },
+        read_associative(
+            s, format<F>(), c, [&](const Context& child) { return Codec<K, F>::read(s, child); },
             [&](const Context& child) { return Codec<V, F>::read(s, child); },
-            [&](K key, V value) { return result.emplace(std::move(key), std::move(value)).second; });
+            [&](K key, V value) {
+                return result.emplace(std::move(key), std::move(value)).second;
+            });
         return result;
     }
 };

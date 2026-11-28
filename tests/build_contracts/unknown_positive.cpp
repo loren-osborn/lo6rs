@@ -16,15 +16,14 @@ int main() {
         return 1;
     auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
         lo6rs::Name{"RuntimeSplit", "Runtime Split"}, &split::Base::static_class_info());
-    definition->implement_method("action", [](lo6rs::ObjectView, const std::vector<std::any>&) -> std::any {
-        return 19;
-    });
+    definition->implement_method(
+        "action", [](lo6rs::ObjectView, const std::vector<std::any>&) -> std::any { return 19; });
     auto runtime = lo6rs::register_runtime_class(std::move(definition)).create();
     if (dynamic_cast<split::Base&>(*runtime).action() != 19)
         return 3;
     // Inherited signatures are neither re-registered nor silently omitted.
-    for (auto* native : {&split::Derived::static_class_info(),
-                         &split::InheritedOnly::static_class_info()}) {
+    for (auto* native :
+         {&split::Derived::static_class_info(), &split::InheritedOnly::static_class_info()}) {
         if (&native->method("action") != &split::Base::static_class_info().method("action"))
             return 4;
         const auto expected_baseline = native == &split::Derived::static_class_info() ? 8 : 3;
@@ -35,19 +34,21 @@ int main() {
             return 5;
         auto child = std::make_unique<lo6rs::CRuntimeDefinedClass>(
             lo6rs::Name{std::string(native->name().programmatic) + "Runtime",
-                        std::string(native->name().human) + " Runtime"}, native);
-        child->implement_method("action", [](lo6rs::ObjectView, const std::vector<std::any>&) -> std::any {
-            return 27;
-        });
+                        std::string(native->name().human) + " Runtime"},
+            native);
+        child->implement_method(
+            "action",
+            [](lo6rs::ObjectView, const std::vector<std::any>&) -> std::any { return 27; });
         if (native == &split::Derived::static_class_info())
-            child->implement_method("bonus", [](lo6rs::ObjectView, const std::vector<std::any>&) -> std::any {
-                return 11;
-            });
+            child->implement_method(
+                "bonus",
+                [](lo6rs::ObjectView, const std::vector<std::any>&) -> std::any { return 11; });
         auto object = lo6rs::register_runtime_class(std::move(child)).create();
         if (dynamic_cast<split::Base&>(*object).action() != 27 ||
             dynamic_cast<const split::Base&>(*object).baseline() != expected_baseline)
             return 6;
-        if (auto* derived = dynamic_cast<split::Derived*>(object.get()); derived && derived->bonus() != 11)
+        if (auto* derived = dynamic_cast<split::Derived*>(object.get());
+            derived && derived->bonus() != 11)
             return 7;
     }
     // A native descriptor must not replace an inherited runtime extension

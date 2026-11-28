@@ -385,6 +385,7 @@ class Session {
             object.set_dynamic_properties(std::any_cast<const DynamicPropertyBag&>(edit.after));
         });
     }
+
 public:
     explicit Session(Backend* backend = nullptr, EditorRegistry* editors = nullptr,
                      const serialization::Format* readable = nullptr)
@@ -423,8 +424,12 @@ public:
         return application_context_;
     }
     // Consumer-supplied shared document codec state, not editor UI context.
-    std::any& format_state() noexcept { return format_state_; }
-    const std::any& format_state() const noexcept { return format_state_; }
+    std::any& format_state() noexcept {
+        return format_state_;
+    }
+    const std::any& format_state() const noexcept {
+        return format_state_;
+    }
     bool try_specialized_editor(std::string_view name, Backend& backend) {
         auto p = reflected(name);
         (void)selected();
@@ -503,9 +508,10 @@ public:
         require_no_group();
         auto& source = inspect();
         const auto* recovered = source.generic_data();
-        auto obj = memory::share(recovered && recovered->unknown_class_name && recovered->unknown_base
-                                     ? ::lo6rs::detail::make_unknown(*recovered->unknown_base)
-                                     : source.class_info().create());
+        auto obj =
+            memory::share(recovered && recovered->unknown_class_name && recovered->unknown_base
+                              ? ::lo6rs::detail::make_unknown(*recovered->unknown_base)
+                              : source.class_info().create());
         for (auto p : source.class_info().properties()) {
             auto v = p->type().copy_value(p->address(source));
             p->assign(*obj, v);

@@ -191,8 +191,8 @@ inline bool has_generated_implementation(const CObject& object, std::string_view
     return dynamic_cast<const CRuntimeDefinedClass&>(object.class_info())
         .has_runtime_implementation(key);
 }
-template<class R> R invoke_generated(ObjectView receiver, std::string_view key,
-                                    const std::vector<std::any>& args) {
+template <class R>
+R invoke_generated(ObjectView receiver, std::string_view key, const std::vector<std::any>& args) {
     static_assert(!std::is_reference_v<R>, "generated methods require value results");
     if constexpr (std::is_void_v<R>)
         (void)dispatch_runtime_method(receiver, key, args);
@@ -206,7 +206,9 @@ template<class R> R invoke_generated(ObjectView receiver, std::string_view key,
 template <class Declaring> struct GeneratedMethodContract {
     static constexpr bool present = false;
     static void register_methods(CClassInfo*) {}
-    static bool contains(std::string_view) { return false; }
+    static bool contains(std::string_view) {
+        return false;
+    }
     template <class Native, class Parent> using Unknown = Parent;
     template <class Native, class Parent> using Runtime = Parent;
 };
@@ -224,9 +226,11 @@ template <class Native> struct GeneratedBridgeLayers<Native, CObject> {
     static constexpr bool present = false;
     using Unknown = Native;
     using Runtime = CRuntimeDefined<Native>;
-    static bool contains(std::string_view) { return false; }
+    static bool contains(std::string_view) {
+        return false;
+    }
 };
-template<class Unknown, class Runtime, class Native>
+template <class Unknown, class Runtime, class Native>
 void install_method_bridges(CClassInfo& builder, std::initializer_list<std::string_view> keys) {
     static_assert(!std::is_abstract_v<Unknown> && !std::is_abstract_v<Runtime>,
                   "generated bridge missing a native abstract method");
@@ -242,17 +246,19 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
             throw std::invalid_argument("native method shadows generated runtime override: " +
                                         std::string(key));
     }
-    static_assert(std::default_initializable<Unknown>,
-                  "automatic native bridge requires a compatible unknown factory; declare custom bridges");
-    static_assert(std::constructible_from<Runtime, const CClassInfo&>,
-                  "automatic native bridge requires a compatible runtime factory; declare custom bridges");
+    static_assert(
+        std::default_initializable<Unknown>,
+        "automatic native bridge requires a compatible unknown factory; declare custom bridges");
+    static_assert(
+        std::constructible_from<Runtime, const CClassInfo&>,
+        "automatic native bridge requires a compatible runtime factory; declare custom bridges");
     builder.set_generated_bridges(
         +[]() -> std::unique_ptr<CObject> { return std::make_unique<Unknown>(); },
         [](const CClassInfo& info) -> std::unique_ptr<CObject> {
             return std::make_unique<Runtime>(info);
         });
 }
-template<class Native> void install_default_bridges(CClassInfo& builder) {
+template <class Native> void install_default_bridges(CClassInfo& builder) {
     if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::custom) {
         static_assert(!std::is_final_v<Native>, "final class cannot supply derived native bridges");
         // Refer directly to the exceptional factory symbol; ordinary consumers
@@ -267,13 +273,16 @@ template<class Native> void install_default_bridges(CClassInfo& builder) {
             struct CRuntimeDefined_Internal final : RuntimeParent {
                 using RuntimeParent::RuntimeParent;
             };
-            install_method_bridges<CUnknown_Internal, CRuntimeDefined_Internal, Native>(builder, {});
+            install_method_bridges<CUnknown_Internal, CRuntimeDefined_Internal, Native>(builder,
+                                                                                        {});
         } else {
             static_assert(!std::is_abstract_v<Native> && std::default_initializable<Native>,
-                          "automatic native bridge requires a compatible unknown factory; supply a method list or declare custom bridges");
+                          "automatic native bridge requires a compatible unknown factory; supply a "
+                          "method list or declare custom bridges");
             if constexpr (!std::is_abstract_v<Native> && std::default_initializable<Native>) {
                 struct CUnknown_Internal final : Native {};
-                install_method_bridges<CUnknown_Internal, CRuntimeDefined<Native>, Native>(builder, {});
+                install_method_bridges<CUnknown_Internal, CRuntimeDefined<Native>, Native>(builder,
+                                                                                           {});
             }
         }
     }
@@ -296,7 +305,9 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
     const auto& native = detail::native_runtime_base(*info->parent());
     auto factory = native.generated_runtime_factory();
     if (!factory && &native == &CObject::static_class_info())
-        factory = [](const CClassInfo& cls) { return std::make_unique<CRuntimeDefinedObject>(cls); };
+        factory = [](const CClassInfo& cls) {
+            return std::make_unique<CRuntimeDefinedObject>(cls);
+        };
     if (!factory)
         throw std::invalid_argument("native class has no generated runtime bridge");
     return register_runtime_class(std::move(info), std::move(factory));

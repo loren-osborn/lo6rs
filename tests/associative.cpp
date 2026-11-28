@@ -2,9 +2,21 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
-#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } \
-    catch (const std::exception&) { caught = true; } CHECK(caught); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const std::exception&) {                                                          \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
 using Scores = std::map<std::string, int>;
 using HashScores = std::unordered_map<std::string, int>;
 struct Leaf : CObject {
@@ -26,10 +38,14 @@ struct Holder : CObject {
     LO6RS_DECLARE_CLASS(Holder, CObject);
 };
 LO6RS_BEGIN_CLASS(Holder, "Holder")
-LO6RS_PROPERTY(ordered, "Ordered", map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
-LO6RS_PROPERTY(hashed, "Hashed", unordered_map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
+LO6RS_PROPERTY(ordered, "Ordered",
+               map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
+LO6RS_PROPERTY(hashed, "Hashed",
+               unordered_map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
 LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
-LO6RS_PROPERTY(children, "Children", map_type<std::string, std::shared_ptr<Leaf>>(string_type(), shared_object_type<Leaf>()));
+LO6RS_PROPERTY(children, "Children",
+               map_type<std::string, std::shared_ptr<Leaf>>(string_type(),
+                                                            shared_object_type<Leaf>()));
 LO6RS_PROPERTY(embedded, "Embedded", map_type<int, Leaf>(integer_type<int>(), object_type<Leaf>()));
 LO6RS_END_CLASS()
 int main() {
@@ -69,7 +85,8 @@ int main() {
             std::ostringstream raw;
             write_dispatch(static_cast<ConfiguredFormats*>(nullptr), *f, raw, h.ordered, {});
             std::istringstream raw_in(raw.str());
-            CHECK(read_dispatch<Scores>(static_cast<ConfiguredFormats*>(nullptr), *f, raw_in, {}) == h.ordered);
+            CHECK(read_dispatch<Scores>(static_cast<ConfiguredFormats*>(nullptr), *f, raw_in, {}) ==
+                  h.ordered);
             for (std::size_t i = 0; i < raw.str().size(); ++i) {
                 std::istringstream truncated(raw.str().substr(0, i));
                 Scores unchanged{{"unchanged", 3}};
@@ -77,7 +94,8 @@ int main() {
                 CHECK(unchanged == Scores({{"unchanged", 3}}));
             }
         }
-        for (auto bad : {R"([["a";1;];["a";2;];])", R"([["a";11;];])", R"([["a";];])", R"([["a";1;2;];])"}) {
+        for (auto bad :
+             {R"([["a";1;];["a";2;];])", R"([["a";11;];])", R"([["a";];])", R"([["a";1;2;];])"}) {
             std::istringstream in(bad);
             auto before = h.ordered;
             THROWS(type->read(in, &h.ordered, format<Text>(), {}));
@@ -108,7 +126,9 @@ int main() {
         CHECK(h.hashed == HashScores({{"b", 7}}));
         auto out = std::get<scripting::Array>(script.get(token, "hashed"));
         CHECK(out.size() == 1 && std::get<double>(std::get<scripting::Array>(out[0])[1]) == 7);
-        THROWS(script.set(token, "hashed", scripting::Array{scripting::Array{std::string("b"), 1.0}, scripting::Array{std::string("b"), 2.0}}));
+        THROWS(script.set(token, "hashed",
+                          scripting::Array{scripting::Array{std::string("b"), 1.0},
+                                           scripting::Array{std::string("b"), 2.0}}));
         CHECK(h.hashed == HashScores({{"b", 7}}));
         h.children["one"] = std::make_shared<Leaf>();
         h.children["one"]->n = 6;
@@ -118,7 +138,8 @@ int main() {
             write_graph(graph_bytes, h, *f);
             auto graph = read_graph(graph_bytes, *f);
             auto& root = dynamic_cast<Holder&>(graph.root());
-            CHECK(root.children.at("one") == root.children.at("two") && root.children.at("one")->n == 6);
+            CHECK(root.children.at("one") == root.children.at("two") &&
+                  root.children.at("one")->n == 6);
             std::ostringstream tree_bytes;
             THROWS(write_tree(tree_bytes, h, *f));
         }
@@ -141,7 +162,8 @@ int main() {
         std::istringstream unknown_in(unknown);
         auto recovered = read_tree(unknown_in, format<Text>(), recover);
         auto& recovered_holder = dynamic_cast<Holder&>(*recovered);
-        CHECK(recovered_holder.children.at("one")->generic_data()->unknown_class_name == "Missing Leaf");
+        CHECK(recovered_holder.children.at("one")->generic_data()->unknown_class_name ==
+              "Missing Leaf");
         CHECK(dynamic_cast<Leaf*>(recovered_holder.broad.get()));
         CHECK(recovered_holder.broad->generic_data()->unknown_class ==
               recovered_holder.children.at("one")->generic_data()->unknown_class);
@@ -189,12 +211,13 @@ int main() {
         using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
         using PmrMap = std::pmr::map<int, int>;
         auto pmr_type = map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
-                                                                       integer_type<int>());
+                                                                          integer_type<int>());
         std::pmr::monotonic_buffer_resource local;
         PmrMap pmr(&local);
         pmr.emplace(8, 9);
         auto pmr_box = pmr_type->copy_value(&pmr);
-        CHECK(std::any_cast<const PmrMap&>(pmr_box).get_allocator().resource() == memory::resource());
+        CHECK(std::any_cast<const PmrMap&>(pmr_box).get_allocator().resource() ==
+              memory::resource());
         auto pmr_next = pmr_type->map_set(pmr_box, 7, 6);
         pmr_type->assign_value(&pmr, pmr_next);
         CHECK(pmr.get_allocator().resource() == &local && pmr.at(7) == 6);
@@ -204,15 +227,20 @@ int main() {
         pmr_type->read(pmr_bytes, &pmr_copy, format<Binary>(), {});
         CHECK(pmr_copy == pmr && pmr_copy.get_allocator().resource() == &local);
         using PmrHash = std::pmr::unordered_map<int, int>;
-        auto hash_type = unordered_map_type<int, int, std::hash<int>, std::equal_to<int>, PairAllocator>(
-            integer_type<int>(), integer_type<int>());
+        auto hash_type =
+            unordered_map_type<int, int, std::hash<int>, std::equal_to<int>, PairAllocator>(
+                integer_type<int>(), integer_type<int>());
         PmrHash pmr_hash(&local);
         pmr_hash.emplace(9, 3);
         std::stringstream hash_bytes;
         hash_type->write(hash_bytes, &pmr_hash, format<Wire>(), {});
         auto hash_box = hash_type->read_default(hash_bytes, format<Wire>(), {});
         CHECK(std::any_cast<const PmrHash&>(hash_box) == pmr_hash);
-        CHECK(std::any_cast<const PmrHash&>(hash_box).get_allocator().resource() == memory::resource());
+        CHECK(std::any_cast<const PmrHash&>(hash_box).get_allocator().resource() ==
+              memory::resource());
         std::cout << "associative types PASS\n";
-    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }

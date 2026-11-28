@@ -6,16 +6,22 @@ namespace lo6rs {
 // The pointer is borrowed, read-only, and invalidated by mutation/destruction.
 class CString {
     std::optional<memory::String> value_;
+
 public:
     CString() = default;
-    explicit CString(const char* value) : CString(value ? CString(std::string_view(value)) : CString{}) {}
+    explicit CString(const char* value)
+        : CString(value ? CString(std::string_view(value)) : CString{}) {}
     explicit CString(std::string_view value) {
         if (value.find('\0') != std::string_view::npos)
             throw std::invalid_argument("embedded NUL in C string");
         value_.emplace(value);
     }
-    const char* c_str() const noexcept { return value_ ? value_->c_str() : nullptr; }
-    const std::optional<memory::String>& value() const noexcept { return value_; }
+    const char* c_str() const noexcept {
+        return value_ ? value_->c_str() : nullptr;
+    }
+    const std::optional<memory::String>& value() const noexcept {
+        return value_;
+    }
     bool operator==(const CString&) const = default;
 };
 } // namespace lo6rs
@@ -36,14 +42,20 @@ namespace lo6rs {
 class CStringType final : public NativeType<CString> {
     std::size_t max_bytes_;
     bool nullable_;
+
 public:
-    CStringType(std::size_t max_bytes, bool nullable) : max_bytes_(max_bytes), nullable_(nullable) {}
-    bool nullable() const noexcept override { return nullable_; }
+    CStringType(std::size_t max_bytes, bool nullable)
+        : max_bytes_(max_bytes), nullable_(nullable) {}
+    bool nullable() const noexcept override {
+        return nullable_;
+    }
     bool equals(const CType& other) const noexcept override {
         auto p = dynamic_cast<const CStringType*>(&other);
         return p && p->max_bytes_ == max_bytes_ && p->nullable_ == nullable_;
     }
-    std::any default_value() const override { return nullable_ ? CString{} : CString(""); }
+    std::any default_value() const override {
+        return nullable_ ? CString{} : CString("");
+    }
     void validate(const void* p) const override {
         auto& value = static_cast<const CString*>(p)->value();
         if (!value && !nullable_)

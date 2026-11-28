@@ -670,14 +670,13 @@ inline std::int32_t require_resource_change(SetResourceResult result) {
 namespace lo6rs::serialization {
 template <auto A, bool N, class O, class F> struct Codec<resources::ResourceIndex<A, N, O>, F> {
     using Ref = resources::ResourceIndex<A, N, O>;
-    static constexpr bool custom_write = requires(std::ostream& out, const CListBase& list,
-                                                    std::string_view name, const Context& c) {
-        F::resource_name_write(out, list, name, c);
-    };
-    static constexpr bool custom_read = requires(std::istream& in, const CListBase& list,
-                                                   const Context& c) {
-        { F::resource_name_read(in, list, c) } -> std::convertible_to<std::string>;
-    };
+    static constexpr bool custom_write =
+        requires(std::ostream& out, const CListBase& list, std::string_view name,
+                 const Context& c) { F::resource_name_write(out, list, name, c); };
+    static constexpr bool custom_read =
+        requires(std::istream& in, const CListBase& list, const Context& c) {
+            { F::resource_name_read(in, list, c) } -> std::convertible_to<std::string>;
+        };
     static_assert(custom_write == custom_read, "resource name mapping requires paired hooks");
     static void write(std::ostream& s, const Ref& r, const Context& c) {
         std::string n;

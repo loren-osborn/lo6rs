@@ -20,14 +20,14 @@ std::optional<std::string> QtBackend::prompt(const CProperty& property, std::str
     return prompt_text(property.name().human, current);
 }
 std::optional<std::string> QtBackend::prompt_inferred(const ReflectedPropertyView& property,
-                                                   std::string_view current) {
+                                                      std::string_view current) {
     return prompt_text(property.name().human, current);
 }
-std::optional<std::string> QtBackend::prompt_text(std::string_view label, std::string_view current) {
+std::optional<std::string> QtBackend::prompt_text(std::string_view label,
+                                                  std::string_view current) {
     bool ok = false;
-    auto result =
-        QInputDialog::getText(QApplication::activeModalWidget(), qtext(label),
-                              qtext(label), QLineEdit::Normal, qtext(current), &ok);
+    auto result = QInputDialog::getText(QApplication::activeModalWidget(), qtext(label),
+                                        qtext(label), QLineEdit::Normal, qtext(current), &ok);
     if (!ok)
         return std::nullopt;
     return result.toStdString();

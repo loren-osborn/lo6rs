@@ -2,9 +2,21 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
-#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } \
-    catch (const std::exception&) { caught = true; } CHECK(caught); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const std::exception&) {                                                          \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
 struct Picture : CObject {
     Image image;
     ByteBuffer extra;
@@ -16,16 +28,17 @@ LO6RS_PROPERTY(extra, "Extra", byte_buffer_type());
 LO6RS_END_CLASS()
 int main() {
     try {
-        const std::array<std::uint8_t, 14> padded{1,2,3,4,5,6,99,98,7,8,9,10,11,12};
+        const std::array<std::uint8_t, 14> padded{1, 2, 3, 4, 5, 6, 99, 98, 7, 8, 9, 10, 11, 12};
         auto rgb = Image::from_rows(2, 2, PixelFormat::rgb8, padded, 8);
-        CHECK(rgb.pixels.bytes == memory::Vector<std::uint8_t>({1,2,3,4,5,6,7,8,9,10,11,12}));
+        CHECK(rgb.pixels.bytes ==
+              memory::Vector<std::uint8_t>({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}));
         CHECK(rgb.row_bytes() == 6 && rgb.packed_size() == 12);
         THROWS(Image::from_rows(2, 2, PixelFormat::rgb8, padded, 5));
         THROWS(Image::from_rows(2, 2, PixelFormat::rgb8, std::span(padded).first(13), 8));
         THROWS(Image::from_rows(2, 2, PixelFormat::rgb8, padded, SIZE_MAX));
         THROWS(Image::from_rows(UINT32_MAX, UINT32_MAX, PixelFormat::rgba8, padded, SIZE_MAX));
         THROWS(Image::from_rows(0, 2, PixelFormat::rgba8, padded, 0));
-        Image indexed{2, 1, PixelFormat::indexed8, {{0,1}}, {{5,6,7,255,8,9,10,100}}};
+        Image indexed{2, 1, PixelFormat::indexed8, {{0, 1}}, {{5, 6, 7, 255, 8, 9, 10, 100}}};
         indexed.validate();
         auto bad_index = indexed;
         bad_index.pixels.bytes[1] = 2;
@@ -40,22 +53,24 @@ int main() {
         bad_rgb.palette = indexed.palette;
         THROWS(bad_rgb.validate());
         auto type = image_type();
-        CHECK(type->kind() == TypeKind::image && std::any_cast<Image>(type->default_value()) == Image{});
+        CHECK(type->kind() == TypeKind::image &&
+              std::any_cast<Image>(type->default_value()) == Image{});
         CHECK(byte_buffer_type()->kind() == TypeKind::blob);
         Picture picture;
         picture.image = rgb;
         picture.extra.bytes = {0, 255, 10, 34};
         for (auto f : formats()) {
-            for (auto& image : {rgb, indexed, Image{1,1,PixelFormat::rgb565_le,{{0x1f,0xf8}},{}},
-                                 Image{1,1,PixelFormat::rgba8,{{1,2,3,4}},{}}, Image{}}) {
+            for (auto& image :
+                 {rgb, indexed, Image{1, 1, PixelFormat::rgb565_le, {{0x1f, 0xf8}}, {}},
+                  Image{1, 1, PixelFormat::rgba8, {{1, 2, 3, 4}}, {}}, Image{}}) {
                 std::ostringstream raw;
                 type->write(raw, &image, *f, {});
                 std::istringstream in(raw.str());
                 Image restored;
                 type->read(in, &restored, *f, {});
                 CHECK(restored == image);
-                for (std::size_t i=0; i<raw.str().size(); ++i) {
-                    std::istringstream truncated(raw.str().substr(0,i));
+                for (std::size_t i = 0; i < raw.str().size(); ++i) {
+                    std::istringstream truncated(raw.str().substr(0, i));
                     restored = rgb;
                     THROWS(type->read(truncated, &restored, *f, {}));
                     CHECK(restored == rgb);
@@ -84,9 +99,9 @@ int main() {
         std::ostringstream text;
         type->write(text, &rgb, format<Text>(), {});
         CHECK(text.str().find("0102030405060708090a0b0c") != std::string::npos);
-        for (auto corrupt : {std::string("0102030405060708090a0b0z"),
-                             std::string("0102030405060708090a0b0"),
-                             std::string("0102030405060708090a0b0c00")}) {
+        for (auto corrupt :
+             {std::string("0102030405060708090a0b0z"), std::string("0102030405060708090a0b0"),
+              std::string("0102030405060708090a0b0c00")}) {
             auto input = text.str();
             input.replace(input.find("0102030405060708090a0b0c"), 24, corrupt);
             std::istringstream in(input);
@@ -105,5 +120,8 @@ int main() {
         THROWS(ed.edit("image", bad_index));
         CHECK(picture.image == indexed);
         std::cout << "image and bounded bulk codecs: pass\n";
-    } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }

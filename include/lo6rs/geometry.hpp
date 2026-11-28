@@ -2,8 +2,8 @@
 #include <lo6rs/reflection.hpp>
 
 namespace lo6rs {
-template <class T> concept Coordinate = (std::integral<T> && !std::same_as<T, bool>) ||
-                                       std::floating_point<T>;
+template <class T>
+concept Coordinate = (std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>;
 template <Coordinate T> struct Point2 {
     T x{}, y{};
     bool operator==(const Point2&) const = default;
@@ -15,7 +15,8 @@ struct Rgba8 {
 } // namespace lo6rs
 
 namespace lo6rs::serialization {
-template <Coordinate T, class F> requires SerializableIn<T, F>
+template <Coordinate T, class F>
+    requires SerializableIn<T, F>
 struct Codec<Point2<T>, F> {
     static void write(std::ostream& s, const Point2<T>& v, const Context& c) {
         Codec<std::array<T, 2>, F>::write(s, {v.x, v.y}, c);
@@ -39,21 +40,25 @@ template <class F> struct Codec<Rgba8, F> {
 namespace lo6rs::detail {
 // Named native components with the ordinary fixed-array reflection contract.
 // Use real pointer-to-member access rather than assuming contiguous layout.
-template <class D, class T, T D::*... Members>
-class CComponentsType final : public NativeType<D> {
+template <class D, class T, T D::*... Members> class CComponentsType final : public NativeType<D> {
     static constexpr std::size_t count = sizeof...(Members);
     static constexpr std::array<T D::*, count> members{Members...};
     TypedType<T> component_;
     TypedType<std::array<T, count>> array_;
     std::optional<D> default_;
-    static std::array<T, count> unpack(const D& value) { return {value.*Members...}; }
+    static std::array<T, count> unpack(const D& value) {
+        return {value.*Members...};
+    }
     static D pack(const std::array<T, count>& value) {
         D result{};
         for (std::size_t i = 0; i < count; ++i)
             result.*members[i] = value[i];
         return result;
     }
-    static D pack(const std::any& a) { return pack(std::any_cast<const std::array<T, count>&>(a)); }
+    static D pack(const std::any& a) {
+        return pack(std::any_cast<const std::array<T, count>&>(a));
+    }
+
 public:
     CComponentsType(TypedType<T> component, std::optional<D> initial = {})
         : component_(std::move(component)), array_(array_type<T, count>(component_)),
@@ -61,8 +66,12 @@ public:
         if (default_)
             validate(&*default_);
     }
-    TypeKind kind() const noexcept override { return TypeKind::array; }
-    const CType* element_type() const noexcept override { return component_.get(); }
+    TypeKind kind() const noexcept override {
+        return TypeKind::array;
+    }
+    const CType* element_type() const noexcept override {
+        return component_.get();
+    }
     bool equals(const CType& rhs) const noexcept override {
         auto p = dynamic_cast<const CComponentsType*>(&rhs);
         return p && component_->equals(*p->component_) && default_ == p->default_;
@@ -70,7 +79,9 @@ public:
     std::any default_value() const override {
         return default_ ? std::any(*default_) : std::any(pack(array_->default_value()));
     }
-    std::size_t element_count(const void*) const override { return count; }
+    std::size_t element_count(const void*) const override {
+        return count;
+    }
     const void* element_address(const void* p, std::size_t i) const override {
         return &(static_cast<const D*>(p)->*members.at(i));
     }
@@ -114,8 +125,8 @@ template <Coordinate T> TypedType<Point2<T>> point_type(TypedType<T> coordinate)
         std::move(coordinate));
 }
 inline TypedType<Rgba8> rgba8_type() {
-    return make_type<detail::CComponentsType<Rgba8, std::uint8_t, &Rgba8::r, &Rgba8::g,
-                                               &Rgba8::b, &Rgba8::a>>(
+    return make_type<
+        detail::CComponentsType<Rgba8, std::uint8_t, &Rgba8::r, &Rgba8::g, &Rgba8::b, &Rgba8::a>>(
         integer_type<std::uint8_t>(), Rgba8{});
 }
 // Polygon is an ordinary ordered vertex sequence. Closure, winding and

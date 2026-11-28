@@ -183,14 +183,15 @@ int main() {
         CHECK(tree_missing->missing_required_metadata == missing.missing_required_metadata);
         CHECK(tree_missing->definitions->find("Future")->missing_required_metadata ==
               missing.definitions->find("Future")->missing_required_metadata);
-        CHECK(trees[2]->generic_data()->unknown_definitions->find("Future")
+        CHECK(trees[2]
+                  ->generic_data()
+                  ->unknown_definitions->find("Future")
                   ->missing_required_metadata.front() == "priority");
         // A consumer's independently parsed descriptor section supplies original
         // value bytes; no metadata placement is imposed on the object grammar.
         auto external = recovery;
         external.capture_unknown_metadata = [](const CUnknownPropertySet& set,
-                                                const CUnknownProperty* property,
-                                                const Format&) {
+                                               const CUnknownProperty* property, const Format&) {
             memory::Vector<SerializedMetadata> values;
             if (!property && set.class_name == "Missing") {
                 values.push_back({"version", "3"});
@@ -206,7 +207,8 @@ int main() {
             return values;
         };
         std::istringstream external_tree(forest);
-        auto external_trees = read_tree_section(external_tree, forest.size(), format<Text>(), external);
+        auto external_trees =
+            read_tree_section(external_tree, forest.size(), format<Text>(), external);
         auto inferred = external_trees[0]->generic_data()->unknown_class;
         CHECK(inferred == external_trees[1]->generic_data()->unknown_class);
         CHECK(inferred->missing_required_metadata.empty());
@@ -224,13 +226,15 @@ int main() {
         CHECK(std::any_cast<int>(field->find_metadata("priority")->value) == 4);
         CHECK(!std::any_cast<bool>(field->find_metadata("visible")->value));
         auto invalid = external_trees[2]->generic_data()->unknown_definitions->find("Future");
-        CHECK(invalid->missing_required_metadata.size() == 1 && !invalid->find_metadata("priority"));
+        CHECK(invalid->missing_required_metadata.size() == 1 &&
+              !invalid->find_metadata("priority"));
         CHECK(invalid->metadata[0].status == RecoveredMetadataStatus::invalid_value);
         CHECK(invalid->metadata[0].source.bytes == "99");
         metadata::Snapshot recovered_snapshot(*external_trees[0]);
         const metadata::Node* recovered_node = nullptr;
         for (auto child : recovered_snapshot.root().children)
-            if (child->kind == "recovered definition") recovered_node = child;
+            if (child->kind == "recovered definition")
+                recovered_node = child;
         CHECK(recovered_node);
         bool found_version = false, found_foreign = false;
         for (auto child : recovered_node->children) {
@@ -247,17 +251,23 @@ int main() {
                             {"Value" = 3;"Future" = 9;};];
         })");
         auto graph_metadata = read_graph(external_graph, format<LegacyText>(), external);
-        CHECK(std::any_cast<int>(graph_metadata.unknown_classes()[0]->find_metadata("version")->value) == 3);
+        CHECK(std::any_cast<int>(
+                  graph_metadata.unknown_classes()[0]->find_metadata("version")->value) == 3);
         // Metadata callback failure participates in direct-object rollback.
         Native destination;
         destination.value = 7;
         auto rejected = recovery;
-        rejected.capture_unknown_metadata = [](auto&, auto*, auto&) -> memory::Vector<SerializedMetadata> {
+        rejected.capture_unknown_metadata = [](auto&, auto*,
+                                               auto&) -> memory::Vector<SerializedMetadata> {
             throw std::runtime_error("consumer capture failure");
         };
         std::istringstream changed(R"({"Value" = 2; "Future" = 10;})");
         auto read_rejects = [](auto action) {
-            try { action(); } catch (const std::runtime_error&) { return; }
+            try {
+                action();
+            } catch (const std::runtime_error&) {
+                return;
+            }
             throw std::logic_error("expected read rejection");
         };
         read_rejects([&] { read_object(changed, destination, format<Text>(), rejected); });

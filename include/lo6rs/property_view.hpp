@@ -56,7 +56,9 @@ public:
     bool inferred() const noexcept {
         return native_ == nullptr && !dynamic_;
     }
-    bool dynamic() const noexcept { return dynamic_; }
+    bool dynamic() const noexcept {
+        return dynamic_;
+    }
     const CProperty* native_property() const noexcept {
         return native_;
     }
@@ -81,7 +83,9 @@ public:
     }
     // Borrowed until mutation or destruction; prefer boxed() for retained values.
     const void* address() const {
-        return native_ ? native_->address(object()) : dynamic_ ? dynamic_entry().value.address() : inferred_field().promoted->address();
+        return native_    ? native_->address(object())
+               : dynamic_ ? dynamic_entry().value.address()
+                          : inferred_field().promoted->address();
     }
     std::any boxed() const {
         return type().copy_value(address());
@@ -132,9 +136,8 @@ inline ReflectedPropertyView reflected_property(ObjectView view, std::string_vie
             return ReflectedPropertyView(view, entry);
     for (auto& field : o.generic_properties())
         if (field.key == name && field.promoted &&
-            std::none_of(native.begin(), native.end(), [&](auto p) {
-                return p->name().human == name;
-            }))
+            std::none_of(native.begin(), native.end(),
+                         [&](auto p) { return p->name().human == name; }))
             return ReflectedPropertyView(view, field);
     throw std::out_of_range("unknown property: " + std::string(name));
 }

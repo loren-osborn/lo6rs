@@ -271,7 +271,8 @@ void read_dynamic_entries(std::istream& in, const Format& f, const Context& c, V
             if (!triple.next())
                 throw Error("missing dynamic property entry item");
             triple.begin_item();
-            auto value = read_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f, in, item);
+            auto value =
+                read_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f, in, item);
             triple.item();
             return value;
         };
@@ -292,11 +293,13 @@ void read_dynamic_entries(std::istream& in, const Format& f, const Context& c, V
     }
     outer.finish();
 }
-inline DynamicPropertyBag read_dynamic_section(std::istream& in, const Format& f, const Context& c) {
+inline DynamicPropertyBag read_dynamic_section(std::istream& in, const Format& f,
+                                               const Context& c) {
     DynamicPropertyBag bag;
-    read_dynamic_entries(in, f, c, [&](auto& key, auto& tag, const CType& type, const Context& item) {
-        bag.add(key, tag, type.read_default(in, f, item));
-    });
+    read_dynamic_entries(in, f, c,
+                         [&](auto& key, auto& tag, const CType& type, const Context& item) {
+                             bag.add(key, tag, type.read_default(in, f, item));
+                         });
     return bag;
 }
 inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<BoundField>& fields) {
@@ -306,7 +309,8 @@ inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<Bou
         if (field.name == dynamic_section_name)
             throw Error("declared field uses reserved dynamic section name");
     for (auto p : cls.properties())
-        if (p->name().programmatic == dynamic_section_name || p->name().human == dynamic_section_name)
+        if (p->name().programmatic == dynamic_section_name ||
+            p->name().human == dynamic_section_name)
             throw Error("declared property uses reserved dynamic section name");
 }
 } // namespace detail
@@ -317,8 +321,8 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         throw Error("object depth limit exceeded");
     auto fields = detail::fields(o.class_info(), c);
     detail::check_dynamic_schema(o.class_info(), fields);
-    const bool dynamic_section = dynamic_property_schema() &&
-        (!f.next_field || !o.dynamic_properties().empty());
+    const bool dynamic_section =
+        dynamic_property_schema() && (!f.next_field || !o.dynamic_properties().empty());
     const auto* generic = o.generic_data();
     if (generic && (!generic->properties.empty() || generic->unknown_class_name)) {
         if (c.require_original_graph_for_opaque)
@@ -415,7 +419,8 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
                 field.property->type().write(s, field.property->address(o), f, field_options);
         };
         if (f.field_payload_write)
-            detail::reflected_body([&](const auto& next) { f.field_payload_write(s, field_options, next); }, write);
+            detail::reflected_body(
+                [&](const auto& next) { f.field_payload_write(s, field_options, next); }, write);
         else
             write();
         end_field();
@@ -496,9 +501,8 @@ class UnknownPopulationBuilder {
         return std::nullopt;
     }
     static RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
-                                              const CUnknownProperty* property,
-                                              const Format& f, const Context& c,
-                                              std::size_t& remaining) {
+                                              const CUnknownProperty* property, const Format& f,
+                                              const Context& c, std::size_t& remaining) {
         RecoveredMetadata result;
         if (!c.capture_unknown_metadata)
             return result;
@@ -520,21 +524,26 @@ class UnknownPopulationBuilder {
         result.reserve(values.size());
         for (auto& value : values) {
             // Resolve duplicate keys before moving/copying their backing strings.
-            CRecoveredMetadata entry{value, RecoveredMetadataStatus::unsupported_encoding, std::nullopt};
+            CRecoveredMetadata entry{value, RecoveredMetadataStatus::unsupported_encoding,
+                                     std::nullopt};
             auto type = metadata_schema().find(value.key, target);
             if (counts.at(value.key) != 1)
                 entry.status = RecoveredMetadataStatus::duplicate_key;
             else if (!type)
                 entry.status = RecoveredMetadataStatus::unknown_key;
-            else if (value.interpreted.has_value() || (f.complete_generic_value &&
-                     f.read_generic && f.write_generic && value_candidate(*type->type, c.max_depth))) {
+            else if (value.interpreted.has_value() ||
+                     (f.complete_generic_value && f.read_generic && f.write_generic &&
+                      value_candidate(*type->type, c.max_depth))) {
                 try {
-                    auto interpreted = value.interpreted.has_value() ? value.interpreted :
-                        decode_generic_candidate(*type->type,
-                            parse_generic_value(value.bytes, f, probe), f, probe);
+                    auto interpreted =
+                        value.interpreted.has_value()
+                            ? value.interpreted
+                            : decode_generic_candidate(*type->type,
+                                                       parse_generic_value(value.bytes, f, probe),
+                                                       f, probe);
                     type->type->validate_boxed(interpreted);
-                    entry.validated = MetadataValue{value.key,
-                        type->type->copy_boxed(interpreted), type->type};
+                    entry.validated =
+                        MetadataValue{value.key, type->type->copy_boxed(interpreted), type->type};
                     entry.status = RecoveredMetadataStatus::valid;
                 } catch (const Error&) {
                     entry.status = RecoveredMetadataStatus::invalid_value;
@@ -578,8 +587,8 @@ class UnknownPopulationBuilder {
     }
     using PopulationNodes = memory::Vector<CObject*>;
     using PopulationSeen = memory::UnorderedSet<const CObject*>;
-    static void collect_value(const CType& type, void* address, const Context& c,
-                              std::size_t depth, PopulationNodes& nodes, PopulationSeen& seen) {
+    static void collect_value(const CType& type, void* address, const Context& c, std::size_t depth,
+                              PopulationNodes& nodes, PopulationSeen& seen) {
         if (!contains_inline(type, depth))
             return;
         if (type.kind() == TypeKind::object) {
@@ -611,7 +620,8 @@ class UnknownPopulationBuilder {
             // Custom adapters need not represent a native member. Omitted fields
             // of a placeholder are defaults, not instances from the document.
             if (!field.property || (data && data->unknown_class_name &&
-                std::find(data->order.begin(), data->order.end(), field.name) == data->order.end()))
+                                    std::find(data->order.begin(), data->order.end(), field.name) ==
+                                        data->order.end()))
                 continue;
             auto& type = field.property->type();
             if (contains_inline(type, depth))
@@ -619,7 +629,8 @@ class UnknownPopulationBuilder {
         }
         if (object.dynamic_)
             for (auto& entry : object.dynamic_->entries_)
-                collect_value(entry.value.type(), const_cast<void*>(entry.value.address()), c, depth, nodes, seen);
+                collect_value(entry.value.type(), const_cast<void*>(entry.value.address()), c,
+                              depth, nodes, seen);
     }
     static CObject* root_pointer(CObject* node) noexcept {
         return node;
@@ -627,13 +638,13 @@ class UnknownPopulationBuilder {
     static CObject* root_pointer(const std::shared_ptr<CObject>& node) noexcept {
         return node.get();
     }
+
 public:
     template <class Roots>
-    static void finalize(const Roots& owned,
-                         const Format& f, const Context& c,
-                         memory::Vector<std::shared_ptr<const CUnknownClass>>& unknown_classes_,
-                         memory::Vector<std::shared_ptr<const CUnknownPropertySet>>&
-                             unknown_property_sets_) {
+    static void
+    finalize(const Roots& owned, const Format& f, const Context& c,
+             memory::Vector<std::shared_ptr<const CUnknownClass>>& unknown_classes_,
+             memory::Vector<std::shared_ptr<const CUnknownPropertySet>>& unknown_property_sets_) {
         if (c.unknown_classes != UnknownClassPolicy::preserve &&
             c.unknown_fields != UnknownFieldPolicy::preserve &&
             c.unknown_fields != UnknownFieldPolicy::delegate &&
@@ -798,8 +809,7 @@ public:
     }
 };
 } // namespace detail
-inline void read_object(std::istream& s, CObject& o, const Format& f,
-                        const Context& options = {}) {
+inline void read_object(std::istream& s, CObject& o, const Format& f, const Context& options = {}) {
     detail::check_format(f);
     // The outer transaction aggregates final native locations only after all
     // nested temporary values have been assigned. Graph/tree readers defer
@@ -834,7 +844,8 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
             }
         };
         if (f.field_payload_read) {
-            detail::reflected_body([&](const auto& next) { f.field_payload_read(s, field_options, next); }, read);
+            detail::reflected_body(
+                [&](const auto& next) { f.field_payload_read(s, field_options, next); }, read);
             if (s.bad() || s.fail())
                 throw Error("field payload read failed");
         } else
@@ -844,7 +855,7 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
         o.generic_data() ? o.generic_data()->unknown_class_name : std::optional<memory::String>{};
     auto unknown_base = o.generic_data() ? o.generic_data()->unknown_base : nullptr;
     if (!f.next_field && (fields.size() > c.max_collection ||
-        (dynamic_property_schema() && fields.size() == c.max_collection)))
+                          (dynamic_property_schema() && fields.size() == c.max_collection)))
         throw Error("object field limit exceeded");
     auto field_policy = unknown_class ? UnknownFieldPolicy::preserve : c.unknown_fields;
     if (unknown_class && !f.next_field)
@@ -904,7 +915,8 @@ inline void read_object(std::istream& s, CObject& o, const Format& f,
                 dynamic = detail::read_dynamic_section(s, f, c);
             } else {
                 if (*key == dynamic_section_name && field_policy != UnknownFieldPolicy::preserve)
-                    throw Error("dynamic property section requires enabled title mode or explicit opaque preservation");
+                    throw Error("dynamic property section requires enabled title mode or explicit "
+                                "opaque preservation");
                 if (field_policy == UnknownFieldPolicy::reject)
                     throw Error("unknown serialized field: " + *key);
                 auto value = f.read_generic(s, c);
