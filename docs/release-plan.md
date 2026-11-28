@@ -1,0 +1,104 @@
+# Toward the first stable release
+
+**Planning checkpoint, based on `b00fb53`.** This is a proposed execution and
+review process, not an approved reduction of scope or a declaration of release
+readiness. The [agreed design](design-decisions-2026-11-25.md) remains normative;
+the [roadmap](roadmap.md) traces requirements to code and tests. The version
+number, supported platform matrix, stability promises and final attribution are
+publication decisions still to be confirmed. CMake presently declares 0.1.0.
+
+## Release work in order
+
+Work on unambiguous requirements in small TDD slices while reviewing a few
+older decisions at a time. Do not begin an unrelated feature merely to increase
+feature coverage. A review answer changes the normative specification only
+when the project owner accepts it; a proposed default is not an accepted policy.
+
+| Gate | Work and exit evidence | Current position |
+|---|---|---|
+| A. Finish default persistence | Make the revised human-readable format the normal `Text` configuration; migrate ordinary examples, guides, and test inputs; retain the two frozen legacy ALife files and explicit migration; check named enum identity under changed codes, actual three-way tree merges, polymorphic tree/graph ownership, and malformed-input rejection. Independent custom format acceptance must remain intact. | ALife uses `MergeText` and all six normal assets are migrated; other consumers still default to counted Text. |
+| B. Complete recovery and reflection | Recover unknown nested tree classes/properties, class-qualified population inference/promotion, missing required metadata diagnostics, ordinary reflected inspection/editing, copies and undo. Preserve opaque data with the originating format and any required graph identity context. Recover authoritative definitions on reread. | Graph recovery works in tested cases; tree unknown classes are rejected and inferred property access is separate. |
+| C. Validate extension boundaries | Independently customize structure (e.g. sectioned/offset-based graphs and alternate identities), not only scalar encodings. Verify runtime-owned resource retention and defaults, trusted script class declaration, dispatch/lifetime and no-engine operation. Close consumer metadata capture/validation gaps for capable formats. | Initial scalar overrides, consumer framed binary, runtime layouts and optional Duktape dispatch are exercised; broader contracts remain. |
+| D. Integrated acceptance and hardening | Keep ALife and other examples usable throughout A–C. Test native and runtime populations, resource lifetime/retention, editing, recovery, deterministic replay and explicit migration. Exercise long-running runtime population turnover, failures, allocation limits, rollback and malformed input. Audit public APIs, provider lifetimes and documentation for contradictions. | Existing acceptance is substantial, but a full current integration regression and further coverage are needed. |
+| E. Release candidate | Freeze the reviewed public contract and default encoding; perform clean builds and full tests, independent installed/source consumers, sanitizer and fuzz campaigns, optimized builds, supported-platform/adapter verification, documentation example compilation and license/attribution audit. Resolve release-blocking defects and rerun the exact candidate. | Not ready. Recent targeted results do not substitute for full candidate verification. |
+
+Gate ordering is dependency-driven, not a prohibition on overlapping work.
+ALife is an ongoing acceptance consumer, not a final-only task. The complete
+agreed requirements must be accounted for before release: implemented and
+verified, explicitly unsupported/out-of-scope, or deferred by agreement. No
+feature is silently dropped because implementation is inconvenient. Open
+questions that affect observable behavior should be decided before freezing
+that surface; implementation details may remain flexible behind it.
+
+## Quality and publication criteria
+
+- Keep C++20, header-only core, consumer-linked allocation and metadata
+  providers, ordinary native access, and engine/toolkit independence.
+  No-JavaScript builds are first-class; optional adapters may be advertised
+  as stable only for configurations actually verified. The optional engine
+  adapter is not a requirement to install an engine in ordinary consumers.
+- Run full engine-free Debug/Release tests on supported toolchains; verify
+  optional adapter configurations and independent source/installed consumers.
+  Record exact revision, compiler, options, warnings, inventory, failures and
+  elapsed time. Repeat native macOS verification; Windows/MSVC, 32-bit and
+  actual GUI SDKs remain unverified and need an explicit support decision if
+  unavailable. Do not infer support from a successful Linux build.
+- Test failures before new behavior, then green and focused regressions; add
+  characterization tests for existing behavior where appropriate. Maintain
+  semantic and negative coverage while migrating incompatible fixtures.
+  Use sanitizers, bounded malformed-input tests and fuzzing; these do not
+  establish safety against arbitrary hostile inputs or scripts.
+- Preserve independent-process deterministic ALife state and named resource
+  identity across catalog reorderings. Normal address-derived graph bytes
+  need not match between writes. Tree mode must support localized textual
+  edits and merging; explicit opaque recovery retains necessary input IDs.
+- Review public headers, error contracts, ownership, static initialization
+  and teardown, API/format compatibility policy and examples. Confirm final
+  MIT attribution and dependency license notices before publishing.
+- Keep the 45-second serial regression goal visible; measure on comparable
+  hosts and remove redundant work rather than dropping tests. Whether it is
+  a hard publication gate is not yet agreed. The supplied native Mac full
+  run at `3f6c387` was 149/149 in 145.35 seconds; the later `b00fb53` run was
+  focused (8/8), not a complete rerun. See [verification history](verification-history.md).
+
+Previously deferred networking/synchronization, general concurrency/real-time
+safety, arbitrary native vtable synthesis, hot class replacement/unloading and
+live metadata self-reflection are not automatically elevated into first-release
+requirements. Actual historical Velocity integration requires verified format
+knowledge and permission where necessary; it is not a blocker to generic
+format extension work. Any proposed change to this scope must be reviewed.
+
+## Design review alongside development
+
+Use short batches (normally two or three decisions), not a wholesale
+specification reread. Prioritize externally observable contracts and choices
+that could cause expensive rework. Each entry identifies (1) what the code or
+specification actually does, (2) a concrete consequence, (3) a recommendation
+or meaningful alternatives, and (4) the owner's decision and resulting test or
+change. The owner can confirm, correct, or defer individual entries. Silence is
+not approval; review of one entry need not halt unrelated TDD work. Record
+accepted corrections in the normative specification and protect them with
+behavioral tests, including a red test when current behavior conflicts.
+
+Upcoming batches, subject to findings: default format and public API transition;
+resource retention and dependency order; class and property registration,
+metadata and defaults; unknown-data inference and storage; runtime callable and
+engine lifetime; editor transactions and presentation; allocation and packaging.
+Avoid reopening decisions already explicitly resolved (tree-only merging,
+write-time graph addresses, named enum/resource persistence, optional JS,
+separation of unknown and authoritative runtime classes) without new evidence.
+
+### Review batch 1 — ownership, names, and unresolved data
+
+All three entries below are **pending owner review**. Their recommendations are
+not changes to existing behavior.
+
+| ID | Existing contract / evidence | Consequence and proposed disposition |
+|---|---|---|
+| R01 | Tree mode rejects repeated object identity, cycles and non-null raw/weak references. It accepts embedded values and owning shared children. `tree.hpp`, `tests/merge_text.cpp`, design §7. | Two fields holding the same object cannot be saved as a tree without an explicit choice. Recommend retaining rejection, rather than silently cloning a shared object; use graph mode for relationships. Does that match the intended tree ownership model? |
+| R02 | Deleted resource slots are never recycled in one execution. Current code permits the deleted **name** to be registered again with a new index; design §2 leaves that policy open. `catalogs.hpp`, `tests/resource_identity.cpp`, roadmap §4. | An old named reference can bind to a new resource with that same name. Recommend permitting intentional name reuse after deletion if the name denotes a replacement of the same logical asset; document that names, not slots, carry persistent meaning. Alternatively reject reuse for the lifetime of the catalog. Neither policy can guarantee a name is never reused by a different catalog in another process. |
+| R03 | `Context` defaults to rejection for unknown fields/classes; opt-in graph preserve mode reports unresolved definitions and can retain the original identity context; promotion is also opt-in. `formats.hpp`, `graph.hpp`, [unknown recovery](unknown-recovery.md). | A missing definition stops an ordinary load but can be opened in a recovery/editor workflow. Recommend keeping strict loading as the safe default and explicit preservation for recovery, with soft errors for successfully preserved unknown data rather than silently pretending it is authoritative. Should ordinary asset loads instead preserve by default where possible? |
+
+Record owner decisions here or in a subsequent review record, cross-link the
+normative clause and the regression test, and mark the entry confirmed,
+corrected or deferred. This checkpoint has no implementation/test changes.

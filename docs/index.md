@@ -30,6 +30,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Agreed design decisions](design-decisions-2026-11-25.md) | Normative requirements, including the 2026-11-27 customizable-format, unknown-data, runtime-class and consumer metadata revisions; not a usage guide |
 | [Merge-friendly format and ALife migration](text-format-revision.md) | Planned incompatible default-format revision, illustrative syntax, staged TDD and isolated legacy migration |
 | [Roadmap](roadmap.md) | Requirements-to-code/test traceability, remaining obligations, blockers, open questions and deferred work |
+| [Stable-release plan and design review](release-plan.md) | Proposed release gates, verification criteria and short owner-review batches |
 | [Testing and contributing](testing.md) | TDD process, durable behavioral tests, build contracts and inventory parity |
 | [Performance notes](performance.md) | Collector implementation notes, benchmark commands and workload limitations |
 | [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |
