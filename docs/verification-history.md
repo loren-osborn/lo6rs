@@ -995,3 +995,29 @@ The final selected GCC 14.2 Debug engine-free run passed 13/13 entries in 18.62 
 including all three ALife suites. No compiler warnings in the selected logs.
 These are synthetic fixtures, not authenticated NuVelocity compatibility.
 Full release, native macOS, sanitizer and optional adapter checks remain open.
+
+## Specialized tree body framing (2026-11-27)
+
+From `21ae5ec`, the synthetic SpecializedTree exact-byte fixture compiled and
+failed at `out.str() == expected` (CTest exit 8) before paired body hooks were
+connected to tree traversal. The green fixture and subsequent expanded tests
+passed. Coverage includes raw bytes before the ordinary reflected fields and a
+trailer after them, nested owned/embedded values, nulls, all truncated prefixes,
+invalid trailer and payload, aggregate byte budgets, mandatory single-use
+reflected continuation, swallowed duplicate and semantic-validation errors,
+failed output staging, reconstruction cleanup and bounded multi-root sections.
+ALife's independent asset-header format additionally stores a redundant raw
+occupancy preview sized from constructor dimensions and checks it against
+reflected terrain, including independent expected bytes and corrupted preview
+rejection. The normal persistence format and gameplay are unchanged.
+
+GCC 14.2 Debug, CMake, engine-free: 11/11 rebuilt selected CTest entries passed
+in 18.45 seconds (formats, limits, tree sections, parameterized/specialized
+trees, contextual sequence, polymorphic tree, inline graph, framed recovery,
+and all three ALife suites). No warnings in selected build logs; `ldd` found
+no JavaScript engine dependency for ALife; `git diff --check` passed. No real
+clang-format available. These are independent synthetic contracts, not an
+external NuVelocity reader/writer or a first-class image property. Arbitrary
+body replacement/interleaving, graph extensions, nested unknown tree recovery,
+associative and dynamic properties, and full release verification remain open.
+R01–R03 are pending; no new owner policy approval inferred.

@@ -298,7 +298,7 @@ The synthetic `ImpliedClass` fixture uses a marker for an exact declared
 class, null, or an explicit subtype. It exercises nested shared, embedded and
 borrowed values, profile aliases, malformed headers, truncation, incompatible
 classes and authorization. It is not an external NuVelocity grammar. Construction parameters can be added independently of the class-name codec
-as described below; custom object bodies remain outstanding.
+as described below, with independent body framing.
 
 ### Parameterized tree construction
 
@@ -345,8 +345,46 @@ ALife additionally relocates non-default level dimensions to an illustrative
 asset header using a compatibility profile that omits them from the ordinary
 reflected body. The default Text/Binary/Wire formats and ordinary level files
 are unchanged. These are independent synthetic formats, not NuVelocity
-compatibility claims. Specialized object bodies, image descriptors and graph
-constructor headers remain open.
+compatibility claims. Image descriptors and graph constructor headers remain open.
+
+### Specialized tree body framing
+
+A configured format can supply paired hooks:
+
+```cpp
+static void tree_body_write(std::ostream&, const CObject&, const Context&,
+                            const std::function<void()>& reflected);
+static void tree_body_read(std::istream&, CObject&, const Context&,
+                           const std::function<void()>& reflected);
+```
+
+These run after class resolution/construction parameters for non-null owned
+and staged embedded tree values. Call `reflected()` synchronously exactly
+once: it performs the ordinary selected reflected body on the same bounded
+stream. A hook can put binary/text payloads or delimiters before and/or after
+that call. The core rejects omitted, repeated, or failed continuations even
+if the hook catches an exception. Default formats, direct object codecs and
+graph envelopes are unchanged. Null references have no body. Hooks receive
+the borrowed containing-field context, like construction headers.
+
+The callback, stream, object and context must not escape the hook. The hook
+is trusted consumer code; validate custom payload size, arithmetic and
+semantics before allocation or mutation. The byte budget covers custom and
+reflected bytes together, and a failed read discards its fresh/staged tree;
+external side effects are not transactional. The hook must not bypass or
+undo validation of the reflected fields. This is a framing extension, not an
+arbitrary replacement for the reflected body: select an explicit compatibility
+profile for members encoded elsewhere; a format needing zero ordinary body
+bytes must configure compatible ordinary framing and an empty selected schema.
+Arbitrary interleaving of individual fields and graph bodies remains open.
+
+The synthetic SpecializedTree fixture places raw pixel bytes between a width
+header and reflected fields, with a checked trailer. ALife's independent
+asset format now emits a byte-per-cell occupancy preview derived from its
+actual terrain before the ordinary level body, verifies it against the
+reconstructed terrain, and rejects corrupted previews. The ordinary save
+format and authoritative terrain representation are unchanged. These examples
+are not authenticated NuVelocity grammars or an image property implementation.
 
 ### Agreed extensibility target (not fully implemented)
 

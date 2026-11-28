@@ -398,6 +398,46 @@ void AssetHeaderBinary::tree_embedded_parameters_read(std::istream& in, CObject&
         level->height = h;
     }
 }
+// Illustrative external asset has a raw occupancy preview before the ordinary
+// reflected level. This is redundant metadata, not a second terrain serializer.
+static std::size_t asset_preview_size(const alife::Level& level, const Context& c) {
+    check_asset_dimensions(level.width, level.height);
+    auto size = static_cast<std::size_t>(level.width) * level.height;
+    if (size > c.max_collection || size > c.max_graph_bytes)
+        throw Error("ALife asset preview limit exceeded");
+    return size;
+}
+static std::string asset_preview(const alife::Level& level, const Context& c) {
+    std::string pixels(asset_preview_size(level, c), '\0');
+    for (const auto& terrain : level.terrain) {
+        if (!terrain || terrain->x < 0 || terrain->x >= level.width ||
+            terrain->y < 0 || terrain->y >= level.height)
+            throw Error("invalid terrain for ALife asset preview");
+        pixels[static_cast<std::size_t>(terrain->y) * level.width + terrain->x] = '\1';
+    }
+    return pixels;
+}
+void AssetHeaderBinary::tree_body_write(std::ostream& out, const CObject& object,
+                                       const Context& c, const std::function<void()>& reflected) {
+    if (auto level = dynamic_cast<const alife::Level*>(&object)) {
+        auto pixels = asset_preview(*level, c);
+        out.write(pixels.data(), pixels.size());
+        if (!out) throw Error("ALife asset preview write failed");
+    }
+    reflected();
+}
+void AssetHeaderBinary::tree_body_read(std::istream& in, CObject& object,
+                                      const Context& c, const std::function<void()>& reflected) {
+    if (auto level = dynamic_cast<alife::Level*>(&object)) {
+        std::string pixels(asset_preview_size(*level, c), '\0');
+        if (!in.read(pixels.data(), pixels.size()))
+            throw Error("truncated ALife asset preview");
+        reflected();
+        if (pixels != asset_preview(*level, c))
+            throw Error("inconsistent ALife asset preview");
+    } else
+        reflected();
+}
 } // namespace lo6rs::serialization
 
 using namespace lo6rs;
@@ -2113,6 +2153,26 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     (void)read_tree_section(invalid, invalid_asset.size(), asset_format, asset_context);
                 } catch (const Error&) { rejected = true; }
                 require(rejected, "invalid asset dimensions accepted");
+                // Independently locate the raw preview from the two dimensions.
+                const auto preview_offset = width_offset + 2;
+                const auto preview_size = static_cast<std::size_t>(asset_source.width) *
+                                          asset_source.height;
+                require(asset.size() >= preview_offset + preview_size,
+                        "missing asset body preview");
+                std::string expected_preview(preview_size, '\0');
+                for (const auto& terrain : asset_source.terrain)
+                    expected_preview[static_cast<std::size_t>(terrain->y) *
+                                     asset_source.width + terrain->x] = '\1';
+                require(asset.substr(preview_offset, preview_size) == expected_preview,
+                        "specialized asset preview bytes differ");
+                invalid_asset = asset;
+                invalid_asset[preview_offset] ^= 1;
+                rejected = false;
+                try {
+                    std::istringstream invalid(invalid_asset);
+                    (void)read_tree_section(invalid, invalid_asset.size(), asset_format, asset_context);
+                } catch (const Error&) { rejected = true; }
+                require(rejected, "inconsistent asset preview accepted");
             }
             // Round-trip each baseline through every configured illustrative codec.
             for (auto f : {&format<LegacyText>(), &format<Binary>(), &format<Wire>()}) {

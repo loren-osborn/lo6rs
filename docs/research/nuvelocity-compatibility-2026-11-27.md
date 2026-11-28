@@ -155,3 +155,15 @@ the returned class and runtime bridge. A specialized raw pixel body, an image
 descriptor, exact external grammar, and equivalent graph header capabilities
 remain open. See [serialization](../serialization.md#parameterized-tree-construction)
 and the verification history.
+
+
+## Subsequent implementation checkpoint: specialized tree bodies
+
+A paired body framing hook now surrounds the ordinary reflected tree body
+with format-specific bytes, including raw payloads derived from constructor
+parameters. It uses the same bounded stream and staged reconstruction and
+requires the ordinary reflected continuation exactly once. The synthetic
+pixel fixture and ALife occupancy-preview fixture exercise this independently.
+This is not a first-class image descriptor or verified external grammar;
+full body replacement/interleaving and graph-specific framing remain open.
+See [serialization](../serialization.md#specialized-tree-body-framing).

@@ -1217,8 +1217,12 @@ struct Format {
     std::unique_ptr<CObject> (*tree_construct_read)(std::istream&, const CClassInfo&,
                                                     const Context&){};
     void (*tree_embedded_parameters_read)(std::istream&, CObject&, const Context&){};
-
-
+    // Optional tree body framing around the ordinary reflected body. The
+    // synchronous continuation must be invoked exactly once on success.
+    void (*tree_body_write)(std::ostream&, const CObject&, const Context&,
+                            const std::function<void()>&){};
+    void (*tree_body_read)(std::istream&, CObject&, const Context&,
+                           const std::function<void()>&){};
 };
 namespace detail {
 inline bool tree_headers(const Format& f) {
@@ -1393,6 +1397,13 @@ template <class F> const Format& format() {
             result.tree_parameters_write = &F::tree_parameters_write;
             result.tree_construct_read = &F::tree_construct_read;
             result.tree_embedded_parameters_read = &F::tree_embedded_parameters_read;
+        }
+        constexpr bool body_write = requires { &F::tree_body_write; };
+        constexpr bool body_read = requires { &F::tree_body_read; };
+        static_assert(body_write == body_read, "tree body framing requires paired hooks");
+        if constexpr (body_write && body_read) {
+            result.tree_body_write = &F::tree_body_write;
+            result.tree_body_read = &F::tree_body_read;
         }
         if constexpr (requires { &F::tree_class_write; &F::tree_class_read; }) {
             result.tree_class_write = &F::tree_class_write;

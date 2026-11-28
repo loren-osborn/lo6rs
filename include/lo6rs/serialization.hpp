@@ -37,7 +37,8 @@ inline std::optional<Context> field_context(const Format& f, const Context& c,
     if (!f.sequence_item_prefix_write && !f.sequence_item_prefix_read &&
         !f.sequence_begin_context_write && !f.sequence_begin_context_read &&
         !f.tree_class_context_write && !f.tree_class_context_read &&
-        !f.tree_parameters_write && !f.tree_construct_read && !f.tree_embedded_parameters_read)
+        !f.tree_parameters_write && !f.tree_construct_read && !f.tree_embedded_parameters_read &&
+        !f.tree_body_write && !f.tree_body_read)
         return std::nullopt;
     auto scoped = c;
     scoped.field = {&owner, field.property,

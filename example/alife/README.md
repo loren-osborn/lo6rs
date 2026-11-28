@@ -633,3 +633,8 @@ writes. `Bookmark` reflects the entire value as a single property. The live
 editor also checks that the coordinate is inside the current level. The
 self-test and CLI acceptance test cover all three formats. No level or save
 schema changes are needed.
+
+The independent asset-header acceptance format additionally places a raw
+one-byte-per-cell occupancy preview before the reflected level body. The
+reader checks the preview against reconstructed terrain; a tampered byte is
+rejected. The ordinary default level files and gameplay are unchanged.

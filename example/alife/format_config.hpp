@@ -9,6 +9,10 @@ struct AssetHeaderBinary : Binary {
     static std::unique_ptr<CObject> tree_construct_read(std::istream&, const CClassInfo&,
                                                         const Context&);
     static void tree_embedded_parameters_read(std::istream&, CObject&, const Context&);
+    static void tree_body_write(std::ostream&, const CObject&, const Context&,
+                                const std::function<void()>&);
+    static void tree_body_read(std::istream&, CObject&, const Context&,
+                               const std::function<void()>&);
 };
 using ConfiguredFormats = std::tuple<Text, Binary, Wire, AssetHeaderBinary, LegacyText>;
 }

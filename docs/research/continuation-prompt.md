@@ -72,8 +72,11 @@ validation. The new synthetic `ParameterizedTree` contract was red before
 implementation; ALife also exercises non-default level dimensions in a header
 with an explicit profile that omits the dimensions from the reflected body.
 Nested unknown tree class recovery, ordinary inferred-property reflection,
-custom specialized object bodies and reflected constructor-signature metadata
-remain outstanding.
+reflected constructor-signature metadata remain outstanding. Paired tree body
+framing hooks now allow specialized bytes before/after the mandatory ordinary
+reflected continuation; synthetic raw pixel and ALife occupancy-preview
+fixtures demonstrate the pattern. Arbitrary body replacement/interleaving and
+first-class image descriptors remain open.
 Arbitrary sectioned graph reconstruction, exact external metadata/pixel
 grammars and authentic external fixtures remain open.
 
@@ -82,8 +85,8 @@ remaining consumers, semantic enum migration and full regression), then
 complete unknown nested tree recovery and integrate inferred property
 reflection/editing. In parallel, build independent acceptance fixtures for
 context-dependent structural labels, bounded multi-root sections, and
-parameterized tree construction (now available); complete specialized body
-codecs, then associative containers, legitimate title-mode
+parameterized tree construction (now available); extend specialized body
+codecs as evidence requires, then associative containers, legitimate title-mode
 dynamic properties and image/bulk data. The external evidence must determine
 specific physical syntax and binary details; synthetic tests alone cannot prove
 exact external compatibility. Continue runtime resource retention, callable

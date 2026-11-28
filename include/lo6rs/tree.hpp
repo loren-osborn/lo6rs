@@ -2,6 +2,44 @@
 #include <lo6rs/graph.hpp>
 #include <span>
 namespace lo6rs::serialization {
+namespace detail {
+// Do not allow a custom body to silently omit, repeat, or suppress a failure
+// of the ordinary reflected reconstruction. Hooks are synchronous consumer code.
+template <class Hook, class Reflected>
+void tree_body(Hook&& hook, Reflected&& reflected) {
+    bool invoked = false, repeated = false, completed = false;
+    const std::function<void()> once = [&] {
+        if (invoked) {
+            repeated = true;
+            throw Error("repeated reflected tree body");
+        }
+        invoked = true;
+        reflected();
+        completed = true;
+    };
+    hook(once);
+    if (!completed || repeated)
+        throw Error("custom tree body must complete the reflected body exactly once");
+}
+inline void write_tree_body(std::ostream& out, const CObject& object, const Format& f,
+                            const Context& c) {
+    if (!f.tree_body_write)
+        return write_object(out, object, f, c);
+    tree_body([&](const auto& next) { f.tree_body_write(out, object, c, next); },
+              [&] { write_object(out, object, f, c); });
+    if (!out)
+        throw Error("custom tree body write failed");
+}
+inline void read_tree_body(std::istream& in, CObject& object, const Format& f,
+                           const Context& c) {
+    if (!f.tree_body_read)
+        return read_object(in, object, f, c);
+    tree_body([&](const auto& next) { f.tree_body_read(in, object, c, next); },
+              [&] { read_object(in, object, f, c); });
+    if (in.bad() || in.fail())
+        throw Error("custom tree body read failed");
+}
+} // namespace detail
 // Tree documents own their children through shared_ptr or embedded values.
 // They do not represent aliases, cycles or non-null borrowed references.
 // A section is an ordered forest: one traversal budget and identity set
@@ -35,7 +73,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         detail::tree_header_write(out, f, name, declared, child);
         if (f.tree_parameters_write)
             f.tree_parameters_write(out, *object, child);
-        write_object(out, *object, f, child);
+        detail::write_tree_body(out, *object, f, child);
     };
     // Stage the complete document so an alias or invalid property does not
     // leave a partially serialized tree in the destination stream.
@@ -92,7 +130,7 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count)
         if (f.tree_construct_read)
             cls.validate_factory_result(*constructed);
         auto object = memory::share(std::move(constructed));
-        read_object(in, *object, f, child);
+        read_tree_body(in, *object, f, child);
         return object;
     };
     c.read_tree_value = [&f, resolve](std::istream& in, CObject& object, const Context& child) {
@@ -104,7 +142,7 @@ inline void install_tree_reader(Context& c, const Format& f, std::size_t& count)
             if (!in)
                 throw Error("invalid embedded tree construction parameters");
         }
-        read_object(in, object, f, child);
+        read_tree_body(in, object, f, child);
     };
 }
 inline void check_tree_read(const std::istream& s, const Format& f, const Context& options) {
