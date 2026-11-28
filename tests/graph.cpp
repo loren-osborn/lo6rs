@@ -56,8 +56,41 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Envelope, "Envelope") LO6RS_PROPERTY(nested, "Nested", object_type<Inline>());
 LO6RS_PROPERTY(reference, "Reference", object_pointer_type<Node>());
 LO6RS_END_CLASS()
+// An embedded object is a value, not a separately addressable graph node.
+struct EmbeddedAlias : CObject {
+    std::map<int, Inline> values{{1, Inline{}}};
+    Inline* alias = nullptr;
+    LO6RS_DECLARE_CLASS(EmbeddedAlias, CObject);
+};
+LO6RS_BEGIN_CLASS(EmbeddedAlias, "Embedded alias")
+LO6RS_PROPERTY(values, "Values", map_type<int, Inline>(integer_type<int>(), object_type<Inline>()));
+LO6RS_PROPERTY(alias, "Alias", object_pointer_type<Inline>());
+LO6RS_PROFILE("alias_first", "Alias first", {{"alias", "Alias"}, {"values", "Values"}});
+LO6RS_END_CLASS()
+void test_embedded_alias() {
+    EmbeddedAlias root;
+    Inline separate;
+    for (auto f : formats()) {
+        for (bool alias_first : {false, true}) {
+            Context c;
+            if (alias_first)
+                c.select(EmbeddedAlias::static_class_info(), "alias_first");
+            root.alias = &separate;
+            std::stringstream ordinary;
+            write_graph(ordinary, root, *f, c);
+            auto graph = read_graph(ordinary, *f, c);
+            const auto& decoded = dynamic_cast<const EmbeddedAlias&>(graph.root());
+            CHECK(decoded.alias && decoded.alias != &decoded.values.at(1) && graph.size() == 2);
+            root.alias = &root.values.at(1);
+            std::ostringstream rejected;
+            THROWS(write_graph(rejected, root, *f, c));
+            CHECK(rejected.str().empty());
+        }
+    }
+}
 int main() {
     try {
+        test_embedded_alias();
         Node root;
         Special child;
         root.n = 3;

@@ -512,6 +512,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     memory::Vector<const CObject*> nodes;
     memory::Vector<std::string> identity_order;
     memory::UnorderedMap<const CObject*, std::string> ids;
+    // Embedded values have no independently reconstructible identity. Track
+    // them across every staged body, regardless of discovery/field order.
+    memory::UnorderedSet<const CObject*> embedded;
     detail::AddressIdentity32 address_ids;
     memory::UnorderedSet<std::string> used_ids;
     auto append = [&](const CObject& o, std::string id) {
@@ -526,6 +529,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         return id;
     };
     c.discover_object = [&](const CObject& o) {
+        if (embedded.contains(&o))
+            throw Error("graph cannot reference an embedded value object");
         if (auto it = ids.find(&o); it != ids.end())
             return it->second;
         auto id = f.graph_allocate_identity ? f.graph_allocate_identity(o, nodes.size(), c)
@@ -546,6 +551,14 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
             append(original->at(i), std::move(id));
         }
     }
+    c.write_graph_value = [&](std::ostream& out, const CObject& value, const Context& child) {
+        if (ids.contains(&value))
+            throw Error("graph cannot alias an embedded value object");
+        embedded.insert(&value);
+        // Table formats have always written embedded bodies without a separate
+        // node identity or class header. Keep their physical encoding intact.
+        write_object(out, value, f, child);
+    };
     c.discover_object(root);
     memory::Vector<detail::GraphRecord> records;
     auto remaining = c.max_graph_bytes;
