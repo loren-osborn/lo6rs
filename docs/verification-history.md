@@ -1602,3 +1602,49 @@ alias storage remain. Existing R01–R04 and format semantics are unchanged;
 no external format evidence or publication decision was added. The exact
 mathematical-decimal vs originating-format round-trip inference policy remains
 an open clarification; the existing conservative implementation was retained.
+
+## Cooperative colony: application-driven stabilization (2026-11-28)
+
+Parent checkpoint `dd6dc6d`. Owner requested innovative ALife features as
+integrated stress cases while historical Velocity fixtures are unavailable.
+Added an opt-in native CooperativeCreature subtype, ordered weak-reference
+maps, bounded energy sharing, offspring class preservation and dead-ally
+removal. Existing sample schemas and the production library headers are
+unchanged. The new acceptance test initially failed to compile (missing
+subtype); the first compiled application failed native registration because
+Creature's scoped X-list omitted its inherited signature in the descendant.
+Migrated the same list to LO6RS_DECLARE_INHERITABLE_METHODS, including a guide
+clarification for same-TU inheritance. The small scenario subsequently passed.
+
+Dense test development first mistakenly read a sequential-ID comparison
+export through the ordinary address32 reader; the fixture was corrected to
+save each codec normally. Fully connected inline Text then exceeded the
+128-depth default, followed by the application's 8 MiB byte limit (and an
+exploratory 64 MiB allowance). The final test keeps the existing 8 MiB file
+limit and the library defaults; ALife explicitly budgets depth as
+8 * max_population + 32. It checks atomic rejection under both shallow depth
+and dense Text byte constraints. This is a bounded application workaround,
+not a correction to Text indentation amplification or a general guarantee
+of deep recursion safety. Platform stack sizes remain unqualified.
+
+Final direct engine-free test measured ordinary address32 outputs (bytes):
+48 members / 2,256 directed weak edges: Text 3,092,094, Binary 32,423,
+Wire 18,987. 140 members / 19,460 edges: Binary 248,715, Wire 156,230.
+Address-derived values can vary per execution, so sizes are observations,
+not golden byte counts. Each supported case checks every edge against the
+world's owning collection, deterministic continuation, expiration after
+world destruction and balanced prototype retention. The two-member case
+also tests reflected map erase/undo, scalar edit/undo, invalid relationships,
+energy transfer, offspring defaults and death despite an external owner.
+
+GCC 14.2 C++20 Linux Debug (`-O0 -g0`), Ninja, rebuilt ALife in both
+configurations: all five ALife CTest entries passed engine-free (15.31 s)
+and with Duktape/ncurses configuration (15.60 s), two CTest workers each.
+The independent CLI demo/create, resume to generation five in Binary and
+inspect commands exited successfully. No reported compiler warnings in final
+build logs. No full 185-entry engine-free regression, sanitizer/optimized
+campaign, native platform or historical format qualification in this slice.
+No compatible clang-format was available. No change to agreed R01–R04 or
+release scope. Text indentation growth and inherited-list ergonomics are
+concrete future stabilization investigations, not new release obligations
+by themselves.

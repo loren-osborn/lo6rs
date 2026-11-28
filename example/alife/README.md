@@ -99,6 +99,47 @@ Default Binary/Wire are positional and cannot recover missing definitions;
 use the authoritative provider to load those formats. Recovery is not general
 file repair or a guarantee of byte-exact replay of arbitrary external files.
 
+## Cooperative colonies (opt-in stress scenario)
+
+A native `CooperativeCreature` subtype introduces social relationships rather
+than ownership: an ordered map keyed by the ally's stable in-world creature ID
+contains reflected weak object references. Those keys are application data, not
+serialized graph identities. Adjacent living same-role allies below the donor's
+energy reserve can receive up to four units per turn per ally, limited by the
+donor's surplus and the recipient's shortfall. The simulation still owns the
+population exclusively through the ordinary shared-pointer collection. Dead
+allies are removed even if an inspector retains a separate strong reference.
+Offspring retain the native or runtime class but begin with default policy
+values and no inherited live alliances. No old sample file or existing native
+class's serialized layout changes.
+
+```sh
+mkdir -p build/alife-data
+./build/lo6rs_alife cooperative-demo build/alife-data/colony.save
+./build/lo6rs_alife play build/alife-data/colony.save
+./build/lo6rs_alife resume build/alife-data/colony.save build/alife-data/colony-5.bin 5
+./build/lo6rs_alife cooperative-self-test
+```
+
+The small demo starts two stationary cooperating grazers (`C`) with different
+energy levels. The ordinary inspector exposes `reserve` and `allies` on the
+new subtype. The acceptance command also creates fully connected 48- and
+140-creature worlds (2,256 and 19,460 directed weak references), validates
+all restored pointers, checks exact resource retention, and compares
+deterministic continuation. The smaller network exercises Text, Binary and
+Wire; the maximum network exercises Binary/Wire and tests atomic Text
+rejection at ALife's 8 MiB save limit. A deeply nested inline graph needs an
+explicit ALife depth budget (`8 * max_population + 32`); the library defaults
+remain unchanged. The acceptance also checks rejection with the default depth
+budget, without committing a partial output. It exercises the existing headless map-edit/undo API,
+not a new GUI relationship editor. The model deliberately has no alliance
+formation AI or genealogy inheritance yet.
+
+Creating a compiled descendant of `Creature` required moving its extensible
+method signatures to the header-visible `LO6RS_DECLARE_INHERITABLE_METHODS`
+contract, even in the same translation unit. The generated bridges still use
+the single signature list; no native bridge implementations are hand-written.
+
 ## Command reference
 
 | Command | Arguments |
@@ -110,6 +151,8 @@ file repair or a guarantee of byte-exact replay of arbitrary external files.
 | `resume` | `INPUT_SAVE OUTPUT GENERATIONS` |
 | `behavior-edit` | `INPUT_SAVE OUTPUT_SAVE CREATURE_ID THRESHOLD` (requires `--runtime` or `--js`) |
 | `behavior-test` | (requires `--runtime` or `--js`) |
+| `cooperative-demo` | `OUTPUT_SAVE` (two cooperating grazers) |
+| `cooperative-self-test` | (small and maximum-population network acceptance) |
 | `recover` | `INPUT_TEXT_SAVE OUTPUT_TEXT_SAVE` (no provider) |
 | `play` | `SAVE [LANGUAGE_PACK]` |
 | `play-new` | `LEVEL_DIRECTORY LEVEL_NAME [GAMEPLAY_SEED]` |
@@ -296,6 +339,7 @@ seeds and settings are not guaranteed to sustain a population; extinction is val
 | `g` | Grazer | Gains ambient food and patch energy |
 | `s` | Scout | Grazer-like, with distinct reproduction/lifespan and gate access |
 | `H` | Hunter | Gains energy from consuming adjacent unprotected prey |
+| `C` | Cooperative creature | Shares surplus energy with adjacent allies |
 
 Every generation, creatures act in stored order. Each considers staying or
 moving orthogonally, scores local energy effects and prey, and uses seeded random
@@ -487,7 +531,7 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 | Native reflection, inheritance, bounds | Terrain hierarchy, validated properties and settings |
 | Inline native values and sequences | Baseline tree and terrain records |
 | Custom native value codecs | Cell bookmarks stored/restored in Text, Binary and Wire |
-| Shared and weak reference semantics | Landmark aliases, tracked creatures and gameplay targets |
+| Shared and weak reference semantics | Landmark aliases, tracked creatures and gameplay targets; cooperative weak-reference maps |
 | Text tree and address32 graph modes; Binary and Wire | Baselines, checkpoints and exact restored aliases |
 | Static and dynamic catalogs, dependencies, lazy load, purge | Level/wall assets, dynamic living prototypes, gate restrictions and checked retirement |
 | Reflected native edits and reference selection | Paused inspector, hidden/non-editable fields, composite position control and undo/redo |
@@ -497,7 +541,7 @@ no pack changes occur while a worker runs. No translations are stored in saves.
 | Compatibility profile | Alternate terrain field names and order |
 | Localization | Context-aware separate language pack, invariant save state and executable/resource extraction |
 
-The additional tree, runtime and dynamic acceptance suites below cover explicit legacy migration, opaque recovery/editing and engine-neutral/optional JavaScript behavior. Resource cycles and GUI backends are not exercised by ALife; these have separate library tests/examples where implemented;
+The additional tree, runtime, dynamic and cooperative acceptance suites cover explicit legacy migration, opaque recovery/editing and engine-neutral/optional JavaScript behavior. Resource cycles and GUI backends are not exercised by ALife; these have separate library tests/examples where implemented;
 ALife is not a substitute for them. See [library status](../../docs/status.md)
 and [roadmap](../../docs/roadmap.md).
 

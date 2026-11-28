@@ -21,6 +21,7 @@
 #include <iostream>
 #include <iterator>
 #include <limits>
+#include <map>
 #include <memory>
 #include <optional>
 #include <sstream>
@@ -37,6 +38,7 @@ using namespace lo6rs::serialization;
 namespace fs = std::filesystem;
 constexpr int max_population = 140;
 constexpr int max_generation = 1000000;
+constexpr std::size_t max_save_bytes = 8u << 20;
 
 struct LivingType : CObject {
     bool predator = false;
@@ -319,6 +321,12 @@ struct Creature : CObject {
     }
     LO6RS_DECLARE_CLASS(Creature, CObject);
 };
+// Opt-in native subtype: social connections observe, never own, world members.
+struct CooperativeCreature : Creature {
+    std::map<int, std::weak_ptr<Creature>> allies;
+    int reserve = 12;
+    LO6RS_DECLARE_CLASS(CooperativeCreature, Creature);
+};
 // A user bookmark is a separate document, not a change to the game schema.
 struct CellPosition {
     int x = 0, y = 0;
@@ -348,6 +356,15 @@ struct Game : CObject {
 Baseline baseline_from(const Level& level);
 std::shared_ptr<Level> materialize(const Baseline& baseline);
 } // namespace alife
+
+// Creature is now a native base as well as a runtime-defined base.
+#define ALIFE_CREATURE_METHODS(X)                                                            \
+    X(                                                                                             \
+        required, bool, permits_movement, "permits_movement", (), const, (), "Permits movement",   \
+        { throw std::logic_error("unresolved creature cannot simulate movement"); },               \
+        ::lo6rs::boolean_type())
+LO6RS_DECLARE_INHERITABLE_METHODS(alife::Creature, ALIFE_CREATURE_METHODS)
+#undef ALIFE_CREATURE_METHODS
 
 namespace lo6rs::serialization {
 template <class F> struct Codec<alife::CellPosition, F> {
@@ -543,13 +560,14 @@ LO6RS_PROPERTY(food_target, "Food target", weak_object_type<alife::Food>());
 LO6RS_PROPERTY(status, "Status", alife::creature_status_type());
 LO6RS_METHOD(heal, "Heal", integer_type<int>(1, 100),
              parameter("amount", integer_type<int>(1, 30, 5), 10));
-#define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
-    X(                                                                                             \
-        required, bool, permits_movement, "permits_movement", (), const, (), "Permits movement",   \
-        { throw std::logic_error("unresolved creature cannot simulate movement"); },               \
-        boolean_type())
 LO6RS_END_CLASS()
-#undef DEFINE_EACH_METHOD_FOR_LO6RS
+
+LO6RS_BEGIN_CLASS(alife::CooperativeCreature, "Cooperative creature")
+LO6RS_PROPERTY(allies, "Allies",
+               map_type<int, std::weak_ptr<alife::Creature>>(integer_type<int>(1),
+                                                            weak_object_type<alife::Creature>()));
+LO6RS_PROPERTY(reserve, "Energy reserve", integer_type<int>(1, 100, 12));
+LO6RS_END_CLASS()
 
 LO6RS_BEGIN_CLASS(alife::Bookmark, "ALife cell bookmark")
 LO6RS_PROPERTY(position, "Position", value_type<alife::CellPosition>());
@@ -700,7 +718,11 @@ Context context(bool canonical = false, bool legacy_level = false) {
     if (legacy_level)
         c.select(TerrainSpec::static_class_info(), "legacy");
     c.max_collection = 8192;
-    c.max_graph_bytes = 8u << 20;
+    // Inline Text may discover a new creature through an ally map before the
+    // population sequence reaches it. Budget for a path through all 140
+    // creatures, plus container framing, without changing library defaults.
+    c.max_depth = 8 * max_population + 32;
+    c.max_graph_bytes = max_save_bytes;
     c.object_identity =
         canonical ? ObjectIdentityEncoding::sequential : ObjectIdentityEncoding::address32;
     if (behavior_host)
@@ -716,7 +738,9 @@ Context context(bool canonical = false, bool legacy_level = false) {
         return &t == &Level::static_class_info() || &t == &Wall::static_class_info() ||
                &t == &Food::static_class_info() || &t == &Hazard::static_class_info() ||
                &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
-               &t == &Creature::static_class_info() || &t == &Bookmark::static_class_info() ||
+               &t == &Creature::static_class_info() ||
+               &t == &CooperativeCreature::static_class_info() ||
+               &t == &Bookmark::static_class_info() ||
                &t == &TerrainPreview::static_class_info();
     };
     return c;
@@ -765,7 +789,7 @@ template <class T>
 std::shared_ptr<T> load(const fs::path& path, bool level, bool legacy_level = false) {
     std::ifstream in(path, std::ios::binary);
     require(bool(in), "cannot open input: " + path.string());
-    require(fs::file_size(path) <= (8u << 20), "input too large");
+    require(fs::file_size(path) <= max_save_bytes, "input too large");
     return decode<T>(in, file_format(path), level, legacy_level);
 }
 void write_new(const fs::path& path, std::string_view bytes) {
@@ -1041,6 +1065,16 @@ void validate(const Game& game) {
                     "invalid creature target");
         if (auto target = c->food_target.lock())
             require(terrain_members.contains(target.get()), "food target not in world");
+        if (auto cooperative = dynamic_cast<const CooperativeCreature*>(c.get())) {
+            require(cooperative->reserve >= 1 && cooperative->reserve <= 100,
+                    "invalid cooperative energy reserve");
+            for (const auto& [id, reference] : cooperative->allies) {
+                auto ally = reference.lock();
+                require(ally && ally.get() != c.get() && id == ally->id &&
+                            members.contains(ally.get()) && hunter(*ally) == hunter(*c),
+                        "invalid cooperative ally");
+            }
+        }
         if (c == tracked)
             found = true;
         if (hunter(*c))
@@ -1057,7 +1091,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
             "recovery requires Text input and output");
     std::ifstream in(input, std::ios::binary);
     require(bool(in), "cannot open recovery input");
-    require(fs::file_size(input) <= (8u << 20), "input too large");
+    require(fs::file_size(input) <= max_save_bytes, "input too large");
     auto c = context();
     c.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
         return behavior_definition(name, true) && &base == &Creature::static_class_info();
@@ -1232,6 +1266,21 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             continue;
         }
         occupied[best] = c.get();
+        // Stable map order makes multiple donations reproducible. Share only
+        // surplus, with adjacent living allies below this creature's reserve.
+        if (auto cooperative = dynamic_cast<CooperativeCreature*>(c.get())) {
+            for (const auto& entry : cooperative->allies) {
+                auto ally = entry.second.lock();
+                if (!ally || ally->energy <= 0 || distance(c->x, c->y, *ally) > 1)
+                    continue;
+                const int amount = std::min({4, c->energy - cooperative->reserve,
+                                             cooperative->reserve - ally->energy});
+                if (amount > 0) {
+                    c->energy -= amount;
+                    ally->energy += amount;
+                }
+            }
+        }
         if (c->energy < c->living_type->reproduction || live >= max_population ||
             (h && hunters >= level.hunter_limit))
             continue;
@@ -1245,7 +1294,9 @@ void step(Game& game, const Level& level, const Grid& terrain) {
                 continue;
             // Offspring retain the logical class; new runtime slots start at
             // their semantic defaults, just like the native status field.
-            auto child = create(h, dynamic_cast<const CRuntimeDefinedClass*>(&c->class_info()));
+            const auto& child_class = c->class_info();
+            auto child = create(h, &child_class == &Creature::static_class_info()
+                                       ? nullptr : &child_class);
             child->set_type(c->living_type.index());
             require(game.next_id < std::numeric_limits<int>::max(), "creature ID exhausted");
             child->id = game.next_id++;
@@ -1265,9 +1316,16 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         }
     }
     // Clear dead targets even when a temporary external shared owner exists.
-    for (auto& c : game.creatures)
+    for (auto& c : game.creatures) {
         if (auto target = c->creature_target.lock(); target && target->energy <= 0)
             c->creature_target.reset();
+        if (auto cooperative = dynamic_cast<CooperativeCreature*>(c.get())) {
+            std::erase_if(cooperative->allies, [](const auto& entry) {
+                auto ally = entry.second.lock();
+                return !ally || ally->energy <= 0;
+            });
+        }
+    }
     std::erase_if(game.creatures, [](const auto& c) { return c->energy <= 0; });
     // Tracking is a world-membership relation, not merely a weak lifetime
     // relation: an editor or script may still own a dead creature.
@@ -1295,6 +1353,193 @@ void advance(Game& game, int count) {
         });
     }
     validate(game);
+}
+// Controlled, playable example: two resting grazers form a mutual aid network.
+std::shared_ptr<Game> cooperative_demo() {
+    auto game = memory::make_shared<Game>();
+    game->level = memory::make_shared<Level>(8, 8);
+    game->level->title = "Cooperative colony";
+    game->level->grazer_start = 2;
+    game->level->hunter_start = 0;
+    game->level->hunter_limit = 0;
+    game->level->ambient_food = 1;
+    game->baseline = *game->level;
+    auto donor = memory::make_shared<CooperativeCreature>();
+    auto recipient = memory::make_shared<CooperativeCreature>();
+    for (auto& member : {donor, recipient}) {
+        member->set_type(living_types().find_canonical_id("grazer"));
+        member->id = game->next_id++;
+        member->x = member->id + 1;
+        member->y = 3;
+        member->status &= ~(1u << enabled_bit);
+        game->creatures.push_back(member);
+    }
+    donor->energy = 25;
+    recipient->energy = 5;
+    donor->allies.emplace(recipient->id, recipient);
+    recipient->allies.emplace(donor->id, donor);
+    game->tracked = donor;
+    validate(*game);
+    return game;
+}
+void test_cooperative_colony() {
+    const auto grazer_id = living_types().find_canonical_id("grazer");
+    const auto retained = living_types().count(grazer_id);
+    {
+        auto game = cooperative_demo();
+        auto donor = std::dynamic_pointer_cast<CooperativeCreature>(game->creatures.at(0));
+        auto recipient = std::dynamic_pointer_cast<CooperativeCreature>(game->creatures.at(1));
+        require(donor && recipient, "cooperative class lost");
+        {
+            editor::Session edit;
+            edit.select(*donor);
+            edit.erase_map_entry("allies", recipient->id);
+            require(donor->allies.empty() && edit.undo() &&
+                        donor->allies.at(recipient->id).lock() == recipient,
+                    "ally editor undo lost identity");
+            edit.edit("reserve", 15);
+            require(donor->reserve == 15 && edit.undo() && donor->reserve == 12,
+                    "cooperative policy editor undo failed");
+        }
+        auto reject = [&] {
+            bool rejected = false;
+            try {
+                validate(*game);
+            } catch (const std::exception&) {
+                rejected = true;
+            }
+            require(rejected, "invalid alliance accepted");
+        };
+        donor->allies.emplace(donor->id, donor);
+        reject();
+        donor->allies.erase(donor->id);
+        donor->allies.emplace(99, recipient);
+        reject();
+        donor->allies.erase(99);
+        auto external = memory::make_shared<CooperativeCreature>();
+        external->id = 99;
+        donor->allies.emplace(external->id, external);
+        reject();
+        donor->allies.erase(external->id);
+        for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            std::istringstream in(encode(*game, *f, false));
+            auto resumed = decode<Game>(in, *f, false);
+            validate(*resumed);
+            auto a = std::dynamic_pointer_cast<CooperativeCreature>(resumed->creatures.at(0));
+            auto b = std::dynamic_pointer_cast<CooperativeCreature>(resumed->creatures.at(1));
+            require(a && b && a->allies.at(b->id).lock() == b &&
+                        b->allies.at(a->id).lock() == a,
+                    "alliance graph identity lost");
+            advance(*resumed, 1);
+            require(a->energy == 21 && b->energy == 9, "mutual aid transfer failed");
+            advance(*resumed, 4);
+            auto direct = cooperative_demo();
+            advance(*direct, 5);
+            require(encode(*resumed, format<Binary>(), false, true) ==
+                        encode(*direct, format<Binary>(), false, true),
+                    "cooperative replay diverged");
+        }
+        donor->energy = 70;
+        advance(*game, 1);
+        require(game->creatures.size() == 3, "cooperative creature did not reproduce");
+        auto child = std::dynamic_pointer_cast<CooperativeCreature>(game->creatures.back());
+        require(child && child->allies.empty() && child->reserve == 12,
+                "cooperative offspring lost class or inherited live alliances");
+        donor->reserve = 100; // withhold aid to exercise actual death
+        recipient->energy = 1;
+        recipient->thrift = -1;
+        advance(*game, 1);
+        require(donor->allies.empty() && recipient.use_count() == 1,
+                "dead ally survived in the social graph");
+    }
+    require(living_types().count(grazer_id) == retained, "cooperative graph leaked resources");
+    // Dense networks are intentionally bounded. Inline Text expands the first
+    // encounter of each object and can become very deeply indented. The table
+    // codecs exercise all 140 members; Text exercises a smaller dense world.
+    for (const int population : {48, max_population}) {
+        auto game = memory::make_shared<Game>();
+        game->level = memory::make_shared<Level>(16, 16);
+        game->level->title = "Dense cooperative colony";
+        game->level->grazer_start = population;
+        game->level->hunter_start = 0;
+        game->level->hunter_limit = 0;
+        game->level->ambient_food = 1;
+        game->baseline = *game->level;
+        for (int i = 0; i < population; ++i) {
+            auto member = memory::make_shared<CooperativeCreature>();
+            member->set_type(grazer_id);
+            member->id = game->next_id++;
+            member->x = i % game->level->width;
+            member->y = i / game->level->width;
+            member->energy = (i % 2 == 0) ? 20 : 5;
+            member->status &= ~(1u << enabled_bit);
+            game->creatures.push_back(member);
+        }
+        for (const auto& member : game->creatures) {
+            auto& cooperative = dynamic_cast<CooperativeCreature&>(*member);
+            for (const auto& ally : game->creatures)
+                if (ally != member)
+                    cooperative.allies.emplace(ally->id, ally);
+        }
+        game->tracked = game->creatures.front();
+        validate(*game);
+        auto rejected_text = [&](const Context& limits, std::string_view message) {
+            std::ostringstream output;
+            bool rejected = false;
+            try {
+                write_graph(output, *game, format<Text>(), limits);
+            } catch (const serialization::Error& error) {
+                rejected = std::string_view(error.what()).find(message) != std::string_view::npos;
+            }
+            require(rejected && output.str().empty(),
+                    "bounded Text graph did not reject atomically");
+        };
+        std::vector<const Format*> codecs{&format<Binary>(), &format<Wire>()};
+        if (population == max_population) {
+            // Even with a sufficient depth allowance, the actual application
+            // byte budget is insufficient for this highly indented Text graph.
+            rejected_text(context(), "write failed");
+        } else {
+            auto shallow = context();
+            shallow.max_depth = Context{}.max_depth;
+            rejected_text(shallow, "depth limit");
+            codecs.insert(codecs.begin(), &format<Text>());
+        }
+        std::vector<std::string> initial;
+        for (auto f : codecs) {
+            initial.push_back(encode(*game, *f, false));
+            std::cout << f->id << " dense save (" << population << " creatures): "
+                      << initial.back().size() << " bytes\n";
+        }
+        advance(*game, 2);
+        const auto expected = encode(*game, format<Binary>(), false, true);
+        for (std::size_t i = 0; i < codecs.size(); ++i) {
+            std::istringstream input(initial[i]);
+            auto restored = decode<Game>(input, *codecs[i], false);
+            validate(*restored);
+            require(restored->creatures.size() == static_cast<std::size_t>(population),
+                    "dense colony population lost");
+            for (const auto& member : restored->creatures) {
+                const auto& cooperative = dynamic_cast<const CooperativeCreature&>(*member);
+                require(cooperative.allies.size() == static_cast<std::size_t>(population - 1),
+                        "dense colony edges lost");
+                for (const auto& [id, reference] : cooperative.allies)
+                    require(reference.lock() == restored->creatures.at(id - 1),
+                            "dense colony edge has wrong identity");
+            }
+            advance(*restored, 2);
+            require(encode(*restored, format<Binary>(), false, true) == expected,
+                    "dense colony replay diverged");
+            std::weak_ptr<Creature> observer = restored->creatures.front();
+            restored.reset();
+            require(observer.expired(), "dense weak graph retained a world member");
+            require(living_types().count(grazer_id) == retained + population,
+                    "dense colony reconstruction leaked resources");
+        }
+    }
+    require(living_types().count(grazer_id) == retained, "dense colony leaked resources");
+    std::cout << "ALife cooperative colony PASS (" << max_population << " creatures, "
+              << max_population * (max_population - 1) << " weak edges)\n";
 }
 void test_runtime_behavior() {
     require(behavior_host, "behavior-test requires runtime provider");
@@ -1414,7 +1659,8 @@ void display(const Level& level, const Game* game = nullptr) {
     int grazers = 0, hunters = 0;
     if (game)
         for (const auto& c : game->creatures) {
-            cells[cell(level, c->x, c->y)] = c->glyph();
+            cells[cell(level, c->x, c->y)] = dynamic_cast<const CooperativeCreature*>(c.get())
+                                                ? 'C' : c->glyph();
             (hunter(*c) ? hunters : grazers)++;
         }
     std::cout << localization::translate(localization::LocalizedString(level.title, "level title"));
@@ -1694,7 +1940,7 @@ constexpr bool native_object_conventions =
      ...);
 static_assert(native_object_conventions<LivingType, WallType, Terrain, Wall, Food, Hazard, Spring,
                                         LevelSettings, TerrainSpec, Baseline, Level, Creature, Game,
-                                        Bookmark, TerrainPreview>);
+                                        CooperativeCreature, Bookmark, TerrainPreview>);
 
 void test_native_object_copy() {
     const auto grazer = living_types().find_canonical_id("grazer");
@@ -2899,7 +3145,13 @@ int main(int argc, char** argv) try {
         ++argv;
     }
     std::string_view command = argv[1];
-    if (command == "dynamic-self-test" && argc == 2) {
+    if (command == "cooperative-self-test" && argc == 2) {
+        test_cooperative_colony();
+    } else if (command == "cooperative-demo" && argc == 3) {
+        auto game = cooperative_demo();
+        save(argv[2], *game, false);
+        display(*game->level, game.get());
+    } else if (command == "dynamic-self-test" && argc == 2) {
         test_dynamic_properties();
     } else if (command == "behavior-test" && argc == 2) {
         test_runtime_behavior();

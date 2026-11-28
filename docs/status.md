@@ -359,3 +359,18 @@ noncanonical spellings they accept. No proof or failed proof leaves the property
 opaque. Typed suggestions still use consumer ranking; cross-read reconciliation
 and additional external-format proof contracts remain open. See
 [unknown recovery](unknown-recovery.md) and verification history.
+
+## Application-driven cooperative colony checkpoint
+
+The opt-in ALife cooperative native subtype exercises reflected ordered maps
+of weak object references, actual energy sharing, editing/undo, reproduction
+and death. A fully connected 48-member world round-trips in all three default
+formats; a 140-member world with 19,460 edges round-trips in Binary/Wire.
+Dense inline Text hits bounded depth/byte limits; the acceptance asserts clean
+rejection. ALife uses an explicit depth allowance while preserving the 8 MiB
+save limit and library defaults. All five ALife suites passed in engine-free
+and optional Duktape configurations; see [verification history](verification-history.md).
+The experiment exposes Text indentation scalability and the need for inheritable
+method lists even for a native descendant in the same translation unit. No
+core implementation or previous native layout changed. Historical format
+qualification and the remaining stabilization obligations are unchanged.

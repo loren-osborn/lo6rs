@@ -160,3 +160,18 @@ behavior handles. See [catalogs](catalogs.md), [scripting](scripting.md), and
 [verification history](verification-history.md). Broader engine reentrancy,
 strict/permissive isolation, historical format acceptance, metadata policy and
 platform qualification are not closed by these slices.
+
+### Application-driven stabilization (2026-11-28)
+
+While authentic historical Velocity fixtures are unavailable, the owner wants
+ALife to push the library's limits through concrete innovative features.
+Use integrated gameplay, reflection/editing, persistence, ownership and
+reconstruction cases to expose real problems; write focused regressions before
+changing the core. Prefer bounded opt-in scenarios that preserve existing
+samples and stable contracts. The cooperative-colony scenario exercises native
+inheritance, maps of weak graph references, deterministic replay and resource
+retention. Candidate follow-ups are script-defined terrain, evolving typed
+genomes, environmental fields and branching experiments. These are acceptance
+strategies, not new release gates or a substitute for independent historical
+format evidence. Existing R01–R04, serialization semantics and outstanding
+release requirements remain in force.

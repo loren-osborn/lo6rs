@@ -281,9 +281,10 @@ method overrides and incomplete abstract bridge implementations.
 ### Inherited native methods and exceptional definitions
 
 A scoped method list at the terminator is sufficient for a native type whose
-contract does not need to be inherited by separately compiled bridge generators.
-For a base used by other extensible native classes, put the signature list in
-its header, **once**, immediately after the complete native class definition:
+contract does not need to be inherited by other native bridge generators.
+For a base used by other extensible native classes, **even in the same
+translation unit**, make the signature list header-visible **once**, after
+the complete native class definition, at global namespace scope:
 
 ```cpp
 #define BEHAVIOR_METHODS(X) \

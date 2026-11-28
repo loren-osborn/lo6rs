@@ -126,3 +126,32 @@ Qt/ImGui actual SDKs and native platform qualification require environments.
 Do not treat the new lifetime mechanisms as a guarantee for arbitrary raw
 pointer escape or general engine concurrency. Keep all four owner decisions
 resolved, preserve history, update docs and tests. Gate E is not closed.
+
+## Application-driven stabilization checkpoint (2026-11-28)
+
+Owner wants innovative features in ALife to push LO6RS's actual limits while
+away from the computer containing original Velocity fixtures. This is an
+acceptance strategy alongside release stabilization, not a mandate to develop
+a separate full game engine or silently drop outstanding requirements. Begin
+from this latest bundle. CooperativeCreature adds an opt-in native subtype,
+reflected ordered map of weak ally pointers, energy sharing, edit/undo and
+native offspring class preservation. Its arrival exposed an inherited method
+registration error with Creature's scoped X-list, corrected using the existing
+header-visible LO6RS_DECLARE_INHERITABLE_METHODS declaration (same TU also
+requires it). No library headers or existing native serialized layouts changed.
+
+The new acceptance exercises 48 all-to-all members (2,256 weak edges) in
+Text/Binary/Wire and 140 (19,460) in Binary/Wire. Full-density inline Text
+exceeded the default depth and even an exploratory 64 MiB byte allowance;
+ALife retains its 8 MiB limit, explicitly budgets depth and tests atomic
+rejection. Investigate indentation amplification, useful diagnostics and
+stack safety without silently changing the agreed first-encounter grammar or
+unbounded limits. Both five-suite ALife selections passed (engine-free and
+Duktape/ncurses); CLI create/resume/inspect passed. Full current 185-entry
+engine-free regression and release qualification still outstanding. Read
+verification history for exact results. Next candidate ALife experiments:
+script-defined terrain, evolving typed genomes, environmental heatmaps,
+branching simulation and richer networks. Prioritize actual core issues
+revealed, TDD, documented changes and continued release scope, including
+canonical resource API, strict/permissive isolation and authentic external
+format acceptance once owner supplies files. No final publication decision.

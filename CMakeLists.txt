@@ -378,6 +378,7 @@ if(LO6RS_BUILD_EXAMPLES)
       "-DLEGACY=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/alife-legacy"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/tree_acceptance.cmake")
     add_test(NAME lo6rs_alife_dynamic_acceptance COMMAND lo6rs_alife dynamic-self-test)
+    add_test(NAME lo6rs_alife_cooperative_acceptance COMMAND lo6rs_alife cooperative-self-test)
     add_test(NAME lo6rs_alife_runtime_acceptance COMMAND ${CMAKE_COMMAND}
       "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-runtime-acceptance"
       "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" "-DWITH_JS=${LO6RS_WITH_DUKTAPE}"
