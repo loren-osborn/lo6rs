@@ -1936,3 +1936,47 @@ These are observations of a simple capped simulation, not ecological claims.
 No LO6RS core, old class schema or previously approved policy changed. The
 full regression, fresh engine-free, Node/Lua executables, sanitizers and
 platform qualification were not rerun in this iteration.
+
+## 2026-11-28 reproductive ecology
+
+Source `326fed2` (parent `77245a8`). New `reproduction-self-test` command
+initially rejected as unsupported. Final GCC 14.2 Linux Debug `-O0 -g0`,
+freshly rebuilt ALife targets: Duktape-enabled 13/13 selected ALife CTests
+(15.54 s); engine-free 13/13 (15.58 s), two CTest workers each. The initial
+combined adapter configuration also passed 19/19 ALife selections, reusing
+previously built Node/Lua executables; those executables were not rebuilt in
+this iteration. Final build logs contain no compiler errors or warnings.
+Engine-free inventory 193 and all-engine inventory 203, not complete runs.
+
+Reproduction acceptance covers mating channel bias and secretion, two-parent
+recombination, conservation of energy in the reproduction phase, cooldown,
+newborn isolation, same-type and isolated obligate mate rejection, forced
+clonal-to-facultative and facultative-to-sexual transitions, weak living-parent
+identity and external-owner death cleanup, foreign-parent rejection through
+persistence, invalid image geometry, allele validation, nested image and allele
+editing/undo and deterministic 120-generation replay through Text/Binary/Wire.
+Existing save schemas and all core headers unchanged.
+
+Exploratory 600-generation sweep (three seeds per configuration):
+
+| Initial mode | Strategy mutations per million | Both roles survive | Grazer survival | Sexual births (seeds 1,2,3) |
+|---|---:|---:|---:|---|
+| Clonal | 10 | 3/3 | 3/3 | 0,0,0 |
+| Facultative | 10 | 3/3 | 3/3 | 828,889,710 |
+| Obligate sexual | 10 | 0/3 | 1/3 | 1276,26,54 |
+| Clonal | 10000 | 3/3 | 3/3 | 13,8,0 |
+
+The accelerated clonal seed 1 had 100 clonal, 29 facultative and one obligate
+sexual grazer alive at generation 600. Seed 2 had 120 clonal and ten
+facultative; seed 3 had 123 clonal and seven facultative. All four seed-2
+configurations matched canonical direct versus cross-format (Text/Binary/Wire)
+resumed state. An additional engine-free seed-2 clonal run at the nominal
+10-per-million rate advanced four 10,000-generation checkpoints. Two strategy
+mutations occurred among 184,827 grazer births by generation 40,000; neither
+mutant lineage survived to the final checkpoint and there were no sexual
+births. The final population was 130 grazers and ten hunters. These are
+simplified simulation outcomes, not biological estimates or proof that mating
+signals improve fitness in every environment. Sweep and long-run production
+code is identical to the final source; final additions were acceptance checks.
+No full regression, sanitizers, optimized, Node/Lua rebuild or platform
+qualification was performed. No compatible clang-format was available.

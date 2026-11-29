@@ -390,3 +390,14 @@ approved R01–R04 changed. See the ALife guide and verification history for
 actual regression results and comparative stress runs. Continue release
 stabilization and independently authenticated historical-format work; no
 additional mandatory release features inferred from this experiment.
+
+Final source `326fed2`, GCC Debug 13/13 ALife CTests each in freshly rebuilt
+Duktape-enabled (15.54 s) and engine-free (15.58 s) targets. Twelve 600-generation
+runs across clonal/facultative/sexual/accelerated-clonal strategies; four seed-2
+canonical cross-format comparisons matched. Facultative runs coexist; sexual
+runs sometimes collapse. Accelerated clonal seed 1 has one sexual individual
+at generation 600. A default-rate clonal seed 2 run through 40,000 generations
+observed two strategy mutations among 184,827 grazer births, neither lineage
+persisting to the final checkpoint. Full regression (193 engine-free, 203
+all-engine inventory), sanitizers, Node/Lua fresh builds and platforms remain
+outstanding. See verification history for details. No new release gate.
