@@ -2120,3 +2120,31 @@ The recovery plan in configured-binary.md is a proposed implementation
 sequence, not delivered functionality. The common facade supports permissive
 reconstruction only for the native Text grammar and value representations;
 configured Binary and Wire fail closed for this operation.
+
+## 0.1.0 stabilization: Binary provenance and header components
+
+Starting from `506029a`, four red/green slices cover an independent fixed-extent
+network-order header (missing public component API), empty auxiliary sections
+(writer rejection), known-class tree opaque field recovery (unrecognized field),
+and opaque-only graph references (unrecognized field). Final tests include the
+public permissive facade, exact fixture replay, known string edits, both graph
+identity encodings, missing/mixed retained fields, rejection of raw opaque
+editing, malformed headers and truncated documents. No red commits.
+
+Final source, Clang 17 Linux C++20: configured Binary, stream components,
+stream profiles, consumer framed recovery and graph rollback suites passed;
+configured Binary also passed optimized `-O2 -DNDEBUG -Wall -Wextra -Wpedantic`
+and focused ASan/UBSan with leak detection. The extracted stream profiles
+documentation example passed. The expanded deterministic mutation harness
+completed 26,723 attempts (3,151 accepted, 23,572 rejected), including strict
+dictionary Binary direct/tree/graph/forest readers and metadata inspection.
+The harness does not yet exercise permissive Binary recovery; dedicated
+recovery tests cover that initial slice. An initial manual compilation of
+custom-format tests omitted their CMake configuration macros; the correctly
+configured reruns passed. `git diff --check` passed.
+
+A full optimized CMake build with optional engines requested was interrupted
+by an intermediate compile error while headers were being changed; it is not
+qualification evidence. Full final-source Debug/Release, optional adapter,
+ALife, broader sanitizer/fuzz campaigns, other platforms and formatting remain
+outstanding. No UI or gameplay changes. No 0.1.0 tag or release claim.

@@ -1,5 +1,6 @@
 // Bounded deterministic mutation smoke test, and optional libFuzzer entrypoint.
 #include <lo6rs/lo6rs.hpp>
+#include <lo6rs/configured_stream.hpp>
 #include <iostream>
 #include <fstream>
 #include <filesystem>
@@ -84,6 +85,27 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
         };
     }
     try {
+        // Selector 6/7 is the new self-describing Binary, not packed Binary.
+        // Its complete bounded document and schema inspection are separate
+        // entry points; unknown binary recovery is not claimed here.
+        if ((mode & 6) == 6) {
+            c.unknown_classes = UnknownClassPolicy::reject;
+            c.unknown_fields = UnknownFieldPolicy::reject;
+            c.promote_unknown_properties = false;
+            if (mode & 32) {
+                (void)default_binary_format().inspect(in, c);
+            } else if (mode & forest_mode) {
+                (void)default_stream_binary().read_tree_section_strict(in, size - 1, c);
+            } else if (mode & tree_mode) {
+                (void)default_stream_binary().read_tree_strict(in, c);
+            } else if (mode & 1) {
+                (void)default_stream_binary().read_graph_strict(in, c);
+            } else {
+                FuzzNode node;
+                default_stream_binary().read_object_strict(in, size - 1, node, c);
+            }
+            return true;
+        }
         if (mode & forest_mode) {
             auto roots = read_tree_section(in, size - 1, f, c);
             (void)roots;
@@ -210,6 +232,34 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         }
         mode += 2;
     }
+    // Exercise the actual candidate default using the same mutations as all
+    // existing codecs. Include its recursive schema and string directory.
+    {
+        const auto& f = default_stream_binary();
+        constexpr unsigned selector = 6;
+        auto c = bounded(); c.unknown_fields = UnknownFieldPolicy::reject;
+        FuzzNode node;
+        result.push_back(std::string(1, char(selector)) + f.encode_object(node, c));
+        auto old = c; old.select(FuzzNode::static_class_info(), "old");
+        result.push_back(std::string(1, char(selector | 16)) + f.encode_object(node, old));
+        FuzzRoot root;
+        auto a=memory::make_shared<FuzzNode>(), b=memory::make_shared<FuzzNode>();
+        a->link=b; b->link=a; root.nodes={a,b,a};
+        for (unsigned addressed : {0u, 8u}) {
+            auto options=c;
+            if (addressed) options.object_identity=ObjectIdentityEncoding::address32;
+            std::ostringstream out; f.write_graph(out,root,options);
+            result.push_back(std::string(1,char(selector | 1 | addressed))+out.str());
+        }
+        a->link.reset(); b->link.reset(); root.nodes={a,b};
+        std::ostringstream tree; f.write_tree(tree,root,c);
+        result.push_back(std::string(1,char(selector | tree_mode))+tree.str());
+        const std::array<const CObject*, 2> roots{&root,&node};
+        auto forest=f.encode_tree_section(roots,c);
+        result.push_back(std::string(1,char(selector | forest_mode))+forest);
+        truncated_forests.push_back(std::string(1,char(selector | forest_mode))+forest.substr(0,forest.size()-1));
+        result.push_back(std::string(1,char(selector | 32))+tree.str());
+    }
     return result;
 }
 } // namespace
@@ -262,7 +312,7 @@ int main(int argc, char** argv) try {
             throw std::runtime_error(
                 "valid corpus rejected at seed " + std::to_string(index) + " (mode " +
                 std::to_string(static_cast<unsigned char>(original[0])) + "): " + failure);
-        if (original[0] & 32) {
+        if ((original[0] & 32) && (original[0] & 6) != 6) {
             auto strict = original;
             strict[0] &= ~32;
             if (check(strict))

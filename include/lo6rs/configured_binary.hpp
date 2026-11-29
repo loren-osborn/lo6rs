@@ -44,6 +44,64 @@ struct BinaryDocumentInfo {
     memory::Map<std::string, std::uint64_t> extra_section_offsets;
     std::uint64_t size{};
 };
+// The semantic header is independent of the physical header encoding.
+// Offsets use canonical slots (strings, classes, objects, then extra sections).
+// A header component has a fixed extent for a compiled section inventory.
+struct StreamBinaryHeader {
+    std::string magic;
+    std::uint32_t revision{};
+    std::uint32_t flags{};
+    memory::Vector<std::uint64_t> offsets;
+    std::uint64_t total{};
+};
+class StreamBinaryHeaderCodec {
+public:
+    virtual ~StreamBinaryHeaderCodec() = default;
+    virtual std::size_t extent(std::size_t extra_sections) const = 0;
+    virtual StreamRepresentation representation() const noexcept = 0;
+    virtual void write(std::ostream&, const StreamBinaryHeader&) const = 0;
+    virtual StreamBinaryHeader read(std::istream&, std::size_t extra_sections) const = 0;
+};
+namespace binary_detail {
+class DefaultHeader final : public StreamBinaryHeaderCodec {
+public:
+    std::size_t extent(std::size_t extra) const override {
+        if (extra > (std::numeric_limits<std::size_t>::max() - 48) / 8)
+            throw Error("binary header size overflow");
+        return 44 + (extra ? 4 + 8 * extra : 0);
+    }
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
+    void write(std::ostream& out, const StreamBinaryHeader& h) const override {
+        detail::literal(out, h.magic);
+        detail::fixed_write(out, h.revision);
+        detail::fixed_write(out, h.flags);
+        for (std::size_t i = 0; i < 3; ++i) detail::fixed_write(out, h.offsets.at(i));
+        detail::fixed_write(out, h.total);
+        if (h.offsets.size() > 3) {
+            detail::fixed_write(out, static_cast<std::uint32_t>(h.offsets.size() - 3));
+            for (std::size_t i = 3; i < h.offsets.size(); ++i) detail::fixed_write(out, h.offsets[i]);
+        }
+    }
+    StreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
+        StreamBinaryHeader h;
+        h.magic = detail::sized_string_read(in, 4, 4, std::string{});
+        h.revision = detail::fixed_read<std::uint32_t>(in);
+        h.flags = detail::fixed_read<std::uint32_t>(in);
+        for (std::size_t i = 0; i < 3; ++i) h.offsets.push_back(detail::fixed_read<std::uint64_t>(in));
+        h.total = detail::fixed_read<std::uint64_t>(in);
+        if (extra) {
+            if (detail::fixed_read<std::uint32_t>(in) != extra)
+                throw Error("custom stream section count mismatch");
+            for (std::size_t i = 0; i < extra; ++i) h.offsets.push_back(detail::fixed_read<std::uint64_t>(in));
+        }
+        return h;
+    }
+};
+} // namespace binary_detail
+inline std::shared_ptr<const StreamBinaryHeaderCodec> default_binary_header() {
+    static const auto header = std::make_shared<const binary_detail::DefaultHeader>();
+    return header;
+}
 struct BinaryConfiguration {
     std::string magic = "LO6B";
     std::uint32_t revision = 1;
@@ -66,11 +124,12 @@ struct BinaryConfiguration {
     // Consumer-defined representations require a distinct externally agreed revision.
     std::optional<StreamValueConfiguration> value_components;
     std::shared_ptr<const StreamIndexCodec> index_component, count_component;
+    std::shared_ptr<const StreamBinaryHeaderCodec> header_component;
     std::shared_ptr<const StreamFieldCodec> field_component;
     std::shared_ptr<const StreamCollectionCodec> collection_component;
     std::shared_ptr<const StreamGraphEnvelopeCodec> graph_envelope = table_graph_envelope();
     bool custom_components() const {
-        return value_components.has_value() || index_component || count_component || field_component || collection_component || (graph_envelope && graph_envelope != table_graph_envelope());
+        return value_components.has_value() || index_component || count_component || header_component || field_component || collection_component || (graph_envelope && graph_envelope != table_graph_envelope());
     }
     memory::Vector<std::shared_ptr<const StreamSectionComponent>> extra_sections;
     // Empty: legacy section order followed by additional registered sections.
@@ -198,7 +257,6 @@ inline SectionLayout section_layout(const BinaryConfiguration& f, const Compiled
     }
     return {StreamSectionPlan(std::move(specs)), std::move(slots), std::move(extra_names)};
 }
-inline constexpr std::uint64_t header_size = 44;
 inline std::size_t slot(BinarySection s) {
     switch (s) {
     case BinarySection::strings: return 0;
@@ -219,7 +277,7 @@ inline void validate(const BinaryConfiguration& f) {
         throw Error("binary configuration has missing or unused sections");
     if ((!f.magic.empty() && f.magic.size() != 4) || (f.magic.empty() && f.sections.size() != 1))
         throw Error("binary dictionaries require a four-byte magic and section header");
-    if (f.magic.empty() && (!f.extra_sections.empty() || !f.section_order.empty()))
+    if (f.magic.empty() && (!f.extra_sections.empty() || !f.section_order.empty() || f.header_component))
         throw Error("bare binary cannot contain additional sections");
     if (!f.magic.empty() && (f.custom_components() || !f.extra_sections.empty() || !f.section_order.empty()) && f.revision <= 1)
         throw Error("custom binary components require a distinct sectioned format revision");
@@ -373,6 +431,25 @@ inline BinaryTypeLayout describe(const CType& t, const BinaryConfiguration& f,
     throw Error("no stable binary description for property type; configure describe_type");
 }
 
+// The initial lossless recovery profile intentionally admits only the
+// standard revision-1 framed dictionary encoding. Custom codec state requires its
+// own explicit capture/replay contract before it can participate.
+enum class RecoveryDocumentKind { tree, graph };
+struct RecoveryProvenance final : OpaqueStreamProvenance {
+    RecoveryDocumentKind kind = RecoveryDocumentKind::tree;
+    memory::Vector<std::string> strings;
+    memory::Vector<BinaryClassLayout> classes;
+    bool legacy_resource_names{};
+};
+inline bool supports_recovery(const BinaryConfiguration& f, const Context& c) {
+    const auto d = BinaryConfiguration::dictionary();
+    return f.magic == d.magic && f.revision == d.revision && f.sections == d.sections &&
+        f.strings == d.strings && !f.class_names && !f.schema_strings && !f.enum_names && !f.resource_names &&
+        f.string_offsets == d.string_offsets && f.indices == d.indices && f.collection_counts == d.collection_counts &&
+        f.integers == d.integers && f.references == d.references && f.schemas == d.schemas &&
+        f.framing == d.framing && f.evolution == d.evolution && !f.describe_type && !f.custom_components() &&
+        f.extra_sections.empty() && f.section_order.empty() && !c.format_state.has_value() && !dynamic_property_schema();
+}
 // Shared dictionary index: deduplication and stable encounter-order identities
 // are independent of the entry's representation and physical section layout.
 class Session final : public BinaryDocumentSession, public StreamStringPool {
@@ -394,6 +471,9 @@ class Session final : public BinaryDocumentSession, public StreamStringPool {
     const StreamFieldCodec& framing_;
     StreamSectionStates extra_states_;
     StreamValueSession values_;
+    std::shared_ptr<const RecoveryProvenance> recovery_;
+    bool writing_recovery_ = false;
+    bool captured_opaque_ = false;
 
     void put_index(std::ostream& s, std::size_t n) const { index_.write(s, n); }
     std::size_t get_index(std::istream& s) const { return index_.read(s); }
@@ -449,19 +529,7 @@ class Session final : public BinaryDocumentSession, public StreamStringPool {
         }
         return result;
     }
-    std::size_t register_class(const CClassInfo& cls, const Context& c, std::size_t depth) {
-        if (!depth) throw Error("binary class inheritance depth exceeded");
-        if (auto i = registered_.find(&cls); i != registered_.end()) return i->second;
-        std::optional<std::size_t> parent;
-        if (cls.parent()) parent = register_class(*cls.parent(), c, depth - 1);
-        auto name = class_name(cls, c);
-        if (name.empty() || class_ids_.find(name) || classes_.size() >= c.max_collection)
-            throw Error("invalid or duplicate binary class name");
-        auto id = classes_.size();
-        classes_.push_back({name, parent, own_fields(cls, c)});
-        (void)class_ids_.append(name, c.max_collection);
-        registered_.emplace(&cls, id);
-        auto& entry = classes_.back();
+    void emit_class(const BinaryClassLayout& entry, const Context& c) {
         write_string(class_out_, entry.name, c, BinaryStringRole::class_name);
         put_index(class_out_, entry.parent ? *entry.parent + 1 : 0);
         put_index(class_out_, entry.properties.size());
@@ -470,6 +538,26 @@ class Session final : public BinaryDocumentSession, public StreamStringPool {
             shape_write(class_out_, p.type, c, c.max_depth);
         }
         if (!class_out_) throw Error("binary class dictionary byte limit exceeded");
+    }
+    std::size_t register_class(const CClassInfo& cls, const Context& c, std::size_t depth) {
+        if (!depth) throw Error("binary class inheritance depth exceeded");
+        if (auto i = registered_.find(&cls); i != registered_.end()) return i->second;
+        std::optional<std::size_t> parent;
+        if (cls.parent()) parent = register_class(*cls.parent(), c, depth - 1);
+        auto name = class_name(cls, c);
+        if (auto existing = class_ids_.find(name); existing && writing_recovery_ && *existing < recovery_->classes.size()) {
+            if (classes_[*existing].parent != parent) throw Error("retained binary class parent mismatch");
+            (void)read_order(cls, c);
+            registered_.emplace(&cls, *existing);
+            return *existing;
+        }
+        if (name.empty() || class_ids_.find(name) || classes_.size() >= c.max_collection)
+            throw Error("invalid or duplicate binary class name");
+        auto id = classes_.size();
+        classes_.push_back({name, parent, own_fields(cls, c)});
+        (void)class_ids_.append(name, c.max_collection);
+        registered_.emplace(&cls, id);
+        emit_class(classes_.back(), c);
         return id;
     }
     std::uint32_t version(std::string_view name, const Context& c) const {
@@ -517,7 +605,7 @@ public:
         detail::LimitedOutput limited(&buffer, remaining);
         std::ostream out(&limited);
         extra_states_.at(name).write(out, c, values_.services());
-        if (!out || buffer.view().empty()) throw Error("invalid or empty custom stream section");
+        if (!out) throw Error("invalid custom stream section");
         return std::move(buffer).str();
     }
     void decode_extra(std::string_view name, const std::string& bytes, const Context& c) {
@@ -603,7 +691,9 @@ public:
         for (auto p : stored) {
             auto i = std::find_if(native.begin(), native.end(), [&](auto& field){return field.name == p->name;});
             if (i == native.end()) {
-                if (f_.evolution != BinarySchemaEvolution::compatible || framing_.skipping() != StreamFieldSkipping::supported || c.unknown_fields != UnknownFieldPolicy::ignore)
+                if (f_.evolution != BinarySchemaEvolution::compatible || framing_.skipping() != StreamFieldSkipping::supported ||
+                    (c.unknown_fields != UnknownFieldPolicy::ignore && !writing_recovery_ &&
+                     !(recovery_ && c.unknown_fields == UnknownFieldPolicy::preserve)))
                     throw Error("unrecognized binary property: " + p->name);
             } else {
                 auto& type = i->adapter ? *i->adapter->type : i->property->type();
@@ -618,6 +708,66 @@ public:
         auto [i, inserted] = plans_.emplace(&cls, std::move(order));
         (void)inserted;
         return &i->second;
+    }
+    void prepare_recovery(const Context& c, RecoveryDocumentKind kind) {
+        if (!supports_recovery(f_, c)) throw Error("configured binary recovery requires the default framed dictionary profile");
+        auto state = memory::make_shared<RecoveryProvenance>();
+        for (std::size_t i = 0; i < offsets_.size(); ++i) state->strings.emplace_back(string_at(i));
+        state->classes = classes_;
+        state->legacy_resource_names = c.legacy_resource_name_domain;
+        state->kind = kind;
+        recovery_ = std::move(state);
+    }
+    void seed_recovery(std::shared_ptr<const OpaqueStreamProvenance> state, const Context& c, RecoveryDocumentKind kind) {
+        if (!state) return;
+        recovery_ = std::dynamic_pointer_cast<const RecoveryProvenance>(std::move(state));
+        if (!recovery_ || !supports_recovery(f_, c) || recovery_->kind != kind || recovery_->legacy_resource_names != c.legacy_resource_name_domain)
+            throw Error("incompatible binary recovery provenance");
+        writing_recovery_ = true;
+        for (const auto& str : recovery_->strings) (void)intern(str, c);
+        if (recovery_->classes.size() > c.max_collection) throw Error("retained binary class count exceeded");
+        for (const auto& cls : recovery_->classes) {
+            (void)class_ids_.append(cls.name, c.max_collection);
+            classes_.push_back(cls);
+            if (cls.properties.size() > c.max_collection) throw Error("retained binary field count exceeded");
+            memory::Vector<const BinaryPropertyLayout*> fields;
+            flatten(classes_.size() - 1, fields, c, c.max_depth);
+            emit_class(classes_.back(), c);
+        }
+    }
+    std::shared_ptr<const OpaqueStreamProvenance> opaque_provenance() const override { return recovery_; }
+    std::string_view opaque_format_id() const noexcept override { return "LO6B:1"; }
+    std::shared_ptr<const OpaqueStreamProvenance> captured_provenance() const noexcept {
+        return captured_opaque_ ? recovery_ : nullptr;
+    }
+    bool accepts_opaque(const GenericData& data) const noexcept override {
+        return writing_recovery_ && data.stream_provenance == recovery_ && data.format == opaque_format_id() && !data.unknown_class_name &&
+            data.graph_identity_context == (recovery_->kind == RecoveryDocumentKind::graph);
+    }
+    GenericValue capture_opaque(std::istream& in, const Context& c) override {
+        if (!recovery_ || writing_recovery_) throw Error("binary opaque capture unavailable");
+        GenericValue value; value.kind = GenericValue::Kind::fragment;
+        read_payload(in, c, [&](std::istream& source) {
+            for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
+                if (value.spelling.size() >= c.max_graph_bytes) throw Error("opaque binary field byte limit exceeded");
+                value.spelling.push_back(static_cast<char>(ch));
+            }
+        });
+        captured_opaque_ = true;
+        return value;
+    }
+    const memory::Vector<std::string>* write_order(const CObject& object, const Context& c) override {
+        if (!writing_recovery_) return nullptr;
+        auto id = class_ids_.find(class_name(object.class_info(), c));
+        if (!id || *id >= recovery_->classes.size()) return nullptr;
+        return read_order(object.class_info(), c);
+    }
+    void attach_tree_provenance(CObject& root) const {
+        if (!captured_opaque_ || root.generic_data()) return;
+        auto data = std::make_unique<GenericData>();
+        data->format = opaque_format_id();
+        data->stream_provenance = recovery_;
+        root.replace_generic_data(std::move(data));
     }
     void write_payload(std::ostream& out, const Context& c, const std::function<void(std::ostream&)>& value) override {
         unsigned invoked = 0;
@@ -760,17 +910,20 @@ class CompiledBinaryFormat {
     std::shared_ptr<const StreamIndexCodec> index_, collection_;
     std::shared_ptr<const StreamFieldCodec> framing_;
     std::shared_ptr<const StreamCollectionCodec> property_collections_;
-    std::uint64_t header_size() const {
-        return binary_detail::header_size + (f_.extra_sections.empty() ? 0 : 4 + 8 * std::uint64_t(f_.extra_sections.size()));
-    }
+    std::shared_ptr<const StreamBinaryHeaderCodec> header_;
+    std::size_t header_size_{};
+    std::size_t header_size() const noexcept { return header_size_; }
     static void fresh(const Context& c) {
         if (c.binary_document || c.stream_values || c.stream_collections || c.stream_graph_envelope || c.stream_text_syntax) throw Error("nested configured binary document session");
     }
     template<class Write>
-    void write_document(std::ostream& out, const Context& options, DocumentMode mode, Write write) const {
+    void write_document(std::ostream& out, const Context& options, DocumentMode mode, Write write,
+                        std::shared_ptr<const OpaqueStreamProvenance> provenance = {}) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::write, options);
         Context c = options;
+        session.seed_recovery(std::move(provenance), c, mode == DocumentMode::graph ?
+            binary_detail::RecoveryDocumentKind::graph : binary_detail::RecoveryDocumentKind::tree);
         c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get(); c.stream_graph_envelope = f_.graph_envelope.get();
         memory::Vector<std::string> sections(3 + f_.extra_sections.size());
         std::stringbuf buffer;
@@ -804,16 +957,19 @@ class CompiledBinaryFormat {
                 throw Error("configured binary document byte budget exceeded");
             total += sections[slot].size();
         }
-        detail::literal(out, f_.magic);
-        detail::fixed_write(out, f_.revision);
-        detail::fixed_write(out, binary_detail::flags(f_, mode == DocumentMode::graph, c) |
-            (std::uint32_t(mode == DocumentMode::direct_object) << 25));
-        for (std::size_t i = 0; i < 3; ++i) detail::fixed_write(out, offsets[i]);
-        detail::fixed_write(out, total);
-        if (!f_.extra_sections.empty()) {
-            detail::fixed_write(out, static_cast<std::uint32_t>(f_.extra_sections.size()));
-            for (std::size_t i = 3; i < offsets.size(); ++i) detail::fixed_write(out, offsets[i]);
-        }
+        StreamBinaryHeader header{f_.magic, f_.revision,
+            binary_detail::flags(f_, mode == DocumentMode::graph, c) |
+                (std::uint32_t(mode == DocumentMode::direct_object) << 25),
+            std::move(offsets), total};
+        // Stage and check the header before touching the destination, just like
+        // the object payload. The component cannot overrun its declared extent.
+        std::stringbuf header_buffer;
+        auto header_remaining = header_size();
+        detail::LimitedOutput header_limit(&header_buffer, header_remaining);
+        std::ostream header_out(&header_limit);
+        header_->write(header_out, header);
+        if (!header_out || header_remaining) throw Error("binary header extent mismatch");
+        detail::literal(out, std::move(header_buffer).str());
         for (auto slot : layout_.slots) detail::literal(out, sections[slot]);
         if (!out) throw Error("configured binary document write failed");
     }
@@ -826,25 +982,24 @@ class CompiledBinaryFormat {
         const bool inspect = !mode;
         const bool allow_empty_objects = inspect || mode == DocumentMode::forest;
         if (f_.magic.empty()) throw Error("bare binary has no inspectable document header");
-        if (c.max_graph_bytes < header_size() ||
-            binary_detail::bytes_read(in, 4, 4) != f_.magic || detail::fixed_read<std::uint32_t>(in) != f_.revision)
-            throw Error("invalid binary magic or revision");
-        auto flags = detail::fixed_read<std::uint32_t>(in);
+        if (c.max_graph_bytes < header_size()) throw Error("binary header byte limit exceeded");
+        detail::LimitedInput header_limit(in.rdbuf(), header_size());
+        std::istream header_in(&header_limit);
+        auto header = header_->read(header_in, f_.extra_sections.size());
+        if (!header_in || header_limit.remaining() || header.magic != f_.magic || header.revision != f_.revision)
+            throw Error("invalid binary header, magic or revision");
+        if (header.offsets.size() != 3 + f_.extra_sections.size())
+            throw Error("binary header offset inventory mismatch");
+        auto flags = header.flags;
         auto expected_flags = binary_detail::flags(f_, inspect ? bool(flags & 128) : mode == DocumentMode::graph, c) |
             (std::uint32_t(inspect ? bool(flags & (1u << 25)) : mode == DocumentMode::direct_object) << 25);
         if ((flags & 128) && (flags & (1u << 25))) throw Error("invalid binary document mode");
         constexpr std::uint32_t context_bits = (1u << 8) | (1u << 12) | (1u << 13);
         if ((flags ^ expected_flags) & ~(inspect ? context_bits : 0u))
             throw Error("binary document configuration or mode mismatch");
-        memory::Vector<std::uint64_t> offsets(3 + f_.extra_sections.size());
-        for (std::size_t i = 0; i < 3; ++i) offsets[i] = detail::fixed_read<std::uint64_t>(in);
-        auto total = detail::fixed_read<std::uint64_t>(in);
+        auto offsets = std::move(header.offsets);
+        auto total = header.total;
         if (total > c.max_graph_bytes || total < header_size()) throw Error("binary document size limit exceeded");
-        if (!f_.extra_sections.empty()) {
-            if (detail::fixed_read<std::uint32_t>(in) != f_.extra_sections.size())
-                throw Error("custom stream section count mismatch");
-            for (std::size_t i = 3; i < offsets.size(); ++i) offsets[i] = detail::fixed_read<std::uint64_t>(in);
-        }
         memory::Vector<std::string> sections(offsets.size());
         memory::Vector<bool> seen(offsets.size());
         std::uint64_t cursor = header_size();
@@ -852,7 +1007,7 @@ class CompiledBinaryFormat {
             auto i = layout_.slots[j];
             auto end = j + 1 == layout_.slots.size() ? total : offsets[layout_.slots[j + 1]];
             if (offsets[i] != cursor || end < cursor || end > total ||
-                (end == cursor && !(allow_empty_objects && i == 2 && !(flags & 128))))
+                (end == cursor && i < 3 && !(allow_empty_objects && i == 2 && !(flags & 128))))
                 throw Error("invalid binary section offsets");
             auto size = static_cast<std::size_t>(end - cursor);
             if (inspect && i == 2) {
@@ -894,8 +1049,14 @@ public:
         index_(f_.index_component ? f_.index_component : binary_detail::index_component(f_.indices)),
         collection_(f_.count_component ? f_.count_component : binary_detail::index_component(f_.collection_counts)),
         framing_(f_.field_component ? f_.field_component : f_.framing == BinaryFieldFraming::positional ? positional_field() : length_framed_field(index_)),
-        property_collections_(f_.collection_component ? f_.collection_component : counted_collection(collection_)) {
+        property_collections_(f_.collection_component ? f_.collection_component : counted_collection(collection_)),
+        header_(f_.header_component ? f_.header_component : default_binary_header()) {
         binary_detail::validate(f_);
+        require_stream_representation(header_->representation(), StreamDocumentKind::binary);
+        if (!f_.magic.empty()) {
+            header_size_ = header_->extent(f_.extra_sections.size());
+            if (!header_size_) throw Error("sectioned binary header requires a nonzero extent");
+        }
         require_stream_representation(index_->representation(), StreamDocumentKind::binary);
         require_stream_representation(collection_->representation(), StreamDocumentKind::binary);
         require_stream_representation(framing_->representation(), StreamDocumentKind::binary);
@@ -918,34 +1079,44 @@ public:
         write_document(out, c, DocumentMode::graph, [&](auto& body, auto& options){ serialization::write_graph(body, root, format<Binary>(), options); });
     }
     void write_graph(std::ostream& out, const ObjectGraph& graph, const Context& c = {}) const {
-        write_document(out, c, DocumentMode::graph, [&](auto& body, auto& options){ serialization::write_graph(body, graph, format<Binary>(), options); });
+        write_document(out, c, DocumentMode::graph, [&](auto& body, auto& options){ serialization::write_graph(body, graph, format<Binary>(), options); },
+            graph.stream_provenance_);
     }
     ObjectGraph read_graph(std::istream& in, const Context& options = {}) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::read, options);
         Context c = options; c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get(); c.stream_graph_envelope = f_.graph_envelope.get();
+        if (c.unknown_fields == UnknownFieldPolicy::preserve && !binary_detail::supports_recovery(f_, c))
+            throw Error("configured binary recovery requires the default framed dictionary profile");
         if (f_.magic.empty()) return serialization::read_graph(in, format<Binary>(), c);
         auto document = parse(in, session, c, DocumentMode::graph);
+        if (c.unknown_fields == UnknownFieldPolicy::preserve) session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::graph);
         std::istringstream body(std::move(document.objects));
         auto result = serialization::read_graph(body, format<Binary>(), c);
         binary_detail::require_end(body);
+        result.stream_provenance_ = session.captured_provenance();
         return result;
     }
     ObjectGraph read_graph_strict(std::istream& in, const Context& options = {}) const {
         return read_graph(in, detail::strict_read_options(options));
     }
     void write_tree(std::ostream& out, const CObject& root, const Context& c = {}) const {
-        write_document(out, c, DocumentMode::tree, [&](auto& body, auto& options){ serialization::write_tree(body, root, format<Binary>(), options); });
+        write_document(out, c, DocumentMode::tree, [&](auto& body, auto& options){ serialization::write_tree(body, root, format<Binary>(), options); },
+            root.generic_data() ? root.generic_data()->stream_provenance : nullptr);
     }
     std::shared_ptr<CObject> read_tree(std::istream& in, const Context& options = {}, const CClassInfo& expected = CObject::static_class_info()) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::read, options);
         Context c = options; c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get(); c.stream_graph_envelope = f_.graph_envelope.get();
+        if (c.unknown_fields == UnknownFieldPolicy::preserve && !binary_detail::supports_recovery(f_, c))
+            throw Error("configured binary recovery requires the default framed dictionary profile");
         if (f_.magic.empty()) return serialization::read_tree(in, format<Binary>(), c, expected);
         auto document = parse(in, session, c, DocumentMode::tree);
+        if (c.unknown_fields == UnknownFieldPolicy::preserve) session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::tree);
         std::istringstream body(std::move(document.objects));
         auto result = serialization::read_tree(body, format<Binary>(), c, expected);
         binary_detail::require_end(body);
+        session.attach_tree_provenance(*result);
         return result;
     }
     std::shared_ptr<CObject> read_tree_strict(std::istream& in, const Context& options = {},

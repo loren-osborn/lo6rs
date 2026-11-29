@@ -368,6 +368,36 @@ static void collection_boundaries() {
     std::istringstream wrong_size("[+a]"); THROWS((Codec<std::array<std::uint8_t, 2>, Binary>::read(wrong_size, c)));
     std::istringstream extra("[+a+b]"); THROWS((Codec<std::optional<std::uint8_t>, Binary>::read(extra, c)));
 }
+class EmptySectionState final : public StreamSectionState {
+public:
+    void write(std::ostream&, const Context&, const StreamStringServices&) override {}
+    void read(std::istream&, const Context&, const StreamStringServices&) override {}
+};
+class EmptySection final : public StreamSectionComponent {
+public:
+    StreamSectionSpec specification() const override { return {"empty", {}}; }
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
+    std::unique_ptr<StreamSectionState> create(StreamDirection, const Context&) const override {
+        return std::make_unique<EmptySectionState>();
+    }
+};
+static void empty_auxiliary_sections() {
+    Record a,b; a.next=&b; b.next=&a;
+    auto config=BinaryConfiguration::dictionary();
+    config.revision=2;
+    config.extra_sections.push_back(std::make_shared<EmptySection>());
+    for (const auto& order : {memory::Vector<std::string>{"empty","objects","strings","classes"},
+                              memory::Vector<std::string>{"strings","empty","classes","objects"},
+                              memory::Vector<std::string>{"objects","strings","classes","empty"}}) {
+        config.section_order=order;
+        CompiledBinaryFormat f(config);
+        std::stringstream out; f.write_graph(out,a);
+        auto graph=f.read_graph_strict(out);
+        check(dynamic_cast<Record&>(graph.root()));
+        std::istringstream metadata(out.str());
+        CHECK(f.inspect(metadata).extra_section_offsets.contains("empty"));
+    }
+}
 static void external_sections() {
     Record a,b; a.next = &b; b.next = &a;
     auto config = BinaryConfiguration::dictionary();
@@ -412,6 +442,6 @@ static void external_sections() {
     THROWS(CompiledBinaryFormat(config));
 }
 int main() {
-    try { sections(); primitive_validation(); boundaries(); format_cases(); collection_boundaries(); external_sections(); std::cout << "stream component tests passed\n"; }
+    try { sections(); primitive_validation(); boundaries(); format_cases(); collection_boundaries(); external_sections(); empty_auxiliary_sections(); std::cout << "stream component tests passed\n"; }
     catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
 }

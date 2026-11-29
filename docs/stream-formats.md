@@ -79,7 +79,14 @@ int main() {
     auto loaded = default_stream_binary().read_tree_section_strict(
         forest_input, forest.size());
     assert(loaded.size() == 2 && forest_input.peek() == 't');
-
+    // For known-class opaque Binary recovery, retain the original graph.
+    std::stringstream archive;
+    default_stream_binary().write_graph(archive, actor);
+    const auto original = archive.str();
+    auto recovered = default_stream_binary().read_graph_permissive<Actor>(archive);
+    std::ostringstream replay;
+    default_stream_binary().write_graph(replay, recovered);
+    assert(replay.str() == original);
 }
 ```
 
@@ -105,7 +112,10 @@ all roots. Sectioned Binary direct-object documents use header flag 25 and a
 root class reference, so tree/graph readers reject them. Native lexical Text
 also supports `read_object_permissive<Bases...>` and
 `read_tree_section_permissive<Bases...>`; changed lexical/value profiles and
-Binary/Wire recovery fail closed. No arbitrary external stream format is
+Binary direct-object/forest and Wire recovery fail closed. Default framed
+dictionary Binary supports known-class tree/graph recovery via the facade;
+see [the recovery contract](configured-binary.md#recovery-contract-and-remaining-work).
+No arbitrary external stream format is
 assumed recoverable merely because its fields can be skipped.
 
 The default profiles share value, collection, dictionary and (for the
@@ -399,8 +409,9 @@ reserved built-in names and incomplete or duplicate physical ordering. Custom
 sections must not depend on reconstructed objects (object reconstruction is
 not a section-state service). Currently finalization is the reverse of the
 read dependency order, which fits discovery-driven dictionaries. Independent
-finalization dependencies, seek-based sections and arbitrary header grammars
-are not implemented yet. Custom codecs are trusted native code: they must
+finalization dependencies and seek-based sections are not implemented yet.
+A custom `StreamBinaryHeaderCodec` can replace the default fixed header
+(revision 2 or later); its extent must be known for the agreed inventory. Custom codecs are trusted native code: they must
 report all section dependencies, respect supplied limits, implement symmetric
 read/write contracts, and never mutate a dependency after it is finalized.
 
@@ -408,8 +419,8 @@ When additional sections are present, the revision-1 header's three offsets
 and total size are followed by a 32-bit extra-section count and one 64-bit
 offset per registered extra section, in registration order. All header
 integers use the existing fixed little-endian convention. Section names are
-in the externally agreed profile, not repeated in the file. Auxiliary and dictionary sections must be
-nonempty; the object section may be empty for an empty forest. Their offsets are validated against physical order, header
+in the externally agreed profile, not repeated in the file. Dictionary sections must be nonempty; auxiliary sections may have zero
+bytes, and the object section may be empty for an empty forest. Their offsets are validated against physical order, header
 bounds and the total byte budget. Each custom section is written through a
 bounded stream and read from its own bounded buffer with complete-consumption
 checking. No untrusted count determines the number of registered components.
@@ -423,11 +434,14 @@ checking. No untrusted count determines the number of registered components.
 - Physical section placement is independent of dependency order. Default
   Binary still writes one object traversal and preserves its existing format.
 - Arbitrary Text grammar construction, collection byte-extent/implicit-length strategies,
-  arbitrary class schema providers and header components remain outstanding.
+  arbitrary class schema providers remain outstanding. Public fixed-extent
+  header components are implemented.
   The common document facade and staged/streamed table graph-envelope components
   are implemented; inline Text graph discovery still uses the shared lexical grammar.
-- Unknown binary class/property recovery needs dictionary and graph provenance;
-  no opaque data is silently re-emitted using changed component assignments.
+- Known-class opaque field recovery is implemented for the default dictionary
+  Binary tree and graph profiles. Missing native classes, editable recovery,
+  direct/forest recovery and custom component provenance remain open. No
+  opaque data is silently re-emitted using changed component assignments.
 - No historical Velocity bytes have been verified. External versioned schema
   and bare stream options are starting points, not a compatibility claim.
 - No configuration-file language or automatic component identity negotiation

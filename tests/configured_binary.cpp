@@ -1,4 +1,4 @@
-#include <lo6rs/configured_binary.hpp>
+#include <lo6rs/configured_stream.hpp>
 #include <iostream>
 #include <sstream>
 using namespace lo6rs;
@@ -21,6 +21,8 @@ struct Base : CObject {
 struct Entry : Base {
     static inline int getter_calls = 0;
     std::string name = "repeat";
+    std::string future = "future-default";
+    std::shared_ptr<Entry> future_link;
     std::vector<std::string> words{"repeat", "", std::string("a\0b", 3)};
     Entry* next = nullptr;
     LO6RS_DECLARE_CLASS(Entry, Base);
@@ -37,6 +39,14 @@ LO6RS_PROFILE("old", "Old", {{"name", "Name"}, {"next", "Next"}});
 LO6RS_PROFILE("counted", "Counted", {CSerializedField::adapt<Entry, std::string>(
     "Name", string_type(), [](const Entry& e) { ++Entry::getter_calls; return e.name; },
     [](Entry& e, std::string v) { e.name = std::move(v); }), {"words", "Words"}, {"next", "Next"}});
+LO6RS_PROFILE("future", "Future", {{"name", "Name"}, {"words", "Words"},
+    CSerializedField::adapt<Entry, std::string>("Future Value", string_type(),
+        [](const Entry& e) { return e.future; }, [](Entry& e, std::string v) { e.future = std::move(v); }),
+    {"next", "Next"}});
+LO6RS_PROFILE("future-graph", "Future graph", {{"name", "Name"}, {"words", "Words"},
+    {"next", "Next"}, CSerializedField::adapt<Entry, std::shared_ptr<Entry>>(
+        "Future Link", shared_object_type<Entry>(), [](const Entry& e) { return e.future_link; },
+        [](Entry& e, std::shared_ptr<Entry> v) { e.future_link = std::move(v); })});
 LO6RS_PROFILE("wrong", "Wrong", {CSerializedField::adapt<Entry, int>(
     "Name", integer_type<int>(), [](const Entry& e) { return e.number; },
     [](Entry& e, int v) { e.number = v; }), {"words", "Words"}, {"next", "Next"}});
@@ -277,6 +287,142 @@ static void tree_and_errors() {
     invalid = BinaryConfiguration::packed(); invalid.class_names = StringRepresentation::dictionary;
     THROWS(CompiledBinaryFormat(invalid));
 }
+// An independent consumer header with a different order and byte order.
+class NetworkHeader final : public StreamBinaryHeaderCodec {
+public:
+    std::size_t extent(std::size_t extra) const override { return 20 + 4 * (3 + extra); }
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
+    void write(std::ostream& out, const StreamBinaryHeader& h) const override {
+        auto index = network_index32();
+        out.write(h.magic.data(), static_cast<std::streamsize>(h.magic.size()));
+        index->write(out, h.total);
+        index->write(out, h.flags);
+        index->write(out, h.revision);
+        index->write(out, h.offsets.size());
+        for (auto i : h.offsets) index->write(out, i);
+    }
+    StreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
+        auto index = network_index32();
+        StreamBinaryHeader h;
+        h.magic.resize(4);
+        if (!in.read(h.magic.data(), 4)) throw Error("truncated header magic");
+        h.total = index->read(in);
+        h.flags = static_cast<std::uint32_t>(index->read(in));
+        h.revision = static_cast<std::uint32_t>(index->read(in));
+        if (index->read(in) != 3 + extra) throw Error("header count mismatch");
+        for (std::size_t i = 0; i < 3 + extra; ++i) h.offsets.push_back(index->read(in));
+        return h;
+    }
+};
+class ShortHeader final : public StreamBinaryHeaderCodec {
+public:
+    std::size_t extent(std::size_t) const override { return 8; }
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
+    void write(std::ostream&, const StreamBinaryHeader&) const override {}
+    StreamBinaryHeader read(std::istream&, std::size_t) const override { return {}; }
+};
+static void independent_header() {
+    auto cfg = BinaryConfiguration::dictionary();
+    cfg.magic = "TEST";
+    cfg.revision = 2;
+    cfg.header_component = std::make_shared<NetworkHeader>();
+    cfg.sections = {BinarySection::objects, BinarySection::strings, BinarySection::classes};
+    CompiledBinaryFormat custom(cfg);
+    Entry a,b; a.next=&b; b.next=&a;
+    auto bytes = graph_bytes(custom,a);
+    CHECK(bytes.substr(0,4)=="TEST");
+    auto info = inspect(custom, bytes);
+    CHECK(info.section_offsets[2]==32 && info.size==bytes.size());
+    auto g=load_graph(custom, bytes); check_graph(g,a,b);
+    for (std::size_t i=0; i<bytes.size(); ++i) THROWS(load_graph(custom,bytes.substr(0,i)));
+    auto bad=bytes; bad[19]=2; THROWS(load_graph(custom,bad));
+    bad=bytes; bad[31]=0; THROWS(load_graph(custom,bad));
+    std::istringstream concatenated(bytes+bytes);
+    auto first=custom.read_graph_strict(concatenated); auto second=custom.read_graph_strict(concatenated);
+    check_graph(first,a,b); check_graph(second,a,b);
+    cfg.revision=1; THROWS(CompiledBinaryFormat(cfg));
+    cfg.revision=2; cfg.header_component=std::make_shared<ShortHeader>();
+    CompiledBinaryFormat broken(cfg); std::ostringstream out;
+    THROWS(broken.write_graph(out,a)); CHECK(out.str().empty());
+    THROWS(load_graph(broken,bytes));
+    auto bare=BinaryConfiguration::packed(); bare.header_component=std::make_shared<NetworkHeader>();
+    THROWS(CompiledBinaryFormat(bare));
+}
+static void recover_known_tree_fields() {
+    const auto& f = default_binary_format();
+    Context future; future.select(Entry::static_class_info(), "future");
+    TreeRoot root;
+    root.embedded.future="original hidden text";
+    root.child=memory::make_shared<Entry>();
+    dynamic_cast<Entry&>(*root.child).future="second hidden text";
+    std::stringstream original; f.write_tree(original,root,future);
+    const auto original_bytes=original.str();
+    auto original_info=inspect(f,original_bytes);
+    std::istringstream strict(original_bytes);
+    THROWS(f.read_tree_strict(strict));
+    Context preserve; preserve.unknown_fields=UnknownFieldPolicy::preserve;
+    auto recovered=std::dynamic_pointer_cast<TreeRoot>(f.read_tree(original,preserve));
+    CHECK(recovered && recovered->embedded.generic_properties().size()==1);
+    auto& child=dynamic_cast<Entry&>(*recovered->child);
+    CHECK(child.generic_properties().size()==1);
+    CHECK(recovered->embedded.generic_properties()[0].key=="Future Value");
+    THROWS(recovered->embedded.edit_generic_property("Future Value", parse_generic_value("42", format<Text>())));
+    std::istringstream facade_input(original_bytes);
+    auto facade_tree=default_stream_binary().read_tree_permissive<Entry, TreeRoot>(facade_input);
+    std::ostringstream facade_output; default_stream_binary().write_tree(facade_output,*facade_tree);
+    CHECK(facade_output.str()==original_bytes);
+    // Re-export unedited data exactly, then append a newly encountered string.
+    std::stringstream identical; f.write_tree(identical,*recovered);
+    CHECK(identical.str()==original_bytes);
+    recovered->embedded.name="new pooled string";
+    std::stringstream changed; f.write_tree(changed,*recovered);
+    auto changed_info=inspect(f,changed.str());
+    CHECK(changed_info.strings.size()==original_info.strings.size()+1);
+    CHECK(std::equal(original_info.strings.begin(),original_info.strings.end(),changed_info.strings.begin()));
+    auto authoritative=std::dynamic_pointer_cast<TreeRoot>(f.read_tree_strict(changed,future));
+    CHECK(authoritative->embedded.name=="new pooled string" && authoritative->embedded.future==root.embedded.future);
+    CHECK(dynamic_cast<Entry&>(*authoritative->child).future==dynamic_cast<Entry&>(*root.child).future);
+    // A newly created native instance cannot synthesize an absent opaque field.
+    recovered->child=memory::make_shared<Entry>();
+    std::ostringstream missing; THROWS(f.write_tree(missing,*recovered)); CHECK(missing.str().empty());
+    // Mixing opaque values from independent input documents is not safe.
+    std::istringstream other_input(original_bytes);
+    auto other=std::dynamic_pointer_cast<TreeRoot>(f.read_tree(other_input,preserve));
+    recovered->child=other->child;
+    std::ostringstream mixed; THROWS(f.write_tree(mixed,*recovered)); CHECK(mixed.str().empty());
+    // Every truncated input must reject, rather than install partial provenance.
+    for (std::size_t i=0;i<original_bytes.size();++i) {
+        std::istringstream truncated(original_bytes.substr(0,i));
+        THROWS(f.read_tree(truncated,preserve));
+    }
+    auto incompatible=BinaryConfiguration::dictionary(); incompatible.framing=BinaryFieldFraming::positional;
+    CompiledBinaryFormat unframed(incompatible);
+    std::stringstream unframed_bytes; unframed.write_tree(unframed_bytes,root,future);
+    THROWS(unframed.read_tree(unframed_bytes,preserve));
+}
+static void recover_known_graph_fields() {
+    auto& f=default_binary_format();
+    Entry a; a.future_link=memory::make_shared<Entry>(); a.future_link->name="opaque-only target";
+    for (auto identity : {ObjectIdentityEncoding::sequential, ObjectIdentityEncoding::address32}) {
+        Context future; future.select(Entry::static_class_info(), "future-graph"); future.object_identity=identity;
+        auto bytes=graph_bytes(f,a,future);
+        Context preserve; preserve.object_identity=identity; preserve.unknown_fields=UnknownFieldPolicy::preserve;
+        std::istringstream facade_input(bytes);
+        auto graph=default_stream_binary().read_graph_permissive<Entry>(facade_input,preserve);
+        CHECK(graph.size()==2 && graph.root().generic_properties().size()==1);
+        CHECK(dynamic_cast<Entry&>(graph.at(1)).name=="opaque-only target");
+        CHECK(graph.root().generic_data()->graph_identity_context);
+        std::ostringstream invalid; THROWS(f.write_graph(invalid,graph.root(),preserve)); CHECK(invalid.str().empty());
+        THROWS(f.write_tree(invalid,graph.root(),preserve)); CHECK(invalid.str().empty());
+        std::stringstream same; f.write_graph(same,graph,preserve); CHECK(same.str()==bytes);
+        dynamic_cast<Entry&>(graph.root()).name="new graph name";
+        std::stringstream edited; f.write_graph(edited,graph,preserve);
+        auto authoritative=f.read_graph_strict(edited,future);
+        auto& restored=dynamic_cast<Entry&>(authoritative.root());
+        CHECK(restored.name=="new graph name" && restored.future_link.get()==&authoritative.at(1));
+        CHECK(authoritative.identity(1)==graph.identity(1));
+    }
+}
 static void dynamic_properties() {
     configure_dynamic_properties({{"int", integer_type<int>()}, {"text", string_type()}});
     Entry entry;
@@ -301,6 +447,9 @@ int main() {
         graph_and_schema(); independent_field_boundaries();
         composition();
         tree_and_errors();
+        independent_header();
+        recover_known_tree_fields();
+        recover_known_graph_fields();
         dynamic_properties();
         std::cout << "configured binary: PASS\n";
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

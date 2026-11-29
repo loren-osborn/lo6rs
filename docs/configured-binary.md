@@ -139,7 +139,13 @@ section flag 24; direct-object mode 25 (mutually exclusive with graph mode).
 Other reserved bits must be zero. Enum codes
 follow the declarations in `configured_binary.hpp` and `formats.hpp` for this
 experimental revision. A custom magic/revision selects the same grammar with
-application-chosen identification, not arbitrary new header grammar.
+application-chosen identification. Revision 2 and later can instead select a
+public `StreamBinaryHeaderCodec` through `BinaryConfiguration::header_component`.
+The codec supplies a fixed encoded extent for the agreed section inventory and
+paired read/write operations over `StreamBinaryHeader`. Header fields are
+validated by the common document reader; the codec does not own object traversal.
+The default codec retains revision-1 bytes. See `tests/configured_binary.cpp`
+for an independent network-order header with concatenated-stream tests.
 
 String section: configured count, N start offsets plus a terminal offset,
 then concatenated bytes. Offsets are relative to the beginning of the blob.
@@ -201,14 +207,16 @@ Full reads check context flags, dynamic type compatibility, field lengths,
 section offsets, class IDs, bounds and complete object-section consumption.
 Consecutive framed documents work on a non-seekable input stream.
 
-**Not implemented:** lossless opaque property preservation/re-export, unknown
-native class recovery, automatic numeric conversions, semantic version
-migrations, arbitrary class-schema providers and header components, and
-complete public format-DSL coverage. Consumer auxiliary section/dictionary
-components exist, but their opaque-state provenance is not yet supported.
-Preserving opaque bytes requires retaining the original string/class/object
-identity mappings; do not silently discard them. The existing Text recovery
-path remains unchanged. Class schemas are never executable definitions.
+**Implemented recovery:** default revision-1 framed dictionary documents can
+retain unknown fields of known native classes in trees and graphs. Use
+`read_tree_permissive<Bases...>` or `read_graph_permissive<Bases...>` on
+`default_stream_binary()` (include `<lo6rs/configured_stream.hpp>`). The
+lower-level configured Binary API accepts `UnknownFieldPolicy::preserve`.
+Use the original `ObjectGraph` overload for graph export. See the recovery
+contract below. Unknown native class recovery, automatic numeric conversions,
+semantic migrations, arbitrary class-schema providers and complete public
+format-DSL coverage remain unimplemented. Class schemas are never executable
+definitions.
 
 ## Positional and provisional versioned formats
 
@@ -251,35 +259,41 @@ and performance audits, and complete regression/fuzz/sanitizer qualification.
 The current revision is intentionally experimental and not an archival format
 freeze. Keep positional compatibility as a separate explicit profile.
 
-## Recovery implementation plan (not yet implemented)
+## Recovery contract and remaining work
 
-A Binary recovery implementation must not treat a captured byte span as an
-independent `GenericValue`: the span may contain indices into every document-local
-mapping. The existing `GenericData` is per-instance, while the string pool and
-class layouts are per-document and `ObjectGraph` already retains original node
-identities. The next slice should introduce an immutable, owned provenance
-record shared by recovered values, rather than keeping a borrowed `Session` or
-serializing a pointer to it. Read preparation must preserve original dictionary
-entry order, type descriptors and the externally agreed configuration identity.
-Class descriptors in the file are evidence, not authoritative C++ or script
-class definitions.
+Default framed dictionary Binary now retains immutable, shared provenance
+for opaque fields. It includes the original ordered strings, recursive class
+schemas, resource-name domain and tree/graph mode. The reader captures the
+bounded payload, not a borrowed stream. On export the original dictionaries
+are seeded before traversal; new entries append. The stored layout controls
+positional field order. All original graph nodes and identity bindings are
+retained by the originating `ObjectGraph`, including opaque-only targets.
 
-Proposed incremental red tests:
+```cpp
+// With registered native Base and a stream of default dictionary Binary:
+const auto& binary = default_stream_binary();
+auto graph = binary.read_graph_permissive<Base>(input);
+// Edit understood native properties normally.
+binary.write_graph(output, graph); // NOT graph.root()
+```
 
-| Slice | Acceptance contract |
+Opaque values cannot be edited through the generic editor, promoted or
+remapped yet. Direct-object and forest permissive reads, missing native
+classes, altered profiles, consumer sections and dynamic-property vocabulary
+are not supported by this recovery slice. Independent recovered documents
+cannot be mixed, and new instances missing required retained fields reject.
+Strict reads still reject unrecognized fields; explicit skip/ignore is not
+lossless preservation. The document byte limits and ordinary callback rollback
+contracts continue to apply. Byte identity is tested for unchanged fixtures,
+not guaranteed for every possible document or application callback.
+
+| Slice | State / acceptance contract |
 | --- | --- |
-| Known-class extra field, tree | A framed unknown value retains its exact bytes and declared recursive wire type. Edit a known string, causing new pool entries, then re-export and reconstruct using the authoritative class. Reject if the frame is not independently bounded. |
-| Dictionary replay | Seed original string IDs in order (including unreferenced strings) before appending; preserve class IDs and original per-class wire layouts, not just names. Reordering native properties cannot silently reorder opaque payloads. |
-| Graph provenance | A graph value may reference a node reachable only through opaque data. Export via the original `ObjectGraph` preserves its node IDs; root-only export, renumbering or merging unrelated provenance rejects until references are decoded and safely remapped. |
-| Missing classes | Resolve a trusted authoritative definition on demand first; otherwise use a generated placeholder under a compatible registered base. Check inheritance, authorization and typed references across all instances before constructing; retain unknown wire layouts. |
-| Explicit type descriptions | For supported wire shapes, reconcile into ordinary `CType` values with complete decoding and lossless semantic conversion; retain unknown or ambiguous shapes as opaque. Do not fabricate native constraints or defaults from a wire shape. |
-| Consumer components | Custom dictionaries/sections must explicitly support provenance capture and replay, or prove opaque bytes independent of them. A custom format revision or a matching pointer address alone is not sufficient proof. Reject unsupported export rather than drop values. |
-| Failure paths | Truncated frames, invalid IDs, incompatible profiles, duplicate class/field names, byte/depth budgets and failed authoritative loads leave existing direct objects and published ownership unchanged. |
-
-Start with the default dictionary profile and a known-class extra field in an
-owning tree. Extend the same semantic recovery machinery to graphs and missing
-classes only after provenance replay is demonstrated. These are implementation
-acceptance criteria, not claims of current capability. The existing native Text
-and independent named/framed format recovery tests remain required. Until these
-contracts are implemented, configured Binary deliberately rejects permissive
-recovery; explicit skip/ignore is not lossless preservation.
+| Known-class framed tree fields | Implemented; embedded and owning children, original bytes, known edits, truncation and incompatible provenance tested. |
+| Dictionary replay | Implemented for default revision 1; original strings and class layouts retained. |
+| Graph provenance | Implemented for known classes; original graph export, opaque-only targets and both identity encodings tested. |
+| Missing classes | Open: trusted definition resolution or generated placeholder under compatible authorized base; class-wide constraints before construction. |
+| Explicit type descriptions | Open: complete lossless decoding into ordinary `CType` values, with unsupported shapes kept opaque. |
+| Consumer components | Open: explicit provenance contracts or proof of independence; unsupported profiles fail closed. |
+| Direct/forest recovery | Open: transactional provenance ownership across destination and roots. |
+| Qualification | Open: full final-source regression, allocation failures, fuzz/sanitizer and supported platform matrix. |

@@ -113,6 +113,11 @@ struct ObjectLayout {
     memory::UnorderedMap<memory::String, FieldLayout, memory::StringHash, std::equal_to<>> fields;
     memory::String closing;
 };
+// Owned, immutable document evidence for opaque values whose byte representation
+// depends on file-local mappings. Format-specific code validates and replays it.
+struct OpaqueStreamProvenance {
+    virtual ~OpaqueStreamProvenance() = default;
+};
 struct GenericData : memory::Allocated {
     memory::String format;
     std::optional<memory::String> unknown_class_name;
@@ -125,6 +130,7 @@ struct GenericData : memory::Allocated {
     std::optional<memory::String> opaque_context;
     // Opaque graph values may refer to document-local identities.
     bool graph_identity_context = false;
+    std::shared_ptr<const OpaqueStreamProvenance> stream_provenance;
     // Immutable evidence from the graph or tree read; independent values stay above.
     std::shared_ptr<const CUnknownPropertySet> unknown_definitions;
     std::shared_ptr<const CUnknownClass> unknown_class;
@@ -243,6 +249,17 @@ public:
     virtual void read_payload(std::istream&, const Context&,
                               const std::function<void(std::istream&)>&) = 0;
     virtual void skip_payload(std::istream&, const Context&) = 0;
+    // Default implementations retain the fail-closed behavior for existing
+    // consumer sessions; only proven document profiles opt into recovery.
+    virtual std::shared_ptr<const OpaqueStreamProvenance> opaque_provenance() const { return {}; }
+    virtual std::string_view opaque_format_id() const noexcept { return {}; }
+    virtual bool accepts_opaque(const GenericData&) const noexcept { return false; }
+    virtual GenericValue capture_opaque(std::istream&, const Context&) {
+        throw Error("binary opaque payload recovery is unavailable");
+    }
+    virtual const memory::Vector<std::string>* write_order(const CObject&, const Context&) {
+        return nullptr;
+    }
 };
 struct Context {
     std::size_t max_string = 1u << 20;

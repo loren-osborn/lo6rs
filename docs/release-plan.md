@@ -34,6 +34,23 @@ feature is silently dropped because implementation is inconvenient. Open
 questions that affect observable behavior should be decided before freezing
 that surface; implementation details may remain flexible behind it.
 
+## Current stabilization priorities
+
+The initial 0.1.0 release is still gated on completion and qualification. The
+latest slice adds public fixed-extent Binary headers and recovery of unknown
+fields of known native classes with original dictionary and graph provenance.
+See [the Binary recovery contract](configured-binary.md#recovery-contract-and-remaining-work).
+Finish unavailable-class reconstruction and typed promotion, general schema
+providers and grammar extension contracts, direct/forest recovery, and the
+remaining resource/API audits. Run the full clean Debug and optimized matrix
+on the final source, optional engines where available, and sanitizer/fuzz
+qualification before beta/RC. The previous full Debug baseline (506029a) is
+199 passed, 11 skipped, zero failed; it is not evidence for later source.
+ALife remains a terminal acceptance application; a graphical UI is not a
+release requirement. The owner will apply clang-format before final
+qualification. Historical Velocity verification requires external fixtures
+and is separately tracked, not a claim of 0.1.0 compatibility.
+
 ## Quality and publication criteria
 
 - Keep C++20, header-only core, consumer-linked allocation and metadata

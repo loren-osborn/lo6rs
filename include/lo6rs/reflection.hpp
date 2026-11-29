@@ -835,6 +835,8 @@ public:
         generic_ = std::move(data);
     }
     void edit_generic_property(std::string_view key, serialization::GenericValue value) {
+        if (generic_ && generic_->stream_provenance)
+            throw serialization::Error("opaque dictionary-backed fields cannot be edited as raw bytes");
         if (generic_)
             for (auto& p : generic_->properties)
                 if (p.key == key) {

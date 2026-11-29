@@ -196,11 +196,11 @@ public:
     }
     template<class... Bases> ObjectGraph read_graph_permissive(std::istream& in, const Context& c = {}) const {
         if (auto p = std::get_if<CompiledStreamFormat>(&plan_)) return p->template read_graph_permissive<Bases...>(in,c);
-        throw Error("configured binary opaque recovery is not supported yet");
+        return std::get<CompiledBinaryFormat>(plan_).read_graph(in, detail::permissive_read_options<Bases...>(c));
     }
     template<class... Bases> std::shared_ptr<CObject> read_tree_permissive(std::istream& in, const Context& c = {}, const CClassInfo& expected = CObject::static_class_info()) const {
         if (auto p = std::get_if<CompiledStreamFormat>(&plan_)) return p->template read_tree_permissive<Bases...>(in,c,expected);
-        throw Error("configured binary opaque recovery is not supported yet");
+        return std::get<CompiledBinaryFormat>(plan_).read_tree(in, detail::permissive_read_options<Bases...>(c), expected);
     }
     std::string encode_tree_section(std::span<const CObject* const> roots, const Context& c = {}) const {
         return std::visit([&](const auto& p) { return p.encode_tree_section(roots, c); }, plan_);

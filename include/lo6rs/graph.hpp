@@ -11,6 +11,8 @@ class ObjectGraph {
     ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::sequential;
     memory::String identity_format_;
     friend ObjectGraph read_graph(std::istream&, const Format&, const Context&);
+    friend class CompiledBinaryFormat;
+    std::shared_ptr<const OpaqueStreamProvenance> stream_provenance_;
     memory::Vector<std::shared_ptr<const CUnknownClass>> unknown_classes_;
     memory::Vector<std::shared_ptr<const CUnknownPropertySet>> unknown_property_sets_;
     void finalize_unknown_definitions(const Format& f, const Context& c) {

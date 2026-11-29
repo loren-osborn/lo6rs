@@ -6,7 +6,7 @@ Six R’s, hence **LO6RS** (formal acronym: LORRRRRRS).
 
 An independent C++20 library for native-object reflection, semantic types, serialization, list-oriented resource management and graph editing. Ordinary native members remain ordinary C++; resource identities are named, with retention independent of payload loading. The dependency-free core is accompanied by optional UI and scripting adapters.
 
-**Development status:** substantial working library, with provisional APIs. The supplied formats are illustrative, not verified Velocity formats. No original Velocity source or assets are included. See [current status](docs/status.md) for verified functionality and limitations.
+**Development status:** advanced alpha toward the initial 0.1.0 release, with provisional APIs and file formats. The supplied formats are illustrative, not verified Velocity formats. No original Velocity source or assets are included. See [current status](docs/status.md) for verified functionality and limitations.
 
 ## Build and try it
 

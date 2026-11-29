@@ -369,14 +369,20 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     const bool dynamic_section =
         dynamic_property_schema() && (!f.next_field || !o.dynamic_properties().empty());
     const auto* generic = o.generic_data();
+    const bool binary_opaque = binary && generic && binary->accepts_opaque(*generic);
+    const auto* binary_order = binary ? binary->write_order(o, c) : nullptr;
+    if (binary_opaque && !binary_order && !generic->properties.empty())
+        throw Error("opaque binary fields require their retained class layout");
     if (generic && (!generic->properties.empty() || generic->unknown_class_name)) {
-        if (c.stream_values && !c.stream_values->preserves_opaque_values())
+        if (!binary_opaque && c.stream_values && !c.stream_values->preserves_opaque_values())
             throw Error("opaque values require their original stream components");
         if (c.require_original_graph_for_opaque)
             throw Error("opaque graph fields require the original ObjectGraph identity order");
-        if (!f.write_generic || generic->format != f.id)
-            throw Error("opaque properties require their original named-field format");
-        require_opaque_context(*generic, f, c);
+        if (!binary_opaque) {
+            if (!f.write_generic || generic->format != f.id)
+                throw Error("opaque properties require their original named-field format");
+            require_opaque_context(*generic, f, c);
+        }
         memory::UnorderedSet<std::string_view> keys;
         for (auto& p : generic->properties) {
             if (dynamic_property_schema() && p.key == dynamic_section_name)
@@ -484,7 +490,13 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     };
     auto write_generic = [&](const GenericProperty& p) {
         start_field(p.key, p.header_spelling, true);
-        f.write_generic(s, p.value, c);
+        if (binary_opaque) {
+            if (p.value.kind != GenericValue::Kind::fragment || !p.value.children.empty() || p.promoted)
+                throw Error("invalid opaque binary field representation");
+            binary->write_payload(s, c, [&](std::ostream& target) {
+                detail::literal(target, std::string_view(p.value.spelling));
+            });
+        } else f.write_generic(s, p.value, c);
         end_field();
     };
     if (layout)
@@ -495,7 +507,27 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         f.begin_write(s);
     memory::Vector<bool> emitted(fields.size());
     memory::Vector<bool> opaque_emitted(generic ? generic->properties.size() : 0);
-    if (generic && generic->format == f.id && generic->schema == schema) {
+    if (binary_order) {
+        // An original dictionary layout describes all instances of a class.
+        // Every position must be supplied by a native or retained field, and
+        // no edited native field may silently disappear from the old layout.
+        for (const auto& name : *binary_order) {
+            bool found = false;
+            for (std::size_t i = 0; i < fields.size(); ++i)
+                if (!emitted[i] && fields[i].name == name) {
+                    write_field(fields[i]); emitted[i] = true; found = true; break;
+                }
+            if (!found && binary_opaque)
+                for (std::size_t i = 0; i < generic->properties.size(); ++i)
+                    if (!opaque_emitted[i] && std::string_view(generic->properties[i].key) == std::string_view(name)) {
+                        write_generic(generic->properties[i]); opaque_emitted[i] = true; found = true; break;
+                    }
+            if (!found) throw Error("missing retained binary field: " + name);
+        }
+        if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||
+            std::find(opaque_emitted.begin(), opaque_emitted.end(), false) != opaque_emitted.end())
+            throw Error("cannot change retained binary class layout");
+    } else if (generic && generic->format == f.id && generic->schema == schema) {
         for (auto& name : generic->order) {
             for (std::size_t i = 0; i < fields.size(); ++i)
                 if (!emitted[i] && fields[i].name == name) {
@@ -1063,9 +1095,22 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f, co
                 auto it = std::find_if(fields.begin(), fields.end(), [&](const auto& field) {
                     return field.name == name;
                 });
-                if (it == fields.end())
-                    binary->skip_payload(s, c);
-                else
+                if (it == fields.end()) {
+                    if (field_policy == UnknownFieldPolicy::preserve) {
+                        auto provenance = binary->opaque_provenance();
+                        if (!provenance) throw Error("binary opaque recovery is unavailable");
+                        if (!generic) {
+                            generic = std::make_unique<GenericData>();
+                            generic->format = binary->opaque_format_id();
+                            generic->graph_identity_context = !c.read_tree_object &&
+                                (c.read_graph_reference || !c.objects.empty() || !c.const_objects.empty() || c.resolve_object);
+                            generic->stream_provenance = std::move(provenance);
+                            for (auto& field : fields) generic->schema.emplace_back(field.name);
+                            for (auto& key : *order) generic->order.emplace_back(key);
+                        }
+                        unknown.emplace_back(name, binary->capture_opaque(s, c));
+                    } else binary->skip_payload(s, c);
+                } else
                     read_field(*it);
             }
         } else

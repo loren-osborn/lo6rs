@@ -42,8 +42,11 @@ The facade supports bounded direct-object and multi-root tree-section I/O,
 including pre-commit extent validation and shared forest dictionaries.
 The legacy entry points retain their bytes; dictionary Binary remains explicitly
 selected rather than silently replacing `format<Binary>()`. Arbitrary tokenizer,
-header and schema-provider components, lossless dictionary Binary opaque
-provenance and verified Velocity compatibility remain outstanding. These APIs
+schema-provider components and verified Velocity compatibility remain
+outstanding. Fixed-extent binary header components and empty auxiliary sections
+are supported. Default dictionary Binary now preserves opaque fields of known
+classes in trees and graphs with retained dictionary/identity provenance;
+unknown classes, editable recovery and broader profiles remain open. These APIs
 are provisional.
 
 ## Implemented default serialization revision

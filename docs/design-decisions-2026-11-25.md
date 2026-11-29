@@ -485,3 +485,16 @@ changes neither the agreed requirements nor the engineering qualification
 standards. Product version and serialized format revision are independent.
 Public release is not an implicit promise of stable ABI/API, production
 maturity, or permanent support for experimental file-format revisions.
+
+### Implementation clarification: default dictionary Binary opaque recovery
+
+For the default revision-1 framed dictionary profile, opaque known-class
+fields retain their exact framed payloads and owned, immutable document
+provenance (original strings, class layouts and resource-name domain). New
+strings append on export. Tree provenance belongs to the recovered root;
+graph export must use the original `ObjectGraph` with its original identities
+and node table, including otherwise unreachable opaque-only nodes. Reject
+unsupported profiles, mixed provenance and missing retained fields rather than
+reinterpreting opaque bytes. Typed interpretation and missing-class recovery
+remain requirements, not implemented capabilities of this slice. See
+[configured Binary](configured-binary.md#recovery-contract-and-remaining-work).

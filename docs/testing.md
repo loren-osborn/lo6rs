@@ -285,6 +285,11 @@ documents with a fixed xorshift sequence. The first byte selects a format
 (bits 1–2), graph (bit 0), address32 (bit 3), legacy profile (bit 4), explicit
 unknown-class recovery (bit 5), owning tree (bit 6), or bounded forest (bit 7).
 Forest takes precedence over tree, then graph, then direct-object reading.
+Format selector 3 (low bits 6/7) uses the default dictionary Binary document
+parser; for that selector bit 5 chooses metadata inspection rather than recovery.
+The dictionary seeds cover strict direct, tree, graph and forest reads, both
+graph identity encodings and a compatibility profile. Known-class opaque Binary
+recovery is separately exercised in `tests/configured_binary.cpp`.
 These are harness selectors, not LO6RS format identifiers or serialized flags. Address32 seed bytes vary
 between processes. The harness permits documented parser rejection and checks
 that valid seeds are accepted. Inline Text recovery seeds rename one object
