@@ -464,3 +464,24 @@ records, never application objects; inline Text discovery uses the same
 bounded syntax vocabulary as reconstruction. A profile may explicitly lack
 opaque recovery: changed lexical grammars and dictionary-dependent opaque
 bytes must not silently inherit the provenance of the native format.
+
+
+### Bounded document I/O and the initial release target
+
+The common profile API also provides direct-object and multi-root owning-tree
+section operations. Each bounded read consumes exactly its caller-supplied byte
+extent; direct-object reconstruction validates the extent before publishing
+staged property assignments. Forests share the existing tree identity and
+collection budgets across roots and the configured dictionaries across the
+whole section. An empty forest is valid; a one-root forest is byte-identical
+to ordinary tree output. Bare profiles retain their legacy body encodings.
+Sectioned Binary identifies direct-object mode and its root class separately
+from graph/tree mode. Native Text permissive loading retains its existing
+recovery contracts; configured Binary and Wire permissive loading remain
+unsupported rather than silently discarding data.
+
+The owner chose 0.1.0, not 1.0.0, as the initial public release target. This
+changes neither the agreed requirements nor the engineering qualification
+standards. Product version and serialized format revision are independent.
+Public release is not an implicit promise of stable ABI/API, production
+maturity, or permanent support for experimental file-format revisions.

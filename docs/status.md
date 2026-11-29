@@ -23,6 +23,12 @@ The core remains toolkit- and engine-independent and C++20. Initial single-threa
 
 See [testing.md](testing.md) for verified compiler/test configurations and [catalogs.md](catalogs.md) for the current retention semantics and migration notes.
 
+## Initial public release target
+
+The owner selected 0.1.0 as the first public release, with alpha, beta and
+release-candidate stabilization beforehand. This is not a 1.0 compatibility
+commitment. See [release plan](release-plan.md).
+
 ## Composable stream formats (active migration)
 
 The public `CompiledDocumentFormat` facade and `DocumentConfiguration` factories
@@ -32,6 +38,8 @@ Text punctuation/indentation and compact or indented count-free collections now
 use a common grammar in the writer, scanner and reader. Binary and Wire use
 public table or framed graph-envelope components. Native Text lexical recovery
 is supported by the facade; altered punctuation or value encodings fail closed.
+The facade supports bounded direct-object and multi-root tree-section I/O,
+including pre-commit extent validation and shared forest dictionaries.
 The legacy entry points retain their bytes; dictionary Binary remains explicitly
 selected rather than silently replacing `format<Binary>()`. Arbitrary tokenizer,
 header and schema-provider components, lossless dictionary Binary opaque
@@ -495,3 +503,9 @@ within two reachable steps and the population budget; otherwise reproduction
 falls back to the ordinary clonal path if possible. This is opt-in application
 behavior, not a core library feature or new release criterion. Prior save
 schemas and the stepwise transition scenario are unchanged.
+
+The latest engine-free Linux Clang Debug qualification completed all 210
+registered CTest entries: 199 passed, 11 optional scripting skipped, zero
+failures (141.24 seconds). See [verification history](verification-history.md)
+for the two corrected baseline failures and focused sanitizer evidence. This
+is not an optional-engine, optimized-build or cross-platform qualification.

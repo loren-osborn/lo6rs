@@ -753,6 +753,7 @@ public:
 // Immutable validated format configuration; every operation owns its session.
 // Legacy format<Binary>() remains byte-compatible while this format is qualified.
 class CompiledBinaryFormat {
+    enum class DocumentMode { graph, tree, forest, direct_object };
     BinaryConfiguration f_;
     CompiledStreamValues values_;
     binary_detail::SectionLayout layout_;
@@ -766,7 +767,7 @@ class CompiledBinaryFormat {
         if (c.binary_document || c.stream_values || c.stream_collections || c.stream_graph_envelope || c.stream_text_syntax) throw Error("nested configured binary document session");
     }
     template<class Write>
-    void write_document(std::ostream& out, const Context& options, bool graph, Write write) const {
+    void write_document(std::ostream& out, const Context& options, DocumentMode mode, Write write) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::write, options);
         Context c = options;
@@ -805,7 +806,8 @@ class CompiledBinaryFormat {
         }
         detail::literal(out, f_.magic);
         detail::fixed_write(out, f_.revision);
-        detail::fixed_write(out, binary_detail::flags(f_, graph, c));
+        detail::fixed_write(out, binary_detail::flags(f_, mode == DocumentMode::graph, c) |
+            (std::uint32_t(mode == DocumentMode::direct_object) << 25));
         for (std::size_t i = 0; i < 3; ++i) detail::fixed_write(out, offsets[i]);
         detail::fixed_write(out, total);
         if (!f_.extra_sections.empty()) {
@@ -820,13 +822,17 @@ class CompiledBinaryFormat {
         BinaryDocumentInfo info;
     };
     Parsed parse(std::istream& in, binary_detail::Session& session, const Context& c,
-                 std::optional<bool> graph, bool inspect = false) const {
+                 std::optional<DocumentMode> mode) const {
+        const bool inspect = !mode;
+        const bool allow_empty_objects = inspect || mode == DocumentMode::forest;
         if (f_.magic.empty()) throw Error("bare binary has no inspectable document header");
         if (c.max_graph_bytes < header_size() ||
             binary_detail::bytes_read(in, 4, 4) != f_.magic || detail::fixed_read<std::uint32_t>(in) != f_.revision)
             throw Error("invalid binary magic or revision");
         auto flags = detail::fixed_read<std::uint32_t>(in);
-        auto expected_flags = binary_detail::flags(f_, graph.value_or(bool(flags & 128)), c);
+        auto expected_flags = binary_detail::flags(f_, inspect ? bool(flags & 128) : mode == DocumentMode::graph, c) |
+            (std::uint32_t(inspect ? bool(flags & (1u << 25)) : mode == DocumentMode::direct_object) << 25);
+        if ((flags & 128) && (flags & (1u << 25))) throw Error("invalid binary document mode");
         constexpr std::uint32_t context_bits = (1u << 8) | (1u << 12) | (1u << 13);
         if ((flags ^ expected_flags) & ~(inspect ? context_bits : 0u))
             throw Error("binary document configuration or mode mismatch");
@@ -845,7 +851,9 @@ class CompiledBinaryFormat {
         for (std::size_t j = 0; j < layout_.slots.size(); ++j) {
             auto i = layout_.slots[j];
             auto end = j + 1 == layout_.slots.size() ? total : offsets[layout_.slots[j + 1]];
-            if (offsets[i] != cursor || end <= cursor || end > total) throw Error("invalid binary section offsets");
+            if (offsets[i] != cursor || end < cursor || end > total ||
+                (end == cursor && !(allow_empty_objects && i == 2 && !(flags & 128))))
+                throw Error("invalid binary section offsets");
             auto size = static_cast<std::size_t>(end - cursor);
             if (inspect && i == 2) {
                 std::array<char, 4096> scratch{};
@@ -907,17 +915,17 @@ public:
     }
     const BinaryConfiguration& configuration() const noexcept { return f_; }
     void write_graph(std::ostream& out, const CObject& root, const Context& c = {}) const {
-        write_document(out, c, true, [&](auto& body, auto& options){ serialization::write_graph(body, root, format<Binary>(), options); });
+        write_document(out, c, DocumentMode::graph, [&](auto& body, auto& options){ serialization::write_graph(body, root, format<Binary>(), options); });
     }
     void write_graph(std::ostream& out, const ObjectGraph& graph, const Context& c = {}) const {
-        write_document(out, c, true, [&](auto& body, auto& options){ serialization::write_graph(body, graph, format<Binary>(), options); });
+        write_document(out, c, DocumentMode::graph, [&](auto& body, auto& options){ serialization::write_graph(body, graph, format<Binary>(), options); });
     }
     ObjectGraph read_graph(std::istream& in, const Context& options = {}) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::read, options);
         Context c = options; c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get(); c.stream_graph_envelope = f_.graph_envelope.get();
         if (f_.magic.empty()) return serialization::read_graph(in, format<Binary>(), c);
-        auto document = parse(in, session, c, true);
+        auto document = parse(in, session, c, DocumentMode::graph);
         std::istringstream body(std::move(document.objects));
         auto result = serialization::read_graph(body, format<Binary>(), c);
         binary_detail::require_end(body);
@@ -927,14 +935,14 @@ public:
         return read_graph(in, detail::strict_read_options(options));
     }
     void write_tree(std::ostream& out, const CObject& root, const Context& c = {}) const {
-        write_document(out, c, false, [&](auto& body, auto& options){ serialization::write_tree(body, root, format<Binary>(), options); });
+        write_document(out, c, DocumentMode::tree, [&](auto& body, auto& options){ serialization::write_tree(body, root, format<Binary>(), options); });
     }
     std::shared_ptr<CObject> read_tree(std::istream& in, const Context& options = {}, const CClassInfo& expected = CObject::static_class_info()) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::read, options);
         Context c = options; c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get(); c.stream_graph_envelope = f_.graph_envelope.get();
         if (f_.magic.empty()) return serialization::read_tree(in, format<Binary>(), c, expected);
-        auto document = parse(in, session, c, false);
+        auto document = parse(in, session, c, DocumentMode::tree);
         std::istringstream body(std::move(document.objects));
         auto result = serialization::read_tree(body, format<Binary>(), c, expected);
         binary_detail::require_end(body);
@@ -944,10 +952,65 @@ public:
                                              const CClassInfo& expected = CObject::static_class_info()) const {
         return read_tree(in, detail::strict_read_options(options), expected);
     }
+    std::string encode_tree_section(std::span<const CObject* const> roots, const Context& c = {}) const {
+        std::ostringstream out;
+        write_document(out, c, DocumentMode::forest, [&](auto& body, auto& options) {
+            detail::literal(body, serialization::encode_tree_section(roots, format<Binary>(), options));
+        });
+        return std::move(out).str();
+    }
+    memory::Vector<std::shared_ptr<CObject>> read_tree_section_strict(
+        std::istream& in, std::size_t size, const Context& options = {},
+        const CClassInfo& expected = CObject::static_class_info()) const {
+        fresh(options);
+        if (size > options.max_graph_bytes) throw Error("tree section byte limit exceeded");
+        Context c = detail::strict_read_options(options);
+        binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::read, c);
+        c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get(); c.stream_graph_envelope = f_.graph_envelope.get();
+        if (f_.magic.empty()) return serialization::read_tree_section(in, size, format<Binary>(), c, expected);
+        detail::LimitedInput limited(in.rdbuf(), size);
+        std::istream bounded(&limited);
+        auto document = parse(bounded, session, c, DocumentMode::forest);
+        if (limited.remaining()) throw Error("configured binary section extent mismatch");
+        auto body_size = document.objects.size();
+        std::istringstream body(std::move(document.objects));
+        return serialization::read_tree_section(body, body_size, format<Binary>(), c, expected);
+    }
+    std::string encode_object(const CObject& object, const Context& c = {}) const {
+        std::ostringstream out;
+        write_document(out, c, DocumentMode::direct_object, [&](auto& body, auto& options) {
+            if (!f_.magic.empty()) options.binary_document->write_class(body, binary_detail::class_name(object.class_info(), options), options);
+            serialization::write_object(body, object, format<Binary>(), options);
+        });
+        return std::move(out).str();
+    }
+    void read_object_strict(std::istream& in, std::size_t size, CObject& object, const Context& options = {}) const {
+        fresh(options);
+        if (size > options.max_graph_bytes) throw Error("object byte limit exceeded");
+        if (object.class_info().recovery_only() || (object.generic_data() && object.generic_data()->unknown_class_name))
+            throw Error("strict reconstruction requires an authoritative object class");
+        Context c = detail::strict_read_options(options);
+        binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::read, c);
+        c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get(); c.stream_graph_envelope = f_.graph_envelope.get();
+        detail::LimitedInput limited(in.rdbuf(), size);
+        std::istream bounded(&limited);
+        if (f_.magic.empty()) {
+            detail::read_object_checked(bounded, object, format<Binary>(), c, [&] {
+                if (limited.remaining()) throw Error("direct object extent mismatch");
+            });
+            return;
+        }
+        auto document = parse(bounded, session, c, DocumentMode::direct_object);
+        if (limited.remaining()) throw Error("configured binary object extent mismatch");
+        std::istringstream body(std::move(document.objects));
+        if (session.read_class(body, c) != binary_detail::class_name(object.class_info(), c))
+            throw Error("direct binary object class mismatch");
+        detail::read_object_checked(body, object, format<Binary>(), c, [&] { binary_detail::require_end(body); });
+    }
     BinaryDocumentInfo inspect(std::istream& in, const Context& c = {}) const {
         fresh(c);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::read, c);
-        return parse(in, session, c, std::nullopt, true).info;
+        return parse(in, session, c, std::nullopt).info;
     }
 };
 inline const CompiledBinaryFormat& default_binary_format() {

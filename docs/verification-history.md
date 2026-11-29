@@ -2075,3 +2075,48 @@ envelopes, shared table envelopes and configured Text syntax. No red commit.
   schema-provider composition, implicit collection extent, common direct-object
   and tree-section APIs, and dictionary-dependent opaque recovery remain open.
   Historical Velocity bytes not verified.
+
+## Initial 0.1.0 stabilization: bounded document operations
+
+Base `cd08174`. Clean Clang 17.0.0 Linux C++20 Debug (`-g`), with all optional
+engine/toolkit adapters disabled. The first full baseline of 210 registered
+CTest entries found 197 passed, 2 failed, 11 skipped (131.67 seconds). The
+associative script test used ambiguous nested vector brace initialization;
+an independent GCC/Clang probe reproduced the difference. Explicit `Value`
+nesting and a flat-array rejection check preserve the intended semantics.
+Clang's shortened macro diagnostic also failed the Boolean policy rejection
+contract. Token-pasted named policy aliases now give recognizable diagnostics
+for invalid tokens on GCC and Clang. Neither test was disabled.
+
+TDD red tests required the missing common bounded forest and direct-object
+APIs before implementation. Tests exercise all default profiles plus packed
+Binary, empty and multi-root forests, shared dictionary sessions, duplicate
+and null roots, forbidden borrowed references, nonseekable input, extent
+limits, truncated and trailing data, preservation of the next stream bytes,
+pre-commit native property validation, class/mode mismatch and native Text
+permissive recovery. Single-root section bytes match the existing tree API;
+legacy direct-object bytes are unchanged. The executable documentation was
+expanded accordingly. Dictionary Binary has a distinct direct-object flag;
+existing graph/tree bytes remain unchanged.
+
+Final full Debug regression: **199 passed, 11 optional scripting skipped,
+zero failures**, 210 registered entries, 141.24 seconds (`ctest -j4`). Includes
+installed and source consumers, compiler/link rejection tests, native ALife,
+and executable documentation. The expanded stream-profile test also passed
+independent GCC compilation and execution before the final internal mode-enum
+cleanup; final-source Clang ASan/UBSan with leak detection passed. Independent
+final-source golden compilation matched the preceding 313-byte dictionary
+Binary image, SHA-256
+`d92536cf462fd926b5d68818e33546d2954cef891173f7269f458dd68506b7bc`.
+No gameplay changes. The full suite exceeds the original 45-second goal,
+even with parallel CTest scheduling; nested consumer builds and serial
+compiler-rejection checks contribute materially. Full optimized/GCC and
+SDK-enabled suites, full sanitizer coverage, other platforms, and performance
+qualification remain outstanding. Automatic clang-format unavailable.
+
+The initial public target is now explicitly 0.1.0; the serialization
+composition and dictionary-dependent opaque recovery gates remain open.
+The recovery plan in configured-binary.md is a proposed implementation
+sequence, not delivered functionality. The common facade supports permissive
+reconstruction only for the native Text grammar and value representations;
+configured Binary and Wire fail closed for this operation.

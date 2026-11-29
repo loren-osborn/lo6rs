@@ -1,11 +1,15 @@
-# Toward the first stable release
+# Toward the initial 0.1.0 release
 
 **Living release plan, originally based on `b00fb53`; updated after the reconciled documentation audit.** This is a proposed execution and
 review process, not an approved reduction of scope or a declaration of release
 readiness. The [agreed design](design-decisions-2026-11-25.md) remains normative;
-the [roadmap](roadmap.md) traces requirements to code and tests. The version
-number, supported platform matrix, stability promises and final attribution are
-publication decisions still to be confirmed. CMake presently declares 0.1.0.
+the [roadmap](roadmap.md) traces requirements to code and tests. The owner selected **0.1.0** as the initial public release target, not 1.0.0.
+CMake already declares 0.1.0. Alpha, beta and release-candidate milestones are
+pre-release phases of that target; no stable API, production maturity or durable
+file compatibility promise is implied. File-format revisions are independent.
+The supported platform matrix, stability promises and final attribution remain
+publication decisions. The engineering and qualification requirements below
+are unchanged by the conservative version number.
 
 ## Release work in order
 

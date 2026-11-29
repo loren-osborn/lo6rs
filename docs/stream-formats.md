@@ -17,8 +17,8 @@ for new tree and graph I/O. Their factories are ordinary public
 plans. `DocumentConfiguration::packed()` selects the historical positional
 Binary bytes. The legacy `Format` APIs remain unchanged; in particular
 `format<Binary>()` does not silently start writing the dictionary format.
-The facade does not yet expose direct-object, tree-section or inspection I/O.
-For those operations continue using the existing specific APIs where supported.
+The facade also provides bounded direct-object and multi-root tree-section
+I/O. Use the Binary-specific `inspect` API for dictionary inspection.
 
 The following complete example is compiled and run by CTest.
 
@@ -63,8 +63,50 @@ int main() {
     custom.write_tree(data, actor);
     auto restored = custom.read_tree_strict(data);
     assert(dynamic_cast<Actor&>(*restored).name == actor.name);
+    // A direct object updates an existing instance, with no graph traversal.
+    auto body = custom.encode_object(actor);
+    std::istringstream body_input(body);
+    Actor destination;
+    destination.name = "Before";
+    custom.read_object_strict(body_input, body.size(), destination);
+    assert(destination.name == actor.name);
+    // A forest shares a single session and identity set across its roots.
+    Actor other;
+    other.name = "Second";
+    const CObject* roots[] = {&actor, &other};
+    auto forest = default_stream_binary().encode_tree_section(roots);
+    std::istringstream forest_input(forest + "tail");
+    auto loaded = default_stream_binary().read_tree_section_strict(
+        forest_input, forest.size());
+    assert(loaded.size() == 2 && forest_input.peek() == 't');
+
 }
 ```
+
+### Bounded object and forest operations
+
+`encode_object` encodes one existing object's reflected body; it does not
+traverse borrowed or shared graph references. As with legacy direct-object
+I/O, externally identified references require the caller's reference context.
+`read_object_strict(in, size, target, context)` reconstructs into an existing
+authoritative object. The complete caller-supplied extent must be consumed
+before staged fields are committed, including for nonseekable streams. A
+truncated or overlong extent rejects without publishing native assignments.
+The normal rollback limits for trusted custom callbacks still apply.
+
+`encode_tree_section(span, context)` encodes an ordered forest in one session.
+An empty forest is legal. Shared identity across roots, null roots and non-null
+borrowed references are rejected by the existing tree contract. The corresponding
+`read_tree_section_strict(in, size, context, expected)` reads exactly the supplied
+extent and does not read into the next enclosing record. A single-root forest
+has the same bytes as `write_tree`. Text, Wire and packed Binary preserve the
+legacy body/forest encodings; dictionary Binary shares the dictionaries across
+all roots. Sectioned Binary direct-object documents use header flag 25 and a
+root class reference, so tree/graph readers reject them. Native lexical Text
+also supports `read_object_permissive<Bases...>` and
+`read_tree_section_permissive<Bases...>`; changed lexical/value profiles and
+Binary/Wire recovery fail closed. No arbitrary external stream format is
+assumed recoverable merely because its fields can be skipped.
 
 The default profiles share value, collection, dictionary and (for the
 positional formats) graph-envelope components. The Text scanner and object
@@ -366,8 +408,8 @@ When additional sections are present, the revision-1 header's three offsets
 and total size are followed by a 32-bit extra-section count and one 64-bit
 offset per registered extra section, in registration order. All header
 integers use the existing fixed little-endian convention. Section names are
-in the externally agreed profile, not repeated in the file. Sections must be
-nonempty, and their offsets are validated against physical order, header
+in the externally agreed profile, not repeated in the file. Auxiliary and dictionary sections must be
+nonempty; the object section may be empty for an empty forest. Their offsets are validated against physical order, header
 bounds and the total byte budget. Each custom section is written through a
 bounded stream and read from its own bounded buffer with complete-consumption
 checking. No untrusted count determines the number of registered components.

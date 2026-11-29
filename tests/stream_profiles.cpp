@@ -16,6 +16,9 @@ LO6RS_PROPERTY(label, "Label", string_type());
 LO6RS_PROPERTY(numbers, "Numbers", sequence_type<std::vector<int>>(sequence_type<int>(integer_type<int>())));
 LO6RS_PROPERTY(link, "Link", object_pointer_type<ProfileNode>());
 LO6RS_END_CLASS()
+struct OtherProfile : CObject { LO6RS_DECLARE_CLASS(OtherProfile, CObject); };
+LO6RS_BEGIN_CLASS(OtherProfile, "OtherProfile")
+LO6RS_END_CLASS()
 static void defaults() {
     ProfileNode a,b; a.link=&b; b.link=&a;
     for (const auto* f : {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
@@ -38,6 +41,92 @@ static void defaults() {
     std::stringstream out, old;
     packed.write_graph(out,a); write_graph(old,a,format<Binary>());
     CHECK(out.str() == old.str());
+}
+// The public bounded API must not seek even when Binary dictionaries are present.
+class NonseekableInput : public std::stringbuf {
+protected:
+    pos_type seekoff(off_type, std::ios_base::seekdir, std::ios_base::openmode) override { return pos_type(off_type(-1)); }
+    pos_type seekpos(pos_type, std::ios_base::openmode) override { return pos_type(off_type(-1)); }
+public:
+    explicit NonseekableInput(std::string data) : std::stringbuf(std::move(data), std::ios::in) {}
+};
+static void forest_sections() {
+    ProfileNode a,b; a.label="shared"; b.label=a.label; b.numbers={{99}};
+    const CObject* roots[]={&a,&b};
+    const CObject* duplicate[]={&a,&a};
+    const CObject* null_root[]={nullptr};
+    CompiledDocumentFormat packed(DocumentConfiguration::packed());
+    for (const auto* f : {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
+                          static_cast<const CompiledDocumentFormat*>(&packed)}) {
+        auto bytes=f->encode_tree_section(roots);
+        NonseekableInput source(bytes+"sentinel"); std::istream in(&source);
+        auto result=f->read_tree_section_strict(in,bytes.size());
+        CHECK(result.size()==2 && result[0]!=result[1]);
+        CHECK(dynamic_cast<ProfileNode&>(*result[0]).label==a.label);
+        CHECK(dynamic_cast<ProfileNode&>(*result[1]).numbers==b.numbers);
+        CHECK(in.peek()=='s');
+        auto empty=f->encode_tree_section({});
+        if (f==&default_stream_binary()) {
+            std::istringstream inspect(empty);
+            CHECK(default_binary_format().inspect(inspect).classes.empty());
+        }
+        std::istringstream empty_in(empty+"sentinel");
+        CHECK(f->read_tree_section_strict(empty_in,empty.size()).empty());
+        CHECK(empty_in.peek()=='s');
+        THROWS(f->encode_tree_section(duplicate));
+        THROWS(f->encode_tree_section(null_root));
+        a.link=&b; THROWS(f->encode_tree_section(roots)); a.link=nullptr;
+        Context limited; limited.max_graph_bytes=bytes.size()-1;
+        std::istringstream too_large(bytes); THROWS(f->read_tree_section_strict(too_large,bytes.size(),limited));
+        std::istringstream truncated(bytes.substr(0,bytes.size()-1));
+        THROWS(f->read_tree_section_strict(truncated,bytes.size()));
+        std::stringstream one; f->write_tree(one,a);
+        const CObject* single[]={&a}; CHECK(f->encode_tree_section(single)==one.str());
+    }
+    auto text=default_stream_text().encode_tree_section(roots);
+    auto at=text.find("\"Label\""); CHECK(at!=std::string::npos);
+    text.insert(at,"\"Future\" = 99;\n    ");
+    std::istringstream in(text);
+    auto recovered=default_stream_text().read_tree_section_permissive<ProfileNode>(in,text.size());
+    CHECK(recovered.size()==2 && recovered[0]->generic_properties().size()==1);
+}
+static void direct_objects() {
+    ProfileNode a; a.label="new"; a.numbers={{123}};
+    CompiledDocumentFormat packed(DocumentConfiguration::packed());
+    for (const auto* f : {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
+                          static_cast<const CompiledDocumentFormat*>(&packed)}) {
+        auto bytes=f->encode_object(a);
+        ProfileNode target; auto original=target.label;
+        std::istringstream extra(bytes+"!");
+        THROWS(f->read_object_strict(extra,bytes.size()+1,target));
+        CHECK(target.label==original && target.numbers!=a.numbers);
+        std::istringstream truncated(bytes.substr(0,bytes.size()-1));
+        THROWS(f->read_object_strict(truncated,bytes.size(),target));
+        CHECK(target.label==original && target.numbers!=a.numbers);
+        NonseekableInput source(bytes+"sentinel"); std::istream in(&source);
+        f->read_object_strict(in,bytes.size(),target);
+        CHECK(target.label==a.label && target.numbers==a.numbers && in.peek()=='s');
+        if (f != &default_stream_binary()) {
+            std::ostringstream legacy;
+            write_object(legacy,a,f==&default_stream_text()?format<Text>():f==&default_stream_wire()?format<Wire>():format<Binary>());
+            CHECK(legacy.str()==bytes);
+        } else {
+            std::istringstream wrong(bytes); THROWS(f->read_tree_strict(wrong));
+            std::stringstream tree; f->write_tree(tree,a);
+            THROWS(f->read_object_strict(tree,tree.str().size(),target));
+            OtherProfile base; std::istringstream mismatch(bytes);
+            THROWS(f->read_object_strict(mismatch,bytes.size(),base));
+            std::istringstream inspect(bytes);
+            CHECK(!default_binary_format().inspect(inspect).classes.empty());
+        }
+    }
+    auto text=default_stream_text().encode_object(a);
+    auto at=text.find("\"Label\""); CHECK(at!=std::string::npos);
+    text.insert(at,"\"Future\" = 99;\n    ");
+    ProfileNode target;
+    std::istringstream in(text);
+    default_stream_text().read_object_permissive<ProfileNode>(in,text.size(),target);
+    CHECK(target.label==a.label && target.generic_properties().size()==1);
 }
 static void text_layout_and_recovery() {
     ProfileNode a,b; a.link=&b; b.link=&a;
@@ -163,5 +252,5 @@ static void graph_envelopes() {
     THROWS(CompiledDocumentFormat(text));
     THROWS(framed_graph_envelope(network_index32(), positional_field()));
 }
-int main() { try { defaults(); text_layout_and_recovery(); text_syntax(); graph_envelopes(); std::cout << "stream profile tests passed\n"; }
+int main() { try { defaults(); forest_sections(); direct_objects(); text_layout_and_recovery(); text_syntax(); graph_envelopes(); std::cout << "stream profile tests passed\n"; }
 catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; } }

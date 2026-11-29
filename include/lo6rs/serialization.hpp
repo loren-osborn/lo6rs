@@ -907,7 +907,10 @@ template <class... Bases> Context permissive_read_options(const Context& options
     return c;
 }
 } // namespace detail
-inline void read_object(std::istream& s, CObject& o, const Format& f, const Context& options = {}) {
+namespace detail {
+// Optional outer extent validation runs before native values are committed.
+inline void read_object_checked(std::istream& s, CObject& o, const Format& f, const Context& options,
+                                const std::function<void()>& check_end) {
     detail::check_format(f);
     // The outer transaction aggregates final native locations only after all
     // nested temporary values have been assigned. Graph/tree readers defer
@@ -1081,6 +1084,7 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
     }
     if (configured_text) detail::expect(s, detail::text_syntax(c).object_close);
     else f.end_read(s);
+    if (check_end) check_end();
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
     memory::Vector<std::pair<const CProperty*, std::any>> snapshots;
@@ -1131,6 +1135,10 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
         }
         throw;
     }
+}
+} // namespace detail
+inline void read_object(std::istream& s, CObject& o, const Format& f, const Context& options = {}) {
+    detail::read_object_checked(s, o, f, options, {});
 }
 // Inline objects always serialize the exact declared class. Indirect object
 // references instead use the identity table and permit compatible subclasses.

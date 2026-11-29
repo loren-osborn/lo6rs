@@ -134,7 +134,9 @@ dynamic-property mode 8; collection-count encoding 9; integer encoding 10;
 reference encoding 11; address32 graph identity 12; legacy resource-name
 domain 13; string-offset width 14; class-name string representation 15–16;
 schema string representation 17–18; enum-name representation 19–20;
-resource-name representation 21–22. Reserved bits must be zero. Enum codes
+resource-name representation 21–22; custom component flag 23; auxiliary
+section flag 24; direct-object mode 25 (mutually exclusive with graph mode).
+Other reserved bits must be zero. Enum codes
 follow the declarations in `configured_binary.hpp` and `formats.hpp` for this
 experimental revision. A custom magic/revision selects the same grammar with
 application-chosen identification, not arbitrary new header grammar.
@@ -167,7 +169,13 @@ Object section uses existing reflected table graph or owning tree semantics.
 Graph: class-reference table, optional address32 identity table, object body
 table; each table's count uses the configured count encoding. Sequential IDs
 start at one, zero represents a null numeric reference. Tree: class reference
-then body; null uses the null class representation. Embedded graph values use
+then body; null uses the null class representation. A bounded forest contains
+zero or more consecutive roots with shared dictionaries; an empty forest has
+a zero-length object section. Direct-object mode (flag 25) stores a class
+reference followed by the ordinary direct body, without tree or graph discovery.
+Its reader requires the exact class of the existing destination and validates
+the full bounded extent before committing fields. Bare packed direct-object
+I/O retains the legacy class-less body representation. Embedded graph values use
 their declared schema, not separate graph identities. With framing, each
 reflected field (including the dynamic bag, if enabled) begins with a byte
 length encoded by the index strategy. Field names are not repeated in bodies.
@@ -195,8 +203,9 @@ Consecutive framed documents work on a non-seekable input stream.
 
 **Not implemented:** lossless opaque property preservation/re-export, unknown
 native class recovery, automatic numeric conversions, semantic version
-migrations, standalone configured direct-object/forest APIs, arbitrary user
-registered dictionary/section types, and complete public format-DSL coverage.
+migrations, arbitrary class-schema providers and header components, and
+complete public format-DSL coverage. Consumer auxiliary section/dictionary
+components exist, but their opaque-state provenance is not yet supported.
 Preserving opaque bytes requires retaining the original string/class/object
 identity mappings; do not silently discard them. The existing Text recovery
 path remains unchanged. Class schemas are never executable definitions.
@@ -237,7 +246,40 @@ control. No evolutionary feature was added for this work.
 
 Before replacing `format<Binary>()` as the default throughout LO6RS, complete
 opaque recovery and stable dictionary provenance, actual historical format
-qualification, consumer-extensible dictionary/section registration, allocation
+qualification, opaque provenance for consumer-defined dictionary/section components, allocation
 and performance audits, and complete regression/fuzz/sanitizer qualification.
 The current revision is intentionally experimental and not an archival format
 freeze. Keep positional compatibility as a separate explicit profile.
+
+## Recovery implementation plan (not yet implemented)
+
+A Binary recovery implementation must not treat a captured byte span as an
+independent `GenericValue`: the span may contain indices into every document-local
+mapping. The existing `GenericData` is per-instance, while the string pool and
+class layouts are per-document and `ObjectGraph` already retains original node
+identities. The next slice should introduce an immutable, owned provenance
+record shared by recovered values, rather than keeping a borrowed `Session` or
+serializing a pointer to it. Read preparation must preserve original dictionary
+entry order, type descriptors and the externally agreed configuration identity.
+Class descriptors in the file are evidence, not authoritative C++ or script
+class definitions.
+
+Proposed incremental red tests:
+
+| Slice | Acceptance contract |
+| --- | --- |
+| Known-class extra field, tree | A framed unknown value retains its exact bytes and declared recursive wire type. Edit a known string, causing new pool entries, then re-export and reconstruct using the authoritative class. Reject if the frame is not independently bounded. |
+| Dictionary replay | Seed original string IDs in order (including unreferenced strings) before appending; preserve class IDs and original per-class wire layouts, not just names. Reordering native properties cannot silently reorder opaque payloads. |
+| Graph provenance | A graph value may reference a node reachable only through opaque data. Export via the original `ObjectGraph` preserves its node IDs; root-only export, renumbering or merging unrelated provenance rejects until references are decoded and safely remapped. |
+| Missing classes | Resolve a trusted authoritative definition on demand first; otherwise use a generated placeholder under a compatible registered base. Check inheritance, authorization and typed references across all instances before constructing; retain unknown wire layouts. |
+| Explicit type descriptions | For supported wire shapes, reconcile into ordinary `CType` values with complete decoding and lossless semantic conversion; retain unknown or ambiguous shapes as opaque. Do not fabricate native constraints or defaults from a wire shape. |
+| Consumer components | Custom dictionaries/sections must explicitly support provenance capture and replay, or prove opaque bytes independent of them. A custom format revision or a matching pointer address alone is not sufficient proof. Reject unsupported export rather than drop values. |
+| Failure paths | Truncated frames, invalid IDs, incompatible profiles, duplicate class/field names, byte/depth budgets and failed authoritative loads leave existing direct objects and published ownership unchanged. |
+
+Start with the default dictionary profile and a known-class extra field in an
+owning tree. Extend the same semantic recovery machinery to graphs and missing
+classes only after provenance replay is demonstrated. These are implementation
+acceptance criteria, not claims of current capability. The existing native Text
+and independent named/framed format recovery tests remain required. Until these
+contracts are implemented, configured Binary deliberately rejects permissive
+recovery; explicit skip/ignore is not lossless preservation.

@@ -104,6 +104,55 @@ public:
         StreamValueSession session(values_, {}, opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible : StreamOpaquePolicy::reject);
         return serialization::read_tree(in, *grammar_, bind(detail::permissive_read_options<Bases...>(c), session), expected);
     }
+    std::string encode_tree_section(std::span<const CObject* const> roots, const Context& c = {}) const {
+        StreamValueSession session(values_, {}, opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible : StreamOpaquePolicy::reject);
+        return serialization::encode_tree_section(roots, *grammar_, bind(c, session));
+    }
+    memory::Vector<std::shared_ptr<CObject>> read_tree_section_strict(
+        std::istream& in, std::size_t size, const Context& c = {},
+        const CClassInfo& expected = CObject::static_class_info()) const {
+        StreamValueSession session(values_, {}, opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible : StreamOpaquePolicy::reject);
+        return serialization::read_tree_section(in, size, *grammar_, bind(detail::strict_read_options(c), session), expected);
+    }
+    template<class... Bases> memory::Vector<std::shared_ptr<CObject>> read_tree_section_permissive(
+        std::istream& in, std::size_t size, const Context& c = {},
+        const CClassInfo& expected = CObject::static_class_info()) const {
+        StreamValueSession session(values_, {}, opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible : StreamOpaquePolicy::reject);
+        return serialization::read_tree_section(in, size, *grammar_, bind(detail::permissive_read_options<Bases...>(c), session), expected);
+    }
+
+    std::string encode_object(const CObject& object, const Context& c = {}) const {
+        StreamValueSession session(values_, {}, opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible : StreamOpaquePolicy::reject);
+        auto options = bind(c, session);
+        std::stringbuf buffer;
+        auto remaining = options.max_graph_bytes;
+        detail::LimitedOutput bounded(&buffer, remaining);
+        std::ostream out(&bounded);
+        serialization::write_object(out, object, *grammar_, options);
+        if (!out) throw Error("object write failed or byte budget exceeded");
+        return std::move(buffer).str();
+    }
+private:
+    void read_object_bounded(std::istream& in, std::size_t size, CObject& object, const Context& c) const {
+        if (size > c.max_graph_bytes) throw Error("object byte limit exceeded");
+        StreamValueSession session(values_, {}, opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible : StreamOpaquePolicy::reject);
+        auto options = bind(c, session);
+        detail::LimitedInput limited(in.rdbuf(), size);
+        std::istream bounded(&limited);
+        detail::read_object_checked(bounded, object, *grammar_, options, [&] {
+            if (limited.remaining()) throw Error("direct object extent mismatch");
+        });
+    }
+public:
+    void read_object_strict(std::istream& in, std::size_t size, CObject& object, const Context& c = {}) const {
+        if (object.class_info().recovery_only() || (object.generic_data() && object.generic_data()->unknown_class_name))
+            throw Error("strict reconstruction requires an authoritative object class");
+        read_object_bounded(in, size, object, detail::strict_read_options(c));
+    }
+    template<class... Bases> void read_object_permissive(std::istream& in, std::size_t size, CObject& object, const Context& c = {}) const {
+        read_object_bounded(in, size, object, detail::permissive_read_options<Bases...>(c));
+    }
+
 };
 // One public document-level configuration and execution interface. Profiles
 // retain their own physical grammar and compatibility identity.
@@ -153,6 +202,32 @@ public:
         if (auto p = std::get_if<CompiledStreamFormat>(&plan_)) return p->template read_tree_permissive<Bases...>(in,c,expected);
         throw Error("configured binary opaque recovery is not supported yet");
     }
+    std::string encode_tree_section(std::span<const CObject* const> roots, const Context& c = {}) const {
+        return std::visit([&](const auto& p) { return p.encode_tree_section(roots, c); }, plan_);
+    }
+    memory::Vector<std::shared_ptr<CObject>> read_tree_section_strict(
+        std::istream& in, std::size_t size, const Context& c = {},
+        const CClassInfo& expected = CObject::static_class_info()) const {
+        return std::visit([&](const auto& p) { return p.read_tree_section_strict(in, size, c, expected); }, plan_);
+    }
+    template<class... Bases> memory::Vector<std::shared_ptr<CObject>> read_tree_section_permissive(
+        std::istream& in, std::size_t size, const Context& c = {},
+        const CClassInfo& expected = CObject::static_class_info()) const {
+        if (auto p = std::get_if<CompiledStreamFormat>(&plan_)) return p->template read_tree_section_permissive<Bases...>(in,size,c,expected);
+        throw Error("configured binary opaque recovery is not supported yet");
+    }
+
+    std::string encode_object(const CObject& object, const Context& c = {}) const {
+        return std::visit([&](const auto& p) { return p.encode_object(object, c); }, plan_);
+    }
+    void read_object_strict(std::istream& in, std::size_t size, CObject& object, const Context& c = {}) const {
+        std::visit([&](const auto& p) { p.read_object_strict(in, size, object, c); }, plan_);
+    }
+    template<class... Bases> void read_object_permissive(std::istream& in, std::size_t size, CObject& object, const Context& c = {}) const {
+        if (auto p = std::get_if<CompiledStreamFormat>(&plan_)) return p->template read_object_permissive<Bases...>(in,size,object,c);
+        throw Error("configured binary opaque recovery is not supported yet");
+    }
+
 };
 inline const CompiledDocumentFormat& default_stream_text() {
     static const CompiledDocumentFormat p(DocumentConfiguration::text()); return p;
