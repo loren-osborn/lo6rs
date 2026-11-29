@@ -74,16 +74,22 @@ be skipped. Boolean and IEEE floats retain their existing Binary encoding.
 Fixed-size arrays still use the existing collection contract (including its
 count), not a new implicit-length codec.
 
-The common `EncounterIndex` implementation assigns stable IDs independently
+The common `StreamDictionary` implementation assigns stable IDs independently
 of how entries are stored. String entries use an offset directory plus blob;
 class entries use parent-first recursive descriptors. Section assembly is
 separate from their discovery order. These are the currently supported
-component kinds, not an unrestricted format-description language. New entry
-kinds, layout components and custom strategy registration remain future work.
+component kinds, not an unrestricted format-description language. Custom
+value, index, framing and auxiliary section components are now supported
+through the shared [stream component API](stream-formats.md). Built-in class
+schema and envelope mechanisms remain specialized pending migration.
 The `describe_type` hook allows a consumer to supply a stable recursive wire
 shape for a custom `CType` codec; existing custom codecs remain trusted code.
 A custom codec that changes the standard representation must supply its own
 shape even if it uses the same native storage type as a built-in.
+
+For the newer consumer-defined stream components and revision-2 auxiliary
+sections, see [stream format composition](stream-formats.md). The examples in
+this document retain the original revision-1 byte contract.
 
 ## Single-pass writing
 

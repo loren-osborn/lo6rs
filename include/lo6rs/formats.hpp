@@ -149,7 +149,25 @@ struct Context;
 // A synchronous document session supplies representation choices to the existing
 // Binary codecs. No thread-local state or additional native codec instantiations.
 enum class BinaryIntegerEncoding { fixed_little_endian, zigzag_varuint };
-enum class BinaryStringRole { value, class_name, schema, enum_name, resource_name };
+enum class StreamStringRole { value, class_name, schema, enum_name, resource_name };
+using BinaryStringRole = StreamStringRole; // compatibility spelling
+// Semantic integer storage, independent of the selected physical encoding.
+enum class StreamSignedness { unsigned_value, signed_value };
+struct StreamIntegerShape {
+    unsigned bytes;
+    StreamSignedness signedness;
+};
+class StreamValueAccess {
+public:
+    virtual ~StreamValueAccess() = default;
+    virtual void write_integer(std::ostream&, std::uint64_t, StreamIntegerShape) const = 0;
+    virtual std::uint64_t read_integer(std::istream&, StreamIntegerShape) const = 0;
+    virtual void write_string(std::ostream&, std::string_view, const Context&,
+                              StreamStringRole = StreamStringRole::value) const = 0;
+    virtual std::string read_string(std::istream&, const Context&,
+                                    StreamStringRole = StreamStringRole::value) const = 0;
+    virtual bool preserves_opaque_values() const noexcept = 0;
+};
 class BinaryDocumentSession {
 public:
     virtual ~BinaryDocumentSession() = default;
@@ -238,6 +256,7 @@ struct Context {
     bool legacy_resource_name_domain = false;
     // Borrowed for the duration of a configured binary document operation.
     BinaryDocumentSession* binary_document = nullptr;
+    const StreamValueAccess* stream_values = nullptr; // synchronous borrowed document session
 
     Context nested() const {
         if (max_depth < 2)
@@ -1222,12 +1241,22 @@ void sequence_item_begin(std::ostream& out, const Context& c, std::size_t index)
         F::sequence_item_prefix_write(out, c, index);
 }
 } // namespace detail
+template<class F> inline constexpr bool stream_value_format =
+    std::same_as<F, Text> || std::same_as<F, Binary> || std::same_as<F, Wire>;
 template <class T, class F> struct Codec;
 template <class T, class F>
     requires((std::integral<T> && sizeof(T) <= 8) ||
              (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8)))
 struct Codec<T, F> {
     static void write(std::ostream& s, const T& v, const Context& c) {
+        if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
+            if (c.stream_values) {
+                using U = std::make_unsigned_t<T>;
+                c.stream_values->write_integer(s, static_cast<U>(v),
+                    {sizeof(T), std::is_signed_v<T> ? StreamSignedness::signed_value : StreamSignedness::unsigned_value});
+                return;
+            }
+        }
         if constexpr (std::same_as<F, Binary>)
             if (c.binary_document && c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint) {
                 Wire::template scalar_write<T>(s, v);
@@ -1236,6 +1265,15 @@ struct Codec<T, F> {
         F::template scalar_write<T>(s, v);
     }
     static T read(std::istream& s, const Context& c) {
+        if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
+            if (c.stream_values) {
+                using U = std::make_unsigned_t<T>;
+                auto bits = c.stream_values->read_integer(s,
+                    {sizeof(T), std::is_signed_v<T> ? StreamSignedness::signed_value : StreamSignedness::unsigned_value});
+                if (bits > std::numeric_limits<U>::max()) throw Error("stream integer width exceeded");
+                return std::bit_cast<T>(static_cast<U>(bits));
+            }
+        }
         if constexpr (std::same_as<F, Binary>)
             if (c.binary_document && c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint)
                 return Wire::template scalar_read<T>(s);
@@ -1246,6 +1284,11 @@ template <class F> struct Codec<std::string, F> {
     static void write(std::ostream& s, const std::string& v, const Context& c) {
         if (v.size() > c.max_string)
             throw Error("string limit exceeded");
+        if constexpr (stream_value_format<F>)
+            if (c.stream_values) {
+                c.stream_values->write_string(s, v, c);
+                return;
+            }
         if constexpr (std::same_as<F, Binary>)
             if (c.binary_document) {
                 c.binary_document->write_string(s, v, c);
@@ -1254,6 +1297,8 @@ template <class F> struct Codec<std::string, F> {
         F::string_write(s, v);
     }
     static std::string read(std::istream& s, const Context& c) {
+        if constexpr (stream_value_format<F>)
+            if (c.stream_values) return c.stream_values->read_string(s, c);
         if constexpr (std::same_as<F, Binary>)
             if (c.binary_document)
                 return c.binary_document->read_string(s, c);
@@ -1272,6 +1317,11 @@ struct Codec<std::basic_string<char, std::char_traits<char>, A>, F> {
     static void write(std::ostream& s, const S& v, const Context& c) {
         if (v.size() > c.max_string)
             throw Error("string limit exceeded");
+        if constexpr (stream_value_format<F>)
+            if (c.stream_values) {
+                c.stream_values->write_string(s, v, c);
+                return;
+            }
         if constexpr (std::same_as<F, Binary>)
             if (c.binary_document) {
                 c.binary_document->write_string(s, v, c);
@@ -1289,6 +1339,12 @@ struct Codec<std::basic_string<char, std::char_traits<char>, A>, F> {
             else
                 return S{};
         }();
+        if constexpr (stream_value_format<F>)
+            if (c.stream_values) {
+                auto v = c.stream_values->read_string(s, c);
+                result.assign(v.data(), v.size());
+                return result;
+            }
         if constexpr (std::same_as<F, Binary>)
             if (c.binary_document) {
                 auto v = c.binary_document->read_string(s, c);

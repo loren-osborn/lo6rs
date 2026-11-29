@@ -370,6 +370,8 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         dynamic_property_schema() && (!f.next_field || !o.dynamic_properties().empty());
     const auto* generic = o.generic_data();
     if (generic && (!generic->properties.empty() || generic->unknown_class_name)) {
+        if (c.stream_values && !c.stream_values->preserves_opaque_values())
+            throw Error("opaque values require their original stream components");
         if (c.require_original_graph_for_opaque)
             throw Error("opaque graph fields require the original ObjectGraph identity order");
         if (!f.write_generic || generic->format != f.id)
