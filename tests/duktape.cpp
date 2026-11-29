@@ -20,7 +20,9 @@ static void node_check(napi_status status) {
         throw std::runtime_error("Node conformance harness operation failed");
 }
 class TestEngine : public NodeEngine {
-    struct Realm { napi_value global, evaluator; };
+    struct Realm {
+        napi_value global, evaluator;
+    };
     static Realm fresh() {
         napi_value global{}, pair{};
         node_check(napi_get_global(test_env, &global));
@@ -32,6 +34,7 @@ class TestEngine : public NodeEngine {
     }
     explicit TestEngine(Realm r) : NodeEngine(test_env, r.global, r.evaluator) {}
     TestEngine(Realm r, Session& s) : NodeEngine(test_env, r.global, r.evaluator, s) {}
+
 public:
     TestEngine() : TestEngine(fresh()) {}
     explicit TestEngine(Session& s) : TestEngine(fresh(), s) {}
@@ -214,7 +217,8 @@ static void retained_callable_lifetime() {
     Session::Callable retained;
     {
         TestEngine engine;
-        engine.evaluate("var persistent = (function(){var n=0; return function(x){return n+=x;};})(); void 0;");
+        engine.evaluate(
+            "var persistent = (function(){var n=0; return function(x){return n+=x;};})(); void 0;");
         retained = engine.retain_global_callable("persistent");
         CHECK(std::get<double>(retained({2.0})) == 2);
         auto copy = retained;
@@ -234,7 +238,8 @@ static void retained_callable_lifetime() {
         {
             auto root = engine.retain_global_callable("rootProbe");
             CHECK(std::get<double>(root({})) == 11);
-            CHECK(std::get<double>(engine.evaluate("__lo6rs_call_retained(4,['array',[]])[1]")) == 11);
+            CHECK(std::get<double>(engine.evaluate("__lo6rs_call_retained(4,['array',[]])[1]")) ==
+                  11);
         }
         // IDs 1, 2 (failed capture of missing), 3 (throwing), 4 (probe).
         THROWS(engine.evaluate("__lo6rs_call_retained(4,['array',[]])[1]"));
@@ -539,7 +544,8 @@ static void node_realm_lifetime() {
     auto reject = [&](const char* source) {
         napi_value text{}, result{}, exception{};
         node_check(napi_create_string_utf8(test_env, source, NAPI_AUTO_LENGTH, &text));
-        CHECK(napi_call_function(test_env, global, evaluator, 1, &text, &result) == napi_pending_exception);
+        CHECK(napi_call_function(test_env, global, evaluator, 1, &text, &result) ==
+              napi_pending_exception);
         node_check(napi_get_and_clear_last_exception(test_env, &exception));
     };
     reject("lo6rsHost.call('sample')");
@@ -579,5 +585,7 @@ NAPI_MODULE_INIT() {
     return exports;
 }
 #else
-int main() { return run_conformance(); }
+int main() {
+    return run_conformance();
+}
 #endif

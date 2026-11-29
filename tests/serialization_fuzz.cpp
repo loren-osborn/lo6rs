@@ -141,11 +141,10 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
             if (closing == std::string::npos)
                 throw std::runtime_error("no object closing delimiter in text corpus");
             auto collection = f->sequence_has_item ? "[1.25;0.1;]" : "[2;1.25;0.1;]";
-            recovered.insert(closing,
-                             std::string("\n\"Future Integer\" = 9007199254740993;\n") +
-                                 "\"Future Fraction\" = 0.10000000000000001;\n" +
-                                 "\"Future Collection\" = " + collection + ";\n" +
-                                 "\"Future Zero\" = -0.00e+12;\n");
+            recovered.insert(closing, std::string("\n\"Future Integer\" = 9007199254740993;\n") +
+                                          "\"Future Fraction\" = 0.10000000000000001;\n" +
+                                          "\"Future Collection\" = " + collection + ";\n" +
+                                          "\"Future Zero\" = -0.00e+12;\n");
             result.push_back(std::string(1, char(mode)) + recovered);
         }
         auto old = bounded();
@@ -237,28 +236,38 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
     {
         const auto& f = default_stream_binary();
         constexpr unsigned selector = 6;
-        auto c = bounded(); c.unknown_fields = UnknownFieldPolicy::reject;
+        auto c = bounded();
+        c.unknown_fields = UnknownFieldPolicy::reject;
         FuzzNode node;
         result.push_back(std::string(1, char(selector)) + f.encode_object(node, c));
-        auto old = c; old.select(FuzzNode::static_class_info(), "old");
+        auto old = c;
+        old.select(FuzzNode::static_class_info(), "old");
         result.push_back(std::string(1, char(selector | 16)) + f.encode_object(node, old));
         FuzzRoot root;
-        auto a=memory::make_shared<FuzzNode>(), b=memory::make_shared<FuzzNode>();
-        a->link=b; b->link=a; root.nodes={a,b,a};
+        auto a = memory::make_shared<FuzzNode>(), b = memory::make_shared<FuzzNode>();
+        a->link = b;
+        b->link = a;
+        root.nodes = {a, b, a};
         for (unsigned addressed : {0u, 8u}) {
-            auto options=c;
-            if (addressed) options.object_identity=ObjectIdentityEncoding::address32;
-            std::ostringstream out; f.write_graph(out,root,options);
-            result.push_back(std::string(1,char(selector | 1 | addressed))+out.str());
+            auto options = c;
+            if (addressed)
+                options.object_identity = ObjectIdentityEncoding::address32;
+            std::ostringstream out;
+            f.write_graph(out, root, options);
+            result.push_back(std::string(1, char(selector | 1 | addressed)) + out.str());
         }
-        a->link.reset(); b->link.reset(); root.nodes={a,b};
-        std::ostringstream tree; f.write_tree(tree,root,c);
-        result.push_back(std::string(1,char(selector | tree_mode))+tree.str());
-        const std::array<const CObject*, 2> roots{&root,&node};
-        auto forest=f.encode_tree_section(roots,c);
-        result.push_back(std::string(1,char(selector | forest_mode))+forest);
-        truncated_forests.push_back(std::string(1,char(selector | forest_mode))+forest.substr(0,forest.size()-1));
-        result.push_back(std::string(1,char(selector | 32))+tree.str());
+        a->link.reset();
+        b->link.reset();
+        root.nodes = {a, b};
+        std::ostringstream tree;
+        f.write_tree(tree, root, c);
+        result.push_back(std::string(1, char(selector | tree_mode)) + tree.str());
+        const std::array<const CObject*, 2> roots{&root, &node};
+        auto forest = f.encode_tree_section(roots, c);
+        result.push_back(std::string(1, char(selector | forest_mode)) + forest);
+        truncated_forests.push_back(std::string(1, char(selector | forest_mode)) +
+                                    forest.substr(0, forest.size() - 1));
+        result.push_back(std::string(1, char(selector | 32)) + tree.str());
     }
     return result;
 }

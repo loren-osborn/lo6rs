@@ -161,13 +161,13 @@ struct TextSyntax {
     std::string indentation = "    ";
     bool native_grammar() const noexcept {
         return object_open == '{' && object_close == '}' && collection_open == '[' &&
-            collection_close == ']' && assignment == '=' && separator == ';';
+               collection_close == ']' && assignment == '=' && separator == ';';
     }
     void validate() const {
         const bool native_pairs = object_open == '{' && object_close == '}' &&
-            collection_open == '[' && collection_close == ']';
+                                  collection_open == '[' && collection_close == ']';
         const bool exchanged_pairs = object_open == '[' && object_close == ']' &&
-            collection_open == '{' && collection_close == '}';
+                                     collection_open == '{' && collection_close == '}';
         if ((!native_pairs && !exchanged_pairs) || (assignment != '=' && assignment != ':') ||
             (separator != ';' && separator != ',') || indentation.size() > 32 ||
             indentation.find_first_not_of(" \t") != std::string::npos)
@@ -218,13 +218,21 @@ enum class StreamGraphBodyMode { streamed, staged };
 class StreamGraphEnvelopeAccess {
 public:
     virtual ~StreamGraphEnvelopeAccess() = default;
-    virtual StreamGraphBodyMode body_mode() const noexcept { return StreamGraphBodyMode::staged; }
+    virtual StreamGraphBodyMode body_mode() const noexcept {
+        return StreamGraphBodyMode::staged;
+    }
     // Streamed envelopes return only record headers, leaving the stream at
     // the first body. The engine invokes these boundaries after decoding.
-    virtual void finish_body(std::istream&, const Format&, const Context&) const { throw Error("missing streamed graph body boundary"); }
-    virtual void finish(std::istream&, const Format&, const Context&) const { throw Error("missing streamed graph end boundary"); }
-    virtual void write(std::ostream&, std::span<const InlineGraphRecord>, const Format&, const Context&) const = 0;
-    virtual memory::Vector<InlineGraphRecord> read(std::istream&, const Format&, const Context&) const = 0;
+    virtual void finish_body(std::istream&, const Format&, const Context&) const {
+        throw Error("missing streamed graph body boundary");
+    }
+    virtual void finish(std::istream&, const Format&, const Context&) const {
+        throw Error("missing streamed graph end boundary");
+    }
+    virtual void write(std::ostream&, std::span<const InlineGraphRecord>, const Format&,
+                       const Context&) const = 0;
+    virtual memory::Vector<InlineGraphRecord> read(std::istream&, const Format&,
+                                                   const Context&) const = 0;
 };
 class BinaryDocumentSession {
 public:
@@ -242,8 +250,7 @@ public:
     virtual void write_class(std::ostream&, std::string_view, const Context&) = 0;
     virtual std::string read_class(std::istream&, const Context&) = 0;
     virtual void register_object(const CClassInfo&, const Context&) = 0;
-    virtual const memory::Vector<std::string>* read_order(const CClassInfo&,
-                                                           const Context&) = 0;
+    virtual const memory::Vector<std::string>* read_order(const CClassInfo&, const Context&) = 0;
     virtual void write_payload(std::ostream&, const Context&,
                                const std::function<void(std::ostream&)>&) = 0;
     virtual void read_payload(std::istream&, const Context&,
@@ -251,9 +258,15 @@ public:
     virtual void skip_payload(std::istream&, const Context&) = 0;
     // Default implementations retain the fail-closed behavior for existing
     // consumer sessions; only proven document profiles opt into recovery.
-    virtual std::shared_ptr<const OpaqueStreamProvenance> opaque_provenance() const { return {}; }
-    virtual std::string_view opaque_format_id() const noexcept { return {}; }
-    virtual bool accepts_opaque(const GenericData&) const noexcept { return false; }
+    virtual std::shared_ptr<const OpaqueStreamProvenance> opaque_provenance() const {
+        return {};
+    }
+    virtual std::string_view opaque_format_id() const noexcept {
+        return {};
+    }
+    virtual bool accepts_opaque(const GenericData&) const noexcept {
+        return false;
+    }
     virtual GenericValue capture_opaque(std::istream&, const Context&) {
         throw Error("binary opaque payload recovery is unavailable");
     }
@@ -327,7 +340,8 @@ struct Context {
     BinaryDocumentSession* binary_document = nullptr;
     const StreamValueAccess* stream_values = nullptr; // synchronous borrowed document session
     const StreamCollectionAccess* stream_collections = nullptr; // synchronous property grammar
-    const StreamGraphEnvelopeAccess* stream_graph_envelope = nullptr; // synchronous document grammar
+    const StreamGraphEnvelopeAccess* stream_graph_envelope =
+        nullptr;                                    // synchronous document grammar
     const TextSyntax* stream_text_syntax = nullptr; // synchronous lexical vocabulary
 
     Context nested() const {
@@ -740,8 +754,8 @@ inline std::string_view next_evidence_token(std::string_view& text) {
         throw Error("unterminated candidate evidence string");
     }
     if (!evidence_delimiter(text.front()))
-        while (end < text.size() && !evidence_space(text[end]) &&
-               !evidence_delimiter(text[end]) && text[end] != '"')
+        while (end < text.size() && !evidence_space(text[end]) && !evidence_delimiter(text[end]) &&
+               text[end] != '"')
             ++end;
     auto token = text.substr(0, end);
     text.remove_prefix(end);
@@ -1122,7 +1136,8 @@ inline const TextSyntax& text_syntax(const Context& c) {
 inline void text_line(std::ostream& s, const Context& c) {
     put(s, '\n');
     const auto& syntax = text_syntax(c);
-    for (long i=0; i<s.iword(Text::depth_slot()); ++i) literal(s, syntax.indentation);
+    for (long i = 0; i < s.iword(Text::depth_slot()); ++i)
+        literal(s, syntax.indentation);
 }
 inline void text_object_begin(std::ostream& s, const Context& c) {
     put(s, text_syntax(c).object_open);
@@ -1136,15 +1151,20 @@ inline void text_object_end(std::ostream& s, const Context& c) {
 inline void text_object_field(std::ostream& s, std::string_view name, const Context& c) {
     text_line(s, c);
     quoted_write(s, name);
-    put(s, ' '); put(s, text_syntax(c).assignment); put(s, ' ');
+    put(s, ' ');
+    put(s, text_syntax(c).assignment);
+    put(s, ' ');
 }
 inline std::optional<FieldHeader> text_object_header(std::istream& in, const Context& c) {
     const auto& syntax = text_syntax(c);
-    if (syntax.native_grammar()) return Text::next_field_header(in, c);
+    if (syntax.native_grammar())
+        return Text::next_field_header(in, c);
     in >> std::ws;
-    if (in.peek() == syntax.object_close) return std::nullopt;
+    if (in.peek() == syntax.object_close)
+        return std::nullopt;
     auto name = quoted_read(in, c.max_string);
-    if (name.empty()) throw Error("empty field name");
+    if (name.empty())
+        throw Error("empty field name");
     expect(in, syntax.assignment);
     return FieldHeader{std::move(name), {}};
 }
@@ -1287,38 +1307,50 @@ public:
         auto count = collection_->begin_read(in, context);
         probe_ = !count;
         count_ = count.value_or(0);
-        if (!probe_ && count_ > limit_) throw Error("collection limit exceeded");
+        if (!probe_ && count_ > limit_)
+            throw Error("collection limit exceeded");
     }
     std::size_t reserve_hint() const {
         return (collection_ ? probe_ : has_item_ != nullptr) ? 0 : count_;
     }
     bool next() {
-        const bool more = collection_ ? (probe_ ? collection_->has_item(in_, *context_) : consumed_ < count_)
-                                      : (has_item_ ? has_item_(in_) : consumed_ < count_);
-        if (!more) return false;
+        const bool more =
+            collection_ ? (probe_ ? collection_->has_item(in_, *context_) : consumed_ < count_)
+                        : (has_item_ ? has_item_(in_) : consumed_ < count_);
+        if (!more)
+            return false;
         if (consumed_ >= limit_)
             throw Error("collection limit exceeded");
         return true;
     }
     // Kept separate from next(): next() also probes for excess items in finish().
     void begin_item() {
-        if (collection_) collection_->item_begin_read(in_, *context_, consumed_);
-        else if (prefix_) prefix_(in_, *context_, consumed_);
+        if (collection_)
+            collection_->item_begin_read(in_, *context_, consumed_);
+        else if (prefix_)
+            prefix_(in_, *context_, consumed_);
     }
     void item() {
-        if (collection_) collection_->item_end_read(in_, *context_);
-        else item_(in_);
+        if (collection_)
+            collection_->item_end_read(in_, *context_);
+        else
+            item_(in_);
         ++consumed_;
     }
     void finish() {
         if (next())
             throw Error("unexpected extra sequence item");
-        if (collection_) collection_->end_read(in_, *context_);
-        else end_(in_);
+        if (collection_)
+            collection_->end_read(in_, *context_);
+        else
+            end_(in_);
     }
 };
 template <class F> void sequence_begin(std::ostream& out, std::size_t count, const Context& c) {
-    if (c.stream_collections) { c.stream_collections->begin_write(out, count, c); return; }
+    if (c.stream_collections) {
+        c.stream_collections->begin_write(out, count, c);
+        return;
+    }
     if constexpr (std::same_as<F, Binary>)
         if (c.binary_document) {
             c.binary_document->write_count(out, count);
@@ -1340,7 +1372,8 @@ template <class F> std::size_t sequence_count(std::istream& in, const Context& c
 }
 template <class F>
 SequenceReader sequence_reader(std::istream& in, std::size_t limit, const Context& c) {
-    if (c.stream_collections) return {in, limit, c};
+    if (c.stream_collections)
+        return {in, limit, c};
     bool (*has_item)(std::istream&) = nullptr;
     if constexpr (requires { &F::sequence_has_item; })
         has_item = &F::sequence_has_item;
@@ -1357,22 +1390,30 @@ SequenceReader sequence_reader(std::istream& in, std::size_t limit, const Contex
 }
 template <class F>
 void sequence_item_begin(std::ostream& out, const Context& c, std::size_t index) {
-    if (c.stream_collections) { c.stream_collections->item_begin_write(out, c, index); return; }
+    if (c.stream_collections) {
+        c.stream_collections->item_begin_write(out, c, index);
+        return;
+    }
     if constexpr (requires { &F::sequence_item_begin_write; })
         F::sequence_item_begin_write(out);
     if constexpr (requires { F::sequence_item_prefix_write(out, c, index); })
         F::sequence_item_prefix_write(out, c, index);
 }
 template <class F> void sequence_item_end(std::ostream& out, const Context& c) {
-    if (c.stream_collections) c.stream_collections->item_end_write(out, c);
-    else F::sequence_item_write(out);
+    if (c.stream_collections)
+        c.stream_collections->item_end_write(out, c);
+    else
+        F::sequence_item_write(out);
 }
 template <class F> void sequence_end(std::ostream& out, const Context& c) {
-    if (c.stream_collections) c.stream_collections->end_write(out, c);
-    else F::sequence_end_write(out);
+    if (c.stream_collections)
+        c.stream_collections->end_write(out, c);
+    else
+        F::sequence_end_write(out);
 }
 } // namespace detail
-template<class F> inline constexpr bool stream_value_format =
+template <class F>
+inline constexpr bool stream_value_format =
     std::same_as<F, Text> || std::same_as<F, Binary> || std::same_as<F, Wire>;
 template <class T, class F> struct Codec;
 template <class T, class F>
@@ -1384,12 +1425,15 @@ struct Codec<T, F> {
             if (c.stream_values) {
                 using U = std::make_unsigned_t<T>;
                 c.stream_values->write_integer(s, static_cast<U>(v),
-                    {sizeof(T), std::is_signed_v<T> ? StreamSignedness::signed_value : StreamSignedness::unsigned_value});
+                                               {sizeof(T), std::is_signed_v<T>
+                                                               ? StreamSignedness::signed_value
+                                                               : StreamSignedness::unsigned_value});
                 return;
             }
         }
         if constexpr (std::same_as<F, Binary>)
-            if (c.binary_document && c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint) {
+            if (c.binary_document &&
+                c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint) {
                 Wire::template scalar_write<T>(s, v);
                 return;
             }
@@ -1399,14 +1443,17 @@ struct Codec<T, F> {
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
             if (c.stream_values) {
                 using U = std::make_unsigned_t<T>;
-                auto bits = c.stream_values->read_integer(s,
-                    {sizeof(T), std::is_signed_v<T> ? StreamSignedness::signed_value : StreamSignedness::unsigned_value});
-                if (bits > std::numeric_limits<U>::max()) throw Error("stream integer width exceeded");
+                auto bits = c.stream_values->read_integer(
+                    s, {sizeof(T), std::is_signed_v<T> ? StreamSignedness::signed_value
+                                                       : StreamSignedness::unsigned_value});
+                if (bits > std::numeric_limits<U>::max())
+                    throw Error("stream integer width exceeded");
                 return std::bit_cast<T>(static_cast<U>(bits));
             }
         }
         if constexpr (std::same_as<F, Binary>)
-            if (c.binary_document && c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint)
+            if (c.binary_document &&
+                c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint)
                 return Wire::template scalar_read<T>(s);
         return F::template scalar_read<T>(s);
     }
@@ -1429,7 +1476,8 @@ template <class F> struct Codec<std::string, F> {
     }
     static std::string read(std::istream& s, const Context& c) {
         if constexpr (stream_value_format<F>)
-            if (c.stream_values) return c.stream_values->read_string(s, c);
+            if (c.stream_values)
+                return c.stream_values->read_string(s, c);
         if constexpr (std::same_as<F, Binary>)
             if (c.binary_document)
                 return c.binary_document->read_string(s, c);
@@ -1764,7 +1812,8 @@ inline std::string tree_header_read(std::istream& in, const Format& f, const CCl
         return f.tree_class_context_read(in, declared, c);
     return f.tree_class_read(in, c);
 }
-inline void table_count_write(std::ostream& out, const Format& f, std::size_t count, const Context& c) {
+inline void table_count_write(std::ostream& out, const Format& f, std::size_t count,
+                              const Context& c) {
     if (f.type == typeid(Binary) && c.binary_document)
         c.binary_document->write_count(out, count);
     else
@@ -1772,16 +1821,17 @@ inline void table_count_write(std::ostream& out, const Format& f, std::size_t co
 }
 inline std::size_t table_count_read(std::istream& in, const Format& f, const Context& c) {
     return f.type == typeid(Binary) && c.binary_document ? c.binary_document->read_count(in)
-                                                        : f.sequence_begin_read(in);
+                                                         : f.sequence_begin_read(in);
 }
 inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit,
                                       const Context& c) {
-    if (c.stream_collections) return {in, limit, c};
+    if (c.stream_collections)
+        return {in, limit, c};
     return {in,
             limit,
             f.type == typeid(Binary) && c.binary_document ? c.binary_document->read_count(in)
-                : f.sequence_begin_context_read ? f.sequence_begin_context_read(in, c)
-                                                : f.sequence_begin_read(in),
+            : f.sequence_begin_context_read               ? f.sequence_begin_context_read(in, c)
+                                                          : f.sequence_begin_read(in),
             f.sequence_has_item,
             f.sequence_item_read,
             f.sequence_end_read,
@@ -1790,7 +1840,8 @@ inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::si
 }
 inline void sequence_begin(std::ostream& out, const Format& f, std::size_t count,
                            const Context& c) {
-    if (c.stream_collections) c.stream_collections->begin_write(out, count, c);
+    if (c.stream_collections)
+        c.stream_collections->begin_write(out, count, c);
     else if (f.type == typeid(Binary) && c.binary_document)
         c.binary_document->write_count(out, count);
     else if (f.sequence_begin_context_write)
@@ -1800,19 +1851,26 @@ inline void sequence_begin(std::ostream& out, const Format& f, std::size_t count
 }
 inline void sequence_item_begin(std::ostream& out, const Format& f, const Context& c,
                                 std::size_t index) {
-    if (c.stream_collections) { c.stream_collections->item_begin_write(out, c, index); return; }
+    if (c.stream_collections) {
+        c.stream_collections->item_begin_write(out, c, index);
+        return;
+    }
     if (f.sequence_item_begin_write)
         f.sequence_item_begin_write(out);
     if (f.sequence_item_prefix_write)
         f.sequence_item_prefix_write(out, c, index);
 }
 inline void sequence_item_end(std::ostream& out, const Format& f, const Context& c) {
-    if (c.stream_collections) c.stream_collections->item_end_write(out, c);
-    else f.sequence_item_write(out);
+    if (c.stream_collections)
+        c.stream_collections->item_end_write(out, c);
+    else
+        f.sequence_item_write(out);
 }
 inline void sequence_end(std::ostream& out, const Format& f, const Context& c) {
-    if (c.stream_collections) c.stream_collections->end_write(out, c);
-    else f.sequence_end_write(out);
+    if (c.stream_collections)
+        c.stream_collections->end_write(out, c);
+    else
+        f.sequence_end_write(out);
 }
 } // namespace detail
 template <class F> const Format& format() {

@@ -100,9 +100,8 @@ int main() {
             THROWS(original.find_id("original"));
             THROWS(original.find_id("Original", true));
             const auto extent = original.extent();
-            auto revived = original.append({"new_alias", "Original"}, [] {
-                return std::make_unique<int>(7);
-            });
+            auto revived =
+                original.append({"new_alias", "Original"}, [] { return std::make_unique<int>(7); });
             CHECK(revived == old && original.extent() == extent);
             CHECK(original.valid_id(old) && original.count(old) == 0 && !original.resident(old));
             CHECK(original.find_id("Original", true) == old);
@@ -147,8 +146,8 @@ int main() {
                 std::istringstream s(files[n++]);
                 read_object(s, model, *f);
                 CHECK(model.resource.index() == original &&
-                      model.resource.name().human == "Original" &&
-                      reopened.count(original) == 1 && loads == 0);
+                      model.resource.name().human == "Original" && reopened.count(original) == 1 &&
+                      loads == 0);
             }
             CHECK(reopened.count(original) == 0);
             reopened.erase(original);

@@ -14,8 +14,8 @@ inline std::string merge_space_read(std::istream& in, std::size_t limit) {
     return result;
 }
 inline bool merge_reference_boundary(int ch, const Context& c) {
-    return ch == EOF || merge_space(ch) || ch == text_syntax(c).object_open || ch == '{' || ch == '}' || ch == ']' || ch == ')' ||
-           ch == ';' || ch == ',';
+    return ch == EOF || merge_space(ch) || ch == text_syntax(c).object_open || ch == '{' ||
+           ch == '}' || ch == ']' || ch == ')' || ch == ';' || ch == ',';
 }
 inline std::string merge_hex_read(std::istream& in, std::string& spelling, const Context& c) {
     std::uint32_t id = 0;

@@ -18,8 +18,10 @@ LO6RS_BEGIN_CLASS(NativeOnly, "Native only")
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Holder, "Holder")
 LO6RS_PROPERTY(value, "Value", shared_object_type<Base>());
-LO6RS_PROPERTY(native_only, "Native only", (map_type<int, std::optional<std::shared_ptr<NativeOnly>>>(
-    integer_type<int>(), optional_type<std::shared_ptr<NativeOnly>>(shared_object_type<NativeOnly>()))));
+LO6RS_PROPERTY(native_only, "Native only",
+               (map_type<int, std::optional<std::shared_ptr<NativeOnly>>>(
+                   integer_type<int>(),
+                   optional_type<std::shared_ptr<NativeOnly>>(shared_object_type<NativeOnly>()))));
 LO6RS_END_CLASS()
 int main() {
     using namespace serialization;
@@ -39,24 +41,27 @@ int main() {
             return 1;
     }
     // Authoritative runtime classes must work without an unknown factory.
-    auto definition = std::make_unique<CRuntimeDefinedClass>(
-        Name{"RuntimeBase", "Runtime Base"}, &Base::static_class_info());
+    auto definition = std::make_unique<CRuntimeDefinedClass>(Name{"RuntimeBase", "Runtime Base"},
+                                                             &Base::static_class_info());
     definition->add_runtime_property(Name{"value", "Value"}, integer_type<int>());
-    const auto* runtime = &register_runtime_class(std::move(definition), [](const CClassInfo& info) {
-        return std::make_unique<CRuntimeDefined<Base>>(info);
-    });
+    const auto* runtime =
+        &register_runtime_class(std::move(definition), [](const CClassInfo& info) {
+            return std::make_unique<CRuntimeDefined<Base>>(info);
+        });
     source.value = std::dynamic_pointer_cast<Base>(memory::share(runtime->create()));
     for (auto f : formats()) {
         std::stringstream tree, graph;
         write_tree(tree, source, *f);
         write_graph(graph, source, *f);
         if (&dynamic_cast<Holder&>(*read_tree_strict(tree, *f)).value->class_info() != runtime ||
-            &dynamic_cast<Holder&>(read_graph_strict(graph, *f).root()).value->class_info() != runtime)
+            &dynamic_cast<Holder&>(read_graph_strict(graph, *f).root()).value->class_info() !=
+                runtime)
             return 2;
     }
     auto rejects = [](auto action, std::string_view message) {
-        try { action(); }
-        catch (const Error& e) {
+        try {
+            action();
+        } catch (const Error& e) {
             if (std::string_view(e.what()).find(message) != std::string_view::npos)
                 return true;
             std::cerr << "Unexpected rejection: " << e.what() << "\n";
@@ -82,7 +87,8 @@ int main() {
     if (!rejects([&] { read_object_strict(unknown_field, base, format<Text>()); }, "unknown"))
         return 6;
     std::istringstream section(R"("Holder" { "Value" = "Missing Base" {}; })");
-    if (!rejects([&] { read_tree_section_strict(section, section.str().size(), format<Text>()); }, "unknown"))
+    if (!rejects([&] { read_tree_section_strict(section, section.str().size(), format<Text>()); },
+                 "unknown"))
         return 7;
     Context conflict;
     conflict.unknown_classes = UnknownClassPolicy::preserve;
@@ -93,15 +99,20 @@ int main() {
     // Dynamic inference of a strict-only target fails safely, without a link dependency.
     Context recovery;
     std::istringstream missing(R"("Missing Native" {})");
-    if (!rejects([&] { (void)read_tree_permissive<>(missing, format<Text>(), recovery,
-                                                   NativeOnly::static_class_info()); }, "factory"))
+    if (!rejects(
+            [&] {
+                (void)read_tree_permissive<>(missing, format<Text>(), recovery,
+                                             NativeOnly::static_class_info());
+            },
+            "factory"))
         return 9;
     // A recovery-only descriptor is not an authoritative destination even
     // before it has received its unresolved logical name and opaque fields.
     CUnknownObject unresolved;
     std::istringstream unresolved_input("{}");
     if (!rejects([&] { read_object_strict(unresolved_input, unresolved, format<Text>()); },
-                 "authoritative") || unresolved_input.peek() != '{') {
+                 "authoritative") ||
+        unresolved_input.peek() != '{') {
         std::cerr << "strict reader accepted a recovery-only descriptor\n";
         return 10;
     }

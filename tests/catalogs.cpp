@@ -67,7 +67,8 @@ Cycles& cycles() {
     });
     return l;
 }
-template <class T> concept RvalueBorrowGet = requires(T&& value) { std::move(value).get(); };
+template <class T>
+concept RvalueBorrowGet = requires(T&& value) { std::move(value).get(); };
 static_assert(sizeof(ImageRef) == sizeof(std::int32_t));
 static_assert(!RvalueBorrowGet<ResourceBorrow<Images>>);
 static_assert(!std::is_assignable_v<ImageRef&, int> && !std::is_copy_assignable_v<ImageRef> &&
@@ -172,8 +173,8 @@ int main() {
         }
         {
             bool fail = false;
-            DynamicResourceList<int, ModelTag, ThrowingOrder> rollback(
-                {"rollback", "Rollback"}, {}, ThrowingOrder{&fail});
+            DynamicResourceList<int, ModelTag, ThrowingOrder> rollback({"rollback", "Rollback"}, {},
+                                                                       ThrowingOrder{&fail});
             auto loader = [] { return std::make_unique<int>(1); };
             auto old = rollback.append({"old", "Old"}, loader);
             auto other = rollback.append({"other", "Other"}, loader);

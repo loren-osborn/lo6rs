@@ -185,7 +185,8 @@ inline void write_graph_table(std::ostream& out, std::span<const InlineGraphReco
     for (const auto& record : records) {
         if (f.type == typeid(Binary) && c.binary_document)
             c.binary_document->write_class(out, record.reference.name, c);
-        else graph_string(out, record.reference.name, f, c);
+        else
+            graph_string(out, record.reference.name, f, c);
         f.sequence_item_write(out);
     }
     f.sequence_end_write(out);
@@ -210,31 +211,38 @@ inline void write_graph_table(std::ostream& out, std::span<const InlineGraphReco
     f.field_end_write(out);
     f.end_write(out);
 }
-inline memory::Vector<InlineGraphRecord> read_graph_table(std::istream& in, const Format& f, const Context& c) {
+inline memory::Vector<InlineGraphRecord> read_graph_table(std::istream& in, const Format& f,
+                                                          const Context& c) {
     f.begin_read(in);
     f.field_read(in, "Classes");
     const auto n = table_count_read(in, f, c);
-    if (!n || n > c.max_collection) throw Error("invalid graph node count");
+    if (!n || n > c.max_collection)
+        throw Error("invalid graph node count");
     memory::Vector<InlineGraphRecord> records(n);
     for (auto& record : records) {
         record.reference.name = f.type == typeid(Binary) && c.binary_document
-            ? c.binary_document->read_class(in, c) : graph_string(in, f, c);
+                                    ? c.binary_document->read_class(in, c)
+                                    : graph_string(in, f, c);
         f.sequence_item_read(in);
     }
     f.sequence_end_read(in);
     f.field_end_read(in);
     if (c.object_identity == ObjectIdentityEncoding::address32) {
         f.field_read(in, "Identities");
-        if (table_count_read(in, f, c) != n) throw Error("graph identity count mismatch");
+        if (table_count_read(in, f, c) != n)
+            throw Error("graph identity count mismatch");
         for (auto& record : records) {
             record.reference.identity = graph_identity_read(in, f, c);
             f.sequence_item_read(in);
         }
         f.sequence_end_read(in);
         f.field_end_read(in);
-    } else for (std::size_t i=0; i<n; ++i) records[i].reference.identity = graph_id(i);
+    } else
+        for (std::size_t i = 0; i < n; ++i)
+            records[i].reference.identity = graph_id(i);
     f.field_read(in, "Objects");
-    if (table_count_read(in, f, c) != n) throw Error("graph body count mismatch");
+    if (table_count_read(in, f, c) != n)
+        throw Error("graph body count mismatch");
     return records;
 }
 inline void finish_graph_table(std::istream& in, const Format& f) {
@@ -565,9 +573,11 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     if (options.object_identity == ObjectIdentityEncoding::format_defined &&
         !f.graph_allocate_identity)
         throw Error("format does not allocate custom graph identities");
-    if (options.stream_graph_envelope && (f.inline_graph || f.graph_envelope_write || f.graph_envelope_read))
+    if (options.stream_graph_envelope &&
+        (f.inline_graph || f.graph_envelope_write || f.graph_envelope_read))
         throw Error("conflicting graph envelope components");
-    if (options.stream_graph_envelope && options.stream_graph_envelope->body_mode() != StreamGraphBodyMode::staged &&
+    if (options.stream_graph_envelope &&
+        options.stream_graph_envelope->body_mode() != StreamGraphBodyMode::staged &&
         options.stream_graph_envelope->body_mode() != StreamGraphBodyMode::streamed)
         throw Error("invalid graph envelope body mode");
     if (f.inline_graph) {
@@ -591,7 +601,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     auto append = [&](const CObject& o, std::string id) {
         if (nodes.size() >= c.max_collection)
             throw Error("graph node limit exceeded");
-        if ((f.graph_envelope_write || (c.stream_graph_envelope && c.stream_graph_envelope->body_mode() == StreamGraphBodyMode::staged)) &&
+        if ((f.graph_envelope_write ||
+             (c.stream_graph_envelope &&
+              c.stream_graph_envelope->body_mode() == StreamGraphBodyMode::staged)) &&
             (id.empty() || id.size() > c.max_string || !used_ids.insert(id).second))
             throw Error("invalid or duplicate graph identity");
         nodes.push_back(&o);
@@ -666,7 +678,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         if (name.size() > remaining || name.size() > c.max_string)
             throw Error("graph class name limit exceeded");
         remaining -= name.size();
-        if (f.graph_envelope_write || (c.stream_graph_envelope && c.stream_graph_envelope->body_mode() == StreamGraphBodyMode::staged)) {
+        if (f.graph_envelope_write ||
+            (c.stream_graph_envelope &&
+             c.stream_graph_envelope->body_mode() == StreamGraphBodyMode::staged)) {
             if (identity_order[i].size() > remaining)
                 throw Error("graph identity byte limit exceeded");
             remaining -= identity_order[i].size();
@@ -691,9 +705,12 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     remaining = c.max_graph_bytes;
     detail::LimitedOutput bounded(s.rdbuf(), remaining);
     std::ostream out(&bounded);
-    if (c.stream_graph_envelope) c.stream_graph_envelope->write(out, records, f, c);
-    else if (f.graph_envelope_write) f.graph_envelope_write(out, records, c);
-    else detail::write_graph_table(out, records, f, c);
+    if (c.stream_graph_envelope)
+        c.stream_graph_envelope->write(out, records, f, c);
+    else if (f.graph_envelope_write)
+        f.graph_envelope_write(out, records, c);
+    else
+        detail::write_graph_table(out, records, f, c);
     if (!out)
         throw Error("graph write failed or byte budget exceeded");
 }
@@ -714,12 +731,15 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
     if (options.object_identity == ObjectIdentityEncoding::format_defined &&
         !f.graph_allocate_identity)
         throw Error("format does not allocate custom graph identities");
-    if (options.stream_graph_envelope && (f.inline_graph || f.graph_envelope_write || f.graph_envelope_read))
+    if (options.stream_graph_envelope &&
+        (f.inline_graph || f.graph_envelope_write || f.graph_envelope_read))
         throw Error("conflicting graph envelope components");
-    if (options.stream_graph_envelope && options.stream_graph_envelope->body_mode() != StreamGraphBodyMode::staged &&
+    if (options.stream_graph_envelope &&
+        options.stream_graph_envelope->body_mode() != StreamGraphBodyMode::staged &&
         options.stream_graph_envelope->body_mode() != StreamGraphBodyMode::streamed)
         throw Error("invalid graph envelope body mode");
-    if (f.sequence_has_item && !f.inline_graph && !f.graph_envelope_read && !options.stream_graph_envelope)
+    if (f.sequence_has_item && !f.inline_graph && !f.graph_envelope_read &&
+        !options.stream_graph_envelope)
         throw Error("count-free format needs a compatible graph envelope");
     Context c = options;
     if (f.graph_allocate_identity)
@@ -731,27 +751,33 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
     std::istream in(&bounded);
     memory::Vector<InlineGraphRecord> inline_records;
     const bool staged_records = f.inline_graph || f.graph_envelope_read ||
-        (c.stream_graph_envelope && c.stream_graph_envelope->body_mode() == StreamGraphBodyMode::staged);
+                                (c.stream_graph_envelope && c.stream_graph_envelope->body_mode() ==
+                                                                StreamGraphBodyMode::staged);
     std::size_t n;
     if (f.inline_graph) {
         inline_records = f.inline_graph->read_document(in, c);
         n = inline_records.size();
     } else {
-        if (c.stream_graph_envelope) inline_records = c.stream_graph_envelope->read(in, f, c);
-        else if (f.graph_envelope_read) inline_records = f.graph_envelope_read(in, c);
-        else inline_records = detail::read_graph_table(in, f, c);
+        if (c.stream_graph_envelope)
+            inline_records = c.stream_graph_envelope->read(in, f, c);
+        else if (f.graph_envelope_read)
+            inline_records = f.graph_envelope_read(in, c);
+        else
+            inline_records = detail::read_graph_table(in, f, c);
         n = inline_records.size();
         if (!n || n > c.max_collection)
             throw Error("invalid graph node count");
         auto remaining = c.max_graph_bytes;
         for (auto& record : inline_records) {
-            if (!staged_records && !record.body.empty()) throw Error("streamed graph envelope supplied a staged body");
+            if (!staged_records && !record.body.empty())
+                throw Error("streamed graph envelope supplied a staged body");
             if (record.reference.name.empty() || record.reference.name.size() > c.max_string ||
                 record.reference.identity.empty() ||
                 ((staged_records || c.object_identity != ObjectIdentityEncoding::sequential) &&
                  record.reference.identity.size() > c.max_string))
                 throw Error("invalid graph envelope name or identity");
-            if (!staged_records) continue;
+            if (!staged_records)
+                continue;
             for (auto size : {record.reference.name.size(), record.reference.identity.size(),
                               record.body.size()}) {
                 if (size > remaining)
@@ -891,8 +917,10 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             return placeholder(detail::graph_index(id, indices), expected);
         };
     auto finish_body = [&] {
-        if (c.stream_graph_envelope) c.stream_graph_envelope->finish_body(in, f, c);
-        else f.sequence_item_read(in);
+        if (c.stream_graph_envelope)
+            c.stream_graph_envelope->finish_body(in, f, c);
+        else
+            f.sequence_item_read(in);
     };
     try {
         if (!opaque && !staged_records) {
@@ -966,8 +994,10 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
                 }
         }
         if (!staged_records) {
-            if (c.stream_graph_envelope) c.stream_graph_envelope->finish(in, f, c);
-            else detail::finish_graph_table(in, f);
+            if (c.stream_graph_envelope)
+                c.stream_graph_envelope->finish(in, f, c);
+            else
+                detail::finish_graph_table(in, f);
         }
         if (in.bad() || in.fail())
             throw Error("graph read failed or byte budget exceeded");
@@ -1002,8 +1032,7 @@ inline ObjectGraph read_graph_strict(std::istream& s, const Format& f,
     return read_graph(s, f, detail::strict_read_options(options));
 }
 template <class... Bases>
-ObjectGraph read_graph_permissive(std::istream& s, const Format& f,
-                                  const Context& options = {}) {
+ObjectGraph read_graph_permissive(std::istream& s, const Format& f, const Context& options = {}) {
     return read_graph(s, f, detail::permissive_read_options<Bases...>(options));
 }
 } // namespace lo6rs::serialization

@@ -657,7 +657,9 @@ public:
             types_.push_back(type);
         }
     }
-    std::span<const DynamicPropertyType> types() const noexcept { return types_; }
+    std::span<const DynamicPropertyType> types() const noexcept {
+        return types_;
+    }
     const DynamicPropertyType* find(std::string_view tag) const noexcept {
         for (auto& entry : types_)
             if (entry.tag == tag)
@@ -836,7 +838,8 @@ public:
     }
     void edit_generic_property(std::string_view key, serialization::GenericValue value) {
         if (generic_ && generic_->stream_provenance)
-            throw serialization::Error("opaque dictionary-backed fields cannot be edited as raw bytes");
+            throw serialization::Error(
+                "opaque dictionary-backed fields cannot be edited as raw bytes");
         if (generic_)
             for (auto& p : generic_->properties)
                 if (p.key == key) {
@@ -1344,7 +1347,9 @@ public:
         } else
             throw std::logic_error("array elements cannot be copied");
     }
-    std::optional<std::size_t> fixed_extent() const noexcept override { return N; }
+    std::optional<std::size_t> fixed_extent() const noexcept override {
+        return N;
+    }
     std::size_t element_count(const void*) const override {
         return N;
     }
@@ -1859,10 +1864,11 @@ public:
             auto& n = name_of(*static_cast<const T*>(p));
             if (f.type == typeid(serialization::Binary) && c.binary_document)
                 c.binary_document->write_string(s, n.programmatic, c,
-                                                 serialization::BinaryStringRole::enum_name);
+                                                serialization::BinaryStringRole::enum_name);
             else
-                serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
-                                              f, s, f.human_readable ? n.human : n.programmatic, c);
+                serialization::write_dispatch(
+                    static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,
+                    f.human_readable ? n.human : n.programmatic, c);
         } else
             NativeType<T>::write(s, p, f, c);
     }
@@ -1872,10 +1878,11 @@ public:
             NativeType<T>::read(s, p, f, c);
             return;
         }
-        auto n = f.type == typeid(serialization::Binary) && c.binary_document
-                     ? c.binary_document->read_string(s, c, serialization::BinaryStringRole::enum_name)
-                     : serialization::read_dispatch<std::string>(
-                           static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
+        auto n =
+            f.type == typeid(serialization::Binary) && c.binary_document
+                ? c.binary_document->read_string(s, c, serialization::BinaryStringRole::enum_name)
+                : serialization::read_dispatch<std::string>(
+                      static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : choices_)
             if (std::string_view(n) == (f.human_readable ? name.human : name.programmatic)) {
                 *static_cast<T*>(p) = v;
@@ -2808,7 +2815,8 @@ public:                                                                         
     builder->add_method(::lo6rs::Name{KEY, HUMAN},                                                 \
                         static_cast<RESULT(lo6rs_self::*) PARAMS QUAL>(&lo6rs_self::METHOD),       \
                         __VA_ARGS__);                                                              \
-    builder->mark_runtime_extensible(KEY, ::lo6rs::detail::LO6RS_DETAIL_JOIN(RuntimeOverride_, POLICY));
+    builder->mark_runtime_extensible(                                                              \
+        KEY, ::lo6rs::detail::LO6RS_DETAIL_JOIN(RuntimeOverride_, POLICY));
 #define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,        \
                                     FALLBACK, ...)                                                 \
     RESULT METHOD PARAMS QUAL override FALLBACK

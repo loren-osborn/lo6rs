@@ -80,10 +80,18 @@ int main() {
     if (known->generic_properties().size() != 1)
         return 4;
     std::istringstream strict(tree);
-    try { (void)read_tree_strict(strict, format<Text>()); return 5; }
-    catch (const Error&) {}
+    try {
+        (void)read_tree_strict(strict, format<Text>());
+        return 5;
+    } catch (const Error&) {
+    }
     std::istringstream existing("!");
-    try { read_object_strict(existing, target, format<Text>()); return 6; }
-    catch (const Error&) { if (existing.peek() != '!') return 7; }
+    try {
+        read_object_strict(existing, target, format<Text>());
+        return 6;
+    } catch (const Error&) {
+        if (existing.peek() != '!')
+            return 7;
+    }
     std::cout << "split-TU unknown factory PASS\n";
 }

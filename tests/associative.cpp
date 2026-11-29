@@ -126,7 +126,8 @@ int main() {
         // braces can select the vector copy constructor instead on Clang.
         THROWS(script.set(token, "hashed", scripting::Array{std::string("b"), 7.0}));
         CHECK(h.hashed == HashScores({{"z", 2}, {"a", 1}}));
-        script.set(token, "hashed", scripting::Array{scripting::Value{scripting::Array{std::string("b"), 7.0}}});
+        script.set(token, "hashed",
+                   scripting::Array{scripting::Value{scripting::Array{std::string("b"), 7.0}}});
         CHECK(h.hashed == HashScores({{"b", 7}}));
         auto out = std::get<scripting::Array>(script.get(token, "hashed"));
         CHECK(out.size() == 1 && std::get<double>(std::get<scripting::Array>(out[0])[1]) == 7);

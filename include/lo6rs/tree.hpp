@@ -517,26 +517,29 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
     detail::finalize_tree_population(nodes, f, c);
     return roots;
 }
-inline std::shared_ptr<CObject> read_tree_strict(
-    std::istream& s, const Format& f, const Context& options = {},
-    const CClassInfo& expected = CObject::static_class_info()) {
+inline std::shared_ptr<CObject>
+read_tree_strict(std::istream& s, const Format& f, const Context& options = {},
+                 const CClassInfo& expected = CObject::static_class_info()) {
     return read_tree(s, f, detail::strict_read_options(options), expected);
 }
 template <class... Bases>
-std::shared_ptr<CObject> read_tree_permissive(
-    std::istream& s, const Format& f, const Context& options = {},
-    const CClassInfo& expected = CObject::static_class_info()) {
+std::shared_ptr<CObject>
+read_tree_permissive(std::istream& s, const Format& f, const Context& options = {},
+                     const CClassInfo& expected = CObject::static_class_info()) {
     return read_tree(s, f, detail::permissive_read_options<Bases...>(options), expected);
 }
-inline memory::Vector<std::shared_ptr<CObject>> read_tree_section_strict(
-    std::istream& s, std::size_t size, const Format& f, const Context& options = {},
-    const CClassInfo& expected = CObject::static_class_info()) {
+inline memory::Vector<std::shared_ptr<CObject>>
+read_tree_section_strict(std::istream& s, std::size_t size, const Format& f,
+                         const Context& options = {},
+                         const CClassInfo& expected = CObject::static_class_info()) {
     return read_tree_section(s, size, f, detail::strict_read_options(options), expected);
 }
 template <class... Bases>
-memory::Vector<std::shared_ptr<CObject>> read_tree_section_permissive(
-    std::istream& s, std::size_t size, const Format& f, const Context& options = {},
-    const CClassInfo& expected = CObject::static_class_info()) {
-    return read_tree_section(s, size, f, detail::permissive_read_options<Bases...>(options), expected);
+memory::Vector<std::shared_ptr<CObject>>
+read_tree_section_permissive(std::istream& s, std::size_t size, const Format& f,
+                             const Context& options = {},
+                             const CClassInfo& expected = CObject::static_class_info()) {
+    return read_tree_section(s, size, f, detail::permissive_read_options<Bases...>(options),
+                             expected);
 }
 } // namespace lo6rs::serialization

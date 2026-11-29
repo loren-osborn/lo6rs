@@ -67,8 +67,7 @@ int main() {
         using namespace serialization;
         // Catalog discovery: names and IDs exist before any CCharacter is created.
         auto& image = images();
-        image.append_named("!None",
-                     [] { return std::make_unique<std::string>("empty pixels"); });
+        image.append_named("!None", [] { return std::make_unique<std::string>("empty pixels"); });
         image.seal();
         auto& model = models();
         model.append_named("!None", [] { return std::make_unique<CModel>(); });

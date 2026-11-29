@@ -180,5 +180,6 @@ struct StagedFramed : Framed {
     static bool candidate_value_equivalent(const RuntimeValue&, std::string_view, std::string_view,
                                            const Context&);
 };
-using ConfiguredFormats = std::tuple<Text, Binary, Wire, Framed, FramedOpaqueOnly, FramedCompleteOnly, StagedFramed>;
+using ConfiguredFormats =
+    std::tuple<Text, Binary, Wire, Framed, FramedOpaqueOnly, FramedCompleteOnly, StagedFramed>;
 } // namespace lo6rs::serialization

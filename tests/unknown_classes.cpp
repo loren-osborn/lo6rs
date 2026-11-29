@@ -15,7 +15,8 @@ using namespace lo6rs::serialization;
         } catch (const std::exception&) {                                                          \
             caught = true;                                                                         \
         }                                                                                          \
-        if (!caught) throw std::runtime_error("expected exception: " #__VA_ARGS__);                                                                             \
+        if (!caught)                                                                               \
+            throw std::runtime_error("expected exception: " #__VA_ARGS__);                         \
     } while (false)
 struct Behavior : CObject {
     int rank = 1;
@@ -177,7 +178,8 @@ int main() {
         auto second = std::dynamic_pointer_cast<UnknownBehavior>(recovered.behaviors[1]);
         CHECK(first && second && first->rank == 7 && second->rank == 1);
         auto data = first->generic_data();
-        CHECK(data && data->unknown_class_name == "Missing" && data->unknown_base == &Behavior::static_class_info());
+        CHECK(data && data->unknown_class_name == "Missing" &&
+              data->unknown_base == &Behavior::static_class_info());
         CHECK(data->unknown_class && data->unknown_class == second->generic_data()->unknown_class);
         CHECK(data->unknown_definitions->instance_count == 2);
         CHECK(data->unknown_definitions->find("Weight")->observed_instances == 2);
@@ -185,7 +187,8 @@ int main() {
         CHECK(write_nested(*tree, tree_policy) == tree_text);
         THROWS(write_nested(*tree, strict));
         auto next = read_nested(tree_policy, tree_text);
-        CHECK(dynamic_cast<World&>(*next).behaviors[0]->generic_data()->unknown_class != data->unknown_class);
+        CHECK(dynamic_cast<World&>(*next).behaviors[0]->generic_data()->unknown_class !=
+              data->unknown_class);
         Context tree_denied = tree_policy;
         tree_denied.allow_graph_class = [](auto&) { return true; };
         THROWS(read_nested(tree_denied, tree_text));
@@ -197,7 +200,8 @@ int main() {
         };
         CHECK(write_nested(*read_nested(tree_denied, tree_text), tree_denied) == tree_text);
         std::istringstream tree_root(R"("Missing" { "Rank" = 5; })");
-        auto recovered_root = read_tree(tree_root, format<Text>(), tree_policy, Behavior::static_class_info());
+        auto recovered_root =
+            read_tree(tree_root, format<Text>(), tree_policy, Behavior::static_class_info());
         CHECK(dynamic_cast<UnknownBehavior&>(*recovered_root).rank == 5);
         std::ostringstream cross;
         THROWS(write_tree(cross, *tree, format<Binary>(), tree_policy));
@@ -235,8 +239,8 @@ int main() {
         std::istringstream bounded(forest + "tail");
         auto roots = read_tree_section(bounded, forest.size(), format<Text>(), tree_policy,
                                        Behavior::static_class_info());
-        CHECK(roots.size() == 2 && roots[0]->generic_data()->unknown_class ==
-              roots[1]->generic_data()->unknown_class);
+        CHECK(roots.size() == 2 &&
+              roots[0]->generic_data()->unknown_class == roots[1]->generic_data()->unknown_class);
         CHECK(roots[0]->generic_data()->unknown_definitions->instance_count == 2);
         CHECK(std::string(std::istreambuf_iterator<char>(bounded), {}) == "tail");
         const CObject* root_ptrs[] = {roots[0].get(), roots[1].get()};

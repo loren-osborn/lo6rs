@@ -474,11 +474,13 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
                 if (field.adapter)
                     field.adapter->custom_write(target, o, f, field_options);
                 else
-                    field.property->type().write(target, field.property->address(o), f, field_options);
+                    field.property->type().write(target, field.property->address(o), f,
+                                                 field_options);
             };
             if (f.field_payload_write)
                 detail::reflected_body(
-                    [&](const auto& next) { f.field_payload_write(target, field_options, next); }, value);
+                    [&](const auto& next) { f.field_payload_write(target, field_options, next); },
+                    value);
             else
                 value();
         };
@@ -491,12 +493,14 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     auto write_generic = [&](const GenericProperty& p) {
         start_field(p.key, p.header_spelling, true);
         if (binary_opaque) {
-            if (p.value.kind != GenericValue::Kind::fragment || !p.value.children.empty() || p.promoted)
+            if (p.value.kind != GenericValue::Kind::fragment || !p.value.children.empty() ||
+                p.promoted)
                 throw Error("invalid opaque binary field representation");
             binary->write_payload(s, c, [&](std::ostream& target) {
                 detail::literal(target, std::string_view(p.value.spelling));
             });
-        } else f.write_generic(s, p.value, c);
+        } else
+            f.write_generic(s, p.value, c);
         end_field();
     };
     if (layout)
@@ -515,14 +519,22 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
             bool found = false;
             for (std::size_t i = 0; i < fields.size(); ++i)
                 if (!emitted[i] && fields[i].name == name) {
-                    write_field(fields[i]); emitted[i] = true; found = true; break;
+                    write_field(fields[i]);
+                    emitted[i] = true;
+                    found = true;
+                    break;
                 }
             if (!found && binary_opaque)
                 for (std::size_t i = 0; i < generic->properties.size(); ++i)
-                    if (!opaque_emitted[i] && std::string_view(generic->properties[i].key) == std::string_view(name)) {
-                        write_generic(generic->properties[i]); opaque_emitted[i] = true; found = true; break;
+                    if (!opaque_emitted[i] &&
+                        std::string_view(generic->properties[i].key) == std::string_view(name)) {
+                        write_generic(generic->properties[i]);
+                        opaque_emitted[i] = true;
+                        found = true;
+                        break;
                     }
-            if (!found) throw Error("missing retained binary field: " + name);
+            if (!found)
+                throw Error("missing retained binary field: " + name);
         }
         if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||
             std::find(opaque_emitted.begin(), opaque_emitted.end(), false) != opaque_emitted.end())
@@ -941,8 +953,8 @@ template <class... Bases> Context permissive_read_options(const Context& options
 } // namespace detail
 namespace detail {
 // Optional outer extent validation runs before native values are committed.
-inline void read_object_checked(std::istream& s, CObject& o, const Format& f, const Context& options,
-                                const std::function<void()>& check_end) {
+inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
+                                const Context& options, const std::function<void()>& check_end) {
     detail::check_format(f);
     // The outer transaction aggregates final native locations only after all
     // nested temporary values have been assigned. Graph/tree readers defer
@@ -998,14 +1010,17 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f, co
     std::unique_ptr<GenericData> generic;
     memory::Vector<GenericProperty> unknown;
     const bool configured_text = f.type == typeid(Text) && c.stream_text_syntax;
-    if (configured_text) detail::expect(s, detail::text_syntax(c).object_open);
-    else f.begin_read(s);
+    if (configured_text)
+        detail::expect(s, detail::text_syntax(c).object_open);
+    else
+        f.begin_read(s);
     if (f.next_field) {
         memory::Vector<bool> seen(fields.size());
         memory::Vector<memory::String> order;
         memory::UnorderedMap<std::string, bool> keys;
         auto next_header = [&]() -> std::optional<FieldHeader> {
-            if (configured_text) return detail::text_object_header(s, c);
+            if (configured_text)
+                return detail::text_object_header(s, c);
             if (f.next_field_header)
                 return f.next_field_header(s, c);
             auto key = f.next_field(s, c);
@@ -1061,8 +1076,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f, co
                 if (field_policy != UnknownFieldPolicy::ignore)
                     unknown.push_back({*key, std::move(value), std::move(header->spelling)});
             }
-            if (configured_text) detail::expect(s, detail::text_syntax(c).separator);
-            else f.field_end_read(s);
+            if (configured_text)
+                detail::expect(s, detail::text_syntax(c).separator);
+            else
+                f.field_end_read(s);
         }
         for (std::size_t i = 0; i < fields.size(); ++i)
             if (!seen[i] && !unknown_class)
@@ -1071,9 +1088,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f, co
             generic = std::make_unique<GenericData>();
             generic->format = f.id;
             generic->opaque_context = opaque_context_key(f, c);
-            generic->graph_identity_context = !c.read_tree_object &&
-                (c.read_graph_reference || !c.objects.empty() || !c.const_objects.empty() ||
-                 c.resolve_object);
+            generic->graph_identity_context =
+                !c.read_tree_object && (c.read_graph_reference || !c.objects.empty() ||
+                                        !c.const_objects.empty() || c.resolve_object);
             generic->unknown_class_name = unknown_class;
             generic->unknown_base = unknown_base;
             generic->order = std::move(order);
@@ -1092,24 +1109,29 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f, co
         };
         if (order) {
             for (auto& name : *order) {
-                auto it = std::find_if(fields.begin(), fields.end(), [&](const auto& field) {
-                    return field.name == name;
-                });
+                auto it = std::find_if(fields.begin(), fields.end(),
+                                       [&](const auto& field) { return field.name == name; });
                 if (it == fields.end()) {
                     if (field_policy == UnknownFieldPolicy::preserve) {
                         auto provenance = binary->opaque_provenance();
-                        if (!provenance) throw Error("binary opaque recovery is unavailable");
+                        if (!provenance)
+                            throw Error("binary opaque recovery is unavailable");
                         if (!generic) {
                             generic = std::make_unique<GenericData>();
                             generic->format = binary->opaque_format_id();
-                            generic->graph_identity_context = !c.read_tree_object &&
-                                (c.read_graph_reference || !c.objects.empty() || !c.const_objects.empty() || c.resolve_object);
+                            generic->graph_identity_context =
+                                !c.read_tree_object &&
+                                (c.read_graph_reference || !c.objects.empty() ||
+                                 !c.const_objects.empty() || c.resolve_object);
                             generic->stream_provenance = std::move(provenance);
-                            for (auto& field : fields) generic->schema.emplace_back(field.name);
-                            for (auto& key : *order) generic->order.emplace_back(key);
+                            for (auto& field : fields)
+                                generic->schema.emplace_back(field.name);
+                            for (auto& key : *order)
+                                generic->order.emplace_back(key);
                         }
                         unknown.emplace_back(name, binary->capture_opaque(s, c));
-                    } else binary->skip_payload(s, c);
+                    } else
+                        binary->skip_payload(s, c);
                 } else
                     read_field(*it);
             }
@@ -1127,9 +1149,12 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f, co
             f.field_end_read(s);
         }
     }
-    if (configured_text) detail::expect(s, detail::text_syntax(c).object_close);
-    else f.end_read(s);
-    if (check_end) check_end();
+    if (configured_text)
+        detail::expect(s, detail::text_syntax(c).object_close);
+    else
+        f.end_read(s);
+    if (check_end)
+        check_end();
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
     memory::Vector<std::pair<const CProperty*, std::any>> snapshots;

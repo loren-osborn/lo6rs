@@ -68,8 +68,8 @@ int main() {
         THROWS(discover_directory(flat, root, name, load));
         CHECK(flat.size() == 2);
         DynamicResourceList<int, Tag> canonical({"canonical", "Canonical"});
-        auto canonical_name = [](const std::filesystem::path& relative)
-            -> std::optional<std::string> {
+        auto canonical_name =
+            [](const std::filesystem::path& relative) -> std::optional<std::string> {
             if (relative.extension() != ".res")
                 return {};
             return "Art/" + relative.generic_string();

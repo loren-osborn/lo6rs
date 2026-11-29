@@ -39,20 +39,20 @@ public:
     explicit operator bool() const noexcept {
         return payload_ != nullptr;
     }
-    Payload& get() const & {
+    Payload& get() const& {
         if (!payload_)
             throw std::logic_error("empty resource borrow");
         return *payload_;
     }
-    Payload& get() const && = delete;
-    Payload& operator*() const & {
+    Payload& get() const&& = delete;
+    Payload& operator*() const& {
         return get();
     }
-    Payload& operator*() const && = delete;
-    Payload* operator->() const & {
+    Payload& operator*() const&& = delete;
+    Payload* operator->() const& {
         return std::addressof(get());
     }
-    Payload* operator->() const && = delete;
+    Payload* operator->() const&& = delete;
 };
 
 // Visit must enumerate each actual, counted same-list reference in a payload
@@ -334,7 +334,8 @@ public:
             throw std::invalid_argument("duplicate resource name");
         if (previous != human_.end()) {
             const auto i = previous->second;
-            auto replacement = memory::make_unique<Entry>(Entry{std::move(n), 0, {}, std::move(load)});
+            auto replacement =
+                memory::make_unique<Entry>(Entry{std::move(n), 0, {}, std::move(load)});
             // Stage the new metadata for the ordering policy. Keep the old
             // tombstone alive until all potentially throwing operations succeed.
             auto& entry = entries_[static_cast<std::size_t>(i)];
@@ -797,8 +798,9 @@ template <auto A, bool N, class O, class F> struct Codec<resources::ResourceInde
             if (!s || n.size() > c.max_string)
                 throw Error("resource reference read failed or name limit exceeded");
         } else if constexpr (std::same_as<F, Binary>) {
-            n = c.binary_document ? c.binary_document->read_string(s, c, BinaryStringRole::resource_name)
-                                  : Codec<std::string, F>::read(s, c);
+            n = c.binary_document
+                    ? c.binary_document->read_string(s, c, BinaryStringRole::resource_name)
+                    : Codec<std::string, F>::read(s, c);
         } else
             n = Codec<std::string, F>::read(s, c);
         if (n.empty()) {

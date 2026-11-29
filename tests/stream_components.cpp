@@ -3,8 +3,21 @@
 #include <sstream>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
-#define THROWS(...) do { bool caught = false; try { (void)(__VA_ARGS__); } catch (const Error&) { caught = true; } CHECK(caught); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+#define THROWS(...)                                                                                \
+    do {                                                                                           \
+        bool caught = false;                                                                       \
+        try {                                                                                      \
+            (void)(__VA_ARGS__);                                                                   \
+        } catch (const Error&) {                                                                   \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
+    } while (false)
 struct Record : CObject {
     std::string name = "repeated";
     int number = -123;
@@ -25,21 +38,26 @@ LO6RS_END_CLASS()
 // Consumer-defined piece: no new core enum, dispatch branch or serializer.
 class ReversedQuoted final : public StreamStringCodec {
 public:
-    StreamRepresentation representation() const noexcept override { return StreamRepresentation::text_compatible; }
-    void write(std::ostream& out, std::string_view value, const Context&, const StreamStringServices&) const override {
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::text_compatible;
+    }
+    void write(std::ostream& out, std::string_view value, const Context&,
+               const StreamStringServices&) const override {
         std::string reversed(value.rbegin(), value.rend());
         quoted_string()->write(out, reversed, Context{}, {});
     }
-    std::string read(std::istream& in, const Context& c, const StreamStringServices&) const override {
+    std::string read(std::istream& in, const Context& c,
+                     const StreamStringServices&) const override {
         auto value = quoted_string()->read(in, c, {});
         std::reverse(value.begin(), value.end());
         return value;
     }
 };
 static void sections() {
-    StreamSectionPlan plan({{"objects", {"classes", "strings"}}, {"strings", {}}, {"classes", {"strings"}}});
-    CHECK(plan.read_order() == (memory::Vector<std::size_t>{1,2,0}));
-    CHECK(plan.finalization_order() == (memory::Vector<std::size_t>{0,2,1}));
+    StreamSectionPlan plan(
+        {{"objects", {"classes", "strings"}}, {"strings", {}}, {"classes", {"strings"}}});
+    CHECK(plan.read_order() == (memory::Vector<std::size_t>{1, 2, 0}));
+    CHECK(plan.finalization_order() == (memory::Vector<std::size_t>{0, 2, 1}));
     THROWS(StreamSectionPlan({{"a", {"missing"}}}));
     THROWS(StreamSectionPlan({{"a", {"b"}}, {"b", {"a"}}}));
     THROWS(StreamSectionPlan({{"a", {}}, {"a", {}}}));
@@ -78,7 +96,8 @@ static void primitive_validation() {
     decimal_index()->write(indices, 34);
     CHECK(indices.str() == "12;34;");
     CHECK(decimal_index()->read(indices) == 12 && decimal_index()->read(indices) == 34);
-    auto limits = c; limits.max_string = 1;
+    auto limits = c;
+    limits.max_string = 1;
     std::ostringstream too_long;
     THROWS(session.write_string(too_long, "ab", limits));
     std::istringstream too_long_input("\"000000026162\"");
@@ -89,27 +108,50 @@ static void primitive_validation() {
 // Shared boundary contracts and reusable payload framing, independent of CType.
 class UnboundedString final : public StreamStringCodec {
 public:
-    StreamRepresentation representation() const noexcept override { return StreamRepresentation::text_compatible; }
-    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::remaining_extent}; }
-    void write(std::ostream& out, std::string_view v, const Context&, const StreamStringServices&) const override { out << v; }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::text_compatible;
+    }
+    StreamBoundary boundary_contract() const noexcept override {
+        return {StreamBoundaryKind::remaining_extent};
+    }
+    void write(std::ostream& out, std::string_view v, const Context&,
+               const StreamStringServices&) const override {
+        out << v;
+    }
     std::string read(std::istream& in, const Context&, const StreamStringServices&) const override {
         return {std::istreambuf_iterator<char>(in), {}};
     }
 };
 class MissingContinuation final : public StreamFieldCodec {
 public:
-    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
-    StreamFieldSkipping skipping() const noexcept override { return StreamFieldSkipping::supported; }
-    void write(std::ostream&, const Context&, const std::function<void(std::ostream&)>&) const override {}
-    void read(std::istream&, const Context&, const std::function<void(std::istream&)>&) const override {}
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
+    StreamFieldSkipping skipping() const noexcept override {
+        return StreamFieldSkipping::supported;
+    }
+    void write(std::ostream&, const Context&,
+               const std::function<void(std::ostream&)>&) const override {}
+    void read(std::istream&, const Context&,
+              const std::function<void(std::istream&)>&) const override {}
     void skip(std::istream&, const Context&) const override {}
 };
 class UnboundedIndex final : public StreamIndexCodec {
 public:
-    StreamRepresentation representation() const noexcept override { return StreamRepresentation::text_compatible; }
-    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::schema_extent}; }
-    void write(std::ostream& out, std::size_t n) const override { out << n; }
-    std::size_t read(std::istream& in) const override { std::size_t n{}; in >> n; return n; }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::text_compatible;
+    }
+    StreamBoundary boundary_contract() const noexcept override {
+        return {StreamBoundaryKind::schema_extent};
+    }
+    void write(std::ostream& out, std::size_t n) const override {
+        out << n;
+    }
+    std::size_t read(std::istream& in) const override {
+        std::size_t n{};
+        in >> n;
+        return n;
+    }
 };
 static void boundaries() {
     CHECK(network_index32()->boundary_contract().fixed_bytes == 4);
@@ -118,13 +160,16 @@ static void boundaries() {
     CHECK(little_endian_integer()->boundary_contract().kind == StreamBoundaryKind::schema_extent);
     CHECK(quoted_string()->boundary_contract().kind == StreamBoundaryKind::enclosure);
     CHECK(terminated_string()->boundary_contract().kind == StreamBoundaryKind::terminator);
-    CHECK(length_prefixed_string(network_index32())->boundary_contract().kind == StreamBoundaryKind::byte_length_prefix);
+    CHECK(length_prefixed_string(network_index32())->boundary_contract().kind ==
+          StreamBoundaryKind::byte_length_prefix);
     CHECK(positional_field()->boundary_contract().kind == StreamBoundaryKind::delegated);
-    CHECK(length_framed_field(network_index32())->boundary_contract().kind == StreamBoundaryKind::byte_length_prefix);
+    CHECK(length_framed_field(network_index32())->boundary_contract().kind ==
+          StreamBoundaryKind::byte_length_prefix);
     Context c;
     auto config = StreamValueConfiguration::packed();
     config.strings = std::make_shared<UnboundedString>();
-    THROWS(CompiledStreamValues(config, StreamDocumentKind::binary, StreamPoolAvailability::absent));
+    THROWS(
+        CompiledStreamValues(config, StreamDocumentKind::binary, StreamPoolAvailability::absent));
     config = StreamValueConfiguration::text();
     config.strings = std::make_shared<UnboundedString>();
     THROWS(CompiledStreamValues(config, StreamDocumentKind::text, StreamPoolAvailability::absent));
@@ -146,8 +191,10 @@ static void boundaries() {
     integers->write(skip, 56, shape);
     frame->skip(skip, c);
     CHECK(integers->read(skip, shape) == 56);
-    std::istringstream malformed("bad\\q;"); THROWS(frame->skip(malformed, c));
-    std::istringstream truncated("bad\\"); THROWS(frame->skip(truncated, c));
+    std::istringstream malformed("bad\\q;");
+    THROWS(frame->skip(malformed, c));
+    std::istringstream truncated("bad\\");
+    THROWS(frame->skip(truncated, c));
     THROWS(escaped_terminator_field(';', ';'));
     auto fixed = fixed_byte_field(3);
     auto fixed_string = framed_string(fixed);
@@ -159,9 +206,12 @@ static void boundaries() {
     CHECK(fixed_string->read(bytes, c, {}) == "def");
     THROWS(fixed_string->write(bytes, "ab", c, {}));
     THROWS(fixed_string->write(bytes, "abcd", c, {}));
-    std::istringstream short_fixed("ab"); THROWS(fixed->skip(short_fixed, c));
-    auto limited = c; limited.max_string = 2;
-    std::istringstream oversized("abc;"); THROWS(strings->read(oversized, limited, {}));
+    std::istringstream short_fixed("ab");
+    THROWS(fixed->skip(short_fixed, c));
+    auto limited = c;
+    limited.max_string = 2;
+    std::istringstream oversized("abc;");
+    THROWS(strings->read(oversized, limited, {}));
     auto terminal = terminator_field(';');
     auto raw = framed_string(terminal);
     THROWS(raw->write(bytes, "a;b", c, {}));
@@ -173,7 +223,8 @@ static void boundaries() {
     framed_decimal->write(quoted, 123, shape);
     CHECK(quoted.str() == "\"123\"");
     CHECK(framed_decimal->read(quoted, shape) == 123);
-    std::istringstream bad_quote("\"12 junk\""); THROWS(framed_decimal->read(bad_quote, shape));
+    std::istringstream bad_quote("\"12 junk\"");
+    THROWS(framed_decimal->read(bad_quote, shape));
     THROWS(framed_integer(decimal_integer(), positional_field()));
     THROWS(length_framed_field(std::make_shared<UnboundedIndex>()));
     THROWS(counted_collection(std::make_shared<UnboundedIndex>()));
@@ -186,7 +237,8 @@ static void boundaries() {
     THROWS(bad_int->write(bytes, 1, shape));
     THROWS(bad_int->read(bytes, shape));
     std::string alphabet;
-    for (unsigned i = 0; i < 256; ++i) alphabet.push_back(static_cast<char>(i));
+    for (unsigned i = 0; i < 256; ++i)
+        alphabet.push_back(static_cast<char>(i));
     std::stringstream all_bytes;
     strings->write(all_bytes, alphabet, c, {});
     CHECK(strings->read(all_bytes, c, {}) == alphabet);
@@ -201,21 +253,26 @@ static void boundaries() {
     auto bin = BinaryConfiguration::packed();
     bin.value_components = config;
     CompiledBinaryFormat custom(bin);
-    Record a,b; a.next = &b; b.next = &a;
+    Record a, b;
+    a.next = &b;
+    b.next = &a;
     std::stringstream document;
     custom.write_graph(document, a);
     auto graph = custom.read_graph_strict(document);
     auto& r = dynamic_cast<Record&>(graph.root());
-    CHECK(r.words == a.words && r.samples == a.samples && r.number == a.number && r.next->next == &r);
+    CHECK(r.words == a.words && r.samples == a.samples && r.number == a.number &&
+          r.next->next == &r);
 }
 static void check(Record& r) {
     CHECK(r.name == "repeated" && r.number == -123 && r.wide == UINT64_MAX);
-    CHECK(r.words == (std::vector<std::string>{"repeated", std::string("a\0b",3)}));
+    CHECK(r.words == (std::vector<std::string>{"repeated", std::string("a\0b", 3)}));
     CHECK(r.samples == (std::vector<int>{12, -34, 56, INT32_MIN, INT32_MAX}));
     CHECK(r.next && r.next->next == &r);
 }
 static void format_cases() {
-    Record a,b; a.next = &b; b.next = &a;
+    Record a, b;
+    a.next = &b;
+    b.next = &a;
     for (auto grammar : {StreamGrammar::text, StreamGrammar::wire}) {
         auto config = StreamConfiguration::native(grammar);
         CompiledStreamFormat f(config);
@@ -240,9 +297,12 @@ static void format_cases() {
     bin.revision = 2;
     bin.value_components = config.values;
     // Schema roles continue to use their dictionary-specific bindings.
-    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::class_name)] = dictionary_string();
-    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::schema)] = dictionary_string();
-    THROWS(CompiledBinaryFormat(bin)); // decimal tokens cannot be concatenated in a positional stream
+    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::class_name)] =
+        dictionary_string();
+    bin.value_components->roles[static_cast<std::size_t>(StreamStringRole::schema)] =
+        dictionary_string();
+    THROWS(
+        CompiledBinaryFormat(bin)); // decimal tokens cannot be concatenated in a positional stream
     bin.value_components->integers = delimited_decimal_integer();
     CompiledBinaryFormat hybrid(bin);
     std::stringstream data;
@@ -268,31 +328,37 @@ static void format_cases() {
 class ExtraDictionaryState final : public StreamSectionState {
     StreamDictionary<std::string> ids_;
     memory::Vector<std::string> entries_;
+
 public:
     std::size_t intern(std::string_view value, const Context& c) {
-        if (auto id = ids_.find(std::string(value))) return *id;
+        if (auto id = ids_.find(std::string(value)))
+            return *id;
         auto id = ids_.append(std::string(value), c.max_collection);
         entries_.emplace_back(value);
         return id;
     }
     const std::string& lookup(std::size_t id) const {
-        if (id >= entries_.size()) throw Error("invalid extra dictionary index");
+        if (id >= entries_.size())
+            throw Error("invalid extra dictionary index");
         return entries_[id];
     }
     void write(std::ostream& out, const Context& c, const StreamStringServices&) override {
         auto count = network_index32();
         auto codec = length_prefixed_string(count);
         count->write(out, entries_.size());
-        for (const auto& entry : entries_) codec->write(out, entry, c, {});
+        for (const auto& entry : entries_)
+            codec->write(out, entry, c, {});
     }
     void read(std::istream& in, const Context& c, const StreamStringServices&) override {
         auto count = network_index32();
         auto codec = length_prefixed_string(count);
         auto n = count->read(in);
-        if (n > c.max_collection) throw Error("extra dictionary limit");
+        if (n > c.max_collection)
+            throw Error("extra dictionary limit");
         for (std::size_t i = 0; i < n; ++i) {
             auto value = codec->read(in, c, {});
-            if (ids_.find(value)) throw Error("duplicate extra dictionary value");
+            if (ids_.find(value))
+                throw Error("duplicate extra dictionary value");
             (void)intern(value, c);
         }
     }
@@ -300,11 +366,16 @@ public:
 class ExtraDictionary final : public StreamSectionComponent {
     std::string name_;
     memory::Vector<std::string> dependencies_;
+
 public:
     explicit ExtraDictionary(std::string name = "extra", memory::Vector<std::string> deps = {})
         : name_(std::move(name)), dependencies_(std::move(deps)) {}
-    StreamSectionSpec specification() const override { return {name_, dependencies_}; }
-    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
+    StreamSectionSpec specification() const override {
+        return {name_, dependencies_};
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
     std::unique_ptr<StreamSectionState> create(StreamDirection, const Context&) const override {
         return std::make_unique<ExtraDictionaryState>();
     }
@@ -312,25 +383,36 @@ public:
 class ExtraDictionaryCodec final : public StreamStringCodec {
     static ExtraDictionaryState& state(const StreamStringServices& s) {
         auto* result = dynamic_cast<ExtraDictionaryState*>(&s.section("extra"));
-        if (!result) throw Error("wrong extra dictionary state type");
+        if (!result)
+            throw Error("wrong extra dictionary state type");
         return *result;
     }
+
 public:
-    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
-    memory::Vector<std::string> section_dependencies() const override { return {"extra"}; }
-    void write(std::ostream& out, std::string_view value, const Context& c, const StreamStringServices& s) const override {
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
+    memory::Vector<std::string> section_dependencies() const override {
+        return {"extra"};
+    }
+    void write(std::ostream& out, std::string_view value, const Context& c,
+               const StreamStringServices& s) const override {
         network_index32()->write(out, state(s).intern(value, c));
     }
-    std::string read(std::istream& in, const Context&, const StreamStringServices& s) const override {
+    std::string read(std::istream& in, const Context&,
+                     const StreamStringServices& s) const override {
         return state(s).lookup(network_index32()->read(in));
     }
 };
 static void collection_boundaries() {
     auto marked = marked_collection('[', '+', ']');
     CHECK(marked->boundary_contract().kind == StreamBoundaryKind::enclosure);
-    CHECK(counted_collection(varuint_index())->boundary_contract().kind == StreamBoundaryKind::element_count);
+    CHECK(counted_collection(varuint_index())->boundary_contract().kind ==
+          StreamBoundaryKind::element_count);
     THROWS(marked_collection('[', ']', ']'));
-    Record a,b; a.next = &b; b.next = &a;
+    Record a, b;
+    a.next = &b;
+    b.next = &a;
     auto bin = BinaryConfiguration::dictionary();
     bin.revision = 2;
     bin.collection_component = marked;
@@ -349,9 +431,11 @@ static void collection_boundaries() {
     check(dynamic_cast<Record&>(w.root()));
     auto text = StreamConfiguration::native(StreamGrammar::text);
     text.collections = marked;
-    THROWS(CompiledStreamFormat(text)); // retained text discovery grammar cannot scan custom collection markers
+    THROWS(CompiledStreamFormat(
+        text)); // retained text discovery grammar cannot scan custom collection markers
     // Raw and descriptor-directed collection paths use the same contract.
-    Context c; c.stream_collections = marked.get();
+    Context c;
+    c.stream_collections = marked.get();
     using Nested = std::vector<std::vector<std::uint8_t>>;
     Nested v{{}, {static_cast<std::uint8_t>(']'), static_cast<std::uint8_t>('+')}, {0}};
     std::stringstream values;
@@ -362,11 +446,15 @@ static void collection_boundaries() {
         std::istringstream truncated(encoded.substr(0, n));
         THROWS((Codec<Nested, Binary>::read(truncated, c)));
     }
-    std::istringstream bad("[?"); THROWS((Codec<Nested, Binary>::read(bad, c)));
+    std::istringstream bad("[?");
+    THROWS((Codec<Nested, Binary>::read(bad, c)));
     c.max_collection = 2;
-    std::istringstream too_many(encoded); THROWS((Codec<Nested, Binary>::read(too_many, c)));
-    std::istringstream wrong_size("[+a]"); THROWS((Codec<std::array<std::uint8_t, 2>, Binary>::read(wrong_size, c)));
-    std::istringstream extra("[+a+b]"); THROWS((Codec<std::optional<std::uint8_t>, Binary>::read(extra, c)));
+    std::istringstream too_many(encoded);
+    THROWS((Codec<Nested, Binary>::read(too_many, c)));
+    std::istringstream wrong_size("[+a]");
+    THROWS((Codec<std::array<std::uint8_t, 2>, Binary>::read(wrong_size, c)));
+    std::istringstream extra("[+a+b]");
+    THROWS((Codec<std::optional<std::uint8_t>, Binary>::read(extra, c)));
 }
 class EmptySectionState final : public StreamSectionState {
 public:
@@ -375,31 +463,41 @@ public:
 };
 class EmptySection final : public StreamSectionComponent {
 public:
-    StreamSectionSpec specification() const override { return {"empty", {}}; }
-    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
+    StreamSectionSpec specification() const override {
+        return {"empty", {}};
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
     std::unique_ptr<StreamSectionState> create(StreamDirection, const Context&) const override {
         return std::make_unique<EmptySectionState>();
     }
 };
 static void empty_auxiliary_sections() {
-    Record a,b; a.next=&b; b.next=&a;
-    auto config=BinaryConfiguration::dictionary();
-    config.revision=2;
+    Record a, b;
+    a.next = &b;
+    b.next = &a;
+    auto config = BinaryConfiguration::dictionary();
+    config.revision = 2;
     config.extra_sections.push_back(std::make_shared<EmptySection>());
-    for (const auto& order : {memory::Vector<std::string>{"empty","objects","strings","classes"},
-                              memory::Vector<std::string>{"strings","empty","classes","objects"},
-                              memory::Vector<std::string>{"objects","strings","classes","empty"}}) {
-        config.section_order=order;
+    for (const auto& order :
+         {memory::Vector<std::string>{"empty", "objects", "strings", "classes"},
+          memory::Vector<std::string>{"strings", "empty", "classes", "objects"},
+          memory::Vector<std::string>{"objects", "strings", "classes", "empty"}}) {
+        config.section_order = order;
         CompiledBinaryFormat f(config);
-        std::stringstream out; f.write_graph(out,a);
-        auto graph=f.read_graph_strict(out);
+        std::stringstream out;
+        f.write_graph(out, a);
+        auto graph = f.read_graph_strict(out);
         check(dynamic_cast<Record&>(graph.root()));
         std::istringstream metadata(out.str());
         CHECK(f.inspect(metadata).extra_section_offsets.contains("empty"));
     }
 }
 static void external_sections() {
-    Record a,b; a.next = &b; b.next = &a;
+    Record a, b;
+    a.next = &b;
+    b.next = &a;
     auto config = BinaryConfiguration::dictionary();
     config.revision = 2;
     auto values = StreamValueConfiguration::packed();
@@ -432,16 +530,29 @@ static void external_sections() {
     }
     auto corrupt = bytes;
     // First custom section offset is at byte 48. Make it point into the header.
-    for (std::size_t i = 48; i < 56; ++i) corrupt[i] = 0;
+    for (std::size_t i = 48; i < 56; ++i)
+        corrupt[i] = 0;
     std::istringstream invalid_offset(corrupt);
     THROWS(format.read_graph_strict(invalid_offset));
     // A dictionary cannot depend on the very objects that require it.
-    config.extra_sections[0] = std::make_shared<ExtraDictionary>("extra", memory::Vector<std::string>{"objects"});
+    config.extra_sections[0] =
+        std::make_shared<ExtraDictionary>("extra", memory::Vector<std::string>{"objects"});
     THROWS(CompiledBinaryFormat(config));
     config.extra_sections[0] = std::make_shared<ExtraDictionary>("strings");
     THROWS(CompiledBinaryFormat(config));
 }
 int main() {
-    try { sections(); primitive_validation(); boundaries(); format_cases(); collection_boundaries(); external_sections(); empty_auxiliary_sections(); std::cout << "stream component tests passed\n"; }
-    catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
+    try {
+        sections();
+        primitive_validation();
+        boundaries();
+        format_cases();
+        collection_boundaries();
+        external_sections();
+        empty_auxiliary_sections();
+        std::cout << "stream component tests passed\n";
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
 }

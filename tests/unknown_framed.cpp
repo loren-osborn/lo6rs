@@ -107,8 +107,9 @@ static void candidate_contract_test() {
         read_object(in, target, f, options);
         const auto& property = target.generic_properties()[0];
         CHECK(static_cast<bool>(property.promoted) == promoted);
-        CHECK(static_cast<bool>(target.generic_data()->unknown_definitions->find("Extra")
-                                    ->suggested_type) == promoted);
+        CHECK(static_cast<bool>(
+                  target.generic_data()->unknown_definitions->find("Extra")->suggested_type) ==
+              promoted);
         CHECK(property.value.render() == blob(input));
         if (promoted)
             CHECK(property.promoted->get<std::string>() == "value");

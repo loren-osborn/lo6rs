@@ -6,6 +6,7 @@ namespace lo6rs::scripting {
 class LuaEngine {
     struct Impl;
     std::shared_ptr<Impl> impl_;
+
 public:
     LuaEngine();
     explicit LuaEngine(Session& session);

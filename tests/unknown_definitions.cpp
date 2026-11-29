@@ -309,7 +309,9 @@ int main() {
         check_direct("-0.00e+12", single);
         check_direct("1.000000000000000000000000000001", {});
         // Exact subnormal binary32, expressed as a decimal scientific token.
-        check_direct("1.40129846432481707092372958328991613128026194187651577175706828388979108268586060148663818836212158203125e-45",
+        check_direct("1."
+                     "40129846432481707092372958328991613128026194187651577175706828388979108268586"
+                     "060148663818836212158203125e-45",
                      single);
         // Ordinary formatting is unchanged, even for a value that cannot be inferred exactly.
         std::ostringstream ordinary_float;
