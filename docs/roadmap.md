@@ -69,7 +69,8 @@ The [stable-release plan and design review](release-plan.md) organizes these obl
    are implemented, as are bounded direct-object and forest operations. Next
    generalize arbitrary lexical grammar, schema providers and
    headers (fixed-extent component implemented), preserve opaque dictionary/identity
-   provenance (known-class tree/graph implemented; remaining recovery open),
+   provenance (known-class direct/tree/forest/graph implemented; missing classes,
+   typed recovery and custom provenance open),
    and qualify all defaults.
 5. **Verification on actual target toolchains.** Maintain matching full configurations in Release and Debug; exercise Qt and ImGui with real SDKs, extend the verified native Apple Clang Debug baseline to other configurations, and exercise MSVC/Windows and native 32-bit builds. Investigate failures, not just test counts. Document the platform-specific adapters and commands after verification.
 6. **Correctness-driven extension.** Test native value composition, ownership and editor lifetime edge cases as use cases arise. Preserve exact unknown-field spans in capable formats and explicitly reject unframed unknown data; distinguish this from whole-document or cross-format fidelity. Keep custom format selection, native member access, and the independent resource-retention model intact.

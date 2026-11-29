@@ -370,6 +370,8 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         dynamic_property_schema() && (!f.next_field || !o.dynamic_properties().empty());
     const auto* generic = o.generic_data();
     const bool binary_opaque = binary && generic && binary->accepts_opaque(*generic);
+    if (generic && generic->stream_provenance && !binary_opaque)
+        throw Error("incompatible opaque stream provenance");
     const auto* binary_order = binary ? binary->write_order(o, c) : nullptr;
     if (binary_opaque && !binary_order && !generic->properties.empty())
         throw Error("opaque binary fields require their retained class layout");
@@ -954,7 +956,8 @@ template <class... Bases> Context permissive_read_options(const Context& options
 namespace detail {
 // Optional outer extent validation runs before native values are committed.
 inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
-                                const Context& options, const std::function<void()>& check_end) {
+                                const Context& options, const std::function<void()>& check_end,
+                                const std::function<void()>& finalize = {}) {
     detail::check_format(f);
     // The outer transaction aggregates final native locations only after all
     // nested temporary values have been assigned. Graph/tree readers defer
@@ -1194,6 +1197,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             memory::Vector<std::shared_ptr<const CUnknownPropertySet>> properties;
             detail::UnknownPopulationBuilder::finalize(root_span, f, c, classes, properties);
         }
+        if (finalize)
+            finalize();
     } catch (...) {
         try {
             for (auto& [p, v] : snapshots)

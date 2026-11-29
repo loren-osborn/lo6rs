@@ -326,7 +326,8 @@ public:
                                  const CClassInfo& expected = CObject::static_class_info()) const {
         if (auto p = std::get_if<CompiledStreamFormat>(&plan_))
             return p->template read_tree_section_permissive<Bases...>(in, size, c, expected);
-        throw Error("configured binary opaque recovery is not supported yet");
+        return std::get<CompiledBinaryFormat>(plan_).read_tree_section(
+            in, size, detail::permissive_read_options<Bases...>(c), expected);
     }
 
     std::string encode_object(const CObject& object, const Context& c = {}) const {
@@ -341,7 +342,8 @@ public:
                                 const Context& c = {}) const {
         if (auto p = std::get_if<CompiledStreamFormat>(&plan_))
             return p->template read_object_permissive<Bases...>(in, size, object, c);
-        throw Error("configured binary opaque recovery is not supported yet");
+        std::get<CompiledBinaryFormat>(plan_).read_object(
+            in, size, object, detail::permissive_read_options<Bases...>(c));
     }
 };
 inline const CompiledDocumentFormat& default_stream_text() {

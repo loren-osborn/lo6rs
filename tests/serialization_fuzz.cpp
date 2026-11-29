@@ -9,6 +9,7 @@ using namespace lo6rs::serialization;
 struct FuzzNode : CObject {
     int value = 4;
     std::string label = "example";
+    std::string future = "future label";
     std::uint8_t flags = 1;
     std::vector<int> items{1, 2, 3};
     std::weak_ptr<FuzzNode> link;
@@ -32,6 +33,15 @@ LO6RS_PROFILE("old", "Old",
                {"flags", "Flags"},
                {"items", "Items"},
                {"link", "Link"}});
+LO6RS_PROFILE("future", "Future",
+              {{"value", "Value"},
+               {"label", "Label"},
+               {"flags", "Flags"},
+               {"items", "Items"},
+               {"link", "Link"},
+               CSerializedField::adapt<FuzzNode, std::string>(
+                   "Future Value", string_type(), [](const FuzzNode& n) { return n.future; },
+                   [](FuzzNode& n, std::string v) { n.future = std::move(v); })});
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(FuzzRoot, "Fuzz Root")
 LO6RS_PROPERTY(nodes, "Nodes",
@@ -40,6 +50,7 @@ LO6RS_END_CLASS()
 namespace {
 constexpr unsigned tree_mode = 64u;
 constexpr unsigned forest_mode = 128u;
+constexpr unsigned binary_recovery_mode = 16u | 32u;
 Context bounded() {
     Context c;
     c.max_string = 4096;
@@ -86,13 +97,26 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
     }
     try {
         // Selector 6/7 is the new self-describing Binary, not packed Binary.
-        // Its complete bounded document and schema inspection are separate
-        // entry points; unknown binary recovery is not claimed here.
+        // Its complete bounded document, schema inspection and known-class
+        // opaque recovery are separate entry points.
         if ((mode & 6) == 6) {
             c.unknown_classes = UnknownClassPolicy::reject;
             c.unknown_fields = UnknownFieldPolicy::reject;
             c.promote_unknown_properties = false;
-            if (mode & 32) {
+            if ((mode & binary_recovery_mode) == binary_recovery_mode) {
+                c.profiles.clear();
+                const auto& binary = default_stream_binary();
+                if (mode & forest_mode)
+                    (void)binary.read_tree_section_permissive<FuzzNode, FuzzRoot>(in, size - 1, c);
+                else if (mode & tree_mode)
+                    (void)binary.read_tree_permissive<FuzzNode, FuzzRoot>(in, c);
+                else if (mode & 1)
+                    (void)binary.read_graph_permissive<FuzzNode, FuzzRoot>(in, c);
+                else {
+                    FuzzNode node;
+                    binary.read_object_permissive<FuzzNode>(in, size - 1, node, c);
+                }
+            } else if (mode & 32) {
                 (void)default_binary_format().inspect(in, c);
             } else if (mode & forest_mode) {
                 (void)default_stream_binary().read_tree_section_strict(in, size - 1, c);
@@ -268,6 +292,27 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         truncated_forests.push_back(std::string(1, char(selector | forest_mode)) +
                                     forest.substr(0, forest.size() - 1));
         result.push_back(std::string(1, char(selector | 32)) + tree.str());
+        auto future = c;
+        future.select(FuzzNode::static_class_info(), "future");
+        constexpr unsigned recover = selector | binary_recovery_mode;
+        result.push_back(std::string(1, char(recover)) + f.encode_object(node, future));
+        std::ostringstream future_tree;
+        f.write_tree(future_tree, root, future);
+        result.push_back(std::string(1, char(recover | tree_mode)) + future_tree.str());
+        auto future_forest = f.encode_tree_section(roots, future);
+        result.push_back(std::string(1, char(recover | forest_mode)) + future_forest);
+        truncated_forests.push_back(std::string(1, char(recover | forest_mode)) +
+                                    future_forest.substr(0, future_forest.size() - 1));
+        a->link = b;
+        b->link = a;
+        for (auto identity : {ObjectIdentityEncoding::sequential, ObjectIdentityEncoding::address32}) {
+            future.object_identity = identity;
+            std::ostringstream future_graph;
+            f.write_graph(future_graph, root, future);
+            result.push_back(std::string(1, char(recover | 1 |
+                (identity == ObjectIdentityEncoding::address32 ? 8 : 0))) + future_graph.str());
+        }
+
     }
     return result;
 }
@@ -326,6 +371,13 @@ int main(int argc, char** argv) try {
             strict[0] &= ~32;
             if (check(strict))
                 throw std::runtime_error("unknown class corpus accepted in strict mode");
+        }
+        if ((original[0] & 6) == 6 &&
+            (original[0] & binary_recovery_mode) == binary_recovery_mode) {
+            auto strict = original;
+            strict[0] &= ~binary_recovery_mode;
+            if (check(strict))
+                throw std::runtime_error("unknown Binary field corpus accepted in strict mode");
         }
         for (std::size_t n = 1; n < original.size(); ++n)
             check(original.substr(0, n));

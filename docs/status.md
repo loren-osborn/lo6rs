@@ -45,9 +45,13 @@ selected rather than silently replacing `format<Binary>()`. Arbitrary tokenizer,
 schema-provider components and verified Velocity compatibility remain
 outstanding. Fixed-extent binary header components and empty auxiliary sections
 are supported. Default dictionary Binary now preserves opaque fields of known
-classes in trees and graphs with retained dictionary/identity provenance;
+classes in direct objects, trees, bounded forests and graphs with retained
+dictionary/identity provenance; direct recovery rejects external identity
+contexts and opaque reference-dependent shapes;
 unknown classes, editable recovery and broader profiles remain open. These APIs
-are provisional.
+are provisional. The latest focused Linux Debug run after owner formatting
+passed 28 tests with seven optional scripting skips and zero failures; see
+[verification history](verification-history.md). This is not a full regression.
 
 ## Implemented default serialization revision
 

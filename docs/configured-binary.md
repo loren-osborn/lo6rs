@@ -263,8 +263,8 @@ freeze. Keep positional compatibility as a separate explicit profile.
 
 Default framed dictionary Binary now retains immutable, shared provenance
 for opaque fields. It includes the original ordered strings, recursive class
-schemas, resource-name domain and tree/graph mode. The reader captures the
-bounded payload, not a borrowed stream. On export the original dictionaries
+schemas, resource-name domain and tree/graph/direct-object mode. The reader
+captures the bounded payload, not a borrowed stream. On export the original dictionaries
 are seeded before traversal; new entries append. The stored layout controls
 positional field order. All original graph nodes and identity bindings are
 retained by the originating `ObjectGraph`, including opaque-only targets.
@@ -278,10 +278,36 @@ binary.write_graph(output, graph); // NOT graph.root()
 ```
 
 Opaque values cannot be edited through the generic editor, promoted or
-remapped yet. Direct-object and forest permissive reads, missing native
-classes, altered profiles, consumer sections and dynamic-property vocabulary
-are not supported by this recovery slice. Independent recovered documents
-cannot be mixed, and new instances missing required retained fields reject.
+remapped yet. Missing native classes, altered profiles, consumer sections and
+dynamic-property vocabulary are not supported by this recovery slice.
+Independent recovered documents cannot be mixed, and new instances missing
+required retained fields reject. Even an opaque-free root of a recovered
+forest retains the shared provenance if another root captured an opaque field.
+A forest and a single-root tree share the owning-tree representation and
+provenance kind; direct-object mode is distinct and cannot be replayed as a
+tree or graph.
+
+For bounded direct-object recovery, use
+`read_object_permissive<Bases...>(input, size, destination, context)` and
+`encode_object(destination, context)`. Provenance is attached inside the
+native assignment transaction after population finalization, including when
+only a known embedded value captured an unknown field. Truncation, trailing
+bytes and failing recovery metadata callbacks leave the previous destination
+and its provenance unchanged under the ordinary rollback contract. Direct
+recovery requires an independent context (no external object IDs, resolvers
+or graph/tree callbacks), and unknown fields whose stored type shape is not
+a recognized reference-independent scalar/collection shape reject.
+In particular, an opaque object-reference or embedded-object field rejects
+in direct mode even if its payload might be null/reference-free. Known
+embedded fields can still be decoded normally. Strict direct I/O retains its
+existing externally bound reference support. Opaque graph references require
+the original owning graph.
+
+For bounded forests, use
+`read_tree_section_permissive<Bases...>(input, size, context)` followed by
+`encode_tree_section(roots, context)`. All roots share one immutable dictionary
+snapshot and the ordinary population finalizer. A failed read returns no
+partial forest, and a nonseekable read consumes only its supplied extent.
 Strict reads still reject unrecognized fields; explicit skip/ignore is not
 lossless preservation. The document byte limits and ordinary callback rollback
 contracts continue to apply. Byte identity is tested for unchanged fixtures,
@@ -295,5 +321,5 @@ not guaranteed for every possible document or application callback.
 | Missing classes | Open: trusted definition resolution or generated placeholder under compatible authorized base; class-wide constraints before construction. |
 | Explicit type descriptions | Open: complete lossless decoding into ordinary `CType` values, with unsupported shapes kept opaque. |
 | Consumer components | Open: explicit provenance contracts or proof of independence; unsupported profiles fail closed. |
-| Direct/forest recovery | Open: transactional provenance ownership across destination and roots. |
+| Direct/forest recovery | Implemented for known classes/default profile; transactional direct reads, reference-independent opaque shapes, shared forest provenance, bounded extent and mixed-provenance rejection. |
 | Qualification | Open: full final-source regression, allocation failures, fuzz/sanitizer and supported platform matrix. |

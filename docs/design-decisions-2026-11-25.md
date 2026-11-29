@@ -498,3 +498,16 @@ unsupported profiles, mixed provenance and missing retained fields rather than
 reinterpreting opaque bytes. Typed interpretation and missing-class recovery
 remain requirements, not implemented capabilities of this slice. See
 [configured Binary](configured-binary.md#recovery-contract-and-remaining-work).
+
+### Bounded dictionary Binary recovery (implementation clarification)
+
+Known-class opaque values in a bounded forest share the same original
+owning-tree dictionaries; attach the shared provenance to each returned root,
+including roots with no opaque fields when another root captured one. Direct
+objects use a distinct provenance kind and attach root provenance inside the
+native reconstruction rollback transaction. Their opaque fields must have
+standard reference-independent wire shapes; externally bound identities and
+opaque object/reference shapes reject until a safe remapping contract exists.
+Strict direct I/O continues to support explicitly bound object references.
+These limitations are not approval to drop missing-class, typed recovery or
+custom-component provenance requirements from the release scope.

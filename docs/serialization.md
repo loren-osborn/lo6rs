@@ -10,8 +10,8 @@ Use `default_stream_text()`, `default_stream_binary()` and `default_stream_wire(
 from `<lo6rs/configured_stream.hpp>` for a common tree/graph API. These are
 compiled from public `DocumentConfiguration` factories. For profile composition,
 Text syntax, graph envelopes and recovery limitations see [stream formats](stream-formats.md). The default framed
-dictionary Binary profile also supports opaque known-class tree/graph recovery
-with retained dictionary mappings; see [Binary recovery](configured-binary.md#recovery-contract-and-remaining-work).
+dictionary Binary profile also supports opaque known-class direct-object, tree,
+forest and graph recovery with retained dictionary mappings; see [Binary recovery](configured-binary.md#recovery-contract-and-remaining-work).
 
 ## Configurable Binary document candidate
 

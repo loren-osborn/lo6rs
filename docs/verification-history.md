@@ -2148,3 +2148,43 @@ by an intermediate compile error while headers were being changed; it is not
 qualification evidence. Full final-source Debug/Release, optional adapter,
 ALife, broader sanitizer/fuzz campaigns, other platforms and formatting remain
 outstanding. No UI or gameplay changes. No 0.1.0 tag or release claim.
+
+## Bounded dictionary Binary recovery after owner formatting
+
+Authoritative baseline `6e74713` (owner formatting, parent `b8eed28`). The
+interrupted working copy was not available in the new runtime; tests and
+implementation were reconstructed from the supplied full bundle. No history
+rewritten or repository-wide formatting applied.
+
+Two TDD red/green cycles: the public bounded permissive direct-object and forest
+regression initially failed with `configured binary opaque recovery is not
+supported yet`; after implementation a second regression exposed acceptance
+of an opaque direct-object external reference when the reader had no binding.
+Both now pass. Direct object provenance is installed within the existing
+assignment rollback boundary after population finalization. Forest roots share
+one provenance (including opaque-free roots), and cross-document provenance
+mixing is rejected. Tests cover exact replay, known string edits and restoration,
+every truncated direct-object prefix, trailing extent, nonseekable input,
+embedded-only recovery, metadata callback failure, empty forests, incompatible
+mode and external reference contexts. Unknown direct object/reference shapes
+are conservatively rejected; strict direct externally bound references still
+work. No change to strict format bytes is intended.
+
+Clean Clang 17 Linux C++20 Debug (`-O0 -g0`), all optional SDK flags OFF:
+**28 passed, 7 skipped, zero failed** across 35 selected CTest entries (21.01 s,
+`-j2`). Included configured Binary, stream components/profiles, formats,
+unknown/framed recovery, graph/rollback, tree sections, serialization limits,
+mutation smoke, optional-engine availability contract, existing owned-value
+allocation failure sweep, both stream documentation programs and all 13 native
+ALife suites. The seven optional ALife scripting tests were skipped. The
+expanded mutation harness covered all four strict and permissive default
+Binary document readers; the CTest run recorded 3,388 accepted and 28,475
+rejected attempts (31,863 total), with valid extra-field recovery seeds required
+to reject under strict mode. Focused configured Binary ASan/UBSan with leak
+detection passed. The exact published stream-profile program also compiled and
+ran independently. `git diff --check` passed. No full Debug/Release inventory,
+SDK-enabled scripting regression, broader sanitizer run, native macOS build or
+historical Velocity fixtures were qualified in this slice. The prior full
+engine-free result at `506029a` remains historical evidence only. No beta/RC
+or 0.1.0 release tag was created; missing-class and typed Binary recovery and
+remaining format composition/API qualification stay open.

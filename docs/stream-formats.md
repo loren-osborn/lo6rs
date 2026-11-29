@@ -36,12 +36,18 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 struct Actor : CObject {
     std::string name = "Scout";
+    std::string future = "retained note";
     std::vector<int> steps{12, 34};
     LO6RS_DECLARE_CLASS(Actor, CObject);
 };
 LO6RS_BEGIN_CLASS(Actor, "Actor")
 LO6RS_PROPERTY(name, "Name", string_type());
 LO6RS_PROPERTY(steps, "Steps", sequence_type<int>(integer_type<int>()));
+LO6RS_PROFILE("future", "Future",
+              {{"name", "Name"}, {"steps", "Steps"},
+               CSerializedField::adapt<Actor, std::string>(
+                   "Future Note", string_type(), [](const Actor& a) { return a.future; },
+                   [](Actor& a, std::string v) { a.future = std::move(v); })});
 LO6RS_END_CLASS()
 
 int main() {
@@ -87,6 +93,27 @@ int main() {
     std::ostringstream replay;
     default_stream_binary().write_graph(replay, recovered);
     assert(replay.str() == original);
+    // A later profile adds a field not present in the ordinary profile.
+    Context future;
+    future.select(Actor::static_class_info(), "future");
+    const auto& binary = default_stream_binary();
+    auto future_body = binary.encode_object(actor, future);
+    std::istringstream future_input(future_body);
+    binary.read_object_permissive<Actor>(future_input, future_body.size(), destination);
+    assert(destination.generic_properties().size() == 1);
+    assert(binary.encode_object(destination) == future_body);
+    destination.name = "Edited Scout";
+    auto changed_body = binary.encode_object(destination);
+    std::istringstream changed_input(changed_body);
+    Actor authoritative;
+    binary.read_object_strict(changed_input, changed_body.size(), authoritative, future);
+    assert(authoritative.name == destination.name && authoritative.future == actor.future);
+    auto future_forest = binary.encode_tree_section(roots, future);
+    std::istringstream recovery_input(future_forest);
+    auto recovered_roots = binary.read_tree_section_permissive<Actor>(
+        recovery_input, future_forest.size());
+    const CObject* recovered_forest[] = {recovered_roots[0].get(), recovered_roots[1].get()};
+    assert(binary.encode_tree_section(recovered_forest) == future_forest);
 }
 ```
 
@@ -112,9 +139,11 @@ all roots. Sectioned Binary direct-object documents use header flag 25 and a
 root class reference, so tree/graph readers reject them. Native lexical Text
 also supports `read_object_permissive<Bases...>` and
 `read_tree_section_permissive<Bases...>`; changed lexical/value profiles and
-Binary direct-object/forest and Wire recovery fail closed. Default framed
-dictionary Binary supports known-class tree/graph recovery via the facade;
-see [the recovery contract](configured-binary.md#recovery-contract-and-remaining-work).
+Wire recovery fail closed. Default framed dictionary Binary supports
+known-class opaque recovery for all four document operations via the facade.
+Direct-object recovery disallows external reference contexts and opaque
+reference-dependent shapes; forest recovery shares provenance across roots.
+See [the recovery contract](configured-binary.md#recovery-contract-and-remaining-work).
 No arbitrary external stream format is
 assumed recoverable merely because its fields can be skipped.
 
@@ -439,8 +468,8 @@ checking. No untrusted count determines the number of registered components.
   The common document facade and staged/streamed table graph-envelope components
   are implemented; inline Text graph discovery still uses the shared lexical grammar.
 - Known-class opaque field recovery is implemented for the default dictionary
-  Binary tree and graph profiles. Missing native classes, editable recovery,
-  direct/forest recovery and custom component provenance remain open. No
+  Binary direct-object, tree, forest and graph profiles. Missing native classes,
+  editable recovery and custom component provenance remain open. No
   opaque data is silently re-emitted using changed component assignments.
 - No historical Velocity bytes have been verified. External versioned schema
   and bare stream options are starting points, not a compatibility claim.

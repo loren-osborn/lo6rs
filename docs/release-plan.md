@@ -39,16 +39,19 @@ that surface; implementation details may remain flexible behind it.
 The initial 0.1.0 release is still gated on completion and qualification. The
 latest slice adds public fixed-extent Binary headers and recovery of unknown
 fields of known native classes with original dictionary and graph provenance.
+The bounded direct-object and forest recovery slice now shares that provenance
+mechanism, with transactional root attachment and conservative direct-reference
+restrictions.
 See [the Binary recovery contract](configured-binary.md#recovery-contract-and-remaining-work).
 Finish unavailable-class reconstruction and typed promotion, general schema
-providers and grammar extension contracts, direct/forest recovery, and the
+providers and grammar extension contracts, and the
 remaining resource/API audits. Run the full clean Debug and optimized matrix
 on the final source, optional engines where available, and sanitizer/fuzz
 qualification before beta/RC. The previous full Debug baseline (506029a) is
 199 passed, 11 skipped, zero failed; it is not evidence for later source.
 ALife remains a terminal acceptance application; a graphical UI is not a
-release requirement. The owner will apply clang-format before final
-qualification. Historical Velocity verification requires external fixtures
+release requirement. Owner formatting checkpoint `6e74713` is preserved; final
+qualification will apply to the exact candidate source. Historical Velocity verification requires external fixtures
 and is separately tracked, not a claim of 0.1.0 compatibility.
 
 ## Quality and publication criteria
