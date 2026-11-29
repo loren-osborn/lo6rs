@@ -372,6 +372,12 @@ struct EcologicalCreature : Creature {
     }
     LO6RS_DECLARE_CLASS(EcologicalCreature, Creature);
 };
+// Positive response follows scent; negative response avoids it.
+struct EvolvingTrailCreature : EcologicalCreature {
+    int trail_response = 0; // -3..3
+    int emission = 1;       // 0..3, grazers only deposit
+    LO6RS_DECLARE_CLASS(EvolvingTrailCreature, EcologicalCreature);
+};
 // Genome is an embedded value, never a shared identity. Preferences retain
 // prototype names independently of the population and of editor snapshots.
 using Alleles = std::array<int, 2>;
@@ -684,6 +690,11 @@ LO6RS_PROPERTY(companion, "Companion", object_pointer_type<alife::Creature>());
 LO6RS_PROPERTY(senses, "Senses", alife::ecology_senses_type());
 LO6RS_END_CLASS()
 
+LO6RS_BEGIN_CLASS(alife::EvolvingTrailCreature, "Evolving trail creature")
+LO6RS_PROPERTY(trail_response, "Inherited trail response", integer_type<int>(-3, 3));
+LO6RS_PROPERTY(emission, "Inherited scent emission", integer_type<int>(0, 3, 1));
+LO6RS_END_CLASS()
+
 LO6RS_BEGIN_CLASS(alife::Genome, "Genome")
 LO6RS_PROPERTY(loci, "Loci",
                map_type<std::string, alife::Alleles>(
@@ -972,6 +983,7 @@ Context context(bool canonical = false, bool legacy_level = false) {
                &t == &Creature::static_class_info() ||
                &t == &CooperativeCreature::static_class_info() ||
                &t == &EcologicalCreature::static_class_info() ||
+               &t == &EvolvingTrailCreature::static_class_info() ||
                &t == &GeneticCreature::static_class_info() || &t == &Genome::static_class_info() ||
                &t == &EvolutionExperiment::static_class_info() ||
                &t == &Bookmark::static_class_info() ||
@@ -1377,6 +1389,11 @@ void validate(const Game& game) {
             require(!ecological->waypoint || inside(level, ecological->waypoint->x,
                                                     ecological->waypoint->y), "waypoint outside level");
         }
+        if (auto evolving = dynamic_cast<const EvolvingTrailCreature*>(c.get())) {
+            require(evolving->trail_response >= -3 && evolving->trail_response <= 3 &&
+                        evolving->emission >= 0 && evolving->emission <= 3,
+                    "invalid inherited trail traits");
+        }
         if (auto genetic = dynamic_cast<const GeneticCreature*>(c.get())) {
             require(genetic->genome.loci.contains("thrift"), "missing thrift locus");
             for (auto p : Genome::static_class_info().properties())
@@ -1538,6 +1555,8 @@ int trail_bias(const TrailGame& game, const Creature& creature, int from, int to
     for (const auto& entry : creature.dynamic_properties())
         if (entry.key == "Trail response" && entry.tag == "trail-response")
             return bias * entry.value.get<int>();
+    if (auto evolving = dynamic_cast<const EvolvingTrailCreature*>(&creature))
+        return bias * evolving->trail_response / 3;
     if (policy == TrailPolicy::ignore)
         return 0;
     return policy == TrailPolicy::avoid ? -bias : bias;
@@ -1547,12 +1566,29 @@ void record_trails(TrailGame& game, const Level& level) {
     for (const auto& c : game.creatures)
         if (!hunter(*c)) {
             auto& v = bytes[cell(level, c->x, c->y)];
-            v = static_cast<std::uint8_t>(std::min(255, int(v) + game.deposit));
+            auto evolving = dynamic_cast<const EvolvingTrailCreature*>(c.get());
+            const int deposit = evolving ? game.deposit * evolving->emission / 3 : game.deposit;
+            v = static_cast<std::uint8_t>(std::min(255, int(v) + deposit));
         }
     auto& history = game.history.bytes;
     if (history.size() == 256)
         history.erase(history.begin());
     history.push_back(*std::max_element(bytes.begin(), bytes.end()));
+}
+// Strong sensory processing and secretion have energetic costs.
+int trail_cost(const Creature& creature) {
+    auto evolving = dynamic_cast<const EvolvingTrailCreature*>(&creature);
+    if (!evolving)
+        return 0;
+    return (std::abs(evolving->trail_response) == 3) +
+           (!hunter(creature) && evolving->emission == 3);
+}
+// Reflect a one-step mutation at its boundary so it always changes the trait.
+int mutate_trail_trait(int value, int low, int high, std::uint32_t& rng) {
+    int next = value + (random(rng, 2) ? 1 : -1);
+    if (next < low || next > high)
+        next = 2 * value - next;
+    return next;
 }
 // Sequential turns with a deterministic randomized direction tie-break.
 // Newborns act next generation; dead creatures are removed after this turn.
@@ -1639,7 +1675,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             effect = 0;
         c->energy =
             std::min(100, c->energy + effect + (h ? 0 : level.ambient_food) -
-                              std::max(1, c->living_type->metabolism - c->thrift + c->modifier()));
+                              std::max(1, c->living_type->metabolism - c->thrift + c->modifier()) -
+                              (trails ? trail_cost(*c) : 0));
         ++c->age;
         // Finite lifespan ensures turnover, including in abundant environments.
         if (c->age >= c->living_type->lifespan)
@@ -1710,6 +1747,17 @@ void step(Game& game, const Level& level, const Grid& terrain) {
                 offspring.waypoint = ecological->waypoint;
                 offspring.senses = ecological->senses;
                 // An individual relationship is not a heritable trait.
+            }
+            if (auto evolving = dynamic_cast<EvolvingTrailCreature*>(c.get())) {
+                auto& offspring = dynamic_cast<EvolvingTrailCreature&>(*child);
+                offspring.trail_response = evolving->trail_response;
+                offspring.emission = evolving->emission;
+                if (random(game.rng, 100) < level.mutation_rate) {
+                    if (h || random(game.rng, 2))
+                        offspring.trail_response = mutate_trail_trait(offspring.trail_response, -3, 3, game.rng);
+                    else
+                        offspring.emission = mutate_trail_trait(offspring.emission, 0, 3, game.rng);
+                }
             }
             if (auto genetic = dynamic_cast<GeneticCreature*>(c.get())) {
                 auto& offspring = dynamic_cast<GeneticCreature&>(*child);
@@ -2317,14 +2365,10 @@ void test_ecology() {
     std::cout << "ALife ecology properties PASS\n";
 }
 
-std::shared_ptr<TrailGame> trail_demo() {
-    auto base = ecology_demo();
-    auto game = memory::make_shared<TrailGame>();
-    // Transfer the existing independent baseline and world, retaining all aliases.
-    static_cast<Game&>(*game) = *base;
-    auto& image = game->trails;
-    image.width = static_cast<unsigned>(game->level->width);
-    image.height = static_cast<unsigned>(game->level->height);
+void initialize_trail_image(TrailGame& game) {
+    auto& image = game.trails;
+    image.width = static_cast<unsigned>(game.level->width);
+    image.height = static_cast<unsigned>(game.level->height);
     image.format = PixelFormat::indexed8;
     image.pixels.bytes.resize(image.width * image.height);
     for (int i = 0; i < 256; ++i) {
@@ -2333,6 +2377,67 @@ std::shared_ptr<TrailGame> trail_demo() {
         image.palette.bytes.push_back(0);
         image.palette.bytes.push_back(255);
     }
+}
+std::shared_ptr<TrailGame> trail_demo() {
+    auto base = ecology_demo();
+    auto game = memory::make_shared<TrailGame>();
+    // Transfer the existing independent baseline and world, retaining all aliases.
+    static_cast<Game&>(*game) = *base;
+    initialize_trail_image(*game);
+    validate(*game);
+    return game;
+}
+enum class TrailHabitat { abundant, lean };
+std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed = 1,
+                                             TrailHabitat habitat = TrailHabitat::abundant) {
+    auto game = memory::make_shared<TrailGame>();
+    game->level = memory::make_shared<Level>(24, 18);
+    auto& level = *game->level;
+    level.title = "Evolving scent ecology";
+    level.grazer_start = 30;
+    level.hunter_start = 5;
+    level.hunter_limit = 10;
+    level.ambient_food = 1;
+    level.mutation_rate = 25;
+    level.seed = seed;
+    game->rng = seed;
+    game->sensitivity = 0.25;
+    // Existing food cells provide shelter; fertile areas outside are exposed.
+    for (int y : {3, 9, 15})
+        for (int x : {3, 9, 15, 21}) {
+            auto food = place<Food>(level, x, y);
+            food->nutrition = 4;
+        }
+    for (int x : {1, 13}) {
+        auto area = place<FertilityZone>(level, x, 1);
+        area->vertices = {{x, 1}, {x + 9, 1}, {x + 9, 16}, {x, 16}};
+        area->bonus = habitat == TrailHabitat::lean ? 1 : 2;
+    }
+    game->landmark = level.terrain.front();
+    game->baseline = *clone_level(level);
+    std::vector<int> free;
+    for (int i = 0; i < level.width * level.height; ++i)
+        free.push_back(i);
+    for (int i = 0; i < level.grazer_start + level.hunter_start; ++i) {
+        const bool h = i >= level.grazer_start;
+        auto c = std::dynamic_pointer_cast<EvolvingTrailCreature>(
+            create(h, &EvolvingTrailCreature::static_class_info()));
+        const auto n = random(game->rng, static_cast<int>(free.size()));
+        const int p = free[n];
+        free[n] = free.back();
+        free.pop_back();
+        c->id = game->next_id++;
+        c->x = p % level.width;
+        c->y = p / level.width;
+        c->energy = 24;
+        c->trail_response = random(game->rng, 7) - 3;
+        c->emission = h ? 0 : random(game->rng, 4);
+        c->color = h ? Rgba8{255, 255, 0, 255} : Rgba8{0, 255, 0, 255};
+        c->senses = 0;
+        game->creatures.push_back(c);
+    }
+    game->tracked = game->creatures.front();
+    initialize_trail_image(*game);
     validate(*game);
     return game;
 }
@@ -2416,6 +2521,97 @@ void test_trails() {
     alife::advance(*long_run, 300);
     require(long_run->history.bytes.size() == 256, "trail history not bounded");
     std::cout << "ALife mutable trail fields PASS\n";
+}
+
+// Verify inheritance, mutation, editing, and format-independent replay.
+void test_evolving_trails() {
+    auto world = evolving_trail_demo();
+    auto& first = dynamic_cast<EvolvingTrailCreature&>(*world->creatures.front());
+    const auto original = encode(*world, format<Binary>(), false);
+    const int p = cell(*world->level, first.x, first.y);
+    const int q = p == 0 ? 1 : p - 1;
+    world->trails.pixels.bytes[q] = 120;
+    first.trail_response = 3;
+    require(trail_bias(*world, first, p, q) == 30, "inherited attraction ignored");
+    first.trail_response = -3;
+    require(trail_bias(*world, first, p, q) == -30, "inherited avoidance ignored");
+    first.emission = 3;
+    require(trail_cost(first) == 2, "strong senses and secretion have no cost");
+    first.trail_response = 0;
+    first.emission = 0;
+    require(trail_cost(first) == 0, "neutral traits cost energy");
+    {
+        auto& second = dynamic_cast<EvolvingTrailCreature&>(*world->creatures[1]);
+        second.emission = 3;
+        const int other = cell(*world->level, second.x, second.y);
+        std::fill(world->trails.pixels.bytes.begin(), world->trails.pixels.bytes.end(), 0);
+        record_trails(*world, *world->level);
+        require(world->trails.pixels.bytes[p] == 0 &&
+                    world->trails.pixels.bytes[other] == world->deposit,
+                "individual emission not reflected in image");
+    }
+    std::uint32_t rng = 1;
+    for (int i = 0; i < 20; ++i) {
+        require(mutate_trail_trait(-3, -3, 3, rng) == -2 &&
+                    mutate_trail_trait(3, -3, 3, rng) == 2 &&
+                    mutate_trail_trait(0, 0, 3, rng) == 1 &&
+                    mutate_trail_trait(3, 0, 3, rng) == 2, "mutation crossed trait boundary");
+    }
+    for (int rate : {0, 100}) {
+        auto breeding = evolving_trail_demo();
+        auto parent = breeding->creatures.front();
+        auto& traits = dynamic_cast<EvolvingTrailCreature&>(*parent);
+        breeding->creatures = {parent};
+        breeding->tracked = parent;
+        parent->creature_target.reset();
+        parent->energy = 90;
+        parent->status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
+        traits.trail_response = -1;
+        traits.emission = 2;
+        breeding->level->mutation_rate = rate;
+        alife::advance(*breeding, 1);
+        require(breeding->creatures.size() == 2, "evolving parent did not reproduce");
+        auto& child = dynamic_cast<EvolvingTrailCreature&>(*breeding->creatures.back());
+        const int change = std::abs(child.trail_response + 1) + std::abs(child.emission - 2);
+        require(change == (rate ? 1 : 0), "offspring trait inheritance or mutation failed");
+        require(traits.trail_response == -1 && traits.emission == 2, "mutation changed parent");
+    }
+    auto direct = evolving_trail_demo();
+    alife::advance(*direct, 120);
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        std::istringstream input(original);
+        auto restored = decode<TrailGame>(input, format<Binary>(), false);
+        auto& individual = dynamic_cast<EvolvingTrailCreature&>(*restored->creatures.front());
+        auto saved = individual.trail_response;
+        editor::Session edit;
+        edit.select(individual);
+        edit.edit("trail_response", saved == 3 ? -3 : 3);
+        require(edit.undo() && individual.trail_response == saved, "trait edit undo failed");
+        bool rejected = false;
+        try { edit.edit("emission", 4); } catch (const std::exception&) { rejected = true; }
+        require(rejected, "invalid secretion accepted");
+        alife::advance(*restored, 60);
+        std::istringstream checkpoint(encode(*restored, *f, false));
+        auto resumed = decode<TrailGame>(checkpoint, *f, false);
+        alife::advance(*resumed, 60);
+        require(encode(*resumed, format<Binary>(), false, true) ==
+                    encode(*direct, format<Binary>(), false, true), "evolving trail replay diverged");
+    }
+    const auto grazers = std::count_if(direct->creatures.begin(), direct->creatures.end(),
+                                       [](const auto& c) { return !hunter(*c); });
+    require(grazers > 0 && direct->next_id > 36, "no surviving descendants at generation 120");
+    // A lean environment allows survival but does not artificially prevent extinction.
+    auto lean = evolving_trail_demo(2, TrailHabitat::lean);
+    alife::advance(*lean, 600);
+    require(std::any_of(lean->creatures.begin(), lean->creatures.end(),
+                        [](const auto& c) { return !hunter(*c); }) &&
+                std::any_of(lean->creatures.begin(), lean->creatures.end(),
+                            [](const auto& c) { return hunter(*c); }), "lean seed 2 lost coexistence");
+    auto collapse = evolving_trail_demo(1, TrailHabitat::lean);
+    alife::advance(*collapse, 600);
+    require(collapse->creatures.empty(), "lean seed 1 did not reproduce extinction");
+    std::cout << "ALife evolving trails PASS: grazers=" << grazers
+              << " hunters=" << direct->creatures.size() - grazers << '\n';
 }
 
 // Separate process: title-wide dynamic vocabulary is configured before use.
@@ -2769,6 +2965,30 @@ void display(const Level& level, const Game* game = nullptr) {
                   << " births=" << game->next_id - 1 - level.grazer_start - level.hunter_start
                   << " rng=" << game->rng;
     std::cout << '\n';
+    if (game) {
+        std::array<int, 7> grazer_response{}, hunter_response{};
+        std::array<int, 4> emission{};
+        int count = 0;
+        for (const auto& c : game->creatures)
+            if (auto evolving = dynamic_cast<const EvolvingTrailCreature*>(c.get())) {
+                ++count;
+                auto& response = hunter(*c) ? hunter_response : grazer_response;
+                ++response.at(static_cast<std::size_t>(evolving->trail_response + 3));
+                if (!hunter(*c))
+                    ++emission.at(static_cast<std::size_t>(evolving->emission));
+            }
+        if (count) {
+            auto print_counts = [](std::string_view label, const auto& bins) {
+                std::cout << label;
+                for (auto n : bins)
+                    std::cout << ' ' << n;
+                std::cout << '\n';
+            };
+            print_counts("Grazer response (-3..3):", grazer_response);
+            print_counts("Hunter response (-3..3):", hunter_response);
+            print_counts("Grazer emission (0..3):", emission);
+        }
+    }
     std::cout << "   ";
     for (int x = 0; x < level.width; ++x)
         std::cout << (x / 10 ? char('0' + x / 10) : ' ');
@@ -4293,6 +4513,15 @@ int main(int argc, char** argv) try {
         test_trails();
     } else if (command == "learned-trail-self-test" && argc == 2) {
         test_learned_trails();
+    } else if (command == "evolving-trail-demo" && argc >= 3 && argc <= 5) {
+        const std::string_view habitat = argc == 5 ? argv[4] : "abundant";
+        require(habitat == "abundant" || habitat == "lean", "unknown evolving trail habitat");
+        auto game = evolving_trail_demo(argc >= 4 ? seed_number(argv[3]) : 1,
+                                        habitat == "lean" ? TrailHabitat::lean : TrailHabitat::abundant);
+        save(argv[2], *game, false);
+        display(*game->level, game.get());
+    } else if (command == "evolving-trail-self-test" && argc == 2) {
+        test_evolving_trails();
     } else if (command == "trail-demo" && argc == 3) {
         auto game = trail_demo();
         save(argv[2], *game, false);

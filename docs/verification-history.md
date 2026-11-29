@@ -1912,3 +1912,27 @@ allocator/nonlocal allocation failure safety, complete scripting parity,
 other platforms, and full release qualification remain open. The Lua engine
 uses its own internal allocator, not a provider-backed Lua heap. No new
 historical format evidence or owner policy decisions.
+
+## 2026-11-28 evolving trail ecology
+
+From `eaf5049`: new native `EvolvingTrailCreature` subtype, bounded heritable
+response and emission, energetic costs, habitat choices and CLI distributions.
+The first added CTest failed on the unsupported command before implementation.
+The final rebuilt GCC 14.2 Linux Debug Duktape-enabled ALife executable passed
+all 12 selected ALife acceptance tests (15.39 s, two workers). The new suite
+checks actual raster deposition, trait bounds, inheritance with 0/100%
+mutation, editor rollback, three-format replay, and lean-habitat seed 2
+coexistence versus seed 1 extinction. Separate CLI tests at generation 600
+confirmed identical canonical direct/resumed states for abundant seed 1 and
+lean seeds 1 and 2, switching Text → Binary → Wire → Text. Invalid habitat
+rejected before writing. No warnings/errors in the final target build.
+
+Exploratory matched-start sweep: 8/8 abundant runs and 7/8 lean runs (seeds
+1–8) retained both roles at generation 600 with the ten-hunter cap. Raising
+only the hunter cap to 24 yielded extinction in all eight abundant and all
+eight lean runs by that checkpoint. The latter sweeps used explicit edits of
+both baseline and live level settings in generation-zero Text checkpoints.
+These are observations of a simple capped simulation, not ecological claims.
+No LO6RS core, old class schema or previously approved policy changed. The
+full regression, fresh engine-free, Node/Lua executables, sanitizers and
+platform qualification were not rerun in this iteration.

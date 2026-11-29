@@ -330,6 +330,40 @@ The acceptance test also exercises component-level edits and undo via the
 headless editor, native copy/reproduction, validation and cross-format replay.
 The legacy counted terrain migration deliberately cannot represent area zones.
 
+## Evolving pheromone ecology (opt-in)
+
+`evolving-trail-demo OUTPUT [SEED [abundant|lean]]` creates a 24×18
+world with 30 grazers, five hunters, scattered sheltering food cells and
+fertile polygons. It uses the existing `TrailGame` root and a new
+`EvolvingTrailCreature` subtype of `EcologicalCreature`. The two reflected
+integer traits are inherited trail response (−3 to +3, negative avoids) and
+scent emission (0–3; grazers deposit a proportional amount). Extreme sensory
+response and maximal grazer emission each cost an additional energy unit
+per turn. The existing thrift trait, movement rules and lifespan remain.
+Acquired dynamic preferences, if enabled, take precedence over inherited
+response. The mutation percentage controls a bounded one-step mutation of
+one scent trait per offspring; hunters mutate only their response. No
+survival floor, artificial immigration or population resurrection is added.
+The world retains the existing overall population cap and a ten-hunter cap.
+
+```sh
+./build/lo6rs_alife evolving-trail-demo abundant.save 1 abundant
+./build/lo6rs_alife evolving-trail-demo lean.save 2 lean
+./build/lo6rs_alife resume lean.save lean-600.wire 600
+./build/lo6rs_alife inspect lean-600.wire
+./build/lo6rs_alife evolving-trail-self-test
+```
+
+The display includes response and emission histograms for living evolving
+creatures. The two habitat modes differ only in the fertility-zone bonus
+(2 versus 1). Both are deliberately simple ecological experiments, not a
+validated biological model. Abundant worlds frequently hit the population
+cap; lean worlds can either sustain descendants or go extinct, depending
+on the seed. Existing fixed-response trail scenarios and saved schemas are
+unchanged. The acceptance test covers trait bounds, actual raster deposition,
+inheritance and forced mutation, editor rollback, deterministic checkpoint
+replay through Text/Binary/Wire, and the observed contrasting lean outcomes.
+
 ## Mutable pheromone fields and acquired preferences (opt-in)
 
 `trail-demo` starts the ecological world with a derived `TrailGame` save root.
@@ -385,6 +419,8 @@ not a physical diffusion simulator or a specialized graphical image editor.
 | `ecology-demo` | `OUTPUT_SAVE` (habitat polygon and color-sensitive creatures) |
 | `ecology-self-test` | (geometry, color, packed flags, borrowed alias and replay acceptance) |
 | `trail-demo` | `OUTPUT_SAVE` (mutable pheromone field) |
+| `evolving-trail-demo` | `OUTPUT_SAVE [SEED [abundant\|lean]]` (heritable scent traits) |
+| `evolving-trail-self-test` | (mutation, inheritance, replay and coexistence/extinction) |
 | `trail-self-test` | (diffusion, image history, editing and replay acceptance) |
 | `learned-trail-self-test` | (intentional dynamic preference, reset/undo, learning and replay) |
 | `genome-demo` | `OUTPUT_SAVE` (one native genetic creature) |

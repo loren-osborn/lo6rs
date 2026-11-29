@@ -350,3 +350,20 @@ trusted on-demand external definitions (existing Context loader), broader
 semantic type factories, script-defined terrain, and final stabilization.
 Do not change exact integer or format semantics without review. R01–R04
 remain resolved, preserve both histories and independent external workstream.
+
+## 2026-11-28 evolutionary pheromone ecology
+
+From `eaf5049`, ALife adds `evolving-trail-demo OUTPUT [SEED [abundant|lean]]`
+with heritable response (−3..3) and scent production (0..3), bounded mutation,
+energetic costs and existing protected food cells/area terrain. Same TrailGame
+root, new EcologicalCreature subtype; prior layouts unchanged. Actual secretion,
+trait edits/undo, inheritance, mutation and deterministic three-format replay
+are checked by `evolving-trail-self-test`. CLI reports live trait histograms.
+The lean world differs only by reduced fertility bonus; extinction remains
+possible. At generation 600, 8/8 abundant and 7/8 lean seeds retained both roles
+with ten-hunter cap, while a cap of 24 led to extinction for all tested seeds.
+Final Duktape-enabled ALife 12/12 (15.39 s); three independent CLI 600-generation
+replay comparisons matched. No full, fresh engine-free, Node/Lua or sanitizer
+requalification. No core change. Continue the independent historical-format
+workstream when actual fixtures become available; scripting subobject access
+and lazy external definitions remain outstanding.
