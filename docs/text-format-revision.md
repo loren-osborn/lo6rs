@@ -4,7 +4,7 @@
 
 ## Goals and boundaries
 
-The first acceptance consumer is [ALife](../example/alife/README.md). LO6RS,
+The first acceptance consumer is [ALife](../examples/alife/README.md). LO6RS,
 not ALife, must discover, serialize and reconstruct reflected polymorphic
 objects. The application supplies class declarations, semantic types,
 resources, authorization, gameplay validation and explicit historical schema

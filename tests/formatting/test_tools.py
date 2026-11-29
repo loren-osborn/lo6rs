@@ -124,8 +124,8 @@ done
         self.assertEqual(ignored.read_bytes(), b"BAD\n")
         self.assertEqual(self.script("format", "format").stdout, b"")
 
-    def test_singular_example_directory_is_covered(self):
-        example = self.root / "example/alife/main.cpp"
+    def test_alife_example_directory_is_covered(self):
+        example = self.root / "examples/alife/main.cpp"
         example.parent.mkdir(parents=True)
         example.write_bytes(b"BAD\n")
         self.script("format", "check", ok=False)

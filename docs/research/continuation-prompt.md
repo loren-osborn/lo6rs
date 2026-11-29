@@ -12,7 +12,7 @@ I want to resume development of **LO6RS — The List Oriented Rich Resource Refl
 - Prefer native C++20, ordinary native members/access, disciplined macros/templates/concepts, a header-only independent core. Minimize unrelated changes and gratuitous renaming. Keep good public documentation and examples, CMake and GNU Make working. Formatting tools must not make the repo unusable where clang-format is absent. My actual clang-format passes and artwork should be preserved. Keep authorship/committer for your commits `ChatGPT <chatgpt@openai.com>`; do not rewrite my history. Deliver a verified full Git bundle including new commits, not just snippets. Record limitations and decisions made without my guidance.
 - Our current goal is a **stable, complete release against the agreed scope**, not endless feature expansion. Read `docs/design-decisions-2026-11-25.md` (normative), `docs/release-plan.md`, `docs/roadmap.md`, `docs/status.md`, `docs/verification-history.md`, `docs/text-format-revision.md`, and the newly added `docs/research/` files. Code and actual tests establish current behavior; guides may lag. Don't silently promote research ideas to requirements or assume prior suggestions were approved.
 - Alongside development, present two or three older consequential design decisions at a time for review: existing behavior, concrete consequences, recommendation or alternatives, and my disposition. Silence is not approval; don't stop unrelated work waiting for answers. First batch R01–R03 is resolved; follow the updated normative specification and release plan. R01 strict tree semantics; R02 canonical asset names and same-name reinstatement; R03 distinct strict/permissive entry points and automatic native runtime/unknown derivative generation. Ask about decisions that actually matter rather than reopening resolved ones.
-- ALife (`example/alife`) is an ongoing meaningful acceptance application, not a second engine project. Keep it up to date; use small integrated features to demonstrate LO6RS rather than lots of game development. Each major feature should have unit/negative tests and a representative integrated example where practical. Never substitute hand-written ALife serialization for library functionality.
+- ALife (`examples/alife`) is an ongoing meaningful acceptance application, not a second engine project. Keep it up to date; use small integrated features to demonstrate LO6RS rather than lots of game development. Each major feature should have unit/negative tests and a representative integrated example where practical. Never substitute hand-written ALife serialization for library functionality.
 
 ## Agreed architectural context — preserve these decisions
 
@@ -262,7 +262,7 @@ leak detection and fail-fast UBSan; no complete sanitized ALife run is claimed.
 
 From `f3e7252`, the new optional `--species SCRIPT` path uses Duktape and
 engine-neutral ClassDeclarations with a generated GeneticCreature bridge.
-`example/alife/samples/scripts/genetic-species.js` declares RoamingGrazer
+`examples/alife/samples/scripts/genetic-species.js` declares RoamingGrazer
 and AlertScout, their typed runtime properties, defaults, metadata and
 native movement overrides. No per-class compiled code or core change;
 ordinary --runtime/--js behavior and engine-free commands remain supported.

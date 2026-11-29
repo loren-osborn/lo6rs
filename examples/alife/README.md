@@ -17,14 +17,14 @@ cmake -S . -B build
 cmake --build build --target alife
 
 # Inspect the original terrain, with no living creatures:
-./build/lo6rs_alife level example/alife/samples/levels maze.level
+./build/lo6rs_alife level examples/alife/samples/levels maze.level
 # Inspect and play a generation-400 checkpoint, without its source level file:
-./build/lo6rs_alife inspect example/alife/samples/saves/maze-400.save
-./build/lo6rs_alife play example/alife/samples/saves/maze-400.save
+./build/lo6rs_alife inspect examples/alife/samples/saves/maze-400.save
+./build/lo6rs_alife play examples/alife/samples/saves/maze-400.save
 
 # Continue a checkpoint or extract its original level:
 mkdir -p build/alife-data
-./build/lo6rs_alife resume example/alife/samples/saves/maze-400.save build/alife-data/maze-500.save 100
+./build/lo6rs_alife resume examples/alife/samples/saves/maze-400.save build/alife-data/maze-500.save 100
 ./build/lo6rs_alife extract-level build/alife-data/maze-500.save build/alife-data/original.level
 
 ```
@@ -33,6 +33,9 @@ Multi-configuration CMake generators may place the executable under a config
 subdirectory (e.g. `build/Debug/lo6rs_alife.exe`). The executable links the
 standard C++ threading support using CMake `Threads::Threads`. Examples can be
 disabled with `-DLO6RS_BUILD_EXAMPLES=OFF`; ALife is not installed with the core.
+Missing or disabled scripting adapters leave native ALife available and mark
+their acceptance suites as skipped. Use `-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON`
+when a requested adapter is required, as in the dedicated builds below.
 
 ## Runtime-defined creature behavior (optional)
 
@@ -54,7 +57,7 @@ is unchanged.
 
 ```sh
 mkdir -p build/alife-data
-./build/lo6rs_alife --runtime new example/alife/samples/levels maze.level build/alife-data/mixed.save 0 42
+./build/lo6rs_alife --runtime new examples/alife/samples/levels maze.level build/alife-data/mixed.save 0 42
 ./build/lo6rs_alife --runtime play build/alife-data/mixed.save
 # In the inspector, a runtime creature exposes threshold and, for hunters, patient.
 ./build/lo6rs_alife --runtime behavior-edit build/alife-data/mixed.save build/alife-data/edited-mixed.save 2 100
@@ -111,10 +114,10 @@ The script uses the engine-neutral declaration vocabulary described in
 
 ```sh
 mkdir -p build/alife-data
-./build/lo6rs_alife --species example/alife/samples/scripts/genetic-species.js species-demo AlertScout build/alife-data/scout.save
-./build/lo6rs_alife --species example/alife/samples/scripts/genetic-species.js resume build/alife-data/scout.save build/alife-data/scout-24.bin 24
-./build/lo6rs_alife --species example/alife/samples/scripts/genetic-species.js play build/alife-data/scout-24.bin
-./build/lo6rs_alife --species example/alife/samples/scripts/genetic-species.js species-self-test
+./build/lo6rs_alife --species examples/alife/samples/scripts/genetic-species.js species-demo AlertScout build/alife-data/scout.save
+./build/lo6rs_alife --species examples/alife/samples/scripts/genetic-species.js resume build/alife-data/scout.save build/alife-data/scout-24.bin 24
+./build/lo6rs_alife --species examples/alife/samples/scripts/genetic-species.js play build/alife-data/scout-24.bin
+./build/lo6rs_alife --species examples/alife/samples/scripts/genetic-species.js species-self-test
 ```
 
 The host exposes only the genetic creature native base and three property
@@ -150,11 +153,11 @@ embedded standalone V8 engine, a multi-command addon service, or a security
 sandbox. The engine-free/native CLI remains available.
 
 ```sh
-cmake -S . -B build-node -DLO6RS_WITH_NODE=ON
+cmake -S . -B build-node -DLO6RS_WITH_NODE=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON
 cmake --build build-node --target lo6rs_alife_node
 mkdir -p build-node/alife-data
-node example/alife/node_cli.js ./build-node/lo6rs_alife_node.node --species example/alife/samples/scripts/genetic-species.js species-demo AlertScout build-node/alife-data/scout.save
-node example/alife/node_cli.js ./build-node/lo6rs_alife_node.node --species example/alife/samples/scripts/genetic-species.js resume build-node/alife-data/scout.save build-node/alife-data/scout.bin 24
+node examples/alife/node_cli.js ./build-node/lo6rs_alife_node.node --species examples/alife/samples/scripts/genetic-species.js species-demo AlertScout build-node/alife-data/scout.save
+node examples/alife/node_cli.js ./build-node/lo6rs_alife_node.node --species examples/alife/samples/scripts/genetic-species.js resume build-node/alife-data/scout.save build-node/alife-data/scout.bin 24
 ```
 
 The addon path may be absolute or relative to the working directory. The same
@@ -170,11 +173,11 @@ With a matching Lua 5.4 development SDK installed, configure and build the
 experimental embedded Lua executable independently of Duktape or Node:
 
 ```sh
-cmake -S . -B build-lua -DLO6RS_WITH_LUA=ON
+cmake -S . -B build-lua -DLO6RS_WITH_LUA=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON
 cmake --build build-lua --target lo6rs_alife_lua
 mkdir -p build-lua/alife-data
-build-lua/lo6rs_alife_lua --species example/alife/samples/scripts/genetic-species.lua species-demo AlertScout build-lua/alife-data/scout.save
-build-lua/lo6rs_alife_lua --species example/alife/samples/scripts/genetic-species.lua resume build-lua/alife-data/scout.save build-lua/alife-data/scout.bin 24
+build-lua/lo6rs_alife_lua --species examples/alife/samples/scripts/genetic-species.lua species-demo AlertScout build-lua/alife-data/scout.save
+build-lua/lo6rs_alife_lua --species examples/alife/samples/scripts/genetic-species.lua resume build-lua/alife-data/scout.save build-lua/alife-data/scout.bin 24
 ```
 
 The Lua and JavaScript sample files define the same reflected class names,
@@ -839,8 +842,8 @@ The legacy schema conversion is the only place where old terrain discriminators 
 ### Inspect metadata without loading assets
 
 ```sh
-./build/lo6rs_alife metadata example/alife/samples/levels
-./build/lo6rs_alife metadata example/alife/samples/levels maze.level
+./build/lo6rs_alife metadata examples/alife/samples/levels
+./build/lo6rs_alife metadata examples/alife/samples/levels maze.level
 ```
 
 The first command discovers level names without dereferencing them; the second
@@ -856,9 +859,9 @@ explicitly requested loading is the only difference between these commands.
 
 ```sh
 mkdir -p build/alife-data
-./build/lo6rs_alife export-legacy-level example/alife/samples/levels/maze.level build/alife-data/maze.legacy
+./build/lo6rs_alife export-legacy-level examples/alife/samples/levels/maze.level build/alife-data/maze.legacy
 ./build/lo6rs_alife import-legacy-level build/alife-data/maze.legacy build/alife-data/maze-current.level
-cmp example/alife/samples/levels/maze.level build/alife-data/maze-current.level
+cmp examples/alife/samples/levels/maze.level build/alife-data/maze-current.level
 ```
 
 The migration-only `TerrainSpec` has a reflected `legacy` profile that changes field order and
@@ -874,8 +877,8 @@ This is a synthetic compatibility case, not a historical Velocity format.
 ```sh
 mkdir -p build/alife-data
 ./build/lo6rs_alife language-pack build/alife-data/spanish.l10n
-./build/lo6rs_alife inspect example/alife/samples/saves/maze-400.save build/alife-data/spanish.l10n
-./build/lo6rs_alife play example/alife/samples/saves/maze-400.save build/alife-data/spanish.l10n
+./build/lo6rs_alife inspect examples/alife/samples/saves/maze-400.save build/alife-data/spanish.l10n
+./build/lo6rs_alife play examples/alife/samples/saves/maze-400.save build/alife-data/spanish.l10n
 ```
 
 The generated pack is a separate LO6RS `LanguagePack` file. It translates the
@@ -983,7 +986,7 @@ when a command completes, set `LO6RS_ALIFE_ALLOCATIONS=1`, for example:
 
 ```sh
 LO6RS_ALIFE_ALLOCATIONS=1 ./build/lo6rs_alife new \
-    example/alife/samples/levels maze.level build/profiled.save 400 42
+    examples/alife/samples/levels maze.level build/profiled.save 400 42
 ```
 
 The report on standard error contains successful allocation/deallocation
@@ -1008,7 +1011,7 @@ for terrain. Invalid positions are rejected. `undo` restores both coordinates;
 files still contain every underlying field.
 
 ```sh
-./build/lo6rs_alife extract-localization example/alife/samples/levels build/alife-data/extraction
+./build/lo6rs_alife extract-localization examples/alife/samples/levels build/alife-data/extraction
 ```
 
 This explicitly collects the two simulation-status executable keys and each

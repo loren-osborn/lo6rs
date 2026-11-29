@@ -38,7 +38,7 @@ ctest --test-dir build -N
 ctest --test-dir build -R '^lo6rs_catalog' --output-on-failure
 ```
 
-For compiler parity, configure both compilers with the same feature options. Include Duktape and both Unix ncurses PTY tests when available. Run Clang with ASan/UBSan and leak detection; also run optimized builds and the actual GUI SDK tests when available. A default dependency-free run is useful but does not replace a full optional-adapter run. On Unix, enabling ncurses with testing requires Python 3; missing Python is a configuration error. Native macOS, MSVC, 32-bit and graphical SDK verification remain separate targets, not inferred from Linux results. The GNU Make launcher smoke test is registered when GNU Make is available; native CMake does not require Make. The source-consumer test checks isolation of embedded build defaults, absence of LO6RS library artifacts, separate per-target configurations, and application-owned ordinary C++ allocations; on Make/Ninja generators it checks the actual adapter compiler invocations.
+For compiler parity, configure both compilers with the same feature options. Include Duktape and both Unix ncurses PTY tests when available. Run Clang with ASan/UBSan and leak detection; also run optimized builds and the actual GUI SDK tests when available. A default dependency-free run is useful but does not replace a full optional-adapter run. Disabled or unavailable scripting adapters are listed as explicit CTest skips, including cross-engine tests when any required adapter is absent. Native and engine-free rejection tests remain active. The `lo6rs_optional_engine_contract` regression configures isolated builds with deliberately missing SDKs and checks the skip inventory and strict-mode failure. Use `LO6RS_REQUIRE_SCRIPT_ENGINES=ON` for required-engine qualification, and check actual CTest outcomes rather than assuming a listed test ran. On Unix, enabling ncurses with testing requires Python 3; missing Python is a configuration error. Native macOS, MSVC, 32-bit and graphical SDK verification remain separate targets, not inferred from Linux results. The GNU Make launcher smoke test is registered when GNU Make is available; native CMake does not require Make. The source-consumer test checks isolation of embedded build defaults, absence of LO6RS library artifacts, separate per-target configurations, and application-owned ordinary C++ allocations; on Make/Ninja generators it checks the actual adapter compiler invocations.
 
 Compare exact inventories (including disabled flags) before comparing counts:
 
@@ -212,7 +212,7 @@ targets and hooks.
 | `make install-hooks` | `cmake --build build --target install-hooks` | Opt in to the local Git pre-commit hook |
 | `make uninstall-hooks` | `cmake --build build --target uninstall-hooks` | Remove the installed LO6RS hook only |
 
-Working-tree targets recursively cover `include/`, `src/`, `examples/`, `example/`,
+Working-tree targets recursively cover `include/`, `src/`, `examples/`,
 `benchmarks/`, and `tests/`, including new files and negative compilation
 fixtures. Symlinks are skipped; generated files should live outside those trees.
 Non-C/C++ files are excluded. The configuration is explicit and shared, not

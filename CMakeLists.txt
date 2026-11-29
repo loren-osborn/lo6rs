@@ -148,45 +148,103 @@ if(LO6RS_BUILD_FUZZER)
   target_compile_options(lo6rs_serialization_fuzzer PRIVATE -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
   target_link_options(lo6rs_serialization_fuzzer PRIVATE -fsanitize=fuzzer,address,undefined)
 endif()
+# Request flags remain cache preferences; target existence is actual availability.
+# Embedded applications retain fail-fast behavior unless they explicitly opt out.
+set(lo6rs_require_engines_default ON)
+if(lo6rs_standalone)
+  set(lo6rs_require_engines_default OFF)
+endif()
+option(LO6RS_REQUIRE_SCRIPT_ENGINES "Fail configuration if a requested scripting engine is unavailable" ${lo6rs_require_engines_default})
+function(lo6rs_engine_unavailable engine reason)
+  if(LO6RS_REQUIRE_SCRIPT_ENGINES)
+    message(FATAL_ERROR "${engine} unavailable: ${reason}")
+  endif()
+  message(STATUS "${engine} unavailable: ${reason}; dependent tests will skip")
+endfunction()
+function(lo6rs_skipped_test name reason)
+  # Only this dedicated command can emit the skip marker. Real test failures
+  # are never converted to skips by matching their diagnostic output.
+  add_test(NAME ${name} COMMAND ${CMAKE_COMMAND} -E echo "LO6RS_SKIP: ${reason}")
+  set_tests_properties(${name} PROPERTIES SKIP_REGULAR_EXPRESSION "LO6RS_SKIP:" LABELS "optional-scripting")
+endfunction()
 option(LO6RS_WITH_DUKTAPE "Build the optional embedded Duktape adapter" OFF)
 option(LO6RS_DUKTAPE_DEBIAN_ABI "Use the minimal Duktape 2.7 Debian ABI declarations when headers are absent" OFF)
+set(lo6rs_duktape_reason "Duktape disabled (LO6RS_WITH_DUKTAPE=OFF)")
 if(LO6RS_WITH_DUKTAPE)
   find_path(DUKTAPE_INCLUDE_DIR duktape.h)
-  find_library(DUKTAPE_LIBRARY NAMES duktape libduktape.so.207 REQUIRED)
-  add_library(lo6rs_duktape INTERFACE)
-  target_sources(lo6rs_duktape INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/duktape.cpp")
-  target_link_libraries(lo6rs_duktape INTERFACE lo6rs ${DUKTAPE_LIBRARY})
-  if(DUKTAPE_INCLUDE_DIR)
-    target_include_directories(lo6rs_duktape INTERFACE ${DUKTAPE_INCLUDE_DIR})
-  elseif(LO6RS_DUKTAPE_DEBIAN_ABI AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DUKTAPE_LIBRARY MATCHES "libduktape.so.207$")
-    target_compile_definitions(lo6rs_duktape INTERFACE LO6RS_DUKTAPE_DEBIAN_ABI=1)
-  else()
-    message(FATAL_ERROR "Duktape development headers required (or explicitly opt into the tested Debian 2.7 ABI)")
+  find_library(DUKTAPE_LIBRARY NAMES duktape libduktape.so.207)
+  set(lo6rs_duktape_abi OFF)
+  if(LO6RS_DUKTAPE_DEBIAN_ABI AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND DUKTAPE_LIBRARY MATCHES "libduktape.so.207$")
+    set(lo6rs_duktape_abi ON)
   endif()
-  if(lo6rs_testing)
+  if(NOT EXISTS "${DUKTAPE_LIBRARY}")
+    set(lo6rs_duktape_reason "Duktape library not found")
+  elseif(NOT EXISTS "${DUKTAPE_INCLUDE_DIR}/duktape.h" AND NOT lo6rs_duktape_abi)
+    set(lo6rs_duktape_reason "Duktape development headers not found (or explicitly opt into the tested Debian 2.7 ABI)")
+  else()
+    set(lo6rs_duktape_reason "")
+    add_library(lo6rs_duktape INTERFACE)
+    target_sources(lo6rs_duktape INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/duktape.cpp")
+    target_link_libraries(lo6rs_duktape INTERFACE lo6rs ${DUKTAPE_LIBRARY})
+    if(EXISTS "${DUKTAPE_INCLUDE_DIR}/duktape.h")
+      target_include_directories(lo6rs_duktape INTERFACE ${DUKTAPE_INCLUDE_DIR})
+    else()
+      target_compile_definitions(lo6rs_duktape INTERFACE LO6RS_DUKTAPE_DEBIAN_ABI=1)
+    endif()
+  endif()
+  if(lo6rs_duktape_reason)
+    lo6rs_engine_unavailable(Duktape "${lo6rs_duktape_reason}")
+  endif()
+endif()
+if(lo6rs_testing)
+  if(TARGET lo6rs_duktape)
     add_executable(lo6rs_duktape_tests tests/duktape.cpp)
     target_link_libraries(lo6rs_duktape_tests PRIVATE lo6rs_duktape)
     add_test(NAME lo6rs_duktape_tests COMMAND lo6rs_duktape_tests)
+  else()
+    lo6rs_skipped_test(lo6rs_duktape_tests "${lo6rs_duktape_reason}")
   endif()
 endif()
 option(LO6RS_WITH_NODE "Build the optional Node-hosted V8 adapter (Linux/macOS)" OFF)
+set(lo6rs_node_reason "Node/V8 disabled (LO6RS_WITH_NODE=OFF)")
 if(LO6RS_WITH_NODE)
   if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin)$")
-    message(FATAL_ERROR "The Node addon build is currently supported on Linux and macOS")
+    set(lo6rs_node_reason "Node addon build is currently supported on Linux and macOS")
+  else()
+    find_program(LO6RS_NODE_EXECUTABLE node)
+    get_filename_component(lo6rs_node_bin "${LO6RS_NODE_EXECUTABLE}" DIRECTORY)
+    find_path(LO6RS_NODE_INCLUDE_DIR node_api.h
+      HINTS "${lo6rs_node_bin}/../include/node" /usr/include/node)
+    if(NOT EXISTS "${LO6RS_NODE_EXECUTABLE}")
+      set(lo6rs_node_reason "Node executable not found")
+    elseif(NOT EXISTS "${LO6RS_NODE_INCLUDE_DIR}/node_api.h")
+      set(lo6rs_node_reason "Node-API development headers not found")
+    else()
+      execute_process(COMMAND "${LO6RS_NODE_EXECUTABLE}" -p
+        "Boolean(process.versions.v8 && Number(process.versions.napi) >= 8)"
+        RESULT_VARIABLE node_result OUTPUT_VARIABLE node_capability
+        OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET TIMEOUT 10)
+      if(NOT node_result STREQUAL "0" OR NOT node_capability STREQUAL "true")
+        set(lo6rs_node_reason "Node runtime with V8 and Node-API 8 or later not available")
+      else()
+        set(lo6rs_node_reason "")
+        add_library(lo6rs_node INTERFACE)
+        target_sources(lo6rs_node INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/node.cpp")
+        target_link_libraries(lo6rs_node INTERFACE lo6rs)
+        target_include_directories(lo6rs_node SYSTEM INTERFACE "${LO6RS_NODE_INCLUDE_DIR}")
+        target_compile_definitions(lo6rs_node INTERFACE NAPI_VERSION=8)
+        if(APPLE)
+          target_link_options(lo6rs_node INTERFACE "LINKER:-undefined,dynamic_lookup")
+        endif()
+      endif()
+    endif()
   endif()
-  find_program(LO6RS_NODE_EXECUTABLE node REQUIRED)
-  get_filename_component(lo6rs_node_bin "${LO6RS_NODE_EXECUTABLE}" DIRECTORY)
-  find_path(LO6RS_NODE_INCLUDE_DIR node_api.h
-    HINTS "${lo6rs_node_bin}/../include/node" /usr/include/node REQUIRED)
-  add_library(lo6rs_node INTERFACE)
-  target_sources(lo6rs_node INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/node.cpp")
-  target_link_libraries(lo6rs_node INTERFACE lo6rs)
-  target_include_directories(lo6rs_node SYSTEM INTERFACE "${LO6RS_NODE_INCLUDE_DIR}")
-  target_compile_definitions(lo6rs_node INTERFACE NAPI_VERSION=8)
-  if(APPLE)
-    target_link_options(lo6rs_node INTERFACE "LINKER:-undefined,dynamic_lookup")
+  if(lo6rs_node_reason)
+    lo6rs_engine_unavailable("Node/V8" "${lo6rs_node_reason}")
   endif()
-  if(lo6rs_testing)
+endif()
+if(lo6rs_testing)
+  if(TARGET lo6rs_node)
     add_library(lo6rs_node_tests MODULE tests/duktape.cpp tests/memory/default.cpp tests/metadata_contract/empty.cpp)
     target_link_libraries(lo6rs_node_tests PRIVATE lo6rs_node)
     target_compile_definitions(lo6rs_node_tests PRIVATE LO6RS_TEST_NODE=1)
@@ -194,22 +252,42 @@ if(LO6RS_WITH_NODE)
     target_compile_options(lo6rs_node_tests PRIVATE -Wall -Wextra -Wpedantic)
     add_test(NAME lo6rs_node_tests COMMAND "${LO6RS_NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/node_runner.js" "$<TARGET_FILE:lo6rs_node_tests>")
+  else()
+    lo6rs_skipped_test(lo6rs_node_tests "${lo6rs_node_reason}")
   endif()
 endif()
 option(LO6RS_WITH_LUA "Build the experimental embedded Lua 5.4 adapter" OFF)
+set(lo6rs_lua_reason "Lua disabled (LO6RS_WITH_LUA=OFF)")
 if(LO6RS_WITH_LUA)
-  find_package(Lua 5.4 REQUIRED)
-  if(NOT LUA_VERSION_STRING MATCHES "^5\\.4\\.")
-    message(FATAL_ERROR "LO6RS Lua adapter requires the Lua 5.4 SDK")
+  find_package(Lua 5.4 QUIET)
+  if(NOT LUA_FOUND OR NOT LUA_VERSION_STRING MATCHES "^5\\.4\\.")
+    set(lo6rs_lua_reason "Lua 5.4 development SDK not found")
+    lo6rs_engine_unavailable(Lua "${lo6rs_lua_reason}")
+  else()
+    set(lo6rs_lua_reason "")
+    add_library(lo6rs_lua INTERFACE)
+    target_sources(lo6rs_lua INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/lua.cpp")
+    target_include_directories(lo6rs_lua SYSTEM INTERFACE ${LUA_INCLUDE_DIR})
+    target_link_libraries(lo6rs_lua INTERFACE lo6rs ${LUA_LIBRARIES})
   endif()
-  add_library(lo6rs_lua INTERFACE)
-  target_sources(lo6rs_lua INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src/lua.cpp")
-  target_include_directories(lo6rs_lua SYSTEM INTERFACE "${LUA_INCLUDE_DIR}")
-  target_link_libraries(lo6rs_lua INTERFACE lo6rs ${LUA_LIBRARIES})
-  if(lo6rs_testing)
+endif()
+if(lo6rs_testing)
+  if(TARGET lo6rs_lua)
     lo6rs_test(lo6rs_lua_tests tests/lua.cpp)
     target_link_libraries(lo6rs_lua_tests PRIVATE lo6rs_lua)
+  else()
+    lo6rs_skipped_test(lo6rs_lua_tests "${lo6rs_lua_reason}")
   endif()
+  add_test(NAME lo6rs_optional_engine_contract COMMAND ${CMAKE_COMMAND}
+    "-DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+    "-DCONFIG=$<CONFIG>" "-DGENERATOR=${CMAKE_GENERATOR}"
+    "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}" "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+    "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DCMAKE_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/optional_engines/run.cmake)
+endif()
+set(lo6rs_has_duktape OFF)
+if(TARGET lo6rs_duktape)
+  set(lo6rs_has_duktape ON)
 endif()
 if(lo6rs_testing)
   add_test(NAME lo6rs_installed_consumer COMMAND ${CMAKE_COMMAND}
@@ -394,12 +472,12 @@ if(LO6RS_WITH_IMGUI)
 endif()
 option(LO6RS_BUILD_EXAMPLES "Build demonstration applications" ${lo6rs_standalone})
 if(LO6RS_BUILD_EXAMPLES)
-  add_executable(lo6rs_alife example/alife/main.cpp example/alife/allocation_profile.cpp
-    example/alife/metadata_provider.cpp)
-  target_include_directories(lo6rs_alife PRIVATE example/alife)
+  add_executable(lo6rs_alife examples/alife/main.cpp examples/alife/allocation_profile.cpp
+    examples/alife/metadata_provider.cpp)
+  target_include_directories(lo6rs_alife PRIVATE examples/alife)
   target_compile_definitions(lo6rs_alife PRIVATE LO6RS_FORMAT_CONFIG="format_config.hpp")
-  if(LO6RS_WITH_DUKTAPE)
-    target_sources(lo6rs_alife PRIVATE example/alife/javascript_behavior.cpp)
+  if(TARGET lo6rs_duktape)
+    target_sources(lo6rs_alife PRIVATE examples/alife/javascript_behavior.cpp)
     target_link_libraries(lo6rs_alife PRIVATE lo6rs_duktape)
     target_compile_definitions(lo6rs_alife PRIVATE LO6RS_ALIFE_JS=1)
   endif()
@@ -410,37 +488,37 @@ if(LO6RS_BUILD_EXAMPLES)
   else()
     target_compile_options(lo6rs_alife PRIVATE -Wall -Wextra -Wpedantic)
   endif()
-  if(LO6RS_WITH_NODE)
-    add_library(lo6rs_alife_node MODULE example/alife/main.cpp example/alife/allocation_profile.cpp
-      example/alife/metadata_provider.cpp example/alife/javascript_behavior.cpp example/alife/node_main.cpp)
-    target_include_directories(lo6rs_alife_node PRIVATE example/alife)
+  if(TARGET lo6rs_node)
+    add_library(lo6rs_alife_node MODULE examples/alife/main.cpp examples/alife/allocation_profile.cpp
+      examples/alife/metadata_provider.cpp examples/alife/javascript_behavior.cpp examples/alife/node_main.cpp)
+    target_include_directories(lo6rs_alife_node PRIVATE examples/alife)
     target_compile_definitions(lo6rs_alife_node PRIVATE LO6RS_ALIFE_JS=1 LO6RS_ALIFE_NODE=1 LO6RS_FORMAT_CONFIG="format_config.hpp")
     target_link_libraries(lo6rs_alife_node PRIVATE lo6rs_node Threads::Threads)
     target_compile_options(lo6rs_alife_node PRIVATE -Wall -Wextra -Wpedantic)
     set_target_properties(lo6rs_alife_node PROPERTIES PREFIX "" SUFFIX ".node")
     if(lo6rs_testing)
-      set(node_cli "${LO6RS_NODE_EXECUTABLE};${CMAKE_CURRENT_SOURCE_DIR}/example/alife/node_cli.js;$<TARGET_FILE:lo6rs_alife_node>")
+      set(node_cli "${LO6RS_NODE_EXECUTABLE};${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/node_cli.js;$<TARGET_FILE:lo6rs_alife_node>")
       add_test(NAME lo6rs_alife_node_species_acceptance COMMAND ${CMAKE_COMMAND}
         "-DTOOL=${node_cli}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-node-species"
-        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" -DWITH_JS=ON
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/species_acceptance.cmake")
+        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples" -DWITH_JS=ON
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/species_acceptance.cmake")
       add_test(NAME lo6rs_alife_node_runtime_acceptance COMMAND ${CMAKE_COMMAND}
         "-DTOOL=${node_cli}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-node-runtime"
-        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" -DWITH_JS=ON
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/runtime_acceptance.cmake")
-      if(LO6RS_WITH_DUKTAPE)
+        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples" -DWITH_JS=ON
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/runtime_acceptance.cmake")
+      if(TARGET lo6rs_duktape)
         add_test(NAME lo6rs_alife_cross_engine_acceptance COMMAND ${CMAKE_COMMAND}
           "-DDUKTAPE_TOOL=$<TARGET_FILE:lo6rs_alife>" "-DNODE_TOOL=${node_cli}"
           "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-cross-engine"
-          "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
-          -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/cross_engine_acceptance.cmake")
+          "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/cross_engine_acceptance.cmake")
       endif()
     endif()
   endif()
-  if(LO6RS_WITH_LUA)
-    add_executable(lo6rs_alife_lua example/alife/main.cpp example/alife/allocation_profile.cpp
-      example/alife/metadata_provider.cpp example/alife/javascript_behavior.cpp)
-    target_include_directories(lo6rs_alife_lua PRIVATE example/alife)
+  if(TARGET lo6rs_lua)
+    add_executable(lo6rs_alife_lua examples/alife/main.cpp examples/alife/allocation_profile.cpp
+      examples/alife/metadata_provider.cpp examples/alife/javascript_behavior.cpp)
+    target_include_directories(lo6rs_alife_lua PRIVATE examples/alife)
     target_compile_definitions(lo6rs_alife_lua PRIVATE LO6RS_ALIFE_JS=1 LO6RS_ALIFE_LUA=1 LO6RS_FORMAT_CONFIG="format_config.hpp")
     target_link_libraries(lo6rs_alife_lua PRIVATE lo6rs_lua Threads::Threads)
     if(MSVC)
@@ -451,18 +529,18 @@ if(LO6RS_BUILD_EXAMPLES)
     if(lo6rs_testing)
       add_test(NAME lo6rs_alife_lua_species_acceptance COMMAND ${CMAKE_COMMAND}
         "-DLUA_TOOL=$<TARGET_FILE:lo6rs_alife_lua>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-lua-species"
-        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/lua_acceptance.cmake")
+        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/lua_acceptance.cmake")
       add_test(NAME lo6rs_alife_lua_runtime_acceptance COMMAND ${CMAKE_COMMAND}
         "-DTOOL=$<TARGET_FILE:lo6rs_alife_lua>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-lua-runtime"
-        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" -DWITH_JS=ON
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/runtime_acceptance.cmake")
-      if(LO6RS_WITH_DUKTAPE AND LO6RS_WITH_NODE)
+        "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples" -DWITH_JS=ON
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/runtime_acceptance.cmake")
+      if(TARGET lo6rs_duktape AND TARGET lo6rs_node)
         add_test(NAME lo6rs_alife_cross_language_acceptance COMMAND ${CMAKE_COMMAND}
           "-DLUA_TOOL=$<TARGET_FILE:lo6rs_alife_lua>" "-DDUKTAPE_TOOL=$<TARGET_FILE:lo6rs_alife>" "-DNODE_TOOL=${node_cli}"
           "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-cross-language"
-          "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
-          -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/lua_acceptance.cmake")
+          "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/lua_acceptance.cmake")
       endif()
     endif()
   endif()
@@ -470,13 +548,13 @@ if(LO6RS_BUILD_EXAMPLES)
   if(lo6rs_testing)
     add_test(NAME lo6rs_alife_acceptance COMMAND ${CMAKE_COMMAND}
       "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-acceptance"
-      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
-      -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/acceptance.cmake")
+      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/acceptance.cmake")
     add_test(NAME lo6rs_alife_tree_acceptance COMMAND ${CMAKE_COMMAND}
       "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-tree-acceptance"
-      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples"
+      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples"
       "-DLEGACY=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/alife-legacy"
-      -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/tree_acceptance.cmake")
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/tree_acceptance.cmake")
     add_test(NAME lo6rs_alife_dynamic_acceptance COMMAND lo6rs_alife dynamic-self-test)
     add_test(NAME lo6rs_alife_experiment_acceptance COMMAND lo6rs_alife experiment-self-test)
     add_test(NAME lo6rs_alife_trail_acceptance COMMAND lo6rs_alife trail-self-test)
@@ -486,14 +564,34 @@ if(LO6RS_BUILD_EXAMPLES)
     add_test(NAME lo6rs_alife_ecology_acceptance COMMAND lo6rs_alife ecology-self-test)
     add_test(NAME lo6rs_alife_genome_acceptance COMMAND lo6rs_alife genome-self-test)
     add_test(NAME lo6rs_alife_cooperative_acceptance COMMAND lo6rs_alife cooperative-self-test)
-    add_test(NAME lo6rs_alife_species_acceptance COMMAND ${CMAKE_COMMAND}
+    set(species_test lo6rs_alife_species_acceptance)
+    if(NOT TARGET lo6rs_duktape)
+      lo6rs_skipped_test(lo6rs_alife_species_acceptance "${lo6rs_duktape_reason}")
+      # The engine-free rejection contract is real coverage, not a skip.
+      set(species_test lo6rs_alife_species_no_engine_acceptance)
+    endif()
+    add_test(NAME ${species_test} COMMAND ${CMAKE_COMMAND}
       "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-species-acceptance"
-      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" "-DWITH_JS=${LO6RS_WITH_DUKTAPE}"
-      -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/species_acceptance.cmake")
+      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples" "-DWITH_JS=${lo6rs_has_duktape}"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/species_acceptance.cmake")
+    if(NOT TARGET lo6rs_node)
+      lo6rs_skipped_test(lo6rs_alife_node_species_acceptance "${lo6rs_node_reason}")
+      lo6rs_skipped_test(lo6rs_alife_node_runtime_acceptance "${lo6rs_node_reason}")
+    endif()
+    if(NOT TARGET lo6rs_lua)
+      lo6rs_skipped_test(lo6rs_alife_lua_species_acceptance "${lo6rs_lua_reason}")
+      lo6rs_skipped_test(lo6rs_alife_lua_runtime_acceptance "${lo6rs_lua_reason}")
+    endif()
+    if(NOT (TARGET lo6rs_duktape AND TARGET lo6rs_node))
+      lo6rs_skipped_test(lo6rs_alife_cross_engine_acceptance "Requires Duktape and Node/V8: ${lo6rs_duktape_reason} ${lo6rs_node_reason}")
+    endif()
+    if(NOT (TARGET lo6rs_duktape AND TARGET lo6rs_node AND TARGET lo6rs_lua))
+      lo6rs_skipped_test(lo6rs_alife_cross_language_acceptance "Requires Duktape, Node/V8 and Lua: ${lo6rs_duktape_reason} ${lo6rs_node_reason} ${lo6rs_lua_reason}")
+    endif()
     add_test(NAME lo6rs_alife_runtime_acceptance COMMAND ${CMAKE_COMMAND}
       "-DTOOL=$<TARGET_FILE:lo6rs_alife>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/alife-runtime-acceptance"
-      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/example/alife/samples" "-DWITH_JS=${LO6RS_WITH_DUKTAPE}"
-      -P "${CMAKE_CURRENT_SOURCE_DIR}/example/alife/runtime_acceptance.cmake")
+      "-DSAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/samples" "-DWITH_JS=${lo6rs_has_duktape}"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/examples/alife/runtime_acceptance.cmake")
   endif()
   add_executable(lo6rs_scene_tool examples/scene.cpp)
   target_link_libraries(lo6rs_scene_tool PRIVATE lo6rs)
@@ -532,6 +630,8 @@ if(LO6RS_BUILD_EXAMPLES)
     set_tests_properties(lo6rs_demo_legacy PROPERTIES PASS_REGULAR_EXPRESSION "Hit Points")
     if(TARGET lo6rs_duktape)
       add_test(NAME lo6rs_demo_javascript COMMAND lo6rs_demo --script)
+    else()
+      lo6rs_skipped_test(lo6rs_demo_javascript "${lo6rs_duktape_reason}")
     endif()
   endif()
 endif()
@@ -555,7 +655,7 @@ if(lo6rs_testing)
     "-DCONFIG=$<CONFIG>" "-DGENERATOR=${CMAKE_GENERATOR}"
     "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}" "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}"
     "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DFLAGS=${CMAKE_CXX_FLAGS}" "-DCMAKE_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
-    "-DWITH_DUKTAPE=${LO6RS_WITH_DUKTAPE}" "-DDUKTAPE_ABI=${LO6RS_DUKTAPE_DEBIAN_ABI}"
+    "-DWITH_DUKTAPE=${lo6rs_has_duktape}" "-DDUKTAPE_ABI=${LO6RS_DUKTAPE_DEBIAN_ABI}"
     "-DWITH_NCURSES=${LO6RS_WITH_NCURSES}" "-DNCURSES_ABI=${LO6RS_NCURSES_DEBIAN_ABI}"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/source_consumer/run.cmake)
   set_tests_properties(lo6rs_source_consumer PROPERTIES RUN_SERIAL TRUE)

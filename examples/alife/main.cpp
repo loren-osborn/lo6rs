@@ -5075,7 +5075,7 @@ int main(int argc, char** argv) try {
     using namespace alife;
     init_prototypes(std::getenv("ALIFE_SHIFT_PROTOTYPES") != nullptr);
     if (argc < 2)
-        throw std::invalid_argument("expected command; see example/alife/README.md");
+        throw std::invalid_argument("expected command; see examples/alife/README.md");
     std::unique_ptr<BehaviorHost> host;
     const std::string_view option = argv[1];
     if (option == "--runtime" || option == "--js") {
@@ -5296,7 +5296,7 @@ int main(int argc, char** argv) try {
         play(*game);
     } else {
         throw std::invalid_argument(
-            "invalid command or argument count; see example/alife/README.md");
+            "invalid command or argument count; see examples/alife/README.md");
     }
     return 0;
 } catch (const std::exception& e) {

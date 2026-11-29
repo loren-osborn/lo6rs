@@ -46,7 +46,7 @@ campaign. No production C++ implementation or wire representation was changed.
 | `docs/text-format-revision.md` | Describe implemented default and explicitly retained LegacyText, not a proposed migration. |
 | `docs/unknown-recovery.md` | Update permissive examples, inference populations, typed views and captured metadata; execute complete recovery example. |
 | `docs/verification-history.md` | Preserve old test results; append actual new results and their build scope. |
-| `example/alife/README.md` | Correct prototype reinstatement, integrated behavior and test invocation; all four acceptance suites passed. |
+| `examples/alife/README.md` | Correct prototype reinstatement, integrated behavior and test invocation; all four acceptance suites passed. |
 | `tests/fixtures/alife-legacy/README.md` | Historical frozen input purpose remains correct; no fixture migration or modification. |
 
 ## Design obligations: remaining work and evidence

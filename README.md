@@ -28,7 +28,7 @@ These commands use the dependency-free configuration, with all generated build f
 - [`examples/catalog.cpp`](examples/catalog.cpp): integrated example using the current resource catalog API.
 - [`examples/graph.cpp`](examples/graph.cpp): object identity and graph navigation.
 - [`examples/demo.cpp`](examples/demo.cpp): custom codecs, historical schemas, optional adapters and retaining resource indices.
-- [ALife](example/alife/README.md): seeded artificial-life environments, inline baselines, self-contained graph saves, named prototypes and paused object editing (`make alife`).
+- [ALife](examples/alife/README.md): seeded artificial-life environments, inline baselines, self-contained graph saves, named prototypes and paused object editing (`make alife`).
 
 ## Development
 

@@ -36,7 +36,7 @@ def summarize(root, build, gcov):
                     if not path.is_relative_to(root):
                         continue
                     name = path.relative_to(root).as_posix()
-                    if not name.startswith(('include/lo6rs/', 'src/', 'example/', 'examples/')):
+                    if not name.startswith(('include/lo6rs/', 'src/', 'examples/')):
                         continue
                     counts = lines.setdefault(name, {})
                     for line in source['lines']:

@@ -46,7 +46,7 @@ Purpose-built CObject subclasses normally support default construction, copy con
 
 ## ALife integration example
 
-[ALife](../example/alife/README.md) is a deterministic terminal simulator with three seeded environments, four runtime terrain classes, three named living-type prototypes and three named wall-type prototypes. The level is an inline reflected tree; a self-contained save embeds that tree and a separate mutable world graph, using address32 identities to preserve strong terrain aliases and gameplay-relevant weak creature/food targets. Hunters pursue retained prey intentions; grazers flee threats and seek shared food patches. The Text codec exercises both inline-tree and addressed-graph document modes, with exact restored target identity tested against owning collections. Named retaining prototype indices distinguish shared parameters from instance state, including wall HP and typed gate passage. Interactive play supports run/pause, coordinate selection, reflected edits and scoped undo/redo. The acceptance suite compares canonical generation-500 state against generation 400 + 100 through Text, Binary and Wire without the original level file, checks shifted prototype indices, exercises live editing and validates errors. The original level catalog is used only as a new-game source. Earlier ALife milestones required no core changes; the semantic-type checkpoint adds core APIs and uses them in ALife. See [verification history](verification-history.md) for tested configurations.
+[ALife](../examples/alife/README.md) is a deterministic terminal simulator with three seeded environments, four runtime terrain classes, three named living-type prototypes and three named wall-type prototypes. The level is an inline reflected tree; a self-contained save embeds that tree and a separate mutable world graph, using address32 identities to preserve strong terrain aliases and gameplay-relevant weak creature/food targets. Hunters pursue retained prey intentions; grazers flee threats and seek shared food patches. The Text codec exercises both inline-tree and addressed-graph document modes, with exact restored target identity tested against owning collections. Named retaining prototype indices distinguish shared parameters from instance state, including wall HP and typed gate passage. Interactive play supports run/pause, coordinate selection, reflected edits and scoped undo/redo. The acceptance suite compares canonical generation-500 state against generation 400 + 100 through Text, Binary and Wire without the original level file, checks shifted prototype indices, exercises live editing and validates errors. The original level catalog is used only as a new-game source. Earlier ALife milestones required no core changes; the semantic-type checkpoint adds core APIs and uses them in ALife. See [verification history](verification-history.md) for tested configurations.
 
 ### Additional ALife exercises
 
@@ -55,7 +55,7 @@ and separate environment generation from population trajectories. The current RN
 state remains serialized. ALife also exposes a read-only metadata snapshot,
 round-trips an illustrative alternative terrain schema using a compatibility
 profile, and loads an external context-aware language pack for selected UI
-strings without altering saves. See the [ALife guide](../example/alife/README.md)
+strings without altering saves. See the [ALife guide](../examples/alife/README.md)
 for commands and a feature coverage map. Core APIs and default fixtures are
 unchanged for those ALife additions. ALife now links a counting application
 provider, with optional end-of-command reports on stderr; the counts cover
@@ -272,11 +272,11 @@ ALife now has an opt-in engine-neutral `--runtime` provider and optional
 layouts with ordinary reflected slots and application metadata. Native
 virtual movement dispatch, class-preserving reproduction with fresh defaults,
 editor undo/redo and deterministic continuation through Text/Binary/Wire are
-exercised in `example/alife/runtime_acceptance.cmake`. Explicit Text-only
+exercised in `examples/alife/runtime_acceptance.cmake`. Explicit Text-only
 `recover` withholds definitions, reports inferred classes and promoted
 properties, and retains original graph identities for re-export; it never
 simulates unresolved creatures. The native mode and golden fixtures remain
-unchanged. See the [ALife guide](../example/alife/README.md#runtime-defined-creature-behavior-optional).
+unchanged. See the [ALife guide](../examples/alife/README.md#runtime-defined-creature-behavior-optional).
 
 ## Associative properties checkpoint
 
@@ -480,7 +480,7 @@ is independently configurable (nominal default 10 per million eligible births).
 Arrays of mutable images and weak aliases, editor transactions, expired/dead
 parent cleanup, foreign-parent rejection and deterministic three-format replay
 exercise the existing core without new library mechanisms or changed prior save
-layouts. Predators retain asexual reproduction. See the [ALife guide](../example/alife/README.md#reproductive-ecology-opt-in)
+layouts. Predators retain asexual reproduction. See the [ALife guide](../examples/alife/README.md#reproductive-ecology-opt-in)
 and verification history. This is an acceptance experiment, not an ecological
 model or an additional release gate.
 

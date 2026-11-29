@@ -64,13 +64,25 @@ These commands build the dependency-free configuration, tests and examples. On a
 | `LO6RS_WITH_DUKTAPE` (OFF) | Expose `lo6rs_duktape` source target; Duktape 2.x development headers and library. Experimental bridge, verified with available Linux runtime. |
 | `LO6RS_WITH_NODE` (OFF) | Expose `lo6rs_node` source target for Node-hosted V8 addons and shared conformance; Node executable and matching `node_api.h` required. Linux tested, macOS configuration unverified. |
 | `LO6RS_WITH_LUA` (OFF) | Expose experimental `lo6rs_lua` source target and `lo6rs_alife_lua` example; matching Lua 5.4 development SDK required. Local runtime evidence uses temporary ABI declarations, not yet a normal SDK-qualified build. |
+| `LO6RS_REQUIRE_SCRIPT_ENGINES` (OFF standalone, ON embedded) | Fail configuration when a requested scripting engine or its SDK is unavailable; otherwise register explicit CTest skips. |
 | `LO6RS_WITH_NCURSES` (OFF) | Expose `lo6rs_ncurses` source target; curses headers and library. Unix tests require Python 3 and PTY support. |
 | `LO6RS_WITH_QT` (OFF) | Expose `lo6rs_qt` source target; Qt 5 or 6 Widgets development SDK. Unverified in delivery environment; CTest uses offscreen Qt. |
 | `LO6RS_WITH_IMGUI` (OFF) | Expose `lo6rs_imgui` source target; ImGui CMake target, pkg-config package, or headers/library. Unverified in delivery environment. Host supplies render loop. |
 | `LO6RS_DUKTAPE_DEBIAN_ABI` (OFF) | Explicit Linux fallback for missing headers with the tested Duktape 2.7 runtime ABI. |
 | `LO6RS_NCURSES_DEBIAN_ABI` (OFF) | Explicit Linux fallback for missing headers with the tested ncursesw 6 runtime ABI. |
 
-Prefer normal SDK builds. ABI fallbacks are not portable substitutes for headers, and do not install dependencies. An explicitly requested but unavailable SDK causes configuration failure. The core does not choose a UI at build time; applications link desired adapters and inject a backend when creating a session. The optional targets are CMake interface targets with source files and SDK usage requirements; they are not exported in the installed package. Their names are `lo6rs_duktape`, `lo6rs_node`, `lo6rs_lua`, `lo6rs_ncurses`, `lo6rs_qt` and `lo6rs_imgui`.
+Prefer normal SDK builds. ABI fallbacks are not portable substitutes for headers, and do not install dependencies. For Duktape, Node-hosted V8 and Lua, standalone builds report missing dependencies at configure time and register dependent tests as Skipped. The `LO6RS_WITH_*` flags remain opt-in requests (OFF by default); unavailable or disabled adapters have no build targets. To require requested adapters for qualification, pass `-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON` (the default for source consumers). Other explicitly requested SDKs, such as GUI adapters, retain their existing fail-fast behavior. The core does not choose a UI at build time; applications link desired adapters and inject a backend when creating a session. The optional targets are CMake interface targets with source files and SDK usage requirements; they are not exported in the installed package. Their names are `lo6rs_duktape`, `lo6rs_node`, `lo6rs_lua`, `lo6rs_ncurses`, `lo6rs_qt` and `lo6rs_imgui`.
+
+To request all scripting tests on a machine with an unknown SDK inventory:
+
+```sh
+cmake -S . -B build/scripting -DLO6RS_WITH_DUKTAPE=ON \
+  -DLO6RS_WITH_NODE=ON -DLO6RS_WITH_LUA=ON
+cmake --build build/scripting --parallel 2
+ctest --test-dir build/scripting --output-on-failure
+```
+
+Use `ctest --test-dir build/scripting -V -R 'duktape|node|lua|cross_engine|cross_language|javascript|species'` to see skip reasons. Node supplies V8; no separate V8 SDK is needed. Node-API 8 or later and the development headers are required. Missing SDKs are not test passes; real compile, link and runtime failures of available adapters remain failures. The ALife engine-free rejection and native runtime tests still execute.
 
 ## Matched Linux verification configurations
 

@@ -196,7 +196,7 @@ assignment enforce read-only object bindings and managed setters. Method
 defaults apply to engine-neutral calls and adapter calls alike; passing `null`
 or `undefined` explicitly is not omission of an argument.
 
-See [ALife](../example/alife/README.md) for a live packed status property,
+See [ALife](../examples/alife/README.md) for a live packed status property,
 [optional scripting](scripting.md) for the engine boundary, and
 `tests/semantic_defaults.cpp` for positive and negative contracts. These APIs
 are provisional. Arbitrary noncopyable reflected member construction is outside the current

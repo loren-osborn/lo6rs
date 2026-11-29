@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_DIRS = {"include", "src", "examples", "example", "benchmarks", "tests"}
+SOURCE_DIRS = {"include", "src", "examples", "benchmarks", "tests"}
 EXTENSIONS = {".cpp", ".hpp", ".cc", ".hh", ".cxx", ".hxx", ".c", ".h", ".inl", ".ipp", ".tpp"}
 MIN_MAJOR = 18
 CONFIG = ".clang-format"

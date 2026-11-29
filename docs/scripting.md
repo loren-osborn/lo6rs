@@ -19,6 +19,12 @@ wrappers for explicitly bound native objects. Enable it with
 with `--script` to exercise native fields and methods. The optional `NodeEngine` uses the same `Session` via Node-API, without
 linking Duktape. Both share the JavaScript wrapper protocol.
 
+Standalone builds tolerate missing requested scripting SDKs: CMake reports
+why the adapter is unavailable, omits its build target, and CTest records
+its dependent tests as skipped. Use `-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON` to
+require the requested adapters (particularly before building their explicit
+targets). See [build options](build.md#options-and-optional-adapters).
+
 ```cpp
 lo6rs::scripting::Session session;
 // Register any application-specific conversions before exposing objects.
@@ -392,7 +398,7 @@ an initial adapter-neutral API, not a mandatory surface syntax for scripts.
 
 ### Application-defined species acceptance
 
-The [ALife guide](../example/alife/README.md#independently-authored-javascript-species)
+The [ALife guide](../examples/alife/README.md#independently-authored-javascript-species)
 shows a trusted script that declares two classes above the native genetic
 creature. The application chooses the native base, semantic factories and
 startup registration policy. Its classes, defaults, metadata and virtual
@@ -416,14 +422,14 @@ has executable evidence; the macOS addon-link configuration remains untested.
 The installed header-only core does not import any Node headers or library.
 
 ```sh
-cmake -S . -B build-node -DLO6RS_WITH_NODE=ON
+cmake -S . -B build-node -DLO6RS_WITH_NODE=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON
 cmake --build build-node --target lo6rs_node_tests lo6rs_alife_node
 ctest --test-dir build-node -R 'lo6rs_node_tests|lo6rs_alife_node_' --output-on-failure
 ```
 
 A native addon host supplies an exclusive fresh realm object and a function
 that evaluates source text in that realm, for example the `node:vm` context
-and evaluator in `tests/node_runner.js` or `example/alife/node_cli.js`. The C++
+and evaluator in `tests/node_runner.js` or `examples/alife/node_cli.js`. The C++
 constructor is `NodeEngine(napi_env, napi_value realm, napi_value evaluator)`
 for an owned Session, or the same arguments followed by `Session&` for a
 borrowed Session. Both realm and evaluator must originate in that `napi_env`;
@@ -516,7 +522,7 @@ behavior as `genetic-species.js` with Lua indexing. The separate process
 replay test mixes Lua, Duktape and Node-hosted V8 through Text/Binary/Wire.
 It compares canonical state, not language source or engine-owned closure
 state. Lazy external class loading, embedded reflected subobject navigation,
-full Lua SDK and platform qualification remain open. See the [ALife guide](../example/alife/README.md#running-species-under-lua)
+full Lua SDK and platform qualification remain open. See the [ALife guide](../examples/alife/README.md#running-species-under-lua)
 and verification history. The local Lua 5.4.7 runtime tests used temporary
 ABI declarations (not shipped); a normal official SDK build remains to be
 verified.

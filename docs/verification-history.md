@@ -321,7 +321,7 @@ At `73b230d`, GCC 14.2 Debug (`-O0 -g0`) with Duktape/ncurses Debian ABI options
 
 ## ALife example checkpoint
 
-Added `example/alife/` as a dependency-free representative application. Targeted
+Added ALife (now at `examples/alife/`) as a dependency-free representative application. Targeted
 GCC 14.2 Debug and Release CMake builds passed `lo6rs_alife_acceptance` and
 `lo6rs_make_launcher`. A separate optimized Clang 17 build with ASan, UBSan and
 leak detection passed the same ALife acceptance script, including the golden
@@ -751,7 +751,7 @@ script object-literal marshaling and general reentrancy remain outstanding.
 ## ALife runtime behavior and recovery integration (2026-11-27)
 
 Implementation `9a51d46` extends `3298dd4`. The independent-process
-`example/alife/runtime_acceptance.cmake` was written first and ran against
+`examples/alife/runtime_acceptance.cmake` was written first and ran against
 an unchanged engine-free baseline: red at `--runtime behavior-test` (unknown
 command). The new command and provider then passed controlled virtual movement,
 metadata, defaults, editor undo/redo/reset, invalid-edit rejection, and actual
@@ -2026,3 +2026,21 @@ replay as revision 1. No changes to gameplay. Full/optional/platform
 qualification remains outstanding.
 Focused ASan/UBSan with leak detection passed; independently compiled
 revision-1 Binary golden fixture matched its preceding 313-byte image.
+
+## ALife relocation and optional scripting test availability (2026-11-28)
+
+ALife is now under `examples/alife/`; CMake targets, sample invocations,
+formatting/coverage helpers and documentation use the new path. The fixtures
+and algorithms are unchanged. A CMake/CTest regression was written first:
+forced missing Duktape, Node and Lua dependencies failed configuration before
+this change; afterward all eleven dependent tests explicitly skip. Strict
+mode separately rejects each unavailable requested adapter. Standalone
+request flags remain opt-in; source consumers default to strict dependency
+requirements. Native ALife and the engine-free species rejection still run.
+
+Clang 17 Debug on Linux: rebuilt native ALife, 13 passed and 7 skipped;
+Duktape (explicit Debian 2.7 ABI) and Node 22/V8 (Node-API 8) adapter suites
+both passed. Mixed ALife scripting acceptance and JavaScript demo: 6 passed,
+3 Lua-dependent skips (Lua 5.4 development SDK absent). Formatting helper
+unit tests: 18 passed. No full library suite, Lua SDK build, other platforms
+or new sanitizer run. No serialization components or gameplay changes.
