@@ -27,6 +27,7 @@ build: configure
 
 test: build
 	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" --output-on-failure --parallel $(TEST_JOBS) $(CTEST_ARGS)
+	@if test -s "$(BUILD_DIR)/lo6rs-scripting-status.txt"; then $(CMAKE) -E cat "$(BUILD_DIR)/lo6rs-scripting-status.txt"; fi
 
 list-tests: configure
 	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" -N $(CTEST_ARGS)
@@ -75,6 +76,7 @@ help:
 	  'Examples:' \
 	  '  make build' \
 	  '  make test BUILD_DIR=build/gcc-release CONFIG=Release JOBS=8 TEST_JOBS=8' \
+	  '  make test CMAKE_ARGS="-DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON -DLO6RS_WITH_LUA=ON"' \
 	  '  make list-tests CTEST_ARGS="-R alife"' \
 	  '  make format-check' \
 	  '  make install PREFIX=$$HOME/.local' \

@@ -2222,3 +2222,37 @@ enabled, and Clang ASan/UBSan with leak detection. libc++ was unavailable and
 package retrieval failed; the original Mac failure needs confirmation with a
 fresh native macOS build. Full optimized, optional-engine and other-platform
 qualification remain open. No repository-wide formatting was performed.
+
+## Owner macOS portability confirmation and optional scripting diagnostics (2026-11-29)
+
+The owner supplied clean `make clean && make test` output at `1f392e5`
+(formatting on top of `428533b`). AppleClang 21.0.0.21000101, Intel macOS,
+Debug: all targets in the engine-free configuration built, **199 passed,
+11 optional scripting skipped, zero failures** of 210 entries, 228.09 s
+serial. This confirms the retained-resource collection portability repair
+on the owner's Mac. The log reports installed Duktape 2.7.0, Node 26.13.1_4
+and Lua 5.4.9 (not linked because another Lua is linked). No adapter flags
+were passed to CMake; the SDKs were installed but the adapters were not
+requested. This is not SDK-enabled macOS qualification.
+
+The optional-engine contract was expanded before the implementation; it
+failed for missing `-DLO6RS_WITH_DUKTAPE=ON` guidance on the original source.
+The green implementation uses shared reason/remediation diagnostics for
+configure, strict errors and per-test skip output. The Make launcher repeats
+the configuration summary after successful CTest, with no changes to the
+opt-in defaults or real test failure handling. Lua discovery explicitly
+requests version 5.4, including patch releases. The contract also tests
+missing and disabled SDKs, all eleven skip placeholders, multi-engine
+reason selection, strict-mode diagnostics and coinstalled Lua 5.4.9/5.5.1
+using synthetic configure-only SDK fixtures (not executable libraries).
+The Make smoke test verifies visible output, no stale summary and genuine
+CTest failure propagation.
+
+Linux Clang 17, CMake/CTest 3.31.6: both updated build-system contract tests
+passed (27.83 s total in parallel). Eleven disabled-engine skips were
+verified directly. A real mixed configuration with Duktape 2.7 Debian ABI
+fallback and Node 22.16.0, plus unavailable Lua development headers, built
+and passed the two adapter unit suites; four Lua-dependent tests skipped
+with only Lua guidance. No C++ source, serialization or gameplay changes.
+Full final-source regression, native macOS with SDKs enabled, and actual
+Lua adapter execution were not rerun here.

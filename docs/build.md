@@ -82,7 +82,52 @@ cmake --build build/scripting --parallel 2
 ctest --test-dir build/scripting --output-on-failure
 ```
 
-Use `ctest --test-dir build/scripting -V -R 'duktape|node|lua|cross_engine|cross_language|javascript|species'` to see skip reasons. Node supplies V8; no separate V8 SDK is needed. Node-API 8 or later and the development headers are required. Missing SDKs are not test passes; real compile, link and runtime failures of available adapters remain failures. The ALife engine-free rejection and native runtime tests still execute.
+### Enable scripting adapters on macOS (Homebrew)
+
+Installing an SDK does **not** enable the adapter. On a fresh build all three
+`LO6RS_WITH_*` scripting options default to OFF. `make clean` retains their
+cached values. Install only dependencies that are missing; no separate V8 SDK
+is needed because Node supplies V8 through Node-API 8 or later.
+
+```sh
+brew install lua@5.4 duktape node
+make test CMAKE_ARGS="-DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON \
+-DLO6RS_WITH_LUA=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON \
+-DCMAKE_PREFIX_PATH='$(brew --prefix lua@5.4);$(brew --prefix duktape);$(brew --prefix node)'"
+```
+
+Lua 5.4 (any 5.4 patch release) is required, not Lua 5.5. The explicit
+Homebrew prefix allows CMake to discover 5.4 without replacing the linked
+Lua version. The flags persist in the selected build cache. If previously
+cached discovery paths point to a different SDK, use a fresh profile (e.g.
+`BUILD_DIR=build/scripting`) or explicitly correct the paths. For nonstandard
+installations, CMake accepts `DUKTAPE_INCLUDE_DIR`, `DUKTAPE_LIBRARY`,
+`LO6RS_NODE_EXECUTABLE`, `LO6RS_NODE_INCLUDE_DIR`, `LUA_INCLUDE_DIR` and
+`LUA_LIBRARY` as `-D` overrides. Match headers and runtime/library versions.
+On Debian/Ubuntu, the corresponding development packages are `duktape-dev`,
+`nodejs` plus `libnode-dev`, and `liblua5.4-dev` (where available).
+
+### Understand skipped tests
+
+CMake prints an actionable summary for unavailable or disabled scripting
+adapters at configuration time. `make test` repeats that configuration
+summary after a successful CTest invocation, without making the entire test
+run verbose. It describes configured availability, not the subset selected
+by a CTest filter. Each skipped test also emits its own reason, enable flags
+and SDK discovery hints; cross-engine tests report only the missing engines.
+To see those messages directly with native CTest:
+
+```sh
+ctest --test-dir build -V -L optional-scripting
+```
+
+The `optional-scripting` label identifies skip placeholders in the current
+configuration, not all real scripting tests. Ordinary CTest
+`--output-on-failure` hides stdout from skipped tests. Missing SDKs are not test
+passes; real compile, link and runtime failures of available adapters remain
+failures. The ALife engine-free rejection and native runtime tests still
+execute. Strict mode rejects missing **requested** SDKs, not explicitly
+disabled adapters.
 
 ## Matched Linux verification configurations
 

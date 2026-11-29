@@ -155,14 +155,14 @@ Ordinary instance-level typed reflection of present promoted values now supports
 
 ## Verification
 
-The latest complete owner-supplied native macOS Debug regression at `3f6c387`
-passed **149/149** configured CTest entries in **145.35 s serial**, including
-both ALife acceptance suites, consumer builds and negative compile/link
-contracts. The log shows no compiler warnings; clean build plus test took
-7m 11s with two build jobs. The corrected hero artwork and real clang-format
-commits are retained. The inventory does not include optional Duktape or
-ncurses adapter tests, and the 45-second target remains unmet. See
-[verification history](verification-history.md#project-owner-synchronization-and-native-macos-regression-2026-11-27).
+The latest complete owner-supplied native macOS Debug regression at `1f392e5`
+(AppleClang 21, Intel macOS) built successfully and completed 210 registered
+CTest entries: **199 passed, 11 optional scripting skipped, zero failures**
+(228.09 s serial). This confirms the resource-collection portability repair
+on the owner's machine. Installing the three SDKs did not enable their opt-in
+CMake flags; optional-engine qualification is still outstanding. The earlier
+`3f6c387` owner macOS baseline passed 149/149 entries in 145.35 s serial.
+See [verification history](verification-history.md).
 
 The authoritative runtime-layout checkpoint (`80f123c`) passed **13/13**
 selected GCC 14.2 Debug CTest entries (0.10 s serial test execution), including
@@ -521,4 +521,5 @@ The portability repair following owner formatting commit `1f983d9` has a fresh
 full Linux Clang/libstdc++ Debug regression: 199 passed, 11 optional scripting
 skipped, zero failures (210 entries, 101.47 s). The owner-reported Apple libc++
 container-assignment failure is addressed in source and covered by new portable
-resource-collection tests; native macOS confirmation remains outstanding.
+resource-collection tests; the subsequent owner macOS run at `1f392e5`
+confirmed the repair (199 passed, 11 skipped).

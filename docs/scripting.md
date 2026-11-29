@@ -21,7 +21,10 @@ linking Duktape. Both share the JavaScript wrapper protocol.
 
 Standalone builds tolerate missing requested scripting SDKs: CMake reports
 why the adapter is unavailable, omits its build target, and CTest records
-its dependent tests as skipped. Use `-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON` to
+its dependent tests as skipped. Installing SDKs does not turn the opt-in
+`LO6RS_WITH_*` flags on. The configure and Make test summaries include
+remediation, and `ctest --test-dir build -V -L optional-scripting` displays
+individual skip reasons. Use `-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON` to
 require the requested adapters (particularly before building their explicit
 targets). See [build options](build.md#options-and-optional-adapters).
 
