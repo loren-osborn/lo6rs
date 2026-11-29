@@ -132,7 +132,6 @@ static void associative_replacement() {
         second.fail = false;
         type->restore_value(&target, snapshot);
         CHECK(target.at(7).index() == 0 && c.count(0) == 3 && c.count(1) == 0);
-
     }
     CHECK(c.count(0) == 0 && c.count(1) == 0);
 }
