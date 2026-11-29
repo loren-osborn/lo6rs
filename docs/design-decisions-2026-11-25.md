@@ -446,3 +446,21 @@ Use hand-authored expected bytes/records, independent writer and reader tests wh
 Velocity is a later independent integration exercise, not an input required to establish these tests. Do not conflate implementation of a particular synthetic encoding with verification of the extension mechanism.
 
 Start with independent behavioral red tests and preserve existing regression coverage. Candidate algorithms and interface names above are not preconditions for a particular implementation.
+
+
+### Composable document profiles (2026-11-28)
+
+The default profile factories compose semantic value, framing, collection and
+section components into an immutable plan with document-local state. Text
+requires text-compatible exposed representations; a binary-to-text adapter
+may satisfy that boundary. Binary uses an upfront encounter-ordered string
+pool, parent-first class schemas, then object data, populated in one reflected
+write traversal. Wire and the historical packed Binary profile use externally
+established positional schemas. Neither historical Velocity grammar nor an
+arbitrary external configuration language is presumed. The common public
+facade selects Text, dictionary Binary and Wire without changing existing
+legacy format entry points. Shared table/framed graph envelopes operate on
+records, never application objects; inline Text discovery uses the same
+bounded syntax vocabulary as reconstruction. A profile may explicitly lack
+opaque recovery: changed lexical grammars and dictionary-dependent opaque
+bytes must not silently inherit the provenance of the native format.

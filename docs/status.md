@@ -25,16 +25,18 @@ See [testing.md](testing.md) for verified compiler/test configurations and [cata
 
 ## Composable stream formats (active migration)
 
-The opt-in [dictionary Binary candidate](configured-binary.md) and configured
-Text/Wire bridge share extensible value codecs and a [generalized boundary
-contract](stream-formats.md). Fixed-byte, length-prefixed, terminator, escaped
-terminator and quoted payload frames are reusable with strings, integers and
-reflected properties. Counted and marked count-free property collections use
-the same cursor in configured Binary and Wire. Existing default Text, packed
-Binary, Wire and revision-1 dictionary formats remain unchanged by intent;
-Text lexical discovery and structural grammar still need migration. Opaque
-provenance, arbitrary schema providers, graph envelopes and actual Velocity
-compatibility remain outstanding. These interfaces are provisional.
+The public `CompiledDocumentFormat` facade and `DocumentConfiguration` factories
+select default Text, dictionary Binary and Wire, plus historical packed Binary.
+They share the [stream component and boundary contracts](stream-formats.md).
+Text punctuation/indentation and compact or indented count-free collections now
+use a common grammar in the writer, scanner and reader. Binary and Wire use
+public table or framed graph-envelope components. Native Text lexical recovery
+is supported by the facade; altered punctuation or value encodings fail closed.
+The legacy entry points retain their bytes; dictionary Binary remains explicitly
+selected rather than silently replacing `format<Binary>()`. Arbitrary tokenizer,
+header and schema-provider components, lossless dictionary Binary opaque
+provenance and verified Velocity compatibility remain outstanding. These APIs
+are provisional.
 
 ## Implemented default serialization revision
 

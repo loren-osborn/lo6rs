@@ -61,6 +61,7 @@ state is introduced; a session is synchronously borrowed by Context copies.
 | Integer values | Fixed little endian or zigzag signed / unsigned varuint |
 | Collection and graph table counts | Fixed 32-bit or varuint; custom index codec |
 | Property collection structure | Counted or independently marked; public custom component |
+| Graph envelope | Shared streamed tables or individually framed records; public custom component |
 | Graph reference values | Legacy string/address representation or numeric file-local identity |
 | Class schema source | Embedded, external positional, version-validated external positional |
 | Property payload framing | Positional, length-prefixed, fixed-byte, terminated, escaped or quoted; public custom component |

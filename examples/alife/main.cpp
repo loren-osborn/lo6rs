@@ -1,6 +1,6 @@
 // Small deterministic ALife application. All persistent state is reflected.
 #include <lo6rs/lo6rs.hpp>
-#include <lo6rs/configured_binary.hpp>
+#include <lo6rs/configured_stream.hpp>
 #include "allocation_profile.hpp"
 #include <lo6rs/filesystem_catalog.hpp>
 #include <lo6rs/metadata.hpp>
@@ -2877,6 +2877,21 @@ void test_reproduction() {
             std::cout << "Configured binary reproductive checkpoint (revision " << composed.configuration().revision << "): " << bytes.str().size()
                       << " bytes; positional: " << canonical.size() << " bytes\n";
         }
+    }
+    for (const auto* profile : {&default_stream_text(), &default_stream_binary(), &default_stream_wire()}) {
+        std::ostringstream bytes;
+        profile->write_graph(bytes, *world, context(true));
+        std::istringstream input(bytes.str());
+        auto graph = profile->read_graph_strict(input, context(true));
+        auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.shared_root());
+        require(restored && encode(*restored, format<Binary>(), false, true) == canonical,
+                "default stream profile reproductive checkpoint changed");
+        validate(*restored);
+        validate_companions(*restored);
+        const auto& offspring = dynamic_cast<const ReproductiveCreature&>(*restored->creatures.back());
+        require(offspring.parents[0].lock() == restored->creatures[0] &&
+                    offspring.parents[1].lock() == restored->creatures[1],
+                "default stream profile parent alias lost");
     }
     for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
         std::istringstream in(encode(*world, *f, false));

@@ -2044,3 +2044,34 @@ both passed. Mixed ALife scripting acceptance and JavaScript demo: 6 passed,
 3 Lua-dependent skips (Lua 5.4 development SDK absent). Formatting helper
 unit tests: 18 passed. No full library suite, Lua SDK build, other platforms
 or new sanitizer run. No serialization components or gameplay changes.
+
+## Composable default document profiles and structural grammar checkpoint
+
+Base: `6b0ce56`. Clang 17, C++20, Debug (`-O0 -g0`), Linux, all optional
+scripting engines disabled. New `stream_profiles` TDD tests initially failed
+against the prior API; subsequent red tests independently required framed graph
+envelopes, shared table envelopes and configured Text syntax. No red commit.
+
+- 16/16 rebuilt targeted CTest suites passed: stream profiles, stream components,
+  configured Binary, formats, graph, graph rollback, sectioned graph, merge
+  graph, merge text, unknown fields/classes/framing, tree sections, parameterized
+  trees and both stream documentation programs (0.14 s).
+- 13/13 substantive ALife acceptance suites passed; seven optional scripting
+  suites correctly skipped (20.70 s). The reproductive checkpoint now also
+  reconstructs through all three public default document profiles, preserving
+  canonical state and weak parent aliases. No gameplay changes.
+- Focused `stream_profiles.cpp` Clang AddressSanitizer and UndefinedBehaviorSanitizer
+  run passed with leak detection enabled.
+- Independent compilation of the preceding cyclic graph golden fixture produced
+  the same 313-byte revision-1 dictionary Binary document, SHA-256
+  `d92536cf462fd926b5d68818e33546d2954cef891173f7269f458dd68506b7bc`.
+  The new tests also compare native Text, Wire and packed Binary with their
+  configured equivalents, round-trip cyclic and addressed references, exercise
+  alternate punctuation, reject truncated framed envelopes and re-export a
+  recovered native-grammar Text class exactly.
+- Full suite (210 registered), optional SDK-enabled builds, other platforms,
+  performance and full sanitizer qualification were not rerun. clang-format
+  unavailable. Arbitrary tokenizer/inline graph grammar, arbitrary header and
+  schema-provider composition, implicit collection extent, common direct-object
+  and tree-section APIs, and dictionary-dependent opaque recovery remain open.
+  Historical Velocity bytes not verified.

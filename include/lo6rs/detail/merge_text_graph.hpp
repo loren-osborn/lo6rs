@@ -13,11 +13,11 @@ inline std::string merge_space_read(std::istream& in, std::size_t limit) {
     }
     return result;
 }
-inline bool merge_reference_boundary(int ch) {
-    return ch == EOF || merge_space(ch) || ch == '{' || ch == '}' || ch == ']' || ch == ')' ||
+inline bool merge_reference_boundary(int ch, const Context& c) {
+    return ch == EOF || merge_space(ch) || ch == text_syntax(c).object_open || ch == '{' || ch == '}' || ch == ']' || ch == ')' ||
            ch == ';' || ch == ',';
 }
-inline std::string merge_hex_read(std::istream& in, std::string& spelling) {
+inline std::string merge_hex_read(std::istream& in, std::string& spelling, const Context& c) {
     std::uint32_t id = 0;
     for (int i = 0; i < 8; ++i) {
         auto ch = get(in);
@@ -33,7 +33,7 @@ inline std::string merge_hex_read(std::istream& in, std::string& spelling) {
             throw Error("invalid hexadecimal graph identity");
         id = (id << 4) | digit;
     }
-    if (!id || !merge_reference_boundary(in.peek()))
+    if (!id || !merge_reference_boundary(in.peek(), c))
         throw Error("zero or malformed hexadecimal graph identity");
     return std::to_string(id);
 }
@@ -43,7 +43,7 @@ inline InlineGraphReference merge_reference_read(std::istream& in, const Context
         for (char ch : std::string_view("null"))
             if (get(in) != ch)
                 throw Error("invalid graph null reference");
-        if (!merge_reference_boundary(in.peek()))
+        if (!merge_reference_boundary(in.peek(), c))
             throw Error("invalid graph null reference");
         return {};
     }
@@ -57,7 +57,7 @@ inline InlineGraphReference merge_reference_read(std::istream& in, const Context
     if (prefix != 'x' && prefix != 'X')
         throw Error("missing hexadecimal graph identity");
     std::string spelling;
-    return {std::move(name), merge_hex_read(in, spelling)};
+    return {std::move(name), merge_hex_read(in, spelling, c)};
 }
 inline void merge_reference_write(std::ostream& out, const InlineGraphReference& ref,
                                   const Context& c) {
@@ -122,10 +122,10 @@ class MergeGraphScanner {
         definitions_.emplace(ref.identity, index);
         records_.push_back({ref, {}});
         std::ostringstream body;
-        if (get(in_) != '{')
+        if (get(in_) != text_syntax(c_).object_open)
             throw Error("expected graph object body");
-        put(body, '{');
-        walk(body, '}', depth);
+        put(body, text_syntax(c_).object_open);
+        walk(body, text_syntax(c_).object_close, depth);
         records_[index].body = body.str();
     }
     void quoted(std::ostream& out, std::size_t depth) {
@@ -146,7 +146,7 @@ class MergeGraphScanner {
         raw += space;
         raw += zero;
         raw += get(in_);
-        auto id = merge_hex_read(in_, raw);
+        auto id = merge_hex_read(in_, raw, c_);
         std::istringstream name_stream(raw);
         InlineGraphReference ref{quoted_read(name_stream, c_.max_string), std::move(id)};
         auto after = merge_space_read(in_, c_.max_graph_bytes);
@@ -156,10 +156,10 @@ class MergeGraphScanner {
             // Keep the original whitespace preceding a definition in opaque
             // values; a recognized pointer codec ignores it when reading.
             literal(out, after);
-            if (in_.peek() == '{')
+            if (in_.peek() == text_syntax(c_).object_open)
                 definition(ref, depth + 1);
         } else {
-            if (in_.peek() == '{')
+            if (in_.peek() == text_syntax(c_).object_open)
                 throw Error("opaque value contains an unstaged graph definition");
             c_.write_opaque_graph_reference(out, ref, raw + after, !after.empty(), c_);
         }

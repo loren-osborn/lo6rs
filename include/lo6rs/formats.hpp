@@ -145,6 +145,29 @@ struct SerializationFieldContext {
     std::string_view name{};
     std::size_t sequence_depth{};
 };
+// A small configurable textual token vocabulary. Both enclosure pairs are
+// reserved by the lexer; the grammar assigns their semantic roles. Numeric
+// tokens already terminate at either closing delimiter or separator.
+struct TextSyntax {
+    char object_open = '{', object_close = '}';
+    char collection_open = '[', collection_close = ']';
+    char assignment = '=', separator = ';';
+    std::string indentation = "    ";
+    bool native_grammar() const noexcept {
+        return object_open == '{' && object_close == '}' && collection_open == '[' &&
+            collection_close == ']' && assignment == '=' && separator == ';';
+    }
+    void validate() const {
+        const bool native_pairs = object_open == '{' && object_close == '}' &&
+            collection_open == '[' && collection_close == ']';
+        const bool exchanged_pairs = object_open == '[' && object_close == ']' &&
+            collection_open == '{' && collection_close == '}';
+        if ((!native_pairs && !exchanged_pairs) || (assignment != '=' && assignment != ':') ||
+            (separator != ';' && separator != ',') || indentation.size() > 32 ||
+            indentation.find_first_not_of(" \t") != std::string::npos)
+            throw Error("invalid text syntax");
+    }
+};
 struct Context;
 // A synchronous document session supplies representation choices to the existing
 // Binary codecs. No thread-local state or additional native codec instantiations.
@@ -182,6 +205,20 @@ public:
     virtual void item_begin_read(std::istream&, const Context&, std::size_t) const = 0;
     virtual void item_end_read(std::istream&, const Context&) const = 0;
     virtual void end_read(std::istream&, const Context&) const = 0;
+};
+// A physical graph envelope operates on staged records, never on native
+// application objects. The shared graph engine owns discovery and identity.
+enum class StreamGraphBodyMode { streamed, staged };
+class StreamGraphEnvelopeAccess {
+public:
+    virtual ~StreamGraphEnvelopeAccess() = default;
+    virtual StreamGraphBodyMode body_mode() const noexcept { return StreamGraphBodyMode::staged; }
+    // Streamed envelopes return only record headers, leaving the stream at
+    // the first body. The engine invokes these boundaries after decoding.
+    virtual void finish_body(std::istream&, const Format&, const Context&) const { throw Error("missing streamed graph body boundary"); }
+    virtual void finish(std::istream&, const Format&, const Context&) const { throw Error("missing streamed graph end boundary"); }
+    virtual void write(std::ostream&, std::span<const InlineGraphRecord>, const Format&, const Context&) const = 0;
+    virtual memory::Vector<InlineGraphRecord> read(std::istream&, const Format&, const Context&) const = 0;
 };
 class BinaryDocumentSession {
 public:
@@ -273,6 +310,8 @@ struct Context {
     BinaryDocumentSession* binary_document = nullptr;
     const StreamValueAccess* stream_values = nullptr; // synchronous borrowed document session
     const StreamCollectionAccess* stream_collections = nullptr; // synchronous property grammar
+    const StreamGraphEnvelopeAccess* stream_graph_envelope = nullptr; // synchronous document grammar
+    const TextSyntax* stream_text_syntax = nullptr; // synchronous lexical vocabulary
 
     Context nested() const {
         if (max_depth < 2)
@@ -1058,6 +1097,41 @@ struct Text : LegacyText {
     static const InlineGraphFraming& inline_graph_codec();
     static void write_generic(std::ostream&, const GenericValue&, const Context&);
 };
+namespace detail {
+inline const TextSyntax& text_syntax(const Context& c) {
+    static const TextSyntax native;
+    return c.stream_text_syntax ? *c.stream_text_syntax : native;
+}
+inline void text_line(std::ostream& s, const Context& c) {
+    put(s, '\n');
+    const auto& syntax = text_syntax(c);
+    for (long i=0; i<s.iword(Text::depth_slot()); ++i) literal(s, syntax.indentation);
+}
+inline void text_object_begin(std::ostream& s, const Context& c) {
+    put(s, text_syntax(c).object_open);
+    ++s.iword(Text::depth_slot());
+}
+inline void text_object_end(std::ostream& s, const Context& c) {
+    --s.iword(Text::depth_slot());
+    text_line(s, c);
+    put(s, text_syntax(c).object_close);
+}
+inline void text_object_field(std::ostream& s, std::string_view name, const Context& c) {
+    text_line(s, c);
+    quoted_write(s, name);
+    put(s, ' '); put(s, text_syntax(c).assignment); put(s, ' ');
+}
+inline std::optional<FieldHeader> text_object_header(std::istream& in, const Context& c) {
+    const auto& syntax = text_syntax(c);
+    if (syntax.native_grammar()) return Text::next_field_header(in, c);
+    in >> std::ws;
+    if (in.peek() == syntax.object_close) return std::nullopt;
+    auto name = quoted_read(in, c.max_string);
+    if (name.empty()) throw Error("empty field name");
+    expect(in, syntax.assignment);
+    return FieldHeader{std::move(name), {}};
+}
+} // namespace detail
 // Transitional spelling is a source alias, not a competing format identity.
 using MergeText = Text;
 struct Binary {

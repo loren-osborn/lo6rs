@@ -4,6 +4,13 @@
 
 > **Intentional incompatible revision:** `Text` now selects the count-free, indented grammar formerly called `MergeText`. The latter is a source alias, not a separately configured format. Configure `LegacyText` (`legacy-text`) explicitly to load the old counted grammar; there is no automatic detection. Binary/Wire retain counted graph envelopes and semantic named enumeration encoding. See [merge-friendly serialization](text-format-revision.md) for migration and verification status.
 
+## Configured default document profiles
+
+Use `default_stream_text()`, `default_stream_binary()` and `default_stream_wire()`
+from `<lo6rs/configured_stream.hpp>` for a common tree/graph API. These are
+compiled from public `DocumentConfiguration` factories. For profile composition,
+Text syntax, graph envelopes and recovery limitations see [stream formats](stream-formats.md).
+
 ## Configurable Binary document candidate
 
 The opt-in [`CompiledBinaryFormat`](configured-binary.md) composes string,

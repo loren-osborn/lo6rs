@@ -446,12 +446,16 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
             f.field_layout->field(s, name, prefix, spelling, c);
         } else if (opaque && f.write_preserved_header && !spelling.empty())
             f.write_preserved_header(s, name, spelling, c);
+        else if (f.type == typeid(Text) && c.stream_text_syntax)
+            detail::text_object_field(s, name, c);
         else
             f.field_write(s, name);
     };
     auto end_field = [&] {
         if (layout)
             f.field_layout->field_end(s);
+        else if (f.type == typeid(Text) && c.stream_text_syntax)
+            detail::put(s, detail::text_syntax(c).separator);
         else
             f.field_end_write(s);
     };
@@ -485,6 +489,8 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     };
     if (layout)
         f.field_layout->begin(s);
+    else if (f.type == typeid(Text) && c.stream_text_syntax)
+        detail::text_object_begin(s, c);
     else
         f.begin_write(s);
     memory::Vector<bool> emitted(fields.size());
@@ -522,6 +528,8 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     }
     if (layout)
         f.field_layout->end(s, layout->closing, c);
+    else if (f.type == typeid(Text) && c.stream_text_syntax)
+        detail::text_object_end(s, c);
     else
         f.end_write(s);
     if (!s)
@@ -954,12 +962,15 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
         throw Error("unknown object requires a named-field format");
     std::unique_ptr<GenericData> generic;
     memory::Vector<GenericProperty> unknown;
-    f.begin_read(s);
+    const bool configured_text = f.type == typeid(Text) && c.stream_text_syntax;
+    if (configured_text) detail::expect(s, detail::text_syntax(c).object_open);
+    else f.begin_read(s);
     if (f.next_field) {
         memory::Vector<bool> seen(fields.size());
         memory::Vector<memory::String> order;
         memory::UnorderedMap<std::string, bool> keys;
         auto next_header = [&]() -> std::optional<FieldHeader> {
+            if (configured_text) return detail::text_object_header(s, c);
             if (f.next_field_header)
                 return f.next_field_header(s, c);
             auto key = f.next_field(s, c);
@@ -1015,7 +1026,8 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
                 if (field_policy != UnknownFieldPolicy::ignore)
                     unknown.push_back({*key, std::move(value), std::move(header->spelling)});
             }
-            f.field_end_read(s);
+            if (configured_text) detail::expect(s, detail::text_syntax(c).separator);
+            else f.field_end_read(s);
         }
         for (std::size_t i = 0; i < fields.size(); ++i)
             if (!seen[i] && !unknown_class)
@@ -1067,7 +1079,8 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
             f.field_end_read(s);
         }
     }
-    f.end_read(s);
+    if (configured_text) detail::expect(s, detail::text_syntax(c).object_close);
+    else f.end_read(s);
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
     memory::Vector<std::pair<const CProperty*, std::any>> snapshots;

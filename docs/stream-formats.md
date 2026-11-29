@@ -3,10 +3,98 @@
 LO6RS's intended stream architecture separates reflected traversal, semantic
 values, representation components, per-document state and physical layout.
 This checkpoint extracts the common **value, index, generalized payload-framing, property-collection, dictionary
-identity and section-dependency** components. It does not replace the entire
+identity, section-dependency, graph-envelope and document-profile** components. It does not replace the entire
 Text grammar or the legacy compile-time `Format`/`ConfiguredFormats` contract.
 The latter remain supported, and no existing public `format<Text>()`,
 `format<Binary>()` or `format<Wire>()` call is redirected.
+
+## Default document profiles
+
+`<lo6rs/configured_stream.hpp>` provides a shared document interface. Use
+`default_stream_text()`, `default_stream_binary()` and `default_stream_wire()`
+for new tree and graph I/O. Their factories are ordinary public
+`DocumentConfiguration` values compiled into immutable `CompiledDocumentFormat`
+plans. `DocumentConfiguration::packed()` selects the historical positional
+Binary bytes. The legacy `Format` APIs remain unchanged; in particular
+`format<Binary>()` does not silently start writing the dictionary format.
+The facade does not yet expose direct-object, tree-section or inspection I/O.
+For those operations continue using the existing specific APIs where supported.
+
+The following complete example is compiled and run by CTest.
+
+<!-- lo6rs-example: stream_profiles -->
+
+```cpp
+#include <lo6rs/configured_stream.hpp>
+#include <cassert>
+#include <sstream>
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+struct Actor : CObject {
+    std::string name = "Scout";
+    std::vector<int> steps{12, 34};
+    LO6RS_DECLARE_CLASS(Actor, CObject);
+};
+LO6RS_BEGIN_CLASS(Actor, "Actor")
+LO6RS_PROPERTY(name, "Name", string_type());
+LO6RS_PROPERTY(steps, "Steps", sequence_type<int>(integer_type<int>()));
+LO6RS_END_CLASS()
+
+int main() {
+    Actor actor;
+    for (const auto* profile : {&default_stream_text(),
+                                &default_stream_binary(),
+                                &default_stream_wire()}) {
+        std::stringstream data;
+        profile->write_graph(data, actor);
+        auto graph = profile->read_graph_strict(data);
+        assert(dynamic_cast<Actor&>(graph.root()).steps == actor.steps);
+    }
+    auto config = DocumentConfiguration::text();
+    auto& text = std::get<StreamConfiguration>(config.profile);
+    text.text_syntax = TextSyntax{'[', ']', '{', '}', ':', ',', "  "};
+    text.collections = text_collection(TextCollectionLayout::compact);
+    CompiledDocumentFormat custom(config);
+    std::stringstream data;
+    custom.write_tree(data, actor);
+    auto restored = custom.read_tree_strict(data);
+    assert(dynamic_cast<Actor&>(*restored).name == actor.name);
+}
+```
+
+The default profiles share value, collection, dictionary and (for the
+positional formats) graph-envelope components. The Text scanner and object
+reader use the same `TextSyntax`: object and collection brace/bracket pairs
+may be exchanged, assignment may be `=` or `:`, separators `;` or `,`, and
+indentation is spaces/tabs (up to 32 bytes). This is deliberately a bounded
+lexical vocabulary, not an arbitrary tokenizer or grammar plug-in. Native
+punctuation with either supported collection layout permits the existing
+strict/permissive unknown-data workflow. Changed punctuation or changed
+value codecs reject opaque recovery rather than reinterpreting opaque data.
+
+Graph envelopes are selectable independently in Binary and Wire. The default
+`table_graph_envelope()` reads headers and leaves bodies to the shared
+reconstructor, preserving existing bytes. `framed_graph_envelope(count, frame)`
+interleaves class, identity and bounded body records; for example:
+
+```cpp
+auto config = DocumentConfiguration::wire();
+std::get<StreamConfiguration>(config.profile).graph_envelope =
+    framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
+CompiledDocumentFormat alternative(config);
+```
+
+A consumer may implement `StreamGraphEnvelopeCodec` for a different physical
+layout. A streamed reader returns headers only and provides body and end
+boundaries; a staged reader returns headers plus body bytes. The core owns
+root-first discovery, identity validation, construction and rollback. Inline
+Text graphs still use the lexical discovery grammar. Changing dictionary
+Binary's envelope requires a distinct revision; Wire requires an externally
+agreed profile. Neither implies historical Velocity compatibility.
 
 ## Component vocabulary
 
@@ -20,7 +108,8 @@ these interfaces without modifying LO6RS or adding an enum case.
 | `StreamIntegerCodec` | Integral storage of explicit width and signedness | `decimal_integer`, `delimited_decimal_integer`, `little_endian_integer`, `zigzag_integer` |
 | `StreamIndexCodec` | Self-delimiting nonnegative index or count | `little_endian_index32`, `network_index32`, `varuint_index`, `decimal_index` (semicolon terminated) |
 | `StreamFieldCodec` | Reusable payload boundary, exactly-once continuation and optional skipping | `positional_field`, `length_framed_field`, `fixed_byte_field`, `terminator_field`, `escaped_terminator_field`, `quoted_field` |
-| `StreamCollectionCodec` | Opening, cardinality or end-marker probe, item boundaries, closing | `counted_collection`, `marked_collection` |
+| `StreamCollectionCodec` | Opening, cardinality or end-marker probe, item boundaries, closing | `counted_collection`, `marked_collection`, `text_collection` |
+| `StreamGraphEnvelopeCodec` | Physical root-first graph record layout | `table_graph_envelope`, `framed_graph_envelope` |
 | `StreamSectionComponent` | Immutable section configuration and session-state factory | Consumer-defined sections, e.g. a separate dictionary |
 | `StreamSectionState` | Per-document section data, bounded read/write | Custom dictionary entries, other auxiliary metadata |
 | `StreamDictionary<Key, Hash, Equal>` | Encounter-ordered key-to-index assignment independent of storage | Built-in string and class indices, consumer-defined indices |
@@ -144,15 +233,14 @@ adapted.write_tree(output, root, context);
 ```
 
 The default value configurations reproduce the existing Text/Wire grammar
-and value encodings for known objects. Configured Wire now uses the shared counted property-collection component by default. This is a migration bridge, not a
-claim that the tokenizer, delimiters, whitespace, Text collection layout and
-inline graph framing are already freely composable. Existing Text/Wire
-entry points are unchanged. The bridge currently rejects opaque preservation
-and role-specific structural overrides: their interaction with lexical
-recovery and native graph scanning must be designed before it is safe.
-Custom string encodings must be valid within the retained grammar. The
-configured wrapper's `read_*_strict` entry points support known objects only;
-use existing Text APIs for permissive recovery.
+and value encodings for known objects. Configured Wire uses the shared counted
+property-collection component by default. Configured Text supports its native
+indented and compact count-free layouts and the bounded `TextSyntax` vocabulary
+above. The existing Text/Wire entry points remain unchanged. Native lexical
+Text with the original value codecs permits explicit `read_*_permissive<Bases...>`
+recovery; other configurations reject opaque preservation. Structural string
+role overrides remain unsupported in configured Text/Wire. Custom value codecs
+must be valid within the chosen lexical grammar.
 
 ## Composed Binary
 
@@ -227,10 +315,10 @@ CompiledStreamFormat customWire(wire);
 
 Graph class/identity/body tables are not property collections: `count_component`
 still controls their cardinalities in configured Binary. Without an override,
-property counts retain the previous encoding. Text's existing count-free
-collection grammar is not redirected yet: its lexical discovery and opaque
-capture depend on the original grammar. Configured Text rejects a collection
-override instead of silently using it only in some paths. Marked collections
+property counts retain the previous encoding. Configured Text uses a shared
+count-free collection component with indented or compact layouts. Arbitrary
+collection replacements are rejected because lexical discovery and opaque
+capture require a compatible grammar. Marked collections
 are conservatively binary-only; textual markers do not transform child bytes
 into text. A collection boundary does not guarantee independent skipping when
 element encodings are unknown.
@@ -292,9 +380,10 @@ checking. No untrusted count determines the number of registered components.
   Binary auxiliary sections are possible without changes to core dispatch.
 - Physical section placement is independent of dependency order. Default
   Binary still writes one object traversal and preserves its existing format.
-- Full Text grammar construction, collection byte-extent/implicit-length strategies, class schema
-  providers and graph envelope components, and a single unified public
-  document-profile facade remain to be extracted from existing format hooks.
+- Arbitrary Text grammar construction, collection byte-extent/implicit-length strategies,
+  arbitrary class schema providers and header components remain outstanding.
+  The common document facade and staged/streamed table graph-envelope components
+  are implemented; inline Text graph discovery still uses the shared lexical grammar.
 - Unknown binary class/property recovery needs dictionary and graph provenance;
   no opaque data is silently re-emitted using changed component assignments.
 - No historical Velocity bytes have been verified. External versioned schema
