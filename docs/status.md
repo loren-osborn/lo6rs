@@ -516,3 +516,9 @@ registered CTest entries: 199 passed, 11 optional scripting skipped, zero
 failures (141.24 seconds). See [verification history](verification-history.md)
 for the two corrected baseline failures and focused sanitizer evidence. This
 is not an optional-engine, optimized-build or cross-platform qualification.
+
+The portability repair following owner formatting commit `1f983d9` has a fresh
+full Linux Clang/libstdc++ Debug regression: 199 passed, 11 optional scripting
+skipped, zero failures (210 entries, 101.47 s). The owner-reported Apple libc++
+container-assignment failure is addressed in source and covered by new portable
+resource-collection tests; native macOS confirmation remains outstanding.

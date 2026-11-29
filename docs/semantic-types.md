@@ -215,7 +215,14 @@ mutable object keys and floating-point keys are not accepted by these codecs.
 Each entry uses exactly two framed elements, using the selected format's
 ordinary sequence hooks; unordered maps emit in ascending key order, independent
 of bucket order. Duplicate keys and invalid descriptors/values fail before
-assignment. `CType::entries`, `compose_entries`, `map_set`, `map_erase` and
+assignment. Reflected replacement constructs a new container with the
+existing destination allocator, then swaps it into place. This supports
+copy-constructible but deliberately nonassignable mapped values, such as
+`ResourceIndex` and vectors of indices, without relying on a standard library's
+map node-reuse strategy. A native `CObject` with such members must likewise
+implement its own copy assignment by staging replacement collections (see
+ALife's `Genome`); an implicit container assignment is not portable.
+`CType::entries`, `compose_entries`, `map_set`, `map_erase` and
 `map_rename` return snapshots or staged values. `editor::Session` provides
 `set_map_entry`, `erase_map_entry` and `rename_map_key` with normal undo/redo.
 Script values use arrays of `[key, value]` pairs, including nonstring keys.

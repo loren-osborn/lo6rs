@@ -400,6 +400,20 @@ using Preferences = std::map<std::string, std::vector<LivingRef>>;
 struct Genome : CObject {
     std::map<std::string, Alleles> loci{{"thrift", {0, 0}}};
     Preferences preferences;
+    Genome() = default;
+    Genome(const Genome&) = default;
+    Genome& operator=(const Genome& other) {
+        if (this != &other) {
+            // Copy construction retains resource indices; assignment of the
+            // nested vector elements is deliberately unavailable.
+            auto next_loci = other.loci;
+            auto next_preferences = other.preferences;
+            CObject::operator=(other);
+            loci.swap(next_loci);
+            preferences.swap(next_preferences);
+        }
+        return *this;
+    }
     LO6RS_DECLARE_CLASS(Genome, CObject);
 };
 struct GeneticCreature : Creature {
@@ -2497,6 +2511,23 @@ void test_genome_branches() {
         auto parent = std::dynamic_pointer_cast<GeneticCreature>(game->creatures.front());
         require(parent && parent->genome.loci.at("thrift") == Alleles{0, 0},
                 "missing founder genome");
+        {
+            const auto retained = living_types().count(scout);
+            const auto old_retained = living_types().count(grazer);
+            Genome destination;
+            destination.preferences["old"].emplace_back(grazer);
+            destination = parent->genome;
+            require(destination.loci == parent->genome.loci &&
+                        !destination.preferences.contains("old") &&
+                        destination.preferences.at("affinity").front().index() == scout &&
+                        living_types().count(scout) == retained + 1 &&
+                        living_types().count(grazer) == old_retained,
+                    "genome copy assignment failed to replace retained resources");
+            const auto& same = destination;
+            destination = same;
+            require(living_types().count(scout) == retained + 1,
+                    "genome self-assignment leaked retention");
+        }
         const auto initial = encode(*game, format<Binary>(), false, true);
         for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
             std::istringstream in(encode(*game, *f, false));

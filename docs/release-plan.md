@@ -47,8 +47,10 @@ Finish unavailable-class reconstruction and typed promotion, general schema
 providers and grammar extension contracts, and the
 remaining resource/API audits. Run the full clean Debug and optimized matrix
 on the final source, optional engines where available, and sanitizer/fuzz
-qualification before beta/RC. The previous full Debug baseline (506029a) is
-199 passed, 11 skipped, zero failed; it is not evidence for later source.
+qualification before beta/RC. The latest full Linux Debug baseline after the `1f983d9` owner formatting
+and resource-collection portability repair is 199 passed, 11 skipped, zero
+failed (101.47 s). Native macOS confirmation is still required; see verification
+history.
 ALife remains a terminal acceptance application; a graphical UI is not a
 release requirement. Owner formatting checkpoint `6e74713` is preserved; final
 qualification will apply to the exact candidate source. Historical Velocity verification requires external fixtures
@@ -66,7 +68,12 @@ and is separately tracked, not a claim of 0.1.0 compatibility.
   Record exact revision, compiler, options, warnings, inventory, failures and
   elapsed time. Repeat native macOS verification; Windows/MSVC, 32-bit and
   actual GUI SDKs remain unverified and need an explicit support decision if
-  unavailable. Do not infer support from a successful Linux build.
+  unavailable. Do not infer support from a successful Linux build. In
+  particular, qualify both libstdc++ and libc++: Clang and GCC using the same
+  standard library are not two independent library implementations. The owner
+  reported an Apple libc++ build failure at `1f983d9` (container assignment of
+  nonassignable resource indices); the subsequent portability repair needs a
+  native macOS confirmation.
 - Test failures before new behavior, then green and focused regressions; add
   characterization tests for existing behavior where appropriate. Maintain
   semantic and negative coverage while migrating incompatible fixtures.

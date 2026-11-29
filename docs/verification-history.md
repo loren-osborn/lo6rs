@@ -2188,3 +2188,37 @@ historical Velocity fixtures were qualified in this slice. The prior full
 engine-free result at `506029a` remains historical evidence only. No beta/RC
 or 0.1.0 release tag was created; missing-class and typed Binary recovery and
 remaining format composition/API qualification stay open.
+
+## 2026-11-29 — Associative resource collection portability repair
+
+Base `1f983d9` (owner formatting, after `7c5720b`). The owner supplied an
+Apple Clang/libc++ build failure in ALife: implicit `Genome` assignment of
+`map<string, vector<LivingRef>>` and instantiation of `NativeType`'s copy
+assignment for `unordered_map<string, LevelRef>` reached the deliberately
+deleted `ResourceIndex::operator=`. A container's declared assignment operator
+can satisfy an assignment trait without its implementation being valid for the
+mapped or nested element type. Clang and GCC with libstdc++ had not exposed the
+same paths. The portable red regression failed four assignment-trait assertions
+before the implementation. No actual Apple SDK build was available here.
+
+`NativeType` now constructs replacement ordered/unordered maps using the
+destination allocator and swaps them, as for vectors. Its generic decoded
+container replacement uses allocator-aware move construction, not element
+assignment. The recursive safe-copy-assignment trait accounts for associative
+mapped types. ALife `Genome` explicitly stages copies of its loci and
+preferences before replacing its native state. No change to `ResourceIndex`'s
+nonassignment contract, public format encoding, gameplay or resource-name
+identity. Tests exercise nested maps, direct base and compositional descriptor
+paths, PMR allocator identity, failed allocation during restore and read,
+resource-count balance without loading, and ALife genome replacement/self-copy.
+
+Fresh Clang 17 Linux C++20 Debug (`-O0 -g0`, libstdc++, optional SDKs disabled),
+all targets built; full 210-entry CTest inventory: **199 passed, 11 skipped,
+zero failures**, 101.47 seconds (`-j3`). Includes all native ALife acceptance,
+resource/ownership failure tests, serialization mutation smoke, executable
+documentation, installed/source consumers and compile/link rejection tests.
+The focused resource regression also passed GCC 14.2/libstdc++ with warnings
+enabled, and Clang ASan/UBSan with leak detection. libc++ was unavailable and
+package retrieval failed; the original Mac failure needs confirmation with a
+fresh native macOS build. Full optimized, optional-engine and other-platform
+qualification remain open. No repository-wide formatting was performed.

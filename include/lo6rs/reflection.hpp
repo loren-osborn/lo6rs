@@ -263,11 +263,22 @@ inline void validate_metadata(MetadataValues& values, MetadataTarget target, std
 namespace detail {
 template <class T> struct IsVector : std::false_type {};
 template <class T, class A> struct IsVector<std::vector<T, A>> : std::true_type {};
+template <class T> struct IsAssociativeContainer : std::false_type {};
+template <class K, class V, class C, class A>
+struct IsAssociativeContainer<std::map<K, V, C, A>> : std::true_type {};
+template <class K, class V, class H, class E, class A>
+struct IsAssociativeContainer<std::unordered_map<K, V, H, E, A>> : std::true_type {};
+// Container assignment traits check declarations, not the element operations
+// instantiated by a particular standard library implementation.
 template <class T> struct SafeCopyAssignment : std::bool_constant<std::is_copy_assignable_v<T>> {};
 template <class T, class A> struct SafeCopyAssignment<std::vector<T, A>> : SafeCopyAssignment<T> {};
 template <class T, std::size_t N>
 struct SafeCopyAssignment<std::array<T, N>> : SafeCopyAssignment<T> {};
 template <class T> struct SafeCopyAssignment<std::optional<T>> : SafeCopyAssignment<T> {};
+template <class K, class V, class C, class A>
+struct SafeCopyAssignment<std::map<K, V, C, A>> : SafeCopyAssignment<V> {};
+template <class K, class V, class H, class E, class A>
+struct SafeCopyAssignment<std::unordered_map<K, V, H, E, A>> : SafeCopyAssignment<V> {};
 template <class T> struct IsStructuredCollection : std::false_type {};
 template <class T, std::size_t N>
 struct IsStructuredCollection<std::array<T, N>> : std::true_type {};
@@ -387,7 +398,7 @@ public:
             std::terminate();
     }
     void restore_value(void* p, const std::any& a) const override {
-        if constexpr (detail::IsVector<T>::value) {
+        if constexpr (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value) {
             auto& target = *static_cast<T*>(p);
             T next(std::any_cast<const T&>(a), target.get_allocator());
             target.swap(next);
@@ -416,7 +427,12 @@ public:
             auto v = serialization::read_dispatch<T>(
                 static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
             validate(&v);
-            *static_cast<T*>(p) = std::move(v);
+            if constexpr (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value) {
+                auto& target = *static_cast<T*>(p);
+                T next(std::move(v), target.get_allocator());
+                target.swap(next);
+            } else
+                *static_cast<T*>(p) = std::move(v);
         } else
             throw serialization::Error("type has no deserialization contract");
     }
