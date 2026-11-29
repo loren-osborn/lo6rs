@@ -592,8 +592,10 @@ static void recover_bounded_objects_and_forests() {
     THROWS(f.read_object_permissive<Entry>(trailing, bytes.size() + 1, target));
     CHECK(f.encode_object(target) == bytes);
     Context reject_metadata;
-    reject_metadata.capture_unknown_metadata = [](const auto&, const auto*, const auto&)
-        -> memory::Vector<SerializedMetadata> { throw Error("injected metadata failure"); };
+    reject_metadata.capture_unknown_metadata =
+        [](const auto&, const auto*, const auto&) -> memory::Vector<SerializedMetadata> {
+        throw Error("injected metadata failure");
+    };
     std::istringstream rejected(bytes);
     THROWS(f.read_object_permissive<Entry>(rejected, bytes.size(), target, reject_metadata));
     CHECK(f.encode_object(target) == bytes);

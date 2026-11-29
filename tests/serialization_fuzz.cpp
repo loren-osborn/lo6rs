@@ -305,14 +305,16 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
                                     future_forest.substr(0, future_forest.size() - 1));
         a->link = b;
         b->link = a;
-        for (auto identity : {ObjectIdentityEncoding::sequential, ObjectIdentityEncoding::address32}) {
+        for (auto identity :
+             {ObjectIdentityEncoding::sequential, ObjectIdentityEncoding::address32}) {
             future.object_identity = identity;
             std::ostringstream future_graph;
             f.write_graph(future_graph, root, future);
-            result.push_back(std::string(1, char(recover | 1 |
-                (identity == ObjectIdentityEncoding::address32 ? 8 : 0))) + future_graph.str());
+            result.push_back(
+                std::string(1, char(recover | 1 |
+                                    (identity == ObjectIdentityEncoding::address32 ? 8 : 0))) +
+                future_graph.str());
         }
-
     }
     return result;
 }

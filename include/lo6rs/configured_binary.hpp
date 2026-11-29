@@ -1489,8 +1489,8 @@ public:
         write_document(
             out, c, DocumentMode::forest,
             [&](auto& body, auto& options) {
-                detail::literal(body,
-                                serialization::encode_tree_section(roots, format<Binary>(), options));
+                detail::literal(
+                    body, serialization::encode_tree_section(roots, format<Binary>(), options));
             },
             forest_provenance(roots));
         return std::move(out).str();
@@ -1510,7 +1510,8 @@ public:
         c.stream_graph_envelope = f_.graph_envelope.get();
         if (c.unknown_fields == UnknownFieldPolicy::preserve &&
             !binary_detail::supports_recovery(f_, c))
-            throw Error("configured binary recovery requires the default framed dictionary profile");
+            throw Error(
+                "configured binary recovery requires the default framed dictionary profile");
         if (f_.magic.empty())
             return serialization::read_tree_section(in, size, format<Binary>(), c, expected);
         detail::LimitedInput limited(in.rdbuf(), size);
@@ -1522,7 +1523,8 @@ public:
             session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::tree);
         auto body_size = document.objects.size();
         std::istringstream body(std::move(document.objects));
-        auto roots = serialization::read_tree_section(body, body_size, format<Binary>(), c, expected);
+        auto roots =
+            serialization::read_tree_section(body, body_size, format<Binary>(), c, expected);
         for (auto& root : roots)
             session.attach_root_provenance(*root);
         return roots;
@@ -1552,12 +1554,14 @@ public:
             throw Error("object byte limit exceeded");
         if (object.class_info().recovery_only() ||
             (object.generic_data() && object.generic_data()->unknown_class_name))
-            throw Error("configured binary direct reconstruction requires an authoritative object class");
+            throw Error(
+                "configured binary direct reconstruction requires an authoritative object class");
         Context c = options;
         if (c.unknown_fields == UnknownFieldPolicy::preserve) {
             detail::graph_context(c);
             if (!binary_detail::supports_recovery(f_, c))
-                throw Error("configured binary recovery requires the default framed dictionary profile");
+                throw Error(
+                    "configured binary recovery requires the default framed dictionary profile");
         }
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
                                        StreamDirection::read, c);
@@ -1582,9 +1586,9 @@ public:
         std::istringstream body(std::move(document.objects));
         if (session.read_class(body, c) != binary_detail::class_name(object.class_info(), c))
             throw Error("direct binary object class mismatch");
-        detail::read_object_checked(body, object, format<Binary>(), c,
-                                    [&] { binary_detail::require_end(body); },
-                                    [&] { session.attach_root_provenance(object); });
+        detail::read_object_checked(
+            body, object, format<Binary>(), c, [&] { binary_detail::require_end(body); },
+            [&] { session.attach_root_provenance(object); });
     }
     void read_object_strict(std::istream& in, std::size_t size, CObject& object,
                             const Context& options = {}) const {
