@@ -159,3 +159,67 @@ if(NOT status EQUAL 0 OR NOT out MATCHES "-DLO6RS_WITH_DUKTAPE=ON" OR
   message(FATAL_ERROR "Cross-engine skip must report only unavailable adapters:\n${out}\n${err}")
 endif()
 message(STATUS "Missing/disabled engine diagnostics, CTest skip, Lua version and strict-mode contracts PASS")
+
+# Standalone defaults must probe automatically, even in strict mode. Explicit
+# ON requests remain strict, and OFF remains an intentional opt-out.
+execute_process(COMMAND "${CMAKE_COMMAND}" ${args} -B "${base}/auto"
+  -U "LO6RS_WITH_*" -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON
+  RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT status EQUAL 0)
+  message(FATAL_ERROR "Automatic missing SDK detection must not fail:\n${out}\n${err}")
+endif()
+file(READ "${base}/auto/CMakeCache.txt" cache)
+foreach(engine DUKTAPE NODE LUA)
+  if(NOT cache MATCHES "LO6RS_WITH_${engine}:STRING=AUTO")
+    message(FATAL_ERROR "Standalone ${engine} default is not AUTO")
+  endif()
+endforeach()
+file(READ "${base}/auto/lo6rs-scripting-status.txt" summary)
+set(reasons "Duktape library not found" "Lua 5.4 development SDK not found")
+if(CMAKE_HOST_SYSTEM_NAME MATCHES "^(Linux|Darwin)$")
+  list(APPEND reasons "Node executable not found")
+endif()
+foreach(reason IN LISTS reasons)
+  if(NOT summary MATCHES "${reason}")
+    message(FATAL_ERROR "AUTO did not report attempted discovery: ${summary}")
+  endif()
+endforeach()
+# Reconfigure the very same cache with SDKs now available. Fake headers and
+# libraries are only for configure-time discovery, never compiled or linked.
+file(MAKE_DIRECTORY "${sdk}/duktape/include" "${sdk}/duktape/lib")
+file(WRITE "${sdk}/duktape/include/duktape.h" "")
+file(WRITE "${sdk}/duktape/lib/libduktape.a" "")
+set(auto_args -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON
+  "-DDUKTAPE_INCLUDE_DIR=${sdk}/duktape/include" "-DDUKTAPE_LIBRARY=${sdk}/duktape/lib/libduktape.a"
+  -DCMAKE_DISABLE_FIND_PACKAGE_Lua=OFF "-DCMAKE_PREFIX_PATH=${sdk}/newer\;${sdk}/supported"
+  "-DLUA_LIBRARY=${sdk}/supported/liblua5.4.a" -U LUA_INCLUDE_DIR)
+if(CMAKE_HOST_SYSTEM_NAME MATCHES "^(Linux|Darwin)$")
+  file(MAKE_DIRECTORY "${sdk}/node/bin" "${sdk}/node/include/node")
+  file(WRITE "${sdk}/node/bin/node" "#!/bin/sh\nprintf 'true\\n'\n")
+  file(CHMOD "${sdk}/node/bin/node" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
+  file(WRITE "${sdk}/node/include/node/node_api.h" "")
+  list(APPEND auto_args "-DLO6RS_NODE_EXECUTABLE=${sdk}/node/bin/node" -U LO6RS_NODE_INCLUDE_DIR)
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE_DIR}" ${generator_args} -B "${base}/auto" ${auto_args}
+  RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT status EQUAL 0)
+  message(FATAL_ERROR "AUTO did not activate newly available SDKs:\n${out}\n${err}")
+endif()
+file(READ "${base}/auto/lo6rs-scripting-status.txt" summary)
+if(summary MATCHES "LO6RS_WITH_DUKTAPE|LO6RS_WITH_LUA" OR
+    (CMAKE_HOST_SYSTEM_NAME MATCHES "^(Linux|Darwin)$" AND summary MATCHES "LO6RS_WITH_NODE"))
+  message(FATAL_ERROR "Available AUTO adapters still skipped: ${summary}")
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE_DIR}" ${generator_args} -B "${base}/auto"
+  -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_NODE=OFF
+  RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT status EQUAL 0)
+  message(FATAL_ERROR "Explicit OFF must override available SDKs: ${out}\n${err}")
+endif()
+file(READ "${base}/auto/lo6rs-scripting-status.txt" summary)
+foreach(engine DUKTAPE NODE LUA)
+  if(NOT summary MATCHES "LO6RS_WITH_${engine}=OFF")
+    message(FATAL_ERROR "Explicit OFF ignored: ${summary}")
+  endif()
+endforeach()
+message(STATUS "Automatic discovery, cache refresh and explicit OFF contracts PASS")

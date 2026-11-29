@@ -21,11 +21,12 @@ linking Duktape. Both share the JavaScript wrapper protocol.
 
 Standalone builds tolerate missing requested scripting SDKs: CMake reports
 why the adapter is unavailable, omits its build target, and CTest records
-its dependent tests as skipped. Installing SDKs does not turn the opt-in
-`LO6RS_WITH_*` flags on. The configure and Make test summaries include
+its dependent tests as skipped. Standalone builds default to `AUTO`, which
+enables installed SDKs on the next configure; explicit OFF disables discovery.
+Embedded consumers without LO6RS tests default to OFF. The configure and Make test summaries include
 remediation, and `ctest --test-dir build -V -L optional-scripting` displays
-individual skip reasons. Use `-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON` to
-require the requested adapters (particularly before building their explicit
+individual skip reasons. Set the required `LO6RS_WITH_*` flags to ON and use
+`-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON` to require those adapters (particularly before building their explicit
 targets). See [build options](build.md#options-and-optional-adapters).
 
 ```cpp
@@ -418,7 +419,7 @@ arbitrary new fundamental `CType` implementations in JavaScript.
 ## V8 through Node-API
 
 The experimental `lo6rs_node` source target is enabled with
-`-DLO6RS_WITH_NODE=ON` (default OFF). It requires Node.js and the matching
+`-DLO6RS_WITH_NODE=ON` or automatically when the SDK is available in AUTO mode (standalone default). It requires Node.js and the matching
 `node_api.h` development headers. The target uses Node-API v8 and is compiled
 into a **Node native addon**, not a standalone V8 embedding executable. Linux
 has executable evidence; the macOS addon-link configuration remains untested.

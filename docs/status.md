@@ -160,7 +160,7 @@ The latest complete owner-supplied native macOS Debug regression at `1f392e5`
 CTest entries: **199 passed, 11 optional scripting skipped, zero failures**
 (228.09 s serial). This confirms the resource-collection portability repair
 on the owner's machine. Installing the three SDKs did not enable their opt-in
-CMake flags; optional-engine qualification is still outstanding. The earlier
+CMake flags in that historical checkpoint; standalone builds now default to AUTO discovery. Optional-engine qualification on native macOS is still outstanding. The earlier
 `3f6c387` owner macOS baseline passed 149/149 entries in 145.35 s serial.
 See [verification history](verification-history.md).
 

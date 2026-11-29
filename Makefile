@@ -52,7 +52,7 @@ help:
 	  '  make / make all       Configure, then build the default target.' \
 	  '  make configure       Configure the selected build directory only.' \
 	  '  make build            Configure, then build the default target.' \
-	  '  make test             Build, then run the full CTest suite.' \
+	  '  make test             Build, then run the full CTest suite (scripting SDKs auto-detected).' \
 	  '  make list-tests       Configure and list registered CTest entries.' \
 	  '  make install          Build and install under PREFIX.' \
 	  '  make clean            Clean the configured build tree.' \
@@ -76,7 +76,8 @@ help:
 	  'Examples:' \
 	  '  make build' \
 	  '  make test BUILD_DIR=build/gcc-release CONFIG=Release JOBS=8 TEST_JOBS=8' \
-	  '  make test CMAKE_ARGS="-DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON -DLO6RS_WITH_LUA=ON"' \
+	  '  make test CMAKE_ARGS="-DLO6RS_WITH_DUKTAPE=AUTO -DLO6RS_WITH_NODE=AUTO -DLO6RS_WITH_LUA=AUTO"' \
+	  '  make test CMAKE_ARGS="-DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON -DLO6RS_WITH_LUA=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON"' \
 	  '  make list-tests CTEST_ARGS="-R alife"' \
 	  '  make format-check' \
 	  '  make install PREFIX=$$HOME/.local' \

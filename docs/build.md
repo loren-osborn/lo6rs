@@ -46,7 +46,7 @@ cmake --build build --parallel 2
 ctest --test-dir build --output-on-failure
 ```
 
-These commands build the dependency-free configuration, tests and examples. On a multi-config generator (e.g. Visual Studio), use `cmake --build build --config Debug` and `ctest --test-dir build -C Debug --output-on-failure`; executable paths may include a configuration directory. These are intended portable build instructions, not evidence of native Windows or macOS testing.
+These commands build the core, tests, examples and discovered scripting adapters. On a multi-config generator (e.g. Visual Studio), use `cmake --build build --config Debug` and `ctest --test-dir build -C Debug --output-on-failure`; executable paths may include a configuration directory. These are intended portable build instructions, not evidence of native Windows or macOS testing.
 
 ## Options and optional adapters
 
@@ -61,44 +61,50 @@ These commands build the dependency-free configuration, tests and examples. On a
 | `LO6RS_ENABLE_COVERAGE` (OFF) | Instrument a standalone GCC build for gcov. |
 | `LO6RS_ISOLATED_CONTRACTS` (OFF) | Register individual behavioral contract cases rather than batched suites. |
 | `LO6RS_COLLECT_LOCALIZATION` (OFF) | Enable source-string extraction in consumers of `lo6rs::core`. |
-| `LO6RS_WITH_DUKTAPE` (OFF) | Expose `lo6rs_duktape` source target; Duktape 2.x development headers and library. Experimental bridge, verified with available Linux runtime. |
-| `LO6RS_WITH_NODE` (OFF) | Expose `lo6rs_node` source target for Node-hosted V8 addons and shared conformance; Node executable and matching `node_api.h` required. Linux tested, macOS configuration unverified. |
-| `LO6RS_WITH_LUA` (OFF) | Expose experimental `lo6rs_lua` source target and `lo6rs_alife_lua` example; matching Lua 5.4 development SDK required. Local runtime evidence uses temporary ABI declarations, not yet a normal SDK-qualified build. |
-| `LO6RS_REQUIRE_SCRIPT_ENGINES` (OFF standalone, ON embedded) | Fail configuration when a requested scripting engine or its SDK is unavailable; otherwise register explicit CTest skips. |
+| `LO6RS_WITH_DUKTAPE` (AUTO standalone, OFF embedded) | Expose `lo6rs_duktape` source target; Duktape 2.x development headers and library. Experimental bridge, verified with available Linux runtime. |
+| `LO6RS_WITH_NODE` (AUTO standalone, OFF embedded) | Expose `lo6rs_node` source target for Node-hosted V8 addons and shared conformance; Node executable and matching `node_api.h` required. Linux tested, macOS configuration unverified. |
+| `LO6RS_WITH_LUA` (AUTO standalone, OFF embedded) | Expose experimental `lo6rs_lua` source target and `lo6rs_alife_lua` example; matching Lua 5.4 development SDK required. Local runtime evidence uses temporary ABI declarations, not yet a normal SDK-qualified build. |
+| `LO6RS_REQUIRE_SCRIPT_ENGINES` (OFF standalone, ON embedded) | Fail configuration when an explicitly ON scripting engine or its SDK is unavailable; AUTO and OFF remain optional. |
 | `LO6RS_WITH_NCURSES` (OFF) | Expose `lo6rs_ncurses` source target; curses headers and library. Unix tests require Python 3 and PTY support. |
 | `LO6RS_WITH_QT` (OFF) | Expose `lo6rs_qt` source target; Qt 5 or 6 Widgets development SDK. Unverified in delivery environment; CTest uses offscreen Qt. |
 | `LO6RS_WITH_IMGUI` (OFF) | Expose `lo6rs_imgui` source target; ImGui CMake target, pkg-config package, or headers/library. Unverified in delivery environment. Host supplies render loop. |
 | `LO6RS_DUKTAPE_DEBIAN_ABI` (OFF) | Explicit Linux fallback for missing headers with the tested Duktape 2.7 runtime ABI. |
 | `LO6RS_NCURSES_DEBIAN_ABI` (OFF) | Explicit Linux fallback for missing headers with the tested ncursesw 6 runtime ABI. |
 
-Prefer normal SDK builds. ABI fallbacks are not portable substitutes for headers, and do not install dependencies. For Duktape, Node-hosted V8 and Lua, standalone builds report missing dependencies at configure time and register dependent tests as Skipped. The `LO6RS_WITH_*` flags remain opt-in requests (OFF by default); unavailable or disabled adapters have no build targets. To require requested adapters for qualification, pass `-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON` (the default for source consumers). Other explicitly requested SDKs, such as GUI adapters, retain their existing fail-fast behavior. The core does not choose a UI at build time; applications link desired adapters and inject a backend when creating a session. The optional targets are CMake interface targets with source files and SDK usage requirements; they are not exported in the installed package. Their names are `lo6rs_duktape`, `lo6rs_node`, `lo6rs_lua`, `lo6rs_ncurses`, `lo6rs_qt` and `lo6rs_imgui`.
+Prefer normal SDK builds. ABI fallbacks are not portable substitutes for headers, and do not install dependencies. For Duktape, Node-hosted V8 and Lua, standalone builds report missing dependencies at configure time and register dependent tests as Skipped. The three scripting flags accept `AUTO` (discover and enable when available), `ON` (explicit request) and `OFF` (do not probe or build). Standalone builds and embedded builds explicitly enabling LO6RS tests default to AUTO; ordinary embedded consumers default to OFF. Missing AUTO dependencies skip even in strict mode; to require adapters for qualification, explicitly set their flags to ON and pass `-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON` (the latter defaults to ON for source consumers). Unavailable or disabled adapters have no build targets. Other explicitly requested SDKs, such as GUI adapters, retain their existing fail-fast behavior. The core does not choose a UI at build time; applications link desired adapters and inject a backend when creating a session. The optional targets are CMake interface targets with source files and SDK usage requirements; they are not exported in the installed package. Their names are `lo6rs_duktape`, `lo6rs_node`, `lo6rs_lua`, `lo6rs_ncurses`, `lo6rs_qt` and `lo6rs_imgui`.
 
-To request all scripting tests on a machine with an unknown SDK inventory:
-
-```sh
-cmake -S . -B build/scripting -DLO6RS_WITH_DUKTAPE=ON \
-  -DLO6RS_WITH_NODE=ON -DLO6RS_WITH_LUA=ON
-cmake --build build/scripting --parallel 2
-ctest --test-dir build/scripting --output-on-failure
-```
+For a fresh standalone build, simply run `make test` (or configure, build and
+run CTest directly). The available scripting adapters will be included.
+For an intentionally engine-free build, set all three scripting flags to OFF.
 
 ### Enable scripting adapters on macOS (Homebrew)
 
-Installing an SDK does **not** enable the adapter. On a fresh build all three
-`LO6RS_WITH_*` scripting options default to OFF. `make clean` retains their
-cached values. Install only dependencies that are missing; no separate V8 SDK
-is needed because Node supplies V8 through Node-API 8 or later.
-
 ```sh
 brew install lua@5.4 duktape node
-make test CMAKE_ARGS="-DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON \
--DLO6RS_WITH_LUA=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON \
--DCMAKE_PREFIX_PATH='$(brew --prefix lua@5.4);$(brew --prefix duktape);$(brew --prefix node)'"
+make test
 ```
 
-Lua 5.4 (any 5.4 patch release) is required, not Lua 5.5. The explicit
-Homebrew prefix allows CMake to discover 5.4 without replacing the linked
-Lua version. The flags persist in the selected build cache. If previously
+Install only missing packages. Node supplies V8 through Node-API 8 or later;
+no separate V8 SDK is needed. Lua 5.4 (any 5.4 patch release) is required,
+not Lua 5.5. A keg-only Homebrew package is not linked into the common prefix;
+it can be installed from source or a precompiled bottle. CMake queries the
+local Homebrew prefix on native macOS and searches the versioned Lua 5.4 keg
+without replacing the linked Lua version. It does not install packages.
+
+Existing build trees created before automatic detection may retain OFF in the
+CMake cache; `make clean` does not change those settings. Reset them once:
+
+```sh
+make test CMAKE_ARGS="-DLO6RS_WITH_DUKTAPE=AUTO -DLO6RS_WITH_NODE=AUTO -DLO6RS_WITH_LUA=AUTO"
+```
+
+For qualification requiring all three engines, use:
+
+```sh
+make test CMAKE_ARGS="-DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON -DLO6RS_WITH_LUA=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON"
+```
+
+The flags persist in the selected build cache. If previously
 cached discovery paths point to a different SDK, use a fresh profile (e.g.
 `BUILD_DIR=build/scripting`) or explicitly correct the paths. For nonstandard
 installations, CMake accepts `DUKTAPE_INCLUDE_DIR`, `DUKTAPE_LIBRARY`,
@@ -113,7 +119,7 @@ CMake prints an actionable summary for unavailable or disabled scripting
 adapters at configuration time. `make test` repeats that configuration
 summary after a successful CTest invocation, without making the entire test
 run verbose. It describes configured availability, not the subset selected
-by a CTest filter. Each skipped test also emits its own reason, enable flags
+by a CTest filter. Each skipped test also emits its own reason, AUTO/ON flags
 and SDK discovery hints; cross-engine tests report only the missing engines.
 To see those messages directly with native CTest:
 

@@ -2256,3 +2256,20 @@ and passed the two adapter unit suites; four Lua-dependent tests skipped
 with only Lua guidance. No C++ source, serialization or gameplay changes.
 Full final-source regression, native macOS with SDKs enabled, and actual
 Lua adapter execution were not rerun here.
+
+### Standalone scripting SDK automatic discovery
+
+Following the owner's clarification, standalone builds now default to AUTO for
+Duktape, Node/V8 and Lua 5.4; explicit ON/OFF and strict qualification remain.
+Ordinary embedded consumers without LO6RS tests keep OFF defaults. The former
+fresh-cache contract was red (all three defaults BOOL=OFF); the expanded
+configure/CTest contract passed (38.52 s on Linux). It checks automatic missing
+SDK skips even with strict mode, simulated SDK availability on reconfiguration,
+explicit OFF, strict ON failures, cross-engine diagnostics, and side-by-side Lua
+version selection. A fresh native Linux configure auto-discovered Node 22 and
+its headers; existing mixed-engine build reconfigured AUTO, Duktape (explicit
+Debian ABI fallback) and Node adapter suites passed, Lua SDK absent/skipped.
+Native Homebrew prefix discovery is implemented but not executed on macOS here;
+configure fixtures are not evidence of a real Lua adapter build. No full
+regression or new C++ changes. Existing OFF cache values remain intentional;
+reset to AUTO once for pre-existing standalone build trees.
