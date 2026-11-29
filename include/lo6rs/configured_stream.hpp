@@ -9,10 +9,11 @@ enum class StreamGrammar { text, wire };
 struct StreamConfiguration {
     StreamGrammar grammar;
     StreamValueConfiguration values;
+    std::shared_ptr<const StreamCollectionCodec> collections;
     static StreamConfiguration native(StreamGrammar grammar) {
         switch (grammar) {
-        case StreamGrammar::text: return {grammar, StreamValueConfiguration::text()};
-        case StreamGrammar::wire: return {grammar, StreamValueConfiguration::wire()};
+        case StreamGrammar::text: return {grammar, StreamValueConfiguration::text(), {}};
+        case StreamGrammar::wire: return {grammar, StreamValueConfiguration::wire(), counted_collection(varuint_index())};
         }
         throw Error("invalid stream grammar");
     }
@@ -29,13 +30,13 @@ class CompiledStreamFormat {
         throw Error("invalid stream grammar");
     }
     Context bind(const Context& c, const StreamValueSession& session) const {
-        if (c.binary_document || c.stream_values) throw Error("nested configured stream session");
+        if (c.binary_document || c.stream_values || c.stream_collections) throw Error("nested configured stream session");
         // Opaque byte preservation is not qualified for changed value encodings.
         // Never silently reinterpret existing opaque values under a new plan.
         if (c.unknown_fields == UnknownFieldPolicy::preserve || c.unknown_fields == UnknownFieldPolicy::delegate ||
             c.unknown_classes == UnknownClassPolicy::preserve)
             throw Error("configured stream opaque recovery is not supported yet");
-        Context child = c; child.stream_values = &session; return child;
+        Context child = c; child.stream_values = &session; child.stream_collections = configuration_.collections.get(); return child;
     }
 public:
     explicit CompiledStreamFormat(StreamConfiguration configuration)
@@ -43,6 +44,12 @@ public:
             configuration_.grammar == StreamGrammar::text ? StreamDocumentKind::text : StreamDocumentKind::binary, StreamPoolAvailability::absent),
           grammar_(&select(configuration_.grammar)) {
         detail::check_format(*grammar_);
+        if (configuration_.collections) {
+            if (configuration_.grammar == StreamGrammar::text)
+                throw Error("custom collection framing requires migrating the text discovery grammar");
+            require_stream_representation(configuration_.collections->representation(), StreamDocumentKind::binary);
+            require_stream_boundary(configuration_.collections->boundary_contract(), StreamBoundaryContext::consecutive_values);
+        }
         for (std::size_t i = 0; i < 5; ++i)
             if (!values_.dependencies(static_cast<StreamStringRole>(i)).empty())
                 throw Error("legacy stream grammar has no custom section services");

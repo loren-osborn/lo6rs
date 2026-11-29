@@ -283,17 +283,17 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
         sequence_begin(out, f, 3, entry);
         sequence_item_begin(out, f, entry, 0);
         write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->key), item);
-        f.sequence_item_write(out);
+        sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 1);
         write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->tag), item);
-        f.sequence_item_write(out);
+        sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 2);
         p->value.type().write(out, p->value.address(), f, item);
-        f.sequence_item_write(out);
-        f.sequence_end_write(out);
-        f.sequence_item_write(out);
+        sequence_item_end(out, f, entry);
+        sequence_end(out, f, entry);
+        sequence_item_end(out, f, c);
     }
-    f.sequence_end_write(out);
+    sequence_end(out, f, c);
 }
 template <class Visit>
 void read_dynamic_entries(std::istream& in, const Format& f, const Context& c, Visit visit) {

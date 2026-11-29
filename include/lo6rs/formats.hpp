@@ -168,6 +168,21 @@ public:
                                     StreamStringRole = StreamStringRole::value) const = 0;
     virtual bool preserves_opaque_values() const noexcept = 0;
 };
+// Property collection structure is distinct from graph table cardinality.
+// Nullopt means the reader must probe the configured end boundary.
+class StreamCollectionAccess {
+public:
+    virtual ~StreamCollectionAccess() = default;
+    virtual void begin_write(std::ostream&, std::size_t, const Context&) const = 0;
+    virtual void item_begin_write(std::ostream&, const Context&, std::size_t) const = 0;
+    virtual void item_end_write(std::ostream&, const Context&) const = 0;
+    virtual void end_write(std::ostream&, const Context&) const = 0;
+    virtual std::optional<std::size_t> begin_read(std::istream&, const Context&) const = 0;
+    virtual bool has_item(std::istream&, const Context&) const = 0;
+    virtual void item_begin_read(std::istream&, const Context&, std::size_t) const = 0;
+    virtual void item_end_read(std::istream&, const Context&) const = 0;
+    virtual void end_read(std::istream&, const Context&) const = 0;
+};
 class BinaryDocumentSession {
 public:
     virtual ~BinaryDocumentSession() = default;
@@ -257,6 +272,7 @@ struct Context {
     // Borrowed for the duration of a configured binary document operation.
     BinaryDocumentSession* binary_document = nullptr;
     const StreamValueAccess* stream_values = nullptr; // synchronous borrowed document session
+    const StreamCollectionAccess* stream_collections = nullptr; // synchronous property grammar
 
     Context nested() const {
         if (max_depth < 2)
@@ -1161,6 +1177,8 @@ class SequenceReader {
     void (*end_)(std::istream&);
     const Context* context_{};
     void (*prefix_)(std::istream&, const Context&, std::size_t){};
+    const StreamCollectionAccess* collection_{};
+    bool probe_{};
 
 public:
     SequenceReader(std::istream& in, std::size_t limit, std::size_t count,
@@ -1172,32 +1190,44 @@ public:
         if (!has_item_ && count_ > limit_)
             throw Error("collection limit exceeded");
     }
+    SequenceReader(std::istream& in, std::size_t limit, const Context& context)
+        : in_(in), count_(0), limit_(limit), has_item_(nullptr), item_(nullptr), end_(nullptr),
+          context_(&context), collection_(context.stream_collections) {
+        auto count = collection_->begin_read(in, context);
+        probe_ = !count;
+        count_ = count.value_or(0);
+        if (!probe_ && count_ > limit_) throw Error("collection limit exceeded");
+    }
     std::size_t reserve_hint() const {
-        return has_item_ ? 0 : count_;
+        return (collection_ ? probe_ : has_item_ != nullptr) ? 0 : count_;
     }
     bool next() {
-        if (has_item_ ? !has_item_(in_) : consumed_ == count_)
-            return false;
+        const bool more = collection_ ? (probe_ ? collection_->has_item(in_, *context_) : consumed_ < count_)
+                                      : (has_item_ ? has_item_(in_) : consumed_ < count_);
+        if (!more) return false;
         if (consumed_ >= limit_)
             throw Error("collection limit exceeded");
         return true;
     }
     // Kept separate from next(): next() also probes for excess items in finish().
     void begin_item() {
-        if (prefix_)
-            prefix_(in_, *context_, consumed_);
+        if (collection_) collection_->item_begin_read(in_, *context_, consumed_);
+        else if (prefix_) prefix_(in_, *context_, consumed_);
     }
     void item() {
-        item_(in_);
+        if (collection_) collection_->item_end_read(in_, *context_);
+        else item_(in_);
         ++consumed_;
     }
     void finish() {
         if (next())
             throw Error("unexpected extra sequence item");
-        end_(in_);
+        if (collection_) collection_->end_read(in_, *context_);
+        else end_(in_);
     }
 };
 template <class F> void sequence_begin(std::ostream& out, std::size_t count, const Context& c) {
+    if (c.stream_collections) { c.stream_collections->begin_write(out, count, c); return; }
     if constexpr (std::same_as<F, Binary>)
         if (c.binary_document) {
             c.binary_document->write_count(out, count);
@@ -1219,6 +1249,7 @@ template <class F> std::size_t sequence_count(std::istream& in, const Context& c
 }
 template <class F>
 SequenceReader sequence_reader(std::istream& in, std::size_t limit, const Context& c) {
+    if (c.stream_collections) return {in, limit, c};
     bool (*has_item)(std::istream&) = nullptr;
     if constexpr (requires { &F::sequence_has_item; })
         has_item = &F::sequence_has_item;
@@ -1235,10 +1266,19 @@ SequenceReader sequence_reader(std::istream& in, std::size_t limit, const Contex
 }
 template <class F>
 void sequence_item_begin(std::ostream& out, const Context& c, std::size_t index) {
+    if (c.stream_collections) { c.stream_collections->item_begin_write(out, c, index); return; }
     if constexpr (requires { &F::sequence_item_begin_write; })
         F::sequence_item_begin_write(out);
     if constexpr (requires { F::sequence_item_prefix_write(out, c, index); })
         F::sequence_item_prefix_write(out, c, index);
+}
+template <class F> void sequence_item_end(std::ostream& out, const Context& c) {
+    if (c.stream_collections) c.stream_collections->item_end_write(out, c);
+    else F::sequence_item_write(out);
+}
+template <class F> void sequence_end(std::ostream& out, const Context& c) {
+    if (c.stream_collections) c.stream_collections->end_write(out, c);
+    else F::sequence_end_write(out);
 }
 } // namespace detail
 template<class F> inline constexpr bool stream_value_format =
@@ -1390,9 +1430,9 @@ struct Codec<std::array<T, N>, F> {
         for (auto& x : v) {
             detail::sequence_item_begin<F>(s, c, index++);
             Codec<T, F>::write(s, x, child);
-            F::sequence_item_write(s);
+            detail::sequence_item_end<F>(s, c);
         }
-        F::sequence_end_write(s);
+        detail::sequence_end<F>(s, c);
     }
     static std::array<T, N> read(std::istream& s, const Context& c) {
         auto child = c.sequence_element();
@@ -1427,9 +1467,9 @@ struct Codec<std::vector<T, A>, F> {
         for (auto& x : v) {
             detail::sequence_item_begin<F>(s, c, index++);
             Codec<T, F>::write(s, x, child);
-            F::sequence_item_write(s);
+            detail::sequence_item_end<F>(s, c);
         }
-        F::sequence_end_write(s);
+        detail::sequence_end<F>(s, c);
     }
     static std::vector<T, A> read(std::istream& s, const Context& c) {
         auto child = c.sequence_element();
@@ -1461,9 +1501,9 @@ struct Codec<std::optional<T>, F> {
         if (v) {
             detail::sequence_item_begin<F>(s, c, 0);
             Codec<T, F>::write(s, *v, child);
-            F::sequence_item_write(s);
+            detail::sequence_item_end<F>(s, c);
         }
-        F::sequence_end_write(s);
+        detail::sequence_end<F>(s, c);
     }
     static std::optional<T> read(std::istream& s, const Context& c) {
         auto child = c.sequence_element();
@@ -1645,6 +1685,7 @@ inline std::size_t table_count_read(std::istream& in, const Format& f, const Con
 }
 inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit,
                                       const Context& c) {
+    if (c.stream_collections) return {in, limit, c};
     return {in,
             limit,
             f.type == typeid(Binary) && c.binary_document ? c.binary_document->read_count(in)
@@ -1658,7 +1699,8 @@ inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::si
 }
 inline void sequence_begin(std::ostream& out, const Format& f, std::size_t count,
                            const Context& c) {
-    if (f.type == typeid(Binary) && c.binary_document)
+    if (c.stream_collections) c.stream_collections->begin_write(out, count, c);
+    else if (f.type == typeid(Binary) && c.binary_document)
         c.binary_document->write_count(out, count);
     else if (f.sequence_begin_context_write)
         f.sequence_begin_context_write(out, count, c);
@@ -1667,10 +1709,19 @@ inline void sequence_begin(std::ostream& out, const Format& f, std::size_t count
 }
 inline void sequence_item_begin(std::ostream& out, const Format& f, const Context& c,
                                 std::size_t index) {
+    if (c.stream_collections) { c.stream_collections->item_begin_write(out, c, index); return; }
     if (f.sequence_item_begin_write)
         f.sequence_item_begin_write(out);
     if (f.sequence_item_prefix_write)
         f.sequence_item_prefix_write(out, c, index);
+}
+inline void sequence_item_end(std::ostream& out, const Format& f, const Context& c) {
+    if (c.stream_collections) c.stream_collections->item_end_write(out, c);
+    else f.sequence_item_write(out);
+}
+inline void sequence_end(std::ostream& out, const Format& f, const Context& c) {
+    if (c.stream_collections) c.stream_collections->end_write(out, c);
+    else f.sequence_end_write(out);
 }
 } // namespace detail
 template <class F> const Format& format() {
@@ -1953,14 +2004,14 @@ void write_associative(std::ostream& out, const M& values, const Format& f, cons
         sequence_begin(out, f, 2, entry);
         sequence_item_begin(out, f, entry, 0);
         key(p->first, item);
-        f.sequence_item_write(out);
+        sequence_item_end(out, f, entry);
         sequence_item_begin(out, f, entry, 1);
         value(p->second, item);
-        f.sequence_item_write(out);
-        f.sequence_end_write(out);
-        f.sequence_item_write(out);
+        sequence_item_end(out, f, entry);
+        sequence_end(out, f, entry);
+        sequence_item_end(out, f, c);
     }
-    f.sequence_end_write(out);
+    sequence_end(out, f, c);
 }
 template <class KeyReader, class ValueReader, class Insert>
 void read_associative(std::istream& in, const Format& f, const Context& c, KeyReader key,

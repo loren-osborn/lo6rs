@@ -4,6 +4,21 @@
 
 **Owner review R01–R03 (2026-11-27):** Tree writes reject non-tree relationships rather than clone shared objects or preserve cycles. Resource identity uses one canonical asset name and same-name tombstone reinstatement. Strict and permissive reconstruction have distinct entry points and dependency contracts; generate native runtime and unknown derivatives from the class declaration with reusable method metadata. These are accepted directions, not claims of completed implementation. See release plan for current state.
 
+**Owner direction (2026-11-28), stream format composition:** Text, Binary
+and Wire are configurations of a common extensible stream-format mechanism;
+Text forbids unadapted binary representations, while Binary can contain
+text-oriented components. Default durable Binary should use an upfront
+interned string pool (offset directory and byte blob), parent-first class
+schema dictionary with recursive type settings, then object data; the header
+identifies section offsets. Construct the sections during one traversal.
+Historical positional/version-validated Velocity Binary is a separate
+compatibility profile, not the default. Generalize boundary strategies beyond
+integers: intrinsic fixed/variable lengths, length prefixes, terminators,
+enclosures with escaping, and enclosing grammar/context. Keep byte extent and
+element cardinality distinct. Consumers must be able to compose and extend the
+same pieces used by supplied formats. Exact APIs and migration details remain
+provisional; see [stream formats](stream-formats.md) for current behavior.
+
 **Project naming (2026-11-27):** The full project name is **The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++**. The formal acronym is LORRRRRRS; `lo6rs` is the namespace, include/package name and programmatic identifier; `LO6RS_` prefixes macros and build options. The former provisional `lorrs`/`LORRS_` spellings are retired.
 
 The objective remains an independent, list-oriented C++ reflection, serialization, resource retention and object graph editing library, informed by Velocity's design but not a reproduction of its source or a claim of file-format compatibility. Velocity format details have deliberately been withheld during initial development: eventual integration is an acceptance test of general-purpose format extensibility, not the format specification for the core (§7). Preserve ordinary C++ access, use disciplined macros for declaration and symbol capture, templates and concepts for correctness, and modern namespaces. Do not generalize resource-specific rules to every collection.

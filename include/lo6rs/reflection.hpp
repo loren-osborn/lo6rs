@@ -1367,9 +1367,9 @@ public:
         for (auto& x : *static_cast<const std::array<T, N>*>(p)) {
             serialization::detail::sequence_item_begin(s, f, c, index++);
             element_->write(s, &x, f, child);
-            f.sequence_item_write(s);
+            serialization::detail::sequence_item_end(s, f, c);
         }
-        f.sequence_end_write(s);
+        serialization::detail::sequence_end(s, f, c);
     }
     std::any read_default(std::istream& s, const serialization::Format& f,
                           const serialization::Context& c) const override {
@@ -1496,9 +1496,9 @@ public:
         for (auto& x : v) {
             serialization::detail::sequence_item_begin(s, f, c, index++);
             element_->write(s, &x, f, child);
-            f.sequence_item_write(s);
+            serialization::detail::sequence_item_end(s, f, c);
         }
-        f.sequence_end_write(s);
+        serialization::detail::sequence_end(s, f, c);
     }
     void read(std::istream& s, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
@@ -1747,9 +1747,9 @@ public:
         if (v) {
             serialization::detail::sequence_item_begin(s, f, c, 0);
             element_->write(s, &*v, f, child);
-            f.sequence_item_write(s);
+            serialization::detail::sequence_item_end(s, f, c);
         }
-        f.sequence_end_write(s);
+        serialization::detail::sequence_end(s, f, c);
     }
     std::any read_default(std::istream& s, const serialization::Format& f,
                           const serialization::Context& c) const override {

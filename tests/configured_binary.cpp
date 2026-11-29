@@ -140,6 +140,25 @@ static void graph_and_schema() {
     THROWS(load_graph(f, address_bytes));
     CHECK(inspect(f, address_bytes).classes.size() == 3); // no identity context needed to inspect
 }
+static void independent_field_boundaries() {
+    Entry a,b; a.next = &b; b.next = &a;
+    a.words = {"semi;colon", "back\\slash", std::string("a\0b", 3)};
+    auto cfg = BinaryConfiguration::dictionary();
+    cfg.revision = 2;
+    cfg.collection_component = marked_collection('[', '+', ']');
+    cfg.field_component = escaped_terminator_field(';', '\\');
+    CompiledBinaryFormat f(cfg);
+    auto bytes = graph_bytes(f, a);
+    auto g = load_graph(f, bytes); check_graph(g, a, b);
+    Context old; old.select(Entry::static_class_info(), "old");
+    THROWS(load_graph(f, bytes, old));
+    old.unknown_fields = UnknownFieldPolicy::ignore;
+    g = load_graph(f, bytes, old);
+    auto& restored = dynamic_cast<Entry&>(g.root());
+    CHECK(restored.words == Entry{}.words && restored.name == a.name && restored.next->next == &restored);
+    THROWS(load_graph(default_binary_format(), bytes));
+    cfg.revision = 1; THROWS(CompiledBinaryFormat(cfg));
+}
 static void composition() {
     Entry a, b; a.next = &b; b.next = &a;
     a.number = INT32_MIN; b.number = INT32_MAX;
@@ -279,7 +298,7 @@ static void dynamic_properties() {
 }
 int main() {
     try {
-        graph_and_schema();
+        graph_and_schema(); independent_field_boundaries();
         composition();
         tree_and_errors();
         dynamic_properties();

@@ -23,6 +23,19 @@ The core remains toolkit- and engine-independent and C++20. Initial single-threa
 
 See [testing.md](testing.md) for verified compiler/test configurations and [catalogs.md](catalogs.md) for the current retention semantics and migration notes.
 
+## Composable stream formats (active migration)
+
+The opt-in [dictionary Binary candidate](configured-binary.md) and configured
+Text/Wire bridge share extensible value codecs and a [generalized boundary
+contract](stream-formats.md). Fixed-byte, length-prefixed, terminator, escaped
+terminator and quoted payload frames are reusable with strings, integers and
+reflected properties. Counted and marked count-free property collections use
+the same cursor in configured Binary and Wire. Existing default Text, packed
+Binary, Wire and revision-1 dictionary formats remain unchanged by intent;
+Text lexical discovery and structural grammar still need migration. Opaque
+provenance, arbitrary schema providers, graph envelopes and actual Velocity
+compatibility remain outstanding. These interfaces are provisional.
+
 ## Implemented default serialization revision
 
 The [merge-friendly format revision](text-format-revision.md) now has count-free indented `Text` (with `MergeText` as a source alias), named polymorphic tree I/O, first-encounter typed inline graph framing with fresh write-time address-derived IDs for normal saves, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands using the independently selectable `LegacyText` codec; normal ALife editor and scripting defaults select `Text`. The global default now selects the revised grammar; migration regression is covered by the integrated suite; initial named-field owning-tree class recovery/re-export with consistent native bases or trusted hints is implemented; owning-tree population inference/promotion, class-wide base discovery in capable named-field trees, and embedded population aggregation in selected ordinary reflected fields are implemented; instance-level inferred-property reflection and transactional direct-object population aggregation implemented. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.

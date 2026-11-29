@@ -2012,3 +2012,17 @@ individuals. These simplified experiments do not establish a biological
 transition probability, nor isolate the causes of sexual-lineage loss. The
 existing population cap and finite parental energy are plausible constraints;
 no survival subsidy, new habitat rules or reverse strategy transitions added.
+
+## Generalized stream boundaries and property collections (2026-11-28)
+
+Parent `d33389a`. See [stream-format composition](stream-formats.md) for the
+implemented boundary contracts, reusable payload frames, collection components,
+executable documentation example and exact limitations. TDD red/green cycles
+covered the missing APIs and malformed component declarations/continuations.
+Fresh Clang Debug targeted regression: 15/15; engine-free ALife: 13/13
+(23.73 seconds). The new alternate marked-collection/escaped-field Binary
+profile passes the same rich-world and level-tree round-trip/40-generation
+replay as revision 1. No changes to gameplay. Full/optional/platform
+qualification remains outstanding.
+Focused ASan/UBSan with leak detection passed; independently compiled
+revision-1 Binary golden fixture matched its preceding 313-byte image.

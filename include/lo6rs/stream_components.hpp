@@ -12,6 +12,50 @@ inline void require_stream_representation(StreamRepresentation r, StreamDocument
     if (kind == StreamDocumentKind::text && r != StreamRepresentation::text_compatible)
         throw Error("binary-only component at textual stream boundary");
 }
+// A boundary describes the exposed encoding, not its semantic type. A known
+// element count is not a byte extent; schema_extent requires type/context.
+enum class StreamBoundaryKind {
+    fixed_bytes, schema_extent, byte_length_prefix, terminator, enclosure,
+    intrinsic, grammar_separator, remaining_extent, element_count, delegated
+};
+struct StreamBoundary {
+    StreamBoundaryKind kind = StreamBoundaryKind::intrinsic;
+    std::optional<std::size_t> fixed_bytes = std::nullopt;
+};
+inline void validate_stream_boundary(StreamBoundary b) {
+    switch (b.kind) {
+    case StreamBoundaryKind::fixed_bytes:
+        if (!b.fixed_bytes || !*b.fixed_bytes) throw Error("missing or zero fixed stream extent");
+        return;
+    case StreamBoundaryKind::schema_extent: case StreamBoundaryKind::byte_length_prefix:
+    case StreamBoundaryKind::terminator: case StreamBoundaryKind::enclosure:
+    case StreamBoundaryKind::intrinsic: case StreamBoundaryKind::grammar_separator:
+    case StreamBoundaryKind::remaining_extent: case StreamBoundaryKind::element_count:
+    case StreamBoundaryKind::delegated:
+        if (b.fixed_bytes) throw Error("unexpected fixed stream extent");
+        return;
+    }
+    throw Error("invalid stream boundary kind");
+}
+// A grammar separator is an explicit service, not a consequence of text bytes.
+// This checks local composition only, not arbitrary consumer grammar ambiguity.
+enum class StreamBoundaryContext { consecutive_values, grammar_separated, payload_frame };
+inline void require_stream_boundary(StreamBoundary b, StreamBoundaryContext scope) {
+    validate_stream_boundary(b);
+    if (scope != StreamBoundaryContext::consecutive_values && scope != StreamBoundaryContext::grammar_separated &&
+        scope != StreamBoundaryContext::payload_frame) throw Error("invalid stream boundary context");
+    if (b.kind == StreamBoundaryKind::delegated && scope != StreamBoundaryContext::payload_frame)
+        throw Error("stream value has no independent boundary");
+    if (b.kind == StreamBoundaryKind::remaining_extent)
+        throw Error("stream value requires an explicitly bounded remaining extent");
+    if (b.kind == StreamBoundaryKind::grammar_separator && scope != StreamBoundaryContext::grammar_separated)
+        throw Error("stream value requires a grammar separator");
+}
+inline void require_stream_index_boundary(StreamBoundary b) {
+    require_stream_boundary(b, StreamBoundaryContext::consecutive_values);
+    if (b.kind == StreamBoundaryKind::schema_extent || b.kind == StreamBoundaryKind::element_count)
+        throw Error("stream index requires an independent scalar extent");
+}
 // Identity management is independent of entry encoding, layout, or document kind.
 template<class Key, class Hash = std::hash<Key>, class Equal = std::equal_to<Key>>
 class StreamDictionary {
@@ -78,6 +122,7 @@ public:
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual void write(std::ostream&, std::size_t) const = 0;
     virtual std::size_t read(std::istream&) const = 0;
+    virtual StreamBoundary boundary_contract() const noexcept { return {}; }
 };
 namespace stream_detail {
 enum class IndexMode { fixed32, variable, network32, decimal };
@@ -87,6 +132,14 @@ public:
     explicit IndexCodec(IndexMode mode) : mode_(mode) {}
     StreamRepresentation representation() const noexcept override {
         return mode_ == IndexMode::decimal ? StreamRepresentation::text_compatible : StreamRepresentation::binary_only;
+    }
+    StreamBoundary boundary_contract() const noexcept override {
+        switch (mode_) {
+        case IndexMode::fixed32: case IndexMode::network32: return {StreamBoundaryKind::fixed_bytes, 4};
+        case IndexMode::variable: return {StreamBoundaryKind::intrinsic};
+        case IndexMode::decimal: return {StreamBoundaryKind::terminator};
+        }
+        return {};
     }
     void write(std::ostream& out, std::size_t n) const override {
         if (n > UINT32_MAX) throw Error("stream index exceeds 32 bits");
@@ -130,6 +183,76 @@ inline auto network_index32() {
 }
 inline auto decimal_index() {
     static const std::shared_ptr<const StreamIndexCodec> v = std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::decimal); return v;
+}
+// Collections describe cardinality, not the byte length of their payload.
+class StreamCollectionCodec : public StreamCollectionAccess {
+public:
+    virtual StreamRepresentation representation() const noexcept = 0;
+    virtual StreamBoundary boundary_contract() const noexcept = 0;
+};
+namespace stream_detail {
+class CountedCollection final : public StreamCollectionCodec {
+    std::shared_ptr<const StreamIndexCodec> count_;
+public:
+    explicit CountedCollection(std::shared_ptr<const StreamIndexCodec> count) : count_(std::move(count)) {
+        if (!count_) throw Error("missing collection count codec");
+        require_stream_index_boundary(count_->boundary_contract());
+    }
+    StreamRepresentation representation() const noexcept override { return count_->representation(); }
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::element_count}; }
+    void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
+        if (n > c.max_collection) throw Error("collection limit exceeded");
+        count_->write(out, n);
+    }
+    void item_begin_write(std::ostream&, const Context&, std::size_t) const override {}
+    void item_end_write(std::ostream&, const Context&) const override {}
+    void end_write(std::ostream&, const Context&) const override {}
+    std::optional<std::size_t> begin_read(std::istream& in, const Context&) const override { return count_->read(in); }
+    bool has_item(std::istream&, const Context&) const override { throw Error("counted collection does not probe markers"); }
+    void item_begin_read(std::istream&, const Context&, std::size_t) const override {}
+    void item_end_read(std::istream&, const Context&) const override {}
+    void end_read(std::istream&, const Context&) const override {}
+};
+// An explicit item marker makes the closing marker unambiguous even when a
+// self-delimiting binary element starts with the closing byte. Only probe
+// between elements; never scan payload bytes for markers.
+class MarkedCollection final : public StreamCollectionCodec {
+    char begin_, item_, end_;
+    static void expect_byte(std::istream& in, char expected) {
+        if (detail::get(in) != expected) throw Error("invalid collection marker");
+    }
+public:
+    MarkedCollection(char begin, char item, char end) : begin_(begin), item_(item), end_(end) {
+        if (item_ == end_) throw Error("ambiguous collection item and end markers");
+    }
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::enclosure}; }
+    void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
+        if (n > c.max_collection) throw Error("collection limit exceeded");
+        detail::put(out, begin_);
+    }
+    void item_begin_write(std::ostream& out, const Context&, std::size_t) const override { detail::put(out, item_); }
+    void item_end_write(std::ostream&, const Context&) const override {}
+    void end_write(std::ostream& out, const Context&) const override { detail::put(out, end_); }
+    std::optional<std::size_t> begin_read(std::istream& in, const Context&) const override {
+        expect_byte(in, begin_); return std::nullopt;
+    }
+    bool has_item(std::istream& in, const Context&) const override {
+        auto b = in.rdbuf()->sgetc();
+        if (b == std::char_traits<char>::to_int_type(item_)) return true;
+        if (b == std::char_traits<char>::to_int_type(end_)) return false;
+        throw Error("invalid or truncated collection marker");
+    }
+    void item_begin_read(std::istream& in, const Context&, std::size_t) const override { expect_byte(in, item_); }
+    void item_end_read(std::istream&, const Context&) const override {}
+    void end_read(std::istream& in, const Context&) const override { expect_byte(in, end_); }
+};
+} // namespace stream_detail
+inline std::shared_ptr<const StreamCollectionCodec> counted_collection(std::shared_ptr<const StreamIndexCodec> count) {
+    return std::make_shared<stream_detail::CountedCollection>(std::move(count));
+}
+inline std::shared_ptr<const StreamCollectionCodec> marked_collection(char begin, char item, char end) {
+    return std::make_shared<stream_detail::MarkedCollection>(begin, item, end);
 }
 class StreamStringPool {
 public:
@@ -179,6 +302,7 @@ class StreamStringCodec {
 public:
     virtual ~StreamStringCodec() = default;
     virtual StreamRepresentation representation() const noexcept = 0;
+    virtual StreamBoundary boundary_contract() const noexcept { return {}; }
     virtual StreamPoolRequirement pool_requirement() const noexcept { return StreamPoolRequirement::none; }
     // Custom sections consulted by this representation, independent of the
     // document's physical ordering. These become dependencies of the caller.
@@ -189,12 +313,14 @@ public:
 namespace stream_detail {
 class QuotedString final : public StreamStringCodec {
 public:
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::enclosure}; }
     StreamRepresentation representation() const noexcept override { return StreamRepresentation::text_compatible; }
     void write(std::ostream& out, std::string_view value, const Context&, const StreamStringServices&) const override { detail::quoted_write(out, value); }
     std::string read(std::istream& in, const Context& c, const StreamStringServices&) const override { return detail::quoted_read(in, c.max_string); }
 };
 class TerminatedString final : public StreamStringCodec {
 public:
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::terminator}; }
     StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
     void write(std::ostream& out, std::string_view value, const Context&, const StreamStringServices&) const override {
         if (value.find('\0') != std::string_view::npos) throw Error("embedded NUL in terminated string");
@@ -214,9 +340,10 @@ class LengthString final : public StreamStringCodec {
     std::shared_ptr<const StreamIndexCodec> length_;
 public:
     explicit LengthString(std::shared_ptr<const StreamIndexCodec> length) : length_(std::move(length)) {
-        if (!length_ || length_->representation() != StreamRepresentation::binary_only)
-            throw Error("length-prefixed raw string requires binary index framing");
+        if (!length_) throw Error("missing string length codec");
+        require_stream_index_boundary(length_->boundary_contract());
     }
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::byte_length_prefix}; }
     StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
     void write(std::ostream& out, std::string_view value, const Context&, const StreamStringServices&) const override {
         length_->write(out, value.size()); detail::literal(out, value);
@@ -246,6 +373,7 @@ public:
     explicit HexString(std::shared_ptr<const StreamStringCodec> inner) : inner_(std::move(inner)) {
         if (!inner_) throw Error("missing inner stream string codec");
     }
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::enclosure}; }
     StreamRepresentation representation() const noexcept override { return StreamRepresentation::text_compatible; }
     StreamPoolRequirement pool_requirement() const noexcept override { return inner_->pool_requirement(); }
     memory::Vector<std::string> section_dependencies() const override { return inner_->section_dependencies(); }
@@ -300,7 +428,15 @@ class StreamIntegerCodec {
 public:
     virtual ~StreamIntegerCodec() = default;
     virtual StreamRepresentation representation() const noexcept = 0;
+    // Legacy extension hook; new components should describe their full contract.
     virtual StreamTokenBoundary boundary() const noexcept { return StreamTokenBoundary::self_delimiting; }
+    virtual StreamBoundary boundary_contract() const noexcept {
+        switch (boundary()) {
+        case StreamTokenBoundary::self_delimiting: return {};
+        case StreamTokenBoundary::grammar_separator: return {StreamBoundaryKind::grammar_separator};
+        }
+        return {static_cast<StreamBoundaryKind>(-1)};
+    }
     virtual void write(std::ostream&, std::uint64_t, StreamIntegerShape) const = 0;
     virtual std::uint64_t read(std::istream&, StreamIntegerShape) const = 0;
 };
@@ -334,6 +470,11 @@ public:
     StreamTokenBoundary boundary() const noexcept override {
         return std::same_as<F, Text> ? StreamTokenBoundary::grammar_separator : StreamTokenBoundary::self_delimiting;
     }
+    StreamBoundary boundary_contract() const noexcept override {
+        if constexpr (std::same_as<F, Text>) return {StreamBoundaryKind::grammar_separator};
+        if constexpr (std::same_as<F, Binary>) return {StreamBoundaryKind::schema_extent};
+        return {StreamBoundaryKind::intrinsic};
+    }
     void write(std::ostream& out, std::uint64_t bits, StreamIntegerShape shape) const override {
         if (bits > integer_max(shape)) throw Error("stream integer width exceeded");
         switch (shape.bytes) {
@@ -362,6 +503,7 @@ namespace stream_detail {
 class DelimitedDecimalInteger final : public StreamIntegerCodec {
 public:
     StreamRepresentation representation() const noexcept override { return StreamRepresentation::text_compatible; }
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::terminator}; }
     void write(std::ostream& out, std::uint64_t bits, StreamIntegerShape shape) const override {
         decimal_integer()->write(out, bits, shape);
         detail::put(out, ';');
@@ -388,6 +530,10 @@ public:
     virtual ~StreamFieldCodec() = default;
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual StreamFieldSkipping skipping() const noexcept = 0;
+    // Existing third-party framing components retain their former contract.
+    virtual StreamBoundary boundary_contract() const noexcept {
+        return {skipping() == StreamFieldSkipping::supported ? StreamBoundaryKind::intrinsic : StreamBoundaryKind::delegated};
+    }
     virtual void write(std::ostream&, const Context&, const std::function<void(std::ostream&)>&) const = 0;
     virtual void read(std::istream&, const Context&, const std::function<void(std::istream&)>&) const = 0;
     virtual void skip(std::istream&, const Context&) const = 0;
@@ -401,6 +547,31 @@ public:
     void read(std::istream& in, const Context&, const std::function<void(std::istream&)>& value) const override { value(in); }
     void skip(std::istream&, const Context&) const override { throw Error("cannot skip positional stream field"); }
 };
+// Frame helpers are semantic-type agnostic. A bounded continuation is allowed
+// to observe EOF, but must not fail or leave unused payload bytes.
+inline std::string stage_payload(const Context& c, const std::function<void(std::ostream&)>& value) {
+    std::stringbuf buffer;
+    auto remaining = c.max_graph_bytes;
+    detail::LimitedOutput bounded(&buffer, remaining);
+    std::ostream staged(&bounded);
+    value(staged);
+    if (!staged) throw Error("stream payload write budget exceeded");
+    return std::move(buffer).str();
+}
+inline void read_payload(std::istream& in, std::size_t size, const std::function<void(std::istream&)>& value) {
+    detail::LimitedInput bounded(in.rdbuf(), size);
+    std::istream field(&bounded);
+    value(field);
+    if (!field || bounded.remaining()) throw Error("stream payload extent mismatch");
+}
+inline void skip_payload(std::istream& in, std::size_t n) {
+    std::array<char, 4096> scratch{};
+    while (n) {
+        auto chunk = std::min(n, scratch.size());
+        if (!in.read(scratch.data(), static_cast<std::streamsize>(chunk))) throw Error("truncated stream payload");
+        n -= chunk;
+    }
+}
 class LengthField final : public StreamFieldCodec {
     std::shared_ptr<const StreamIndexCodec> length_;
     std::size_t size(std::istream& in, const Context& c) const {
@@ -411,35 +582,177 @@ class LengthField final : public StreamFieldCodec {
 public:
     explicit LengthField(std::shared_ptr<const StreamIndexCodec> length) : length_(std::move(length)) {
         if (!length_) throw Error("missing field length codec");
+        require_stream_index_boundary(length_->boundary_contract());
     }
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::byte_length_prefix}; }
     StreamRepresentation representation() const noexcept override { return length_->representation(); }
     StreamFieldSkipping skipping() const noexcept override { return StreamFieldSkipping::supported; }
     void write(std::ostream& out, const Context& c, const std::function<void(std::ostream&)>& value) const override {
-        std::stringbuf buffer;
-        auto remaining = c.max_graph_bytes;
-        detail::LimitedOutput bounded(&buffer, remaining);
-        std::ostream staged(&bounded);
-        value(staged);
-        if (!staged) throw Error("stream field write budget exceeded");
-        auto bytes = std::move(buffer).str();
+        auto bytes = stage_payload(c, value);
         length_->write(out, bytes.size());
         detail::literal(out, bytes);
     }
     void read(std::istream& in, const Context& c, const std::function<void(std::istream&)>& value) const override {
-        auto n = size(in, c);
-        detail::LimitedInput bounded(in.rdbuf(), n);
-        std::istream field(&bounded);
-        value(field);
-        if (!field || bounded.remaining()) throw Error("stream field length mismatch");
+        read_payload(in, size(in, c), value);
     }
     void skip(std::istream& in, const Context& c) const override {
-        auto n = size(in, c);
-        std::array<char, 4096> scratch{};
-        while (n) {
-            auto chunk = std::min(n, scratch.size());
-            if (!in.read(scratch.data(), static_cast<std::streamsize>(chunk))) throw Error("truncated stream field");
-            n -= chunk;
+        skip_payload(in, size(in, c));
+    }
+};
+class FixedField final : public StreamFieldCodec {
+    std::size_t bytes_;
+    void check(const Context& c) const {
+        if (bytes_ > c.max_graph_bytes) throw Error("fixed stream payload exceeds byte limit");
+    }
+public:
+    explicit FixedField(std::size_t bytes) : bytes_(bytes) {
+        validate_stream_boundary(boundary_contract());
+    }
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::text_compatible; }
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::fixed_bytes, bytes_}; }
+    StreamFieldSkipping skipping() const noexcept override { return StreamFieldSkipping::supported; }
+    void write(std::ostream& out, const Context& c, const std::function<void(std::ostream&)>& value) const override {
+        check(c);
+        auto limit = c; limit.max_graph_bytes = bytes_;
+        auto bytes = stage_payload(limit, value);
+        if (bytes.size() != bytes_) throw Error("fixed stream payload extent mismatch");
+        detail::literal(out, bytes);
+    }
+    void read(std::istream& in, const Context& c, const std::function<void(std::istream&)>& value) const override {
+        check(c); read_payload(in, bytes_, value);
+    }
+    void skip(std::istream& in, const Context& c) const override { check(c); skip_payload(in, bytes_); }
+};
+class TerminatorField final : public StreamFieldCodec {
+    char end_;
+    std::optional<char> escape_;
+    template<class Consume> void scan(std::istream& in, const Context& c, Consume consume) const {
+        std::size_t decoded = 0;
+        for (;;) {
+            char b = detail::get(in);
+            if (b == end_) return;
+            if (escape_ && b == *escape_) {
+                b = detail::get(in);
+                if (b != end_ && b != *escape_) throw Error("invalid stream payload escape");
+            }
+            if (decoded >= c.max_graph_bytes) throw Error("stream payload byte limit exceeded");
+            ++decoded; consume(b);
         }
+    }
+public:
+    TerminatorField(char end, std::optional<char> escape) : end_(end), escape_(escape) {
+        if (escape_ && *escape_ == end_) throw Error("stream escape equals terminator");
+    }
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::terminator}; }
+    StreamFieldSkipping skipping() const noexcept override { return StreamFieldSkipping::supported; }
+    void write(std::ostream& out, const Context& c, const std::function<void(std::ostream&)>& value) const override {
+        auto bytes = stage_payload(c, value);
+        if (!escape_ && bytes.find(end_) != std::string::npos) throw Error("terminator occurs in unescaped stream payload");
+        for (char b : bytes) {
+            if (escape_ && (b == *escape_ || b == end_)) detail::put(out, *escape_);
+            detail::put(out, b);
+        }
+        detail::put(out, end_);
+    }
+    void read(std::istream& in, const Context& c, const std::function<void(std::istream&)>& value) const override {
+        std::string bytes;
+        scan(in, c, [&](char b) { bytes.push_back(b); });
+        std::istringstream field(std::move(bytes));
+        value(field);
+        if (!field || field.rdbuf()->sgetc() != EOF) throw Error("unconsumed stream payload");
+    }
+    void skip(std::istream& in, const Context& c) const override { scan(in, c, [](char) {}); }
+};
+class QuotedField final : public StreamFieldCodec {
+public:
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::text_compatible; }
+    StreamBoundary boundary_contract() const noexcept override { return {StreamBoundaryKind::enclosure}; }
+    StreamFieldSkipping skipping() const noexcept override { return StreamFieldSkipping::supported; }
+    void write(std::ostream& out, const Context& c, const std::function<void(std::ostream&)>& value) const override {
+        detail::quoted_write(out, stage_payload(c, value));
+    }
+    void read(std::istream& in, const Context& c, const std::function<void(std::istream&)>& value) const override {
+        std::istringstream field(detail::quoted_read(in, c.max_graph_bytes));
+        value(field);
+        if (!field || field.rdbuf()->sgetc() != EOF) throw Error("unconsumed quoted payload");
+    }
+    void skip(std::istream& in, const Context& c) const override { (void)detail::quoted_read(in, c.max_graph_bytes); }
+};
+inline void require_payload_frame(const std::shared_ptr<const StreamFieldCodec>& frame) {
+    if (!frame) throw Error("missing stream payload framing");
+    require_stream_boundary(frame->boundary_contract(), StreamBoundaryContext::consecutive_values);
+    if (frame->skipping() != StreamFieldSkipping::supported) throw Error("payload frame requires independent extent");
+}
+inline void write_framed_value(const StreamFieldCodec& frame, std::ostream& out, const Context& c,
+                               const std::function<void(std::ostream&)>& write) {
+    unsigned calls = 0;
+    frame.write(out, c, [&](std::ostream& payload) {
+        if (++calls != 1) throw Error("stream frame repeated write continuation");
+        write(payload);
+        if (!payload) throw Error("stream payload write failed");
+    });
+    if (calls != 1 || !out) throw Error("stream frame failed to write value");
+}
+inline void read_framed_value(const StreamFieldCodec& frame, std::istream& in, const Context& c,
+                              const std::function<void(std::istream&)>& read) {
+    unsigned calls = 0;
+    frame.read(in, c, [&](std::istream& payload) {
+        if (++calls != 1) throw Error("stream frame repeated read continuation");
+        read(payload);
+        if (!payload) throw Error("stream payload read failed");
+    });
+    if (calls != 1 || !in) throw Error("stream frame failed to read value");
+}
+class FramedString final : public StreamStringCodec {
+    std::shared_ptr<const StreamFieldCodec> frame_;
+public:
+    explicit FramedString(std::shared_ptr<const StreamFieldCodec> frame) : frame_(std::move(frame)) { require_payload_frame(frame_); }
+    // Arbitrary string bytes are not guaranteed to be text, even with a textual prefix.
+    StreamRepresentation representation() const noexcept override { return StreamRepresentation::binary_only; }
+    StreamBoundary boundary_contract() const noexcept override { return frame_->boundary_contract(); }
+    void write(std::ostream& out, std::string_view v, const Context& c, const StreamStringServices&) const override {
+        auto limit = c; limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
+        if (v.size() > limit.max_graph_bytes) throw Error("stream string limit exceeded");
+        write_framed_value(*frame_, out, limit, [&](std::ostream& payload) { detail::literal(payload, v); });
+    }
+    std::string read(std::istream& in, const Context& c, const StreamStringServices&) const override {
+        auto limit = c; limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
+        std::string v;
+        read_framed_value(*frame_, in, limit, [&](std::istream& payload) {
+            for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
+                if (v.size() >= limit.max_graph_bytes) throw Error("stream string limit exceeded");
+                v.push_back(static_cast<char>(b));
+            }
+        });
+        return v;
+    }
+};
+class FramedInteger final : public StreamIntegerCodec {
+    std::shared_ptr<const StreamIntegerCodec> inner_;
+    std::shared_ptr<const StreamFieldCodec> frame_;
+    std::size_t maximum_;
+    Context context() const { Context c; c.max_graph_bytes = maximum_; return c; }
+public:
+    FramedInteger(std::shared_ptr<const StreamIntegerCodec> inner, std::shared_ptr<const StreamFieldCodec> frame, std::size_t maximum)
+        : inner_(std::move(inner)), frame_(std::move(frame)), maximum_(maximum) {
+        require_payload_frame(frame_);
+        if (!inner_ || !maximum_) throw Error("invalid framed integer configuration");
+        validate_stream_boundary(inner_->boundary_contract());
+        if (inner_->boundary_contract().kind == StreamBoundaryKind::delegated) throw Error("missing inner integer boundary");
+    }
+    StreamRepresentation representation() const noexcept override {
+        return inner_->representation() == StreamRepresentation::text_compatible && frame_->representation() == StreamRepresentation::text_compatible
+            ? StreamRepresentation::text_compatible : StreamRepresentation::binary_only;
+    }
+    StreamBoundary boundary_contract() const noexcept override { return frame_->boundary_contract(); }
+    void write(std::ostream& out, std::uint64_t bits, StreamIntegerShape shape) const override {
+        write_framed_value(*frame_, out, context(), [&](std::ostream& payload) { inner_->write(payload, bits, shape); });
+    }
+    std::uint64_t read(std::istream& in, StreamIntegerShape shape) const override {
+        std::uint64_t result = 0;
+        read_framed_value(*frame_, in, context(), [&](std::istream& payload) { result = inner_->read(payload, shape); });
+        return result;
     }
 };
 } // namespace stream_detail
@@ -448,6 +761,25 @@ inline std::shared_ptr<const StreamFieldCodec> positional_field() {
 }
 inline std::shared_ptr<const StreamFieldCodec> length_framed_field(std::shared_ptr<const StreamIndexCodec> length) {
     return std::make_shared<stream_detail::LengthField>(std::move(length));
+}
+inline std::shared_ptr<const StreamFieldCodec> fixed_byte_field(std::size_t bytes) {
+    return std::make_shared<stream_detail::FixedField>(bytes);
+}
+inline std::shared_ptr<const StreamFieldCodec> terminator_field(char end) {
+    return std::make_shared<stream_detail::TerminatorField>(end, std::nullopt);
+}
+inline std::shared_ptr<const StreamFieldCodec> escaped_terminator_field(char end, char escape) {
+    return std::make_shared<stream_detail::TerminatorField>(end, escape);
+}
+inline std::shared_ptr<const StreamFieldCodec> quoted_field() {
+    static const auto v = std::make_shared<stream_detail::QuotedField>(); return v;
+}
+inline std::shared_ptr<const StreamStringCodec> framed_string(std::shared_ptr<const StreamFieldCodec> frame) {
+    return std::make_shared<stream_detail::FramedString>(std::move(frame));
+}
+inline std::shared_ptr<const StreamIntegerCodec> framed_integer(std::shared_ptr<const StreamIntegerCodec> inner,
+        std::shared_ptr<const StreamFieldCodec> frame, std::size_t maximum_encoded_bytes = 4096) {
+    return std::make_shared<stream_detail::FramedInteger>(std::move(inner), std::move(frame), maximum_encoded_bytes);
 }
 struct StreamValueConfiguration {
     std::shared_ptr<const StreamStringCodec> strings;
@@ -475,14 +807,16 @@ public:
         if (kind != StreamDocumentKind::text && kind != StreamDocumentKind::binary) throw Error("invalid stream document kind");
         if (!integers_ || !c.strings) throw Error("missing stream value binding");
         require_stream_representation(integers_->representation(), kind);
-        auto boundary = integers_->boundary();
-        if (boundary != StreamTokenBoundary::self_delimiting && boundary != StreamTokenBoundary::grammar_separator)
-            throw Error("invalid stream integer boundary");
-        if (kind == StreamDocumentKind::binary && boundary == StreamTokenBoundary::grammar_separator)
-            throw Error("stream integer codec requires a grammar separator");
+        const auto boundary_context = kind == StreamDocumentKind::text
+            ? StreamBoundaryContext::grammar_separated : StreamBoundaryContext::consecutive_values;
+        require_stream_boundary(integers_->boundary_contract(), boundary_context);
         for (std::size_t i = 0; i < strings_.size(); ++i) {
             strings_[i] = c.roles[i] ? c.roles[i] : c.strings;
             require_stream_representation(strings_[i]->representation(), kind);
+            auto string_boundary = strings_[i]->boundary_contract();
+            require_stream_boundary(string_boundary, boundary_context);
+            if (string_boundary.kind == StreamBoundaryKind::schema_extent)
+                throw Error("stream string requires an extent not supplied by its semantic API");
             dependencies_[i] = strings_[i]->section_dependencies();
             switch (strings_[i]->pool_requirement()) {
             case StreamPoolRequirement::none: break;

@@ -11,6 +11,8 @@ class-schema and object sections, representation strategies and schema
 providers using the ordinary reflected Binary codecs. `default_binary_format()`
 selects the candidate dictionary-based default. The existing `format<Binary>()`
 remains packed and byte-compatible until the new format is fully qualified.
+See [stream format composition](stream-formats.md) for reusable boundary
+contracts, framing adapters and counted/count-free property collections.
 
 ## Self-describing tree and inline graph APIs
 

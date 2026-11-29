@@ -2,7 +2,7 @@
 
 LO6RS's intended stream architecture separates reflected traversal, semantic
 values, representation components, per-document state and physical layout.
-This checkpoint extracts the common **value, index, field-framing, dictionary
+This checkpoint extracts the common **value, index, generalized payload-framing, property-collection, dictionary
 identity and section-dependency** components. It does not replace the entire
 Text grammar or the legacy compile-time `Format`/`ConfiguredFormats` contract.
 The latter remain supported, and no existing public `format<Text>()`,
@@ -19,7 +19,8 @@ these interfaces without modifying LO6RS or adding an enum case.
 | `StreamStringCodec` | Paired semantic string reader/writer | `quoted_string`, `terminated_string`, `length_prefixed_string`, `dictionary_string`, `hex_text_string` |
 | `StreamIntegerCodec` | Integral storage of explicit width and signedness | `decimal_integer`, `delimited_decimal_integer`, `little_endian_integer`, `zigzag_integer` |
 | `StreamIndexCodec` | Self-delimiting nonnegative index or count | `little_endian_index32`, `network_index32`, `varuint_index`, `decimal_index` (semicolon terminated) |
-| `StreamFieldCodec` | Field payload boundary, exactly-once continuation and optional skipping | `positional_field`, `length_framed_field` |
+| `StreamFieldCodec` | Reusable payload boundary, exactly-once continuation and optional skipping | `positional_field`, `length_framed_field`, `fixed_byte_field`, `terminator_field`, `escaped_terminator_field`, `quoted_field` |
+| `StreamCollectionCodec` | Opening, cardinality or end-marker probe, item boundaries, closing | `counted_collection`, `marked_collection` |
 | `StreamSectionComponent` | Immutable section configuration and session-state factory | Consumer-defined sections, e.g. a separate dictionary |
 | `StreamSectionState` | Per-document section data, bounded read/write | Custom dictionary entries, other auxiliary metadata |
 | `StreamDictionary<Key, Hash, Equal>` | Encounter-ordered key-to-index assignment independent of storage | Built-in string and class indices, consumer-defined indices |
@@ -36,10 +37,86 @@ The existing Text grammar still requires syntactically valid values; the
 legacy quoted codec preserves historical byte spellings (including non-UTF-8
 high bytes). A future strict Unicode profile is separate from byte compatibility.
 
-An integer codec also declares whether it requires a grammar separator or
-is self-delimiting. The existing decimal integer token cannot be concatenated
-unambiguously in positional arrays. Binary/Wire composition rejects that
-component unless it is adapted, e.g. `delimited_decimal_integer()`.
+## Boundary contracts and payload composition
+
+All value/index/framing/collection components expose `boundary_contract()`.
+`StreamBoundary` describes how the encoded extent is determined, independently
+of `StreamRepresentation` and the semantic type.
+
+| `StreamBoundaryKind` | Contract | Implemented example |
+| --- | --- | --- |
+| `fixed_bytes` | Nonzero constant byte extent in `fixed_bytes` | `network_index32`, `fixed_byte_field` |
+| `schema_extent` | Extent known from semantic shape/context | native-width little-endian integer |
+| `byte_length_prefix` | Independent byte count before payload | length-prefixed strings and fields |
+| `terminator` | End marker, with collision rejection or escaping | terminated strings, escaped field, delimited decimal |
+| `enclosure` | Opening/closing grammar or markers | quoted field, marked collection |
+| `intrinsic` | Encoding supplies its own completion rule | varuint, dictionary reference with validated index service |
+| `grammar_separator` | Caller must supply the separator | decimal integer token |
+| `remaining_extent` | Caller must establish a bounded remaining region | custom payload codec inside an explicit frame |
+| `element_count` | Number of items, not number of bytes | counted collection |
+| `delegated` | Wrapper contributes no independent extent | positional field |
+
+The compiler checks contracts against the enclosing grammar. Consecutive
+value/index slots cannot depend on a grammar separator or consume an unbounded
+remainder. Index codecs cannot depend on semantic schema extent or collection
+cardinality. `remaining_extent` is rejected as a global value binding even in
+Text: a specific final field may be safe, but that context is not modeled yet.
+`StreamTokenBoundary` remains a compatibility hook for integer extensions;
+new codecs should override `boundary_contract()`. Existing custom codecs that
+did not declare boundaries retain the historical self-delimiting assumption.
+These declarations are trusted contracts, not proof of arbitrary code's behavior.
+
+`StreamFieldCodec` is a general payload-framing interface, despite its name.
+`framed_string(frame)` carries arbitrary raw string bytes; its output is
+conservatively binary-only. `framed_integer(codec, frame, limit)` wraps an
+integer encoding in a bounded region, allowing a grammar-delimited decimal
+number to terminate at that region's EOF. Its default encoded-payload limit is
+4096 bytes (independent of the outer document byte limit). The adapter requires
+an independent, skippable frame and invokes its payload exactly once.
+Fixed-width frames require exactly their specified byte size. An unescaped
+terminator rejects collisions; escaped terminators quote only the terminator
+and escape byte. Unknown escapes and truncation fail. `quoted_field` uses the
+existing Text quotation rules, not a new escape grammar. Nested brace parsing
+and strict UTF-8 validation are not implemented by these frames. Context limits
+decoded payload bytes; document bounds additionally limit physical bytes.
+
+This executable documentation example uses one frame for strings, integers,
+and skipping a value without knowing its semantic type.
+
+<!-- lo6rs-example: stream_boundaries -->
+
+```cpp
+#include <lo6rs/stream_components.hpp>
+#include <cassert>
+#include <sstream>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+int main() {
+    using namespace lo6rs::serialization;
+    const auto frame = escaped_terminator_field(';', '\\');
+    const auto text = framed_string(frame);
+    const auto number = framed_integer(decimal_integer(), frame);
+    const StreamIntegerShape shape{4, StreamSignedness::unsigned_value};
+    Context context;
+    std::stringstream stream;
+    const std::string value("a;\\b\0", 5);
+    text->write(stream, value, context, {});
+    number->write(stream, 12, shape);
+    number->write(stream, 34, shape);
+    assert(text->read(stream, context, {}) == value);
+    frame->skip(stream, context); // skip 12 without knowing it is an integer
+    assert(number->read(stream, shape) == 34);
+    assert(stream.rdbuf()->sgetc() == EOF);
+
+    std::istringstream malformed("bad\\q;");
+    bool rejected = false;
+    try { frame->skip(malformed, context); }
+    catch (const Error&) { rejected = true; }
+    assert(rejected);
+}
+```
 
 `CompiledStreamValues` resolves semantic string roles and checks capability
 and built-in dictionary availability once. `StreamValueSession` borrows the
@@ -67,8 +144,8 @@ adapted.write_tree(output, root, context);
 ```
 
 The default value configurations reproduce the existing Text/Wire grammar
-and value encodings for known objects. This is a migration bridge, not a
-claim that the tokenizer, delimiters, whitespace, collection layout and
+and value encodings for known objects. Configured Wire now uses the shared counted property-collection component by default. This is a migration bridge, not a
+claim that the tokenizer, delimiters, whitespace, Text collection layout and
 inline graph framing are already freely composable. Existing Text/Wire
 entry points are unchanged. The bridge currently rejects opaque preservation
 and role-specific structural overrides: their interaction with lexical
@@ -104,7 +181,7 @@ into the same public component instances used by consumers. The role binding
 API can replace strings, class names, schema strings, enum names and resource
 names independently within composed Binary. For custom component profiles,
 `sections` declares which built-in sections are available; dependencies on
-absent dictionaries are rejected. Custom index, count and field codecs are
+absent dictionaries are rejected. Custom index, count, field and property-collection codecs are
 independent. Framing declares whether a complete field can be skipped; the
 engine still enforces the existing schema reconciliation policy and invokes a
 field's read/write continuation exactly once on successful execution.
@@ -118,6 +195,45 @@ profiles is an application error. Bare externally identified positional
 profiles can select custom components without a header; they cannot contain
 additional file sections. This is useful for legacy compatibility where the
 actual physical representation must not be changed.
+
+## Counted versus count-free property collections
+
+A count does not say how many bytes to skip. `StreamCollectionCodec` models
+collection structure separately from `StreamFieldCodec`, and the same cursor
+applies to raw codecs and descriptor-directed arrays, sequences, optionals,
+map pairs, images and dynamic property triples. A `counted_collection(index)`
+returns its cardinality before decoding elements. `marked_collection('[',
+'+', ']')` instead writes an opening byte, an explicit item marker before
+each element, then a closing byte. The item marker differs from the closing
+marker; bytes inside a correctly bounded element cannot end the collection.
+Nested collections use the same component with their child Context. The
+reader enforces cardinality and nesting limits, including count-free collections.
+
+```cpp
+// Configured Binary: a distinct externally agreed revision is required.
+auto config = BinaryConfiguration::dictionary();
+config.revision = 2;
+config.collection_component = marked_collection('[', '+', ']');
+config.field_component = escaped_terminator_field(';', '\\');
+CompiledBinaryFormat custom(config);
+custom.write_graph(output, root, context);
+auto graph = custom.read_graph_strict(input, context);
+
+// Same collection component in the retained Wire grammar.
+auto wire = StreamConfiguration::native(StreamGrammar::wire);
+wire.collections = config.collection_component;
+CompiledStreamFormat customWire(wire);
+```
+
+Graph class/identity/body tables are not property collections: `count_component`
+still controls their cardinalities in configured Binary. Without an override,
+property counts retain the previous encoding. Text's existing count-free
+collection grammar is not redirected yet: its lexical discovery and opaque
+capture depend on the original grammar. Configured Text rejects a collection
+override instead of silently using it only in some paths. Marked collections
+are conservatively binary-only; textual markers do not transform child bytes
+into text. A collection boundary does not guarantee independent skipping when
+element encodings are unknown.
 
 ## Consumer-defined dictionary sections
 
@@ -172,11 +288,11 @@ checking. No untrusted count determines the number of registered components.
 
 - The new shared value layer is used by composed packed/dictionary Binary and
   configured Text/Wire, not just an illustrative API.
-- Arbitrary application-defined string/index/integer/framing components and
+- Arbitrary application-defined string/index/integer/framing/collection components and
   Binary auxiliary sections are possible without changes to core dispatch.
 - Physical section placement is independent of dependency order. Default
   Binary still writes one object traversal and preserves its existing format.
-- Full Text grammar construction, shared collection framing, class schema
+- Full Text grammar construction, collection byte-extent/implicit-length strategies, class schema
   providers and graph envelope components, and a single unified public
   document-profile facade remain to be extracted from existing format hooks.
 - Unknown binary class/property recovery needs dictionary and graph provenance;
@@ -191,7 +307,7 @@ This deliberately advances the architecture in verified steps instead of
 freezing a new generalized grammar API before Text and Velocity use cases
 have exercised it.
 
-## Verification of this checkpoint
+## Verification of the preceding stream-component checkpoint (`d33389a`)
 
 - TDD: the new component, custom section, and framing tests each failed to
   compile against the preceding implementation, then passed after the relevant
@@ -209,3 +325,34 @@ have exercised it.
   This is one compatibility witness, not an exhaustive byte-equivalence proof.
 - Full regression, optional scripting adapters, performance and cross-platform
   qualification were not repeated; clang-format was not installed.
+
+## Verification of generalized boundaries and collection components
+
+- TDD: initial shared boundary/frame tests and later collection tests failed
+  against the preceding implementation (missing APIs). Additional negative
+  tests compiled and failed before independent index validation and the
+  exactly-once framing-adapter checks were added. All pass now; no red commit.
+- Focused Clang Debug regression: 15/15 suites, including the executable
+  `stream_boundaries` documentation example and previous configured Binary,
+  graph/tree, custom format, image and unknown-field tests. Tests cover all
+  256 byte values in escaped framing, independent skipping of a removed field,
+  nested marked collections, every truncated prefix of a nested collection,
+  malformed markers, fixed-array/optional cardinality and read limits.
+- Fresh engine-free ALife: 13/13 suites (23.73 s). Revision-1 dictionary
+  Binary (8010 bytes) and a marked-collection/escaped-field profile (8234
+  bytes) reconstruct the same reproductive world, weak aliases and level tree
+  and match the packed control after another 40 generations (6546-byte initial
+  packed checkpoint). No gameplay changes were introduced.
+- Existing Text and Wire graph output is compared byte-for-byte in the focused
+  component tests; existing packed Binary graph/tree compatibility remains
+  covered. Configured Text rejects replacement collection framing until its
+  discovery parser has migrated. No promotion of the new Binary to the
+  legacy `format<Binary>()` entry point.
+- Full regression, optional engine configurations, other platforms and
+  performance qualification remain outstanding; clang-format was unavailable.
+- Focused Clang AddressSanitizer/UndefinedBehaviorSanitizer with leak
+  detection: stream component tests passed. Independent compilation of the
+  cyclic-graph golden fixture reproduced the preceding 313-byte revision-1
+  Binary document byte-for-byte (SHA-256
+  `d92536cf462fd926b5d68818e33546d2954cef891173f7269f458dd68506b7bc`).
+  This is a compatibility witness, not exhaustive format qualification.

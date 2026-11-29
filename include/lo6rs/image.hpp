@@ -184,14 +184,14 @@ template <class F> struct Codec<Image, F> {
         auto item = [&](const auto& v) {
             detail::sequence_item_begin<F>(s, c, index++);
             Codec<std::remove_cvref_t<decltype(v)>, F>::write(s, v, child);
-            F::sequence_item_write(s);
+            detail::sequence_item_end<F>(s, c);
         };
         item(image.width);
         item(image.height);
         item(std::string(pixel_format_name(image.format)));
         item(image.pixels);
         item(image.palette);
-        F::sequence_end_write(s);
+        detail::sequence_end<F>(s, c);
     }
     static Image read(std::istream& s, const Context& c) {
         if (c.max_collection < 5)

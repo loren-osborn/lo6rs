@@ -2834,42 +2834,49 @@ void test_reproduction() {
             "cooldown or newborn phase invalid");
     const auto canonical = encode(*world, format<Binary>(), false, true);
     {
-        // Exercise the composed Binary codec against the existing rich world,
-        // including embedded genomes, named resources, raster arrays and weak aliases.
-        const auto& composed = default_binary_format();
-        std::ostringstream bytes;
-        composed.write_graph(bytes, *world, context(true));
-        std::istringstream input(bytes.str());
-        auto graph = composed.read_graph(input, context(true));
-        auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.shared_root());
-        require(restored && input.rdbuf()->sgetc() == EOF, "configured binary root mismatch");
-        validate(*restored);
-        validate_companions(*restored);
-        require(encode(*restored, format<Binary>(), false, true) == canonical,
-                "configured binary reproductive checkpoint changed");
-        const auto& offspring = dynamic_cast<const ReproductiveCreature&>(*restored->creatures.back());
-        require(offspring.parents[0].lock() == restored->creatures[0] &&
-                    offspring.parents[1].lock() == restored->creatures[1],
-                "configured binary parent alias lost");
-        std::istringstream control_input(canonical);
-        auto control_graph = read_graph_strict(control_input, format<Binary>(), context(true));
-        auto control = std::dynamic_pointer_cast<ReproductiveGame>(control_graph.shared_root());
-        require(control != nullptr, "configured binary replay control root mismatch");
-        alife::advance(*restored, 40);
-        alife::advance(*control, 40);
-        require(encode(*restored, format<Binary>(), false, true) ==
-                    encode(*control, format<Binary>(), false, true),
-                "configured binary replay diverged");
-        std::ostringstream level_bytes;
-        composed.write_tree(level_bytes, *world->level, context());
-        std::istringstream level_input(level_bytes.str());
-        auto restored_level = std::dynamic_pointer_cast<Level>(
-            composed.read_tree(level_input, context(), Level::static_class_info()));
-        require(restored_level && encode(*restored_level, format<Text>(), true) ==
-                                     encode(*world->level, format<Text>(), true),
-                "configured binary level changed");
-        std::cout << "Configured binary reproductive checkpoint: " << bytes.str().size()
-                  << " bytes; positional: " << canonical.size() << " bytes\n";
+        // Exercise both the unchanged default and a differently framed document
+        // against embedded genomes, named resources, raster arrays and weak aliases.
+        auto config = BinaryConfiguration::dictionary();
+        config.revision = 2;
+        config.collection_component = marked_collection('[', '+', ']');
+        config.field_component = escaped_terminator_field(';', '\\');
+        const CompiledBinaryFormat alternative(config);
+        for (const auto* profile : {&default_binary_format(), &alternative}) {
+            const auto& composed = *profile;
+            std::ostringstream bytes;
+            composed.write_graph(bytes, *world, context(true));
+            std::istringstream input(bytes.str());
+            auto graph = composed.read_graph(input, context(true));
+            auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.shared_root());
+            require(restored && input.rdbuf()->sgetc() == EOF, "configured binary root mismatch");
+            validate(*restored);
+            validate_companions(*restored);
+            require(encode(*restored, format<Binary>(), false, true) == canonical,
+                    "configured binary reproductive checkpoint changed");
+            const auto& offspring = dynamic_cast<const ReproductiveCreature&>(*restored->creatures.back());
+            require(offspring.parents[0].lock() == restored->creatures[0] &&
+                        offspring.parents[1].lock() == restored->creatures[1],
+                    "configured binary parent alias lost");
+            std::istringstream control_input(canonical);
+            auto control_graph = read_graph_strict(control_input, format<Binary>(), context(true));
+            auto control = std::dynamic_pointer_cast<ReproductiveGame>(control_graph.shared_root());
+            require(control != nullptr, "configured binary replay control root mismatch");
+            alife::advance(*restored, 40);
+            alife::advance(*control, 40);
+            require(encode(*restored, format<Binary>(), false, true) ==
+                        encode(*control, format<Binary>(), false, true),
+                    "configured binary replay diverged");
+            std::ostringstream level_bytes;
+            composed.write_tree(level_bytes, *world->level, context());
+            std::istringstream level_input(level_bytes.str());
+            auto restored_level = std::dynamic_pointer_cast<Level>(
+                composed.read_tree(level_input, context(), Level::static_class_info()));
+            require(restored_level && encode(*restored_level, format<Text>(), true) ==
+                                         encode(*world->level, format<Text>(), true),
+                    "configured binary level changed");
+            std::cout << "Configured binary reproductive checkpoint (revision " << composed.configuration().revision << "): " << bytes.str().size()
+                      << " bytes; positional: " << canonical.size() << " bytes\n";
+        }
     }
     for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
         std::istringstream in(encode(*world, *f, false));

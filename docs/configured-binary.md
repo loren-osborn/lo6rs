@@ -59,10 +59,11 @@ state is introduced; a session is synchronously borrowed by Context copies.
 | Dictionary IDs and frame lengths | Fixed 32-bit little endian or canonical unsigned varuint |
 | String directory offsets | Fixed 32-bit or 64-bit little endian |
 | Integer values | Fixed little endian or zigzag signed / unsigned varuint |
-| Collection and graph table counts | Fixed 32-bit or varuint |
+| Collection and graph table counts | Fixed 32-bit or varuint; custom index codec |
+| Property collection structure | Counted or independently marked; public custom component |
 | Graph reference values | Legacy string/address representation or numeric file-local identity |
 | Class schema source | Embedded, external positional, version-validated external positional |
-| Property payload framing | Positional or independently length-prefixed |
+| Property payload framing | Positional, length-prefixed, fixed-byte, terminated, escaped or quoted; public custom component |
 | Schema reconciliation | Exact or compatible |
 
 Role overrides default to the ordinary string representation. All dictionary
@@ -71,15 +72,15 @@ The default Binary has fixed-width scalar values, varuint references/counts,
 32-bit string offsets, and length-prefixed property payloads. Framing is
 configurable: unframed schemas are smaller, but unknown fields cannot safely
 be skipped. Boolean and IEEE floats retain their existing Binary encoding.
-Fixed-size arrays still use the existing collection contract (including its
-count), not a new implicit-length codec.
+Fixed-size arrays use the selected property collection contract, including
+its count or end-marker checks, not a new implicit-length codec.
 
 The common `StreamDictionary` implementation assigns stable IDs independently
 of how entries are stored. String entries use an offset directory plus blob;
 class entries use parent-first recursive descriptors. Section assembly is
 separate from their discovery order. These are the currently supported
 component kinds, not an unrestricted format-description language. Custom
-value, index, framing and auxiliary section components are now supported
+value, index, framing, property collection and auxiliary section components are now supported
 through the shared [stream component API](stream-formats.md). Built-in class
 schema and envelope mechanisms remain specialized pending migration.
 The `describe_type` hook allows a consumer to supply a stable recursive wire

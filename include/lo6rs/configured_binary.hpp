@@ -67,8 +67,9 @@ struct BinaryConfiguration {
     std::optional<StreamValueConfiguration> value_components;
     std::shared_ptr<const StreamIndexCodec> index_component, count_component;
     std::shared_ptr<const StreamFieldCodec> field_component;
+    std::shared_ptr<const StreamCollectionCodec> collection_component;
     bool custom_components() const noexcept {
-        return value_components.has_value() || index_component || count_component || field_component;
+        return value_components.has_value() || index_component || count_component || field_component || collection_component;
     }
     memory::Vector<std::shared_ptr<const StreamSectionComponent>> extra_sections;
     // Empty: legacy section order followed by additional registered sections.
@@ -756,18 +757,19 @@ class CompiledBinaryFormat {
     binary_detail::SectionLayout layout_;
     std::shared_ptr<const StreamIndexCodec> index_, collection_;
     std::shared_ptr<const StreamFieldCodec> framing_;
+    std::shared_ptr<const StreamCollectionCodec> property_collections_;
     std::uint64_t header_size() const {
         return binary_detail::header_size + (f_.extra_sections.empty() ? 0 : 4 + 8 * std::uint64_t(f_.extra_sections.size()));
     }
     static void fresh(const Context& c) {
-        if (c.binary_document || c.stream_values) throw Error("nested configured binary document session");
+        if (c.binary_document || c.stream_values || c.stream_collections) throw Error("nested configured binary document session");
     }
     template<class Write>
     void write_document(std::ostream& out, const Context& options, bool graph, Write write) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::write, options);
         Context c = options;
-        c.binary_document = &session; c.stream_values = &session.values();
+        c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get();
         memory::Vector<std::string> sections(3 + f_.extra_sections.size());
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
@@ -882,13 +884,21 @@ public:
         layout_(binary_detail::section_layout(f_, values_)),
         index_(f_.index_component ? f_.index_component : binary_detail::index_component(f_.indices)),
         collection_(f_.count_component ? f_.count_component : binary_detail::index_component(f_.collection_counts)),
-        framing_(f_.field_component ? f_.field_component : f_.framing == BinaryFieldFraming::positional ? positional_field() : length_framed_field(index_)) {
+        framing_(f_.field_component ? f_.field_component : f_.framing == BinaryFieldFraming::positional ? positional_field() : length_framed_field(index_)),
+        property_collections_(f_.collection_component ? f_.collection_component : counted_collection(collection_)) {
         binary_detail::validate(f_);
         require_stream_representation(index_->representation(), StreamDocumentKind::binary);
         require_stream_representation(collection_->representation(), StreamDocumentKind::binary);
         require_stream_representation(framing_->representation(), StreamDocumentKind::binary);
+        require_stream_representation(property_collections_->representation(), StreamDocumentKind::binary);
+        require_stream_boundary(property_collections_->boundary_contract(), StreamBoundaryContext::consecutive_values);
+        require_stream_index_boundary(index_->boundary_contract());
+        require_stream_index_boundary(collection_->boundary_contract());
+        require_stream_boundary(framing_->boundary_contract(), StreamBoundaryContext::payload_frame);
         if (framing_->skipping() != StreamFieldSkipping::supported && framing_->skipping() != StreamFieldSkipping::unsupported)
             throw Error("invalid field skipping capability");
+        if (framing_->skipping() == StreamFieldSkipping::supported && framing_->boundary_contract().kind == StreamBoundaryKind::delegated)
+            throw Error("delegated field cannot advertise independent skipping");
         if (f_.extra_sections.empty() && values_.needs_pool() != f_.uses_string_dictionary())
             throw Error("binary string section does not match component dependencies");
         detail::check_format(format<Binary>());
@@ -903,7 +913,7 @@ public:
     ObjectGraph read_graph(std::istream& in, const Context& options = {}) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::read, options);
-        Context c = options; c.binary_document = &session; c.stream_values = &session.values();
+        Context c = options; c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get();
         if (f_.magic.empty()) return serialization::read_graph(in, format<Binary>(), c);
         auto document = parse(in, session, c, true);
         std::istringstream body(std::move(document.objects));
@@ -920,7 +930,7 @@ public:
     std::shared_ptr<CObject> read_tree(std::istream& in, const Context& options = {}, const CClassInfo& expected = CObject::static_class_info()) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_, StreamDirection::read, options);
-        Context c = options; c.binary_document = &session; c.stream_values = &session.values();
+        Context c = options; c.binary_document = &session; c.stream_values = &session.values(); c.stream_collections = property_collections_.get();
         if (f_.magic.empty()) return serialization::read_tree(in, format<Binary>(), c, expected);
         auto document = parse(in, session, c, false);
         std::istringstream body(std::move(document.objects));
