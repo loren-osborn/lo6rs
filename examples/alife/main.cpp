@@ -2447,8 +2447,11 @@ void test_script_species() {
     auto native_parent = create(false, &parent);
     auto game = species_demo("AlertScout");
     auto founder = std::dynamic_pointer_cast<GeneticCreature>(game->creatures.front());
+    // Evaluate the smart-pointer access outside the polymorphic typeid operands.
+    const auto* founder_ptr = founder.get();
+    const auto* native_parent_ptr = native_parent.get();
     require(&founder->class_info() == &cls && founder->permits_movement() &&
-                typeid(*founder) == typeid(*native_parent),
+                typeid(*founder_ptr) == typeid(*native_parent_ptr),
             "script founder dispatch failed");
     require(cls.property("threshold").get<int>(*founder) == 25 &&
                 cls.property("traits").get<Alleles>(*founder) == Alleles{0, 0} &&

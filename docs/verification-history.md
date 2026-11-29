@@ -2317,3 +2317,30 @@ of real archive support. Standalone `AUTO` enables the test when a suitable
 SDK is installed; `ON` requires it; `OFF` disables it. Actual integration
 remains unverified until `lo6rs_physfs_tests` runs against a real library.
 No change to ALife, core serialization formats, or mandatory SDK dependencies.
+
+## Owner macOS integration and ALife warning repair (2026-11-29)
+
+The owner's supplied build log records formatting commit `c040afd` after
+`f5a3a19`, on Intel macOS with AppleClang 21.0.0.21000101. The initial full
+CTest run passed 211 tests, with only PhysicsFS skipped (294.64 s). After
+installing PhysicsFS, all 212 passed with no skips (241.26 s), including actual
+archive integration, Duktape, Node/V8, Lua and cross-language acceptance.
+This establishes real SDK integration on that configuration, not universal
+platform qualification.
+
+The same log reports `-Wpotentially-evaluated-expression` in the scripted
+species test, repeated in the Duktape, Node and Lua builds. Clang 17 Linux
+reproduced both diagnostics with that warning promoted to an error. Obtain
+the two borrowed raw pointers before `typeid`, retaining the dynamic-type
+comparison and existing assertions without disabling diagnostics. No library
+behavior, gameplay or SDK configuration changes.
+
+Rebuilt both Duktape-enabled and Node/V8 ALife targets with Clang 17,
+C++20 Debug and `-Werror=potentially-evaluated-expression`; both succeeded
+without the reported diagnostics. Existing Duktape species, Node species
+and cross-engine acceptance tests passed 3/3 in 2.81 s. Duktape used the
+explicit Debian 2.7 ABI fallback. Lua development headers unavailable here;
+no post-fix native macOS, Lua or full-suite rerun. Owner formatting commit
+`c040afd` was reported in the log but not supplied as a bundle; this repair
+is based on `f5a3a19` and provided as an applicable Git patch as well as a
+full-history bundle to preserve the owner's local commit.
