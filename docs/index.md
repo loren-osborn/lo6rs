@@ -68,3 +68,5 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `backends/` | Optional UI adapter declarations |
 
 The public headers and compiled examples are the signature-level reference while the API is evolving. The guides explain the lifecycle, required preconditions, error behavior and intended uses. No stable binary ABI or exhaustive generated reference is claimed.
+
+- [Configured Binary document candidate](configured-binary.md) — composable binary representations, dictionaries and schema reconciliation.

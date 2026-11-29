@@ -4,6 +4,14 @@
 
 > **Intentional incompatible revision:** `Text` now selects the count-free, indented grammar formerly called `MergeText`. The latter is a source alias, not a separately configured format. Configure `LegacyText` (`legacy-text`) explicitly to load the old counted grammar; there is no automatic detection. Binary/Wire retain counted graph envelopes and semantic named enumeration encoding. See [merge-friendly serialization](text-format-revision.md) for migration and verification status.
 
+## Configurable Binary document candidate
+
+The opt-in [`CompiledBinaryFormat`](configured-binary.md) composes string,
+class-schema and object sections, representation strategies and schema
+providers using the ordinary reflected Binary codecs. `default_binary_format()`
+selects the candidate dictionary-based default. The existing `format<Binary>()`
+remains packed and byte-compatible until the new format is fully qualified.
+
 ## Self-describing tree and inline graph APIs
 
 With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree_strict(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities, cycles and non-null borrowed references are rejected in trees. Explicit recovery of unknown owning tree classes is available for ordinary named-field formats; see below.

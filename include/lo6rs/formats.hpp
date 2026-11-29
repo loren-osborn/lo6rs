@@ -145,6 +145,35 @@ struct SerializationFieldContext {
     std::string_view name{};
     std::size_t sequence_depth{};
 };
+struct Context;
+// A synchronous document session supplies representation choices to the existing
+// Binary codecs. No thread-local state or additional native codec instantiations.
+enum class BinaryIntegerEncoding { fixed_little_endian, zigzag_varuint };
+enum class BinaryStringRole { value, class_name, schema, enum_name, resource_name };
+class BinaryDocumentSession {
+public:
+    virtual ~BinaryDocumentSession() = default;
+    virtual BinaryIntegerEncoding integer_encoding() const noexcept = 0;
+    virtual void write_count(std::ostream&, std::size_t) = 0;
+    virtual std::size_t read_count(std::istream&) = 0;
+    virtual void write_reference(std::ostream&, std::string_view, const Context&) = 0;
+    virtual std::string read_reference(std::istream&, const Context&) = 0;
+    virtual bool requires_document_end() const noexcept = 0;
+    virtual void write_string(std::ostream&, std::string_view, const Context&,
+                              BinaryStringRole = BinaryStringRole::value) = 0;
+    virtual std::string read_string(std::istream&, const Context&,
+                                    BinaryStringRole = BinaryStringRole::value) = 0;
+    virtual void write_class(std::ostream&, std::string_view, const Context&) = 0;
+    virtual std::string read_class(std::istream&, const Context&) = 0;
+    virtual void register_object(const CClassInfo&, const Context&) = 0;
+    virtual const memory::Vector<std::string>* read_order(const CClassInfo&,
+                                                           const Context&) = 0;
+    virtual void write_payload(std::ostream&, const Context&,
+                               const std::function<void(std::ostream&)>&) = 0;
+    virtual void read_payload(std::istream&, const Context&,
+                              const std::function<void(std::istream&)>&) = 0;
+    virtual void skip_payload(std::istream&, const Context&) = 0;
+};
 struct Context {
     std::size_t max_string = 1u << 20;
     std::size_t max_collection = 1u << 20;
@@ -207,6 +236,8 @@ struct Context {
     // Explicit migration of pre-canonical-name asset references. Class and
     // enum naming domains are unaffected. Never guess the old domain.
     bool legacy_resource_name_domain = false;
+    // Borrowed for the duration of a configured binary document operation.
+    BinaryDocumentSession* binary_document = nullptr;
 
     Context nested() const {
         if (max_depth < 2)
@@ -1148,12 +1179,20 @@ public:
     }
 };
 template <class F> void sequence_begin(std::ostream& out, std::size_t count, const Context& c) {
+    if constexpr (std::same_as<F, Binary>)
+        if (c.binary_document) {
+            c.binary_document->write_count(out, count);
+            return;
+        }
     if constexpr (requires { F::sequence_begin_context_write(out, count, c); })
         F::sequence_begin_context_write(out, count, c);
     else
         F::sequence_begin_write(out, count);
 }
 template <class F> std::size_t sequence_count(std::istream& in, const Context& c) {
+    if constexpr (std::same_as<F, Binary>)
+        if (c.binary_document)
+            return c.binary_document->read_count(in);
     if constexpr (requires { F::sequence_begin_context_read(in, c); })
         return F::sequence_begin_context_read(in, c);
     else
@@ -1188,10 +1227,18 @@ template <class T, class F>
     requires((std::integral<T> && sizeof(T) <= 8) ||
              (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8)))
 struct Codec<T, F> {
-    static void write(std::ostream& s, const T& v, const Context&) {
+    static void write(std::ostream& s, const T& v, const Context& c) {
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document && c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint) {
+                Wire::template scalar_write<T>(s, v);
+                return;
+            }
         F::template scalar_write<T>(s, v);
     }
-    static T read(std::istream& s, const Context&) {
+    static T read(std::istream& s, const Context& c) {
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document && c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint)
+                return Wire::template scalar_read<T>(s);
         return F::template scalar_read<T>(s);
     }
 };
@@ -1199,9 +1246,17 @@ template <class F> struct Codec<std::string, F> {
     static void write(std::ostream& s, const std::string& v, const Context& c) {
         if (v.size() > c.max_string)
             throw Error("string limit exceeded");
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document) {
+                c.binary_document->write_string(s, v, c);
+                return;
+            }
         F::string_write(s, v);
     }
     static std::string read(std::istream& s, const Context& c) {
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document)
+                return c.binary_document->read_string(s, c);
         return F::string_read(s, c.max_string);
     }
 };
@@ -1217,6 +1272,11 @@ struct Codec<std::basic_string<char, std::char_traits<char>, A>, F> {
     static void write(std::ostream& s, const S& v, const Context& c) {
         if (v.size() > c.max_string)
             throw Error("string limit exceeded");
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document) {
+                c.binary_document->write_string(s, v, c);
+                return;
+            }
         if constexpr (builtin)
             F::string_write(s, v);
         else
@@ -1229,6 +1289,12 @@ struct Codec<std::basic_string<char, std::char_traits<char>, A>, F> {
             else
                 return S{};
         }();
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document) {
+                auto v = c.binary_document->read_string(s, c);
+                result.assign(v.data(), v.size());
+                return result;
+            }
         if constexpr (builtin)
             return F::string_read_into(s, c.max_string, std::move(result));
         else {
@@ -1369,6 +1435,11 @@ inline std::uint32_t address_identity(std::string_view id) {
 }
 template <class F>
 void write_object_identity(std::ostream& s, const std::string& id, const Context& c) {
+    if constexpr (std::same_as<F, Binary>)
+        if (c.binary_document) {
+            c.binary_document->write_reference(s, id, c);
+            return;
+        }
     if constexpr (requires { F::graph_reference_write(s, std::string_view(id), c); }) {
         F::graph_reference_write(s, std::string_view(id), c);
         return;
@@ -1379,6 +1450,9 @@ void write_object_identity(std::ostream& s, const std::string& id, const Context
         Codec<std::string, F>::write(s, id, c);
 }
 template <class F> std::string read_object_identity(std::istream& s, const Context& c) {
+    if constexpr (std::same_as<F, Binary>)
+        if (c.binary_document)
+            return c.binary_document->read_reference(s, c);
     if constexpr (requires { F::graph_reference_read(s, c); })
         return F::graph_reference_read(s, c);
     if (c.object_identity == ObjectIdentityEncoding::address32) {
@@ -1488,23 +1562,38 @@ inline bool tree_headers(const Format& f) {
 }
 inline void tree_header_write(std::ostream& out, const Format& f, std::string_view name,
                               const CClassInfo* declared, const Context& c) {
-    if (f.tree_class_context_write)
+    if (f.type == typeid(Binary) && c.binary_document)
+        c.binary_document->write_class(out, name, c);
+    else if (f.tree_class_context_write)
         f.tree_class_context_write(out, name, declared, c);
     else
         f.tree_class_write(out, name, c);
 }
 inline std::string tree_header_read(std::istream& in, const Format& f, const CClassInfo* declared,
                                     const Context& c) {
+    if (f.type == typeid(Binary) && c.binary_document)
+        return c.binary_document->read_class(in, c);
     if (f.tree_class_context_read)
         return f.tree_class_context_read(in, declared, c);
     return f.tree_class_read(in, c);
+}
+inline void table_count_write(std::ostream& out, const Format& f, std::size_t count, const Context& c) {
+    if (f.type == typeid(Binary) && c.binary_document)
+        c.binary_document->write_count(out, count);
+    else
+        f.sequence_begin_write(out, count);
+}
+inline std::size_t table_count_read(std::istream& in, const Format& f, const Context& c) {
+    return f.type == typeid(Binary) && c.binary_document ? c.binary_document->read_count(in)
+                                                        : f.sequence_begin_read(in);
 }
 inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit,
                                       const Context& c) {
     return {in,
             limit,
-            f.sequence_begin_context_read ? f.sequence_begin_context_read(in, c)
-                                          : f.sequence_begin_read(in),
+            f.type == typeid(Binary) && c.binary_document ? c.binary_document->read_count(in)
+                : f.sequence_begin_context_read ? f.sequence_begin_context_read(in, c)
+                                                : f.sequence_begin_read(in),
             f.sequence_has_item,
             f.sequence_item_read,
             f.sequence_end_read,
@@ -1513,7 +1602,9 @@ inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::si
 }
 inline void sequence_begin(std::ostream& out, const Format& f, std::size_t count,
                            const Context& c) {
-    if (f.sequence_begin_context_write)
+    if (f.type == typeid(Binary) && c.binary_document)
+        c.binary_document->write_count(out, count);
+    else if (f.sequence_begin_context_write)
         f.sequence_begin_context_write(out, count, c);
     else
         f.sequence_begin_write(out, count);

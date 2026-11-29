@@ -79,6 +79,7 @@ public:
     std::any default_value() const override {
         return default_ ? std::any(*default_) : std::any(pack(array_->default_value()));
     }
+    std::optional<std::size_t> fixed_extent() const noexcept override { return count; }
     std::size_t element_count(const void*) const override {
         return count;
     }

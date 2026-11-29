@@ -545,13 +545,18 @@ public:
             auto& n = accessor_().item_name(index.value());
             name = f.human_readable ? n.human : n.programmatic;
         }
-        serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,
-                                      name, c);
+        if (f.type == typeid(serialization::Binary) && c.binary_document)
+            c.binary_document->write_string(s, name, c, serialization::BinaryStringRole::resource_name);
+        else
+            serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr), f, s,
+                                          name, c);
     }
     void read(std::istream& s, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
-        auto name = serialization::read_dispatch<std::string>(
-            static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
+        auto name = f.type == typeid(serialization::Binary) && c.binary_document
+                        ? c.binary_document->read_string(s, c, serialization::BinaryStringRole::resource_name)
+                        : serialization::read_dispatch<std::string>(
+                              static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         Index index;
         if (!name.empty())
             index = Index{accessor_().find_id(name, f.human_readable)};

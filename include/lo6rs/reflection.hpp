@@ -26,6 +26,7 @@ class CObject;
 class CListBase;
 using ClassAccessor = const CClassInfo& (*)();
 using ResourceReferenceVisitor = std::function<void(const CListBase&, std::int32_t)>;
+enum class ObjectReferenceKind { none, borrowed, shared, weak };
 enum class TypeKind {
     value,
     integer,
@@ -83,6 +84,12 @@ public:
     }
     virtual TypeKind kind() const noexcept {
         return TypeKind::value;
+    }
+    virtual ObjectReferenceKind object_reference_kind() const noexcept {
+        return ObjectReferenceKind::none;
+    }
+    virtual std::optional<std::size_t> fixed_extent() const noexcept {
+        return std::nullopt;
     }
     virtual const CType* element_type() const noexcept {
         return nullptr;
@@ -650,6 +657,7 @@ public:
             types_.push_back(type);
         }
     }
+    std::span<const DynamicPropertyType> types() const noexcept { return types_; }
     const DynamicPropertyType* find(std::string_view tag) const noexcept {
         for (auto& entry : types_)
             if (entry.tag == tag)
@@ -1099,6 +1107,9 @@ class CObjectPointerType final : public NativeType<T*> {
 
 public:
     explicit CObjectPointerType(bool nullable) : nullable_(nullable) {}
+    ObjectReferenceKind object_reference_kind() const noexcept override {
+        return ObjectReferenceKind::borrowed;
+    }
     TypeKind kind() const noexcept override {
         return TypeKind::pointer;
     }
@@ -1167,6 +1178,9 @@ class CSmartObjectType final
 
 public:
     explicit CSmartObjectType(bool nullable) : nullable_(nullable) {}
+    ObjectReferenceKind object_reference_kind() const noexcept override {
+        return Weak ? ObjectReferenceKind::weak : ObjectReferenceKind::shared;
+    }
     TypeKind kind() const noexcept override {
         return TypeKind::pointer;
     }
@@ -1328,6 +1342,7 @@ public:
         } else
             throw std::logic_error("array elements cannot be copied");
     }
+    std::optional<std::size_t> fixed_extent() const noexcept override { return N; }
     std::size_t element_count(const void*) const override {
         return N;
     }
@@ -1840,8 +1855,12 @@ public:
                const serialization::Context& c) const override {
         if (f.human_readable || f.named_enumerations) {
             auto& n = name_of(*static_cast<const T*>(p));
-            serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
-                                          f, s, f.human_readable ? n.human : n.programmatic, c);
+            if (f.type == typeid(serialization::Binary) && c.binary_document)
+                c.binary_document->write_string(s, n.programmatic, c,
+                                                 serialization::BinaryStringRole::enum_name);
+            else
+                serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
+                                              f, s, f.human_readable ? n.human : n.programmatic, c);
         } else
             NativeType<T>::write(s, p, f, c);
     }
@@ -1851,8 +1870,10 @@ public:
             NativeType<T>::read(s, p, f, c);
             return;
         }
-        auto n = serialization::read_dispatch<std::string>(
-            static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
+        auto n = f.type == typeid(serialization::Binary) && c.binary_document
+                     ? c.binary_document->read_string(s, c, serialization::BinaryStringRole::enum_name)
+                     : serialization::read_dispatch<std::string>(
+                           static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         for (auto& [v, name] : choices_)
             if (std::string_view(n) == (f.human_readable ? name.human : name.programmatic)) {
                 *static_cast<T*>(p) = v;

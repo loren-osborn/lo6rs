@@ -362,6 +362,9 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     if (!c.max_depth)
         throw Error("object depth limit exceeded");
     auto fields = detail::fields(o.class_info(), c);
+    auto* binary = f.type == typeid(Binary) ? c.binary_document : nullptr;
+    if (binary)
+        binary->register_object(o.class_info(), c);
     detail::check_dynamic_schema(o.class_info(), fields);
     const bool dynamic_section =
         dynamic_property_schema() && (!f.next_field || !o.dynamic_properties().empty());
@@ -454,17 +457,23 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         start_field(field.name, {}, false);
         auto scoped = detail::field_context(f, c, o.class_info(), field);
         const auto& field_options = scoped ? *scoped : c;
-        auto write = [&] {
-            if (field.adapter)
-                field.adapter->custom_write(s, o, f, field_options);
+        auto write = [&](std::ostream& target) {
+            auto value = [&] {
+                if (field.adapter)
+                    field.adapter->custom_write(target, o, f, field_options);
+                else
+                    field.property->type().write(target, field.property->address(o), f, field_options);
+            };
+            if (f.field_payload_write)
+                detail::reflected_body(
+                    [&](const auto& next) { f.field_payload_write(target, field_options, next); }, value);
             else
-                field.property->type().write(s, field.property->address(o), f, field_options);
+                value();
         };
-        if (f.field_payload_write)
-            detail::reflected_body(
-                [&](const auto& next) { f.field_payload_write(s, field_options, next); }, write);
+        if (binary)
+            binary->write_payload(s, c, write);
         else
-            write();
+            write(s);
         end_field();
     };
     auto write_generic = [&](const GenericProperty& p) {
@@ -501,7 +510,12 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
                 write_generic(generic->properties[i]);
     if (dynamic_section) {
         start_field(dynamic_section_name, {}, false);
-        detail::write_dynamic_section(s, o, f, c);
+        if (binary)
+            binary->write_payload(s, c, [&](std::ostream& target) {
+                detail::write_dynamic_section(target, o, f, c);
+            });
+        else
+            detail::write_dynamic_section(s, o, f, c);
         end_field();
     }
     if (layout)
@@ -901,26 +915,28 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
     if (!c.max_depth)
         throw Error("object depth limit exceeded");
     auto fields = detail::fields(o.class_info(), c);
+    auto* binary = f.type == typeid(Binary) ? c.binary_document : nullptr;
+    const auto* order = binary ? binary->read_order(o.class_info(), c) : nullptr;
     detail::check_dynamic_schema(o.class_info(), fields);
     DynamicPropertyBag dynamic;
     memory::Vector<std::function<void()>> staged;
     staged.reserve(fields.size());
-    auto stage = [&](const detail::BoundField& field) {
+    auto stage = [&](const detail::BoundField& field, std::istream& source) {
         auto scoped = detail::field_context(f, c, o.class_info(), field);
         const auto& field_options = scoped ? *scoped : c;
         auto read = [&] {
             if (field.adapter)
-                staged.push_back(field.adapter->custom_stage(s, o, f, field_options));
+                staged.push_back(field.adapter->custom_stage(source, o, f, field_options));
             else {
                 auto p = field.property;
-                auto v = p->type().read_value(s, p->address(o), f, field_options);
+                auto v = p->type().read_value(source, p->address(o), f, field_options);
                 staged.push_back([p, &o, v = std::move(v)] { p->assign(o, v); });
             }
         };
         if (f.field_payload_read) {
             detail::reflected_body(
-                [&](const auto& next) { f.field_payload_read(s, field_options, next); }, read);
-            if (s.bad() || s.fail())
+                [&](const auto& next) { f.field_payload_read(source, field_options, next); }, read);
+            if (source.bad() || source.fail())
                 throw Error("field payload read failed");
         } else
             read();
@@ -984,7 +1000,7 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
                                   [&](auto& field) { return field.name == *key; });
             if (i != fields.end()) {
                 seen[static_cast<std::size_t>(i - fields.begin())] = true;
-                stage(*i);
+                stage(*i, s);
             } else if (*key == dynamic_section_name && dynamic_property_schema()) {
                 dynamic = detail::read_dynamic_section(s, f, c);
             } else {
@@ -1017,14 +1033,35 @@ inline void read_object(std::istream& s, CObject& o, const Format& f, const Cont
                 generic->schema.emplace_back(field.name);
         }
     } else {
-        for (auto& field : fields) {
+        auto read_field = [&](const detail::BoundField& field) {
             f.field_read(s, field.name);
-            stage(field);
+            if (binary)
+                binary->read_payload(s, c, [&](std::istream& source) { stage(field, source); });
+            else
+                stage(field, s);
             f.field_end_read(s);
-        }
+        };
+        if (order) {
+            for (auto& name : *order) {
+                auto it = std::find_if(fields.begin(), fields.end(), [&](const auto& field) {
+                    return field.name == name;
+                });
+                if (it == fields.end())
+                    binary->skip_payload(s, c);
+                else
+                    read_field(*it);
+            }
+        } else
+            for (auto& field : fields)
+                read_field(field);
         if (dynamic_property_schema()) {
             f.field_read(s, dynamic_section_name);
-            dynamic = detail::read_dynamic_section(s, f, c);
+            if (binary)
+                binary->read_payload(s, c, [&](std::istream& source) {
+                    dynamic = detail::read_dynamic_section(source, f, c);
+                });
+            else
+                dynamic = detail::read_dynamic_section(s, f, c);
             f.field_end_read(s);
         }
     }

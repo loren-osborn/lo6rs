@@ -633,16 +633,19 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     }
     f.begin_write(out);
     f.field_write(out, "Classes");
-    f.sequence_begin_write(out, records.size());
+    detail::table_count_write(out, f, records.size(), c);
     for (auto& record : records) {
-        detail::graph_string(out, record.cls, f, c);
+        if (f.type == typeid(Binary) && c.binary_document)
+            c.binary_document->write_class(out, record.cls, c);
+        else
+            detail::graph_string(out, record.cls, f, c);
         f.sequence_item_write(out);
     }
     f.sequence_end_write(out);
     f.field_end_write(out);
     if (c.object_identity == ObjectIdentityEncoding::address32) {
         f.field_write(out, "Identities");
-        f.sequence_begin_write(out, identity_order.size());
+        detail::table_count_write(out, f, identity_order.size(), c);
         for (auto& id : identity_order) {
             detail::graph_identity_write(out, id, f, c);
             f.sequence_item_write(out);
@@ -651,7 +654,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         f.field_end_write(out);
     }
     f.field_write(out, "Objects");
-    f.sequence_begin_write(out, records.size());
+    detail::table_count_write(out, f, records.size(), c);
     for (auto& record : records) {
         detail::literal(out, record.body);
         f.sequence_item_write(out);
@@ -718,7 +721,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
     } else {
         f.begin_read(in);
         f.field_read(in, "Classes");
-        n = f.sequence_begin_read(in);
+        n = detail::table_count_read(in, f, c);
     }
     if (!n || n > c.max_collection)
         throw Error("invalid graph node count");
@@ -756,14 +759,16 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
         }
     } else {
         for (std::size_t i = 0; i < n; ++i) {
-            names[i] = detail::graph_string(in, f, c);
+            names[i] = f.type == typeid(Binary) && c.binary_document
+                           ? c.binary_document->read_class(in, c)
+                           : detail::graph_string(in, f, c);
             f.sequence_item_read(in);
         }
         f.sequence_end_read(in);
         f.field_end_read(in);
         if (c.object_identity == ObjectIdentityEncoding::address32) {
             f.field_read(in, "Identities");
-            if (f.sequence_begin_read(in) != n)
+            if (detail::table_count_read(in, f, c) != n)
                 throw Error("graph identity count mismatch");
             for (auto& id : result.identities_) {
                 id = detail::graph_identity_read(in, f, c);
@@ -796,7 +801,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
         };
     } else if (!staged_records) {
         f.field_read(in, "Objects");
-        if (f.sequence_begin_read(in) != n)
+        if (detail::table_count_read(in, f, c) != n)
             throw Error("graph body count mismatch");
     }
     if (c.load_graph_class) {
@@ -952,6 +957,11 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
         }
         if (in.bad() || in.fail())
             throw Error("graph read failed or byte budget exceeded");
+        // A framed configured document owns exactly this object section.
+        // Check inside the graph transaction so rejection rolls back owning cycles.
+        if (f.type == typeid(Binary) && c.binary_document &&
+            c.binary_document->requires_document_end() && s.rdbuf()->sgetc() != EOF)
+            throw Error("trailing configured binary object data");
         result.finalize_unknown_definitions(f, c);
     } catch (...) {
         // Continue restoring independent properties even if a native setter
