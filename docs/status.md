@@ -470,3 +470,13 @@ exercise the existing core without new library mechanisms or changed prior save
 layouts. Predators retain asexual reproduction. See the [ALife guide](../example/alife/README.md#reproductive-ecology-opt-in)
 and verification history. This is an acceptance experiment, not an ecological
 model or an additional release gate.
+
+The separate `FounderBroodGame` experiment starts clonal populations with
+configurable direct founder-brood transitions (default 1000 per million eligible
+attempts). Two to six sexual offspring receive independently randomized mating
+alleles and scalar behavioral traits, complementary mating types, and a share of
+one parent's ordinary reproductive energy contribution. The full brood must fit
+within two reachable steps and the population budget; otherwise reproduction
+falls back to the ordinary clonal path if possible. This is opt-in application
+behavior, not a core library feature or new release criterion. Prior save
+schemas and the stepwise transition scenario are unchanged.

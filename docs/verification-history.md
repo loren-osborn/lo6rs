@@ -1980,3 +1980,35 @@ signals improve fitness in every environment. Sweep and long-run production
 code is identical to the final source; final additions were acceptance checks.
 No full regression, sanitizers, optimized, Node/Lua rebuild or platform
 qualification was performed. No compatible clang-format was available.
+
+## 2026-11-28 founder-brood ecology
+
+Parent checkpoint `6ff8cb9`. A separate reflected `FounderBroodGame` persists
+an alternative direct clonal-to-sexual founder mechanism without modifying
+prior save layouts or core headers. The initial forced-transition acceptance
+failed with `ALife: founder brood must contain two to six offspring` against
+existing reproduction logic. The final rebuilt GCC 14.2 Linux engine-free Debug
+ALife passed all 13 selected CTests (15.75 s, two workers). The extended
+reproduction acceptance exercises all five brood sizes over 32 forced-event
+seeds, both mating types, allele variation, energy conservation, unique nearby
+positions, parent aliases, persisted world subtype and canonical equivalence
+across Text/Binary/Wire. A one-cell placement fixture confirms ordinary clonal
+fallback when the full brood cannot fit. The build log contains no errors or
+warnings. No fresh optional adapter, sanitizer, full regression or platform
+qualification was performed.
+
+Exploratory six-seed sweeps (seeds 1–6, 1500 generations each):
+
+| Nominal transition rate | Successful broods | Actual two-parent births | Runs retaining sexual grazers | Runs retaining both roles |
+|---|---:|---:|---:|---:|
+| 1000/million | 10 | 1 | 0/6 | 6/6 |
+| 5000/million | 71 | 2 | 1/6 | 6/6 |
+
+Seed 2 at both rates matched canonical continuous and resumed simulations
+across Text/Binary/Wire. All final populations had 130 grazers and ten hunters.
+The surviving sexual grazer in seed 1 at the higher rate does not establish
+long-term lineage persistence. The strategy counter counts events, not founder
+individuals. These simplified experiments do not establish a biological
+transition probability, nor isolate the causes of sexual-lineage loss. The
+existing population cap and finite parental energy are plausible constraints;
+no survival subsidy, new habitat rules or reverse strategy transitions added.

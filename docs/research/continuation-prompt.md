@@ -401,3 +401,22 @@ observed two strategy mutations among 184,827 grazer births, neither lineage
 persisting to the final checkpoint. Full regression (193 engine-free, 203
 all-engine inventory), sanitizers, Node/Lua fresh builds and platforms remain
 outstanding. See verification history for details. No new release gate.
+
+### Founder-brood side experiment (2026-11-28)
+
+Owner suggested a deliberately artificial direct clonal-to-sexual mutation
+producing 2–6 siblings with scrambled alleles and a less rare mutation rate
+(approximately 0.1%). `founder-brood-demo OUTPUT [SEED [TRANSITIONS_PER_MILLION]]`
+implements this as a separate `FounderBroodGame` root. The brood shares the
+normal half-parent energy budget, receives complementary mating types and
+independently randomized diploid mating alleles and scalar scent/thrift traits.
+Only successful whole broods increment strategy mutations; if space/capacity
+is insufficient, ordinary clonal reproduction is attempted. Previous
+reproductive behavior, core headers and save layouts remain unchanged. Forced
+brood acceptance was red then green. Fresh engine-free ALife: 13/13 (15.75 s).
+Six seeds each at 0.1% and 0.5% for 1500 generations produced 10 and 71 founder
+events and 1 and 2 two-parent births respectively; only one sexual grazer
+survived at the higher rate, none at the lower. Both seed-2 cross-format replays
+matched canonical state. No full/optional/sanitizer/platform rerun. Owner
+explicitly regarded the evolutionary refinement as a side experiment; return
+to LO6RS stabilization rather than making richer biology a release requirement.

@@ -454,6 +454,10 @@ struct ReproductiveGame : TrailGame {
     int clonal_births = 0, sexual_births = 0, strategy_mutations = 0;
     LO6RS_DECLARE_CLASS(ReproductiveGame, TrailGame);
 };
+// Separate logical world type preserves the earlier transition policy and save layout.
+struct FounderBroodGame : ReproductiveGame {
+    LO6RS_DECLARE_CLASS(FounderBroodGame, ReproductiveGame);
+};
 // A persistent collection of independent experiments and value snapshots.
 struct EvolutionExperiment : CObject {
     std::map<std::string, std::shared_ptr<Game>> worlds;
@@ -813,6 +817,8 @@ LO6RS_PRESENTED_PROPERTY(clonal_births, "Clonal births", PropertyPresentation::n
 LO6RS_PRESENTED_PROPERTY(sexual_births, "Sexual births", PropertyPresentation::non_editable, integer_type<int>(0));
 LO6RS_PRESENTED_PROPERTY(strategy_mutations, "Strategy mutations", PropertyPresentation::non_editable, integer_type<int>(0));
 LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::FounderBroodGame, "Founder brood ecology")
+LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::EvolutionExperiment, "Evolution experiment")
 LO6RS_PROPERTY(worlds, "Worlds",
                map_type<std::string, std::shared_ptr<alife::Game>>(
@@ -1035,6 +1041,7 @@ Context context(bool canonical = false, bool legacy_level = false) {
                &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
                &t == &TrailGame::static_class_info() ||
                &t == &ReproductiveGame::static_class_info() ||
+               &t == &FounderBroodGame::static_class_info() ||
                &t == &Creature::static_class_info() ||
                &t == &CooperativeCreature::static_class_info() ||
                &t == &EcologicalCreature::static_class_info() ||
@@ -1700,6 +1707,83 @@ void record_mating_fields(ReproductiveGame& game, const Level& level) {
         v = static_cast<std::uint8_t>(std::min(255, int(v) + 32 * expression(individual->mating_emission)));
     }
 }
+// A founder brood is a single strategy transition, not six independent
+// mutation events. Require room for the entire drawn brood; otherwise defer
+// the transition and use ordinary clonal reproduction. No extra energy is created.
+bool founder_brood(ReproductiveGame& game, const Level& level, const Grid& terrain,
+                   std::vector<Creature*>& occupied, const std::shared_ptr<ReproductiveCreature>& parent,
+                   std::size_t& live) {
+    const int count = 2 + random(game.rng, 5);
+    const int budget = parent->energy / 2;
+    if (live + count > max_population || budget < count)
+        return false;
+    std::vector<int> positions;
+    // Expand through available cells to distance two, never through a wall
+    // or another creature. This permits a six-child brood on a square grid.
+    std::vector<int> frontier{cell(level, parent->x, parent->y)};
+    constexpr int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
+    for (int depth = 0; depth < 2; ++depth) {
+        std::vector<int> next;
+        for (int origin : frontier) {
+            for (int d = 0; d < 4; ++d) {
+                const int x = origin % level.width + dx[d], y = origin / level.width + dy[d];
+                if (!inside(level, x, y)) continue;
+                const int p = cell(level, x, y);
+                if (!occupied[p] && open(terrain, p, &parent->living_type) &&
+                    std::find(positions.begin(), positions.end(), p) == positions.end()) {
+                    positions.push_back(p);
+                    next.push_back(p);
+                }
+            }
+        }
+        frontier = std::move(next);
+    }
+    if (positions.size() < static_cast<std::size_t>(count))
+        return false;
+    require(game.next_id <= std::numeric_limits<int>::max() - count, "creature ID exhausted");
+    std::vector<std::shared_ptr<ReproductiveCreature>> children;
+    children.reserve(count);
+    const int first_type = random(game.rng, 2);
+    for (int i = 0; i < count; ++i) {
+        const auto j = i + random(game.rng, static_cast<int>(positions.size()) - i);
+        std::swap(positions[i], positions[j]);
+        auto child = std::dynamic_pointer_cast<ReproductiveCreature>(create(false, &parent->class_info()));
+        require(bool(child), "invalid reproductive creature factory");
+        child->set_type(parent->living_type.index());
+        child->id = game.next_id + i;
+        child->x = positions[i] % level.width;
+        child->y = positions[i] / level.width;
+        child->energy = budget / count + (i < budget % count ? 1 : 0);
+        child->parent_ids = {parent->id, 0};
+        child->parents = {parent, {}};
+        child->reproduction_mode = ReproductionMode::sexual;
+        // Guarantee complementary types, then independently choose the rest.
+        child->mating_type = (i < 2 ? (first_type + i) % 2 : random(game.rng, 2))
+                                 ? MatingType::b : MatingType::a;
+        for (auto& allele : child->mating_emission) allele = random(game.rng, 4);
+        for (auto& allele : child->mating_response) allele = random(game.rng, 4);
+        child->thrift = random(game.rng, 3) - 1;
+        child->trail_response = random(game.rng, 7) - 3;
+        child->emission = random(game.rng, 4);
+        // These presentation and control values are not genetic loci.
+        child->color = parent->color;
+        child->preferred_color = parent->preferred_color;
+        child->senses = parent->senses;
+        children.push_back(std::move(child));
+    }
+    game.creatures.reserve(game.creatures.size() + children.size());
+    parent->energy -= budget;
+    parent->cooldown = 4;
+    game.next_id += count;
+    game.clonal_births += count; // one biological parent per child
+    ++game.strategy_mutations; // one founder event per brood
+    for (auto& child : children) {
+        occupied[cell(level, child->x, child->y)] = child.get();
+        game.creatures.push_back(std::move(child));
+    }
+    live += count;
+    return true;
+}
 // Separate phase: both mates have finished moving and aging. Newborns cannot
 // mate in this phase, and cooldown prevents either parent from being reused.
 void reproduce(ReproductiveGame& game, const Level& level, const Grid& terrain,
@@ -1719,6 +1803,11 @@ void reproduce(ReproductiveGame& game, const Level& level, const Grid& terrain,
             }
         }
         if (!b && a->reproduction_mode == ReproductionMode::sexual) continue;
+        const bool brood_transition = dynamic_cast<FounderBroodGame*>(&game) &&
+                                      a->reproduction_mode == ReproductionMode::clonal;
+        if (brood_transition && random(game.rng, 1000000) < game.transition_per_million &&
+            founder_brood(game, level, terrain, occupied, a, live))
+            continue;
         int position = -1;
         const int start = random(game.rng, 4);
         for (int j = 0; j < 4; ++j) {
@@ -1775,7 +1864,7 @@ void reproduce(ReproductiveGame& game, const Level& level, const Grid& terrain,
             child->thrift = random(game.rng, 3) - 1;
         }
         // Explicit stepwise model; not a claim about real evolutionary mechanisms.
-        if (child->reproduction_mode != ReproductionMode::sexual &&
+        if (!brood_transition && child->reproduction_mode != ReproductionMode::sexual &&
             random(game.rng, 1000000) < game.transition_per_million) {
             child->reproduction_mode = child->reproduction_mode == ReproductionMode::clonal
                                            ? ReproductionMode::facultative : ReproductionMode::sexual;
@@ -2664,11 +2753,12 @@ std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed = 1,
     return game;
 }
 // The earlier scent ecology remains unchanged. Predators reproduce asexually.
-std::shared_ptr<ReproductiveGame> reproductive_demo(std::uint32_t seed = 1,
+template <typename World = ReproductiveGame>
+std::shared_ptr<World> reproductive_demo(std::uint32_t seed = 1,
                                                    ReproductionMode mode = ReproductionMode::facultative,
                                                    int transition_rate = 10) {
     auto base = evolving_trail_demo(seed);
-    auto game = memory::make_shared<ReproductiveGame>();
+    auto game = memory::make_shared<World>();
     static_cast<TrailGame&>(*game) = *base;
     game->level->title = "Reproductive ecology";
     game->baseline.title = game->level->title;
@@ -2811,6 +2901,74 @@ void test_reproduction() {
         require(g->creatures.size() == 2 && g->clonal_births == 1 && g->strategy_mutations == 1 &&
                     c.reproduction_mode == (mode == ReproductionMode::clonal ? ReproductionMode::facultative : ReproductionMode::sexual) &&
                     c.parent_ids[1] == 0 && c.parents[1].expired(), "strategy mutation or clonal fallback failed");
+    }
+    {
+        std::set<int> sizes;
+        bool scrambled = false;
+        for (std::uint32_t seed = 1; seed <= 32; ++seed) {
+            auto g = memory::make_shared<FounderBroodGame>();
+            static_cast<ReproductiveGame&>(*g) = *pair(ReproductionMode::clonal);
+            g->creatures.resize(1);
+            g->transition_per_million = 1000000;
+            g->rng = seed;
+            auto parent = g->creatures.front();
+            auto& founder = dynamic_cast<ReproductiveCreature&>(*parent);
+            const auto terrain = grid(*g->level);
+            std::vector<Creature*> occupied(terrain.size());
+            occupied[cell(*g->level, parent->x, parent->y)] = parent.get();
+            std::size_t live = 1;
+            reproduce(*g, *g->level, terrain, occupied, 1, live);
+            require(live >= 3 && live <= 7 && g->creatures.size() == live &&
+                        g->clonal_births == static_cast<int>(live - 1) && g->strategy_mutations == 1,
+                    "founder brood must contain two to six offspring");
+            sizes.insert(static_cast<int>(live - 1));
+            int energy = parent->energy, types = 0;
+            std::set<int> cells;
+            for (std::size_t i = 1; i < live; ++i) {
+                const auto& child = dynamic_cast<const ReproductiveCreature&>(*g->creatures[i]);
+                energy += child.energy;
+                types |= child.mating_type == MatingType::a ? 1 : 2;
+                scrambled |= child.mating_emission != founder.mating_emission ||
+                             child.mating_response != founder.mating_response;
+                require(child.reproduction_mode == ReproductionMode::sexual && child.energy > 0 &&
+                            child.age == 0 && child.parents[0].lock() == parent && child.parents[1].expired() &&
+                            child.parent_ids == std::array<int, 2>{parent->id, 0} &&
+                            distance(parent->x, parent->y, child) <= 2 &&
+                            cells.insert(cell(*g->level, child.x, child.y)).second,
+                        "invalid sexual founder or placement");
+            }
+            require(types == 3 && energy == 80 && parent->energy == 40 && founder.cooldown == 4 &&
+                        founder.reproduction_mode == ReproductionMode::clonal && g->sexual_births == 0,
+                    "founder brood mating types, energy or parent strategy invalid");
+            validate(*g);
+            if (seed == 1) {
+                const auto canonical = encode(*g, format<Binary>(), false, true);
+                for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+                    std::istringstream in(encode(*g, *f, false));
+                    auto restored = decode<FounderBroodGame>(in, *f, false);
+                    validate(*restored);
+                    require(encode(*restored, format<Binary>(), false, true) == canonical,
+                            "founder brood persistence diverged");
+                }
+            }
+        }
+        require(sizes.size() == 5 && scrambled, "founder broods lacked expected size or allele variation");
+    }
+    {
+        auto g = memory::make_shared<FounderBroodGame>();
+        static_cast<ReproductiveGame&>(*g) = *pair(ReproductionMode::clonal);
+        g->creatures.resize(1);
+        g->transition_per_million = 1000000;
+        auto parent = g->creatures.front();
+        const auto terrain = grid(*g->level);
+        // Artificially restrict placement to a single available adjacent cell.
+        std::vector<Creature*> occupied(terrain.size(), parent.get());
+        occupied[cell(*g->level, parent->x + 1, parent->y)] = nullptr;
+        std::size_t live = 1;
+        reproduce(*g, *g->level, terrain, occupied, 1, live);
+        require(live == 2 && g->strategy_mutations == 0 && g->clonal_births == 1 &&
+                    dynamic_cast<ReproductiveCreature&>(*g->creatures.back()).reproduction_mode == ReproductionMode::clonal,
+                "space-limited founder event did not fall back to ordinary clonal birth");
     }
     auto direct = reproductive_demo(2);
     auto resumed = reproductive_demo(2);
@@ -4915,6 +5073,12 @@ int main(int argc, char** argv) try {
         auto game = reproductive_demo(argc >= 4 ? seed_number(argv[3]) : 1,
                                       mode == "clonal" ? ReproductionMode::clonal : mode == "sexual" ? ReproductionMode::sexual : ReproductionMode::facultative,
                                       argc >= 6 ? number(argv[5], 0, 1000000) : 10);
+        save(argv[2], *game, false);
+        display(*game->level, game.get());
+    } else if (command == "founder-brood-demo" && argc >= 3 && argc <= 5) {
+        auto game = reproductive_demo<FounderBroodGame>(argc >= 4 ? seed_number(argv[3]) : 1,
+                                                        ReproductionMode::clonal,
+                                                        argc >= 5 ? number(argv[4], 0, 1000000) : 1000);
         save(argv[2], *game, false);
         display(*game->level, game.get());
     } else if (command == "reproduction-self-test" && argc == 2) {

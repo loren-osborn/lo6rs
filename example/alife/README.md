@@ -407,6 +407,31 @@ separate owner still retains a deceased parent. No ancestor is owned by its chil
 ./build/lo6rs_alife reproduction-self-test
 ```
 
+An additional opt-in `founder-brood-demo OUTPUT [SEED [TRANSITIONS_PER_MILLION]]`
+starts with only clonal grazers. Its default transition probability is 1000
+per million eligible reproduction attempts (nominally 0.1%). Instead of the
+stepwise single-offspring transition, a successful event produces a brood of
+2–6 obligately sexual offspring directly. Each diploid mating allele is drawn
+independently from 0–3; the inherited trail response, emission and thrift are
+also independently redrawn in their valid ranges. Colors and packed senses
+remain unchanged. The first two offspring have complementary mating types;
+the remaining types are chosen randomly. The parent remains clonal and the
+brood shares its normal half-energy contribution, conserving total energy.
+A brood must fit in unoccupied passable cells reachable within two steps and
+within the population limit; otherwise the attempted transition falls back to
+ordinary clonal reproduction, if feasible. No additional resource or energy
+subsidy is provided. The `FounderBroodGame` reflected subtype persists the
+policy without modifying earlier save layouts. `strategy mutations` counts
+successful brood events, while `clonal births` counts all one-parent newborns
+(including sexual founders); `sexual births` counts actual two-parent births.
+The higher rate and randomized genomes are deliberately artificial stress-test
+parameters, not estimates of biological evolutionary rates.
+
+```sh
+./build/lo6rs_alife founder-brood-demo brood.save 2 1000
+./build/lo6rs_alife resume brood.save next.wire 600
+```
+
 The new acceptance exercises nested arrays of semantic images and weak object
 references, recombination, enum strategy and allele validation, editor undo,
 mate compatibility, forced strategy transitions at probability one, living
@@ -480,7 +505,8 @@ not a physical diffusion simulator or a specialized graphical image editor.
 | `evolving-trail-demo` | `OUTPUT_SAVE [SEED [abundant\|lean]]` (heritable scent traits) |
 | `evolving-trail-self-test` | (mutation, inheritance, replay and coexistence/extinction) |
 | `reproduction-demo` | `OUTPUT [SEED [clonal\|facultative\|sexual [TRANSITIONS_PER_MILLION]]]` |
-| `reproduction-self-test` | (mating, recombination, lineage, mutation, editing and replay) |
+| `founder-brood-demo` | `OUTPUT [SEED [TRANSITIONS_PER_MILLION]]` (clonal founders, direct sexual broods) |
+| `reproduction-self-test` | (mating, recombination, lineage, brood mutation, editing and replay) |
 | `trail-self-test` | (diffusion, image history, editing and replay acceptance) |
 | `learned-trail-self-test` | (intentional dynamic preference, reset/undo, learning and replay) |
 | `genome-demo` | `OUTPUT_SAVE` (one native genetic creature) |
