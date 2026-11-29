@@ -2031,6 +2031,13 @@ enum class Passing { value, mutable_reference, const_reference };
 // Policy for a generated virtual override. Unknown-class behavior is supplied
 // separately by the method row's explicit fallback body.
 enum class RuntimeOverride { required, fallback_allowed };
+namespace detail {
+// Token-pasted identifiers give a useful diagnostic for invalid policy tokens,
+// including C++ keywords such as true/false on compilers with short macro traces.
+inline constexpr auto RuntimeOverride_required = RuntimeOverride::required;
+inline constexpr auto RuntimeOverride_fallback_allowed = RuntimeOverride::fallback_allowed;
+} // namespace detail
+
 struct ObjectRef {
     const CObject* object{};
     bool read_only{};
@@ -2799,7 +2806,7 @@ public:                                                                         
     builder->add_method(::lo6rs::Name{KEY, HUMAN},                                                 \
                         static_cast<RESULT(lo6rs_self::*) PARAMS QUAL>(&lo6rs_self::METHOD),       \
                         __VA_ARGS__);                                                              \
-    builder->mark_runtime_extensible(KEY, ::lo6rs::RuntimeOverride::POLICY);
+    builder->mark_runtime_extensible(KEY, ::lo6rs::detail::LO6RS_DETAIL_JOIN(RuntimeOverride_, POLICY));
 #define LO6RS_DETAIL_UNKNOWN_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,        \
                                     FALLBACK, ...)                                                 \
     RESULT METHOD PARAMS QUAL override FALLBACK
