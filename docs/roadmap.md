@@ -200,3 +200,14 @@ schemas rather than serializing source or closures. Normal SDK compilation,
 Lua allocation-failure qualification, comprehensive language conformance and
 lazy class loading remain open. See [scripting](scripting.md#lua-54-experimental)
 and the historical [research record](research/lua-integration-probe-2026-11-28.md).
+
+### Reproductive ecology acceptance (2026-11-28)
+
+ALife's opt-in reproductive world combines two mutable mating-signal images,
+reflected diploid allele arrays, named reproductive strategy and mating-type
+enums, fixed arrays of weak living-parent references, historical IDs, and
+recombination/rare strategy transitions. Acceptance checks cross-format parent
+identity, foreign aliases, editing/undo, energy conservation, cooldown,
+mutation and deterministic continuation. No new core mechanism was needed.
+This extends application-driven stabilization, without changing release gates
+or replacing independent historical compatibility tests.

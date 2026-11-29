@@ -367,3 +367,26 @@ replay comparisons matched. No full, fresh engine-free, Node/Lua or sanitizer
 requalification. No core change. Continue the independent historical-format
 workstream when actual fixtures become available; scripting subobject access
 and lazy external definitions remain outstanding.
+
+## 2026-11-28 reproductive ecology checkpoint
+
+From `77245a8`, `reproduction-demo OUTPUT [SEED [clonal|facultative|sexual
+[TRANSITIONS_PER_MILLION]]]` creates a separate ReproductiveGame root and
+ReproductiveCreature native subtype in the existing abundant habitat. Native
+mating-type and strategy enums, diploid emission and response allele arrays,
+two indexed Image fields in a fixed array, parent IDs and weak parent arrays,
+energy transfer and cooldown exercise the existing LO6RS type and ownership
+contracts. Newborns cannot act in the same generation. Rare forward strategy
+mutation uses a separate per-million threshold, nominal default 10 (one in
+100,000 eligible births); clonal -> facultative -> obligate sexual allows an
+initial mutant to retain clonal reproduction. Mating-type mutation can produce
+compatible mates. No direct transition of an entire species, reverse mutation,
+real biological claim or forced survival. Predators remain asexual. The
+historical parent IDs outlive weak aliases; world membership is checked before
+ObjectGraph detachment; deceased parents are cleared even with external
+owners. Reproductive mode and mating alleles are editable; provenance counters
+and parent IDs/references are read-only. No previous layout, core header or
+approved R01–R04 changed. See the ALife guide and verification history for
+actual regression results and comparative stress runs. Continue release
+stabilization and independently authenticated historical-format work; no
+additional mandatory release features inferred from this experiment.

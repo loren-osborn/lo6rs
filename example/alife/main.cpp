@@ -378,6 +378,20 @@ struct EvolvingTrailCreature : EcologicalCreature {
     int emission = 1;       // 0..3, grazers only deposit
     LO6RS_DECLARE_CLASS(EvolvingTrailCreature, EcologicalCreature);
 };
+// Facultative reproduction lets a lone mutant retain a viable clonal lineage.
+// Mating types are symmetric, not biological sexes.
+enum class ReproductionMode { clonal, facultative, sexual };
+enum class MatingType { a, b };
+using MatingAlleles = std::array<int, 2>;
+struct ReproductiveCreature : EvolvingTrailCreature {
+    ReproductionMode reproduction_mode = ReproductionMode::clonal;
+    MatingType mating_type = MatingType::a;
+    MatingAlleles mating_emission{2, 2}, mating_response{2, 2};
+    int cooldown = 0;
+    std::array<int, 2> parent_ids{};
+    std::array<std::weak_ptr<Creature>, 2> parents;
+    LO6RS_DECLARE_CLASS(ReproductiveCreature, EvolvingTrailCreature);
+};
 // Genome is an embedded value, never a shared identity. Preferences retain
 // prototype names independently of the population and of editor snapshots.
 using Alleles = std::array<int, 2>;
@@ -434,6 +448,12 @@ struct TrailGame : Game {
     CString label;
     LO6RS_DECLARE_CLASS(TrailGame, Game);
 };
+struct ReproductiveGame : TrailGame {
+    std::array<Image, 2> mating_fields;
+    int transition_per_million = 10;
+    int clonal_births = 0, sexual_births = 0, strategy_mutations = 0;
+    LO6RS_DECLARE_CLASS(ReproductiveGame, TrailGame);
+};
 // A persistent collection of independent experiments and value snapshots.
 struct EvolutionExperiment : CObject {
     std::map<std::string, std::shared_ptr<Game>> worlds;
@@ -445,6 +465,17 @@ struct EvolutionExperiment : CObject {
 // not be the sole reason a creature survives reconstruction.
 void validate_companions(const Game& game) {
     for (const auto& member : game.creatures) {
+        if (auto reproductive = dynamic_cast<const ReproductiveCreature*>(member.get())) {
+            const auto& ids = reproductive->parent_ids;
+            if (ids[0] < 0 || ids[1] < 0 || ids[0] >= member->id || ids[1] >= member->id ||
+                (ids[1] != 0 && (ids[0] == 0 || ids[0] == ids[1])))
+                throw std::runtime_error("invalid historical parent IDs");
+            for (std::size_t i = 0; i < ids.size(); ++i)
+                if (auto parent = reproductive->parents[i].lock(); parent &&
+                    (parent->id != ids[i] ||
+                     std::find(game.creatures.begin(), game.creatures.end(), parent) == game.creatures.end()))
+                    throw std::runtime_error("parent must belong to the same world and match its ID");
+        }
         auto ecological = dynamic_cast<const EcologicalCreature*>(member.get());
         if (!ecological || !ecological->companion)
             continue;
@@ -695,6 +726,22 @@ LO6RS_PROPERTY(trail_response, "Inherited trail response", integer_type<int>(-3,
 LO6RS_PROPERTY(emission, "Inherited scent emission", integer_type<int>(0, 3, 1));
 LO6RS_END_CLASS()
 
+LO6RS_BEGIN_CLASS(alife::ReproductiveCreature, "Reproductive creature")
+LO6RS_PROPERTY(reproduction_mode, "Reproductive strategy", enum_type<alife::ReproductionMode>(
+    {{alife::ReproductionMode::clonal, {"clonal", "Clonal"}},
+     {alife::ReproductionMode::facultative, {"facultative", "Facultative"}},
+     {alife::ReproductionMode::sexual, {"sexual", "Sexual"}}}, alife::ReproductionMode::clonal));
+LO6RS_PROPERTY(mating_type, "Mating type", enum_type<alife::MatingType>(
+    {{alife::MatingType::a, {"a", "A"}}, {alife::MatingType::b, {"b", "B"}}}, alife::MatingType::a));
+LO6RS_PROPERTY(mating_emission, "Mating emission alleles", array_type<int, 2>(integer_type<int>(0, 3, 2)));
+LO6RS_PROPERTY(mating_response, "Mating response alleles", array_type<int, 2>(integer_type<int>(0, 3, 2)));
+LO6RS_PROPERTY(cooldown, "Reproductive cooldown", integer_type<int>(0, 4));
+LO6RS_PRESENTED_PROPERTY(parent_ids, "Parent IDs", PropertyPresentation::non_editable,
+                         array_type<int, 2>(integer_type<int>(0)));
+LO6RS_PRESENTED_PROPERTY(parents, "Living parents", PropertyPresentation::non_editable,
+                         array_type<std::weak_ptr<alife::Creature>, 2>(weak_object_type<alife::Creature>()));
+LO6RS_END_CLASS()
+
 LO6RS_BEGIN_CLASS(alife::Genome, "Genome")
 LO6RS_PROPERTY(loci, "Loci",
                map_type<std::string, alife::Alleles>(
@@ -758,6 +805,13 @@ LO6RS_PROPERTY(policy, "Trail policy", enum_type<alife::TrailPolicy>(
      {alife::TrailPolicy::avoid, {"avoid", "Avoid"}},
      {alife::TrailPolicy::ignore, {"ignore", "Ignore"}}}, alife::TrailPolicy::follow));
 LO6RS_PROPERTY(label, "Label", cstring_type(64, true));
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(alife::ReproductiveGame, "Reproductive ecology")
+LO6RS_PROPERTY(mating_fields, "Mating fields", array_type<Image, 2>(image_type()));
+LO6RS_PROPERTY(transition_per_million, "Strategy mutation per million", integer_type<int>(0, 1000000, 10));
+LO6RS_PRESENTED_PROPERTY(clonal_births, "Clonal births", PropertyPresentation::non_editable, integer_type<int>(0));
+LO6RS_PRESENTED_PROPERTY(sexual_births, "Sexual births", PropertyPresentation::non_editable, integer_type<int>(0));
+LO6RS_PRESENTED_PROPERTY(strategy_mutations, "Strategy mutations", PropertyPresentation::non_editable, integer_type<int>(0));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::EvolutionExperiment, "Evolution experiment")
 LO6RS_PROPERTY(worlds, "Worlds",
@@ -980,10 +1034,12 @@ Context context(bool canonical = false, bool legacy_level = false) {
                &t == &FertilityZone::static_class_info() ||
                &t == &Spring::static_class_info() || &t == &Game::static_class_info() ||
                &t == &TrailGame::static_class_info() ||
+               &t == &ReproductiveGame::static_class_info() ||
                &t == &Creature::static_class_info() ||
                &t == &CooperativeCreature::static_class_info() ||
                &t == &EcologicalCreature::static_class_info() ||
                &t == &EvolvingTrailCreature::static_class_info() ||
+               &t == &ReproductiveCreature::static_class_info() ||
                &t == &GeneticCreature::static_class_info() || &t == &Genome::static_class_info() ||
                &t == &EvolutionExperiment::static_class_info() ||
                &t == &Bookmark::static_class_info() ||
@@ -1346,6 +1402,18 @@ void validate(const Game& game) {
                 weight += v;
         require(weight > 0, "empty diffusion kernel");
     }
+    if (auto reproductive = dynamic_cast<const ReproductiveGame*>(&game)) {
+        for (const auto& field : reproductive->mating_fields) {
+            field.validate();
+            require(field.format == PixelFormat::indexed8 && field.width == static_cast<unsigned>(level.width) &&
+                        field.height == static_cast<unsigned>(level.height) && field.palette.bytes.size() == 1024,
+                    "invalid mating field");
+        }
+        for (auto p : ReproductiveGame::static_class_info().properties())
+            p->type().validate(p->address(*reproductive));
+        const auto births = static_cast<std::int64_t>(reproductive->clonal_births) + reproductive->sexual_births;
+        require(births < game.next_id && reproductive->strategy_mutations <= births, "invalid reproductive counters");
+    }
     require(game.rng != 0 && game.generation >= 0 && game.generation <= max_generation &&
                 game.next_id > 0 && game.creatures.size() <= max_population,
             "invalid game settings");
@@ -1393,6 +1461,11 @@ void validate(const Game& game) {
             require(evolving->trail_response >= -3 && evolving->trail_response <= 3 &&
                         evolving->emission >= 0 && evolving->emission <= 3,
                     "invalid inherited trail traits");
+        }
+        if (auto reproductive = dynamic_cast<const ReproductiveCreature*>(c.get())) {
+            require(dynamic_cast<const ReproductiveGame*>(&game) && !hunter(*c), "reproductive grazer outside reproductive world");
+            for (auto p : ReproductiveCreature::static_class_info().properties())
+                p->type().validate(p->address(*reproductive));
         }
         if (auto genetic = dynamic_cast<const GeneticCreature*>(c.get())) {
             require(genetic->genome.loci.contains("thrift"), "missing thrift locus");
@@ -1525,8 +1598,8 @@ int target_bias(const Creature& c, int x, int y) {
 }
 // Integer convolution with edge renormalization; no floating point feedback
 // in the field evolution. The palette is visual, not a concentration scale.
-void diffuse(TrailGame& game, const Level& level) {
-    auto& bytes = game.trails.pixels.bytes;
+void diffuse_image(Image& image, const DiffusionKernel& kernel, int decay, const Level& level) {
+    auto& bytes = image.pixels.bytes;
     auto next = bytes;
     for (int y = 0; y < level.height; ++y)
         for (int x = 0; x < level.width; ++x) {
@@ -1536,14 +1609,17 @@ void diffuse(TrailGame& game, const Level& level) {
                     const int nx = x + kx - 1, ny = y + ky - 1;
                     if (!inside(level, nx, ny))
                         continue;
-                    const int w = game.kernel[ky][kx];
+                    const int w = kernel[ky][kx];
                     sum += w * bytes[cell(level, nx, ny)];
                     weight += w;
                 }
             const int p = cell(level, x, y);
-            next[p] = static_cast<std::uint8_t>(std::max(0, (weight ? sum / weight : int(bytes[p])) - game.decay));
+            next[p] = static_cast<std::uint8_t>(std::max(0, (weight ? sum / weight : int(bytes[p])) - decay));
         }
     bytes.swap(next);
+}
+void diffuse(TrailGame& game, const Level& level) {
+    diffuse_image(game.trails, game.kernel, game.decay, level);
 }
 int trail_bias(const TrailGame& game, const Creature& creature, int from, int to) {
     const auto& bytes = game.trails.pixels.bytes;
@@ -1590,6 +1666,127 @@ int mutate_trail_trait(int value, int low, int high, std::uint32_t& rng) {
         next = 2 * value - next;
     return next;
 }
+int expression(const MatingAlleles& alleles) {
+    return (alleles[0] + alleles[1] + 1) / 2;
+}
+std::size_t mating_index(MatingType type) { return type == MatingType::a ? 0 : 1; }
+bool reproductive_ready(const ReproductiveCreature& c) {
+    return c.age >= 4 && c.cooldown == 0 && c.energy >= c.living_type->reproduction;
+}
+bool mating_ready(const ReproductiveCreature& c) {
+    return c.reproduction_mode != ReproductionMode::clonal && reproductive_ready(c);
+}
+bool compatible(const ReproductiveCreature& a, const ReproductiveCreature& b) {
+    return &a != &b && mating_ready(a) && mating_ready(b) && a.mating_type != b.mating_type &&
+           a.living_type.index() == b.living_type.index() && &a.class_info() == &b.class_info();
+}
+int mating_bias(const ReproductiveGame& game, const Creature& c, int from, int to) {
+    if (hunter(c)) {
+        int sum = 0;
+        for (const auto& field : game.mating_fields)
+            sum += int(field.pixels.bytes[to]) - int(field.pixels.bytes[from]);
+        return sum / 8; // predators eavesdrop on both mating channels
+    }
+    const auto* individual = dynamic_cast<const ReproductiveCreature*>(&c);
+    if (!individual || !mating_ready(*individual)) return 0;
+    const auto& bytes = game.mating_fields[1 - mating_index(individual->mating_type)].pixels.bytes;
+    return (int(bytes[to]) - int(bytes[from])) * expression(individual->mating_response) / 8;
+}
+void record_mating_fields(ReproductiveGame& game, const Level& level) {
+    for (const auto& c : game.creatures) {
+        auto individual = dynamic_cast<const ReproductiveCreature*>(c.get());
+        if (!individual || !mating_ready(*individual)) continue;
+        auto& v = game.mating_fields[mating_index(individual->mating_type)].pixels.bytes[cell(level, c->x, c->y)];
+        v = static_cast<std::uint8_t>(std::min(255, int(v) + 32 * expression(individual->mating_emission)));
+    }
+}
+// Separate phase: both mates have finished moving and aging. Newborns cannot
+// mate in this phase, and cooldown prevents either parent from being reused.
+void reproduce(ReproductiveGame& game, const Level& level, const Grid& terrain,
+               std::vector<Creature*>& occupied, std::size_t initial, std::size_t& live) {
+    constexpr int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
+    for (std::size_t i = 0; i < initial && live < max_population; ++i) {
+        auto a = std::dynamic_pointer_cast<ReproductiveCreature>(game.creatures[i]);
+        if (!a || !reproductive_ready(*a)) continue;
+        std::shared_ptr<ReproductiveCreature> b;
+        if (mating_ready(*a)) {
+            for (std::size_t j = 0; j < initial; ++j) {
+                auto candidate = std::dynamic_pointer_cast<ReproductiveCreature>(game.creatures[j]);
+                if (candidate && compatible(*a, *candidate) && distance(a->x, a->y, *candidate) == 1) {
+                    b = std::move(candidate);
+                    break;
+                }
+            }
+        }
+        if (!b && a->reproduction_mode == ReproductionMode::sexual) continue;
+        int position = -1;
+        const int start = random(game.rng, 4);
+        for (int j = 0; j < 4; ++j) {
+            int d = (start + j) % 4, x = a->x + dx[d], y = a->y + dy[d];
+            if (!inside(level, x, y)) continue;
+            int p = cell(level, x, y);
+            if (!occupied[p] && open(terrain, p, &a->living_type)) {
+                position = p;
+                break;
+            }
+        }
+        if (position < 0) continue;
+        require(game.next_id < std::numeric_limits<int>::max(), "creature ID exhausted");
+        auto child = std::dynamic_pointer_cast<ReproductiveCreature>(create(false, &a->class_info()));
+        require(bool(child), "invalid reproductive creature factory");
+        child->set_type(a->living_type.index());
+        child->id = game.next_id++;
+        child->x = position % level.width;
+        child->y = position / level.width;
+        const int contribution_a = a->energy / (b ? 4 : 2);
+        const int contribution_b = b ? b->energy / 4 : 0;
+        child->energy = contribution_a + contribution_b;
+        a->energy -= contribution_a;
+        a->cooldown = 4;
+        if (b) {
+            b->energy -= contribution_b;
+            b->cooldown = 4;
+        }
+        child->parent_ids = {a->id, b ? b->id : 0};
+        child->parents = {a, b};
+        auto choose = [&]() -> const ReproductiveCreature& { return b && random(game.rng, 2) ? *b : *a; };
+        child->thrift = choose().thrift;
+        child->trail_response = choose().trail_response;
+        child->emission = choose().emission;
+        child->color = choose().color;
+        child->preferred_color = choose().preferred_color;
+        child->senses = choose().senses;
+        child->reproduction_mode = choose().reproduction_mode;
+        child->mating_type = choose().mating_type;
+        auto inherit = [&](const MatingAlleles& x, const MatingAlleles& y) {
+            return b ? MatingAlleles{x[random(game.rng, 2)], y[random(game.rng, 2)]} : x;
+        };
+        child->mating_emission = inherit(a->mating_emission, b ? b->mating_emission : a->mating_emission);
+        child->mating_response = inherit(a->mating_response, b ? b->mating_response : a->mating_response);
+        if (random(game.rng, 100) < level.mutation_rate) {
+            auto& locus = random(game.rng, 2) ? child->mating_emission : child->mating_response;
+            auto& allele = locus[random(game.rng, 2)];
+            allele = mutate_trail_trait(allele, 0, 3, game.rng);
+            // A facultative clonal lineage can eventually produce a compatible mate.
+            if (random(game.rng, 4) == 0)
+                child->mating_type = child->mating_type == MatingType::a ? MatingType::b : MatingType::a;
+            child->trail_response = mutate_trail_trait(child->trail_response, -3, 3, game.rng);
+            child->emission = mutate_trail_trait(child->emission, 0, 3, game.rng);
+            child->thrift = random(game.rng, 3) - 1;
+        }
+        // Explicit stepwise model; not a claim about real evolutionary mechanisms.
+        if (child->reproduction_mode != ReproductionMode::sexual &&
+            random(game.rng, 1000000) < game.transition_per_million) {
+            child->reproduction_mode = child->reproduction_mode == ReproductionMode::clonal
+                                           ? ReproductionMode::facultative : ReproductionMode::sexual;
+            ++game.strategy_mutations;
+        }
+        if (b) ++game.sexual_births; else ++game.clonal_births;
+        occupied[position] = child.get();
+        game.creatures.push_back(std::move(child));
+        ++live;
+    }
+}
 // Sequential turns with a deterministic randomized direction tie-break.
 // Newborns act next generation; dead creatures are removed after this turn.
 void step(Game& game, const Level& level, const Grid& terrain) {
@@ -1597,6 +1794,14 @@ void step(Game& game, const Level& level, const Grid& terrain) {
     auto trails = dynamic_cast<TrailGame*>(&game);
     if (trails)
         diffuse(*trails, level);
+    auto reproductive = dynamic_cast<ReproductiveGame*>(&game);
+    if (reproductive) {
+        for (auto& field : reproductive->mating_fields)
+            diffuse_image(field, reproductive->kernel, reproductive->decay, level);
+        for (auto& c : game.creatures)
+            if (auto individual = dynamic_cast<ReproductiveCreature*>(c.get()); individual && individual->cooldown)
+                --individual->cooldown;
+    }
     std::vector<Creature*> occupied(terrain.size());
     for (auto& c : game.creatures)
         occupied[cell(level, c->x, c->y)] = c.get();
@@ -1652,6 +1857,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
                         target_bias(*c, x, y);
             if (trails)
                 score += trail_bias(*trails, *c, old, p);
+            if (reproductive)
+                score += mating_bias(*reproductive, *c, old, p);
             if (score > best_score) {
                 best = p;
                 best_score = score;
@@ -1677,6 +1884,9 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             std::min(100, c->energy + effect + (h ? 0 : level.ambient_food) -
                               std::max(1, c->living_type->metabolism - c->thrift + c->modifier()) -
                               (trails ? trail_cost(*c) : 0));
+        if (auto individual = dynamic_cast<ReproductiveCreature*>(c.get());
+            individual && mating_ready(*individual) && expression(individual->mating_emission) == 3)
+            --c->energy;
         ++c->age;
         // Finite lifespan ensures turnover, including in abundant environments.
         if (c->age >= c->living_type->lifespan)
@@ -1716,6 +1926,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
                 }
             }
         }
+        if (dynamic_cast<ReproductiveCreature*>(c.get()))
+            continue; // handled once, after all existing creatures have moved
         if (c->energy < c->living_type->reproduction || live >= max_population ||
             (h && hunters >= level.hunter_limit))
             continue;
@@ -1780,6 +1992,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             break;
         }
     }
+    if (reproductive)
+        reproduce(*reproductive, level, terrain, occupied, initial, live);
     // Clear dead targets even when a temporary external shared owner exists.
     for (auto& c : game.creatures) {
         if (auto target = c->creature_target.lock(); target && target->energy <= 0)
@@ -1795,6 +2009,12 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             });
         }
     }
+    if (reproductive)
+        for (auto& c : game.creatures)
+            if (auto individual = dynamic_cast<ReproductiveCreature*>(c.get()))
+                for (auto& parent : individual->parents)
+                    if (auto p = parent.lock(); p && p->energy <= 0)
+                        parent.reset();
     std::erase_if(game.creatures, [](const auto& c) { return c->energy <= 0; });
     // Tracking is a world-membership relation, not merely a weak lifetime
     // relation: an editor or script may still own a dead creature.
@@ -1805,6 +2025,8 @@ void step(Game& game, const Level& level, const Grid& terrain) {
     }
     if (trails)
         record_trails(*trails, level);
+    if (reproductive)
+        record_mating_fields(*reproductive, level);
     ++game.generation;
 }
 void advance(Game& game, int count) {
@@ -2441,6 +2663,171 @@ std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed = 1,
     validate(*game);
     return game;
 }
+// The earlier scent ecology remains unchanged. Predators reproduce asexually.
+std::shared_ptr<ReproductiveGame> reproductive_demo(std::uint32_t seed = 1,
+                                                   ReproductionMode mode = ReproductionMode::facultative,
+                                                   int transition_rate = 10) {
+    auto base = evolving_trail_demo(seed);
+    auto game = memory::make_shared<ReproductiveGame>();
+    static_cast<TrailGame&>(*game) = *base;
+    game->level->title = "Reproductive ecology";
+    game->baseline.title = game->level->title;
+    game->transition_per_million = transition_rate;
+    game->mating_fields = {game->trails, game->trails};
+    for (auto& c : game->creatures) {
+        if (hunter(*c)) continue;
+        auto individual = std::dynamic_pointer_cast<ReproductiveCreature>(create(false, &ReproductiveCreature::static_class_info()));
+        static_cast<EvolvingTrailCreature&>(*individual) = dynamic_cast<const EvolvingTrailCreature&>(*c);
+        individual->reproduction_mode = mode;
+        individual->mating_type = individual->id % 2 ? MatingType::a : MatingType::b;
+        for (auto& allele : individual->mating_response) allele = random(game->rng, 4);
+        for (auto& allele : individual->mating_emission) allele = random(game->rng, 4);
+        c = std::move(individual);
+    }
+    game->tracked = game->creatures.front();
+    validate(*game);
+    return game;
+}
+void test_reproduction() {
+    auto pair = [](ReproductionMode mode) {
+        auto g = reproductive_demo(1, mode, 0);
+        g->creatures.resize(2);
+        g->generation = 4;
+        g->level->mutation_rate = 0;
+        g->level->hunter_limit = 0;
+        for (std::size_t i = 0; i < 2; ++i) {
+            auto& c = dynamic_cast<ReproductiveCreature&>(*g->creatures[i]);
+            c.x = 3 + static_cast<int>(i); c.y = 3;
+            c.energy = 80; c.age = 4;
+            c.status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
+            c.mating_emission = c.mating_response = i ? MatingAlleles{3, 3} : MatingAlleles{0, 0};
+        }
+        return g;
+    };
+    {
+        // Reproduction by itself transfers energy; movement/feeding does not
+        // obscure conservation. The same pair cannot breed twice in a turn.
+        auto g = pair(ReproductionMode::sexual);
+        const auto terrain = grid(*g->level);
+        std::vector<Creature*> occupied(terrain.size());
+        for (const auto& member : g->creatures)
+            occupied[cell(*g->level, member->x, member->y)] = member.get();
+        std::size_t live = g->creatures.size();
+        reproduce(*g, *g->level, terrain, occupied, 2, live);
+        require(live == 3 && g->creatures[0]->energy == 60 &&
+                    g->creatures[1]->energy == 60 && g->creatures[2]->energy == 40,
+                "sexual reproduction failed to conserve parental energy");
+        reproduce(*g, *g->level, terrain, occupied, 2, live);
+        require(live == 3, "parents reproduced again during cooldown");
+    }
+    auto world = pair(ReproductionMode::sexual);
+    auto a = world->creatures[0], b = world->creatures[1];
+    const auto p = cell(*world->level, a->x, a->y), q = cell(*world->level, b->x, b->y);
+    auto& first = dynamic_cast<ReproductiveCreature&>(*a);
+    first.mating_response = {2, 2};
+    world->mating_fields[1].pixels.bytes[q] = 80;
+    require(mating_bias(*world, *a, p, q) == 20 && mating_bias(*world, *b, q, p) == 0,
+            "wrong mating channel response");
+    first.mating_response = {0, 0};
+    record_mating_fields(*world, *world->level);
+    require(world->mating_fields[0].pixels.bytes[p] == 0 && world->mating_fields[1].pixels.bytes[q] == 176,
+            "mating signal not deposited");
+    alife::advance(*world, 1);
+    require(world->creatures.size() == 3 && world->sexual_births == 1 && world->clonal_births == 0,
+            "compatible mature pair did not reproduce exactly once");
+    auto child = std::dynamic_pointer_cast<ReproductiveCreature>(world->creatures.back());
+    require(child && child->mating_emission == MatingAlleles{0, 3} && child->mating_response == MatingAlleles{0, 3} &&
+                child->parent_ids == std::array<int, 2>{a->id, b->id} && child->parents[0].lock() == a && child->parents[1].lock() == b,
+            "recombination or parent identity lost");
+    require(first.cooldown == 4 && dynamic_cast<ReproductiveCreature&>(*b).cooldown == 4 && child->age == 0,
+            "cooldown or newborn phase invalid");
+    const auto canonical = encode(*world, format<Binary>(), false, true);
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        std::istringstream in(encode(*world, *f, false));
+        auto restored = decode<ReproductiveGame>(in, *f, false);
+        validate(*restored);
+        auto& offspring = dynamic_cast<ReproductiveCreature&>(*restored->creatures.back());
+        require(offspring.parents[0].lock() == restored->creatures[0] && offspring.parents[1].lock() == restored->creatures[1],
+                "parent aliases did not reconstruct");
+        editor::Session edit;
+        edit.select(offspring);
+        edit.edit_path("mating_emission", {0}, 2);
+        require(offspring.mating_emission[0] == 2 && edit.undo() && offspring.mating_emission == MatingAlleles{0, 3},
+                "allele edit/undo failed");
+        bool rejected = false;
+        try { edit.edit_path("mating_emission", {0}, 4); } catch (const std::exception&) { rejected = true; }
+        require(rejected, "invalid allele accepted");
+        edit.select(*restored);
+        auto image = restored->mating_fields[0]; image.pixels.bytes[0] = 255;
+        edit.edit_path("mating_fields", {0}, image);
+        require(restored->mating_fields[0] == image && edit.undo(), "mating image edit/undo failed");
+        require(encode(*restored, format<Binary>(), false, true) == canonical, "reproductive checkpoint changed");
+    }
+    {
+        // Reject foreign parents while the ObjectGraph still owns even nodes
+        // not belonging to the world. Do not turn an invalid alias into null.
+        auto external = create(false, &ReproductiveCreature::static_class_info());
+        external->id = a->id;
+        child->parents[0] = external;
+        for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            bool rejected = false;
+            try {
+                std::istringstream in(encode(*world, *f, false));
+                (void)decode<ReproductiveGame>(in, *f, false);
+            } catch (const std::exception&) { rejected = true; }
+            require(rejected, "foreign parent alias survived persistence");
+        }
+        child->parents[0] = a;
+        world->mating_fields[0].width += 1;
+        bool rejected = false;
+        try { validate(*world); } catch (const std::exception&) { rejected = true; }
+        require(rejected, "invalid mating raster dimensions accepted");
+        world->mating_fields[0].width -= 1;
+        validate(*world);
+    }
+    // An externally retained dead parent must cease to be a living reference.
+    a->age = a->living_type->lifespan - 1;
+    world->generation = a->age;
+    alife::advance(*world, 1);
+    require(a->energy == 0 && child->parents[0].expired() && child->parent_ids[0] == a->id,
+            "dead parent alias was retained or historical ID lost");
+    {
+        auto g = pair(ReproductionMode::sexual);
+        auto& x = dynamic_cast<ReproductiveCreature&>(*g->creatures[0]);
+        auto& y = dynamic_cast<ReproductiveCreature&>(*g->creatures[1]);
+        y.mating_type = x.mating_type;
+        alife::advance(*g, 1);
+        require(g->creatures.size() == 2, "same-type sexual pair reproduced");
+        g->creatures.resize(1);
+        alife::advance(*g, 1);
+        require(g->creatures.size() == 1, "isolated sexual creature reproduced");
+    }
+    for (auto mode : {ReproductionMode::clonal, ReproductionMode::facultative}) {
+        auto g = pair(mode);
+        g->creatures.resize(1);
+        g->transition_per_million = 1000000; // forced boundary, not default rate
+        alife::advance(*g, 1);
+        auto& c = dynamic_cast<ReproductiveCreature&>(*g->creatures.back());
+        require(g->creatures.size() == 2 && g->clonal_births == 1 && g->strategy_mutations == 1 &&
+                    c.reproduction_mode == (mode == ReproductionMode::clonal ? ReproductionMode::facultative : ReproductionMode::sexual) &&
+                    c.parent_ids[1] == 0 && c.parents[1].expired(), "strategy mutation or clonal fallback failed");
+    }
+    auto direct = reproductive_demo(2);
+    auto resumed = reproductive_demo(2);
+    alife::advance(*direct, 120);
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        alife::advance(*resumed, 40);
+        std::istringstream in(encode(*resumed, *f, false));
+        resumed = decode<ReproductiveGame>(in, *f, false);
+    }
+    require(encode(*direct, format<Binary>(), false, true) == encode(*resumed, format<Binary>(), false, true),
+            "reproductive replay diverged");
+    require(direct->clonal_births > 0 && direct->sexual_births > 0,
+            "facultative ecology failed to exercise both reproductive strategies");
+    std::cout << "ALife reproductive ecology PASS: clonal=" << direct->clonal_births << " sexual=" << direct->sexual_births
+              << " strategy mutations=" << direct->strategy_mutations << '\n';
+}
+
 // Mutable raster state, nested fixed arrays, nullable labels and bounded history.
 void test_trails() {
     auto game = trail_demo();
@@ -2966,6 +3353,15 @@ void display(const Level& level, const Game* game = nullptr) {
                   << " rng=" << game->rng;
     std::cout << '\n';
     if (game) {
+        if (auto reproductive = dynamic_cast<const ReproductiveGame*>(game)) {
+            std::array<int, 3> strategies{};
+            for (const auto& c : game->creatures)
+                if (auto individual = dynamic_cast<const ReproductiveCreature*>(c.get()))
+                    ++strategies.at(static_cast<std::size_t>(individual->reproduction_mode));
+            std::cout << "Grazer strategies (clonal facultative sexual): " << strategies[0] << ' ' << strategies[1] << ' ' << strategies[2]
+                      << " | clonal births=" << reproductive->clonal_births << " sexual births=" << reproductive->sexual_births
+                      << " strategy mutations=" << reproductive->strategy_mutations << '\n';
+        }
         std::array<int, 7> grazer_response{}, hunter_response{};
         std::array<int, 4> emission{};
         int count = 0;
@@ -4513,6 +4909,16 @@ int main(int argc, char** argv) try {
         test_trails();
     } else if (command == "learned-trail-self-test" && argc == 2) {
         test_learned_trails();
+    } else if (command == "reproduction-demo" && argc >= 3 && argc <= 6) {
+        std::string_view mode = argc >= 5 ? argv[4] : "facultative";
+        require(mode == "clonal" || mode == "facultative" || mode == "sexual", "unknown reproductive strategy");
+        auto game = reproductive_demo(argc >= 4 ? seed_number(argv[3]) : 1,
+                                      mode == "clonal" ? ReproductionMode::clonal : mode == "sexual" ? ReproductionMode::sexual : ReproductionMode::facultative,
+                                      argc >= 6 ? number(argv[5], 0, 1000000) : 10);
+        save(argv[2], *game, false);
+        display(*game->level, game.get());
+    } else if (command == "reproduction-self-test" && argc == 2) {
+        test_reproduction();
     } else if (command == "evolving-trail-demo" && argc >= 3 && argc <= 5) {
         const std::string_view habitat = argc == 5 ? argv[4] : "abundant";
         require(habitat == "abundant" || habitat == "lean", "unknown evolving trail habitat");

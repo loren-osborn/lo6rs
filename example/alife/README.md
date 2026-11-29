@@ -364,6 +364,64 @@ unchanged. The acceptance test covers trait bounds, actual raster deposition,
 inheritance and forced mutation, editor rollback, deterministic checkpoint
 replay through Text/Binary/Wire, and the observed contrasting lean outcomes.
 
+## Reproductive ecology (opt-in)
+
+`reproduction-demo OUTPUT [SEED [clonal|facultative|sexual [TRANSITIONS_PER_MILLION]]]`
+starts the abundant evolving-trail habitat with 30 grazers and five asexual
+hunters. The three grazer strategies are clonal (one parent), facultative
+(prefer compatible mates, otherwise reproduce clonally), and obligately sexual
+(two parents required). All grazers in this experiment have a minimum age of
+four turns and a four-turn cooldown after reproduction. They must meet their
+prototype energy threshold, find a free adjacent cell, and, for a sexual birth,
+be adjacent to an equally ready mate of the opposite mating type with the same
+logical class and prototype. Mating types are symmetric. Both parents contribute
+a quarter of their energy; a clonal parent contributes half. Offspring act next
+turn. All other ALife scenarios retain their earlier reproduction behavior.
+
+Two additional mutable indexed `Image` values, stored as a reflected fixed array,
+represent mating-type signals. Ready sexual/facultative grazers emit one signal
+and follow the other according to two diploid loci (emission and response, each
+allele 0–3); expression is the rounded-up mean. Hunters can follow either channel.
+Maximal emission costs one energy unit on an eligible turn. Diffusion and decay
+reuse the existing kernel. A sexual offspring receives one allele at each locus
+from each parent; clonal offspring copy both. Other inherited traits are sampled
+from the parents and bounded mutation uses the level's existing mutation rate.
+Mating type may also mutate, so a facultative lineage can acquire compatible mates.
+
+Strategy mutation is independent, configurable from zero to one million per
+million eligible births (default 10, nominally one in 100,000). The model
+permits clonal → facultative → obligately sexual, not the reverse. The intermediate
+strategy avoids making a first mutant necessarily sterile. It is an intentionally
+simplified evolutionary model, not a biological claim or a guarantee of survival.
+The inspector displays counts of surviving strategies and cumulative clonal and
+sexual grazer births and strategy mutations. Historic parent IDs persist while
+weak references to living parents are cleared upon death, including when a
+separate owner still retains a deceased parent. No ancestor is owned by its child.
+
+```sh
+./build/lo6rs_alife reproduction-demo facultative.save 2 facultative
+./build/lo6rs_alife reproduction-demo rare.save 2 clonal 10
+./build/lo6rs_alife reproduction-demo sexual.save 2 sexual 0
+./build/lo6rs_alife resume facultative.save next.wire 120
+./build/lo6rs_alife inspect next.wire
+./build/lo6rs_alife reproduction-self-test
+```
+
+The new acceptance exercises nested arrays of semantic images and weak object
+references, recombination, enum strategy and allele validation, editor undo,
+mate compatibility, forced strategy transitions at probability one, living
+parent identity, expiration, and deterministic Text/Binary/Wire replay.
+Existing save layouts and core headers are unchanged.
+
+For an extended rare-mutation experiment, use the default 10-per-million rate
+with clonal founders and seed 2, advancing four successive 10,000-generation
+checkpoints. For shorter, accelerated experiments, choose 10,000 per million
+(1%) instead. Compare strategies using fresh saves with identical seeds and
+explicit rates; use `canonical` for direct/resumed comparisons rather than
+comparing address-token-bearing Text saves byte for byte. See the verification
+history for observed outcomes. No survival floor or artificial resurrection is
+provided; extinction remains possible.
+
 ## Mutable pheromone fields and acquired preferences (opt-in)
 
 `trail-demo` starts the ecological world with a derived `TrailGame` save root.
@@ -421,6 +479,8 @@ not a physical diffusion simulator or a specialized graphical image editor.
 | `trail-demo` | `OUTPUT_SAVE` (mutable pheromone field) |
 | `evolving-trail-demo` | `OUTPUT_SAVE [SEED [abundant\|lean]]` (heritable scent traits) |
 | `evolving-trail-self-test` | (mutation, inheritance, replay and coexistence/extinction) |
+| `reproduction-demo` | `OUTPUT [SEED [clonal\|facultative\|sexual [TRANSITIONS_PER_MILLION]]]` |
+| `reproduction-self-test` | (mating, recombination, lineage, mutation, editing and replay) |
 | `trail-self-test` | (diffusion, image history, editing and replay acceptance) |
 | `learned-trail-self-test` | (intentional dynamic preference, reset/undo, learning and replay) |
 | `genome-demo` | `OUTPUT_SAVE` (one native genetic creature) |

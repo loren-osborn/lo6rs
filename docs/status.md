@@ -456,3 +456,17 @@ because the official development SDK was unavailable; SDK qualification,
 Lua nonlocal allocation-failure safety and full language conformance are
 outstanding. Core stays engine-independent. See [scripting](scripting.md#lua-54-experimental)
 and verification history.
+
+## Reproductive ecology acceptance checkpoint
+
+The opt-in ALife reproductive ecology adds native clonal, facultative and
+obligate sexual grazer strategies, two mating-type pheromone images, bounded
+diploid emission/response alleles, energy transfer and cooldown, and historical
+parent IDs plus weak living-parent references. Rare one-way strategy mutation
+is independently configurable (nominal default 10 per million eligible births).
+Arrays of mutable images and weak aliases, editor transactions, expired/dead
+parent cleanup, foreign-parent rejection and deterministic three-format replay
+exercise the existing core without new library mechanisms or changed prior save
+layouts. Predators retain asexual reproduction. See the [ALife guide](../example/alife/README.md#reproductive-ecology-opt-in)
+and verification history. This is an acceptance experiment, not an ecological
+model or an additional release gate.
