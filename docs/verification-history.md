@@ -2290,3 +2290,30 @@ multiple build profiles, bundles, tracked modifications, untracked source,
 local/global ignores, nested Git repositories, repeated cleanup, subdirectory
 and source-archive rejection. No C++ source or format changes; full native
 regression and macOS launcher verification not rerun in this slice.
+
+## Optional virtual filesystem and PhysicsFS integration (2026-11-29)
+
+Starting from `6dbba28`, add the SDK-independent `VirtualFilesystem` contract,
+`discover_virtual_files`, and the optional PhysicsFS 3+ adapter. TDD: the
+initial discovery fixture failed because the header was absent; the isolated
+PhysicsFS configuration contract initially failed because its skip/target
+inventory was absent. Both passed after implementation. Clang 17 Linux C++20
+Debug selected CTest: six passed, one explicit PhysicsFS SDK skip, zero failed
+(59.33 s), including resource collections, physical directory discovery,
+virtual discovery, existing optional scripting configuration, new PhysicsFS
+configuration and Make launcher. After strengthening retention, invalid decode,
+sealed list and launcher diagnostics coverage, final selected rerun: three
+passed, one explicit PhysicsFS skip, zero failed (17.78 s). The final virtual
+filesystem suite passed focused ASan/UBSan and leak detection. Synthetic ZIP
+fixtures were generated with Python's standard library; Python is not required
+to execute the tests. The optional adapter and its test passed a syntax-only
+compile against temporary hand-written API declarations, not an installed SDK.
+
+PhysicsFS was unavailable and a source-download attempt failed in this
+host. Actual SDK compilation/linkage, archive mount/decompression behavior,
+macOS, installed-consumer qualification and the full library regression have
+not been run for this change. No stub library is shipped or used as evidence
+of real archive support. Standalone `AUTO` enables the test when a suitable
+SDK is installed; `ON` requires it; `OFF` disables it. Actual integration
+remains unverified until `lo6rs_physfs_tests` runs against a real library.
+No change to ALife, core serialization formats, or mandatory SDK dependencies.

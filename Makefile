@@ -29,6 +29,7 @@ build: configure
 test: build
 	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" --output-on-failure --parallel $(TEST_JOBS) $(CTEST_ARGS)
 	@if test -s "$(BUILD_DIR)/lo6rs-scripting-status.txt"; then $(CMAKE) -E cat "$(BUILD_DIR)/lo6rs-scripting-status.txt"; fi
+	@if test -s "$(BUILD_DIR)/lo6rs-physfs-status.txt"; then $(CMAKE) -E cat "$(BUILD_DIR)/lo6rs-physfs-status.txt"; fi
 
 list-tests: configure
 	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" -N $(CTEST_ARGS)

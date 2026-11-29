@@ -40,6 +40,15 @@ ctest --test-dir build -R '^lo6rs_catalog' --output-on-failure
 
 For compiler parity, configure both compilers with the same feature options. Include Duktape and both Unix ncurses PTY tests when available. Run Clang with ASan/UBSan and leak detection; also run optimized builds and the actual GUI SDK tests when available. An explicitly engine-free run is useful but does not replace a full optional-adapter run. Disabled or unavailable scripting adapters are listed as explicit CTest skips, including cross-engine tests when any required adapter is absent. Native and engine-free rejection tests remain active. The `lo6rs_optional_engine_contract` regression checks AUTO discovery of present and missing SDKs, explicit OFF, strict-mode failures, individual and cross-engine remediation output, and selection of Lua 5.4 alongside a newer version using configure-only SDK fixtures. CMake prints configured unavailable adapters; `make test` repeats this summary after CTest succeeds. Use `ctest --test-dir build -V -L optional-scripting` for individual skip output. The label selects skip placeholders, not enabled adapter tests. Use the corresponding `LO6RS_WITH_*` flags set to ON together with `LO6RS_REQUIRE_SCRIPT_ENGINES=ON` for required-engine qualification, and check actual CTest outcomes rather than assuming a listed test ran. On Unix, enabling ncurses with testing requires Python 3; missing Python is a configuration error. Native macOS, MSVC, 32-bit and graphical SDK verification remain separate targets, not inferred from Linux results. The GNU Make launcher smoke test is registered when GNU Make is available; native CMake does not require Make. When Git is available, it also verifies `distclean` and its preview in an isolated checkout: removal of ignored artifacts across all build profiles, local/global ignore rules, preservation of tracked and ordinary untracked files and nested repositories, and refusal to clean from a subdirectory. The source-consumer test checks isolation of embedded build defaults, absence of LO6RS library artifacts, separate per-target configurations, and application-owned ordinary C++ allocations; on Make/Ninja generators it checks the actual adapter compiler invocations.
 
+The SDK-independent `lo6rs_virtual_filesystem_tests` always runs. The
+`lo6rs_optional_physfs_contract` checks unavailable AUTO, explicit OFF, strict
+ON and invalid configuration. The actual `lo6rs_physfs_tests` runs only with a
+compatible SDK and uses checked-in synthetic stored/deflated ZIP fixtures
+(no Python, ZIP utility or game assets required at test time). It covers
+precedence, fallback, recursive discovery, lazy loading, purge/reload,
+mount rollback, stream EOF and error paths. For required SDK qualification,
+configure `-DLO6RS_WITH_PHYSFS=ON` and inspect the actual CTest result.
+
 Compare exact inventories (including disabled flags) before comparing counts:
 
 ```sh

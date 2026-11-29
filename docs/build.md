@@ -2,7 +2,7 @@
 
 ## Requirements
 
-The core is a header-only C++20 library with no third-party dependencies. Optional adapters contribute C++ source files directly to the consuming target. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. RTTI and exceptions are used; builds disabling either are not supported. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
+The core is a header-only C++20 library with no third-party dependencies. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. RTTI and exceptions are used; builds disabling either are not supported. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
 
 ### GNU Make launcher (recommended)
 
@@ -51,7 +51,7 @@ cmake --build build --parallel 2
 ctest --test-dir build --output-on-failure
 ```
 
-These commands build the core, tests, examples and discovered scripting adapters. On a multi-config generator (e.g. Visual Studio), use `cmake --build build --config Debug` and `ctest --test-dir build -C Debug --output-on-failure`; executable paths may include a configuration directory. These are intended portable build instructions, not evidence of native Windows or macOS testing.
+These commands build the core, tests, examples and discovered optional adapters. On a multi-config generator (e.g. Visual Studio), use `cmake --build build --config Debug` and `ctest --test-dir build -C Debug --output-on-failure`; executable paths may include a configuration directory. These are intended portable build instructions, not evidence of native Windows or macOS testing.
 
 ## Options and optional adapters
 
@@ -70,6 +70,7 @@ These commands build the core, tests, examples and discovered scripting adapters
 | `LO6RS_WITH_NODE` (AUTO standalone, OFF embedded) | Expose `lo6rs_node` source target for Node-hosted V8 addons and shared conformance; Node executable and matching `node_api.h` required. Linux tested, macOS configuration unverified. |
 | `LO6RS_WITH_LUA` (AUTO standalone, OFF embedded) | Expose experimental `lo6rs_lua` source target and `lo6rs_alife_lua` example; matching Lua 5.4 development SDK required. Local runtime evidence uses temporary ABI declarations, not yet a normal SDK-qualified build. |
 | `LO6RS_REQUIRE_SCRIPT_ENGINES` (OFF standalone, ON embedded) | Fail configuration when an explicitly ON scripting engine or its SDK is unavailable; AUTO and OFF remain optional. |
+| `LO6RS_WITH_PHYSFS` (AUTO standalone, OFF embedded) | Optional PhysicsFS 3+ virtual filesystem adapter; `lo6rs_physfs` / `lo6rs::physfs` source-tree interface target. AUTO skips unavailable SDKs; ON requires one. |
 | `LO6RS_WITH_NCURSES` (OFF) | Expose `lo6rs_ncurses` source target; curses headers and library. Unix tests require Python 3 and PTY support. |
 | `LO6RS_WITH_QT` (OFF) | Expose `lo6rs_qt` source target; Qt 5 or 6 Widgets development SDK. Unverified in delivery environment; CTest uses offscreen Qt. |
 | `LO6RS_WITH_IMGUI` (OFF) | Expose `lo6rs_imgui` source target; ImGui CMake target, pkg-config package, or headers/library. Unverified in delivery environment. Host supplies render loop. |
@@ -81,6 +82,28 @@ Prefer normal SDK builds. ABI fallbacks are not portable substitutes for headers
 For a fresh standalone build, simply run `make test` (or configure, build and
 run CTest directly). The available scripting adapters will be included.
 For an intentionally engine-free build, set all three scripting flags to OFF.
+
+### Optional PhysicsFS archive support
+
+```sh
+brew install physfs             # macOS; or apt install libphysfs-dev on Debian/Ubuntu
+make test                       # standalone AUTO discovers the installed SDK
+```
+
+No PhysicsFS installation is required for the core. `LO6RS_WITH_PHYSFS=AUTO`
+(default for standalone or explicit LO6RS testing) enables the adapter only
+if its header and library pass a PhysicsFS 3+ compile/link probe. `OFF`
+completely disables detection; `ON` fails configuration if unavailable.
+This setting is independent of `LO6RS_REQUIRE_SCRIPT_ENGINES`. Homebrew keg
+prefixes are considered automatically. Set `PHYSFS_INCLUDE_DIR` and
+`PHYSFS_LIBRARY` or `CMAKE_PREFIX_PATH` for unusual installations. A source
+consumer can link `lo6rs::physfs` after selecting ON or AUTO; the installed
+core package exports no SDK-dependent target (use your own SDK linkage with
+`<lo6rs/physfs.hpp>`). The availability message is printed during configuration
+and repeated by `make test`; the dedicated integration test is explicitly
+skipped when unavailable. Run `ctest --test-dir build -V -R '^lo6rs_physfs_tests$'`
+for the individual test and its diagnostics. See [catalogs.md](catalogs.md#virtual-files-and-optional-physicsfs-archives)
+for lifetime and overlay contracts.
 
 ### Enable scripting adapters on macOS (Homebrew)
 

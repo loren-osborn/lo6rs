@@ -62,6 +62,8 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `lists.hpp`, `static_enum.hpp` | `CList`, `ListIndex`, registry views, `CResourceList`, compile-time enum labels |
 | `catalogs.hpp` | `StaticResourceList`, `DynamicResourceList`, `ResourceIndex`, `MasterResourceList`, managed resource setters |
 | `filesystem_catalog.hpp` | Opt-in directory discovery helper |
+| `virtual_filesystem.hpp` | SDK-independent virtual discovery and lazy stream loaders |
+| `physfs.hpp` | Optional PhysicsFS archive overlay adapter |
 | `localization.hpp` | `LocalizedString`, `LanguagePack`, extraction catalog, `ResourceOrigin` |
 | `editor.hpp` | `editor::Session`, `EditorRegistry`, `Backend`, stream commands |
 | `metadata_contract.hpp` | Consumer schema, metadata values, mandatory provider declaration and explicit empty macro |

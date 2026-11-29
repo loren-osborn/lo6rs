@@ -127,12 +127,70 @@ auto indices = discover_directory(images(), asset_directory,
 images().seal();
 ```
 
-The helper enumerates regular files without following directory or file symlinks and sorts relative paths by UTF-8 code-unit order before calling the name mapper. It preflights exact canonical names against existing entries before registration (and checks the legacy alias domain during migration). A transitional mapper returning `std::optional<Name>` is still supported. Mapper errors, duplicate names and directory enumeration errors do not append any entries. The lazy decoder receives an absolute path and may hold move-only state (shared by the registered loader closures). No resource payload is loaded by discovery. The filesystem may change after enumeration; a later missing or unreadable file is an ordinary loader failure, not a change of catalog identity. Registration can still be partial if `append` itself fails for a later entry, for example through allocation failure or a throwing application comparator. This is not a transactional asset database; archive and virtual filesystem discovery can keep using explicit `append`.
+The helper enumerates regular files without following directory or file symlinks and sorts relative paths by UTF-8 code-unit order before calling the name mapper. It preflights exact canonical names against existing entries before registration (and checks the legacy alias domain during migration). A transitional mapper returning `std::optional<Name>` is still supported. Mapper errors, duplicate names and directory enumeration errors do not append any entries. The lazy decoder receives an absolute path and may hold move-only state (shared by the registered loader closures). No resource payload is loaded by discovery. The filesystem may change after enumeration; a later missing or unreadable file is an ordinary loader failure, not a change of catalog identity. Registration can still be partial if `append` itself fails for a later entry, for example through allocation failure or a throwing application comparator. This is not a transactional asset database. Archive/virtual discovery can use the optional interface below or explicit `append`.
 
 All reflected `CObject` payloads are checked for owned retaining resource references before the new payload is published, even if it was constructed outside the loader and moved in. The audit follows the same reflected containment structure as the default edge visitor, including inline objects, arrays, vectors and optionals. It never dereferences resource payloads, or follows arbitrary shared/raw pointers. `catalog.validate_dependencies(index)` performs the same audit on a resident reflected payload after native edits, or does nothing for a valid unloaded entry. It does not load a payload. An undeclared dependency rejects publication or audit; it does not evict completed prerequisites. Use explicit `OwnerTag` arguments for compile-time enforcement. An unreflected member, manually managed count, or later native mutation can still evade automatic enforcement; automatic detection of all such writes would require explicit owner tracking or restricting native C++ access, contrary to the current thin-index/native-member design. In particular, a decrement-only collector cannot assume that every transfer of ownership of an existing index generates a count change.
 
 See `tests/filesystem_catalog.cpp` and `tests/reflected_catalog.cpp` for directory filtering, deterministic order, no-loading behavior, duplicate/invalid-name errors, delayed decode failure, localization provenance, moved payloads, and a non-loading post-edit audit.
 
+
+## Virtual files and optional PhysicsFS archives
+
+`<lo6rs/virtual_filesystem.hpp>` is SDK-independent. Implement `VirtualFilesystem`
+with `list_files(directory, recursive)` and `open_read(path)` for any application
+storage system. Paths are case-sensitive, slash-separated logical names, with
+no empty, dot or parent components, leading/trailing slash, backslash, colon or
+NUL. An empty directory denotes the root. Listings contain regular file paths
+relative to that directory. The helper sorts and deduplicates paths, preflights
+mapped names, and retains the backend and decoder in the lazy loaders. The
+mapper receives the relative path; the decoder receives the full logical path
+and a borrowed `std::istream&`. No payload is opened by discovery or retention.
+The decoder is responsible for consuming/validating its resource format.
+
+PhysicsFS 3.x or later is one optional backend, in `<lo6rs/physfs.hpp>`. A
+source consumer may link `lo6rs::physfs` when enabled (see [build.md](build.md)).
+The core and the SDK-independent virtual interface do not link PhysicsFS.
+
+For example, after application-owned `PHYSFS_init(argv[0])` succeeds:
+
+```cpp
+using namespace lo6rs::resources;
+// Explicit archive list, not a scan of every file in a host directory.
+mount_physfs_packs({"data/020-patch.zip", "data/000-base.zip"});
+auto files = std::make_shared<PhysFSFilesystem>();
+auto ids = discover_virtual_files(images(), files, "assets",
+    [](std::string_view relative) -> std::optional<std::string> {
+        if (!relative.ends_with(".png")) return std::nullopt;
+        return std::string(relative);
+    },
+    [](std::string_view logical_path, std::istream& input) {
+        return decode_image(logical_path, input); // application-supplied
+    }, true);
+images().seal();
+```
+
+The mount helper sorts the supplied pack filenames in UTF-8 code-unit order
+and prepends each in that order: `020-patch.zip` overrides `000-base.zip`,
+regardless of the argument order. Duplicate basenames and already-mounted
+paths reject. Mount failure attempts to unmount the mounts made by that call;
+a failed rollback is reported. Existing mounts remain below the new packs.
+Callers can instead configure PhysicsFS search paths entirely themselves;
+the adapter only sees the effective merged namespace. PhysicsFS owns archive
+compression and supported archive formats. The fixtures exercise stored and
+deflated ZIPs. No built-in ZIP parser or writer is introduced.
+
+The adapter streams with bounded buffering (8 KiB), and its input streams are
+nonseekable. Use a decoder compatible with nonseekable inputs. PhysicsFS must
+remain initialized until all streams close and catalog loaders stop using it.
+The application owns initialization, mount/unmount, write directories, shutdown
+and symlink policy (leave PhysicsFS symlinks disabled for untrusted packs).
+Do not mutate mounts concurrently with discovery or reading. Already resident
+resources remain resident until explicitly purged; subsequent loads see the
+current overlay while retaining the existing catalog identity. Missing files
+and decode failures do not publish a resident resource. As with directory
+discovery, registration itself may be partial if an individual append fails.
+No automatic remount, hot reload, write support, archive trust or sandbox
+contract is provided.
 
 ## Migration from the eager-lease API
 
