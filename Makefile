@@ -2,6 +2,7 @@
 .DEFAULT_GOAL := all
 CMAKE ?= cmake
 CTEST ?= ctest
+GIT ?= git
 BUILD_DIR ?= build
 CONFIG ?= Debug
 JOBS ?= 2
@@ -10,7 +11,7 @@ CMAKE_ARGS ?=
 CTEST_ARGS ?=
 PREFIX ?= $(HOME)/.local
 
-.PHONY: all configure build test list-tests clean install help check-build-dir format format-check install-hooks uninstall-hooks alife
+.PHONY: all configure build test list-tests clean distclean distclean-preview install help check-build-dir check-clean-checkout format format-check install-hooks uninstall-hooks alife
 all: build
 
 # Restrict the launcher to the repository's build tree; native CMake remains
@@ -35,6 +36,20 @@ list-tests: configure
 clean: check-build-dir
 	@if test -f "$(BUILD_DIR)/CMakeCache.txt"; then $(CMAKE) --build "$(BUILD_DIR)" --config "$(CONFIG)" --target clean; fi
 
+# Never clean a parent checkout or an exported source archive. Git's ignore
+# rules are the cleanup inventory; one force flag protects nested repositories.
+check-clean-checkout:
+	@test "$$($(GIT) rev-parse --is-inside-work-tree 2>/dev/null)" = true && \
+	  test -z "$$($(GIT) rev-parse --show-prefix)" || \
+	  { echo 'distclean requires Git and must run from the checkout root.' >&2; exit 1; }
+
+distclean-preview: check-clean-checkout
+	$(GIT) clean -ndX
+
+distclean: check-clean-checkout
+	@echo 'Removing ignored, untracked artifacts (including any ignored bundles inside this checkout).'
+	$(GIT) clean -fdX
+
 install: build
 	$(CMAKE) --install "$(BUILD_DIR)" --config "$(CONFIG)" --prefix "$(PREFIX)"
 
@@ -55,7 +70,9 @@ help:
 	  '  make test             Build, then run the full CTest suite (scripting SDKs auto-detected).' \
 	  '  make list-tests       Configure and list registered CTest entries.' \
 	  '  make install          Build and install under PREFIX.' \
-	  '  make clean            Clean the configured build tree.' \
+	  '  make clean            Clean the configured build tree (keep CMake cache).' \
+	  '  make distclean        Remove all ignored untracked files, including builds and bundles.' \
+	  '  make distclean-preview  Preview distclean without deleting files.' \
 	  '' \
 	  'Repository-specific helper targets:' \
 	  '  make alife            Build the ALife example target.' \
@@ -72,6 +89,7 @@ help:
 	  '  PREFIX=/path             Install prefix. Default: $$HOME/.local.' \
 	  '  CMAKE_ARGS="..."         Extra arguments forwarded to CMake configure.' \
 	  '  CTEST_ARGS="..."         Extra arguments forwarded to CTest.' \
+	  '  GIT=git                  Git executable for distclean targets.' \
 	  '' \
 	  'Examples:' \
 	  '  make build' \

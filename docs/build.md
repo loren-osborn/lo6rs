@@ -12,6 +12,8 @@ Run from the repository root:
 make             # configure and build using CMake
 make test        # configure, build, and run CTest
 make clean       # clean generated build outputs, retain CMake cache
+make distclean-preview # list all ignored untracked artifacts to remove
+make distclean   # remove ignored untracked files, including every build cache
 ```
 
 The launcher does not compile C++ or implement a second dependency graph. CMake remains the build-system authority. The default build directory is `build`; use separate subdirectories for different compilers, configurations or features. The launcher rejects paths outside the relative `build/` tree and `..` components; this is a convenience check, not a sandbox for arbitrary command-line arguments or filesystem symlinks.
@@ -34,9 +36,12 @@ make install BUILD_DIR=build/core PREFIX="$HOME/.local" \
 | `CMAKE_ARGS` | Additional configure flags such as `-D` or `-G` |
 | `CTEST_ARGS` | Additional test filters or parallelism (empty means full suite) |
 | `CMAKE`, `CTEST` | `cmake`, `ctest`; overridable command paths |
+| `GIT` | `git`; executable for the repository-wide cleanup targets |
 | `PREFIX` | `$HOME/.local`; explicit install destination for headers and CMake metadata |
 
-CMake cache settings persist across invocations. Use a new profile for compiler/generator changes; supply the same feature options for reproducible configurations. `make help` lists launcher targets. `make clean` is a no-op if the selected cache does not exist. For a completely fresh configuration, remove only the chosen generated build directory yourself. GNU Make is not required for a native CMake consumer.
+CMake cache settings persist across invocations. Use a new profile for compiler/generator changes; supply the same feature options for reproducible configurations. `make help` lists launcher targets. `make clean` is a no-op if the selected cache does not exist. For a fresh configuration of only one profile, remove its generated build directory yourself. For a repository-wide reset, use `make distclean` from the Git checkout root. It runs `git clean -fdX`: all ignored untracked files and directories, including every ignored build profile, local excludes and global Git ignore rules, are eligible for deletion. Tracked files (including local modifications), ordinary untracked files outside ignored directories, and nested Git repositories are preserved. `BUILD_DIR` does not restrict this target. It requires Git and refuses to run outside a checkout root; it does not require CMake.
+
+**Warning:** ignored `*.bundle` and `*.gitbundle` files inside the checkout are also deleted. Keep backups outside the checkout and inspect `make distclean-preview` (`git clean -ndX`) before running it. A source archive without Git metadata must use ordinary CMake cleanup or manually remove its generated build directories. GNU Make is not required for a native CMake consumer.
 
 ### Direct CMake (equivalent)
 
@@ -92,7 +97,7 @@ local Homebrew prefix on native macOS and searches the versioned Lua 5.4 keg
 without replacing the linked Lua version. It does not install packages.
 
 Existing build trees created before automatic detection may retain OFF in the
-CMake cache; `make clean` does not change those settings. Reset them once:
+CMake cache; `make clean` does not change those settings. Reset them once (or use `make distclean` after checking its preview, then `make test`):
 
 ```sh
 make test CMAKE_ARGS="-DLO6RS_WITH_DUKTAPE=AUTO -DLO6RS_WITH_NODE=AUTO -DLO6RS_WITH_LUA=AUTO"

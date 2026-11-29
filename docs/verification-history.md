@@ -2273,3 +2273,20 @@ Native Homebrew prefix discovery is implemented but not executed on macOS here;
 configure fixtures are not evidence of a real Lua adapter build. No full
 regression or new C++ changes. Existing OFF cache values remain intentional;
 reset to AUTO once for pre-existing standalone build trees.
+
+## Repository-wide distclean launcher
+
+Base `ed3e242`. Added `make distclean` (`git clean -fdX`) and
+`make distclean-preview` (`git clean -ndX`), guarded to require the Git checkout
+root. Ordinary `make clean` retains its existing cache-preserving contract.
+The cleanup is intentionally repository-wide, including ignored Git bundles
+and local/global ignore rules; nested repositories remain protected by Git's
+single-force behavior. Documentation and `make help` warn about bundle removal.
+The launcher smoke regression first failed on the missing preview target, then
+passed with the implementation. Fresh CMake configure and
+`ctest -R '^lo6rs_make_launcher$'` passed 1/1 (0.99 s) on Linux with GNU Make
+4.4.1, CMake 3.31.6 and Git 2.47.3. The disposable checkout tests cover preview,
+multiple build profiles, bundles, tracked modifications, untracked source,
+local/global ignores, nested Git repositories, repeated cleanup, subdirectory
+and source-archive rejection. No C++ source or format changes; full native
+regression and macOS launcher verification not rerun in this slice.
