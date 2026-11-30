@@ -61,7 +61,8 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `formats/`, `formats.hpp` | [Native format infrastructure](stream-formats.md#native-format-infrastructure): `Codec`, `Context`, format policies, I/O and registry |
 | `serialization.hpp` | Reflected value and object serialization, recovery and transactions |
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
-| `configured_stream.hpp`, `configured_binary.hpp` | Compiled document profiles and dictionary Binary |
+| `configured_stream.hpp` | Common compiled document profiles |
+| `binary/`, `configured_binary.hpp` | [Dictionary Binary implementation](configured-binary.md#implementation-map); composed profile and header codec |
 | `graph.hpp`, `tree.hpp` | Graph and tree I/O, explicit strict/permissive loading, bounded forests |
 | `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |
 | `runtime_value.hpp` | `RuntimeValue`, descriptor-directed native storage and lifetime |

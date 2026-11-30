@@ -15,6 +15,7 @@ see [Stream format composition](stream-formats.md).
 
 - [Usage](#usage)
 - [Composition vocabulary](#composition-vocabulary)
+- [Implementation map](#implementation-map)
 - [Single-pass writing](#single-pass-writing)
 - [Candidate revision 1 wire layout](#candidate-revision-1-wire-layout)
 - [Schema compatibility and rejection](#schema-compatibility-and-rejection)
@@ -108,6 +109,37 @@ For the newer consumer-defined stream components and revision-2 auxiliary
 sections, see [stream format composition](stream-formats.md). The examples in
 this document retain the original revision-1 byte contract.
 
+## Implementation map
+
+`configured_binary.hpp` is the convenience entry point. For changes to one
+mechanism, start with its owning header in `include/lo6rs/binary/`:
+
+| Header | Responsibility |
+|---|---|
+| `policies.hpp`, `layouts.hpp` | Representation choices and semantic schema/inspection records |
+| `header.hpp` | Public header-codec contract and default fixed-extent encoding |
+| `configuration.hpp`, `plan.hpp` | Profile settings, validation, component binding and section dependency order |
+| `type_description.hpp` | Map native reflected types to semantic wire descriptions |
+| `string_dictionary.hpp` | Encounter-ordered string pool and offset directory |
+| `class_dictionary.hpp` | Class IDs, recursive schema encoding and native field reconciliation |
+| `recovery.hpp` | Retained dictionary evidence and replay eligibility |
+| `session.hpp` | One document's dictionary and codec services, opaque evidence capture/replay |
+| `document_transport.hpp` | Physical header and section assembly/reading |
+| `document.hpp` | Compiled profile and the public graph, tree, forest and direct-object operations |
+| `io.hpp` | Checked section input and dictionary count helpers |
+
+A compiled format owns immutable components. A document session owns its
+string pool, class dictionary and custom section states; these borrow the
+compiled components for the duration of one synchronous operation. The class
+dictionary uses the same value session as the object body, so schema strings
+and application strings still share a pool. The type description is semantic
+wire evidence, not a reconstructed native type or a native factory.
+
+Profile-aware class-name lookup is shared with graph and tree reconstruction
+through `detail/class_names.hpp`. This avoids a dependence on graph traversal
+in the type-description implementation. Physical string dictionaries and
+header codecs do not depend on reflection or the configured format registry.
+
 ## Single-pass writing
 
 The writer uses the existing graph/tree traversal (including graph discovery,
@@ -152,7 +184,7 @@ schema string representation 17–18; enum-name representation 19–20;
 resource-name representation 21–22; custom component flag 23; auxiliary
 section flag 24; direct-object mode 25 (mutually exclusive with graph mode).
 Other reserved bits must be zero. Enum codes
-follow the declarations in `configured_binary.hpp` and `formats.hpp` for this
+follow the declarations in `binary/policies.hpp` and `formats/sessions.hpp` for this
 experimental revision. A custom magic/revision selects the same grammar with
 application-chosen identification. Revision 2 and later can instead select a
 public `StreamBinaryHeaderCodec` through `BinaryConfiguration::header_component`.

@@ -1,0 +1,77 @@
+/** @file
+ * @brief Fixed-extent Binary header contract and the standard LO6B encoding.
+ */
+#pragma once
+#include <lo6rs/formats/numbers.hpp>
+#include <lo6rs/formats/byte_io.hpp>
+#include <lo6rs/stream/boundaries.hpp>
+#include <lo6rs/memory.hpp>
+#include <limits>
+
+namespace lo6rs::serialization {
+// The semantic header is independent of the physical header encoding.
+// Offsets use canonical slots (strings, classes, objects, then extra sections).
+// A header component has a fixed extent for a compiled section inventory.
+struct StreamBinaryHeader {
+    std::string magic;
+    std::uint32_t revision{};
+    std::uint32_t flags{};
+    memory::Vector<std::uint64_t> offsets;
+    std::uint64_t total{};
+};
+/// Physical header codec; extent must match both read and write exactly.
+class StreamBinaryHeaderCodec {
+public:
+    virtual ~StreamBinaryHeaderCodec() = default;
+    virtual std::size_t extent(std::size_t extra_sections) const = 0;
+    virtual StreamRepresentation representation() const noexcept = 0;
+    virtual void write(std::ostream&, const StreamBinaryHeader&) const = 0;
+    virtual StreamBinaryHeader read(std::istream&, std::size_t extra_sections) const = 0;
+};
+namespace binary_detail {
+class DefaultHeader final : public StreamBinaryHeaderCodec {
+public:
+    std::size_t extent(std::size_t extra) const override {
+        if (extra > (std::numeric_limits<std::size_t>::max() - 48) / 8)
+            throw Error("binary header size overflow");
+        return 44 + (extra ? 4 + 8 * extra : 0);
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
+    void write(std::ostream& out, const StreamBinaryHeader& h) const override {
+        detail::literal(out, h.magic);
+        detail::fixed_write(out, h.revision);
+        detail::fixed_write(out, h.flags);
+        for (std::size_t i = 0; i < 3; ++i)
+            detail::fixed_write(out, h.offsets.at(i));
+        detail::fixed_write(out, h.total);
+        if (h.offsets.size() > 3) {
+            detail::fixed_write(out, static_cast<std::uint32_t>(h.offsets.size() - 3));
+            for (std::size_t i = 3; i < h.offsets.size(); ++i)
+                detail::fixed_write(out, h.offsets[i]);
+        }
+    }
+    StreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
+        StreamBinaryHeader h;
+        h.magic = detail::sized_string_read(in, 4, 4, std::string{});
+        h.revision = detail::fixed_read<std::uint32_t>(in);
+        h.flags = detail::fixed_read<std::uint32_t>(in);
+        for (std::size_t i = 0; i < 3; ++i)
+            h.offsets.push_back(detail::fixed_read<std::uint64_t>(in));
+        h.total = detail::fixed_read<std::uint64_t>(in);
+        if (extra) {
+            if (detail::fixed_read<std::uint32_t>(in) != extra)
+                throw Error("custom stream section count mismatch");
+            for (std::size_t i = 0; i < extra; ++i)
+                h.offsets.push_back(detail::fixed_read<std::uint64_t>(in));
+        }
+        return h;
+    }
+};
+} // namespace binary_detail
+inline std::shared_ptr<const StreamBinaryHeaderCodec> default_binary_header() {
+    static const auto header = std::make_shared<const binary_detail::DefaultHeader>();
+    return header;
+}
+} // namespace lo6rs::serialization

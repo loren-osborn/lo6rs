@@ -10,6 +10,7 @@ direction and the responsibility of each public header.
 - [Public headers](#public-headers)
 - [Native format infrastructure](#native-format-infrastructure)
 - [Stream components](#stream-components)
+- [Composed Binary documents](#composed-binary-documents)
 - [Optional adapters](#optional-adapters)
 - [Tests and examples](#tests-and-examples)
 - [Choosing a change location](#choosing-a-change-location)
@@ -69,6 +70,15 @@ for individual headers. Graph record layout is a separate component family;
 none of the component families requires the native graph reconstruction implementation.
 `stream_components.hpp` is a convenience include for profiles that use several
 families. Shared byte-budget stream buffers are in `detail/bounded_stream.hpp`.
+
+## Composed Binary documents
+
+The [Binary implementation map](../configured-binary.md#implementation-map)
+locates profile compilation, semantic layouts, string and class dictionaries,
+recovery, physical section transport and document operations in `binary/`.
+`configured_binary.hpp` is a convenience include. Class-name lookup and
+serialization profiles are shared with graph/tree reconstruction, not owned
+by graph traversal.
 
 ## Optional adapters
 
