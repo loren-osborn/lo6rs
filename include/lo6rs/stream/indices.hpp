@@ -2,7 +2,9 @@
  * @brief Nonnegative index and count codecs.
  */
 #pragma once
+#include <lo6rs/formats/numbers.hpp>
 #include <lo6rs/stream/boundaries.hpp>
+#include <cstdint>
 
 namespace lo6rs::serialization {
 /// Immutable encoding of nonnegative indices and counts.

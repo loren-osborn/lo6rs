@@ -1,0 +1,199 @@
+/** @file
+ * @brief Collection cursor and static/runtime framing dispatch.
+ */
+#pragma once
+#include <lo6rs/formats/descriptor.hpp>
+#include <lo6rs/formats/binary.hpp>
+
+namespace lo6rs::serialization {
+namespace detail {
+// A cursor accommodates both counted and terminator-framed formats. Check the
+// limit before decoding each item, including for streams that cannot seek.
+/// Borrow a stream/context for one collection. Enforce the limit before reading
+/// an item, regardless of whether the format counts or probes for termination.
+/// Call begin_item() and item() around each decoded value; finish() checks
+/// the closing boundary and rejects extra items.
+class SequenceReader {
+    std::istream& in_;
+    std::size_t count_, limit_, consumed_{};
+    bool (*has_item_)(std::istream&);
+    void (*item_)(std::istream&);
+    void (*end_)(std::istream&);
+    const Context* context_{};
+    void (*prefix_)(std::istream&, const Context&, std::size_t){};
+    const StreamCollectionAccess* collection_{};
+    bool probe_{};
+
+public:
+    SequenceReader(std::istream& in, std::size_t limit, std::size_t count,
+                   bool (*has_item)(std::istream&), void (*item)(std::istream&),
+                   void (*end)(std::istream&), const Context* context = nullptr,
+                   void (*prefix)(std::istream&, const Context&, std::size_t) = nullptr)
+        : in_(in), count_(count), limit_(limit), has_item_(has_item), item_(item), end_(end),
+          context_(context), prefix_(prefix) {
+        if (!has_item_ && count_ > limit_)
+            throw Error("collection limit exceeded");
+    }
+    SequenceReader(std::istream& in, std::size_t limit, const Context& context)
+        : in_(in), count_(0), limit_(limit), has_item_(nullptr), item_(nullptr), end_(nullptr),
+          context_(&context), collection_(context.stream_collections) {
+        auto count = collection_->begin_read(in, context);
+        probe_ = !count;
+        count_ = count.value_or(0);
+        if (!probe_ && count_ > limit_)
+            throw Error("collection limit exceeded");
+    }
+    std::size_t reserve_hint() const {
+        return (collection_ ? probe_ : has_item_ != nullptr) ? 0 : count_;
+    }
+    bool next() {
+        const bool more =
+            collection_ ? (probe_ ? collection_->has_item(in_, *context_) : consumed_ < count_)
+                        : (has_item_ ? has_item_(in_) : consumed_ < count_);
+        if (!more)
+            return false;
+        if (consumed_ >= limit_)
+            throw Error("collection limit exceeded");
+        return true;
+    }
+    // Kept separate from next(): next() also probes for excess items in finish().
+    void begin_item() {
+        if (collection_)
+            collection_->item_begin_read(in_, *context_, consumed_);
+        else if (prefix_)
+            prefix_(in_, *context_, consumed_);
+    }
+    void item() {
+        if (collection_)
+            collection_->item_end_read(in_, *context_);
+        else
+            item_(in_);
+        ++consumed_;
+    }
+    void finish() {
+        if (next())
+            throw Error("unexpected extra sequence item");
+        if (collection_)
+            collection_->end_read(in_, *context_);
+        else
+            end_(in_);
+    }
+};
+template <class F> void sequence_begin(std::ostream& out, std::size_t count, const Context& c) {
+    if (c.stream_collections) {
+        c.stream_collections->begin_write(out, count, c);
+        return;
+    }
+    if constexpr (std::same_as<F, Binary>)
+        if (c.binary_document) {
+            c.binary_document->write_count(out, count);
+            return;
+        }
+    if constexpr (requires { F::sequence_begin_context_write(out, count, c); })
+        F::sequence_begin_context_write(out, count, c);
+    else
+        F::sequence_begin_write(out, count);
+}
+template <class F> std::size_t sequence_count(std::istream& in, const Context& c) {
+    if constexpr (std::same_as<F, Binary>)
+        if (c.binary_document)
+            return c.binary_document->read_count(in);
+    if constexpr (requires { F::sequence_begin_context_read(in, c); })
+        return F::sequence_begin_context_read(in, c);
+    else
+        return F::sequence_begin_read(in);
+}
+template <class F>
+SequenceReader sequence_reader(std::istream& in, std::size_t limit, const Context& c) {
+    if (c.stream_collections)
+        return {in, limit, c};
+    bool (*has_item)(std::istream&) = nullptr;
+    if constexpr (requires { &F::sequence_has_item; })
+        has_item = &F::sequence_has_item;
+    void (*prefix)(std::istream&, const Context&, std::size_t) = nullptr;
+    if constexpr (requires(std::istream& s, const Context& ctx, std::size_t i) {
+                      F::sequence_item_prefix_read(s, ctx, i);
+                  })
+        prefix = [](std::istream& s, const Context& ctx, std::size_t i) {
+            F::sequence_item_prefix_read(s, ctx, i);
+        };
+    return {
+        in, limit, sequence_count<F>(in, c), has_item, F::sequence_item_read, F::sequence_end_read,
+        &c, prefix};
+}
+template <class F>
+void sequence_item_begin(std::ostream& out, const Context& c, std::size_t index) {
+    if (c.stream_collections) {
+        c.stream_collections->item_begin_write(out, c, index);
+        return;
+    }
+    if constexpr (requires { &F::sequence_item_begin_write; })
+        F::sequence_item_begin_write(out);
+    if constexpr (requires { F::sequence_item_prefix_write(out, c, index); })
+        F::sequence_item_prefix_write(out, c, index);
+}
+template <class F> void sequence_item_end(std::ostream& out, const Context& c) {
+    if (c.stream_collections)
+        c.stream_collections->item_end_write(out, c);
+    else
+        F::sequence_item_write(out);
+}
+template <class F> void sequence_end(std::ostream& out, const Context& c) {
+    if (c.stream_collections)
+        c.stream_collections->end_write(out, c);
+    else
+        F::sequence_end_write(out);
+}
+} // namespace detail
+namespace detail {
+inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit,
+                                      const Context& c) {
+    if (c.stream_collections)
+        return {in, limit, c};
+    return {in,
+            limit,
+            f.type == typeid(Binary) && c.binary_document ? c.binary_document->read_count(in)
+            : f.sequence_begin_context_read               ? f.sequence_begin_context_read(in, c)
+                                                          : f.sequence_begin_read(in),
+            f.sequence_has_item,
+            f.sequence_item_read,
+            f.sequence_end_read,
+            &c,
+            f.sequence_item_prefix_read};
+}
+inline void sequence_begin(std::ostream& out, const Format& f, std::size_t count,
+                           const Context& c) {
+    if (c.stream_collections)
+        c.stream_collections->begin_write(out, count, c);
+    else if (f.type == typeid(Binary) && c.binary_document)
+        c.binary_document->write_count(out, count);
+    else if (f.sequence_begin_context_write)
+        f.sequence_begin_context_write(out, count, c);
+    else
+        f.sequence_begin_write(out, count);
+}
+inline void sequence_item_begin(std::ostream& out, const Format& f, const Context& c,
+                                std::size_t index) {
+    if (c.stream_collections) {
+        c.stream_collections->item_begin_write(out, c, index);
+        return;
+    }
+    if (f.sequence_item_begin_write)
+        f.sequence_item_begin_write(out);
+    if (f.sequence_item_prefix_write)
+        f.sequence_item_prefix_write(out, c, index);
+}
+inline void sequence_item_end(std::ostream& out, const Format& f, const Context& c) {
+    if (c.stream_collections)
+        c.stream_collections->item_end_write(out, c);
+    else
+        f.sequence_item_write(out);
+}
+inline void sequence_end(std::ostream& out, const Format& f, const Context& c) {
+    if (c.stream_collections)
+        c.stream_collections->end_write(out, c);
+    else
+        f.sequence_end_write(out);
+}
+} // namespace detail
+} // namespace lo6rs::serialization

@@ -9,6 +9,7 @@ not a declaration that its deferred restructuring is complete.
 
 - [Scope and constraints](#scope-and-constraints)
 - [First continuation checkpoint](#first-continuation-checkpoint)
+- [Second continuation checkpoint](#second-continuation-checkpoint)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -107,6 +108,42 @@ under 300 lines. The slight increase in files over 200 reflects the two
 cohesive new string and field headers. The remaining 17 large files are
 not accepted exceptions: the work is unfinished. The largest remaining file
 is still `examples/alife/main.cpp`; the next core focus is `formats.hpp`.
+
+## Second continuation checkpoint
+
+Starting commit: `a9137f4`. The focused baseline passed five existing tests.
+`formats.hpp` has been reorganized from 2,272 lines into a six-line umbrella
+and twenty focused headers under `formats/`. The largest new header is
+`factory.hpp` (248 physical lines before any owner formatting). The new
+headers preserve the native format types, codec customization points,
+`Format` aggregate, and `LO6RS_FORMAT_CONFIG` selection workflow. See the
+[native format source map](../stream-formats.md#native-format-infrastructure).
+
+Physical graph table and identity I/O moved out of `graph.hpp`, so graph
+envelope components no longer require native object reconstruction. Low-level
+stream components now include only their actual dependencies, rather than
+selecting `ConfiguredFormats`. The CMake stream-component test compiles each
+of the twenty format headers and eleven existing stream headers independently
+and twice. A deliberately nonexistent format configuration verifies that
+headers not needing the registry cannot accidentally select it. Registry and
+graph-table/envelope headers are the explicit exceptions to this guard.
+
+Clang 17/Linux/libstdc++, Debug (`-O0 -g0`): twenty selected build targets
+compiled, including the format/header probes, custom grammars, executable
+stream examples and independent build-contract archive. All 55 selected
+CTest entries passed (31.14 s), including the installed and source-tree
+consumers, all PMR cases, native/compiled formats, custom sequence/tree/graph
+framing, unknown framed recovery, object contracts and mutation smoke. No
+compiler warning or error was reported in the selected build log. The twelve
+default-profile witness documents again matched the original `c72e91e`
+fixture byte-for-byte (2,078 bytes, SHA-256
+`dc2887f65d480c0d403d1e5f969dd86835268142ea471ae31789f8a2ddbe6806`).
+
+Documentation now maps both format layers and the serialization guide has
+an overview and linked contents. Doxygen comments describe key contracts
+and lifetimes. This is not the complete documentation audit or rendered
+reference. Optional adapters were disabled for this focused Linux run;
+full, native macOS, Release, and broader sanitizer verification remain open.
 
 ## Remaining work
 

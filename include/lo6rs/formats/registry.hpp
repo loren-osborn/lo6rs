@@ -1,0 +1,47 @@
+/** @file
+ * @brief Configured format inventory and native codec dispatch.
+ */
+#pragma once
+#include <lo6rs/formats/associative.hpp>
+#include <lo6rs/formats/envelope.hpp>
+#include <tuple>
+
+// Optional header must define lo6rs::serialization::ConfiguredFormats as a tuple of format types.
+#ifdef LO6RS_FORMAT_CONFIG
+#include LO6RS_FORMAT_CONFIG
+#else
+namespace lo6rs::serialization {
+using ConfiguredFormats = std::tuple<Text, Binary, Wire>;
+}
+#endif
+namespace lo6rs::serialization {
+template <class T, class... F> consteval bool supports(std::tuple<F...>*) {
+    return (SerializableIn<T, F> && ...);
+}
+template <class T>
+concept FullySerializable = supports<T>(static_cast<ConfiguredFormats*>(nullptr));
+template <class... F> auto make_formats(std::tuple<F...>*) {
+    return std::array<const Format*, sizeof...(F)>{&format<F>()...};
+}
+inline const auto& formats() {
+    static const auto f = make_formats(static_cast<ConfiguredFormats*>(nullptr));
+    return f;
+}
+template <class T, class... F>
+void write_dispatch(std::tuple<F...>*, const Format& f, std::ostream& s, const T& v,
+                    const Context& c) {
+    bool matched = ((f.type == typeid(F) ? (Codec<T, F>::write(s, v, c), true) : false) || ...);
+    if (!matched)
+        throw Error("format not configured");
+}
+template <class T, class... F>
+T read_dispatch(std::tuple<F...>*, const Format& f, std::istream& s, const Context& c) {
+    // Direct return via a temporary optional avoids requiring a default constructor.
+    std::optional<T> result;
+    bool matched =
+        ((f.type == typeid(F) ? (result.emplace(Codec<T, F>::read(s, c)), true) : false) || ...);
+    if (!matched)
+        throw Error("format not configured");
+    return std::move(*result);
+}
+} // namespace lo6rs::serialization

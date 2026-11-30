@@ -2,7 +2,7 @@
  * @brief Physical graph record layout, separate from graph reconstruction.
  */
 #pragma once
-#include <lo6rs/graph.hpp>
+#include <lo6rs/formats/graph_table.hpp>
 #include <lo6rs/stream/fields.hpp>
 
 namespace lo6rs::serialization {

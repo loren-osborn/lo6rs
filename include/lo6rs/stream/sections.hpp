@@ -2,9 +2,12 @@
  * @brief Section dependency planning and borrowed per-document services.
  */
 #pragma once
-#include <lo6rs/stream/indices.hpp>
+#include <lo6rs/formats/context.hpp>
+#include <lo6rs/stream/boundaries.hpp>
+#include <algorithm>
 
 namespace lo6rs::serialization {
+class StreamIndexCodec;
 /// Section identity and dependencies required before reading or finalization.
 struct StreamSectionSpec {
     std::string name;

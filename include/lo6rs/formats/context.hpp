@@ -1,0 +1,135 @@
+/** @file
+ * @brief Read/write policies, limits, identity bindings and traversal context.
+ */
+#pragma once
+#include <lo6rs/formats/sessions.hpp>
+#include <any>
+
+namespace lo6rs::serialization {
+// A small configurable textual token vocabulary. Both enclosure pairs are
+// reserved by the lexer; the grammar assigns their semantic roles. Numeric
+// tokens already terminate at either closing delimiter or separator.
+struct TextSyntax {
+    char object_open = '{', object_close = '}';
+    char collection_open = '[', collection_close = ']';
+    char assignment = '=', separator = ';';
+    std::string indentation = "    ";
+    bool native_grammar() const noexcept {
+        return object_open == '{' && object_close == '}' && collection_open == '[' &&
+               collection_close == ']' && assignment == '=' && separator == ';';
+    }
+    void validate() const {
+        const bool native_pairs = object_open == '{' && object_close == '}' &&
+                                  collection_open == '[' && collection_close == ']';
+        const bool exchanged_pairs = object_open == '[' && object_close == ']' &&
+                                     collection_open == '{' && collection_close == '}';
+        if ((!native_pairs && !exchanged_pairs) || (assignment != '=' && assignment != ':') ||
+            (separator != ';' && separator != ',') || indentation.size() > 32 ||
+            indentation.find_first_not_of(" \t") != std::string::npos)
+            throw Error("invalid text syntax");
+    }
+};
+/// Per-operation limits, borrowed services, schema selections and identity mappings.
+/// Nested copies inherit policies and consume one depth level; graph/tree engines
+/// install traversal callbacks only for the duration of their operations.
+struct Context {
+    std::size_t max_string = 1u << 20;
+    std::size_t max_collection = 1u << 20;
+    std::size_t max_depth = 128;
+    memory::UnorderedMap<const CClassInfo*, std::string> profiles;
+    memory::UnorderedMap<const CObject*, std::string> object_ids;
+    memory::UnorderedMap<std::string, CObject*> objects;
+    memory::UnorderedMap<std::string, const CObject*> const_objects;
+    std::function<std::string(const CObject&)> discover_object;
+    std::function<bool(const CClassInfo&)> allow_graph_class;
+    std::function<bool(std::string_view, const CClassInfo&)> allow_unknown_graph_class;
+    const CClassInfo* unknown_root_base = nullptr;
+    std::function<const CClassInfo*(std::string_view)> unknown_base_for;
+    std::function<CObject*(std::string_view, const CClassInfo&)> resolve_object;
+    std::size_t max_graph_bytes = 64u << 20;
+    UnknownFieldPolicy unknown_fields = UnknownFieldPolicy::reject;
+    UnknownFieldPolicy unknown_fallback = UnknownFieldPolicy::reject;
+    UnknownClassPolicy unknown_classes = UnknownClassPolicy::reject;
+    ObjectIdentityEncoding object_identity = ObjectIdentityEncoding::sequential;
+    // Internal graph-writing constraint; nested codecs inherit it.
+    bool require_original_graph_for_opaque = false;
+    // Trusted application hook for a missing serialized class name on graph or tree read.
+    // Register definitions explicitly; the reader repeats ordinary lookup afterward.
+    std::function<void(std::string_view, const Format&)> load_graph_class;
+    // Optional trusted policy, highest-priority candidate first. Only formats
+    // with complete-value and equivalence capabilities participate; no default guesses.
+    std::function<memory::Vector<std::shared_ptr<const CType>>(
+        const CUnknownPropertySet&, const CUnknownProperty&, const Format&)>
+        unknown_property_candidates;
+    bool promote_unknown_properties = false;
+    // A trusted, read-scoped consumer supplies original metadata values from
+    // its own physical schema/metadata placement, once per inferred definition.
+    // Null property denotes the unresolved class itself.
+    std::function<memory::Vector<SerializedMetadata>(const CUnknownPropertySet&,
+                                                     const CUnknownProperty*, const Format&)>
+        capture_unknown_metadata;
+    // Internal read transaction: defer population finalization to the outer
+    // direct object, tree or graph reader, not temporary embedded values.
+    bool defer_unknown_population = false;
+    // Internal tree traversal callbacks; installed only by write_tree/read_tree.
+    std::function<void(std::ostream&, const CObject*, const Context&, const CClassInfo*)>
+        write_tree_object;
+    std::function<std::shared_ptr<CObject>(std::istream&, const CClassInfo&, const Context&, bool)>
+        read_tree_object;
+    std::function<void(std::istream&, CObject&, const Context&)> read_tree_value;
+    // Internal inline graph traversal callbacks.
+    std::function<void(std::ostream&, const CObject*, const Context&)> write_graph_reference;
+    std::function<std::string(std::istream&, const Context&)> read_graph_reference;
+    std::function<void(std::ostream&, const CObject&, const Context&)> write_graph_value;
+    std::function<void(std::istream&, CObject&, const Context&)> read_graph_value;
+    std::function<void(std::ostream&, const InlineGraphReference&, std::string_view, bool,
+                       const Context&)>
+        write_opaque_graph_reference;
+    SerializationFieldContext field{};
+    // Per bulk value budget, independent of ordinary sequence limits.
+    std::size_t max_blob_bytes = 16u << 20;
+    // Optional consumer-owned document state. Use a shared handle for state
+    // that must survive nested Context copies; the core never interprets it.
+    std::any format_state;
+    // Explicit migration of pre-canonical-name asset references. Class and
+    // enum naming domains are unaffected. Never guess the old domain.
+    bool legacy_resource_name_domain = false;
+    // Borrowed for the duration of a configured binary document operation.
+    BinaryDocumentSession* binary_document = nullptr;
+    const StreamValueAccess* stream_values = nullptr; // synchronous borrowed document session
+    const StreamCollectionAccess* stream_collections = nullptr; // synchronous property grammar
+    const StreamGraphEnvelopeAccess* stream_graph_envelope =
+        nullptr;                                    // synchronous document grammar
+    const TextSyntax* stream_text_syntax = nullptr; // synchronous lexical vocabulary
+
+    /// Copy the policies for a nested value; throw Error when depth is exhausted.
+    Context nested() const {
+        if (max_depth < 2)
+            throw Error("serialization depth limit exceeded");
+        auto child = *this;
+        --child.max_depth;
+        return child;
+    }
+    /// Enter a nested sequence element, retaining the field identity and incrementing depth.
+    Context sequence_element() const {
+        auto child = nested();
+        ++child.field.sequence_depth;
+        return child;
+    }
+    void select(const CClassInfo&, std::string);
+    void bind(std::string id, CObject& obj) {
+        if (id.empty() || objects.contains(id) || const_objects.contains(id) ||
+            object_ids.contains(&obj))
+            throw Error("duplicate or empty object identity");
+        objects.emplace(id, &obj);
+        object_ids.emplace(&obj, std::move(id));
+    }
+    void bind(std::string id, const CObject& obj) {
+        if (id.empty() || objects.contains(id) || const_objects.contains(id) ||
+            object_ids.contains(&obj))
+            throw Error("duplicate or empty object identity");
+        const_objects.emplace(id, &obj);
+        object_ids.emplace(&obj, std::move(id));
+    }
+};
+} // namespace lo6rs::serialization

@@ -1,5 +1,5 @@
 #pragma once
-// Included by formats.hpp after MergeText's framing contract is declared.
+// Included by formats/text.hpp after Text's framing contract is declared.
 namespace lo6rs::serialization::detail {
 inline bool merge_space(int ch) {
     return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || ch == '\f' || ch == '\v';

@@ -2,7 +2,8 @@
  * @brief Shared exactly-once contract for synchronous serialization hooks.
  */
 #pragma once
-#include <lo6rs/formats.hpp>
+#include <lo6rs/formats/contracts.hpp>
+#include <functional>
 #include <utility>
 
 namespace lo6rs::serialization::detail {

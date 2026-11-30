@@ -4,6 +4,26 @@
 
 > **Intentional incompatible revision:** `Text` now selects the count-free, indented grammar formerly called `MergeText`. The latter is a source alias, not a separately configured format. Configure `LegacyText` (`legacy-text`) explicitly to load the old counted grammar; there is no automatic detection. Binary/Wire retain counted graph envelopes and semantic named enumeration encoding. See [merge-friendly serialization](text-format-revision.md) for migration and verification status.
 
+This guide explains how to serialize native objects, select format and class
+profiles, reconstruct trees and graphs, retain unknown data, and implement
+custom formats and value codecs. Start with the default profiles for ordinary
+I/O, or the extension sections when implementing a consumer codec. For the
+physical format implementation map, see [native format infrastructure](stream-formats.md#native-format-infrastructure).
+
+## Contents
+
+- [Configured default document profiles](#configured-default-document-profiles) and [Binary candidate](#configurable-binary-document-candidate)
+- [Self-describing trees and inline graphs](#self-describing-tree-and-inline-graph-apis)
+- [Usage and format contract](#usage-and-format-contract)
+- [Automatic graph serialization](#automatic-graph-serialization), [class loading](#on-demand-class-definitions) and [identity modes](#optional-32-bit-object-identities)
+- [Unknown fields and classes](#unknown-fields-and-classes) and [compatibility profiles](#compatibility-profiles)
+- [Adding a value type](#adding-a-value-type) and [adding a format](#adding-a-format)
+- [Context-dependent sequence prefixes](#context-dependent-collection-item-prefixes), [counts](#context-dependent-collection-opening-and-count-labels) and [tree class headers](#contextual-and-implied-tree-class-headers)
+- [Parameterized construction](#parameterized-tree-construction), [body framing](#specialized-tree-body-framing) and [staged graph envelopes](#independent-staged-graph-envelopes)
+- [Limits and authorization](#symmetric-field-limits-and-unknown-class-authorization)
+- [Bulk bytes and images](#bulk-bytes-and-images), [geometry and C strings](#geometry-and-c-string-values), [dynamic properties](#intentional-dynamic-property-sections)
+- [Explicit loading entry points](#explicit-loading-entry-points)
+
 ## Configured default document profiles
 
 Use `default_stream_text()`, `default_stream_binary()` and `default_stream_wire()`

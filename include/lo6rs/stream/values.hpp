@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/stream/strings.hpp>
 #include <lo6rs/stream/integers.hpp>
+#include <array>
 
 namespace lo6rs::serialization {
 /// Value-codec bindings before validation; role-specific strings override the default.

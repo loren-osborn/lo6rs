@@ -58,7 +58,8 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `memory.hpp` | Link-time allocation provider declarations, default macro, standard allocator, managed string, PMR resource and ownership adapters |
 | `bitfield.hpp` | Named packed fields over integral native storage |
 | `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |
-| `formats.hpp`, `serialization.hpp` | Format tags, `Codec`, `Context`, stream I/O, reflected value and object codecs |
+| `formats/`, `formats.hpp` | [Native format infrastructure](stream-formats.md#native-format-infrastructure): `Codec`, `Context`, format policies, I/O and registry |
+| `serialization.hpp` | Reflected value and object serialization, recovery and transactions |
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
 | `configured_stream.hpp`, `configured_binary.hpp` | Compiled document profiles and dictionary Binary |
 | `graph.hpp`, `tree.hpp` | Graph and tree I/O, explicit strict/permissive loading, bounded forests |

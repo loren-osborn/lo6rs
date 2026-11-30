@@ -2,6 +2,8 @@
  * @brief Width- and signedness-aware integer representation codecs.
  */
 #pragma once
+#include <lo6rs/formats/binary.hpp>
+#include <lo6rs/formats/text.hpp>
 #include <lo6rs/stream/boundaries.hpp>
 
 namespace lo6rs::serialization {

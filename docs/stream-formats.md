@@ -16,6 +16,7 @@ see [Composed Binary](configured-binary.md).
 
 - [Default document profiles](#default-document-profiles) and [bounded object and forest operations](#bounded-object-and-forest-operations)
 - [Component vocabulary](#component-vocabulary) and [source locations](#component-source-locations)
+- [Native format infrastructure](#native-format-infrastructure)
 - [Boundary contracts and payload composition](#boundary-contracts-and-payload-composition)
 - [Existing Text and Wire grammars](#existing-text-and-wire-grammars)
 - [Composed Binary](#composed-binary)
@@ -245,12 +246,46 @@ profiles often use several component families together.
 | `graph_envelopes.hpp` | Root-first graph record layout |
 | `values.hpp` | Compile value bindings and dispatch through a per-document session |
 
-Only `graph_envelopes.hpp` needs graph reconstruction declarations. Other
-families depend on the lower-level format contracts. The internal nonseekable
+The graph-envelope family uses physical record and identity helpers in
+`formats/graph_table.hpp`, not native object reconstruction. Other families
+use narrower format contracts and do not select the configured format registry. The internal nonseekable
 byte-budget buffers used by fields, hex strings and graphs live in
 `detail/bounded_stream.hpp`, rather than inside the graph implementation.
 The public profile definitions remain in `configured_stream.hpp` and
 `configured_binary.hpp`.
+
+## Native format infrastructure
+
+The static native format policies (`Text`, `LegacyText`, `Binary`, `Wire`)
+and `Codec<T, F>` remain supported alongside the configurable stream
+components. Include `<lo6rs/formats.hpp>` for the complete native interface,
+or a focused header in `include/lo6rs/formats/` for independent use.
+
+| Responsibility | Headers (relative to `formats/`) |
+| --- | --- |
+| Common policy names and errors | `contracts.hpp` |
+| Retained opaque values and original layout evidence | `opaque.hpp` |
+| Borrowed document services, graph and field framing contracts | `sessions.hpp` |
+| Limits, identity bindings, traversal policies, Text vocabulary | `context.hpp` |
+| Checked byte operations and string representation | `byte_io.hpp` |
+| Numeric primitives and exact numeric evidence | `numbers.hpp` |
+| Opaque Text parser and candidate equivalence | `text_evidence.hpp` |
+| Native Text and legacy counted Text policies | `text.hpp`, `legacy_text.hpp` |
+| Packed Binary and Wire policies | `binary.hpp` |
+| Native scalar, string and enum codecs | `value_codecs.hpp` |
+| Collection cursor, native sequence and map codecs | `sequence.hpp`, `collection_codecs.hpp`, `associative.hpp` |
+| Type-erased format descriptor and checked construction | `descriptor.hpp`, `factory.hpp` |
+| Identity spelling, tree headers and table cardinality | `identity.hpp`, `envelope.hpp` |
+| Physical positional graph table | `graph_table.hpp` |
+| Configured native format inventory and runtime dispatch | `registry.hpp` |
+
+Only the registry (and the graph table that uses it) selects
+`ConfiguredFormats` through `LO6RS_FORMAT_CONFIG`. For example, a consumer
+may include `formats/value_codecs.hpp` to implement a native codec without
+prematurely selecting the inventory. The configured format header is still
+included after the native policies, codec specializations and `format<F>()`
+are available. The umbrella path retains the existing configuration workflow.
+The narrow headers do not change native grammar or on-disk representation.
 
 ## Boundary contracts and payload composition
 

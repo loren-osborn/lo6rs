@@ -3,7 +3,10 @@
  */
 #pragma once
 #include <lo6rs/detail/bounded_stream.hpp>
+#include <lo6rs/formats/byte_io.hpp>
+#include <lo6rs/stream/indices.hpp>
 #include <lo6rs/stream/sections.hpp>
+#include <sstream>
 
 namespace lo6rs::serialization {
 enum class StreamPoolRequirement { none, string_pool };

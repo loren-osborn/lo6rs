@@ -1,0 +1,157 @@
+/** @file
+ * @brief Native scalar, string and enum Codec specializations.
+ */
+#pragma once
+#include <lo6rs/formats/text.hpp>
+#include <lo6rs/formats/binary.hpp>
+
+namespace lo6rs::serialization {
+template <class F>
+inline constexpr bool stream_value_format =
+    std::same_as<F, Text> || std::same_as<F, Binary> || std::same_as<F, Wire>;
+/// Native value codec customization point. A specialization supplies static
+/// write(stream, value, context) and read(stream, context) operations.
+/// A value codec must not perform independent object-graph discovery.
+template <class T, class F> struct Codec;
+template <class T, class F>
+    requires((std::integral<T> && sizeof(T) <= 8) ||
+             (std::floating_point<T> && (sizeof(T) == 4 || sizeof(T) == 8)))
+struct Codec<T, F> {
+    static void write(std::ostream& s, const T& v, const Context& c) {
+        if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
+            if (c.stream_values) {
+                using U = std::make_unsigned_t<T>;
+                c.stream_values->write_integer(s, static_cast<U>(v),
+                                               {sizeof(T), std::is_signed_v<T>
+                                                               ? StreamSignedness::signed_value
+                                                               : StreamSignedness::unsigned_value});
+                return;
+            }
+        }
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document &&
+                c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint) {
+                Wire::template scalar_write<T>(s, v);
+                return;
+            }
+        F::template scalar_write<T>(s, v);
+    }
+    static T read(std::istream& s, const Context& c) {
+        if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
+            if (c.stream_values) {
+                using U = std::make_unsigned_t<T>;
+                auto bits = c.stream_values->read_integer(
+                    s, {sizeof(T), std::is_signed_v<T> ? StreamSignedness::signed_value
+                                                       : StreamSignedness::unsigned_value});
+                if (bits > std::numeric_limits<U>::max())
+                    throw Error("stream integer width exceeded");
+                return std::bit_cast<T>(static_cast<U>(bits));
+            }
+        }
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document &&
+                c.binary_document->integer_encoding() == BinaryIntegerEncoding::zigzag_varuint)
+                return Wire::template scalar_read<T>(s);
+        return F::template scalar_read<T>(s);
+    }
+};
+template <class F> struct Codec<std::string, F> {
+    static void write(std::ostream& s, const std::string& v, const Context& c) {
+        if (v.size() > c.max_string)
+            throw Error("string limit exceeded");
+        if constexpr (stream_value_format<F>)
+            if (c.stream_values) {
+                c.stream_values->write_string(s, v, c);
+                return;
+            }
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document) {
+                c.binary_document->write_string(s, v, c);
+                return;
+            }
+        F::string_write(s, v);
+    }
+    static std::string read(std::istream& s, const Context& c) {
+        if constexpr (stream_value_format<F>)
+            if (c.stream_values)
+                return c.stream_values->read_string(s, c);
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document)
+                return c.binary_document->read_string(s, c);
+        return F::string_read(s, c.max_string);
+    }
+};
+// Built-ins fill managed storage directly. Custom formats retain their existing
+// native string codec, including explicit specializations.
+template <class A, class F>
+    requires(std::same_as<A, memory::Allocator<char>> ||
+             std::same_as<A, std::pmr::polymorphic_allocator<char>>)
+struct Codec<std::basic_string<char, std::char_traits<char>, A>, F> {
+    using S = std::basic_string<char, std::char_traits<char>, A>;
+    static constexpr bool builtin = std::same_as<F, Text> || std::same_as<F, LegacyText> ||
+                                    std::same_as<F, Binary> || std::same_as<F, Wire>;
+    static void write(std::ostream& s, const S& v, const Context& c) {
+        if (v.size() > c.max_string)
+            throw Error("string limit exceeded");
+        if constexpr (stream_value_format<F>)
+            if (c.stream_values) {
+                c.stream_values->write_string(s, v, c);
+                return;
+            }
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document) {
+                c.binary_document->write_string(s, v, c);
+                return;
+            }
+        if constexpr (builtin)
+            F::string_write(s, v);
+        else
+            Codec<std::string, F>::write(s, std::string(v), c);
+    }
+    static S read(std::istream& s, const Context& c) {
+        S result = [] {
+            if constexpr (std::same_as<A, std::pmr::polymorphic_allocator<char>>)
+                return S(memory::resource());
+            else
+                return S{};
+        }();
+        if constexpr (stream_value_format<F>)
+            if (c.stream_values) {
+                auto v = c.stream_values->read_string(s, c);
+                result.assign(v.data(), v.size());
+                return result;
+            }
+        if constexpr (std::same_as<F, Binary>)
+            if (c.binary_document) {
+                auto v = c.binary_document->read_string(s, c);
+                result.assign(v.data(), v.size());
+                return result;
+            }
+        if constexpr (builtin)
+            return F::string_read_into(s, c.max_string, std::move(result));
+        else {
+            auto native = Codec<std::string, F>::read(s, c);
+            if (native.size() > c.max_string)
+                throw Error("string limit exceeded");
+            result.assign(native.data(), native.size());
+            return result;
+        }
+    }
+};
+template <class T, class F>
+concept SerializableIn = requires(std::ostream& o, std::istream& i, const T& t, const Context& c) {
+    { Codec<T, F>::write(o, t, c) } -> std::same_as<void>;
+    { Codec<T, F>::read(i, c) } -> std::same_as<T>;
+};
+template <class T, class F>
+    requires std::is_enum_v<T> && SerializableIn<std::underlying_type_t<T>, F>
+struct Codec<T, F> {
+    using U = std::underlying_type_t<T>;
+    static void write(std::ostream& s, const T& v, const Context& c) {
+        Codec<U, F>::write(s, static_cast<U>(v), c);
+    }
+    static T read(std::istream& s, const Context& c) {
+        return static_cast<T>(Codec<U, F>::read(s, c));
+    }
+};
+} // namespace lo6rs::serialization

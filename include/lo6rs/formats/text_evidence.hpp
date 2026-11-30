@@ -1,0 +1,204 @@
+/** @file
+ * @brief Bounded opaque text parsing and lossless candidate comparison.
+ */
+#pragma once
+#include <lo6rs/formats/context.hpp>
+#include <lo6rs/formats/numbers.hpp>
+#include <sstream>
+
+namespace lo6rs::serialization::detail {
+class GenericParser {
+    std::istream& in_;
+    const Context& context_;
+    std::size_t bytes_{}, nodes_{};
+    char take() {
+        if (bytes_ >= context_.max_string)
+            throw Error("opaque value byte limit exceeded");
+        ++bytes_;
+        return get(in_);
+    }
+    GenericValue node(GenericValue::Kind kind) {
+        if (nodes_ >= context_.max_collection)
+            throw Error("opaque value node limit exceeded");
+        ++nodes_;
+        return {kind, {}, {}};
+    }
+    GenericValue group(GenericValue::Kind kind, char close, std::size_t depth) {
+        if (depth >= context_.max_depth)
+            throw Error("opaque value depth limit exceeded");
+        auto result = node(kind);
+        while (true) {
+            int ch = in_.peek();
+            if (ch == EOF)
+                throw Error("truncated opaque value");
+            if (ch == close) {
+                if (close != ';')
+                    take();
+                return result;
+            }
+            if (ch == '}' || ch == ']' || ch == ')')
+                throw Error("mismatched opaque delimiter");
+            if (ch == '{' || ch == '[' || ch == '(') {
+                take();
+                result.children.push_back(group(ch == '{'   ? GenericValue::Kind::object
+                                                : ch == '[' ? GenericValue::Kind::sequence
+                                                            : GenericValue::Kind::group,
+                                                ch == '{'   ? '}'
+                                                : ch == '[' ? ']'
+                                                            : ')',
+                                                depth + 1));
+            } else if (ch == '"') {
+                auto q = node(GenericValue::Kind::quoted);
+                q.spelling += take();
+                for (;;) {
+                    auto c = take();
+                    q.spelling += c;
+                    if (c == '"')
+                        break;
+                    if (c == '\\')
+                        q.spelling += take();
+                }
+                result.children.push_back(std::move(q));
+            } else {
+                auto text = node(GenericValue::Kind::fragment);
+                do {
+                    text.spelling += take();
+                    ch = in_.peek();
+                } while (ch != EOF && ch != close && ch != '{' && ch != '[' && ch != '(' &&
+                         ch != '}' && ch != ']' && ch != ')' && ch != '"');
+                result.children.push_back(std::move(text));
+            }
+        }
+    }
+
+public:
+    GenericParser(std::istream& in, const Context& context) : in_(in), context_(context) {}
+    GenericValue parse() {
+        in_ >> std::ws;
+        auto v = group(GenericValue::Kind::value, ';', 0);
+        if (v.children.empty())
+            throw Error("empty opaque value");
+        return v;
+    }
+};
+// Compare the *values* of decimal tokens without parsing them as floats.
+// Normalize sign, significant digits and base-ten exponent. Negative zero
+// is kept distinct because a floating candidate can preserve that evidence.
+struct DecimalEvidence {
+    bool negative{};
+    memory::String digits;
+    std::int64_t exponent{};
+    bool operator==(const DecimalEvidence&) const = default;
+};
+inline std::optional<DecimalEvidence> decimal_evidence(std::string_view token) {
+    DecimalEvidence result;
+    if (token.empty())
+        return std::nullopt;
+    if (token.front() == '-' || token.front() == '+') {
+        result.negative = token.front() == '-';
+        token.remove_prefix(1);
+    }
+    bool point = false;
+    std::int64_t fraction = 0;
+    // Keep exponent arithmetic bounded even for consumer-supplied large limits.
+    constexpr std::int64_t bound = 1000000000;
+    if (token.size() > static_cast<std::size_t>(bound))
+        return std::nullopt;
+    while (!token.empty()) {
+        char ch = token.front();
+        if (ch >= '0' && ch <= '9') {
+            result.digits.push_back(ch);
+            if (point)
+                ++fraction;
+        } else if (ch == '.' && !point) {
+            point = true;
+        } else {
+            break;
+        }
+        token.remove_prefix(1);
+    }
+    if (result.digits.empty())
+        return std::nullopt;
+    if (!token.empty()) {
+        if (token.front() != 'e' && token.front() != 'E')
+            return std::nullopt;
+        token.remove_prefix(1);
+        if (!token.empty() && token.front() == '+') {
+            token.remove_prefix(1);
+            if (token.empty() || token.front() < '0' || token.front() > '9')
+                return std::nullopt;
+        }
+        if (token.empty())
+            return std::nullopt;
+        auto end = token.data() + token.size();
+        auto r = std::from_chars(token.data(), end, result.exponent);
+        if (r.ec != std::errc{} || r.ptr != end || result.exponent < -bound ||
+            result.exponent > bound)
+            return std::nullopt;
+    }
+    auto first = result.digits.find_first_not_of('0');
+    if (first == memory::String::npos) {
+        result.digits = "0";
+        result.exponent = 0;
+        return result;
+    }
+    auto last = result.digits.find_last_not_of('0');
+    result.exponent += static_cast<std::int64_t>(result.digits.size() - 1 - last) - fraction;
+    result.digits.erase(last + 1);
+    result.digits.erase(0, first);
+    return result;
+}
+inline bool evidence_space(char ch) {
+    return std::string_view(" \t\r\n\v\f").find(ch) != std::string_view::npos;
+}
+inline bool evidence_delimiter(char ch) {
+    return std::string_view("{}[]();,=").find(ch) != std::string_view::npos;
+}
+inline std::string_view next_evidence_token(std::string_view& text) {
+    while (!text.empty() && evidence_space(text.front()))
+        text.remove_prefix(1);
+    if (text.empty())
+        return {};
+    std::size_t end = 1;
+    if (text.front() == '"') {
+        while (end < text.size()) {
+            auto ch = text[end++];
+            if (ch == '"') {
+                auto token = text.substr(0, end);
+                text.remove_prefix(end);
+                return token;
+            }
+            if (ch == '\\' && end < text.size())
+                ++end;
+        }
+        throw Error("unterminated candidate evidence string");
+    }
+    if (!evidence_delimiter(text.front()))
+        while (end < text.size() && !evidence_space(text[end]) && !evidence_delimiter(text[end]) &&
+               text[end] != '"')
+            ++end;
+    auto token = text.substr(0, end);
+    text.remove_prefix(end);
+    return token;
+}
+inline bool text_candidate_equivalent(const RuntimeValue&, std::string_view original,
+                                      std::string_view witness, const Context& c) {
+    for (;;) {
+        auto a = next_evidence_token(original), b = next_evidence_token(witness);
+        if (a.empty() || b.empty())
+            return a.empty() && b.empty();
+        if (a == b)
+            continue;
+        if (a.front() == '"' && b.front() == '"') {
+            std::istringstream left{std::string(a)}, right{std::string(b)};
+            if (quoted_read(left, c.max_string) == quoted_read(right, c.max_string))
+                continue;
+        } else {
+            auto x = decimal_evidence(a), y = decimal_evidence(b);
+            if (x && y && *x == *y)
+                continue;
+        }
+        return false;
+    }
+}
+} // namespace lo6rs::serialization::detail

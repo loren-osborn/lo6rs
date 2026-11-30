@@ -2,7 +2,9 @@
  * @brief Encounter-ordered stream dictionary identity allocation.
  */
 #pragma once
-#include <lo6rs/formats.hpp>
+#include <lo6rs/formats/contracts.hpp>
+#include <lo6rs/memory.hpp>
+#include <optional>
 
 namespace lo6rs::serialization {
 /// Assign encounter-ordered IDs independently of entry encoding or document layout.

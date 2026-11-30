@@ -8,6 +8,7 @@ direction and the responsibility of each public header.
 
 - [Dependency direction](#dependency-direction)
 - [Public headers](#public-headers)
+- [Native format infrastructure](#native-format-infrastructure)
 - [Stream components](#stream-components)
 - [Optional adapters](#optional-adapters)
 - [Tests and examples](#tests-and-examples)
@@ -49,12 +50,23 @@ operations may need to remain together. Before splitting one, preserve
 independent inclusion, include order, compile-time diagnostics, and the
 installed-package consumer test.
 
+## Native format infrastructure
+
+`include/lo6rs/formats/` separates native format contracts, primitive I/O,
+Text/Binary/Wire policies, retained evidence, collection and value codecs,
+physical envelopes and registry dispatch. The [native format source map](../stream-formats.md#native-format-infrastructure)
+identifies the owning header for each responsibility. `formats.hpp` remains
+a convenience include. Neither native low-level codecs nor most composed
+stream codecs need to select the document-wide `ConfiguredFormats` inventory.
+The physical graph-table implementation is also independent of native object
+construction; it is used by both the graph engine and the stream envelope.
+
 ## Stream components
 
 The reusable encoding and framing components are organized by responsibility
 under `include/lo6rs/stream/`. See the [component source map](../stream-formats.md#component-source-locations)
 for individual headers. Graph record layout is a separate component family;
-other codecs no longer require the graph reconstruction implementation.
+none of the component families requires the native graph reconstruction implementation.
 `stream_components.hpp` is a convenience include for profiles that use several
 families. Shared byte-budget stream buffers are in `detail/bounded_stream.hpp`.
 

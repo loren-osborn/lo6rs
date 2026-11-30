@@ -1,0 +1,248 @@
+/** @file
+ * @brief Compile-time validation and construction of type-erased format descriptors.
+ */
+#pragma once
+#include <lo6rs/formats/value_codecs.hpp>
+#include <lo6rs/formats/descriptor.hpp>
+
+namespace lo6rs::serialization {
+/// Return the program-lifetime descriptor for a native format policy.
+/// Paired and dependent extension hooks are checked at compile time.
+/// Inherited Text preservation hooks are enabled only for compatible grammars.
+/// @tparam F Static native format policy with the required framing operations.
+template <class F> const Format& format() {
+    static const Format result = [] {
+        Format result{typeid(F),
+                      F::id,
+                      F::label,
+                      F::human_readable,
+                      F::begin_write,
+                      F::end_write,
+                      F::field_write,
+                      F::field_end_write,
+                      F::begin_read,
+                      F::end_read,
+                      F::field_read,
+                      F::field_end_read,
+                      F::sequence_begin_write,
+                      F::sequence_item_write,
+                      F::sequence_end_write,
+                      F::sequence_begin_read,
+                      F::sequence_item_read,
+                      F::sequence_end_read};
+        if constexpr (requires {
+                          &F::next_field;
+                          &F::read_generic;
+                          &F::write_generic;
+                      }) {
+            result.next_field = &F::next_field;
+            result.read_generic = &F::read_generic;
+            result.write_generic = &F::write_generic;
+        }
+        if constexpr (requires {
+                          &F::next_field;
+                          &F::next_field_header;
+                          &F::write_preserved_header;
+                      }) {
+            // A derived format that overrides field parsing but inherits LegacyText's
+            // optional lexical hook must not silently bypass its custom parser.
+            if constexpr (&F::next_field_header != &LegacyText::next_field_header ||
+                          &F::next_field == &LegacyText::next_field) {
+                result.next_field_header = &F::next_field_header;
+                result.write_preserved_header = &F::write_preserved_header;
+            }
+        }
+        if constexpr (requires {
+                          F::layout_codec();
+                          &F::next_field_header;
+                          &F::next_field;
+                      }) {
+            // Inherited layout hooks must not replace a custom framing grammar.
+            constexpr auto same_layout_grammar = []<class Base>() {
+                return &F::begin_write == &Base::begin_write && &F::end_write == &Base::end_write &&
+                       &F::field_write == &Base::field_write &&
+                       &F::field_end_write == &Base::field_end_write &&
+                       &F::begin_read == &Base::begin_read && &F::end_read == &Base::end_read &&
+                       &F::field_read == &Base::field_read &&
+                       &F::field_end_read == &Base::field_end_read &&
+                       &F::next_field == &Base::next_field &&
+                       &F::next_field_header == &Base::next_field_header;
+            };
+            if constexpr ((&F::layout_codec != &LegacyText::layout_codec &&
+                           &F::layout_codec != &Text::layout_codec) ||
+                          (&F::layout_codec == &LegacyText::layout_codec &&
+                           same_layout_grammar.template operator()<LegacyText>()) ||
+                          (&F::layout_codec == &Text::layout_codec &&
+                           same_layout_grammar.template operator()<Text>()))
+                result.field_layout = &F::layout_codec();
+        }
+        if constexpr (requires {
+                          &F::complete_generic_value;
+                          &F::read_generic;
+                      }) {
+            // Do not automatically apply LegacyText's end rules to another grammar.
+            if constexpr (&F::complete_generic_value != &LegacyText::complete_generic_value ||
+                          &F::read_generic == &LegacyText::read_generic)
+                result.complete_generic_value = &F::complete_generic_value;
+        }
+        if constexpr (requires { F::generic_reference_scan; })
+            result.generic_reference_scan = F::generic_reference_scan;
+        if constexpr (requires { &F::sequence_has_item; })
+            result.sequence_has_item = &F::sequence_has_item;
+        if constexpr (requires { &F::sequence_item_begin_write; })
+            result.sequence_item_begin_write = &F::sequence_item_begin_write;
+        if constexpr (requires(std::ostream& s, const Context& c, std::size_t i) {
+                          F::sequence_item_prefix_write(s, c, i);
+                      })
+            result.sequence_item_prefix_write = [](std::ostream& s, const Context& c,
+                                                   std::size_t i) {
+                F::sequence_item_prefix_write(s, c, i);
+            };
+        if constexpr (requires(std::istream& s, const Context& c, std::size_t i) {
+                          F::sequence_item_prefix_read(s, c, i);
+                      })
+            result.sequence_item_prefix_read = [](std::istream& s, const Context& c,
+                                                  std::size_t i) {
+                F::sequence_item_prefix_read(s, c, i);
+            };
+        constexpr bool contextual_begin_write =
+            requires(std::ostream& s, std::size_t n, const Context& c) {
+                F::sequence_begin_context_write(s, n, c);
+            };
+        constexpr bool contextual_begin_read = requires(std::istream& s, const Context& c) {
+            { F::sequence_begin_context_read(s, c) } -> std::convertible_to<std::size_t>;
+        };
+        static_assert(contextual_begin_write == contextual_begin_read,
+                      "contextual sequence opening requires paired read/write hooks");
+        if constexpr (contextual_begin_write && contextual_begin_read) {
+            result.sequence_begin_context_write = [](std::ostream& s, std::size_t n,
+                                                     const Context& c) {
+                F::sequence_begin_context_write(s, n, c);
+            };
+            result.sequence_begin_context_read = [](std::istream& s,
+                                                    const Context& c) -> std::size_t {
+                return F::sequence_begin_context_read(s, c);
+            };
+        }
+        constexpr bool contextual_class_write =
+            requires(std::ostream& s, std::string_view name, const CClassInfo* base,
+                     const Context& c) { F::tree_class_context_write(s, name, base, c); };
+        constexpr bool contextual_class_read =
+            requires(std::istream& s, const CClassInfo* base, const Context& c) {
+                { F::tree_class_context_read(s, base, c) } -> std::convertible_to<std::string>;
+            };
+        static_assert(contextual_class_write == contextual_class_read,
+                      "contextual tree class headers require paired read/write hooks");
+        if constexpr (contextual_class_write && contextual_class_read) {
+            result.tree_class_context_write = [](std::ostream& s, std::string_view name,
+                                                 const CClassInfo* base, const Context& c) {
+                F::tree_class_context_write(s, name, base, c);
+            };
+            result.tree_class_context_read = [](std::istream& s, const CClassInfo* base,
+                                                const Context& c) -> std::string {
+                return F::tree_class_context_read(s, base, c);
+            };
+        }
+        constexpr bool parameters_write = requires { &F::tree_parameters_write; };
+        constexpr bool construct_read = requires { &F::tree_construct_read; };
+        constexpr bool embedded_read = requires { &F::tree_embedded_parameters_read; };
+        static_assert(parameters_write == construct_read && construct_read == embedded_read,
+                      "tree construction parameters require all three hooks");
+        if constexpr (parameters_write && construct_read && embedded_read) {
+            result.tree_parameters_write = &F::tree_parameters_write;
+            result.tree_construct_read = &F::tree_construct_read;
+            result.tree_embedded_parameters_read = &F::tree_embedded_parameters_read;
+        }
+        constexpr bool body_write = requires { &F::tree_body_write; };
+        constexpr bool body_read = requires { &F::tree_body_read; };
+        static_assert(body_write == body_read, "tree body framing requires paired hooks");
+        if constexpr (body_write && body_read) {
+            result.tree_body_write = &F::tree_body_write;
+            result.tree_body_read = &F::tree_body_read;
+        }
+        if constexpr (requires {
+                          &F::tree_class_write;
+                          &F::tree_class_read;
+                      }) {
+            result.tree_class_write = &F::tree_class_write;
+            result.tree_class_read = &F::tree_class_read;
+        } else if constexpr (requires { F::self_describing_tree; }) {
+            if constexpr (F::self_describing_tree) {
+                result.tree_class_write = [](std::ostream& out, std::string_view name,
+                                             const Context& c) {
+                    Codec<std::string, F>::write(out, std::string(name), c);
+                };
+                result.tree_class_read = [](std::istream& in, const Context& c) {
+                    return Codec<std::string, F>::read(in, c);
+                };
+            }
+        }
+        if constexpr (requires { &F::tree_finish_write; })
+            result.tree_finish_write = &F::tree_finish_write;
+        if constexpr (requires { &F::tree_section_separator_read; })
+            result.tree_section_separator_read = &F::tree_section_separator_read;
+        if constexpr (requires { F::named_enumerations; })
+            result.named_enumerations = F::named_enumerations;
+        if constexpr (requires { F::inline_graph_codec(); })
+            result.inline_graph = &F::inline_graph_codec();
+        constexpr bool envelope_write = requires { &F::graph_envelope_write; };
+        constexpr bool envelope_read = requires { &F::graph_envelope_read; };
+        constexpr bool reference_write = requires { &F::graph_reference_write; };
+        constexpr bool reference_read = requires { &F::graph_reference_read; };
+        constexpr bool identity_allocate = requires { &F::graph_allocate_identity; };
+        static_assert(envelope_write == envelope_read, "graph envelope requires paired hooks");
+        static_assert(reference_write == reference_read, "graph references require paired hooks");
+        static_assert(envelope_write || (!reference_write && !identity_allocate),
+                      "custom graph identities require an independent envelope");
+        if constexpr (envelope_write && envelope_read) {
+            result.graph_envelope_write = &F::graph_envelope_write;
+            result.graph_envelope_read = &F::graph_envelope_read;
+            result.inline_graph = nullptr;
+        }
+        if constexpr (identity_allocate)
+            result.graph_allocate_identity = &F::graph_allocate_identity;
+        if constexpr (reference_write && reference_read) {
+            result.graph_reference_write = &F::graph_reference_write;
+            result.graph_reference_read = &F::graph_reference_read;
+        }
+        constexpr bool graph_parameters_write = requires { &F::graph_parameters_write; };
+        constexpr bool graph_construct_read = requires { &F::graph_construct_read; };
+        constexpr bool graph_body_write = requires { &F::graph_body_write; };
+        constexpr bool graph_body_read = requires { &F::graph_body_read; };
+        static_assert(graph_parameters_write == graph_construct_read,
+                      "graph construction parameters require paired hooks");
+        static_assert(graph_body_write == graph_body_read,
+                      "graph body framing requires paired hooks");
+        static_assert(envelope_write || (!graph_parameters_write && !graph_body_write),
+                      "custom graph construction and bodies require a staged envelope");
+        if constexpr (graph_parameters_write && graph_construct_read) {
+            result.graph_parameters_write = &F::graph_parameters_write;
+            result.graph_construct_read = &F::graph_construct_read;
+        }
+        if constexpr (graph_body_write && graph_body_read) {
+            result.graph_body_write = &F::graph_body_write;
+            result.graph_body_read = &F::graph_body_read;
+        }
+        constexpr bool field_payload_write = requires { &F::field_payload_write; };
+        constexpr bool field_payload_read = requires { &F::field_payload_read; };
+        static_assert(field_payload_write == field_payload_read,
+                      "field payload framing requires paired hooks");
+        if constexpr (field_payload_write && field_payload_read) {
+            if constexpr (requires { F::generic_reference_scan; })
+                static_assert(
+                    !F::generic_reference_scan,
+                    "field payload wrappers need a separate structural discovery grammar");
+            result.field_payload_write = &F::field_payload_write;
+            result.field_payload_read = &F::field_payload_read;
+        }
+        if constexpr (requires { &F::opaque_context_key; })
+            result.opaque_context_key = &F::opaque_context_key;
+        if constexpr (requires { &F::candidate_value_equivalent; })
+            result.candidate_value_equivalent = &F::candidate_value_equivalent;
+        else if constexpr (std::same_as<F, Text> || std::same_as<F, LegacyText>)
+            result.candidate_value_equivalent = &detail::text_candidate_equivalent;
+        return result;
+    }();
+    return result;
+}
+} // namespace lo6rs::serialization

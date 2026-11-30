@@ -121,7 +121,24 @@ if(lo6rs_testing)
   # This guards the new dependency boundaries against hidden include-order needs.
   foreach(component boundaries dictionary indices collections sections strings integers fields framed_values graph_envelopes values)
     set(probe "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/${component}.cpp")
-    file(GENERATE OUTPUT "${probe}" CONTENT "#include <lo6rs/stream/${component}.hpp>\n#include <lo6rs/stream/${component}.hpp>\n")
+    # Only graph envelopes need the configured format inventory. A deliberately
+    # missing configuration detects accidental registry dependencies elsewhere.
+    set(registry_guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+    if(component STREQUAL "graph_envelopes")
+      set(registry_guard "")
+    endif()
+    file(GENERATE OUTPUT "${probe}" CONTENT "${registry_guard}#include <lo6rs/stream/${component}.hpp>\n#include <lo6rs/stream/${component}.hpp>\n")
+    target_sources(lo6rs_stream_components_tests PRIVATE "${probe}")
+  endforeach()
+  # Native format headers must be independently includable without selecting a
+  # document's ConfiguredFormats, except for the registry and graph table.
+  foreach(component contracts opaque sessions context byte_io numbers text_evidence legacy_text text binary descriptor sequence value_codecs collection_codecs identity envelope factory associative registry graph_table)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/format-header-tests/${component}.cpp")
+    set(registry_guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+    if(component STREQUAL "registry" OR component STREQUAL "graph_table")
+      set(registry_guard "")
+    endif()
+    file(GENERATE OUTPUT "${probe}" CONTENT "${registry_guard}#include <lo6rs/formats/${component}.hpp>\n#include <lo6rs/formats/${component}.hpp>\n")
     target_sources(lo6rs_stream_components_tests PRIVATE "${probe}")
   endforeach()
   lo6rs_test(lo6rs_stream_field_contract_tests tests/stream_field_contract.cpp)

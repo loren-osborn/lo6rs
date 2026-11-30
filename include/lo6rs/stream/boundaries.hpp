@@ -2,7 +2,9 @@
  * @brief Representation capabilities and local stream boundary validation.
  */
 #pragma once
-#include <lo6rs/formats.hpp>
+#include <lo6rs/formats/contracts.hpp>
+#include <cstddef>
+#include <optional>
 
 namespace lo6rs::serialization {
 // Capabilities describe the bytes exposed at a component's boundary. Neutral

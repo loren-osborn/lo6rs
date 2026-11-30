@@ -2,6 +2,7 @@
  * @brief Property collection cardinality and item boundary codecs.
  */
 #pragma once
+#include <lo6rs/formats/text.hpp>
 #include <lo6rs/stream/indices.hpp>
 
 namespace lo6rs::serialization {
