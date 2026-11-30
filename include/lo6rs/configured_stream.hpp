@@ -41,21 +41,34 @@ class CompiledStreamFormat {
         }
         throw Error("invalid stream grammar");
     }
-    Context bind(const Context& c, const StreamValueSession& session) const {
-        if (c.has_representation_services())
-            throw Error("nested configured stream session");
-        // Opaque byte preservation is not qualified for changed value encodings.
-        // Never silently reinterpret existing opaque values under a new plan.
-        if (!opaque_compatible_ && c.requests_unknown_recovery())
-            throw Error("configured stream opaque recovery is not supported yet");
-        Context child = c;
-        child.stream_values = &session;
-        child.stream_collections = configuration_.collections.get();
-        child.stream_graph_envelope = configuration_.graph_envelope.get();
-        child.stream_text_syntax =
-            configuration_.text_syntax ? &*configuration_.text_syntax : nullptr;
-        return child;
-    }
+    // Each call owns the value services and its own copy of caller options.
+    // The bound Context must never outlive the session it refers to.
+    struct Operation {
+        StreamValueSession session;
+        Context context;
+
+        static Context bind(const CompiledStreamFormat& format, const Context& options,
+                            const StreamValueSession& session) {
+            if (options.has_representation_services())
+                throw Error("nested configured stream session");
+            // Never reinterpret opaque values under unqualified encodings.
+            if (!format.opaque_compatible_ && options.requests_unknown_recovery())
+                throw Error("configured stream opaque recovery is not supported yet");
+            Context context = options;
+            context.stream_values = &session;
+            context.stream_collections = format.configuration_.collections.get();
+            context.stream_graph_envelope = format.configuration_.graph_envelope.get();
+            context.stream_text_syntax = format.configuration_.text_syntax
+                                             ? &*format.configuration_.text_syntax : nullptr;
+            return context;
+        }
+        Operation(const CompiledStreamFormat& format, const Context& options)
+            : session(format.values_, {}, format.opaque_compatible_
+                          ? StreamOpaquePolicy::preserve_compatible : StreamOpaquePolicy::reject),
+              context(bind(format, options, session)) {}
+        Operation(const Operation&) = delete;
+        Operation& operator=(const Operation&) = delete;
+    };
 
 public:
     explicit CompiledStreamFormat(StreamConfiguration configuration)
@@ -111,88 +124,66 @@ public:
         return configuration_;
     }
     void write_graph(std::ostream& out, const CObject& root, const Context& c = {}) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
-        serialization::write_graph(out, root, *grammar_, bind(c, session));
+        Operation operation(*this, c);
+        serialization::write_graph(out, root, *grammar_, operation.context);
     }
     void write_graph(std::ostream& out, const ObjectGraph& root, const Context& c = {}) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
-        serialization::write_graph(out, root, *grammar_, bind(c, session));
+        Operation operation(*this, c);
+        serialization::write_graph(out, root, *grammar_, operation.context);
     }
     ObjectGraph read_graph_strict(std::istream& in, const Context& c = {}) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
-        return serialization::read_graph_strict(in, *grammar_, bind(c, session));
+        Operation operation(*this, c);
+        return serialization::read_graph_strict(in, *grammar_, operation.context);
     }
     template <class... Bases>
     ObjectGraph read_graph_permissive(std::istream& in, const Context& c = {}) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
+        Operation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_graph(
-            in, *grammar_, bind(detail::permissive_read_options<Bases...>(c), session));
+            in, *grammar_, operation.context);
     }
     void write_tree(std::ostream& out, const CObject& root, const Context& c = {}) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
-        serialization::write_tree(out, root, *grammar_, bind(c, session));
+        Operation operation(*this, c);
+        serialization::write_tree(out, root, *grammar_, operation.context);
     }
     std::shared_ptr<CObject>
     read_tree_strict(std::istream& in, const Context& c = {},
                      const CClassInfo& expected = CObject::static_class_info()) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
-        return serialization::read_tree_strict(in, *grammar_, bind(c, session), expected);
+        Operation operation(*this, c);
+        return serialization::read_tree_strict(in, *grammar_, operation.context, expected);
     }
     template <class... Bases>
     std::shared_ptr<CObject>
     read_tree_permissive(std::istream& in, const Context& c = {},
                          const CClassInfo& expected = CObject::static_class_info()) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
+        Operation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree(
-            in, *grammar_, bind(detail::permissive_read_options<Bases...>(c), session), expected);
+            in, *grammar_, operation.context, expected);
     }
     std::string encode_tree_section(std::span<const CObject* const> roots,
                                     const Context& c = {}) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
-        return serialization::encode_tree_section(roots, *grammar_, bind(c, session));
+        Operation operation(*this, c);
+        return serialization::encode_tree_section(roots, *grammar_, operation.context);
     }
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_strict(std::istream& in, std::size_t size, const Context& c = {},
                              const CClassInfo& expected = CObject::static_class_info()) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
+        Operation operation(*this, detail::strict_read_options(c));
         return serialization::read_tree_section(
-            in, size, *grammar_, bind(detail::strict_read_options(c), session), expected);
+            in, size, *grammar_, operation.context, expected);
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_permissive(std::istream& in, std::size_t size, const Context& c = {},
                                  const CClassInfo& expected = CObject::static_class_info()) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
+        Operation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree_section(
-            in, size, *grammar_, bind(detail::permissive_read_options<Bases...>(c), session),
+            in, size, *grammar_, operation.context,
             expected);
     }
 
     std::string encode_object(const CObject& object, const Context& c = {}) const {
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
-        auto options = bind(c, session);
+        Operation operation(*this, c);
+        const auto& options = operation.context;
         std::stringbuf buffer;
         auto remaining = options.max_graph_bytes;
         detail::LimitedOutput bounded(&buffer, remaining);
@@ -208,10 +199,8 @@ private:
                              const Context& c) const {
         if (size > c.max_graph_bytes)
             throw Error("object byte limit exceeded");
-        StreamValueSession session(values_, {},
-                                   opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
-                                                      : StreamOpaquePolicy::reject);
-        auto options = bind(c, session);
+        Operation operation(*this, c);
+        const auto& options = operation.context;
         detail::LimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
         detail::read_object_checked(bounded, object, *grammar_, options, [&] {

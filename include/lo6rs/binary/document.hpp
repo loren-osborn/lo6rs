@@ -25,12 +25,33 @@ class CompiledBinaryFormat {
     binary_detail::DocumentTransport transport() const noexcept {
         return {f_, layout_, *header_, header_size_};
     }
-    void bind_session(Context& c, binary_detail::Session& session) const {
-        c.binary_document = &session;
-        c.stream_values = &session.values();
-        c.stream_collections = property_collections_.get();
-        c.stream_graph_envelope = f_.graph_envelope.get();
-    }
+    // Own the format services and the Context which borrows them in one scope.
+    // Member order destroys the Context before the session. Neither may move:
+    // the session contains self-referential dictionary and stream services.
+    struct Operation {
+        binary_detail::Session session;
+        Context context;
+
+        // A prepared direct-read copy can be moved in after the session has
+        // observed it. Other operations retain the original options/copy split.
+        template <class Options>
+        Operation(const CompiledBinaryFormat& format, StreamDirection direction,
+                  Options&& options, DocumentMode mode,
+                  std::shared_ptr<const OpaqueStreamProvenance> provenance = {})
+            : session(format.f_, format.values_, format.layout_, *format.index_,
+                      *format.collection_, *format.framing_, direction, options),
+              context(std::forward<Options>(options)) {
+            // Recovery seeding sees the original options, not bound services.
+            if (direction == StreamDirection::write)
+                session.seed_recovery(std::move(provenance), context, recovery_kind(mode));
+            context.binary_document = &session;
+            context.stream_values = &session.values();
+            context.stream_collections = format.property_collections_.get();
+            context.stream_graph_envelope = format.f_.graph_envelope.get();
+        }
+        Operation(const Operation&) = delete;
+        Operation& operator=(const Operation&) = delete;
+    };
     void require_recovery_profile(const Context& c) const {
         if (c.unknown_fields == UnknownFieldPolicy::preserve &&
             !binary_detail::supports_recovery(f_, c))
@@ -76,13 +97,10 @@ class CompiledBinaryFormat {
         fresh(options);
         if (mode != DocumentMode::direct_object)
             detail::graph_context(options);
-        binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
-                                       StreamDirection::write, options);
-        Context c = options;
         if (provenance && mode == DocumentMode::direct_object)
-            detail::graph_context(c);
-        session.seed_recovery(std::move(provenance), c, recovery_kind(mode));
-        bind_session(c, session);
+            detail::graph_context(options);
+        Operation operation(*this, StreamDirection::write, options, mode, std::move(provenance));
+        auto& [session, c] = operation;
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
         detail::LimitedOutput bounded(&buffer, remaining);
@@ -190,18 +208,17 @@ public:
     ObjectGraph read_graph(std::istream& in, const Context& options = {}) const {
         fresh(options);
         detail::graph_context(options);
-        binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
-                                       StreamDirection::read, options);
-        Context c = options;
-        bind_session(c, session);
+        Operation operation(*this, StreamDirection::read, options, DocumentMode::graph);
+        auto& [session, c] = operation;
         require_recovery_profile(c);
+        const auto plan = detail::graph_plan(format<Binary>(), c);
         if (f_.magic.empty())
-            return serialization::read_graph(in, format<Binary>(), c);
+            return detail::read_graph_with_plan(in, format<Binary>(), c, plan);
         auto document = parse_document(in, session, c, DocumentMode::graph);
         if (c.unknown_fields == UnknownFieldPolicy::preserve)
             session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::graph);
         std::istringstream body(std::move(document.objects));
-        auto result = serialization::read_graph(body, format<Binary>(), c);
+        auto result = detail::read_graph_with_plan(body, format<Binary>(), c, plan);
         binary_detail::require_end(body);
         result.stream_provenance_ = session.captured_provenance();
         return result;
@@ -223,10 +240,8 @@ public:
               const CClassInfo& expected = CObject::static_class_info()) const {
         fresh(options);
         detail::graph_context(options);
-        binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
-                                       StreamDirection::read, options);
-        Context c = options;
-        bind_session(c, session);
+        Operation operation(*this, StreamDirection::read, options, DocumentMode::tree);
+        auto& [session, c] = operation;
         require_recovery_profile(c);
         if (f_.magic.empty())
             return serialization::read_tree(in, format<Binary>(), c, expected);
@@ -264,10 +279,8 @@ public:
         detail::graph_context(options);
         if (size > options.max_graph_bytes)
             throw Error("tree section byte limit exceeded");
-        Context c = options;
-        binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
-                                       StreamDirection::read, options);
-        bind_session(c, session);
+        Operation operation(*this, StreamDirection::read, options, DocumentMode::forest);
+        auto& [session, c] = operation;
         require_recovery_profile(c);
         if (f_.magic.empty())
             return serialization::read_tree_section(in, size, format<Binary>(), c, expected);
@@ -316,14 +329,14 @@ public:
             (object.generic_data() && object.generic_data()->unknown_class_name))
             throw Error(
                 "configured binary direct reconstruction requires an authoritative object class");
-        Context c = options;
-        if (c.unknown_fields == UnknownFieldPolicy::preserve) {
-            detail::graph_context(c);
-            require_recovery_profile(c);
+        Context prepared = options;
+        if (prepared.unknown_fields == UnknownFieldPolicy::preserve) {
+            detail::graph_context(prepared);
+            require_recovery_profile(prepared);
         }
-        binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
-                                       StreamDirection::read, c);
-        bind_session(c, session);
+        Operation operation(*this, StreamDirection::read, std::move(prepared),
+                            DocumentMode::direct_object);
+        auto& [session, c] = operation;
         detail::LimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
         if (f_.magic.empty()) {

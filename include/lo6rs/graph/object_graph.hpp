@@ -5,13 +5,16 @@
 #include <lo6rs/serialization.hpp>
 
 namespace lo6rs::serialization {
+namespace detail {
+class GraphReadSession;
+}
 /// Owns one shared reference to each reconstructed node. Raw pointer fields remain borrowed.
 class ObjectGraph {
     memory::Vector<std::shared_ptr<CObject>> nodes_;
     memory::Vector<std::string> identities_;
     ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::sequential;
     memory::String identity_format_;
-    friend ObjectGraph read_graph(std::istream&, const Format&, const Context&);
+    friend class detail::GraphReadSession;
     friend class CompiledBinaryFormat;
     std::shared_ptr<const OpaqueStreamProvenance> stream_provenance_;
     memory::Vector<std::shared_ptr<const CUnknownClass>> unknown_classes_;

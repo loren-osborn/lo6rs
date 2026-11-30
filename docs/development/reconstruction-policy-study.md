@@ -70,8 +70,9 @@ common class validation, object registration or pointer assignment.
 
 `Text::inline_graph_codec()` uses `MergeGraphScanner` to extract definitions
 and preserve their reference spellings in staged bodies. `graph/records.hpp`
-checks the envelope and its limits; `graph/read.hpp` validates identity and
-class tables, constructs objects and then populates them. Three behaviors
+checks the envelope and its limits; `graph/read_session.hpp` validates identity
+and class tables, constructs objects and then populates them (`graph/read.hpp`
+is the entry point after checkpoint 20). Three behaviors
 would be lost by unconditionally changing that path:
 
 1. **Forward reference acceptance.** `tests/merge_graph.cpp` moves a child

@@ -125,12 +125,18 @@ location/depth, graph envelope selection, one mode query per component
 operation, and rejection of reentry before I/O, including before configured
 Binary parses its outer graph/tree/forest document. It verifies that direct
 object operations still accept external bindings.
+`lo6rs_compiled_operation_tests` checks that an unsupported graph identity
+policy or invalid component body mode rejects before consuming a configured
+Binary document, that a subsequent valid read still works, and that each
+graph operation resolves its component mode only once. It exercises scope
+isolation and exact re-export. The graph preflight/rollback and unknown-class
+suites additionally protect the phase order of `GraphReadSession`.
 The existing sectioned graph suite checks the format-defined record plan and
 exact custom identity bytes. Build these without any optional engine SDK:
 
 ```sh
-cmake --build build --target lo6rs_class_publication_tests lo6rs_context_contract_tests
-ctest --test-dir build --output-on-failure -R '^lo6rs_(class_publication|context_contract)_tests$'
+cmake --build build --target lo6rs_class_publication_tests lo6rs_context_contract_tests lo6rs_compiled_operation_tests
+ctest --test-dir build --output-on-failure -R '^lo6rs_(class_publication|context_contract|compiled_operation)_tests$'
 ```
 
 ### Multi-file behavioral suites

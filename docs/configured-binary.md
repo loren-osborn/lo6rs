@@ -62,7 +62,13 @@ headers without a four-byte magic, and incompatible external-schema policies.
 The compiled configuration is reusable. Each document gets an independent
 session with mutable buffers, dictionaries and read plans. The existing Binary
 must be present in `ConfiguredFormats`. No global or thread-local document
-state is introduced; a session is synchronously borrowed by Context copies.
+state is introduced; a private non-movable operation scope owns the session and
+its bound Context copy, which is destroyed before the session. Graph reads
+resolve the existing representation/identity plan before consuming the outer
+transport and reuse it for native reconstruction. Invalid independent-document
+bindings or unsupported graph identity/envelope policies are rejected before
+transport reads; this is not a promise that malformed data or every consumer
+callback error can be detected without I/O.
 
 ## Composition vocabulary
 
@@ -125,7 +131,7 @@ mechanism, start with its owning header in `include/lo6rs/binary/`:
 | `recovery.hpp` | Retained dictionary evidence and replay eligibility |
 | `session.hpp` | One document's dictionary and codec services, opaque evidence capture/replay |
 | `document_transport.hpp` | Reflection-independent header validation and bounded section assembly/reading |
-| `document.hpp` | Compiled profile and the public graph, tree, forest and direct-object operations |
+| `document.hpp` | Compiled profile, scoped physical session/Context ownership and graph, tree, forest and direct-object entry points |
 | `io.hpp` | Checked section input and dictionary count helpers |
 
 A compiled format owns immutable components. A document session owns its

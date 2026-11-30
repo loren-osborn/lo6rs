@@ -91,7 +91,11 @@ Document entry points do not install traversal callbacks into the supplied
 caller context. Starting an independent graph, tree or forest with external
 identity bindings or active traversal callbacks is rejected before I/O.
 Independent compiled stream and Binary operations also reject borrowed
-representation services from another active operation. A nested reflected
+representation services from another active operation. A configured Binary graph
+read validates its graph envelope/identity plan before consuming the outer
+transport. An unsupported custom-identity request or invalid envelope body
+mode does not consume the next document. Malformed document bytes or an error
+in application callbacks may still fail after reading has begun. A nested reflected
 object body may legitimately use those services as part of the **same**
 operation. Do not retain a borrowed callback, format service, field name view,
 or active Context beyond the synchronous invocation. See the
@@ -385,7 +389,8 @@ Paths are relative to `include/lo6rs/graph/`.
 | `recovery.hpp` | Scan typed reference constraints and infer one native base per unresolved class. |
 | `inline_write.hpp` | Emit first-encounter definitions and original opaque references. |
 | `write.hpp` | Stage table bodies and dispatch to the physical envelope; public graph export. |
-| `read.hpp` | Authorize classes, construct and bind nodes, reconstruct bodies and roll back on failure. |
+| `read_session.hpp` | Single-use graph reader: owns directory, population, Context bindings, authorization, construction, body scheduling, recovery and rollback. |
+| `read.hpp` | Resolve the plan, dispatch into the scoped reader and expose strict/permissive entry points. |
 
 ### Tree and forest reconstruction
 

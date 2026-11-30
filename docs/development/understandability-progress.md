@@ -27,6 +27,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 17 — Scripting cohesion, Lua verification and Markdown reference tooling](#checkpoint-17--scripting-cohesion-lua-verification-and-markdown-reference-tooling)
 - [Checkpoint 18 — Documentation onboarding and current status](#checkpoint-18--documentation-onboarding-and-current-status)
 - [Checkpoint 19 — Publication and document policy boundaries](#checkpoint-19--publication-and-document-policy-boundaries)
+- [Checkpoint 20 — Scoped document and graph reconstruction](#checkpoint-20--scoped-document-and-graph-reconstruction)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -40,6 +41,8 @@ unnecessary compatibility forwarding layers. Prefer cohesive files around
 unfinished work unless an individual exception can be justified. Do not
 suppress compiler or Doxygen diagnostics merely to achieve clean output.
 Self-reflection is a separate architectural project, not part of this pass.
+Follow the [bounded completion plan](understandability-completion.md), which
+also records the owner's deferral of substantive CType design and hashing.
 
 Use ordinary additive Git commits; never rebase, cherry-pick, amend, squash,
 rewrite history, or push without authorization. Install the repository hook
@@ -339,9 +342,11 @@ separate architectural decision, not silently undertaken here.
 - The [checkpoint 18 design review](design-review-checkpoint-18.md) supplies
   the next architectural priorities. CP 19 repairs publication, centralizes
   Context boundary predicates and normalizes graph envelope selection. The
-  Context value facade remains intact; actual separation of document-owned
-  storage from the cursor, broader format-plan normalization, and the
-  remaining CType/recovery/resource/script clarity findings are open.
+  Context value facade remains intact. CP 20 scopes physical and graph read
+  state and resolves the configured Binary graph plan before transport. The
+  remaining persistence, recovery/resource/script clarity, documentation and
+  qualification work follows the [bounded completion plan](understandability-completion.md).
+  Substantive CType redesign is explicitly deferred.
 - Expand Doxygen contracts at meaningful classes, methods, templates and
   macros. Validate Doxygen generation and missing-tool behavior. Generate a
   checked-in, GitHub-browsable reference representation (e.g. Markdown from
@@ -1742,3 +1747,108 @@ address CType capability organization, explicit recovery stages, common
 rollback operations and remaining findings. Existing topology/ownership and
 recovery guarantees remain requirements. No allocation or build-time speedup
 is claimed.
+
+## Checkpoint 20 — Scoped document and graph reconstruction
+
+Starting checkpoint: `d533229`. Follow the new [completion plan](understandability-completion.md)
+for bounded milestones A–E. Per the owner's direction, substantive CType
+redesign and the future type-expression model, hashing, external dictionary
+formats and new reconstruction variants are deferred. The owner's tentative
+CRC32/default and pluggable checksum preference is recorded as future design
+context, not a production format decision. No CType or hashing implementation
+changed.
+
+### Operation ownership and preflight
+
+`CompiledStreamFormat` and `CompiledBinaryFormat` each have a private
+non-movable `Operation` that owns the physical session and its bound Context
+copy. The Context is destroyed before its borrowed services. All 12 compiled
+stream entry paths use the same scope; Binary graph, tree, forest and direct
+operations share their scope while inspect deliberately retains the unbound
+inspection context. Direct read preserves the prepared caller-context copy
+passed to custom section-state creation, then moves that copy into its scope.
+Write recovery seeding still precedes service binding. External bindings,
+consumer format state, strict/permissive policy selection, and nested Context
+value-copy behavior remain intact. No shared mutable maps or new public
+Context API are introduced. No allocation or clean-build speedup is claimed.
+
+The CP 19 outer Binary guard did not cover the graph representation plan.
+Two independently executed pre-change regressions rejected a missing custom
+identity allocator and an invalid component body mode only after consuming the
+transport. `CompiledBinaryFormat::read_graph` now resolves the existing
+`GraphOperationPlan` after session binding but before outer transport input;
+`detail::read_graph_with_plan` consumes that plan without a second component
+mode query. Both regressions reject at byte zero, and a valid read can follow
+the rejection on the same stream. This is not a guarantee that malformed
+bytes or all consumer callback failures can be detected before I/O; custom
+section-state creation still precedes plan resolution.
+
+### Graph reconstruction ownership
+
+`graph/read.hpp` (30 lines) exposes the public strict/permissive/native entry
+points and internal validated-plan dispatch. `graph/read_session.hpp` (338
+lines) owns the single-use session. Its private `read` sequence acquires and
+indexes records, installs inline reference services, authorizes all known
+classes, constructs and binds known nodes, installs relationship services,
+reads streamed/staged bodies, checks completion and finalizes recovery. The
+session owns the unpublished graph, identity index, names, inferred native
+bases, rollback snapshots and borrowing Context. The static `reconstruct`
+entry cannot return or reuse the session. Its phase methods are kept together
+as a cohesive transaction boundary; no new graph algorithm, forward-reference
+policy, or root ownership mode is introduced. The rollback scope still starts
+before reflected-body population; known factory construction and class
+preflight remain before it. Restore attempts continue after one setter fails,
+including properties that can break owning cycles. Shared native/opaque
+recovery contracts remain unchanged.
+
+The documentation updates explain the operation owners, preflight scope,
+source map and test commands. Review of the three touched >200-line files
+retains the graph transaction and compiled profile boundaries for cohesion,
+not arbitrary size targets. Source inventory: 469 human-maintained C/C++
+files, median 89 lines, 63 above 200, none above 500; the largest remains the
+454-line ALife replay fixture. The complete >200-line cohesion review is still
+outstanding. The seven initially revised Markdown files (including the new
+completion plan) were scanned for 139 relative link destinations, with no
+unresolved destinations; all 14 existing C++ code blocks in those guides
+were preserved exactly. The reconstruction policy study source reference was
+also updated to the new session header.
+
+### Verification
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`), optional engines/SDKs OFF.
+Both new regressions failed against CP 19 and passed after the correction.
+The initial selected 20-entry regression and final rebuilt 20-entry regression
+passed (0.10 s and 0.09 s respectively). The final run includes the new compiled
+operation contract, context contract, configured Binary, stream profiles and
+components, dictionaries and section directory, custom graph envelopes,
+preflight, rollback, graph/tree/forest traversal, parameterized and explicit-ID
+trees, Merge Text/graph, framed/inferred unknown data, and allocation-failure
+context binding. The generated header probe inventory includes the new session
+header. Final exact comparison: all 18 native and configured Text/Binary/Wire
+write/read/re-export graph, tree and forest witnesses match CP 19 byte for byte
+(3,861 bytes; SHA-256
+`ddc85933077c236510305c6e3558d7d9b204763a0462d31b4cf88165a16fa4c9`).
+ASan/UBSan with leak detection passed compiled operation, Context and graph
+rollback contracts. The initial standalone graph rollback sanitizer command
+omitted the required LegacyText inventory, aborted at `format not configured`
+and leaked the fixture's intentional source cycle before cleanup. Repeating
+with the CMake target's `merge_text_config.hpp` passed with leak detection;
+this was a test invocation error, not an identified production leak. The new
+header compiled independently and with repeated inclusion. Optimized GCC
+14.2 compiled operation contract passed.
+Independent installed-package and source-tree consumer CTest entries both
+passed (44.39 s and 92.61 s; 137.02 s total including independent compilation).
+Together with the selected regression, 22 distinct CTest entries passed.
+The final eight-file documentation check found 140 relative link destinations,
+zero unresolved, and the 14 original C++ code blocks unchanged. This checks
+relative paths, not all heading anchors or external URLs. No compiler
+diagnostics in final selected builds. The formatting hook was installed and
+`make format` attempted; compatible clang-format and Doxygen remain unavailable.
+The complete 235-entry Debug inventory and full baseline, Release, optional
+engine/SDK builds, ALife acceptance, executable documentation and actual
+Doxygen Markdown reference were not rerun in this checkpoint. The 45-second
+full-suite execution target is not evaluated by the 0.09-second focused run;
+consumer tests include compilation and exceed that target by themselves.
+Milestone A remains open for the final format/identity and Context audit;
+prioritize full current regression early in the next checkpoint. No new type
+system, hashing or serialization features are required to finish this project.

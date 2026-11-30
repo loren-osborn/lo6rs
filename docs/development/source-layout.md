@@ -132,10 +132,16 @@ incompatible recovery factories fail before dereference or publication.
 `tree/read_session.hpp` owns the scoped tree reader, including limits,
 class-wide base constraints and retained recovery instances. Its Context
 callbacks borrow the session, so copies of Context must not outlive it.
-`graph/read.hpp` resolves references from the owning population and logical ID
-index; existing Context bindings are retained for custom hooks and opaque
-recovery. It still owns class-table preflight, body scheduling and rollback
-of native properties that could create strong cycles. Tree reconstruction
+`graph/read.hpp` is the public entry and validated-plan dispatch boundary.
+`graph/read_session.hpp` owns the single-use `GraphReadSession`: its private
+Context, record directory, logical identity index, unpublished population,
+unknown-base constraints and native rollback snapshots. Its callbacks capture
+that session rather than a collection of unrelated local variables. Its
+`read()` path makes the order explicit: acquire records, index identities,
+install inline services, authorize all known classes, construct and bind them,
+install relationship services, populate streamed or staged bodies, and finish
+recovery before returning the owning graph. Existing Context bindings remain
+available to custom hooks and opaque recovery. Tree reconstruction
 does not import graph ownership. Physical record acquisition and validation
 use only format contracts, not native reflection.
 
@@ -162,11 +168,14 @@ opaque read provenance uses `has_read_identity_context()`, not the broader
 independent-document guard. A write-side binding alone does not mark opaque
 read evidence as graph-dependent.
 
-`graph/options.hpp` resolves a `GraphOperationPlan` exactly once at the native graph entry, before graph envelope I/O or
-class construction. Configured Binary has an outer transport; its independent
-identity-state guard now runs before parsing the outer sections. Other native
-graph-plan checks still run at the inner graph boundary. The plan owns only a resolved enum and the identity
-encoding; it borrows no native objects or engine state. Selection and budget
+`graph/options.hpp` resolves a `GraphOperationPlan` exactly once before graph
+envelope I/O or class construction. Configured Binary resolves it before
+reading the outer transport and passes the same plan to `read_graph_with_plan`;
+no component mode is queried again after section parsing. The plan owns only a
+resolved enum and the identity encoding; it borrows no native objects or engine
+state. Session construction (including custom section-state creation) can still
+precede this validation; the guarantee concerns transport I/O and reflected
+native reconstruction. Selection and budget
 rules are:
 
 | Envelope | Selector | Read bodies | Explicit table-ID staging budget |
@@ -188,11 +197,15 @@ serialization remains in the original hooks and components. This is a narrow
 normalization of the existing graph execution path, not a new general-purpose
 format hierarchy.
 
-The next Context work should move document-owned storage behind explicit
-lifetime-aware boundaries, preserving public external-map inspection and
-nested value-copy semantics. In particular, do not replace copied maps by
-shared mutable maps merely to reduce allocations. No allocation improvement
-is claimed for this increment. See the [Context user contract](../serialization.md#context-options-document-services-and-location)
+The compiled stream and Binary format classes each have a private, non-movable
+`Operation` that owns the physical session and its borrowing Context copy.
+The copy is destroyed before its services. Binary inspection intentionally
+uses a separate unbound context because it does not reconstruct native objects.
+Native `GraphReadSession` owns its traversal state; the tree reader already has
+its own scoped session. Context maps remain value members for consumers and
+nested copies: do not replace them by shared mutable maps merely to reduce
+allocations. No allocation improvement is claimed. Continue the bounded
+[completion plan](understandability-completion.md) without redesigning CType. See the [Context user contract](../serialization.md#context-options-document-services-and-location)
 and the [checkpoint 18 review](design-review-checkpoint-18.md) for the remaining
 format, recovery and ownership decisions.
 
