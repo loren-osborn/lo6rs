@@ -1,0 +1,139 @@
+/** @file
+ * @brief Paused/running terminal loop and serialized bookmark editing.
+ */
+#include "presentation.hpp"
+#include "persistence.hpp"
+#include "model/bookmark.hpp"
+#include "simulation.hpp"
+#include "level.hpp"
+#include <chrono>
+#include <iostream>
+#include <mutex>
+#include <thread>
+#include <sstream>
+
+namespace alife {
+void play(Game& game) {
+    validate(game);
+    std::mutex mutex;
+    bool running = false;
+    // All world, catalog, and terminal-output access occurs under this lock.
+    // The worker never blocks on stdin, so EOF and quit join safely.
+    std::jthread worker([&](std::stop_token stop) {
+        while (!stop.stop_requested()) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            std::lock_guard lock(mutex);
+            if (!running || stop.stop_requested())
+                continue;
+            try {
+                advance(game, 1);
+                if (game.generation % 10 == 0)
+                    display(*game.level, &game);
+            } catch (const std::exception& e) {
+                running = false;
+                std::cout << "Error: " << e.what() << '\n';
+            }
+        }
+    });
+    auto help = [] {
+        std::cout
+            << "run | pause | step N | show | edit X Y [terrain|creature] | bookmark X Y "
+               "FILE | edit-bookmark FILE [terrain|creature] | edit-zone INDEX | save FILE | quit\n"
+            << std::flush;
+    };
+    display(*game.level, &game);
+    help();
+    for (std::string line; std::getline(std::cin, line);) {
+        std::lock_guard lock(mutex);
+        std::istringstream cmd(line);
+        std::string op;
+        cmd >> op;
+        try {
+            if (op == "quit")
+                break;
+            if (op == "run") {
+                running = true;
+                std::cout << localization::translate(
+                                 localization::LocalizedString("Running", "simulation status"))
+                          << '\n';
+            } else if (op == "pause") {
+                running = false;
+                std::cout << localization::translate(
+                                 localization::LocalizedString("Paused", "simulation status"))
+                          << '\n';
+                display(*game.level, &game);
+            } else if (op == "show")
+                display(*game.level, &game);
+            else {
+                require(!running, "pause before editing, stepping or saving");
+                if (op == "step") {
+                    std::string n;
+                    cmd >> n;
+                    advance(game, number(n, 0, max_generation));
+                    display(*game.level, &game);
+                } else if (op == "bookmark") {
+                    std::string xs, ys, path, extra;
+                    cmd >> xs >> ys >> path;
+                    require(!path.empty() && !(cmd >> extra), "expected bookmark X Y FILE");
+                    Bookmark bookmark;
+                    bookmark.position = {number(xs, 0, game.level->width - 1),
+                                         number(ys, 0, game.level->height - 1)};
+                    save(path, bookmark, true);
+                } else if (op == "edit-zone") {
+                    std::string index, extra;
+                    require(bool(cmd >> index) && !(cmd >> extra) && !game.level->terrain.empty(),
+                            "expected edit-zone INDEX");
+                    auto i = number(index, 0, static_cast<int>(game.level->terrain.size()) - 1);
+                    auto* zone = dynamic_cast<FertilityZone*>(game.level->terrain[i].get());
+                    require(zone, "terrain index is not a fertility zone");
+                    inspect_object(game, *zone, std::cin, std::cout);
+                    display(*game.level, &game);
+                } else if (op == "edit" || op == "edit-bookmark") {
+                    std::string kind, extra;
+                    int x, y;
+                    if (op == "edit-bookmark") {
+                        std::string path;
+                        cmd >> path >> kind;
+                        require(!path.empty(), "missing bookmark path");
+                        auto bookmark = load<Bookmark>(path, true);
+                        x = bookmark->position.x;
+                        y = bookmark->position.y;
+                        require(inside(*game.level, x, y), "bookmark outside current level");
+                    } else {
+                        std::string xs, ys;
+                        cmd >> xs >> ys >> kind;
+                        x = number(xs, 0, game.level->width - 1);
+                        y = number(ys, 0, game.level->height - 1);
+                    }
+                    require(!(cmd >> extra), "unexpected edit argument");
+                    require(kind.empty() || kind == "terrain" || kind == "creature",
+                            "unknown object layer");
+                    CObject* target = nullptr;
+                    if (kind != "terrain")
+                        for (const auto& c : game.creatures)
+                            if (c->x == x && c->y == y)
+                                target = c.get();
+                    if (!target && kind != "creature")
+                        for (const auto& t : game.level->terrain)
+                            if (!dynamic_cast<FertilityZone*>(t.get()) && t->x == x && t->y == y)
+                                target = t.get();
+                    require(target, "no object at cell");
+                    inspect_object(game, *target, std::cin, std::cout);
+                    display(*game.level, &game);
+                } else if (op == "save") {
+                    std::string path;
+                    std::getline(cmd >> std::ws, path);
+                    require(!path.empty(), "missing save path");
+                    validate(game);
+                    save(path, game, false);
+                } else if (op != "help")
+                    throw std::runtime_error("unknown play command");
+            }
+        } catch (const std::exception& e) {
+            std::cout << "Error: " << e.what() << '\n';
+        }
+        help();
+    }
+    worker.request_stop();
+}
+} // namespace alife

@@ -8,6 +8,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 |---|---|
 | [Quick start](quickstart.md) | Two complete programs: native reflection/editing and lazy resource retention |
 | [File-backed scene tool](scene-tool.md) | Integrated application example: lazy assets, graph identity, custom value editing and opaque preservation |
+| [ALife user guide](../examples/alife/README.md) | Deterministic integration application, interactive editing and persistence |
 | [Memory management](memory.md) | Required link-time provider, standard allocator adapters, startup/teardown, diagnostics and allocation boundaries |
 | [Build and consumption](build.md) | GNU Make launcher, CMake options, direct-source consumption, allocation boundaries, installed headers, compiler configurations |
 | [Architecture and reflection](architecture.md) | Native metadata, declaration macros, types, lists, registration, ownership |
@@ -37,6 +38,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Performance notes](performance.md) | Collector implementation notes, benchmark commands and workload limitations |
 | [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |
 | [Source layout](development/source-layout.md) | Where subsystem contracts, adapters, tests and examples live |
+| [ALife developer guide](../examples/alife/DEVELOPMENT.md) | Persistent model, source map, build and verification boundaries |
 | [Reconstruction policy study](development/reconstruction-policy-study.md) | First-encounter construction, explicit tree IDs, ownership and compatibility decisions |
 | [Generated API reference](reference.md) | Doxygen generation, local browsing and stable GitHub navigation |
 | [Understandability pass](development/understandability-pass-2026-11-29.md) | Historical baseline and first tooling checkpoint |

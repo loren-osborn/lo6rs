@@ -1,0 +1,61 @@
+/** @file
+ * @brief Format selection, serialization, new-file writes and lazy level discovery.
+ */
+#include "persistence.hpp"
+#include "level.hpp"
+#include <lo6rs/filesystem_catalog.hpp>
+#include <sstream>
+
+namespace alife {
+const Format& file_format(const fs::path& path) {
+    if (path.extension() == ".bin")
+        return format<Binary>();
+    if (path.extension() == ".wire")
+        return format<Wire>();
+    return format<Text>();
+}
+std::string encode(const CObject& object, const Format& f, bool level, bool canonical,
+                   bool legacy_level) {
+    std::ostringstream out(std::ios::binary);
+    if (level && !legacy_level && f.tree_class_write)
+        write_tree(out, object, f, context(false, legacy_level));
+    else if (level)
+        write_object(out, object, f, context(false, legacy_level));
+    else
+        write_graph(out, object, f, context(canonical));
+    return out.str();
+}
+void write_new(const fs::path& path, std::string_view bytes) {
+    // Never overwrite even an earlier save or a baseline level. This demo
+    // intentionally uses new output paths instead of atomic replacement.
+    require(!fs::exists(path) && !fs::is_symlink(path), "output already exists: " + path.string());
+    std::ofstream out(path, std::ios::binary);
+    out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    out.close();
+    require(bool(out), "cannot write output: " + path.string());
+}
+void save(const fs::path& path, const CObject& object, bool level, bool legacy_level) {
+    write_new(path, encode(object, file_format(path), level, false, legacy_level));
+}
+std::shared_ptr<Level> clone_level(const Level& level) {
+    auto bytes = encode(level, format<Text>(), true);
+    std::istringstream in(bytes);
+    return decode<Level>(in, format<Text>(), true);
+}
+void discover(const fs::path& directory) {
+    discover_directory(
+        levels(), directory,
+        [](const fs::path& path) -> std::optional<std::string> {
+            if (path.extension() != ".level")
+                return {};
+            auto name = path.filename().generic_string();
+            return name;
+        },
+        [](const fs::path& path) {
+            auto level = load<Level>(path, true);
+            validate(*level);
+            return std::make_unique<LevelAsset>(LevelAsset{level});
+        });
+    levels().seal();
+}
+} // namespace alife

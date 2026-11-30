@@ -188,7 +188,10 @@ consumer/build contracts. `tests/contracts/` contains compact contract suites;
 `tests/documentation/examples.cmake` extracts executable examples directly
 from Markdown guides into the build tree and registers their tests. `examples/` shows
 integrated use, while `examples/alife/` is an acceptance application rather
-than a core implementation subsystem.
+than a core implementation subsystem. See the [ALife developer source map](../../examples/alife/DEVELOPMENT.md)
+for the persistent model, class registration, level operations, document I/O,
+terminal presentation and remaining simulation/scenario boundaries. The model
+contract links those components independently of the application entry point.
 
 ## Choosing a change location
 

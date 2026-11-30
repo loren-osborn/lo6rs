@@ -778,8 +778,35 @@ if(LO6RS_WITH_IMGUI)
 endif()
 option(LO6RS_BUILD_EXAMPLES "Build demonstration applications" ${lo6rs_standalone})
 if(LO6RS_BUILD_EXAMPLES)
-  add_executable(lo6rs_alife examples/alife/main.cpp examples/alife/allocation_profile.cpp
+  # The same native application and persistent schema are used by all engine hosts.
+  set(lo6rs_alife_model_sources
+    examples/alife/model/prototypes.cpp
+    examples/alife/model/creature.cpp
+    examples/alife/model/world.cpp
+    examples/alife/model/reflection.cpp
+    examples/alife/asset_format.cpp
+    examples/alife/level.cpp
+    examples/alife/allocation_profile.cpp
     examples/alife/metadata_provider.cpp)
+  set(lo6rs_alife_sources
+    examples/alife/main.cpp
+    ${lo6rs_alife_model_sources}
+    examples/alife/persistence.cpp
+    examples/alife/display.cpp
+    examples/alife/localization.cpp
+    examples/alife/inspector.cpp
+    examples/alife/play.cpp)
+  add_executable(lo6rs_alife ${lo6rs_alife_sources})
+  if(lo6rs_testing)
+    # Link only the persistent model and its provider/asset format, not main,
+    # simulation or any UI/engine implementation.
+    add_executable(lo6rs_alife_model_contract examples/alife/tests/model_contract.cpp
+      ${lo6rs_alife_model_sources})
+    target_include_directories(lo6rs_alife_model_contract PRIVATE examples/alife)
+    target_compile_definitions(lo6rs_alife_model_contract PRIVATE LO6RS_FORMAT_CONFIG="format_config.hpp")
+    target_link_libraries(lo6rs_alife_model_contract PRIVATE lo6rs)
+    add_test(NAME lo6rs_alife_model_contract COMMAND lo6rs_alife_model_contract)
+  endif()
   target_include_directories(lo6rs_alife PRIVATE examples/alife)
   target_compile_definitions(lo6rs_alife PRIVATE LO6RS_FORMAT_CONFIG="format_config.hpp")
   if(TARGET lo6rs_duktape)
@@ -795,8 +822,8 @@ if(LO6RS_BUILD_EXAMPLES)
     target_compile_options(lo6rs_alife PRIVATE -Wall -Wextra -Wpedantic)
   endif()
   if(TARGET lo6rs_node)
-    add_library(lo6rs_alife_node MODULE examples/alife/main.cpp examples/alife/allocation_profile.cpp
-      examples/alife/metadata_provider.cpp examples/alife/javascript_behavior.cpp examples/alife/node_main.cpp)
+    add_library(lo6rs_alife_node MODULE ${lo6rs_alife_sources}
+      examples/alife/javascript_behavior.cpp examples/alife/node_main.cpp)
     target_include_directories(lo6rs_alife_node PRIVATE examples/alife)
     target_compile_definitions(lo6rs_alife_node PRIVATE LO6RS_ALIFE_JS=1 LO6RS_ALIFE_NODE=1 LO6RS_FORMAT_CONFIG="format_config.hpp")
     target_link_libraries(lo6rs_alife_node PRIVATE lo6rs_node Threads::Threads)
@@ -822,8 +849,7 @@ if(LO6RS_BUILD_EXAMPLES)
     endif()
   endif()
   if(TARGET lo6rs_lua)
-    add_executable(lo6rs_alife_lua examples/alife/main.cpp examples/alife/allocation_profile.cpp
-      examples/alife/metadata_provider.cpp examples/alife/javascript_behavior.cpp)
+    add_executable(lo6rs_alife_lua ${lo6rs_alife_sources} examples/alife/javascript_behavior.cpp)
     target_include_directories(lo6rs_alife_lua PRIVATE examples/alife)
     target_compile_definitions(lo6rs_alife_lua PRIVATE LO6RS_ALIFE_JS=1 LO6RS_ALIFE_LUA=1 LO6RS_FORMAT_CONFIG="format_config.hpp")
     target_link_libraries(lo6rs_alife_lua PRIVATE lo6rs_lua Threads::Threads)
@@ -988,7 +1014,8 @@ target_link_libraries(lo6rs_empty_metadata_provider PRIVATE lo6rs)
 foreach(target IN LISTS lo6rs_local_targets)
   get_target_property(kind ${target} TYPE)
   if(kind STREQUAL "EXECUTABLE")
-    if(NOT target STREQUAL "lo6rs_alife" AND NOT target STREQUAL "lo6rs_alife_lua")
+    if(NOT target STREQUAL "lo6rs_alife" AND NOT target STREQUAL "lo6rs_alife_lua"
+        AND NOT target STREQUAL "lo6rs_alife_model_contract")
       target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp"
         $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
     endif()

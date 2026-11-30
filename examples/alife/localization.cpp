@@ -1,0 +1,54 @@
+/** @file
+ * @brief Extract executable and level strings; scope selection of a language pack.
+ */
+#include "presentation.hpp"
+#include "persistence.hpp"
+#include <sstream>
+
+namespace alife {
+// Extraction explicitly selects the executable keys and each level asset.
+// The output directory must be new, to avoid overwriting translation work.
+void extract_localization(const fs::path& levels_directory, const fs::path& output) {
+    using namespace localization;
+    require(!fs::exists(output), "localization output directory already exists");
+    discover(levels_directory);
+    ExtractionCatalog extraction;
+    extraction.record(LocalizedString("Running", "simulation status"));
+    extraction.record(LocalizedString("Paused", "simulation status"));
+    for (auto index : levels().ids()) {
+        LevelRef ref(index);
+        extraction.record(LocalizedString(ref->data->title, "level title"),
+                          std::string(levels().item_name(index).programmatic));
+    }
+    extraction.write_files(output);
+}
+void write_language_pack(const fs::path& path) {
+    using namespace localization;
+    LanguagePack pack;
+    pack.add(LocalizedString("Maze", "level title"), "Laberinto");
+    pack.add(LocalizedString("Meadow", "level title"), "Pradera");
+    pack.add(LocalizedString("Volcanic springs", "level title"), "Manantiales volcánicos");
+    pack.add(LocalizedString("Running", "simulation status"), "En marcha");
+    pack.add(LocalizedString("Paused", "simulation status"), "En pausa");
+    std::ostringstream out(std::ios::binary);
+    pack.write(out, file_format(path), context());
+    write_new(path, out.str());
+}
+// Keep the selected pack alive until after play's worker joins. No language
+// selection or pack mutation occurs while the simulation is running.
+LanguageSelection::LanguageSelection(const char* path) {
+    if (!path)
+        return;
+    std::ifstream in(path, std::ios::binary);
+    require(bool(in), "cannot open language pack");
+    require(fs::file_size(path) <= (8u << 20), "language pack too large");
+    pack_.read(in, file_format(path), context());
+    if (file_format(path).human_readable)
+        in >> std::ws;
+    require(in.peek() == EOF, "trailing language pack data");
+    localization::select_language(&pack_);
+}
+LanguageSelection::~LanguageSelection() {
+    localization::select_language(nullptr);
+}
+} // namespace alife

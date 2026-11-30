@@ -6,6 +6,19 @@ interactive editing and a changing population, not to model real ecosystems or
 supply a finished game engine. No external graphics, assets, SDKs, Python, or
 clang-format are required to build or run it.
 
+## Contents
+
+- [Quick start](#quick-start) and [command reference](#command-reference)
+- [Runtime-defined behavior](#runtime-defined-creature-behavior-optional)
+- [Cooperative colonies](#cooperative-colonies-opt-in-stress-scenario), [genomes and experiments](#genetic-creatures-and-branching-evolution-experiments-opt-in), [ecology](#habitat-polygons-and-color-sensitive-creatures-opt-in), [evolving trails](#evolving-pheromone-ecology-opt-in), [reproduction](#reproductive-ecology-opt-in), and [learned trails](#mutable-pheromone-fields-and-acquired-preferences-opt-in)
+- [Reproduce an experiment](#reproduce-an-experiment)
+- [Interactive play and object inspection](#interactive-play-and-object-inspection)
+- [Environment and rules](#environment-and-rules), [prototypes](#named-prototypes-versus-instance-values), and [persistence](#persistence-and-architecture)
+- [Additional library demonstrations](#additional-library-demonstrations) and [feature coverage](#feature-coverage-map)
+- [Verification](#verification), [native object copy conventions](#native-object-copy-conventions), and [allocation measurements](#measure-provider-allocations)
+- [Composite editing and localization](#composite-editing-and-localization-extraction)
+- [Developer source map and build boundaries](DEVELOPMENT.md)
+
 ## Quick start
 
 From the repository root:
@@ -40,8 +53,10 @@ when a requested adapter is required, as in the dedicated builds below.
 ## Runtime-defined creature behavior (optional)
 
 Ordinary commands, sample files and native gameplay remain unchanged. With
-`LO6RS_WITH_DUKTAPE=OFF` (the default), the entire application and runtime
-class demonstration build without a JavaScript engine. Prefix a command with
+`LO6RS_WITH_DUKTAPE=OFF`, the native executable and engine-neutral runtime
+class demonstration build without a JavaScript engine. Standalone builds use
+`AUTO` by default to discover optional SDKs; missing SDKs do not prevent native
+ALife from building. Prefix a command with
 `--runtime` to opt into the engine-neutral declaration and native callable
 provider. A new game uses a mixture of ordinary creatures and two logical
 runtime classes, **Cautious grazer** and **Patient hunter**, alternating within
@@ -769,6 +784,12 @@ files are outside the scope of this small demo.
 
 ## Persistence and architecture
 
+For the actual reflected class declarations, start with `model/` and its
+`reflection.cpp`. The [developer source map](DEVELOPMENT.md) explains how
+these declarations are shared by the command-line executable and the optional
+scripting hosts. Source-file organization does not change the stored schema or
+command syntax.
+
 ALife's normal files now use the library's `Text` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it. The configured `LegacyText` codec is used explicitly for legacy operations; normal editor and scripting operations select `Text`.
 
 - **Baseline** (`samples/levels/*.level`): a reflected `Level` with a heterogeneous `vector<shared_ptr<Terrain>>`, serialized by `write_tree` / `read_tree`. Each actual terrain class supplies its own meaningful properties. There are no graph IDs, counts, artificial kind discriminators or living creatures. Named prototype references remain separate from object identity.
@@ -915,8 +936,15 @@ and [roadmap](../../docs/roadmap.md).
 ## Verification
 
 ```sh
-ctest --test-dir build -R '^lo6rs_alife_.*acceptance$' --output-on-failure
+cmake --build build --target lo6rs_alife lo6rs_alife_model_contract
+ctest --test-dir build -R '^lo6rs_alife(.*acceptance|_model_contract)$' --output-on-failure
 ```
+
+`lo6rs_alife_model_contract` links only the model, level operations, asset
+format and application providers. It checks native registration, inherited
+unknown bridges, semantic defaults, resource retention, legacy conversion,
+asset-header validation and the bookmark codec without the simulation or UI.
+Build optional engine targets separately when their SDKs are enabled.
 
 `acceptance.cmake` runs the actual CLI in fresh processes, verifies plain-tree
 baselines and address32 saves, generates the 400- and 500-generation checkpoints in one continuous run per level, extracts and byte-compares embedded original

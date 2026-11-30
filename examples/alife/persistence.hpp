@@ -1,0 +1,56 @@
+/** @file
+ * @brief Document I/O and bounded root-owned ALife reconstruction.
+ */
+#pragma once
+#include "model/world.hpp"
+#include "support.hpp"
+#include <lo6rs/graph.hpp>
+#include <lo6rs/tree.hpp>
+#include <fstream>
+
+namespace alife {
+Context context(bool canonical = false, bool legacy_level = false);
+const Format& file_format(const fs::path& path);
+std::string encode(const CObject& object, const Format& f, bool level, bool canonical = false,
+                   bool legacy_level = false);
+void write_new(const fs::path& path, std::string_view bytes);
+void save(const fs::path& path, const CObject& object, bool level, bool legacy_level = false);
+std::shared_ptr<Level> clone_level(const Level& level);
+void discover(const fs::path& directory);
+
+template <class T>
+std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level,
+                          bool legacy_level = false) {
+    std::shared_ptr<T> root;
+    if (level && !legacy_level && f.tree_class_read) {
+        root = std::dynamic_pointer_cast<T>(
+            read_tree_strict(in, f, context(false, legacy_level), T::static_class_info()));
+    } else if (level) {
+        root = memory::make_shared<T>();
+        read_object_strict(in, *root, f, context(false, legacy_level));
+    } else {
+        auto graph = read_graph_strict(in, f, context());
+        root = std::dynamic_pointer_cast<T>(graph.shared_root());
+        if (auto game = dynamic_cast<const Game*>(root.get()))
+            validate_companions(*game);
+        if (auto experiment = dynamic_cast<const EvolutionExperiment*>(root.get()))
+            for (const auto& entry : experiment->worlds)
+                if (entry.second)
+                    validate_companions(*entry.second);
+    }
+    if (f.human_readable)
+        in >> std::ws;
+    require(in.peek() == EOF, "trailing file data");
+    require(root != nullptr, "wrong document root");
+    // Keep only the root after checking borrowed ecological aliases against
+    // owning world membership. Dead creatures can then expire.
+    return root;
+}
+template <class T>
+std::shared_ptr<T> load(const fs::path& path, bool level, bool legacy_level = false) {
+    std::ifstream in(path, std::ios::binary);
+    require(bool(in), "cannot open input: " + path.string());
+    require(fs::file_size(path) <= max_save_bytes, "input too large");
+    return decode<T>(in, file_format(path), level, legacy_level);
+}
+} // namespace alife

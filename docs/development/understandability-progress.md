@@ -19,6 +19,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 09 — Shared write-side traversal](#checkpoint-09--shared-write-side-traversal)
 - [Checkpoint 10 — Shared read-side reconstruction](#checkpoint-10--shared-read-side-reconstruction)
 - [Checkpoint 11 — Reconstruction policy study and optional editor history](#checkpoint-11--reconstruction-policy-study-and-optional-editor-history)
+- [Checkpoint 12 — ALife persistent model and application boundaries](#checkpoint-12--alife-persistent-model-and-application-boundaries)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -314,8 +315,11 @@ separate architectural decision, not silently undertaken here.
   and duplicated mechanisms; retain physical compatibility and explicit lifetime
   contracts. Do not silently change root-owned tree behavior or forward-reference
   acceptance.
-- Review editor undo versus transactional mutation, then the remaining scripting
-  adapters, ALife and oversized tests. Do not mark the file-size gate complete
+- The optional editor history retention and reconstruction-policy study are
+  complete (CP 11). The ALife model, level, persistence and presentation split
+  is a first increment (CP 12). Continue ALife simulation and acceptance scenario
+  organization, then remaining scripting adapters and oversized tests. Do not
+  mark the file-size gate complete
   while ordinary oversized files remain. Measure all human-maintained source files.
 - Complete the documentation audit across every existing guide. Introduce
   overview and contents navigation, correct inaccuracies against the source,
@@ -1043,3 +1047,87 @@ The three questions have been investigated; a production first-encounter
 reader and general identity allocation service require explicit contract
 selection before implementation. Next continue the oversized source
 inventory unless the owner elects to prioritize these format capabilities.
+
+
+## Checkpoint 12 — ALife persistent model and application boundaries
+
+Starting checkpoint: `c3122ae`. Resume oversized implementation work after
+CP 11's owner-directed policy investigations. ALife's `main.cpp` decreased
+from 5,537 to 4,084 physical lines. The model is now in seven cohesive
+headers and four implementation files under `examples/alife/model/`.
+Native reflection definitions remain out of line, together in
+`model/reflection.cpp` (239 lines), with original registration order, names,
+profiles, methods and properties. `Creature`'s generated inherited-method
+contract and `CellPosition`'s codec specialization are header-visible;
+resource accessors have one implementation, maintaining shared identity
+across translation units. The custom asset format, level geometry and
+migration, strict document I/O, display/metadata, localization, object
+inspector and terminal loop are independently owned components. `support.hpp`
+shares application limits; `simulation.hpp` exposes the existing simulation
+operations used by presentation. The save context remains with the runtime
+host in `main.cpp`. No library implementation or persistent format changed.
+
+All native and optional scripting hosts use one CMake source inventory. A
+new standalone `lo6rs_alife_model_contract` target links only the actual
+model/level/asset components and ALife providers, without `main.cpp`, the
+simulation, persistence/application context, UI or scripting adapters. It
+checks native registration and inheritance, unknown bridge fallback,
+semantic defaults, prototype retention and gate behavior, historical level
+conversion, asset-header validation, duplicate terrain rejection and custom
+bookmark codec round-trip/error handling. The initial target link exposed
+CMake's automatic default provider injection; excluded this explicit-provider
+executable as for native ALife and Lua. The first test execution also exposed
+an invalid assumption in the new fixture: LegacyText lacks self-describing
+tree framing. Corrected the test to select tree or direct-object framing
+according to the existing format capability. No original test was weakened.
+
+### Documentation
+
+Added [ALife developer guide](../../examples/alife/DEVELOPMENT.md), covering
+source ownership, header-visible contracts, registration, retained population
+lifetime, build and test procedures, and the remaining application split.
+Updated the [ALife user guide](../../examples/alife/README.md) with an outline,
+model-test command, persistence source navigation and corrected stale claim
+that Duktape defaults OFF in standalone builds (actual default is AUTO).
+Updated developer source map, documentation index and this ledger.
+
+### Verification
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`), native configuration with
+optional SDKs disabled. Before restructuring, all 13 native acceptance cases
+passed, seven skipped. Final native selected CTest: 21 entries, 14 passed
+(including the independent model contract), seven optional scripting skips,
+zero failures (15.34 s). A separate Node 22.16.0/V8 12.4 configuration built
+the reorganized addon and passed both Node species/runtime acceptance tests
+(4.20 s), so two of the native-configuration skips were independently
+qualified. Combined 16 distinct passes, five remaining optional cases not
+qualified. The new model test uses the actual native format inventory. The
+final native and Node builds had no reported compiler diagnostics. The
+independent model executable passed ASan/UBSan with leak detection, using
+all actual model TUs. All twelve new headers compile separately and twice
+with the configured format inventory and strict warning flags.
+
+Sixteen ALife witness files matched CP 11 byte-for-byte: three committed
+sample-save canonical exports, three extracted levels, three seeded generated
+levels, fresh and resumed canonical worlds and terminal output, generation
+command output, metadata enumeration and sample language pack. Normal
+address-derived graph IDs are not expected to match; canonical sequential
+exports compare semantics and ordering. Existing native acceptance exercises
+all three physical save codecs, alias restoration, migration, editor and
+replay. These are application-specific comparisons, not exhaustive format
+qualification. The witness script is reproduced in the verification log.
+
+### Remaining work
+
+Source inventory: 370 human-maintained C/C++ files, median 100.5 lines,
+64 above 200, eight above 500. All 24 new C/C++ files are at most 239 lines;
+23 meet the preferred 200-line target. The largest remaining file is ALife
+`main.cpp` (4,084 lines). It is not an accepted exception. Next extract the
+simulation kernel and behavior/context hosts, then separate scenario builders,
+acceptance tests and the command dispatch. Continue oversized adapters and
+test implementations, then finish the comprehensive guide audit and generated
+reference. No core headers exceed 500 lines. Full 227-entry inventory, native
+macOS, Duktape/Lua/PhysicsFS, full Release and broader qualification remain
+outstanding. This checkpoint does not claim a newly fixed library defect.
+The formatting hook is installed and `make format` was attempted before
+commit; compatible clang-format and Doxygen are unavailable here.
