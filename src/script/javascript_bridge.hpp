@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/scripting.hpp>
+#include "host_callables.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -33,7 +34,7 @@ using OperationResult = std::variant<Value, Description>;
 class JavaScriptBridge {
     Session owned_session_;
     memory::Vector<ListToken> lists_;
-    memory::UnorderedMap<std::string, Session::Callable> host_callables_;
+    HostCallables host_callables_;
 
 public:
     Session& session;
@@ -52,8 +53,7 @@ public:
     }
     void bind_host_callable(std::string name, Session::Callable callable) {
         validate_name(name);
-        if (!callable || !host_callables_.emplace(std::move(name), std::move(callable)).second)
-            throw std::invalid_argument("empty or duplicate host callable");
+        host_callables_.bind(std::move(name), std::move(callable));
     }
     /// Decode arguments lazily with SDK-specific readers. Dispatch and arity
     /// checks are shared; the caller encodes the value/description or reports
@@ -117,19 +117,13 @@ public:
             break;
         case Operation::host_call:
             if (n == 3) {
-                auto i = host_callables_.find(text(0));
-                if (i == host_callables_.end())
-                    throw std::invalid_argument("host callable not exposed");
-                auto& callable = i->second;
-                auto args = value(1);
-                auto* items = std::get_if<Array>(&args);
-                if (!items)
-                    throw std::invalid_argument("expected host call array");
-                // Map entries are never erased, and insertion/rehash preserves
-                // references. Invoke the registered instance, not a copy:
-                // mutable callable state must persist across calls. Keep the
-                // reference before decoding: decoding can execute trusted JS.
-                return callable(*items);
+                return host_callables_.invoke(text(0), [&] {
+                    auto args = value(1);
+                    auto* items = std::get_if<Array>(&args);
+                    if (!items)
+                        throw std::invalid_argument("expected host call array");
+                    return std::move(*items);
+                });
             }
             break;
         }

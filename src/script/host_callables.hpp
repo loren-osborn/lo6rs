@@ -1,0 +1,29 @@
+/** @file
+ * @brief Engine-private registration and invocation of trusted host functions.
+ */
+#pragma once
+#include <lo6rs/scripting/session.hpp>
+
+namespace lo6rs::scripting::detail {
+/// A registry belongs to an engine instance, even when it borrows a Session.
+class HostCallables {
+    memory::UnorderedMap<std::string, Session::Callable> callables_;
+
+public:
+    void bind(std::string name, Session::Callable callable) {
+        if (!callable || !callables_.emplace(std::move(name), std::move(callable)).second)
+            throw std::invalid_argument("empty or duplicate host callable");
+    }
+    /// The append-only map preserves the selected callable's reference across
+    /// insertions, including during argument decoding. Never copy the callable:
+    /// a mutable capture belongs to the registered function instance.
+    template <class ReadArguments>
+    Value invoke(const std::string& name, ReadArguments&& read_arguments) {
+        auto it = callables_.find(name);
+        if (it == callables_.end())
+            throw std::invalid_argument("host callable not exposed");
+        auto& callable = it->second;
+        return callable(read_arguments());
+    }
+};
+} // namespace lo6rs::scripting::detail

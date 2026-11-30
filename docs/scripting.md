@@ -21,6 +21,7 @@ For implementation boundaries, see the [contributor source map](development/sour
 - [Engine-neutral script class declarations](#engine-neutral-script-class-declarations)
 - [V8 through Node-API](#v8-through-node-api)
 - [Lua 5.4](#lua-54-experimental)
+- [Engine-neutral implementation map](#engine-neutral-implementation-map)
 
 ## Architecture and build
 
@@ -358,11 +359,12 @@ external side effects of consumer callbacks are not rolled back.
 
 The adapter now provides a generic `bind_host_callable(name, callable)` API,
 exposed as `lo6rsHost.call(name, ...args)`. It has no special knowledge of class
-registration. Each Duktape or Node adapter owns its own registry even if
+registration. Each Duktape, Node or Lua adapter owns its own registry even if
 several adapters borrow the same `Session`. A registered host callable is
 invoked in place, so mutable captured state persists across calls. Duplicate
-names, empty callables and names beginning with `__lo6rs_` are rejected; an
-unregistered name produces an error rather than running a default handler.
+names and empty callables are rejected; an unregistered name produces an
+error rather than running a default handler. The JavaScript adapters also
+reject names beginning with `__lo6rs_`.
 This is synchronous trusted-script integration, not a guarantee of general
 reentrancy or thread safety. A host may bind a callback accepting a single declaration array
 and returning the published programmatic class name. For example:
@@ -565,4 +567,38 @@ state. Lazy external class loading, embedded reflected subobject navigation,
 full Lua SDK and platform qualification remain open. See the [ALife guide](../examples/alife/README.md#running-species-under-lua)
 and verification history. The local Lua 5.4.7 runtime tests used temporary
 ABI declarations (not shipped); a normal official SDK build remains to be
-verified.
+verified. The ordinary SDK detection is unchanged: see the
+[explicit local verification override](build.md#local-runtime-only-lua-verification).
+The Lua adapter now uses the same private append-only host-callable registry
+as both JavaScript adapters, so mutable native callable captures also persist
+across Lua invocations.
+
+
+## Engine-neutral implementation map
+
+Include `<lo6rs/scripting.hpp>` for the usual scripting API, or use the
+narrower `<lo6rs/scripting/value.hpp>` for the value algebra alone and
+`<lo6rs/scripting/session.hpp>` for native reflected access. Both are installed
+as part of the engine-free core. The value header does not require native
+object definitions or a configured serialization inventory.
+
+| Component | Responsibility |
+|---|---|
+| `scripting/value.hpp` | Null, booleans, numbers, strings, borrowed identity tokens, arrays and reflected descriptions. |
+| `scripting/session.hpp` | Public Session: property access, method invocation, generic edits and format context. |
+| `scripting/detail/object_bindings.hpp` | Session-local non-owning object views, access checks and stable token indices. |
+| `scripting/detail/numeric_conversion.hpp` | Checked native numeric conversion in both directions, using the same fundamental-type inventory. |
+| `scripting/detail/value_conversion.hpp` | Recursive conversions using `CType` and the session-local custom converter registry. |
+
+Session owns both the bindings and converter registry. Conversion receives
+the relevant bindings for object pointers; it does not store a reference to
+another Session. Expired object slots are never recycled. The value algebra
+and conversions do not depend on an engine SDK. Implementation headers under
+`detail/` are not independent public extension APIs.
+
+The adapters' private host-callable registry is separate from Session: a
+native operation registered in one adapter is not automatically exposed in
+another that borrows the same Session. Engine-specific wrappers translate
+arguments, and registry invocation uses the registered callable instance
+rather than copying its mutable state. See the
+[developer adapter map](development/source-layout.md#optional-adapters).

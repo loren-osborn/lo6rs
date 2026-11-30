@@ -37,7 +37,8 @@ These commands automatically discover available scripting SDKs on a fresh standa
 The core remains toolkit-independent; optional adapters are injected at startup. New behavior is driven by a failing regression test, followed by a green implementation and refactoring. Characterization tests of existing behavior are welcome without artificial failures.
 
 For contributor orientation, read the [source layout guide](docs/development/source-layout.md).
-The optional [generated API reference](docs/reference.md) is produced with
-`make doxygen` when Doxygen is installed.
+The optional [generated API reference](docs/reference.md) uses `make doxygen`
+for local HTML/XML and `make doxygen-markdown` for GitHub-readable Markdown
+when Doxygen and Python are installed.
 
 The project uses the [MIT License](LICENSE). Third-party dependencies remain subject to their own licenses. No license for proprietary code/assets or guarantee of acceptance into ScummVM is implied.

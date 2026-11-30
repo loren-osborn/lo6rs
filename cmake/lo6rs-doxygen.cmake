@@ -1,11 +1,14 @@
-# Optional API/source reference generation. Doxygen never participates in the
-# ordinary build or test graph.
+# Optional API/source reference generation. Doxygen and Python never participate
+# in ordinary compilation, installation, or engine discovery.
 find_package(Doxygen QUIET)
+find_package(Python3 QUIET COMPONENTS Interpreter)
 if(DOXYGEN_FOUND)
+  file(READ "${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile" lo6rs_doxygen_config)
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile.lo6rs" CONTENT
+    "${lo6rs_doxygen_config}\nOUTPUT_DIRECTORY = \"${CMAKE_CURRENT_BINARY_DIR}/doxygen\"\nSTRIP_FROM_PATH = \"${CMAKE_CURRENT_SOURCE_DIR}\"\n")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile")
   add_custom_target(doxygen
-    COMMAND "${DOXYGEN_EXECUTABLE}"
-      "${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile"
-      "-DOUTPUT_DIRECTORY=${CMAKE_CURRENT_BINARY_DIR}/doxygen"
+    COMMAND "${DOXYGEN_EXECUTABLE}" "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile.lo6rs"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     COMMENT "Generating LO6RS API and source reference documentation"
     VERBATIM)
@@ -15,4 +18,25 @@ else()
       "Doxygen was not found. Install Doxygen, then run: make doxygen"
     COMMAND "${CMAKE_COMMAND}" -E false
     VERBATIM)
+endif()
+if(DOXYGEN_FOUND AND Python3_Interpreter_FOUND)
+  # Explicit developer command: the checked-in reference is source-tree output.
+  add_custom_target(doxygen-markdown
+    COMMAND "${Python3_EXECUTABLE}" -B -S
+      "${CMAKE_CURRENT_SOURCE_DIR}/tools/scripts/doxygen-markdown.py"
+      --xml "${CMAKE_CURRENT_BINARY_DIR}/doxygen/xml"
+      --output "${CMAKE_CURRENT_SOURCE_DIR}/docs/api"
+      --source-root "${CMAKE_CURRENT_SOURCE_DIR}"
+    DEPENDS doxygen
+    COMMENT "Regenerating GitHub-readable reference under docs/api"
+    VERBATIM)
+else()
+  add_custom_target(doxygen-markdown
+    COMMAND "${CMAKE_COMMAND}" -E echo
+      "Doxygen and Python 3 are required for make doxygen-markdown. Install both and reconfigure."
+    COMMAND "${CMAKE_COMMAND}" -E false VERBATIM)
+endif()
+if(lo6rs_testing AND Python3_Interpreter_FOUND)
+  add_test(NAME lo6rs_doxygen_markdown_tools
+    COMMAND "${Python3_EXECUTABLE}" -B -S "${CMAKE_CURRENT_SOURCE_DIR}/tests/documentation/test_doxygen_markdown.py")
 endif()

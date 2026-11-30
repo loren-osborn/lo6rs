@@ -1,5 +1,24 @@
 # Building, configuring and consuming LO6RS
 
+Use this guide to build the repository, select optional adapters, or include the
+header-only core in an independent application. It distinguishes the supported
+SDK path from local verification experiments and explains per-program
+configuration, allocation and metadata contracts.
+
+## Contents
+
+- [Requirements and build commands](#requirements)
+- [Options and optional adapters](#options-and-optional-adapters)
+  - [PhysicsFS](#optional-physicsfs-archive-support)
+  - [Scripting SDKs](#enable-scripting-adapters-on-macos-homebrew)
+  - [Local runtime-only Lua verification](#local-runtime-only-lua-verification)
+  - [Skipped tests](#understand-skipped-tests)
+- [Matched Linux verification configurations](#matched-linux-verification-configurations)
+- [Consume the library](#consume-the-library)
+- [Program-wide configuration](#program-wide-configuration)
+- [Troubleshooting](#troubleshooting)
+- [Migration from LORRS](#migrating-from-the-pre-release-lorrs-name)
+
 ## Requirements
 
 The core is a header-only C++20 library with no third-party dependencies. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. RTTI and exceptions are used; builds disabling either are not supported. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
@@ -41,7 +60,9 @@ make install BUILD_DIR=build/core PREFIX="$HOME/.local" \
 
 CMake cache settings persist across invocations. Use a new profile for compiler/generator changes; supply the same feature options for reproducible configurations. `make help` lists launcher targets. `make clean` is a no-op if the selected cache does not exist. For a fresh configuration of only one profile, remove its generated build directory yourself. For a repository-wide reset, use `make distclean` from the Git checkout root. It runs `git clean -fdX`: all ignored untracked files and directories, including every ignored build profile, local excludes and global Git ignore rules, are eligible for deletion. Tracked files (including local modifications), ordinary untracked files outside ignored directories, and nested Git repositories are preserved. `BUILD_DIR` does not restrict this target. It requires Git and refuses to run outside a checkout root; it does not require CMake.
 
-**Warning:** ignored `*.bundle` and `*.gitbundle` files inside the checkout are also deleted. Keep backups outside the checkout and inspect `make distclean-preview` (`git clean -ndX`) before running it. A source archive without Git metadata must use ordinary CMake cleanup or manually remove its generated build directories. GNU Make is not required for a native CMake consumer.
+**Warning:** ignored `*.bundle` and `*.gitbundle` files inside the checkout are also deleted. Keep backups outside the checkout and inspect `make distclean-preview` (`git clean -ndX`) before running it. A source archive without Git metadata must use ordinary CMake cleanup or manually remove its generated build directories. GNU Make is not required for a native CMake consumer. Optional API reference
+commands (`make doxygen`, `make doxygen-markdown`) are documented in the
+[reference generation guide](reference.md).
 
 ### Direct CMake (equivalent)
 
@@ -140,6 +161,37 @@ installations, CMake accepts `DUKTAPE_INCLUDE_DIR`, `DUKTAPE_LIBRARY`,
 `LUA_LIBRARY` as `-D` overrides. Match headers and runtime/library versions.
 On Debian/Ubuntu, the corresponding development packages are `duktape-dev`,
 `nodejs` plus `libnode-dev`, and `liblua5.4-dev` (where available).
+
+### Local runtime-only Lua verification
+
+The supported configuration uses matching official Lua 5.4 development
+headers and a library. If a development host has a compatible Lua runtime but
+no SDK, a **local ABI experiment** may explicitly point the existing FindLua
+configuration at a temporary, ABI-matched declaration directory and the real
+runtime. This is not an installation recommendation or a portable SDK
+substitute. Do not commit the temporary declarations, add them to a system
+include directory, or make AUTO discovery use them.
+
+For example, the Debian amd64 Lua 5.4.7 runtime-only probe used a separately
+prepared `/tmp/lo6rs-c17-lua54-abi` directory and the installed versioned
+library. The following assumes those local declarations have already been
+validated for that exact ABI; it does not create them:
+
+```sh
+cmake -S . -B build/lua-probe \
+  -DLO6RS_WITH_LUA=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON \
+  -DLUA_INCLUDE_DIR=/tmp/lo6rs-c17-lua54-abi \
+  -DLUA_LIBRARY=/lib/x86_64-linux-gnu/liblua5.4.so.0
+cmake --build build/lua-probe --target lo6rs_lua_tests lo6rs_alife_lua
+ctest --test-dir build/lua-probe --output-on-failure -R '^(lo6rs_lua_tests|lo6rs_alife_lua_.*)$'
+```
+
+Cross-language replay additionally requires the Duktape and Node/V8 hosts
+and their corresponding enabled builds. This probe exercises actual Lua
+execution and integration; it does not qualify builds with the official SDK,
+other Lua compile-time numeric/stack configurations, or other platforms. The
+normal AUTO, OFF and required-SDK checks are not changed by these explicit
+per-build overrides. Use a different build directory for normal qualification.
 
 ### Understand skipped tests
 

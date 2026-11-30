@@ -84,6 +84,20 @@ int main() {
             });
             CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('sum', 4, 5)")) == 9);
             THROWS(engine.evaluate("return lo6rsHost.call('missing')"));
+            engine.bind_host_callable("nativeCounter", [n = 0](const Array&) mutable -> Value {
+                return static_cast<double>(++n);
+            });
+            CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 1);
+            CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 2);
+            THROWS(engine.bind_host_callable("nativeCounter", [](const Array&) -> Value { return {}; }));
+            CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 3);
+            engine.bind_host_callable("registerMore", [&engine](const Array&) -> Value {
+                for (int i = 0; i < 256; ++i)
+                    engine.bind_host_callable("extra" + std::to_string(i), [](const Array&) -> Value { return {}; });
+                return {};
+            });
+            engine.evaluate("lo6rsHost.call('registerMore')");
+            CHECK(std::get<double>(engine.evaluate("return lo6rsHost.call('nativeCounter')")) == 4);
             engine.evaluate("local n=0; function counter() n=n+1; return n end");
             CHECK(engine.has_global_callable("counter"));
             retained = engine.retain_global_callable("counter");

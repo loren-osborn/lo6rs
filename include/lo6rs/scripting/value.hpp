@@ -1,0 +1,39 @@
+/** @file
+ * @brief Engine-neutral values and session-local borrowed identity tokens.
+ */
+#pragma once
+#include <lo6rs/metadata_contract.hpp>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <variant>
+#include <vector>
+
+namespace lo6rs {
+class CListBase;
+} // namespace lo6rs
+
+namespace lo6rs::scripting {
+/// A session-local identity; this token does not keep an object alive.
+struct ObjectToken {
+    std::size_t id{};
+    bool operator==(const ObjectToken&) const = default;
+};
+/// A borrowed list identity and its typed positional index.
+struct ListToken {
+    const CListBase* list{};
+    std::int32_t index = -1;
+    bool operator==(const ListToken&) const = default;
+};
+struct Value;
+using Array = std::vector<Value>;
+/// Common value algebra; adapters do not retain engine handles in these values.
+struct Value
+    : std::variant<std::monostate, bool, double, std::string, ObjectToken, ListToken, Array> {
+    using variant::variant;
+    using variant::operator=;
+};
+struct Description {
+    std::vector<Name> properties, methods;
+};
+} // namespace lo6rs::scripting

@@ -1,110 +1,22 @@
 #include <lo6rs/lua.hpp>
-extern "C" {
-#include <lua.h>
-#include <lauxlib.h>
-#include <lualib.h>
-}
+#include "script/lua_api.hpp"
+#include "script/lua_bootstrap.hpp"
+#include "script/host_callables.hpp"
 #include <thread>
 namespace lo6rs::scripting {
+using namespace lua_detail;
 namespace {
 constexpr auto object_type = "lo6rs.object";
 constexpr auto list_type = "lo6rs.list";
 constexpr std::size_t max_array = 65536;
 constexpr unsigned max_depth = 32;
-struct StackRestore {
-    lua_State* state;
-    int top;
-    explicit StackRestore(lua_State* s) : state(s), top(lua_gettop(s)) {}
-    ~StackRestore() {
-        lua_settop(state, top);
-    }
-};
-void check_stack(lua_State* s, int count) {
-    if (!lua_checkstack(s, count))
-        throw std::runtime_error("Lua stack limit");
-}
-std::string read_string(lua_State* s, int i) {
-    if (lua_type(s, i) != LUA_TSTRING)
-        throw std::invalid_argument("expected Lua string");
-    std::size_t n{};
-    const auto* p = lua_tolstring(s, i, &n);
-    return {p, n};
-}
-std::string global_name(std::string_view name) {
-    if (name.empty() || name.find('\0') != name.npos)
-        throw std::invalid_argument("invalid Lua global name");
-    return std::string(name);
-}
-std::string binding_name(std::string_view name) {
-    if (name == "lo6rsHost" || name == "lo6rsNull" || name == "lo6rsProperties" ||
-        name == "lo6rsGeneric" || name == "lo6rsBitfield" || name.starts_with("__lo6rs_"))
-        throw std::invalid_argument("reserved Lua binding name");
-    return global_name(name);
-}
-// Global access does not invoke user metatables outside a protected call.
-void get_global(lua_State* s, std::string_view key) {
-    check_stack(s, 3);
-    lua_rawgeti(s, LUA_REGISTRYINDEX, LUA_RIDX_GLOBALS);
-    lua_pushlstring(s, key.data(), key.size());
-    lua_rawget(s, -2);
-    lua_remove(s, -2);
-}
-void set_global(lua_State* s, std::string_view key) {
-    check_stack(s, 4);
-    lua_rawgeti(s, LUA_REGISTRYINDEX, LUA_RIDX_GLOBALS);
-    lua_pushlstring(s, key.data(), key.size());
-    lua_pushvalue(s, -3);
-    lua_rawset(s, -3);
-    lua_pop(s, 2);
-}
-void check(lua_State* s, int status) {
-    if (status != LUA_OK) {
-        const char* message = lua_type(s, -1) == LUA_TSTRING ? lua_tostring(s, -1) : nullptr;
-        throw std::runtime_error(message ? message : "Lua error (non-string error object)");
-    }
-}
-// Return native errors before raising them in Lua. Do not lua_error through
-// C++ callbacks. Allocation failures in the Lua C API remain unqualified.
-constexpr char bootstrap[] = R"LUA(
-local native, object, list = __lo6rs_native, __lo6rs_object, __lo6rs_list
-__lo6rs_native, __lo6rs_object, __lo6rs_list = nil, nil, nil
-local function checked(...)
-    local ok, value = native(...)
-    if not ok then error(value, 3) end
-    return value
-end
-object.__index = function(self, key)
-    if checked('isMethod', self, key) then
-        return function(receiver, ...) return checked('invoke', receiver, key, ...) end
-    end
-    return checked('get', self, key)
-end
-object.__newindex = function(self, key, value) checked('set', self, key, value) end
-object.__eq = function(a,b) return checked('equal', a,b) end
-list.__eq = object.__eq
-object.__metatable, list.__metatable = 'LO6RS object', 'LO6RS list item'
-lo6rsHost = {call = function(name, ...) return checked('host', name, ...) end}
-lo6rsProperties = {
-    get = function(o,k) return checked('get',o,k) end,
-    set = function(o,k,v) return checked('set',o,k,v) end}
-lo6rsBitfield = {
-    get = function(o,p,f) return checked('getBit',o,p,f) end,
-    set = function(o,p,f,v) return checked('setBit',o,p,f,v) end}
-lo6rsGeneric = {
-    keys = function(o) return checked('genericKeys',o) end,
-    get = function(o,k) return checked('genericGet',o,k) end,
-    set = function(o,k,v) return checked('genericSet',o,k,v) end,
-    add = function(o,k,v) return checked('genericAdd',o,k,v) end,
-    erase = function(o,k) return checked('genericErase',o,k) end}
-
-)LUA";
 } // namespace
 struct LuaEngine::Impl {
     Session owned;
     Session& session;
     lua_State* state{};
     std::thread::id thread = std::this_thread::get_id();
-    memory::UnorderedMap<std::string, Session::Callable> host_callables;
+    detail::HostCallables host_callables;
     char null_marker{};
     struct ObjectBox {
         Impl* owner;
@@ -256,13 +168,8 @@ struct LuaEngine::Impl {
     }
     Value dispatch(lua_State* s) {
         auto op = read_string(s, 1);
-        if (op == "host") {
-            auto it = host_callables.find(read_string(s, 2));
-            if (it == host_callables.end())
-                throw std::out_of_range("unknown host callable");
-            auto callable = it->second;
-            return callable(arguments(s, 3));
-        }
+        if (op == "host")
+            return host_callables.invoke(read_string(s, 2), [&] { return arguments(s, 3); });
         if (op == "equal") {
             auto a = read(s, 2), b = read(s, 3);
             if (auto t = std::get_if<ObjectToken>(&a)) {
@@ -428,7 +335,6 @@ Session::Callable LuaEngine::retain_global_callable(std::string_view name) {
 void LuaEngine::bind_host_callable(std::string name, Session::Callable callable) {
     impl_->on_thread();
     (void)global_name(name);
-    if (!callable || !impl_->host_callables.emplace(std::move(name), std::move(callable)).second)
-        throw std::invalid_argument("invalid or duplicate Lua host callable");
+    impl_->host_callables.bind(std::move(name), std::move(callable));
 }
 } // namespace lo6rs::scripting

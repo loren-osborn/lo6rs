@@ -21,7 +21,8 @@ namespace lo6rs::memory {
 void* allocate(std::size_t n, std::size_t alignment, std::source_location site) {
     auto p = default_allocate(n, alignment);
     ++provider_allocations;
-    if (std::string_view(site.file_name()).ends_with("duktape.cpp"))
+    // The engine heap allocator lives in the private Duktape API header.
+    if (std::string_view(site.file_name()).ends_with("duktape_api.hpp"))
         ++duktape_heap_allocations;
     return p;
 }

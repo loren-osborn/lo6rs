@@ -209,6 +209,21 @@ if(lo6rs_testing)
   foreach(area types associative images geometric_values dynamic_properties methods semantic_defaults lists catalog_retention editor scripting scripting_extensions compatibility formats graph composition metadata list_editing catalogs resource_properties smart_objects editor_overrides editor_presentation unknown unknown_classes localization class_catalog catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates serialization_limits unknown_inference unknown_definitions sparse_cycles editor_navigation editor_collections graph_mutations catalog_mutations cross_catalog_loading editor_transactions static_enum address_identity resource_identity filesystem_catalog name_validation graph_rollback)
     lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
   endforeach()
+  # Engine-neutral value vocabulary and numeric conversion do not need the
+  # configured format inventory; other scripting components are standalone too.
+  foreach(component value detail/object_bindings detail/numeric_conversion detail/value_conversion session)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/scripting-header-tests/${component}.cpp")
+    set(guard "")
+    if(NOT component STREQUAL "session")
+      set(guard "#undef LO6RS_FORMAT_CONFIG\n#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+    endif()
+    set(check "")
+    if(component MATCHES "^(value|detail/numeric_conversion)$")
+      set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+    endif()
+    file(GENERATE OUTPUT "${probe}" CONTENT "${guard}#include <lo6rs/scripting/${component}.hpp>\n#include <lo6rs/scripting/${component}.hpp>\n${check}")
+    target_sources(lo6rs_scripting_tests PRIVATE "${probe}")
+  endforeach()
   # Narrow list/resource headers must be independently includable.
   foreach(component lists/base lists/index lists/item_type lists/registry lists/value_list
       resources/basic_list resources/borrow resources/class_catalog resources/index

@@ -16,6 +16,7 @@ direction and the responsibility of each public header.
 - [Graph and tree reconstruction](#graph-and-tree-reconstruction)
 - [Lists and resource catalogs](#lists-and-resource-catalogs)
 - [Native editing](#native-editing)
+- [Engine-neutral scripting](#engine-neutral-scripting)
 - [Optional adapters](#optional-adapters)
 - [Tests and examples](#tests-and-examples)
 - [Choosing a change location](#choosing-a-change-location)
@@ -171,6 +172,18 @@ and optional retained snapshots, not target-specific reflection or UI state.
 `HistoryRetention::discard` avoids retaining successful edits while still
 using the same temporary rollback machinery.
 
+## Engine-neutral scripting
+
+The [scripting implementation map](../scripting.md#engine-neutral-implementation-map)
+locates the independent value vocabulary and Session. The latter coordinates
+borrowed object bindings, semantic conversions and reflected operations;
+structural conversion and the numeric type inventory are separate internal
+components. The value header and numeric helper compile without native class
+publication or a selected format inventory. There is no SDK requirement.
+`Session` owns its registries; copying it does not leave conversions bound to
+the original session's object table. Adapters borrow or own a Session without
+transferring native object ownership.
+
 ## Optional adapters
 
 `src/` contains translation units for adapters that need an external SDK:
@@ -185,12 +198,14 @@ when changing one.
 Duktape and Node/V8 share the wrapper script in `src/script_bootstrap.hpp`
 and the native side of that protocol in `src/script/javascript_bridge.hpp`.
 The private `JavaScriptBridge` owns or borrows a `Session`, assigns list wrapper
-IDs, registers host callables, validates names and numeric tokens, and dispatches
+IDs, validates names and numeric tokens, and dispatches
 reflected operations with common arity checks. It receives SDK-specific argument
 readers and returns either a `Value` or a `Description`; no JavaScript engine
-handle crosses the shared bridge. Registered callables are invoked in place;
-the registry is append-only, so references remain valid across insertions.
-The host must not destroy an adapter from inside a callback.
+handle crosses the shared bridge. `src/script/host_callables.hpp` owns the
+append-only registration and lazy argument decoding/invocation contract for
+all three adapters. Registered callables are invoked in place; references
+remain valid across insertions. The host must not destroy an adapter from
+inside a callback.
 
 - `src/duktape.cpp`: heap/adapter lifetime, callbacks, stack-based value encoding
   and decoding, and retained script roots. `src/script/duktape_api.hpp` isolates
@@ -200,9 +215,11 @@ The host must not destroy an adapter from inside a callback.
   handle-based value conversion and retained script roots.
   `src/script/node_api.hpp` owns Node-API error conversion, handle scopes and
   reference RAII.
-- `src/lua.cpp`: separate Lua userdata protocol. The language-neutral `Session`
-  remains the common semantic interface; the JavaScript wire protocol is not
-  imposed on Lua.
+- `src/lua.cpp`: Lua userdata marshaling, dispatch and retained roots.
+  `src/script/lua_api.hpp` owns Lua stack/protected-call and raw-global
+  primitives; `lua_bootstrap.hpp` contains the Lua wrapper script. The
+  language-neutral `Session` remains the common semantic interface; the
+  JavaScript wire protocol is not imposed on Lua.
 
 The bridge is source-private, not part of the installed core API. Use
 `lo6rs_javascript_bridge_tests` for the SDK-free contract and both
@@ -246,7 +263,7 @@ engine hosts, document I/O or terminal UI.
 4. Run the affected test, `make format`, and then the complete suite before
    committing.
 
-Oversized files are outstanding reorganization work, not automatically
-accepted exceptions. Find coherent dependency boundaries, move reusable
+Files over the preferred 200-line target require individual review, not automatic
+fragmentation. The normal upper-size limit is now met throughout the C/C++ tree. Find coherent dependency boundaries, move reusable
 mechanisms to their owning components, and verify the resulting headers
 independently. See the [continuation ledger](understandability-progress.md).

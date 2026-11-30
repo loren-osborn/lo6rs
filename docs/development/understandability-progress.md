@@ -24,6 +24,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 14 — ALife runtime, scenarios and acceptance organization](#checkpoint-14--alife-runtime-scenarios-and-acceptance-organization)
 - [Checkpoint 15 — Shared JavaScript bridge](#checkpoint-15--shared-javascript-bridge)
 - [Checkpoint 16 — Behavior-focused test suites](#checkpoint-16--behavior-focused-test-suites)
+- [Checkpoint 17 — Scripting cohesion, Lua verification and Markdown reference tooling](#checkpoint-17--scripting-cohesion-lua-verification-and-markdown-reference-tooling)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -324,15 +325,19 @@ separate architectural decision, not silently undertaken here.
   (CP 12), simulation kernel (CP 13), and runtime/scenario/acceptance split
   (CP 14) eliminate all ALife files over 500 lines. The JavaScript adapter split
   (CP 15) and five test-suite reorganizations (CP 16) eliminate every remaining
-  C/C++ file over 500 lines. Individually review the 62 files above the preferred
-  200-line target; split only where a genuine responsibility boundary warrants it.
+  C/C++ file over 500 lines. Checkpoint 17 begins the preferred-size cohesion
+  review with engine-independent scripting and Lua. Individually review the
+  remaining 62 files above 200 lines; split only where a genuine responsibility
+  boundary warrants it.
 - Complete the documentation audit across every existing guide. Introduce
   overview and contents navigation, correct inaccuracies against the source,
   maintain executable examples, and reconcile references after relocation.
 - Expand Doxygen contracts at meaningful classes, methods, templates and
   macros. Validate Doxygen generation and missing-tool behavior. Generate a
   checked-in, GitHub-browsable reference representation (e.g. Markdown from
-  Doxygen XML) without automatic external publication.
+  Doxygen XML) without automatic external publication. CP 17 implements and
+  fixture-tests the XML-to-Markdown tool; actual Doxygen extraction and checking
+  in the generated reference remain outstanding.
 - Run complete Debug and Release regressions and qualify optional SDKs,
   compiler/standard-library variants, sanitizers, and installed/source
   consumers as available. Final release qualification remains separate.
@@ -1464,3 +1469,92 @@ review the remaining >200-line files for genuine cohesion and justified size;
 complete the comprehensive user/developer documentation audit and generated
 GitHub-browsable API reference; perform full Debug/Release and platform/SDK
 qualification. Do not infer full qualification from the six selected passes.
+
+
+## Checkpoint 17 — Scripting cohesion, Lua verification and Markdown reference tooling
+
+Starting checkpoint: `c8a269a`. Begin the individual preferred-size review
+with the largest core header, `scripting.hpp` (465 lines), now a six-line
+umbrella. Five independently includable components separate the engine-neutral
+value vocabulary, borrowed object bindings, checked numeric conversion,
+recursive native/script value conversion and the public Session interface.
+The Session continues to own its registries, including when copied. The
+numeric conversions share one inventory of the thirteen fundamental types;
+characterization tests passed against CP 16 before consolidation. No engine
+SDK is required for the engine-independent core.
+
+Lua's original registered-callable implementation copied the callable on each
+invocation, losing mutable captured state. A stateful counter regression failed
+against the original implementation and passed after correction. Duktape,
+Node and Lua now share the private append-only host-callable registry. Argument
+decoding or native callable execution may insert registry entries without
+invalidating the selected callable; this is not general engine reentrancy or
+thread-safety. Lua's stack/ABI helpers and wrapper bootstrap live in separate
+private headers, and the existing bootstrap literal is unchanged. No new public
+scripting dependency or format was introduced.
+
+### Local Lua SDK workaround
+
+Use the actual Debian amd64 Lua 5.4.7 runtime (`liblua5.4-0`), with narrowly
+matched C ABI declarations in a temporary directory outside the repository.
+Explicitly configure `LO6RS_WITH_LUA=ON`, `LUA_INCLUDE_DIR` and `LUA_LIBRARY`
+using the preexisting CMake interface. Do not add fake headers to the normal
+search path, modify autodetection or claim an official SDK qualification.
+The verification log records the exact temporary declarations and library.
+The user-facing build guide documents this distinction.
+
+### Markdown reference
+
+Doxygen emits XML, not Markdown. A small Python standard-library converter
+was chosen to avoid a further tool/package dependency. `make doxygen-markdown`
+uses the selected build's Doxygen XML and writes a generated-only `docs/api/`
+reference with source links, signatures and cross-references. Local HTML/XML
+remain build artifacts. The previous CMake invocation now writes a real
+Doxygen configuration file with the chosen output directory instead of passing
+an unsupported `-DOUTPUT_DIRECTORY` argument. Conversion refuses handwritten
+files/symlinks, handles stale pages and is deterministic. Six fixture cases
+exercise navigation, ownership and malformed input. Doxygen is not installed
+here: actual extraction, reviewing parser coverage and committing the real
+reference remain outstanding. No synthetic fixture output is shipped as the
+library reference. See `docs/reference.md` for regeneration instructions.
+
+### Verification
+
+Clang 17/Linux/libstdc++, C++20 Debug (`-O0 -g0`), Duktape 2.7 explicit Debian
+ABI, Node 22.16.0, and Lua 5.4.7 explicit local ABI declarations. The final
+integrated selection passed 36/36 CTest entries (92.29 s), including all
+four Lua-dependent entries, both other engines, cross-language ALife replay,
+engine-independent scripting, native ALife and the optional-engine detection
+contract. The installed consumer passed. The source consumer initially failed
+because its application allocator probe still identified Duktape heap
+allocations by the old `duktape.cpp` source location. CP 15 had moved those
+callbacks into `duktape_api.hpp`. Corrected the probe to require allocations
+from the actual header, retaining the allocation and deallocation assertions;
+the complete source consumer then passed. Separate engine-free configuration:
+four passed, three correctly skipped; Make launcher forwarding contract passed.
+The five scripting header probes and four private adapter header probes
+compiled independently. GCC optimized scripting and Clang ASan/UBSan with
+leak detection on Lua conformance passed (the system Lua library is not itself
+instrumented). Six converter fixture cases passed; missing Doxygen produced
+an explicit failure diagnostic only on the documentation target. No compiler
+diagnostics in the final selected production builds. No new general serialized
+byte comparison was performed; deterministic cross-language replay passed.
+
+The hook is installed and `make format` attempted before committing;
+compatible clang-format and Doxygen remain unavailable. The full Debug and
+Release suites, macOS, official Lua SDK, and complete reference generation
+remain to be qualified. Updated README, reference/build/scripting guides,
+source map and index; comprehensive documentation audit remains open.
+
+| Measure | CP 16 | CP 17 |
+|---|---:|---:|
+| Human-maintained C/C++ files | 457 | 465 |
+| Median lines | 89 | 89 |
+| Files over 200 lines | 62 | 62 |
+| Files over 500 lines | 0 | 0 |
+| Largest C/C++ file | 465 | 454 |
+
+The preferred-size count is unchanged: the new Session is 205 lines and is a
+cohesive public facade. The largest remaining file is ALife's replay acceptance
+implementation (454 lines). Continue the individual review and the guide audit,
+not mechanical fragmentation of every file over the preferred size.

@@ -61,9 +61,46 @@ LO6RS_METHOD(see, "See", integer_type<int>(), object_type<Actor>());
 LO6RS_METHOD(self, "Self", object_type<Actor>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Hero, "Hero")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main() {
+LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS()
+
+template <class T> void numeric_roundtrip(Session& s, TypedType<T> descriptor, T native) {
+    const std::vector<Parameter> parameters{{descriptor, Passing::value, "number", {}}};
+    auto echo = [](const Array& args) -> Value { return args.at(0); };
+    CHECK(std::any_cast<T>(s.invoke_callable(echo, *descriptor, parameters, {native})) == native);
+    CHECK(std::any_cast<T>(s.decode_value(*descriptor, static_cast<double>(native))) == native);
+}
+
+static void check_numeric_contract(Session& s) {
+    numeric_roundtrip(s, integer_type<signed char>(), static_cast<signed char>(-7));
+    numeric_roundtrip(s, integer_type<unsigned char>(), static_cast<unsigned char>(7));
+    numeric_roundtrip(s, integer_type<char>(), static_cast<char>(7));
+    numeric_roundtrip(s, integer_type<short>(), short(-7));
+    numeric_roundtrip(s, integer_type<unsigned short>(), static_cast<unsigned short>(7));
+    numeric_roundtrip(s, integer_type<int>(), -7);
+    numeric_roundtrip(s, integer_type<unsigned int>(), 7U);
+    numeric_roundtrip(s, integer_type<long>(), -7L);
+    numeric_roundtrip(s, integer_type<unsigned long>(), 7UL);
+    numeric_roundtrip(s, integer_type<long long>(), -9007199254740991LL);
+    numeric_roundtrip(s, integer_type<unsigned long long>(), 9007199254740991ULL);
+    numeric_roundtrip(s, float_type<float>(), 1.25F);
+    numeric_roundtrip(s, float_type<double>(), -1.25);
+    THROWS(s.decode_value(*integer_type<int>(), 1.5));
+    THROWS(s.decode_value(*integer_type<unsigned int>(), -1.0));
+    THROWS(s.decode_value(*integer_type<unsigned long long>(), 9007199254740992.0));
+    THROWS(s.decode_value(*integer_type<int>(0, 9), 10.0));
+    THROWS(s.decode_value(*float_type<double>(), std::numeric_limits<double>::infinity()));
+    THROWS(s.decode_value(*float_type<double>(), std::numeric_limits<double>::quiet_NaN()));
+    THROWS(s.decode_value(*float_type<float>(), std::numeric_limits<double>::max()));
+    auto wide = integer_type<unsigned long long>();
+    const std::vector<Parameter> signature{{wide, Passing::value, "number", {}}};
+    THROWS(s.invoke_callable([](const Array& a) { return a.at(0); }, *wide, signature,
+                             {9007199254740992ULL}));
+}
+
+int main() {
     try {
         Session s;
+        check_numeric_contract(s);
         Actor a;
         Hero b;
         Other o;
@@ -71,6 +108,13 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         auto tb = s.bind(b);
         auto to = s.bind(o);
         CHECK(s.bind(a) == ta);
+        // Copying a session copies its registry, not a reference to the original.
+        Session copied = s;
+        Actor extra;
+        const auto new_token = copied.bind(extra);
+        CHECK(std::get<double>(copied.get(new_token, "health")) == 75);
+        THROWS(s.get(new_token, "health"));
+        CHECK(copied.bind(a) == ta);
         CHECK(std::get<double>(s.get(ta, "health")) == 75);
         s.set(ta, "health", 80.0);
         CHECK(a.health == 80);

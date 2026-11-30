@@ -40,7 +40,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Source layout](development/source-layout.md) | Where subsystem contracts, adapters, tests and examples live |
 | [ALife developer guide](../examples/alife/DEVELOPMENT.md) | Persistent model, source map, build and verification boundaries |
 | [Reconstruction policy study](development/reconstruction-policy-study.md) | First-encounter construction, explicit tree IDs, ownership and compatibility decisions |
-| [Generated API reference](reference.md) | Doxygen generation, local browsing and stable GitHub navigation |
+| [Generated API reference](reference.md) | Doxygen XML-to-Markdown generation, GitHub navigation and optional local HTML |
 | [Understandability pass](development/understandability-pass-2026-11-29.md) | Historical baseline and first tooling checkpoint |
 | [Understandability continuation](development/understandability-progress.md) | Verified increments, remaining tasks and source-size measurements |
 
@@ -79,7 +79,8 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `editor/`, `editor.hpp` | [Native editing implementation map](editor-scripting.md#editor-implementation-map): sessions, history, overrides, backend contracts and stream commands |
 | `metadata_contract.hpp` | Consumer schema, metadata values, mandatory provider declaration and explicit empty macro |
 | `metadata.hpp` | Opt-in read-only reflected metadata snapshot |
-| `scripting.hpp`, `duktape.hpp` | Engine-independent bridge and optional Duktape adapter |
+| `scripting/`, `scripting.hpp` | [Engine-neutral values, bindings, conversions and Session](scripting.md#engine-neutral-implementation-map) |
+| `duktape.hpp`, `node.hpp`, `lua.hpp` | Optional scripting engines |
 | `backends/` | Optional UI adapter declarations |
 
 The public headers and compiled examples are the signature-level reference while the API is evolving. The guides explain the lifecycle, required preconditions, error behavior and intended uses. No stable binary ABI or exhaustive generated reference is claimed.
