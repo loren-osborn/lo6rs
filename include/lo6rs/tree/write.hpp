@@ -6,6 +6,7 @@
 #include <lo6rs/detail/class_names.hpp>
 #include <lo6rs/detail/reconstruction_context.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
+#include <lo6rs/detail/object_traversal.hpp>
 #include <span>
 
 namespace lo6rs::serialization {
@@ -20,18 +21,17 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     if (!detail::tree_headers(f))
         throw Error("format does not support self-describing trees");
     Context c = options;
-    memory::UnorderedSet<const CObject*> seen;
+    detail::ObjectWriteTraversal traversal(detail::TraversalTopology::tree);
     detail::TreeUnknownBases unknown_bases;
-    c.write_tree_object = [&](std::ostream& out, const CObject* object, const Context& child,
+    auto write_node = [&](std::ostream& out, const CObject* object, const Context& child,
                               const CClassInfo* declared) {
         if (!object) {
             detail::tree_header_write(out, f, {}, declared, child);
             return;
         }
-        if (!child.max_depth || seen.size() >= child.max_collection)
+        if (!child.max_depth)
             throw Error("tree object limit exceeded");
-        if (!seen.insert(object).second)
-            throw Error("tree cannot represent repeated object identity");
+        traversal.begin_definition(*object, child.max_collection);
         const auto& cls = object->class_info();
         if (auto data = object->generic_data(); data && data->graph_identity_context)
             throw Error("graph opaque data requires original graph identity context");
@@ -58,6 +58,17 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             f.tree_parameters_write(out, *object, child);
         detail::write_tree_body(out, *object, f, child);
     };
+    c.write_object_edge = [&](std::ostream& out, ObjectWriteEdge edge,
+                              const Context& child) -> std::optional<std::string> {
+        if (edge.object && (edge.kind == ObjectEdgeKind::borrowed ||
+                            edge.kind == ObjectEdgeKind::weak))
+            throw Error("tree cannot represent a non-owning object reference");
+        if (edge.kind == ObjectEdgeKind::shared)
+            write_node(out, edge.object, child.nested(), &edge.declared_class());
+        else
+            write_node(out, edge.object, child, &edge.declared_class());
+        return std::nullopt;
+    };
     // Stage the complete document so an alias or invalid property does not
     // leave a partially serialized tree in the destination stream.
     std::stringbuf buffer;
@@ -68,7 +79,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         if (!root)
             throw Error("null tree root");
         auto before = remaining;
-        c.write_tree_object(out, root, c, nullptr);
+        write_node(out, root, c, nullptr);
         if (f.tree_finish_write)
             f.tree_finish_write(out);
         if (remaining >= before)

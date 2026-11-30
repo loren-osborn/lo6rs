@@ -7,33 +7,41 @@
 
 namespace lo6rs {
 namespace serialization {
+namespace detail {
+// A reference codec describes ownership; the traversal service decides whether
+// to emit a body, write an existing identity, or reject the relationship.
+template <class F, class T>
+void write_reference(std::ostream& s, T* p, ObjectEdgeKind kind, const Context& c) {
+    if (c.write_object_edge) {
+        auto id = c.write_object_edge(s, {p, kind, &std::remove_const_t<T>::static_class_info}, c);
+        if (id) {
+            if (p && id->empty())
+                throw Error("empty nonnull object identity");
+            write_object_identity<F>(s, *id, c);
+        }
+        return;
+    }
+    // Direct-object operations can use explicitly bound external identities.
+    std::string id;
+    if (p) {
+        auto i = c.object_ids.find(p);
+        if (i != c.object_ids.end())
+            id = i->second;
+        else if (c.discover_object)
+            id = c.discover_object(*p);
+        else
+            throw Error("unregistered object reference");
+    }
+    if (p && id.empty())
+        throw Error("empty nonnull object identity");
+    write_object_identity<F>(s, id, c);
+}
+} // namespace detail
 template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct Codec<T*, F> {
     static void write(std::ostream& s, T* const& p, const Context& c) {
-        if (c.write_graph_reference) {
-            c.write_graph_reference(s, p, c);
-            return;
-        }
-        if (c.write_tree_object) {
-            if (p)
-                throw Error("tree cannot represent a non-owning object reference");
-            c.write_tree_object(s, nullptr, c, &std::remove_const_t<T>::static_class_info());
-            return;
-        }
-        std::string id;
-        if (p) {
-            auto i = c.object_ids.find(p);
-            if (i != c.object_ids.end())
-                id = i->second;
-            else if (c.discover_object)
-                id = c.discover_object(*p);
-            else
-                throw Error("unregistered object reference");
-        }
-        if (p && id.empty())
-            throw Error("empty nonnull object identity");
-        detail::write_object_identity<F>(s, id, c);
+        detail::write_reference<F>(s, p, ObjectEdgeKind::borrowed, c);
     }
     static T* read(std::istream& s, const Context& c) {
         if (c.read_tree_object) {
@@ -77,12 +85,7 @@ template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct Codec<std::shared_ptr<T>, F> {
     static void write(std::ostream& s, const std::shared_ptr<T>& p, const Context& c) {
-        if (c.write_tree_object) {
-            c.write_tree_object(s, p.get(), c.nested(),
-                                &std::remove_const_t<T>::static_class_info());
-            return;
-        }
-        Codec<T*, F>::write(s, p.get(), c);
+        detail::write_reference<F>(s, p.get(), ObjectEdgeKind::shared, c);
     }
     static std::shared_ptr<T> read(std::istream& s, const Context& c) {
         if (c.read_tree_object) {
@@ -106,12 +109,8 @@ template <class T, class F>
     requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
 struct Codec<std::weak_ptr<T>, F> {
     static void write(std::ostream& s, const std::weak_ptr<T>& p, const Context& c) {
-        if (c.write_tree_object) {
-            auto owner = p.lock();
-            Codec<T*, F>::write(s, owner.get(), c);
-            return;
-        }
-        Codec<std::shared_ptr<T>, F>::write(s, p.lock(), c);
+        auto owner = p.lock();
+        detail::write_reference<F>(s, owner.get(), ObjectEdgeKind::weak, c);
     }
     static std::weak_ptr<T> read(std::istream& s, const Context& c) {
         if (c.read_tree_object) {

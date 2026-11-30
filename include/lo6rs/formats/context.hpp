@@ -29,6 +29,15 @@ struct TextSyntax {
             throw Error("invalid text syntax");
     }
 };
+/// Native relationship presented by an object codec, independent of topology.
+enum class ObjectEdgeKind { borrowed, shared, weak, embedded };
+struct ObjectWriteEdge {
+    const CObject* object;
+    ObjectEdgeKind kind;
+    // Lazy so graph and direct-object codecs need not resolve a class merely
+    // to write a null reference. Tree framing may require the declared class.
+    const CClassInfo& (*declared_class)();
+};
 /// Per-operation limits, borrowed services, schema selections and identity mappings.
 /// Nested copies inherit policies and consume one depth level; graph/tree engines
 /// install traversal callbacks only for the duration of their operations.
@@ -71,16 +80,17 @@ struct Context {
     // Internal read transaction: defer population finalization to the outer
     // direct object, tree or graph reader, not temporary embedded values.
     bool defer_unknown_population = false;
-    // Internal tree traversal callbacks; installed only by write_tree/read_tree.
-    std::function<void(std::ostream&, const CObject*, const Context&, const CClassInfo*)>
-        write_tree_object;
+    // Internal synchronous write traversal. Nullopt means the representation
+    // wrote the entire edge; an engaged value is an identity for the native
+    // reference codec to encode (empty string denotes null).
+    std::function<std::optional<std::string>(std::ostream&, ObjectWriteEdge, const Context&)>
+        write_object_edge;
+    // Internal tree reconstruction callbacks.
     std::function<std::shared_ptr<CObject>(std::istream&, const CClassInfo&, const Context&, bool)>
         read_tree_object;
     std::function<void(std::istream&, CObject&, const Context&)> read_tree_value;
-    // Internal inline graph traversal callbacks.
-    std::function<void(std::ostream&, const CObject*, const Context&)> write_graph_reference;
+    // Internal inline graph reconstruction callbacks.
     std::function<std::string(std::istream&, const Context&)> read_graph_reference;
-    std::function<void(std::ostream&, const CObject&, const Context&)> write_graph_value;
     std::function<void(std::istream&, CObject&, const Context&)> read_graph_value;
     std::function<void(std::ostream&, const InlineGraphReference&, std::string_view, bool,
                        const Context&)>

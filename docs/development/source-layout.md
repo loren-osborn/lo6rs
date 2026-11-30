@@ -115,9 +115,11 @@ The [graph and tree implementation map](../serialization.md#graph-and-tree-imple
 locates graph ownership, physical records, class discovery, graph export,
 transactional reconstruction, and single-root/forest operations under
 `graph/` and `tree/`. The two public umbrellas are independent. Both use
-shared structural recovery traversal, native-base constraints and the same
-independent-context guard; tree reconstruction does not import graph
-ownership. Physical record acquisition and validation use only format
+shared write encounter tracking (`detail/object_traversal.hpp`), structural
+recovery traversal, native-base constraints and the same independent-context
+guard. The native pointer/embedded codecs report relationships via a single
+write-side service; representation-specific writers determine physical framing.
+Tree reconstruction does not import graph ownership. Physical record acquisition and validation use only format
 contracts, not native reflection. The graph reader retains responsibility
 for construction, binding, body decoding and rollback.
 

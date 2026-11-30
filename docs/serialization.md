@@ -204,9 +204,42 @@ individual temporary values.
 Use `<lo6rs/graph.hpp>` for graph I/O and `<lo6rs/tree.hpp>` for tree and
 forest I/O. These are independent entry points: the tree header no longer
 transitively imports graph reconstruction. Include both when using both APIs.
-They share reflected object codecs, class-name lookup, structural recovery
-scanning and native-base constraints, but not object identity or ownership
-machinery. Physical graph record validation precedes native class loading.
+They share write-side object encounter tracking, reflected object codecs,
+class-name lookup, structural recovery scanning and native-base constraints.
+Ownership during reconstruction remains distinct. Physical graph record
+validation precedes native class loading.
+
+### Shared write traversal
+
+Native object addresses are the document-local keys for discovering and
+claiming definitions. Two objects with equal values are not the same object.
+The shared `detail/object_traversal.hpp` remembers the encountered objects;
+the topology policy rejects repeated tree identities and permits graph
+references to an already claimed definition. Trees do not emit wire IDs.
+Graph representations assign their own physical identity tokens, and an
+original graph export can seed its retained tokens before traversal.
+
+A reflected pointer or embedded-value codec reports its relationship through
+`Context::write_object_edge` (an internal, synchronous service). The codec
+reports borrowed, shared, weak or embedded storage and does not choose the
+traversal topology. A tree representation permits owning/embedded edges,
+rejects non-null borrowed/weak edges, and writes inline definitions. Inline
+graph formats write a reference followed by a definition only on its first
+encounter. Table graph formats stage each discovered body once in encounter
+order and return an identity to the existing native reference codec. The
+representation therefore controls ordering, class framing, null spelling,
+identity encoding and depth accounting; the traversal owns encounter state.
+Embedded graph values remain non-addressable (aliases to them are rejected).
+The historical table behavior of emitting repeated embedded *value* bodies
+is retained; inline graphs continue to reject repeated embedded values.
+Direct-object I/O without traversal still uses the external identity bindings
+in `Context`.
+
+The write-side service replaces the three previous internal callbacks for
+tree objects, inline graph references and embedded graph values. Format
+extension hooks and public document functions are unchanged. Tree and graph
+readers still have different construction scheduling and rollback needs;
+this write refactoring does not unify those readers.
 
 ### Graph reconstruction
 

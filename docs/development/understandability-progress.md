@@ -15,6 +15,8 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 05 — Native reflection responsibilities](#checkpoint-05--native-reflection-responsibilities)
 - [Checkpoint 06 — Editor responsibilities](#checkpoint-06--editor-responsibilities-and-atomic-owned-object-publication)
 - [Checkpoint 07 — Graph and tree reconstruction](#checkpoint-07--graph-and-tree-reconstruction)
+- [Checkpoint 08 — Lists and resource catalogs](#checkpoint-08--lists-and-resource-catalogs)
+- [Checkpoint 09 — Shared write-side traversal](#checkpoint-09--shared-write-side-traversal)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -773,3 +775,89 @@ generated reference, then qualify the complete 223-entry inventory on
 available configurations. Native macOS, optional SDKs, full Release and
 broader sanitizer qualification remain outstanding. Compatible clang-format
 and Doxygen are still unavailable here.
+
+
+## Checkpoint 09 — Shared write-side traversal
+
+Starting checkpoint: `e33ad2e`. The owner asked why graph and tree traversal
+were independently implemented. This checkpoint addresses the **write side**:
+three independent address/identity/encounter registries have become one
+`detail/object_traversal.hpp` (120 lines). It owns the native-address map,
+discovery-ordered graph nodes, their identity tokens and definition state.
+Tree encounters require no serialized identity storage. A definition claim
+before field traversal is common to both topologies: a repeated graph
+node is already defined, while a repeated tree node is an error. Graph
+physical identity allocators still own token spelling, collision resolution
+and representation-specific validation; the shared registry ensures one
+assigned identity per independently addressable native object. Allocation of
+an identity entry and its ordered node is transactional.
+
+The previous internal `Context` write callbacks (`write_tree_object`,
+`write_graph_reference`, `write_graph_value`) are replaced by one synchronous
+`write_object_edge` service. It receives a borrowed, shared, weak or
+embedded relationship, with a lazy declared-class accessor. An engaged
+optional string is an identity for the original native reference codec to
+encode; an empty string means null, whereas `nullopt` means the physical
+representation has already written the entire edge. Ordinary direct-object
+external identity bindings and the existing `discover_object` extension
+remain. Native write codecs no longer choose tree versus graph. The public
+document APIs and physical `Format` extension signatures are unchanged;
+consumer code relying on the old internal write callbacks must migrate.
+
+Inline and table graphs retain their respective first-encounter/deferred
+body ordering, original graph identity reuse, physical encoding and class
+framing. Embedded graph values are not independently addressable; historical
+table support for repeated embedded value bodies and inline rejection of
+repeated embedded values are retained. Tree borrowed/weak restrictions and
+per-representation depth accounting are unchanged. Readers still use their
+previous construction scheduling, ownership, rollback and read callbacks.
+This is a substantial shared traversal increment, not a claim that read-side
+reconstruction has been unified. The topology/physical-strategy distinction
+is documented in the serialization guide and contributor source map.
+
+### Verification
+
+A new topology characterization test passed against CP 08 before the
+refactoring. It covers distinct objects with equal values, shared aliases,
+borrowed and weak references, raw cycles, null/expired edges, original-graph
+re-export, rejection of repeated owning edges and identity across a forest,
+and atomic rejection without destination-stream changes. The final test also
+exercises the shared encounter registry, retained identity allocation,
+repeat/limit behavior, embedded-address conflicts and owning self-cycles.
+The existing allocation-failure suite now sweeps the shared registry's
+address and ordered-node publication, checking preserved entries, retry,
+and allocation cleanup. Nineteen independent reconstruction header probes
+include a reflection-free compile of the new tracker with a deliberately
+unavailable configured-format inventory.
+
+Clang 17/Linux/libstdc++, C++20 Debug (`-O0 -g0`): the final selected build
+reported no compiler diagnostics. The selected graph/tree/format/recovery,
+mutation and ALife regression registered 39 tests (32 passed, seven optional
+scripting skips, zero failures; 15.44 s). All 35 separately rebuilt PMR and
+identity-publication test entries passed (0.06 s). GCC 14 optimized and
+ASan/UBSan with leak detection passed the new traversal suite. Both independent
+consumers passed (105.38 s combined), including custom format configuration.
+Combined final selection: 69 distinct passes, seven skips, zero failures.
+The original 12 general compatibility outputs (2,078 bytes) and nine resource-specific
+outputs (584 bytes) remained byte-identical. Eighteen additional witness
+outputs from native and configured Text/Binary/Wire graph/tree/forest writes
+with shared, weak, borrowed and embedded objects matched CP 08 exactly
+(5,208 bytes, SHA-256
+`163228d39424f73fa9f24e07b069ac87ba1d57820a42502e7cd2cb0de2aefd58`).
+These witnesses are useful but not exhaustive compatibility proofs.
+
+### Next work
+
+Examine common reader-side reference dispatch, native class resolution,
+construction scheduling and rollback; consolidate shared mechanisms where
+ownership and forward references permit. Then review editor history and its
+separation from transactional mutation: undo/redo is an editor capability,
+not a generalized object revision subsystem. Preserve existing features and
+avoid imposing retained history on non-editor use. These owner-directed
+investigations take priority over the remaining mechanical source-size work.
+Eight source files remain over 500 lines (no core headers). Source inventory:
+341 files, median 106 lines, 62 over 200, largest 5,537. Full documentation
+and generated-reference work, optional SDK verification, native macOS,
+full Release, and the complete 224-entry CTest inventory remain open.
+The Git pre-commit hook is installed; `make format` was attempted before
+committing, but clang-format 18+ and Doxygen are not available here.

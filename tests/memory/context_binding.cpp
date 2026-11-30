@@ -1,4 +1,5 @@
 #include <lo6rs/reflection.hpp>
+#include <lo6rs/detail/object_traversal.hpp>
 #include <iostream>
 #include <utility>
 
@@ -97,13 +98,48 @@ static void invalid_bindings() {
     reject("b", std::as_const(a));
 }
 
+// The shared traversal publishes a native address and an ordered graph node
+// together. Failure of either allocation must permit a clean retry.
+static void traversal_failure_sweep() {
+    using namespace lo6rs::serialization::detail;
+    Node existing, target;
+    bool succeeded = false;
+    std::size_t failures = 0;
+    for (std::size_t n = 0; n < 32 && !succeeded; ++n) {
+        const auto before = probe::outstanding();
+        {
+            ObjectWriteTraversal graph(TraversalTopology::graph);
+            graph.retain_identity(existing, "existing");
+            CHECK(graph.begin_definition(existing, 2));
+            probe::fail_after(n);
+            try {
+                graph.retain_identity(target, "target");
+                probe::cancel_failure();
+                succeeded = true;
+            } catch (const std::bad_alloc&) {
+                probe::cancel_failure();
+                ++failures;
+                CHECK(graph.node_count() == 1 && &graph.node(0) == &existing);
+                CHECK(graph.identity(0) == "existing");
+                graph.retain_identity(target, "target");
+            }
+            CHECK(graph.node_count() == 2 && &graph.node(1) == &target);
+            CHECK(graph.identity(1) == "target" && graph.begin_definition(target, 2));
+            CHECK(!graph.begin_definition(existing, 2));
+        }
+        CHECK(probe::outstanding() == before);
+    }
+    CHECK(succeeded && failures > 0);
+}
+
 int main() {
     try {
         Node target;
         binding_failure_sweep(target);
         binding_failure_sweep(std::as_const(target));
         invalid_bindings();
-        std::cout << "context identity binding failure sweeps passed\n";
+        traversal_failure_sweep();
+        std::cout << "context and traversal identity publication failure sweeps passed\n";
     } catch (const std::exception& error) {
         probe::cancel_failure();
         std::cerr << error.what() << '\n';

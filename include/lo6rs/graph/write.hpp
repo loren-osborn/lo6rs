@@ -20,37 +20,27 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     if (f.graph_allocate_identity)
         c.object_identity = ObjectIdentityEncoding::format_defined;
     c.require_original_graph_for_opaque = !original;
-    memory::Vector<const CObject*> nodes;
-    memory::Vector<std::string> identity_order;
-    memory::UnorderedMap<const CObject*, std::string> ids;
-    // Embedded values have no independently reconstructible identity. Track
-    // them across every staged body, regardless of discovery/field order.
-    memory::UnorderedSet<const CObject*> embedded;
+    detail::ObjectWriteTraversal traversal(detail::TraversalTopology::graph);
     detail::AddressIdentity32 address_ids;
     memory::UnorderedSet<std::string> used_ids;
-    auto append = [&](const CObject& o, std::string id) {
-        if (nodes.size() >= c.max_collection)
+    auto validate_identity = [&](std::string id) {
+        if (traversal.node_count() >= c.max_collection)
             throw Error("graph node limit exceeded");
         if ((f.graph_envelope_write ||
              (c.stream_graph_envelope &&
               c.stream_graph_envelope->body_mode() == StreamGraphBodyMode::staged)) &&
             (id.empty() || id.size() > c.max_string || !used_ids.insert(id).second))
             throw Error("invalid or duplicate graph identity");
-        nodes.push_back(&o);
-        identity_order.push_back(id);
-        ids.emplace(&o, id);
         return id;
     };
     c.discover_object = [&](const CObject& o) {
-        if (embedded.contains(&o))
-            throw Error("graph cannot reference an embedded value object");
-        if (auto it = ids.find(&o); it != ids.end())
-            return it->second;
-        auto id = f.graph_allocate_identity ? f.graph_allocate_identity(o, nodes.size(), c)
-                  : c.object_identity == ObjectIdentityEncoding::address32
-                      ? std::to_string(address_ids.assign(reinterpret_cast<std::uintptr_t>(&o)))
-                      : detail::graph_id(nodes.size());
-        return append(o, std::move(id));
+        return traversal.discover(o, [&] {
+            auto id = f.graph_allocate_identity ? f.graph_allocate_identity(o, traversal.node_count(), c)
+                      : c.object_identity == ObjectIdentityEncoding::address32
+                          ? std::to_string(address_ids.assign(reinterpret_cast<std::uintptr_t>(&o)))
+                          : detail::graph_id(traversal.node_count());
+            return validate_identity(std::move(id));
+        });
     };
     if (original) {
         if (original->identity_encoding() != c.object_identity ||
@@ -61,22 +51,28 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
             auto id = original->identity(i);
             if (c.object_identity == ObjectIdentityEncoding::address32)
                 address_ids.reserve(detail::address_identity(id));
-            append(original->at(i), std::move(id));
+            traversal.retain_identity(original->at(i), validate_identity(std::move(id)));
         }
     }
-    c.write_graph_value = [&](std::ostream& out, const CObject& value, const Context& child) {
-        if (ids.contains(&value))
-            throw Error("graph cannot alias an embedded value object");
-        embedded.insert(&value);
+    c.write_object_edge = [&](std::ostream& out, ObjectWriteEdge edge,
+                              const Context& child) -> std::optional<std::string> {
+        if (edge.kind != ObjectEdgeKind::embedded)
+            return edge.object ? c.discover_object(*edge.object) : std::string{};
+        const auto& value = *edge.object;
+        traversal.remember_embedded(value, detail::EmbeddedEncounter::allow_repeat);
         // Table formats have always written embedded bodies without a separate
         // node identity or class header. Keep their physical encoding intact.
         write_object(out, value, f, child);
+        return std::nullopt;
     };
     c.discover_object(root);
     memory::Vector<InlineGraphRecord> records;
     auto remaining = c.max_graph_bytes;
-    for (std::size_t i = 0; i < nodes.size(); ++i) {
-        auto* node = nodes[i];
+    for (std::size_t i = 0; i < traversal.node_count(); ++i) {
+        const auto* node = &traversal.node(i);
+        if (!traversal.begin_definition(*node, c.max_collection))
+            throw Error("duplicate staged graph definition");
+        auto id = traversal.identity(i);
         auto& cls = node->class_info();
         const auto* evidence = node->generic_data();
         if (!(evidence && evidence->unknown_class_name) &&
@@ -110,9 +106,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         if (f.graph_envelope_write ||
             (c.stream_graph_envelope &&
              c.stream_graph_envelope->body_mode() == StreamGraphBodyMode::staged)) {
-            if (identity_order[i].size() > remaining)
+            if (id.size() > remaining)
                 throw Error("graph identity byte limit exceeded");
-            remaining -= identity_order[i].size();
+            remaining -= id.size();
         }
         std::stringbuf buffer;
         detail::LimitedOutput bounded(&buffer, remaining);
@@ -127,7 +123,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
             write_object(payload, *node, f, c);
         if (!payload)
             throw Error("graph body write failed or byte budget exceeded");
-        records.push_back({{std::move(name), std::move(identity_order[i])}, buffer.str()});
+        records.push_back({{std::move(name), std::move(id)}, buffer.str()});
     }
     if (!s)
         throw Error("graph output stream is invalid");

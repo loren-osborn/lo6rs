@@ -19,11 +19,11 @@ struct Codec<T, F> {
             throw Error("object depth limit exceeded");
         auto child = c;
         --child.max_depth;
-        if (child.write_tree_object)
-            child.write_tree_object(s, &v, child, &T::static_class_info());
-        else if (child.write_graph_value)
-            child.write_graph_value(s, v, child);
-        else
+        if (child.write_object_edge) {
+            if (child.write_object_edge(s, {&v, ObjectEdgeKind::embedded, &T::static_class_info},
+                                        child))
+                throw Error("embedded value cannot be represented by an object identity");
+        } else
             write_object(s, v, format<F>(), child);
     }
     static T read(std::istream& s, const Context& c) {
