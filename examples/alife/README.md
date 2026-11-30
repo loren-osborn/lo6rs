@@ -936,14 +936,22 @@ and [roadmap](../../docs/roadmap.md).
 ## Verification
 
 ```sh
-cmake --build build --target lo6rs_alife lo6rs_alife_model_contract
-ctest --test-dir build -R '^lo6rs_alife(.*acceptance|_model_contract)$' --output-on-failure
+cmake --build build --target lo6rs_alife lo6rs_alife_model_contract lo6rs_alife_simulation_contract
+ctest --test-dir build -R '^lo6rs_alife(.*acceptance|_(model|simulation)_contract)$' --output-on-failure
 ```
 
 `lo6rs_alife_model_contract` links only the model, level operations, asset
 format and application providers. It checks native registration, inherited
 unknown bridges, semantic defaults, resource retention, legacy conversion,
 asset-header validation and the bookmark codec without the simulation or UI.
+`lo6rs_alife_simulation_contract` additionally links the native simulation,
+without file I/O, terminal UI or an engine host. It checks deterministic
+turn and birth ordering, rejection of invalid worlds and generation counts,
+and removal of dead creature relationships even when an external owner
+keeps the creature alive. These are private example test programs; the ALife
+commands and saved schemas remain unchanged. See the
+[simulation implementation guide](DEVELOPMENT.md#simulation-boundaries-and-ordering)
+for the phase ordering and extension boundaries.
 Build optional engine targets separately when their SDKs are enabled.
 
 `acceptance.cmake` runs the actual CLI in fresh processes, verifies plain-tree

@@ -190,8 +190,10 @@ from Markdown guides into the build tree and registers their tests. `examples/` 
 integrated use, while `examples/alife/` is an acceptance application rather
 than a core implementation subsystem. See the [ALife developer source map](../../examples/alife/DEVELOPMENT.md)
 for the persistent model, class registration, level operations, document I/O,
-terminal presentation and remaining simulation/scenario boundaries. The model
-contract links those components independently of the application entry point.
+terminal presentation, native simulation and remaining scenario boundaries.
+The model and simulation contracts link their respective components independently
+of the application entry point; the native kernel does not import the runtime
+engine hosts, document I/O or terminal UI.
 
 ## Choosing a change location
 

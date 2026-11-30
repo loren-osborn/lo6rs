@@ -20,6 +20,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 10 — Shared read-side reconstruction](#checkpoint-10--shared-read-side-reconstruction)
 - [Checkpoint 11 — Reconstruction policy study and optional editor history](#checkpoint-11--reconstruction-policy-study-and-optional-editor-history)
 - [Checkpoint 12 — ALife persistent model and application boundaries](#checkpoint-12--alife-persistent-model-and-application-boundaries)
+- [Checkpoint 13 — ALife native simulation kernel](#checkpoint-13--alife-native-simulation-kernel)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -1131,3 +1132,80 @@ macOS, Duktape/Lua/PhysicsFS, full Release and broader qualification remain
 outstanding. This checkpoint does not claim a newly fixed library defect.
 The formatting hook is installed and `make format` was attempted before
 commit; compatible clang-format and Doxygen are unavailable here.
+
+
+## Checkpoint 13 — ALife native simulation kernel
+
+Starting checkpoint: `3a4d590` (restored from the saved full bundle). The native
+kernel now lives in ten implementation files under `examples/alife/simulation/`.
+`simulation.hpp` remains the checked application entry point, while `rules.hpp`
+exposes the private direct-rule test seams. `random.hpp`/`random.cpp` require
+no reflection or configured format inventory. The kernel depends only on the
+model, terrain operations and native LO6RS contracts, not on file I/O, editor
+UI, script declaration hosts, or the command dispatcher. It constructs logical
+classes through the existing native factory and invokes the virtual movement
+permission without knowing the engine behind it. Seeded level generation and
+its file-writing command now live under `scenarios/level_generation.*`.
+
+The former monolithic single-generation function delegates clonal offspring
+placement/inheritance and dead-member relationship cleanup to focused functions.
+Keep the original hunter-role snapshot across the creature's turn: the clonal
+birth helper receives the role already used by the caller, rather than querying
+it again after virtual calls. The scheduler preserves the exact turn ordering,
+random draws, placement, ordinary birth during each parent turn, deferred
+reproductive phase, removal of dead members, field deposition and generation
+increment. The checked `advance` retains pre/post validation and destroyed-wall
+cleanup. The low-level `step` is a test seam, not an alternative validated entry
+point. No persistent model declarations, reflection registration, file formats,
+CLI arguments or library APIs were changed. No newly discovered correctness
+bug is claimed for this refactoring.
+
+A new `lo6rs_alife_simulation_contract` executable links the same model and
+kernel inventory as the application, with the ALife providers but without
+`main.cpp`, persistence/context, UI or engine hosts. It checks deterministic
+turn ordering, newborn age/energy/identity, rejection of invalid world state
+and counts before advancing, and cleanup of dead members whose lifetime is
+extended by an external owner. The existing model-only contract remains.
+The same kernel source inventory feeds native, Duktape, Node and Lua hosts.
+
+Both ALife guides and the developer source map were updated. The user guide
+includes the standalone test target and links to the implementation guide;
+the developer guide explains phase order, source ownership, checked versus
+low-level entry points and the boundary between native simulation and engines.
+The larger user/developer documentation audit and generated API reference
+remain open.
+
+### Verification
+
+The restored CP 12 baseline was built and tested on Linux/Clang 17/libstdc++
+C++20 Debug (`-O0 -g0`). All 14 native/model entries passed, seven optional
+engine entries skipped. Final native build and selected CTest run: 22 entries,
+15 passed, seven skipped, zero failures (16.26 s). This includes all 13 native
+acceptance suites plus the model and simulation contracts. The original 16
+ALife witness files match CP 12 byte-for-byte. An additional eight scenarios
+(cooperative, genome, ecology, trail, reproduction, founder brood, evolving
+trail and engine-neutral runtime behavior) each compare initial display,
+resumed display and canonical saved state after 40 additional turns (20+20
+for runtime). All 24 additional files match byte-for-byte. Canonical outputs use
+sequential IDs; normal address-derived IDs are not expected to match between
+processes. No compiler diagnostics reported in the native build. These
+comparisons are not exhaustive format qualification. Separate Node 22.16.0
+/V8 12.4 build and both Node acceptance tests passed; 17 distinct test entries
+passed across the two configurations and five optional cases remain
+unqualified. The independently linked simulation contract passed ASan/UBSan
+and leak detection with every model/kernel TU instrumented. Four header
+probes passed independent and repeated inclusion. The formatting hook was
+installed and `make format` attempted before committing; compatible
+clang-format and Doxygen remain unavailable.
+
+### Remaining work
+
+ALife main: 5,537 originally, 4,084 at CP 12, 3,262 at CP 13. All 15 new C/C++
+files meet the preferred 200-line target; the generation scheduler is 185
+lines. Inventory: 385 human-maintained C/C++ files, median 98 lines, 64 over
+200, eight over 500. No core headers exceed 500. ALife main is still oversized
+and is not an exception. Next separate runtime host and save context policy,
+then scenario builders and acceptance tests, then command dispatch. The full
+228-entry inventory and macOS, full Release and remaining SDK qualification
+are outstanding. Continue with the remaining oversized adapters and tests,
+and the full documentation and generated-reference assignment.

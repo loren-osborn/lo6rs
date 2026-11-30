@@ -788,9 +788,22 @@ if(LO6RS_BUILD_EXAMPLES)
     examples/alife/level.cpp
     examples/alife/allocation_profile.cpp
     examples/alife/metadata_provider.cpp)
+  set(lo6rs_alife_simulation_sources
+    examples/alife/simulation/random.cpp
+    examples/alife/simulation/creatures.cpp
+    examples/alife/simulation/validate.cpp
+    examples/alife/simulation/steering.cpp
+    examples/alife/simulation/fields.cpp
+    examples/alife/simulation/clonal_birth.cpp
+    examples/alife/simulation/founder_brood.cpp
+    examples/alife/simulation/reproduction.cpp
+    examples/alife/simulation/cleanup.cpp
+    examples/alife/simulation/generation.cpp)
   set(lo6rs_alife_sources
     examples/alife/main.cpp
     ${lo6rs_alife_model_sources}
+    ${lo6rs_alife_simulation_sources}
+    examples/alife/scenarios/level_generation.cpp
     examples/alife/persistence.cpp
     examples/alife/display.cpp
     examples/alife/localization.cpp
@@ -806,6 +819,13 @@ if(LO6RS_BUILD_EXAMPLES)
     target_compile_definitions(lo6rs_alife_model_contract PRIVATE LO6RS_FORMAT_CONFIG="format_config.hpp")
     target_link_libraries(lo6rs_alife_model_contract PRIVATE lo6rs)
     add_test(NAME lo6rs_alife_model_contract COMMAND lo6rs_alife_model_contract)
+    # The native kernel has no dependency on file I/O, runtime hosts or CLI.
+    add_executable(lo6rs_alife_simulation_contract examples/alife/tests/simulation_contract.cpp
+      ${lo6rs_alife_model_sources} ${lo6rs_alife_simulation_sources})
+    target_include_directories(lo6rs_alife_simulation_contract PRIVATE examples/alife)
+    target_compile_definitions(lo6rs_alife_simulation_contract PRIVATE LO6RS_FORMAT_CONFIG="format_config.hpp")
+    target_link_libraries(lo6rs_alife_simulation_contract PRIVATE lo6rs)
+    add_test(NAME lo6rs_alife_simulation_contract COMMAND lo6rs_alife_simulation_contract)
   endif()
   target_include_directories(lo6rs_alife PRIVATE examples/alife)
   target_compile_definitions(lo6rs_alife PRIVATE LO6RS_FORMAT_CONFIG="format_config.hpp")
@@ -1015,7 +1035,8 @@ foreach(target IN LISTS lo6rs_local_targets)
   get_target_property(kind ${target} TYPE)
   if(kind STREQUAL "EXECUTABLE")
     if(NOT target STREQUAL "lo6rs_alife" AND NOT target STREQUAL "lo6rs_alife_lua"
-        AND NOT target STREQUAL "lo6rs_alife_model_contract")
+        AND NOT target STREQUAL "lo6rs_alife_model_contract"
+        AND NOT target STREQUAL "lo6rs_alife_simulation_contract")
       target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/memory/default.cpp"
         $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
     endif()
