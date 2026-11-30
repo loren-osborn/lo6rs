@@ -116,9 +116,26 @@ endif()
 if(lo6rs_testing)
   lo6rs_test(lo6rs_tests tests/main.cpp)
   lo6rs_test(lo6rs_configured_binary_tests tests/configured_binary.cpp)
+  target_sources(lo6rs_configured_binary_tests PRIVATE
+    tests/configured_binary/bounded_recovery.cpp
+    tests/configured_binary/composition.cpp
+    tests/configured_binary/dynamic_properties.cpp
+    tests/configured_binary/field_recovery.cpp
+    tests/configured_binary/fixture.cpp
+    tests/configured_binary/headers.cpp
+    tests/configured_binary/schema.cpp
+    tests/configured_binary/validation.cpp)
   lo6rs_test(lo6rs_binary_string_dictionary_tests tests/binary_string_dictionary.cpp)
   lo6rs_test(lo6rs_binary_section_directory_tests tests/binary_section_directory.cpp)
   lo6rs_test(lo6rs_stream_components_tests tests/stream_components.cpp)
+  target_sources(lo6rs_stream_components_tests PRIVATE
+    tests/stream_components/boundaries.cpp
+    tests/stream_components/collections.cpp
+    tests/stream_components/composition.cpp
+    tests/stream_components/empty_sections.cpp
+    tests/stream_components/external_sections.cpp
+    tests/stream_components/fixture.cpp
+    tests/stream_components/primitives.cpp)
   # Compile each stream component as the first and only include in its own TU.
   # This guards the new dependency boundaries against hidden include-order needs.
   foreach(component boundaries dictionary indices collections sections strings integers fields framed_values graph_envelopes values)
@@ -376,8 +393,15 @@ if(NOT lo6rs_duktape_mode STREQUAL "OFF")
   endif()
 endif()
 if(lo6rs_testing)
+  set(lo6rs_javascript_conformance_sources
+    tests/duktape.cpp
+    tests/javascript_conformance/callables.cpp
+    tests/javascript_conformance/custom_values.cpp
+    tests/javascript_conformance/fixture.cpp
+    tests/javascript_conformance/properties.cpp
+    tests/javascript_conformance/runtime_classes.cpp)
   if(TARGET lo6rs_duktape)
-    add_executable(lo6rs_duktape_tests tests/duktape.cpp)
+    add_executable(lo6rs_duktape_tests ${lo6rs_javascript_conformance_sources})
     target_link_libraries(lo6rs_duktape_tests PRIVATE lo6rs_duktape)
     add_test(NAME lo6rs_duktape_tests COMMAND lo6rs_duktape_tests)
   else()
@@ -425,7 +449,7 @@ if(NOT lo6rs_node_mode STREQUAL "OFF")
 endif()
 if(lo6rs_testing)
   if(TARGET lo6rs_node)
-    add_library(lo6rs_node_tests MODULE tests/duktape.cpp tests/memory/default.cpp tests/metadata_contract/empty.cpp)
+    add_library(lo6rs_node_tests MODULE ${lo6rs_javascript_conformance_sources} tests/memory/default.cpp tests/metadata_contract/empty.cpp)
     target_link_libraries(lo6rs_node_tests PRIVATE lo6rs_node)
     target_compile_definitions(lo6rs_node_tests PRIVATE LO6RS_TEST_NODE=1)
     set_target_properties(lo6rs_node_tests PROPERTIES PREFIX "" SUFFIX ".node")
@@ -591,6 +615,10 @@ if(lo6rs_testing)
   target_include_directories(lo6rs_contextual_sequence_tests PRIVATE ${contract_dir})
   target_compile_definitions(lo6rs_contextual_sequence_tests PRIVATE LO6RS_FORMAT_CONFIG="contextual_sequence_config.hpp")
   lo6rs_test(lo6rs_sectioned_graph_tests tests/sectioned_graph.cpp)
+  target_sources(lo6rs_sectioned_graph_tests PRIVATE
+    tests/sectioned_graph/dictionary.cpp
+    tests/sectioned_graph/envelope.cpp
+    tests/sectioned_graph/parameterized.cpp)
   target_include_directories(lo6rs_sectioned_graph_tests PRIVATE ${contract_dir})
   target_compile_definitions(lo6rs_sectioned_graph_tests PRIVATE LO6RS_FORMAT_CONFIG="sectioned_graph_config.hpp")
   lo6rs_test(lo6rs_graph_preflight_tests tests/graph_preflight.cpp)
@@ -615,6 +643,14 @@ if(lo6rs_testing)
     target_sources(lo6rs_graph_preflight_tests PRIVATE "${probe}")
   endforeach()
   lo6rs_test(lo6rs_merge_text_tests tests/merge_text.cpp)
+  target_sources(lo6rs_merge_text_tests PRIVATE
+    tests/merge_text/embedded_population.cpp
+    tests/merge_text/fixture.cpp
+    tests/merge_text/opaque_layout.cpp
+    tests/merge_text/population.cpp
+    tests/merge_text/rejection.cpp
+    tests/merge_text/roundtrip.cpp
+    tests/merge_text/unknown_classes.cpp)
   target_include_directories(lo6rs_merge_text_tests PRIVATE ${contract_dir})
   target_compile_definitions(lo6rs_merge_text_tests PRIVATE LO6RS_FORMAT_CONFIG="merge_text_config.hpp")
   lo6rs_test(lo6rs_merge_graph_tests tests/merge_graph.cpp)

@@ -1,0 +1,129 @@
+#include "fixture.hpp"
+
+// Independently implemented dictionary section and a codec referencing it.
+class ExtraDictionaryState final : public StreamSectionState {
+    StreamDictionary<std::string> ids_;
+    memory::Vector<std::string> entries_;
+
+public:
+    std::size_t intern(std::string_view value, const Context& c) {
+        if (auto id = ids_.find(std::string(value)))
+            return *id;
+        auto id = ids_.append(std::string(value), c.max_collection);
+        entries_.emplace_back(value);
+        return id;
+    }
+    const std::string& lookup(std::size_t id) const {
+        if (id >= entries_.size())
+            throw Error("invalid extra dictionary index");
+        return entries_[id];
+    }
+    void write(std::ostream& out, const Context& c, const StreamStringServices&) override {
+        auto count = network_index32();
+        auto codec = length_prefixed_string(count);
+        count->write(out, entries_.size());
+        for (const auto& entry : entries_)
+            codec->write(out, entry, c, {});
+    }
+    void read(std::istream& in, const Context& c, const StreamStringServices&) override {
+        auto count = network_index32();
+        auto codec = length_prefixed_string(count);
+        auto n = count->read(in);
+        if (n > c.max_collection)
+            throw Error("extra dictionary limit");
+        for (std::size_t i = 0; i < n; ++i) {
+            auto value = codec->read(in, c, {});
+            if (ids_.find(value))
+                throw Error("duplicate extra dictionary value");
+            (void)intern(value, c);
+        }
+    }
+};
+class ExtraDictionary final : public StreamSectionComponent {
+    std::string name_;
+    memory::Vector<std::string> dependencies_;
+
+public:
+    explicit ExtraDictionary(std::string name = "extra", memory::Vector<std::string> deps = {})
+        : name_(std::move(name)), dependencies_(std::move(deps)) {}
+    StreamSectionSpec specification() const override {
+        return {name_, dependencies_};
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
+    std::unique_ptr<StreamSectionState> create(StreamDirection, const Context&) const override {
+        return std::make_unique<ExtraDictionaryState>();
+    }
+};
+class ExtraDictionaryCodec final : public StreamStringCodec {
+    static ExtraDictionaryState& state(const StreamStringServices& s) {
+        auto* result = dynamic_cast<ExtraDictionaryState*>(&s.section("extra"));
+        if (!result)
+            throw Error("wrong extra dictionary state type");
+        return *result;
+    }
+
+public:
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
+    memory::Vector<std::string> section_dependencies() const override {
+        return {"extra"};
+    }
+    void write(std::ostream& out, std::string_view value, const Context& c,
+               const StreamStringServices& s) const override {
+        network_index32()->write(out, state(s).intern(value, c));
+    }
+    std::string read(std::istream& in, const Context&,
+                     const StreamStringServices& s) const override {
+        return state(s).lookup(network_index32()->read(in));
+    }
+};
+void external_sections() {
+    Record a, b;
+    a.next = &b;
+    b.next = &a;
+    auto config = BinaryConfiguration::dictionary();
+    config.revision = 2;
+    auto values = StreamValueConfiguration::packed();
+    values.strings = std::make_shared<ExtraDictionaryCodec>();
+    values.roles[static_cast<std::size_t>(StreamStringRole::class_name)] = dictionary_string();
+    values.roles[static_cast<std::size_t>(StreamStringRole::schema)] = dictionary_string();
+    config.value_components = values;
+    config.index_component = network_index32();
+    config.count_component = network_index32();
+    THROWS(CompiledBinaryFormat(config));
+    config.extra_sections.push_back(std::make_shared<ExtraDictionary>());
+    config.section_order = {"objects", "extra", "classes", "strings"};
+    config.field_component = length_framed_field(network_index32());
+    CompiledBinaryFormat format(config);
+    std::stringstream out;
+    format.write_graph(out, a);
+    auto bytes = out.str();
+    auto graph = format.read_graph_strict(out);
+    check(dynamic_cast<Record&>(graph.root()));
+    std::istringstream metadata(bytes);
+    auto info = format.inspect(metadata);
+    CHECK(info.section_offsets[2] < info.extra_section_offsets.at("extra"));
+    CHECK(info.extra_section_offsets.at("extra") < info.section_offsets[1]);
+    std::stringstream again;
+    format.write_graph(again, a);
+    CHECK(bytes == again.str()); // no stale dictionary state
+    for (std::size_t n = 0; n < bytes.size(); ++n) {
+        std::istringstream truncated(bytes.substr(0, n));
+        THROWS(format.read_graph_strict(truncated));
+    }
+    auto corrupt = bytes;
+    // First custom section offset is at byte 48. Make it point into the header.
+    for (std::size_t i = 48; i < 56; ++i)
+        corrupt[i] = 0;
+    std::istringstream invalid_offset(corrupt);
+    THROWS(format.read_graph_strict(invalid_offset));
+    // A dictionary cannot depend on the very objects that require it.
+    config.extra_sections[0] =
+        std::make_shared<ExtraDictionary>("extra", memory::Vector<std::string>{"objects"});
+    THROWS(CompiledBinaryFormat(config));
+    config.extra_sections[0] = std::make_shared<ExtraDictionary>("strings");
+    THROWS(CompiledBinaryFormat(config));
+}

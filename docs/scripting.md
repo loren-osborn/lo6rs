@@ -178,7 +178,8 @@ cmake --build build --target lo6rs_javascript_bridge_tests
 ctest --test-dir build -R '^lo6rs_javascript_bridge_tests$' --output-on-failure
 ```
 
-`tests/duktape.cpp` is compiled once for each enabled JavaScript adapter and exercises
+The shared suite in `tests/javascript_conformance/` and its `tests/duktape.cpp`
+entry point are compiled for each enabled JavaScript adapter. Both exercise
 the same operations through real JavaScript, including stateful host callbacks. The Duktape-specific GC finalizer
 probe runs only in Duktape; both adapters verify retained-root removal. The alternate-format and binary-only contracts in
 `tests/build_contracts/editor_formats.cpp` verify format independence.
@@ -239,7 +240,7 @@ auto value = session.invoke_callable(
 
 The application must keep the engine and session alive on their owning thread.
 Do not persist engine pointers or handles. A native C++ virtual override can
-explicitly delegate to `invoke_callable`; `tests/duktape.cpp` demonstrates a
+explicitly delegate to `invoke_callable`; `tests/javascript_conformance/custom_values.cpp` demonstrates a
 native abstract interface and concrete host-supplied trampoline. This is not
 by itself runtime registration of script subclasses or automatic vtable
 synthesis. The subsequent runtime-layout and dispatch slice below selects
@@ -276,7 +277,7 @@ runtime class. A host callback can adapt that signature using the existing
 its validated parameters to `DuktapeEngine::call_global`. The engine is not
 part of the runtime class descriptor's core type system.
 
-`tests/duktape.cpp` contains a complete working example: one compiled
+`tests/javascript_conformance/runtime_classes.cpp` contains a complete working example: one compiled
 `RuntimeDecision : CRuntimeDefined<NativeDecision>` bridge, two registered
 runtime layouts with different threshold defaults, and two JavaScript global
 functions. A native virtual call reads the current object's reflected threshold
@@ -408,7 +409,7 @@ For example, a trusted class resolver can capture a weak engine reference:
 }
 ```
 
-`tests/duktape.cpp` (`script_class_declarations`) uses this resolver and
+`tests/javascript_conformance/runtime_classes.cpp` (`script_class_declarations`) uses this resolver and
 `allow_base(NativeDecision::static_class_info())` to exercise the generated
 native derivative, class-specific dispatch and strict tree reconstruction in
 all ordinary formats. A separate test verifies closure state, copies, errors,

@@ -216,8 +216,17 @@ respective adapters; avoid assuming their underlying error semantics match.
 catalogs, graph/tree reconstruction, editor behavior, memory contracts, and
 consumer/build contracts. `tests/contracts/` contains compact contract suites;
 `tests/documentation/examples.cmake` extracts executable examples directly
-from Markdown guides into the build tree and registers their tests. `examples/` shows
-integrated use, while `examples/alife/` is an acceptance application rather
+from Markdown guides into the build tree and registers their tests.
+
+The five larger suites use separate behavior-focused implementation files in
+`tests/configured_binary/`, `tests/stream_components/`, `tests/merge_text/`,
+`tests/sectioned_graph/`, and `tests/javascript_conformance/`. Their original
+runners and CTest names remain; each shared reflected fixture defines metadata
+once, and both JavaScript engines use the same case inventory. Consult the
+[multi-file suite map](../testing.md#multi-file-behavioral-suites) to locate a
+specific contract or add a case.
+
+`examples/` shows integrated use, while `examples/alife/` is an acceptance application rather
 than a core implementation subsystem. See the [ALife developer source map](../../examples/alife/DEVELOPMENT.md)
 for the persistent model, class registration, level operations, document I/O,
 terminal presentation, native simulation, runtime hosts and document policy,

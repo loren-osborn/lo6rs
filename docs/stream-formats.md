@@ -491,7 +491,7 @@ element encodings are unknown.
 
 ## Consumer-defined dictionary sections
 
-The executable `tests/stream_components.cpp` contains `ExtraDictionary`,
+The test implementation `tests/stream_components/external_sections.cpp` contains `ExtraDictionary`,
 `ExtraDictionaryState` and `ExtraDictionaryCodec`, a complete independent
 example with a second string dictionary and network-order entry lengths and
 indices. The application defines the piece outside the library and binds it:

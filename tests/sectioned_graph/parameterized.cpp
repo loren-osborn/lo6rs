@@ -1,0 +1,179 @@
+#include "fixture.hpp"
+
+static int factory_calls = 0;
+static int body_mode = 0;
+void ParameterizedGraph::graph_parameters_write(std::ostream& s, const CObject& o, const Context&) {
+    detail::put(s, static_cast<char>(dynamic_cast<const SectionNode&>(o).width));
+}
+std::unique_ptr<CObject>
+ParameterizedGraph::graph_construct_read(std::istream& s, const CClassInfo& cls, const Context&) {
+    ++factory_calls;
+    auto width = static_cast<std::uint8_t>(detail::get(s));
+    if (&cls != &SectionNode::static_class_info() || !width)
+        throw Error("invalid width or class");
+    if (width == 99)
+        return {};
+    if (width == 98)
+        return std::make_unique<SectionNode>(0); // invalid preview below
+    return std::make_unique<SectionNode>(width);
+}
+void ParameterizedGraph::graph_body_write(std::ostream& s, const CObject& o, const Context&,
+                                          const std::function<void()>& next) {
+    detail::put(s, static_cast<char>(dynamic_cast<const SectionNode&>(o).width ^ 0x55));
+    if (body_mode != 1)
+        next();
+    if (body_mode == 2) {
+        try {
+            next();
+        } catch (const Error&) {
+        }
+    }
+    detail::put(s, 'T');
+}
+void ParameterizedGraph::graph_body_read(std::istream& s, CObject& o, const Context&,
+                                         const std::function<void()>& next) {
+    if (static_cast<std::uint8_t>(detail::get(s)) != (dynamic_cast<SectionNode&>(o).width ^ 0x55))
+        throw Error("invalid preview");
+    if (body_mode != 1)
+        next();
+    if (body_mode == 2) {
+        try {
+            next();
+        } catch (const Error&) {
+        }
+    }
+    if (detail::get(s) != 'T')
+        throw Error("invalid trailer");
+}
+static int field_mode = 0;
+static char field_tag(const Context& c) {
+    CHECK(c.field.owner == &SectionNode::static_class_info() && c.field.property && c.field.type);
+    if (c.field.name == "Value")
+        return 'V';
+    if (c.field.name == "Next")
+        return 'N';
+    if (c.field.name == "Alias")
+        return 'A';
+    throw Error("invalid field tag");
+}
+void ParameterizedGraph::field_payload_write(std::ostream& s, const Context& c,
+                                             const std::function<void()>& next) {
+    auto tag = field_tag(c);
+    detail::put(s, tag);
+    if (field_mode != 1)
+        next();
+    if (field_mode == 2) {
+        try {
+            next();
+        } catch (const Error&) {
+        }
+    }
+    detail::put(s, static_cast<char>(tag + 32));
+}
+void ParameterizedGraph::field_payload_read(std::istream& s, const Context& c,
+                                            const std::function<void()>& next) {
+    auto tag = field_tag(c);
+    if (detail::get(s) != tag)
+        throw Error("invalid field prefix");
+    if (field_mode != 1)
+        next();
+    if (field_mode == 2) {
+        try {
+            next();
+        } catch (const Error&) {
+        }
+    }
+    if (detail::get(s) != tag + 32)
+        throw Error("invalid field suffix");
+}
+void parameterized_test() {
+    const auto& f = format<ParameterizedGraph>();
+    std::string expected;
+    for (unsigned char ch : {0x53, 2,    12,   9,    0x5c, 0x56, 22,   0x76, 0x4e, 1,    0x6e,
+                             0x41, 1,    0x61, 0x54, 12,   7,    0x52, 0x56, 11,   0x76, 0x4e,
+                             2,    0x6e, 0x41, 2,    0x61, 0x54, 0xa7, 2,    0xa7, 1,    0x45})
+        expected.push_back(static_cast<char>(ch));
+    {
+        auto a = std::make_shared<SectionNode>(7), b = std::make_shared<SectionNode>(9);
+        a->value = 11;
+        b->value = 22;
+        a->next = b;
+        a->alias = b.get();
+        b->next = a;
+        b->alias = a.get();
+        std::ostringstream out;
+        write_graph(out, *a, f);
+        CHECK(out.str() == expected);
+        for (int mode : {1, 2}) {
+            body_mode = mode;
+            std::ostringstream invalid;
+            THROWS(write_graph(invalid, *a, f));
+        }
+        body_mode = 0;
+        for (int mode : {1, 2}) {
+            field_mode = mode;
+            std::ostringstream invalid;
+            THROWS(write_graph(invalid, *a, f));
+        }
+        field_mode = 0;
+        a->next.reset();
+        b->next.reset();
+    }
+    CHECK(SectionNode::live == 0);
+    {
+        std::istringstream in(expected + "tail");
+        auto graph = read_graph(in, f);
+        auto& a = dynamic_cast<SectionNode&>(graph.root());
+        CHECK(a.width == 7 && a.next->width == 9 && a.next->next.get() == &a);
+        CHECK(a.value == 11 && a.next->value == 22 && a.alias == a.next.get());
+        CHECK(in.get() == 't');
+        std::ostringstream out;
+        write_graph(out, graph, f);
+        CHECK(out.str() == expected);
+        a.next->next.reset();
+    }
+    CHECK(SectionNode::live == 0);
+    for (std::size_t len = 0; len < expected.size(); ++len) {
+        std::istringstream in(expected.substr(0, len));
+        THROWS(read_graph(in, f));
+        CHECK(SectionNode::live == 0);
+    }
+    for (auto [position, byte] :
+         {std::pair{3, 0}, std::pair{3, 99}, std::pair{3, 98}, std::pair{4, 0}, std::pair{5, 0},
+          std::pair{7, 0}, std::pair{14, 0}, std::pair{27, 0}}) {
+        auto bad = expected;
+        bad[position] = static_cast<char>(byte);
+        std::istringstream in(bad);
+        THROWS(read_graph(in, f));
+        CHECK(SectionNode::live == 0);
+    }
+    for (int mode : {1, 2}) {
+        body_mode = mode;
+        std::istringstream in(expected);
+        THROWS(read_graph(in, f));
+        CHECK(SectionNode::live == 0);
+    }
+    body_mode = 0;
+    for (int mode : {1, 2}) {
+        field_mode = mode;
+        std::istringstream in(expected);
+        THROWS(read_graph(in, f));
+        CHECK(SectionNode::live == 0);
+    }
+    field_mode = 0;
+    // Direct-object failure after a successfully staged field must not commit.
+    {
+        SectionNode destination;
+        destination.value = 42;
+        const char invalid[] = {'V', 1, 'v', 'N', 0, 'n', 'A', 0, '!'};
+        std::istringstream in(std::string(invalid, sizeof invalid));
+        THROWS(read_object(in, destination, f));
+        CHECK(destination.value == 42 && !destination.next && !destination.alias);
+    }
+    Context denied;
+    denied.allow_graph_class = [](const CClassInfo&) { return false; };
+    factory_calls = 0;
+    std::istringstream in(expected);
+    THROWS(read_graph(in, f, denied));
+    CHECK(factory_calls == 0);
+}

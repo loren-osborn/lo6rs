@@ -50,7 +50,7 @@ contracts, framing adapters and counted/count-free property collections.
 
 With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree_strict(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities and cycles are rejected by the tree topology. The existing root-owned tree API additionally rejects non-null raw and weak references: it has no independent owner for such children. See [object lifetime after reconstruction](#object-lifetime-after-reconstruction). Explicit recovery of unknown owning tree classes is available for ordinary named-field formats; see below.
 
-`write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text.cpp`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
+`write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text/`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
 
 ### Definition order and identity presence
 
@@ -142,7 +142,7 @@ for re-export, with explicit preserve policy and symmetric authorization. As
 with ordinary tree writes, validation failures leave the destination untouched.
 The class name can later resolve to an authoritative definition or a selected
 historical class profile on reread. No new class is registered during fallback.
-See `tests/merge_text.cpp` and ALife's recovery-only level acceptance fixture.
+See `tests/merge_text/` and ALife's recovery-only level acceptance fixture.
 
 ### Bounded multi-root tree sections
 

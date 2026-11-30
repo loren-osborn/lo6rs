@@ -1,0 +1,54 @@
+#include "fixture.hpp"
+
+void collection_boundaries() {
+    auto marked = marked_collection('[', '+', ']');
+    CHECK(marked->boundary_contract().kind == StreamBoundaryKind::enclosure);
+    CHECK(counted_collection(varuint_index())->boundary_contract().kind ==
+          StreamBoundaryKind::element_count);
+    THROWS(marked_collection('[', ']', ']'));
+    Record a, b;
+    a.next = &b;
+    b.next = &a;
+    auto bin = BinaryConfiguration::dictionary();
+    bin.revision = 2;
+    bin.collection_component = marked;
+    bin.field_component = escaped_terminator_field(';', '\\');
+    CompiledBinaryFormat custom(bin);
+    std::stringstream document;
+    custom.write_graph(document, a);
+    auto graph = custom.read_graph_strict(document);
+    check(dynamic_cast<Record&>(graph.root()));
+    auto wire = StreamConfiguration::native(StreamGrammar::wire);
+    wire.collections = marked;
+    CompiledStreamFormat custom_wire(wire);
+    std::stringstream bytes;
+    custom_wire.write_graph(bytes, a);
+    auto w = custom_wire.read_graph_strict(bytes);
+    check(dynamic_cast<Record&>(w.root()));
+    auto text = StreamConfiguration::native(StreamGrammar::text);
+    text.collections = marked;
+    THROWS(CompiledStreamFormat(
+        text)); // retained text discovery grammar cannot scan custom collection markers
+    // Raw and descriptor-directed collection paths use the same contract.
+    Context c;
+    c.stream_collections = marked.get();
+    using Nested = std::vector<std::vector<std::uint8_t>>;
+    Nested v{{}, {static_cast<std::uint8_t>(']'), static_cast<std::uint8_t>('+')}, {0}};
+    std::stringstream values;
+    Codec<Nested, Binary>::write(values, v, c);
+    CHECK(Codec<Nested, Binary>::read(values, c) == v);
+    auto encoded = values.str();
+    for (std::size_t n = 0; n < encoded.size(); ++n) {
+        std::istringstream truncated(encoded.substr(0, n));
+        THROWS((Codec<Nested, Binary>::read(truncated, c)));
+    }
+    std::istringstream bad("[?");
+    THROWS((Codec<Nested, Binary>::read(bad, c)));
+    c.max_collection = 2;
+    std::istringstream too_many(encoded);
+    THROWS((Codec<Nested, Binary>::read(too_many, c)));
+    std::istringstream wrong_size("[+a]");
+    THROWS((Codec<std::array<std::uint8_t, 2>, Binary>::read(wrong_size, c)));
+    std::istringstream extra("[+a+b]");
+    THROWS((Codec<std::optional<std::uint8_t>, Binary>::read(extra, c)));
+}

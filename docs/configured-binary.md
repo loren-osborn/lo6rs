@@ -197,7 +197,7 @@ public `StreamBinaryHeaderCodec` through `BinaryConfiguration::header_component`
 The codec supplies a fixed encoded extent for the agreed section inventory and
 paired read/write operations over `StreamBinaryHeader`. Header fields are
 validated by the common document reader; the codec does not own object traversal.
-The default codec retains revision-1 bytes. See `tests/configured_binary.cpp`
+The default codec retains revision-1 bytes. See `tests/configured_binary/headers.cpp`
 for an independent network-order header with concatenated-stream tests.
 
 String section: configured count, N start offsets plus a terminal offset,
@@ -298,7 +298,7 @@ original caller-selected identity context and external framing rules.
 
 ## Verification and next gates
 
-`tests/configured_binary.cpp` covers the new public API, single-pass getter
+`tests/configured_binary/` covers the new public API, single-pass getter
 counts, dictionaries, inheritance, schema evolution, alternative physical
 order, role-specific strings, packed byte equivalence, version mismatches,
 nonseekable concatenated documents, malformed input, budget rejection, tree

@@ -23,6 +23,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 13 — ALife native simulation kernel](#checkpoint-13--alife-native-simulation-kernel)
 - [Checkpoint 14 — ALife runtime, scenarios and acceptance organization](#checkpoint-14--alife-runtime-scenarios-and-acceptance-organization)
 - [Checkpoint 15 — Shared JavaScript bridge](#checkpoint-15--shared-javascript-bridge)
+- [Checkpoint 16 — Behavior-focused test suites](#checkpoint-16--behavior-focused-test-suites)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -321,9 +322,10 @@ separate architectural decision, not silently undertaken here.
 - The optional editor history retention and reconstruction-policy study are
   complete (CP 11). The ALife model, level, persistence and presentation split
   (CP 12), simulation kernel (CP 13), and runtime/scenario/acceptance split
-  (CP 14) eliminate all ALife files over 500 lines. Continue with the remaining
-  scripting adapters and oversized library tests. Do not mark the file-size gate complete
-  while ordinary oversized files remain. Measure all human-maintained source files.
+  (CP 14) eliminate all ALife files over 500 lines. The JavaScript adapter split
+  (CP 15) and five test-suite reorganizations (CP 16) eliminate every remaining
+  C/C++ file over 500 lines. Individually review the 62 files above the preferred
+  200-line target; split only where a genuine responsibility boundary warrants it.
 - Complete the documentation audit across every existing guide. Introduce
   overview and contents navigation, correct inaccuracies against the source,
   maintain executable examples, and reconcile references after relocation.
@@ -1378,3 +1380,87 @@ All five remaining oversized files are test implementations:
 conformance fixture (preserving both engine runs) and the other four test
 suites by behavioral responsibility, then complete the comprehensive user and
 developer documentation audit, generated API reference and final qualification.
+
+
+## Checkpoint 16 — Behavior-focused test suites
+
+Starting checkpoint: `c394134`. The last five files over 500 physical lines
+were test implementations. All five retain their original `.cpp` entry points,
+CTest target names, exact format fixtures, test macros and rejection checks.
+The 36 new C++ case/fixture files are independently compiled translation units
+and shared headers; each has at most 179 physical lines. No production source,
+public library API, format hook, or serialized representation was changed.
+
+| Entry point | Before | After | Case directory |
+|---|---:|---:|---|
+| `tests/configured_binary.cpp` | 709 | 19 | `tests/configured_binary/` |
+| `tests/duktape.cpp` | 614 | 89 | `tests/javascript_conformance/` |
+| `tests/stream_components.cpp` | 558 | 17 | `tests/stream_components/` |
+| `tests/merge_text.cpp` | 556 | 17 | `tests/merge_text/` |
+| `tests/sectioned_graph.cpp` | 542 | 12 | `tests/sectioned_graph/` |
+
+The Binary and stream suites share native fixture declarations and register
+metadata once in their respective fixture translation units. Sectioned graph
+format hooks live with the relevant envelope, parameterized construction or
+resource dictionary test. Merge Text cases are scoped by responsibility; they
+share the hand-authored exact document and native root factory, and preserve
+population-specific candidate policies when delegating embedded recovery checks.
+Its explicit placeholder declarations are visible in the fixture header, while
+the original metadata/override registration order remains in the fixture `.cpp`.
+Some independent scenarios now destroy local objects sooner and group root
+hint checks with class narrowing, instead of keeping all locals until the end
+of the old monolithic `main`. The JavaScript property case explicitly passes its
+live engine to the custom conversion case to retain the expired-object test.
+The runner owns Node's thread-local realm factory state. Both JavaScript CMake
+targets consume the same explicit source list. Custom format configuration is
+still target-wide; the generated independent-header probes are not removed.
+
+The testing guide gains linked contents and a multi-file suite map with actual
+build/test commands. The source map, configured Binary, stream-format,
+serialization, scripting and roadmap guides now refer to the relocated case
+files. An obsolete statement that alternative structural layouts and opaque
+recovery were entirely future obligations is corrected, without claiming
+historical Velocity compatibility. Historical research and verification records
+remain unchanged.
+
+### Verification
+
+Clang 17/Linux/libstdc++, C++20 Debug (`-O0 -g0`), Node 22.16.0 / Node-API 8,
+Duktape 2.7 using the explicit Debian ABI option. The original four native test
+sources were independently compiled and executed from a clean CP 15 clone;
+both existing CP 15 JavaScript conformance executables also passed. The final
+reorganized targets (including existing generated header probes) rebuilt and
+all six CTest entries passed (0.19 s), and a final rebuild after a comment
+clarification passed the same six entries (0.35 s). Four native suite console outputs are
+byte-identical to the baseline. A token-wise multiset audit, excluding comments
+and the assertion macro definitions themselves, found all 543 original CHECK
+and THROWS expressions unchanged: Binary 135, stream components 91, Merge Text
+120, sectioned graph 57, and shared JavaScript 140. These are source expressions,
+not dynamic assertion execution counts or a coverage percentage. Both CTest
+name inventories exactly match a fresh CP 15 configuration: 229 engine-free
+and 228 Duktape/Node-enabled entries. The two engine-free adapter placeholders
+were run and correctly skipped. Clang ASan/UBSan with leak detection passed
+the multi-TU Merge Text and Duktape suites. GCC 14.2 optimized (`-O2 -DNDEBUG`)
+sectioned graph passed. The testing guide contents links were checked. No
+compiler diagnostics in selected builds. The hook is installed; compatible
+clang-format and Doxygen remain unavailable, and `make format` was attempted
+before committing.
+The new structure may increase clean-build compilation work; no clean-build
+performance comparison was performed. No new production defect is claimed.
+
+### Source size and remaining obligations
+
+| Measure | Original | CP 15 | CP 16 |
+|---|---:|---:|---:|
+| Human-maintained C/C++ files | 192 | 421 | 457 |
+| Median lines | 116.5 | 96 | 89 |
+| Files over 200 lines | 54 | 67 | 62 |
+| Files over 500 lines | 18 | 5 | 0 |
+
+The largest remaining file is `include/lo6rs/scripting.hpp` (465 lines).
+The normal upper-size threshold has been met for the entire source inventory,
+not the preferred-size review or overall understandability assignment. Next:
+review the remaining >200-line files for genuine cohesion and justified size;
+complete the comprehensive user/developer documentation audit and generated
+GitHub-browsable API reference; perform full Debug/Release and platform/SDK
+qualification. Do not infer full qualification from the six selected passes.

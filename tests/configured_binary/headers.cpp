@@ -1,0 +1,91 @@
+#include "fixture.hpp"
+
+class NetworkHeader final : public StreamBinaryHeaderCodec {
+public:
+    std::size_t extent(std::size_t extra) const override {
+        return 20 + 4 * (3 + extra);
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
+    void write(std::ostream& out, const StreamBinaryHeader& h) const override {
+        auto index = network_index32();
+        out.write(h.magic.data(), static_cast<std::streamsize>(h.magic.size()));
+        index->write(out, h.total);
+        index->write(out, h.flags);
+        index->write(out, h.revision);
+        index->write(out, h.offsets.size());
+        for (auto i : h.offsets)
+            index->write(out, i);
+    }
+    StreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
+        auto index = network_index32();
+        StreamBinaryHeader h;
+        h.magic.resize(4);
+        if (!in.read(h.magic.data(), 4))
+            throw Error("truncated header magic");
+        h.total = index->read(in);
+        h.flags = static_cast<std::uint32_t>(index->read(in));
+        h.revision = static_cast<std::uint32_t>(index->read(in));
+        if (index->read(in) != 3 + extra)
+            throw Error("header count mismatch");
+        for (std::size_t i = 0; i < 3 + extra; ++i)
+            h.offsets.push_back(index->read(in));
+        return h;
+    }
+};
+class ShortHeader final : public StreamBinaryHeaderCodec {
+public:
+    std::size_t extent(std::size_t) const override {
+        return 8;
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
+    void write(std::ostream&, const StreamBinaryHeader&) const override {}
+    StreamBinaryHeader read(std::istream&, std::size_t) const override {
+        return {};
+    }
+};
+void independent_header() {
+    auto cfg = BinaryConfiguration::dictionary();
+    cfg.magic = "TEST";
+    cfg.revision = 2;
+    cfg.header_component = std::make_shared<NetworkHeader>();
+    cfg.sections = {BinarySection::objects, BinarySection::strings, BinarySection::classes};
+    CompiledBinaryFormat custom(cfg);
+    Entry a, b;
+    a.next = &b;
+    b.next = &a;
+    auto bytes = graph_bytes(custom, a);
+    CHECK(bytes.substr(0, 4) == "TEST");
+    auto info = inspect(custom, bytes);
+    CHECK(info.section_offsets[2] == 32 && info.size == bytes.size());
+    auto g = load_graph(custom, bytes);
+    check_graph(g, a, b);
+    for (std::size_t i = 0; i < bytes.size(); ++i)
+        THROWS(load_graph(custom, bytes.substr(0, i)));
+    auto bad = bytes;
+    bad[19] = 2;
+    THROWS(load_graph(custom, bad));
+    bad = bytes;
+    bad[31] = 0;
+    THROWS(load_graph(custom, bad));
+    std::istringstream concatenated(bytes + bytes);
+    auto first = custom.read_graph_strict(concatenated);
+    auto second = custom.read_graph_strict(concatenated);
+    check_graph(first, a, b);
+    check_graph(second, a, b);
+    cfg.revision = 1;
+    THROWS(CompiledBinaryFormat(cfg));
+    cfg.revision = 2;
+    cfg.header_component = std::make_shared<ShortHeader>();
+    CompiledBinaryFormat broken(cfg);
+    std::ostringstream out;
+    THROWS(broken.write_graph(out, a));
+    CHECK(out.str().empty());
+    THROWS(load_graph(broken, bytes));
+    auto bare = BinaryConfiguration::packed();
+    bare.header_component = std::make_shared<NetworkHeader>();
+    THROWS(CompiledBinaryFormat(bare));
+}

@@ -2,6 +2,20 @@
 
 This is the current development workflow. For historical results and commit-level milestones see [verification-history.md](verification-history.md); for current verification scope see [status.md](status.md).
 
+## Contents
+
+- [Test-driven development](#test-driven-development)
+- [Build matrix and running tests](#build-matrix-and-running-tests)
+- [Test layers and where to add cases](#test-layers-and-where-to-add-cases)
+  - [Multi-file behavioral suites](#multi-file-behavioral-suites)
+- [Independently runnable behavioral contract tests](#independently-runnable-behavioral-contract-tests)
+- [Test runtime and clean build contracts](#test-runtime-and-clean-build-contracts)
+- [Recording verification](#recording-verification)
+- [Allocation contracts](#allocation-contracts)
+- [C++ formatting and Git hooks](#c-formatting-and-git-hooks)
+- [Coverage and serialization fuzzing](#coverage-and-serialization-fuzzing)
+- [Executable documentation examples](#executable-documentation-examples)
+
 ## Test-driven development
 
 1. Establish the intended observable contract before writing implementation code. For a missing feature or defect, create a focused regression test and observe the expected failure. A compilation failure is useful evidence only if it is the intended missing contract, not an unrelated fixture error.
@@ -23,8 +37,10 @@ must not need private core changes. The full acceptance matrix is in
 [design §7 format obligations](design-decisions-2026-11-25.md#format-extensibility-acceptance-obligations-7).
 The independent source-consumer test already checks isolated signed 32-bit
 endianness and string framing overrides and their composition against hand-authored
-bytes and truncation/limit cases. Alternative structural layouts and opaque
-recovery cases remain future obligations.
+bytes and truncation/limit cases. The sectioned graph and configured Binary
+suites also verify synthetic alternative structural layouts, independently
+framed fields and supported opaque recovery.
+Authenticated historical format compatibility remains a separate obligation.
 Do not wait for Velocity files or use their presumed grammar as a design input.
 
 ## Build matrix and running tests
@@ -89,14 +105,51 @@ This comparison assumes the full Linux adapter configuration and examples enable
 | Allocation and PMR | `tests/memory/` | Provider pairing, pre-main and teardown use, alternate provider linkage, failure injection, allocator-aware strings and nested PMR propagation, format/editor/localization behavior |
 | Consumer metadata | `tests/metadata_contract/` | Nonempty linked schema in separate TU, native and runtime validation, startup and linkage failures, typed snapshots |
 | Build contracts | `tests/build_contracts/` | Type/codec/factory obligations, dependency DAG checks, separate TUs, static archives and configured formats |
-| Integration | `tests/duktape.cpp`, `ncurses.cpp`, `ncurses_collections.cpp`, `terminal_pty.py`, `tests/consumer/`, `tests/source_consumer/`, `tests/make_launcher/`, `examples/` | Actual optional adapter use, terminal interactions, installed package, source consumer, GNU Make launcher and end-to-end examples |
+| Integration | `tests/javascript_conformance/`, `ncurses.cpp`, `ncurses_collections.cpp`, `terminal_pty.py`, `tests/consumer/`, `tests/source_consumer/`, `tests/make_launcher/`, `examples/` | Actual optional adapter use, terminal interactions, installed package, source consumer, GNU Make launcher and end-to-end examples |
 | Unknown recovery | `tests/unknown_definitions.cpp`, `tests/unknown_framed.cpp`, `tests/build_contracts/framed_config.hpp` | Shared graph class/property evidence, ranked population decoding and promotion, typed edits and exact undo/redo, independent copies, opaque binary replay, capability gating |
 | Runtime value ownership | `tests/runtime_values.cpp`, `tests/memory/provider.cpp` | Provider-backed aligned storage, semantic defaults, validation, explicit non-default values, copy/assignment, throwing copy and population rollback |
 | Late-bound class acceptance | `tests/runtime_classes.cpp`, `tests/runtime_classes.cmake` | Separate producer/consumer processes; absent definitions, on-demand registration, both identity modes and all codecs, strict/opaque fallback, authorization, alias identity and editing |
-| Runtime method dispatch | `tests/runtime_dispatch.cpp`, `tests/duktape.cpp` | Shared bridge, inherited and overridden implementations, required/optional binding, native fallback, const receiver, typed arguments and results, invalid registration, lifetime and actual host-installed JavaScript behavior |
-| Script class declarations | `tests/script_class_declarations.cpp`, `tests/duktape.cpp` | Engine-independent declarations, host-exposed base/type/callable selection, metadata/custom conversion, defaults, invalid registration, native dispatch, session/engine expiry and fresh-process default-format reconstruction |
+| Runtime method dispatch | `tests/runtime_dispatch.cpp`, `tests/javascript_conformance/runtime_classes.cpp` | Shared bridge, inherited and overridden implementations, required/optional binding, native fallback, const receiver, typed arguments and results, invalid registration, lifetime and actual host-installed JavaScript behavior |
+| Script class declarations | `tests/script_class_declarations.cpp`, `tests/javascript_conformance/runtime_classes.cpp` | Engine-independent declarations, host-exposed base/type/callable selection, metadata/custom conversion, defaults, invalid registration, native dispatch, session/engine expiry and fresh-process default-format reconstruction |
 | Authoritative runtime layouts | `tests/runtime_layouts.cpp`, `tests/runtime_classes.cmake` | Fresh producer/consumer processes, distinct reflected slots on one bridge, metadata requirements, tracked allocation, inherited slots, editor and script property access, default-format persistence and recovery |
 | SDK-gated | `tests/qt.cpp`, `tests/imgui.cpp` | Real GUI adapter smoke tests; unverified in the recorded environment |
+
+### Multi-file behavioral suites
+
+Five existing source suites have small entry-point sources and dedicated case
+files. The CTest names and optional-engine behavior have not changed.
+
+| CTest name | Case files under `tests/` | Use for |
+|---|---|---|
+| `lo6rs_configured_binary_tests` | `configured_binary/` | Schema and dictionary evolution, composition, custom headers, malformed input, field and bounded-document recovery, dynamic descriptors |
+| `lo6rs_stream_components_tests` | `stream_components/` | Primitive codecs, framing and collection boundaries, consumer composition, external and empty sections |
+| `lo6rs_merge_text_tests` | `merge_text/` | Exact tree bytes, localized edits, opaque layout, class narrowing, owning/embedded populations and rejection |
+| `lo6rs_sectioned_graph_tests` | `sectioned_graph/` | Alternate graph envelopes and identities, parameterized construction/field hooks, resource dictionaries |
+| `lo6rs_duktape_tests`, `lo6rs_node_tests` | `javascript_conformance/` | Host and retained callables, native and promoted properties, custom value conversion, runtime class declarations and dispatch |
+
+The original `.cpp` entry points remain. Shared native declarations and helper
+functions are in suite-local `fixture.hpp` files; descriptor definitions and
+explicit unknown-factory registration occur once per executable. The sectioned
+graph suite keeps its format-specific hooks with the cases they exercise. The
+same CMake source inventory feeds both JavaScript targets, and the Node runner
+supplies its realm factory to the shared engine harness. Disabled engines still
+produce the original CTest skip placeholders. Use one target-wide format
+configuration in each custom-format suite; never compile its case files against
+different format inventories. Add new case functions to the relevant component,
+declare them in the suite fixture and call them from the existing runner. Keep
+hand-authored bytes and malformed-input checks independent of implementation
+output.
+
+```sh
+cmake --build build --target lo6rs_configured_binary_tests lo6rs_stream_components_tests lo6rs_merge_text_tests lo6rs_sectioned_graph_tests
+ctest --test-dir build --output-on-failure -R '^lo6rs_(configured_binary|stream_components|merge_text|sectioned_graph|duktape|node)_tests$'
+```
+
+Build the two engine targets separately when enabled (see [build.md](build.md)).
+Each test case file is a separate translation unit, not an additional CTest
+process. This improves localized source navigation and rebuild boundaries but
+can increase clean-build compilation work. Do not infer a faster clean build
+from smaller files.
 
 Intentional compile/link failures use excluded targets and `expect_failure.cmake`: the expected diagnostic must match, and compiler crashes or resource exhaustion must not count as a successful rejection. Keep such targets out of normal builds. The positive split-TU/archive contracts are essential counterparts. Test counts and randomized operation counts are not coverage percentages. Use the optional instrumentation below for measured, explicitly scoped coverage.
 
@@ -301,7 +354,7 @@ profiles. The dictionary seeds cover strict and permissive direct, tree, graph
 and forest reads, both graph identity encodings and a compatibility profile.
 Every recovery seed contains an extra field and must reject under the strict
 selector. Detailed round-trip, provenance and transactional recovery cases are
-in `tests/configured_binary.cpp`.
+in `tests/configured_binary/`.
 These are harness selectors, not LO6RS format identifiers or serialized flags. Address32 seed bytes vary
 between processes. The harness permits documented parser rejection and checks
 that valid seeds are accepted. Inline Text recovery seeds rename one object

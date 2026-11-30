@@ -1,0 +1,92 @@
+#include "fixture.hpp"
+
+void graph_and_schema() {
+    Entry a, b;
+    a.next = &b;
+    b.next = &a;
+    b.number = -8;
+    a.words.push_back("last");
+    const auto& f = default_binary_format();
+    Context counted;
+    counted.select(Entry::static_class_info(), "counted");
+    Entry::getter_calls = 0;
+    auto bytes = graph_bytes(f, a, counted);
+    CHECK(Entry::getter_calls == 2); // exactly once per object's selected property
+    auto info = inspect(f, bytes);
+    CHECK(info.classes.size() == 3);
+    CHECK(info.classes[1].name == "Base" && info.classes[2].name == "Entry");
+    CHECK(info.classes[1].parent == 0 && info.classes[2].parent == 1);
+    CHECK(info.classes[1].properties.size() == 1 && info.classes[2].properties.size() == 3);
+    CHECK(info.classes[2].properties[1].type.tag == "sequence");
+    CHECK(info.classes[2].properties[1].type.children.at(0).tag == "string");
+    CHECK(std::count(info.strings.begin(), info.strings.end(), "repeat") == 1);
+    CHECK(std::count(info.strings.begin(), info.strings.end(), std::string("a\0b", 3)) == 1);
+    CHECK(std::find(info.strings.begin(), info.strings.end(), "1") == info.strings.end());
+    CHECK(info.section_offsets[0] == 44 && info.section_offsets[0] < info.section_offsets[1] &&
+          info.section_offsets[1] < info.section_offsets[2]);
+    CHECK(info.size == bytes.size());
+    auto g = load_graph(f, bytes);
+    check_graph(g, a, b);
+    CHECK(graph_bytes(f, g.root()) == bytes);
+    Context reordered;
+    reordered.select(Entry::static_class_info(), "reordered");
+    auto reordered_graph = load_graph(f, bytes, reordered);
+    check_graph(reordered_graph, a, b);
+    auto exact_config = BinaryConfiguration::dictionary();
+    exact_config.evolution = BinarySchemaEvolution::exact;
+    CompiledBinaryFormat exact(exact_config);
+    THROWS(load_graph(exact, bytes, reordered));
+    Context old;
+    old.select(Entry::static_class_info(), "old");
+    auto old_bytes = graph_bytes(f, a, old);
+    auto new_graph = load_graph(f, old_bytes);
+    CHECK(dynamic_cast<Entry&>(new_graph.root()).words ==
+          Entry{}.words); // new field retains default
+    THROWS(load_graph(exact, old_bytes));
+    THROWS(load_graph(f, bytes, old));
+    old.unknown_fields = UnknownFieldPolicy::preserve;
+    THROWS(load_graph(f, bytes, old)); // this omitted-field profile is not recoverable
+    old.unknown_fields = UnknownFieldPolicy::ignore;
+    auto ignored = load_graph(f, bytes, old);
+    CHECK(dynamic_cast<Entry&>(ignored.root()).words == Entry{}.words);
+    Context wrong;
+    wrong.select(Entry::static_class_info(), "wrong");
+    THROWS(load_graph(f, bytes, wrong));
+    // Multiple documents on a non-seekable stream, no session state leaking.
+    Nonseekable buf(bytes + old_bytes);
+    std::istream stream(&buf);
+    check_graph(g = f.read_graph(stream), a, b);
+    CHECK(f.read_graph(stream).size() == 2 && stream.rdbuf()->sgetc() == EOF);
+    Context addresses;
+    addresses.object_identity = ObjectIdentityEncoding::address32;
+    auto address_bytes = graph_bytes(f, a, addresses);
+    auto addressed = load_graph(f, address_bytes, addresses);
+    check_graph(addressed, a, b);
+    THROWS(load_graph(f, address_bytes));
+    CHECK(inspect(f, address_bytes).classes.size() == 3); // no identity context needed to inspect
+}
+void independent_field_boundaries() {
+    Entry a, b;
+    a.next = &b;
+    b.next = &a;
+    a.words = {"semi;colon", "back\\slash", std::string("a\0b", 3)};
+    auto cfg = BinaryConfiguration::dictionary();
+    cfg.revision = 2;
+    cfg.collection_component = marked_collection('[', '+', ']');
+    cfg.field_component = escaped_terminator_field(';', '\\');
+    CompiledBinaryFormat f(cfg);
+    auto bytes = graph_bytes(f, a);
+    auto g = load_graph(f, bytes);
+    check_graph(g, a, b);
+    Context old;
+    old.select(Entry::static_class_info(), "old");
+    THROWS(load_graph(f, bytes, old));
+    old.unknown_fields = UnknownFieldPolicy::ignore;
+    g = load_graph(f, bytes, old);
+    auto& restored = dynamic_cast<Entry&>(g.root());
+    CHECK(restored.words == Entry{}.words && restored.name == a.name &&
+          restored.next->next == &restored);
+    THROWS(load_graph(default_binary_format(), bytes));
+    cfg.revision = 1;
+    THROWS(CompiledBinaryFormat(cfg));
+}
