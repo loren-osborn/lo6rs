@@ -120,9 +120,15 @@ were byte-identical. CP 20 scopes physical and graph reconstruction state;
 22 selected tests and independent consumers passed. CP 21 clarifies recovery
 stages and shared snapshots, validates default factory results, and completes
 the individual source-size cohesion review. Fourteen focused final-source
-suites passed and all 18 serialization witnesses remain unchanged. Full
-current qualification and the API reference remain outstanding. See the
-[progress ledger](development/understandability-progress.md) for exact results.
+suites passed and all 18 serialization witnesses remain unchanged. The final
+[clarity closeout](development/understandability-completion.md) records the
+completed implementation/documentation scope and all fifteen design-review
+dispositions. The [progress ledger](development/understandability-progress.md#checkpoint-22--final-cognitive-clarity-closeout)
+records final-source verification and remaining qualification limitations.
+The complete final engine-free Linux Debug build and test inventory are
+accounted for: 223 passed, 12 configured skips, zero failures. Enabled
+Node/V8 conformance passed separately; all 18 serialization witnesses are
+unchanged in Clang Debug and optimized GCC.
 Historical full-suite runs are evidence for their respective revisions only.
 
 No universal portability, thread safety, real-time safety, stable binary ABI,
@@ -134,8 +140,9 @@ Velocity code/assets are not included.
 ## Initial public release target
 
 The owner selected 0.1.0 as the initial release, not a 1.0 compatibility promise.
-Current priorities include completing the documentation/reference, full
-qualification, and external historical-format acceptance work. See the
+The principal cognitive clarity refactor is complete. Current release
+priorities include actual API-reference generation, remaining qualification,
+and external historical-format acceptance work. See the
 [release plan](release-plan.md) and [roadmap](roadmap.md) for the outstanding
 requirements; this summary does not close or modify them.
 

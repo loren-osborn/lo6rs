@@ -187,8 +187,12 @@ format run may change physical counts.
 
 ## Qualification and tooling gaps
 
-See the latest [verification record](understandability-progress.md) for the
-exact final-source results. The implementation/documentation scope is closed;
+The final engine-free Debug build succeeded; all 235 registered entries
+are accounted for (223 passed, 12 configured skips, zero failures). Enabled
+Node/V8 conformance, all 15 executable documentation programs, both
+independent consumers and all 18 byte witnesses passed. See the latest
+[verification record](understandability-progress.md#checkpoint-22--final-cognitive-clarity-closeout)
+for exact final-source results, including configuration and timing limits. The implementation/documentation scope is closed;
 this is not a claim that all release qualification has completed. Missing-tool
 checks, actual generated API extraction and inspection, any unrun build/test
 configurations and unverified platforms remain explicit verification tasks,

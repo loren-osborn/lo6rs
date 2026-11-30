@@ -29,6 +29,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 19 — Publication and document policy boundaries](#checkpoint-19--publication-and-document-policy-boundaries)
 - [Checkpoint 20 — Scoped document and graph reconstruction](#checkpoint-20--scoped-document-and-graph-reconstruction)
 - [Checkpoint 21 — Recovery stages, shared snapshots and closure review](#checkpoint-21--recovery-stages-shared-snapshots-and-closure-review)
+- [Checkpoint 22 — Final cognitive clarity closeout](#checkpoint-22--final-cognitive-clarity-closeout)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -319,45 +320,21 @@ separate architectural decision, not silently undertaken here.
 
 ## Remaining work
 
-- The native format, composed Binary, stream components, reflected serialization,
-  reflection, editor, graph/tree and list/catalog reorganizations are implemented
-  (checkpoints 01–08). Shared write and read relationship dispatch followed in
-  checkpoints 09–10. Continue investigating unnecessary construction scheduling
-  and duplicated mechanisms; retain physical compatibility and explicit lifetime
-  contracts. Do not silently change root-owned tree behavior or forward-reference
-  acceptance.
-- The optional editor history retention and reconstruction-policy study are
-  complete (CP 11). The ALife model, level, persistence and presentation split
-  (CP 12), simulation kernel (CP 13), and runtime/scenario/acceptance split
-  (CP 14) eliminate all ALife files over 500 lines. The JavaScript adapter split
-  (CP 15) and five test-suite reorganizations (CP 16) eliminate every remaining
-  C/C++ file over 500 lines. Checkpoint 17 begins the preferred-size cohesion
-  review with engine-independent scripting and Lua. CP 21 completes the individual review of all 64
-  current files above 200 lines; see the [cohesion review](source-cohesion-review.md).
-  No further size-driven splits are necessary.
-- Checkpoint 18 begins the comprehensive guide audit with introductory reading
-  paths, two additional executable examples, current status and runtime-class
-  ordering. Complete the audit across the remaining guides. Introduce
-  overview and contents navigation, correct inaccuracies against the source,
-  maintain executable examples, and reconcile references after relocation.
-- The [checkpoint 18 design review](design-review-checkpoint-18.md) supplies
-  the next architectural priorities. CP 19 repairs publication, centralizes
-  Context boundary predicates and normalizes graph envelope selection. The
-  Context value facade remains intact. CP 20 scopes physical and graph read
-  state and resolves the configured Binary graph plan before transport.
-  CP 21 closes the narrow persistence and principal recovery/resource/script
-  implementation review; remaining documentation, verification and final
-  review work follows the [bounded completion plan](understandability-completion.md).
-  Substantive CType redesign is explicitly deferred.
-- Expand Doxygen contracts at meaningful classes, methods, templates and
-  macros. Validate Doxygen generation and missing-tool behavior. Generate a
-  checked-in, GitHub-browsable reference representation (e.g. Markdown from
-  Doxygen XML) without automatic external publication. CP 17 implements and
-  fixture-tests the XML-to-Markdown tool; actual Doxygen extraction and checking
-  in the generated reference remain outstanding.
-- Run complete Debug and Release regressions and qualify optional SDKs,
-  compiler/standard-library variants, sanitizers, and installed/source
-  consumers as available. Final release qualification remains separate.
+The principal implementation and handwritten documentation refactor is closed.
+The [closeout report](understandability-completion.md) records the disposition
+of all fifteen architectural findings, source metrics and individual cohesion
+review. Do not start another general restructuring pass. Reopen an existing
+component only for a concrete defect or demonstrated comprehension problem.
+
+Substantive CType redesign, self-reflection, checksums and external dictionaries,
+new reconstruction modes and additional format capabilities are separately
+scoped design work. The owner's decisions are recorded in the closeout report.
+They are not omitted requirements or incomplete refactoring tasks.
+
+The remaining work is qualification and tooling: actual clang-format, actual
+Doxygen extraction and generated-reference inspection, and the unverified
+compiler/SDK/platform configurations listed in the latest verification entry.
+The separate [release plan](../release-plan.md) still governs 0.1.0 readiness.
 
 ## Verification policy
 
@@ -1932,3 +1909,58 @@ the actual completed entries and skips.
 
 The hook is installed; `make format` was attempted and failed because
 clang-format 18+ is unavailable. Doxygen remains unavailable.
+
+## Checkpoint 22 — Final cognitive clarity closeout
+
+Starting revision: `61e3e2b`. The implementation/documentation closeout is
+committed as `a7e907e`. See the [final review](understandability-completion.md)
+for the scope, before/after source inventory and disposition of all fifteen
+architectural findings. No substantive CType, checksum or new format work
+was introduced. No tests or declarations were changed in this final pass;
+all fourteen modified headers retain their exact non-comment lines.
+
+The principal refactor is complete. The source inventory contains 470 C/C++
+files under the implementation, example, test and benchmark directories;
+64 exceed the preferred 200 lines, all individually reviewed, and none
+exceed 500 lines. The largest remains 454 lines. These are checked-in physical
+line counts, not counts after a new clang-format run.
+
+The guides distinguish native and compiled format choices, immutable class
+publication, existing CType capabilities, and the limits of retained Binary
+recovery. The API reference includes a maintained 22-entry source-linked
+contract index as the practical GitHub-readable alternative to unavailable
+Doxygen extraction. All six converter fixtures passed; actual generated
+reference pages are not claimed. Existing C++ fenced examples are unchanged.
+
+### Final qualification evidence
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`): the complete engine-free
+build succeeded with no reported compiler diagnostics. All 235 registered
+CTest entries are accounted for across nonoverlapping batches: 223 passed,
+12 configured adapter-dependent skips, zero failures or unfinished entries.
+The first 98 CTest cases, 76 direct invocations of the registered test
+commands, and both independent consumer CTest cases passed. The remaining
+59-entry CTest selection passed 47 and skipped 12, including all 28 negative
+compile/link contracts and the optional SDK discovery contracts. All 15
+executable documentation programs passed. Independent installed and source
+consumers took 107.12 and 157.43 seconds in this contended build environment;
+the final 59-entry CTest selection took 198.64 seconds. These timings include
+nested compilation/configuration and are not a demonstrated 45-second
+full-suite runtime. The separate Node 22.16.0 / Node-API 8 adapter conformance
+CTest entry passed with Node enabled using its actual SDK. Duktape and Lua
+runtime libraries are present but matching official SDK headers are absent;
+other optional adapter configurations, cross-engine ALife replays, full
+Release builds, macOS and Windows were not rerun here. Previous sanitizer
+and optional-runtime evidence remains specific to its recorded revision.
+
+All 18 serialization witnesses reproduce the CP 21 bytes in both Clang
+Debug and GCC 14.2 optimized (`-O2 -DNDEBUG`) builds: 3,861 bytes, SHA-256
+`ddc85933077c236510305c6e3558d7d9b204763a0462d31b4cf88165a16fa4c9`.
+The initial build invocation failed when comments were edited concurrently
+with compiler input; the final stable-header restart completed and a second
+build confirmed success. No test was disabled or weakened to obtain the
+results. The installed hook ran normally; `make format` was attempted but
+clang-format 18+ was unavailable. `make doxygen-markdown` correctly reported
+missing Doxygen. Actual formatting, generated-reference extraction and the
+remaining release qualification matrix are explicit follow-ups, not further
+clarity-refactoring milestones. No dependency was downloaded or installed.
