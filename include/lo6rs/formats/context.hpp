@@ -117,19 +117,29 @@ struct Context {
         return child;
     }
     void select(const CClassInfo&, std::string);
+    /// Bind a borrowed mutable object under a unique, nonempty identity.
+    /// Both maps are updated atomically with respect to exceptions.
     void bind(std::string id, CObject& obj) {
-        if (id.empty() || objects.contains(id) || const_objects.contains(id) ||
-            object_ids.contains(&obj))
-            throw Error("duplicate or empty object identity");
-        objects.emplace(id, &obj);
-        object_ids.emplace(&obj, std::move(id));
+        bind_identity(std::move(id), obj, objects);
     }
+    /// Bind a borrowed read-only object; mutable references cannot resolve to it.
     void bind(std::string id, const CObject& obj) {
+        bind_identity(std::move(id), obj, const_objects);
+    }
+
+private:
+    template <class Object, class Map>
+    void bind_identity(std::string id, Object& obj, Map& identities) {
         if (id.empty() || objects.contains(id) || const_objects.contains(id) ||
             object_ids.contains(&obj))
             throw Error("duplicate or empty object identity");
-        const_objects.emplace(id, &obj);
-        object_ids.emplace(&obj, std::move(id));
+        auto position = identities.emplace(id, &obj).first;
+        try {
+            object_ids.emplace(&obj, std::move(id));
+        } catch (...) {
+            identities.erase(position);
+            throw;
+        }
     }
 };
 } // namespace lo6rs::serialization

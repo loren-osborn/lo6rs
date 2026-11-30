@@ -145,9 +145,56 @@ and lifetimes. This is not the complete documentation audit or rendered
 reference. Optional adapters were disabled for this focused Linux run;
 full, native macOS, Release, and broader sanitizer verification remain open.
 
+### Transactional external identity binding
+
+The mutable and const `Context::bind()` overloads formerly duplicated the
+validation and two-map insertion logic. If the second insertion threw
+`std::bad_alloc`, the first mapping remained published and prevented retry.
+The new `memory.context_binding_failure` regression reproduced the incomplete
+mapping before the change. Both overloads now use a single helper which
+rolls back the first insertion on failure. The test sweeps allocations for
+both mutable and const objects, verifies previous bindings remain intact,
+checks retries, empty and duplicate identities, and compares live allocation
+counts after context destruction. `Context` remains an aggregate; the
+existing overloads and borrowed lifetime contract are unchanged.
+
+The test passed after the fix and under ASan/UBSan with leak detection.
+Seven final-source CTest entries (new binding regression, object contracts,
+graph, graph rollback, configured Binary, native formats and checked field
+continuations) passed after rebuilding, in 0.07 seconds. The independent
+12-document byte witness again matched the original baseline. The wider
+55-entry regression above was run at the structural checkpoint before the
+binding correction, not rerun in full after that localized fix.
+
+The installed pre-commit hook was confirmed active. `make format` was
+attempted before each commit; a compatible clang-format (18+) remains absent,
+so the hook warned and permitted the commits without staged formatting
+verification. Doxygen remains unavailable; comments have not been rendered.
+
+### Updated source size
+
+Same source selection and physical line-count method as the first checkpoint.
+
+| Measure | Original | Checkpoint 01 | Checkpoint 02 |
+|---|---:|---:|---:|
+| Source files | 192 | 207 | 228 |
+| Median lines | 116.5 | 115 | 116 |
+| Largest file | 5,537 | 5,537 | 5,537 |
+| Files over 200 lines | 54 | 55 | 57 |
+| Files over 500 lines | 18 | 17 | 16 |
+| `formats.hpp` | 2,272 | 2,272 | 6 |
+| `graph.hpp` | 1,044 | 985 | 883 |
+
+The 20 new format headers are all under 250 lines; 17 are at most 200.
+The remaining 16 oversized files are still unfinished work. The next core
+focus is `configured_binary.hpp`, followed by `serialization.hpp` and
+`reflection.hpp`. A physical format split is not a substitute for reviewing
+semantic type-description duplication and the dependency relationships among
+these subsystems. Continue to keep self-reflection outside this assignment.
+
 ## Remaining work
 
-- Continue dependency-driven source reorganization through `formats.hpp`,
+- Continue dependency-driven source reorganization through
   `configured_binary.hpp`, `serialization.hpp`, and `reflection.hpp`; look for
   reusable responsibilities and eliminate duplicated mechanisms rather than
   split by line number. Investigate reflection/serialization include cycles.
