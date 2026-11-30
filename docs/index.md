@@ -37,6 +37,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Performance notes](performance.md) | Collector implementation notes, benchmark commands and workload limitations |
 | [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |
 | [Source layout](development/source-layout.md) | Where subsystem contracts, adapters, tests and examples live |
+| [Reconstruction policy study](development/reconstruction-policy-study.md) | First-encounter construction, explicit tree IDs, ownership and compatibility decisions |
 | [Generated API reference](reference.md) | Doxygen generation, local browsing and stable GitHub navigation |
 | [Understandability pass](development/understandability-pass-2026-11-29.md) | Historical baseline and first tooling checkpoint |
 | [Understandability continuation](development/understandability-progress.md) | Verified increments, remaining tasks and source-size measurements |

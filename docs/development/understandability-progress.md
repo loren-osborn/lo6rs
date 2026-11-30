@@ -18,6 +18,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 08 — Lists and resource catalogs](#checkpoint-08--lists-and-resource-catalogs)
 - [Checkpoint 09 — Shared write-side traversal](#checkpoint-09--shared-write-side-traversal)
 - [Checkpoint 10 — Shared read-side reconstruction](#checkpoint-10--shared-read-side-reconstruction)
+- [Checkpoint 11 — Reconstruction policy study and optional editor history](#checkpoint-11--reconstruction-policy-study-and-optional-editor-history)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -952,3 +953,93 @@ The local formatting hook was reinstalled; `make format` was attempted before
 commit. Compatible clang-format and Doxygen are unavailable. Next: assess a
 simpler first-encounter reconstruction schedule without sacrificing recovery
 or table formats, then review editor history before remaining large files.
+
+
+## Checkpoint 11 — Reconstruction policy study and optional editor history
+
+Starting checkpoint: `2f7aa5f`. The owner requested investigation of immediate
+inline graph construction, identity presence independent of topology, and
+simpler optional editor undo before resuming the oversized-file inventory.
+The first two investigations are recorded in
+[reconstruction-policy-study.md](reconstruction-policy-study.md); the third
+is implemented. Existing graph/tree read and write algorithms and physical
+format signatures are unchanged in this checkpoint.
+
+### Reconstruction and identity findings
+
+A strict, known-schema first-encounter graph reader can construct, register
+an owning shared pointer, and populate each object on encounter. It can
+resolve backward/self references without requiring the body to have completed.
+But the existing staged Text reader accepts forward references and performs
+whole-directory class preflight before native construction; opaque recovery
+can discover definitions inside unknown fields. A new first-encounter
+capability must explicitly select its definition-marker grammar, reject
+forward references and specify authorization and recovery behavior. Do not
+silently replace the existing staged path or change its callback ordering.
+`tests/merge_graph.cpp` now characterizes strict forward-reference acceptance
+explicitly, in addition to the existing default-reader and recovery tests.
+
+The new synthetic `IdentifiedTree` format in `tests/build_contracts/` uses
+existing contextual class-header hooks and a shared document counter to
+write a sequential 32-bit ID for each non-null tree definition. Its exact-byte
+fixture checks bounded forest round-trip, duplicate/zero ID rejection, missing
+format state, and repeated native object rejection within and across roots.
+It passes against CP 10 as well as CP 11: this particular representation
+already works. The generic traversal still allocates identities only in graph
+mode; common arbitrary/address-derived tree identities remain a prospective
+format-component improvement, not a completed capability. Neither this
+fixture nor the policy study establishes historical Velocity compatibility.
+
+### Optional editor history
+
+`editor::HistoryRetention::{retain,discard}` selects retention at Session
+construction. Existing constructors default to `retain`; the enum can be
+passed as a sole argument or as the fourth argument with UI/codec selection.
+Discard mode uses the same temporary value snapshots, validation, batch
+rollback and mutation guards, but releases all successful snapshots and
+returns false from undo/redo outside a transaction. It does not allocate
+standalone history batches. Temporary group scratch capacity may remain.
+No retained revision history is added to reflection, persistence or native
+objects. `editor/detail/change.hpp` now owns target-specific snapshot and
+application logic; `history.hpp` only coordinates grouping, rollback and
+optional retention. The former 191-line header is now 153 lines plus a
+62-line change component (215 total); this is a responsibility separation
+and feature addition, not a claim of reduced total line count.
+
+New tests cover successful and failed mixed native/generic groups, repeated
+edits, dynamic membership and value restoration, forbidden nested/reentrant
+operations, immediate resource-count release and allocation-failure rollback
+with retry. Original retained-history tests and assertions are preserved.
+The new API initially failed compilation against CP 10 as expected. A first
+combined resource test run failed an existing exact callback-count assertion
+because the new test used the same Character instance; the new test was
+isolated in its own scope, leaving the original assertion unchanged. All
+final tests pass. User-facing editor and serialization guides, developer
+source map, index and new policy study are updated. The actual new editor
+documentation snippet was extracted, compiled in a reflected Guard fixture,
+and executed.
+
+### Verification and remaining work
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`); final selected build reports
+no compiler diagnostics. Selected CTest: 79 entries, 72 passed, seven
+optional scripting ALife entries skipped, zero failures (15.89 s). Both
+independent consumers passed (57.34 s); the extracted documentation example
+passed. Combined 75 passes, seven skips, zero failures, counting the one
+standalone documentation example. Identified-tree and editor-transaction
+regressions also passed GCC optimized and Clang ASan/UBSan with leak
+detection. The 18 CP 10 native/configured graph/tree/forest serialization
+witnesses remain byte-identical (3,120 bytes; SHA-256
+`3c8ab83b9782a631c60117e6bd451c334060762f3ac1d57f918b901c680bf211`).
+The synthetic identity fixture also passed on the independently cloned CP 10.
+The installed formatting hook is active; `make format` must be attempted
+before committing. Compatible clang-format and Doxygen remain unavailable.
+
+Source inventory: 346 C/C++ source files, median 104.5 lines, 63 over 200,
+eight over 500, no core header over 500. Full 226-entry CTest inventory,
+macOS and optional SDK qualification, broader Release/sanitizer tests and
+comprehensive documentation/generated reference remain outstanding.
+The three questions have been investigated; a production first-encounter
+reader and general identity allocation service require explicit contract
+selection before implementation. Next continue the oversized source
+inventory unless the owner elects to prioritize these format capabilities.

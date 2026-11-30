@@ -41,8 +41,61 @@ builder->add_managed_property(Name{"value", "Value"}, &Controlled::value, intege
                                   owner.value = next;
                               });
 LO6RS_END_CLASS()
+// An editor can discard successful edits while still rolling back a failed
+// group, including mixed native and opaque changes and repeated targets.
+static void without_history() {
+    Node a, b;
+    Session edit(HistoryRetention::discard);
+    edit.select(a);
+    edit.edit("x", 2);
+    CHECK(a.x == 2 && !edit.undo() && !edit.redo());
+    THROWS(edit.edit("x", 11));
+    CHECK(a.x == 2);
+    edit.transaction([&](Session& e) {
+        e.edit("x", 3);
+        e.edit("x", 4);
+        e.select(b);
+        e.insert_element("values", 1, 8);
+    });
+    CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
+    CHECK(!edit.undo() && !edit.redo());
+    bool reached_failure = false;
+    THROWS(edit.transaction([&](Session& e) {
+        e.select(a);
+        e.edit("x", 5);
+        e.edit("x", 6);
+        e.select(b);
+        e.erase_element("values", 1);
+        e.add_generic_text("Future", "42");
+        e.edit_generic_text("Future", "99");
+        reached_failure = true;
+        e.edit("x", 11);
+    }));
+    CHECK(reached_failure);
+    CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
+    CHECK(!b.generic_data() && !edit.undo() && !edit.redo());
+    edit.transaction([&](Session& e) {
+        e.add_generic_text("Future", "42");
+        e.edit_generic_text("Future", "99");
+    });
+    CHECK(b.generic_properties().front().value.render() == "99");
+    edit.erase_generic("Future");
+    CHECK(b.generic_properties().empty());
+    THROWS(edit.transaction([&](Session& e) { e.undo(); }));
+    THROWS(edit.transaction([&](Session& e) { e.clear_history(); }));
+    CHECK(!edit.undo() && !edit.redo());
+    Controlled controlled;
+    edit.select(controlled);
+    controlled.reenter = &edit;
+    THROWS(edit.edit("value", 7));
+    CHECK(controlled.value == 1);
+    controlled.reenter = nullptr;
+    edit.edit("value", 7);
+    CHECK(controlled.value == 7 && !edit.undo());
+}
 int main() {
     try {
+        without_history();
         Node a, b;
         Session s;
         s.select(a);

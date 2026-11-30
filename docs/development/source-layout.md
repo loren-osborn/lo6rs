@@ -141,6 +141,9 @@ recovery (when class constraints must be discovered). Do not create a separate
 pointer implementation merely because an object's first encounter is weak or
 borrowed. See the user guide's [lifetime contract](../serialization.md#object-lifetime-after-reconstruction)
 and [read-side service](../serialization.md#shared-read-side-relationships).
+The [reconstruction policy study](reconstruction-policy-study.md) documents
+why a streaming graph reader must be an explicit capability, and demonstrates
+ID-bearing trees without changing the topology rules.
 
 ## Lists and resource catalogs
 
@@ -162,7 +165,11 @@ collection paths, command parsing and the stream backend. `editor.hpp` is the
 convenience entry point. A backend interface can be included without native
 reflection; a typed session does not import the command UI. Session
 implementation headers in `editor/detail/` are not standalone public APIs.
-The history component owns change snapshots, not selection or UI state.
+`editor/detail/change.hpp` encapsulates the reflected change target and
+transactional value application. `history.hpp` manages grouping, rollback
+and optional retained snapshots, not target-specific reflection or UI state.
+`HistoryRetention::discard` avoids retaining successful edits while still
+using the same temporary rollback machinery.
 
 ## Optional adapters
 

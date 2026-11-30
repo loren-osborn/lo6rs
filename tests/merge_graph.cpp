@@ -98,6 +98,10 @@ int main() {
         forward.replace(alias + 10, std::string("\"Graph future\" 0x00000002").size(), definition);
         auto merged = read(forward);
         CHECK(dynamic_cast<Node&>(merged.root()).child == dynamic_cast<Node&>(merged.root()).alias);
+        std::istringstream strict_forward(forward);
+        auto strict_merged = read_graph_strict(strict_forward, f);
+        CHECK(dynamic_cast<Node&>(strict_merged.root()).child ==
+              dynamic_cast<Node&>(strict_merged.root()).alias);
         auto wrong = expected;
         replace_all(wrong, "\"Alias\" = \"Graph future\"", "\"Alias\" = \"Graph node\"");
         THROWS(read(wrong));

@@ -126,6 +126,29 @@ int main() {
         }
         CHECK(!r.generic_data());
         {
+            editor::Session transient(editor::HistoryRetention::discard);
+            transient.select(r);
+            bool reached_failure = false;
+            THROWS(transient.transaction([&](editor::Session& e) {
+                e.rename_dynamic("Extra", "Temporary");
+                e.edit("Count", 7);
+                e.erase_dynamic("Label");
+                reached_failure = true;
+                e.edit("Count", 99);
+            }));
+            CHECK(reached_failure);
+            CHECK(r.dynamic_property("Extra").value.get<int>() == 7);
+            CHECK(r.dynamic_property("Count").value.get<int>() == 5);
+            CHECK(r.dynamic_property("Label").value.get<std::string>() == "view");
+            transient.transaction([&](editor::Session& e) {
+                e.add_dynamic("Temporary", "int", 3);
+                e.edit("Temporary", 4);
+            });
+            CHECK(r.dynamic_property("Temporary").value.get<int>() == 4);
+            transient.erase_dynamic("Temporary");
+            CHECK(!transient.undo() && !transient.redo());
+        }
+        {
             editor::Session duplicate;
             duplicate.select(r);
             auto& cloned = duplicate.duplicate("clone");

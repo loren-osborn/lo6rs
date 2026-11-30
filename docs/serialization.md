@@ -14,6 +14,7 @@ physical format implementation map, see [native format infrastructure](stream-fo
 
 - [Configured default document profiles](#configured-default-document-profiles) and [Binary candidate](#configurable-binary-document-candidate)
 - [Self-describing trees and inline graphs](#self-describing-tree-and-inline-graph-apis)
+  - [Definition order and identity presence](#definition-order-and-identity-presence)
 - [Reflected serialization implementation map](#reflected-serialization-implementation-map)
 - [Graph and tree implementation map](#graph-and-tree-implementation-map): [write traversal](#shared-write-traversal), [read relationships](#shared-read-side-relationships)
 - [Usage and format contract](#usage-and-format-contract)
@@ -50,6 +51,30 @@ contracts, framing adapters and counted/count-free property collections.
 With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree_strict(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities and cycles are rejected by the tree topology. The existing root-owned tree API additionally rejects non-null raw and weak references: it has no independent owner for such children. See [object lifetime after reconstruction](#object-lifetime-after-reconstruction). Explicit recovery of unknown owning tree classes is available for ordinary named-field formats; see below.
 
 `write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text.cpp`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
+
+### Definition order and identity presence
+
+Topology describes whether the same native object may occur more than once,
+not whether its definition contains an ID. The default tree formats do not
+write object identities. A custom tree header may write an explicit ID for
+each definition while still rejecting repeated native objects. For example,
+`tests/identified_tree.cpp` demonstrates a Binary-derived format that writes
+and validates sequential definition IDs, including across forest roots, using
+contextual class-header hooks and a fresh shared `Context::format_state`
+counter per document. Arbitrary tree identity allocation is not yet a common
+format component. This is a synthetic example, not an authenticated historical
+format.
+
+The normal inline Text graph writer emits the definition on first encounter;
+later encounters emit references. The current Text reader is more permissive
+about ordering: it first discovers definitions and checks the class/identity
+directory, so it can accept forward references even in strict mode. A strict
+read means that unknown classes/fields are rejected, not that the reader
+constructs objects immediately at the first header. Ordinary strict trees
+already reconstruct on encounter. A direct graph reader with no forward
+references would be a distinct construction strategy, with different class
+preflight guarantees. See the [developer policy study](development/reconstruction-policy-study.md)
+for the design and evidence. Existing formats and reader behavior are unchanged.
 
 ### Recovering unresolved tree classes
 

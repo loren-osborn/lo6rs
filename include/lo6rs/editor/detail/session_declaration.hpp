@@ -19,7 +19,7 @@ struct Field {
 };
 /// Backend-independent editing of live native objects. Bindings and views
 /// are borrowed unless the object was created or duplicated by this session.
-/// History owns value snapshots, not object targets. The backend and registry
+/// Optional retained history owns value snapshots, not object targets. The backend and registry
 /// are borrowed and must outlive their use. This is a single-threaded API.
 class Session {
     ObjectView selected_;
@@ -59,8 +59,13 @@ class Session {
 
 public:
     explicit Session(Backend* backend = nullptr, EditorRegistry* editors = nullptr,
-                     const serialization::Format* readable = nullptr)
-        : backend_(backend), editors_(editors), readable_(select_readable(readable)) {}
+                     const serialization::Format* readable = nullptr,
+                     HistoryRetention retention = HistoryRetention::retain)
+        : history_(retention), backend_(backend), editors_(editors),
+          readable_(select_readable(readable)) {}
+    /// Edit without retaining successful snapshots, if requested. Failed edits
+    /// and transactions retain the same rollback guarantees in either mode.
+    explicit Session(HistoryRetention retention) : Session(nullptr, nullptr, nullptr, retention) {}
     /// Group reflected edits; roll them back on failure. Untracked native
     /// changes and arbitrary method side effects are outside this contract.
     template <class Edit> void transaction(Edit&& edit) {
@@ -144,7 +149,7 @@ public:
     bool editable(std::string_view name) const;
     std::vector<EditorRegistry::Composite> composites() const;
     std::vector<std::string> composite_text(std::string_view name) const;
-    /// Validate all values, then apply them as one undoable edit with optional post-validation.
+    /// Validate all values, then apply them as one transaction with optional post-validation.
     void edit_composite(std::string_view name, const std::vector<std::any>& values,
                         const std::function<void()>& validate = {});
     /// Decode all composite components before applying any edits.

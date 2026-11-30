@@ -19,6 +19,7 @@ transaction manager. For engine-neutral scripting, see [scripting.md](scripting.
 - [Navigating contained and smart-owned objects](#navigating-contained-and-smart-owned-objects)
 - [Nested collection commands](#nested-collection-commands)
 - [Grouping reflected edits](#grouping-reflected-edits)
+  - [Editing without retained history](#editing-without-retained-history)
 - [Explicit generic property membership](#explicit-generic-property-membership)
 - [Property presentation and composite controls](#property-presentation-and-composite-controls)
 - [Dynamic properties](#dynamic-properties)
@@ -240,6 +241,7 @@ rejected without modifying the property. See `tests/editor_collections.cpp`.
 
 `Session::transaction` groups ordinary reflected edits (including nested collection
 changes and existing generic fields) on multiple selected live objects into one
+transaction. With the default retained-history policy it also creates one
 undo/redo entry. Repeated edits to the same property are replayed in reverse
 order for undo and forward order for redo. For example:
 
@@ -279,11 +281,47 @@ replay; such operations are rejected. Use an explicit transaction at the editor
 callback level to group independent edits. The regression test also exercises
 an undo or redo that fails after one change has already been replayed.
 
+### Editing without retained history
+
+Undo/redo is an editor feature, not a required part of reflection or persistence.
+A session retains history by default for compatibility. For a lightweight
+inspector or runtime editing tool that does not need later undo/redo, construct
+it with `HistoryRetention::discard`:
+
+```cpp
+lo6rs::editor::Session inspector(lo6rs::editor::HistoryRetention::discard);
+inspector.select(guard);
+inspector.edit("health", 80);
+inspector.transaction([&](lo6rs::editor::Session& edit) {
+    edit.edit("health", 70);
+    edit.select(other_guard);
+    edit.edit("health", 60);
+});
+// Both edits committed; no successful snapshots retained for later undo.
+assert(!inspector.undo());
+assert(!inspector.redo());
+```
+
+The same enum is the optional fourth constructor argument when supplying a
+backend, editor registry and readable codec. The policy is chosen when the
+session is constructed. A failed single edit still restores its prior value;
+a failed group still rolls back its reflected changes. Successful groups
+release their temporary snapshots, so they do not keep old assets or shared
+object targets alive for undo. Scratch capacity may be reused by later groups.
+`clear_history()` is harmless outside a transaction; undo/redo return `false`
+when nothing was retained. Nested transactions and reentrant mutation remain
+invalid under either policy. The same target lifetime and setter-side-effect
+limitations apply.
+
+See `tests/editor_transactions.cpp`, `tests/dynamic_properties.cpp`,
+`tests/resource_properties.cpp` and the allocation failure case in
+`tests/memory/main.cpp` for executable examples and error paths.
+
 ## Explicit generic property membership
 
 In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `Session::add_generic_text(key, value)` and `Session::erase_generic(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object uses the session’s selected readable format if it supports generic values, while preserved objects keep their existing opaque format. With no readable format or generic-value support, this operation is rejected. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
 
-Membership operations retain a copy of the generic-data structure in undo history, so ordering, schema, unknown-class identity and header spellings are restored. They participate in existing grouped transactions alongside ordinary property edits. As with other editor history, application-native changes outside the session are not independent transactional operations. Adding/removing opaque fields is explicit and never guesses, rewrites or follows embedded references. A graph with opaque identity tokens must continue using the original graph context. See `tests/unknown.cpp` and `tests/unknown_classes.cpp`.
+With retained history enabled, membership operations retain a copy of the generic-data structure in undo history, so ordering, schema, unknown-class identity and header spellings are restored. They participate in existing grouped transactions alongside ordinary property edits. As with other editor history, application-native changes outside the session are not independent transactional operations. Adding/removing opaque fields is explicit and never guesses, rewrites or follows embedded references. A graph with opaque identity tokens must continue using the original graph context. See `tests/unknown.cpp` and `tests/unknown_classes.cpp`.
 
 `tests/build_contracts/editor_formats.cpp` runs in separate binaries with different application-wide format configurations: two readable alternatives with distinct scalar prefixes and no `Text`, and a binary-only configuration. The tests cover default/explicit selection, rejection of invalid formats, the interactive fallback, nested edit/insert and undo/redo, reflected method text invocation, opaque field editing/round-trip, and typed/specialized editing without a readable format.
 
@@ -347,7 +385,7 @@ All boxed values are validated before assignment. An optional final validation
 callback on `edit_composite` or `edit_composite_text` runs after the proposed
 assignments within the same transaction, allowing the application to reject an
 invalid combination. It must not perform untracked mutation. A successful edit
-is one undo operation; exceptions trigger existing rollback semantics. Undo and
+is one undo operation when history is retained; exceptions trigger existing rollback semantics. Undo and
 redo are reflected snapshots, not general rollback of external side effects.
 ALife uses this to move terrain and creatures while preserving occupancy rules.
 See `tests/editor_presentation.cpp` for positive, rejection and cancellation cases.
@@ -356,7 +394,7 @@ See `tests/editor_presentation.cpp` for positive, rejection and cancellation cas
 
 For a title with enabled dynamic properties, ordinary instance reflection and
 editor `edit`/`edit_text` include those fields. `reset` uses the registered
-semantic type default and records an undoable dynamic-property edit; no native
+semantic type default and, with retained history, records an undoable dynamic-property edit; no native
 member descriptor is needed. Inferred fields still have no authoritative
 default and cannot be reset. The structural editor methods
 `add_dynamic`, `rename_dynamic` and `erase_dynamic` use the same transactional
@@ -386,7 +424,8 @@ complete API in one place.
 | Internal header | Responsibility |
 |---|---|
 | `session_declaration.hpp` | Session interface and state, including visible field snapshots. |
-| `history.hpp` | Owning snapshots and non-owning object targets; common application, replay, rollback and grouping. |
+| `change.hpp` | Reflected change targets, current-value snapshots and transactional value application. |
+| `history.hpp` | Grouping, batch rollback and optional retained undo/redo; no target-kind dispatch. |
 | `session_context.hpp` | Live identity context, readable format and property-access policy. |
 | `session_edits.hpp` | Native, dynamic and opaque field edit staging. |
 | `collection_path.hpp` | Shared path descent and boxed-value transformation. |
@@ -395,6 +434,6 @@ complete API in one place.
 | `session_controls.hpp` | Field presentation, backend dispatch and composite edits. |
 | `session_methods.hpp` | Typed and text method invocation. |
 
-The history component applies initial edits and undo/redo through the same
+The history component delegates initial edits and undo/redo to the same
 change representation. It does not own selections, controls or the UI. This
 keeps rollback and retention policy out of individual presentation paths.

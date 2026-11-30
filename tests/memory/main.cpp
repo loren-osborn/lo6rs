@@ -288,6 +288,40 @@ int main(int argc, char** argv) {
             }
             CHECK(failed && item.value == 7);
             CHECK(session.redo() && item.value == 9);
+            // Discard mode never keeps a successful scalar edit's snapshots.
+            // A failed allocation in a grouped edit must still roll back.
+            bool completed = false;
+            std::size_t failures = 0;
+            for (std::size_t n = 0; n < 64 && !completed; ++n) {
+                const auto baseline = probe::outstanding();
+                {
+                    Item transient;
+                    editor::Session edit(editor::HistoryRetention::discard);
+                    edit.select(transient);
+                    const auto before = probe::outstanding();
+                    edit.edit("value", 10);
+                    CHECK(probe::outstanding() == before && !edit.undo());
+                    probe::fail_after(n);
+                    try {
+                        edit.transaction([](editor::Session& e) {
+                            e.edit("value", 11);
+                            e.edit("value", 12);
+                        });
+                        probe::cancel_failure();
+                        CHECK(transient.value == 12);
+                        completed = true;
+                    } catch (const std::bad_alloc&) {
+                        probe::cancel_failure();
+                        ++failures;
+                        CHECK(transient.value == 10);
+                        edit.edit("value", 13);
+                        CHECK(transient.value == 13);
+                    }
+                    CHECK(!edit.undo() && !edit.redo());
+                }
+                CHECK(probe::outstanding() == baseline);
+            }
+            CHECK(completed && failures > 0);
         } else if (test == "zero") {
             auto baseline = probe::outstanding();
             memory::Allocator<int> a;
