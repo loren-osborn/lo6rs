@@ -169,6 +169,7 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_promoted_edit_tests tests/promoted_edit.cpp)
   lo6rs_test(lo6rs_stream_profiles_tests tests/stream_profiles.cpp)
   lo6rs_test(lo6rs_runtime_dispatch_tests tests/runtime_dispatch.cpp)
+  lo6rs_test(lo6rs_javascript_bridge_tests tests/javascript_bridge.cpp)
   lo6rs_test(lo6rs_generated_bridges_tests tests/generated_bridges.cpp)
   # Reflection descriptors can be included independently; value/storage-only
   # contracts must not instantiate native object definitions or class registration.

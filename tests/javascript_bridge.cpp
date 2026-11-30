@@ -1,0 +1,82 @@
+#include "../src/script/javascript_bridge.hpp"
+#include <iostream>
+#include <limits>
+
+using namespace lo6rs;
+using namespace lo6rs::scripting;
+using namespace lo6rs::scripting::detail;
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
+
+template <class F> void rejects(F operation) {
+    try {
+        operation();
+    } catch (const std::invalid_argument&) {
+        return;
+    }
+    throw std::runtime_error("invalid operation accepted");
+}
+
+int main() try {
+    CHECK(checked_token(0) == 0 && checked_token(123) == 123);
+    for (double n : {-1., 0.5, 9007199254740992., std::numeric_limits<double>::infinity(),
+                     std::numeric_limits<double>::quiet_NaN()})
+        rejects([&] { (void)checked_token(n); });
+    if constexpr (sizeof(std::size_t) < 8)
+        rejects([] { (void)checked_token(4294967296.); });
+    validate_name("callable");
+    for (auto name : {"", "__lo6rs_private"})
+        rejects([&] { validate_name(name); });
+    rejects([] { validate_name(std::string_view("a\0b", 3)); });
+    for (auto name : {"lo6rsProperties", "lo6rsGeneric", "lo6rsBitfield", "lo6rsHost"})
+        rejects([&] { validate_binding_name(name); });
+
+    Session session;
+    JavaScriptBridge bridge(&session), other(&session);
+    CHECK(&bridge.session == &session && &other.session == &session);
+    ListToken a{nullptr, 1}, b{nullptr, 2};
+    CHECK(bridge.list_id(a) == 0 && bridge.list_id(b) == 1 && bridge.list_id(a) == 0);
+    CHECK(bridge.list_token(0) == a && bridge.list_token(1) == b);
+    CHECK(other.list_id(b) == 0 && other.list_token(0) == b);
+    bool out_of_range = false;
+    try { (void)bridge.list_token(2); } catch (const std::out_of_range&) { out_of_range = true; }
+    CHECK(out_of_range);
+
+    auto token = [](std::size_t) -> ObjectToken { throw std::logic_error("unexpected token"); };
+    auto text = [](std::size_t) { return std::string("counter"); };
+    auto empty_args = [](std::size_t) -> Value { return Array{}; };
+    bridge.bind_host_callable("counter", [count = 0](const Array&) mutable -> Value {
+        return static_cast<double>(++count);
+    });
+    auto call = [&](auto read) {
+        return std::get<double>(std::get<Value>(bridge.operation(Operation::host_call, 3,
+                                                                  token, text, read)));
+    };
+    CHECK(call(empty_args) == 1);
+    // Decoding can enter trusted script and insert operations, rehashing the
+    // registry. The selected callable must remain valid and retain its state.
+    CHECK(call([&](std::size_t) -> Value {
+        for (int i = 0; i < 256; ++i)
+            bridge.bind_host_callable("extra" + std::to_string(i), [](const Array&) -> Value { return {}; });
+        return Array{};
+    }) == 2);
+    rejects([&] { (void)call([](std::size_t) -> Value { return 0.; }); });
+    CHECK(call(empty_args) == 3);
+    rejects([&] { bridge.bind_host_callable("counter", [](const Array&) -> Value { return {}; }); });
+    rejects([&] { bridge.bind_host_callable("empty", {}); });
+    rejects([&] { (void)other.operation(Operation::host_call, 3, token, text, empty_args); });
+    // Invalid arities must not attempt to decode any arguments.
+    auto unexpected = [](std::size_t) -> Value { throw std::logic_error("unexpected value"); };
+    auto unexpected_text = [](std::size_t) -> std::string { throw std::logic_error("unexpected text"); };
+    for (auto op : {Operation::describe, Operation::get, Operation::set, Operation::invoke,
+                    Operation::generic, Operation::bitfield, Operation::host_call})
+        rejects([&] { (void)bridge.operation(op, 0, token, unexpected_text, unexpected); });
+    CHECK(call(empty_args) == 4);
+    std::cout << "JavaScript bridge contract PASS\n";
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}

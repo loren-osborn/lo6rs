@@ -4,6 +4,24 @@
 > initialize, or own a JavaScript engine. See [development direction](roadmap.md)
 > for the remaining scripting interoperability work.
 
+This guide is for developers exposing native objects to trusted scripts, calling
+script functions from C++, or selecting an optional engine. The core's native
+reflection, persistence and runtime class mechanisms work without any engine.
+For implementation boundaries, see the [contributor source map](development/source-layout.md#optional-adapters).
+
+## Contents
+
+- [Architecture and build](#architecture-and-build)
+- [Native properties, methods and custom values](#native-properties-methods-and-custom-values)
+- [Generic/dynamic fields](#genericdynamic-fields)
+- [Verification and boundaries](#verification-and-boundaries)
+- [Semantic defaults and bitfields](#semantic-defaults-and-bitfields)
+- [Native-to-script calls](#native-to-script-calls-engine-neutral)
+- [Runtime methods with an optional engine](#runtime-methods-with-an-optional-engine)
+- [Engine-neutral script class declarations](#engine-neutral-script-class-declarations)
+- [V8 through Node-API](#v8-through-node-api)
+- [Lua 5.4](#lua-54-experimental)
+
 ## Architecture and build
 
 `lo6rs::scripting::Session` provides engine-independent value conversion,
@@ -17,7 +35,9 @@ The optional `DuktapeEngine` adapter embeds Duktape and builds JavaScript
 wrappers for explicitly bound native objects. Enable it with
 `-DLO6RS_WITH_DUKTAPE=ON`; normal builds do not need an engine. Run the demo
 with `--script` to exercise native fields and methods. The optional `NodeEngine` uses the same `Session` via Node-API, without
-linking Duktape. Both share the JavaScript wrapper protocol.
+linking Duktape. Both share the JavaScript wrapper protocol and native operation dispatch.
+The JavaScript-specific bridge is private to these source-built adapters; it
+does not add an SDK dependency to the header-only core.
 
 Standalone builds tolerate missing requested scripting SDKs: CMake reports
 why the adapter is unavailable, omits its build target, and CTest records
@@ -149,8 +169,17 @@ context requirements continue to apply.
 
 `tests/scripting_extensions.cpp` exercises the core without an engine, including
 custom nested values, methods, bounds, const/expired bindings, generic mutation
-and persistence. `tests/duktape.cpp` is compiled once for each enabled adapter and exercises
-the same operations through real JavaScript. The Duktape-specific GC finalizer
+and persistence. `tests/javascript_bridge.cpp` exercises shared JavaScript protocol dispatch,
+name/token validation and adapter-local registration without an engine SDK.
+Run it even when neither JavaScript engine is enabled:
+
+```sh
+cmake --build build --target lo6rs_javascript_bridge_tests
+ctest --test-dir build -R '^lo6rs_javascript_bridge_tests$' --output-on-failure
+```
+
+`tests/duktape.cpp` is compiled once for each enabled JavaScript adapter and exercises
+the same operations through real JavaScript, including stateful host callbacks. The Duktape-specific GC finalizer
 probe runs only in Duktape; both adapters verify retained-root removal. The alternate-format and binary-only contracts in
 `tests/build_contracts/editor_formats.cpp` verify format independence.
 
@@ -328,7 +357,13 @@ external side effects of consumer callbacks are not rolled back.
 
 The adapter now provides a generic `bind_host_callable(name, callable)` API,
 exposed as `lo6rsHost.call(name, ...args)`. It has no special knowledge of class
-registration. A host may bind a callback accepting a single declaration array
+registration. Each Duktape or Node adapter owns its own registry even if
+several adapters borrow the same `Session`. A registered host callable is
+invoked in place, so mutable captured state persists across calls. Duplicate
+names, empty callables and names beginning with `__lo6rs_` are rejected; an
+unregistered name produces an error rather than running a default handler.
+This is synchronous trusted-script integration, not a guarantee of general
+reentrancy or thread safety. A host may bind a callback accepting a single declaration array
 and returning the published programmatic class name. For example:
 
 ```cpp
@@ -467,10 +502,10 @@ layout. Enable both engine options to exercise the cross-engine replay test.
 QuickJS is a candidate third engine; no QuickJS SDK or verified adapter is
 included in this checkpoint.
 
-A separate [Lua research probe](research/lua-integration-probe-2026-11-28.md)
-has also exercised the existing language-neutral class and callable contracts.
-It is not an optional production adapter or ALife integration; the matching
-Lua development SDK is unavailable in the verification environment.
+The historical [Lua research probe](research/lua-integration-probe-2026-11-28.md)
+exercised the existing language-neutral class and callable contracts before
+implementation of the experimental adapter described in the next section.
+The probe itself is not a production adapter.
 
 
 ## Lua 5.4 (experimental)

@@ -180,6 +180,36 @@ standalone development builds; normal embedded consumers opt in. Do not introduc
 the core headers; update the corresponding CMake discovery and optional test
 when changing one.
 
+### JavaScript adapters
+
+Duktape and Node/V8 share the wrapper script in `src/script_bootstrap.hpp`
+and the native side of that protocol in `src/script/javascript_bridge.hpp`.
+The private `JavaScriptBridge` owns or borrows a `Session`, assigns list wrapper
+IDs, registers host callables, validates names and numeric tokens, and dispatches
+reflected operations with common arity checks. It receives SDK-specific argument
+readers and returns either a `Value` or a `Description`; no JavaScript engine
+handle crosses the shared bridge. Registered callables are invoked in place;
+the registry is append-only, so references remain valid across insertions.
+The host must not destroy an adapter from inside a callback.
+
+- `src/duktape.cpp`: heap/adapter lifetime, callbacks, stack-based value encoding
+  and decoding, and retained script roots. `src/script/duktape_api.hpp` isolates
+  the optional Debian ABI declarations, provider-backed heap callbacks and
+  protected-call/stack primitives.
+- `src/node.cpp`: realm ownership, Node callback publication/finalization,
+  handle-based value conversion and retained script roots.
+  `src/script/node_api.hpp` owns Node-API error conversion, handle scopes and
+  reference RAII.
+- `src/lua.cpp`: separate Lua userdata protocol. The language-neutral `Session`
+  remains the common semantic interface; the JavaScript wire protocol is not
+  imposed on Lua.
+
+The bridge is source-private, not part of the installed core API. Use
+`lo6rs_javascript_bridge_tests` for the SDK-free contract and both
+`lo6rs_duktape_tests` and `lo6rs_node_tests` for real-engine conformance when
+available. Keep SDK-specific stack/error and lifetime mechanics in their
+respective adapters; avoid assuming their underlying error semantics match.
+
 ## Tests and examples
 
 `tests/` is organized primarily by behavior: serialization and recovery,

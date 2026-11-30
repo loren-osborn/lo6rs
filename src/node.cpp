@@ -1,86 +1,24 @@
 #include <lo6rs/node.hpp>
 #include "script_bootstrap.hpp"
+#include "script/javascript_bridge.hpp"
+#include "script/node_api.hpp"
 #include <thread>
 
 namespace lo6rs::scripting {
-namespace {
-void check(napi_env env, napi_status status) {
-    if (status == napi_ok)
-        return;
-    bool pending = false;
-    if (napi_is_exception_pending(env, &pending) == napi_ok && pending) {
-        napi_value exception{};
-        if (napi_get_and_clear_last_exception(env, &exception) == napi_ok) {
-            napi_value message{};
-            std::size_t n{};
-            // Error conversion may itself run trusted JavaScript. Never leave
-            // a second pending exception crossing a native API boundary.
-            if (napi_coerce_to_string(env, exception, &message) == napi_ok &&
-                napi_get_value_string_utf8(env, message, nullptr, 0, &n) == napi_ok && n <= 65536) {
-                std::string text(n + 1, '\0');
-                if (napi_get_value_string_utf8(env, message, text.data(), text.size(), &n) ==
-                    napi_ok) {
-                    text.resize(n);
-                    throw std::runtime_error(text);
-                }
-            }
-            if (napi_is_exception_pending(env, &pending) == napi_ok && pending)
-                napi_get_and_clear_last_exception(env, &exception);
-        }
-        throw std::runtime_error("JavaScript exception in Node adapter");
-    }
-    throw std::runtime_error("Node-API operation failed: " + std::to_string(status));
-}
-struct Scope {
-    napi_env env;
-    napi_handle_scope scope{};
-    explicit Scope(napi_env e) : env(e) {
-        check(env, napi_open_handle_scope(env, &scope));
-    }
-    ~Scope() {
-        napi_close_handle_scope(env, scope);
-    }
-};
-struct Root {
-    napi_env env;
-    napi_ref ref{};
-    explicit Root(napi_env e) : env(e) {}
-    ~Root() {
-        if (ref)
-            napi_delete_reference(env, ref);
-    }
-    void set(napi_value value) {
-        check(env, napi_create_reference(env, value, 1, &ref));
-    }
-    napi_value get() const {
-        napi_value result{};
-        check(env, napi_get_reference_value(env, ref, &result));
-        if (!result)
-            throw std::runtime_error("expired Node reference");
-        return result;
-    }
-    Root(const Root&) = delete;
-    Root& operator=(const Root&) = delete;
-};
-void validate_name(std::string_view name) {
-    if (name.empty() || name.find('\0') != std::string_view::npos || name.starts_with("__lo6rs_"))
-        throw std::invalid_argument("invalid script name");
-}
-} // namespace
+using namespace detail::node_api;
+using detail::Operation;
+using detail::validate_name;
 
 struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
     napi_env env;
     const std::thread::id owner = std::this_thread::get_id();
-    Session owned_session;
-    Session& session;
+    detail::JavaScriptBridge bridge;
     Root realm, evaluator;
-    memory::Vector<ListToken> lists;
-    memory::UnorderedMap<std::string, Session::Callable> host_callables;
     std::uint64_t next_retained = 1;
     bool active = true;
 
     Impl(napi_env e, napi_value r, napi_value eval, Session* s)
-        : env(e), session(s ? *s : owned_session), realm(e), evaluator(e) {
+        : env(e), bridge(s), realm(e), evaluator(e) {
         if (type(r) != napi_object || type(eval) != napi_function)
             throw std::invalid_argument("expected realm object and evaluator function");
         realm.set(r);
@@ -140,12 +78,7 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
         return n;
     }
     std::size_t id(napi_value v) const {
-        auto n = number(v);
-        if (!std::isfinite(n) || n < 0 || n > 9007199254740991.0 || std::trunc(n) != n ||
-            static_cast<long double>(n) >
-                static_cast<long double>(std::numeric_limits<std::size_t>::max()))
-            throw std::invalid_argument("invalid token");
-        return static_cast<std::size_t>(n);
+        return detail::checked_token(number(v));
     }
     napi_value array(std::size_t n) const {
         napi_value v{};
@@ -175,13 +108,6 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
         put(a, 1, v);
         return a;
     }
-    std::size_t list_id(ListToken t) {
-        auto i = std::find(lists.begin(), lists.end(), t);
-        if (i != lists.end())
-            return static_cast<std::size_t>(i - lists.begin());
-        lists.push_back(t);
-        return lists.size() - 1;
-    }
     napi_value pack(const Value& v, std::size_t depth = 0) {
         if (depth >= 64)
             throw std::invalid_argument("array nesting limit");
@@ -199,7 +125,7 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
                 else if constexpr (std::same_as<T, ObjectToken>)
                     return pair("object", num(static_cast<double>(x.id)));
                 else if constexpr (std::same_as<T, ListToken>)
-                    return pair("list", num(static_cast<double>(list_id(x))));
+                    return pair("list", num(static_cast<double>(bridge.list_id(x))));
                 else {
                     if (x.size() > 65536)
                         throw std::invalid_argument("array length limit");
@@ -245,7 +171,7 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
         if (t == "object")
             return ObjectToken{id(v)};
         if (t == "list")
-            return lists.at(id(v));
+            return bridge.list_token(id(v));
         if (t == "array") {
             auto n = length(v);
             if (n > 65536)
@@ -276,7 +202,6 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
     void set_global(std::string_view name, napi_value value) const {
         check(env, napi_set_property(env, realm.get(), str(name), value));
     }
-    enum class Operation { describe, get, set, invoke, generic, bitfield, host_call };
     struct Callback {
         std::weak_ptr<Impl> engine;
         Operation op;
@@ -331,97 +256,27 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
         (void)call(evaluator.get(), {str(detail::bootstrap)});
     }
     napi_value operation(Operation op, const std::vector<napi_value>& a) {
-        auto n = a.size();
-        auto token = [&](std::size_t i) { return ObjectToken{id(a.at(i))}; };
-        auto text = [&](std::size_t i) { return string(a.at(i)); };
-        auto value = [&](std::size_t i) { return unpack(a.at(i), a.at(i + 1)); };
-        switch (op) {
-        case Operation::describe:
-            if (n == 1) {
-                auto d = session.describe(token(0));
-                auto payload = array(2), fields = array(d.properties.size()),
-                     methods = array(d.methods.size());
-                std::uint32_t i = 0;
-                for (auto& p : d.properties)
-                    put(fields, i++, str(p.programmatic));
-                i = 0;
-                for (auto& m : d.methods)
-                    put(methods, i++, str(m.programmatic));
-                put(payload, 0, fields);
-                put(payload, 1, methods);
-                return pair("description", payload);
-            }
-            break;
-        case Operation::get:
-            if (n == 2)
-                return pack(session.get(token(0), text(1)));
-            break;
-        case Operation::set:
-            if (n == 4) {
-                session.set(token(0), text(1), value(2));
-                return pack({});
-            }
-            break;
-        case Operation::invoke:
-            if (n >= 2 && n % 2 == 0) {
-                Array args;
-                for (std::size_t i = 2; i < n; i += 2)
-                    args.push_back(value(i));
-                return pack(session.invoke(token(0), text(1), args));
-            }
-            break;
-        case Operation::generic:
-            if (n >= 2) {
-                auto command = text(0);
-                auto t = token(1);
-                if (command == "keys" && n == 2) {
-                    Array keys;
-                    for (auto& key : session.generic_keys(t))
-                        keys.emplace_back(std::move(key));
-                    return pack(keys);
-                }
-                if (command == "get" && n == 3)
-                    return pack(session.generic_get(t, text(2)));
-                if (command == "set" && n == 4)
-                    session.generic_set(t, text(2), text(3));
-                else if (command == "add" && n == 4)
-                    session.generic_add(t, text(2), text(3));
-                else if (command == "erase" && n == 3)
-                    session.generic_erase(t, text(2));
-                else
-                    break;
-                return pack({});
-            }
-            break;
-        case Operation::bitfield:
-            if (n == 4 && text(0) == "get")
-                return pack(session.get_bitfield(token(1), text(2), text(3)));
-            if (n == 6 && text(0) == "set") {
-                session.set_bitfield(token(1), text(2), text(3), value(4));
-                return pack({});
-            }
-            break;
-        case Operation::host_call:
-            if (n == 3) {
-                auto i = host_callables.find(text(0));
-                if (i == host_callables.end())
-                    throw std::invalid_argument("host callable not exposed");
-                auto args = value(1);
-                auto* items = std::get_if<Array>(&args);
-                if (!items)
-                    throw std::invalid_argument("expected host call array");
-                auto fn = i->second;
-                return pack(fn(*items));
-            }
-            break;
-        }
-        throw std::invalid_argument("invalid script operation or argument count");
+        auto result = bridge.operation(
+            op, a.size(), [&](std::size_t i) { return ObjectToken{id(a.at(i))}; },
+            [&](std::size_t i) { return string(a.at(i)); },
+            [&](std::size_t i) { return unpack(a.at(i), a.at(i + 1)); });
+        if (auto* value = std::get_if<Value>(&result))
+            return pack(*value);
+        const auto& d = std::get<Description>(result);
+        auto payload = array(2), fields = array(d.properties.size()),
+             methods = array(d.methods.size());
+        std::uint32_t i = 0;
+        for (auto& p : d.properties)
+            put(fields, i++, str(p.programmatic));
+        i = 0;
+        for (auto& m : d.methods)
+            put(methods, i++, str(m.programmatic));
+        put(payload, 0, fields);
+        put(payload, 1, methods);
+        return pair("description", payload);
     }
     void bind_global(std::string_view name, const char* fn, std::size_t index) {
-        validate_name(name);
-        if (name == "lo6rsProperties" || name == "lo6rsGeneric" || name == "lo6rsBitfield" ||
-            name == "lo6rsHost")
-            throw std::invalid_argument("reserved global");
+        detail::validate_binding_name(name);
         set_global(name, helper(fn, {num(static_cast<double>(index))}));
     }
     struct Retained {
@@ -486,19 +341,19 @@ NodeEngine::~NodeEngine() {
 void NodeEngine::bind(std::string_view name, CObject& o) {
     impl_->require_active();
     Scope scope(impl_->env);
-    impl_->bind_global(name, "__lo6rs_wrap", impl_->session.bind(o).id);
+    impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
 }
 void NodeEngine::bind(std::string_view name, const CObject& o) {
     impl_->require_active();
     Scope scope(impl_->env);
-    impl_->bind_global(name, "__lo6rs_wrap", impl_->session.bind(o).id);
+    impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
 }
 void NodeEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
     impl_->require_active();
     Scope scope(impl_->env);
     if (!list.valid_id(index))
         throw std::invalid_argument("invalid list item");
-    impl_->bind_global(name, "__lo6rs_list", impl_->list_id({&list, index}));
+    impl_->bind_global(name, "__lo6rs_list", impl_->bridge.list_id({&list, index}));
 }
 Value NodeEngine::evaluate(std::string_view source) {
     impl_->require_active();
@@ -526,8 +381,6 @@ Session::Callable NodeEngine::retain_global_callable(std::string_view name) {
 }
 void NodeEngine::bind_host_callable(std::string name, Session::Callable fn) {
     impl_->require_active();
-    validate_name(name);
-    if (!fn || !impl_->host_callables.emplace(std::move(name), std::move(fn)).second)
-        throw std::invalid_argument("empty or duplicate host callable");
+    impl_->bridge.bind_host_callable(std::move(name), std::move(fn));
 }
 } // namespace lo6rs::scripting

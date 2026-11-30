@@ -22,6 +22,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 12 — ALife persistent model and application boundaries](#checkpoint-12--alife-persistent-model-and-application-boundaries)
 - [Checkpoint 13 — ALife native simulation kernel](#checkpoint-13--alife-native-simulation-kernel)
 - [Checkpoint 14 — ALife runtime, scenarios and acceptance organization](#checkpoint-14--alife-runtime-scenarios-and-acceptance-organization)
+- [Checkpoint 15 — Shared JavaScript bridge](#checkpoint-15--shared-javascript-bridge)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -1288,3 +1289,92 @@ schema or sequential fixture mechanically. Next: remaining adapter
 implementations `src/duktape.cpp` and `src/node.cpp`, then the five oversized
 library tests. Continue the repository-wide user/developer documentation audit
 and generated reference work. No core header exceeds 500 lines.
+
+
+## Checkpoint 15 — Shared JavaScript bridge
+
+Starting checkpoint: `c9beffa`. Duktape and Node/V8 already shared the
+JavaScript wrapper source and the engine-independent `Session`, but independently
+implemented its native operation dispatch, argument-count checks, validation of
+numeric and name tokens, list-token tables, host-callable registration and
+owned/borrowed Session management. The new source-private
+`src/script/javascript_bridge.hpp` (139 lines) owns those shared responsibilities.
+It takes SDK-specific argument readers and returns a `Value` or `Description`.
+No SDK handle crosses the seam. The separate stack-based and handle-based
+value marshaling, engine roots, retained-callable lifetime and error handling
+remain in their respective adapters. Lua continues using the engine-independent
+Session without adopting the JavaScript protocol. `duktape_api.hpp` (135 lines)
+contains the existing optional Debian ABI declarations, provider-backed allocation
+and stack primitives; `node_api.hpp` (67 lines) contains Node-API error
+conversion, handle scopes and reference management. The public adapter
+headers and source targets are unchanged. Invalid-operation diagnostics are
+now common, not exact old engine-specific message strings.
+
+### Correctness and regression evidence
+
+Before changing the implementation, a real-engine shared conformance test
+registered a mutable counter callable and invoked it across an invalid-argument
+failure and duplicate-registration failure. Duktape passed; Node/V8 failed the
+second successful call because it copied the `std::function` before invoking it.
+The shared registry now invokes the registered instance, preserving mutable
+state; a reference to it is acquired before argument decoding because decoding
+can enter trusted script and insert other entries. An append-only unordered-map
+registry preserves references across rehashing. Adapter destruction from a
+callback and general reentrancy remain outside the contract. The SDK-free
+`tests/javascript_bridge.cpp` exercises numeric bounds, invalid names, list-token
+isolation, borrowed sessions, missing/duplicate/empty host calls, malformed arity
+without invoking argument readers, and registration during argument decoding.
+The existing conformance fixture tests actual engine calls and mixed array
+values, including retained callable lifetime and native class declarations.
+
+The user scripting guide now has a navigation outline, explicit host-callable
+state/registry guarantees and SDK-free test instructions. The contributor
+source map describes the new private seam and which mechanics remain engine
+specific. The historical Lua probe description no longer contradicts the
+experimental Lua adapter documented immediately after it.
+
+### Verification
+
+Clang 17/Linux/libstdc++, C++20 Debug (`-O0 -g0`), Node 22.16.0 with
+Node-API 8, and Duktape 2.7 via the repository's explicit Debian ABI option
+and system `libduktape.so.207` (official Duktape headers unavailable). The
+pre-change regression failed only in Node, as expected; both real-engine
+conformance suites passed after the refactoring. The selected integrated
+CTest run contained 29 entries: 26 passed, three Lua-dependent skips, zero
+failures (16.35 s). This includes both ALife script hosts, all available native
+acceptance/model/kernel cases, bidirectional Duktape/V8 cross-engine replay
+through Text/Binary/Wire, the JavaScript demo, runtime dispatch and class
+declaration tests. Two additional core scripting suites passed with all
+engines disabled; the new bridge test also passed in that configuration.
+The final rebuild/retest of both adapters and the bridge passed 3/3.
+Combined distinct selected passes: 28. All three new private headers compiled
+independently and with repeated inclusion. The SDK-free bridge and Duktape
+conformance passed ASan/UBSan with leak detection; GCC optimized bridge
+contract passed. No compiler diagnostics reported in the final selected builds.
+No new standalone serialization byte-witness suite was run; the integrated
+cross-engine replay compares canonical state in both engine orders. The
+serialization implementation and public adapter APIs were not changed.
+The hook is installed and `make format` was attempted before commit, but
+clang-format 18+ and Doxygen remain unavailable. The full engine-free 229-entry
+inventory (228 in the Duktape/Node configuration), native macOS, official
+Duktape SDK headers, Lua/PhysicsFS SDKs, full Release and generated reference
+remain outstanding. No new Node sanitizer qualification is claimed.
+
+### Source size and next work
+
+| Measure | Original | CP 14 | CP 15 |
+|---|---:|---:|---:|
+| Human-maintained C/C++ files | 192 | 417 | 421 |
+| Median lines | 116.5 | 96 | 96 |
+| Files over 200 lines | 54 | 67 | 67 |
+| Files over 500 lines | 18 | 7 | 5 |
+| `src/duktape.cpp` | 553 | 553 | 338 |
+| `src/node.cpp` | 533 | 533 | 386 |
+
+All five remaining oversized files are test implementations:
+`tests/configured_binary.cpp` (709), `tests/duktape.cpp` (614),
+`tests/stream_components.cpp` (558), `tests/merge_text.cpp` (556) and
+`tests/sectioned_graph.cpp` (542). Next: reorganize the shared real-engine
+conformance fixture (preserving both engine runs) and the other four test
+suites by behavioral responsibility, then complete the comprehensive user and
+developer documentation audit, generated API reference and final qualification.

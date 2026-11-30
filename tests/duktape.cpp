@@ -338,8 +338,31 @@ static void script_class_declarations() {
     engine.reset();
     THROWS(dynamic_cast<NativeDecision&>(*a).decide(15));
 }
+// A host callable is a registered instance, not a fresh copy per invocation.
+static void host_callable_state() {
+    TestEngine js;
+    js.bind_host_callable("counter", [count = 0](const Array& args) mutable -> Value {
+        if (!args.empty())
+            throw std::invalid_argument("counter takes no arguments");
+        return static_cast<double>(++count);
+    });
+    CHECK(std::get<double>(js.evaluate("lo6rsHost.call('counter')")) == 1);
+    THROWS(js.evaluate("lo6rsHost.call('counter', 1)"));
+    CHECK(std::get<double>(js.evaluate("lo6rsHost.call('counter')")) == 2);
+    THROWS(js.bind_host_callable("counter", [](const Array&) -> Value { return {}; }));
+    CHECK(std::get<double>(js.evaluate("lo6rsHost.call('counter')")) == 3);
+    THROWS(js.bind_host_callable("empty", {}));
+    THROWS(js.bind_host_callable("__lo6rs_private", [](const Array&) -> Value { return {}; }));
+    THROWS(js.evaluate("lo6rsHost.call('missing')"));
+    js.bind_host_callable("echo", [](const Array& args) -> Value { return args; });
+    CHECK(std::get<bool>(js.evaluate("var r=lo6rsHost.call('echo',null,true,3,'x',[4]); "
+                                     "r.length===5 && r[0]===null && r[1]===true && "
+                                     "r[2]===3 && r[3]==='x' && r[4][0]===4")));
+}
+
 static int run_conformance() {
     try {
+        host_callable_state();
         retained_callable_lifetime();
         // Test ordinary and explicit typed access to a genuinely promoted
         // field, including read-only views and native method-name collisions.
