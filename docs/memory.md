@@ -11,7 +11,7 @@ This is an implemented, tested integration mechanism, **not** a claim that every
 allocation made by C++ standard-library types, user code, or an external SDK
 is automatically intercepted. See [allocation boundaries](#allocation-boundaries).
 
-Reflection-using programs also supply the separate [metadata contract](metadata-contract.md). Memory-only clients do not need it.
+Programs registering classes also supply the separate [metadata contract](metadata-contract.md). Memory-only clients and clients using only narrow native value descriptors without class registration do not need it.
 
 ## The simplest integration
 

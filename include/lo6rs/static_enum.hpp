@@ -1,5 +1,5 @@
 #pragma once
-#include <lo6rs/reflection.hpp>
+#include <lo6rs/reflection/enumeration.hpp>
 #include <lo6rs/static_enum_labels.hpp>
 
 namespace lo6rs {

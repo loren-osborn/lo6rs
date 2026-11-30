@@ -1,5 +1,5 @@
 #pragma once
-#include <lo6rs/reflection.hpp>
+#include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
 // Owned native C-string value: disengaged is null, engaged empty is "".

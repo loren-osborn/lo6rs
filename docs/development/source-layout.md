@@ -11,6 +11,7 @@ direction and the responsibility of each public header.
 - [Native format infrastructure](#native-format-infrastructure)
 - [Stream components](#stream-components)
 - [Composed Binary documents](#composed-binary-documents)
+- [Native reflection](#native-reflection)
 - [Reflected serialization](#reflected-serialization)
 - [Optional adapters](#optional-adapters)
 - [Tests and examples](#tests-and-examples)
@@ -80,6 +81,19 @@ recovery, physical section transport and document operations in `binary/`.
 `configured_binary.hpp` is a convenience include. Class-name lookup and
 serialization profiles are shared with graph/tree reconstruction, not owned
 by graph traversal.
+
+## Native reflection
+
+The [reflection implementation map](../architecture.md#reflection-implementation-map)
+locates semantic descriptors, native storage/codec dispatch, value families,
+object lifetime, properties and invocation, class metadata, registration and
+bridges in `reflection/`. `reflection.hpp` is the full convenience entry point.
+`runtime_value.hpp` now owns the actual lifetime implementation instead of
+importing the entire reflection system. Pure value descriptors and built-in
+value extensions do not complete native class definitions or register classes;
+the class metadata provider remains required when using class registration.
+Value-only recovery evidence uses the configured codec registry and owned
+storage, not native class publication.
 
 ## Reflected serialization
 

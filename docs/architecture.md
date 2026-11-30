@@ -2,6 +2,20 @@
 
 > **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
+This guide introduces the core architecture, type and class contracts, and
+where to find their implementations. Read it before modifying native reflection
+or choosing how to represent an application value.
+
+## Contents
+
+- [Native code and metadata](#native-code-and-metadata)
+- [Reflection implementation map](#reflection-implementation-map)
+- [Type composition](#type-composition)
+- [Lists](#lists)
+- [Design boundaries](#design-boundaries)
+- [Resource-list and collection distinction](#resource-list-and-collection-distinction)
+- [Compile-time enum label lists](#compile-time-enum-label-lists)
+
 ## Native code and metadata
 
 LO6RS intentionally distinguishes a native value's storage from its semantics. `CType` is a runtime descriptor; `CProperty` locates a member and references a type descriptor; `CClassInfo` describes a participating `CObject` class. Two `int` members can have different bounds, and distinct semantic list references are not just integers. `CMethod` holds native invocation adapters and descriptors for arguments and the result. Native methods and members remain ordinary C++.
@@ -24,6 +38,50 @@ classes; see [consumer metadata](metadata-contract.md) for integration and valid
 Inferred class/property definitions
 are separate from authoritative runtime definitions (§§7 and 9); see
 [late-bound reflected classes](runtime-classes.md) for current support.
+
+## Reflection implementation map
+
+`reflection.hpp` is the convenient full native-reflection entry point.
+The narrower headers under `include/lo6rs/reflection/` separate semantic
+value operations, object lifetime and class publication. Include the owning
+header when implementing or extending a particular responsibility.
+
+| Header | Responsibility |
+|---|---|
+| `type.hpp` | `CType`, type capabilities, erased values and storage contract |
+| `native_type.hpp` | `NativeType<T>`, native boxing, allocation-aware snapshots, codec dispatch and weak interning |
+| `scalar_types.hpp` | Integer, floating-point, Boolean, string and explicit defaults |
+| `array.hpp`, `sequence.hpp`, `associative.hpp`, `optional.hpp` | Collection and optional descriptor families |
+| `enumeration.hpp` | Named choices over native enum or integral storage |
+| `native_pointer.hpp` | Native pointers without an invented persistent identity |
+| `object_references.hpp`, `reference_codecs.hpp` | Borrowed/shared/weak descriptors and physical reference codecs |
+| `dynamic_properties.hpp` | Title-wide type vocabulary and owning property bags |
+| `object.hpp`, `object_view.hpp` | `CObject` identity, lifetime, retained state and borrowed views |
+| `property.hpp` | Native or authoritative runtime property access and managed setters |
+| `method_parameters.hpp`, `method.hpp` | Signature metadata, argument conversion and native invocation |
+| `compatibility.hpp` | Serialized-field adapters and named compatibility profiles |
+| `class_info.hpp` | Inherited class definition, metadata validation and class-dependent object operations |
+| `registry.hpp`, `bridge_contract.hpp` | Class publication and factory contracts |
+| `unknown_object.hpp` | Built-in unknown class and explicit permissive factory requirements |
+| `macros.hpp` | Native declarations, class registration and generated engine-neutral bridges |
+| `../runtime_value.hpp` (relative to the reflection directory) | Independently owned native value storage |
+
+Semantic `CType` and `RuntimeValue` need neither a configured codec inventory
+nor native class registration. `NativeType<T>` and its concrete codec-backed
+subclasses select the application's configured formats, but independent scalar
+and collection values do not register classes. When using only these narrower
+value headers, the allocation provider is still required for provider-backed
+storage; the class metadata provider is not required. Class registration
+(including the comprehensive reflection header's built-in unknown root)
+continues to require the application's linked metadata contract. Include
+`reflection/macros.hpp` for class declaration/registration and generated
+bridges; include the relevant type-family headers for the properties and
+parameters being declared. `object.hpp` alone defines storage and identity,
+not the class registry or class-dependent member definitions.
+
+The reflection descriptors are still ordinary C++ metadata objects, not
+self-reflected CObjects. Their semantic definitions are distinct from native
+factories, offsets and invocation bindings; self-reflection is separate work.
 
 ## Type composition
 

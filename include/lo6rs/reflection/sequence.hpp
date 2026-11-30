@@ -1,0 +1,112 @@
+/** @file
+ * @brief Variable-length sequence descriptors.
+ */
+#pragma once
+#include <lo6rs/reflection/native_type.hpp>
+
+namespace lo6rs {
+template <class T, class A = std::allocator<T>>
+    requires(!std::same_as<T, bool>) && std::default_initializable<A> &&
+            (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
+class CSequenceType final : public NativeType<std::vector<T, A>> {
+    TypedType<T> element_;
+
+public:
+    explicit CSequenceType(TypedType<T> e) : element_(std::move(e)) {
+        if (!element_)
+            throw std::invalid_argument("null element type");
+    }
+    TypeKind kind() const noexcept override {
+        return TypeKind::sequence;
+    }
+    void visit_resource_references(const void* p,
+                                   const ResourceReferenceVisitor& visit) const override {
+        for (std::size_t i = 0; i < element_count(p); ++i)
+            element_->visit_resource_references(element_address(p, i), visit);
+    }
+    const CType* element_type() const noexcept override {
+        return element_.get();
+    }
+    bool equals(const CType& r) const noexcept override {
+        auto p = dynamic_cast<const CSequenceType*>(&r);
+        return p && element_->equals(*p->element_);
+    }
+    std::vector<std::any> elements(const std::any& a) const override {
+        using Storage = std::vector<T, A>;
+        auto& v = std::any_cast<const Storage&>(a);
+        std::vector<std::any> result;
+        auto n = element_count(&v);
+        result.reserve(n);
+        for (std::size_t i = 0; i < n; ++i)
+            result.push_back(element_->copy_value(element_address(&v, i)));
+        return result;
+    }
+    std::any compose(const std::vector<std::any>& values) const override {
+        using Storage = std::vector<T, A>;
+        Storage result = [] {
+            if constexpr (memory::is_pmr_allocator<A, T>)
+                return Storage(memory::resource());
+            else
+                return Storage{};
+        }();
+        result.reserve(values.size());
+        for (auto& value : values) {
+            auto& v = std::any_cast<const T&>(value);
+            element_->validate(&v);
+            result.push_back(v);
+        }
+        return result;
+    }
+    std::size_t element_count(const void* p) const override {
+        return static_cast<const std::vector<T, A>*>(p)->size();
+    }
+    const void* element_address(const void* p, std::size_t i) const override {
+        return &static_cast<const std::vector<T, A>*>(p)->at(i);
+    }
+    void* element_address(void* p, std::size_t i) const override {
+        return &static_cast<std::vector<T, A>*>(p)->at(i);
+    }
+    void validate(const void* p) const override {
+        for (auto& x : *static_cast<const std::vector<T, A>*>(p))
+            element_->validate(&x);
+    }
+    void write(std::ostream& s, const void* p, const serialization::Format& f,
+               const serialization::Context& c) const override {
+        auto child = c.sequence_element();
+        validate(p);
+        auto& v = *static_cast<const std::vector<T, A>*>(p);
+        if (v.size() > c.max_collection)
+            throw serialization::Error("collection limit exceeded");
+        serialization::detail::sequence_begin(s, f, v.size(), c);
+        std::size_t index = 0;
+        for (auto& x : v) {
+            serialization::detail::sequence_item_begin(s, f, c, index++);
+            element_->write(s, &x, f, child);
+            serialization::detail::sequence_item_end(s, f, c);
+        }
+        serialization::detail::sequence_end(s, f, c);
+    }
+    void read(std::istream& s, void* p, const serialization::Format& f,
+              const serialization::Context& c) const override {
+        auto child = c.sequence_element();
+        auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection, c);
+        auto& target = *static_cast<std::vector<T, A>*>(p);
+        std::vector<T, A> next(target.get_allocator());
+        next.reserve(sequence.reserve_hint());
+        while (sequence.next()) {
+            sequence.begin_item();
+            next.emplace_back(std::any_cast<T>(element_->read_default(s, f, child)));
+            sequence.item();
+        }
+        sequence.finish();
+        validate(&next);
+        target.swap(next);
+    }
+};
+template <class T, class A = std::allocator<T>>
+    requires(!std::same_as<T, bool>) && std::default_initializable<A> &&
+            (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
+TypedType<std::vector<T, A>> sequence_type(TypedType<T> e) {
+    return make_type<CSequenceType<T, A>>(std::move(e));
+}
+} // namespace lo6rs

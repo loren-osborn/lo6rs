@@ -3,7 +3,7 @@
  */
 #pragma once
 #include <lo6rs/binary/configuration.hpp>
-#include <lo6rs/reflection.hpp>
+#include <lo6rs/reflection/dynamic_properties.hpp>
 
 namespace lo6rs::serialization::binary_detail {
 // The initial lossless recovery profile intentionally admits only the

@@ -2,16 +2,24 @@
 
 This is the implemented authoritative-registration portion of [design §15](design-decisions-2026-11-25.md#15-consumer-defined-class-and-property-metadata-2026-11-27). Metadata belongs to definitions, not individual instances. The consumer chooses its own vocabulary, required and optional attributes, and semantic types; LO6RS does not prescribe layout versions, historical aliases, or application meaning.
 
+## Contents
+
+- [Required integration change](#required-integration-change)
+- [Complete example](#complete-example)
+- [Registration and lifetime](#registration-and-lifetime)
+- [Inspection and persistence](#inspection-and-persistence)
+- [Verification](#verification)
+
 ## Required integration change
 
-Every program using LO6RS reflection must provide exactly one externally linked `lo6rs::application_metadata_schema()` in a translation unit. For applications that do not need additional metadata:
+Every program registering LO6RS classes (including consumers of the comprehensive reflection header) must provide exactly one externally linked `lo6rs::application_metadata_schema()` in a translation unit. For applications that do not need additional metadata:
 
 ```cpp
 #include <lo6rs/metadata_contract.hpp>
 LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 ```
 
-This is separate from the allocation provider (`LO6RS_DEFINE_DEFAULT_ALLOCATOR()` or the application's allocator functions). A memory-only application which includes only `memory.hpp` does not need a metadata provider. Neither provider is silently supplied by the installed or embedded core target. Missing and duplicate metadata providers fail at link time. LO6RS-owned tests/examples link a shared, format-independent empty provider object except where they exercise a custom contract.
+This is separate from the allocation provider (`LO6RS_DEFINE_DEFAULT_ALLOCATOR()` or the application's allocator functions). A memory-only application or a value-only application using narrow `reflection/scalar_types.hpp`, collection descriptors and `runtime_value.hpp` without class registration does not need a metadata provider. Neither provider is silently supplied by the installed or embedded core target. Missing and duplicate metadata providers fail at link time. LO6RS-owned tests/examples link a shared, format-independent empty provider object except where they exercise a custom contract.
 
 ## Complete example
 

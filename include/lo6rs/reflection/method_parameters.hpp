@@ -1,0 +1,121 @@
+/** @file
+ * @brief Method signature policies, parameters and native argument conversion.
+ */
+#pragma once
+#include <lo6rs/reflection/native_type.hpp>
+#include <lo6rs/reflection/object.hpp>
+
+namespace lo6rs {
+enum class Passing { value, mutable_reference, const_reference };
+
+// Policy for a generated virtual override. Unknown-class behavior is supplied
+// separately by the method row's explicit fallback body.
+enum class RuntimeOverride { required, fallback_allowed };
+namespace detail {
+// Token-pasted identifiers give a useful diagnostic for invalid policy tokens,
+// including C++ keywords such as true/false on compilers with short macro traces.
+inline constexpr auto RuntimeOverride_required = RuntimeOverride::required;
+inline constexpr auto RuntimeOverride_fallback_allowed = RuntimeOverride::fallback_allowed;
+} // namespace detail
+
+struct ObjectRef {
+    const CObject* object{};
+    bool read_only{};
+};
+struct Parameter {
+    TypePtr type;
+    Passing passing;
+    memory::String internal_name;
+    std::optional<std::any> default_value;
+};
+template <class T> struct NamedParameter {
+    TypedType<T> type;
+    memory::String internal_name;
+    std::optional<std::any> default_value;
+};
+template <class T> NamedParameter<T> parameter(std::string_view name, TypedType<T> type) {
+    return {std::move(type), memory::String(name), std::nullopt};
+}
+template <class T>
+NamedParameter<T> parameter(std::string_view name, TypedType<T> type,
+                            std::type_identity_t<T> initial) {
+    return {std::move(type), memory::String(name), std::any(std::move(initial))};
+}
+namespace detail {
+template <class T>
+constexpr Passing passing =
+    std::is_lvalue_reference_v<T>
+        ? (std::is_const_v<std::remove_reference_t<T>> ? Passing::const_reference
+                                                       : Passing::mutable_reference)
+        : Passing::value;
+template <class T> using storage_t = std::remove_cvref_t<T>;
+template <class A> class ArgumentHolder {
+    using T = storage_t<A>;
+    std::conditional_t<std::is_abstract_v<T>, std::nullptr_t, std::optional<T>> own_{};
+    const T* ptr_{};
+    T* mutable_ptr_{};
+
+public:
+    ArgumentHolder(const std::any& a, const CType& type) {
+        static_assert(!std::is_rvalue_reference_v<A>, "rvalue reference methods are not supported");
+        if constexpr (passing<A> == Passing::mutable_reference) {
+            if (auto p = std::any_cast<std::reference_wrapper<T>>(&a))
+                mutable_ptr_ = &p->get();
+            else if constexpr (std::derived_from<T, CObject>) {
+                auto r = std::any_cast<ObjectRef>(&a);
+                if (!r || r->read_only || !r->object)
+                    throw std::invalid_argument("mutable object reference required");
+                auto p = dynamic_cast<const T*>(r->object);
+                if (!p)
+                    throw std::invalid_argument("incompatible object reference");
+                mutable_ptr_ = const_cast<T*>(p);
+            } else
+                throw std::invalid_argument("mutable argument requires a native reference");
+            ptr_ = mutable_ptr_;
+        } else {
+            if (auto p = std::any_cast<T>(&a))
+                ptr_ = p;
+            else if (auto p = std::any_cast<std::reference_wrapper<T>>(&a))
+                ptr_ = &p->get();
+            else if (auto p = std::any_cast<std::reference_wrapper<const T>>(&a))
+                ptr_ = &p->get();
+            else if constexpr (passing<A> == Passing::const_reference &&
+                               std::derived_from<T, CObject>) {
+                auto r = std::any_cast<ObjectRef>(&a);
+                if (!r || !r->object)
+                    throw std::invalid_argument("object reference required");
+                ptr_ = dynamic_cast<const T*>(r->object);
+                if (!ptr_)
+                    throw std::invalid_argument("incompatible object reference");
+            } else if constexpr (std::is_pointer_v<T> &&
+                                 std::derived_from<std::remove_cv_t<std::remove_pointer_t<T>>,
+                                                   CObject>) {
+                if (auto r = std::any_cast<ObjectRef>(&a)) {
+                    if (r->read_only && !std::is_const_v<std::remove_pointer_t<T>>)
+                        throw std::invalid_argument("const object argument");
+                    auto p = dynamic_cast<T>(const_cast<CObject*>(r->object));
+                    if (r->object && !p)
+                        throw std::invalid_argument("incompatible object argument");
+                    own_.emplace(p);
+                } else
+                    throw std::invalid_argument("argument native type mismatch");
+            } else
+                throw std::invalid_argument("argument native type mismatch");
+        }
+        if constexpr (!(std::is_lvalue_reference_v<A> && std::derived_from<T, CObject>))
+            type.validate(ptr_ ? ptr_ : &*own_);
+    }
+    decltype(auto) get() {
+        if constexpr (passing<A> == Passing::mutable_reference)
+            return *mutable_ptr_;
+        else if constexpr (passing<A> == Passing::const_reference) {
+            if constexpr (std::is_abstract_v<T>)
+                return static_cast<const T&>(*ptr_);
+            else
+                return static_cast<const T&>(ptr_ ? *ptr_ : *own_);
+        } else
+            return T(ptr_ ? *ptr_ : *own_);
+    }
+};
+} // namespace detail
+} // namespace lo6rs

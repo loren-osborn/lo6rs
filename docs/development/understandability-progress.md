@@ -11,6 +11,8 @@ not a declaration that its deferred restructuring is complete.
 - [First continuation checkpoint](#first-continuation-checkpoint)
 - [Second continuation checkpoint](#second-continuation-checkpoint)
 - [Third continuation checkpoint](#third-continuation-checkpoint)
+- [Checkpoint 04 — Reflected serialization and recovery responsibilities](#checkpoint-04--reflected-serialization-and-recovery-responsibilities)
+- [Checkpoint 05 — Native reflection responsibilities](#checkpoint-05--native-reflection-responsibilities)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -299,10 +301,10 @@ separate architectural decision, not silently undertaken here.
 
 ## Remaining work
 
-- Continue dependency-driven source reorganization through
-  `serialization.hpp` and `reflection.hpp`; look for
-  reusable responsibilities and eliminate duplicated mechanisms rather than
-  split by line number. Investigate reflection/serialization include cycles.
+- The native format, composed Binary, stream components, reflected serialization
+  and reflection umbrella reorganizations are implemented (checkpoints 01–05).
+  Continue investigating dependency cycles and repeated mechanisms in the
+  remaining subsystems; do not split by line number.
 - Continue graph/tree, resource lists/catalogs, editor, scripting adapters,
   ALife and oversized tests. Do not mark the file-size gate complete while
   ordinary oversized files remain. Measure all human-maintained source files.
@@ -422,3 +424,106 @@ registry and generated bridges by actual dependency boundaries. Preserve
 strict-only compile/link contracts and avoid silently undertaking the separate
 self-reflection design change. Continue using the prior overall assignment
 and outstanding-work list above; this checkpoint is not release qualification.
+
+## Checkpoint 05 — Native reflection responsibilities
+
+Starting checkpoint: `59c20ae`. The 3,038-line `reflection.hpp` is now a
+15-line convenience entry point. Twenty-three independently includable
+headers in `reflection/` own semantic type capabilities, native boxing and
+codec dispatch, scalar and collection descriptor families, reference codecs,
+object identity/views, dynamic property vocabulary, property/method metadata,
+compatibility fields, class definitions, registry, factories and generated
+bridges. `runtime_value.hpp` now contains the actual independent owned-value
+implementation rather than including the full native reflection system. The
+largest of these 24 implementation headers is 343 lines; 20 are at most 200.
+
+### Remove unnecessary native-class dependencies
+
+The base `CType` and independently owned `RuntimeValue` require neither
+native class definitions nor the configured format inventory. Codec-backed
+`NativeType<T>` requires the inventory but not class publication. The
+built-in value extensions (bitfields, geometry, images, owned C strings and
+static enum descriptors) now include their owning value-level components.
+Independent opaque evidence encoding and Binary recovery-policy checks also
+no longer import native class definitions. The full reflection entry point
+and class-declaration macros retain built-in unknown-class startup registration,
+metadata-provider requirements and native bridge semantics. Clients relying
+on the former incidental includes of the value-only headers should include
+the desired class or descriptor family explicitly. No existing public header
+path was removed. The distinction is useful for future self-reflection work;
+no new self-reflected descriptor hierarchy was implemented here.
+
+### Consolidate owned-value layout validation
+
+`RuntimeValue` and authoritative runtime properties already rejected missing
+owned-value support, zero-sized storage and invalid alignment. The dynamic
+property vocabulary checked only owned-value support. A regression against
+checkpoint 04 rejected invalid layouts at the first two boundaries but failed
+with `invalid owned layout accepted by dynamic vocabulary`. All three now
+use `detail::valid_owned_value_layout`. Rejection happens before publishing
+an unusable vocabulary; no valid descriptor contract is changed. Regression
+coverage includes zero size, zero alignment, non-power-of-two alignment,
+unsupported ownership, null and duplicate entries, valid defaults and
+unchanged class properties after rejection. These checks do not establish that
+an arbitrary custom descriptor honestly describes its native storage.
+
+### Documentation and verification scope
+
+The architecture, semantic-type and metadata-contract guides now have linked
+section outlines and the reflection implementation map. The source-layout,
+index and memory guides clarify value-only versus class-registration provider
+requirements. Meaningful Doxygen comments document core type, property,
+method, lifetime, compatibility and macro responsibilities. The broader
+repository-wide documentation audit and generated API reference remain
+outstanding.
+
+The new value-only executable deliberately links only the allocation provider,
+uses native values and codecs, and asserts that `CObject` and `CClassInfo`
+remain incomplete. The reflection header probes include each header twice
+in a separate translation unit; low-level probes reject accidental format
+registry or object-definition dependencies. Both independent consumers now
+exercise a native class registered through the narrow macro header, including
+property validation, named default arguments, method invocation and expired
+object views. A direct compile probe also confirms that generic evidence and
+Binary recovery-policy headers do not complete native object definitions.
+
+Clang 17/Linux/libstdc++, C++20 Debug (`-O0 -g0`); GCC 14.2 optimized
+(`-O2 -DNDEBUG`) passed both new value tests. The layout regression passed
+ASan/UBSan with leak detection. All twelve original serialization witness
+documents remain byte-identical (2,078 bytes, SHA-256
+`dc2887f65d480c0d403d1e5f969dd86835268142ea471ae31789f8a2ddbe6806`).
+
+The final rebuilt focused regression registered 119 CTest entries: 112
+passed, seven optional scripting acceptance cases skipped, zero failed
+(78.22 s). All 13 engine-free ALife acceptance cases passed. The focused
+suite covered native types, owned storage, dynamic properties, runtime
+classes and dispatch, generated bridges, metadata, serialization and
+mutation testing, PMR, strict-only and split-TU factories, and 26 negative
+compile/link contracts. The expanded independent source and installed
+consumer tests passed separately (2/2, 70.39 s), giving 114 distinct passing
+entries and seven skips. The initial generated probe build had macro
+redefinition warnings because the guard was overriding the test target's
+custom inventory; the guard now explicitly undefines that macro and the
+rebuilt probes produced no diagnostics. No warning suppression was added.
+
+### Source size and next work
+
+| Measure | Original | CP 04 | CP 05 |
+|---|---:|---:|---:|
+| Source files | 192 | 258 | 284 |
+| Median lines | 116.5 | 111.5 | 112 |
+| Largest file | 5,537 | 5,537 | 5,537 |
+| Files over 200 lines | 54 | 62 | 65 |
+| Files over 500 lines | 18 | 14 | 13 |
+| `reflection.hpp` | 3,038 | 3,038 | 15 |
+
+Thirteen oversized ordinary files remain unfinished. Recommended next work:
+separate the editor subsystem's presentation, navigation, transaction and
+validation responsibilities, or organize the graph/tree reconstruction
+boundaries together. Do not treat the new convenience headers alone as a
+measure of total implementation reduction. The full 220-entry test inventory,
+optional SDK qualification, macOS/libc++, full optimized build and broader
+sanitizer qualification remain outstanding. Compatible clang-format and
+Doxygen are unavailable; the hook was installed and `make format` attempted
+before commit. The comprehensive documentation audit and checked-in generated
+reference are also unfinished.

@@ -5,6 +5,21 @@ A `CType` is a native representation **and** a semantic contract. Its `size()` a
 no other value is supplied. This is conceptually like Go's zero value in
 purpose, not in bit representation or numeric value.
 
+## Contents
+
+- [Default values](#default-values)
+- [Properties and function parameters](#properties-and-function-parameters)
+- [Enumerations](#enumerations)
+- [Packed fields](#packed-fields)
+- [Editors and scripts](#editors-and-scripts)
+- [Associative collections](#associative-collections)
+- [Image and byte-buffer values](#image-and-byte-buffer-values)
+- [Geometry and owned C strings](#geometry-and-owned-c-strings)
+- [Intentional dynamic instance properties](#intentional-dynamic-instance-properties)
+
+For implementation and narrow include paths, see the
+[reflection implementation map](architecture.md#reflection-implementation-map).
+
 ## Default values
 
 ```cpp
@@ -282,6 +297,13 @@ nullable string value contract.
 selects an immutable, process-wide title vocabulary before title I/O. By default
 it is disabled, with no dynamic allocation in ordinary objects. The vocabulary
 is shared by all `CObject` instances, including authoritative runtime classes.
+The vocabulary rejects an empty or duplicate tag, null descriptors, descriptors
+without owned-value support, zero-sized storage and zero or non-power-of-two
+alignment before it is installed. These are the same layout preconditions used
+by independently allocated runtime values and authoritative runtime properties.
+Custom descriptors remain responsible for accurately reporting native layout
+and constructing a valid lifetime.
+
 An entry has a name, explicit stable type tag and an owned typed `RuntimeValue`;
 there is no implicit inference, class mutation, or missing-definition warning.
 Two objects may use the same entry name with different registered types.

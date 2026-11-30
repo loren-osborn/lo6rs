@@ -1,5 +1,5 @@
 #pragma once
-#include <lo6rs/reflection.hpp>
+#include <lo6rs/reflection/sequence.hpp>
 
 namespace lo6rs {
 template <class T>

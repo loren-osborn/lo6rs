@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/runtime_value.hpp>
+#include <lo6rs/formats/registry.hpp>
 
 namespace lo6rs::serialization {
 // Common opaque-field operations for editors and scripting. The originating

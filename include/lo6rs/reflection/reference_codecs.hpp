@@ -1,0 +1,126 @@
+/** @file
+ * @brief Wire identities and ownership-aware native object-reference codecs.
+ */
+#pragma once
+#include <lo6rs/reflection/object.hpp>
+#include <lo6rs/formats/registry.hpp>
+
+namespace lo6rs {
+namespace serialization {
+template <class T, class F>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct Codec<T*, F> {
+    static void write(std::ostream& s, T* const& p, const Context& c) {
+        if (c.write_graph_reference) {
+            c.write_graph_reference(s, p, c);
+            return;
+        }
+        if (c.write_tree_object) {
+            if (p)
+                throw Error("tree cannot represent a non-owning object reference");
+            c.write_tree_object(s, nullptr, c, &std::remove_const_t<T>::static_class_info());
+            return;
+        }
+        std::string id;
+        if (p) {
+            auto i = c.object_ids.find(p);
+            if (i != c.object_ids.end())
+                id = i->second;
+            else if (c.discover_object)
+                id = c.discover_object(*p);
+            else
+                throw Error("unregistered object reference");
+        }
+        if (p && id.empty())
+            throw Error("empty nonnull object identity");
+        detail::write_object_identity<F>(s, id, c);
+    }
+    static T* read(std::istream& s, const Context& c) {
+        if (c.read_tree_object) {
+            auto& f = format<F>();
+            if (!detail::tree_headers(f) ||
+                !detail::tree_header_read(s, f, &std::remove_const_t<T>::static_class_info(), c)
+                     .empty())
+                throw Error("tree cannot represent a non-owning object reference");
+            return nullptr;
+        }
+        auto id = c.read_graph_reference ? c.read_graph_reference(s, c)
+                                         : detail::read_object_identity<F>(s, c);
+        if (id.empty())
+            return nullptr;
+        auto i = c.objects.find(id);
+        if (i == c.objects.end()) {
+            if constexpr (std::is_const_v<T>) {
+                if (auto j = c.const_objects.find(id); j != c.const_objects.end()) {
+                    auto p = dynamic_cast<T*>(j->second);
+                    if (!p)
+                        throw Error("incompatible object reference");
+                    return p;
+                }
+            }
+            if (c.resolve_object) {
+                auto p = dynamic_cast<T*>(
+                    c.resolve_object(id, std::remove_const_t<T>::static_class_info()));
+                if (!p)
+                    throw Error("incompatible object reference");
+                return p;
+            }
+            throw Error("unresolved or read-only object reference: " + id);
+        }
+        auto p = dynamic_cast<T*>(i->second);
+        if (!p)
+            throw Error("incompatible object reference");
+        return p;
+    }
+};
+template <class T, class F>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct Codec<std::shared_ptr<T>, F> {
+    static void write(std::ostream& s, const std::shared_ptr<T>& p, const Context& c) {
+        if (c.write_tree_object) {
+            c.write_tree_object(s, p.get(), c.nested(),
+                                &std::remove_const_t<T>::static_class_info());
+            return;
+        }
+        Codec<T*, F>::write(s, p.get(), c);
+    }
+    static std::shared_ptr<T> read(std::istream& s, const Context& c) {
+        if (c.read_tree_object) {
+            auto owner = c.read_tree_object(s, std::remove_const_t<T>::static_class_info(),
+                                            c.nested(), false);
+            auto result = std::dynamic_pointer_cast<T>(owner);
+            if (owner && !result)
+                throw Error("incompatible native tree object");
+            return result;
+        }
+        auto p = Codec<T*, F>::read(s, c);
+        if (!p)
+            return {};
+        auto owner = p->weak_from_this().lock();
+        if (!owner)
+            throw Error("shared reference target has no shared owner");
+        return std::shared_ptr<T>(std::move(owner), p);
+    }
+};
+template <class T, class F>
+    requires std::derived_from<std::remove_const_t<T>, CObject> && (!std::is_volatile_v<T>)
+struct Codec<std::weak_ptr<T>, F> {
+    static void write(std::ostream& s, const std::weak_ptr<T>& p, const Context& c) {
+        if (c.write_tree_object) {
+            auto owner = p.lock();
+            Codec<T*, F>::write(s, owner.get(), c);
+            return;
+        }
+        Codec<std::shared_ptr<T>, F>::write(s, p.lock(), c);
+    }
+    static std::weak_ptr<T> read(std::istream& s, const Context& c) {
+        if (c.read_tree_object) {
+            (void)Codec<T*, F>::read(s, c);
+            return {};
+        }
+        return Codec<std::shared_ptr<T>, F>::read(s, c);
+    }
+};
+
+} // namespace serialization
+} // namespace lo6rs

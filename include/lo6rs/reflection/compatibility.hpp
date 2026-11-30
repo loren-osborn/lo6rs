@@ -1,0 +1,55 @@
+/** @file
+ * @brief Compatibility fields and named class serialization profiles.
+ */
+#pragma once
+#include <lo6rs/reflection/native_type.hpp>
+#include <lo6rs/reflection/object.hpp>
+
+namespace lo6rs {
+/// A native field or paired migration callbacks; reads stage an assignment.
+struct CSerializedField {
+    std::string property, human;
+    TypePtr type;
+    std::function<void(std::ostream&, const CObject&, const serialization::Format&,
+                       const serialization::Context&)>
+        custom_write;
+    std::function<std::function<void()>(std::istream&, CObject&, const serialization::Format&,
+                                        const serialization::Context&)>
+        custom_stage;
+    CSerializedField(std::string p, std::string h) : property(std::move(p)), human(std::move(h)) {}
+    template <class C, class T, class Get, class Set>
+        requires std::derived_from<C, CObject> && std::default_initializable<T> &&
+                 std::copy_constructible<T>
+    static CSerializedField adapt(std::string human, TypedType<T> type, Get getter, Set setter) {
+        static_assert(serialization::FullySerializable<T>,
+                      "compatibility field must support all configured formats");
+        static_assert(std::is_invocable_r_v<T, Get, const C&> && std::is_invocable_v<Set, C&, T>,
+                      "invalid compatibility accessor");
+        if (!type)
+            throw std::invalid_argument("null compatibility field type");
+        CSerializedField field{"", std::move(human)};
+        field.type = type;
+        field.custom_write = [type, getter](std::ostream& s, const CObject& o,
+                                            const serialization::Format& f,
+                                            const serialization::Context& c) {
+            T v = std::invoke(getter, dynamic_cast<const C&>(o));
+            type->write(s, &v, f, c);
+        };
+        field.custom_stage = [type,
+                              setter](std::istream& s, CObject& o, const serialization::Format& f,
+                                      const serialization::Context& c) -> std::function<void()> {
+            T v{};
+            type->read(s, &v, f, c);
+            auto* target = &dynamic_cast<C&>(o);
+            return [setter, target, v = std::move(v)] { std::invoke(setter, *target, v); };
+        };
+        return field;
+    }
+};
+struct CCompatibilityProfile {
+    Name name;
+    std::vector<CSerializedField> fields;
+    std::optional<Name> serialized_class_name;
+};
+using RuntimeClassFactory = std::function<std::unique_ptr<CObject>(const CClassInfo&)>;
+} // namespace lo6rs

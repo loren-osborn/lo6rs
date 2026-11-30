@@ -1,5 +1,5 @@
 #pragma once
-#include <lo6rs/reflection.hpp>
+#include <lo6rs/reflection/native_type.hpp>
 #include <span>
 
 namespace lo6rs {

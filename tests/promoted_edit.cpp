@@ -1,4 +1,5 @@
 #include <lo6rs/serialization/generic_values.hpp>
+#include <lo6rs/reflection/scalar_types.hpp>
 #include <iostream>
 
 using namespace lo6rs;
