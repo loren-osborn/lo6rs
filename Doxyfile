@@ -29,10 +29,6 @@ REFERENCES_LINK_SOURCE = YES
 WARN_IF_UNDOCUMENTED   = YES
 WARN_IF_DOC_ERROR      = YES
 WARN_NO_PARAMDOC       = NO
-# Markdown links in README point to the repository's normal GitHub browsing
-# context, not Doxygen symbols. Keep API/doc warnings enabled without treating
-# those intentionally external links as unresolved cross-references.
-WARN_IF_UNRESOLVED     = NO
 WARN_AS_ERROR          = NO
 QUIET                  = NO
 JAVADOC_AUTOBRIEF      = YES
