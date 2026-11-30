@@ -8,6 +8,7 @@ direction and the responsibility of each public header.
 
 - [Dependency direction](#dependency-direction)
 - [Public headers](#public-headers)
+- [Stream components](#stream-components)
 - [Optional adapters](#optional-adapters)
 - [Tests and examples](#tests-and-examples)
 - [Choosing a change location](#choosing-a-change-location)
@@ -48,11 +49,21 @@ operations may need to remain together. Before splitting one, preserve
 independent inclusion, include order, compile-time diagnostics, and the
 installed-package consumer test.
 
+## Stream components
+
+The reusable encoding and framing components are organized by responsibility
+under `include/lo6rs/stream/`. See the [component source map](../stream-formats.md#component-source-locations)
+for individual headers. Graph record layout is a separate component family;
+other codecs no longer require the graph reconstruction implementation.
+`stream_components.hpp` is a convenience include for profiles that use several
+families. Shared byte-budget stream buffers are in `detail/bounded_stream.hpp`.
+
 ## Optional adapters
 
 `src/` contains translation units for adapters that need an external SDK:
 Duktape, Lua, Node/V8, Qt, ncurses, and ImGui. Their declarations live under
-`include/lo6rs/` and are opt-in. Do not introduce an adapter dependency into
+`include/lo6rs/`. Scripting and PhysicsFS SDKs are discovered automatically in
+standalone development builds; normal embedded consumers opt in. Do not introduce an adapter dependency into
 the core headers; update the corresponding CMake discovery and optional test
 when changing one.
 
@@ -61,7 +72,8 @@ when changing one.
 `tests/` is organized primarily by behavior: serialization and recovery,
 catalogs, graph/tree reconstruction, editor behavior, memory contracts, and
 consumer/build contracts. `tests/contracts/` contains compact contract suites;
-`tests/documentation/` compiles executable guide examples. `examples/` shows
+`tests/documentation/examples.cmake` extracts executable examples directly
+from Markdown guides into the build tree and registers their tests. `examples/` shows
 integrated use, while `examples/alife/` is an acceptance application rather
 than a core implementation subsystem.
 
@@ -74,7 +86,7 @@ than a core implementation subsystem.
 4. Run the affected test, `make format`, and then the complete suite before
    committing.
 
-The current large headers are documented architectural exceptions: their
-inline template dependencies make purely mechanical fragmentation harder to
-understand. A future split should be proposed around a tested dependency
-boundary, not a line-count boundary.
+Oversized files are outstanding reorganization work, not automatically
+accepted exceptions. Find coherent dependency boundaries, move reusable
+mechanisms to their owning components, and verify the resulting headers
+independently. See the [continuation ledger](understandability-progress.md).

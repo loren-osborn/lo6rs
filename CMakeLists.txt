@@ -117,6 +117,13 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_tests tests/main.cpp)
   lo6rs_test(lo6rs_configured_binary_tests tests/configured_binary.cpp)
   lo6rs_test(lo6rs_stream_components_tests tests/stream_components.cpp)
+  # Compile each stream component as the first and only include in its own TU.
+  # This guards the new dependency boundaries against hidden include-order needs.
+  foreach(component boundaries dictionary indices collections sections strings integers fields framed_values graph_envelopes values)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/stream-header-tests/${component}.cpp")
+    file(GENERATE OUTPUT "${probe}" CONTENT "#include <lo6rs/stream/${component}.hpp>\n#include <lo6rs/stream/${component}.hpp>\n")
+    target_sources(lo6rs_stream_components_tests PRIVATE "${probe}")
+  endforeach()
   lo6rs_test(lo6rs_stream_profiles_tests tests/stream_profiles.cpp)
   lo6rs_test(lo6rs_runtime_dispatch_tests tests/runtime_dispatch.cpp)
   lo6rs_test(lo6rs_generated_bridges_tests tests/generated_bridges.cpp)

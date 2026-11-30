@@ -38,7 +38,8 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |
 | [Source layout](development/source-layout.md) | Where subsystem contracts, adapters, tests and examples live |
 | [Generated API reference](reference.md) | Doxygen generation, local browsing and stable GitHub navigation |
-| [Understandability pass](development/understandability-pass-2026-11-29.md) | Baseline, source-size method, implemented improvements and deferred splits |
+| [Understandability pass](development/understandability-pass-2026-11-29.md) | Historical baseline and first tooling checkpoint |
+| [Understandability continuation](development/understandability-progress.md) | Verified increments, remaining tasks and source-size measurements |
 
 When a requirement conflicts with an existing implementation, the design document governs future changes; the current usage guides must still describe actual behavior. Update the status and roadmap with implementation changes. Do not turn a proposed feature into a usage example until it exists and has appropriate verification.
 
@@ -58,6 +59,8 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `bitfield.hpp` | Named packed fields over integral native storage |
 | `reflection.hpp` | `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, native descriptors and declaration macros |
 | `formats.hpp`, `serialization.hpp` | Format tags, `Codec`, `Context`, stream I/O, reflected value and object codecs |
+| `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
+| `configured_stream.hpp`, `configured_binary.hpp` | Compiled document profiles and dictionary Binary |
 | `graph.hpp`, `tree.hpp` | Graph and tree I/O, explicit strict/permissive loading, bounded forests |
 | `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |
 | `runtime_value.hpp` | `RuntimeValue`, descriptor-directed native storage and lifetime |

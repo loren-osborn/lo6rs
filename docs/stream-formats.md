@@ -8,6 +8,22 @@ Text grammar or the legacy compile-time `Format`/`ConfiguredFormats` contract.
 The latter remain supported, and no existing public `format<Text>()`,
 `format<Binary>()` or `format<Wire>()` call is redirected.
 
+Read this guide when selecting a document profile, defining a new encoding,
+or combining existing codecs. For Binary's physical layout and schema rules,
+see [Composed Binary](configured-binary.md).
+
+## Contents
+
+- [Default document profiles](#default-document-profiles) and [bounded object and forest operations](#bounded-object-and-forest-operations)
+- [Component vocabulary](#component-vocabulary) and [source locations](#component-source-locations)
+- [Boundary contracts and payload composition](#boundary-contracts-and-payload-composition)
+- [Existing Text and Wire grammars](#existing-text-and-wire-grammars)
+- [Composed Binary](#composed-binary)
+- [Counted versus count-free property collections](#counted-versus-count-free-property-collections)
+- [Consumer-defined dictionary sections](#consumer-defined-dictionary-sections)
+- [Migration status and non-goals](#migration-status-and-non-goals)
+- [Historical verification](#verification-of-the-preceding-stream-component-checkpoint-d33389a)
+
 ## Default document profiles
 
 `<lo6rs/configured_stream.hpp>` provides a shared document interface. Use
@@ -179,7 +195,8 @@ agreed profile. Neither implies historical Velocity compatibility.
 
 ## Component vocabulary
 
-Public interfaces are in `<lo6rs/stream_components.hpp>`. Bind immutable,
+The convenience header `<lo6rs/stream_components.hpp>` includes all public component families.
+Bind immutable,
 shared component instances into a configuration; a consumer can implement
 these interfaces without modifying LO6RS or adding an enum case.
 
@@ -206,6 +223,34 @@ arbitrary consumer code's behavior, nor a complete Unicode/lexical validator.
 The existing Text grammar still requires syntactically valid values; the
 legacy quoted codec preserves historical byte spellings (including non-UTF-8
 high bytes). A future strict Unicode profile is separate from byte compatibility.
+
+### Component source locations
+
+Each component family can be included independently. The narrow public headers
+below are relative to `include/lo6rs/stream/`. They keep the original
+`lo6rs::serialization` names; the umbrella include remains supported because
+profiles often use several component families together.
+
+| Header | Responsibility |
+| --- | --- |
+| `boundaries.hpp` | Representation and boundary declarations and validation |
+| `dictionary.hpp` | Encounter-ordered key-to-index identity allocation |
+| `indices.hpp` | Index and count encodings |
+| `sections.hpp` | Section dependency ordering, state factories and string services |
+| `strings.hpp` | String codecs, including hex and dictionary representations |
+| `integers.hpp` | Width- and signedness-aware integer codecs |
+| `collections.hpp` | Counted, marked and Text collection boundaries |
+| `fields.hpp` | Payload framing and skipping |
+| `framed_values.hpp` | Reuse payload frames for strings and integers |
+| `graph_envelopes.hpp` | Root-first graph record layout |
+| `values.hpp` | Compile value bindings and dispatch through a per-document session |
+
+Only `graph_envelopes.hpp` needs graph reconstruction declarations. Other
+families depend on the lower-level format contracts. The internal nonseekable
+byte-budget buffers used by fields, hex strings and graphs live in
+`detail/bounded_stream.hpp`, rather than inside the graph implementation.
+The public profile definitions remain in `configured_stream.hpp` and
+`configured_binary.hpp`.
 
 ## Boundary contracts and payload composition
 

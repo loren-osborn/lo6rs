@@ -1,0 +1,187 @@
+/** @file
+ * @brief Property collection cardinality and item boundary codecs.
+ */
+#pragma once
+#include <lo6rs/stream/indices.hpp>
+
+namespace lo6rs::serialization {
+// Collections describe cardinality, not the byte length of their payload.
+/// Physical boundaries of a property collection; cardinality is not a byte extent.
+/// Implementations must honor Context collection limits and probe only between items.
+class StreamCollectionCodec : public StreamCollectionAccess {
+public:
+    virtual StreamRepresentation representation() const noexcept = 0;
+    virtual StreamBoundary boundary_contract() const noexcept = 0;
+};
+namespace stream_detail {
+class CountedCollection final : public StreamCollectionCodec {
+    std::shared_ptr<const StreamIndexCodec> count_;
+
+public:
+    explicit CountedCollection(std::shared_ptr<const StreamIndexCodec> count)
+        : count_(std::move(count)) {
+        if (!count_)
+            throw Error("missing collection count codec");
+        require_stream_index_boundary(count_->boundary_contract());
+    }
+    StreamRepresentation representation() const noexcept override {
+        return count_->representation();
+    }
+    StreamBoundary boundary_contract() const noexcept override {
+        return {StreamBoundaryKind::element_count};
+    }
+    void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
+        if (n > c.max_collection)
+            throw Error("collection limit exceeded");
+        count_->write(out, n);
+    }
+    void item_begin_write(std::ostream&, const Context&, std::size_t) const override {}
+    void item_end_write(std::ostream&, const Context&) const override {}
+    void end_write(std::ostream&, const Context&) const override {}
+    std::optional<std::size_t> begin_read(std::istream& in, const Context&) const override {
+        return count_->read(in);
+    }
+    bool has_item(std::istream&, const Context&) const override {
+        throw Error("counted collection does not probe markers");
+    }
+    void item_begin_read(std::istream&, const Context&, std::size_t) const override {}
+    void item_end_read(std::istream&, const Context&) const override {}
+    void end_read(std::istream&, const Context&) const override {}
+};
+// An explicit item marker makes the closing marker unambiguous even when a
+// self-delimiting binary element starts with the closing byte. Only probe
+// between elements; never scan payload bytes for markers.
+class MarkedCollection final : public StreamCollectionCodec {
+    char begin_, item_, end_;
+    static void expect_byte(std::istream& in, char expected) {
+        if (detail::get(in) != expected)
+            throw Error("invalid collection marker");
+    }
+
+public:
+    MarkedCollection(char begin, char item, char end) : begin_(begin), item_(item), end_(end) {
+        if (item_ == end_)
+            throw Error("ambiguous collection item and end markers");
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::binary_only;
+    }
+    StreamBoundary boundary_contract() const noexcept override {
+        return {StreamBoundaryKind::enclosure};
+    }
+    void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
+        if (n > c.max_collection)
+            throw Error("collection limit exceeded");
+        detail::put(out, begin_);
+    }
+    void item_begin_write(std::ostream& out, const Context&, std::size_t) const override {
+        detail::put(out, item_);
+    }
+    void item_end_write(std::ostream&, const Context&) const override {}
+    void end_write(std::ostream& out, const Context&) const override {
+        detail::put(out, end_);
+    }
+    std::optional<std::size_t> begin_read(std::istream& in, const Context&) const override {
+        expect_byte(in, begin_);
+        return std::nullopt;
+    }
+    bool has_item(std::istream& in, const Context&) const override {
+        auto b = in.rdbuf()->sgetc();
+        if (b == std::char_traits<char>::to_int_type(item_))
+            return true;
+        if (b == std::char_traits<char>::to_int_type(end_))
+            return false;
+        throw Error("invalid or truncated collection marker");
+    }
+    void item_begin_read(std::istream& in, const Context&, std::size_t) const override {
+        expect_byte(in, item_);
+    }
+    void item_end_read(std::istream&, const Context&) const override {}
+    void end_read(std::istream& in, const Context&) const override {
+        expect_byte(in, end_);
+    }
+};
+} // namespace stream_detail
+inline std::shared_ptr<const StreamCollectionCodec>
+counted_collection(std::shared_ptr<const StreamIndexCodec> count) {
+    return std::make_shared<stream_detail::CountedCollection>(std::move(count));
+}
+inline std::shared_ptr<const StreamCollectionCodec> marked_collection(char begin, char item,
+                                                                      char end) {
+    return std::make_shared<stream_detail::MarkedCollection>(begin, item, end);
+}
+// These two layouts share the native Text lexical grammar. Only whitespace
+// changes; the existing discovery and opaque-value scanners remain valid.
+enum class TextCollectionLayout { indented, compact };
+namespace stream_detail {
+class TextCollection final : public StreamCollectionCodec {
+    TextCollectionLayout layout_;
+
+public:
+    explicit TextCollection(TextCollectionLayout layout) : layout_(layout) {
+        if (layout != TextCollectionLayout::indented && layout != TextCollectionLayout::compact)
+            throw Error("invalid text collection layout");
+    }
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::text_compatible;
+    }
+    StreamBoundary boundary_contract() const noexcept override {
+        return {StreamBoundaryKind::enclosure};
+    }
+    void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
+        if (n > c.max_collection)
+            throw Error("collection limit exceeded");
+        detail::put(out, detail::text_syntax(c).collection_open);
+        ++out.iword(Text::depth_slot());
+        out.iword(Text::empty_slot()) = 1;
+    }
+    void item_begin_write(std::ostream& out, const Context& c, std::size_t) const override {
+        out.iword(Text::empty_slot()) = 0;
+        if (layout_ == TextCollectionLayout::indented)
+            detail::text_line(out, c);
+    }
+    void item_end_write(std::ostream& out, const Context& c) const override {
+        out.iword(Text::empty_slot()) = 0;
+        detail::put(out, detail::text_syntax(c).separator);
+    }
+    void end_write(std::ostream& out, const Context& c) const override {
+        --out.iword(Text::depth_slot());
+        if (layout_ == TextCollectionLayout::indented && !out.iword(Text::empty_slot()))
+            detail::text_line(out, c);
+        detail::put(out, detail::text_syntax(c).collection_close);
+        out.iword(Text::empty_slot()) = 0;
+    }
+    std::optional<std::size_t> begin_read(std::istream& in, const Context& c) const override {
+        detail::expect(in, detail::text_syntax(c).collection_open);
+        return std::nullopt;
+    }
+    bool has_item(std::istream& in, const Context& c) const override {
+        in >> std::ws;
+        if (in.peek() == EOF)
+            throw Error("truncated sequence");
+        return in.peek() != detail::text_syntax(c).collection_close;
+    }
+    void item_begin_read(std::istream&, const Context&, std::size_t) const override {}
+    void item_end_read(std::istream& in, const Context& c) const override {
+        detail::expect(in, detail::text_syntax(c).separator);
+    }
+    void end_read(std::istream& in, const Context& c) const override {
+        detail::expect(in, detail::text_syntax(c).collection_close);
+    }
+};
+} // namespace stream_detail
+inline std::shared_ptr<const StreamCollectionCodec>
+text_collection(TextCollectionLayout layout = TextCollectionLayout::indented) {
+    static const auto indented =
+        std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::indented);
+    static const auto compact =
+        std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::compact);
+    switch (layout) {
+    case TextCollectionLayout::indented:
+        return indented;
+    case TextCollectionLayout::compact:
+        return compact;
+    }
+    throw Error("invalid text collection layout");
+}
+} // namespace lo6rs::serialization

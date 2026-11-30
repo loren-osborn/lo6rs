@@ -7,6 +7,21 @@ its existing packed representation, preserving existing files, low-level
 `Codec<T, Binary>` byte contracts and compile-time format tuples. Use
 `default_binary_format()` to select the candidate document format explicitly.
 
+Read this guide when changing the Binary physical representation, schema
+compatibility policy or recovery behavior. For the shared component interfaces,
+see [Stream format composition](stream-formats.md).
+
+## Contents
+
+- [Usage](#usage)
+- [Composition vocabulary](#composition-vocabulary)
+- [Single-pass writing](#single-pass-writing)
+- [Candidate revision 1 wire layout](#candidate-revision-1-wire-layout)
+- [Schema compatibility and rejection](#schema-compatibility-and-rejection)
+- [Positional and provisional versioned formats](#positional-and-provisional-versioned-formats)
+- [Verification and next gates](#verification-and-next-gates)
+- [Recovery contract and remaining work](#recovery-contract-and-remaining-work)
+
 ## Usage
 
 ```cpp

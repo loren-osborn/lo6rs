@@ -157,7 +157,10 @@ void check_format_extensions() {
     require(index == expected.size());
 }
 #endif
+bool stream_component_roundtrip();
 int main() {
+    if (!stream_component_roundtrip())
+        return 1;
     try {
 #ifdef CUSTOM_CONFIG
         if (serialization::formats().size() != 4 ||

@@ -1,0 +1,149 @@
+/** @file
+ * @brief Width- and signedness-aware integer representation codecs.
+ */
+#pragma once
+#include <lo6rs/stream/boundaries.hpp>
+
+namespace lo6rs::serialization {
+enum class StreamTokenBoundary { self_delimiting, grammar_separator };
+/// Encode integral bit patterns of the supplied native width and signedness.
+/// Do not silently truncate values; the physical representation may be variable-width.
+class StreamIntegerCodec {
+public:
+    virtual ~StreamIntegerCodec() = default;
+    virtual StreamRepresentation representation() const noexcept = 0;
+    // Legacy extension hook; new components should describe their full contract.
+    virtual StreamTokenBoundary boundary() const noexcept {
+        return StreamTokenBoundary::self_delimiting;
+    }
+    virtual StreamBoundary boundary_contract() const noexcept {
+        switch (boundary()) {
+        case StreamTokenBoundary::self_delimiting:
+            return {};
+        case StreamTokenBoundary::grammar_separator:
+            return {StreamBoundaryKind::grammar_separator};
+        }
+        return {static_cast<StreamBoundaryKind>(-1)};
+    }
+    virtual void write(std::ostream&, std::uint64_t, StreamIntegerShape) const = 0;
+    virtual std::uint64_t read(std::istream&, StreamIntegerShape) const = 0;
+};
+namespace stream_detail {
+inline std::uint64_t integer_max(StreamIntegerShape shape) {
+    if (shape.signedness != StreamSignedness::signed_value &&
+        shape.signedness != StreamSignedness::unsigned_value)
+        throw Error("invalid stream integer signedness");
+    switch (shape.bytes) {
+    case 1:
+        return UINT8_MAX;
+    case 2:
+        return UINT16_MAX;
+    case 4:
+        return UINT32_MAX;
+    case 8:
+        return UINT64_MAX;
+    default:
+        throw Error("invalid stream integer width");
+    }
+}
+template <class F> class IntegerCodec final : public StreamIntegerCodec {
+    template <class U>
+    static void put(std::ostream& out, std::uint64_t bits, StreamSignedness sign) {
+        if (sign == StreamSignedness::signed_value)
+            F::scalar_write(out, std::bit_cast<std::make_signed_t<U>>(static_cast<U>(bits)));
+        else
+            F::scalar_write(out, static_cast<U>(bits));
+    }
+    template <class U> static std::uint64_t get(std::istream& in, StreamSignedness sign) {
+        if (sign == StreamSignedness::signed_value)
+            return std::bit_cast<U>(F::template scalar_read<std::make_signed_t<U>>(in));
+        return F::template scalar_read<U>(in);
+    }
+
+public:
+    StreamRepresentation representation() const noexcept override {
+        return std::same_as<F, Text> ? StreamRepresentation::text_compatible
+                                     : StreamRepresentation::binary_only;
+    }
+    StreamTokenBoundary boundary() const noexcept override {
+        return std::same_as<F, Text> ? StreamTokenBoundary::grammar_separator
+                                     : StreamTokenBoundary::self_delimiting;
+    }
+    StreamBoundary boundary_contract() const noexcept override {
+        if constexpr (std::same_as<F, Text>)
+            return {StreamBoundaryKind::grammar_separator};
+        if constexpr (std::same_as<F, Binary>)
+            return {StreamBoundaryKind::schema_extent};
+        return {StreamBoundaryKind::intrinsic};
+    }
+    void write(std::ostream& out, std::uint64_t bits, StreamIntegerShape shape) const override {
+        if (bits > integer_max(shape))
+            throw Error("stream integer width exceeded");
+        switch (shape.bytes) {
+        case 1:
+            put<std::uint8_t>(out, bits, shape.signedness);
+            break;
+        case 2:
+            put<std::uint16_t>(out, bits, shape.signedness);
+            break;
+        case 4:
+            put<std::uint32_t>(out, bits, shape.signedness);
+            break;
+        case 8:
+            put<std::uint64_t>(out, bits, shape.signedness);
+            break;
+        }
+    }
+    std::uint64_t read(std::istream& in, StreamIntegerShape shape) const override {
+        (void)integer_max(shape);
+        switch (shape.bytes) {
+        case 1:
+            return get<std::uint8_t>(in, shape.signedness);
+        case 2:
+            return get<std::uint16_t>(in, shape.signedness);
+        case 4:
+            return get<std::uint32_t>(in, shape.signedness);
+        case 8:
+            return get<std::uint64_t>(in, shape.signedness);
+        }
+        throw Error("invalid stream integer width");
+    }
+};
+} // namespace stream_detail
+inline std::shared_ptr<const StreamIntegerCodec> decimal_integer() {
+    static const auto v = std::make_shared<stream_detail::IntegerCodec<Text>>();
+    return v;
+}
+namespace stream_detail {
+class DelimitedDecimalInteger final : public StreamIntegerCodec {
+public:
+    StreamRepresentation representation() const noexcept override {
+        return StreamRepresentation::text_compatible;
+    }
+    StreamBoundary boundary_contract() const noexcept override {
+        return {StreamBoundaryKind::terminator};
+    }
+    void write(std::ostream& out, std::uint64_t bits, StreamIntegerShape shape) const override {
+        decimal_integer()->write(out, bits, shape);
+        detail::put(out, ';');
+    }
+    std::uint64_t read(std::istream& in, StreamIntegerShape shape) const override {
+        auto bits = decimal_integer()->read(in, shape);
+        detail::expect(in, ';');
+        return bits;
+    }
+};
+} // namespace stream_detail
+inline std::shared_ptr<const StreamIntegerCodec> delimited_decimal_integer() {
+    static const auto v = std::make_shared<stream_detail::DelimitedDecimalInteger>();
+    return v;
+}
+inline std::shared_ptr<const StreamIntegerCodec> little_endian_integer() {
+    static const auto v = std::make_shared<stream_detail::IntegerCodec<Binary>>();
+    return v;
+}
+inline std::shared_ptr<const StreamIntegerCodec> zigzag_integer() {
+    static const auto v = std::make_shared<stream_detail::IntegerCodec<Wire>>();
+    return v;
+}
+} // namespace lo6rs::serialization
