@@ -1,12 +1,43 @@
-# Graph editing
+# Native object and graph editing
 
 > **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
-For engine-neutral scripting sessions, generic-field operations, custom native value converters and the optional JavaScript adapter see [scripting.md](scripting.md).
+Use this guide to build an editor for reflected native objects, navigate live
+references, supply application-specific controls and group changes into undoable
+transactions. The editor does not own the application world and is not a general
+transaction manager. For engine-neutral scripting, see [scripting.md](scripting.md).
+
+## Contents
+
+- [Editor session](#editor-session)
+  - [Readable codecs and backend selection](#readable-codecs-and-backend-selection)
+  - [Promoted recovery fields](#promoted-recovery-fields)
+  - [Nested editing and choices](#nested-editing-and-choices)
+  - [Inspect the reflection system](#inspect-the-reflection-system)
+- [Editor overrides](#editor-overrides-current-api)
+- [Duplication and ownership](#duplication-and-ownership)
+- [Navigating contained and smart-owned objects](#navigating-contained-and-smart-owned-objects)
+- [Nested collection commands](#nested-collection-commands)
+- [Grouping reflected edits](#grouping-reflected-edits)
+- [Explicit generic property membership](#explicit-generic-property-membership)
+- [Property presentation and composite controls](#property-presentation-and-composite-controls)
+- [Dynamic properties](#dynamic-properties)
+- [Editor implementation map](#editor-implementation-map)
 
 ## Editor session
 
-`lo6rs::editor::Session` operates on real native objects via `CClassInfo`, `CProperty` and `CType`. It can bind a native object to an ID, select it, enumerate fields, edit a reflected value, edit a collection element or nested index path, insert/erase variable-length collection elements, follow mutable or const object references, return along navigation history, invoke a method and undo/redo reflected edits. A default-constructible registered class can be instantiated and owned by the session via `create`. The `duplicate(id)` operation copies reflected values into a new default-constructed object, retaining references to the original targets and ignoring unregistered state. It is not deep graph cloning. General deletion and transactional arbitrary method side effects remain open. Explicit grouped reflected edits are supported, as described below.
+`lo6rs::editor::Session` operates on real native objects through their reflected
+class, property and type descriptors. It can:
+
+- Bind objects to identities and select or inspect live objects.
+- Enumerate fields, edit typed values or decode serialized input.
+- Edit nested collections, follow references and navigate backward.
+- Create or duplicate session-owned objects, invoke methods and undo/redo
+  reflected edits.
+
+General object deletion and rollback of arbitrary method side effects are not
+implemented. See [grouping reflected edits](#grouping-reflected-edits) for the
+transaction boundary.
 
 ```cpp
 lo6rs::editor::Session session;
@@ -18,11 +49,42 @@ lo6rs::editor::StreamBackend ui(std::cin, std::cout);
 session.present(ui);
 ```
 
-`edit_text` uses the session's configured readable codec for a value, verifies that the entire input was consumed, then validates before assignment. The default is `Text` when configured, otherwise the first configured human-readable format. A third constructor argument selects another configured readable format: `Session(&backend, &registry, &serialization::format<MyReadable>())`. Property display, text edits, nested collection edits, method arguments and results all use this selection. A binary-only configuration can still perform typed edits and specialized editors, but readable fallback operations report an explicit error. An explicit unconfigured or non-readable selection is rejected at construction. Generic fields created by the editor use the selected format if it supports generic values; existing opaque fields continue to use their originating codec. Generic edit framing uses that codec's field terminator, not a hardcoded semicolon. The terminal command grammar itself remains independent of the value codec. The session tracks object lifetime using `ObjectView`. A stale selection or stale undo target raises an error rather than dereferencing it. A native raw pointer may still dangle if its owner fails to maintain it; following is restricted to bound live objects. Native modifications and method side effects are not observed by undo history. There is no implicit cross-thread editing.
+### Readable codecs and backend selection
 
-`Backend::present(Session&)` is injected at startup or supplied explicitly. No backend-specific compilation of the core is required. The stream backend and ncurses backend share `CommandModel`, which offers `set NAME VALUE`, `follow NAME [INDEX ...]`, `select ID`, `create CLASS ID`, `duplicate ID`, `call NAME ARGS`, `back`, `undo`, `redo`, `list`, `quit`. Qt Widgets and ImGui adapters also exist as experimental SDK-gated targets, with tests intended to run when those SDKs are installed. Qt owns its event-loop integration; ImGui host code supplies the frame/render loop. Neither has been compiled in the delivery environment. All backends are early inspectors, not a complete graphical graph editing suite. Backend-independent semantics should be extended before toolkit-specific sophistication.
+`edit_text` uses the session's configured readable codec to decode a complete
+value before validation and assignment. The default is `Text` when configured,
+otherwise the first configured human-readable format. Select another configured
+readable format through the third constructor argument:
 
-See `tests/editor.cpp` for a headless backend and command tests, `tests/terminal_pty.py` for both actual ncurses terminal tests, and `examples/demo.cpp` for startup selection. Type-specific controls, rich custom value editors, full graph deletion and GUI equivalence remain work.
+```cpp
+editor::Session session(&backend, &registry, &serialization::format<MyReadable>());
+```
+
+Property display, text edits, nested collection edits and method arguments and
+results all use that selection. Typed edits and specialized controls work even
+in a binary-only configuration; operations requiring a readable codec report an
+explicit error. An explicit unconfigured or non-readable selection is rejected
+at construction.
+
+Generic fields created by the editor use the selected codec if it supports
+opaque values. Existing opaque fields use their originating codec and context.
+The terminal command grammar is independent of the value codec. See
+[explicit generic property membership](#explicit-generic-property-membership).
+
+Inject a borrowed `Backend` in the constructor or call `present(backend)`.
+No UI toolkit is required by the editor core. The stream and ncurses backends
+share `CommandModel`, including `set`, `follow`, `select`, `create`, `duplicate`,
+`call`, `back`, `undo`, `redo`, `list` and `quit`. See the
+[nested collection commands](#nested-collection-commands) and
+[composite controls](#property-presentation-and-composite-controls) for more.
+
+Qt Widgets and ImGui adapters are experimental SDK-gated targets. Qt owns its
+event-loop integration; ImGui host code supplies the frame/render loop.
+Consult [verification history](verification-history.md) for actual tested SDKs.
+These backends are inspectors, not complete graphical graph editors. See
+`tests/editor.cpp` for a headless backend and command tests,
+`tests/terminal_pty.py` for terminal tests, and `examples/demo.cpp` for startup
+selection.
 
 ### Promoted recovery fields
 
@@ -41,15 +103,56 @@ See [unknown recovery](unknown-recovery.md#instance-level-typed-reflection).
 
 ### Nested editing and choices
 
-`edit_path("values", {1, 0}, std::any(5))` edits the first child of the second collection element. `insert_element` and `erase_element` reconstruct a collection from typed values; fixed-size arrays reject resizing and optionals permit at most one element. Undo/redo stores complete property values, rather than pointers into a vector that could be invalidated. Failed native assignments attempt restoration from the previous snapshot; if restoration itself throws, an explicit rollback error is raised. Irreversible side effects of arbitrary user code are outside that guarantee. `list_choices` enumerates named valid list entries, `choose_list_item` selects one (or `-1` when nullable), `object_choices` lists bound compatible object identities and `choose_object` selects one or `std::nullopt` for nullable references. `Session::bind(id, const_object)` and `select(const_object)` support inspection without mutation. `inspect()` returns a const reference, `selected()` requests mutable access, and `read_only()` describes the current view. Following a const reference does not grant mutable access.
+`edit_path("values", {1, 0}, std::any(5))` edits the first child of the second
+collection element. `insert_element` and `erase_element` reconstruct a collection
+from typed values; fixed arrays reject resizing and optionals permit at most
+one element. Undo/redo stores complete property values rather than pointers into
+a vector that could be invalidated. Failed native assignments attempt restoration
+from the previous snapshot; rollback failure is reported explicitly.
+
+| Operation | Contract |
+|---|---|
+| `list_choices` / `choose_list_item` | Enumerate valid named entries and select an ID (or `-1` when nullable). |
+| `object_choices` / `choose_object` | Enumerate compatible live bound objects and select an identity (or `std::nullopt` when nullable). |
+| `inspect` / `selected` | Request const inspection or mutable access; expired views fail explicitly. |
+| `read_only` | Report the current view's constness; following a const reference never grants mutable access. |
+
+`set_map_entry`, `erase_map_entry` and `rename_map_key` stage a replacement
+associative value. `bitfield_value`, `edit_bitfield` and `edit_bitfield_text`
+operate on a named bitfield member. The descriptor determines validation;
+changes participate in the same whole-property history as collection edits.
 
 ### Inspect the reflection system
 
-Include `<lo6rs/metadata.hpp>` and construct `metadata::Snapshot snapshot;`. `snapshot.attach(session)` binds and selects a read-only reflected graph. It includes class names, base links, properties, numeric bounds, type composition, method argument and return descriptors, profiles, list entries and configured formats. Resource catalog entries include current retain counts and residency, without loading or retaining payloads. References link metadata nodes rather than recursively expanding arbitrary class relationships. Follow `children` by index and `references` to inspect reflected class and type relationships. Resource payload dependency edges, estimated bytes and external-only counts are not exposed by this snapshot. Keep the snapshot alive for the editor session; rebuild it to refresh changing registries or resource counts. The metadata projections are ordinary CObjects but the actual registries/descriptors are not editable through them.
+Include `<lo6rs/metadata.hpp>` and construct `metadata::Snapshot snapshot;`.
+`snapshot.attach(session)` binds and selects a read-only reflected graph.
+Follow `children` by index and `references` to inspect class and type
+relationships. Keep the snapshot alive for the editor session; rebuild it to
+refresh changing registries or resource counts.
+
+The snapshot exposes class names, base links, properties, numeric bounds, type
+composition, method parameters and return descriptors, profiles, list entries
+and configured formats. Resource entries include retain counts and residency
+without loading or retaining payloads. Dependency edges, estimated payload
+bytes and external-only counts are not exposed. The projections are ordinary
+CObjects; actual registry descriptors are not mutable through them.
 
 ## Editor overrides (current API)
 
-`EditorRegistry` resolves an edit in the exact agreed order: property/UI, property/common, semantic type/UI, semantic type/common, then generic serialized text. Supply the registry and selected backend to `Session` at startup. A callback receives the session, actual property and backend; it may decline if application context (e.g. a world viewport) is unavailable. Use `Session::edit` / `edit_text` to commit through the normal validation, retention and undo machinery. The registry matches semantic type equality, not merely the native C++ representation. Overrides need not be defined inside native types. `tests/editor_overrides.cpp` covers every precedence tier and fallback with a test backend. Generic unknown fields can be inspected and edited via the session; the command interface supports `set-generic`. Backend-specific graphical controls remain optional and SDK-gated.
+`EditorRegistry` resolves a native-property edit in this order:
+
+1. Property and exact backend type.
+2. Property, backend-independent.
+3. Semantic type and exact backend type.
+4. Semantic type, backend-independent.
+5. Generic serialized text fallback.
+
+A callback receives the session, actual property and backend. It may decline
+when application context (for example a world viewport) is unavailable. The
+registry matches semantic type equality, not just native C++ representation.
+Overrides need not be defined inside native types. Use `Session::edit` or
+`edit_text` for validation, retention and undo. `tests/editor_overrides.cpp`
+covers each precedence tier and fallback.
 
 ### Registering an application editor
 
@@ -74,7 +177,20 @@ Here `backend` is an existing concrete backend. This example deliberately uses a
 
 ## Duplication and ownership
 
-Editor duplication copies both declared reflected values and preserved generic properties, including an unknown class name when applicable; generic data is a separate copy. It still does not recursively clone reference targets, nor rewrite opaque graph identities.
+`create(class_name, id)` constructs a registered class through its factory,
+binds the new identity and selects the object. `duplicate(id)` constructs a
+new object from the current selection's class (or its unknown-class factory)
+and copies declared, dynamic and preserved generic values, including unknown
+class evidence. It does not copy unregistered native state, recursively clone
+reference targets or rewrite opaque graph identities.
+
+The session owns these new objects. Ordinary `bind` and `select` only borrow
+objects. Creation and duplication stage their objects, lifetime token and
+navigation capacity before publishing the identity. If allocation or identity
+validation fails, no new owned object is published, selection and navigation
+remain unchanged, and earlier edit history is retained. This is not a rollback
+promise for arbitrary external side effects of native factories or setters.
+The provider-failure sweep is in `tests/memory/editor_publication.cpp`.
 
 ## Navigating contained and smart-owned objects
 
@@ -236,6 +352,8 @@ redo are reflected snapshots, not general rollback of external side effects.
 ALife uses this to move terrain and creatures while preserving occupancy rules.
 See `tests/editor_presentation.cpp` for positive, rejection and cancellation cases.
 
+## Dynamic properties
+
 For a title with enabled dynamic properties, ordinary instance reflection and
 editor `edit`/`edit_text` include those fields. `reset` uses the registered
 semantic type default and records an undoable dynamic-property edit; no native
@@ -245,3 +363,38 @@ default and cannot be reset. The structural editor methods
 history as native edits. Engine-neutral scripting get/set resolves existing
 dynamic fields through the reflected view; explicit structural scripting and
 specialized dynamic UI are not yet supplied.
+
+## Editor implementation map
+
+`<lo6rs/editor.hpp>` remains the convenience entry point. Include the narrow
+public header when implementing one part of the editor. The following headers
+are independently includable; no UI SDK is required.
+
+| Public header under `editor/` | Responsibility |
+|---|---|
+| `backend.hpp` | Abstract presentation and prompt contract, independent of native reflection and format configuration. |
+| `registry.hpp` | Specialized and composite-control registration and dispatch; no Session implementation required. |
+| `session.hpp` | Complete typed and text editing, navigation, ownership and history, without command UI definitions. |
+| `command_model.hpp` | Common text commands and rows for terminal and other backends. |
+| `stream_backend.hpp` | Input/output-stream interactive editor. |
+
+The session's implementation is divided by responsibility under `editor/detail/`.
+These are internal implementation headers, not separate public APIs; include
+`session.hpp` to obtain all inline definitions. The session declaration shows the
+complete API in one place.
+
+| Internal header | Responsibility |
+|---|---|
+| `session_declaration.hpp` | Session interface and state, including visible field snapshots. |
+| `history.hpp` | Owning snapshots and non-owning object targets; common application, replay, rollback and grouping. |
+| `session_context.hpp` | Live identity context, readable format and property-access policy. |
+| `session_edits.hpp` | Native, dynamic and opaque field edit staging. |
+| `collection_path.hpp` | Shared path descent and boxed-value transformation. |
+| `session_collections.hpp` | Collection, map and bitfield edit operations. |
+| `session_navigation.hpp` | Bindings, ownership, creation, duplication, reference choices and traversal. |
+| `session_controls.hpp` | Field presentation, backend dispatch and composite edits. |
+| `session_methods.hpp` | Typed and text method invocation. |
+
+The history component applies initial edits and undo/redo through the same
+change representation. It does not own selections, controls or the UI. This
+keeps rollback and retention policy out of individual presentation paths.

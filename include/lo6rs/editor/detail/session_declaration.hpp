@@ -1,0 +1,188 @@
+/** @file
+ * @brief Session state and interface; use editor/session.hpp for definitions.
+ */
+#pragma once
+#include <lo6rs/editor/registry.hpp>
+#include <lo6rs/editor/detail/history.hpp>
+#include <lo6rs/property_view.hpp>
+#include <sstream>
+
+namespace lo6rs::editor {
+struct Field {
+    Name name;
+    const CType* type;
+    std::any value;
+    PropertyPresentation presentation = PropertyPresentation::normal;
+    bool inferred = false;
+    TypePtr type_owner{}; // retain provisional descriptors in field snapshots
+    bool dynamic = false;
+};
+/// Backend-independent editing of live native objects. Bindings and views
+/// are borrowed unless the object was created or duplicated by this session.
+/// History owns value snapshots, not object targets. The backend and registry
+/// are borrowed and must outlive their use. This is a single-threaded API.
+class Session {
+    ObjectView selected_;
+    memory::Vector<ObjectView> navigation_;
+    memory::UnorderedMap<std::string, ObjectView> objects_;
+    memory::Vector<std::shared_ptr<CObject>> owned_;
+    internal::History history_;
+    Backend* backend_{};
+    EditorRegistry* editors_{};
+    const serialization::Format* readable_{};
+    std::any application_context_;
+    std::any format_state_;
+    using GenericSnapshot = serialization::GenericSnapshot;
+    /// Select a configured human-readable codec; prefer Text by default.
+    static const serialization::Format* select_readable(const serialization::Format* requested);
+    const serialization::Format& readable_format() const;
+    /// Rebuild codec context from live identity bindings and caller format state.
+    serialization::Context context() const;
+    const CProperty& property(std::string_view n) const;
+    ReflectedPropertyView reflected(std::string_view name) const;
+    void require_editable(const CProperty& p, bool composite = false) const;
+    EditorRegistry::Composite composite_named(std::string_view name) const;
+    static void require_end(std::istream& in);
+    /// Stage a complete native-property snapshot before assignment.
+    void commit(const CProperty& p, std::any next, bool composite = false);
+    /// Dispatch a reflected edit to native, dynamic or inferred storage.
+    void edit_value(const ReflectedPropertyView& p, std::any next);
+    void commit_generic_structure(GenericSnapshot before, GenericSnapshot after);
+    void commit_dynamic_structure(DynamicPropertyBag before, DynamicPropertyBag after);
+    /// Rebuild a boxed nested value and commit the entire reflected property.
+    template <class Edit>
+    void modify_path(std::string_view name, std::span<const std::size_t> path, const Edit& edit);
+    std::pair<const CType*, const void*> locate_path(std::string_view name,
+                                                     std::span<const std::size_t> path) const;
+    /// Prepare allocation and identity validation before publishing an owned object.
+    CObject& publish_owned(std::string id, std::shared_ptr<CObject> object);
+
+public:
+    explicit Session(Backend* backend = nullptr, EditorRegistry* editors = nullptr,
+                     const serialization::Format* readable = nullptr)
+        : backend_(backend), editors_(editors), readable_(select_readable(readable)) {}
+    /// Group reflected edits; roll them back on failure. Untracked native
+    /// changes and arbitrary method side effects are outside this contract.
+    template <class Edit> void transaction(Edit&& edit) {
+        history_.transaction([&] { std::invoke(std::forward<Edit>(edit), *this); });
+    }
+    std::any& application_context() noexcept {
+        return application_context_;
+    }
+    const std::any& application_context() const noexcept {
+        return application_context_;
+    }
+    // Consumer-supplied shared document codec state, not editor UI context.
+    std::any& format_state() noexcept {
+        return format_state_;
+    }
+    const std::any& format_state() const noexcept {
+        return format_state_;
+    }
+    /// Release all owning history snapshots. Not permitted during an edit.
+    void clear_history() {
+        history_.clear_history();
+    }
+    bool undo() {
+        return history_.undo();
+    }
+    bool redo() {
+        return history_.redo();
+    }
+
+    // Native, dynamic and retained opaque property edits.
+    const auto& generic_fields() const;
+    /// Replace retained opaque evidence using its originating format, dropping its promotion.
+    void edit_generic_text(std::string_view key, std::string_view value);
+    /// Encode a typed edit using the originating format and preserve undo evidence.
+    void edit_promoted(std::string_view key, const std::any& value);
+    /// Explicitly add an opaque field without inferring its type or object references.
+    void add_generic_text(std::string key, std::string_view value);
+    void erase_generic(std::string_view key);
+    void add_dynamic(std::string_view key, std::string_view tag, const std::any& value);
+    void rename_dynamic(std::string_view key, std::string_view replacement);
+    void erase_dynamic(std::string_view key);
+    std::string text(std::string_view n) const;
+    void edit(std::string_view n, std::any next);
+    /// Decode one complete property value in the selected readable format, then commit.
+    void edit_text(std::string_view n, std::string_view value);
+    /// Restore an authoritative default; inferred fields have no such default.
+    void reset(std::string_view n);
+    // Structured values and nested collection paths.
+    std::any bitfield_value(std::string_view n, std::string_view member) const;
+    void edit_bitfield(std::string_view n, std::string_view member, const std::any& next);
+    void edit_bitfield_text(std::string_view n, std::string_view member, std::string_view text);
+    void set_map_entry(std::string_view n, const std::any& key, const std::any& value);
+    void erase_map_entry(std::string_view n, const std::any& key);
+    void rename_map_key(std::string_view n, const std::any& old_key, const std::any& new_key);
+    void edit_path(std::string_view n, std::span<const std::size_t> path, const std::any& next);
+    void edit_path(std::string_view n, std::initializer_list<std::size_t> path,
+                   const std::any& next);
+    void edit_element(std::string_view n, std::size_t index, const std::any& next);
+    void insert_path(std::string_view n, std::span<const std::size_t> path, std::size_t index,
+                     const std::any& next);
+    void insert_path(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index,
+                     const std::any& next);
+    void erase_path(std::string_view n, std::span<const std::size_t> path, std::size_t index);
+    void erase_path(std::string_view n, std::initializer_list<std::size_t> path,
+                    std::size_t index);
+    void insert_element(std::string_view n, std::size_t index, const std::any& next);
+    void erase_element(std::string_view n, std::size_t index);
+    void insert_default(std::string_view n, std::size_t index);
+    void edit_path_text(std::string_view n, std::span<const std::size_t> path,
+                        std::string_view text);
+    void insert_path_text(std::string_view n, std::span<const std::size_t> path, std::size_t index,
+                          std::string_view text);
+    // Field presentation, specialized editors and composite controls.
+    bool try_specialized_editor(std::string_view name, Backend& backend);
+    bool edit_interactively(std::string_view name, Backend& backend);
+    bool edit_interactively(std::string_view name);
+    void present();
+    void present(Backend& backend);
+    /// Copy visible fields; snapshots retain provisional type descriptors.
+    std::vector<Field> fields() const;
+    bool editable(std::string_view name) const;
+    std::vector<EditorRegistry::Composite> composites() const;
+    std::vector<std::string> composite_text(std::string_view name) const;
+    /// Validate all values, then apply them as one undoable edit with optional post-validation.
+    void edit_composite(std::string_view name, const std::vector<std::any>& values,
+                        const std::function<void()>& validate = {});
+    /// Decode all composite components before applying any edits.
+    void edit_composite_text(std::string_view name, std::istream& input,
+                             const std::function<void()>& validate = {});
+    /// Use the registered control or prompt each component; canceled values are not committed.
+    bool edit_composite_interactively(std::string_view name, Backend& backend);
+    // Object bindings, ownership and navigation.
+    /// Bind a live view to a unique identity; an expired binding may be reused.
+    void bind_view(std::string id, ObjectView view);
+    void bind(std::string id, CObject& o);
+    void bind(std::string id, const CObject& o);
+    std::vector<std::string> object_names() const;
+    /// Construct a registered class, bind it, and select it as a session-owned object.
+    CObject& create(std::string_view class_name, std::string id);
+    /// Copy reflected, dynamic and preserved generic state; do not clone reference targets.
+    CObject& duplicate(std::string id);
+    std::vector<std::pair<std::int32_t, Name>> list_choices(std::string_view n) const;
+    void choose_list_item(std::string_view n, std::int32_t id);
+    std::vector<std::string> object_choices(std::string_view n) const;
+    void choose_object(std::string_view n, std::optional<std::string_view> id);
+    /// Select a live view and retain the previous live selection in navigation history.
+    void select_view(ObjectView view);
+    void select(CObject& o);
+    void select(const CObject& o);
+    void select(std::string_view id);
+    CObject& selected() const;
+    const CObject& inspect() const;
+    bool read_only() const noexcept;
+    /// Return to the most recent still-live selection, if any.
+    bool back();
+    /// Follow a live native object reference, preserving all read-only restrictions.
+    void follow_path(std::string_view n, std::span<const std::size_t> path);
+    void follow_path(std::string_view n, std::initializer_list<std::size_t> path);
+    void follow(std::string_view n);
+    /// Invoke a reflected method outside grouped edits; arbitrary side effects are not recorded.
+    std::any invoke(std::string_view n, const std::vector<std::any>& args);
+    /// Decode method arguments and encode the result in the readable format.
+    std::string invoke_text(std::string_view n, std::istream& input);
+};
+} // namespace lo6rs::editor

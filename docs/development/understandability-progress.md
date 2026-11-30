@@ -527,3 +527,89 @@ sanitizer qualification remain outstanding. Compatible clang-format and
 Doxygen are unavailable; the hook was installed and `make format` attempted
 before commit. The comprehensive documentation audit and checked-in generated
 reference are also unfinished.
+
+## Checkpoint 06 — editor responsibilities and atomic owned-object publication
+
+Starting checkpoint: `ab16806`. The 1,211-line `editor.hpp` is now a
+five-line convenience entry point. Fourteen new headers under `editor/` and
+`editor/detail/` separate backend declarations, editor registry, session
+interface, identity/navigation, value edits, collection paths, composite
+controls, method dispatch, transactional history and stream command UI.
+All fourteen are at most 199 physical lines. The five public entry points
+compile independently and twice in separate translation units. The backend
+probe deliberately supplies a nonexistent format inventory and confirms that
+native object definitions remain incomplete. Registry declarations do not
+complete Session; the complete Session does not import command UI definitions.
+Internal session implementation headers are not separate public APIs; include
+`editor/session.hpp` for their inline definitions. No existing public include
+path was removed.
+
+### Consolidate editor edit history and collection paths
+
+`editor::internal::History` owns snapshots, grouping, reentrancy checks,
+rollback and replay independently of Session's navigation and UI. A change
+has one discriminated target (native property, generic field, generic
+structure or dynamic structure), instead of a nullable property pointer and
+multiple independent flags. Initial edits and replay now share the actual
+application path; separate ad hoc callbacks no longer duplicate it. Existing
+reserve-before-mutation, rollback, retaining snapshots and expired-target
+contracts are retained. Nested collection address descent is shared by
+reference navigation and text collection edits, and command parsing uses a
+single index-token validator. No method invocation or arbitrary native
+side effect is silently made undoable.
+
+### Stage owned-object publication
+
+Previously `create` and `duplicate` bound and retained the new object before
+allocating navigation history. A failure in that last step left the reported
+failed object registered and owned. Separate runs of the new failure sweep
+against CP 05 failed for both operations at the assertion that only the
+original identity remains. `publish_owned` now stages the lifetime view and
+both vector capacities before identity publication, so the remaining
+selection and ownership operations do not allocate. The test sweeps provider
+allocation failures, checks original identity/selection/navigation and prior
+undo/redo, retries successfully, checks allocation balance, rejects empty and
+duplicate identities, and reuses an expired identity without prior selection.
+The guarantee concerns editor state, not arbitrary factory or setter side effects.
+
+### Documentation and verification
+
+The editor guide has a linked outline, readable-format selection and ownership
+sections, compact choice and override tables, and public/internal header maps.
+Significant editor interfaces and history contracts have Doxygen comments.
+The source-layout guide and index have matching links. The full documentation
+and generated reference assignment remains unfinished.
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`): rebuilt selected targets with
+no reported compiler diagnostics. The final selected CTest run registered 93
+entries: 86 passed, seven optional scripting ALife cases skipped, zero failed
+(15.38 s). All 13 engine-free ALife cases passed, alongside editor presentation,
+transaction, navigation, custom-format and binary-only editor cases, resource
+and associative suites, dynamic and unknown fields, scripting and allocation
+contracts. Both independent consumers passed separately (2/2, 48.17 s),
+including the source consumer's custom format inventory and a new narrow
+editor session contract for grouped edits, failure rejection, duplication
+and navigation. In total 88 distinct selected entries passed, seven skipped.
+The publication and existing transaction tests passed ASan/UBSan with leak
+detection; GCC 14.2 optimized (`-O2 -DNDEBUG`) publication regression passed.
+All twelve serialization witnesses remain identical (2,078 bytes, SHA-256
+`dc2887f65d480c0d403d1e5f969dd86835268142ea471ae31789f8a2ddbe6806`).
+
+### Source size and next work
+
+| Measure | Original | CP 05 | CP 06 |
+|---|---:|---:|---:|
+| Source files | 192 | 284 | 300 |
+| Median lines | 116.5 | 112 | 111.5 |
+| Largest file | 5,537 | 5,537 | 5,537 |
+| Files over 200 lines | 54 | 65 | 64 |
+| Files over 500 lines | 18 | 13 | 12 |
+| `editor.hpp` | 1,211 | 1,211 | 5 |
+
+Twelve ordinary oversized files remain. Recommended next: graph/tree
+reconstruction as related responsibilities, followed by catalogs/lists and
+then the remaining tests, adapters and ALife application. Do not automatically
+exempt these files. The full 221-entry inventory, macOS/libc++, optional SDKs,
+full optimized and broader sanitizer qualification remain outstanding. The
+local Git hook is active; `make format` is required before the checkpoint
+commit. Compatible clang-format and Doxygen are unavailable in this environment.

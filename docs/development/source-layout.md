@@ -13,6 +13,7 @@ direction and the responsibility of each public header.
 - [Composed Binary documents](#composed-binary-documents)
 - [Native reflection](#native-reflection)
 - [Reflected serialization](#reflected-serialization)
+- [Native editing](#native-editing)
 - [Optional adapters](#optional-adapters)
 - [Tests and examples](#tests-and-examples)
 - [Choosing a change location](#choosing-a-change-location)
@@ -105,6 +106,16 @@ common entry point. Binary class-schema construction uses the narrower
 `serialization/field_selection.hpp` rather than depending on reconstruction.
 The population builder owns its privileged traversal of final native storage;
 metadata validation and value-only inference do not need that access.
+
+## Native editing
+
+The [editor implementation map](../editor-scripting.md#editor-implementation-map)
+locates UI contracts, overrides, session operations, transactional history,
+collection paths, command parsing and the stream backend. `editor.hpp` is the
+convenience entry point. A backend interface can be included without native
+reflection; a typed session does not import the command UI. Session
+implementation headers in `editor/detail/` are not standalone public APIs.
+The history component owns change snapshots, not selection or UI state.
 
 ## Optional adapters
 

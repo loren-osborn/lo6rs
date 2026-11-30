@@ -73,7 +73,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `virtual_filesystem.hpp` | SDK-independent virtual discovery and lazy stream loaders |
 | `physfs.hpp` | Optional PhysicsFS archive overlay adapter |
 | `localization.hpp` | `LocalizedString`, `LanguagePack`, extraction catalog, `ResourceOrigin` |
-| `editor.hpp` | `editor::Session`, `EditorRegistry`, `Backend`, stream commands |
+| `editor/`, `editor.hpp` | [Native editing implementation map](editor-scripting.md#editor-implementation-map): sessions, history, overrides, backend contracts and stream commands |
 | `metadata_contract.hpp` | Consumer schema, metadata values, mandatory provider declaration and explicit empty macro |
 | `metadata.hpp` | Opt-in read-only reflected metadata snapshot |
 | `scripting.hpp`, `duktape.hpp` | Engine-independent bridge and optional Duktape adapter |

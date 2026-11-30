@@ -1,0 +1,146 @@
+/** @file
+ * @brief Nested collections, maps and bitfield editing.
+ */
+#pragma once
+#include <lo6rs/editor/detail/session_declaration.hpp>
+#include <lo6rs/editor/detail/collection_path.hpp>
+
+namespace lo6rs::editor {
+template <class Edit>
+inline void Session::modify_path(std::string_view name, std::span<const std::size_t> path, const Edit& edit) {
+    (void)selected();
+    auto p = reflected(name);
+    edit_value(p, internal::transform_path(p.type(), p.boxed(), path, edit));
+}
+
+inline std::pair<const CType*, const void*> Session::locate_path(std::string_view name,
+                                                 std::span<const std::size_t> path) const {
+    auto p = reflected(name);
+    return internal::locate_value(p.type(), p.address(), path);
+}
+
+inline std::any Session::bitfield_value(std::string_view n, std::string_view member) const {
+    auto p = reflected(n);
+    return p.type().bitfield_get(p.boxed(), member);
+}
+
+inline void Session::edit_bitfield(std::string_view n, std::string_view member, const std::any& next) {
+    (void)selected();
+    auto p = reflected(n);
+    edit_value(p, p.type().bitfield_set(p.boxed(), member, next));
+}
+
+inline void Session::edit_bitfield_text(std::string_view n, std::string_view member, std::string_view text) {
+    auto p = reflected(n);
+    auto& field = p.type().bitfield_member(member);
+    std::istringstream in{std::string(text)};
+    auto next = field.type->read_default(in, readable_format(), context());
+    require_end(in);
+    edit_bitfield(n, member, next);
+}
+
+inline void Session::set_map_entry(std::string_view n, const std::any& key, const std::any& value) {
+    (void)selected();
+    auto p = reflected(n);
+    edit_value(p, p.type().map_set(p.boxed(), key, value));
+}
+
+inline void Session::erase_map_entry(std::string_view n, const std::any& key) {
+    (void)selected();
+    auto p = reflected(n);
+    edit_value(p, p.type().map_erase(p.boxed(), key));
+}
+
+inline void Session::rename_map_key(std::string_view n, const std::any& old_key, const std::any& new_key) {
+    (void)selected();
+    auto p = reflected(n);
+    edit_value(p, p.type().map_rename(p.boxed(), old_key, new_key));
+}
+
+inline void Session::edit_path(std::string_view n, std::span<const std::size_t> path, const std::any& next) {
+    modify_path(n, path,
+                [&](const CType& type, const std::any&) { return type.copy_boxed(next); });
+}
+
+inline void Session::edit_path(std::string_view n, std::initializer_list<std::size_t> path,
+               const std::any& next) {
+    edit_path(n, std::span<const std::size_t>(path.begin(), path.size()), next);
+}
+
+inline void Session::edit_element(std::string_view n, std::size_t index, const std::any& next) {
+    edit_path(n, {index}, next);
+}
+
+inline void Session::insert_path(std::string_view n, std::span<const std::size_t> path, std::size_t index,
+                 const std::any& next) {
+    modify_path(n, path, [&](const CType& type, const std::any& value) {
+        auto items = type.elements(value);
+        if (index > items.size())
+            throw std::out_of_range("collection index");
+        items.insert(items.begin() + index, type.element_type()->copy_boxed(next));
+        return type.compose(items);
+    });
+}
+
+inline void Session::insert_path(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index,
+                 const std::any& next) {
+    insert_path(n, std::span<const std::size_t>(path.begin(), path.size()), index, next);
+}
+
+inline void Session::erase_path(std::string_view n, std::span<const std::size_t> path, std::size_t index) {
+    modify_path(n, path, [&](const CType& type, const std::any& value) {
+        auto items = type.elements(value);
+        if (index >= items.size())
+            throw std::out_of_range("collection index");
+        items.erase(items.begin() + index);
+        return type.compose(items);
+    });
+}
+
+inline void Session::erase_path(std::string_view n, std::initializer_list<std::size_t> path,
+                std::size_t index) {
+    erase_path(n, std::span<const std::size_t>(path.begin(), path.size()), index);
+}
+
+inline void Session::insert_element(std::string_view n, std::size_t index, const std::any& next) {
+    insert_path(n, {}, index, next);
+}
+
+inline void Session::erase_element(std::string_view n, std::size_t index) {
+    erase_path(n, {}, index);
+}
+
+inline void Session::insert_default(std::string_view n, std::size_t index) {
+    auto p = reflected(n);
+    if (p.inferred())
+        throw std::invalid_argument("inferred property has no authoritative element default");
+    auto element = p.type().element_type();
+    if (!element)
+        throw std::invalid_argument("not a collection");
+    insert_element(n, index, element->default_value());
+}
+
+inline void Session::edit_path_text(std::string_view n, std::span<const std::size_t> path,
+                    std::string_view text) {
+    (void)selected();
+    auto [type, value] = locate_path(n, path);
+    std::istringstream in{std::string(text)};
+    auto next = type->read_value(in, value, readable_format(), context());
+    require_end(in);
+    edit_path(n, path, next);
+}
+
+inline void Session::insert_path_text(std::string_view n, std::span<const std::size_t> path, std::size_t index,
+                      std::string_view text) {
+    (void)selected();
+    auto [type, value] = locate_path(n, path);
+    (void)value;
+    auto element = type->element_type();
+    if (!element)
+        throw std::invalid_argument("not a collection");
+    std::istringstream in{std::string(text)};
+    auto next = element->read_default(in, readable_format(), context());
+    require_end(in);
+    insert_path(n, path, index, next);
+}
+} // namespace lo6rs::editor

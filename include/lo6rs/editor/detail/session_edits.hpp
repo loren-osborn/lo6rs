@@ -1,0 +1,137 @@
+/** @file
+ * @brief Native, dynamic and opaque property edits and their history snapshots.
+ */
+#pragma once
+#include <lo6rs/editor/detail/session_declaration.hpp>
+
+namespace lo6rs::editor {
+inline void Session::commit(const CProperty& p, std::any next, bool composite) {
+    require_editable(p, composite);
+    auto& o = selected();
+    auto before = p.type().copy_value(p.address(o));
+    history_.record({selected_, &p, std::move(before), std::move(next)});
+}
+
+inline void Session::edit_value(const ReflectedPropertyView& p, std::any next) {
+    if (auto native = p.native_property())
+        commit(*native, std::move(next));
+    else if (p.dynamic()) {
+        auto before = selected().dynamic_snapshot();
+        auto after = before;
+        after.set(p.name().programmatic, next);
+        commit_dynamic_structure(std::move(before), std::move(after));
+    } else
+        edit_promoted(p.name().programmatic, next);
+}
+
+inline void Session::commit_generic_structure(GenericSnapshot before, GenericSnapshot after) {
+    (void)selected();
+    history_.record({selected_, internal::GenericStructure{}, std::move(before),
+                     std::move(after)});
+}
+
+inline void Session::commit_dynamic_structure(DynamicPropertyBag before, DynamicPropertyBag after) {
+    (void)selected();
+    history_.record({selected_, internal::DynamicStructure{}, std::move(before),
+                     std::move(after)});
+}
+
+inline const auto& Session::generic_fields() const {
+    return inspect().generic_properties();
+}
+
+inline void Session::edit_generic_text(std::string_view key, std::string_view value) {
+    auto& object = selected();
+    auto data = object.generic_data();
+    if (!data)
+        throw std::out_of_range("unknown generic property");
+    auto& f = serialization::generic_format(data->format);
+    auto options = context();
+    serialization::require_opaque_context(*data, f, options);
+    auto item = std::find_if(data->properties.begin(), data->properties.end(),
+                             [&](auto& p) { return p.key == std::string_view(key); });
+    if (item == data->properties.end())
+        throw std::out_of_range("unknown generic property");
+    auto next = *item;
+    next.value = serialization::parse_generic_value(value, f, options);
+    next.promoted.reset();
+    history_.record({selected_, std::string(key), *item, std::move(next)});
+}
+
+inline void Session::edit_promoted(std::string_view key, const std::any& value) {
+    auto& object = selected();
+    auto data = object.generic_data();
+    if (!data)
+        throw std::out_of_range("unknown generic property");
+    auto item = std::find_if(data->properties.begin(), data->properties.end(),
+                             [&](auto& p) { return p.key == key; });
+    if (item == data->properties.end())
+        throw std::out_of_range("unknown generic property");
+    auto& f = serialization::generic_format(data->format);
+    auto options = context();
+    serialization::require_opaque_context(*data, f, options);
+    auto next = serialization::edited_promoted_property(*item, f, value, options);
+    history_.record({selected_, std::string(key), *item, std::move(next)});
+}
+
+inline void Session::add_generic_text(std::string key, std::string_view value) {
+    auto& object = selected();
+    auto before = serialization::generic_snapshot(object);
+    auto after = serialization::with_generic_added(object, key, value, readable_, context());
+    commit_generic_structure(std::move(before), std::move(after));
+}
+
+inline void Session::erase_generic(std::string_view key) {
+    auto before = serialization::generic_snapshot(selected());
+    auto after = serialization::with_generic_erased(selected(), key);
+    commit_generic_structure(std::move(before), std::move(after));
+}
+
+inline void Session::add_dynamic(std::string_view key, std::string_view tag, const std::any& value) {
+    auto before = selected().dynamic_snapshot();
+    auto after = before;
+    after.add(key, tag, value);
+    commit_dynamic_structure(std::move(before), std::move(after));
+}
+
+inline void Session::rename_dynamic(std::string_view key, std::string_view replacement) {
+    auto before = selected().dynamic_snapshot();
+    auto after = before;
+    after.rename(key, replacement);
+    commit_dynamic_structure(std::move(before), std::move(after));
+}
+
+inline void Session::erase_dynamic(std::string_view key) {
+    auto before = selected().dynamic_snapshot();
+    auto after = before;
+    after.erase(key);
+    commit_dynamic_structure(std::move(before), std::move(after));
+}
+
+inline std::string Session::text(std::string_view n) const {
+    auto p = reflected(n);
+    std::ostringstream s;
+    p.type().write(s, p.address(), readable_format(), context());
+    return s.str();
+}
+
+inline void Session::edit(std::string_view n, std::any next) {
+    edit_value(reflected(n), std::move(next));
+}
+
+inline void Session::edit_text(std::string_view n, std::string_view value) {
+    (void)selected();
+    auto p = reflected(n);
+    std::istringstream s{std::string(value)};
+    auto next = p.type().read_value(s, p.address(), readable_format(), context());
+    require_end(s);
+    edit_value(p, std::move(next));
+}
+
+inline void Session::reset(std::string_view n) {
+    auto p = reflected(n);
+    if (p.inferred())
+        throw std::invalid_argument("inferred property has no authoritative default");
+    edit_value(p, p.type().default_value());
+}
+} // namespace lo6rs::editor
