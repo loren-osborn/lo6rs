@@ -405,7 +405,7 @@ see the verification history. Final release-matrix qualification is outstanding.
 ## Executable documentation examples
 
 Complete C++ examples in the quick start, runtime classes/values, metadata,
-unknown recovery and memory guides carry `lo6rs-example` markers. The CMake
+unknown recovery, localization, stream-format and memory guides carry `lo6rs-example` markers. The CMake
 test configuration extracts the exact fenced text into generated sources and
 builds them with the same C++20 core target; no second copy of the examples
 is maintained. The linked-provider example compiles one caller and links it

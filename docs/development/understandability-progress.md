@@ -25,6 +25,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 15 — Shared JavaScript bridge](#checkpoint-15--shared-javascript-bridge)
 - [Checkpoint 16 — Behavior-focused test suites](#checkpoint-16--behavior-focused-test-suites)
 - [Checkpoint 17 — Scripting cohesion, Lua verification and Markdown reference tooling](#checkpoint-17--scripting-cohesion-lua-verification-and-markdown-reference-tooling)
+- [Checkpoint 18 — Documentation onboarding and current status](#checkpoint-18--documentation-onboarding-and-current-status)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -329,7 +330,9 @@ separate architectural decision, not silently undertaken here.
   review with engine-independent scripting and Lua. Individually review the
   remaining 62 files above 200 lines; split only where a genuine responsibility
   boundary warrants it.
-- Complete the documentation audit across every existing guide. Introduce
+- Checkpoint 18 begins the comprehensive guide audit with introductory reading
+  paths, two additional executable examples, current status and runtime-class
+  ordering. Complete the audit across the remaining guides. Introduce
   overview and contents navigation, correct inaccuracies against the source,
   maintain executable examples, and reconcile references after relocation.
 - Expand Doxygen contracts at meaningful classes, methods, templates and
@@ -1558,3 +1561,66 @@ The preferred-size count is unchanged: the new Session is 205 lines and is a
 cohesive public facade. The largest remaining file is ALife's replay acceptance
 implementation (454 lines). Continue the individual review and the guide audit,
 not mechanical fragmentation of every file over the preferred size.
+
+
+## Checkpoint 18 — Documentation onboarding and current status
+
+Starting checkpoint: `d632c0b` (full checkpoint 17 bundle retrieved and
+cloned independently). The owner requested documentation next. No production
+C++ implementation, adapter detection, public API, persistence behavior or
+normative design decision changed. This is the first documentation-focused
+increment, not completion of the guide audit.
+
+The README introduces native reflection before provider and integration details.
+The documentation index now has eight task-oriented reading paths. The
+architecture guide explains the relationship between an ordinary member,
+property descriptor, class descriptor and semantic type, and distinguishes
+storage from semantics, object ownership from resource retention, topology
+from format, and recovery from trusted runtime registration. The Quick Start
+begins with a simple two-property Door class and demonstrates strict tree
+reconstruction, validated editing, rejection and undo without an X-macro
+method list or scripting engine. The existing advanced Actor and resource
+examples are retained verbatim. Serialization adds a selection table for
+direct-object, owning-tree, graph and bounded operations, plus a separate
+format/profile table that distinguishes native packed Binary from the
+compiled dictionary profile. Runtime-class documentation introduces the
+normal authoritative layout and generated bridges before the exceptional
+explicit compiled factory; all existing marked examples are unchanged.
+
+The current status guide is reduced from 525 to 139 lines, separating what
+exists, important limits, adapter verification, ownership, release scope and
+historical evidence. The entire previous status document is retained verbatim
+in `docs/status-history.md` beneath an explicit historical notice. This
+preserves all prior evidence and caveats, without treating old checkpoints
+as current qualification. The status and roadmap link to the actual CP 17
+verification (including the explicitly configured local Lua runtime ABI
+probe). References to retained callables now distinguish live engine-owned
+closure snapshots from serialization of closure state. Added linked contents
+in the memory, runtime-value, localization, scene, release-plan and roadmap
+guides. The localization example is now a complete program covering context
+separation, borrowed language selection and duplicate-key rejection. Both new
+programs are extracted by the existing CMake documentation example mechanism.
+
+### Verification
+
+Linux Clang 17/libstdc++ C++20 Debug (`-O0 -g0`), optional SDKs disabled.
+The complete executable documentation inventory passes: 15 CTest program
+entries (including the two new examples), plus the Markdown converter fixture
+suite, 16/16 passed in 0.55 seconds. All 14 preexisting marked source fences
+(including the separate provider TUs) are unchanged. The old status file is
+verified byte-for-byte as the suffix of the archive. A lightweight local
+inline-link/heading scan covered 30 Markdown files, including the new archive,
+637 relative links and no unresolved destinations. This does not check external
+URLs, arbitrary Markdown syntax or every historical research file. No final
+build warnings reported. No production C/C++ files changed, and the full
+regression, Release/platform/SDK matrix and larger source-file cohesion review
+remain open. Doxygen and compatible clang-format are unavailable; the actual
+Markdown generation target fails with its expected missing-tool diagnostic.
+A direct download attempt failed DNS resolution; no synthetic API pages were
+committed. The previous local Lua verification was not rerun here.
+
+Next: deeper source/guide comparison for the format, recovery, resource,
+editor and scripting contracts; judicious Doxygen comment audit and real
+reference extraction on an environment with Doxygen; individual review of
+remaining >200-line sources and full integration qualification. Keep the
+handwritten guides and generated reference complementary.

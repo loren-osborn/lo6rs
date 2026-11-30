@@ -2,11 +2,27 @@
 
 LO6RS is an independent C++20 library for native-object reflection, composable semantic types, serialization, list-oriented resource management, editing and optional scripting. The repository is a development baseline, not a completed game engine or verified implementation of historical Velocity file formats.
 
+## Choose a reading path
+
+You do not need to read the entire documentation set before using LO6RS.
+Start with the smallest relevant path, then follow its cross-references.
+
+| Goal | Read in this order |
+|---|---|
+| Evaluate the library | [Quick start](quickstart.md#start-with-a-native-object) → [architecture](architecture.md#mental-model) → [current status](status.md) |
+| Integrate it into a C++ application | [Build and consumption](build.md) → [allocation](memory.md) → [metadata provider](metadata-contract.md) |
+| Define reflected properties | [Architecture](architecture.md#native-code-and-metadata) → [semantic types](semantic-types.md) |
+| Manage named assets | [Resource quick start](quickstart.md#2-discover-retain-load-and-purge-a-resource) → [catalogs](catalogs.md) |
+| Save or load a world | [Choose a document operation](serialization.md#choose-a-document-operation) → [serialization](serialization.md) → [unknown recovery](unknown-recovery.md) if needed |
+| Define a historical or custom encoding | [Stream composition](stream-formats.md) → [composed Binary](configured-binary.md) → [extension hooks](serialization.md#adding-a-format) |
+| Build an editor or script host | [Editing](editor-scripting.md) → [scripting](scripting.md) → [runtime classes](runtime-classes.md) if defining classes at runtime |
+| Modify LO6RS itself | [Architecture](architecture.md) → [source layout](development/source-layout.md) → [testing](testing.md) and the relevant feature guide |
+
 ## Using the library today
 
 | Guide | What you will learn |
 |---|---|
-| [Quick start](quickstart.md) | Two complete programs: native reflection/editing and lazy resource retention |
+| [Quick start](quickstart.md) | Three complete programs: first reflected object, virtual extension, lazy resource retention |
 | [File-backed scene tool](scene-tool.md) | Integrated application example: lazy assets, graph identity, custom value editing and opaque preservation |
 | [ALife user guide](../examples/alife/README.md) | Deterministic integration application, interactive editing and persistence |
 | [Memory management](memory.md) | Required link-time provider, standard allocator adapters, startup/teardown, diagnostics and allocation boundaries |
@@ -17,12 +33,12 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Resource catalogs](catalogs.md) | Static/dynamic lists, immutable names, retention, loading, dependencies, purge, discovery |
 | [Serialization](serialization.md) | Stream formats, object graphs, compatibility profiles, unknown data, custom codecs |
 | [Stream format composition](stream-formats.md) | Default document profiles, boundary contracts, Text syntax, graph envelopes, reusable encodings, dictionaries and sections |
-| [Composed Binary](configured-binary.md) | Candidate dictionary-based default and positional compatibility profiles |
+| [Composed Binary](configured-binary.md) | Dictionary-based default document profile and positional compatibility profiles |
 | [Unknown recovery](unknown-recovery.md) | Read-scoped graph/tree/direct-object shared definitions, missing metadata, population inference, typed promotion and byte-preserving edits |
 | [Runtime-owned values](runtime-values.md) | Independent native value lifetime, alignment, validation, copy/assignment and allocation contract |
 | [Graph editing](editor-scripting.md) | Backend-independent session, overrides, navigation, grouped edits, generic data |
 | [Localization](localization.md) | Source/context keys, language selection, extraction and provenance |
-| [Optional JavaScript](scripting.md) | Current experimental bridge, limitations and safe use |
+| [Optional scripting](scripting.md) | Engine-neutral Session, Duktape, Node/V8 and Lua, limitations and safe use |
 | [Late-bound reflected classes](runtime-classes.md) | On-demand registration, authoritative runtime property layouts and native bridge; current boundaries |
 
 ## Developing LO6RS
@@ -36,6 +52,7 @@ LO6RS is an independent C++20 library for native-object reflection, composable s
 | [Stable-release plan and design review](release-plan.md) | Proposed release gates, verification criteria and short owner-review batches |
 | [Testing and contributing](testing.md) | TDD process, durable behavioral tests, build contracts and inventory parity |
 | [Performance notes](performance.md) | Collector implementation notes, benchmark commands and workload limitations |
+| [Historical status snapshots](status-history.md) | Archived implementation milestones; statements of current capability are historical |
 | [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |
 | [Source layout](development/source-layout.md) | Where subsystem contracts, adapters, tests and examples live |
 | [ALife developer guide](../examples/alife/DEVELOPMENT.md) | Persistent model, source map, build and verification boundaries |
@@ -66,7 +83,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
 | `configured_stream.hpp` | Common compiled document profiles |
 | `binary/`, `configured_binary.hpp` | [Dictionary Binary implementation](configured-binary.md#implementation-map); composed profile and header codec |
-| `graph/`, `tree/`, `graph.hpp`, `tree.hpp` | [Independent graph and tree engines](serialization.md#graph-and-tree-implementation-map), explicit strict/permissive loading and bounded forests |
+| `graph/`, `tree/`, `graph.hpp`, `tree.hpp` | [Graph and tree reconstruction](serialization.md#graph-and-tree-implementation-map), explicit strict/permissive loading and bounded forests |
 | `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |
 | `runtime_value.hpp` | `RuntimeValue`, descriptor-directed native storage and lifetime |
 | `unknown_definitions.hpp` | `CUnknownClass`, `CUnknownPropertySet`, `CUnknownProperty` recovery evidence |
@@ -84,5 +101,3 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `backends/` | Optional UI adapter declarations |
 
 The public headers and compiled examples are the signature-level reference while the API is evolving. The guides explain the lifecycle, required preconditions, error behavior and intended uses. No stable binary ABI or exhaustive generated reference is claimed.
-
-- [Configured Binary document candidate](configured-binary.md) — composable binary representations, dictionaries and schema reconciliation.

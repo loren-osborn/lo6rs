@@ -8,6 +8,7 @@ or choosing how to represent an application value.
 
 ## Contents
 
+- [Mental model](#mental-model)
 - [Native code and metadata](#native-code-and-metadata)
 - [Reflection implementation map](#reflection-implementation-map)
 - [Type composition](#type-composition)
@@ -16,9 +17,54 @@ or choosing how to represent an application value.
 - [Resource-list and collection distinction](#resource-list-and-collection-distinction)
 - [Compile-time enum label lists](#compile-time-enum-label-lists)
 
+## Mental model
+
+Start with a native object and its descriptors, not a serialization format or
+an editor. A C++ member holds the data; the corresponding property describes
+how to access it; its type descriptor supplies semantics. A class descriptor
+collects these definitions. Registration makes that class available to the
+rest of the library.
+
+```text
+Native Door instance         Registered Door class (CClassInfo)
+  int strength = 40   <---->   CProperty: strength / Strength
+                                     |
+                                     v
+                               CType: bounded int, 0..100
+                                     |
+              +----------------------+--------------------+
+              |                      |                    |
+          serialization           editing              scripting
+```
+
+The same descriptor can be used by multiple properties. The reflection
+mechanism does not create a second copy of ordinary native members. It also
+does not make arbitrary native assignments validated; the descriptor is
+consulted when a caller uses a reflected operation.
+
+Four distinctions prevent much confusion when reading the code:
+
+| Distinction | Consequence |
+|---|---|
+| Native storage vs. semantic type | Two `int` members can have different allowed ranges, defaults and meanings. |
+| Native object vs. named resource | Shared object pointers model object identity and ownership; resource indices retain named catalog entries, not loaded payload ownership. |
+| Object topology vs. file representation | A tree forbids repeated identities; a graph preserves aliases and cycles. Text, Binary and Wire are encoding choices, not topology choices. |
+| Missing schema vs. authoritative runtime class | Recovery retains evidence from a file; runtime registration publishes a trusted definition. A recovered placeholder is not an executable script class. |
+
+The allocation provider supplies library-managed storage. The separate
+metadata provider supplies the application's class/property attribute schema.
+Neither chooses a serializer, editor backend or scripting engine. Those are
+independent application decisions.
+
+For a complete native example, start with [Door](quickstart.md#start-with-a-native-object).
+For implementation changes, the [source layout](development/source-layout.md)
+points to the header that owns each responsibility.
+
 ## Native code and metadata
 
 LO6RS intentionally distinguishes a native value's storage from its semantics. `CType` is a runtime descriptor; `CProperty` locates a member and references a type descriptor; `CClassInfo` describes a participating `CObject` class. Two `int` members can have different bounds, and distinct semantic list references are not just integers. `CMethod` holds native invocation adapters and descriptors for arguments and the result. Native methods and members remain ordinary C++.
+
+
 
 Two user-defined categories are supported: purpose-built subclasses of `lo6rs::CObject` with macro-registered fields and optional methods, and copyable value types with paired serialization codecs. The latter do not need a virtual table, base class, or property-by-property metadata. See `demo::Point` in the demo.
 

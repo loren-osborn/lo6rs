@@ -1,6 +1,94 @@
-# Quick start: two complete core programs
+# Quick start: native reflection, serialization and resources
 
-These examples use only the dependency-free core. Both are standalone C++20 programs; no GUI or scripting adapter is required. See [build.md](build.md) for CMake integration and installed headers. Each program supplies the default allocator and an explicit empty metadata contract once. See [consumer metadata](metadata-contract.md) for custom requirements. Use [memory.md](memory.md) to substitute an application-owned provider without recompiling the callers. All APIs are provisional.
+These examples use only the dependency-free core. All are standalone C++20 programs; no GUI or scripting adapter is required. See [build.md](build.md) for CMake integration and installed headers. Each program supplies the default allocator and an explicit empty metadata contract once. See [consumer metadata](metadata-contract.md) for custom requirements. Use [memory.md](memory.md) to substitute an application-owned provider without recompiling the callers. All APIs are provisional.
+
+## Contents
+
+- [Start with a native object](#start-with-a-native-object)
+- [1. Reflection, editing and virtual extension](#1-reflect-serialize-and-edit-an-ordinary-c-object)
+- [2. Resource retention and loading](#2-discover-retain-load-and-purge-a-resource)
+- [Where to go next](#where-to-go-next)
+
+## Start with a native object
+
+You do not need a scripting engine, a custom editor, a resource catalog or a
+virtual method list to use reflection. Begin with one native class. Save this
+complete program as `door.cpp`.
+
+<!-- lo6rs-example: quickstart_door -->
+
+```cpp
+#include <lo6rs/lo6rs.hpp>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+struct Door : lo6rs::CObject {
+    int strength = 40;
+    bool locked = false;
+    LO6RS_DECLARE_CLASS(Door, lo6rs::CObject);
+};
+LO6RS_BEGIN_CLASS(Door, "Door")
+    LO6RS_PROPERTY(strength, "Strength", lo6rs::integer_type<int>(0, 100));
+    LO6RS_PROPERTY(locked, "Locked", lo6rs::boolean_type());
+LO6RS_END_CLASS()
+
+int main() {
+    using namespace lo6rs::serialization;
+    Door door;
+    door.locked = true; // ordinary native C++ access
+
+    std::stringstream stream;
+    write_tree(stream, door, format<Text>());
+    std::cout << stream.str();
+
+    // The stream identifies the class; LO6RS constructs the instance.
+    auto restored = read_tree_strict(stream, format<Text>(), {}, Door::static_class_info());
+    auto& copy = dynamic_cast<Door&>(*restored);
+    if (copy.strength != 40 || !copy.locked) return 1;
+
+    lo6rs::editor::Session editor;
+    editor.select(copy);
+    editor.edit("strength", 75);
+    if (copy.strength != 75) return 2;
+    try {
+        editor.edit("strength", 101);
+        return 3;
+    } catch (const std::exception&) {
+        if (copy.strength != 75) return 4;
+    }
+    if (!editor.undo() || copy.strength != 40) return 5;
+}
+```
+
+From the repository root:
+
+```sh
+c++ -std=c++20 -Iinclude door.cpp -o door
+./door
+```
+
+The first two macros supply program-wide providers. Put them in only one
+translation unit in a larger application. `LO6RS_DECLARE_CLASS` belongs in
+the class definition (normally a header); the `BEGIN`/`END` block belongs in
+one implementation file. The block registers a class descriptor and two
+property descriptors. The integer descriptor limits reflected edits to 0–100;
+it does not intercept arbitrary C++ assignments to `door.strength`.
+
+The readable tree contains the class name and the canonical field names
+`Strength` and `Locked`. The programmatic name `strength` is used by the
+editor. Neither name is translated. The returned shared pointer owns the
+reconstructed door; the editor borrows it. Keep that owner alive while editing.
+If you instead have an existing instance, use `write_object` and
+`read_object_strict`, as the next example does. For aliases or cycles, use a
+[graph document](serialization.md#automatic-graph-serialization).
+
+Continue with the next example only when you need to expose a virtual method
+to late-bound classes; otherwise you can go straight to the resource example
+or [architecture](architecture.md).
 
 ## 1. Reflect, serialize and edit an ordinary C++ object
 

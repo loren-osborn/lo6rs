@@ -2,17 +2,55 @@
 
 > **Current API guide.** Translation applies to application-facing strings, not reflection names or serialized output.
 
+Use this guide to translate visible application labels and extract source keys
+from assets. Keep class, property and resource identities independent of the
+active language.
+
+## Contents
+
+- [Source keys and language selection](#source-keys-and-language-selection)
+- [Editor-build extraction](#editor-build-extraction)
+- [File-backed resource extraction](#file-backed-resource-extraction)
+
+## Source keys and language selection
+
 `lo6rs::localization::LocalizedString` stores a source string and optional context using `memory::String` (the standard string template with the link-selected allocator). The constructor accepts `std::string_view` and optional `std::string_view` and copies their contents. `source()` and `context()` return `const memory::String&` and `const std::optional<memory::String>&` respectively. This is a source-level change from the earlier `std::string` accessors: use `auto`, string views, or explicitly construct an owning `std::string` when required. Absent and empty context remain distinct. Language packs also store translations using the provider; `translate()` still returns `std::string` and file encodings are unchanged. See [memory management](memory.md#pmr-interoperability-and-strings). It is an ordinary copyable native value with paired `Codec<LocalizedString,F>` for every configured format. A reflected member may use `value_type<LocalizedString>()`; the generic editor can edit the serialized source/context. Canonical class/property names and serialized values are never translated.
 
+Save the following as `language.cpp`. It uses no scripting or UI adapter.
+
+<!-- lo6rs-example: localization_pack -->
+
 ```cpp
-using namespace lo6rs::localization;
-LocalizedString play{"Play", "menu button"};
-LanguagePack french;
-french.add(play, "Jouer");
-select_language(&french);
-std::string label = translate(play); // Jouer
-select_language(nullptr);
+#include <lo6rs/lo6rs.hpp>
+#include <cassert>
+#include <stdexcept>
+
+LO6RS_DEFINE_DEFAULT_ALLOCATOR()
+LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
+
+int main() {
+    using namespace lo6rs::localization;
+    LocalizedString play{"Play", "menu button"};
+    LocalizedString action{"Play", "action verb"};
+    LanguagePack french;
+    french.add(play, "Jouer");
+    select_language(&french);
+    assert(translate(play) == "Jouer");
+    assert(translate(action) == "Play"); // context is part of the key
+    select_language(nullptr); // deselect before destroying the borrowed pack
+    assert(translate(play) == "Play");
+    bool rejected = false;
+    try {
+        french.add(play, "Another translation");
+    } catch (const std::exception&) {
+        rejected = true;
+    }
+    assert(rejected);
+}
 ```
+
+Compile with `c++ -std=c++20 -Iinclude language.cpp -o language` and run
+`./language`. CTest compiles and runs this exact example.
 
 The exact key is `(source, optional context)`; absent and empty context differ. The language pack is a map with source-text fallback, rejecting duplicate keys. `LanguagePack::write` and `read` use any configured serialization format. The pack encodes a sequence of `Key`/`Translation` records, with keys containing `Source` and `Context`. A failed read leaves the previous pack intact. A selected pack is a borrowed pointer: the application retains its lifetime until deselection. This startup selection is single-threaded. The actual language selection policy (configuration file, OS locale, CLI, etc.) is an application decision.
 

@@ -2,6 +2,15 @@
 
 This is a planning document, not an API guide. The [agreed design specification](design-decisions-2026-11-25.md) governs requirements; [current status](status.md) records available capabilities and verification. Do not interpret an item below as a commitment to an implementation algorithm or timeline. Evidence references identify representative source and test files, not proof of exhaustive coverage.
 
+## Contents
+
+- [1. Agreed scope and evidence](#1-agreed-scope-and-evidence)
+- [2. Priorities for continued development](#2-priorities-for-continued-development)
+- [3. External blockers and completion criteria](#3-external-blockers-and-completion-criteria)
+- [4. Unresolved semantics — ask only when they matter](#4-unresolved-semantics--ask-only-when-they-matter)
+- [5. Deferred, optional and rejected directions](#5-deferred-optional-and-rejected-directions)
+- [6. Keeping this document current](#6-keeping-this-document-current)
+
 ## 1. Agreed scope and evidence
 
 | Requirement (design section) | Current evidence | Remaining obligation or limitation |
@@ -46,6 +55,14 @@ noncopyable member defaults are a documented limitation, not a completion gate.
 The mandatory linked `application_metadata_schema()` provider and explicit empty schema, validated typed descriptor metadata, registration-time enforcement, native startup diagnostics, internal descriptor exemptions and typed C++ snapshot projection are implemented. See [consumer metadata](metadata-contract.md) and `tests/metadata_contract/`. Inferred graph/tree definitions report missing required keys and support consumer-supplied capture and validation of serialized metadata evidence. Optional defaults, inheritance, persistence and object-dependent provider construction remain unresolved. No prescribed application vocabulary.
 
 ## 2. Priorities for continued development
+
+The understandability pass now has a dedicated [progress ledger](development/understandability-progress.md).
+Checkpoint 17 qualified the selected Duktape, Node/V8 and local Lua runtime
+paths, including cross-language replay, and introduced optional Markdown
+reference tooling. Checkpoint 18 improves introductory guides and separates
+current status from historical evidence. The full release matrix and actual
+Doxygen extraction remain outstanding. This does not change the requirements
+or close the external historical-format workstream.
 
 Work within the agreed contract before extending it. These are suggested priorities rather than a newly accepted feature list:
 

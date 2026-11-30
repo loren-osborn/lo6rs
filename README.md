@@ -19,12 +19,27 @@ make test
 ./build/lo6rs_demo
 ```
 
-These commands automatically discover available scripting SDKs on a fresh standalone build, with all generated build files under `build/`. Missing SDKs skip their tests; explicit OFF selects an engine-free build. Skipped tests include enabling instructions (see [scripting SDK setup](docs/build.md#enable-scripting-adapters-on-macos-homebrew)). The core is header-only and optional adapters compile directly into their consuming target; LO6RS does not require a separate library binary. Every consuming program supplies one allocation provider: expand `LO6RS_DEFINE_DEFAULT_ALLOCATOR()` in one `.cpp` file or define the custom allocation functions. The same provider supports `memory::String`, standard allocator adapters and a borrowed `std::pmr::memory_resource` via `memory::resource()`. Programs using reflection also supply one [consumer metadata contract](docs/metadata-contract.md), e.g. `LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()` in one `.cpp` file. See [memory management](docs/memory.md) for the link-time contract and allocation boundaries. See [build and consumption](docs/build.md) for direct CMake commands, source embedding, application-owned memory management, SDK options, installing `lo6rs::core`, and matched GCC/Clang verification.
+On a fresh standalone build, CMake automatically discovers optional scripting
+SDKs. Missing SDKs skip their tests with enabling instructions; explicit `OFF`
+selects an engine-free build. Build artifacts stay under `build/`. See
+[build and consumption](docs/build.md) for setup, CMake embedding, and installed
+headers.
+
+## Use LO6RS in your own code
+
+Start with ordinary C++ members and describe them using reflection macros.
+Those descriptions drive serialization, validated edits and scripting without
+requiring native values to live in a special container. The core is header-only;
+optional adapters are separately compiled. An application defines an allocation
+provider and, if registering classes, a metadata provider in exactly one source
+file. The [first Quick Start program](docs/quickstart.md#start-with-a-native-object)
+shows all of this in one small example.
 
 ## Start here
 
-- [Quick start](docs/quickstart.md): two tested complete programs showing reflection, X-macro virtual extension points, automatic native bridges, strict stream reconstruction, validated editing, lazy resource loading and explicit purge.
-- [Documentation index](docs/index.md): current guides, source map and header/API map.
+- [Quick start](docs/quickstart.md): three complete programs, beginning with ordinary native reflection, then virtual extension and lazy resource retention.
+- [Documentation index](docs/index.md): choose a reading path based on what you are trying to build.
+- [Architecture](docs/architecture.md): how reflection, retention, persistence and editing fit together.
 - [`examples/catalog.cpp`](examples/catalog.cpp): integrated example using the current resource catalog API.
 - [`examples/graph.cpp`](examples/graph.cpp): object identity and graph navigation.
 - [`examples/demo.cpp`](examples/demo.cpp): custom codecs, historical schemas, optional adapters and retaining resource indices.

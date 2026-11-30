@@ -12,6 +12,7 @@ physical format implementation map, see [native format infrastructure](stream-fo
 
 ## Contents
 
+- [Choose a document operation](#choose-a-document-operation)
 - [Configured default document profiles](#configured-default-document-profiles) and [Binary candidate](#configurable-binary-document-candidate)
 - [Self-describing trees and inline graphs](#self-describing-tree-and-inline-graph-apis)
   - [Definition order and identity presence](#definition-order-and-identity-presence)
@@ -26,6 +27,38 @@ physical format implementation map, see [native format infrastructure](stream-fo
 - [Limits and authorization](#symmetric-field-limits-and-unknown-class-authorization)
 - [Bulk bytes and images](#bulk-bytes-and-images), [geometry and C strings](#geometry-and-c-string-values), [dynamic properties](#intentional-dynamic-property-sections)
 - [Explicit loading entry points](#explicit-loading-entry-points)
+
+## Choose a document operation
+
+First choose what the reader must reconstruct. The format is a separate choice.
+
+| Operation | Use it when | Ownership after a successful read |
+|---|---|---|
+| `write_object` / `read_object_strict` | You already have the destination instance; the stream contains reflected fields. | The caller owns the instance. |
+| `write_tree` / `read_tree_strict` | The document describes a root and an owning hierarchy, with no aliases or cycles. | The returned shared pointer owns the root and its owning descendants. |
+| `write_graph` / `read_graph_strict` | Multiple fields can point to one object, or the graph can contain cycles. | Keep the returned `ObjectGraph` alive for the reconstructed population, especially raw and weak-only targets. |
+| Bounded object or tree section | Several records or differently formatted payloads share an enclosing stream. | The supplied destination or returned owning roots retain their values; a section read is bounded by its declared length. |
+
+Use the strict entry points for normal loading. Choose permissive recovery
+explicitly only when the application intends to inspect or edit unresolved
+classes or opaque fields, and when the format supports it. Ordinary native
+reads should not silently fall back to a different format or class. See
+[unknown recovery](unknown-recovery.md#explicit-loading-apis).
+
+For format selection, use these names deliberately:
+
+| API | Representation |
+|---|---|
+| `format<Text>()` | Native readable, count-free tree grammar; graph definitions include IDs. |
+| `format<Binary>()` | Existing packed native Binary representation. |
+| `format<Wire>()` | Existing compact native Wire representation, not a synchronization protocol. |
+| `default_stream_text()` / `default_stream_binary()` / `default_stream_wire()` | Compiled document profiles; notably the Binary profile has string and schema dictionaries and independent field framing. |
+| `format<LegacyText>()` | Explicit migration path for the previous counted grammar. |
+
+These are not authenticated Velocity formats. No automatic detection of a
+historical grammar is implied. For an executable introduction use the
+[Quick Start](quickstart.md#start-with-a-native-object); for composed profiles
+use the [stream format example](stream-formats.md#default-document-profiles).
 
 ## Configured default document profiles
 

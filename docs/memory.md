@@ -13,6 +13,15 @@ is automatically intercepted. See [allocation boundaries](#allocation-boundaries
 
 Programs registering classes also supply the separate [metadata contract](metadata-contract.md). Memory-only clients and clients using only narrow native value descriptors without class registration do not need it.
 
+## Contents
+
+- [The simplest integration](#the-simplest-integration)
+- [Supplying your own provider](#supplying-your-own-provider)
+- [Standard C++ allocation adapters](#standard-c-allocation-adapters)
+- [Allocation boundaries](#allocation-boundaries)
+- [PMR interoperability and strings](#pmr-interoperability-and-strings)
+- [Verification and troubleshooting](#verification-and-troubleshooting)
+
 ## The simplest integration
 
 In exactly one `.cpp` file of your application, at global scope:

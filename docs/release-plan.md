@@ -11,6 +11,15 @@ The supported platform matrix, stability promises and final attribution remain
 publication decisions. The engineering and qualification requirements below
 are unchanged by the conservative version number.
 
+## Contents
+
+- [Release work in order](#release-work-in-order)
+- [Current stabilization priorities](#current-stabilization-priorities)
+- [Quality and publication criteria](#quality-and-publication-criteria)
+- [Design review alongside development](#design-review-alongside-development)
+- [External-format acceptance workstream (owner direction, 2026-11-27)](#external-format-acceptance-workstream-owner-direction-2026-11-27)
+- [Documentation/design audit follow-up (2026-11-28)](#documentationdesign-audit-follow-up-2026-11-28)
+
 ## Release work in order
 
 Work on unambiguous requirements in small TDD slices while reviewing a few
