@@ -6,6 +6,7 @@
  */
 #pragma once
 #include <lo6rs/reflection.hpp>
+#include <lo6rs/detail/checked_continuation.hpp>
 #include <lo6rs/runtime_value.hpp>
 #include <unordered_set>
 namespace lo6rs::serialization {
@@ -14,22 +15,9 @@ inline void Context::select(const CClassInfo& cls, std::string name) {
     profiles[&cls] = std::move(name);
 }
 namespace detail {
-// Do not allow a custom body to silently omit, repeat, or suppress a failure
-// of the ordinary reflected reconstruction. Hooks are synchronous consumer code.
+// Object-body hooks use the same exactly-once contract as framed values.
 template <class Hook, class Reflected> void reflected_body(Hook&& hook, Reflected&& reflected) {
-    bool invoked = false, repeated = false, completed = false;
-    const std::function<void()> once = [&] {
-        if (invoked) {
-            repeated = true;
-            throw Error("repeated reflected body");
-        }
-        invoked = true;
-        reflected();
-        completed = true;
-    };
-    hook(once);
-    if (!completed || repeated)
-        throw Error("custom object body must complete the reflected body exactly once");
+    checked_continuation(std::forward<Hook>(hook), std::forward<Reflected>(reflected));
 }
 
 struct BoundField {

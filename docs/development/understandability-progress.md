@@ -50,6 +50,64 @@ framed strings through narrow headers in an independent translation unit.
 The first post-split run passed eleven tests, including the focused baseline,
 serialization fuzz smoke, graph/rollback/limits and both consumer tests.
 
+### Consolidate the continuation contract
+
+Previously, the reflected-body hooks tracked successful completion while
+configured Binary and framed value codecs merely counted calls. A custom
+frame could swallow a property callback exception and return normally,
+accepting an incomplete payload. The new regression `stream_field_contract`
+failed on the original implementation with `suppressed Binary write accepted`.
+All three paths now share `detail/checked_continuation.hpp`; Binary delegates
+to the existing frame helpers instead of maintaining a parallel implementation.
+The regression covers valid round trips, omission, repetition (including
+suppressed repetition), swallowed failures, and native destination rollback.
+This intentionally strengthens rejection of invalid consumer components;
+valid representations and extension signatures remain unchanged.
+
+An independent compatibility witness compiled against both the original
+`c72e91e` headers and the updated headers. The 12 documents (graph, tree,
+direct-object and forest for each of Text, Binary and Wire) were byte-identical
+when concatenated with length prefixes: 2,078 bytes, SHA-256
+`dc2887f65d480c0d403d1e5f969dd86835268142ea471ae31789f8a2ddbe6806`.
+This is one fixture across the default profiles, not exhaustive format proof.
+
+### Final focused verification
+
+Clang 17, Linux/libstdc++, C++20 Debug (`-O0 -g0`): all 18 selected
+CTest entries passed, zero failures/skips within this selection (30.18 s).
+The selection includes the new frame contract test, configured Binary,
+stream components and profiles, mutation smoke, native formats, graph and
+rollback, limits, tree sections, parameterized trees, contextual sequences,
+sectioned graphs, framed unknown recovery, installed/source consumers and
+both executable stream guide examples. No compiler warnings were reported
+in this final focused build. The full test inventory and optional adapter
+builds were not rerun. The installed Git hook ran normally; `make format`
+was attempted before both commits but no compatible clang-format was
+installed. Doxygen was also unavailable; new comments were not rendered.
+Native macOS, Release and sanitizer checks remain outstanding for this slice.
+
+### Source size
+
+Same source roots and extension selection as the earlier report: `include/`,
+`src/`, `tests/`, `examples/`, and `benchmarks/`; physical lines in human-maintained
+C/C++ source. Generated output is excluded. These are actual source line
+counts; a compatible clang-format was unavailable here.
+
+| Measure | Baseline | First continuation |
+|---|---:|---:|
+| Source files | 192 | 207 |
+| Median lines | 116.5 | 115 |
+| Largest file | 5,537 | 5,537 |
+| Files over 200 lines | 54 | 55 |
+| Files over 500 lines | 18 | 17 |
+| `stream_components.hpp` | 1,422 | 17 |
+
+The eleven stream component headers are all below 500 lines; the largest is
+under 300 lines. The slight increase in files over 200 reflects the two
+cohesive new string and field headers. The remaining 17 large files are
+not accepted exceptions: the work is unfinished. The largest remaining file
+is still `examples/alife/main.cpp`; the next core focus is `formats.hpp`.
+
 ## Remaining work
 
 - Continue dependency-driven source reorganization through `formats.hpp`,

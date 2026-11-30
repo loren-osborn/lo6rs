@@ -287,7 +287,11 @@ conservatively binary-only. `framed_integer(codec, frame, limit)` wraps an
 integer encoding in a bounded region, allowing a grammar-delimited decimal
 number to terminate at that region's EOF. Its default encoded-payload limit is
 4096 bytes (independent of the outer document byte limit). The adapter requires
-an independent, skippable frame and invokes its payload exactly once.
+an independent, skippable frame. A frame must complete its payload continuation
+exactly once, without suppressing exceptions. The configured Binary field
+path and framed-value adapters enforce this same contract as the reflected
+object-body hooks. Failed continuations reject reconstruction before staged
+fields are published.
 Fixed-width frames require exactly their specified byte size. An unescaped
 terminator rejects collisions; escaped terminators quote only the terminator
 and escape byte. Unknown escapes and truncation fail. `quoted_field` uses the

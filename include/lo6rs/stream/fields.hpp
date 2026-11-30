@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/detail/bounded_stream.hpp>
+#include <lo6rs/detail/checked_continuation.hpp>
 #include <lo6rs/stream/indices.hpp>
 
 namespace lo6rs::serialization {
@@ -10,6 +11,7 @@ enum class StreamFieldSkipping { unsupported, supported };
 /// Delimit one arbitrary payload. Read/write invoke the supplied continuation
 /// synchronously exactly once; a skippable frame can consume a payload without
 /// invoking a semantic decoder. The continuation and stream must not be retained.
+/// A frame must propagate continuation failure rather than treating it as success.
 class StreamFieldCodec {
 public:
     virtual ~StreamFieldCodec() = default;
@@ -251,28 +253,24 @@ inline void require_payload_frame(const std::shared_ptr<const StreamFieldCodec>&
 }
 inline void write_framed_value(const StreamFieldCodec& frame, std::ostream& out, const Context& c,
                                const std::function<void(std::ostream&)>& write) {
-    unsigned calls = 0;
-    frame.write(out, c, [&](std::ostream& payload) {
-        if (++calls != 1)
-            throw Error("stream frame repeated write continuation");
-        write(payload);
-        if (!payload)
-            throw Error("stream payload write failed");
-    });
-    if (calls != 1 || !out)
+    detail::checked_continuation<std::ostream&>(
+        [&](const auto& next) { frame.write(out, c, next); }, [&](std::ostream& payload) {
+            write(payload);
+            if (!payload)
+                throw Error("stream payload write failed");
+        });
+    if (!out)
         throw Error("stream frame failed to write value");
 }
 inline void read_framed_value(const StreamFieldCodec& frame, std::istream& in, const Context& c,
                               const std::function<void(std::istream&)>& read) {
-    unsigned calls = 0;
-    frame.read(in, c, [&](std::istream& payload) {
-        if (++calls != 1)
-            throw Error("stream frame repeated read continuation");
-        read(payload);
-        if (!payload)
-            throw Error("stream payload read failed");
-    });
-    if (calls != 1 || !in)
+    detail::checked_continuation<std::istream&>(
+        [&](const auto& next) { frame.read(in, c, next); }, [&](std::istream& payload) {
+            read(payload);
+            if (!payload)
+                throw Error("stream payload read failed");
+        });
+    if (!in)
         throw Error("stream frame failed to read value");
 }
 } // namespace stream_detail

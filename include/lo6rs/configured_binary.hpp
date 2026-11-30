@@ -986,25 +986,11 @@ public:
     }
     void write_payload(std::ostream& out, const Context& c,
                        const std::function<void(std::ostream&)>& value) override {
-        unsigned invoked = 0;
-        framing_.write(out, c, [&](std::ostream& target) {
-            if (++invoked != 1)
-                throw Error("field codec repeated write continuation");
-            value(target);
-        });
-        if (invoked != 1 || !out)
-            throw Error("field codec failed to write a complete value");
+        stream_detail::write_framed_value(framing_, out, c, value);
     }
     void read_payload(std::istream& in, const Context& c,
                       const std::function<void(std::istream&)>& value) override {
-        unsigned invoked = 0;
-        framing_.read(in, c, [&](std::istream& source) {
-            if (++invoked != 1)
-                throw Error("field codec repeated read continuation");
-            value(source);
-        });
-        if (invoked != 1 || !in)
-            throw Error("field codec failed to read a complete value");
+        stream_detail::read_framed_value(framing_, in, c, value);
     }
     void skip_payload(std::istream& in, const Context& c) override {
         if (framing_.skipping() != StreamFieldSkipping::supported)
