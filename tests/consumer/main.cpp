@@ -11,9 +11,10 @@ LO6RS_BEGIN_CLASS(ConsumerObject, "Consumer Object")
 LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 bool stream_component_roundtrip();
+bool reflected_serialization_roundtrip();
 bool binary_document_roundtrip(const CObject& object);
 int main() {
-    if (!stream_component_roundtrip())
+    if (!stream_component_roundtrip() || !reflected_serialization_roundtrip())
         return 1;
     try {
         ConsumerObject object;

@@ -6,6 +6,21 @@ not an authoritative runtime implementation. No new class is published to the
 permanent registry. Native pointer compatibility is still established by the
 existing placeholder factory and structural base inference mechanisms.
 
+Read this guide when implementing a recovery-aware editor, supplying trusted
+candidate types, or inspecting read-scoped definitions. For ordinary strict
+loading, start with [serialization](serialization.md).
+
+## Contents
+
+- [Explicit loading APIs](#explicit-loading-apis)
+- [Inspecting the original population](#inspecting-the-original-population)
+- [Optional population-based type suggestions](#optional-population-based-type-suggestions)
+- [Complete program](#complete-program)
+- [Format capabilities](#format-capabilities)
+- [Promoted values and typed editing](#promoted-values-and-typed-editing)
+- [Instance-level typed reflection](#instance-level-typed-reflection)
+- [Owning-tree recovery and whole-population narrowing](#owning-tree-recovery-and-whole-population-narrowing)
+
 ## Explicit loading APIs
 
 Use the strict or permissive entry point for the desired operation. For example,
@@ -248,7 +263,10 @@ object. Unknown keys throw `out_of_range`; unpromoted values throw
 `invalid_argument`. A wrong boxed native type or semantic constraint failure
 is rejected. The edit constructs and encodes the requested value with the
 originating format, captures that value with the generic codec, then decodes
-and validates the captured value before committing. A lossy codec therefore
+and validates the captured value before committing. The newly encoded value
+(excluding field framing) must fit the smaller of `max_string` and
+`max_graph_bytes`, including quotes and escapes. A codec that reports an output
+stream failure is rejected even if it emitted a complete-looking token. A lossy codec therefore
 exposes its actual decoded representation, not a stale requested value. All
 changes to the current bytes and typed interpretation commit together. The
 session's existing history records a full field snapshot, so undo restores

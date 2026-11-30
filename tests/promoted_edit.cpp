@@ -1,0 +1,77 @@
+#include <lo6rs/serialization/generic_values.hpp>
+#include <iostream>
+
+using namespace lo6rs;
+using namespace lo6rs::serialization;
+
+namespace {
+void check(bool condition, const char* message) {
+    if (!condition)
+        throw std::runtime_error(message);
+}
+template <class Action> void rejects(Action action, const char* message) {
+    try {
+        action();
+    } catch (const Error&) {
+        return;
+    }
+    throw std::runtime_error(message);
+}
+
+// Even if a codec writes a complete-looking token, a reported stream failure
+// must not be accepted as a successful typed edit.
+class FailedStringWriter final : public NativeType<std::string> {
+public:
+    void write(std::ostream& out, const void* value, const Format& f,
+               const Context& c) const override {
+        NativeType<std::string>::write(out, value, f, c);
+        out.setstate(std::ios::failbit);
+    }
+};
+GenericProperty original(const TypePtr& type, const Format& f) {
+    GenericProperty field("Extra", parse_generic_value("\"old\"", f));
+    field.promoted = memory::make_shared<RuntimeValue>(type, std::any(std::string("old")));
+    return field;
+}
+void exercise(const Format& f) {
+    auto field = original(string_type(), f);
+    auto previous = field.promoted;
+    Context options;
+    // The value's actual encoded extent is six bytes, including delimiters.
+    const std::any replacement = std::string("abcd");
+    options.max_string = 32;
+    options.max_graph_bytes = 6;
+    auto edited = edited_promoted_property(field, f, replacement, options);
+    check(edited.promoted->get<std::string>() == "abcd", "exact budget rejected");
+    check(edited.value.render() == "\"abcd\"", "wrong captured spelling");
+    options.max_graph_bytes = 5;
+    rejects([&] { (void)edited_promoted_property(field, f, replacement, options); },
+            "promoted edit exceeded evidence budget");
+    options.max_graph_bytes = 0;
+    rejects([&] { (void)edited_promoted_property(field, f, replacement, options); },
+            "zero budget accepted");
+    // Escapes expand the representation beyond the native string length.
+    options.max_graph_bytes = 32;
+    options.max_string = 3;
+    rejects([&] { (void)edited_promoted_property(field, f, std::string("\n"), options); },
+            "escaped spelling exceeded evidence budget");
+    check(field.promoted == previous && field.value.render() == "\"old\"" &&
+              field.promoted->get<std::string>() == "old", "original evidence changed");
+    auto failed = original(make_type<FailedStringWriter>(), f);
+    auto failed_previous = failed.promoted;
+    rejects([&] { (void)edited_promoted_property(failed, f, replacement); },
+            "failed codec accepted as successful edit");
+    check(failed.promoted == failed_previous && failed.value.render() == "\"old\"",
+          "failed writer altered original evidence");
+}
+} // namespace
+
+int main() {
+    try {
+        exercise(format<Text>());
+        std::cout << "promoted edit evidence contracts passed\n";
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

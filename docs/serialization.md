@@ -14,6 +14,7 @@ physical format implementation map, see [native format infrastructure](stream-fo
 
 - [Configured default document profiles](#configured-default-document-profiles) and [Binary candidate](#configurable-binary-document-candidate)
 - [Self-describing trees and inline graphs](#self-describing-tree-and-inline-graph-apis)
+- [Reflected serialization implementation map](#reflected-serialization-implementation-map)
 - [Usage and format contract](#usage-and-format-contract)
 - [Automatic graph serialization](#automatic-graph-serialization), [class loading](#on-demand-class-definitions) and [identity modes](#optional-32-bit-object-identities)
 - [Unknown fields and classes](#unknown-fields-and-classes) and [compatibility profiles](#compatibility-profiles)
@@ -161,6 +162,42 @@ The envelope controls compression, length-field encoding and subsequent
 payloads. No image format or external grammar is implied by this example.
 See `tests/tree_sections.cpp` and ALife's integrated metadata fixture.
 
+## Reflected serialization implementation map
+
+Use `<lo6rs/serialization.hpp>` when working with ordinary reflected objects,
+including embedded objects and recovery edits. It includes the narrower
+headers below. For the byte-level representation of a document, see the
+[format infrastructure](stream-formats.md#native-format-infrastructure).
+For native class construction and identity traversal, see `graph.hpp` and
+`tree.hpp` instead.
+
+All paths below are relative to `include/lo6rs/serialization/`.
+
+| Header | Responsibility |
+|---|---|
+| `field_selection.hpp` | Select class profiles, resolve inherited fields and reserve declared property names. |
+| `object_write.hpp` | Emit an object body in schema or retained field order. |
+| `object_read.hpp` | Stage field decoding, validate bounds and publish or roll back native state. |
+| `read_options.hpp` | Shared strict/permissive policy checks for object, tree and graph readers. |
+| `inline_objects.hpp` | Exact native inline-object `Codec` and `CObjectType`; use this when declaring embedded reflected members. |
+| `dynamic_fields.hpp` | Encode, validate and read the title-wide dynamic-property section. |
+| `generic_values.hpp` | Originating-format checks, opaque-value parsing, bounded value evidence and typed edit staging. |
+| `generic_edits.hpp` | Detached opaque-field snapshots for structural edits and undo. |
+| `recovery_candidates.hpp` | Check value-only type eligibility and prove equivalence for a candidate. |
+| `recovered_metadata.hpp` | Validate independently captured metadata against the consumer schema. |
+| `population.hpp` | Aggregate recovered definitions and visit final embedded native storage. |
+
+Profile selection and bound-field descriptors are also used by the Binary
+class dictionary. They do not need to import object reading, writing or the
+population builder. The configured format inventory and format validation live
+in `formats/registry.hpp`.
+
+The object reader stages field values and callbacks before applying them. A
+population is finalized only after staged assignments reach their final native
+locations. Graph and tree readers defer this aggregation to their outer
+transaction so recovery definitions describe the complete document rather than
+individual temporary values.
+
 ## Usage and format contract
 
 Use `serialization::write_object(std::ostream&, const CObject&, const Format&, const Context&)` and `read_object` with a mutable object. `format<Text>()`, `format<Binary>()`, `format<Wire>()` and `formats()` supply descriptors. The caller chooses the format and profile, constructs the destination class, and manages framing. Standard streams are not assumed seekable. Open physical binary files in binary mode. Errors throw `serialization::Error` or a native validation exception. Do not reuse a partially written stream as though the write were atomic.
@@ -221,7 +258,64 @@ Resource references continue to serialize by the format's canonical name, regard
 
 ## Unknown fields and classes
 
-The `Context::unknown_fields` policy is reject (default), ignore, preserve, or delegate. Delegate calls `CObject::handle_unknown_property(key, GenericValue)`; a true return consumes the property, a false return uses `unknown_fallback`. `GenericData` in the base object is allocated on demand and contains retained opaque unknown properties, the originating format and source order (distinct from intentional title-wide dynamic properties). `generic_properties()` exposes a read-only structured view (a `memory::Vector<GenericProperty>`); retained opaque field names, spellings, layout and ordering strings use the linked provider; `edit_generic_property` and the generic editor support explicit edits. The token tree keeps original quoted/fragment spellings and balanced nesting; it does not infer arbitrary native type identities. Generic names cannot shadow declared properties. A failing parse leaves previous generic data intact. Native handler side effects outside registered properties cannot be rolled back. Unknown values must be emitted in their originating capable format; positional binary/wire reject them instead of inventing a representation. Text and LegacyText preserve an unknown field's escaped key spelling and whitespace surrounding its `=` separator via optional `next_field_header` / `write_preserved_header` hooks. The header is revalidated against the logical key before output, preventing injection through manually created generic metadata. The original value spelling, including trailing whitespace, is retained. LegacyText additionally implements the optional `NamedFieldLayoutCodec` framing capability, which captures the whitespace before each field and before the closing brace, as well as the original known field headers. Layout is retained only with opaque data and the matching format/schema. Known values still use their native codecs (their original lexical spelling and whitespace before their terminating semicolon are not generally retained); new fields use canonical spacing. The closing brace still uses the ordinary LegacyText trailing newline. The reader bounds retained layout metadata with `max_graph_bytes`; the writer validates preserved spacing and headers before emitting them. Generic field removal drops its saved layout; undo restores it. Other named formats may supply their own layout hooks or fall back to their ordinary field writer. A codec with changed framing does not silently inherit the LegacyText layout writer. Default Text now also captures the enclosing field layout when opaque data is retained, including CRLF, indentation and escaped field-name spelling. Known native values may still be canonicalized; whole-document byte identity is not promised. This is improved semantic/lexical preservation, not guaranteed byte-exact document preservation.
+### Unknown-field policies
+
+Choose `Context::unknown_fields` according to what the caller can safely do
+with unfamiliar data:
+
+| Policy | Behavior |
+|---|---|
+| `reject` (default) | Reject unknown serialized fields. |
+| `ignore` | Consume an unfamiliar field without retaining it. |
+| `preserve` | Keep the unknown field as opaque evidence for later re-export. |
+| `delegate` | Call `CObject::handle_unknown_property(key, GenericValue)`; if it returns false, apply `unknown_fallback`. |
+
+These policies depend on the format's capabilities. Named-field codecs can
+capture generic values; packed positional Binary/Wire cannot invent a way to
+skip or recover an unknown field. The [composed dictionary Binary profile](configured-binary.md#recovery-contract-and-remaining-work)
+has its own bounded opaque field recovery using retained document mappings.
+
+`GenericData` is allocated on demand. It retains the unknown properties, the
+originating format, and source order, separately from intentional title-wide
+dynamic properties. `generic_properties()` exposes a read-only structured
+view (`memory::Vector<GenericProperty>`). Opaque field names, spellings, layout
+and order use the linked allocation provider. Generic names cannot shadow
+declared properties, even when a selected historical profile omits them.
+
+For named-field formats, `edit_generic_property` and the generic editor support
+explicit edits. The token tree keeps original quoted/fragment spellings and
+balanced nesting but does not infer arbitrary native type identities. A
+failing parse leaves prior generic data intact. External side effects of a
+native handler outside registered properties cannot be rolled back. Values must
+be written with their originating compatible representation and context.
+
+### Preserving lexical evidence and layout
+
+Text and LegacyText preserve escaped field-name spelling and whitespace around
+`=` via optional `next_field_header` and `write_preserved_header` hooks. The
+writer revalidates the header against its logical key, preventing injection
+through manually created generic metadata. The original opaque value spelling,
+including trailing whitespace, is retained.
+
+Both formats also provide the optional `NamedFieldLayoutCodec` capability:
+
+- Capture whitespace before each field and before the closing brace, including
+  indentation and CRLF, and the original known-field headers.
+- Retain layout only with opaque data and a matching format/schema.
+- Encode known native values normally; their original lexical spellings and
+  spacing before terminating semicolons are not generally retained.
+- Use canonical spacing for new fields. Erasing a generic field drops its saved
+  layout; undo restores it. LegacyText uses its ordinary trailing newline.
+
+The reader bounds layout metadata with `max_graph_bytes`; the writer validates
+preserved spacing and headers. Other named formats can implement their own
+layout hooks or use their ordinary field writer. Changing the framing of a
+codec does not silently inherit LegacyText's layout implementation.
+
+This preserves opaque evidence and applicable layout, not guaranteed
+byte-identical reproduction of all known values or the entire document.
+
+### Recovering unknown classes
 
 `Context::unknown_classes=UnknownClassPolicy::preserve` permits unknown graph class names in formats providing `read_generic` / `write_generic`; strict mode remains the default. A typed placeholder retains the original class name and fields. Existing base fields are decoded when present; absent base fields retain their default values and are not invented in the re-export. Unrecognized fields are preserved on placeholders even when the ordinary unknown-field policy is strict. Native code must not treat placeholders as genuine implementations of unknown behaviors.
 
@@ -256,9 +350,10 @@ The revised [design §7](design-decisions-2026-11-25.md#7-serialization-compatib
 requires coordinated promotion preserving original bytes when untouched. The
 consumer test-only framed binary format proves that recovery is not tied to Text's
 syntax; its opaque-only variant demonstrates independent capabilities for capture,
-reference scanning and candidate inference. No new framing of existing Binary/Wire
-has been implemented. Format boundaries still determine which bytes can be
-preserved; actual Velocity compatibility and arbitrary alternate graph envelopes
+reference scanning and candidate inference. Packed `format<Binary>()` and `format<Wire>()` retain their original framing.
+The separately composed dictionary Binary profile supports bounded opaque
+known-class recovery, not inferred typed promotion. Format boundaries still
+determine which bytes can be preserved; actual Velocity compatibility and arbitrary alternate graph envelopes
 are not established.
 
 ## Compatibility profiles

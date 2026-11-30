@@ -1,0 +1,96 @@
+/** @file
+ * @brief Title-wide dynamic property entry encoding and schema checks.
+ */
+#pragma once
+#include <lo6rs/serialization/field_selection.hpp>
+
+namespace lo6rs::serialization::detail {
+inline void write_dynamic_section(std::ostream& out, const CObject& object, const Format& f,
+                                  const Context& c) {
+    auto entries = object.dynamic_properties();
+    if (entries.size() > c.max_collection || (!entries.empty() && c.max_collection < 3))
+        throw Error("dynamic property collection limit exceeded");
+    memory::Vector<const DynamicProperty*> sorted;
+    for (auto& p : entries)
+        sorted.push_back(&p);
+    std::sort(sorted.begin(), sorted.end(), [](auto a, auto b) { return a->key < b->key; });
+    auto entry = c.sequence_element();
+    auto item = entry.sequence_element();
+    sequence_begin(out, f, sorted.size(), c);
+    std::size_t i = 0;
+    for (auto p : sorted) {
+        sequence_item_begin(out, f, c, i++);
+        sequence_begin(out, f, 3, entry);
+        sequence_item_begin(out, f, entry, 0);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->key), item);
+        sequence_item_end(out, f, entry);
+        sequence_item_begin(out, f, entry, 1);
+        write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, std::string(p->tag), item);
+        sequence_item_end(out, f, entry);
+        sequence_item_begin(out, f, entry, 2);
+        p->value.type().write(out, p->value.address(), f, item);
+        sequence_item_end(out, f, entry);
+        sequence_end(out, f, entry);
+        sequence_item_end(out, f, c);
+    }
+    sequence_end(out, f, c);
+}
+template <class Visit>
+void read_dynamic_entries(std::istream& in, const Format& f, const Context& c, Visit visit) {
+    auto schema = dynamic_property_schema();
+    if (!schema)
+        throw Error("dynamic property mode disabled");
+    auto entry = c.sequence_element();
+    auto item = entry.sequence_element();
+    auto outer = sequence_reader(in, f, c.max_collection, c);
+    memory::UnorderedSet<memory::String> keys;
+    while (outer.next()) {
+        outer.begin_item();
+        if (c.max_collection < 3)
+            throw Error("dynamic property entry limit exceeded");
+        auto triple = sequence_reader(in, f, 3, entry);
+        auto string_item = [&] {
+            if (!triple.next())
+                throw Error("missing dynamic property entry item");
+            triple.begin_item();
+            auto value =
+                read_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f, in, item);
+            triple.item();
+            return value;
+        };
+        auto key = string_item();
+        auto tag = string_item();
+        if (key.empty() || key == dynamic_section_name || !keys.insert(memory::String(key)).second)
+            throw Error("invalid or duplicate dynamic property name");
+        auto type = schema->find(tag);
+        if (!type)
+            throw Error("unregistered dynamic property type: " + tag);
+        if (!triple.next())
+            throw Error("missing dynamic property value");
+        triple.begin_item();
+        visit(key, tag, *type->type, item);
+        triple.item();
+        triple.finish();
+        outer.item();
+    }
+    outer.finish();
+}
+inline DynamicPropertyBag read_dynamic_section(std::istream& in, const Format& f,
+                                               const Context& c) {
+    DynamicPropertyBag bag;
+    read_dynamic_entries(in, f, c,
+                         [&](auto& key, auto& tag, const CType& type, const Context& item) {
+                             bag.add(key, tag, type.read_default(in, f, item));
+                         });
+    return bag;
+}
+inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<BoundField>& fields) {
+    if (!dynamic_property_schema())
+        return;
+    for (auto& field : fields)
+        if (field.name == dynamic_section_name)
+            throw Error("declared field uses reserved dynamic section name");
+    if (declared_property_name(cls, dynamic_section_name))
+        throw Error("declared property uses reserved dynamic section name");
+}
+} // namespace lo6rs::serialization::detail

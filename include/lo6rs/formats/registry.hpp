@@ -27,6 +27,14 @@ inline const auto& formats() {
     static const auto f = make_formats(static_cast<ConfiguredFormats*>(nullptr));
     return f;
 }
+namespace detail {
+inline void check_format(const Format& f) {
+    for (auto p : formats())
+        if (p == &f)
+            return;
+    throw Error("format not configured");
+}
+} // namespace detail
 template <class T, class... F>
 void write_dispatch(std::tuple<F...>*, const Format& f, std::ostream& s, const T& v,
                     const Context& c) {

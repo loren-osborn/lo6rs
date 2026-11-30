@@ -1,0 +1,226 @@
+/** @file
+ * @brief Reflected object emission with retained field ordering and layout.
+ */
+#pragma once
+#include <lo6rs/serialization/dynamic_fields.hpp>
+#include <lo6rs/serialization/generic_values.hpp>
+
+namespace lo6rs::serialization {
+/// Emit an object body; reference identities and outer framing belong to its caller.
+inline void write_object(std::ostream& s, const CObject& o, const Format& f,
+                         const Context& c = {}) {
+    detail::check_format(f);
+    if (!c.max_depth)
+        throw Error("object depth limit exceeded");
+    auto fields = detail::fields(o.class_info(), c);
+    auto* binary = f.type == typeid(Binary) ? c.binary_document : nullptr;
+    if (binary)
+        binary->register_object(o.class_info(), c);
+    detail::check_dynamic_schema(o.class_info(), fields);
+    const bool dynamic_section =
+        dynamic_property_schema() && (!f.next_field || !o.dynamic_properties().empty());
+    const auto* generic = o.generic_data();
+    const bool binary_opaque = binary && generic && binary->accepts_opaque(*generic);
+    if (generic && generic->stream_provenance && !binary_opaque)
+        throw Error("incompatible opaque stream provenance");
+    const auto* binary_order = binary ? binary->write_order(o, c) : nullptr;
+    if (binary_opaque && !binary_order && !generic->properties.empty())
+        throw Error("opaque binary fields require their retained class layout");
+    if (generic && (!generic->properties.empty() || generic->unknown_class_name)) {
+        if (!binary_opaque && c.stream_values && !c.stream_values->preserves_opaque_values())
+            throw Error("opaque values require their original stream components");
+        if (c.require_original_graph_for_opaque)
+            throw Error("opaque graph fields require the original ObjectGraph identity order");
+        if (!binary_opaque) {
+            if (!f.write_generic || generic->format != f.id)
+                throw Error("opaque properties require their original named-field format");
+            require_opaque_context(*generic, f, c);
+        }
+        memory::UnorderedSet<std::string_view> keys;
+        for (auto& p : generic->properties) {
+            if (dynamic_property_schema() && p.key == dynamic_section_name)
+                throw Error("opaque field uses reserved dynamic section name");
+            for (auto& entry : o.dynamic_properties())
+                if (entry.key == p.key)
+                    throw Error("opaque field collides with dynamic property");
+            if (p.key.empty())
+                throw Error("empty generic property name");
+            if (!keys.insert(p.key).second)
+                throw Error("duplicate generic property: " + std::string(p.key));
+            for (auto& field : fields)
+                if (field.name == p.key)
+                    throw Error("generic property collides with declared schema");
+            if (detail::declared_property_name(o.class_info(), p.key))
+                throw Error("generic property collides with declared property");
+        }
+    }
+    auto schema = detail::field_schema(fields);
+    if (generic && generic->unknown_class_name && generic->schema != schema)
+        throw Error("unknown object cannot change its original schema");
+    // Validate the exact number of emitted fields before touching the stream.
+    // Unknown placeholders intentionally omit declared fields absent from the
+    // original document; ordinary objects always emit their selected schema.
+    std::size_t field_count = 0;
+    auto count_field = [&](std::string_view name) {
+        if (field_count >= c.max_collection)
+            throw Error("object field limit exceeded");
+        ++field_count;
+        if (f.next_field && name.size() > c.max_string)
+            throw Error("field name limit exceeded");
+    };
+    for (auto& field : fields)
+        if (!generic || !generic->unknown_class_name ||
+            std::find(generic->order.begin(), generic->order.end(), field.name) !=
+                generic->order.end())
+            count_field(field.name);
+    if (generic)
+        for (auto& p : generic->properties)
+            count_field(p.key);
+    if (dynamic_section)
+        count_field(dynamic_section_name);
+    const auto* layout = generic && generic->format == f.id && generic->schema == schema &&
+                                 generic->layout && f.field_layout
+                             ? &*generic->layout
+                             : nullptr;
+    auto start_field = [&](std::string_view name, std::string_view spelling, bool opaque) {
+        if (layout) {
+            auto it = layout->fields.find(memory::String(name));
+            if (it == layout->fields.end() && f.field_layout->new_field && spelling.empty()) {
+                f.field_layout->new_field(s, name);
+                return;
+            }
+            auto prefix = it == layout->fields.end() ? std::string_view("\n  ")
+                                                     : std::string_view(it->second.prefix);
+            if (!opaque && it != layout->fields.end())
+                spelling = it->second.header;
+            f.field_layout->field(s, name, prefix, spelling, c);
+        } else if (opaque && f.write_preserved_header && !spelling.empty())
+            f.write_preserved_header(s, name, spelling, c);
+        else if (f.type == typeid(Text) && c.stream_text_syntax)
+            detail::text_object_field(s, name, c);
+        else
+            f.field_write(s, name);
+    };
+    auto end_field = [&] {
+        if (layout)
+            f.field_layout->field_end(s);
+        else if (f.type == typeid(Text) && c.stream_text_syntax)
+            detail::put(s, detail::text_syntax(c).separator);
+        else
+            f.field_end_write(s);
+    };
+    auto write_field = [&](const detail::BoundField& field) {
+        start_field(field.name, {}, false);
+        auto scoped = detail::field_context(f, c, o.class_info(), field);
+        const auto& field_options = scoped ? *scoped : c;
+        auto write = [&](std::ostream& target) {
+            auto value = [&] {
+                if (field.adapter)
+                    field.adapter->custom_write(target, o, f, field_options);
+                else
+                    field.property->type().write(target, field.property->address(o), f,
+                                                 field_options);
+            };
+            if (f.field_payload_write)
+                detail::reflected_body(
+                    [&](const auto& next) { f.field_payload_write(target, field_options, next); },
+                    value);
+            else
+                value();
+        };
+        if (binary)
+            binary->write_payload(s, c, write);
+        else
+            write(s);
+        end_field();
+    };
+    auto write_generic = [&](const GenericProperty& p) {
+        start_field(p.key, p.header_spelling, true);
+        if (binary_opaque) {
+            if (p.value.kind != GenericValue::Kind::fragment || !p.value.children.empty() ||
+                p.promoted)
+                throw Error("invalid opaque binary field representation");
+            binary->write_payload(s, c, [&](std::ostream& target) {
+                detail::literal(target, std::string_view(p.value.spelling));
+            });
+        } else
+            f.write_generic(s, p.value, c);
+        end_field();
+    };
+    if (layout)
+        f.field_layout->begin(s);
+    else if (f.type == typeid(Text) && c.stream_text_syntax)
+        detail::text_object_begin(s, c);
+    else
+        f.begin_write(s);
+    memory::Vector<bool> emitted(fields.size());
+    memory::Vector<bool> opaque_emitted(generic ? generic->properties.size() : 0);
+    if (binary_order) {
+        // An original dictionary layout describes all instances of a class.
+        // Every position must be supplied by a native or retained field, and
+        // no edited native field may silently disappear from the old layout.
+        for (const auto& name : *binary_order) {
+            bool found = false;
+            for (std::size_t i = 0; i < fields.size(); ++i)
+                if (!emitted[i] && fields[i].name == name) {
+                    write_field(fields[i]);
+                    emitted[i] = true;
+                    found = true;
+                    break;
+                }
+            if (!found && binary_opaque)
+                for (std::size_t i = 0; i < generic->properties.size(); ++i)
+                    if (!opaque_emitted[i] &&
+                        std::string_view(generic->properties[i].key) == std::string_view(name)) {
+                        write_generic(generic->properties[i]);
+                        opaque_emitted[i] = true;
+                        found = true;
+                        break;
+                    }
+            if (!found)
+                throw Error("missing retained binary field: " + name);
+        }
+        if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||
+            std::find(opaque_emitted.begin(), opaque_emitted.end(), false) != opaque_emitted.end())
+            throw Error("cannot change retained binary class layout");
+    } else if (generic && generic->format == f.id && generic->schema == schema) {
+        for (auto& name : generic->order) {
+            for (std::size_t i = 0; i < fields.size(); ++i)
+                if (!emitted[i] && fields[i].name == name) {
+                    write_field(fields[i]);
+                    emitted[i] = true;
+                }
+            for (std::size_t i = 0; i < generic->properties.size(); ++i)
+                if (!opaque_emitted[i] && generic->properties[i].key == name) {
+                    write_generic(generic->properties[i]);
+                    opaque_emitted[i] = true;
+                }
+        }
+    }
+    for (std::size_t i = 0; i < fields.size(); ++i)
+        if (!emitted[i] && !(generic && generic->unknown_class_name))
+            write_field(fields[i]);
+    if (generic)
+        for (std::size_t i = 0; i < generic->properties.size(); ++i)
+            if (!opaque_emitted[i])
+                write_generic(generic->properties[i]);
+    if (dynamic_section) {
+        start_field(dynamic_section_name, {}, false);
+        if (binary)
+            binary->write_payload(s, c, [&](std::ostream& target) {
+                detail::write_dynamic_section(target, o, f, c);
+            });
+        else
+            detail::write_dynamic_section(s, o, f, c);
+        end_field();
+    }
+    if (layout)
+        f.field_layout->end(s, layout->closing, c);
+    else if (f.type == typeid(Text) && c.stream_text_syntax)
+        detail::text_object_end(s, c);
+    else
+        f.end_write(s);
+    if (!s)
+        throw Error("write failed");
+}
+} // namespace lo6rs::serialization

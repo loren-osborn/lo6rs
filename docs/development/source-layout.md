@@ -11,6 +11,7 @@ direction and the responsibility of each public header.
 - [Native format infrastructure](#native-format-infrastructure)
 - [Stream components](#stream-components)
 - [Composed Binary documents](#composed-binary-documents)
+- [Reflected serialization](#reflected-serialization)
 - [Optional adapters](#optional-adapters)
 - [Tests and examples](#tests-and-examples)
 - [Choosing a change location](#choosing-a-change-location)
@@ -79,6 +80,17 @@ recovery, physical section transport and document operations in `binary/`.
 `configured_binary.hpp` is a convenience include. Class-name lookup and
 serialization profiles are shared with graph/tree reconstruction, not owned
 by graph traversal.
+
+## Reflected serialization
+
+The [reflected serialization implementation map](../serialization.md#reflected-serialization-implementation-map)
+locates profile selection, object reading/writing, native inline objects,
+dynamic fields, opaque edits, candidate proofs, metadata and population-wide
+recovery in `serialization/`. The umbrella `serialization.hpp` is still the
+common entry point. Binary class-schema construction uses the narrower
+`serialization/field_selection.hpp` rather than depending on reconstruction.
+The population builder owns its privileged traversal of final native storage;
+metadata validation and value-only inference do not need that access.
 
 ## Optional adapters
 

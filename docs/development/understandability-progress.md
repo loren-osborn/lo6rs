@@ -325,3 +325,100 @@ tests for defects before implementation. Verify dependencies with independent
 consumer builds. Do not equate a focused green suite with a complete regression.
 Compare format bytes and preserve lossless recovery contracts. Update this
 ledger and the affected guides at each verified increment.
+
+## Checkpoint 04 — Reflected serialization and recovery responsibilities
+
+### Implemented reorganization and simplification
+
+`serialization.hpp` (1,301 lines at checkpoint 03) is now a six-line umbrella.
+Eleven independently includable headers under `serialization/` separate
+selected fields, native body writing, staged native body reading, exact inline
+object codecs, dynamic fields, strict/permissive policies, opaque value
+encoding, structural edit snapshots, candidate proofs, metadata capture and
+population aggregation. The [implementation map](../serialization.md#reflected-serialization-implementation-map)
+locates the individual responsibilities. The recovery population builder
+retains its existing friend access to final native storage; type candidate
+and metadata validation no longer reside inside that privileged class.
+
+`BoundField::type`, `field_schema` and `declared_property_name` centralize
+repeated type selection, profile-order schema construction and reserved
+native-name tests. The same rules now serve object reads/writes, dynamic
+property schema validation, structural edits and Binary class-schema
+construction. `formats/registry.hpp` owns validation against the selected
+format inventory. The Binary class dictionary imports only the field selection
+header rather than object reconstruction; a compile probe confirmed that its
+include does not complete `UnknownPopulationBuilder`. Existing public include
+paths remain useful convenience entry points. No features or serialized
+representations were removed.
+
+### Bound edited value evidence and reject failed codecs
+
+Candidate inference previously bounded additional encoded witnesses, but
+typed unknown-property editing used an unbounded `ostringstream`. The new
+`lo6rs_promoted_edit_tests` first failed with `promoted edit exceeded evidence
+budget`. A separate ordering of the regression against checkpoint 03 failed
+with `failed codec accepted as successful edit`: a custom writer could emit a
+complete-looking token, set `failbit`, and have its result accepted by the
+editor's staging helper.
+
+Both paths now use one provider-backed `EvidenceOutput` and
+`encode_value_evidence` helper, with explicit ordinary versus exact-numeric
+spelling policy. The newly encoded value (not including outer field framing)
+must fit both `max_string` and `max_graph_bytes`. Output stream failure is an
+error; no partial evidence is returned. Candidate failures of the recognized
+codec-error types remain conservative nonmatches; allocation failures remain
+errors. The typed edit decodes the actual emitted value, preserving its
+previous lossy-codec and exact-undo semantics. Tests cover exact and short
+budgets, zero budget, escaped spelling, failed writers and unchanged original
+opaque/typed evidence. This does not claim to sandbox trusted user codecs.
+
+The recovery and serialization guides now have focused source navigation,
+section outlines, clearer unknown-field policy and layout explanations, and
+explicit typed-edit budget semantics. Corrected the stale statement implying
+that no separately composed Binary recovery profile exists. The repository-wide
+documentation audit and generated reference remain unfinished.
+
+### Verification
+
+Clang 17/Linux/libstdc++, C++20 Debug (`-O0 -g0`): 70 selected CTest entries
+passed (2.18 s) after rebuilding the selected targets; no failed or skipped
+entries. The installed-package and source-tree consumers passed separately
+(2/2, 62.84 s), for 72 distinct passing CTest entries. The consumers now
+instantiate a native embedded-object descriptor in a translation unit that
+includes only `serialization/inline_objects.hpp` and exercise strict direct
+reconstruction, malformed input and unchanged state across their configured
+formats (including the independent custom inventory). All eleven serialization
+headers compiled independently and twice-included; durable compile probes are
+registered in CMake. The selected build had no reported compiler warnings or
+errors. The new edit regression also passed Clang ASan/UBSan with leak detection.
+Both separately reproduced red cases were corrected. All twelve original
+serialization witness documents remained byte-identical (2,078 bytes,
+SHA-256 `dc2887f65d480c0d403d1e5f969dd86835268142ea471ae31789f8a2ddbe6806`).
+
+The pre-commit hook was active, and `make format` was attempted before the
+commit. Compatible clang-format and Doxygen remain unavailable. The full
+218-entry inventory, optional SDK integrations, native macOS/libc++ build,
+Release build and broader sanitizer qualification were not rerun.
+
+### Source size and next work
+
+Same source roots and physical-line measurement as earlier checkpoints;
+measured before owner formatting because clang-format is unavailable here.
+
+| Measure | Original | CP 01 | CP 02 | CP 03 | CP 04 |
+|---|---:|---:|---:|---:|---:|
+| Source files | 192 | 207 | 228 | 245 | 258 |
+| Median lines | 116.5 | 115 | 116 | 114 | 111.5 |
+| Largest file | 5,537 | 5,537 | 5,537 | 5,537 | 5,537 |
+| Files over 200 lines | 54 | 55 | 57 | 60 | 62 |
+| Files over 500 lines | 18 | 17 | 16 | 15 | 14 |
+| `serialization.hpp` | 1,313 | 1,301 | 1,301 | 1,301 | 6 |
+
+All eleven new headers are at most 270 lines, eight at most 200. Fourteen
+ordinary oversized files remain unfinished. Next recommended focus is the
+3,038-line `reflection.hpp`: separate fundamental semantic descriptors,
+object storage/lifetime, native values, class/property/method metadata,
+registry and generated bridges by actual dependency boundaries. Preserve
+strict-only compile/link contracts and avoid silently undertaking the separate
+self-reflection design change. Continue using the prior overall assignment
+and outstanding-work list above; this checkpoint is not release qualification.

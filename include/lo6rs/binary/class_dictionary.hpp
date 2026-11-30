@@ -5,7 +5,7 @@
 #include <lo6rs/binary/type_description.hpp>
 #include <lo6rs/binary/recovery.hpp>
 #include <lo6rs/binary/io.hpp>
-#include <lo6rs/serialization.hpp>
+#include <lo6rs/serialization/field_selection.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/stream/dictionary.hpp>
 #include <sstream>
@@ -75,7 +75,7 @@ class ClassDictionary {
         memory::Vector<BinaryPropertyLayout> result;
         for (std::size_t i = inherited; i < selected.size(); ++i) {
             auto& field = selected[i];
-            auto& type = field.adapter ? *field.adapter->type : field.property->type();
+            auto& type = field.type();
             result.push_back({std::string(field.name), describe(type, f_, c, c.max_depth)});
         }
         return result;

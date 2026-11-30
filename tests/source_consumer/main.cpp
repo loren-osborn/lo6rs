@@ -158,9 +158,10 @@ void check_format_extensions() {
 }
 #endif
 bool stream_component_roundtrip();
+bool reflected_serialization_roundtrip();
 bool binary_document_roundtrip(const CObject& object);
 int main() {
-    if (!stream_component_roundtrip())
+    if (!stream_component_roundtrip() || !reflected_serialization_roundtrip())
         return 1;
     try {
 #ifdef CUSTOM_CONFIG
