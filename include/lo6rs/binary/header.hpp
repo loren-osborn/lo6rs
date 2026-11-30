@@ -23,9 +23,12 @@ struct StreamBinaryHeader {
 class StreamBinaryHeaderCodec {
 public:
     virtual ~StreamBinaryHeaderCodec() = default;
+    /// Encoded byte extent for the agreed number of auxiliary sections.
     virtual std::size_t extent(std::size_t extra_sections) const = 0;
     virtual StreamRepresentation representation() const noexcept = 0;
+    /// Write only the header; offsets and flags are computed by the document transport.
     virtual void write(std::ostream&, const StreamBinaryHeader&) const = 0;
+    /// Decode exactly extent(extra_sections) bytes. Common validation follows decoding.
     virtual StreamBinaryHeader read(std::istream&, std::size_t extra_sections) const = 0;
 };
 namespace binary_detail {

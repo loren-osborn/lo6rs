@@ -11,11 +11,14 @@ LO6RS_BEGIN_CLASS(ConsumerObject, "Consumer Object")
 LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 bool stream_component_roundtrip();
+bool binary_document_roundtrip(const CObject& object);
 int main() {
     if (!stream_component_roundtrip())
         return 1;
     try {
         ConsumerObject object;
+        if (!binary_document_roundtrip(object))
+            return 1;
         for (auto f : serialization::formats()) {
             std::stringstream s;
             serialization::write_object(s, object, *f);

@@ -158,6 +158,7 @@ void check_format_extensions() {
 }
 #endif
 bool stream_component_roundtrip();
+bool binary_document_roundtrip(const CObject& object);
 int main() {
     if (!stream_component_roundtrip())
         return 1;
@@ -174,6 +175,8 @@ int main() {
         auto a = allocations.load(), d = deallocations.load();
         {
             Item item;
+            if (!binary_document_roundtrip(item))
+                return 3;
             auto& format = *serialization::formats().front();
             std::stringstream stream;
             serialization::write_object(stream, item, format);

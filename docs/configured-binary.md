@@ -124,7 +124,7 @@ mechanism, start with its owning header in `include/lo6rs/binary/`:
 | `class_dictionary.hpp` | Class IDs, recursive schema encoding and native field reconciliation |
 | `recovery.hpp` | Retained dictionary evidence and replay eligibility |
 | `session.hpp` | One document's dictionary and codec services, opaque evidence capture/replay |
-| `document_transport.hpp` | Physical header and section assembly/reading |
+| `document_transport.hpp` | Reflection-independent header validation and bounded section assembly/reading |
 | `document.hpp` | Compiled profile and the public graph, tree, forest and direct-object operations |
 | `io.hpp` | Checked section input and dictionary count helpers |
 
@@ -139,6 +139,10 @@ Profile-aware class-name lookup is shared with graph and tree reconstruction
 through `detail/class_names.hpp`. This avoids a dependence on graph traversal
 in the type-description implementation. Physical string dictionaries and
 header codecs do not depend on reflection or the configured format registry.
+The document transport does not import native object definitions. It accepts
+encoded sections and returns validated section bytes. The session, rather
+than the transport, encodes and decodes dictionaries and auxiliary states
+in dependency order.
 
 ## Single-pass writing
 
@@ -173,7 +177,9 @@ All fixed-width values are little endian. Header size is 44 bytes:
 | 36 | 8 | Total document byte length |
 
 Offsets are relative to document start, in the declared physical section
-order; each section ends at the next section or total length. The header
+order; each section ends at the next section or total length. The reader
+validates the whole offset directory (including disabled slots) before
+consuming any section payload. The header
 checks the selected configuration, not a self-instantiating format DSL.
 Flags (bit positions, least significant first): string representation 0–1;
 index encoding 3; schema source 4–5; field framing 6; graph mode 7;
@@ -199,7 +205,9 @@ then concatenated bytes. Offsets are relative to the beginning of the blob.
 IDs are zero-based. Repeated offsets represent the empty string; embedded
 NUL is legal unless a terminated-string strategy was chosen. Each distinct
 byte string must appear exactly once. Null optional values are distinct
-from empty strings through their ordinary optional/pointer encodings.
+from empty strings through their ordinary optional/pointer encodings. The
+section byte budget includes the encoded count, all offsets and the blob;
+readers reject oversized sections before copying them into the string pool.
 
 Class section: configured class count; each record contains the class name,
 parent ID plus one (zero means none), local property count, then each selected

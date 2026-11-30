@@ -105,7 +105,7 @@ class ClassDictionary {
             existing && recovery && *existing < recovery->classes.size()) {
             if (classes_[*existing].parent != parent)
                 throw Error("retained binary class parent mismatch");
-            (void)read_order(cls, c, recovery, true);
+            (void)read_order(cls, c, recovery, StreamDirection::write);
             registered_.emplace(&cls, *existing);
             return *existing;
         }
@@ -192,10 +192,12 @@ public:
         if (f_.schemas == BinarySchemaSource::embedded)
             (void)register_class(cls, c, c.max_depth, recovery);
     }
+    /// Cache a profile-specific native field plan only after full reconciliation.
     const memory::Vector<std::string>* read_order(const CClassInfo& cls,
                                                   const Context& c,
                                                   const RecoveryProvenance* recovery,
-                                                  bool writing_recovery) {
+                                                  StreamDirection direction) {
+        const bool writing_recovery = recovery && direction == StreamDirection::write;
         if (f_.schemas != BinarySchemaSource::embedded)
             return nullptr;
         if (auto i = plans_.find(&cls); i != plans_.end())

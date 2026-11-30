@@ -1,30 +1,41 @@
 /** @file
- * @brief Bounded section assembly, header validation and dependency-ordered decoding.
+ * @brief Physical Binary header and section transport, independent of reconstruction.
  */
 #pragma once
-#include <lo6rs/binary/session.hpp>
+#include <lo6rs/binary/plan.hpp>
+#include <lo6rs/binary/io.hpp>
+#include <lo6rs/detail/bounded_stream.hpp>
+#include <sstream>
 
 namespace lo6rs::serialization::binary_detail {
-inline std::uint32_t flags(const BinaryConfiguration& f, bool graph, const Context& c) {
+enum class DocumentMode { graph, tree, forest, direct_object };
+inline constexpr std::uint32_t graph_flag = 1u << 7;
+inline constexpr std::uint32_t dynamic_vocabulary_flag = 1u << 8;
+inline constexpr std::uint32_t address_identity_flag = 1u << 12;
+inline constexpr std::uint32_t legacy_resource_flag = 1u << 13;
+inline constexpr std::uint32_t direct_object_flag = 1u << 25;
+inline std::uint32_t flags(const BinaryConfiguration& f, DocumentMode mode, const Context& c,
+                           bool has_dynamic_vocabulary) {
+    const bool graph = mode == DocumentMode::graph;
     // Stable bit assignments within revision 1. Evolution policy is reader-local.
     return static_cast<std::uint32_t>(f.strings) | (static_cast<std::uint32_t>(f.indices) << 3) |
            (static_cast<std::uint32_t>(f.schemas) << 4) |
-           (static_cast<std::uint32_t>(f.framing) << 6) | (std::uint32_t(graph) << 7) |
-           (std::uint32_t(dynamic_property_schema() != nullptr) << 8) |
+           (static_cast<std::uint32_t>(f.framing) << 6) | (graph ? graph_flag : 0u) |
+           (has_dynamic_vocabulary ? dynamic_vocabulary_flag : 0u) |
            (static_cast<std::uint32_t>(f.collection_counts) << 9) |
            (static_cast<std::uint32_t>(f.integers) << 10) |
            (static_cast<std::uint32_t>(f.references) << 11) |
-           (std::uint32_t(graph && c.object_identity == ObjectIdentityEncoding::address32) << 12) |
-           (std::uint32_t(c.legacy_resource_name_domain) << 13) |
+           (graph && c.object_identity == ObjectIdentityEncoding::address32 ? address_identity_flag : 0u) |
+           (c.legacy_resource_name_domain ? legacy_resource_flag : 0u) |
            (static_cast<std::uint32_t>(f.string_offsets) << 14) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::class_name)) << 15) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::schema)) << 17) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::enum_name)) << 19) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::resource_name)) << 21) |
            (std::uint32_t(f.custom_components()) << 23) |
-           (std::uint32_t(!f.extra_sections.empty()) << 24);
+           (std::uint32_t(!f.extra_sections.empty()) << 24) |
+           (mode == DocumentMode::direct_object ? direct_object_flag : 0u);
 }
-enum class DocumentMode { graph, tree, forest, direct_object };
 /// Borrowed compiled section layout; does not own native object reconstruction.
 struct DocumentTransport {
     const BinaryConfiguration& f_;
@@ -32,46 +43,24 @@ struct DocumentTransport {
     const StreamBinaryHeaderCodec& header_;
     std::size_t extent;
     std::size_t header_size() const noexcept { return extent; }
-    void write(std::ostream& out, Session& session, const Context& c, DocumentMode mode,
-               std::string objects) const {
-        memory::Vector<std::string> sections(3 + f_.extra_sections.size());
-        sections[2] = std::move(objects);
+    /// Assemble already encoded sections, without native schema or object knowledge.
+    void write(std::ostream& out, const memory::Vector<std::string>& sections,
+               std::size_t max_bytes, std::uint32_t flags) const {
         if (f_.magic.empty()) {
             detail::literal(out, sections[2]);
             if (!out)
                 throw Error("configured binary document write failed");
             return;
         }
-        // Schemas may intern additional strings. Finalize them before the pool,
-        // independent of physical section order; never revisit an object.
-        for (auto i : layout_.plan.finalization_order()) {
-            auto slot = layout_.slots[i];
-            switch (slot) {
-            case 2:
-                break; // staged by the single traversal
-            case 1:
-                sections[1] = session.encode_classes(c);
-                break;
-            case 0:
-                sections[0] = session.encode_strings(c);
-                break;
-            default:
-                sections[slot] = session.encode_extra(layout_.extra_names[slot - 3], c);
-                break;
-            }
-        }
         memory::Vector<std::uint64_t> offsets(sections.size());
         std::uint64_t total = header_size();
         for (auto slot : layout_.slots) {
             offsets[slot] = total;
-            if (total > c.max_graph_bytes || sections[slot].size() > c.max_graph_bytes - total)
+            if (total > max_bytes || sections[slot].size() > max_bytes - total)
                 throw Error("configured binary document byte budget exceeded");
             total += sections[slot].size();
         }
-        StreamBinaryHeader header{f_.magic, f_.revision,
-                                  binary_detail::flags(f_, mode == DocumentMode::graph, c) |
-                                      (std::uint32_t(mode == DocumentMode::direct_object) << 25),
-                                  std::move(offsets), total};
+        StreamBinaryHeader header{f_.magic, f_.revision, flags, std::move(offsets), total};
         // Stage and check the header before touching the destination, just like
         // the object payload. The component cannot overrun its declared extent.
         std::stringbuf header_buffer;
@@ -87,17 +76,19 @@ struct DocumentTransport {
         if (!out)
             throw Error("configured binary document write failed");
     }
-    struct Parsed {
-        std::string objects;
-        BinaryDocumentInfo info;
+    struct ParsedSections {
+        StreamBinaryHeader header;
+        memory::Vector<std::string> sections;
     };
-    Parsed parse(std::istream& in, binary_detail::Session& session, const Context& c,
-                 std::optional<DocumentMode> mode) const {
+    /// Validate the entire directory before consuming any section payload.
+    /// Inspection discards the object section without constructing native objects.
+    ParsedSections read(std::istream& in, std::size_t max_bytes,
+                        std::optional<DocumentMode> mode, std::uint32_t expected_flags) const {
         const bool inspect = !mode;
         const bool allow_empty_objects = inspect || mode == DocumentMode::forest;
         if (f_.magic.empty())
             throw Error("bare binary has no inspectable document header");
-        if (c.max_graph_bytes < header_size())
+        if (max_bytes < header_size())
             throw Error("binary header byte limit exceeded");
         detail::LimitedInput header_limit(in.rdbuf(), header_size());
         std::istream header_in(&header_limit);
@@ -107,30 +98,37 @@ struct DocumentTransport {
             throw Error("invalid binary header, magic or revision");
         if (header.offsets.size() != 3 + f_.extra_sections.size())
             throw Error("binary header offset inventory mismatch");
-        auto flags = header.flags;
-        auto expected_flags =
-            binary_detail::flags(f_, inspect ? bool(flags & 128) : mode == DocumentMode::graph, c) |
-            (std::uint32_t(inspect ? bool(flags & (1u << 25)) : mode == DocumentMode::direct_object)
-             << 25);
-        if ((flags & 128) && (flags & (1u << 25)))
+        const auto flags = header.flags;
+        if ((flags & graph_flag) && (flags & direct_object_flag))
             throw Error("invalid binary document mode");
-        constexpr std::uint32_t context_bits = (1u << 8) | (1u << 12) | (1u << 13);
-        if ((flags ^ expected_flags) & ~(inspect ? context_bits : 0u))
+        // Inspection has no native graph/identity/schema context. All other
+        // representation bits are still checked against the compiled profile.
+        constexpr auto inspect_bits = graph_flag | direct_object_flag | dynamic_vocabulary_flag |
+                                      address_identity_flag | legacy_resource_flag;
+        if ((flags ^ expected_flags) & ~(inspect ? inspect_bits : 0u))
             throw Error("binary document configuration or mode mismatch");
-        auto offsets = std::move(header.offsets);
-        auto total = header.total;
-        if (total > c.max_graph_bytes || total < header_size())
+        const auto& offsets = header.offsets;
+        const auto total = header.total;
+        if (total > max_bytes || total < header_size())
             throw Error("binary document size limit exceeded");
-        memory::Vector<std::string> sections(offsets.size());
-        memory::Vector<bool> seen(offsets.size());
+        // A present zero-length auxiliary section differs from a disabled slot.
+        memory::Vector<std::optional<std::size_t>> sizes(offsets.size());
         std::uint64_t cursor = header_size();
         for (std::size_t j = 0; j < layout_.slots.size(); ++j) {
             auto i = layout_.slots[j];
             auto end = j + 1 == layout_.slots.size() ? total : offsets[layout_.slots[j + 1]];
             if (offsets[i] != cursor || end < cursor || end > total ||
-                (end == cursor && i < 3 && !(allow_empty_objects && i == 2 && !(flags & 128))))
+                (end == cursor && i < 3 && !(allow_empty_objects && i == 2 && !(flags & graph_flag))))
                 throw Error("invalid binary section offsets");
-            auto size = static_cast<std::size_t>(end - cursor);
+            sizes[i] = static_cast<std::size_t>(end - cursor);
+            cursor = end;
+        }
+        for (std::size_t i = 0; i < offsets.size(); ++i)
+            if (!sizes[i] && offsets[i])
+                throw Error("unexpected binary section offset");
+        memory::Vector<std::string> sections(offsets.size());
+        for (auto i : layout_.slots) {
+            auto size = *sizes[i];
             if (inspect && i == 2) {
                 std::array<char, 4096> scratch{};
                 while (size) {
@@ -140,40 +138,9 @@ struct DocumentTransport {
                     size -= chunk;
                 }
             } else
-                sections[i] = binary_detail::bytes_read(in, size, c.max_graph_bytes);
-            cursor = end;
-            seen[i] = true;
+                sections[i] = bytes_read(in, size, max_bytes);
         }
-        for (std::size_t i = 0; i < offsets.size(); ++i)
-            if (!seen[i] && offsets[i])
-                throw Error("unexpected binary section offset");
-        for (auto i : layout_.plan.read_order()) {
-            auto slot = layout_.slots[i];
-            switch (slot) {
-            case 0:
-                session.decode_strings(sections[0], c);
-                break;
-            case 1:
-                session.decode_classes(sections[1], c, bool(flags & (1u << 8)));
-                if (!inspect)
-                    session.validate_dynamic_types(c);
-                break;
-            case 2:
-                break; // reconstruction after schema preparation
-            default:
-                session.decode_extra(layout_.extra_names[slot - 3], sections[slot], c);
-                break;
-            }
-        }
-        BinaryDocumentInfo info;
-        if (inspect)
-            info = session.info();
-        std::copy_n(offsets.begin(), 3, info.section_offsets.begin());
-        if (inspect)
-            for (std::size_t i = 3; i < offsets.size(); ++i)
-                info.extra_section_offsets.emplace(layout_.extra_names[i - 3], offsets[i]);
-        info.size = total;
-        return {std::move(sections[2]), std::move(info)};
+        return {std::move(header), std::move(sections)};
     }
 };
 } // namespace lo6rs::serialization::binary_detail

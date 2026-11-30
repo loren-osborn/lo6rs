@@ -10,6 +10,7 @@ not a declaration that its deferred restructuring is complete.
 - [Scope and constraints](#scope-and-constraints)
 - [First continuation checkpoint](#first-continuation-checkpoint)
 - [Second continuation checkpoint](#second-continuation-checkpoint)
+- [Third continuation checkpoint](#third-continuation-checkpoint)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -192,10 +193,114 @@ focus is `configured_binary.hpp`, followed by `serialization.hpp` and
 semantic type-description duplication and the dependency relationships among
 these subsystems. Continue to keep self-reflection outside this assignment.
 
+## Third continuation checkpoint
+
+Starting commit: `25053be`. Five focused baseline tests passed. The former
+1,594-line `configured_binary.hpp` is now a six-line convenience header over
+thirteen focused headers in `binary/`. The first structural commit (`670d5ce`)
+separated profile policies, semantic layouts, header encoding, component and
+section planning, type description, string and class dictionaries, recovery,
+session dispatch, physical document transport and public document operations.
+The [Binary implementation map](../configured-binary.md#implementation-map)
+locates each responsibility. Profile-aware native class-name lookup now lives
+in `detail/class_names.hpp`, rather than graph traversal. String dictionaries
+and class dictionaries have distinct owners; inspection and recovery share a
+string snapshot operation, and both dictionaries share bounded count decoding.
+Document operations share one session-binding helper. Valid extension contracts
+and public include paths are retained. No self-reflection or new representation
+was introduced.
+
+The first structural build and 61 selected CTest entries passed (30.44 s),
+including source/installed consumers, custom formats, PMR, recovery and mutation
+smoke. No compiler diagnostic was reported in the selected build log.
+
+### Separate physical section transport from semantic interpretation
+
+The transport now accepts already encoded section bytes and returns the
+validated header and section bytes; it does not depend on native reflection.
+The session handles dictionary and auxiliary-section encoding/decoding in
+compiled dependency order. Named mode/context flags replace repeated magic
+bit masks; inspection and native schema validation use an explicit scoped
+policy. The session's read/write direction determines whether retained
+provenance is being replayed, avoiding a second mutable direction flag.
+
+The new `lo6rs_binary_section_directory_tests` regression failed before the
+change with `invalid section directory consumed payload bytes`. A malformed
+later offset or nonzero disabled-slot offset was rejected only after earlier
+payload bytes had been consumed. The reader now validates the entire directory
+before any section read. Present empty auxiliary sections remain distinct
+from disabled slots. This improves early rejection on nonseekable streams;
+it does not promise that arbitrary malformed documents can be resynchronized.
+
+### Account for the complete string section
+
+The string dictionary previously omitted the encoded count prefix from its
+local byte-budget check. The outer document budget still rejected oversized
+output, but the string section itself could stage more than its limit. The
+new `lo6rs_binary_string_dictionary_tests` regression first failed with
+`count prefix excluded from write budget`. The string pool now writes through
+the shared byte-budget buffer, checks the complete input extent before copying,
+and rejects growth when the existing blob already exceeds a narrower context
+budget instead of subtracting unsigned values that could underflow. Tests
+cover 32/64-bit directory offsets, fixed32/varuint counts, independently
+constructed exact bytes, duplicate and embedded-NUL strings, exact and short
+budgets, all truncated prefixes, invalid IDs, and count-limit violations.
+
+### Final verification
+
+Clang 17/Linux/libstdc++, C++20 Debug (`-O0 -g0`): the final selected build and
+all 63 selected CTest entries passed (51.91 s), no failures or skips within
+that selection. This includes the two new regressions, all 13 Binary header
+compilation probes (first include and repeated include), native and compiled
+formats, graph/tree/forest, unknown recovery, mutation smoke, PMR, executable
+stream guides, and installed/source consumers. Physical headers have explicit
+probes confirming that CObject remains incomplete; low-level header/pool
+probes also use a deliberately nonexistent format configuration. Both
+independent consumers now compile a separate translation unit using
+`binary/document.hpp` and perform a complete Binary tree/inspection/replay
+round trip, including the source consumer's custom format inventory. No
+compiler warning or error was reported in the selected build log.
+
+Both new boundary regressions passed under Clang ASan/UBSan with leak
+detection. GCC 14.2 passed the existing configured-Binary suite in an
+optimized `-O2 -DNDEBUG -Wall -Wextra -Wpedantic` build. All twelve original
+compatibility witness documents again matched byte-for-byte (2,078 bytes,
+SHA-256 `dc2887f65d480c0d403d1e5f969dd86835268142ea471ae31789f8a2ddbe6806`).
+This is a default-profile witness, not exhaustive compatibility proof.
+
+The Git formatting hook was active and `make format` was attempted before
+each commit. Clang-format 18+ and Doxygen remain absent; the formatting hook
+allowed commits with its missing-tool warning. The focused Linux configuration
+explicitly disables the four optional SDK adapters. Full repository testing,
+native macOS/libc++, broader sanitizer/Release qualification, rendered Doxygen
+and the complete documentation audit remain outstanding.
+
+### Source size
+
+Same human-maintained C/C++ source roots and extensions as earlier checkpoints;
+actual physical lines before owner formatting (clang-format unavailable here).
+
+| Measure | Original | Checkpoint 01 | Checkpoint 02 | Checkpoint 03 |
+|---|---:|---:|---:|---:|
+| Source files | 192 | 207 | 228 | 245 |
+| Median lines | 116.5 | 115 | 116 | 114 |
+| Largest file | 5,537 | 5,537 | 5,537 | 5,537 |
+| Files over 200 lines | 54 | 55 | 57 | 60 |
+| Files over 500 lines | 18 | 17 | 16 | 15 |
+| `configured_binary.hpp` | 1,608 before first continuation | 1,594 | 1,594 | 6 |
+| `graph.hpp` | 1,044 | 985 | 883 | 864 |
+
+All thirteen new Binary headers are below 500 lines (largest: `document.hpp`,
+360 lines); nine are at most 200. Fifteen oversized source files remain
+unfinished. Next recommended focus: `serialization.hpp`, then `reflection.hpp`.
+The existing `BinaryTypeLayout` translation remains explicitly isolated in
+`binary/type_description.hpp`; replacing it through self-reflection is a
+separate architectural decision, not silently undertaken here.
+
 ## Remaining work
 
 - Continue dependency-driven source reorganization through
-  `configured_binary.hpp`, `serialization.hpp`, and `reflection.hpp`; look for
+  `serialization.hpp` and `reflection.hpp`; look for
   reusable responsibilities and eliminate duplicated mechanisms rather than
   split by line number. Investigate reflection/serialization include cycles.
 - Continue graph/tree, resource lists/catalogs, editor, scripting adapters,

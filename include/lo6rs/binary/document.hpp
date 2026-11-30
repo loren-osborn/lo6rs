@@ -3,11 +3,14 @@
  */
 #pragma once
 #include <lo6rs/binary/document_transport.hpp>
+#include <lo6rs/binary/session.hpp>
 #include <lo6rs/tree.hpp>
 
 namespace lo6rs::serialization {
-// Immutable validated format configuration; every operation owns its session.
-// Legacy format<Binary>() remains byte-compatible while this format is qualified.
+/// Immutable validated profile for composed Binary documents.
+/// Each operation owns a fresh session. The legacy `format<Binary>()`
+/// remains a separate packed representation; compiling this profile does
+/// not change the native format inventory.
 class CompiledBinaryFormat {
     using DocumentMode = binary_detail::DocumentMode;
     BinaryConfiguration f_;
@@ -85,10 +88,38 @@ class CompiledBinaryFormat {
         write(payload, c);
         if (!payload)
             throw Error("configured binary object byte budget exceeded");
-        transport().write(out, session, c, mode, std::move(buffer).str());
+        auto sections = session.encode_sections(std::move(buffer).str(), c);
+        transport().write(out, sections, c.max_graph_bytes,
+                          binary_detail::flags(f_, mode, c, dynamic_property_schema() != nullptr));
+    }
+    struct Parsed {
+        std::string objects;
+        BinaryDocumentInfo info;
+    };
+    Parsed parse_document(std::istream& in, binary_detail::Session& session, const Context& c,
+                          std::optional<DocumentMode> mode) const {
+        const auto expected_flags = binary_detail::flags(
+            f_, mode.value_or(DocumentMode::tree), c, dynamic_property_schema() != nullptr);
+        auto parsed = transport().read(in, c.max_graph_bytes, mode, expected_flags);
+        const bool inspect = !mode;
+        session.decode_sections(parsed.sections, c,
+                                bool(parsed.header.flags & binary_detail::dynamic_vocabulary_flag),
+                                inspect ? binary_detail::SchemaReadMode::inspect_only
+                                        : binary_detail::SchemaReadMode::reconcile_native);
+        BinaryDocumentInfo info;
+        if (inspect)
+            info = session.info();
+        const auto& offsets = parsed.header.offsets;
+        std::copy_n(offsets.begin(), 3, info.section_offsets.begin());
+        if (inspect)
+            for (std::size_t i = 3; i < offsets.size(); ++i)
+                info.extra_section_offsets.emplace(layout_.extra_names[i - 3], offsets[i]);
+        info.size = parsed.header.total;
+        return {std::move(parsed.sections[2]), std::move(info)};
     }
 
 public:
+    /// Validate component boundaries, dependencies and the selected physical layout.
     explicit CompiledBinaryFormat(BinaryConfiguration f)
         : f_(std::move(f)),
           values_(binary_detail::value_configuration(f_), StreamDocumentKind::binary,
@@ -152,6 +183,8 @@ public:
             },
             graph.stream_provenance_);
     }
+    /// Reconstruct an owning graph with the supplied unknown-field policy.
+    /// Preserved opaque graph identities are retained by the returned graph.
     ObjectGraph read_graph(std::istream& in, const Context& options = {}) const {
         fresh(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
@@ -161,7 +194,7 @@ public:
         require_recovery_profile(c);
         if (f_.magic.empty())
             return serialization::read_graph(in, format<Binary>(), c);
-        auto document = transport().parse(in, session, c, DocumentMode::graph);
+        auto document = parse_document(in, session, c, DocumentMode::graph);
         if (c.unknown_fields == UnknownFieldPolicy::preserve)
             session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::graph);
         std::istringstream body(std::move(document.objects));
@@ -173,6 +206,7 @@ public:
     ObjectGraph read_graph_strict(std::istream& in, const Context& options = {}) const {
         return read_graph(in, detail::strict_read_options(options));
     }
+    /// Encode an owning tree, rejecting graph sharing through the tree engine.
     void write_tree(std::ostream& out, const CObject& root, const Context& c = {}) const {
         write_document(
             out, c, DocumentMode::tree,
@@ -192,7 +226,7 @@ public:
         require_recovery_profile(c);
         if (f_.magic.empty())
             return serialization::read_tree(in, format<Binary>(), c, expected);
-        auto document = transport().parse(in, session, c, DocumentMode::tree);
+        auto document = parse_document(in, session, c, DocumentMode::tree);
         if (c.unknown_fields == UnknownFieldPolicy::preserve)
             session.prepare_recovery(c, binary_detail::RecoveryDocumentKind::tree);
         std::istringstream body(std::move(document.objects));
@@ -206,6 +240,7 @@ public:
                      const CClassInfo& expected = CObject::static_class_info()) const {
         return read_tree(in, detail::strict_read_options(options), expected);
     }
+    /// Encode a forest as one document with shared dictionaries. Empty forests are valid.
     std::string encode_tree_section(std::span<const CObject* const> roots,
                                     const Context& c = {}) const {
         std::ostringstream out;
@@ -233,7 +268,7 @@ public:
             return serialization::read_tree_section(in, size, format<Binary>(), c, expected);
         detail::LimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
-        auto document = transport().parse(bounded, session, c, DocumentMode::forest);
+        auto document = parse_document(bounded, session, c, DocumentMode::forest);
         if (limited.remaining())
             throw Error("configured binary section extent mismatch");
         if (c.unknown_fields == UnknownFieldPolicy::preserve)
@@ -251,6 +286,7 @@ public:
                              const CClassInfo& expected = CObject::static_class_info()) const {
         return read_tree_section(in, size, detail::strict_read_options(options), expected);
     }
+    /// Encode a direct native object body; external identity bindings are caller-owned.
     std::string encode_object(const CObject& object, const Context& c = {}) const {
         std::ostringstream out;
         write_document(
@@ -264,6 +300,8 @@ public:
             root_provenance(object));
         return std::move(out).str();
     }
+    /// Restore an authoritative destination from exactly size bytes.
+    /// Malformed bodies or failed assignments must not publish partial object changes.
     void read_object(std::istream& in, std::size_t size, CObject& object,
                      const Context& options = {}) const {
         fresh(options);
@@ -290,7 +328,7 @@ public:
             });
             return;
         }
-        auto document = transport().parse(bounded, session, c, DocumentMode::direct_object);
+        auto document = parse_document(bounded, session, c, DocumentMode::direct_object);
         if (limited.remaining())
             throw Error("configured binary object extent mismatch");
         if (c.unknown_fields == UnknownFieldPolicy::preserve)
@@ -306,11 +344,13 @@ public:
                             const Context& options = {}) const {
         read_object(in, size, object, detail::strict_read_options(options));
     }
+    /// Read section metadata and dictionaries without constructing native objects.
+    /// Consumes one sectioned document; bare packed documents have no header to inspect.
     BinaryDocumentInfo inspect(std::istream& in, const Context& c = {}) const {
         fresh(c);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
                                        StreamDirection::read, c);
-        return transport().parse(in, session, c, std::nullopt).info;
+        return parse_document(in, session, c, std::nullopt).info;
     }
 };
 inline const CompiledBinaryFormat& default_binary_format() {

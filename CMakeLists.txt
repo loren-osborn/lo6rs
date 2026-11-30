@@ -116,6 +116,8 @@ endif()
 if(lo6rs_testing)
   lo6rs_test(lo6rs_tests tests/main.cpp)
   lo6rs_test(lo6rs_configured_binary_tests tests/configured_binary.cpp)
+  lo6rs_test(lo6rs_binary_string_dictionary_tests tests/binary_string_dictionary.cpp)
+  lo6rs_test(lo6rs_binary_section_directory_tests tests/binary_section_directory.cpp)
   lo6rs_test(lo6rs_stream_components_tests tests/stream_components.cpp)
   # Compile each stream component as the first and only include in its own TU.
   # This guards the new dependency boundaries against hidden include-order needs.
@@ -148,7 +150,13 @@ if(lo6rs_testing)
     if(component MATCHES "^(policies|layouts|header|io|string_dictionary)$")
       set(registry_guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
     endif()
-    file(GENERATE OUTPUT "${probe}" CONTENT "${registry_guard}#include <lo6rs/binary/${component}.hpp>\n#include <lo6rs/binary/${component}.hpp>\n")
+    # The physical layer may select a format inventory, but must not depend on
+    # native object definitions or reflection.
+    set(reflection_guard "")
+    if(component MATCHES "^(policies|layouts|header|configuration|plan|io|string_dictionary|document_transport)$")
+      set(reflection_guard "namespace lo6rs { class CObject; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\n")
+    endif()
+    file(GENERATE OUTPUT "${probe}" CONTENT "${registry_guard}#include <lo6rs/binary/${component}.hpp>\n#include <lo6rs/binary/${component}.hpp>\n${reflection_guard}")
     target_sources(lo6rs_configured_binary_tests PRIVATE "${probe}")
   endforeach()
   lo6rs_test(lo6rs_stream_field_contract_tests tests/stream_field_contract.cpp)

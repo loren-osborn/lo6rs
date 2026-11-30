@@ -8,8 +8,8 @@
 #include <string>
 
 namespace lo6rs::serialization {
-// Semantic wire shape, not native memory layout or RTTI. Custom descriptors
-// must supply a stable shape identifier and parameters for their own codecs.
+/// Semantic wire shape, not native memory layout or RTTI. Custom descriptors
+/// must supply a stable shape identifier and parameters for their own codecs.
 struct BinaryTypeLayout {
     std::string tag;
     memory::Vector<std::string> settings;
@@ -21,11 +21,13 @@ struct BinaryPropertyLayout {
     BinaryTypeLayout type;
     bool operator==(const BinaryPropertyLayout&) const = default;
 };
+/// Parent-first class entry with only locally declared serialized properties.
 struct BinaryClassLayout {
     std::string name;
     std::optional<std::size_t> parent;
     memory::Vector<BinaryPropertyLayout> properties;
 };
+/// Inspected dictionaries and physical section offsets; no native objects are created.
 struct BinaryDocumentInfo {
     memory::Vector<std::string> strings;
     memory::Vector<BinaryClassLayout> classes;

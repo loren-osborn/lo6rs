@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(lo6rs_consumer LANGUAGES CXX)
 find_package(lo6rs 0.1 CONFIG REQUIRED)
-add_executable(consumer main.cpp stream.cpp)
+add_executable(consumer main.cpp stream.cpp binary.cpp)
 target_link_libraries(consumer PRIVATE lo6rs::core)
 enable_testing()
 add_test(NAME consumer_roundtrip COMMAND consumer)

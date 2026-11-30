@@ -16,7 +16,7 @@ endif()
 # for both consumer configurations rather than relying on target internals.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 foreach(target consumer_default consumer_custom)
-  add_executable(${target} main.cpp ../consumer/stream.cpp)
+  add_executable(${target} main.cpp ../consumer/stream.cpp ../consumer/binary.cpp)
   target_link_libraries(${target} PRIVATE lo6rs::core)
   if(TARGET lo6rs_duktape)
     target_link_libraries(${target} PRIVATE lo6rs_duktape)

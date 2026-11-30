@@ -6,6 +6,7 @@
 #include <lo6rs/stream/strings.hpp>
 #include <lo6rs/formats/numbers.hpp>
 #include <lo6rs/binary/io.hpp>
+#include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/stream/dictionary.hpp>
 #include <sstream>
 
@@ -27,13 +28,15 @@ public:
             throw Error("binary string limit exceeded");
         if (auto found = strings_.find(value))
             return *found;
-        if (offsets_.size() >= c.max_collection || value.size() > c.max_graph_bytes - blob_.size())
+        if (offsets_.size() >= c.max_collection || blob_.size() > c.max_graph_bytes ||
+            value.size() > c.max_graph_bytes - blob_.size())
             throw Error("binary string dictionary budget exceeded");
         auto id = strings_.append(memory::String(value), c.max_collection);
         offsets_.push_back(blob_.size());
         blob_.append(value);
         return id;
     }
+    /// Borrow the exact byte spelling associated with an encounter-order ID.
     std::string_view lookup_string(std::size_t id) const override {
         if (id >= offsets_.size())
             throw Error("invalid binary string index");
@@ -41,12 +44,16 @@ public:
         auto end = id + 1 == offsets_.size() ? blob_.size() : offsets_[id + 1];
         return std::string_view(blob_).substr(start, end - start);
     }
+    /// Encode the count, offset directory and blob within the complete section budget.
     std::string encode_strings(const Context& c) const {
         auto width = offsets_encoding_ == BinaryOffsetEncoding::fixed32 ? 4u : 8u;
         if (offsets_.size() >= c.max_graph_bytes / width ||
             blob_.size() > c.max_graph_bytes - (offsets_.size() + 1) * width)
             throw Error("binary string dictionary byte limit exceeded");
-        std::ostringstream out;
+        std::stringbuf buffer;
+        auto remaining = c.max_graph_bytes;
+        detail::LimitedOutput bounded(&buffer, remaining);
+        std::ostream out(&bounded);
         // N starts plus terminal offset. Equal adjacent offsets encode empty strings.
         put_index(out, offsets_.size());
         auto put_offset = [&](std::size_t offset) {
@@ -61,9 +68,12 @@ public:
             put_offset(offset);
         put_offset(blob_.size());
         detail::literal(out, blob_);
-        return std::move(out).str();
+        return std::move(buffer).str();
     }
+    /// Decode into a fresh reader pool; reject duplicate entries and malformed offsets.
     void decode_strings(std::string_view bytes, const Context& c) {
+        if (bytes.size() > c.max_graph_bytes)
+            throw Error("binary string dictionary byte limit exceeded");
         std::istringstream in{std::string(bytes)};
         auto n = read_dictionary_count(in, index_, c);
         auto width = offsets_encoding_ == BinaryOffsetEncoding::fixed32 ? 4u : 8u;

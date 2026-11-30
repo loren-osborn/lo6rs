@@ -7,9 +7,12 @@
 #include <lo6rs/binary/plan.hpp>
 
 namespace lo6rs::serialization::binary_detail {
+enum class SchemaReadMode { inspect_only, reconcile_native };
 /// Coordinates one read or write; owns dictionaries and borrows immutable codecs.
 class Session final : public BinaryDocumentSession {
     const BinaryConfiguration& f_;
+    const SectionLayout& layout_;
+    StreamDirection direction_;
     const StreamIndexCodec& index_;
     const StreamIndexCodec& collection_;
     const StreamFieldCodec& framing_;
@@ -18,7 +21,6 @@ class Session final : public BinaryDocumentSession {
     StreamValueSession values_;
     ClassDictionary classes_;
     std::shared_ptr<const RecoveryProvenance> recovery_;
-    bool writing_recovery_ = false;
     bool captured_opaque_ = false;
 
     void put_index(std::ostream& s, std::size_t n) const {
@@ -28,14 +30,15 @@ class Session final : public BinaryDocumentSession {
         return index_.read(s);
     }
     const RecoveryProvenance* writing_recovery() const noexcept {
-        return writing_recovery_ ? recovery_.get() : nullptr;
+        return direction_ == StreamDirection::write ? recovery_.get() : nullptr;
     }
 public:
     Session(const BinaryConfiguration& f, const CompiledStreamValues& plan,
             const SectionLayout& layout, const StreamIndexCodec& index,
             const StreamIndexCodec& collection, const StreamFieldCodec& framing,
             StreamDirection direction, const Context& limits)
-        : f_(f), index_(index), collection_(collection), framing_(framing),
+        : f_(f), layout_(layout), direction_(direction), index_(index), collection_(collection),
+          framing_(framing),
           strings_(f.string_offsets, index),
           values_(plan, {f.uses_string_dictionary() ? &strings_ : nullptr, &index_, &extra_states_}),
           classes_(f, index, framing, values_, limits) {
@@ -110,7 +113,7 @@ public:
     }
     const memory::Vector<std::string>* read_order(const CClassInfo& cls,
                                                   const Context& c) override {
-        return classes_.read_order(cls, c, recovery_.get(), writing_recovery_);
+        return classes_.read_order(cls, c, recovery_.get(), direction_);
     }
     void prepare_recovery(const Context& c, RecoveryDocumentKind kind) {
         if (!supports_recovery(f_, c))
@@ -131,7 +134,6 @@ public:
         if (!recovery_ || !supports_recovery(f_, c) || recovery_->kind != kind ||
             recovery_->legacy_resource_names != c.legacy_resource_name_domain)
             throw Error("incompatible binary recovery provenance");
-        writing_recovery_ = true;
         for (const auto& str : recovery_->strings)
             (void)strings_.intern_string(str, c);
         classes_.seed(*recovery_, c);
@@ -146,12 +148,12 @@ public:
         return captured_opaque_ ? recovery_ : nullptr;
     }
     bool accepts_opaque(const GenericData& data) const noexcept override {
-        return writing_recovery_ && data.stream_provenance == recovery_ &&
+        return writing_recovery() && data.stream_provenance == recovery_ &&
                data.format == opaque_format_id() && !data.unknown_class_name &&
                data.graph_identity_context == (recovery_->kind == RecoveryDocumentKind::graph);
     }
     GenericValue capture_opaque(std::istream& in, const Context& c) override {
-        if (!recovery_ || writing_recovery_)
+        if (!recovery_ || writing_recovery())
             throw Error("binary opaque capture unavailable");
         GenericValue value;
         value.kind = GenericValue::Kind::fragment;
@@ -167,7 +169,7 @@ public:
     }
     const memory::Vector<std::string>* write_order(const CObject& object,
                                                    const Context& c) override {
-        if (!writing_recovery_)
+        if (!writing_recovery())
             return nullptr;
         if (!classes_.retained(class_name(object.class_info(), c), *recovery_))
             return nullptr;
@@ -196,13 +198,52 @@ public:
         if (!in)
             throw Error("field codec failed to skip a value");
     }
-    std::string encode_classes(const Context& c) { return classes_.encode_classes(c); }
-    std::string encode_strings(const Context& c) const { return strings_.encode_strings(c); }
-    void decode_strings(std::string_view bytes, const Context& c) { strings_.decode_strings(bytes, c); }
-    void decode_classes(std::string_view bytes, const Context& c, bool dynamic_enabled) {
-        classes_.decode_classes(bytes, c, dynamic_enabled);
+    /// Finalize producers before their dependencies; never revisit native objects.
+    memory::Vector<std::string> encode_sections(std::string objects, const Context& c) {
+        memory::Vector<std::string> sections(3 + f_.extra_sections.size());
+        sections[2] = std::move(objects);
+        if (f_.magic.empty())
+            return sections;
+        for (auto i : layout_.plan.finalization_order()) {
+            auto slot = layout_.slots[i];
+            switch (slot) {
+            case 2:
+                break; // staged by the single traversal
+            case 1:
+                sections[1] = classes_.encode_classes(c);
+                break;
+            case 0:
+                sections[0] = strings_.encode_strings(c);
+                break;
+            default:
+                sections[slot] = encode_extra(layout_.extra_names[slot - 3], c);
+                break;
+            }
+        }
+        return sections;
     }
-    void validate_dynamic_types(const Context& c) const { classes_.validate_dynamic_types(c); }
+    /// Populate section services in dependency order before object reconstruction.
+    void decode_sections(const memory::Vector<std::string>& sections, const Context& c,
+                         bool dynamic_enabled, SchemaReadMode mode) {
+        for (auto i : layout_.plan.read_order()) {
+            auto slot = layout_.slots[i];
+            switch (slot) {
+            case 0:
+                strings_.decode_strings(sections[0], c);
+                break;
+            case 1:
+                classes_.decode_classes(sections[1], c, dynamic_enabled);
+                if (mode == SchemaReadMode::reconcile_native)
+                    classes_.validate_dynamic_types(c);
+                break;
+            case 2:
+                break; // reconstruction after schema preparation
+            default:
+                decode_extra(layout_.extra_names[slot - 3], sections[slot], c);
+                break;
+            }
+        }
+    }
     BinaryDocumentInfo info() const {
         BinaryDocumentInfo result;
         result.strings = strings_.snapshot();
