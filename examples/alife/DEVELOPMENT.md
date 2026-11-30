@@ -11,8 +11,10 @@ installed LO6RS APIs.
 - [Source map](#source-map)
 - [Reflection and persistence](#reflection-and-persistence)
 - [Simulation boundaries and ordering](#simulation-boundaries-and-ordering)
+- [Runtime hosts and document policy](#runtime-hosts-and-document-policy)
+- [Scenarios and acceptance checks](#scenarios-and-acceptance-checks)
 - [Build and test](#build-and-test)
-- [Remaining reorganization](#remaining-reorganization)
+- [Remaining maintenance](#remaining-maintenance)
 
 ## Source map
 
@@ -44,7 +46,16 @@ installed LO6RS APIs.
 | `localization.cpp` | Language selection, translation extraction and sample language pack. |
 | `inspector.cpp`, `play.cpp` | Reflected editing, validation, paused/running commands and worker lifetime. |
 | `support.hpp` | Application limits and requirement checks. |
-| `main.cpp` | Remaining runtime class hosts, save context policy, game and scenario construction, acceptance tests and command dispatch. |
+| `runtime/behavior.*` | Built-in runtime classes and native/script callable resolution; shared allowed energy and flag types. |
+| `runtime/species.*` | Explicitly supplied script species, trusted declaration scope and lookup. |
+| `runtime/document_context.cpp`, `runtime/recovery.*` | Per-document limits, identity policy, class authorization, inspection-only recovery. |
+| `scenarios/worlds.hpp`, `scenarios/new_game.cpp` | Catalog-backed starting world and runtime/native population selection. |
+| `scenarios/colonies.cpp`, `scenarios/ecology.cpp`, `scenarios/reproductive.cpp` | Starting worlds for cooperative, genetic, scripted, ecological, trail and reproductive scenarios. |
+| `scenarios/experiment.cpp` | Create independent branches, validate their ownership, advance all branches. |
+| `tests/acceptance.hpp`, `tests/contract_support.hpp` | CLI test entry points and private shared test interfaces. |
+| `tests/replay.cpp`, `tests/local_contracts.cpp` | Integrated catalog and deterministic replay checks; local format, allocator and property contracts. |
+| `tests/*.cpp` (other command-invoked checks) | Focused acceptance scenarios, native copy/retention, reference identity, runtime and optional script species. |
+| `main.cpp` | Command dispatch, option and host lifetime management, allocation report and exception boundary. |
 | `tests/model_contract.cpp` | Independent model/level/format linkage and behavioral contract. |
 | `tests/simulation_contract.cpp` | Independent native kernel linkage, deterministic birth, invalid-world rejection and dead-member cleanup. |
 
@@ -64,7 +75,11 @@ remain consistent across application components.
 Maintain existing programmatic and human class/property names and ordering
 when reorganizing source. Changes to native implementation files need not
 change the serialized schema. The registration definitions remain in one TU
-to preserve the observed startup ordering in metadata output. All targets
+to preserve the observed startup ordering in metadata output. The entry
+point retains its metadata header inclusion: removing it changed the observed
+registration position of the built-in Metadata Node in the Clang/Linux
+compatibility comparison. This is preservation of observed output, not a
+portable guarantee about cross-TU static initialization order. All targets
 use the same `LO6RS_FORMAT_CONFIG="format_config.hpp"` inventory.
 
 Document decoding keeps the graph population alive while checking that raw
@@ -107,6 +122,49 @@ also does not open files, select codecs, register script definitions or own
 editor history. Temporary occupancy, fertility and population counters are
 not part of the persistent schema.
 
+## Runtime hosts and document policy
+
+`BehaviorHost` owns a scripting session and a declaration registry even when
+the built-in movement callables are native. `--runtime` selects those native
+callables; `--js` selects the configured optional adapter. Both built-in and
+explicit script species declarations use the same bounded energy and flag
+converters. The species host additionally permits the allele type and limits
+registration to evaluation of the explicitly supplied script. It closes
+registration before simulation or save loading begins. Engine-specific types
+are confined to optional host code, not the native simulation kernel.
+
+The CLI is intentionally a one-command-per-process application. Its local host
+owners outlive the loaded worlds and callbacks for the command; the borrowed
+host pointers in `runtime/` are not a reusable engine registry or thread-safe
+service. Node's entry point enforces a single invocation. The `context()`
+factory sets the application limits, selects sequential identities for canonical
+comparisons or address-derived IDs for normal saves, and supplies the native
+class allowlist. Only an enabled built-in behavior host can load known behavior
+classes on demand; a species host authorizes classes explicitly declared by its
+script. A class name in a file never identifies a script to execute. The
+recovery command separately selects permissive loading and retains the graph
+population and original identity context for opaque re-export. It does not
+simulate unresolved objects. No core default limits or format policies are
+changed by these application-specific choices.
+
+## Scenarios and acceptance checks
+
+The scenario builders return native world objects; the command dispatcher
+selects a builder, applies the simulation or document operation, and presents
+the result. `reproductive_demo` has two supported explicit instantiations,
+for `ReproductiveGame` and `FounderBroodGame`, sharing one factory algorithm.
+Multi-world experiment operations use the checked `advance()` entry point.
+
+The `tests/` command-invoked checks are linked into the CLI deliberately: the
+existing `*-self-test` commands exercise exactly the model and providers used
+by native and optional script hosts. The independent model and simulation test
+executables remain separate. The common `contract_support.hpp` is a private
+test convenience, not a dependency of production scenario builders. Tests
+remain ordered as before; `self_test` runs the local contracts before catalog
+registration and then exercises each level's ownership, formats and replay.
+The larger reproductive and integrated replay tests retain their sequential
+scenario logic; split them only at meaningful fixture and operation boundaries.
+
 ## Build and test
 
 For an engine-free build:
@@ -142,12 +200,13 @@ identity, migration, localization, runtime classes and interactive editing.
 For byte comparisons between processes, use `canonical` to normalize graph
 identities. Normal address-derived save identities are deliberately not stable.
 
-## Remaining reorganization
+## Remaining maintenance
 
-The persistent model, level operations, document I/O, presentation and native
-simulation are separate. Runtime host/context policy, most scenario builders,
-large acceptance tests and CLI dispatch still share `main.cpp`. They are
-outstanding cognitive-optimization work, not accepted file-size exceptions.
-Continue by extracting runtime host/context policy and cohesive scenario interfaces rather than
-copying state or splitting arbitrary ranges. Preserve the existing deterministic
-behavior, formats and acceptance tests.
+The entry point now dispatches commands rather than implementing simulation,
+scenario construction, engine declarations or test bodies. No ALife C++ file
+exceeds 500 physical lines. The integrated replay, reproduction acceptance, local contracts,
+reflection registration and command dispatcher still exceed the preferred
+200-line target. Review these individually rather than mechanically splitting
+sequential tests or scattering schema registration. Continue testing against
+canonical output, native and available optional hosts. The wider repository
+qualification and documentation audit remain open.

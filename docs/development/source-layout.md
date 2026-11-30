@@ -190,7 +190,10 @@ from Markdown guides into the build tree and registers their tests. `examples/` 
 integrated use, while `examples/alife/` is an acceptance application rather
 than a core implementation subsystem. See the [ALife developer source map](../../examples/alife/DEVELOPMENT.md)
 for the persistent model, class registration, level operations, document I/O,
-terminal presentation, native simulation and remaining scenario boundaries.
+terminal presentation, native simulation, runtime hosts and document policy,
+scenario factories, and command-invoked acceptance tests. The application
+entry point now coordinates these components; none of its C++ files exceeds
+500 physical lines.
 The model and simulation contracts link their respective components independently
 of the application entry point; the native kernel does not import the runtime
 engine hosts, document I/O or terminal UI.

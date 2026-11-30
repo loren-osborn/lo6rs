@@ -804,6 +804,32 @@ if(LO6RS_BUILD_EXAMPLES)
     ${lo6rs_alife_model_sources}
     ${lo6rs_alife_simulation_sources}
     examples/alife/scenarios/level_generation.cpp
+    examples/alife/runtime/behavior.cpp
+    examples/alife/runtime/document_context.cpp
+    examples/alife/runtime/recovery.cpp
+    examples/alife/runtime/species.cpp
+    examples/alife/scenarios/colonies.cpp
+    examples/alife/scenarios/ecology.cpp
+    examples/alife/scenarios/experiment.cpp
+    examples/alife/scenarios/new_game.cpp
+    examples/alife/scenarios/reproductive.cpp
+    examples/alife/tests/cooperative.cpp
+    examples/alife/tests/ecology.cpp
+    examples/alife/tests/evolving_trails.cpp
+    examples/alife/tests/experiment.cpp
+    examples/alife/tests/genome.cpp
+    examples/alife/tests/learned_trails.cpp
+    examples/alife/tests/local_contracts.cpp
+    examples/alife/tests/mechanics.cpp
+    examples/alife/tests/native_copy.cpp
+    examples/alife/tests/property_contracts.cpp
+    examples/alife/tests/prototypes.cpp
+    examples/alife/tests/replay.cpp
+    examples/alife/tests/reproduction.cpp
+    examples/alife/tests/runtime_behavior.cpp
+    examples/alife/tests/script_species.cpp
+    examples/alife/tests/target_graph.cpp
+    examples/alife/tests/trails.cpp
     examples/alife/persistence.cpp
     examples/alife/display.cpp
     examples/alife/localization.cpp

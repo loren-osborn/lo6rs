@@ -1,0 +1,64 @@
+/** @file
+ * @brief Acquired preference and sensing acceptance.
+ */
+#include "tests/contract_support.hpp"
+
+namespace alife {
+void test_learned_trails() {
+    configure_dynamic_properties({{"trail-response", integer_type<int>(-2, 2)}});
+    auto game = trail_demo();
+    auto& founder = *game->creatures.front();
+    founder.add_dynamic_property("Trail response", "trail-response", 0);
+    founder.status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
+    founder.energy = 40; // fertile stationary founder can reproduce
+    const auto original = encode(*game, format<Binary>(), false, true);
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        std::istringstream input(encode(*game, *f, false));
+        auto branch = decode<TrailGame>(input, *f, false);
+        auto& learner = *branch->creatures.front();
+        require(!learner.generic_data() &&
+                    learner.dynamic_property("Trail response").value.get<int>() == 0,
+                "dynamic learned trait reconstructed as unknown data");
+        const int p = cell(*branch->level, learner.x, learner.y);
+        const int q = p + 1;
+        branch->trails.pixels.bytes[q] = 80;
+        {
+            editor::Session edit;
+            edit.select(learner);
+            edit.edit("Trail response", -2);
+            require(trail_bias(*branch, learner, p, q) == -80, "learned avoidance ignored");
+            edit.reset("Trail response");
+            require(trail_bias(*branch, learner, p, q) == 0 && edit.undo() &&
+                        trail_bias(*branch, learner, p, q) == -80,
+                    "learned trait reset/undo failed");
+            require(edit.undo() && trail_bias(*branch, learner, p, q) == 0,
+                    "learned trait undo failed");
+            bool rejected = false;
+            try {
+                edit.edit("Trail response", 3);
+            } catch (const std::exception&) {
+                rejected = true;
+            }
+            require(rejected && learner.dynamic_property("Trail response").value.get<int>() == 0,
+                    "invalid learned response accepted");
+        }
+        alife::advance(*branch, 1);
+        require(learner.dynamic_property("Trail response").value.get<int>() == 1,
+                "fertile habitat did not teach the creature");
+        require(branch->creatures.size() > game->creatures.size() &&
+                    branch->creatures.back()->dynamic_properties().empty(),
+                "acquired preference unexpectedly inherited");
+        std::istringstream checkpoint(encode(*branch, *f, false));
+        auto resumed = decode<TrailGame>(checkpoint, *f, false);
+        alife::advance(*branch, 10);
+        alife::advance(*resumed, 10);
+        require(encode(*branch, format<Binary>(), false, true) ==
+                    encode(*resumed, format<Binary>(), false, true),
+                "learned behavior replay diverged");
+    }
+    require(encode(*game, format<Binary>(), false, true) == original,
+            "learning changed founder checkpoint");
+    std::cout << "ALife dynamic learned trails PASS\n";
+}
+
+} // namespace alife

@@ -1,0 +1,106 @@
+/** @file
+ * @brief Mutable image and diffusion contracts.
+ */
+#include "tests/contract_support.hpp"
+
+namespace alife {
+void test_trails() {
+    auto game = trail_demo();
+    auto& field = game->trails;
+    require(field.pixels.bytes.size() == 144 && field.palette.bytes.size() == 1024,
+            "missing trail raster");
+    const auto original = encode(*game, format<Binary>(), false, true);
+    {
+        auto probe = trail_demo();
+        auto& level = *probe->level;
+        auto& bytes = probe->trails.pixels.bytes;
+        const int p = cell(level, 5, 5), q = cell(level, 6, 5);
+        bytes[p] = 80;
+        diffuse(*probe, level);
+        require(bytes[p] == 38 && bytes[q] == 8 && bytes[cell(level, 4, 4)] == 0,
+                "diffusion or decay changed");
+        auto& creature = *probe->creatures.front();
+        require(trail_bias(*probe, creature, q, p) == 15, "trail attraction not applied");
+        probe->policy = TrailPolicy::avoid;
+        require(trail_bias(*probe, creature, q, p) == -15, "trail avoidance not applied");
+        probe->policy = TrailPolicy::ignore;
+        require(trail_bias(*probe, creature, q, p) == 0, "ignored trail still affects movement");
+        probe->kernel = {};
+        bool rejected = false;
+        try {
+            validate(*probe);
+        } catch (const std::exception&) {
+            rejected = true;
+        }
+        require(rejected, "all-zero diffusion kernel accepted");
+        probe->kernel = game->kernel;
+        probe->trails.width += 1;
+        rejected = false;
+        try {
+            validate(*probe);
+        } catch (const std::exception&) {
+            rejected = true;
+        }
+        require(rejected, "wrong raster dimensions accepted");
+    }
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        std::istringstream input(encode(*game, *f, false));
+        auto restored = decode<TrailGame>(input, *f, false);
+        validate(*restored);
+        require(encode(*restored, format<Binary>(), false, true) == original,
+                "trail checkpoint changed");
+        {
+            editor::Session edit;
+            edit.select(*restored);
+            edit.edit_path("kernel", {1, 1}, 8);
+            require(restored->kernel[1][1] == 8 && edit.undo() && restored->kernel == game->kernel,
+                    "nested diffusion kernel edit/undo");
+            edit.edit("label", CString(""));
+            require(restored->label.c_str() && *restored->label.c_str() == '\0' && edit.undo() &&
+                        !restored->label.c_str(),
+                    "null versus empty label undo");
+            edit.edit("sensitivity", 0.25);
+            require(restored->sensitivity == 0.25 && edit.undo() && restored->sensitivity == 0.5,
+                    "floating-point edit/undo");
+            edit.edit("policy", TrailPolicy::avoid);
+            require(restored->policy == TrailPolicy::avoid && edit.undo() &&
+                        restored->policy == TrailPolicy::follow,
+                    "enum edit/undo");
+            auto changed = field;
+            changed.pixels.bytes[0] = 255;
+            edit.edit("trails", changed);
+            require(restored->trails == changed && edit.undo() && restored->trails == field,
+                    "raster snapshot undo");
+            changed.palette.bytes.clear();
+            bool rejected = false;
+            try {
+                edit.edit("trails", changed);
+            } catch (const std::exception&) {
+                rejected = true;
+            }
+            require(rejected && restored->trails == field, "invalid raster edit mutated field");
+        }
+        require(encode(*restored, format<Binary>(), false, true) == original,
+                "editor changed checkpoint");
+        alife::advance(*restored, 20);
+        require(restored->trails != field && restored->history.bytes.size() == 20 &&
+                    restored->history.bytes.back() > 0,
+                "trail simulation did not change raster");
+        std::istringstream checkpoint(encode(*restored, *f, false));
+        auto resumed = decode<TrailGame>(checkpoint, *f, false);
+        alife::advance(*restored, 30);
+        alife::advance(*resumed, 30);
+        require(encode(*restored, format<Binary>(), false, true) ==
+                    encode(*resumed, format<Binary>(), false, true),
+                "trail replay diverged");
+    }
+    require(encode(*game, format<Binary>(), false, true) == original,
+            "branch mutated original trail raster");
+    auto long_run = trail_demo();
+    alife::advance(*long_run, 300);
+    require(long_run->history.bytes.size() == 256, "trail history not bounded");
+    std::cout << "ALife mutable trail fields PASS\n";
+}
+
+// Verify inheritance, mutation, editing, and format-independent replay.
+} // namespace alife

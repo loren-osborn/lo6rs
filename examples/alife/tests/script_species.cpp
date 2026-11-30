@@ -1,0 +1,84 @@
+/** @file
+ * @brief Optional trusted script species integration.
+ */
+#include "tests/contract_support.hpp"
+#include "runtime/species.hpp"
+
+namespace alife {
+#ifdef LO6RS_ALIFE_JS
+void test_script_species() {
+    require(script_species_host, "species-self-test requires --species SCRIPT");
+    const auto& cls = script_species_host->find("AlertScout");
+    const auto& parent = script_species_host->find("RoamingGrazer");
+    auto active_context = context();
+    require(active_context.allow_graph_class(cls) && active_context.allow_graph_class(parent) &&
+                !active_context.allow_graph_class(ArchiveAliasProbe::static_class_info()) &&
+                !active_context.load_graph_class,
+            "species document authorization changed");
+    require(cls.parent() == &parent && parent.parent() == &GeneticCreature::static_class_info(),
+            "script class hierarchy lost");
+    require(&cls.property("threshold") == &parent.property("threshold") &&
+                std::any_cast<std::string>(cls.metadata("behavior_family").value) == "scout" &&
+                std::any_cast<std::string>(parent.property("threshold").metadata("units").value) ==
+                    "energy",
+            "script property identity or metadata lost");
+    auto native_parent = create(false, &parent);
+    auto game = species_demo("AlertScout");
+    auto founder = std::dynamic_pointer_cast<GeneticCreature>(game->creatures.front());
+    // Evaluate the smart-pointer access outside the polymorphic typeid operands.
+    const auto* founder_ptr = founder.get();
+    const auto* native_parent_ptr = native_parent.get();
+    require(&founder->class_info() == &cls && founder->permits_movement() &&
+                typeid(*founder_ptr) == typeid(*native_parent_ptr),
+            "script founder dispatch failed");
+    require(cls.property("threshold").get<int>(*founder) == 25 &&
+                cls.property("traits").get<Alleles>(*founder) == Alleles{0, 0} &&
+                cls.property("alert").get<bool>(*founder),
+            "script defaults lost");
+    editor::Session editor;
+    editor.select(*founder);
+    editor.edit("threshold", 70);
+    editor.edit("traits", Alleles{1, -1});
+    require(!founder->permits_movement(), "script did not read reflected array");
+    require(editor.undo() && founder->permits_movement(), "script array undo failed");
+    require(editor.redo() && !founder->permits_movement(), "script array redo failed");
+    bool rejected = false;
+    try {
+        editor.edit("traits", Alleles{2, 0});
+    } catch (const std::exception&) {
+        rejected = true;
+    }
+    require(rejected && cls.property("traits").get<Alleles>(*founder) == Alleles{1, -1},
+            "invalid script array edit changed value");
+    editor.edit("alert", false);
+    founder->energy = 100;
+    require(!founder->permits_movement(), "script override did not read child property");
+    const auto initial = encode(*game, format<Binary>(), false, true);
+    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        std::istringstream input(encode(*game, *f, false));
+        auto restored = decode<Game>(input, *f, false);
+        auto original = std::dynamic_pointer_cast<GeneticCreature>(restored->creatures.front());
+        require(original && &original->class_info() == &cls && !original->permits_movement() &&
+                    encode(*restored, format<Binary>(), false, true) == initial,
+                "script species round trip failed");
+        alife::advance(*restored, 1);
+        require(restored->creatures.size() >= 2, "script species failed to reproduce");
+        auto offspring = std::dynamic_pointer_cast<GeneticCreature>(restored->creatures.back());
+        require(offspring && &offspring->class_info() == &cls &&
+                    cls.property("threshold").get<int>(*offspring) == 25 &&
+                    cls.property("traits").get<Alleles>(*offspring) == Alleles{0, 0} &&
+                    cls.property("alert").get<bool>(*offspring) &&
+                    offspring->genome.preferences.contains("affinity"),
+                "script offspring lost class or defaults");
+        std::istringstream next(encode(*restored, *f, false));
+        auto resumed = decode<Game>(next, *f, false);
+        alife::advance(*restored, 12);
+        alife::advance(*resumed, 12);
+        require(encode(*restored, format<Binary>(), false, true) ==
+                    encode(*resumed, format<Binary>(), false, true),
+                "script species replay diverged");
+    }
+    std::cout << "ALife script-defined species: PASS\n";
+}
+#endif
+} // namespace alife

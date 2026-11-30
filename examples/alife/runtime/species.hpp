@@ -1,0 +1,32 @@
+/** @file
+ * @brief Trusted script species registration and command-scoped lookup.
+ */
+#pragma once
+#include "runtime/behavior.hpp"
+#include "support.hpp"
+#ifdef LO6RS_ALIFE_JS
+#include "javascript_engine.hpp"
+#endif
+
+namespace alife {
+#ifdef LO6RS_ALIFE_JS
+// Only explicitly supplied, trusted scripts can publish species. A save's
+// class name is never a script filename or permission to execute code.
+class ScriptSpeciesHost {
+    using Declarations = scripting::ClassDeclarations;
+    std::shared_ptr<scripting::Session> session_ = std::make_shared<scripting::Session>();
+    std::shared_ptr<JavaScriptEngine> engine_ = make_javascript_engine(*session_);
+    struct Registration {
+        Declarations declarations;
+        std::vector<const CClassInfo*> species;
+        bool accepting = true;
+    };
+    std::shared_ptr<Registration> registration_;
+public:
+    explicit ScriptSpeciesHost(const fs::path& script);
+    bool allows(const CClassInfo& cls) const;
+    const CClassInfo& find(std::string_view name) const;
+};
+extern ScriptSpeciesHost* script_species_host;
+#endif
+} // namespace alife

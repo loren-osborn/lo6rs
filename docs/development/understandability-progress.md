@@ -21,6 +21,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 11 — Reconstruction policy study and optional editor history](#checkpoint-11--reconstruction-policy-study-and-optional-editor-history)
 - [Checkpoint 12 — ALife persistent model and application boundaries](#checkpoint-12--alife-persistent-model-and-application-boundaries)
 - [Checkpoint 13 — ALife native simulation kernel](#checkpoint-13--alife-native-simulation-kernel)
+- [Checkpoint 14 — ALife runtime, scenarios and acceptance organization](#checkpoint-14--alife-runtime-scenarios-and-acceptance-organization)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -318,9 +319,9 @@ separate architectural decision, not silently undertaken here.
   acceptance.
 - The optional editor history retention and reconstruction-policy study are
   complete (CP 11). The ALife model, level, persistence and presentation split
-  is a first increment (CP 12). Continue ALife simulation and acceptance scenario
-  organization, then remaining scripting adapters and oversized tests. Do not
-  mark the file-size gate complete
+  (CP 12), simulation kernel (CP 13), and runtime/scenario/acceptance split
+  (CP 14) eliminate all ALife files over 500 lines. Continue with the remaining
+  scripting adapters and oversized library tests. Do not mark the file-size gate complete
   while ordinary oversized files remain. Measure all human-maintained source files.
 - Complete the documentation audit across every existing guide. Introduce
   overview and contents navigation, correct inaccuracies against the source,
@@ -1209,3 +1210,81 @@ then scenario builders and acceptance tests, then command dispatch. The full
 228-entry inventory and macOS, full Release and remaining SDK qualification
 are outstanding. Continue with the remaining oversized adapters and tests,
 and the full documentation and generated-reference assignment.
+
+
+## Checkpoint 14 — ALife runtime, scenarios and acceptance organization
+
+Starting checkpoint: `6e4d8f9`. The entry point is now 270 physical lines,
+compared with 3,262 at CP 13 and 5,537 originally. No ALife C++ file exceeds
+500 lines. Native model, simulation, document I/O and presentation boundaries
+remain intact. The four new runtime implementation files own built-in behavior
+registration, optional trusted species, document context policy and recovery.
+Both hosts now share their bounded energy and flag declaration converters.
+The command still owns its hosts and worlds; the application remains a
+one-command-per-process program, not a reusable engine service. No library
+API, persistent model declaration, command syntax or serialized format changes.
+
+Scenario construction is separate under `scenarios/`; reproductive and founder
+brood worlds use two explicit instantiations of the same factory. Experiment
+creation, independent ownership validation and advancement share one module.
+The former interleaved acceptance functions are compiled from 17 focused
+implementation files under `tests/`, with a private common test interface.
+The local self-test checks run before catalog discovery, then the existing
+per-level integrated replay checks run in their original order. Existing
+model-only and kernel-only test targets are unchanged. All application hosts
+consume the same explicit CMake source inventory. Direct authorization tests
+check the context limits and identity mode, allow native and enabled runtime
+classes, reject the registered test-only alias probe and verify built-in
+behavior names and explicit species authorization. No newly discovered core
+correctness defect is claimed.
+
+The ALife user and developer guides, repository source map and this ledger
+are updated. The developer guide explains host lifetime and authorization,
+scenario factory boundaries, test organization and registration-order caveats.
+The first native run passed all available tests but the byte comparison
+revealed a changed position of the built-in Metadata Node in metadata output:
+removing the original metadata include from main changed static registration
+order on this platform. Restoring the include preserved the prior output.
+The code does not assume a portable cross-TU initialization order guarantee.
+
+### Verification
+
+Clang 17/Linux/libstdc++, C++20 Debug (`-O0 -g0`). The final native build
+and selected CTest run registered 22 entries: 15 passed, seven optional
+scripting skips, zero failures (16.01 s). Includes the 13 native ALife
+acceptance cases and two independent model/kernel contracts. All 40
+compatibility comparison files match CP 13 byte-for-byte: 16 original
+files including metadata and language pack output, and 24 scenario files
+including canonical saved state and resumed terminal output. Six new headers
+passed standalone/repeated inclusion with the application format inventory.
+Both separately rebuilt Node 22.16.0/V8 acceptance suites passed; 17 distinct
+test entries passed across the two configurations, with five optional cases
+still unqualified. No reported compiler diagnostics in the final native or
+Node builds. The initial
+build invocation was interrupted by the tool timeout; a subsequent build
+completed. No new sanitizer run in this checkpoint; the earlier instrumented
+model and kernel evidence applies to unchanged implementations only. Clean
+build runtime was not measured; the additional translation units may increase
+clean compile work, while narrowing subsequent changes. Full CTest inventory
+(228 entries), native macOS, full Release, remaining optional engines and
+generated API docs remain outstanding. The formatting hook was installed;
+`make format` was attempted before committing, but compatible clang-format
+and Doxygen remain unavailable.
+
+### Source size and next work
+
+| Measure | Original | CP 13 | CP 14 |
+|---|---:|---:|---:|
+| Human-maintained C/C++ source files | 192 | 385 | 417 |
+| Median lines | 116.5 | 98 | 96 |
+| Files over 200 lines | 54 | 64 | 67 |
+| Files over 500 lines | 18 | 8 | 7 |
+| ALife main.cpp | 5,537 | 3,262 | 270 |
+
+ALife's five files above the preferred 200 lines are integrated replay (454),
+reproduction tests (311), CLI entry (270), native schema registration (239)
+and local contracts (218). Review these individually; do not split a coherent
+schema or sequential fixture mechanically. Next: remaining adapter
+implementations `src/duktape.cpp` and `src/node.cpp`, then the five oversized
+library tests. Continue the repository-wide user/developer documentation audit
+and generated reference work. No core header exceeds 500 lines.

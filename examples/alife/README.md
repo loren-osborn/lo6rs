@@ -953,6 +953,14 @@ commands and saved schemas remain unchanged. See the
 [simulation implementation guide](DEVELOPMENT.md#simulation-boundaries-and-ordering)
 for the phase ordering and extension boundaries.
 Build optional engine targets separately when their SDKs are enabled.
+The existing `self-test`, `behavior-test` and scenario `*-self-test` commands
+are unchanged. Their implementations now live under `tests/`, separate from
+scenario factories under `scenarios/` and the trusted runtime hosts under
+`runtime/`. See the [developer source map](DEVELOPMENT.md#source-map) and
+[runtime authorization policy](DEVELOPMENT.md#runtime-hosts-and-document-policy)
+when adding a scenario, extending a trusted species or investigating a test
+failure. The CLI still uses the same model, simulation, providers and formats
+as those checks.
 
 `acceptance.cmake` runs the actual CLI in fresh processes, verifies plain-tree
 baselines and address32 saves, generates the 400- and 500-generation checkpoints in one continuous run per level, extracts and byte-compares embedded original
