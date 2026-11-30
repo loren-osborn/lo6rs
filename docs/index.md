@@ -58,8 +58,8 @@ Start with the smallest relevant path, then follow its cross-references.
 | [ALife developer guide](../examples/alife/DEVELOPMENT.md) | Persistent model, source map, build and verification boundaries |
 | [Reconstruction policy study](development/reconstruction-policy-study.md) | First-encounter construction, explicit tree IDs, ownership and compatibility decisions |
 | [Checkpoint 18 design review](development/design-review-checkpoint-18.md) | Historical baseline findings and architecture improvement priorities |
-| [Cognitive clarity completion plan](development/understandability-completion.md) | Bounded remaining refactor milestones and explicitly deferred design work |
-| [Generated API reference](reference.md) | Doxygen XML-to-Markdown generation, GitHub navigation and optional local HTML |
+| [Cognitive clarity closeout](development/understandability-completion.md) | Final scope, review dispositions, source metrics and outstanding qualification |
+| [API reference](reference.md) | Source-linked contracts, Doxygen XML-to-Markdown generation and optional local HTML |
 | [Understandability pass](development/understandability-pass-2026-11-29.md) | Historical baseline and first tooling checkpoint |
 | [Understandability continuation](development/understandability-progress.md) | Verified increments, remaining tasks and source-size measurements |
 

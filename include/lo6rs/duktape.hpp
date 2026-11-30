@@ -1,7 +1,10 @@
+/** @file
+ * @brief Optional Duktape adapter for trusted native reflection.
+ */
 #pragma once
 #include <lo6rs/scripting.hpp>
 namespace lo6rs::scripting {
-// Optional adapter for trusted application scripts. The core has no engine dependency.
+/// Optional adapter for trusted application scripts. The core has no engine dependency.
 class DuktapeEngine {
     struct Impl;
     memory::UniquePtr<Impl> impl_;
@@ -21,9 +24,9 @@ public:
     // Late-bound named global, invoked synchronously with reflected values.
     Value call_global(std::string_view name, const Array& args);
     bool has_global_callable(std::string_view name);
-    // Snapshot the current function (including its closure), not its global
-    // name. Copies share one engine root; invocation after engine destruction
-    // fails. Like other adapter operations, use on the owning thread only.
+    /// Snapshot the current function (including its closure), not its global
+    /// name. Copies share one engine root; invocation after engine destruction
+    /// fails. Like other adapter operations, use on the owning thread only.
     Session::Callable retain_global_callable(std::string_view name);
     // Expose an explicitly named engine-neutral host operation to trusted
     // scripts through lo6rsHost.call(name, ...args).

@@ -1,12 +1,12 @@
-# Stream format composition (incremental migration)
+# Stream format composition
 
-LO6RS's intended stream architecture separates reflected traversal, semantic
-values, representation components, per-document state and physical layout.
-This checkpoint extracts the common **value, index, generalized payload-framing, property-collection, dictionary
-identity, section-dependency, graph-envelope and document-profile** components. It does not replace the entire
-Text grammar or the legacy compile-time `Format`/`ConfiguredFormats` contract.
-The latter remain supported, and no existing public `format<Text>()`,
-`format<Binary>()` or `format<Wire>()` call is redirected.
+LO6RS separates reflected traversal, semantic values, representation
+components, per-document state and physical layout. The common component
+families cover value and index encodings, payload framing, property
+collections, dictionaries, section dependencies, graph envelopes and document
+profiles. The native `Format`/`ConfiguredFormats` contracts and the existing
+Text grammar are also supported. No `format<Text>()`, `format<Binary>()` or
+`format<Wire>()` call is redirected by compiling a document profile.
 
 Read this guide when selecting a document profile, defining a new encoding,
 or combining existing codecs. For Binary's physical layout and schema rules,
@@ -195,6 +195,24 @@ Binary's envelope requires a distinct revision; Wire requires an externally
 agreed profile. Neither implies historical Velocity compatibility.
 
 ## Component vocabulary
+
+There are three entry points into format customization, not three independent
+serializers. Choose the lowest level that supplies the required behavior.
+
+| Requirement | Entry point | Contract |
+|---|---|---|
+| Use existing native codecs, or implement a native custom format | `Codec<T,F>`, `format<F>()`, `ConfiguredFormats` | Both codec directions must be available for reflected native types; the structural format hooks describe traversal framing. |
+| Change value encodings, field boundaries, collection framing or table/section representation | Component factories in `stream_components.hpp`, `StreamConfiguration` or `BinaryConfiguration` | Compile a profile; validate representation, boundaries and dependencies before document operations. |
+| Use a single document interface for the configured Text, Binary and Wire profiles | `DocumentConfiguration`, `CompiledDocumentFormat` | The facade delegates to the selected compiled stream or Binary implementation; it does not define another grammar. |
+
+A component defines representation, not application class identity, object
+ownership or type semantics. A compiled profile owns its component handles;
+its synchronous operation owns the temporary session and borrowing Context.
+Graph read/write resolve the envelope and identity policy once through
+`graph/options.hpp`. See [Context responsibilities](serialization.md#context-options-document-services-and-location)
+for lifetime and [the source map](development/source-layout.md) for execution
+boundaries. A valid composition is not by itself proof of lossless recovery;
+that requires an explicit opaque-data contract.
 
 The convenience header `<lo6rs/stream_components.hpp>` includes all public component families.
 Bind immutable,
@@ -554,7 +572,8 @@ checking. No untrusted count determines the number of registered components.
   are implemented; inline Text graph discovery still uses the shared lexical grammar.
 - Known-class opaque field recovery is implemented for the default dictionary
   Binary direct-object, tree, forest and graph profiles. Missing native classes,
-  editable recovery and custom component provenance remain open. No
+  typed editing of unknown Binary payloads and custom component provenance
+  remain open; known native fields can be edited and re-exported. No
   opaque data is silently re-emitted using changed component assignments.
 - No historical Velocity bytes have been verified. External versioned schema
   and bare stream options are starting points, not a compatibility claim.
@@ -567,6 +586,11 @@ freezing a new generalized grammar API before Text and Velocity use cases
 have exercised it.
 
 ## Verification of the preceding stream-component checkpoint (`d33389a`)
+
+The following two sections record historical implementation evidence, not the
+latest regression result. See the [current status](status.md#verification-scope)
+and [refactor ledger](development/understandability-progress.md) for current
+qualification boundaries.
 
 - TDD: the new component, custom section, and framing tests each failed to
   compile against the preceding implementation, then passed after the relevant

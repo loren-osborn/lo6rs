@@ -1,10 +1,14 @@
+/** @file
+ * @brief Checked instance-level reflection of native, dynamic and promoted values.
+ */
 #pragma once
 #include <lo6rs/serialization.hpp>
 #include <lo6rs/unknown_definitions.hpp>
 
 namespace lo6rs {
-// Instance-scoped reflection. A promoted field is not a native member and
-// cannot supply a mutable address or an authoritative semantic default.
+/// Instance-scoped reflection. A promoted field is not a native member and
+/// cannot supply a mutable address or an authoritative semantic default.
+/// The underlying object is borrowed; views detect expiry and changed definitions.
 class ReflectedPropertyView {
     ObjectView object_;
     const CClassInfo* cls_;

@@ -5,9 +5,9 @@
 #include <lo6rs/reflection/type.hpp>
 
 namespace lo6rs {
-// Own one actual native value with its descriptor, alignment and lifetime.
-// This is not a member of the reflected CObject and has no member offset.
-// Exposed addresses are borrowed until assignment, move or destruction.
+/// Own one actual native value with its descriptor, alignment and lifetime.
+/// This is not a member of the reflected CObject and has no member offset.
+/// Exposed addresses are borrowed until assignment, move or destruction.
 class RuntimeValue {
     TypePtr type_;
     void* storage_ = nullptr;

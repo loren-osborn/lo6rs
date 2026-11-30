@@ -1,4 +1,4 @@
-# Generated API reference
+# API reference and generation
 
 Use this guide when you need declaration signatures, template parameters,
 macro contracts, documentation comments or source locations. The handwritten
@@ -8,10 +8,47 @@ rather than replaces them.
 
 ## Contents
 
+- [Source-linked API contracts](#source-linked-api-contracts)
 - [GitHub-readable Markdown](#github-readable-markdown)
 - [Regenerate and review](#regenerate-and-review)
 - [Local HTML](#local-html)
 - [Coverage and limitations](#coverage-and-limitations)
+
+## Source-linked API contracts
+
+The following maintained index is usable directly on GitHub even when Doxygen
+is unavailable. Each row links to the declaration that owns the contract and
+its longer usage guide. It is a curated reference, not generated Doxygen
+output or a promise of stable pre-release API. The source remains authoritative.
+
+| Contract | Authoritative declaration | Use and restrictions |
+|---|---|---|
+| `CObject`, `ObjectView` | [Object identity](../include/lo6rs/reflection/object.hpp), [borrowed view](../include/lo6rs/reflection/object_view.hpp) | Native member storage and lifetime token; views do not keep the object alive or provide synchronization. |
+| `CClassInfo`, registration | [Class builder](../include/lo6rs/reflection/class_info.hpp), [registry](../include/lo6rs/reflection/registry.hpp) | Parent first, stable address, validated publication, exact factory result. No unloading or post-publication mutation. |
+| Class and bridge macros | [Macros](../include/lo6rs/reflection/macros.hpp), [bridge contracts](../include/lo6rs/reflection/bridge_contract.hpp) | Place declaration in the native class; define once in a TU. Expose inherited virtual signatures in a header when needed. [Example](runtime-classes.md#generated-native-bridges). |
+| `CType`, `NativeType<T>` | [Descriptor](../include/lo6rs/reflection/type.hpp), [native binding](../include/lo6rs/reflection/native_type.hpp) | Semantic values, boxed snapshots, native lifetime, paired codecs; optional capabilities must be honored. [Types](semantic-types.md). |
+| `CProperty`, `CMethod`, `Parameter` | [Property](../include/lo6rs/reflection/property.hpp), [method](../include/lo6rs/reflection/method.hpp), [parameters](../include/lo6rs/reflection/method_parameters.hpp) | Reflected access on compatible live native objects, checked invocation, managed setters and defaults. |
+| `RuntimeValue`, `CRuntimeDefinedClass` | [Owned value](../include/lo6rs/runtime_value.hpp), [runtime class facade](../include/lo6rs/runtime_class.hpp) | Independent descriptor-backed storage and authoritative runtime definitions; native bridge ABI remains compiled. [Runtime guide](runtime-classes.md). |
+| `MetadataSchema`, `metadata::Snapshot` | [Provider contract](../include/lo6rs/metadata_contract.hpp), [inspection](../include/lo6rs/metadata.hpp) | One linked schema provider, immutable definitions, read-only projection; metadata is not automatically serialized. |
+| Allocation | [Provider and adapters](../include/lo6rs/memory.hpp) | Exactly one program-wide implementation; provider lifetime spans native startup and teardown. [Memory](memory.md). |
+| `Context`, `Format` | [Operation options and location](../include/lo6rs/formats/context.hpp), [physical hooks](../include/lo6rs/formats/descriptor.hpp) | Value-copied options, bounded recursion, synchronous borrowed hooks; paired capabilities and continuation contracts. |
+| Native `Codec<T,F>` / inventory | [Format facade](../include/lo6rs/formats.hpp), [registry](../include/lo6rs/formats/registry.hpp) | Compile-time inventory must be consistent across consuming TUs. [Custom formats](serialization.md#adding-a-format). |
+| Compiled profiles | [Common document API](../include/lo6rs/configured_stream.hpp), [Binary configuration](../include/lo6rs/binary/configuration.hpp), [Binary document](../include/lo6rs/binary/document.hpp) | Reusable validated profiles; document-local session, physical representation and bounds independent of reflected traversal. |
+| Stream components | [Component facade](../include/lo6rs/stream_components.hpp), [field framing](../include/lo6rs/stream/fields.hpp), [section plan](../include/lo6rs/stream/sections.hpp) | Representation, boundary and dependency validation. [Composition](stream-formats.md#component-vocabulary). |
+| Direct-object I/O | [Read](../include/lo6rs/serialization/object_read.hpp), [write](../include/lo6rs/serialization/object_write.hpp) | Caller owns destination. Stage reflected values before assignment; rollback cannot undo arbitrary external native side effects. |
+| Owning trees and forests | [Read](../include/lo6rs/tree/read.hpp), [write](../include/lo6rs/tree/write.hpp) | Reject aliases, cycles and non-owning relationships not representable in the tree contract. Bounded forest does not read past its extent. |
+| Graphs | [Graph owner](../include/lo6rs/graph/object_graph.hpp), [read](../include/lo6rs/graph/read.hpp), [write](../include/lo6rs/graph/write.hpp) | Identity-preserving population ownership. Keep the graph or appropriate strong owners alive. [Lifetime](serialization.md#object-lifetime-after-reconstruction). |
+| Unknown recovery | [Evidence definitions](../include/lo6rs/unknown_definitions.hpp), [instance property views](../include/lo6rs/property_view.hpp) | Opt-in, read-scoped evidence; candidate proof precedes promotion, unsupported physical provenance fails closed. [Recovery guide](unknown-recovery.md). |
+| Lists and catalogs | [List facade](../include/lo6rs/lists.hpp), [catalog facade](../include/lo6rs/catalogs.hpp), [retaining index](../include/lo6rs/resources/index.hpp), [borrow](../include/lo6rs/resources/borrow.hpp) | Stable named entries, distinct residency, owner-aware assignment, explicit purge. [Catalogs](catalogs.md). |
+| File discovery | [Directory](../include/lo6rs/filesystem_catalog.hpp), [virtual filesystem](../include/lo6rs/virtual_filesystem.hpp), [PhysicsFS](../include/lo6rs/physfs.hpp) | Register lazy decoders; discovery does not preload assets. Optional SDK stays outside the core. |
+| Editing | [Session facade](../include/lo6rs/editor/session.hpp), [session declaration](../include/lo6rs/editor/detail/session_declaration.hpp), [registry](../include/lo6rs/editor/registry.hpp) | Borrow live targets; optional undo retains values, not object ownership. [Editor guide](editor-scripting.md). |
+| Scripting | [Engine-neutral session](../include/lo6rs/scripting/session.hpp), [declarations](../include/lo6rs/script_class_declarations.hpp) | Trusted synchronous native access and class definition publication. Engine handles remain adapter-specific. [Scripting guide](scripting.md). |
+| Optional engines | [Duktape](../include/lo6rs/duktape.hpp), [Node/V8](../include/lo6rs/node.hpp), [Lua](../include/lo6rs/lua.hpp) | Adapter and supplied session lifetimes, checked retained callables, owning-thread use. |
+| Localization | [Source keys and packs](../include/lo6rs/localization.hpp) | Context-qualified source strings, explicit selected pack lifetime and independent extraction scope. [Localization](localization.md). |
+
+For implementation dependencies, use the [contributor source layout](development/source-layout.md).
+For executable use cases, use the [documentation index](index.md#choose-a-reading-path)
+and [test inventory](testing.md#test-layers-and-where-to-add-cases).
 
 ## GitHub-readable Markdown
 
@@ -30,8 +67,9 @@ external publication is necessary.
 
 The generation command and converter are implemented and tested against
 synthetic Doxygen XML. The first full reference generated by an actual Doxygen
-run is still outstanding; `docs/api/` is not yet populated in this checkpoint.
-Until then, use the [public header map](index.md#public-header-map) and
+run is still outstanding; `docs/api/` has not yet been populated by real extraction.
+Until then, use the source-linked contracts above, the
+[public header map](index.md#public-header-map) and
 [contributor source layout](development/source-layout.md). These are usable
 on GitHub now, independently of the optional generation tools.
 

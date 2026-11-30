@@ -1,3 +1,6 @@
+/** @file
+ * @brief Optional native filesystem discovery for lazy catalog entries.
+ */
 #pragma once
 #include <lo6rs/catalogs.hpp>
 #include <algorithm>
@@ -11,11 +14,11 @@
 #include <vector>
 
 namespace lo6rs::resources {
-// Optional discovery policy, not a dependency of the core catalog API.
-// Map receives a relative path and returns optional<string> (canonical name)
-// or transitional optional<Name>; Load receives an
-// absolute path when the resource is first dereferenced or explicitly loaded.
-// The default scans only direct children; recursive scans do not follow symlinks.
+/// Optional discovery policy, not a dependency of the core catalog API.
+/// Map receives a relative path and returns optional<string> (canonical name)
+/// or transitional optional<Name>; Load receives an
+/// absolute path when the resource is first dereferenced or explicitly loaded.
+/// The default scans only direct children; recursive scans do not follow symlinks.
 template <class List, class Map, class Load>
 std::vector<std::int32_t> discover_directory(List& list, const std::filesystem::path& directory,
                                              Map&& map, Load&& load, bool recursive = false) {

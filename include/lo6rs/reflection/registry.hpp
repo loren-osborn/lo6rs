@@ -39,9 +39,9 @@ inline void register_native_class(CClassInfo& info, bool internal = false) {
     }
 }
 } // namespace detail
-// Transfer ownership of a fully built descriptor to the permanent class registry.
-// Native bridge code is responsible for implementing its declared C++ base.
-// Registration is append-only and, like other registry operations, single-threaded.
+/// Transfer ownership of a fully built descriptor to the permanent class registry.
+/// Native bridge code is responsible for implementing its declared C++ base.
+/// Registration is append-only and, like other registry operations, single-threaded.
 inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info,
                                                 RuntimeClassFactory factory) {
     if (!info || !factory)

@@ -80,3 +80,7 @@ All 64 files have an individual cohesion disposition. Total source files: 470; l
 The three deferred type-design files are deliberately not treated as new implementation
 obligations. Revisit a retained file if a new independent responsibility appears,
 not merely because its line count crosses the preferred threshold.
+
+The final comment-only documentation pass retains the same 470-file inventory
+and 64 files above 200 lines; the largest remains 454 lines. No additional
+cohesion exception is needed. Actual clang-format verification remains pending.

@@ -510,8 +510,8 @@ class loader remains available, independently of these adapters.
 The ALife Node CLI uses the same species declarations, native simulation and
 persistence code as the Duktape executable, without a new serialized class
 layout. Enable both engine options to exercise the cross-engine replay test.
-QuickJS is a candidate third engine; no QuickJS SDK or verified adapter is
-included in this checkpoint.
+QuickJS remains a candidate JavaScript adapter; no verified QuickJS adapter
+is included. Lua is a separately implemented language adapter.
 
 The historical [Lua research probe](research/lua-integration-probe-2026-11-28.md)
 exercised the existing language-neutral class and callable contracts before

@@ -36,7 +36,7 @@ inline const MetadataValue* find_recovered_metadata(const RecoveredMetadata& ent
             return &*entry.validated;
     return nullptr;
 }
-// Read-scoped evidence, not authoritative reflected definitions.
+/// Read-scoped property evidence, not an authoritative reflected definition.
 struct CUnknownProperty {
     memory::String name;
     std::size_t observed_instances = 0;
@@ -48,6 +48,7 @@ struct CUnknownProperty {
         return find_recovered_metadata(metadata, key);
     }
 };
+/// Class-qualified observations from one reconstruction population, shared by its instances.
 struct CUnknownPropertySet {
     memory::String class_name, format;
     const CClassInfo* native_class = nullptr;
@@ -61,6 +62,7 @@ struct CUnknownPropertySet {
         return nullptr;
     }
 };
+/// Unresolved logical class with a compatible native base; not a registry definition.
 struct CUnknownClass {
     const std::shared_ptr<const CUnknownPropertySet> definitions;
     const memory::Vector<memory::String> missing_required_metadata;

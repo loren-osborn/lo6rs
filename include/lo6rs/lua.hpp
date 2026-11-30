@@ -1,8 +1,11 @@
+/** @file
+ * @brief Optional Lua 5.4 adapter for trusted native reflection.
+ */
 #pragma once
 #include <lo6rs/scripting.hpp>
 namespace lo6rs::scripting {
-// Experimental Lua 5.4 adapter for trusted scripts. Owning thread only;
-// a borrowed Session must outlive the engine.
+/// Experimental Lua 5.4 adapter for trusted scripts. Owning thread only;
+/// a borrowed Session must outlive the engine.
 class LuaEngine {
     struct Impl;
     std::shared_ptr<Impl> impl_;
@@ -21,6 +24,8 @@ public:
     Value evaluate(std::string_view source);
     Value call_global(std::string_view name, const Array& args);
     bool has_global_callable(std::string_view name);
+    /// Retain the current function and closure, rather than looking up its name each call.
+    /// Invoke on the owning thread; invocation after engine destruction rejects.
     Session::Callable retain_global_callable(std::string_view name);
     void bind_host_callable(std::string name, Session::Callable callable);
 };

@@ -1,11 +1,13 @@
-# Composed Binary documents (candidate default)
+# Composed Binary documents
 
-This experimental public API implements the proposed dictionary-based Binary
+This provisional public API implements the dictionary-based Binary document
 format through the ordinary reflected codecs and tree/graph traversal. It is
 not a new native type serialization system. `format<Binary>()` still selects
 its existing packed representation, preserving existing files, low-level
 `Codec<T, Binary>` byte contracts and compile-time format tuples. Use
-`default_binary_format()` to select the candidate document format explicitly.
+`default_binary_format()` for the Binary-specific interface or
+`default_stream_binary()` for the common document facade. Both choose the
+framed dictionary profile; neither redirects `format<Binary>()`.
 
 Read this guide when changing the Binary physical representation, schema
 compatibility policy or recovery behavior. For the shared component interfaces,
@@ -338,8 +340,9 @@ auto graph = binary.read_graph_permissive<Base>(input);
 binary.write_graph(output, graph); // NOT graph.root()
 ```
 
-Opaque values cannot be edited through the generic editor, promoted or
-remapped yet. Missing native classes, altered profiles, consumer sections and
+Unknown opaque Binary payloads cannot be edited through the generic editor,
+promoted or remapped yet. Known native properties of the same document can
+be edited and re-exported under the supported retained-provenance contract. Missing native classes, altered profiles, consumer sections and
 dynamic-property vocabulary are not supported by this recovery slice.
 Independent recovered documents cannot be mixed, and new instances missing
 required retained fields reject. Even an opaque-free root of a recovered

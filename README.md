@@ -52,7 +52,7 @@ shows all of this in one small example.
 The core remains toolkit-independent; optional adapters are injected at startup. New behavior is driven by a failing regression test, followed by a green implementation and refactoring. Characterization tests of existing behavior are welcome without artificial failures.
 
 For contributor orientation, read the [source layout guide](docs/development/source-layout.md).
-The optional [generated API reference](docs/reference.md) uses `make doxygen`
+The [API reference](docs/reference.md) links directly to source contracts. Optional generation uses `make doxygen`
 for local HTML/XML and `make doxygen-markdown` for GitHub-readable Markdown
 when Doxygen and Python are installed.
 

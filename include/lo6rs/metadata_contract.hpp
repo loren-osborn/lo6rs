@@ -1,3 +1,6 @@
+/** @file
+ * @brief Application-linked typed metadata vocabulary and immutable schema.
+ */
 #pragma once
 #include <lo6rs/memory.hpp>
 #include <any>
@@ -8,6 +11,7 @@
 #include <string_view>
 
 namespace lo6rs {
+/// Programmatic identifier and canonical human-readable spelling; neither is translated.
 struct Name {
     memory::String programmatic, human;
     bool operator==(const Name&) const = default;
@@ -45,6 +49,7 @@ struct MetadataDefinition {
     TypePtr type;
     bool required = false;
 };
+/// Definition-level metadata vocabulary; validates names, types and target domains.
 class MetadataSchema {
     memory::Vector<MetadataDefinition> definitions_;
 
@@ -78,8 +83,8 @@ public:
         return nullptr;
     }
 };
-// Exactly one definition supplied by the final application. It must return an
-// immutable, first-use schema with a lifetime spanning class registration/use.
+/// Exactly one definition supplied by the final application. It must return an
+/// immutable, first-use schema with a lifetime spanning class registration/use.
 const MetadataSchema& application_metadata_schema();
 inline const MetadataSchema& metadata_schema() {
     static const auto& schema = application_metadata_schema();

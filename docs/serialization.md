@@ -10,6 +10,19 @@ custom formats and value codecs. Start with the default profiles for ordinary
 I/O, or the extension sections when implementing a consumer codec. For the
 physical format implementation map, see [native format infrastructure](stream-formats.md#native-format-infrastructure).
 
+## Reading paths
+
+- **Save or load ordinary objects:** choose a document operation below, then
+  read [the default profiles](#configured-default-document-profiles) and
+  [object lifetime](#object-lifetime-after-reconstruction).
+- **Read an older or partly unknown schema:** start with
+  [compatibility profiles](#compatibility-profiles) and the separate
+  [recovery guide](unknown-recovery.md). Strict loading is the normal path.
+- **Implement a format:** read [stream composition](stream-formats.md), then
+  [adding a format](#adding-a-format) and the relevant structural hooks below.
+  The [implementation maps](#reflected-serialization-implementation-map)
+  identify where the native traversal and format contracts meet.
+
 ## Contents
 
 - [Choose a document operation](#choose-a-document-operation)
@@ -112,11 +125,12 @@ forest and graph recovery with retained dictionary mappings; see [Binary recover
 
 ## Configurable Binary document candidate
 
-The opt-in [`CompiledBinaryFormat`](configured-binary.md) composes string,
+The [`CompiledBinaryFormat`](configured-binary.md) composes string,
 class-schema and object sections, representation strategies and schema
 providers using the ordinary reflected Binary codecs. `default_binary_format()`
-selects the candidate dictionary-based default. The existing `format<Binary>()`
-remains packed and byte-compatible until the new format is fully qualified.
+selects the dictionary-based default document profile. The existing
+`format<Binary>()` remains the separate packed representation; qualification
+of the dictionary profile does not silently change the packed codec.
 See [stream format composition](stream-formats.md) for reusable boundary
 contracts, framing adapters and counted/count-free property collections.
 
@@ -227,8 +241,8 @@ just the forest bytes and `read_tree_section_strict(stream, byte_count, format,
 context, expected_base)` to reconstruct the entire forest. The optional
 expected base defaults to `CObject`. Both operations reuse ordinary tree
 traversal and a single object-count/byte budget across all roots; repeated
-identity across roots is rejected just as within a root. The returned PMR
-vector owns the reconstructed roots. An empty section is valid; null roots
+identity across roots is rejected just as within a root. The returned provider-backed
+`memory::Vector` owns the reconstructed roots. An empty section is valid; null roots
 are not. The caller can enforce a particular number/order of root types
 before publishing the section.
 

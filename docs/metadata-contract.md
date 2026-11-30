@@ -9,6 +9,7 @@ This is the implemented authoritative-registration portion of [design §15](desi
 - [Registration and lifetime](#registration-and-lifetime)
 - [Inspection and persistence](#inspection-and-persistence)
 - [Verification](#verification)
+- [Metadata evidence from an independent format](#metadata-evidence-from-an-independent-format)
 
 ## Required integration change
 

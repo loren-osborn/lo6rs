@@ -5,6 +5,12 @@ A `CType` is a native representation **and** a semantic contract. Its `size()` a
 no other value is supplied. This is conceptually like Go's zero value in
 purpose, not in bit representation or numeric value.
 
+Read this guide when declaring or extending a reflected value descriptor.
+Choose the semantics of the native value independently from where it is stored.
+For the native lifetime contract of custom descriptors, see
+[runtime-owned values](runtime-values.md); for declaring a property, see the
+[Quick Start](quickstart.md#start-with-a-native-object).
+
 ## Contents
 
 - [Default values](#default-values)

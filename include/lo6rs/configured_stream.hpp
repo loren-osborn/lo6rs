@@ -1,3 +1,6 @@
+/** @file
+ * @brief Composed Text/Wire profiles and common compiled document facade.
+ */
 #pragma once
 #include <lo6rs/configured_binary.hpp>
 #include <variant>
@@ -7,6 +10,7 @@ namespace lo6rs::serialization {
 // framing operations are being extracted. The value layer is shared with
 // configured Binary, not a replacement traversal.
 enum class StreamGrammar { text, wire };
+/// Select an existing native grammar and compatible physical representation components.
 struct StreamConfiguration {
     StreamGrammar grammar;
     StreamValueConfiguration values;
@@ -27,6 +31,7 @@ struct StreamConfiguration {
         throw Error("invalid stream grammar");
     }
 };
+/// Reusable validated stream profile; every operation owns its synchronous value session.
 class CompiledStreamFormat {
     StreamConfiguration configuration_;
     CompiledStreamValues values_;
@@ -223,8 +228,8 @@ public:
         read_object_bounded(in, size, object, detail::permissive_read_options<Bases...>(c));
     }
 };
-// One public document-level configuration and execution interface. Profiles
-// retain their own physical grammar and compatibility identity.
+/// One public document-level configuration and execution interface. Profiles
+/// retain their own physical grammar and compatibility identity.
 struct DocumentConfiguration {
     std::variant<StreamConfiguration, BinaryConfiguration> profile;
     static DocumentConfiguration text() {
@@ -240,6 +245,8 @@ struct DocumentConfiguration {
         return {BinaryConfiguration::packed()};
     }
 };
+/// Dispatch a common document API to its selected compiled physical profile.
+/// Does not change the native configured format inventory or infer a grammar from input.
 class CompiledDocumentFormat {
     using Plan = std::variant<CompiledStreamFormat, CompiledBinaryFormat>;
     Plan plan_;

@@ -6,10 +6,11 @@
 #include <lo6rs/reflection/object.hpp>
 
 namespace lo6rs {
+/// Native method calling convention, separate from semantic value type.
 enum class Passing { value, mutable_reference, const_reference };
 
-// Policy for a generated virtual override. Unknown-class behavior is supplied
-// separately by the method row's explicit fallback body.
+/// Policy for a generated virtual override. Unknown-class behavior is supplied
+/// separately by the method row's explicit fallback body.
 enum class RuntimeOverride { required, fallback_allowed };
 namespace detail {
 // Token-pasted identifiers give a useful diagnostic for invalid policy tokens,
@@ -22,6 +23,7 @@ struct ObjectRef {
     const CObject* object{};
     bool read_only{};
 };
+/// A named invocation parameter; an absent default makes the argument required.
 struct Parameter {
     TypePtr type;
     Passing passing;

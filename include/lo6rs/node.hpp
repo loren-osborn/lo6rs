@@ -1,12 +1,15 @@
+/** @file
+ * @brief Optional Node-API/V8 adapter for a consumer-owned JavaScript realm.
+ */
 #pragma once
 #include <lo6rs/scripting.hpp>
 #include <node_api.h>
 
 namespace lo6rs::scripting {
-// Node-hosted V8 adapter. The supplied private realm and evaluator must belong
-// to env. The evaluator accepts source text and evaluates it in that realm.
-// Construct, use and destroy on the Node thread, before env is torn down.
-// The session (if supplied) must outlive the adapter. Trusted scripts only.
+/// Node-hosted V8 adapter. The supplied private realm and evaluator must belong
+/// to env. The evaluator accepts source text and evaluates it in that realm.
+/// Construct, use and destroy on the Node thread, before env is torn down.
+/// The session (if supplied) must outlive the adapter. Trusted scripts only.
 class NodeEngine {
     struct Impl;
     std::shared_ptr<Impl> impl_;
@@ -23,6 +26,8 @@ public:
     Value evaluate(std::string_view source);
     Value call_global(std::string_view name, const Array& args);
     bool has_global_callable(std::string_view name);
+    /// Retain the current function and closure, rather than looking up its name each call.
+    /// Invoke on the owning thread; invocation after engine destruction rejects.
     Session::Callable retain_global_callable(std::string_view name);
     void bind_host_callable(std::string name, Session::Callable callable);
 };

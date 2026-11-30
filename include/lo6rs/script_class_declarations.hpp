@@ -1,11 +1,14 @@
+/** @file
+ * @brief Engine-neutral trusted runtime declaration protocol and publication.
+ */
 #pragma once
 #include <lo6rs/runtime_class.hpp>
 #include <lo6rs/scripting.hpp>
 
 namespace lo6rs::scripting {
-// Trusted host policy for authoritative declarations. The data vocabulary is
-// scripting::Value, not an engine-specific object or handle. The host explicitly
-// exposes native bridge factories, semantic type factories and callable lookup.
+/// Trusted host policy for authoritative declarations. The data vocabulary is
+/// scripting::Value, not an engine-specific object or handle. The host explicitly
+/// exposes native bridge factories, semantic type factories and callable lookup.
 class ClassDeclarations {
 public:
     using CallableResolver = std::function<Session::Callable(std::string_view)>;

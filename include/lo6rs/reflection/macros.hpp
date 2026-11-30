@@ -9,9 +9,13 @@
 #define LO6RS_DETAIL_JOIN2(a, b) a##b
 #define LO6RS_DETAIL_JOIN(a, b) LO6RS_DETAIL_JOIN2(a, b)
 /// Declare reflected native identity and promise automatically generated bridges.
+/// @param CLASS Native class being declared, inside its class definition.
+/// @param PARENT Registered native parent; the reflected hierarchy is single-inheritance.
 #define LO6RS_DECLARE_CLASS(CLASS, PARENT) LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, automatic)
+/// Declare an exceptional native class whose unknown bridge is supplied out of line.
 #define LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(CLASS, PARENT)                                          \
     LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, custom)
+/// Opt out of generated bridges. Such non-final classes cannot be explicit permissive bases.
 #define LO6RS_DECLARE_CLASS_NO_BRIDGES(CLASS, PARENT)                                              \
     LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, disabled)
 #define LO6RS_DETAIL_DECLARE_CLASS(CLASS, PARENT, CONTRACT)                                        \
@@ -28,6 +32,8 @@ public:                                                                         
         return static_class_info();                                                                \
     }
 /// Begin the first-use descriptor builder; initializes the parent first.
+/// Pair with a class terminator in exactly one implementation translation unit.
+/// @param HUMAN Canonical human-readable class spelling; not a localized UI label.
 #define LO6RS_BEGIN_CLASS(CLASS, HUMAN) LO6RS_BEGIN_CLASS_NAMED(CLASS, #CLASS, HUMAN)
 #define LO6RS_BEGIN_CLASS_NAMED(CLASS, PROGRAMMATIC, HUMAN)                                        \
     namespace {                                                                                    \
@@ -37,15 +43,21 @@ public:                                                                         
     const ::lo6rs::CClassInfo& CLASS::static_class_info() {                                        \
         static const auto info = [] { \
             auto builder=std::make_unique<::lo6rs::CClassInfo>(::lo6rs::Name{PROGRAMMATIC,HUMAN}, &lo6rs_parent::static_class_info());
+/// Register a property with an explicit PropertyPresentation policy, not native constness.
 #define LO6RS_PRESENTED_PROPERTY(MEMBER, HUMAN, PRESENTATION, ...)                                 \
     builder->add_property(::lo6rs::Name{#MEMBER, HUMAN}, &lo6rs_self::MEMBER, (__VA_ARGS__),       \
                           (PRESENTATION))
+/// Register a native pointer-to-member and a semantic descriptor of its exact type.
+/// The descriptor controls reflected operations, not direct C++ assignment.
 #define LO6RS_PROPERTY(MEMBER, HUMAN, ...)                                                         \
     builder->add_property(::lo6rs::Name{#MEMBER, HUMAN}, &lo6rs_self::MEMBER, (__VA_ARGS__))
+/// Register a native method with its result descriptor and optional named parameters.
+/// Use LO6RS_METHOD_NAMED to disambiguate an overloaded native method pointer.
 #define LO6RS_METHOD(MEMBER, HUMAN, ...)                                                           \
     builder->add_method(::lo6rs::Name{#MEMBER, HUMAN}, &lo6rs_self::MEMBER, __VA_ARGS__)
 #define LO6RS_METHOD_NAMED(PROGRAMMATIC, HUMAN, POINTER, ...)                                      \
     builder->add_method(::lo6rs::Name{PROGRAMMATIC, HUMAN}, (POINTER), __VA_ARGS__)
+/// Register an explicit historical field profile; it does not replace the native schema.
 #define LO6RS_PROFILE(PROGRAMMATIC, HUMAN, ...)                                                    \
     builder->add_profile(::lo6rs::Name{PROGRAMMATIC, HUMAN}, __VA_ARGS__)
 #define LO6RS_PROFILE_NAMED(PROGRAMMATIC, HUMAN, CLASS_PROGRAMMATIC, CLASS_HUMAN, ...)             \
@@ -94,9 +106,11 @@ public:                                                                         
         }                                                                                          \
         FALLBACK                                                                                   \
     }
-// Place this declaration at global namespace scope in the native class's
-// header when descendants in other translation units need its method contract.
-// LIST is expanded here, so it can be undefined immediately afterward.
+/// Publish a header-visible virtual signature list for generated descendant bridges.
+/// Place at global namespace scope after CLASS is declared. LIST is expanded
+/// here, so it can be undefined immediately afterward. Each row specifies
+/// policy, C++ signature, logical method identity, forwarded arguments,
+/// explicit fallback body and the ordinary reflected result/parameter descriptors.
 #define LO6RS_DECLARE_INHERITABLE_METHODS(CLASS, LIST)                                             \
     template <> struct lo6rs::detail::GeneratedMethodContract<CLASS> {                             \
         static_assert(!std::is_final_v<CLASS>, "final class cannot expose generated overrides");   \
@@ -152,10 +166,13 @@ public:                                                                         
                                 ...)                                                               \
     KEY,
 /// Finish registration and generate native bridges from the scoped method list, if any.
+/// The descriptor is validated and permanently published; no later builder
+/// operation is allowed. Incomplete automatic bridges are compile-time errors.
 #define LO6RS_END_CLASS()                                                                          \
     ::lo6rs::detail::GeneratedMethodContract<lo6rs_self>::register_methods(builder.get());         \
     LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()                          \
         LO6RS_DETAIL_END_CLASS(false)
+/// Finish an explicitly recovery-only native descriptor, not an authoritative runtime class.
 #define LO6RS_END_UNKNOWN_CLASS()                                                                  \
     static_assert(lo6rs_self::lo6rs_bridge_contract ==                                             \
                       ::lo6rs::detail::NativeBridgeContract::disabled,                             \
@@ -170,18 +187,18 @@ public:                                                                         
     ();                                                                                            \
     return *info;                                                                                  \
     }
-// Explicit archive anchor when a class's translation unit would otherwise be
-// discarded by a static-library linker. Place once at namespace scope.
+/// Explicit archive anchor when a class's translation unit would otherwise be
+/// discarded by a static-library linker. Place once at namespace scope.
 #define LO6RS_LINK_CLASS(CLASS)                                                                    \
     namespace {                                                                                    \
     [[maybe_unused]] const auto* const LO6RS_DETAIL_JOIN(lo6rs_anchor_,                            \
                                                          __LINE__) = &CLASS::static_class_info();  \
     }
 
-// Exceptional factories provide an out-of-line symbol. The native class's
-// ordinary definition takes its address, so a missing custom implementation
-// cannot be deferred to recovery. Legacy overrides for otherwise eligible
-// classes remain available through the explicit registration table.
+/// Exceptional factories provide an out-of-line symbol. The native class's
+/// ordinary definition takes its address, so a missing custom implementation
+/// cannot be deferred to recovery. Legacy overrides for otherwise eligible
+/// classes remain available through the explicit registration table.
 #define LO6RS_REGISTER_UNKNOWN(BASE, PLACEHOLDER)                                                  \
     std::unique_ptr<::lo6rs::CObject> BASE::lo6rs_make_custom_unknown() {                          \
         static_assert(std::derived_from<PLACEHOLDER, BASE> && !std::same_as<PLACEHOLDER, BASE> &&  \

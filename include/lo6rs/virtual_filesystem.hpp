@@ -1,3 +1,6 @@
+/** @file
+ * @brief SDK-independent virtual file access and lazy resource discovery.
+ */
 #pragma once
 #include <lo6rs/catalogs.hpp>
 #include <algorithm>
@@ -14,9 +17,9 @@
 #include <vector>
 
 namespace lo6rs::resources {
-// Read-only namespace. Paths are slash-separated, case-sensitive logical
-// paths, not host filesystem paths. Listing returns regular files relative
-// to the requested directory; an empty directory denotes the virtual root.
+/// Read-only namespace. Paths are slash-separated, case-sensitive logical
+/// paths, not host filesystem paths. Listing returns regular files relative
+/// to the requested directory; an empty directory denotes the virtual root.
 class VirtualFilesystem {
 public:
     virtual ~VirtualFilesystem() = default;
@@ -49,10 +52,10 @@ inline std::string join(std::string_view directory, std::string_view path) {
 }
 } // namespace virtual_filesystem_detail
 
-// The backend and move-only decoder are shared by deferred loaders. A decoder
-// receives the full logical path and a borrowed stream, valid for its call.
-// No payload is opened during discovery. Duplicate virtual paths are collapsed
-// before mapping; distinct paths mapping to the same catalog name are errors.
+/// The backend and move-only decoder are shared by deferred loaders. A decoder
+/// receives the full logical path and a borrowed stream, valid for its call.
+/// No payload is opened during discovery. Duplicate virtual paths are collapsed
+/// before mapping; distinct paths mapping to the same catalog name are errors.
 template <class List, class Map, class Load>
 std::vector<std::int32_t>
 discover_virtual_files(List& list, std::shared_ptr<const VirtualFilesystem> filesystem,
