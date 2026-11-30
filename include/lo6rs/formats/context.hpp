@@ -38,6 +38,14 @@ struct ObjectWriteEdge {
     // to write a null reference. Tree framing may require the declared class.
     const CClassInfo& (*declared_class)();
 };
+/// A native pointer codec supplies its relationship and identity decoder. The
+/// document representation chooses whether to decode a definition or a reference.
+struct ObjectReadEdge {
+    ObjectEdgeKind kind;
+    const CClassInfo& (*declared_class)();
+    const Format& (*codec_format)();
+    std::string (*read_identity)(std::istream&, const Context&);
+};
 /// Per-operation limits, borrowed services, schema selections and identity mappings.
 /// Nested copies inherit policies and consume one depth level; graph/tree engines
 /// install traversal callbacks only for the duration of their operations.
@@ -85,13 +93,13 @@ struct Context {
     // reference codec to encode (empty string denotes null).
     std::function<std::optional<std::string>(std::ostream&, ObjectWriteEdge, const Context&)>
         write_object_edge;
-    // Internal tree reconstruction callbacks.
-    std::function<std::shared_ptr<CObject>(std::istream&, const CClassInfo&, const Context&, bool)>
-        read_tree_object;
-    std::function<void(std::istream&, CObject&, const Context&)> read_tree_value;
-    // Internal inline graph reconstruction callbacks.
+    // Internal document reconstruction: return the existing shared ownership
+    // block, irrespective of whether the destination observes or retains it.
+    std::function<std::shared_ptr<CObject>(std::istream&, ObjectReadEdge, const Context&)>
+        read_object_edge;
+    std::function<void(std::istream&, CObject&, const Context&)> read_object_value;
+    // Physical inline identity decoding also serves the opaque reference scanner.
     std::function<std::string(std::istream&, const Context&)> read_graph_reference;
-    std::function<void(std::istream&, CObject&, const Context&)> read_graph_value;
     std::function<void(std::ostream&, const InlineGraphReference&, std::string_view, bool,
                        const Context&)>
         write_opaque_graph_reference;

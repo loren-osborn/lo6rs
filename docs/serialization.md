@@ -15,9 +15,9 @@ physical format implementation map, see [native format infrastructure](stream-fo
 - [Configured default document profiles](#configured-default-document-profiles) and [Binary candidate](#configurable-binary-document-candidate)
 - [Self-describing trees and inline graphs](#self-describing-tree-and-inline-graph-apis)
 - [Reflected serialization implementation map](#reflected-serialization-implementation-map)
-- [Graph and tree implementation map](#graph-and-tree-implementation-map)
+- [Graph and tree implementation map](#graph-and-tree-implementation-map): [write traversal](#shared-write-traversal), [read relationships](#shared-read-side-relationships)
 - [Usage and format contract](#usage-and-format-contract)
-- [Automatic graph serialization](#automatic-graph-serialization), [class loading](#on-demand-class-definitions) and [identity modes](#optional-32-bit-object-identities)
+- [Automatic graph serialization](#automatic-graph-serialization) and [object lifetime](#object-lifetime-after-reconstruction), [class loading](#on-demand-class-definitions) and [identity modes](#optional-32-bit-object-identities)
 - [Unknown fields and classes](#unknown-fields-and-classes) and [compatibility profiles](#compatibility-profiles)
 - [Adding a value type](#adding-a-value-type) and [adding a format](#adding-a-format)
 - [Context-dependent sequence prefixes](#context-dependent-collection-item-prefixes), [counts](#context-dependent-collection-opening-and-count-labels) and [tree class headers](#contextual-and-implied-tree-class-headers)
@@ -47,7 +47,7 @@ contracts, framing adapters and counted/count-free property collections.
 
 ## Self-describing tree and inline graph APIs
 
-With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree_strict(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities, cycles and non-null borrowed references are rejected in trees. Explicit recovery of unknown owning tree classes is available for ordinary named-field formats; see below.
+With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree_strict(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities and cycles are rejected by the tree topology. The existing root-owned tree API additionally rejects non-null raw and weak references: it has no independent owner for such children. See [object lifetime after reconstruction](#object-lifetime-after-reconstruction). Explicit recovery of unknown owning tree classes is available for ordinary named-field formats; see below.
 
 `write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text.cpp`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
 
@@ -204,10 +204,11 @@ individual temporary values.
 Use `<lo6rs/graph.hpp>` for graph I/O and `<lo6rs/tree.hpp>` for tree and
 forest I/O. These are independent entry points: the tree header no longer
 transitively imports graph reconstruction. Include both when using both APIs.
-They share write-side object encounter tracking, reflected object codecs,
-class-name lookup, structural recovery scanning and native-base constraints.
-Ownership during reconstruction remains distinct. Physical graph record
-validation precedes native class loading.
+They share object encounter tracking on write, relationship dispatch on read
+and write, reflected object codecs, factory validation, structural recovery
+scanning and native-base constraints. Ownership and physical reconstruction
+scheduling remain separate decisions. Physical graph record validation
+precedes native class loading.
 
 ### Shared write traversal
 
@@ -237,9 +238,44 @@ in `Context`.
 
 The write-side service replaces the three previous internal callbacks for
 tree objects, inline graph references and embedded graph values. Format
-extension hooks and public document functions are unchanged. Tree and graph
-readers still have different construction scheduling and rollback needs;
-this write refactoring does not unify those readers.
+extension hooks and public document functions are unchanged.
+
+### Shared read-side relationships
+
+`Context::read_object_edge` is the corresponding internal read service.
+The native codec supplies its declared target class, relationship kind and
+identity decoder. A document reader returns the existing shared ownership
+handle, or an empty handle for null. Raw, shared and weak destinations then
+use that handle as a borrowed address, strong owner or weak observer. The
+embedded-value codec uses `Context::read_object_value` instead: an embedded
+object has its own storage and is never allocated as an independent node.
+
+The graph reader resolves IDs against the owning `ObjectGraph` population.
+The tree reader's `TreeReadSession` owns its counters, inferred base map and
+recovery population and reconstructs inline owning definitions. Both use
+`detail/object_construction.hpp` for checked construction parameters and
+unknown placeholders. No pointer codec chooses between tree and graph.
+The existing external bindings for direct-object reads remain a separate
+contract: a stack object can be borrowed but cannot be read into a shared or
+weak pointer without a shared ownership control block.
+
+Do not install these document callbacks yourself in a public `read_graph`
+or `read_tree` operation. They borrow document-local state and may not escape
+the operation. The earlier internal `read_tree_object`, `read_tree_value` and
+`read_graph_value` callbacks have been replaced; the inline graph identity
+parser remains separately available internally to structural recovery.
+The public `Format` extension hooks, document entry points and physical
+encodings have not changed.
+
+The remaining differences are construction schedules. Today's inline Text
+reader stages records before native reconstruction, and table formats may
+preconstruct objects from headers. An ordinary first-encounter format could
+instead construct and register each object immediately before populating it,
+with subsequent identities referring only to previously constructed objects.
+That single-pass reader is a future representation choice, not an implemented
+new mode. Lossless recovery may require a structural discovery pass to infer
+one compatible native base for a population. These concerns are independent
+of whether repeated encounters are allowed.
 
 ### Graph reconstruction
 
@@ -303,6 +339,43 @@ lo6rs::serialization::write_graph(bytes, root, format);
 auto owned = lo6rs::serialization::read_graph_strict(bytes, format);
 // owned.root() has the original dynamic class and reconstructed references.
 ```
+
+### Object lifetime after reconstruction
+
+The first reference to a node in graph mode may be raw, weak or shared. The
+returned graph owns the node independently of that first relationship, so a
+later shared property can acquire exactly the same control block. Neither
+raw nor weak properties need a special graph construction algorithm.
+
+| Destination relationship | What the reconstructed property retains |
+|---|---|
+| `T*` / `const T*` | A borrowed address; another owner must keep the target alive. |
+| `std::shared_ptr<T>` | A strong reference to the existing control block. |
+| `std::weak_ptr<T>` | A weak reference to the existing control block. |
+| Embedded `T` | Its own native storage, not a separate graph node. |
+
+Keep the returned `ObjectGraph` alive whenever you rely on its ownership.
+A node reachable only through raw or weak pointers is legal in the current
+graph API: the returned graph owns it. If the graph is destroyed, weak
+observers expire and raw addresses can dangle unless some other strong owner
+survives. Holding just `shared_root()` does not retain the entire population.
+In contrast, a node reached weakly first and owned by a later shared field
+survives as long as that field (or another application owner) remains alive.
+A successful graph read is not a garbage collector for application-owned
+strong cycles.
+
+The existing tree API returns only the root (or a vector of roots). It rejects
+non-null non-owning edges because the result would otherwise need an additional
+lifetime owner, not because weak references intrinsically require graph mode.
+An expired weak pointer is written and read as null. Tree topology forbids
+repeated object encounters irrespective of pointer kind. An independently
+owned tree population or a validation rule requiring strong reachability
+would be different ownership policies; neither has been introduced here.
+Likewise, whether a physical format includes object IDs in tree documents is
+an independent representation decision. Current tree encodings omit them.
+
+See `tests/object_traversal.cpp` for round trips with weak-first and raw-first
+relationships, graph-only ownership, and direct-object const/borrowed bindings.
 
 The Binary, Wire and explicit LegacyText graph envelope contains `Classes` (ordered class names) and `Objects` (the matching sequence of ordinary object bodies). LegacyText uses human-readable class and field names and exposes body values directly, not escaped nested documents. Binary/wire use programmatic class names and their own sequence encodings. It is not a historical Velocity format. No external identity bindings are accepted for automatic graphs. All pointer targets must be live at write time. Embedded reflected values do not have independently reconstructible graph identities: Text and table-based graph writers reject references to an embedded value encountered through ordinary reflected serialization, regardless of whether the reference or the value is discovered first. Use a separately owned graph object if it needs an addressable persistent identity. Custom codecs must preserve this distinction; manually written bodies that bypass the ordinary object-value codec do not automatically participate in this check. Class factories and migration functions may have external side effects that cannot be rolled back. `Context::allow_graph_class` can restrict permitted classes, especially when loading files, and `max_graph_bytes` (default 64 MiB), `max_collection`, `max_string` and `max_depth` constrain I/O. The graph reader does not require seeking; inline Text stages bounded record bodies; applications should still check framing/trailing data as appropriate. Write buffers encoded bodies to discover references before emitting the class table, with a byte budget, and an output failure can leave a partial stream. These controls do not make arbitrary codecs or native constructors safe for adversarial inputs. Both raw standard collection codecs and reflected array/sequence/optional descriptors now consume the nesting budget when recursing and enforce cardinality (including a populated optional when `max_collection == 0`). For custom recursively composed codecs, `Context::nested()` supplies a child with a decremented depth limit; custom code is responsible for honoring it.
 

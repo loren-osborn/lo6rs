@@ -6,6 +6,7 @@
 #include <lo6rs/graph/options.hpp>
 #include <lo6rs/graph/records.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
+#include <lo6rs/detail/object_construction.hpp>
 #include <exception>
 
 namespace lo6rs::serialization {
@@ -73,7 +74,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
                 throw Error("conflicting class labels for graph identity");
             return ref.identity;
         };
-        c.read_graph_value = [&](std::istream& stream, CObject& value, const Context& child) {
+        c.read_object_value = [&](std::istream& stream, CObject& value, const Context& child) {
             if (!f.tree_class_read || detail::graph_class(f.tree_class_read(stream, child), f,
                                                           child) != &value.class_info())
                 throw Error("incompatible embedded graph class");
@@ -113,10 +114,8 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
         // Factories run after class/identity authorization, before references
         // are decoded. Retain only the unread suffix for the reflected body.
         std::istringstream parameters(inline_records[i].body);
-        auto object = f.graph_construct_read(parameters, *classes[i], c);
-        if (!object || &object->class_info() != classes[i] || !parameters)
-            throw Error("invalid graph construction result or parameters: " + names[i]);
-        classes[i]->validate_factory_result(*object);
+        auto object = detail::construct_document_object(parameters, *classes[i],
+                                                        f.graph_construct_read, c);
         const auto position = parameters.tellg();
         if (position < 0 || static_cast<std::size_t>(position) > inline_records[i].body.size())
             throw Error("invalid graph construction parameter boundary");
@@ -139,21 +138,29 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             throw Error("incompatible unknown base hint");
         if (!detail::allow_unknown_class(names[i], *base, c))
             throw Error("rejected unknown graph class: " + names[i]);
-        auto obj = memory::share(::lo6rs::detail::make_unknown(*base));
-        if (!obj->class_info().is_a(*base))
-            throw Error("rejected unknown placeholder");
-        auto data = std::make_unique<GenericData>();
-        data->format = f.id;
-        data->unknown_class_name = names[i];
-        data->unknown_base = base;
-        obj->replace_generic_data(std::move(data));
-        install(i, std::move(obj));
+        install(i, detail::construct_unknown_object(names[i], *base, f));
         return result.nodes_[i].get();
     };
     if (opaque)
         c.resolve_object = [&](std::string_view id, const CClassInfo& expected) {
             return placeholder(detail::graph_index(id, indices), expected);
         };
+    // Resolve through the owning population, not through the destination
+    // pointer kind. The codec supplies the physical identity decoder.
+    c.read_object_edge = [&](std::istream& stream, ObjectReadEdge edge, const Context& child)
+        -> std::shared_ptr<CObject> {
+        auto id = child.read_graph_reference ? child.read_graph_reference(stream, child)
+                                             : edge.read_identity(stream, child);
+        if (id.empty())
+            return {};
+        auto i = detail::graph_index(id, indices);
+        if (!result.nodes_[i]) {
+            if (!opaque)
+                throw Error("unconstructed graph reference");
+            placeholder(i, edge.declared_class());
+        }
+        return result.nodes_[i];
+    };
     auto finish_body = [&] {
         if (c.stream_graph_envelope)
             c.stream_graph_envelope->finish_body(in, f, c);

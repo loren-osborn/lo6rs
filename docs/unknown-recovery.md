@@ -8,8 +8,11 @@ existing placeholder factory and structural base inference mechanisms.
 
 Read this guide when implementing a recovery-aware editor, supplying trusted
 candidate types, or inspecting read-scoped definitions. Graph and tree recovery use common
-structural traversal and native-base constraints, but preserve distinct
-reference and ownership semantics. See the [implementation map](serialization.md#graph-and-tree-implementation-map).
+structural traversal, checked placeholder construction and native-base
+constraints. Pointer codecs share the document relationship service while
+document ownership and construction scheduling remain distinct. A custom
+placeholder factory returning null or an incompatible object is rejected
+before publication. See the [implementation map](serialization.md#graph-and-tree-implementation-map).
 For ordinary strict
 loading, start with [serialization](serialization.md).
 

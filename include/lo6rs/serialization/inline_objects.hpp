@@ -32,10 +32,8 @@ struct Codec<T, F> {
         auto child = c;
         --child.max_depth;
         T v;
-        if (child.read_tree_value)
-            child.read_tree_value(s, v, child);
-        else if (child.read_graph_value)
-            child.read_graph_value(s, v, child);
+        if (child.read_object_value)
+            child.read_object_value(s, v, child);
         else
             read_object(s, v, format<F>(), child);
         return v;

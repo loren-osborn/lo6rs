@@ -117,11 +117,30 @@ transactional reconstruction, and single-root/forest operations under
 `graph/` and `tree/`. The two public umbrellas are independent. Both use
 shared write encounter tracking (`detail/object_traversal.hpp`), structural
 recovery traversal, native-base constraints and the same independent-context
-guard. The native pointer/embedded codecs report relationships via a single
-write-side service; representation-specific writers determine physical framing.
-Tree reconstruction does not import graph ownership. Physical record acquisition and validation use only format
-contracts, not native reflection. The graph reader retains responsibility
-for construction, binding, body decoding and rollback.
+guard. Native pointer and embedded codecs report relationships through the
+read/write services in `formats/context.hpp`; representation-specific code
+selects framing and construction scheduling. `reflection/reference_codecs.hpp`
+assigns borrowed, strong and weak handles without topology-specific branches.
+`detail/object_construction.hpp` owns common parameter-factory validation and
+placeholder construction with opaque identity evidence. Invalid null or
+incompatible recovery factories fail before dereference or publication.
+
+`tree/read_session.hpp` owns the scoped tree reader, including limits,
+class-wide base constraints and retained recovery instances. Its Context
+callbacks borrow the session, so copies of Context must not outlive it.
+`graph/read.hpp` resolves references from the owning population and logical ID
+index; existing Context bindings are retained for custom hooks and opaque
+recovery. It still owns class-table preflight, body scheduling and rollback
+of native properties that could create strong cycles. Tree reconstruction
+does not import graph ownership. Physical record acquisition and validation
+use only format contracts, not native reflection.
+
+When extending reconstruction, distinguish topology (repeat policy), physical
+representation (IDs and framing), lifetime (who owns the population) and
+recovery (when class constraints must be discovered). Do not create a separate
+pointer implementation merely because an object's first encounter is weak or
+borrowed. See the user guide's [lifetime contract](../serialization.md#object-lifetime-after-reconstruction)
+and [read-side service](../serialization.md#shared-read-side-relationships).
 
 ## Lists and resource catalogs
 

@@ -17,6 +17,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 07 — Graph and tree reconstruction](#checkpoint-07--graph-and-tree-reconstruction)
 - [Checkpoint 08 — Lists and resource catalogs](#checkpoint-08--lists-and-resource-catalogs)
 - [Checkpoint 09 — Shared write-side traversal](#checkpoint-09--shared-write-side-traversal)
+- [Checkpoint 10 — Shared read-side reconstruction](#checkpoint-10--shared-read-side-reconstruction)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -305,12 +306,16 @@ separate architectural decision, not silently undertaken here.
 
 ## Remaining work
 
-- The native format, composed Binary, stream components, reflected serialization
-  reflection, editor and graph/tree reorganizations are implemented (checkpoints 01–07).
-  Continue investigating dependency cycles and repeated mechanisms in the
-  remaining subsystems; do not split by line number.
-- Continue resource lists/catalogs, scripting adapters, ALife and oversized tests. Do not mark the file-size gate complete while
-  ordinary oversized files remain. Measure all human-maintained source files.
+- The native format, composed Binary, stream components, reflected serialization,
+  reflection, editor, graph/tree and list/catalog reorganizations are implemented
+  (checkpoints 01–08). Shared write and read relationship dispatch followed in
+  checkpoints 09–10. Continue investigating unnecessary construction scheduling
+  and duplicated mechanisms; retain physical compatibility and explicit lifetime
+  contracts. Do not silently change root-owned tree behavior or forward-reference
+  acceptance.
+- Review editor undo versus transactional mutation, then the remaining scripting
+  adapters, ALife and oversized tests. Do not mark the file-size gate complete
+  while ordinary oversized files remain. Measure all human-maintained source files.
 - Complete the documentation audit across every existing guide. Introduce
   overview and contents navigation, correct inaccuracies against the source,
   maintain executable examples, and reconcile references after relocation.
@@ -861,3 +866,89 @@ and generated-reference work, optional SDK verification, native macOS,
 full Release, and the complete 224-entry CTest inventory remain open.
 The Git pre-commit hook is installed; `make format` was attempted before
 committing, but clang-format 18+ and Doxygen are not available here.
+
+
+## Checkpoint 10 — Shared read-side reconstruction
+
+Starting checkpoint: `ea25954`, recovered and verified from the saved full
+checkpoint 09 bundle in a fresh environment. The owner clarified that Velocity's
+first-encounter graph traversal did not require an owning edge and that an
+owning dictionary suffices to preserve reconstruction lifetime. This is a design
+comparison, not authenticated historical format validation.
+
+### Shared relationships and construction
+
+Native raw/shared/weak codecs report `ObjectReadEdge` through the synchronous
+`Context::read_object_edge` document service. Graph body reconstruction now
+looks up the owning population directly by logical ID and returns its existing
+shared ownership handle, irrespective of the destination relationship. The
+native codec applies the appropriate pointer type. `read_object_value` replaces
+the separate tree/graph embedded-value callbacks. The physical inline identity
+parser remains available to structural recovery. Native codec identity decoding
+is passed lazily to preserve custom and configured Binary reference encodings.
+Direct-object bindings retain their separate borrowed/const semantics, including
+rejection of a smart-pointer destination without a shared control block. The
+existing raw Context bindings remain for recovery and extension hooks; document
+references use the owning graph's declared identity index. These internal callback
+changes do not change public graph/tree document signatures or Format hooks.
+
+A named `TreeReadSession` now owns tree counters, class-wide inferred bases and
+retained recovery instances rather than capturing independent mutable locals in
+several cooperating callbacks. Its callbacks are synchronous borrowed services.
+`detail/object_construction.hpp` shares checked parameter construction and
+unknown-class factory validation/metadata initialization. Both prior readers
+crashed when a registered custom placeholder factory returned null. A new
+regression independently reproduced exit 139 in each mode against CP 09; both
+now reject with `serialization::Error` before dereference or publication.
+
+The root-owned tree API continues rejecting non-null borrowed/weak edges. This
+is a lifetime policy, not topology itself; changing the returned ownership
+contract is explicitly deferred. Graphs can retain weak-only nodes via the
+returned ObjectGraph. Inline Text currently stages records; table formats
+retain existing class preflight and construction scheduling, and graph rollback
+continues restoring native fields to break owning cycles on failure. Do not
+claim a new one-pass strict inline reader or full unified reconstruction
+scheduler. Such a strategy, and any separate policy for implicit/explicit IDs
+in trees or enforcing strong reachability, needs independent design and tests.
+
+### User and developer documentation
+
+Updated `serialization.md` with linked read/write architecture sections and a
+user-facing lifetime contract; `quickstart.md` explains keeping the graph owner
+alive; `unknown-recovery.md` documents shared factory validation;
+`development/source-layout.md` documents the new responsibilities, borrowed
+callbacks and independent topology, representation, ownership and recovery
+choices. Added meaningful source comments. No generated Doxygen output was
+created; the broader documentation audit remains open.
+
+### Verification
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`), optional Duktape, Node,
+Lua and PhysicsFS disabled. New raw-first, weak-first and weak-only lifetime
+characterization passed before refactoring. The final traversal test also covers
+borrowed stack/const direct bindings, ownerless smart-reference rejection,
+existing shared identity and invalid/missing references. The null factory
+regression demonstrated red then green. Both new/expanded test executables
+passed GCC 14.2 optimized (`-O2 -DNDEBUG`) and ASan/UBSan with leak detection.
+Twenty independent reconstruction header probes compiled. Final selected CTest
+run: 77 entries, 70 passed, seven optional scripting ALife entries skipped,
+zero failures (16.19 s). Both independent consumers passed (61.32 s total).
+Three actual documentation programs extracted from Quick Start and unknown
+recovery passed (0.02 s). Combined: 75 distinct passes, seven skips, zero
+failures. No compiler diagnostics in the selected repository build or final
+witness harness. Eighteen native and configured Text/Binary/Wire graph/tree/
+forest read-and-reexport outputs matched CP 09 byte-for-byte (3,120 bytes,
+SHA-256 `3c8ab83b9782a631c60117e6bd451c334060762f3ac1d57f918b901c680bf211`).
+The temporary initial witness harness renamed main and generated a warning;
+it was replaced with a standalone fixture and the final comparison reran cleanly.
+The earlier CP 09 witness fixtures were not available in this fresh environment;
+no claim is made to have rerun all earlier witness sets.
+
+Source inventory: 343 human-maintained C/C++ files, median 105 physical lines,
+63 over 200, eight over 500, no core header over 500. Full 225-entry CTest
+inventory, optional SDK and macOS qualification, full optimized build, wider
+sanitizers and comprehensive documentation/generated reference remain open.
+The local formatting hook was reinstalled; `make format` was attempted before
+commit. Compatible clang-format and Doxygen are unavailable. Next: assess a
+simpler first-encounter reconstruction schedule without sacrificing recovery
+or table formats, then review editor history before remaining large files.

@@ -8,8 +8,8 @@ namespace lo6rs::serialization::detail {
 /// Reject nested or externally bound traversal state before starting a new document.
 inline void graph_context(const Context& c) {
     if (!c.objects.empty() || !c.const_objects.empty() || !c.object_ids.empty() ||
-        c.discover_object || c.resolve_object || c.write_object_edge || c.read_tree_object ||
-        c.read_tree_value || c.read_graph_reference || c.read_graph_value ||
+        c.discover_object || c.resolve_object || c.write_object_edge || c.read_object_edge ||
+        c.read_object_value || c.read_graph_reference ||
         c.write_opaque_graph_reference)
         throw Error("graph requires an independent identity context");
 }
