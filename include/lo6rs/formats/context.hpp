@@ -120,6 +120,36 @@ struct Context {
         nullptr;                                    // synchronous document grammar
     const TextSyntax* stream_text_syntax = nullptr; // synchronous lexical vocabulary
 
+    /// Does the caller request class/field recovery (as opposed to ignoring fields)?
+    bool requests_unknown_recovery() const noexcept {
+        return unknown_classes == UnknownClassPolicy::preserve ||
+               unknown_fields == UnknownFieldPolicy::preserve ||
+               unknown_fields == UnknownFieldPolicy::delegate;
+    }
+    /// External bindings are values, not shared mutable document state.
+    bool has_identity_bindings() const noexcept {
+        return !object_ids.empty() || !objects.empty() || !const_objects.empty();
+    }
+    /// A borrowed traversal service must not be used to start another graph/tree.
+    bool has_traversal_services() const noexcept {
+        return discover_object || resolve_object || write_object_edge || read_object_edge ||
+               read_object_value || read_graph_reference || write_opaque_graph_reference;
+    }
+    /// Opaque read evidence can depend on these reference-resolution services.
+    bool has_read_identity_context() const noexcept {
+        return read_graph_reference || !objects.empty() || !const_objects.empty() || resolve_object;
+    }
+    /// Compiled format services are borrowed for a single synchronous document.
+    bool has_representation_services() const noexcept {
+        return binary_document || stream_values || stream_collections || stream_graph_envelope ||
+               stream_text_syntax;
+    }
+    /// Enter a reflected field without consuming a structural depth level.
+    Context at_field(SerializationFieldContext location) const {
+        auto child = *this;
+        child.field = location;
+        return child;
+    }
     /// Copy the policies for a nested value; throw Error when depth is exhausted.
     Context nested() const {
         if (max_depth < 2)

@@ -13,6 +13,7 @@ physical format implementation map, see [native format infrastructure](stream-fo
 ## Contents
 
 - [Choose a document operation](#choose-a-document-operation)
+- [Context options, document services and location](#context-options-document-services-and-location)
 - [Configured default document profiles](#configured-default-document-profiles) and [Binary candidate](#configurable-binary-document-candidate)
 - [Self-describing trees and inline graphs](#self-describing-tree-and-inline-graph-apis)
   - [Definition order and identity presence](#definition-order-and-identity-presence)
@@ -59,6 +60,42 @@ These are not authenticated Velocity formats. No automatic detection of a
 historical grammar is implied. For an executable introduction use the
 [Quick Start](quickstart.md#start-with-a-native-object); for composed profiles
 use the [stream format example](stream-formats.md#default-document-profiles).
+
+## Context options, document services and location
+
+An ordinary caller creates a `Context`, selects the required profiles and
+limits, and passes it to a read or write operation. A format extension may
+inspect the current reflected field or supply a physical encoding service.
+These are different responsibilities, even though the compatibility API
+exposes them on one aggregate.
+
+| Responsibility | Typical members | Lifetime |
+|---|---|---|
+| Caller options | `max_string`, `max_collection`, `max_graph_bytes`, `profiles`, `unknown_fields`, `unknown_classes`, `object_identity`, authorization/definition hooks | Configured before a call; copied into document-local contexts. |
+| External identity bindings | `object_ids`, `objects`, `const_objects`, `bind()` | Borrow live objects for direct-object operations; copied by value. |
+| Internal traversal | `discover_object`, `resolve_object`, object-edge callbacks, opaque-reference callbacks, `defer_unknown_population` | Installed for an active graph/tree or population transaction; callbacks borrow operation-local owners. |
+| Physical representation | `binary_document`, `stream_values`, `stream_collections`, `stream_graph_envelope`, `stream_text_syntax` | Borrow synchronous compiled-format services; do not start another compiled-format session with these installed. |
+| Current location | `field`, remaining `max_depth` | Scoped to the current recursive value. |
+| Consumer state | `format_state` | `std::any` is copied normally; use a shared handle only when deliberate shared state is required. |
+
+`Context::at_field(location)` copies the current context and replaces only its
+field location; it does not consume structural depth. `nested()` copies and
+consumes one depth level, and `sequence_element()` additionally increments
+`field.sequence_depth`. A format can use these operations when writing a
+recursive value codec. Exhausted depth throws `serialization::Error`.
+Ordinary native codecs avoid per-field copies unless contextual format hooks
+require them; existing nested copies may still copy identity maps. No
+copy-on-write or implicit shared-mutable semantics are introduced.
+
+Document entry points do not install traversal callbacks into the supplied
+caller context. Starting an independent graph, tree or forest with external
+identity bindings or active traversal callbacks is rejected before I/O.
+Independent compiled stream and Binary operations also reject borrowed
+representation services from another active operation. A nested reflected
+object body may legitimately use those services as part of the **same**
+operation. Do not retain a borrowed callback, format service, field name view,
+or active Context beyond the synchronous invocation. See the
+[developer context boundaries](development/source-layout.md#context-lifetimes-and-graph-representation-selection).
 
 ## Configured default document profiles
 
@@ -343,7 +380,7 @@ Paths are relative to `include/lo6rs/graph/`.
 |---|---|
 | `object_graph.hpp` | Owning reconstructed nodes, identities and retained recovery definitions. |
 | `identity.hpp` | Allocate 32-bit identity tokens and look up logical identities. |
-| `options.hpp` | Check the document context and envelope capabilities. |
+| `options.hpp` | Validate and normalize the envelope, body scheduling and identity policy in `GraphOperationPlan`. |
 | `records.hpp` | Obtain physical records and validate their names, identities and staging limits. |
 | `recovery.hpp` | Scan typed reference constraints and infer one native base per unresolved class. |
 | `inline_write.hpp` | Emit first-encounter definitions and original opaque references. |
@@ -365,7 +402,8 @@ Paths are relative to `include/lo6rs/tree/`.
 
 ### Shared reconstruction internals
 
-`detail/reconstruction_context.hpp` rejects existing traversal state;
+`detail/reconstruction_context.hpp` rejects existing traversal state and prepares
+the operation-local read context for outer population finalization;
 `detail/unknown_class_policy.hpp` owns native-base narrowing and unknown-class
 allowlist rules; `detail/recovery_scan.hpp` traverses recognized collection
 children and dynamic-property entries without decoding native values. The

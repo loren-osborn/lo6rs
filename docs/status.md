@@ -112,7 +112,11 @@ including cross-language replay and optional-engine detection. It also records
 engine-free, consumer, GCC and sanitizer checks. These are selected results,
 not a full current regression or release matrix. Checkpoint 18 concentrates on
 handwritten documentation; all 15 documentation programs and the converter
-fixture suite passed in the selected Linux Debug run. See the
+fixture suite passed in the selected Linux Debug run. Checkpoint 19 repairs
+class publication and compiled Binary reentry checks, centralizes Context
+boundaries and normalizes graph envelope selection: 35 selected native
+tests passed; 18 serialization comparisons in a separate witness program
+were byte-identical. See the
 [progress ledger](development/understandability-progress.md) for exact results.
 Historical full-suite runs are evidence for their respective revisions only.
 

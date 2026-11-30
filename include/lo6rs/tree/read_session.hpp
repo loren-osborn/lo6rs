@@ -112,10 +112,7 @@ public:
     }
     void install(Context& c, bool discovered = false) {
         discovered_ = discovered;
-        recover_ = c.unknown_classes == UnknownClassPolicy::preserve ||
-                   c.unknown_fields == UnknownFieldPolicy::preserve ||
-                   c.unknown_fields == UnknownFieldPolicy::delegate;
-        c.defer_unknown_population = true;
+        recover_ = c.requests_unknown_recovery();
         c.read_object_edge = [this](std::istream& in, ObjectReadEdge edge, const Context& child) {
             return read_edge(in, edge, child);
         };

@@ -30,9 +30,7 @@ inline std::string inline_class_name(const CObject& object, const Format& f, con
     return std::string(name);
 }
 inline void write_inline_graph(std::ostream& s, const CObject& root, const Format& f,
-                               const Context& options, const ObjectGraph* original) {
-    Context c = options;
-    c.require_original_graph_for_opaque = !original;
+                               Context c, const ObjectGraph* original) {
     if (!f.tree_class_write || !f.tree_class_read)
         throw Error("inline graph requires embedded class framing");
     AddressIdentity32 allocator;

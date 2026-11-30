@@ -26,6 +26,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 16 — Behavior-focused test suites](#checkpoint-16--behavior-focused-test-suites)
 - [Checkpoint 17 — Scripting cohesion, Lua verification and Markdown reference tooling](#checkpoint-17--scripting-cohesion-lua-verification-and-markdown-reference-tooling)
 - [Checkpoint 18 — Documentation onboarding and current status](#checkpoint-18--documentation-onboarding-and-current-status)
+- [Checkpoint 19 — Publication and document policy boundaries](#checkpoint-19--publication-and-document-policy-boundaries)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -335,6 +336,12 @@ separate architectural decision, not silently undertaken here.
   ordering. Complete the audit across the remaining guides. Introduce
   overview and contents navigation, correct inaccuracies against the source,
   maintain executable examples, and reconcile references after relocation.
+- The [checkpoint 18 design review](design-review-checkpoint-18.md) supplies
+  the next architectural priorities. CP 19 repairs publication, centralizes
+  Context boundary predicates and normalizes graph envelope selection. The
+  Context value facade remains intact; actual separation of document-owned
+  storage from the cursor, broader format-plan normalization, and the
+  remaining CType/recovery/resource/script clarity findings are open.
 - Expand Doxygen contracts at meaningful classes, methods, templates and
   macros. Validate Doxygen generation and missing-tool behavior. Generate a
   checked-in, GitHub-browsable reference representation (e.g. Markdown from
@@ -1624,3 +1631,114 @@ editor and scripting contracts; judicious Doxygen comment audit and real
 reference extraction on an environment with Doxygen; individual review of
 remaining >200-line sources and full integration qualification. Keep the
 handwritten guides and generated reference complementary.
+
+
+## Checkpoint 19 — Publication and document policy boundaries
+
+Starting checkpoint: `c1c6a50`. The original comprehensive design review is
+preserved verbatim in [design-review-checkpoint-18.md](design-review-checkpoint-18.md).
+Begin the owner-authorized architectural follow-up without silently changing
+existing native and historical-format contracts.
+
+### Publication invariant
+
+`CClassInfo::set_factory()` and `add_profile()` previously lacked the normal
+publication guard. A new standalone regression retained a mutable runtime
+builder alias through ownership transfer and attempted each mutation
+independently: both failed the test on the original source, both pass after
+adding `require_unpublished()`. The regression exercises other ordinary
+builder mutators and verifies that the original descriptor/profile/property/
+method identities and native factory remain intact. `metadata_sealed_` is
+renamed `published_` to describe its actual broader invariant. Explicitly
+delete descriptor copy/move construction and assignment, since the registry
+and runtime layouts borrow stable descriptor addresses. This is a deliberate
+source-API tightening for code which previously treated descriptors as values;
+ordinary native object copy/assignment remains unchanged. The test includes
+compile-time noncopyability and nonmovability assertions. Native direct-factory
+result validation before/after publication remains a separate follow-up; do not
+claim the entire factory API has been redesigned.
+
+### Context and graph representation
+
+The public aggregate retains its existing fields, order, borrowed services,
+copy semantics and `format_state` behavior. Named predicates distinguish
+requested recovery, external identity bindings, traversal services, opaque
+read-identity context and compiled representation services. Use these rather
+than duplicating condition lists. `at_field()` scopes a new field without
+consuming depth; `nested()` and `sequence_element()` retain their original
+semantics. `detail::document_read_context()` creates the private read copy
+whose outer document owns population finalization. The independent-document
+guard checks the same forbidden context state as before. Context still copies
+its maps for nested values: do not claim a new shared session-storage model or
+allocation improvement. Preserving public map inspection and custom hook
+copy behavior takes precedence over changing it implicitly.
+
+`graph/options.hpp` resolves a small `GraphOperationPlan` at native graph
+entry. It records an inline/positional/custom-record/component-record/
+component-streamed envelope and the selected identity encoding. Readers and
+writers use the same normalized decision for physical record acquisition,
+staged/streamed bodies and explicit table-ID budgets. Component body mode is
+queried once per graph operation, not on every record. Paired existing format
+hooks and compiled components remain the physical implementations. Conflict,
+unsupported identity and count-free/positional combinations are rejected at
+that boundary. The native staged reader still accepts forward references and
+preflights all known classes before constructing; root-owned tree restrictions
+and opaque recovery contracts are unchanged. A one-pass graph reader and
+arbitrary ID-bearing trees are not new capabilities in this checkpoint.
+
+During the documentation audit, the configured Binary transport was found to
+consume the outer document before its inner graph/tree/forest reader rejected
+an already-bound Context. An independent baseline probe showed rejection after
+consuming 133, 131 and 131 bytes respectively; the corrected readers all reject
+at byte zero. Graph/tree/forest writes now also check independent identity
+state before creating the compiled Binary session. Direct-object external
+binding is still supported and covered by the new contract. Broader native
+graph-plan checks still occur at the inner graph boundary for compiled Binary;
+do not claim every invalid compiled profile is detected before outer transport
+I/O. The new context contract covers copy independence, borrowed lifetimes,
+location, envelope selection and invalid modes, one mode query for both
+component styles, exact round trips, and native/compiled reentry before I/O.
+The sectioned graph test additionally checks the custom allocator plan.
+
+The architecture, runtime-class, serialization, developer source-map, testing
+and index guides explain these boundaries. The full prior review remains a
+historical baseline, not a list of all currently unfixed defects. No persisted
+representation has intentionally changed; existing user format hooks remain.
+
+### Verification
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`), optional scripting and
+PhysicsFS SDKs disabled. Final selected CTest run: 35 passed, zero failures
+(0.21 s), including publication/context contracts, graph/tree/forest,
+parameterized construction, explicit tree IDs, contextual sequences, graph
+preflight and rollback, custom envelopes, unknown inference and recovery,
+compiled Binary/stream components, metadata and runtime layout/dispatch,
+allocation-failure identity publication, Binary section directories and string
+dictionaries. The initial broad run lacked the metadata empty-provider link
+executable; after building it and rebuilding the compiled-format targets on
+the final source, all 35 entries passed. Initial fixture compilation mistakes
+(an extra method macro argument and ambiguous namespace qualification) were
+corrected. The direct-object regression uses canonical numeric identities
+for the compiled Binary profile, not arbitrary strings. Clang ASan/UBSan
+with leak detection passed both new contracts; the final Context contract was
+rerun with the early Binary guard included. The optimized GCC Context/plan
+check passed before that last guard change. All 18 native and configured
+Text/Binary/Wire graph, tree and forest read/re-export witnesses matched
+CP 18 exactly (3,861 bytes; SHA-256
+`ddc85933077c236510305c6e3558d7d9b204763a0462d31b4cf88165a16fa4c9`).
+Final selected builds had no reported compiler diagnostics. Ordinary relative
+link paths in revised guides were checked. The hook was installed and
+`make format` attempted; compatible clang-format and Doxygen are unavailable.
+The complete 234-entry test inventory, optional engines, independent installed
+and source consumers, macOS, full Release, and actual generated API reference
+were not rerun or qualified in this increment.
+
+Source inventory: 467 C/C++ files, median 89 lines, 63 above the preferred
+200-line target, none above 500; the new 252-line Context contract remains a
+cohesive suite. Next: move operation-owned session state behind an explicit
+lifetime boundary without implicitly sharing mutable public maps; continue
+normalizing format capabilities and precedence beyond graph envelopes. Then
+address CType capability organization, explicit recovery stages, common
+rollback operations and remaining findings. Existing topology/ownership and
+recovery guarantees remain requirements. No allocation or build-time speedup
+is claimed.

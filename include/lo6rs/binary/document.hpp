@@ -37,8 +37,7 @@ class CompiledBinaryFormat {
             throw Error("configured binary recovery requires the default framed dictionary profile");
     }
     static void fresh(const Context& c) {
-        if (c.binary_document || c.stream_values || c.stream_collections ||
-            c.stream_graph_envelope || c.stream_text_syntax)
+        if (c.has_representation_services())
             throw Error("nested configured binary document session");
     }
     static binary_detail::RecoveryDocumentKind recovery_kind(DocumentMode mode) {
@@ -75,6 +74,8 @@ class CompiledBinaryFormat {
     void write_document(std::ostream& out, const Context& options, DocumentMode mode, Write write,
                         std::shared_ptr<const OpaqueStreamProvenance> provenance = {}) const {
         fresh(options);
+        if (mode != DocumentMode::direct_object)
+            detail::graph_context(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
                                        StreamDirection::write, options);
         Context c = options;
@@ -188,6 +189,7 @@ public:
     /// Preserved opaque graph identities are retained by the returned graph.
     ObjectGraph read_graph(std::istream& in, const Context& options = {}) const {
         fresh(options);
+        detail::graph_context(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
                                        StreamDirection::read, options);
         Context c = options;
@@ -220,6 +222,7 @@ public:
     read_tree(std::istream& in, const Context& options = {},
               const CClassInfo& expected = CObject::static_class_info()) const {
         fresh(options);
+        detail::graph_context(options);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
                                        StreamDirection::read, options);
         Context c = options;
@@ -258,6 +261,7 @@ public:
     read_tree_section(std::istream& in, std::size_t size, const Context& options = {},
                       const CClassInfo& expected = CObject::static_class_info()) const {
         fresh(options);
+        detail::graph_context(options);
         if (size > options.max_graph_bytes)
             throw Error("tree section byte limit exceeded");
         Context c = options;

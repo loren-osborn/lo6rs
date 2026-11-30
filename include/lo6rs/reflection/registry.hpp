@@ -27,7 +27,7 @@ inline void register_class(CClassInfo& info, bool internal) {
     info.validate_property_metadata(!internal);
     info.validate_runtime_definition();
     registry().push_back(&info);
-    info.metadata_sealed_ = true;
+    info.published_ = true;
 }
 inline void register_native_class(CClassInfo& info, bool internal = false) {
     try {

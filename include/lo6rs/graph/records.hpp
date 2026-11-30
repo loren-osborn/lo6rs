@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/graph_table.hpp>
+#include <lo6rs/graph/options.hpp>
 
 namespace lo6rs::serialization::detail {
 /// Validate every physical record before class loaders, authorization or native factories.
@@ -11,12 +12,22 @@ namespace lo6rs::serialization::detail {
 /// parent's staged body. Physical input has its own bound in either case.
 inline memory::Vector<InlineGraphRecord> read_graph_records(std::istream& in, const Format& f,
                                                             const Context& c,
-                                                            bool staged_records) {
-    auto records = f.inline_graph ? f.inline_graph->read_document(in, c)
-                   : c.stream_graph_envelope
-                       ? c.stream_graph_envelope->read(in, f, c)
-                   : f.graph_envelope_read ? f.graph_envelope_read(in, c)
-                                           : read_graph_table(in, f, c);
+                                                            const GraphOperationPlan& plan) {
+    auto records = [&]() -> memory::Vector<InlineGraphRecord> {
+        switch (plan.envelope) {
+        case GraphEnvelope::inline_definitions:
+            return f.inline_graph->read_document(in, c);
+        case GraphEnvelope::component_records:
+        case GraphEnvelope::component_streamed:
+            return c.stream_graph_envelope->read(in, f, c);
+        case GraphEnvelope::format_records:
+            return f.graph_envelope_read(in, c);
+        case GraphEnvelope::positional_table:
+            return read_graph_table(in, f, c);
+        }
+        throw Error("invalid graph envelope plan");
+    }();
+    const bool staged_records = plan.staged_bodies();
     if (records.empty() || records.size() > c.max_collection)
         throw Error("invalid graph node count");
     auto remaining = c.max_graph_bytes;
@@ -31,13 +42,13 @@ inline memory::Vector<InlineGraphRecord> read_graph_records(std::istream& in, co
             throw Error("streamed graph envelope supplied a staged body");
         if (record.reference.name.empty() || record.reference.name.size() > c.max_string ||
             record.reference.identity.empty() ||
-            (!f.inline_graph &&
+            (!plan.inline_definitions() &&
              (staged_records || c.object_identity != ObjectIdentityEncoding::sequential) &&
              record.reference.identity.size() > c.max_string))
             throw Error("invalid graph envelope name or identity");
         if (!staged_records)
             continue;
-        auto& header_budget = f.inline_graph ? inline_headers : remaining;
+        auto& header_budget = plan.inline_definitions() ? inline_headers : remaining;
         charge(header_budget, record.reference.name.size());
         charge(header_budget, record.reference.identity.size());
         charge(remaining, record.body.size());

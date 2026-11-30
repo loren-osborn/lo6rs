@@ -13,22 +13,15 @@ namespace lo6rs::serialization {
 /// Reconstruct an owning graph, validating record identities before native factories.
 /// Failed reconstruction attempts to restore captured native properties to release owning cycles.
 inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& options = {}) {
-    detail::check_graph_options(f, options);
-    if (f.sequence_has_item && !f.inline_graph && !f.graph_envelope_read &&
-        !options.stream_graph_envelope)
-        throw Error("count-free format needs a compatible graph envelope");
-    Context c = options;
-    if (f.graph_allocate_identity)
-        c.object_identity = ObjectIdentityEncoding::format_defined;
-    c.defer_unknown_population = true;
+    const auto plan = detail::graph_plan(f, options);
+    auto c = detail::document_read_context(options);
+    c.object_identity = plan.identity;
     if (!s)
         throw Error("graph input stream is invalid");
     detail::LimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
     std::istream in(&bounded);
-    const bool staged_records = f.inline_graph || f.graph_envelope_read ||
-                                (c.stream_graph_envelope && c.stream_graph_envelope->body_mode() ==
-                                                                StreamGraphBodyMode::staged);
-    auto inline_records = detail::read_graph_records(in, f, c, staged_records);
+    const bool staged_records = plan.staged_bodies();
+    auto inline_records = detail::read_graph_records(in, f, c, plan);
     const auto n = inline_records.size();
     ObjectGraph result;
     result.nodes_.resize(n);
@@ -55,7 +48,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
     for (std::size_t i = 0; i < n; ++i) {
         names[i] = std::move(inline_records[i].reference.name);
         result.identities_[i] = std::move(inline_records[i].reference.identity);
-        if (f.inline_graph || c.object_identity == ObjectIdentityEncoding::address32)
+        if (plan.inline_definitions() || c.object_identity == ObjectIdentityEncoding::address32)
             (void)detail::address_identity(result.identities_[i]);
         else if (c.object_identity == ObjectIdentityEncoding::sequential &&
                  result.identities_[i] != detail::graph_id(i))
@@ -66,7 +59,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
             throw Error("duplicate or zero graph identity");
     // Check the body count before invoking application code, including the
     // optional definition loader. Definitions are not inferred from instance bytes.
-    if (f.inline_graph) {
+    if (plan.inline_definitions()) {
         c.read_graph_reference = [&](std::istream& stream, const Context& child) {
             auto ref = f.inline_graph->read_reference(stream, child);
             if (!ref.identity.empty() &&
@@ -162,7 +155,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
         return result.nodes_[i];
     };
     auto finish_body = [&] {
-        if (c.stream_graph_envelope)
+        if (plan.component_envelope())
             c.stream_graph_envelope->finish_body(in, f, c);
         else
             f.sequence_item_read(in);
@@ -239,7 +232,7 @@ inline ObjectGraph read_graph(std::istream& s, const Format& f, const Context& o
                 }
         }
         if (!staged_records) {
-            if (c.stream_graph_envelope)
+            if (plan.component_envelope())
                 c.stream_graph_envelope->finish(in, f, c);
             else
                 detail::finish_graph_table(in, f);

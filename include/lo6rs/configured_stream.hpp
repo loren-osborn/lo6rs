@@ -42,14 +42,11 @@ class CompiledStreamFormat {
         throw Error("invalid stream grammar");
     }
     Context bind(const Context& c, const StreamValueSession& session) const {
-        if (c.binary_document || c.stream_values || c.stream_collections ||
-            c.stream_graph_envelope || c.stream_text_syntax)
+        if (c.has_representation_services())
             throw Error("nested configured stream session");
         // Opaque byte preservation is not qualified for changed value encodings.
         // Never silently reinterpret existing opaque values under a new plan.
-        if (!opaque_compatible_ && (c.unknown_fields == UnknownFieldPolicy::preserve ||
-                                    c.unknown_fields == UnknownFieldPolicy::delegate ||
-                                    c.unknown_classes == UnknownClassPolicy::preserve))
+        if (!opaque_compatible_ && c.requests_unknown_recovery())
             throw Error("configured stream opaque recovery is not supported yet");
         Context child = c;
         child.stream_values = &session;

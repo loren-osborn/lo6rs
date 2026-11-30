@@ -74,6 +74,15 @@ For virtual methods intended as runtime extension points, use the scoped `DEFINE
 
 Each class has a function-local singleton accessor. Its initializer asks for the base descriptor first, builds its own metadata, then inserts it into the class registry. Eager dependency is restricted to inheritance: cooperative class type descriptors store an accessor rather than invoking it during construction. A static registrar calls the accessor at startup. The registry itself is safe to construct on first use. Root and bases precede descendants; unrelated ordering is unspecified. Stable programmatic or human names, not runtime registry positions, should be persisted.
 
+Class descriptors are built once and published at a stable address. All
+builder operations, including factory replacement and adding compatibility
+profiles, reject post-publication mutation. `CClassInfo` is non-copyable
+and non-movable: the registry, inherited descriptors and runtime object
+layouts refer to its identity. Build a new descriptor through its builder
+operations rather than copying an existing one. Native `CObject` instances
+retain their ordinary native copy/assignment contracts. See the
+[runtime registration contract](runtime-classes.md#registration-contract).
+
 For a class contained in a static archive, use `LO6RS_LINK_CLASS(QualifiedName)` in a linked consumer TU or an equivalent linker retention mechanism. Otherwise the linker may never extract the object file. See `tests/build_contracts/positive.cpp` and `archive.cpp`. This is tested on the available toolchains, not a universal guarantee against arbitrary linker flags, dynamic module unloading or C++ deferred initialization. Avoid invoking cooperative accessors from metadata constructors. Class and list startup operations are not generally concurrent.
 
 The [revised design §15](design-decisions-2026-11-25.md#15-consumer-defined-class-and-property-metadata-2026-11-27)

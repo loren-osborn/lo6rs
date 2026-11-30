@@ -418,8 +418,13 @@ auto graph = read_graph_strict(input, format<Text>(), options);
   native base, supply the property storage and initialize that storage. Native
   typed references and property access still use C++ type checks. Descriptor
   defaults do not automatically initialize arbitrary compiled members.
-- Once published, do not mutate the descriptor through a retained builder
-  pointer. Registrations are append-only, single-threaded and have program
+- Publication seals the definition. Every descriptor builder operation,
+  including `set_factory()` and `add_profile()`, rejects further mutation
+  with `std::logic_error`, even through a retained mutable builder alias.
+  `CClassInfo` is non-copyable and non-movable: moving a `unique_ptr` transfers
+  ownership without changing the descriptor's address. Do not copy or assign
+  the descriptor itself. This restriction does not apply to native instances.
+  Registrations are append-only, single-threaded and have program
   lifetime (until static teardown). No unloading, replacement, or concurrent
   registration is supported. Factories must own any captures that are needed
   after the caller returns, and not depend on an already destroyed engine.

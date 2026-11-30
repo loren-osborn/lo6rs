@@ -114,6 +114,25 @@ This comparison assumes the full Linux adapter configuration and examples enable
 | Authoritative runtime layouts | `tests/runtime_layouts.cpp`, `tests/runtime_classes.cmake` | Fresh producer/consumer processes, distinct reflected slots on one bridge, metadata requirements, tracked allocation, inherited slots, editor and script property access, default-format persistence and recovery |
 | SDK-gated | `tests/qt.cpp`, `tests/imgui.cpp` | Real GUI adapter smoke tests; unverified in the recorded environment |
 
+### Publication and document-context boundaries
+
+`lo6rs_class_publication_tests` exercises all ordinary descriptor builder
+mutation guards through a retained mutable alias after runtime publication.
+It also checks that class descriptors cannot be copied or assigned, while
+factories still construct the intended logical class. `lo6rs_context_contract_tests`
+checks independent context copies, explicit shared consumer state, structural
+location/depth, graph envelope selection, one mode query per component
+operation, and rejection of reentry before I/O, including before configured
+Binary parses its outer graph/tree/forest document. It verifies that direct
+object operations still accept external bindings.
+The existing sectioned graph suite checks the format-defined record plan and
+exact custom identity bytes. Build these without any optional engine SDK:
+
+```sh
+cmake --build build --target lo6rs_class_publication_tests lo6rs_context_contract_tests
+ctest --test-dir build --output-on-failure -R '^lo6rs_(class_publication|context_contract)_tests$'
+```
+
 ### Multi-file behavioral suites
 
 Five existing source suites have small entry-point sources and dedicated case

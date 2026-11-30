@@ -18,9 +18,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
     // this step until their complete population is available.
     std::optional<Context> deferred;
     if (!options.defer_unknown_population &&
-        (options.unknown_classes == UnknownClassPolicy::preserve ||
-         options.unknown_fields == UnknownFieldPolicy::preserve ||
-         options.unknown_fields == UnknownFieldPolicy::delegate ||
+        (options.requests_unknown_recovery() ||
          (o.generic_data() && o.generic_data()->unknown_class_name))) {
         deferred = options;
         deferred->defer_unknown_population = true;
@@ -146,8 +144,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             generic->format = f.id;
             generic->opaque_context = opaque_context_key(f, c);
             generic->graph_identity_context =
-                c.read_graph_reference || !c.objects.empty() || !c.const_objects.empty() ||
-                c.resolve_object;
+                c.has_read_identity_context();
             generic->unknown_class_name = unknown_class;
             generic->unknown_base = unknown_base;
             generic->order = std::move(order);
@@ -176,8 +173,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                             generic = std::make_unique<GenericData>();
                             generic->format = binary->opaque_format_id();
                             generic->graph_identity_context =
-                                c.read_graph_reference || !c.objects.empty() ||
-                                !c.const_objects.empty() || c.resolve_object;
+                                c.has_read_identity_context();
                             generic->stream_provenance = std::move(provenance);
                             generic->schema = field_schema(fields);
                             for (auto& key : *order)

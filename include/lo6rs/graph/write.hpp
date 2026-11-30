@@ -9,26 +9,21 @@
 namespace lo6rs::serialization {
 inline void write_graph_impl(std::ostream& s, const CObject& root, const Format& f,
                              const Context& options, const ObjectGraph* original) {
-    detail::check_graph_options(f, options);
-    if (f.inline_graph) {
-        detail::write_inline_graph(s, root, f, options, original);
+    const auto plan = detail::graph_plan(f, options);
+    Context c = options;
+    c.object_identity = plan.identity;
+    c.require_original_graph_for_opaque = !original;
+    if (plan.inline_definitions()) {
+        detail::write_inline_graph(s, root, f, std::move(c), original);
         return;
     }
-    if (f.sequence_has_item && !f.graph_envelope_write && !options.stream_graph_envelope)
-        throw Error("count-free format needs a compatible graph envelope");
-    Context c = options;
-    if (f.graph_allocate_identity)
-        c.object_identity = ObjectIdentityEncoding::format_defined;
-    c.require_original_graph_for_opaque = !original;
     detail::ObjectWriteTraversal traversal(detail::TraversalTopology::graph);
     detail::AddressIdentity32 address_ids;
     memory::UnorderedSet<std::string> used_ids;
     auto validate_identity = [&](std::string id) {
         if (traversal.node_count() >= c.max_collection)
             throw Error("graph node limit exceeded");
-        if ((f.graph_envelope_write ||
-             (c.stream_graph_envelope &&
-              c.stream_graph_envelope->body_mode() == StreamGraphBodyMode::staged)) &&
+        if (plan.budgets_explicit_table_ids() &&
             (id.empty() || id.size() > c.max_string || !used_ids.insert(id).second))
             throw Error("invalid or duplicate graph identity");
         return id;
@@ -103,9 +98,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         if (name.size() > remaining || name.size() > c.max_string)
             throw Error("graph class name limit exceeded");
         remaining -= name.size();
-        if (f.graph_envelope_write ||
-            (c.stream_graph_envelope &&
-             c.stream_graph_envelope->body_mode() == StreamGraphBodyMode::staged)) {
+        if (plan.budgets_explicit_table_ids()) {
             if (id.size() > remaining)
                 throw Error("graph identity byte limit exceeded");
             remaining -= id.size();
@@ -130,9 +123,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     remaining = c.max_graph_bytes;
     detail::LimitedOutput bounded(s.rdbuf(), remaining);
     std::ostream out(&bounded);
-    if (c.stream_graph_envelope)
+    if (plan.component_envelope())
         c.stream_graph_envelope->write(out, records, f, c);
-    else if (f.graph_envelope_write)
+    else if (plan.envelope == detail::GraphEnvelope::format_records)
         f.graph_envelope_write(out, records, c);
     else
         detail::write_graph_table(out, records, f, c);

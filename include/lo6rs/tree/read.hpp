@@ -13,7 +13,7 @@ read_tree(std::istream& s, const Format& f, const Context& options = {},
           const CClassInfo& expected = CObject::static_class_info()) {
     detail::check_tree_read(s, f, options);
     detail::TreeReadSession session(f);
-    Context c = options;
+    auto c = detail::document_read_context(options);
     detail::LimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
     std::istream in(&bounded);
     std::optional<std::string> captured;
@@ -45,7 +45,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
     if (byte_count > options.max_graph_bytes)
         throw Error("tree section byte limit exceeded");
     detail::TreeReadSession session(f);
-    Context c = options;
+    auto c = detail::document_read_context(options);
     const bool discover = detail::tree_discovery_supported(f, options);
     std::optional<detail::TreeDiscovery> discovery;
     if (discover)

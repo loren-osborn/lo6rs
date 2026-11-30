@@ -7,10 +7,14 @@
 namespace lo6rs::serialization::detail {
 /// Reject nested or externally bound traversal state before starting a new document.
 inline void graph_context(const Context& c) {
-    if (!c.objects.empty() || !c.const_objects.empty() || !c.object_ids.empty() ||
-        c.discover_object || c.resolve_object || c.write_object_edge || c.read_object_edge ||
-        c.read_object_value || c.read_graph_reference ||
-        c.write_opaque_graph_reference)
+    if (c.has_identity_bindings() || c.has_traversal_services())
         throw Error("graph requires an independent identity context");
+}
+/// The outer read owns population finalization. Copy caller state, never install
+/// callbacks on the supplied options. Traversal services borrow local owners.
+inline Context document_read_context(const Context& options) {
+    Context c = options;
+    c.defer_unknown_population = true;
+    return c;
 }
 } // namespace lo6rs::serialization::detail

@@ -47,7 +47,7 @@ class CClassInfo : public memory::Allocated {
     friend const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo>,
                                                     RuntimeClassFactory);
     MetadataValues metadata_;
-    bool metadata_sealed_ = false;
+    bool published_ = false;
     bool recovery_only_ = false;
     void validate_property_metadata(bool require_keys) {
         for (auto& property : properties_)
@@ -57,7 +57,7 @@ class CClassInfo : public memory::Allocated {
                               require_keys);
     }
     void require_unpublished() const {
-        if (metadata_sealed_)
+        if (published_)
             throw std::logic_error("class definition already published");
     }
     Name name_;
@@ -99,9 +99,15 @@ public:
     CClassInfo(Name name, const CClassInfo* parent) : name_(std::move(name)), parent_(parent) {
         name_.validate();
     }
+    // Descriptor identity is its address. The registry, inherited layouts and
+    // runtime slots borrow descriptors; never copy or replace one in place.
+    CClassInfo(const CClassInfo&) = delete;
+    CClassInfo& operator=(const CClassInfo&) = delete;
+    CClassInfo(CClassInfo&&) = delete;
+    CClassInfo& operator=(CClassInfo&&) = delete;
     virtual ~CClassInfo() = default;
     bool is_published() const noexcept {
-        return metadata_sealed_;
+        return published_;
     }
     const MetadataValues& metadata_values() const noexcept {
         return metadata_;
@@ -132,6 +138,7 @@ public:
         return name_;
     }
     template <class C> void set_factory() {
+        require_unpublished();
         if constexpr (std::derived_from<C, CObject> && std::default_initializable<C> &&
                       !std::is_abstract_v<C>)
             factory_ = []() -> std::unique_ptr<CObject> { return std::make_unique<C>(); };
@@ -258,6 +265,7 @@ public:
     }
     void add_profile(Name name, std::vector<CSerializedField> fields,
                      std::optional<Name> serialized_class_name = {}) {
+        require_unpublished();
         name.validate();
         if (serialized_class_name)
             serialized_class_name->validate();

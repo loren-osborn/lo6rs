@@ -57,6 +57,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Source layout](development/source-layout.md) | Where subsystem contracts, adapters, tests and examples live |
 | [ALife developer guide](../examples/alife/DEVELOPMENT.md) | Persistent model, source map, build and verification boundaries |
 | [Reconstruction policy study](development/reconstruction-policy-study.md) | First-encounter construction, explicit tree IDs, ownership and compatibility decisions |
+| [Checkpoint 18 design review](development/design-review-checkpoint-18.md) | Historical baseline findings and architecture improvement priorities |
 | [Generated API reference](reference.md) | Doxygen XML-to-Markdown generation, GitHub navigation and optional local HTML |
 | [Understandability pass](development/understandability-pass-2026-11-29.md) | Historical baseline and first tooling checkpoint |
 | [Understandability continuation](development/understandability-progress.md) | Verified increments, remaining tasks and source-size measurements |

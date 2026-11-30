@@ -97,7 +97,10 @@ importing the entire reflection system. Pure value descriptors and built-in
 value extensions do not complete native class definitions or register classes;
 the class metadata provider remains required when using class registration.
 Value-only recovery evidence uses the configured codec registry and owned
-storage, not native class publication.
+storage, not native class publication. The class registry publishes stable,
+non-copyable/non-movable definitions; all builder mutators require the
+unpublished state. `tests/class_publication.cpp` exercises this through a
+retained mutable alias to a published runtime definition.
 
 ## Reflected serialization
 
@@ -145,6 +148,53 @@ and [read-side service](../serialization.md#shared-read-side-relationships).
 The [reconstruction policy study](reconstruction-policy-study.md) documents
 why a streaming graph reader must be an explicit capability, and demonstrates
 ID-bearing trees without changing the topology rules.
+
+### Context lifetimes and graph representation selection
+
+The public `Context` is still an aggregate with the same value members. The
+initial architectural separation is behavioral: caller options remain on the
+compatibility facade; `detail/reconstruction_context.hpp` creates a private
+read copy for population finalization and rejects active traversal at document
+entry; `Context::at_field`, `nested` and `sequence_element` scope location.
+Named predicates distinguish external bindings, traversal services, borrowed
+physical representation services, and the request for recovery. In particular,
+opaque read provenance uses `has_read_identity_context()`, not the broader
+independent-document guard. A write-side binding alone does not mark opaque
+read evidence as graph-dependent.
+
+`graph/options.hpp` resolves a `GraphOperationPlan` exactly once at the native graph entry, before graph envelope I/O or
+class construction. Configured Binary has an outer transport; its independent
+identity-state guard now runs before parsing the outer sections. Other native
+graph-plan checks still run at the inner graph boundary. The plan owns only a resolved enum and the identity
+encoding; it borrows no native objects or engine state. Selection and budget
+rules are:
+
+| Envelope | Selector | Read bodies | Explicit table-ID staging budget |
+|---|---|---|---|
+| Inline definitions | `Format::inline_graph` | Staged | Separate inline-header budget, not table-ID budget |
+| Positional table | Ordinary count-bearing grammar | Streamed | Existing positional encoding |
+| Format records | Paired `graph_envelope_read/write` | Staged | Yes |
+| Component records | `stream_graph_envelope`, staged mode | Staged | Yes |
+| Component streamed | `stream_graph_envelope`, streamed mode | Streamed | Existing streamed encoding |
+
+A compiled envelope component conflicts with an inline or format-defined
+record envelope; reject it rather than silently choose a winner. A count-free
+grammar without a compatible envelope is rejected. A format-defined identity
+allocator selects `format_defined`; selecting it without an allocator is
+invalid. The plan does not choose pointer ownership, change class preflight,
+or remove the existing staged reader's forward-reference support. Record
+acquisition and staged byte validation stay in `graph/records.hpp`; physical
+serialization remains in the original hooks and components. This is a narrow
+normalization of the existing graph execution path, not a new general-purpose
+format hierarchy.
+
+The next Context work should move document-owned storage behind explicit
+lifetime-aware boundaries, preserving public external-map inspection and
+nested value-copy semantics. In particular, do not replace copied maps by
+shared mutable maps merely to reduce allocations. No allocation improvement
+is claimed for this increment. See the [Context user contract](../serialization.md#context-options-document-services-and-location)
+and the [checkpoint 18 review](design-review-checkpoint-18.md) for the remaining
+format, recovery and ownership decisions.
 
 ## Lists and resource catalogs
 
