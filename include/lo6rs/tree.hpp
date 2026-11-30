@@ -1,3 +1,9 @@
+/** @file
+ * @brief Tree, forest and direct-object reconstruction built on serialization.
+ *
+ * Tree ownership and native storage constraints are kept explicit so inline
+ * derived objects cannot silently violate their C++ representation.
+ */
 #pragma once
 #include <lo6rs/graph.hpp>
 #include <span>

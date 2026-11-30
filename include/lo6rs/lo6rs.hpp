@@ -1,3 +1,9 @@
+/** @file
+ * @brief Convenience include for the dependency-free LO6RS core.
+ *
+ * Include a narrower header when a consumer needs only one subsystem. Optional
+ * UI and scripting-engine adapters are deliberately not pulled in here.
+ */
 #pragma once
 // Convenience header. Toolkit and JavaScript-engine adapters are opt-in.
 #include <lo6rs/serialization.hpp>

@@ -1,3 +1,9 @@
+/** @file
+ * @brief Value codecs and composable physical stream-format building blocks.
+ *
+ * Formats own physical representation policy; reflection and reconstruction
+ * contracts remain independent of a particular byte or text layout.
+ */
 #pragma once
 #include <lo6rs/memory.hpp>
 #include <lo6rs/unknown_definitions.hpp>

@@ -1,3 +1,9 @@
+/** @file
+ * @brief Read-only reflected snapshots of published LO6RS metadata.
+ *
+ * A snapshot is a point-in-time inspection projection, not a mutable registry
+ * and not an object-serialization payload.
+ */
 #pragma once
 #include <lo6rs/editor.hpp>
 #include <lo6rs/lists.hpp>

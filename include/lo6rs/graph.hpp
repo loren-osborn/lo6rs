@@ -1,3 +1,9 @@
+/** @file
+ * @brief Identity-preserving object-graph serialization and reconstruction.
+ *
+ * A loaded graph owns reconstructed objects; raw pointer properties remain
+ * borrowed views into that graph and must not outlive its owner.
+ */
 #pragma once
 #include <lo6rs/serialization.hpp>
 #include <exception>

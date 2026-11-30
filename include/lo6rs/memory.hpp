@@ -1,3 +1,9 @@
+/** @file
+ * @brief Allocation, ownership and standard-container integration contracts.
+ *
+ * Every consuming program provides exactly one allocation provider. The
+ * provider is a link-time application contract; the core remains header-only.
+ */
 #pragma once
 #include <cstddef>
 #include <concepts>

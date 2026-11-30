@@ -1,3 +1,9 @@
+/** @file
+ * @brief Engine-independent scripting values, dispatch and extension points.
+ *
+ * Engine adapters translate into this vocabulary so application behavior is
+ * not coupled to Duktape, Lua, Node, or a GUI toolkit.
+ */
 #pragma once
 #include <lo6rs/lists.hpp>
 #include <lo6rs/property_view.hpp>

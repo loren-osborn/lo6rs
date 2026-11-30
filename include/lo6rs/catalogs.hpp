@@ -1,3 +1,9 @@
+/** @file
+ * @brief Demand-loaded resource catalogs, retention and dependency-aware purge.
+ *
+ * Catalog identity and payload residency are separate: an index can remain
+ * valid while its payload is unloaded and later reacquired.
+ */
 #pragma once
 #include <lo6rs/lists.hpp>
 #include <array>

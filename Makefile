@@ -11,7 +11,7 @@ CMAKE_ARGS ?=
 CTEST_ARGS ?=
 PREFIX ?= $(HOME)/.local
 
-.PHONY: all configure build test list-tests clean distclean distclean-preview install help check-build-dir check-clean-checkout format format-check install-hooks uninstall-hooks alife
+.PHONY: all configure build test list-tests clean distclean distclean-preview install help check-build-dir check-clean-checkout format format-check install-hooks uninstall-hooks doxygen alife
 all: build
 
 # Restrict the launcher to the repository's build tree; native CMake remains
@@ -54,7 +54,7 @@ distclean: check-clean-checkout
 install: build
 	$(CMAKE) --install "$(BUILD_DIR)" --config "$(CONFIG)" --prefix "$(PREFIX)"
 
-alife format format-check install-hooks uninstall-hooks: configure
+alife format format-check install-hooks uninstall-hooks doxygen: configure
 	+$(CMAKE) --build "$(BUILD_DIR)" --config "$(CONFIG)" --target $@
 
 help:
@@ -81,6 +81,7 @@ help:
 	  '  make format-check     Check formatting without modifying files.' \
 	  '  make install-hooks    Install the repository pre-commit hook.' \
 	  '  make uninstall-hooks  Remove the repository pre-commit hook.' \
+	  '  make doxygen          Generate optional local API/source reference docs.' \
 	  '' \
 	  'Useful variables:' \
 	  '  BUILD_DIR=build[/name]   Build directory (must stay under build/).' \

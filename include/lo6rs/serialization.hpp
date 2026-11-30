@@ -1,3 +1,9 @@
+/** @file
+ * @brief Reflected value/object serialization and compatibility profiles.
+ *
+ * This layer combines reflection metadata with format codecs while preserving
+ * unknown data and transactional failure behavior required by reconstruction.
+ */
 #pragma once
 #include <lo6rs/reflection.hpp>
 #include <lo6rs/runtime_value.hpp>

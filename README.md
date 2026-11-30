@@ -24,7 +24,7 @@ These commands automatically discover available scripting SDKs on a fresh standa
 ## Start here
 
 - [Quick start](docs/quickstart.md): two tested complete programs showing reflection, X-macro virtual extension points, automatic native bridges, strict stream reconstruction, validated editing, lazy resource loading and explicit purge.
-- [Documentation index](docs/index.md): current guides and header/API map.
+- [Documentation index](docs/index.md): current guides, source map and header/API map.
 - [`examples/catalog.cpp`](examples/catalog.cpp): integrated example using the current resource catalog API.
 - [`examples/graph.cpp`](examples/graph.cpp): object identity and graph navigation.
 - [`examples/demo.cpp`](examples/demo.cpp): custom codecs, historical schemas, optional adapters and retaining resource indices.
@@ -35,5 +35,9 @@ These commands automatically discover available scripting SDKs on a fresh standa
 [Agreed design decisions](docs/design-decisions-2026-11-25.md) specify the intended library, including not-yet-implemented requirements. [Current status](docs/status.md) and the [roadmap](docs/roadmap.md) distinguish implemented capabilities, partial features, external blockers, deferred work and unresolved decisions. [Testing and contributing](docs/testing.md) explains the TDD workflow and durable test conventions; [verification history](docs/verification-history.md) retains earlier checkpoint evidence.
 
 The core remains toolkit-independent; optional adapters are injected at startup. New behavior is driven by a failing regression test, followed by a green implementation and refactoring. Characterization tests of existing behavior are welcome without artificial failures.
+
+For contributor orientation, read the [source layout guide](docs/development/source-layout.md).
+The optional [generated API reference](docs/reference.md) is produced with
+`make doxygen` when Doxygen is installed.
 
 The project uses the [MIT License](LICENSE). Third-party dependencies remain subject to their own licenses. No license for proprietary code/assets or guarantee of acceptance into ScummVM is implied.

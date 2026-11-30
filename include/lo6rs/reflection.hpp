@@ -1,3 +1,10 @@
+/** @file
+ * @brief Native classes, properties, methods and semantic type descriptors.
+ *
+ * Reflection describes ordinary C++ storage and does not replace native class
+ * layout with a parallel object model. Declaration macros define extension
+ * points consumed by the inline registry implementation.
+ */
 #pragma once
 #include <lo6rs/formats.hpp>
 #include <lo6rs/metadata_contract.hpp>

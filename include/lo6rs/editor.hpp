@@ -1,3 +1,9 @@
+/** @file
+ * @brief Backend-independent editing sessions, navigation and overrides.
+ *
+ * The editor operates through reflection and property views; UI backends are
+ * injected and are not dependencies of the core data model.
+ */
 #pragma once
 #include <lo6rs/lists.hpp>
 #include <lo6rs/property_view.hpp>

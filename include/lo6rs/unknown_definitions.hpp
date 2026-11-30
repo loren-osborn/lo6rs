@@ -1,3 +1,6 @@
+/** @file
+ * @brief Lossless evidence and metadata for classes/properties unknown at read time.
+ */
 #pragma once
 #include <lo6rs/metadata_contract.hpp>
 #include <optional>
