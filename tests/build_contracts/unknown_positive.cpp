@@ -1,4 +1,5 @@
 #include "unknown_shared.hpp"
+#include <lo6rs/graph.hpp>
 #include <lo6rs/tree.hpp>
 #include <iostream>
 using namespace lo6rs::serialization;

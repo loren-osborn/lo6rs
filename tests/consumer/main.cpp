@@ -14,10 +14,11 @@ bool stream_component_roundtrip();
 bool reflected_serialization_roundtrip();
 bool narrow_reflection_contract();
 bool narrow_editor_contract();
+bool narrow_tree_contract();
 bool binary_document_roundtrip(const CObject& object);
 int main() {
     if (!stream_component_roundtrip() || !reflected_serialization_roundtrip() ||
-        !narrow_reflection_contract() || !narrow_editor_contract())
+        !narrow_reflection_contract() || !narrow_editor_contract() || !narrow_tree_contract())
         return 1;
     try {
         ConsumerObject object;

@@ -1,4 +1,5 @@
 #include <lo6rs/metadata.hpp>
+#include <lo6rs/graph.hpp>
 #include <lo6rs/tree.hpp>
 #include "custom.hpp"
 #include <cstdlib>

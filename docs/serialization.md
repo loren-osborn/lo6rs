@@ -15,6 +15,7 @@ physical format implementation map, see [native format infrastructure](stream-fo
 - [Configured default document profiles](#configured-default-document-profiles) and [Binary candidate](#configurable-binary-document-candidate)
 - [Self-describing trees and inline graphs](#self-describing-tree-and-inline-graph-apis)
 - [Reflected serialization implementation map](#reflected-serialization-implementation-map)
+- [Graph and tree implementation map](#graph-and-tree-implementation-map)
 - [Usage and format contract](#usage-and-format-contract)
 - [Automatic graph serialization](#automatic-graph-serialization), [class loading](#on-demand-class-definitions) and [identity modes](#optional-32-bit-object-identities)
 - [Unknown fields and classes](#unknown-fields-and-classes) and [compatibility profiles](#compatibility-profiles)
@@ -197,6 +198,54 @@ population is finalized only after staged assignments reach their final native
 locations. Graph and tree readers defer this aggregation to their outer
 transaction so recovery definitions describe the complete document rather than
 individual temporary values.
+
+## Graph and tree implementation map
+
+Use `<lo6rs/graph.hpp>` for graph I/O and `<lo6rs/tree.hpp>` for tree and
+forest I/O. These are independent entry points: the tree header no longer
+transitively imports graph reconstruction. Include both when using both APIs.
+They share reflected object codecs, class-name lookup, structural recovery
+scanning and native-base constraints, but not object identity or ownership
+machinery. Physical graph record validation precedes native class loading.
+
+### Graph reconstruction
+
+Paths are relative to `include/lo6rs/graph/`.
+
+| Header | Responsibility |
+|---|---|
+| `object_graph.hpp` | Owning reconstructed nodes, identities and retained recovery definitions. |
+| `identity.hpp` | Allocate 32-bit identity tokens and look up logical identities. |
+| `options.hpp` | Check the document context and envelope capabilities. |
+| `records.hpp` | Obtain physical records and validate their names, identities and staging limits. |
+| `recovery.hpp` | Scan typed reference constraints and infer one native base per unresolved class. |
+| `inline_write.hpp` | Emit first-encounter definitions and original opaque references. |
+| `write.hpp` | Stage table bodies and dispatch to the physical envelope; public graph export. |
+| `read.hpp` | Authorize classes, construct and bind nodes, reconstruct bodies and roll back on failure. |
+
+### Tree and forest reconstruction
+
+Paths are relative to `include/lo6rs/tree/`.
+
+| Header | Responsibility |
+|---|---|
+| `framing.hpp` | Ordinary/custom body hooks and unknown-class framing eligibility. |
+| `capture.hpp` | Retain exactly the consumed root bytes for nonseekable recovery. |
+| `discovery.hpp` | Capture structural evidence and narrow unresolved class populations before placeholder construction. |
+| `read_session.hpp` | Install construction callbacks and retain owning instances through finalization. |
+| `read.hpp` | Read one root or a bounded forest; strict/permissive entry points. |
+| `write.hpp` | Stage a complete tree/forest, rejecting repeated identities across all roots. |
+
+### Shared reconstruction internals
+
+`detail/reconstruction_context.hpp` rejects existing traversal state;
+`detail/unknown_class_policy.hpp` owns native-base narrowing and unknown-class
+allowlist rules; `detail/recovery_scan.hpp` traverses recognized collection
+children and dynamic-property entries without decoding native values. The
+pointer and embedded-object grammar remains specific to graphs or trees.
+`detail/bounded_stream.hpp` enforces physical byte budgets, and
+`formats/graph_table.hpp` implements the physical positional table. None of
+these common mechanisms requires the graph ownership engine.
 
 ## Usage and format contract
 
@@ -690,7 +739,18 @@ Regression coverage is in `tests/serialization_limits.cpp` and
 
 ### Graph construction preflight
 
-The reader verifies the entire known-class table (existence, constructibility and application allowlist), identity table and body-count header before calling any native class factory. This prevents earlier approved classes from being constructed merely because a later known class is forbidden, or because the body count is already invalid. Unknown-class placeholders are still authorized after structural inference. This is not a sandbox: arbitrary user constructors and codecs remain trusted code, and malformed object bodies can still be discovered after native factories have run. The existing byte, collection, and depth budgets continue to apply. `tests/graph.cpp` checks constructor side effects on rejected class tables and body counts.
+The reader first checks the returned physical record directory, including inline
+and staged-envelope class-name, node and aggregate staging limits, plus stream
+status. The staged budget counts decoded class names, logical identity spellings
+and body bytes separately from the physical stream budget. Table envelopes
+budget these bytes together; inline envelopes bound the aggregate headers
+and aggregate bodies independently, since a child definition's label is
+already present in its parent's body. This avoids double-charging a valid
+inline document at its physical byte limit. Native inline identities remain
+numeric tokens, not ordinary string values subject to `max_string`. A custom codec must still bound its own allocations while parsing;
+post-return validation cannot undo an excessive allocation.
+
+The reader verifies the entire known-class table (existence, constructibility and application allowlist), identity table and body-count header before calling any native class factory. This prevents earlier approved classes from being constructed merely because a later known class is forbidden, or because the body count is already invalid. Unknown-class placeholders are still authorized after structural inference. This is not a sandbox: arbitrary user constructors and codecs remain trusted code, and malformed object bodies can still be discovered after native factories have run. The existing byte, collection, and depth budgets continue to apply. `tests/graph.cpp` checks constructor side effects on rejected class tables and body counts. `tests/graph_preflight.cpp` exercises a custom inline reader returning oversized records or a failed stream, requiring rejection before native authorization or construction.
 
 ### Layout and nested opaque graph regressions
 

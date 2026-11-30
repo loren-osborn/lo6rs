@@ -1,0 +1,143 @@
+/** @file
+ * @brief Graph reference discovery and class-wide native base inference.
+ */
+#pragma once
+#include <lo6rs/graph/object_graph.hpp>
+#include <lo6rs/graph/identity.hpp>
+#include <lo6rs/detail/unknown_class_policy.hpp>
+#include <lo6rs/detail/recovery_scan.hpp>
+#include <lo6rs/detail/class_names.hpp>
+#include <lo6rs/formats/graph_table.hpp>
+
+namespace lo6rs::serialization::detail {
+// Inspect only the built-in structural descriptor vocabulary, without invoking
+// native getters, setters, migrations, or arbitrary custom value codecs.
+// Formats opt in if their generic reader can delimit sequence items as well
+// as named fields. Truly opaque fields are never guessed to be references.
+using ReferenceConstraint = std::function<void(std::string_view, const CClassInfo&)>;
+inline void scan_reference_value(std::istream&, const CType&, const Format&, const Context&,
+                                 const ReferenceConstraint&);
+inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const Format& f,
+                                  const Context& c, const ReferenceConstraint& visit) {
+    auto schema = fields(cls, c);
+    auto opaque_context = c;
+    opaque_context.max_string = c.max_graph_bytes;
+    f.begin_read(in);
+    std::size_t n = 0;
+    while (auto key = f.next_field(in, c)) {
+        if (n++ >= c.max_collection)
+            throw Error("object field limit exceeded");
+        auto value = f.read_generic(in, opaque_context);
+        f.field_end_read(in);
+        auto field = std::find_if(schema.begin(), schema.end(),
+                                  [&](const auto& item) { return item.name == *key; });
+        if (field == schema.end()) {
+            if (*key == dynamic_section_name && dynamic_property_schema())
+                scan_dynamic_references(
+                    value, f, c, [&](std::istream& body, const CType& type, const Context& item) {
+                        scan_reference_value(body, type, f, item, visit);
+                    });
+            continue;
+        }
+        auto& type = field->type();
+        std::istringstream body(value.render());
+        auto scoped = field_context(f, c, cls, *field);
+        scan_reference_value(body, type, f, scoped ? *scoped : c, visit);
+    }
+    f.end_read(in);
+}
+inline void scan_reference_value(std::istream& in, const CType& type, const Format& f,
+                                 const Context& c, const ReferenceConstraint& visit) {
+    if (type.kind() == TypeKind::pointer && type.class_accessor()) {
+        auto id = graph_identity_read(in, f, c);
+        if (!id.empty())
+            visit(id, *type.referenced_class());
+    } else if (type.kind() == TypeKind::object && type.class_accessor()) {
+        if (f.inline_graph) {
+            if (!f.tree_class_read ||
+                graph_class(f.tree_class_read(in, c), f, c) != type.referenced_class())
+                throw Error("incompatible embedded graph class");
+        }
+        scan_reference_fields(in, *type.referenced_class(), f, c.nested(), visit);
+    } else {
+        scan_collection_children(
+            in, type, f, c, [&](std::istream& body, const CType& child, const Context& scope) {
+                scan_reference_value(body, child, f, scope, visit);
+            });
+    }
+}
+inline memory::Vector<const CClassInfo*>
+infer_unknown_bases(const memory::Vector<std::string>& names,
+                    const memory::Vector<std::string>& bodies, const ObjectGraph& graph,
+                    const memory::Vector<bool>& known, const Format& f, const Context& c,
+                    const GraphIndices& indices) {
+    auto n = names.size();
+    memory::Vector<const CClassInfo*> bases(n), scanned(n);
+    struct Population {
+        memory::Vector<std::size_t> members;
+        const CClassInfo* base = nullptr;
+        bool hinted = false;
+    };
+    memory::UnorderedMap<std::string_view, std::size_t> groups;
+    memory::Vector<Population> populations;
+    memory::Vector<std::size_t> group_for(n);
+    memory::Vector<std::size_t> work;
+    for (std::size_t i = 0; i < n; ++i) {
+        if (known[i]) {
+            bases[i] = &graph.at(i).class_info();
+            work.push_back(i);
+            continue;
+        }
+        auto [it, inserted] = groups.emplace(names[i], populations.size());
+        if (inserted) {
+            Population group;
+            group.base = c.unknown_base_for ? c.unknown_base_for(names[i]) : nullptr;
+            group.hinted = bool(group.base);
+            populations.push_back(std::move(group));
+        }
+        group_for[i] = it->second;
+        populations[it->second].members.push_back(i);
+    }
+    auto narrow = [&](Population& group, const CClassInfo& expected, std::string_view name) {
+        if (!narrow_unknown_base(group.base, group.hinted, expected,
+                                 "incompatible unknown class base constraints: ", name))
+            return;
+        for (auto i : group.members) {
+            bases[i] = &expected;
+            work.push_back(i);
+        }
+    };
+    // Seed every member of explicitly hinted classes, not just the first
+    // identity whose incoming references happen to be visited.
+    for (auto& group : populations)
+        if (group.base)
+            for (auto i : group.members) {
+                bases[i] = group.base;
+                work.push_back(i);
+            }
+    if (!known[0] && c.unknown_root_base)
+        narrow(populations[group_for[0]], *c.unknown_root_base, names[0]);
+    auto constrain = [&](std::string_view id, const CClassInfo& expected) {
+        auto i = graph_index(id, indices);
+        if (known[i]) {
+            if (!bases[i]->is_a(expected))
+                throw Error("incompatible known object base constraint: " + names[i]);
+            return;
+        }
+        narrow(populations[group_for[i]], expected, names[i]);
+    };
+    // Narrowing follows the finite single-inheritance hierarchy. All instances
+    // of the same unresolved serialized class are revisited when a newly
+    // discovered base adds a more specific schema.
+    while (!work.empty()) {
+        auto i = work.back();
+        work.pop_back();
+        if (scanned[i] == bases[i])
+            continue;
+        scanned[i] = bases[i];
+        std::istringstream in(bodies[i]);
+        scan_reference_fields(in, *bases[i], f, c, constrain);
+    }
+    return bases;
+}
+} // namespace lo6rs::serialization::detail

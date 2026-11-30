@@ -13,6 +13,8 @@ not a declaration that its deferred restructuring is complete.
 - [Third continuation checkpoint](#third-continuation-checkpoint)
 - [Checkpoint 04 — Reflected serialization and recovery responsibilities](#checkpoint-04--reflected-serialization-and-recovery-responsibilities)
 - [Checkpoint 05 — Native reflection responsibilities](#checkpoint-05--native-reflection-responsibilities)
+- [Checkpoint 06 — Editor responsibilities](#checkpoint-06--editor-responsibilities-and-atomic-owned-object-publication)
+- [Checkpoint 07 — Graph and tree reconstruction](#checkpoint-07--graph-and-tree-reconstruction)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -302,11 +304,10 @@ separate architectural decision, not silently undertaken here.
 ## Remaining work
 
 - The native format, composed Binary, stream components, reflected serialization
-  and reflection umbrella reorganizations are implemented (checkpoints 01–05).
+  reflection, editor and graph/tree reorganizations are implemented (checkpoints 01–07).
   Continue investigating dependency cycles and repeated mechanisms in the
   remaining subsystems; do not split by line number.
-- Continue graph/tree, resource lists/catalogs, editor, scripting adapters,
-  ALife and oversized tests. Do not mark the file-size gate complete while
+- Continue resource lists/catalogs, scripting adapters, ALife and oversized tests. Do not mark the file-size gate complete while
   ordinary oversized files remain. Measure all human-maintained source files.
 - Complete the documentation audit across every existing guide. Introduce
   overview and contents navigation, correct inaccuracies against the source,
@@ -613,3 +614,76 @@ exempt these files. The full 221-entry inventory, macOS/libc++, optional SDKs,
 full optimized and broader sanitizer qualification remain outstanding. The
 local Git hook is active; `make format` is required before the checkpoint
 commit. Compatible clang-format and Doxygen are unavailable in this environment.
+
+## Checkpoint 07 — Graph and tree reconstruction
+
+Starting checkpoint: `cfbd525`. The former 864-line `graph.hpp` and 551-line
+`tree.hpp` are six-line convenience entry points. Fourteen new headers under
+`graph/` and `tree/` own graph lifetime, identity, options, physical records,
+recovery, writing and reconstruction; and tree framing, capture, discovery,
+read sessions, reading and writing. Thirteen are at most 200 physical lines;
+the largest is 276 lines. Shared context, structural collection scanning and
+unknown-class authorization/base narrowing live in three `detail/` headers.
+Tree reconstruction no longer imports native graph reconstruction. Physical
+graph records can be validated without completing native object definitions.
+Existing public entry paths remain; code using both tree and graph APIs must
+include both explicitly instead of relying on the former transitive include.
+Binary and the two existing mixed-use test consumers were updated accordingly.
+
+### Shared graph preflight and inline byte accounting
+
+A custom inline reader could provide failed-stream or excessive staged records
+before native authorization, class definition loading or construction. The
+new preflight regression failed six cases against CP 06, then passed with the
+shared validation for table and inline framing. It exercises record counts,
+class names, identities, staged extents, input failure and rejection before
+native side effects. Inline identity numeric rules remain in the reconstruction
+engine; numeric identities are not artificially constrained by string limits.
+An initial combined staged-byte budget was too strict for nested inline Text
+because child class labels are present both in parent bodies and record
+metadata. The final version separately bounds those two staged categories for
+inline layouts while retaining the combined bound for table records and the
+physical input bound. Single and nested Text graphs at their exact physical
+byte limits are positive regressions. This strengthens invalid custom-envelope
+rejection, not the format of valid serialized documents.
+
+### Verification
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`): final selected build
+completed without reported compiler diagnostics. An earlier build exposed an
+incomplete mixed-use include update in the unknown-positive contract; it was
+corrected before the final build. The 45-entry selected CTest run passed 38,
+skipped seven disabled optional scripting cases, and failed none (15.57 s).
+A supplementary selection passed all 35 PMR/metadata tests (0.11 s), and
+both independent consumers passed (106.52 s). Combined: 75 distinct passes,
+seven skips, zero failures. The 18 header probes cover independent inclusion,
+repeated inclusion, separation from native object/graph definitions, and
+registry-independent contracts. The consumer builds exercise a tree-only
+bounded forest and repeated-ownership rejection; the source-tree consumer
+also exercises a custom format inventory. GCC optimized and ASan/UBSan with
+leak detection passed the new preflight regression. All twelve serialization
+witnesses remain byte-identical to the original baseline (2,078 bytes,
+SHA-256 `dc2887f65d480c0d403d1e5f969dd86835268142ea471ae31789f8a2ddbe6806`).
+Updated serialization and recovery guides, source map, index and Doxygen
+contracts accompany the code. The full 222-entry inventory, native macOS,
+optional SDKs, full Release and broader sanitizer qualification remain
+outstanding. Compatible clang-format and Doxygen remain unavailable here.
+
+### Source size and next work
+
+| Measure | Original | CP 06 | CP 07 |
+|---|---:|---:|---:|
+| Source files | 192 | 300 | 320 |
+| Median lines | 116.5 | 111.5 | 110 |
+| Largest file | 5,537 | 5,537 | 5,537 |
+| Files over 200 lines | 54 | 64 | 63 |
+| Files over 500 lines | 18 | 12 | 10 |
+| `graph.hpp` | 1,044 | 864 | 6 |
+| `tree.hpp` | 551 | 551 | 6 |
+
+Ten ordinary oversized files remain: ALife main, catalogs, lists, two
+scripting adapter implementations and five test implementations. Next:
+organize catalogs and lists together, then remaining adapters and tests,
+and the ALife application. Continue the full documentation and generated
+reference assignment separately; do not declare the file-size gate or
+understandability pass complete yet.

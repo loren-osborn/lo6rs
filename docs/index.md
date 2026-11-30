@@ -63,7 +63,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
 | `configured_stream.hpp` | Common compiled document profiles |
 | `binary/`, `configured_binary.hpp` | [Dictionary Binary implementation](configured-binary.md#implementation-map); composed profile and header codec |
-| `graph.hpp`, `tree.hpp` | Graph and tree I/O, explicit strict/permissive loading, bounded forests |
+| `graph/`, `tree/`, `graph.hpp`, `tree.hpp` | [Independent graph and tree engines](serialization.md#graph-and-tree-implementation-map), explicit strict/permissive loading and bounded forests |
 | `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |
 | `runtime_value.hpp` | `RuntimeValue`, descriptor-directed native storage and lifetime |
 | `unknown_definitions.hpp` | `CUnknownClass`, `CUnknownPropertySet`, `CUnknownProperty` recovery evidence |

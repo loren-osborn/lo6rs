@@ -7,7 +7,10 @@ permanent registry. Native pointer compatibility is still established by the
 existing placeholder factory and structural base inference mechanisms.
 
 Read this guide when implementing a recovery-aware editor, supplying trusted
-candidate types, or inspecting read-scoped definitions. For ordinary strict
+candidate types, or inspecting read-scoped definitions. Graph and tree recovery use common
+structural traversal and native-base constraints, but preserve distinct
+reference and ownership semantics. See the [implementation map](serialization.md#graph-and-tree-implementation-map).
+For ordinary strict
 loading, start with [serialization](serialization.md).
 
 ## Contents

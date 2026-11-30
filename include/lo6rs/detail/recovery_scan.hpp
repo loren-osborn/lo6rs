@@ -1,0 +1,60 @@
+/** @file
+ * @brief Shared structural recovery traversal and native-base constraint rules.
+ */
+#pragma once
+#include <lo6rs/serialization/dynamic_fields.hpp>
+#include <sstream>
+
+namespace lo6rs::serialization::detail {
+/// Inspect only structurally known collection children, not opaque custom values.
+/// The caller owns pointer/embedded-object grammar and recursively handles the child.
+template <class Visit>
+void scan_collection_children(std::istream& in, const CType& type, const Format& f,
+                              const Context& c, Visit&& visit) {
+    if (type.kind() == TypeKind::associative) {
+        auto capture = [&](const Context& child) {
+            auto opaque = child;
+            opaque.max_string = c.max_graph_bytes;
+            return f.read_generic(in, opaque);
+        };
+        read_associative(in, f, c, capture, capture, [&](GenericValue, GenericValue value) {
+            std::istringstream body(value.render());
+            visit(body, *type.mapped_type(), c.sequence_element().sequence_element());
+            return true;
+        });
+    } else if (type.element_type() &&
+               (type.kind() == TypeKind::array || type.kind() == TypeKind::sequence ||
+                type.kind() == TypeKind::optional)) {
+        auto child = c.sequence_element();
+        auto opaque_context = child;
+        opaque_context.max_string = c.max_graph_bytes;
+        auto sequence = sequence_reader(in, f,
+                                        type.kind() == TypeKind::optional
+                                            ? std::min<std::size_t>(1, c.max_collection)
+                                            : c.max_collection,
+                                        c);
+        while (sequence.next()) {
+            sequence.begin_item();
+            auto value = f.read_generic(in, opaque_context);
+            sequence.item();
+            std::istringstream body(value.render());
+            visit(body, *type.element_type(), child);
+        }
+        sequence.finish();
+    }
+}
+
+/// Visit the structurally described dynamic entries without decoding native values.
+template <class Visit>
+void scan_dynamic_references(const GenericValue& value, const Format& f,
+                             const Context& c, Visit&& visit) {
+    std::istringstream body(value.render());
+    auto opaque = c;
+    opaque.max_string = c.max_graph_bytes;
+    read_dynamic_entries(body, f, c, [&](auto&, auto&, const CType& type, const Context& item) {
+        auto captured = f.read_generic(body, opaque);
+        std::istringstream member(captured.render());
+        visit(member, type, item);
+    });
+}
+} // namespace lo6rs::serialization::detail

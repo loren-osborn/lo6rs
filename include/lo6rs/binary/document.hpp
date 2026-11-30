@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/binary/document_transport.hpp>
 #include <lo6rs/binary/session.hpp>
+#include <lo6rs/graph.hpp>
 #include <lo6rs/tree.hpp>
 
 namespace lo6rs::serialization {

@@ -13,6 +13,7 @@ direction and the responsibility of each public header.
 - [Composed Binary documents](#composed-binary-documents)
 - [Native reflection](#native-reflection)
 - [Reflected serialization](#reflected-serialization)
+- [Graph and tree reconstruction](#graph-and-tree-reconstruction)
 - [Native editing](#native-editing)
 - [Optional adapters](#optional-adapters)
 - [Tests and examples](#tests-and-examples)
@@ -106,6 +107,18 @@ common entry point. Binary class-schema construction uses the narrower
 `serialization/field_selection.hpp` rather than depending on reconstruction.
 The population builder owns its privileged traversal of final native storage;
 metadata validation and value-only inference do not need that access.
+
+## Graph and tree reconstruction
+
+The [graph and tree implementation map](../serialization.md#graph-and-tree-implementation-map)
+locates graph ownership, physical records, class discovery, graph export,
+transactional reconstruction, and single-root/forest operations under
+`graph/` and `tree/`. The two public umbrellas are independent. Both use
+shared structural recovery traversal, native-base constraints and the same
+independent-context guard; tree reconstruction does not import graph
+ownership. Physical record acquisition and validation use only format
+contracts, not native reflection. The graph reader retains responsibility
+for construction, binding, body decoding and rollback.
 
 ## Native editing
 
