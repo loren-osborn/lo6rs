@@ -218,7 +218,11 @@ independent. See `tests/generated_bridges.cpp`, `tests/runtime_dispatch.cpp`,
 - A runtime class factory must return a runtime bridge with the correct
   descriptor and accessible slots, including for a class with no slots. Bad
   factory results fail on construction, not at registration (which does not
-  execute arbitrary factory code). Do not use a generic compiled-member bridge
+  execute arbitrary factory code). The default construction entry
+  `CClassInfo::create()` checks both native and runtime factories for a non-null
+  object with the exact requested descriptor and validates runtime slot storage.
+  A consumer-defined parameterized format factory is checked at the document
+  boundary against the same descriptor/bridge contract. Do not use a generic compiled-member bridge
   as the factory of a `CRuntimeDefinedClass`.
 - Each object allocates one independent `RuntimeValue` per inherited or declared
   runtime property through the provider; native base members retain their own

@@ -3,6 +3,7 @@
  */
 #pragma once
 #include <lo6rs/serialization/population.hpp>
+#include <lo6rs/detail/property_snapshot.hpp>
 #include <lo6rs/serialization/dynamic_fields.hpp>
 #include <lo6rs/serialization/read_options.hpp>
 
@@ -207,9 +208,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
         check_end();
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
-    memory::Vector<std::pair<const CProperty*, std::any>> snapshots;
+    memory::Vector<::lo6rs::detail::PropertySnapshot> snapshots;
     for (auto p : o.class_info().properties())
-        snapshots.emplace_back(p, p->type().copy_value(p->address(o)));
+        snapshots.push_back(::lo6rs::detail::PropertySnapshot::capture(*p, o));
     auto previous = o.generic_data() ? std::make_unique<GenericData>(*o.generic_data()) : nullptr;
     auto previous_dynamic = o.copy_dynamic_data();
     try {
@@ -246,8 +247,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             finalize();
     } catch (...) {
         try {
-            for (auto& [p, v] : snapshots)
-                p->restore(o, v);
+            for (const auto& snapshot : snapshots)
+                snapshot.restore(o);
             o.replace_generic_data(std::move(previous));
             o.replace_dynamic_data(std::move(previous_dynamic));
         } catch (...) {

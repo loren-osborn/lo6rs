@@ -20,6 +20,7 @@ loading, start with [serialization](serialization.md).
 
 - [Explicit loading APIs](#explicit-loading-apis)
 - [Inspecting the original population](#inspecting-the-original-population)
+- [Recovery pipeline and failure boundaries](#recovery-pipeline-and-failure-boundaries)
 - [Optional population-based type suggestions](#optional-population-based-type-suggestions)
 - [Complete program](#complete-program)
 - [Format capabilities](#format-capabilities)
@@ -87,6 +88,34 @@ Required consumer metadata missing from inferred definitions is reported as a
 list of programmatic keys on each unresolved class and unknown property. Known
 class/property contracts remain valid and are not reinterpreted. Optional keys
 are not reported. The read-scoped `Context::capture_unknown_metadata` hook can supply and validate consumer-parsed metadata evidence; absent or invalid required keys remain diagnostics. No default or authoritative value is invented. See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
+
+## Recovery pipeline and failure boundaries
+
+The reader first captures opaque values in their original physical grammar.
+Class authorization and native-base narrowing happen during reconstruction;
+finalization does not invent classes or execute scripts. The private
+`UnknownPopulationBuilder` in `serialization/population.hpp` then runs these
+stages in order:
+
+1. Discover final reflected native storage (including embedded values) after
+   staged assignment, not addresses of temporary codec values.
+2. Collect populations and count present samples, including authoritative
+   instances with no unknown fields in the denominator.
+3. Attach captured metadata and account for required keys with a shared byte
+   budget for the document.
+4. Validate each candidate list in full, then prove the candidates in ranked
+   order against all present samples. Optional promotion retains the exact
+   native values used in the proof; a failed candidate installs no sample.
+5. Publish shared definitions to each instance, after all populations have
+   been processed. Original per-instance evidence remains the serialization
+   authority.
+
+Finalization takes place inside the outer reconstruction transaction. A
+candidate-list or metadata callback failure aborts the operation; graph
+reconstruction attempts to restore its native snapshots to break owning
+cycles, and direct-object reconstruction restores its destination. These
+operations cannot reverse arbitrary side effects of trusted consumer code.
+For native snapshot responsibilities, see [serialization](serialization.md#reflected-serialization-implementation-map).
 
 ## Optional population-based type suggestions
 

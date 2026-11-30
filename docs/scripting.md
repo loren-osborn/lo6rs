@@ -305,6 +305,14 @@ existing `Session`, `Value` and `Array` bridge algebra, and is not a JavaScript
 parser or an engine-specific schema API. A native test double can use it without
 linking any engine. A consumer can expose it to any script adapter.
 
+The positional declaration vocabulary is a stable script-facing protocol.
+The native builder interprets records as named, borrowed fields; it resolves
+the native parent and class metadata, assembles properties, binds methods,
+and only then publishes the descriptor. Validation remains staged in this
+order rather than pre-evaluating later fields. Consumers must not mutate the
+input declaration from callbacks during definition. Rejection does not publish
+a partial definition; arbitrary callback side effects are not transactional.
+
 The host owns a `std::shared_ptr<Session>`, supplies a callable resolver, and
 explicitly authorizes native bases and exposes semantic type factories. For
 example, assuming `NativeDecision` is a published native base with a generated

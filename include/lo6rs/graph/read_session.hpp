@@ -6,6 +6,7 @@
 #include <lo6rs/graph/records.hpp>
 #include <lo6rs/detail/bounded_stream.hpp>
 #include <lo6rs/detail/object_construction.hpp>
+#include <lo6rs/detail/property_snapshot.hpp>
 #include <exception>
 
 namespace lo6rs::serialization::detail {
@@ -22,8 +23,7 @@ class GraphReadSession {
     memory::Vector<const CClassInfo*> inferred_bases_;
     struct Snapshot {
         CObject* object;
-        const CProperty* property;
-        std::any value;
+        ::lo6rs::detail::PropertySnapshot field;
     };
     memory::Vector<Snapshot> initial_;
     // Destroy callbacks and borrowed bindings before their owners.
@@ -105,7 +105,7 @@ class GraphReadSession {
         result_.nodes_[i] = std::move(object);
         auto& node = result_.at(i);
         for (auto p : node.class_info().properties())
-            initial_.push_back({&node, p, p->type().copy_value(p->address(node))});
+            initial_.push_back({&node, ::lo6rs::detail::PropertySnapshot::capture(*p, node)});
         context_.bind(result_.identities_[i], node);
     }
     void construct_known(const memory::Vector<const CClassInfo*>& classes) {
@@ -286,7 +286,7 @@ class GraphReadSession {
                 node->replace_dynamic_data(nullptr);
         for (auto i = initial_.rbegin(); i != initial_.rend(); ++i) {
             try {
-                i->property->restore(*i->object, i->value);
+                i->field.restore(*i->object);
             } catch (...) {
                 failed = true;
             }

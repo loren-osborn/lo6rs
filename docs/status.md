@@ -116,7 +116,12 @@ fixture suite passed in the selected Linux Debug run. Checkpoint 19 repairs
 class publication and compiled Binary reentry checks, centralizes Context
 boundaries and normalizes graph envelope selection: 35 selected native
 tests passed; 18 serialization comparisons in a separate witness program
-were byte-identical. See the
+were byte-identical. CP 20 scopes physical and graph reconstruction state;
+22 selected tests and independent consumers passed. CP 21 clarifies recovery
+stages and shared snapshots, validates default factory results, and completes
+the individual source-size cohesion review. Fourteen focused final-source
+suites passed and all 18 serialization witnesses remain unchanged. Full
+current qualification and the API reference remain outstanding. See the
 [progress ledger](development/understandability-progress.md) for exact results.
 Historical full-suite runs are evidence for their respective revisions only.
 

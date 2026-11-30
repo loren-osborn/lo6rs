@@ -15,7 +15,7 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in,
                                                          ParameterFactory factory,
                                                          const Context& c) {
     auto object = factory ? factory(in, cls, c) : cls.create();
-    if (!object || &object->class_info() != &cls || !in)
+    if (!in || (factory && (!object || &object->class_info() != &cls)))
         throw Error("invalid document construction result or parameters");
     if (factory)
         cls.validate_factory_result(*object);

@@ -69,8 +69,27 @@ static void check_publication(std::string_view mode) {
     CHECK(&instance->class_info() == &cls && dynamic_cast<Bridge*>(instance.get()));
 }
 
+// A manually assembled native descriptor must not publish a mismatched
+// instance merely because it was given a valid native default constructor.
+static void check_native_factory() {
+    static CClassInfo incorrect(Name{"IncorrectFactory", "Incorrect Factory"},
+                                &Base::static_class_info());
+    incorrect.set_factory<Base>();
+    lo6rs::detail::register_class(incorrect);
+    bool rejected = false;
+    try {
+        (void)incorrect.create();
+    } catch (const std::logic_error&) {
+        rejected = true;
+    }
+    CHECK(rejected);
+    auto good = Base::static_class_info().create();
+    CHECK(good && &good->class_info() == &Base::static_class_info());
+}
+
 int main(int argc, char** argv) try {
     check_publication(argc > 1 ? argv[1] : "all");
+    check_native_factory();
     std::cout << "class publication contract PASS\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

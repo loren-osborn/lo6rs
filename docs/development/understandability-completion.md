@@ -45,38 +45,57 @@ and consolidate supported mechanisms without implementing new variants.
 
 ## Completion milestones
 
-| Milestone | Exit criterion | CP 20 position |
+| Milestone | Exit criterion | CP 21 position |
 |---|---|---|
-| A — Persistence | Caller options, document owners and current location are distinguishable; existing representation decisions and shared traversal are easy to trace. No incompatible serialization changes. | Explicit graph and compiled-format scopes; plan validated before configured graph transport; remaining audit of write-side identity policy, format composition and context copying. |
-| B — Focused architectural cleanup | Recovery stages and rollback boundaries identifiable, declarations and diagnostics readable, cohesive remaining files individually reviewed. | Open; do not reopen substantive type-system design. |
-| C — Documentation | Audit all substantive current guides and public-interface contracts, run executable examples, check links, generate and review GitHub-readable API reference. | Handwritten onboarding and navigation improved; deeper technical audit and actual Doxygen extraction open. |
-| D — Qualification | Full current engine-free Debug and Release tests, available optional engines, source/installed consumers, compatibility witnesses, representative sanitizers and allocation-failure tests; measure test runtime and record platform gaps. | Targeted evidence only; full run and available SDK qualification still required. |
+| A — Persistence | Caller options, document owners and current location are distinguishable; existing representation decisions and shared traversal are easy to trace. No incompatible serialization changes. | Implementation review complete; retain existing context value semantics and physical identity contracts. Final regression and fresh-reader review remain. |
+| B — Focused architectural cleanup | Recovery stages and rollback boundaries identifiable, declarations and diagnostics readable, cohesive remaining files individually reviewed. | Principal cleanup and individual 64-file cohesion review complete. Final review may identify local fixes; do not reopen substantive type-system design. |
+| C — Documentation | Audit all substantive current guides and public-interface contracts, run executable examples, check links, generate and review GitHub-readable API reference. | Handwritten onboarding, persistence/recovery/script guides and navigation improved; finish technical and public-interface contract audit and actual Doxygen extraction. |
+| D — Qualification | Full current engine-free Debug and Release tests, available optional engines, source/installed consumers, compatibility witnesses, representative sanitizers and allocation-failure tests; measure test runtime and record platform gaps. | Focused final-source regressions and exact witnesses; complete final Debug/Release and available SDK qualification still required. |
 | E — Closure | Final fresh-reader review, fix or explicitly defer material findings, clean verified full bundle and evidence. | Open. |
 
-## CP 20 cohesion decisions
+## CP 21 implementation review decisions
 
-The new `graph/read_session.hpp` (338 lines) is a single transaction owner.
-Its phase methods share the population, identities, snapshots and Context;
-separating those methods into unrelated components would obscure ownership and
-rollback. Keep it together unless a later recovery/rollback extraction removes
-a genuinely shared responsibility. `binary/document.hpp` (378 lines) retains
-its public compiled profile and the physical operation scope, since each entry
-shares validation, transport and provenance. `configured_stream.hpp` (347 lines)
-contains both the native stream profile and the common document facade; a
-future split at that boundary could be justified by independent inclusion or
-navigation needs, but is not needed just to shorten this file. These are three
-reviewed cohesive files, not a claim that all files over 200 lines have been
-reviewed.
+The [source cohesion review](source-cohesion-review.md) records an individual
+responsibility-based disposition for each of the 64 C/C++ files above 200 lines.
+No additional size-driven splitting is required. The graph reconstruction
+transaction, compiled Binary profile and stream facade remain cohesive.
+
+- The physical operation owns its borrowing Context and services. Recursive
+  locations continue to copy the public Context value, including identity maps:
+  avoiding those copies by sharing mutable maps would change the consumer
+  contract. Keep direct external bindings and callback lifetime rules explicit.
+- Graph read/write use the same normalized envelope/identity plan. The inline
+  numeric allocator reserves existing IDs and chooses unused 32-bit identities;
+  positional table IDs, custom envelope allocators and original opaque graph
+  re-export have their own physical contracts. Share discovery and relationship
+  traversal, not unrelated wire encodings. Tree formats with explicit IDs can
+  use their own format state. New combinations remain future design work.
+- Compiled stream and Binary operations keep physical session ownership and
+  configuration validation separate from native reflection. The existing
+  component precedence and extension hooks remain; no replacement facade or
+  second representation framework is needed for this project's exit.
+- Recovery now names its collection, metadata, inference and publication stages;
+  native snapshot mechanics are shared while editor history and graph-cycle
+  rollback remain separate policies. Script declarations use named records.
+  Native and runtime default constructors share descriptor validation.
+- Resource catalogs already use canonical names for ordinary persistence and
+  retain explicit legacy-name migration. Keep these interfaces and tombstone
+  behavior rather than changing identity or removing compatibility during a
+  readability pass. The separate CType discussion is not an implementation task.
+
+A and B are substantially complete at the implementation level. Reopen them
+only for a concrete correctness or comprehension issue found during final
+review or qualification, not to pursue further generalization.
 
 ## How to work through the remaining items
 
-1. Complete the narrow persistence audit of actual state ownership, format
+1. The completed narrow persistence audit covers actual state ownership, format
    precedence and read/write paths. Do not change public Context copies to
    shared mutable maps for convenience. Record where those copies cost work.
-2. Trace recovery from capture through proof and typed access; share native
+2. The completed recovery review traces capture through proof and typed access; share native
    snapshots/restoration only where transactional contracts genuinely agree.
    Keep graph-cycle cleanup and retained editor history distinct.
-3. Review runtime declaration parsing, canonical resource naming/migration,
+3. The completed implementation review covers runtime declaration parsing, canonical resource naming/migration,
    factory checks, important diagnostics and remaining source/header cohesion.
    Avoid adding features or redesigning the existing `CType` hierarchy.
 4. Audit the current guides against executable contracts, not archived status

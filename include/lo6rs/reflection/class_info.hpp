@@ -167,7 +167,11 @@ public:
     std::unique_ptr<CObject> create() const {
         if (!constructible())
             throw std::logic_error("class has no public default factory");
-        return factory_();
+        auto object = factory_();
+        if (!object)
+            throw std::logic_error("factory returned an incompatible object: null");
+        validate_factory_result(*object);
+        return object;
     }
     // Independent reconstruction factories must satisfy the same descriptor
     // and runtime bridge contract as registered runtime factories.

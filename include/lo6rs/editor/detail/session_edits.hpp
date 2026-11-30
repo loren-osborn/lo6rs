@@ -8,7 +8,7 @@ namespace lo6rs::editor {
 inline void Session::commit(const CProperty& p, std::any next, bool composite) {
     require_editable(p, composite);
     auto& o = selected();
-    auto before = p.type().copy_value(p.address(o));
+    auto before = ::lo6rs::detail::copy_property_value(p, o);
     history_.record({selected_, &p, std::move(before), std::move(next)});
 }
 

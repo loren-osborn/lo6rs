@@ -28,6 +28,7 @@ not a declaration that its deferred restructuring is complete.
 - [Checkpoint 18 — Documentation onboarding and current status](#checkpoint-18--documentation-onboarding-and-current-status)
 - [Checkpoint 19 — Publication and document policy boundaries](#checkpoint-19--publication-and-document-policy-boundaries)
 - [Checkpoint 20 — Scoped document and graph reconstruction](#checkpoint-20--scoped-document-and-graph-reconstruction)
+- [Checkpoint 21 — Recovery stages, shared snapshots and closure review](#checkpoint-21--recovery-stages-shared-snapshots-and-closure-review)
 - [Remaining work](#remaining-work)
 - [Verification policy](#verification-policy)
 
@@ -331,9 +332,9 @@ separate architectural decision, not silently undertaken here.
   (CP 14) eliminate all ALife files over 500 lines. The JavaScript adapter split
   (CP 15) and five test-suite reorganizations (CP 16) eliminate every remaining
   C/C++ file over 500 lines. Checkpoint 17 begins the preferred-size cohesion
-  review with engine-independent scripting and Lua. Individually review the
-  remaining 62 files above 200 lines; split only where a genuine responsibility
-  boundary warrants it.
+  review with engine-independent scripting and Lua. CP 21 completes the individual review of all 64
+  current files above 200 lines; see the [cohesion review](source-cohesion-review.md).
+  No further size-driven splits are necessary.
 - Checkpoint 18 begins the comprehensive guide audit with introductory reading
   paths, two additional executable examples, current status and runtime-class
   ordering. Complete the audit across the remaining guides. Introduce
@@ -343,9 +344,10 @@ separate architectural decision, not silently undertaken here.
   the next architectural priorities. CP 19 repairs publication, centralizes
   Context boundary predicates and normalizes graph envelope selection. The
   Context value facade remains intact. CP 20 scopes physical and graph read
-  state and resolves the configured Binary graph plan before transport. The
-  remaining persistence, recovery/resource/script clarity, documentation and
-  qualification work follows the [bounded completion plan](understandability-completion.md).
+  state and resolves the configured Binary graph plan before transport.
+  CP 21 closes the narrow persistence and principal recovery/resource/script
+  implementation review; remaining documentation, verification and final
+  review work follows the [bounded completion plan](understandability-completion.md).
   Substantive CType redesign is explicitly deferred.
 - Expand Doxygen contracts at meaningful classes, methods, templates and
   macros. Validate Doxygen generation and missing-tool behavior. Generate a
@@ -1852,3 +1854,81 @@ consumer tests include compilation and exceed that target by themselves.
 Milestone A remains open for the final format/identity and Context audit;
 prioritize full current regression early in the next checkpoint. No new type
 system, hashing or serialization features are required to finish this project.
+
+## Checkpoint 21 — Recovery stages, shared snapshots and closure review
+
+Starting commit: `ce6b8bb`.
+
+### Implementation and bounded review
+
+`serialization/population.hpp` names the collection, metadata attachment,
+per-property proof, inference and publication phases. Keep final native storage
+traversal, class-qualified sample grouping, validation order and exact opaque
+bytes intact. The new private `detail/property_snapshot.hpp` shares native
+property capture and restoration with direct-object/graph reconstruction and
+editor capture. Each transaction owner retains its own snapshot order, error
+handling, graph-cycle cleanup and editor history retention policy.
+
+`script_class_declarations.hpp` separates the class, property and method
+positional record readers from assembly of the runtime definition; no change
+to the script protocol or validation order is intended. The record fields
+borrow their input values for the synchronous declaration operation.
+
+The factory audit demonstrated a mismatched native factory result on CP 20:
+a manually configured published descriptor could construct another class.
+The added `class_publication` regression failed before the fix. `CClassInfo`
+default creation now validates the result centrally, including runtime
+factories. Parameterized construction retains its separate result check;
+the redundant default-construction check is removed. The compatible exception
+category is retained; the null-result diagnostic explicitly identifies null.
+
+The narrow persistence audit retains caller-visible Context value copies,
+explicit external identities, existing physical envelope/allocator contracts
+and the validated compiled-format profiles. Catalog canonical-name and explicit
+legacy migration behavior remain intact. No new CType, checksum or format
+feature is introduced. See the [completion plan](understandability-completion.md)
+for the rationale and remaining acceptance gates. The [cohesion review](source-cohesion-review.md)
+individually records all 64 files above the preferred 200-line size. Inventory:
+470 human-maintained C/C++ files, largest 454 lines, none above 500. No further
+size-driven splitting is needed. Principal implementation milestones A and B
+are substantially complete, subject to final regression and fresh-reader review.
+
+### Final-source targeted verification
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`), optional engines not enabled
+in these standalone test builds. Fourteen distinct focused executables or
+produce/consume suites passed: class publication, unknown definitions,
+unknown inference, graph rollback, graph, address identity, editor transactions,
+resource properties, resource identity, dynamic properties, script class
+declarations, editor publication, owned-value failure, and runtime classes.
+Owned-value failure covers 179 allocation failures across five formats;
+editor publication failure sweeps passed. The new snapshot header compiles
+independently and with repeated inclusion. The final class-publication
+regression passed ASan/UBSan with leak detection. All 18 native and configured
+Text/Binary/Wire witnesses match CP 20 byte for byte (3,861 bytes; SHA-256
+`ddc85933077c236510305c6e3558d7d9b204763a0462d31b4cf88165a16fa4c9`).
+No compiler warnings reported in these focused builds. Six converter fixture
+cases passed; actual Doxygen generation remains unavailable. The ordinary
+relative link/heading audit covers 32 current and navigation Markdown files;
+all 27 existing C++ fenced examples in edited guides are unchanged. This is
+not a complete technical or public-interface documentation audit.
+
+The baseline checkout is distinct from the edited source; baseline results
+below are CP 20 evidence, not CP 21 qualification. Complete final Debug and
+Release suites, available optional SDKs, actual generated API reference and
+final fresh-reader review remain open. Do not infer the full 45-second test
+runtime target from the focused tests or omit consumer compilation times.
+
+### Pre-change baseline (CP 20 only)
+
+The complete 235-entry engine-free Debug build succeeded in a separate
+unchanged CP 20 checkout. The CTest run was intentionally stopped to bound
+this iteration after 208 entries completed: 196 passed, 12 skipped,
+0 failed, 27 unfinished (nested optional-engine configuration and
+expected compile/link rejection tests). Both independent source and installed
+consumer tests passed. These are partial predecessor results; neither full
+CP 20 nor full CP 21 regression is claimed. The build and test logs record
+the actual completed entries and skips.
+
+The hook is installed; `make format` was attempted and failed because
+clang-format 18+ is unavailable. Doxygen remains unavailable.

@@ -44,6 +44,9 @@ specific application.
 
 ## Public headers
 
+See the [individual source cohesion review](source-cohesion-review.md) for
+justified decisions about files above the preferred 200-line threshold.
+
 The authoritative header-to-responsibility map is maintained in
 [`docs/index.md`](../index.md#public-header-map). Start there, then use the
 narrow header rather than `lo6rs/lo6rs.hpp` when adding an independent consumer.
@@ -100,7 +103,10 @@ Value-only recovery evidence uses the configured codec registry and owned
 storage, not native class publication. The class registry publishes stable,
 non-copyable/non-movable definitions; all builder mutators require the
 unpublished state. `tests/class_publication.cpp` exercises this through a
-retained mutable alias to a published runtime definition.
+retained mutable alias to a published runtime definition. Default native and
+runtime construction now validates the exact descriptor and runtime storage
+through `CClassInfo::create()`; a misconfigured native descriptor cannot
+return a different class.
 
 ## Reflected serialization
 
@@ -112,6 +118,11 @@ common entry point. Binary class-schema construction uses the narrower
 `serialization/field_selection.hpp` rather than depending on reconstruction.
 The population builder owns its privileged traversal of final native storage;
 metadata validation and value-only inference do not need that access.
+The builder now exposes named internal stages for population collection,
+metadata attachment, proof and publication. `detail/property_snapshot.hpp`
+shares actual native property capture/restoration between document transactions
+and value capture in the editor; each owner retains its own rollback order and
+failure policy.
 
 ## Graph and tree reconstruction
 
@@ -245,7 +256,9 @@ components. The value header and numeric helper compile without native class
 publication or a selected format inventory. There is no SDK requirement.
 `Session` owns its registries; copying it does not leave conversions bound to
 the original session's object table. Adapters borrow or own a Session without
-transferring native object ownership.
+transferring native object ownership. `script_class_declarations.hpp`
+interprets positional protocol records in one place and separately assembles
+properties and methods before publication.
 
 ## Optional adapters
 
@@ -329,4 +342,6 @@ engine hosts, document I/O or terminal UI.
 Files over the preferred 200-line target require individual review, not automatic
 fragmentation. The normal upper-size limit is now met throughout the C/C++ tree. Find coherent dependency boundaries, move reusable
 mechanisms to their owning components, and verify the resulting headers
-independently. See the [continuation ledger](understandability-progress.md).
+independently. The [individual cohesion review](source-cohesion-review.md)
+records the disposition of every source above 200 lines. See the
+[continuation ledger](understandability-progress.md).

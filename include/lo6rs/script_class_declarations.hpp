@@ -36,6 +36,31 @@ private:
             throw std::invalid_argument("expected nonempty declaration name");
         return *result;
     }
+    // The wire vocabulary stays positional. Interpret positions here only;
+    // the definition builder works with named, borrowed fields. Validate each
+    // semantic value at the same stage as before, not in an eager parser.
+    struct ClassRecord {
+        const Value &programmatic, &human, &parent, &properties, &metadata, &methods;
+    };
+    struct PropertyRecord {
+        const Value &programmatic, &human, &type, &initial, &metadata;
+    };
+    struct MethodRecord {
+        const Value &method, &callable;
+    };
+    static ClassRecord class_record(const Array& fields) {
+        if (fields.size() != 6)
+            throw std::invalid_argument("invalid class declaration length");
+        return {fields[0], fields[1], fields[2], fields[3], fields[4], fields[5]};
+    }
+    static PropertyRecord property_record(const Value& entry) {
+        const auto& fields = record(entry, 5);
+        return {fields[0], fields[1], fields[2], fields[3], fields[4]};
+    }
+    static MethodRecord method_record(const Value& entry) {
+        const auto& fields = record(entry, 2);
+        return {fields[0], fields[1]};
+    }
     static const CClassInfo& parent(std::string_view name) {
         for (auto cls : class_registry())
             if (cls->name().programmatic == name)
@@ -108,48 +133,35 @@ public:
     }
 
 private:
-    const CClassInfo& define_record(Session& session, const Array& fields) {
-        if (fields.size() != 6)
-            throw std::invalid_argument("invalid class declaration length");
-        auto& base = parent(name(fields[2]));
-        auto native = &base;
-        while (dynamic_cast<const CRuntimeDefinedClass*>(native))
-            native = native->parent();
-        auto factory = bases_.find(native);
-        if (factory == bases_.end())
-            throw std::invalid_argument("native declaration base not exposed");
-        auto bridge = factory->second;
-        auto cls =
-            std::make_unique<CRuntimeDefinedClass>(Name{name(fields[0]), name(fields[1])}, &base);
-        metadata(
-            session, fields[4], MetadataTarget::class_definition,
-            [&](const auto& key, std::any value) { cls->add_metadata(key, std::move(value)); });
-        for (const auto& entry : array(fields[3])) {
-            const auto& property = record(entry, 5);
-            const auto& key = name(property[0]);
-            const auto& initial = array(property[3]);
+    void add_properties(CRuntimeDefinedClass& cls, Session& session, const Value& properties) {
+        for (const auto& entry : array(properties)) {
+            const auto property = property_record(entry);
+            const auto& key = name(property.programmatic);
+            const auto& initial = array(property.initial);
             if (initial.size() > 1)
                 throw std::invalid_argument("expected zero or one property default");
-            auto type = types_.find(name(property[2]));
+            auto type = types_.find(name(property.type));
             if (type == types_.end())
                 throw std::invalid_argument("property type not exposed");
-            type->second(*cls, Name{key, name(property[1])}, session,
+            type->second(cls, Name{key, name(property.human)}, session,
                          initial.empty() ? std::nullopt : std::optional<Value>(initial.front()));
-            metadata(session, property[4], MetadataTarget::property,
+            metadata(session, property.metadata, MetadataTarget::property,
                      [&](const auto& k, std::any value) {
-                         cls->add_property_metadata(key, k, std::move(value));
+                         cls.add_property_metadata(key, k, std::move(value));
                      });
         }
-        for (const auto& entry : array(fields[5])) {
-            const auto& method = record(entry, 2);
-            auto key = name(method[0]);
+    }
+    void add_methods(CRuntimeDefinedClass& cls, const CClassInfo& base, const Value& methods) {
+        for (const auto& entry : array(methods)) {
+            const auto method = method_record(entry);
+            auto key = name(method.method);
             const auto& signature = base.method(key);
             if (!signature.is_runtime_extensible())
                 throw std::invalid_argument("method is not runtime extensible");
-            auto callable = resolve_(name(method[1]));
+            auto callable = resolve_(name(method.callable));
             if (!callable)
                 throw std::invalid_argument("empty resolved callable");
-            cls->implement_method(
+            cls.implement_method(
                 key,
                 [weak = session_, key, callable = std::move(callable)](
                     ObjectView receiver, const std::vector<std::any>& args) -> std::any {
@@ -167,6 +179,24 @@ private:
                         signature.return_type(), signature.parameters(), args);
                 });
         }
+    }
+    const CClassInfo& define_record(Session& session, const Array& fields) {
+        const auto declaration = class_record(fields);
+        auto& base = parent(name(declaration.parent));
+        auto native = &base;
+        while (dynamic_cast<const CRuntimeDefinedClass*>(native))
+            native = native->parent();
+        auto factory = bases_.find(native);
+        if (factory == bases_.end())
+            throw std::invalid_argument("native declaration base not exposed");
+        auto bridge = factory->second;
+        auto cls = std::make_unique<CRuntimeDefinedClass>(
+            Name{name(declaration.programmatic), name(declaration.human)}, &base);
+        metadata(
+            session, declaration.metadata, MetadataTarget::class_definition,
+            [&](const auto& key, std::any value) { cls->add_metadata(key, std::move(value)); });
+        add_properties(*cls, session, declaration.properties);
+        add_methods(*cls, base, declaration.methods);
         return register_runtime_class(std::move(cls), std::move(bridge));
     }
 };

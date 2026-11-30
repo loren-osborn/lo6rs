@@ -4,6 +4,7 @@
 #pragma once
 #include <lo6rs/serialization/generic_edits.hpp>
 #include <lo6rs/reflection/object_view.hpp>
+#include <lo6rs/detail/property_snapshot.hpp>
 #include <variant>
 
 namespace lo6rs::editor::internal {
@@ -37,7 +38,7 @@ inline void assign_transaction(const CProperty& p, CObject& o, const std::any& n
 inline std::any Change::snapshot() const {
     auto& o = object.get();
     if (auto p = std::get_if<const CProperty*>(&target))
-        return (*p)->type().copy_value((*p)->address(o));
+        return ::lo6rs::detail::copy_property_value(**p, o);
     if (std::holds_alternative<GenericStructure>(target))
         return serialization::generic_snapshot(o);
     if (std::holds_alternative<DynamicStructure>(target))

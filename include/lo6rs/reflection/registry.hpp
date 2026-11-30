@@ -52,11 +52,7 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
         throw std::invalid_argument("runtime class requires a registered parent");
     auto* descriptor = info.get();
     info->factory_ = [descriptor, factory = std::move(factory)] {
-        auto object = factory(*descriptor);
-        if (!object || &object->class_info() != descriptor)
-            throw std::logic_error("runtime factory returned an incompatible object");
-        descriptor->validate_runtime_instance(*object);
-        return object;
+        return factory(*descriptor); // CClassInfo::create validates the result.
     };
     // Acquire ownership before publishing the non-owning registry pointer.
     // On duplicate names or allocation failure, leave the registry unchanged.

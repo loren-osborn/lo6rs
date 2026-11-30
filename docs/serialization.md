@@ -285,7 +285,7 @@ All paths below are relative to `include/lo6rs/serialization/`.
 | `generic_edits.hpp` | Detached opaque-field snapshots for structural edits and undo. |
 | `recovery_candidates.hpp` | Check value-only type eligibility and prove equivalence for a candidate. |
 | `recovered_metadata.hpp` | Validate independently captured metadata against the consumer schema. |
-| `population.hpp` | Aggregate recovered definitions and visit final embedded native storage. |
+| `population.hpp` | Discover final native storage, collect class populations, attach metadata, prove candidate types and publish shared definitions. |
 
 Profile selection and bound-field descriptors are also used by the Binary
 class dictionary. They do not need to import object reading, writing or the
@@ -297,6 +297,16 @@ population is finalized only after staged assignments reach their final native
 locations. Graph and tree readers defer this aggregation to their outer
 transaction so recovery definitions describe the complete document rather than
 individual temporary values.
+
+`detail/property_snapshot.hpp` captures a registered property's actual value
+using its descriptor's copy contract and restores it through `CProperty::restore`.
+The snapshot owns the copied value, including retaining handles, and borrows
+only its descriptor. The direct-object reader supplies the destination object
+and restores in registered order; the graph session associates each snapshot
+with its own unpublished node and attempts all restorations in reverse order
+to release owning cycles. The editor uses the same value capture operation
+but maintains its own edit/history and failure policy. These are distinct
+transactions, not interchangeable uses of one generic transaction engine.
 
 ## Graph and tree implementation map
 
