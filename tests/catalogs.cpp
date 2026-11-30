@@ -180,6 +180,10 @@ int main() {
             auto other = rollback.append({"other", "Other"}, loader);
             rollback.erase(old);
             fail = true;
+            THROWS(rollback.append({"fresh", "Fresh"}, loader));
+            CHECK(rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
+            THROWS(rollback.find_id("fresh"));
+            THROWS(rollback.find_canonical_id("Fresh"));
             THROWS(rollback.append({"new_alias", "Old"}, loader));
             CHECK(rollback.deleted(old) && rollback.count(old) == deleted_refcount &&
                   rollback.extent() == 2 && rollback.ids() == std::vector<std::int32_t>{other});
@@ -188,6 +192,8 @@ int main() {
             fail = false;
             CHECK(rollback.append({"new_alias", "Old"}, loader) == old);
             CHECK(rollback.ids() == std::vector<std::int32_t>({old, other}));
+            CHECK(rollback.append({"fresh", "Fresh"}, loader) == 2);
+            CHECK(rollback.ids() == std::vector<std::int32_t>({2, old, other}));
         }
         // A borrow retains the slot, not shared ownership of the payload.
         // It is independent of a ResourceIndex that can subsequently change.

@@ -687,3 +687,89 @@ organize catalogs and lists together, then remaining adapters and tests,
 and the ALife application. Continue the full documentation and generated
 reference assignment separately; do not declare the file-size gate or
 understandability pass complete yet.
+
+## Checkpoint 08 — Lists and resource catalogs
+
+Starting checkpoint: `f47fa35`. `lists.hpp` (573 lines) and `catalogs.hpp`
+(897 lines) are seven- and eight-line convenience entry points. Eighteen
+new headers separate ordinary lists, registry adapters, resource policies,
+abstract catalogs, permanent class metadata, static/dynamic payload ownership,
+master dependency ordering, scoped borrows, retaining indices and their
+codec/descriptor/macro contracts. Seventeen are at most 200 lines; the
+389-line `resources/basic_list.hpp` coordinates one catalog's entry lifetime.
+No core library header now exceeds 500 physical lines. The original entry
+points continue to expose the built-in registry views.
+
+### Simplifications
+
+`resources/detail/name_directory.hpp` owns the two name domains and sorted
+live IDs. Both append and reinstatement stage the entry and use one directory
+publication transaction. Only fresh identities insert a canonical mapping;
+rollback erases only mappings created by that attempt. A failed reinstatement
+restores the old tombstone. A comparator-failure test now covers both paths,
+and the allocation-failure contract exercises reinstatement, preservation of
+other residents, absent aliases and retry into the original reserved slot.
+Ordinary CList lookup and duplicate checking scan live entries directly rather
+than constructing a temporary ID vector. These are behavior-preserving
+simplifications, not a claim of newly reproduced correctness defects.
+
+The sparse cycle collector computes unreachable resident IDs in
+`resources/detail/cycle_collection.hpp` without constructing or destroying
+payloads or depending on native class definitions. The catalog continues to
+own the intrusive candidate/resident queue and the detach-before-destruction
+sequence. The collector retains its sparse trial counts, including unloaded
+edge targets. Abstract list contracts, indices, operation guards and resource
+reference codecs need neither native class definitions nor the configured
+format inventory. A new independent value-list/catalog executable links with
+only an allocation provider, exercises typed named references and borrowing,
+and verifies non-loading serialization, purge and canonical reinstatement.
+The built-in registry entry point still requires native class publication and
+the application metadata provider.
+
+### Verification
+
+Clang 17/Linux/libstdc++ C++20 Debug (`-O0 -g0`): final selected build
+reported no compiler diagnostics. Eighteen CMake header probes check independent
+and repeated inclusion (including the list and resource index headers with
+identical basenames), and foundational headers reject accidental import of a
+nonexistent format inventory or completion of native object/class definitions.
+The selected CTest run registered 101 entries: 94 passed, seven optional
+scripting acceptance tests skipped, zero failures (25.19 s). An initial
+selection omitted two memory-provider executable targets; the Not Run results
+were corrected by building both and rerunning the entire selection. The
+separately rebuilt sparse-cycle and virtual-filesystem tests also passed. Both
+independent consumers passed (102.89 s combined), including the source
+consumer's custom format inventory. Combined selected results: 98 distinct
+passes, seven skips, zero failures.
+GCC optimized (`-O2 -DNDEBUG`) independent narrow-consumer test passed;
+ASan/UBSan with leak detection passed the catalog and randomized mutation
+suites. All twelve general serialization witnesses match the original
+baseline (2,078 bytes, SHA-256
+`dc2887f65d480c0d403d1e5f969dd86835268142ea471ae31789f8a2ddbe6806`).
+Nine additional resource-specific witness outputs (ordinary named list and
+retaining resource references, native Text/Binary/Wire with current and legacy
+resource-name domains, and the three composed default direct-object formats)
+match CP 07 byte-for-byte (584 bytes, SHA-256
+`33eb82b526e4c79e64dc9e2f88c2b18f7567829f2f2ed079fd4ecb9d4836a171`).
+
+### Source size and next work
+
+| Measure | Original | CP 07 | CP 08 |
+|---|---:|---:|---:|
+| Source files | 192 | 320 | 339 |
+| Median lines | 116.5 | 110 | 105 |
+| Largest file | 5,537 | 5,537 | 5,537 |
+| Files over 200 lines | 54 | 63 | 62 |
+| Files over 500 lines | 18 | 10 | 8 |
+| `lists.hpp` | 573 | 573 | 7 |
+| `catalogs.hpp` | 897 | 897 | 8 |
+
+The eight remaining ordinary oversized files are ALife main, two scripting
+adapter implementations and five test implementations. Next: organize the
+adapter implementations and their shared test infrastructure, then the other
+large test suites and ALife. The core-header size milestone does not complete
+the whole assignment. Continue the full documentation audit and checked-in
+generated reference, then qualify the complete 223-entry inventory on
+available configurations. Native macOS, optional SDKs, full Release and
+broader sanitizer qualification remain outstanding. Compatible clang-format
+and Doxygen are still unavailable here.

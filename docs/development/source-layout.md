@@ -14,6 +14,7 @@ direction and the responsibility of each public header.
 - [Native reflection](#native-reflection)
 - [Reflected serialization](#reflected-serialization)
 - [Graph and tree reconstruction](#graph-and-tree-reconstruction)
+- [Lists and resource catalogs](#lists-and-resource-catalogs)
 - [Native editing](#native-editing)
 - [Optional adapters](#optional-adapters)
 - [Tests and examples](#tests-and-examples)
@@ -119,6 +120,18 @@ independent-context guard; tree reconstruction does not import graph
 ownership. Physical record acquisition and validation use only format
 contracts, not native reflection. The graph reader retains responsibility
 for construction, binding, body decoding and rollback.
+
+## Lists and resource catalogs
+
+The [catalog implementation map](../catalogs.md#implementation-map) locates
+ordinary lists and registry views in `lists/`, and retaining resources in
+`resources/`. The abstract list contract, dependency policies, positional and
+retaining index values, and checked operation scopes are independent of native
+class registration. The concrete resource list coordinates the name directory,
+entry lifetime and collector; the directory owns canonical tombstones and live
+aliases, and the sparse collector computes reachability without constructing or
+destroying payloads. Non-reflected payloads do not need a metadata provider.
+The original umbrellas still expose the built-in registry views.
 
 ## Native editing
 

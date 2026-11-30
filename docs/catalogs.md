@@ -4,6 +4,20 @@
 
 This is the current resource architecture implementing the [November 25 design decisions](design-decisions-2026-11-25.md). This is the sole resource-management architecture; the earlier eager-lease API has been removed.
 
+## Contents
+
+- [Catalog identity and discovery](#catalog-identity-and-discovery)
+- [Retention and loading](#retention-is-independent-of-loading)
+- [Scoped payload borrowing](#scoped-payload-borrowing)
+- [Native and reflected setters](#native-and-reflected-setters)
+- [Dependencies and manual purge](#dependencies-and-manual-purge)
+- [Independent loading](#independent-loading-including-circular-references)
+- [Performance notes](#performance-notes)
+- [File discovery and dependency audits](#file-discovery-and-dependency-audits)
+- [Virtual files and PhysicsFS](#virtual-files-and-optional-physicsfs-archives)
+- [Migration](#migration-from-the-eager-lease-api)
+- [Implementation map](#implementation-map)
+
 ## Catalog identity and discovery
 
 Include `<lo6rs/catalogs.hpp>` (or `<lo6rs/lo6rs.hpp>`). Declare a tag per catalog, with its permitted direct dependency list. For instance:
@@ -204,3 +218,62 @@ The earlier `<lo6rs/resources.hpp>` header, `ResourceManager`, `ResourceCatalog<
 - Historical serialization profiles, ordinary `CList` / `ListIndex`, and the `resources` namespace used by the current catalogs remain supported. Non-null resource references in the demo retain their name-based serialized representation; general compatibility with old files is application- and schema-dependent.
 
 See `examples/demo.cpp` for the migrated custom-codec and historical-profile demonstration, `tests/catalog_retention.cpp` for a randomized cross-catalog retention model, and `tests/metadata.cpp` for non-retaining diagnostics.
+
+
+## Implementation map
+
+Read this section when changing list or catalog internals rather than consuming
+an existing catalog. The top-level `lists.hpp` and `catalogs.hpp` headers are
+convenience entry points; they do not own the implementations.
+
+### Ordinary lists and registry views
+
+| Header under `include/lo6rs/lists/` | Responsibility |
+|---|---|
+| `base.hpp` | Type-erased list contract and live-list registration. |
+| `index.hpp` | Typed positional indices and their positional codec. |
+| `value_list.hpp` | Owned ordinary values, non-recycled indices, lookup and edits. |
+| `item_type.hpp` | Reflected ordinary list references encoded by name. |
+| `registry.hpp` | Read-only registry views and publication of the built-in lists. |
+
+An ordinary list does not retain its referenced items. A resource index, by
+contrast, maintains a counted reference that protects a payload against purge.
+Use the named list-item descriptor for persistent ordinary references; the bare
+`ListIndex` codec represents a positional integer. Deleted ordinary slots are
+not reused. Resource catalogs have a separate canonical-name reinstatement
+policy. Ordinary list lookups and duplicate-name checks scan live entries
+without allocating a temporary enumeration of their IDs.
+
+### Resource catalogs
+
+| Header under `include/lo6rs/resources/` | Responsibility |
+|---|---|
+| `policies.hpp` | Dependency declarations, sentinel values and ordering policy. |
+| `list.hpp` | Abstract resource-list contract, independent of configured codecs. |
+| `basic_list.hpp` | Static and dynamic catalogs, entry lifetime, loading and retention. |
+| `borrow.hpp` | Scoped retain and payload access. |
+| `class_catalog.hpp` | Permanently resident native class metadata catalog. |
+| `master.hpp` | Dependency ordering, bulk preload and reverse-order purge. |
+| `index.hpp` | Typed retaining index and owner-aware transactional setter. |
+| `index_codec.hpp` | Resource name-domain selection, Binary dictionaries and format hooks. |
+| `index_type.hpp` | Reflected retaining-index descriptor and reference visitation. |
+| `macros.hpp` | Native setter and managed reflected property declarations. |
+| `detail/name_directory.hpp` | Canonical identity, live aliases and sorted IDs; rollback of failed publication. |
+| `detail/cycle_collection.hpp` | Sparse trial-count subtraction and reachability, independent of native reflection. |
+| `detail/operations.hpp` | Loading/purge scope checks and checked count arithmetic. |
+
+A fresh append and a reinstatement both stage the slot, then publish the live
+alias and sorted ID through the same name-directory operation. Only a fresh
+append creates a canonical mapping. On failure the directory removes only the
+mappings created by that attempt; the catalog restores the tombstone or removes
+the unpublished slot. The cycle collector computes a set of unreachable IDs
+without destroying payloads; the catalog detaches the entire doomed group before
+running destructors.
+
+Narrow headers are independently includable. Pure list policies, retaining
+indices, and codecs do not require native class registration or selection of the
+application's format inventory. Concrete value lists and catalogs use native
+type descriptors, but can be used with non-reflected payloads without linking
+an application metadata provider. Include `lists/registry.hpp` (or the original
+convenience headers) when using the built-in class and list registry views.
+Native class publication still requires the application metadata provider.

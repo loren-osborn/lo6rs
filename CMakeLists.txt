@@ -191,6 +191,22 @@ if(lo6rs_testing)
   foreach(area types associative images geometric_values dynamic_properties methods semantic_defaults lists catalog_retention editor scripting scripting_extensions compatibility formats graph composition metadata list_editing catalogs resource_properties smart_objects editor_overrides editor_presentation unknown unknown_classes localization class_catalog catalog_graph resource_collections reflected_catalog catalog_loading catalog_candidates serialization_limits unknown_inference unknown_definitions sparse_cycles editor_navigation editor_collections graph_mutations catalog_mutations cross_catalog_loading editor_transactions static_enum address_identity resource_identity filesystem_catalog name_validation graph_rollback)
     lo6rs_test(lo6rs_${area}_tests tests/${area}.cpp)
   endforeach()
+  # Narrow list/resource headers must be independently includable.
+  foreach(component lists/base lists/index lists/item_type lists/registry lists/value_list
+      resources/basic_list resources/borrow resources/class_catalog resources/index
+      resources/index_codec resources/index_type resources/list resources/macros
+      resources/master resources/policies resources/detail/operations
+      resources/detail/name_directory resources/detail/cycle_collection)
+    set(probe "${CMAKE_CURRENT_BINARY_DIR}/resource-header-tests/${component}.cpp")
+    set(guard "")
+    set(check "")
+    if(component MATCHES "^(lists/(base|index)|resources/(borrow|index|index_codec|list|policies|detail/.*))$")
+      set(guard "#define LO6RS_FORMAT_CONFIG \"lo6rs-unavailable-format-config.hpp\"\n")
+      set(check "namespace lo6rs { class CObject; class CClassInfo; }\ntemplate<class T> concept Complete = requires { sizeof(T); };\nstatic_assert(!Complete<lo6rs::CObject>);\nstatic_assert(!Complete<lo6rs::CClassInfo>);\n")
+    endif()
+    file(GENERATE OUTPUT "${probe}" CONTENT "${guard}#include <lo6rs/${component}.hpp>\n#include <lo6rs/${component}.hpp>\n${check}")
+    target_sources(lo6rs_catalogs_tests PRIVATE "${probe}")
+  endforeach()
   # Public editor entry points are independently includable. Backend declarations
   # must not import reflection or the application's configured format inventory.
   foreach(component backend registry session command_model stream_backend)
@@ -977,6 +993,8 @@ if(lo6rs_testing)
   # Pure value descriptors intentionally do not need a metadata provider.
   lo6rs_test(lo6rs_reflection_value_only_tests tests/reflection_value_only.cpp)
   target_sources(lo6rs_reflection_value_only_tests PRIVATE tests/memory/default.cpp)
+  lo6rs_test(lo6rs_resource_list_narrow_tests tests/resource_list_narrow.cpp)
+  target_sources(lo6rs_resource_list_narrow_tests PRIVATE tests/memory/default.cpp)
   # Standalone documentation programs supply their own providers.
   include(tests/documentation/examples.cmake)
   lo6rs_test(lo6rs_runtime_values_tests tests/runtime_values.cpp)

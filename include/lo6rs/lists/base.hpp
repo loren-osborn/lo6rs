@@ -1,0 +1,66 @@
+/** @file
+ * @brief Type-erased list contract and registration lifetime.
+ */
+#pragma once
+#include <lo6rs/reflection/type.hpp>
+#include <algorithm>
+#include <cstdint>
+
+namespace lo6rs {
+class CListBase;
+namespace detail {
+inline auto& lists() {
+    static memory::Vector<const CListBase*> v;
+    return v;
+}
+} // namespace detail
+inline const auto& list_registry() {
+    return detail::lists();
+}
+/// A registered, type-erased view of a named list; its IDs belong to that list.
+class CListBase {
+    Name name_;
+
+protected:
+    explicit CListBase(Name n) : name_(std::move(n)) {
+        name_.validate();
+        for (auto p : list_registry())
+            if (p->name().programmatic == name_.programmatic || p->name().human == name_.human)
+                throw std::invalid_argument("duplicate list name");
+        detail::lists().push_back(this);
+    }
+
+public:
+    CListBase(const CListBase&) = delete;
+    CListBase& operator=(const CListBase&) = delete;
+    virtual ~CListBase() {
+        auto& v = detail::lists();
+        v.erase(std::remove(v.begin(), v.end(), this), v.end());
+    }
+    const Name& name() const noexcept {
+        return name_;
+    }
+    virtual std::size_t size() const noexcept = 0;
+    virtual std::vector<std::int32_t> ids() const = 0;
+    virtual bool valid_id(std::int32_t) const noexcept = 0;
+    virtual const Name& item_name(std::int32_t) const = 0;
+    virtual const void* item_address(std::int32_t) const = 0;
+    virtual const CType& element_type() const noexcept = 0;
+    virtual std::int32_t find_id(std::string_view, bool human = false) const = 0;
+    virtual bool editable() const noexcept {
+        return false;
+    }
+    std::any copy_item(std::int32_t id) const {
+        return element_type().copy_value(item_address(id));
+    }
+    virtual std::int32_t insert_value(Name, const std::any&) {
+        throw std::logic_error("read-only list");
+    }
+    virtual void assign_item(std::int32_t, const std::any&) {
+        throw std::logic_error("read-only list");
+    }
+    virtual void erase_id(std::int32_t) {
+        throw std::logic_error("read-only list");
+    }
+};
+} // namespace lo6rs

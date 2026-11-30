@@ -1,0 +1,120 @@
+/** @file
+ * @brief Ordinary owned lists with stable positional indices.
+ */
+#pragma once
+#include <lo6rs/lists/base.hpp>
+#include <lo6rs/lists/index.hpp>
+#include <lo6rs/reflection/native_type.hpp>
+#include <climits>
+
+namespace lo6rs {
+/// Owns values at stable slots; deleting a value never recycles its index.
+template <class T, class Tag = T> class CList final : public CListBase {
+    struct Entry {
+        Name name;
+        T value;
+    };
+    memory::Vector<memory::UniquePtr<Entry>> entries_;
+    std::size_t count_{};
+    TypedType<T> element_;
+    bool generic_edits_;
+    const Entry& entry(std::int32_t i) const {
+        if (!valid_id(i))
+            throw std::out_of_range("invalid list index");
+        return *entries_[static_cast<std::size_t>(i)];
+    }
+
+public:
+    using index_type = ListIndex<Tag>;
+    explicit CList(Name n, TypedType<T> element = value_type<T>(), bool generic_edits = true)
+        : CListBase(std::move(n)), element_(std::move(element)), generic_edits_(generic_edits) {
+        if (!element_)
+            throw std::invalid_argument("null list element descriptor");
+    }
+    std::size_t size() const noexcept override {
+        return count_;
+    }
+    std::vector<std::int32_t> ids() const override {
+        std::vector<std::int32_t> r;
+        for (std::size_t i = 0; i < entries_.size(); ++i)
+            if (entries_[i])
+                r.push_back(static_cast<std::int32_t>(i));
+        return r;
+    }
+    bool valid_id(std::int32_t i) const noexcept override {
+        return i >= 0 && static_cast<std::size_t>(i) < entries_.size() &&
+               bool(entries_[static_cast<std::size_t>(i)]);
+    }
+    bool valid(index_type i) const noexcept {
+        return valid_id(i.value());
+    }
+    const Name& item_name(std::int32_t i) const override {
+        return entry(i).name;
+    }
+    const void* item_address(std::int32_t i) const override {
+        return &entry(i).value;
+    }
+    const CType& element_type() const noexcept override {
+        return *element_;
+    }
+    const T& at(index_type i) const {
+        return entry(i.value()).value;
+    }
+    T& at(index_type i) {
+        return const_cast<T&>(std::as_const(*this).at(i));
+    }
+    std::int32_t find_id(std::string_view n, bool human = false) const override {
+        for (std::size_t i = 0; i < entries_.size(); ++i)
+            if (entries_[i]) {
+                const auto& name = entries_[i]->name;
+                if ((human ? name.human : name.programmatic) == n)
+                    return static_cast<std::int32_t>(i);
+            }
+        throw std::out_of_range("unknown list item: " + std::string(n));
+    }
+    index_type find(std::string_view n) const {
+        return index_type{find_id(n)};
+    }
+    index_type insert(Name n, T value) {
+        n.validate();
+        for (const auto& existing : entries_)
+            if (existing && (existing->name.programmatic == n.programmatic ||
+                             existing->name.human == n.human))
+                throw std::invalid_argument("duplicate item name");
+        if (entries_.size() >= static_cast<std::size_t>(INT32_MAX))
+            throw std::overflow_error("list index exhausted");
+        element_->validate(&value);
+        auto i = static_cast<std::int32_t>(entries_.size());
+        entries_.push_back(memory::make_unique<Entry>(Entry{std::move(n), std::move(value)}));
+        ++count_;
+        return index_type{i};
+    }
+    bool editable() const noexcept override {
+        return generic_edits_ && std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>;
+    }
+    std::int32_t insert_value(Name n, const std::any& v) override {
+        if (!editable())
+            throw std::logic_error("read-only list");
+        if constexpr (std::is_copy_constructible_v<T>)
+            return insert(std::move(n), std::any_cast<const T&>(v)).value();
+        else
+            throw std::logic_error("noncopyable list value");
+    }
+    void assign_item(std::int32_t id, const std::any& v) override {
+        if (!editable())
+            throw std::logic_error("read-only list");
+        element_->assign_value(&at(index_type{id}), v);
+    }
+    void erase_id(std::int32_t id) override {
+        if (!editable())
+            throw std::logic_error("read-only list");
+        erase(index_type{id});
+    }
+    void erase(index_type i) {
+        if (!valid(i))
+            throw std::out_of_range("invalid list index");
+        entries_[static_cast<std::size_t>(i.value())].reset();
+        --count_;
+    }
+};
+} // namespace lo6rs

@@ -67,8 +67,8 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |
 | `runtime_value.hpp` | `RuntimeValue`, descriptor-directed native storage and lifetime |
 | `unknown_definitions.hpp` | `CUnknownClass`, `CUnknownPropertySet`, `CUnknownProperty` recovery evidence |
-| `lists.hpp`, `static_enum.hpp` | `CList`, `ListIndex`, registry views, `CResourceList`, compile-time enum labels |
-| `catalogs.hpp` | `StaticResourceList`, `DynamicResourceList`, `ResourceIndex`, `MasterResourceList`, managed resource setters |
+| `lists/`, `lists.hpp`, `static_enum.hpp` | [Ordinary list and registry implementations](catalogs.md#ordinary-lists-and-registry-views), compile-time enum labels |
+| `resources/`, `catalogs.hpp` | [Resource catalog implementation map](catalogs.md#resource-catalogs): stable identities, loading, retention, cycle collection, and managed setters |
 | `filesystem_catalog.hpp` | Opt-in directory discovery helper |
 | `virtual_filesystem.hpp` | SDK-independent virtual discovery and lazy stream loaders |
 | `physfs.hpp` | Optional PhysicsFS archive overlay adapter |

@@ -1,0 +1,121 @@
+/** @file
+ * @brief Permanent native class descriptor catalog.
+ */
+#pragma once
+#include <lo6rs/resources/detail/operations.hpp>
+#include <lo6rs/reflection/unknown_object.hpp>
+#include <lo6rs/reflection/native_type.hpp>
+#include <climits>
+
+namespace lo6rs::resources {
+// The descriptors are owned by their native singleton accessors, not by the
+// catalog; the catalog shares their program-lifetime identity and never purges.
+struct ClassListTag {
+    using dependencies = Dependencies<>;
+    static constexpr auto same_list = SameList::cyclic;
+};
+class ClassResourceList final : public CResourceList {
+    using Hash = memory::UnorderedMap<memory::String, std::int32_t, StringHash, std::equal_to<>>;
+    mutable Hash programmatic_, human_;
+    mutable std::vector<std::int32_t> ordered_;
+    memory::Vector<std::uint32_t> counts_;
+    TypedType<const CClassInfo*> element_ = value_type<const CClassInfo*>();
+    void refresh() const {
+        if (ordered_.size() == size())
+            return;
+        if (size() > static_cast<std::size_t>(INT32_MAX))
+            throw std::overflow_error("class registry too large");
+        Hash p, h;
+        std::vector<std::int32_t> order;
+        order.reserve(size());
+        for (std::size_t i = 0; i < size(); ++i) {
+            auto id = static_cast<std::int32_t>(i);
+            auto& n = item_name(id);
+            p.emplace(n.programmatic, id);
+            h.emplace(n.human, id);
+            order.push_back(id);
+        }
+        programmatic_.swap(p);
+        human_.swap(h);
+        ordered_.swap(order);
+    }
+    void check(std::int32_t i) const {
+        if (!valid_id(i))
+            throw std::out_of_range("invalid class index");
+    }
+
+public:
+    using tag = ClassListTag;
+    using payload_type = const CClassInfo;
+    ClassResourceList() : CResourceList({"lo6rs.classes", "Classes"}) {}
+    std::type_index tag_type() const noexcept override {
+        return typeid(tag);
+    }
+    bool permits(std::type_index t) const noexcept override {
+        return t == typeid(tag);
+    }
+    std::size_t size() const noexcept override {
+        return class_registry().size();
+    }
+    std::size_t extent() const noexcept override {
+        return size();
+    }
+    bool valid_id(std::int32_t i) const noexcept override {
+        return i >= 0 && static_cast<std::size_t>(i) < size();
+    }
+    const Name& item_name(std::int32_t i) const override {
+        check(i);
+        return class_registry()[i]->name();
+    }
+    const void* item_address(std::int32_t i) const override {
+        check(i);
+        return &class_registry()[i];
+    }
+    const CType& element_type() const noexcept override {
+        return *element_;
+    }
+    std::int32_t find_id(std::string_view key, bool human = false) const override {
+        refresh();
+        auto& h = human ? human_ : programmatic_;
+        auto i = h.find(key);
+        if (i == h.end())
+            throw std::out_of_range("unknown class name");
+        return i->second;
+    }
+    const std::vector<std::int32_t>& ordered_ids() const override {
+        refresh();
+        return ordered_;
+    }
+    std::uint32_t count(std::int32_t i) const override {
+        check(i);
+        return static_cast<std::size_t>(i) < counts_.size() ? counts_[i] : 0;
+    }
+    bool resident(std::int32_t i) const override {
+        check(i);
+        return true;
+    }
+    void retain(std::int32_t i) override {
+        catalog_detail::check_dependency(*this);
+        check(i);
+        auto next = catalog_detail::increment_count(count(i));
+        if (counts_.size() < size())
+            counts_.resize(size());
+        counts_[i] = next;
+    }
+    void release(std::int32_t i) override {
+        auto next = catalog_detail::decrement_count(count(i));
+        counts_[i] = next;
+    }
+    const CClassInfo& get(std::int32_t i) const {
+        catalog_detail::check_dependency(*this);
+        check(i);
+        return *class_registry()[i];
+    }
+    void preload(std::int32_t i) override {
+        (void)get(i);
+    }
+    std::size_t purge() override {
+        return 0;
+    }
+};
+} // namespace lo6rs::resources

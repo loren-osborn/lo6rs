@@ -1,0 +1,50 @@
+/** @file
+ * @brief Resource dependency declarations, sentinels and ordering policies.
+ */
+#pragma once
+#include <lo6rs/metadata_contract.hpp>
+#include <algorithm>
+#include <concepts>
+#include <cstdint>
+#include <functional>
+#include <limits>
+
+namespace lo6rs::resources {
+// Catalog policy is defined by a tag, independently of its payload type.
+template <class... Tags> struct Dependencies {};
+enum class SameList { prohibited, cyclic };
+template <class Tag>
+constexpr SameList same_list_policy = [] {
+    if constexpr (requires { Tag::same_list; })
+        return Tag::same_list;
+    else
+        return SameList::prohibited;
+}();
+template <class T, class... U> constexpr bool contains_dependency(Dependencies<U...>) {
+    return (std::same_as<T, U> || ...);
+}
+template <class From, class To>
+constexpr bool dependency_allowed = [] {
+    if constexpr (std::same_as<From, void>)
+        return true;
+    else if constexpr (std::same_as<From, To>)
+        return same_list_policy<From> != SameList::prohibited;
+    else
+        return contains_dependency<To>(typename From::dependencies{});
+}();
+inline constexpr auto deleted_refcount = std::numeric_limits<std::uint32_t>::max();
+inline constexpr std::int32_t null_resource_index = -1;
+struct Asciibetical {
+    bool operator()(const Name& a, const Name& b) const noexcept {
+        return std::lexicographical_compare(a.human.begin(), a.human.end(), b.human.begin(),
+                                            b.human.end(),
+                                            [](unsigned char x, unsigned char y) { return x < y; });
+    }
+};
+struct StringHash {
+    using is_transparent = void;
+    std::size_t operator()(std::string_view s) const noexcept {
+        return std::hash<std::string_view>{}(s);
+    }
+};
+} // namespace lo6rs::resources
