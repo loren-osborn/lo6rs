@@ -52,6 +52,34 @@ class Compound:
         return [m for m in self.definition.findall("sectiondef/memberdef")
                 if m.get("prot", "public") != "private"]
 
+    def member_entries(self):
+        """Preserve each XML occurrence, with a unique page-local anchor.
+
+        Doxygen can reuse IDs for distinct constrained template declarations.
+        Reserve all original IDs before adding suffixes so that a synthetic
+        anchor cannot displace another declaration's original reference.
+        """
+        members = self.members
+        reserved = {checked_id(node.get("id")) for member in members
+                    for node in [member, *member.findall("enumvalue")]}
+        used = set()
+
+        def anchor(node):
+            identity = checked_id(node.get("id"))
+            target = identity
+            if target in used:
+                suffix = 2
+                while f"{identity}-{suffix}" in reserved or f"{identity}-{suffix}" in used:
+                    suffix += 1
+                target = f"{identity}-{suffix}"
+            used.add(target)
+            return target
+
+        for member in members:
+            member_anchor = anchor(member)
+            values = [(value, anchor(value)) for value in member.findall("enumvalue")]
+            yield member, member_anchor, values
+
 
 def read_compounds(xml, root):
     index = ET.parse(xml / "index.xml").getroot()
@@ -97,25 +125,18 @@ def links_for(compounds):
     """
     links = {c.id: c.page for c in compounds}
     for compound in compounds:
-        seen = set()
-        for member in compound.members:
-            identity = checked_id(member.get("id"))
-            if identity in seen:
-                raise ValueError(f"duplicate member in {compound.id}: {identity}")
-            seen.add(identity)
-            target = compound.page + "#" + identity
-            if identity.startswith(compound.id + "_1"):
-                links[identity] = target
-            else:
-                links.setdefault(identity, target)
-            for value in member.findall("enumvalue"):
-                enum_id = checked_id(value.get("id"))
-                if enum_id in seen:
-                    raise ValueError(f"duplicate enum value in {compound.id}: {enum_id}")
-                seen.add(enum_id)
-                enum_target = compound.page + "#" + enum_id
-                if identity.startswith(compound.id + "_1"):
-                    links[enum_id] = enum_target
+        for member, anchor, values in compound.member_entries():
+            identity = member.get("id")
+            canonical_owner = identity.startswith(compound.id + "_1")
+            for node, node_anchor in [(member, anchor), *values]:
+                refid = node.get("id")
+                # A Doxygen ref only identifies the original ID, not a
+                # particular occurrence. Keep the first local occurrence.
+                if node_anchor != refid:
+                    continue
+                target = compound.page + "#" + node_anchor
+                if canonical_owner:
+                    links[refid] = target
                 else:
-                    links.setdefault(enum_id, enum_target)
+                    links.setdefault(refid, target)
     return links

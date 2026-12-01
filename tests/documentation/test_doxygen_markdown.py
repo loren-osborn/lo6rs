@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Converter contract using small synthetic Doxygen XML, not actual API output."""
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -113,6 +114,69 @@ class ReferenceTests(unittest.TestCase):
         self.write("index", ET.tostring(index, encoding="unicode"))
         self.generate()
         self.assertEqual(self.snapshot(), pages)
+
+    def test_repeated_member_ids_preserve_constrained_codec_declarations(self):
+        # Doxygen 1.18 reported this ID twice for the two Codec<T,F>
+        # partial specializations in formats/value_codecs.hpp.
+        compound = "structlo6rs_1_1serialization_1_1_codec_3_01_t_00_01_f_01_4"
+        identity = compound + "_1a260f718368faa8c1f2beeec58f9d32d4"
+        index = ET.fromstring(INDEX)
+        ET.SubElement(index, "compound", refid=compound, kind="struct")
+        self.write("index", ET.tostring(index, encoding="unicode"))
+        self.write(compound, f'''<doxygen><compounddef id="{compound}" kind="struct">
+          <compoundname>lo6rs::serialization::Codec&lt; T, F &gt;</compoundname>
+          <briefdescription><para>See <ref refid="{identity}">read</ref>.</para></briefdescription>
+          <sectiondef><memberdef kind="function" id="{identity}">
+            <name>read</name><definition>static T read</definition><argsstring>(std::istream&amp; s)</argsstring>
+            <requiresclause>std::integral&lt;T&gt;</requiresclause>
+            <location file="include/lo6rs/example.hpp" line="19"/>
+          </memberdef></sectiondef>
+          <sectiondef><memberdef kind="function" id="{identity}">
+            <name>read</name><definition>static T read</definition><argsstring>(std::istream&amp; s)</argsstring>
+            <requiresclause>std::is_enum_v&lt;T&gt;</requiresclause>
+            <location file="include/lo6rs/example.hpp" line="148"/>
+          </memberdef></sectiondef>
+          <location file="include/lo6rs/example.hpp" line="19"/>
+        </compounddef></doxygen>''')
+        self.generate()
+        page = (self.out / (compound + ".md")).read_text()
+        self.assertEqual(page.count("### read\n"), 2)
+        self.assertIn("requires std::integral<T>", page)
+        self.assertIn("requires std::is_enum_v<T>", page)
+        self.assertIn(f'name="{identity}"', page)
+        self.assertIn(f'name="{identity}-2"', page)
+        self.assertIn(f"[read]({compound}.md#{identity})", page)
+        self.assertIn("example.hpp#L19", page)
+        self.assertIn("example.hpp#L148", page)
+        before = self.snapshot()
+        self.generate()
+        self.assertEqual(before, self.snapshot())
+
+    def test_repeated_enum_ids_and_reserved_anchor_suffix(self):
+        compound = "classlo6rs_1_1Example"
+        identity = compound + "_1a_enum"
+        enum_id = identity + "_1a_choice"
+        doc = ET.fromstring(CLASS)
+        section = doc.find("compounddef/sectiondef")
+        enum = section.find("memberdef[@kind='enum']")
+        section.append(ET.fromstring(ET.tostring(enum)))
+        # A real XML ID must not be displaced by a synthetic collision suffix.
+        ET.SubElement(section, "memberdef", kind="variable", id=identity + "-2")
+        self.write(compound, ET.tostring(doc, encoding="unicode"))
+        self.generate()
+        page = (self.out / (compound + ".md")).read_text()
+        anchors = re.findall(r'<a name="([^"]+)"></a>', page)
+        self.assertEqual(len(anchors), len(set(anchors)))
+        for anchor in (identity, identity + "-2", identity + "-3", enum_id, enum_id + "-2"):
+            self.assertIn(anchor, anchors)
+        self.assertIn(f"[Choice]({compound}.md#{enum_id})", page)
+
+    def test_invalid_member_id_still_rejected(self):
+        self.generate()
+        before = self.snapshot()
+        self.write("classlo6rs_1_1Example", CLASS.replace('id="classlo6rs_1_1Example_1a_get"', 'id="../bad"'))
+        self.assertIn("invalid Doxygen reference ID", self.generate(success=False).stderr)
+        self.assertEqual(before, self.snapshot())
 
     def test_stale_generated_page_is_removed(self):
         self.generate()
