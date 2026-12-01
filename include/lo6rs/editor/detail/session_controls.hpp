@@ -73,7 +73,7 @@ inline std::vector<std::string> Session::composite_text(std::string_view name) c
 }
 
 inline void Session::edit_composite(std::string_view name, const std::vector<std::any>& values,
-                    const std::function<void()>& validate) {
+                                    const std::function<void()>& validate) {
     auto c = composite_named(name);
     (void)selected();
     if (values.size() != c.components.size())
@@ -89,7 +89,7 @@ inline void Session::edit_composite(std::string_view name, const std::vector<std
 }
 
 inline void Session::edit_composite_text(std::string_view name, std::istream& input,
-                         const std::function<void()>& validate) {
+                                         const std::function<void()>& validate) {
     auto c = composite_named(name);
     (void)selected();
     std::vector<std::any> values;

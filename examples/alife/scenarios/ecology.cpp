@@ -64,8 +64,7 @@ std::shared_ptr<TrailGame> trail_demo() {
     validate(*game);
     return game;
 }
-std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed,
-                                               TrailHabitat habitat) {
+std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed, TrailHabitat habitat) {
     auto game = memory::make_shared<TrailGame>();
     game->level = memory::make_shared<Level>(24, 18);
     auto& level = *game->level;

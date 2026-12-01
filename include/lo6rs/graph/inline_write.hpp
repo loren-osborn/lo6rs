@@ -29,8 +29,8 @@ inline std::string inline_class_name(const CObject& object, const Format& f, con
         throw Error("ambiguous or unregistered graph class");
     return std::string(name);
 }
-inline void write_inline_graph(std::ostream& s, const CObject& root, const Format& f,
-                               Context c, const ObjectGraph* original) {
+inline void write_inline_graph(std::ostream& s, const CObject& root, const Format& f, Context c,
+                               const ObjectGraph* original) {
     if (!f.tree_class_write || !f.tree_class_read)
         throw Error("inline graph requires embedded class framing");
     AddressIdentity32 allocator;

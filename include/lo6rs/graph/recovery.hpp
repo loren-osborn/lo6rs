@@ -60,10 +60,10 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
         }
         scan_reference_fields(in, *type.referenced_class(), f, c.nested(), visit);
     } else {
-        scan_collection_children(
-            in, type, f, c, [&](std::istream& body, const CType& child, const Context& scope) {
-                scan_reference_value(body, child, f, scope, visit);
-            });
+        scan_collection_children(in, type, f, c,
+                                 [&](std::istream& body, const CType& child, const Context& scope) {
+                                     scan_reference_value(body, child, f, scope, visit);
+                                 });
     }
 }
 inline memory::Vector<const CClassInfo*>

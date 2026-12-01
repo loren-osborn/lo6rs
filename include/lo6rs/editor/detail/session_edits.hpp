@@ -26,14 +26,12 @@ inline void Session::edit_value(const ReflectedPropertyView& p, std::any next) {
 
 inline void Session::commit_generic_structure(GenericSnapshot before, GenericSnapshot after) {
     (void)selected();
-    history_.record({selected_, internal::GenericStructure{}, std::move(before),
-                     std::move(after)});
+    history_.record({selected_, internal::GenericStructure{}, std::move(before), std::move(after)});
 }
 
 inline void Session::commit_dynamic_structure(DynamicPropertyBag before, DynamicPropertyBag after) {
     (void)selected();
-    history_.record({selected_, internal::DynamicStructure{}, std::move(before),
-                     std::move(after)});
+    history_.record({selected_, internal::DynamicStructure{}, std::move(before), std::move(after)});
 }
 
 inline const auto& Session::generic_fields() const {
@@ -87,7 +85,8 @@ inline void Session::erase_generic(std::string_view key) {
     commit_generic_structure(std::move(before), std::move(after));
 }
 
-inline void Session::add_dynamic(std::string_view key, std::string_view tag, const std::any& value) {
+inline void Session::add_dynamic(std::string_view key, std::string_view tag,
+                                 const std::any& value) {
     auto before = selected().dynamic_snapshot();
     auto after = before;
     after.add(key, tag, value);

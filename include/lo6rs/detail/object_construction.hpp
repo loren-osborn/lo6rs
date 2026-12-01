@@ -10,10 +10,9 @@ namespace lo6rs::serialization::detail {
 // of document require the same exact class and native factory contract.
 using ParameterFactory = std::unique_ptr<CObject> (*)(std::istream&, const CClassInfo&,
                                                       const Context&);
-inline std::unique_ptr<CObject> construct_document_object(std::istream& in,
-                                                         const CClassInfo& cls,
-                                                         ParameterFactory factory,
-                                                         const Context& c) {
+inline std::unique_ptr<CObject> construct_document_object(std::istream& in, const CClassInfo& cls,
+                                                          ParameterFactory factory,
+                                                          const Context& c) {
     auto object = factory ? factory(in, cls, c) : cls.create();
     if (!in || (factory && (!object || &object->class_info() != &cls)))
         throw Error("invalid document construction result or parameters");
@@ -25,8 +24,7 @@ inline std::unique_ptr<CObject> construct_document_object(std::istream& in,
 /// Create a compatible placeholder and attach the original serialized class evidence.
 /// The caller must first authorize the missing class and choose its native base.
 inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
-                                                       const CClassInfo& base,
-                                                       const Format& f) {
+                                                         const CClassInfo& base, const Format& f) {
     auto object = ::lo6rs::detail::make_unknown(base);
     if (!object || !object->class_info().is_a(base))
         throw Error("rejected unknown placeholder: " + std::string(name));

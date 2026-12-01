@@ -375,7 +375,8 @@ public:
             residents.reserve(candidates_);
             for (auto i = candidate_head_; i >= 0; i = slot(i).next)
                 residents.push_back(i);
-            doomed = catalog_detail::unreachable_residents(*this, residents,
+            doomed = catalog_detail::unreachable_residents(
+                *this, residents,
                 [this](auto i, const auto& visit) { edges_(*live(i).object, visit); });
         }
         destroy_group(doomed);

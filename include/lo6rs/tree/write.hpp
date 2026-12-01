@@ -24,7 +24,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     detail::ObjectWriteTraversal traversal(detail::TraversalTopology::tree);
     detail::TreeUnknownBases unknown_bases;
     auto write_node = [&](std::ostream& out, const CObject* object, const Context& child,
-                              const CClassInfo* declared) {
+                          const CClassInfo* declared) {
         if (!object) {
             detail::tree_header_write(out, f, {}, declared, child);
             return;
@@ -60,8 +60,8 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     };
     c.write_object_edge = [&](std::ostream& out, ObjectWriteEdge edge,
                               const Context& child) -> std::optional<std::string> {
-        if (edge.object && (edge.kind == ObjectEdgeKind::borrowed ||
-                            edge.kind == ObjectEdgeKind::weak))
+        if (edge.object &&
+            (edge.kind == ObjectEdgeKind::borrowed || edge.kind == ObjectEdgeKind::weak))
             throw Error("tree cannot represent a non-owning object reference");
         if (edge.kind == ObjectEdgeKind::shared)
             write_node(out, edge.object, child.nested(), &edge.declared_class());

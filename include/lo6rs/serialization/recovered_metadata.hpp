@@ -43,9 +43,8 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
                 auto interpreted =
                     value.interpreted.has_value()
                         ? value.interpreted
-                        : decode_generic_candidate(*type->type,
-                                                   parse_generic_value(value.bytes, f, probe),
-                                                   f, probe);
+                        : decode_generic_candidate(
+                              *type->type, parse_generic_value(value.bytes, f, probe), f, probe);
                 type->type->validate_boxed(interpreted);
                 entry.validated =
                     MetadataValue{value.key, type->type->copy_boxed(interpreted), type->type};

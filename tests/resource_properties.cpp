@@ -106,9 +106,7 @@ int main() {
             edit.select(c);
             edit.choose_list_item("model", 1);
             CHECK(m.count(0) == 0 && m.count(1) == 1 && !edit.undo());
-            edit.transaction([&](editor::Session& e) {
-                e.choose_list_item("model", 0);
-            });
+            edit.transaction([&](editor::Session& e) { e.choose_list_item("model", 0); });
             CHECK(m.count(0) == 1 && m.count(1) == 0 && !edit.redo());
             bool reached_abort = false;
             THROWS(edit.transaction([&](editor::Session& e) {

@@ -5,7 +5,8 @@
 #include <lo6rs/editor/detail/session_declaration.hpp>
 
 namespace lo6rs::editor {
-inline const serialization::Format* Session::select_readable(const serialization::Format* requested) {
+inline const serialization::Format*
+Session::select_readable(const serialization::Format* requested) {
     const serialization::Format* first = nullptr;
     for (auto f : serialization::formats())
         if (f->human_readable) {

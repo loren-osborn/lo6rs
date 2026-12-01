@@ -7,9 +7,8 @@
 namespace lo6rs::serialization::detail {
 /// A population may narrow to a more specific compatible native base. An explicit
 /// hint is authoritative: an incompatible constraint is an error, not a new guess.
-inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted,
-                                const CClassInfo& expected, std::string_view error,
-                                std::string_view name) {
+inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted, const CClassInfo& expected,
+                                std::string_view error, std::string_view name) {
     if (base && base->is_a(expected))
         return false;
     if (hinted || (base && !expected.is_a(*base)))
@@ -18,8 +17,7 @@ inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted,
     return true;
 }
 /// A known-class allowlist must explicitly authorize unknown classes as well.
-inline bool allow_unknown_class(std::string_view name, const CClassInfo& base,
-                                const Context& c) {
+inline bool allow_unknown_class(std::string_view name, const CClassInfo& base, const Context& c) {
     return (!c.allow_graph_class || c.allow_unknown_graph_class) &&
            (!c.allow_unknown_graph_class || c.allow_unknown_graph_class(name, base));
 }

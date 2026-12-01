@@ -23,7 +23,8 @@ enum class Invocation { once, omitted, repeated, suppress_repetition, suppress_f
 // failure need not be reflected in the surrounding document's stream state.
 class TestFrame final : public StreamFieldCodec {
     Invocation invocation_;
-    template <class Stream, class Callback> void invoke(Stream& stream, const Callback& next) const {
+    template <class Stream, class Callback>
+    void invoke(Stream& stream, const Callback& next) const {
         switch (invocation_) {
         case Invocation::once:
             next(stream);
@@ -56,13 +57,15 @@ public:
     }
     void write(std::ostream& out, const Context& c,
                const std::function<void(std::ostream&)>& next) const override {
-        length_framed_field(varuint_index())->write(out, c,
-                                                     [&](auto& payload) { invoke(payload, next); });
+        length_framed_field(varuint_index())->write(out, c, [&](auto& payload) {
+            invoke(payload, next);
+        });
     }
     void read(std::istream& in, const Context& c,
               const std::function<void(std::istream&)>& next) const override {
-        length_framed_field(varuint_index())->read(in, c,
-                                                    [&](auto& payload) { invoke(payload, next); });
+        length_framed_field(varuint_index())->read(in, c, [&](auto& payload) {
+            invoke(payload, next);
+        });
     }
     void skip(std::istream& in, const Context& c) const override {
         length_framed_field(varuint_index())->skip(in, c);
@@ -80,8 +83,10 @@ CSerializedField failing_field() {
     f.custom_write = [](std::ostream&, const CObject&, const Format&, const Context&) {
         throw Error("deliberate property writer failure");
     };
-    f.custom_stage = [](std::istream&, CObject&, const Format&, const Context&)
-        -> std::function<void()> { throw Error("deliberate property reader failure"); };
+    f.custom_stage = [](std::istream&, CObject&, const Format&,
+                        const Context&) -> std::function<void()> {
+        throw Error("deliberate property reader failure");
+    };
     return f;
 }
 } // namespace
@@ -111,8 +116,8 @@ int main() {
         std::istringstream input(document);
         good.read_object_strict(input, document.size(), destination);
         check(destination.value == source.value, "valid Binary frame did not roundtrip");
-        for (auto invocation : {Invocation::omitted, Invocation::repeated,
-                                Invocation::suppress_repetition}) {
+        for (auto invocation :
+             {Invocation::omitted, Invocation::repeated, Invocation::suppress_repetition}) {
             auto frame = std::make_shared<TestFrame>(invocation);
             auto integer = framed_integer(little_endian_integer(), frame);
             rejects([&] { integer->write(bytes, 42, shape); }, "invalid integer write accepted");

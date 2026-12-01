@@ -32,15 +32,16 @@ class Session final : public BinaryDocumentSession {
     const RecoveryProvenance* writing_recovery() const noexcept {
         return direction_ == StreamDirection::write ? recovery_.get() : nullptr;
     }
+
 public:
     Session(const BinaryConfiguration& f, const CompiledStreamValues& plan,
             const SectionLayout& layout, const StreamIndexCodec& index,
             const StreamIndexCodec& collection, const StreamFieldCodec& framing,
             StreamDirection direction, const Context& limits)
         : f_(f), layout_(layout), direction_(direction), index_(index), collection_(collection),
-          framing_(framing),
-          strings_(f.string_offsets, index),
-          values_(plan, {f.uses_string_dictionary() ? &strings_ : nullptr, &index_, &extra_states_}),
+          framing_(framing), strings_(f.string_offsets, index),
+          values_(plan,
+                  {f.uses_string_dictionary() ? &strings_ : nullptr, &index_, &extra_states_}),
           classes_(f, index, framing, values_, limits) {
         for (std::size_t i = 0; i < f.extra_sections.size(); ++i)
             extra_states_.add(layout.extra_names[i],

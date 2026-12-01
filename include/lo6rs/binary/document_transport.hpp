@@ -25,7 +25,8 @@ inline std::uint32_t flags(const BinaryConfiguration& f, DocumentMode mode, cons
            (static_cast<std::uint32_t>(f.collection_counts) << 9) |
            (static_cast<std::uint32_t>(f.integers) << 10) |
            (static_cast<std::uint32_t>(f.references) << 11) |
-           (graph && c.object_identity == ObjectIdentityEncoding::address32 ? address_identity_flag : 0u) |
+           (graph && c.object_identity == ObjectIdentityEncoding::address32 ? address_identity_flag
+                                                                            : 0u) |
            (c.legacy_resource_name_domain ? legacy_resource_flag : 0u) |
            (static_cast<std::uint32_t>(f.string_offsets) << 14) |
            (static_cast<std::uint32_t>(f.representation(BinaryStringRole::class_name)) << 15) |
@@ -42,7 +43,9 @@ struct DocumentTransport {
     const SectionLayout& layout_;
     const StreamBinaryHeaderCodec& header_;
     std::size_t extent;
-    std::size_t header_size() const noexcept { return extent; }
+    std::size_t header_size() const noexcept {
+        return extent;
+    }
     /// Assemble already encoded sections, without native schema or object knowledge.
     void write(std::ostream& out, const memory::Vector<std::string>& sections,
                std::size_t max_bytes, std::uint32_t flags) const {
@@ -82,8 +85,8 @@ struct DocumentTransport {
     };
     /// Validate the entire directory before consuming any section payload.
     /// Inspection discards the object section without constructing native objects.
-    ParsedSections read(std::istream& in, std::size_t max_bytes,
-                        std::optional<DocumentMode> mode, std::uint32_t expected_flags) const {
+    ParsedSections read(std::istream& in, std::size_t max_bytes, std::optional<DocumentMode> mode,
+                        std::uint32_t expected_flags) const {
         const bool inspect = !mode;
         const bool allow_empty_objects = inspect || mode == DocumentMode::forest;
         if (f_.magic.empty())
@@ -118,7 +121,8 @@ struct DocumentTransport {
             auto i = layout_.slots[j];
             auto end = j + 1 == layout_.slots.size() ? total : offsets[layout_.slots[j + 1]];
             if (offsets[i] != cursor || end < cursor || end > total ||
-                (end == cursor && i < 3 && !(allow_empty_objects && i == 2 && !(flags & graph_flag))))
+                (end == cursor && i < 3 &&
+                 !(allow_empty_objects && i == 2 && !(flags & graph_flag))))
                 throw Error("invalid binary section offsets");
             sizes[i] = static_cast<std::size_t>(end - cursor);
             cursor = end;

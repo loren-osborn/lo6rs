@@ -40,8 +40,7 @@ void write_reference(std::ostream& s, T* p, ObjectEdgeKind kind, const Context& 
 // control block unless the destination is a smart pointer. Document readers
 // provide their own scoped reconstruction service.
 template <class T>
-T* resolve_reference(const std::string& id, const Context& c,
-                     const CClassInfo& (*expected)()) {
+T* resolve_reference(const std::string& id, const Context& c, const CClassInfo& (*expected)()) {
     if (id.empty())
         return nullptr;
     auto checked = [](auto* object) {
@@ -60,10 +59,8 @@ T* resolve_reference(const std::string& id, const Context& c,
     throw Error("unresolved or read-only object reference: " + id);
 }
 
-template <class T, class F>
-T* read_bound_reference(std::istream& s, const Context& c) {
-    auto id = c.read_graph_reference ? c.read_graph_reference(s, c)
-                                     : read_object_identity<F>(s, c);
+template <class T, class F> T* read_bound_reference(std::istream& s, const Context& c) {
+    auto id = c.read_graph_reference ? c.read_graph_reference(s, c) : read_object_identity<F>(s, c);
     return resolve_reference<T>(id, c, &std::remove_const_t<T>::static_class_info);
 }
 
@@ -82,7 +79,8 @@ template <class T, class F>
 std::shared_ptr<T> read_reference_owner(std::istream& s, ObjectEdgeKind kind, const Context& c) {
     auto expected = &std::remove_const_t<T>::static_class_info;
     if (c.read_object_edge) {
-        auto owner = c.read_object_edge(s, {kind, expected, &format<F>, &read_object_identity<F>}, c);
+        auto owner =
+            c.read_object_edge(s, {kind, expected, &format<F>, &read_object_identity<F>}, c);
         auto result = std::dynamic_pointer_cast<T>(owner);
         if (owner && !result)
             throw Error("incompatible object reference");

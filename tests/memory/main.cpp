@@ -235,13 +235,16 @@ int main(int argc, char** argv) {
             failed = completed = false;
             for (std::size_t n = 0; n < 64; ++n) {
                 resources::DynamicResourceList<int, Tag> catalog({"faults", "Faults"});
-                auto first = catalog.append({"old", "Old"}, [] { return std::make_unique<int>(3); });
-                auto other = catalog.append({"other", "Other"}, [] { return std::make_unique<int>(5); });
+                auto first =
+                    catalog.append({"old", "Old"}, [] { return std::make_unique<int>(3); });
+                auto other =
+                    catalog.append({"other", "Other"}, [] { return std::make_unique<int>(5); });
                 catalog.preload(other);
                 catalog.erase(first);
                 probe::fail_after(n);
                 try {
-                    auto restored = catalog.append({"alias", "Old"}, [] { return std::make_unique<int>(4); });
+                    auto restored =
+                        catalog.append({"alias", "Old"}, [] { return std::make_unique<int>(4); });
                     probe::cancel_failure();
                     CHECK(restored == first && catalog.extent() == 2 && catalog.size() == 2);
                     CHECK(!catalog.resident(restored) && catalog.count(restored) == 0);
@@ -267,7 +270,8 @@ int main(int argc, char** argv) {
                         absent = true;
                     }
                     CHECK(absent);
-                    CHECK(catalog.append({"retry", "Old"}, [] { return std::make_unique<int>(4); }) == first);
+                    CHECK(catalog.append({"retry", "Old"},
+                                         [] { return std::make_unique<int>(4); }) == first);
                     CHECK(catalog.find_canonical_id("Old") == first && catalog.get(first) == 4);
                     failed = true;
                 }

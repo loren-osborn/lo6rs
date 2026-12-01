@@ -54,29 +54,37 @@ void check_pool(BinaryOffsetEncoding offsets, const StreamIndexCodec& index, uns
     // The count prefix is part of the section, not merely directory overhead.
     --limits.max_graph_bytes;
     rejects([&] { writer.encode_strings(limits); }, "count prefix excluded from write budget");
-    rejects([&] {
-        StringDictionary invalid(offsets, index);
-        invalid.decode_strings(expected, limits);
-    }, "count prefix excluded from read budget");
+    rejects(
+        [&] {
+            StringDictionary invalid(offsets, index);
+            invalid.decode_strings(expected, limits);
+        },
+        "count prefix excluded from read budget");
     limits = {};
     for (std::size_t i = 0; i < expected.size(); ++i) {
-        rejects([&] {
-            StringDictionary invalid(offsets, index);
-            invalid.decode_strings(std::string_view(expected).substr(0, i), limits);
-        }, "truncated pool accepted");
+        rejects(
+            [&] {
+                StringDictionary invalid(offsets, index);
+                invalid.decode_strings(std::string_view(expected).substr(0, i), limits);
+            },
+            "truncated pool accepted");
     }
     auto duplicate = expected;
     // First two strings empty, third contains the original blob.
     duplicate[count_width + 2 * offset_width] = 0;
-    rejects([&] {
-        StringDictionary invalid(offsets, index);
-        invalid.decode_strings(duplicate, limits);
-    }, "duplicate decoded string accepted");
+    rejects(
+        [&] {
+            StringDictionary invalid(offsets, index);
+            invalid.decode_strings(duplicate, limits);
+        },
+        "duplicate decoded string accepted");
     limits.max_collection = 2;
-    rejects([&] {
-        StringDictionary invalid(offsets, index);
-        invalid.decode_strings(expected, limits);
-    }, "count limit ignored");
+    rejects(
+        [&] {
+            StringDictionary invalid(offsets, index);
+            invalid.decode_strings(expected, limits);
+        },
+        "count limit ignored");
     limits = {};
     limits.max_graph_bytes = 4; // existing pool already holds five payload bytes
     rejects([&] { writer.intern_string("new", limits); }, "narrower byte budget underflow");

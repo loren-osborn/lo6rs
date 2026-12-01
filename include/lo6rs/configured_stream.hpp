@@ -63,13 +63,14 @@ class CompiledStreamFormat {
             context.stream_values = &session;
             context.stream_collections = format.configuration_.collections.get();
             context.stream_graph_envelope = format.configuration_.graph_envelope.get();
-            context.stream_text_syntax = format.configuration_.text_syntax
-                                             ? &*format.configuration_.text_syntax : nullptr;
+            context.stream_text_syntax =
+                format.configuration_.text_syntax ? &*format.configuration_.text_syntax : nullptr;
             return context;
         }
         Operation(const CompiledStreamFormat& format, const Context& options)
-            : session(format.values_, {}, format.opaque_compatible_
-                          ? StreamOpaquePolicy::preserve_compatible : StreamOpaquePolicy::reject),
+            : session(format.values_, {},
+                      format.opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
+                                                : StreamOpaquePolicy::reject),
               context(bind(format, options, session)) {}
         Operation(const Operation&) = delete;
         Operation& operator=(const Operation&) = delete;
@@ -143,8 +144,7 @@ public:
     template <class... Bases>
     ObjectGraph read_graph_permissive(std::istream& in, const Context& c = {}) const {
         Operation operation(*this, detail::permissive_read_options<Bases...>(c));
-        return serialization::read_graph(
-            in, *grammar_, operation.context);
+        return serialization::read_graph(in, *grammar_, operation.context);
     }
     void write_tree(std::ostream& out, const CObject& root, const Context& c = {}) const {
         Operation operation(*this, c);
@@ -161,8 +161,7 @@ public:
     read_tree_permissive(std::istream& in, const Context& c = {},
                          const CClassInfo& expected = CObject::static_class_info()) const {
         Operation operation(*this, detail::permissive_read_options<Bases...>(c));
-        return serialization::read_tree(
-            in, *grammar_, operation.context, expected);
+        return serialization::read_tree(in, *grammar_, operation.context, expected);
     }
     std::string encode_tree_section(std::span<const CObject* const> roots,
                                     const Context& c = {}) const {
@@ -173,17 +172,14 @@ public:
     read_tree_section_strict(std::istream& in, std::size_t size, const Context& c = {},
                              const CClassInfo& expected = CObject::static_class_info()) const {
         Operation operation(*this, detail::strict_read_options(c));
-        return serialization::read_tree_section(
-            in, size, *grammar_, operation.context, expected);
+        return serialization::read_tree_section(in, size, *grammar_, operation.context, expected);
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_permissive(std::istream& in, std::size_t size, const Context& c = {},
                                  const CClassInfo& expected = CObject::static_class_info()) const {
         Operation operation(*this, detail::permissive_read_options<Bases...>(c));
-        return serialization::read_tree_section(
-            in, size, *grammar_, operation.context,
-            expected);
+        return serialization::read_tree_section(in, size, *grammar_, operation.context, expected);
     }
 
     std::string encode_object(const CObject& object, const Context& c = {}) const {

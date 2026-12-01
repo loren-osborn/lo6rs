@@ -10,8 +10,8 @@ namespace lo6rs::resources::catalog_detail {
 /// No payload is destroyed until this entire calculation succeeds.
 template <class Edges>
 memory::Vector<std::int32_t> unreachable_residents(const CResourceList& list,
-                                                  const memory::Vector<std::int32_t>& residents,
-                                                  Edges edges) {
+                                                   const memory::Vector<std::int32_t>& residents,
+                                                   Edges edges) {
     struct Trial {
         std::uint32_t count;
         memory::Vector<std::int32_t> edges;

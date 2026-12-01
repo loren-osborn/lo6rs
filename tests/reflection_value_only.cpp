@@ -11,7 +11,8 @@
 // This program deliberately does not supply application_metadata_schema.
 // Constructing and using independent native values must not register a class.
 namespace {
-template <class T> concept Complete = requires { sizeof(T); };
+template <class T>
+concept Complete = requires { sizeof(T); };
 static_assert(!Complete<lo6rs::CObject>);
 static_assert(!Complete<lo6rs::CClassInfo>);
 using namespace lo6rs;

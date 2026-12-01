@@ -159,13 +159,15 @@ public:
                     const StreamFieldCodec& framing, const StreamValueSession& values,
                     const Context& limits)
         : f_(f), index_(index), framing_(framing), values_(values),
-          class_remaining_(limits.max_graph_bytes),
-          class_limit_(&class_buffer_, class_remaining_), class_out_(&class_limit_) {}
+          class_remaining_(limits.max_graph_bytes), class_limit_(&class_buffer_, class_remaining_),
+          class_out_(&class_limit_) {}
     void write_class(std::ostream& out, std::string_view name, const Context& c,
                      const RecoveryProvenance* recovery) {
         if (f_.schemas == BinarySchemaSource::embedded) {
-            put_index(out, name.empty() ? 0 :
-                              register_class(known_class(name, c), c, c.max_depth, recovery) + 1);
+            put_index(out,
+                      name.empty()
+                          ? 0
+                          : register_class(known_class(name, c), c, c.max_depth, recovery) + 1);
         } else {
             write_string(out, name, c, BinaryStringRole::class_name);
             if (!name.empty() && f_.schemas == BinarySchemaSource::versioned_external)
@@ -193,8 +195,7 @@ public:
             (void)register_class(cls, c, c.max_depth, recovery);
     }
     /// Cache a profile-specific native field plan only after full reconciliation.
-    const memory::Vector<std::string>* read_order(const CClassInfo& cls,
-                                                  const Context& c,
+    const memory::Vector<std::string>* read_order(const CClassInfo& cls, const Context& c,
                                                   const RecoveryProvenance* recovery,
                                                   StreamDirection direction) {
         const bool writing_recovery = recovery && direction == StreamDirection::write;
@@ -317,8 +318,12 @@ public:
             schema->types().size() != dynamic_types_.size())
             throw Error("exact binary dynamic type vocabulary mismatch");
     }
-    const auto& classes() const noexcept { return classes_; }
-    const auto& dynamic_types() const noexcept { return dynamic_types_; }
+    const auto& classes() const noexcept {
+        return classes_;
+    }
+    const auto& dynamic_types() const noexcept {
+        return dynamic_types_;
+    }
     bool retained(const std::string& name, const RecoveryProvenance& recovery) const {
         auto id = class_ids_.find(name);
         return id && *id < recovery.classes.size();

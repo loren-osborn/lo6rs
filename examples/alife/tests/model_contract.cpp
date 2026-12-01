@@ -15,7 +15,8 @@ void test_registered_model() {
     const auto& creature = Creature::static_class_info();
     const auto& derived = ReproductiveCreature::static_class_info();
     require(creature.name().programmatic == "alife::Creature" &&
-                derived.name().programmatic == "alife::ReproductiveCreature" && derived.is_a(creature),
+                derived.name().programmatic == "alife::ReproductiveCreature" &&
+                derived.is_a(creature),
             "native class identity changed");
     require(std::count(class_registry().begin(), class_registry().end(), &creature) == 1 &&
                 std::count(class_registry().begin(), class_registry().end(), &derived) == 1,
@@ -24,9 +25,10 @@ void test_registered_model() {
     auto* animal = dynamic_cast<ReproductiveCreature*>(created.get());
     require(animal && animal->permits_movement() && &animal->class_info() == &derived,
             "native class factory or inherited method missing");
-    require(animal->status == std::any_cast<std::uint16_t>(creature_status_type()->default_value()) &&
-                animal->senses == std::any_cast<std::uint8_t>(ecology_senses_type()->default_value()),
-            "native defaults diverged from semantic descriptors");
+    require(
+        animal->status == std::any_cast<std::uint16_t>(creature_status_type()->default_value()) &&
+            animal->senses == std::any_cast<std::uint8_t>(ecology_senses_type()->default_value()),
+        "native defaults diverged from semantic descriptors");
     auto unknown = ReproductiveCreature::lo6rs_make_unknown();
     auto* unresolved = dynamic_cast<ReproductiveCreature*>(unknown.get());
     require(unresolved, "generated placeholder lost native base");
@@ -52,18 +54,21 @@ void test_prototype_and_level() {
         LivingRef allowed(scout);
         LivingRef blocked(living_types().find_canonical_id("grazer"));
         require(wall->permits(allowed) && !wall->permits(blocked), "prototype dependency lost");
-        require(wall_types().count(gate) == retained + 1 && grid(level)[cell(level, 2, 3)] == wall.get(),
+        require(wall_types().count(gate) == retained + 1 &&
+                    grid(level)[cell(level, 2, 3)] == wall.get(),
                 "catalog or transient grid identity mismatch");
         auto legacy = baseline_from(level);
         auto restored = materialize(legacy);
         auto copy = dynamic_cast<Wall*>(grid(*restored)[cell(*restored, 2, 3)]);
-        require(copy && copy != wall.get() && copy->wall_type.index() == gate && copy->hp == wall->hp,
+        require(copy && copy != wall.get() && copy->wall_type.index() == gate &&
+                    copy->hp == wall->hp,
                 "legacy model conversion changed values or ownership");
         Context profile;
         profile.select(LevelSettings::static_class_info(), "asset-header");
         std::stringstream bytes;
         write_tree(bytes, level, format<AssetHeaderBinary>(), profile);
-        auto asset = read_tree_strict(bytes, format<AssetHeaderBinary>(), profile, Level::static_class_info());
+        auto asset = read_tree_strict(bytes, format<AssetHeaderBinary>(), profile,
+                                      Level::static_class_info());
         auto& loaded = dynamic_cast<Level&>(*asset);
         require(loaded.width == 8 && loaded.height == 8 && grid(loaded)[cell(loaded, 2, 3)],
                 "asset format hook lost dimensions or terrain");

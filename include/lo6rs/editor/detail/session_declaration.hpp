@@ -129,8 +129,7 @@ public:
     void insert_path(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index,
                      const std::any& next);
     void erase_path(std::string_view n, std::span<const std::size_t> path, std::size_t index);
-    void erase_path(std::string_view n, std::initializer_list<std::size_t> path,
-                    std::size_t index);
+    void erase_path(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index);
     void insert_element(std::string_view n, std::size_t index, const std::any& next);
     void erase_element(std::string_view n, std::size_t index);
     void insert_default(std::string_view n, std::size_t index);

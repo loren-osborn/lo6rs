@@ -9,8 +9,8 @@ void roundtrip() {
     write_dispatch(static_cast<ConfiguredFormats*>(nullptr), legacy, counted,
                    std::vector<int>{3, 4}, {});
     CHECK(counted.str() == "[2;3;4;]");
-    CHECK(read_dispatch<std::vector<int>>(static_cast<ConfiguredFormats*>(nullptr), legacy,
-                                          counted, {}) == std::vector<int>({3, 4}));
+    CHECK(read_dispatch<std::vector<int>>(static_cast<ConfiguredFormats*>(nullptr), legacy, counted,
+                                          {}) == std::vector<int>({3, 4}));
     std::istringstream truncated("[2;3;]");
     THROWS(read_dispatch<std::vector<int>>(static_cast<ConfiguredFormats*>(nullptr), legacy,
                                            truncated, {}));
@@ -25,8 +25,8 @@ void roundtrip() {
     std::istream in(&buffer);
     auto copy = std::dynamic_pointer_cast<Root>(read_tree(in, f));
     CHECK(copy && copy->children.size() == 3 && copy->values == root.values);
-    CHECK(copy->children[0]->value == 1 &&
-          dynamic_cast<Other&>(*copy->children[1]).label == "a" && !copy->children[2]);
+    CHECK(copy->children[0]->value == 1 && dynamic_cast<Other&>(*copy->children[1]).label == "a" &&
+          !copy->children[2]);
     std::ostringstream again;
     write_tree(again, *copy, f);
     CHECK(again.str() == expected);
@@ -54,8 +54,7 @@ void independent_edits() {
     auto added = std::make_shared<Leaf>();
     added->value = 9;
     insert_branch->children.insert(insert_branch->children.begin() + 2, added);
-    const std::string insertion =
-        "        \"Leaf\" {\n            \"Value\" = 9;\n        };\n";
+    const std::string insertion = "        \"Leaf\" {\n            \"Value\" = 9;\n        };\n";
     auto inserted = expected;
     inserted.insert(inserted.find("        \"\";"), insertion);
     std::ostringstream inserted_out;

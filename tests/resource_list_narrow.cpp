@@ -51,7 +51,10 @@ int main() try {
     }
     auto& assets = catalog();
     int loads = 0;
-    auto load = [&] { ++loads; return std::make_unique<int>(7); };
+    auto load = [&] {
+        ++loads;
+        return std::make_unique<int>(7);
+    };
     auto id = assets.append_named("asset", load);
     {
         Ref ref(id);

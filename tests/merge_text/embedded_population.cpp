@@ -24,8 +24,7 @@ void embedded_population(const std::string& known_forest, const Context& known_r
         CHECK(result.single.generic_data());
         CHECK(result.nested[0]->generic_data());
         auto definitions = result.single.generic_data()->unknown_definitions;
-        CHECK(definitions &&
-              definitions == result.nested[0]->generic_data()->unknown_definitions);
+        CHECK(definitions && definitions == result.nested[0]->generic_data()->unknown_definitions);
         CHECK(definitions->instance_count == count);
         auto inferred_extra = definitions->find("Extra");
         CHECK(inferred_extra && inferred_extra->observed_instances == 2 &&

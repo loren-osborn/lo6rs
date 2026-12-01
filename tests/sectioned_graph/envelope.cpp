@@ -82,8 +82,10 @@ void sectioned_test() {
     const auto& f = format<SectionedGraph>();
     CHECK(f.graph_envelope_write && f.graph_envelope_read);
     const auto plan = lo6rs::serialization::detail::graph_plan(f, {});
-    CHECK(plan.envelope == lo6rs::serialization::detail::GraphEnvelope::format_records && plan.staged_bodies());
-    CHECK(plan.identity == ObjectIdentityEncoding::format_defined && plan.budgets_explicit_table_ids());
+    CHECK(plan.envelope == lo6rs::serialization::detail::GraphEnvelope::format_records &&
+          plan.staged_bodies());
+    CHECK(plan.identity == ObjectIdentityEncoding::format_defined &&
+          plan.budgets_explicit_table_ids());
     std::string expected;
     for (unsigned char ch :
          {0x53, 0x02, 0x03, 0x16, 0x01, 0x01, 0x03, 0x0b, 0x02, 0x02, 0xa7, 0x02, 0xa7, 0x01, 0x45})

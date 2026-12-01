@@ -26,8 +26,7 @@ inline bool value_candidate(const CType& type, std::size_t remaining) {
 }
 inline std::shared_ptr<const RuntimeValue> decode_candidate(const TypePtr& type,
                                                             const GenericValue& sample,
-                                                            const Format& f,
-                                                            const Context& probe) {
+                                                            const Format& f, const Context& probe) {
     if (!type->supports_owned_value())
         return {};
     std::any decoded;

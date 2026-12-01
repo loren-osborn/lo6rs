@@ -8,8 +8,8 @@ namespace lo6rs::serialization {
 namespace detail {
 // A compiled transport passes the validated plan into reconstruction rather
 // than resolving the same physical representation again after consuming input.
-inline ObjectGraph read_graph_with_plan(std::istream& s, const Format& f,
-                                       const Context& options, const GraphOperationPlan& plan) {
+inline ObjectGraph read_graph_with_plan(std::istream& s, const Format& f, const Context& options,
+                                        const GraphOperationPlan& plan) {
     return GraphReadSession::reconstruct(s, f, options, plan);
 }
 } // namespace detail

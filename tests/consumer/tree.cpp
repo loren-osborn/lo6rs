@@ -2,7 +2,8 @@
 #include <lo6rs/tree/write.hpp>
 
 // Native tree reconstruction does not need an owning graph or its identity table.
-template <class T> concept Complete = requires { sizeof(T); };
+template <class T>
+concept Complete = requires { sizeof(T); };
 static_assert(!Complete<lo6rs::serialization::ObjectGraph>);
 
 namespace {

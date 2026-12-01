@@ -60,8 +60,7 @@ public:
             throw Error("graph cannot reference an embedded value object");
     }
     /// Allocate the physical identity on the first encounter only.
-    template <class Allocate>
-    std::string discover(const CObject& object, Allocate&& allocate) {
+    template <class Allocate> std::string discover(const CObject& object, Allocate&& allocate) {
         if (topology_ != TraversalTopology::graph)
             throw Error("tree does not allocate graph identities");
         if (auto it = entries_.find(&object); it != entries_.end()) {
@@ -100,7 +99,7 @@ public:
             throw Error("graph definition requires a discovered identity");
         if (definitions_ >= limit)
             throw Error(topology_ == TraversalTopology::tree ? "tree object limit exceeded"
-                                                            : "graph node limit exceeded");
+                                                             : "graph node limit exceeded");
         if (it == entries_.end())
             it = entries_.try_emplace(&object).first;
         it->second.state = State::defined;
@@ -112,8 +111,8 @@ public:
         if (topology_ != TraversalTopology::graph)
             throw Error("tree embedded values must claim ordinary definitions");
         auto [it, fresh] = entries_.try_emplace(&object, Entry{State::embedded});
-        if (!fresh && (it->second.state != State::embedded ||
-                       repeated == EmbeddedEncounter::reject_repeat))
+        if (!fresh &&
+            (it->second.state != State::embedded || repeated == EmbeddedEncounter::reject_repeat))
             throw Error("graph cannot alias an embedded value object");
     }
 };

@@ -32,8 +32,7 @@ void unknown_classes() {
     Context reject_unknown = preserve;
     reject_unknown.allow_graph_class = [](const CClassInfo&) { return true; };
     THROWS(read(missing, reject_unknown));
-    reject_unknown.allow_unknown_graph_class = [](std::string_view name,
-                                                  const CClassInfo& base) {
+    reject_unknown.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
         return name == "Missing" && &base == &Leaf::static_class_info();
     };
     CHECK(read(missing, reject_unknown));
@@ -126,8 +125,7 @@ void narrowing() {
     const auto reversed = missing + unknown_root;
     std::istringstream reversed_input(reversed);
     auto reversed_roots = read_tree_section(reversed_input, reversed.size(), f, preserve);
-    CHECK(reversed_roots.size() == 2 &&
-          dynamic_cast<UnknownLeaf&>(*reversed_roots[1]).value == 4);
+    CHECK(reversed_roots.size() == 2 && dynamic_cast<UnknownLeaf&>(*reversed_roots[1]).value == 4);
     Context root_hint = preserve;
     root_hint.unknown_root_base = &Leaf::static_class_info();
     CHECK(std::dynamic_pointer_cast<UnknownLeaf>(read(unknown_root, root_hint)));

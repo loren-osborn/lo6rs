@@ -13,8 +13,8 @@ void population() {
     auto inferred = hinted;
     inferred.promote_unknown_properties = true;
     auto text_type = string_type();
-    inferred.unknown_property_candidates = [=](const CUnknownPropertySet&,
-                                               const CUnknownProperty&, const Format&) {
+    inferred.unknown_property_candidates = [=](const CUnknownPropertySet&, const CUnknownProperty&,
+                                               const Format&) {
         return memory::Vector<TypePtr>{text_type};
     };
     std::istringstream population_input(forest);
@@ -39,8 +39,8 @@ void population() {
     CHECK(session.undo());
     CHECK(encode_tree_section(population_views, f, inferred) == forest);
     auto rejected = inferred;
-    rejected.unknown_property_candidates = [](const CUnknownPropertySet&,
-                                              const CUnknownProperty&, const Format&) {
+    rejected.unknown_property_candidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
+                                              const Format&) {
         return memory::Vector<TypePtr>{nullptr};
     };
     std::istringstream rejected_population(forest);
@@ -77,8 +77,7 @@ void population() {
     auto suggestion_only = known_recovery;
     suggestion_only.promote_unknown_properties = false;
     std::istringstream suggested_input(known_forest);
-    auto suggested =
-        read_tree_section(suggested_input, known_forest.size(), f, suggestion_only);
+    auto suggested = read_tree_section(suggested_input, known_forest.size(), f, suggestion_only);
     CHECK(suggested[0]->generic_data()->unknown_definitions->find("Extra")->suggested_type ==
           floating);
     CHECK(!suggested[0]->generic_properties().front().promoted);

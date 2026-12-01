@@ -65,10 +65,9 @@ class GraphReadSession {
             return ref.identity;
         };
         context_.read_object_value = [this](std::istream& stream, CObject& value,
-                                           const Context& child) {
-            if (!format_.tree_class_read ||
-                graph_class(format_.tree_class_read(stream, child), format_, child) !=
-                    &value.class_info())
+                                            const Context& child) {
+            if (!format_.tree_class_read || graph_class(format_.tree_class_read(stream, child),
+                                                        format_, child) != &value.class_info())
                 throw Error("incompatible embedded graph class");
             read_object(stream, value, format_, child);
         };
@@ -93,8 +92,8 @@ class GraphReadSession {
                     throw Error("nonconstructible or rejected graph class: " + names_[i]);
             } else {
                 if (context_.unknown_classes != UnknownClassPolicy::preserve ||
-                    !format_.read_generic ||
-                    format_.graph_construct_read || format_.graph_body_read)
+                    !format_.read_generic || format_.graph_construct_read ||
+                    format_.graph_body_read)
                     throw Error("unknown graph class: " + names_[i]);
                 unresolved_classes_ = true;
             }
@@ -134,10 +133,10 @@ class GraphReadSession {
                 throw Error("incompatible unknown object reference");
             return result_.nodes_[i].get();
         }
-        auto base = !inferred_bases_.empty()
-                        ? inferred_bases_[i]
-                        : (context_.unknown_base_for ? context_.unknown_base_for(names_[i])
-                                                     : nullptr);
+        auto base =
+            !inferred_bases_.empty()
+                ? inferred_bases_[i]
+                : (context_.unknown_base_for ? context_.unknown_base_for(names_[i]) : nullptr);
         if (!base)
             base = &expected;
         if (!base->is_a(expected))
@@ -155,7 +154,7 @@ class GraphReadSession {
         // Resolve through the owning population, not through the destination
         // pointer kind. The codec supplies the physical identity decoder.
         context_.read_object_edge = [this](std::istream& stream, ObjectReadEdge edge,
-                                            const Context& child) -> std::shared_ptr<CObject> {
+                                           const Context& child) -> std::shared_ptr<CObject> {
             auto id = child.read_graph_reference ? child.read_graph_reference(stream, child)
                                                  : edge.read_identity(stream, child);
             if (id.empty())

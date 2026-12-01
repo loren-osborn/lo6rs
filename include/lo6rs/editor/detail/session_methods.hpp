@@ -28,8 +28,8 @@ inline std::string Session::invoke_text(std::string_view n, std::istream& input)
         throw std::invalid_argument("trailing method input");
     auto result = invoke(n, args);
     if (m.return_passing() != Passing::value)
-        result = m.return_type().copy_reference(result,
-                                                m.return_passing() == Passing::const_reference);
+        result =
+            m.return_type().copy_reference(result, m.return_passing() == Passing::const_reference);
     std::ostringstream out;
     m.return_type().write_value(out, result, f, c);
     return out.str();

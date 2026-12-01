@@ -25,8 +25,11 @@ class BehaviorHost {
     using Declarations = scripting::ClassDeclarations;
     std::shared_ptr<scripting::Session> session_ = std::make_shared<scripting::Session>();
     Declarations declarations_;
-    static Declarations::CallableResolver native_resolver(const std::shared_ptr<scripting::Session>& session);
-    static Declarations::CallableResolver resolver(bool javascript, const std::shared_ptr<scripting::Session>& session);
+    static Declarations::CallableResolver
+    native_resolver(const std::shared_ptr<scripting::Session>& session);
+    static Declarations::CallableResolver
+    resolver(bool javascript, const std::shared_ptr<scripting::Session>& session);
+
 public:
     explicit BehaviorHost(bool javascript);
     const CClassInfo& ensure(const BehaviorDefinition& definition);

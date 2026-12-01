@@ -105,10 +105,9 @@ class TreeDiscovery {
             capture_record(in, std::move(name), *type.referenced_class(), c.nested(), false,
                            type.kind() == TypeKind::object);
         } else {
-            scan_collection_children(
-                in, type, f_, c, [&](std::istream& body, const CType& child, const Context& scope) {
-                    scan_value(body, child, scope);
-                });
+            scan_collection_children(in, type, f_, c,
+                                     [&](std::istream& body, const CType& child,
+                                         const Context& scope) { scan_value(body, child, scope); });
         }
     }
 

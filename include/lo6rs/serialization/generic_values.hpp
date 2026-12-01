@@ -105,7 +105,7 @@ public:
 enum class EvidenceSpelling { ordinary, exact_numeric };
 /// Produce a complete value representation or throw, never a partial proof.
 inline memory::String encode_value_evidence(const RuntimeValue& value, const Format& f,
-                                             const Context& probe, EvidenceSpelling spelling) {
+                                            const Context& probe, EvidenceSpelling spelling) {
     EvidenceOutput buffer(std::min(probe.max_string, probe.max_graph_bytes));
     std::ostream out(&buffer);
     out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
@@ -138,8 +138,8 @@ inline GenericProperty edited_promoted_property(const GenericProperty& field, co
     auto probe = detail::value_probe_context(c);
     auto type = field.promoted->descriptor();
     RuntimeValue requested(type, value);
-    auto encoded = detail::encode_value_evidence(requested, f, probe,
-                                                 detail::EvidenceSpelling::ordinary);
+    auto encoded =
+        detail::encode_value_evidence(requested, f, probe, detail::EvidenceSpelling::ordinary);
     auto captured = parse_generic_value(encoded, f, probe);
     auto decoded = detail::decode_generic_candidate(*type, captured, f, probe);
     auto next = field;

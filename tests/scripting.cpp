@@ -61,7 +61,9 @@ LO6RS_METHOD(see, "See", integer_type<int>(), object_type<Actor>());
 LO6RS_METHOD(self, "Self", object_type<Actor>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Hero, "Hero")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS()
+LO6RS_END_CLASS()
+LO6RS_BEGIN_CLASS(Other, "Other")
+LO6RS_END_CLASS()
 
 template <class T> void numeric_roundtrip(Session& s, TypedType<T> descriptor, T native) {
     const std::vector<Parameter> parameters{{descriptor, Passing::value, "number", {}}};

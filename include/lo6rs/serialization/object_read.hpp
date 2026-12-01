@@ -144,8 +144,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             generic = std::make_unique<GenericData>();
             generic->format = f.id;
             generic->opaque_context = opaque_context_key(f, c);
-            generic->graph_identity_context =
-                c.has_read_identity_context();
+            generic->graph_identity_context = c.has_read_identity_context();
             generic->unknown_class_name = unknown_class;
             generic->unknown_base = unknown_base;
             generic->order = std::move(order);
@@ -173,8 +172,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                         if (!generic) {
                             generic = std::make_unique<GenericData>();
                             generic->format = binary->opaque_format_id();
-                            generic->graph_identity_context =
-                                c.has_read_identity_context();
+                            generic->graph_identity_context = c.has_read_identity_context();
                             generic->stream_provenance = std::move(provenance);
                             generic->schema = field_schema(fields);
                             for (auto& key : *order)

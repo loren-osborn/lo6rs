@@ -48,7 +48,8 @@ class TreeReadSession {
             return {};
         auto known = resolve(name, child);
         if (!known) {
-            if (child.unknown_classes != UnknownClassPolicy::preserve || !recoverable_tree_class(f_))
+            if (child.unknown_classes != UnknownClassPolicy::preserve ||
+                !recoverable_tree_class(f_))
                 throw Error("unknown tree class: " + name);
             auto prior = unknown_bases_.find(name);
             auto native = discovered_ && prior != unknown_bases_.end() ? prior->second : nullptr;
@@ -69,15 +70,15 @@ class TreeReadSession {
         const auto& cls = *known;
         if (!cls.is_a(base) || !cls.constructible())
             throw Error("incompatible or nonconstructible tree class: " + name);
-        auto object = memory::share(construct_document_object(in, cls, f_.tree_construct_read,
-                                                              child));
+        auto object =
+            memory::share(construct_document_object(in, cls, f_.tree_construct_read, child));
         read_tree_body(in, *object, f_, child);
         if (recover_)
             nodes_.push_back(object);
         return object;
     }
     std::shared_ptr<CObject> read_edge(std::istream& in, ObjectReadEdge edge,
-                                      const Context& child) {
+                                       const Context& child) {
         if (edge.kind == ObjectEdgeKind::shared)
             return read_node(in, edge.declared_class(), child.nested(), false);
         // The existing root-owned tree API cannot retain a separately
@@ -121,7 +122,7 @@ public:
         };
     }
     std::shared_ptr<CObject> read_root(std::istream& in, const CClassInfo& expected,
-                                        const Context& c) {
+                                       const Context& c) {
         auto root = read_node(in, expected, c, true);
         if (!root || in.bad() || in.fail())
             throw Error("invalid tree root or input");

@@ -90,8 +90,8 @@ class UnknownPopulationBuilder {
     using PropertyDefinitions = memory::Vector<std::shared_ptr<const CUnknownPropertySet>>;
 
     static Populations collect_populations(const PopulationNodes& nodes_, bool infer,
-                                          const memory::Vector<memory::String>& required_property,
-                                          PropertyDefinitions& unknown_property_sets_) {
+                                           const memory::Vector<memory::String>& required_property,
+                                           PropertyDefinitions& unknown_property_sets_) {
         memory::Vector<Population> populations;
         memory::UnorderedMap<std::string_view, std::size_t> unresolved;
         memory::UnorderedMap<const CClassInfo*, std::size_t> authoritative;
@@ -176,8 +176,8 @@ class UnknownPopulationBuilder {
         }
     }
     static void prove_property(CUnknownPropertySet& definitions, CUnknownProperty& property,
-                               const memory::Vector<GenericProperty*>& samples,
-                               const Format& f, const Context& c, const Context& probe) {
+                               const memory::Vector<GenericProperty*>& samples, const Format& f,
+                               const Context& c, const Context& probe) {
         auto candidates = c.unknown_property_candidates(definitions, property, f);
         if (candidates.size() > c.max_collection)
             throw Error("unknown property candidate limit exceeded");
@@ -215,8 +215,8 @@ class UnknownPopulationBuilder {
         for (auto& population : populations) {
             auto& definitions = *population.definitions;
             for (std::size_t i = 0; i < definitions.properties.size(); ++i)
-                prove_property(definitions, definitions.properties[i], population.samples[i],
-                               f, c, probe);
+                prove_property(definitions, definitions.properties[i], population.samples[i], f, c,
+                               probe);
         }
     }
     static void publish_definitions(const Populations& populations) {

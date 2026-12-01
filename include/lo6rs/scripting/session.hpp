@@ -183,7 +183,8 @@ public:
                 auto token = std::get_if<ObjectToken>(&args[i]);
                 if (!token)
                     throw std::invalid_argument("expected object reference");
-                a.emplace_back(ObjectRef{&bindings_.object(*token), bindings_.view(*token).read_only()});
+                a.emplace_back(
+                    ObjectRef{&bindings_.object(*token), bindings_.view(*token).read_only()});
             } else {
                 if (p.passing == Passing::mutable_reference)
                     throw std::invalid_argument(
@@ -191,12 +192,13 @@ public:
                 a.push_back(native(*p.type, args[i]));
             }
         }
-        auto result = bindings_.view(t).read_only() ? m.invoke(o, a) : m.invoke(bindings_.view(t).get(), a);
+        auto result =
+            bindings_.view(t).read_only() ? m.invoke(o, a) : m.invoke(bindings_.view(t).get(), a);
         if (m.return_passing() != Passing::value) {
             bool constant = m.return_passing() == Passing::const_reference;
             if (m.return_type().kind() == TypeKind::object)
                 return bindings_.find(m.return_type().object_reference_from_value(result, constant),
-                            constant);
+                                      constant);
             result = m.return_type().copy_reference(result, constant);
         }
         return script(m.return_type(), result);

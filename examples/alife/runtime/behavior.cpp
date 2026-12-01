@@ -25,8 +25,7 @@ BehaviorHost::native_resolver(const std::shared_ptr<scripting::Session>& session
             auto self = std::get<ObjectToken>(args.at(0));
             const auto energy = std::get<double>(active->get(self, "energy"));
             const auto threshold = std::get<double>(active->get(self, "threshold"));
-            return energy >= threshold &&
-                   (!hunter || std::get<bool>(active->get(self, "patient")));
+            return energy >= threshold && (!hunter || std::get<bool>(active->get(self, "patient")));
         };
     };
 }
@@ -42,15 +41,13 @@ BehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::Session
 }
 void allow_behavior_types(scripting::ClassDeclarations& declarations) {
     using namespace scripting;
-    declarations.allow_type<int>(
-        "energy", [](Session& session, const std::optional<Value>& value) {
-            auto type = integer_type<int>(0, 100);
-            return value ? integer_type<int>(
-                               0, 100, std::any_cast<int>(session.decode_value(*type, *value)))
-                         : type;
-        });
-    declarations.allow_type<bool>("flag", [](Session& session,
-                                              const std::optional<Value>& value) {
+    declarations.allow_type<int>("energy", [](Session& session, const std::optional<Value>& value) {
+        auto type = integer_type<int>(0, 100);
+        return value ? integer_type<int>(0, 100,
+                                         std::any_cast<int>(session.decode_value(*type, *value)))
+                     : type;
+    });
+    declarations.allow_type<bool>("flag", [](Session& session, const std::optional<Value>& value) {
         return value ? boolean_type(
                            std::any_cast<bool>(session.decode_value(*boolean_type(), *value)))
                      : boolean_type();
@@ -78,8 +75,7 @@ const CClassInfo& BehaviorHost::ensure(const BehaviorDefinition& definition) {
         std::string(definition.programmatic), std::string(definition.human),
         std::string(Creature::static_class_info().name().programmatic), properties,
         Array{Value(Array{std::string("behavior_family"), std::string(definition.callable)})},
-        Array{
-            Value(Array{std::string("permits_movement"), std::string(definition.callable)})}});
+        Array{Value(Array{std::string("permits_movement"), std::string(definition.callable)})}});
 }
 // Command-scoped, non-owning pointer. No provider is required for native play.
 BehaviorHost* behavior_host = nullptr;

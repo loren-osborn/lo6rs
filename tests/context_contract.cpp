@@ -7,7 +7,11 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 using namespace lo6rs::serialization::detail;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
 
 struct ContextNode : CObject {
     int value = 5;
@@ -23,7 +27,11 @@ LO6RS_END_CLASS()
 static_assert(std::is_aggregate_v<Context>);
 
 template <class Action> void rejects(Action action) {
-    try { action(); } catch (const Error&) { return; }
+    try {
+        action();
+    } catch (const Error&) {
+        return;
+    }
     throw std::runtime_error("expected serialization error");
 }
 
@@ -71,7 +79,9 @@ struct InvalidEnvelope : StreamGraphEnvelopeAccess {
         return static_cast<StreamGraphBodyMode>(99);
     }
     void write(std::ostream&, std::span<const InlineGraphRecord>, const Format&,
-               const Context&) const override { throw std::logic_error("unexpected envelope write"); }
+               const Context&) const override {
+        throw std::logic_error("unexpected envelope write");
+    }
     memory::Vector<InlineGraphRecord> read(std::istream&, const Format&,
                                            const Context&) const override {
         throw std::logic_error("unexpected envelope read");
@@ -113,7 +123,8 @@ static void graph_plans() {
 struct CountingEnvelope : StreamGraphEnvelopeAccess {
     const StreamGraphEnvelopeAccess& implementation;
     mutable int mode_queries = 0;
-    explicit CountingEnvelope(const StreamGraphEnvelopeAccess& envelope) : implementation(envelope) {}
+    explicit CountingEnvelope(const StreamGraphEnvelopeAccess& envelope)
+        : implementation(envelope) {}
     StreamGraphBodyMode body_mode() const noexcept override {
         ++mode_queries;
         return implementation.body_mode();
@@ -137,8 +148,9 @@ struct CountingEnvelope : StreamGraphEnvelopeAccess {
 static void component_mode_once() {
     ContextNode root;
     root.child = std::make_shared<ContextNode>();
-    for (auto component : {table_graph_envelope(),
-                           framed_graph_envelope(network_index32(), length_framed_field(varuint_index()))}) {
+    for (auto component :
+         {table_graph_envelope(),
+          framed_graph_envelope(network_index32(), length_framed_field(varuint_index()))}) {
         CountingEnvelope counted(*component);
         Context c;
         c.stream_graph_envelope = &counted;

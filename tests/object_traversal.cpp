@@ -20,8 +20,8 @@ struct TraversalNode : CObject {
 };
 LO6RS_BEGIN_CLASS(TraversalNode, "Traversal Node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
-LO6RS_PROPERTY(children, "Children", sequence_type<std::shared_ptr<TraversalNode>>(
-                                         shared_object_type<TraversalNode>()));
+LO6RS_PROPERTY(children, "Children",
+               sequence_type<std::shared_ptr<TraversalNode>>(shared_object_type<TraversalNode>()));
 LO6RS_PROPERTY(borrowed, "Borrowed", object_pointer_type<TraversalNode>());
 LO6RS_PROPERTY(weak, "Weak", weak_object_type<TraversalNode>());
 LO6RS_END_CLASS()

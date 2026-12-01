@@ -19,6 +19,7 @@ void play(Game& game);
 // Keep the selected pack alive until after play's worker joins.
 class LanguageSelection {
     localization::LanguagePack pack_;
+
 public:
     explicit LanguageSelection(const char* path);
     ~LanguageSelection();

@@ -46,8 +46,8 @@ void scan_collection_children(std::istream& in, const CType& type, const Format&
 
 /// Visit the structurally described dynamic entries without decoding native values.
 template <class Visit>
-void scan_dynamic_references(const GenericValue& value, const Format& f,
-                             const Context& c, Visit&& visit) {
+void scan_dynamic_references(const GenericValue& value, const Format& f, const Context& c,
+                             Visit&& visit) {
     std::istringstream body(value.render());
     auto opaque = c;
     opaque.max_string = c.max_graph_bytes;

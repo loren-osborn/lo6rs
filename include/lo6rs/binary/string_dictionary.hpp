@@ -18,7 +18,9 @@ class StringDictionary final : public StreamStringPool {
     memory::Vector<std::size_t> offsets_;
     std::string blob_;
     StreamDictionary<memory::String, memory::StringHash, std::equal_to<>> strings_;
-    void put_index(std::ostream& out, std::size_t n) const { index_.write(out, n); }
+    void put_index(std::ostream& out, std::size_t n) const {
+        index_.write(out, n);
+    }
 
 public:
     StringDictionary(BinaryOffsetEncoding offsets_encoding, const StreamIndexCodec& index)

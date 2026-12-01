@@ -78,8 +78,8 @@ public:
     index_type insert(Name n, T value) {
         n.validate();
         for (const auto& existing : entries_)
-            if (existing && (existing->name.programmatic == n.programmatic ||
-                             existing->name.human == n.human))
+            if (existing &&
+                (existing->name.programmatic == n.programmatic || existing->name.human == n.human))
                 throw std::invalid_argument("duplicate item name");
         if (entries_.size() >= static_cast<std::size_t>(INT32_MAX))
             throw std::overflow_error("list index exhausted");

@@ -42,7 +42,11 @@ int main() try {
     CHECK(bridge.list_token(0) == a && bridge.list_token(1) == b);
     CHECK(other.list_id(b) == 0 && other.list_token(0) == b);
     bool out_of_range = false;
-    try { (void)bridge.list_token(2); } catch (const std::out_of_range&) { out_of_range = true; }
+    try {
+        (void)bridge.list_token(2);
+    } catch (const std::out_of_range&) {
+        out_of_range = true;
+    }
     CHECK(out_of_range);
 
     auto token = [](std::size_t) -> ObjectToken { throw std::logic_error("unexpected token"); };
@@ -52,25 +56,29 @@ int main() try {
         return static_cast<double>(++count);
     });
     auto call = [&](auto read) {
-        return std::get<double>(std::get<Value>(bridge.operation(Operation::host_call, 3,
-                                                                  token, text, read)));
+        return std::get<double>(
+            std::get<Value>(bridge.operation(Operation::host_call, 3, token, text, read)));
     };
     CHECK(call(empty_args) == 1);
     // Decoding can enter trusted script and insert operations, rehashing the
     // registry. The selected callable must remain valid and retain its state.
     CHECK(call([&](std::size_t) -> Value {
-        for (int i = 0; i < 256; ++i)
-            bridge.bind_host_callable("extra" + std::to_string(i), [](const Array&) -> Value { return {}; });
-        return Array{};
-    }) == 2);
+              for (int i = 0; i < 256; ++i)
+                  bridge.bind_host_callable("extra" + std::to_string(i),
+                                            [](const Array&) -> Value { return {}; });
+              return Array{};
+          }) == 2);
     rejects([&] { (void)call([](std::size_t) -> Value { return 0.; }); });
     CHECK(call(empty_args) == 3);
-    rejects([&] { bridge.bind_host_callable("counter", [](const Array&) -> Value { return {}; }); });
+    rejects(
+        [&] { bridge.bind_host_callable("counter", [](const Array&) -> Value { return {}; }); });
     rejects([&] { bridge.bind_host_callable("empty", {}); });
     rejects([&] { (void)other.operation(Operation::host_call, 3, token, text, empty_args); });
     // Invalid arities must not attempt to decode any arguments.
     auto unexpected = [](std::size_t) -> Value { throw std::logic_error("unexpected value"); };
-    auto unexpected_text = [](std::size_t) -> std::string { throw std::logic_error("unexpected text"); };
+    auto unexpected_text = [](std::size_t) -> std::string {
+        throw std::logic_error("unexpected text");
+    };
     for (auto op : {Operation::describe, Operation::get, Operation::set, Operation::invoke,
                     Operation::generic, Operation::bitfield, Operation::host_call})
         rejects([&] { (void)bridge.operation(op, 0, token, unexpected_text, unexpected); });

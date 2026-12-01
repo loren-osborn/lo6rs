@@ -13,8 +13,7 @@
 namespace lo6rs::scripting::detail {
 // The shared numeric algebra uses double; integral values must round-trip exactly.
 inline constexpr double max_exact_integer = 9007199254740991.0;
-template <class T>
-std::optional<std::any> number_in(const CType& type, const Value& value) {
+template <class T> std::optional<std::any> number_in(const CType& type, const Value& value) {
     if (type.native_type() != typeid(T))
         return std::nullopt;
     auto p = std::get_if<double>(&value);
@@ -24,8 +23,7 @@ std::optional<std::any> number_in(const CType& type, const Value& value) {
         if (std::trunc(*p) != *p || std::abs(*p) > max_exact_integer ||
             static_cast<long double>(*p) <
                 static_cast<long double>(std::numeric_limits<T>::lowest()) ||
-            static_cast<long double>(*p) >
-                static_cast<long double>(std::numeric_limits<T>::max()))
+            static_cast<long double>(*p) > static_cast<long double>(std::numeric_limits<T>::max()))
             throw std::out_of_range("integer not representable");
     } else if (std::abs(*p) > std::numeric_limits<T>::max())
         throw std::out_of_range("floating value not representable");
@@ -33,8 +31,7 @@ std::optional<std::any> number_in(const CType& type, const Value& value) {
     type.validate(&result);
     return std::any(result);
 }
-template <class T>
-std::optional<Value> number_out(const CType& type, const std::any& a) {
+template <class T> std::optional<Value> number_out(const CType& type, const std::any& a) {
     if (type.native_type() != typeid(T))
         return std::nullopt;
     auto v = std::any_cast<T>(a);
@@ -46,9 +43,9 @@ std::optional<Value> number_out(const CType& type, const std::any& a) {
 
 // Fundamental types, not aliases such as int32_t: preserve native type identity
 // across platforms. Both conversion directions use exactly the same inventory.
-using ScriptNumbers = std::tuple<signed char, unsigned char, char, short, unsigned short,
-                                 int, unsigned int, long, unsigned long, long long,
-                                 unsigned long long, float, double>;
+using ScriptNumbers =
+    std::tuple<signed char, unsigned char, char, short, unsigned short, int, unsigned int, long,
+               unsigned long, long long, unsigned long long, float, double>;
 
 template <class Result, class Convert, class... T>
 std::optional<Result> convert_number(Convert&& convert, std::tuple<T...>*) {

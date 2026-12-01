@@ -35,9 +35,8 @@ class CompiledBinaryFormat {
         // A prepared direct-read copy can be moved in after the session has
         // observed it. Other operations retain the original options/copy split.
         template <class Options>
-        Operation(const CompiledBinaryFormat& format, StreamDirection direction,
-                  Options&& options, DocumentMode mode,
-                  std::shared_ptr<const OpaqueStreamProvenance> provenance = {})
+        Operation(const CompiledBinaryFormat& format, StreamDirection direction, Options&& options,
+                  DocumentMode mode, std::shared_ptr<const OpaqueStreamProvenance> provenance = {})
             : session(format.f_, format.values_, format.layout_, *format.index_,
                       *format.collection_, *format.framing_, direction, options),
               context(std::forward<Options>(options)) {
@@ -55,7 +54,8 @@ class CompiledBinaryFormat {
     void require_recovery_profile(const Context& c) const {
         if (c.unknown_fields == UnknownFieldPolicy::preserve &&
             !binary_detail::supports_recovery(f_, c))
-            throw Error("configured binary recovery requires the default framed dictionary profile");
+            throw Error(
+                "configured binary recovery requires the default framed dictionary profile");
     }
     static void fresh(const Context& c) {
         if (c.has_representation_services())
@@ -118,8 +118,8 @@ class CompiledBinaryFormat {
     };
     Parsed parse_document(std::istream& in, binary_detail::Session& session, const Context& c,
                           std::optional<DocumentMode> mode) const {
-        const auto expected_flags = binary_detail::flags(
-            f_, mode.value_or(DocumentMode::tree), c, dynamic_property_schema() != nullptr);
+        const auto expected_flags = binary_detail::flags(f_, mode.value_or(DocumentMode::tree), c,
+                                                         dynamic_property_schema() != nullptr);
         auto parsed = transport().read(in, c.max_graph_bytes, mode, expected_flags);
         const bool inspect = !mode;
         session.decode_sections(parsed.sections, c,

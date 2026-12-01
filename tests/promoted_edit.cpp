@@ -57,7 +57,8 @@ void exercise(const Format& f) {
     rejects([&] { (void)edited_promoted_property(field, f, std::string("\n"), options); },
             "escaped spelling exceeded evidence budget");
     check(field.promoted == previous && field.value.render() == "\"old\"" &&
-              field.promoted->get<std::string>() == "old", "original evidence changed");
+              field.promoted->get<std::string>() == "old",
+          "original evidence changed");
     auto failed = original(make_type<FailedStringWriter>(), f);
     auto failed_previous = failed.promoted;
     rejects([&] { (void)edited_promoted_property(failed, f, replacement); },

@@ -22,10 +22,9 @@ void promoted_fields() {
     recovery_js.bind("recovered", *recovered);
     recovery_js.bind("observer", std::as_const(*recovered));
     CHECK(std::get<double>(recovery_js.evaluate("recovered['Future rating']")) == 12);
-    CHECK(
-        std::get<double>(recovery_js.evaluate(
-            "recovered['Future rating']=17; lo6rsProperties.get(observer,'Future rating')")) ==
-        17);
+    CHECK(std::get<double>(recovery_js.evaluate(
+              "recovered['Future rating']=17; lo6rsProperties.get(observer,'Future rating')")) ==
+          17);
     THROWS(recovery_js.evaluate("observer['Future rating']=19"));
     CHECK(std::get<std::string>(
               recovery_js.evaluate("lo6rsGeneric.get(recovered,'Future rating')")) == "17");
@@ -78,9 +77,8 @@ void native_properties() {
     CHECK(std::get<bool>(js.evaluate("actor.values=[3,null,7]; actor.values[0]===3 && "
                                      "actor.values[1]===null && actor.values[2]===7")));
     CHECK(a.values[1] == std::nullopt);
-    CHECK(
-        std::get<bool>(js.evaluate("actor.targets=[hero,actor,null]; actor.targets[0]===hero "
-                                   "&& actor.targets[1]===actor && actor.targets[2]===null")));
+    CHECK(std::get<bool>(js.evaluate("actor.targets=[hero,actor,null]; actor.targets[0]===hero "
+                                     "&& actor.targets[1]===actor && actor.targets[2]===null")));
     CHECK(a.targets[0] == &b);
     THROWS(js.evaluate("actor.values=[11]"));
     THROWS(js.evaluate("actor.targets=[other]"));

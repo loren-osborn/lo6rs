@@ -8,7 +8,11 @@
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
+#define CHECK(...)                                                                                 \
+    do {                                                                                           \
+        if (!(__VA_ARGS__))                                                                        \
+            throw std::runtime_error(#__VA_ARGS__);                                                \
+    } while (false)
 
 struct OperationNode : CObject {
     int value = 12;
@@ -48,7 +52,11 @@ struct CountingEnvelope final : StreamGraphEnvelopeCodec {
 };
 
 template <class Action> void rejects(Action action) {
-    try { action(); } catch (const Error&) { return; }
+    try {
+        action();
+    } catch (const Error&) {
+        return;
+    }
     throw std::runtime_error("expected serialization error");
 }
 

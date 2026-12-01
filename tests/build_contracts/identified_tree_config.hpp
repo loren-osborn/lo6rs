@@ -12,8 +12,8 @@ struct IdentifiedTree : Binary {
             throw Error("missing or exhausted tree identity counter");
         return ++**state;
     }
-    static void tree_class_context_write(std::ostream& s, std::string_view name,
-                                         const CClassInfo*, const Context& c) {
+    static void tree_class_context_write(std::ostream& s, std::string_view name, const CClassInfo*,
+                                         const Context& c) {
         Binary::string_write(s, name);
         if (!name.empty())
             Binary::scalar_write(s, next(c));

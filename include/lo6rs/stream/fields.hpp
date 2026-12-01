@@ -256,7 +256,8 @@ inline void require_payload_frame(const std::shared_ptr<const StreamFieldCodec>&
 inline void write_framed_value(const StreamFieldCodec& frame, std::ostream& out, const Context& c,
                                const std::function<void(std::ostream&)>& write) {
     detail::checked_continuation<std::ostream&>(
-        [&](const auto& next) { frame.write(out, c, next); }, [&](std::ostream& payload) {
+        [&](const auto& next) { frame.write(out, c, next); },
+        [&](std::ostream& payload) {
             write(payload);
             if (!payload)
                 throw Error("stream payload write failed");
@@ -266,12 +267,12 @@ inline void write_framed_value(const StreamFieldCodec& frame, std::ostream& out,
 }
 inline void read_framed_value(const StreamFieldCodec& frame, std::istream& in, const Context& c,
                               const std::function<void(std::istream&)>& read) {
-    detail::checked_continuation<std::istream&>(
-        [&](const auto& next) { frame.read(in, c, next); }, [&](std::istream& payload) {
-            read(payload);
-            if (!payload)
-                throw Error("stream payload read failed");
-        });
+    detail::checked_continuation<std::istream&>([&](const auto& next) { frame.read(in, c, next); },
+                                                [&](std::istream& payload) {
+                                                    read(payload);
+                                                    if (!payload)
+                                                        throw Error("stream payload read failed");
+                                                });
     if (!in)
         throw Error("stream frame failed to read value");
 }

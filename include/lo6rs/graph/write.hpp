@@ -30,7 +30,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     };
     c.discover_object = [&](const CObject& o) {
         return traversal.discover(o, [&] {
-            auto id = f.graph_allocate_identity ? f.graph_allocate_identity(o, traversal.node_count(), c)
+            auto id = f.graph_allocate_identity
+                          ? f.graph_allocate_identity(o, traversal.node_count(), c)
                       : c.object_identity == ObjectIdentityEncoding::address32
                           ? std::to_string(address_ids.assign(reinterpret_cast<std::uintptr_t>(&o)))
                           : detail::graph_id(traversal.node_count());

@@ -62,10 +62,9 @@ inline CObject& Session::duplicate(std::string id) {
     history_.require_no_group();
     auto& source = inspect();
     const auto* recovered = source.generic_data();
-    auto obj =
-        memory::share(recovered && recovered->unknown_class_name && recovered->unknown_base
-                          ? ::lo6rs::detail::make_unknown(*recovered->unknown_base)
-                          : source.class_info().create());
+    auto obj = memory::share(recovered && recovered->unknown_class_name && recovered->unknown_base
+                                 ? ::lo6rs::detail::make_unknown(*recovered->unknown_base)
+                                 : source.class_info().create());
     for (auto p : source.class_info().properties()) {
         auto v = p->type().copy_value(p->address(source));
         p->assign(*obj, v);

@@ -19,7 +19,9 @@ using namespace lo6rs::serialization;
 
 static_assert(std::is_aggregate_v<Context>);
 struct Node : CObject {
-    const CClassInfo& class_info() const override { return CObject::static_class_info(); }
+    const CClassInfo& class_info() const override {
+        return CObject::static_class_info();
+    }
 };
 
 // A failed binding must leave both directions of the identity mapping intact.

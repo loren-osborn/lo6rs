@@ -30,8 +30,16 @@ LO6RS_PROPERTY(child, "Child", shared_object_type<LongNamedNode>());
 LO6RS_END_CLASS()
 
 enum class Input {
-    valid, name_limit, staging_limit, failed_stream, duplicate_identity,
-    unknown_name_limit, empty_name, invalid_identity, body_limit, node_limit
+    valid,
+    name_limit,
+    staging_limit,
+    failed_stream,
+    duplicate_identity,
+    unknown_name_limit,
+    empty_name,
+    invalid_identity,
+    body_limit,
+    node_limit
 };
 static Input input = Input::valid;
 const InlineGraphFraming& InlinePreflight::inline_graph_codec() {
@@ -73,7 +81,10 @@ static void run(Input mode) {
     if (mode == Input::body_limit)
         c.max_graph_bytes = 17;
     int authorized = 0, loaded = 0;
-    c.allow_graph_class = [&](const CClassInfo&) { ++authorized; return true; };
+    c.allow_graph_class = [&](const CClassInfo&) {
+        ++authorized;
+        return true;
+    };
     c.load_graph_class = [&](std::string_view, const Format&) { ++loaded; };
     PreflightNode::constructed = 0;
     std::istringstream in("x!");
@@ -109,12 +120,14 @@ int main(int argc, char** argv) try {
         root.child = std::make_shared<LongNamedNode>();
         std::ostringstream nested;
         write_graph(nested, root, format<Text>());
-        c.max_string = std::string_view("Very long class name used to expose duplicate staging charge").size();
+        c.max_string =
+            std::string_view("Very long class name used to expose duplicate staging charge").size();
         c.max_graph_bytes = nested.str().size();
         std::istringstream replay(nested.str());
         auto nested_graph = read_graph(replay, format<Text>(), c);
         CHECK(nested_graph.size() == 2);
-        CHECK(dynamic_cast<const LongNamedNode&>(nested_graph.root()).child.get() == &nested_graph.at(1));
+        CHECK(dynamic_cast<const LongNamedNode&>(nested_graph.root()).child.get() ==
+              &nested_graph.at(1));
     }
     std::cout << "graph envelope preflight PASS\n";
 } catch (const std::exception& e) {

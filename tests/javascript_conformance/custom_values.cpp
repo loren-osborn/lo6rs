@@ -47,15 +47,13 @@ void custom_values(TestEngine& js) {
     CHECK(!marker.generic_data());
     THROWS(custom.bind("lo6rsGeneric", marker));
     THROWS(js.evaluate("lo6rsGeneric.keys(dying)"));
-    custom.evaluate(
-        "function add(a,b){return a+b;} function vector(a){return [a,a+1];} function "
-        "fail(){throw new Error('test');} function identity(a){return a;}");
-    std::vector<Parameter> signature{
-        {integer_type<int>(0, 10), Passing::value, "a", {}},
-        {integer_type<int>(0, 10), Passing::value, "b", std::any(3)}};
-    CHECK(std::any_cast<int>(session.invoke_callable(
-              [&](const Array& a) { return custom.call_global("add", a); },
-              *integer_type<int>(0, 20), signature, {4})) == 7);
+    custom.evaluate("function add(a,b){return a+b;} function vector(a){return [a,a+1];} function "
+                    "fail(){throw new Error('test');} function identity(a){return a;}");
+    std::vector<Parameter> signature{{integer_type<int>(0, 10), Passing::value, "a", {}},
+                                     {integer_type<int>(0, 10), Passing::value, "b", std::any(3)}};
+    CHECK(std::any_cast<int>(
+              session.invoke_callable([&](const Array& a) { return custom.call_global("add", a); },
+                                      *integer_type<int>(0, 20), signature, {4})) == 7);
     CHECK(std::get<Array>(custom.call_global("vector", {3.0})).size() == 2);
     CHECK(std::get<ObjectToken>(custom.call_global("identity", {session.bind(marker)})) ==
           session.bind(marker));

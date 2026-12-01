@@ -22,6 +22,7 @@ class ScriptSpeciesHost {
         bool accepting = true;
     };
     std::shared_ptr<Registration> registration_;
+
 public:
     explicit ScriptSpeciesHost(const fs::path& script);
     bool allows(const CClassInfo& cls) const;

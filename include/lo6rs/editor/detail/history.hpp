@@ -65,6 +65,7 @@ class History {
             throw;
         }
     }
+
 public:
     explicit History(HistoryRetention retention = HistoryRetention::retain)
         : retention_(retention) {}

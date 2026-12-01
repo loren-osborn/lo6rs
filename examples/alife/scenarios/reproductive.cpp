@@ -8,8 +8,7 @@
 namespace alife {
 // The earlier scent ecology remains unchanged. Predators reproduce asexually.
 template <typename World>
-std::shared_ptr<World> reproductive_demo(std::uint32_t seed,
-                                         ReproductionMode mode,
+std::shared_ptr<World> reproductive_demo(std::uint32_t seed, ReproductionMode mode,
                                          int transition_rate) {
     auto base = evolving_trail_demo(seed);
     auto game = memory::make_shared<World>();
@@ -38,6 +37,8 @@ std::shared_ptr<World> reproductive_demo(std::uint32_t seed,
     return game;
 }
 // Both supported world types use the same construction algorithm.
-template std::shared_ptr<ReproductiveGame> reproductive_demo<ReproductiveGame>(std::uint32_t, ReproductionMode, int);
-template std::shared_ptr<FounderBroodGame> reproductive_demo<FounderBroodGame>(std::uint32_t, ReproductionMode, int);
+template std::shared_ptr<ReproductiveGame>
+reproductive_demo<ReproductiveGame>(std::uint32_t, ReproductionMode, int);
+template std::shared_ptr<FounderBroodGame>
+reproductive_demo<FounderBroodGame>(std::uint32_t, ReproductionMode, int);
 } // namespace alife

@@ -92,9 +92,8 @@ void test_dead_membership() {
     companion->companion = dead.get();
     game->creatures.push_back(companion);
     advance(*game, 1);
-    require(dead->energy <= 0 && game->creatures.size() == 1 &&
-                game->creatures[0] == companion && !companion->companion &&
-                game->tracked.lock() == companion,
+    require(dead->energy <= 0 && game->creatures.size() == 1 && game->creatures[0] == companion &&
+                !companion->companion && game->tracked.lock() == companion,
             "dead native relationship survived removal");
 }
 } // namespace
