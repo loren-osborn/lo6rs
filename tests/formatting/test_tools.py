@@ -124,6 +124,58 @@ done
         self.assertEqual(ignored.read_bytes(), b"BAD\n")
         self.assertEqual(self.script("format", "format").stdout, b"")
 
+    def use_iterating_formatter(self):
+        # Each invocation rewrites exactly one marker, or oscillates forever.
+        # Keep the existing fake executable/version/policy discovery contract.
+        self.calls = Path(self.temp.name) / "format-calls"
+        self.env["FORMAT_CALLS"] = str(self.calls)
+        self.fake.write_text(self.fake.read_text().replace(
+            'style=\n', 'printf "%s\\n" pass >> "$FORMAT_CALLS"\nstyle=\n', 1).replace(
+            'case "$line" in BAD*) line=GOOD${line#BAD} ;; esac',
+            """case "$line" in
+                STEP5*) line=STEP4${line#STEP5} ;;
+                STEP4*) line=STEP3${line#STEP4} ;;
+                STEP3*) line=STEP2${line#STEP3} ;;
+                STEP2*) line=STEP1${line#STEP2} ;;
+                STEP1*) line=GOOD${line#STEP1} ;;
+                LOOP0*) line=LOOP1${line#LOOP0} ;;
+                LOOP1*) line=LOOP0${line#LOOP1} ;;
+                BAD*) line=GOOD${line#BAD} ;;
+            esac"""))
+
+    def test_format_converges_and_hook_accepts(self):
+        self.use_iterating_formatter()
+        for initial in (b"STEP3\n", b"STEP5\n"):
+            with self.subTest(initial=initial):
+                self.file.write_bytes(initial)
+                before = self.git("write-tree")
+                self.script("format", "check", ok=False)
+                self.assertEqual(initial, self.file.read_bytes())
+                self.calls.unlink()
+                self.script("format", "format")
+                self.assertEqual(int(initial[4:5]) + 1, len(self.calls.read_bytes().splitlines()))
+                self.assertEqual(b"GOOD\n", self.file.read_bytes())
+                self.assertEqual(before, self.git("write-tree"))
+                self.script("format", "check")
+        self.file.write_bytes(b"STEP3 changed\n")
+        self.script("format", "format")
+        self.git("add", str(self.file))
+        self.git("commit", "-qm", "converged")
+        self.assertEqual(b"GOOD changed\n", self.git("show", "HEAD:src/a space.cpp"))
+
+    def test_format_stops_after_five_passes_and_fails(self):
+        self.use_iterating_formatter()
+        self.file.write_bytes(b"LOOP0\n")
+        before = self.git("write-tree")
+        result = self.script("format", "format", ok=False)
+        self.assertIn(b"5", result.stderr)
+        self.assertIn(b"src/a space.cpp", result.stderr)
+        self.assertEqual(6, len(self.calls.read_bytes().splitlines()))
+        self.assertEqual(b"LOOP1\n", self.file.read_bytes())
+        self.assertEqual(before, self.git("write-tree"))
+        self.script("format", "check", ok=False)
+        self.assertEqual(b"LOOP1\n", self.file.read_bytes())
+
     def test_alife_example_directory_is_covered(self):
         example = self.root / "examples/alife/main.cpp"
         example.parent.mkdir(parents=True)

@@ -77,7 +77,7 @@ help:
 	  '' \
 	  'Repository-specific helper targets:' \
 	  '  make alife            Build the ALife example target.' \
-	  '  make format           Reformat supported source files in place.' \
+	  '  make format           Reformat until stable (at most five rewrite passes).' \
 	  '  make format-check     Check formatting without modifying files.' \
 	  '  make install-hooks    Install the repository pre-commit hook.' \
 	  '  make uninstall-hooks  Remove the repository pre-commit hook.' \

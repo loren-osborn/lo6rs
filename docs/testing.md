@@ -294,10 +294,20 @@ targets and hooks.
 
 | GNU Make | Native CMake (after `cmake -S . -B build`) | Effect |
 |---|---|---|
-| `make format` | `cmake --build build --target format` | Rewrite C/C++ files in the working tree |
+| `make format` | `cmake --build build --target format` | Rewrite C/C++ files to stable formatting, up to five passes per file |
 | `make format-check` | `cmake --build build --target format-check` | Check working-tree files; exit nonzero on drift |
 | `make install-hooks` | `cmake --build build --target install-hooks` | Opt in to the local Git pre-commit hook |
 | `make uninstall-hooks` | `cmake --build build --target uninstall-hooks` | Remove the installed LO6RS hook only |
+
+`make format` repeats formatting for each changed file until another formatter
+invocation returns identical bytes. Stable files need only one invocation.
+At most five rewriting passes are applied to each file, followed if necessary
+by a final non-writing check (the same comparison as `format-check`). If a
+file still changes, the command reports its name and exits nonzero; the last
+rewrite remains in the working tree for review. This handles the multiple
+passes sometimes required by clang-format without looping indefinitely.
+`make format-check` and the staged hook remain single-pass, read-only checks;
+no files are staged automatically.
 
 Working-tree targets recursively cover `include/`, `src/`, `examples/`,
 `benchmarks/`, and `tests/`, including new files and negative compilation

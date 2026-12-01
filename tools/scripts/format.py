@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIRS = {"include", "src", "examples", "benchmarks", "tests"}
 EXTENSIONS = {".cpp", ".hpp", ".cc", ".hh", ".cxx", ".hxx", ".c", ".h", ".inl", ".ipp", ".tpp"}
 MIN_MAJOR = 18
+MAX_FORMAT_PASSES = 5
 CONFIG = ".clang-format"
 
 
@@ -73,10 +74,29 @@ def formatted(executable, style, name, content):
     return run([executable, f"--style=file:{style}", f"--assume-filename={name}"], input=content)
 
 
+def format_until_stable(executable, style, name, path, original):
+    """Apply at most five rewrites; verify the last result without writing it.
+
+    The unchanged-output test is exactly the check used by format-check and
+    the staged hook. Reuse the output as the next pass's input, so stable
+    files need only one formatter invocation, not an entire extra tree scan.
+    Return whether the final bytes changed and whether they are stable.
+    """
+    content = original
+    for _ in range(MAX_FORMAT_PASSES):
+        result = formatted(executable, style, name, content)
+        if result == content:
+            return content != original, True
+        path.write_bytes(result)
+        content = result
+    return content != original, formatted(executable, style, name, content) == content
+
+
 def worktree(mode):
     executable = formatter()
     style = ROOT / CONFIG
     changed = []
+    unstable = []
     for directory in sorted(SOURCE_DIRS):
         if (ROOT / directory).is_symlink():
             continue
@@ -88,13 +108,22 @@ def worktree(mode):
                 if not source(name) or path.is_symlink() or not path.is_file():
                     continue
                 original = path.read_bytes()
-                result = formatted(executable, style, name, original)
-                if result != original:
+                if mode == "format":
+                    modified, stable = format_until_stable(executable, style, name, path, original)
+                    if modified:
+                        changed.append(name)
+                    if not stable:
+                        unstable.append(name)
+                elif formatted(executable, style, name, original) != original:
                     changed.append(name)
-                    if mode == "format":
-                        path.write_bytes(result)
     for name in changed:
         print(f"{'Formatted' if mode == 'format' else 'Needs formatting'}: {name}")
+    if unstable:
+        for name in unstable:
+            print(f"Formatting did not stabilize after {MAX_FORMAT_PASSES} passes: {name}", file=sys.stderr)
+        print("Review the affected files; the last formatting pass remains in the working tree.",
+              file=sys.stderr)
+        return 1
     if mode == "check" and changed:
         print("Run make format (or the CMake format target).", file=sys.stderr)
         return 1

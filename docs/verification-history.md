@@ -2344,3 +2344,35 @@ no post-fix native macOS, Lua or full-suite rerun. Owner formatting commit
 `c040afd` was reported in the log but not supplied as a bundle; this repair
 is based on `f5a3a19` and provided as an applicable Git patch as well as a
 full-history bundle to preserve the owner's local commit.
+
+## Doxygen duplicate IDs and bounded formatting convergence
+
+Starting from the owner's supplied bundle at `5bb15d6` (the real macOS
+formatting commit, preserved unchanged), fix two developer-tool issues reported
+in the owner's terminal log. Doxygen 1.18.0 completed XML extraction, but the
+converter rejected a repeated member ID in `Codec<T, F>`. Two constrained
+partial specializations in `formats/value_codecs.hpp` provide the likely
+explanation; the raw XML was not supplied. Preserve every reported member and
+enum occurrence, with unique page-local anchors and deterministic first-match
+links in the preferred owning compound. Keep malformed-ID rejection and
+pre-render validation. Do not change the C++ specializations to accommodate
+the documentation parser.
+
+The same log showed that three real formatting rewrites were necessary for
+`tests/scripting.cpp` before the staged hook accepted it. The shared formatting
+script now applies at most five rewriting passes per source file and checks
+the final result without writing it. Stable files require one invocation;
+nonconvergence reports the affected paths and fails. The staged hook and
+`format-check` remain read-only and do not modify the index.
+
+Red/green tests reproduce the reported member ID collision, repeated enum IDs,
+three-/five-pass convergence and a nonconverging formatter. All nine converter
+and twenty formatting tests pass. The selected CTest formatting, converter and
+Make launcher entries pass (3/3). A separate disposable-repository smoke test
+using the actual Make launcher and CMake formatting targets confirms five
+rewrites plus one read-only check, acceptance by the real staged Git hook,
+and failure at the cap with an oscillating formatter. These use synthetic XML
+and a deterministic formatter double; real Doxygen/clang-format binaries are
+unavailable in this environment. Both actual generation/format commands were
+attempted and rejected for missing tools. No C++ source, API or serialized
+format changed; no full C++ regression rerun or generated API output is claimed.
