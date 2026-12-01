@@ -653,7 +653,7 @@ Source: [`include/lo6rs/stream/collections.hpp:116`](../../include/lo6rs/stream/
 enum class StreamFieldSkipping { unsupported, supported }
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:12`](../../include/lo6rs/stream/fields.hpp#L12)
+Source: [`include/lo6rs/stream/fields.hpp:14`](../../include/lo6rs/stream/fields.hpp#L14)
 
 <a name="namespacelo6rs_1_1serialization_1acc40a8adbe6d0e767a2b0576755afc4da723c25877a86786664edc4b643c08a6f"></a>
 
@@ -1232,7 +1232,7 @@ Source: [`include/lo6rs/stream/collections.hpp:175`](../../include/lo6rs/stream/
 std::shared_ptr< const StreamFieldCodec > lo6rs::serialization::positional_field()
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:280`](../../include/lo6rs/stream/fields.hpp#L280)
+Source: [`include/lo6rs/stream/fields.hpp:282`](../../include/lo6rs/stream/fields.hpp#L282)
 
 <a name="namespacelo6rs_1_1serialization_1a88943685a9851511cc8b7db940abcdb7"></a>
 
@@ -1242,7 +1242,7 @@ Source: [`include/lo6rs/stream/fields.hpp:280`](../../include/lo6rs/stream/field
 std::shared_ptr< const StreamFieldCodec > lo6rs::serialization::length_framed_field(std::shared_ptr< const StreamIndexCodec > length)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:285`](../../include/lo6rs/stream/fields.hpp#L285)
+Source: [`include/lo6rs/stream/fields.hpp:287`](../../include/lo6rs/stream/fields.hpp#L287)
 
 <a name="namespacelo6rs_1_1serialization_1ace44fb93c2ead2379a69c6abba427dd9"></a>
 
@@ -1252,7 +1252,7 @@ Source: [`include/lo6rs/stream/fields.hpp:285`](../../include/lo6rs/stream/field
 std::shared_ptr< const StreamFieldCodec > lo6rs::serialization::fixed_byte_field(std::size_t bytes)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:288`](../../include/lo6rs/stream/fields.hpp#L288)
+Source: [`include/lo6rs/stream/fields.hpp:290`](../../include/lo6rs/stream/fields.hpp#L290)
 
 <a name="namespacelo6rs_1_1serialization_1a689f3f2ab44bea0e75e895cbe45b94f5"></a>
 
@@ -1262,7 +1262,7 @@ Source: [`include/lo6rs/stream/fields.hpp:288`](../../include/lo6rs/stream/field
 std::shared_ptr< const StreamFieldCodec > lo6rs::serialization::terminator_field(char end)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:291`](../../include/lo6rs/stream/fields.hpp#L291)
+Source: [`include/lo6rs/stream/fields.hpp:293`](../../include/lo6rs/stream/fields.hpp#L293)
 
 <a name="namespacelo6rs_1_1serialization_1aed7a8280b413520ecabbce60ff33b59e"></a>
 
@@ -1272,7 +1272,7 @@ Source: [`include/lo6rs/stream/fields.hpp:291`](../../include/lo6rs/stream/field
 std::shared_ptr< const StreamFieldCodec > lo6rs::serialization::escaped_terminator_field(char end, char escape)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:294`](../../include/lo6rs/stream/fields.hpp#L294)
+Source: [`include/lo6rs/stream/fields.hpp:296`](../../include/lo6rs/stream/fields.hpp#L296)
 
 <a name="namespacelo6rs_1_1serialization_1ad257f73c866f97698170d5dc50c090bb"></a>
 
@@ -1282,7 +1282,7 @@ Source: [`include/lo6rs/stream/fields.hpp:294`](../../include/lo6rs/stream/field
 std::shared_ptr< const StreamFieldCodec > lo6rs::serialization::quoted_field()
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:297`](../../include/lo6rs/stream/fields.hpp#L297)
+Source: [`include/lo6rs/stream/fields.hpp:299`](../../include/lo6rs/stream/fields.hpp#L299)
 
 <a name="namespacelo6rs_1_1serialization_1ae009fb080ace1e5c384bd49bca622272"></a>
 
@@ -1372,7 +1372,7 @@ Source: [`include/lo6rs/stream/indices.hpp:103`](../../include/lo6rs/stream/indi
 std::shared_ptr< const StreamIntegerCodec > lo6rs::serialization::decimal_integer()
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:115`](../../include/lo6rs/stream/integers.hpp#L115)
+Source: [`include/lo6rs/stream/integers.hpp:116`](../../include/lo6rs/stream/integers.hpp#L116)
 
 <a name="namespacelo6rs_1_1serialization_1a379b2f6c7eeb38ebb7bc0d9588caeb14"></a>
 
@@ -1382,7 +1382,7 @@ Source: [`include/lo6rs/stream/integers.hpp:115`](../../include/lo6rs/stream/int
 std::shared_ptr< const StreamIntegerCodec > lo6rs::serialization::delimited_decimal_integer()
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:139`](../../include/lo6rs/stream/integers.hpp#L139)
+Source: [`include/lo6rs/stream/integers.hpp:140`](../../include/lo6rs/stream/integers.hpp#L140)
 
 <a name="namespacelo6rs_1_1serialization_1ae047ab2f525371e792d3c41ec67e3042"></a>
 
@@ -1392,7 +1392,7 @@ Source: [`include/lo6rs/stream/integers.hpp:139`](../../include/lo6rs/stream/int
 std::shared_ptr< const StreamIntegerCodec > lo6rs::serialization::little_endian_integer()
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:143`](../../include/lo6rs/stream/integers.hpp#L143)
+Source: [`include/lo6rs/stream/integers.hpp:144`](../../include/lo6rs/stream/integers.hpp#L144)
 
 <a name="namespacelo6rs_1_1serialization_1a80350b83e4a9f75027b1ca75136f9f30"></a>
 
@@ -1402,7 +1402,7 @@ Source: [`include/lo6rs/stream/integers.hpp:143`](../../include/lo6rs/stream/int
 std::shared_ptr< const StreamIntegerCodec > lo6rs::serialization::zigzag_integer()
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:147`](../../include/lo6rs/stream/integers.hpp#L147)
+Source: [`include/lo6rs/stream/integers.hpp:148`](../../include/lo6rs/stream/integers.hpp#L148)
 
 <a name="namespacelo6rs_1_1serialization_1a51b9582e2f6451289bc43f726c3cc435"></a>
 

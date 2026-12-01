@@ -58,7 +58,7 @@ Source: [`include/lo6rs/stream/integers.hpp:74`](../../include/lo6rs/stream/inte
 void lo6rs::serialization::stream_detail::IntegerCodec< F >::write(std::ostream &out, std::uint64_t bits, StreamIntegerShape shape) const override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:81`](../../include/lo6rs/stream/integers.hpp#L81)
+Source: [`include/lo6rs/stream/integers.hpp:82`](../../include/lo6rs/stream/integers.hpp#L82)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_integer_codec_1ad800e0e85391fd18570517ae2121986b"></a>
 
@@ -68,4 +68,4 @@ Source: [`include/lo6rs/stream/integers.hpp:81`](../../include/lo6rs/stream/inte
 std::uint64_t lo6rs::serialization::stream_detail::IntegerCodec< F >::read(std::istream &in, StreamIntegerShape shape) const override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:99`](../../include/lo6rs/stream/integers.hpp#L99)
+Source: [`include/lo6rs/stream/integers.hpp:100`](../../include/lo6rs/stream/integers.hpp#L100)

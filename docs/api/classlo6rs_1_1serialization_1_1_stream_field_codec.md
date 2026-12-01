@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/fields.hpp:17`](../../include/lo6rs/stream/fields.hpp#L17)
+Source: [`include/lo6rs/stream/fields.hpp:19`](../../include/lo6rs/stream/fields.hpp#L19)
 
 Delimit one arbitrary payload.
 Read/write invoke the supplied continuation synchronously exactly once; a skippable frame can consume a payload without invoking a semantic decoder. The continuation and stream must not be retained. A frame must propagate continuation failure rather than treating it as success.
@@ -29,7 +29,7 @@ Read/write invoke the supplied continuation synchronously exactly once; a skippa
 virtual lo6rs::serialization::StreamFieldCodec::~StreamFieldCodec()=default
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:19`](../../include/lo6rs/stream/fields.hpp#L19)
+Source: [`include/lo6rs/stream/fields.hpp:21`](../../include/lo6rs/stream/fields.hpp#L21)
 
 <a name="classlo6rs_1_1serialization_1_1_stream_field_codec_1a053449119086813dfe4b1d823515157c"></a>
 
@@ -39,7 +39,7 @@ Source: [`include/lo6rs/stream/fields.hpp:19`](../../include/lo6rs/stream/fields
 virtual StreamRepresentation lo6rs::serialization::StreamFieldCodec::representation() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:20`](../../include/lo6rs/stream/fields.hpp#L20)
+Source: [`include/lo6rs/stream/fields.hpp:22`](../../include/lo6rs/stream/fields.hpp#L22)
 
 <a name="classlo6rs_1_1serialization_1_1_stream_field_codec_1a45c64505958c1686b77b5a77cc6901bb"></a>
 
@@ -49,7 +49,7 @@ Source: [`include/lo6rs/stream/fields.hpp:20`](../../include/lo6rs/stream/fields
 virtual StreamFieldSkipping lo6rs::serialization::StreamFieldCodec::skipping() const noexcept=0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:21`](../../include/lo6rs/stream/fields.hpp#L21)
+Source: [`include/lo6rs/stream/fields.hpp:23`](../../include/lo6rs/stream/fields.hpp#L23)
 
 <a name="classlo6rs_1_1serialization_1_1_stream_field_codec_1a5e1054e138d8e4d683ca10d1b8cf155a"></a>
 
@@ -59,7 +59,7 @@ Source: [`include/lo6rs/stream/fields.hpp:21`](../../include/lo6rs/stream/fields
 virtual StreamBoundary lo6rs::serialization::StreamFieldCodec::boundary_contract() const noexcept
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:23`](../../include/lo6rs/stream/fields.hpp#L23)
+Source: [`include/lo6rs/stream/fields.hpp:25`](../../include/lo6rs/stream/fields.hpp#L25)
 
 <a name="classlo6rs_1_1serialization_1_1_stream_field_codec_1a390f5abf6bbb88d3c7f83877ce401349"></a>
 
@@ -69,7 +69,7 @@ Source: [`include/lo6rs/stream/fields.hpp:23`](../../include/lo6rs/stream/fields
 virtual void lo6rs::serialization::StreamFieldCodec::write(std::ostream &, const Context &, const std::function< void(std::ostream &)> &) const =0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:27`](../../include/lo6rs/stream/fields.hpp#L27)
+Source: [`include/lo6rs/stream/fields.hpp:29`](../../include/lo6rs/stream/fields.hpp#L29)
 
 <a name="classlo6rs_1_1serialization_1_1_stream_field_codec_1aa29240ef871ea1b1035fea757f3582a1"></a>
 
@@ -79,7 +79,7 @@ Source: [`include/lo6rs/stream/fields.hpp:27`](../../include/lo6rs/stream/fields
 virtual void lo6rs::serialization::StreamFieldCodec::read(std::istream &, const Context &, const std::function< void(std::istream &)> &) const =0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:29`](../../include/lo6rs/stream/fields.hpp#L29)
+Source: [`include/lo6rs/stream/fields.hpp:31`](../../include/lo6rs/stream/fields.hpp#L31)
 
 <a name="classlo6rs_1_1serialization_1_1_stream_field_codec_1ae8339ebbf49cb52ee517403750e4ef52"></a>
 
@@ -89,4 +89,4 @@ Source: [`include/lo6rs/stream/fields.hpp:29`](../../include/lo6rs/stream/fields
 virtual void lo6rs::serialization::StreamFieldCodec::skip(std::istream &, const Context &) const =0
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:31`](../../include/lo6rs/stream/fields.hpp#L31)
+Source: [`include/lo6rs/stream/fields.hpp:33`](../../include/lo6rs/stream/fields.hpp#L33)

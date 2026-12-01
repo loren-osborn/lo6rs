@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/fields.hpp:34`](../../include/lo6rs/stream/fields.hpp#L34)
+Source: [`include/lo6rs/stream/fields.hpp:36`](../../include/lo6rs/stream/fields.hpp#L36)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/fields.hpp:34`](../../include/lo6rs/stream/fields
 StreamRepresentation lo6rs::serialization::stream_detail::PositionalField::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:36`](../../include/lo6rs/stream/fields.hpp#L36)
+Source: [`include/lo6rs/stream/fields.hpp:38`](../../include/lo6rs/stream/fields.hpp#L38)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_positional_field_1a53f795f12737f97ac6e0b835981c6b80"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/fields.hpp:36`](../../include/lo6rs/stream/fields
 StreamFieldSkipping lo6rs::serialization::stream_detail::PositionalField::skipping() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:39`](../../include/lo6rs/stream/fields.hpp#L39)
+Source: [`include/lo6rs/stream/fields.hpp:41`](../../include/lo6rs/stream/fields.hpp#L41)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_positional_field_1a562c00b22280b21305ad811949e5fa4b"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/fields.hpp:39`](../../include/lo6rs/stream/fields
 void lo6rs::serialization::stream_detail::PositionalField::write(std::ostream &out, const Context &, const std::function< void(std::ostream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:42`](../../include/lo6rs/stream/fields.hpp#L42)
+Source: [`include/lo6rs/stream/fields.hpp:44`](../../include/lo6rs/stream/fields.hpp#L44)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_positional_field_1ad698e7039e5727cda32990bad0152337"></a>
 
@@ -53,7 +53,7 @@ Source: [`include/lo6rs/stream/fields.hpp:42`](../../include/lo6rs/stream/fields
 void lo6rs::serialization::stream_detail::PositionalField::read(std::istream &in, const Context &, const std::function< void(std::istream &)> &value) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:46`](../../include/lo6rs/stream/fields.hpp#L46)
+Source: [`include/lo6rs/stream/fields.hpp:48`](../../include/lo6rs/stream/fields.hpp#L48)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_positional_field_1a137462788e53f30d40796153e17dc618"></a>
 
@@ -63,4 +63,4 @@ Source: [`include/lo6rs/stream/fields.hpp:46`](../../include/lo6rs/stream/fields
 void lo6rs::serialization::stream_detail::PositionalField::skip(std::istream &, const Context &) const override
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:50`](../../include/lo6rs/stream/fields.hpp#L50)
+Source: [`include/lo6rs/stream/fields.hpp:52`](../../include/lo6rs/stream/fields.hpp#L52)

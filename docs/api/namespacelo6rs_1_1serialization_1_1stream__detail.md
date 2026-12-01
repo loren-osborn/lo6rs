@@ -72,7 +72,7 @@ Source: [`include/lo6rs/stream/indices.hpp:23`](../../include/lo6rs/stream/indic
 std::string lo6rs::serialization::stream_detail::stage_payload(const Context &c, const std::function< void(std::ostream &)> &value)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:56`](../../include/lo6rs/stream/fields.hpp#L56)
+Source: [`include/lo6rs/stream/fields.hpp:58`](../../include/lo6rs/stream/fields.hpp#L58)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a325be1ee16e08ae0d19a7126d69c8e1c"></a>
 
@@ -82,7 +82,7 @@ Source: [`include/lo6rs/stream/fields.hpp:56`](../../include/lo6rs/stream/fields
 void lo6rs::serialization::stream_detail::read_payload(std::istream &in, std::size_t size, const std::function< void(std::istream &)> &value)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:67`](../../include/lo6rs/stream/fields.hpp#L67)
+Source: [`include/lo6rs/stream/fields.hpp:69`](../../include/lo6rs/stream/fields.hpp#L69)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a2396f466d8149492f33d708fc23a9a09"></a>
 
@@ -92,7 +92,7 @@ Source: [`include/lo6rs/stream/fields.hpp:67`](../../include/lo6rs/stream/fields
 void lo6rs::serialization::stream_detail::skip_payload(std::istream &in, std::size_t n)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:75`](../../include/lo6rs/stream/fields.hpp#L75)
+Source: [`include/lo6rs/stream/fields.hpp:77`](../../include/lo6rs/stream/fields.hpp#L77)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a1ef98eee6b1afc3c04b3c2dd5ea7655e"></a>
 
@@ -102,7 +102,7 @@ Source: [`include/lo6rs/stream/fields.hpp:75`](../../include/lo6rs/stream/fields
 void lo6rs::serialization::stream_detail::require_payload_frame(const std::shared_ptr< const StreamFieldCodec > &frame)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:249`](../../include/lo6rs/stream/fields.hpp#L249)
+Source: [`include/lo6rs/stream/fields.hpp:251`](../../include/lo6rs/stream/fields.hpp#L251)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a0e226c91bdf85b12f43bf782e46cdd9b"></a>
 
@@ -112,7 +112,7 @@ Source: [`include/lo6rs/stream/fields.hpp:249`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::write_framed_value(const StreamFieldCodec &frame, std::ostream &out, const Context &c, const std::function< void(std::ostream &)> &write)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:256`](../../include/lo6rs/stream/fields.hpp#L256)
+Source: [`include/lo6rs/stream/fields.hpp:258`](../../include/lo6rs/stream/fields.hpp#L258)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a5fe5e10c1de44767aa3b2a8b9de57254"></a>
 
@@ -122,7 +122,7 @@ Source: [`include/lo6rs/stream/fields.hpp:256`](../../include/lo6rs/stream/field
 void lo6rs::serialization::stream_detail::read_framed_value(const StreamFieldCodec &frame, std::istream &in, const Context &c, const std::function< void(std::istream &)> &read)
 ```
 
-Source: [`include/lo6rs/stream/fields.hpp:268`](../../include/lo6rs/stream/fields.hpp#L268)
+Source: [`include/lo6rs/stream/fields.hpp:270`](../../include/lo6rs/stream/fields.hpp#L270)
 
 <a name="namespacelo6rs_1_1serialization_1_1stream__detail_1a8d35a283e8dc06457ba2de66fc816ff1"></a>
 

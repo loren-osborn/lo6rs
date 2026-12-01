@@ -127,12 +127,12 @@ void lo6rs::NativeType< T >::write_value(std::ostream &s, const std::any &a, con
 
 Source: [`include/lo6rs/reflection/native_type.hpp:82`](../../include/lo6rs/reflection/native_type.hpp#L82)
 
-<a name="classlo6rs_1_1_native_type_1ada25dcc6beea6a78bd06a5102463fc4b"></a>
+<a name="classlo6rs_1_1_native_type_1a8876645e4d2feb0e5bdf9eaa1d784214"></a>
 
 ### read\_value
 
 ```cpp
-std::any lo6rs::NativeType< T >::read_value(std::istream &s, const void *current, const serialization::Format &f, const serialization::Context &c) const override
+std::any lo6rs::NativeType< T >::read_value(std::istream &s, const void *current_value, const serialization::Format &f, const serialization::Context &c) const override
 ```
 
 Source: [`include/lo6rs/reflection/native_type.hpp:89`](../../include/lo6rs/reflection/native_type.hpp#L89)

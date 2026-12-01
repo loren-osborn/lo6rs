@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/stream/integers.hpp:120`](../../include/lo6rs/stream/integers.hpp#L120)
+Source: [`include/lo6rs/stream/integers.hpp:121`](../../include/lo6rs/stream/integers.hpp#L121)
 
 
 ## Related declarations
@@ -23,7 +23,7 @@ Source: [`include/lo6rs/stream/integers.hpp:120`](../../include/lo6rs/stream/int
 StreamRepresentation lo6rs::serialization::stream_detail::DelimitedDecimalInteger::representation() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:122`](../../include/lo6rs/stream/integers.hpp#L122)
+Source: [`include/lo6rs/stream/integers.hpp:123`](../../include/lo6rs/stream/integers.hpp#L123)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_delimited_decimal_integer_1a34f876e5cb21b490f4a33bf6de648f38"></a>
 
@@ -33,7 +33,7 @@ Source: [`include/lo6rs/stream/integers.hpp:122`](../../include/lo6rs/stream/int
 StreamBoundary lo6rs::serialization::stream_detail::DelimitedDecimalInteger::boundary_contract() const noexcept override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:125`](../../include/lo6rs/stream/integers.hpp#L125)
+Source: [`include/lo6rs/stream/integers.hpp:126`](../../include/lo6rs/stream/integers.hpp#L126)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_delimited_decimal_integer_1a549ca80c36dcc5825fe9a523f38d55fd"></a>
 
@@ -43,7 +43,7 @@ Source: [`include/lo6rs/stream/integers.hpp:125`](../../include/lo6rs/stream/int
 void lo6rs::serialization::stream_detail::DelimitedDecimalInteger::write(std::ostream &out, std::uint64_t bits, StreamIntegerShape shape) const override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:128`](../../include/lo6rs/stream/integers.hpp#L128)
+Source: [`include/lo6rs/stream/integers.hpp:129`](../../include/lo6rs/stream/integers.hpp#L129)
 
 <a name="classlo6rs_1_1serialization_1_1stream__detail_1_1_delimited_decimal_integer_1a8b2906506504c0c812875bc0e703f2ee"></a>
 
@@ -53,4 +53,4 @@ Source: [`include/lo6rs/stream/integers.hpp:128`](../../include/lo6rs/stream/int
 std::uint64_t lo6rs::serialization::stream_detail::DelimitedDecimalInteger::read(std::istream &in, StreamIntegerShape shape) const override
 ```
 
-Source: [`include/lo6rs/stream/integers.hpp:132`](../../include/lo6rs/stream/integers.hpp#L132)
+Source: [`include/lo6rs/stream/integers.hpp:133`](../../include/lo6rs/stream/integers.hpp#L133)

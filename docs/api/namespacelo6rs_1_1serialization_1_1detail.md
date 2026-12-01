@@ -535,7 +535,7 @@ template <class F>
 std::string lo6rs::serialization::detail::read_object_identity(std::istream &s, const Context &c)
 ```
 
-Source: [`include/lo6rs/formats/envelope.hpp:27`](../../include/lo6rs/formats/envelope.hpp#L27)
+Source: [`include/lo6rs/formats/envelope.hpp:25`](../../include/lo6rs/formats/envelope.hpp#L25)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1af8735540b759a5be6838c353a6ac4541"></a>
 
@@ -545,7 +545,7 @@ Source: [`include/lo6rs/formats/envelope.hpp:27`](../../include/lo6rs/formats/en
 bool lo6rs::serialization::detail::tree_headers(const Format &f)
 ```
 
-Source: [`include/lo6rs/formats/envelope.hpp:41`](../../include/lo6rs/formats/envelope.hpp#L41)
+Source: [`include/lo6rs/formats/envelope.hpp:39`](../../include/lo6rs/formats/envelope.hpp#L39)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a8834e649d07f2efaadca010878c3b824"></a>
 
@@ -555,7 +555,7 @@ Source: [`include/lo6rs/formats/envelope.hpp:41`](../../include/lo6rs/formats/en
 void lo6rs::serialization::detail::tree_header_write(std::ostream &out, const Format &f, std::string_view name, const CClassInfo *declared, const Context &c)
 ```
 
-Source: [`include/lo6rs/formats/envelope.hpp:45`](../../include/lo6rs/formats/envelope.hpp#L45)
+Source: [`include/lo6rs/formats/envelope.hpp:43`](../../include/lo6rs/formats/envelope.hpp#L43)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a310a62428d41ebaf718218fbf36096b9"></a>
 
@@ -565,7 +565,7 @@ Source: [`include/lo6rs/formats/envelope.hpp:45`](../../include/lo6rs/formats/en
 std::string lo6rs::serialization::detail::tree_header_read(std::istream &in, const Format &f, const CClassInfo *declared, const Context &c)
 ```
 
-Source: [`include/lo6rs/formats/envelope.hpp:54`](../../include/lo6rs/formats/envelope.hpp#L54)
+Source: [`include/lo6rs/formats/envelope.hpp:52`](../../include/lo6rs/formats/envelope.hpp#L52)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a0c60cd7b6aaed64799c5a6bf3b7a13ec"></a>
 
@@ -575,7 +575,7 @@ Source: [`include/lo6rs/formats/envelope.hpp:54`](../../include/lo6rs/formats/en
 void lo6rs::serialization::detail::table_count_write(std::ostream &out, const Format &f, std::size_t count, const Context &c)
 ```
 
-Source: [`include/lo6rs/formats/envelope.hpp:62`](../../include/lo6rs/formats/envelope.hpp#L62)
+Source: [`include/lo6rs/formats/envelope.hpp:60`](../../include/lo6rs/formats/envelope.hpp#L60)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ad5a4e32002ef5b9576256ae330f054f5"></a>
 
@@ -585,7 +585,7 @@ Source: [`include/lo6rs/formats/envelope.hpp:62`](../../include/lo6rs/formats/en
 std::size_t lo6rs::serialization::detail::table_count_read(std::istream &in, const Format &f, const Context &c)
 ```
 
-Source: [`include/lo6rs/formats/envelope.hpp:69`](../../include/lo6rs/formats/envelope.hpp#L69)
+Source: [`include/lo6rs/formats/envelope.hpp:67`](../../include/lo6rs/formats/envelope.hpp#L67)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a41e941800fb0d64ed4df6f57813f0175"></a>
 
@@ -754,7 +754,7 @@ template <std::unsigned_integral U>
 U lo6rs::serialization::detail::fixed_read(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/numbers.hpp:86`](../../include/lo6rs/formats/numbers.hpp#L86)
+Source: [`include/lo6rs/formats/numbers.hpp:87`](../../include/lo6rs/formats/numbers.hpp#L87)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1ae9b0ad3e91c664ad6704bc1575d4b923"></a>
 
@@ -765,7 +765,7 @@ template <std::unsigned_integral U>
 void lo6rs::serialization::detail::var_write(std::ostream &s, U v)
 ```
 
-Source: [`include/lo6rs/formats/numbers.hpp:92`](../../include/lo6rs/formats/numbers.hpp#L92)
+Source: [`include/lo6rs/formats/numbers.hpp:93`](../../include/lo6rs/formats/numbers.hpp#L93)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a89808a6ccaf7fb44b46f1bf127aabccc"></a>
 
@@ -776,7 +776,7 @@ template <std::unsigned_integral U>
 U lo6rs::serialization::detail::var_read(std::istream &s)
 ```
 
-Source: [`include/lo6rs/formats/numbers.hpp:99`](../../include/lo6rs/formats/numbers.hpp#L99)
+Source: [`include/lo6rs/formats/numbers.hpp:100`](../../include/lo6rs/formats/numbers.hpp#L100)
 
 <a name="namespacelo6rs_1_1serialization_1_1detail_1a879b2cabca0c15a5eddb04b77a4210d0"></a>
 
