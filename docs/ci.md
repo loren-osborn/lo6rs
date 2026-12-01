@@ -40,8 +40,10 @@ and CTest runs serially to avoid overcommitting template-heavy builds. This is
 not an assertion that the test-runtime target has been met. Sanitized Clang
 Debug uses AddressSanitizer (including leak detection) and non-recovering UBSan;
 its additional reproducibly seeded libFuzzer run is bounded to 10,000 inputs.
-CTest JUnit XML, inventory, configuration and test logs are retained as
-per-job artifacts for seven days, including on failures when available.
+Full compiler output (`build.log`), CTest JUnit XML, inventory, configuration
+and test logs are retained as per-job artifacts for seven days, including on
+failures when available. The build pipeline preserves the build's exit status
+while capturing both standard output and standard error.
 
 ## Formatting and reference gates
 

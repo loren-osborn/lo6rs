@@ -151,7 +151,9 @@ jobs:
           ctest --version
           cmake "${args[@]}"
       - name: Build all targets
-        run: cmake --build build/ci --config "$CONFIG" --parallel 2
+        run: |
+          set -o pipefail
+          cmake --build build/ci --config "$CONFIG" --parallel 2 2>&1 | tee build/ci/build.log
       - name: Run entire CTest inventory
         working-directory: build/ci
         env:
@@ -172,12 +174,13 @@ jobs:
         run: |
           build/ci/lo6rs_serialization_fuzz_smoke build/ci/corpus
           build/ci/lo6rs_serialization_fuzzer -seed=1 -max_len=16384 -runs=10000 build/ci/corpus
-      - name: Preserve test diagnostics
+      - name: Preserve build and test diagnostics
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: tests-${{ matrix.os }}-${{ matrix.compiler == '/usr/bin/clang++' && 'apple-clang' || matrix.compiler }}-${{ matrix.config }}
           path: |
+            build/ci/build.log
             build/ci/ctest.xml
             build/ci/ctest-inventory.json
             build/ci/Testing/Temporary/*.log
