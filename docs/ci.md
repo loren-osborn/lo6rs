@@ -1,0 +1,113 @@
+# Continuous integration (GitHub Actions)
+
+The [CI workflow](../.github/workflows/ci.yml) builds the exact submitted source
+on ordinary GitHub-hosted runners. It runs on pushes to `main`, pull requests
+targeting `main`, and manual dispatch. It does not push commits, publish
+releases, or require repository secrets. Fork PRs run with read-only repository
+permissions; checkout does not retain credentials. New commits cancel obsolete
+runs on the same ref, while compiler failures do not cancel other matrix jobs.
+
+## Compiler and configuration matrix
+
+| Runner | Compiler | Configuration | SDK profile |
+|---|---|---|---|
+| Ubuntu 24.04 x64 | GCC 14 | Debug, Release | Full |
+| Ubuntu 24.04 x64 | Clang 18 | Debug | Core, ASan/UBSan and bounded libFuzzer |
+| Ubuntu 24.04 x64 | Clang 18 | Release | Core |
+| macOS 26 ARM64 | Apple Clang (runner Xcode) | Debug | Scripting and PhysicsFS |
+| macOS 26 ARM64 | Apple Clang (runner Xcode) | Release | Core |
+| macOS 26 Intel | Apple Clang (runner Xcode) | Debug | Core |
+| Windows Server 2022 x64 | MSVC (Visual Studio 2022) | Debug, Release | Core |
+
+The full Linux profile requires real Duktape, Node/V8 (matching runtime and
+Node-API headers), Lua 5.4, PhysicsFS, ncurses, Qt Widgets and Dear ImGui SDKs.
+The Apple ARM64 Debug profile installs and requires the four scripting/archive
+SDKs through Homebrew; the GUI backends are exercised on Linux. Explicit `ON`
+flags and `LO6RS_REQUIRE_SCRIPT_ENGINES=ON` make unavailable required dependencies
+fail configuration. These profiles additionally reject any skipped CTest case.
+Core profiles explicitly disable all optional SDKs and retain the intended
+optional-test skip diagnostics. Node is not yet supported on Windows by this
+repository; Windows SDK-enabled and GUI tests on other OSes remain additional
+qualification tasks. Compiler and SDK patch versions can change with runner
+image and package updates; formatting and Doxygen have separate exact pins.
+
+Every build includes tests, examples, installation support and benchmark smoke
+tests. CTest runs its entire registered inventory, including negative compile
+and link contracts, ALife and source/installed consumer tests. No test-name
+filter is used. `--no-tests=error` prevents a missing test inventory from passing.
+Build parallelism is limited to two jobs (including nested consumer builds),
+and CTest runs serially to avoid overcommitting template-heavy builds. This is
+not an assertion that the test-runtime target has been met. Sanitized Clang
+Debug uses AddressSanitizer (including leak detection) and non-recovering UBSan;
+its additional reproducibly seeded libFuzzer run is bounded to 10,000 inputs.
+CTest JUnit XML, inventory, configuration and test logs are retained as
+per-job artifacts for seven days, including on failures when available.
+
+## Formatting and reference gates
+
+The separate formatting and reference jobs use clang-format **23.1.1** and
+Doxygen **1.18.0**, the versions recorded in the understandability baseline.
+The formatter is installed from PyPI with an exact version; the Doxygen Linux
+binary comes from the upstream release download and is checked against its
+published SHA-256. Both tool contracts are tested, then the real tools run.
+Do not change the pins independently of their resulting source/reference changes.
+
+- `make format-check` checks the working tree without modifying C++ files.
+- `make doxygen-markdown` generates the actual Doxygen XML and Markdown; then
+  `python3 -B -S tools/scripts/check-reference.py` fails if the generated tree
+  differs from the Git snapshot, including new, deleted, staged or ignored
+  pages. It also rejects a missing committed reference. This checker expects
+  to run from a checkout containing the reference; it does not generate it.
+- Reference failures show Git status and a diff summary, and retain the
+  regenerated pages and tracked diff as an artifact. Doxygen parser warnings
+  are still reported but not made globally fatal (see [reference.md](reference.md)).
+
+To reproduce these gates from a clean checkout with the same versions installed:
+
+```sh
+export LO6RS_CLANG_FORMAT_VERSION=23.1.1
+make format-check
+# If it fails, run make format, review, and commit the resulting changes.
+doxygen --version  # must be 1.18.0 to reproduce CI output
+make doxygen-markdown
+python3 -B -S tools/scripts/check-reference.py
+# If it fails, review git status --short -- docs/api and git diff -- docs/api.
+# Commit all intended additions, changes and deletions, then rerun from clean HEAD.
+```
+
+Run tooling regressions independently, without installing either generator:
+
+```sh
+python3 -B -S tests/formatting/test_tools.py -v
+python3 -B -S tests/documentation/test_doxygen_markdown.py -v
+python3 -B -S tests/ci/test_reference_check.py -v
+```
+
+The first command uses POSIX shell/Git fixtures, and is intended for Unix-like
+hosts. The reference freshness tests are also registered with standalone CTest
+when Python and Git are available. See [build.md](build.md) for manual CMake
+profiles, and the workflow for the precise CI flags and package lists.
+
+## Enable the workflow on GitHub
+
+1. Import the Git bundle as a fast-forward, and push `main` to the existing
+   repository. The workflow is discovered from `.github/workflows/ci.yml`; no
+   separate CI service or runner registration is needed.
+2. In repository **Settings > Actions > General**, enable GitHub Actions and
+   allow GitHub-authored actions. Read-only default workflow permissions are
+   sufficient. Use the ordinary hosted runners; no paid larger runner is needed
+   for this public repository. See [Actions settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository).
+3. Open **Actions > CI**. The push normally starts the workflow automatically.
+   Use **Run workflow** on `main` to run it manually. Open each job's configure,
+   build and CTest logs, and inspect its artifacts if it fails.
+4. After a successful real run, optionally require the eleven individual job
+   status checks (nine build jobs, C++ formatting and Generated API reference)
+   in a `main` branch rule/ruleset. Enable pull requests if you want changes
+   validated before merge. Do not require these checks until their first run has
+   established their names and the initial portability/reference differences
+   have been resolved. See [branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule).
+
+A failed initial hosted run is actionable evidence, not a reason to remove
+compiler lanes or disable tests. Reproduce and correct the relevant failure,
+then rerun CI. No hosted execution is claimed merely because this workflow is
+present in Git.

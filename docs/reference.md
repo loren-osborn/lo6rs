@@ -107,6 +107,9 @@ freshness, run `make doxygen-markdown` in a clean checkout with the intended
 Doxygen version, then inspect `git status --short -- docs/api` and
 `git diff -- docs/api`. New untracked pages also need review. A different Doxygen
 version may change extracted declarations even when the source is unchanged.
+[CI](ci.md) regenerates with Doxygen 1.18.0 and runs
+`python3 -B -S tools/scripts/check-reference.py` to reject any differences
+from the committed reference, including newly generated or deleted pages.
 The converter contract can be tested without Doxygen:
 
 ```sh

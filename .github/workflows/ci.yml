@@ -1,0 +1,253 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# New commits supersede obsolete runs on the same branch or PR. Do not cancel
+# other branches, and do not stop the matrix on the first compiler failure.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # These are the versions recorded in the understandability baseline. Change
+  # them deliberately, together with any resulting formatting/reference diff.
+  LO6RS_CLANG_FORMAT_VERSION: '23.1.1'
+  DOXYGEN_VERSION: '1.18.0'
+  DOXYGEN_SHA256: '14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90'
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC / Debug / all SDKs
+            os: ubuntu-24.04
+            compiler: g++-14
+            config: Debug
+            profile: full
+          - name: GCC / Release / all SDKs
+            os: ubuntu-24.04
+            compiler: g++-14
+            config: Release
+            profile: full
+          - name: Linux Clang / Debug / ASan+UBSan
+            os: ubuntu-24.04
+            compiler: clang++-18
+            config: Debug
+            profile: sanitized
+          - name: Linux Clang / Release / core
+            os: ubuntu-24.04
+            compiler: clang++-18
+            config: Release
+            profile: core
+          - name: Apple Clang ARM64 / Debug / scripting+PhysicsFS
+            os: macos-26
+            compiler: /usr/bin/clang++
+            config: Debug
+            profile: mac-sdk
+          - name: Apple Clang ARM64 / Release / core
+            os: macos-26
+            compiler: /usr/bin/clang++
+            config: Release
+            profile: core
+          - name: Apple Clang Intel / Debug / core
+            os: macos-26-intel
+            compiler: /usr/bin/clang++
+            config: Debug
+            profile: core
+          - name: MSVC x64 / Debug / core
+            os: windows-2022
+            compiler: msvc
+            config: Debug
+            profile: core
+          - name: MSVC x64 / Release / core
+            os: windows-2022
+            compiler: msvc
+            config: Release
+            profile: core
+    defaults:
+      run:
+        shell: bash
+    env:
+      CONFIG: ${{ matrix.config }}
+      COMPILER: ${{ matrix.compiler }}
+      PROFILE: ${{ matrix.profile }}
+      # Also limits nested consumer builds launched by CTest.
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Linux compiler and SDKs
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          packages=(ninja-build)
+          if [[ "$COMPILER" == g++-14 ]]; then
+            packages+=(g++-14)
+          else
+            packages+=(clang-18 libclang-rt-18-dev)
+          fi
+          if [[ "$PROFILE" == full ]]; then
+            packages+=(duktape-dev nodejs libnode-dev liblua5.4-dev libphysfs-dev
+                       libncurses-dev qt6-base-dev libimgui-dev pkg-config)
+          fi
+          sudo apt-get install -y "${packages[@]}"
+      - name: Install macOS SDKs
+        if: matrix.profile == 'mac-sdk'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: brew install duktape node lua@5.4 physfs
+      - name: Configure
+        run: |
+          args=(-S . -B build/ci -DBUILD_TESTING=ON -DLO6RS_BUILD_TESTS=ON
+                -DLO6RS_BUILD_EXAMPLES=ON -DLO6RS_BUILD_BENCHMARKS=ON
+                -DLO6RS_INSTALL=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON)
+          if [[ "$COMPILER" == msvc ]]; then
+            export CXXFLAGS="${CXXFLAGS:-} /bigobj /Zc:preprocessor /Zc:__cplusplus"
+            args+=(-G 'Visual Studio 17 2022' -A x64)
+          else
+            "$COMPILER" --version
+            args+=(-G Ninja "-DCMAKE_CXX_COMPILER=$COMPILER" "-DCMAKE_BUILD_TYPE=$CONFIG")
+          fi
+          if [[ "$PROFILE" == full || "$PROFILE" == mac-sdk ]]; then
+            args+=(-DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON
+                   -DLO6RS_WITH_LUA=ON -DLO6RS_WITH_PHYSFS=ON)
+            if [[ "$PROFILE" == full ]]; then
+              # Use the matching apt runtime/headers, not a runner's toolcache Node.
+              args+=(-DLO6RS_NODE_EXECUTABLE=/usr/bin/node -DLO6RS_NODE_INCLUDE_DIR=/usr/include/node
+                     -DLO6RS_WITH_NCURSES=ON -DLO6RS_WITH_QT=ON -DLO6RS_WITH_IMGUI=ON)
+            else
+              node_prefix="$(brew --prefix node)"
+              args+=("-DLO6RS_NODE_EXECUTABLE=$node_prefix/bin/node"
+                     "-DLO6RS_NODE_INCLUDE_DIR=$node_prefix/include/node"
+                     -DLO6RS_WITH_NCURSES=OFF -DLO6RS_WITH_QT=OFF -DLO6RS_WITH_IMGUI=OFF)
+            fi
+          else
+            args+=(-DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_NODE=OFF
+                   -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_PHYSFS=OFF
+                   -DLO6RS_WITH_NCURSES=OFF -DLO6RS_WITH_QT=OFF -DLO6RS_WITH_IMGUI=OFF)
+          fi
+          if [[ "$PROFILE" == sanitized ]]; then
+            args+=('-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer'
+                   -DLO6RS_BUILD_FUZZER=ON)
+          fi
+          cmake --version
+          ctest --version
+          cmake "${args[@]}"
+      - name: Build all targets
+        run: cmake --build build/ci --config "$CONFIG" --parallel 2
+      - name: Run entire CTest inventory
+        working-directory: build/ci
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          ctest -C "$CONFIG" --show-only=json-v1 > ctest-inventory.json
+          ctest -C "$CONFIG" --no-tests=error --output-on-failure --parallel 1 --output-junit ctest.xml
+          # The strict SDK profiles must not turn missing dependencies into skips.
+          if [[ "$PROFILE" == full || "$PROFILE" == mac-sdk ]]; then
+            python -c 'import sys, xml.etree.ElementTree as E; root = E.parse("ctest.xml"); skipped = [case.get("name") for case in root.findall(".//testcase") if case.find("skipped") is not None]; sys.exit("Unexpected skipped tests: " + ", ".join(skipped) if skipped else 0)'
+          fi
+      - name: Bounded serialization fuzzing
+        if: matrix.profile == 'sanitized'
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          build/ci/lo6rs_serialization_fuzz_smoke build/ci/corpus
+          build/ci/lo6rs_serialization_fuzzer -seed=1 -max_len=16384 -runs=10000 build/ci/corpus
+      - name: Preserve test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: tests-${{ matrix.os }}-${{ matrix.compiler == '/usr/bin/clang++' && 'apple-clang' || matrix.compiler }}-${{ matrix.config }}
+          path: |
+            build/ci/ctest.xml
+            build/ci/ctest-inventory.json
+            build/ci/Testing/Temporary/*.log
+            build/ci/CMakeFiles/CMakeConfigureLog.yaml
+            build/ci/lo6rs-*-status.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+  format:
+    name: C++ formatting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install exact formatter
+        run: |
+          python -m pip install --only-binary=:all: "clang-format==$LO6RS_CLANG_FORMAT_VERSION"
+          clang-format --version
+          echo "LO6RS_CLANG_FORMAT=$(command -v clang-format)" >> "$GITHUB_ENV"
+      - name: Check formatter and hook contracts
+        run: python -B -S tests/formatting/test_tools.py -v
+      - name: Check formatting without rewriting sources
+        run: make format-check CMAKE_ARGS="-DLO6RS_BUILD_TESTS=OFF -DLO6RS_BUILD_EXAMPLES=OFF -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_NODE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_PHYSFS=OFF"
+
+  reference:
+    name: Generated API reference
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install exact Doxygen (verified upstream archive)
+        run: |
+          archive="doxygen-$DOXYGEN_VERSION.linux.bin.tar.gz"
+          curl --fail --location --retry 3 "https://www.doxygen.nl/files/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "$DOXYGEN_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          doxygen_bin="$RUNNER_TEMP/doxygen-$DOXYGEN_VERSION/bin"
+          test "$("$doxygen_bin/doxygen" --version | awk '{print $1}')" = "$DOXYGEN_VERSION"
+          echo "$doxygen_bin" >> "$GITHUB_PATH"
+      - name: Check converter and freshness-check contracts
+        run: |
+          python -B -S tests/documentation/test_doxygen_markdown.py -v
+          python -B -S tests/ci/test_reference_check.py -v
+      - name: Regenerate reference and require exact committed output
+        run: |
+          doxygen --version
+          make doxygen-markdown CMAKE_ARGS="-DLO6RS_BUILD_TESTS=OFF -DLO6RS_BUILD_EXAMPLES=OFF -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_NODE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_PHYSFS=OFF"
+          python -B -S tools/scripts/check-reference.py
+      - name: Show reference changes on failure
+        if: failure()
+        run: |
+          git status --short -- docs/api
+          git diff --stat HEAD -- docs/api
+          git diff HEAD -- docs/api > "$RUNNER_TEMP/reference.diff"
+      - name: Preserve generated reference on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: generated-reference-diagnostics
+          path: |
+            docs/api
+            ${{ runner.temp }}/reference.diff
+          retention-days: 7

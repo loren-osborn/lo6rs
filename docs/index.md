@@ -51,6 +51,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Roadmap](roadmap.md) | Requirements-to-code/test traceability, remaining obligations, blockers, open questions and deferred work |
 | [Stable-release plan and design review](release-plan.md) | Proposed release gates, verification criteria and short owner-review batches |
 | [Testing and contributing](testing.md) | TDD process, durable behavioral tests, build contracts and inventory parity |
+| [Continuous integration](ci.md) | GitHub Actions compiler matrix, strict SDK profiles, formatting and reference verification |
 | [Performance notes](performance.md) | Collector implementation notes, benchmark commands and workload limitations |
 | [Historical status snapshots](status-history.md) | Archived implementation milestones; statements of current capability are historical |
 | [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |

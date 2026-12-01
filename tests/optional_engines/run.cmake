@@ -9,8 +9,11 @@ endif()
 if(TOOLSET)
   list(APPEND generator_args -T "${TOOLSET}")
 endif()
+# The synthetic SDK inventory must not be overridden by an installed Homebrew
+# Lua keg on the SDK-enabled macOS CI runner.
 set(args -S "${SOURCE_DIR}" ${generator_args}
   "-DCMAKE_CXX_COMPILER=${COMPILER}" -DBUILD_TESTING=ON
+  "-DLO6RS_BREW_EXECUTABLE=${base}/absent/brew"
   -DLO6RS_BUILD_TESTS=ON -DLO6RS_BUILD_EXAMPLES=ON
   -DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON -DLO6RS_WITH_LUA=ON
   "-DDUKTAPE_LIBRARY=${base}/absent/libduktape.so"

@@ -45,6 +45,10 @@ Do not wait for Velocity files or use their presumed grammar as a design input.
 
 ## Build matrix and running tests
 
+The [GitHub Actions CI guide](ci.md) describes automated compiler/configuration
+coverage, strict SDK profiles, sanitizer/fuzzing checks and documentation gates.
+Hosted results must be checked before claiming platform qualification.
+
 See [build.md](build.md) for the GNU Make launcher, dependencies, core/adapter options and exact Linux commands. `make test` configures, builds and tests in `build/`; from a configured build you can also invoke CMake and CTest directly:
 
 ```sh

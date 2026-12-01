@@ -39,4 +39,9 @@ endif()
 if(lo6rs_testing AND Python3_Interpreter_FOUND)
   add_test(NAME lo6rs_doxygen_markdown_tools
     COMMAND "${Python3_EXECUTABLE}" -B -S "${CMAKE_CURRENT_SOURCE_DIR}/tests/documentation/test_doxygen_markdown.py")
+  find_package(Git QUIET)
+  if(Git_FOUND)
+    add_test(NAME lo6rs_reference_freshness_tools
+      COMMAND "${Python3_EXECUTABLE}" -B -S "${CMAKE_CURRENT_SOURCE_DIR}/tests/ci/test_reference_check.py")
+  endif()
 endif()
