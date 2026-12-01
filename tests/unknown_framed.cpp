@@ -137,7 +137,7 @@ std::string StagedFramed::graph_allocate_identity(const CObject&, std::size_t in
     return logical_slot(static_cast<std::uint8_t>(7 + 2 * index));
 }
 void StagedFramed::graph_reference_write(std::ostream& s, std::string_view identity,
-                                          const Context&) {
+                                         const Context&) {
     scalar_write<std::uint8_t>(s, slot(identity));
 }
 std::string StagedFramed::graph_reference_read(std::istream& s, const Context&) {

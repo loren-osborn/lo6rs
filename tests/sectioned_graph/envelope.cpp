@@ -14,7 +14,7 @@ std::string SectionedGraph::graph_allocate_identity(const CObject&, std::size_t 
     return "record/" + std::to_string(duplicate_ids ? 1 : index + 1);
 }
 void SectionedGraph::graph_reference_write(std::ostream& s, std::string_view identity,
-                                            const Context&) {
+                                           const Context&) {
     if (identity.empty()) {
         detail::put(s, 0);
         return;
