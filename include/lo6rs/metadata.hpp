@@ -282,8 +282,8 @@ public:
             recovered_attributes(cls->metadata, MetadataTarget::class_definition, node);
         }
         for (auto& property : set.properties) {
-            auto name = std::string(property.name);
-            auto& field = make(name, name, "recovered property", &node);
+            auto property_name = std::string(property.name);
+            auto& field = make(property_name, property_name, "recovered property", &node);
             field.details.push_back("present instances: " +
                                     std::to_string(property.observed_instances));
             for (auto& key : property.missing_required_metadata)

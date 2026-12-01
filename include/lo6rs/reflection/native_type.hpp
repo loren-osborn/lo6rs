@@ -86,14 +86,14 @@ public:
         else
             throw std::logic_error("type has no copyable value");
     }
-    std::any read_value(std::istream& s, const void* current, const serialization::Format& f,
+    std::any read_value(std::istream& s, const void* current_value, const serialization::Format& f,
                         const serialization::Context& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
-            T next(*static_cast<const T*>(current), memory::resource());
+            T next(*static_cast<const T*>(current_value), memory::resource());
             read(s, &next, f, c);
             return std::any(std::move(next));
         } else if constexpr (std::is_copy_constructible_v<T>) {
-            T next = *static_cast<const T*>(current);
+            T next = *static_cast<const T*>(current_value);
             read(s, &next, f, c);
             return std::any(std::move(next));
         } else

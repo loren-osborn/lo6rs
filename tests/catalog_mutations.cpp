@@ -61,7 +61,7 @@ int main() {
         auto verify = [&] {
             auto expected = counts();
             std::size_t resident = 0;
-            for (std::size_t i = 0; i < model.size(); ++i) {
+            for (std::int32_t i = 0; i < static_cast<std::int32_t>(model.size()); ++i) {
                 auto& e = model[i];
                 CHECK(l.valid_id(i) != e.deleted);
                 CHECK(l.resident(i) == e.resident);
@@ -74,7 +74,7 @@ int main() {
         auto purge = [&] {
             std::vector<bool> marked(model.size());
             std::vector<int> work;
-            for (std::size_t i = 0; i < model.size(); ++i)
+            for (std::int32_t i = 0; i < static_cast<std::int32_t>(model.size()); ++i)
                 if (model[i].external) {
                     marked[i] = true;
                     work.push_back(i);

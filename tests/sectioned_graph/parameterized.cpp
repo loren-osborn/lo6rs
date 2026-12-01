@@ -14,7 +14,7 @@ ParameterizedGraph::graph_construct_read(std::istream& s, const CClassInfo& cls,
     if (width == 99)
         return {};
     if (width == 98)
-        return std::make_unique<SectionNode>(0); // invalid preview below
+        return std::make_unique<SectionNode>(std::uint8_t{0}); // invalid preview below
     return std::make_unique<SectionNode>(width);
 }
 void ParameterizedGraph::graph_body_write(std::ostream& s, const CObject& o, const Context&,
@@ -89,12 +89,13 @@ void ParameterizedGraph::field_payload_read(std::istream& s, const Context& c,
 void parameterized_test() {
     const auto& f = format<ParameterizedGraph>();
     std::string expected;
-    for (unsigned char ch : {0x53, 2,    12,   9,    0x5c, 0x56, 22,   0x76, 0x4e, 1,    0x6e,
-                             0x41, 1,    0x61, 0x54, 12,   7,    0x52, 0x56, 11,   0x76, 0x4e,
-                             2,    0x6e, 0x41, 2,    0x61, 0x54, 0xa7, 2,    0xa7, 1,    0x45})
+    for (int ch : {0x53, 2,    12,   9,    0x5c, 0x56, 22,   0x76, 0x4e, 1,    0x6e,
+                   0x41, 1,    0x61, 0x54, 12,   7,    0x52, 0x56, 11,   0x76, 0x4e,
+                   2,    0x6e, 0x41, 2,    0x61, 0x54, 0xa7, 2,    0xa7, 1,    0x45})
         expected.push_back(static_cast<char>(ch));
     {
-        auto a = std::make_shared<SectionNode>(7), b = std::make_shared<SectionNode>(9);
+        auto a = std::make_shared<SectionNode>(std::uint8_t{7}),
+             b = std::make_shared<SectionNode>(std::uint8_t{9});
         a->value = 11;
         b->value = 22;
         a->next = b;

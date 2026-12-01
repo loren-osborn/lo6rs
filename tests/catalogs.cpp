@@ -162,9 +162,8 @@ int main() {
         THROWS(m.find_id("b"));
         auto c = m.append({"b", "Beta"}, [] { return std::make_unique<int>(3); });
         CHECK(c == b && m.ids() == std::vector<std::int32_t>({c, a}));
-        auto broken = m.append({"bad", "Bad"}, [] {
+        auto broken = m.append({"bad", "Bad"}, []() -> std::unique_ptr<int> {
             throw std::runtime_error("load error");
-            return std::unique_ptr<int>{};
         });
         {
             ModelRef r(broken);

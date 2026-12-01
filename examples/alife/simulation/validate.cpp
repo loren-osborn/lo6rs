@@ -105,13 +105,13 @@ void validate(const Game& game) {
         if (auto reproductive = dynamic_cast<const ReproductiveCreature*>(c.get())) {
             require(dynamic_cast<const ReproductiveGame*>(&game) && !hunter(*c),
                     "reproductive grazer outside reproductive world");
-            for (auto p : ReproductiveCreature::static_class_info().properties())
-                p->type().validate(p->address(*reproductive));
+            for (auto property : ReproductiveCreature::static_class_info().properties())
+                property->type().validate(property->address(*reproductive));
         }
         if (auto genetic = dynamic_cast<const GeneticCreature*>(c.get())) {
             require(genetic->genome.loci.contains("thrift"), "missing thrift locus");
-            for (auto p : Genome::static_class_info().properties())
-                p->type().validate(p->address(genetic->genome));
+            for (auto property : Genome::static_class_info().properties())
+                property->type().validate(property->address(genetic->genome));
         }
         if (c == tracked)
             found = true;

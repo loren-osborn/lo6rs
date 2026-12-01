@@ -4,6 +4,18 @@
 #include "custom.hpp"
 #include <cstdlib>
 #include <iostream>
+// Read-only use of the standard environment API; neither executable mutates it.
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#endif
+static const char* read_environment(const char* name) {
+    return std::getenv(name);
+}
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
+
 using namespace lo6rs;
 #define CHECK(x)                                                                                   \
     do {                                                                                           \
@@ -16,14 +28,14 @@ struct Native : CObject {
     LO6RS_DECLARE_CLASS(Native, CObject);
 };
 LO6RS_BEGIN_CLASS(Native, "Native")
-if (const auto* missing = std::getenv("LO6RS_TEST_MISSING");
+if (const auto* missing = read_environment("LO6RS_TEST_MISSING");
     !missing || std::string_view(missing) != "class") {
     LO6RS_CLASS_METADATA("version", 2);
 }
 LO6RS_CLASS_METADATA("tag", Tag{42});
 LO6RS_CLASS_METADATA("enabled", false);
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
-if (const auto* missing = std::getenv("LO6RS_TEST_MISSING");
+if (const auto* missing = read_environment("LO6RS_TEST_MISSING");
     !missing || std::string_view(missing) != "property") {
     LO6RS_PROPERTY_METADATA(value, "priority", 4);
 }

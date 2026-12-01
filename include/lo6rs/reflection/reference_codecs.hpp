@@ -77,10 +77,10 @@ template <class T> std::shared_ptr<T> reference_owner(T* target) {
 // inline definition). Pointer codecs only select the destination handle.
 template <class T, class F>
 std::shared_ptr<T> read_reference_owner(std::istream& s, ObjectEdgeKind kind, const Context& c) {
-    auto expected = &std::remove_const_t<T>::static_class_info;
+    auto expected_class = &std::remove_const_t<T>::static_class_info;
     if (c.read_object_edge) {
         auto owner =
-            c.read_object_edge(s, {kind, expected, &format<F>, &read_object_identity<F>}, c);
+            c.read_object_edge(s, {kind, expected_class, &format<F>, &read_object_identity<F>}, c);
         auto result = std::dynamic_pointer_cast<T>(owner);
         if (owner && !result)
             throw Error("incompatible object reference");

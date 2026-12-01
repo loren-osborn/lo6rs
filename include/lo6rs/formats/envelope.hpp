@@ -17,9 +17,7 @@ void write_object_identity(std::ostream& s, const std::string& id, const Context
         }
     if constexpr (requires { F::graph_reference_write(s, std::string_view(id), c); }) {
         F::graph_reference_write(s, std::string_view(id), c);
-        return;
-    }
-    if (c.object_identity == ObjectIdentityEncoding::address32)
+    } else if (c.object_identity == ObjectIdentityEncoding::address32)
         Codec<std::uint32_t, F>::write(s, address_identity(id), c);
     else
         Codec<std::string, F>::write(s, id, c);
@@ -30,11 +28,11 @@ template <class F> std::string read_object_identity(std::istream& s, const Conte
             return c.binary_document->read_reference(s, c);
     if constexpr (requires { F::graph_reference_read(s, c); })
         return F::graph_reference_read(s, c);
-    if (c.object_identity == ObjectIdentityEncoding::address32) {
+    else if (c.object_identity == ObjectIdentityEncoding::address32) {
         auto n = Codec<std::uint32_t, F>::read(s, c);
         return n ? std::to_string(n) : std::string{};
-    }
-    return Codec<std::string, F>::read(s, c);
+    } else
+        return Codec<std::string, F>::read(s, c);
 }
 } // namespace detail
 namespace detail {

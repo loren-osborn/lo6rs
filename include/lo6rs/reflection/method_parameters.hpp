@@ -67,20 +67,20 @@ public:
                 auto r = std::any_cast<ObjectRef>(&a);
                 if (!r || r->read_only || !r->object)
                     throw std::invalid_argument("mutable object reference required");
-                auto p = dynamic_cast<const T*>(r->object);
-                if (!p)
+                auto object = dynamic_cast<const T*>(r->object);
+                if (!object)
                     throw std::invalid_argument("incompatible object reference");
-                mutable_ptr_ = const_cast<T*>(p);
+                mutable_ptr_ = const_cast<T*>(object);
             } else
                 throw std::invalid_argument("mutable argument requires a native reference");
             ptr_ = mutable_ptr_;
         } else {
             if (auto p = std::any_cast<T>(&a))
                 ptr_ = p;
-            else if (auto p = std::any_cast<std::reference_wrapper<T>>(&a))
-                ptr_ = &p->get();
-            else if (auto p = std::any_cast<std::reference_wrapper<const T>>(&a))
-                ptr_ = &p->get();
+            else if (auto reference = std::any_cast<std::reference_wrapper<T>>(&a))
+                ptr_ = &reference->get();
+            else if (auto constant_reference = std::any_cast<std::reference_wrapper<const T>>(&a))
+                ptr_ = &constant_reference->get();
             else if constexpr (passing<A> == Passing::const_reference &&
                                std::derived_from<T, CObject>) {
                 auto r = std::any_cast<ObjectRef>(&a);
@@ -95,10 +95,10 @@ public:
                 if (auto r = std::any_cast<ObjectRef>(&a)) {
                     if (r->read_only && !std::is_const_v<std::remove_pointer_t<T>>)
                         throw std::invalid_argument("const object argument");
-                    auto p = dynamic_cast<T>(const_cast<CObject*>(r->object));
-                    if (r->object && !p)
+                    auto object = dynamic_cast<T>(const_cast<CObject*>(r->object));
+                    if (r->object && !object)
                         throw std::invalid_argument("incompatible object argument");
-                    own_.emplace(p);
+                    own_.emplace(object);
                 } else
                     throw std::invalid_argument("argument native type mismatch");
             } else

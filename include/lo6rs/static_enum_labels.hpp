@@ -23,7 +23,7 @@ class StaticEnumLabels {
 
 public:
     consteval explicit StaticEnumLabels(std::array<EnumLabel<E>, N> entries) : entries_(entries) {
-        if (N == 0)
+        if constexpr (N == 0)
             throw "empty static enum labels";
         for (std::size_t i = 0; i < N; ++i) {
             const auto& a = entries_[i];

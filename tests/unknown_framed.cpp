@@ -123,7 +123,7 @@ static void candidate_contract_test() {
     CHECK(calls == 0);
     test(format<Framed>(), c, "value", true);
     test(format<Framed>(), c, "~value", false);
-    c.format_state = std::make_shared<std::uint8_t>(3);
+    c.format_state = std::make_shared<std::uint8_t>(std::uint8_t{3});
     test(format<StagedFramed>(), c, "~value", true);
     test(format<StagedFramed>(), c, "!value", false);
     // The proof may reject even byte-identical encodings in a different context.
@@ -136,8 +136,9 @@ std::string StagedFramed::graph_allocate_identity(const CObject&, std::size_t in
         throw Error("slot limit");
     return logical_slot(static_cast<std::uint8_t>(7 + 2 * index));
 }
-void StagedFramed::graph_reference_write(std::ostream& s, std::string_view id, const Context&) {
-    scalar_write<std::uint8_t>(s, slot(id));
+void StagedFramed::graph_reference_write(std::ostream& s, std::string_view identity,
+                                          const Context&) {
+    scalar_write<std::uint8_t>(s, slot(identity));
 }
 std::string StagedFramed::graph_reference_read(std::istream& s, const Context&) {
     return logical_slot(scalar_read<std::uint8_t>(s));
@@ -192,7 +193,7 @@ static void staged_recovery_test() {
                        sized("Missing") + '\x0b' + sized("Missing") + '\x09' + sized("World") +
                        '\x07';
     Context c;
-    auto schema = std::make_shared<std::uint8_t>(0);
+    auto schema = std::make_shared<std::uint8_t>(std::uint8_t{0});
     c.format_state = schema;
     c.unknown_fields = UnknownFieldPolicy::preserve;
     c.unknown_classes = UnknownClassPolicy::preserve;

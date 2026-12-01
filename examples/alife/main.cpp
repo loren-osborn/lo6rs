@@ -18,6 +18,18 @@
 #include <iostream>
 #include <limits>
 
+// Read-only use of the standard environment API; neither executable mutates it.
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#endif
+static const char* read_environment(const char* name) {
+    return std::getenv(name);
+}
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
+
 using namespace lo6rs;
 #ifdef LO6RS_ALIFE_NODE
 int alife_main(int argc, char** argv) try {
@@ -28,13 +40,13 @@ int main(int argc, char** argv) try {
     // before process-wide registries are torn down. Never change saved bytes.
     struct ReportAllocations {
         ~ReportAllocations() {
-            const auto* enabled = std::getenv("LO6RS_ALIFE_ALLOCATIONS");
+            const auto* enabled = read_environment("LO6RS_ALIFE_ALLOCATIONS");
             if (enabled && std::string_view(enabled) == "1")
                 alife::allocation_profile::write(std::cerr, alife::allocation_profile::snapshot());
         }
     } report_allocations;
     using namespace alife;
-    init_prototypes(std::getenv("ALIFE_SHIFT_PROTOTYPES") != nullptr);
+    init_prototypes(read_environment("ALIFE_SHIFT_PROTOTYPES") != nullptr);
     if (argc < 2)
         throw std::invalid_argument("expected command; see examples/alife/README.md");
     std::unique_ptr<BehaviorHost> host;

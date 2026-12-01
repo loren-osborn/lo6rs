@@ -13,15 +13,16 @@ std::string SectionedGraph::graph_allocate_identity(const CObject&, std::size_t 
         throw Error("slot limit");
     return "record/" + std::to_string(duplicate_ids ? 1 : index + 1);
 }
-void SectionedGraph::graph_reference_write(std::ostream& s, std::string_view id, const Context&) {
-    if (id.empty()) {
+void SectionedGraph::graph_reference_write(std::ostream& s, std::string_view identity,
+                                            const Context&) {
+    if (identity.empty()) {
         detail::put(s, 0);
         return;
     }
-    if (!id.starts_with("record/"))
+    if (!identity.starts_with("record/"))
         throw Error("invalid record identity");
     unsigned n{};
-    auto suffix = id.substr(7);
+    auto suffix = identity.substr(7);
     auto parsed = std::from_chars(suffix.data(), suffix.data() + suffix.size(), n);
     if (parsed.ec != std::errc{} || parsed.ptr != suffix.data() + suffix.size() || !n || n > 254)
         throw Error("invalid record slot");
@@ -87,7 +88,7 @@ void sectioned_test() {
     CHECK(plan.identity == ObjectIdentityEncoding::format_defined &&
           plan.budgets_explicit_table_ids());
     std::string expected;
-    for (unsigned char ch :
+    for (int ch :
          {0x53, 0x02, 0x03, 0x16, 0x01, 0x01, 0x03, 0x0b, 0x02, 0x02, 0xa7, 0x02, 0xa7, 0x01, 0x45})
         expected.push_back(static_cast<char>(ch));
     {

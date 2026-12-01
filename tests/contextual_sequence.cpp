@@ -72,7 +72,7 @@ int main() {
                 expected.push_back(static_cast<char>(n >> (i * 8)));
         };
         auto str = [&](std::string_view s) {
-            u32(s.size());
+            u32(static_cast<unsigned>(s.size()));
             expected += s;
         };
         auto prefix = [&](char tag, char depth, char index) {

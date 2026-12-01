@@ -80,7 +80,8 @@ template <class T> T number_read(std::istream& s) {
 template <std::unsigned_integral U> void fixed_write(std::ostream& s, U u) {
     for (std::size_t i = 0; i < sizeof(U); ++i) {
         put(s, static_cast<char>(u & 0xffu));
-        u = static_cast<U>(u >> 8);
+        if constexpr (sizeof(U) > 1)
+            u = static_cast<U>(u >> 8);
     }
 }
 template <std::unsigned_integral U> U fixed_read(std::istream& s) {

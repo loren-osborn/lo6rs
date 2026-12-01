@@ -6,6 +6,8 @@
 #include <lo6rs/detail/checked_continuation.hpp>
 #include <lo6rs/formats/context.hpp>
 #include <lo6rs/stream/indices.hpp>
+#include <algorithm>
+#include <array>
 #include <sstream>
 
 namespace lo6rs::serialization {

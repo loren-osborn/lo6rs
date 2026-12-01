@@ -133,11 +133,10 @@ int main() {
         CHECK(l.purge() == 1);
         // A previously loaded resource survives another failure unchanged.
         l.preload(2);
-        l.append({"broken", "Broken"}, [&] {
+        l.append({"broken", "Broken"}, [&]() -> std::unique_ptr<Payload> {
             CHECK(l.resident(2));
             l.preload(3);
             throw std::runtime_error("failed");
-            return std::make_unique<Payload>();
         });
         THROWS(l.get(8));
         CHECK(l.resident(2) && l.resident(3) && !l.resident(8));

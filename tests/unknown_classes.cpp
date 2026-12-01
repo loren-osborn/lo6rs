@@ -206,8 +206,9 @@ int main() {
         std::ostringstream cross;
         THROWS(write_tree(cross, *tree, format<Binary>(), tree_policy));
         CHECK(cross.str().empty());
-        for (std::size_t i = 0; i <= tree_text.find_last_of('}'); ++i)
-            THROWS(read_nested(tree_policy, std::string_view(tree_text).substr(0, i)));
+        for (std::size_t prefix_length = 0; prefix_length <= tree_text.find_last_of('}');
+             ++prefix_length)
+            THROWS(read_nested(tree_policy, std::string_view(tree_text).substr(0, prefix_length)));
         const std::string mixed = R"("Mixed world" {
     "Broad" = "Missing" {
         "Weight" = 3;

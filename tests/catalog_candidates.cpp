@@ -40,7 +40,7 @@ int main() {
             add();
         auto verify = [&] {
             std::size_t candidates = 0;
-            for (std::size_t i = 0; i < expected.size(); ++i) {
+            for (std::int32_t i = 0; i < static_cast<std::int32_t>(expected.size()); ++i) {
                 auto& e = expected[i];
                 CHECK(list.valid_id(i) == !e.deleted);
                 if (e.deleted) {
@@ -53,7 +53,7 @@ int main() {
             CHECK(list.purge_candidate_count() == candidates);
         };
         for (int step = 0; step < 3000; ++step) {
-            auto i = rng() % expected.size();
+            auto i = static_cast<std::int32_t>(rng() % expected.size());
             auto action = rng() % 6;
             if (action == 5) {
                 add();

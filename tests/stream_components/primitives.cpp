@@ -14,6 +14,19 @@ void sections() {
     THROWS(entries.append(9, 2));
 }
 void primitive_validation() {
+    for (std::size_t length : {0u, 1u, 4096u, 4097u, 8193u}) {
+        std::istringstream payload(std::string(length, 'x') + "tail");
+        stream_detail::skip_payload(payload, length);
+        CHECK(payload.peek() == 't');
+    }
+    std::istringstream short_payload(std::string(4096, 'x'));
+    THROWS(stream_detail::skip_payload(short_payload, 4097));
+    for (unsigned value = 0; value <= 255; ++value) {
+        std::stringstream bytes;
+        lo6rs::serialization::detail::fixed_write(bytes, static_cast<std::uint8_t>(value));
+        CHECK(bytes.str() == std::string(1, static_cast<char>(value)));
+        CHECK(lo6rs::serialization::detail::fixed_read<std::uint8_t>(bytes) == value);
+    }
     auto text = StreamValueConfiguration::text();
     text.strings = length_prefixed_string(network_index32());
     THROWS(CompiledStreamValues(text, StreamDocumentKind::text, StreamPoolAvailability::absent));

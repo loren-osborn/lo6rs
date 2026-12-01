@@ -29,7 +29,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
         throw Error("object depth limit exceeded");
     auto fields = detail::fields(o.class_info(), c);
     auto* binary = f.type == typeid(Binary) ? c.binary_document : nullptr;
-    const auto* order = binary ? binary->read_order(o.class_info(), c) : nullptr;
+    const auto* binary_order = binary ? binary->read_order(o.class_info(), c) : nullptr;
     detail::check_dynamic_schema(o.class_info(), fields);
     DynamicPropertyBag dynamic;
     memory::Vector<std::function<void()>> staged;
@@ -160,8 +160,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                 stage(field, s);
             f.field_end_read(s);
         };
-        if (order) {
-            for (auto& name : *order) {
+        if (binary_order) {
+            for (auto& name : *binary_order) {
                 auto it = std::find_if(fields.begin(), fields.end(),
                                        [&](const auto& field) { return field.name == name; });
                 if (it == fields.end()) {
@@ -175,7 +175,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                             generic->graph_identity_context = c.has_read_identity_context();
                             generic->stream_provenance = std::move(provenance);
                             generic->schema = field_schema(fields);
-                            for (auto& key : *order)
+                            for (auto& key : *binary_order)
                                 generic->order.emplace_back(key);
                         }
                         unknown.emplace_back(name, binary->capture_opaque(s, c));

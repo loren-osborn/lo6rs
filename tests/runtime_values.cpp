@@ -1,5 +1,6 @@
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/runtime_value.hpp>
+#include <cstddef>
 #include <iostream>
 
 namespace probe {
@@ -26,6 +27,8 @@ struct alignas(128) Tracked {
     static inline int live = 0;
     static inline bool fail = false;
     int value = 3;
+    // Make the intentionally over-aligned test object's padding explicit.
+    std::byte padding[128 - sizeof(int)]{};
     Tracked() {
         ++live;
     }

@@ -11,7 +11,7 @@ namespace lo6rs::serialization {
 /// Inherited Text preservation hooks are enabled only for compatible grammars.
 /// @tparam F Static native format policy with the required framing operations.
 template <class F> const Format& format() {
-    static const Format result = [] {
+    static const Format descriptor = [] {
         Format result{typeid(F),
                       F::id,
                       F::label,
@@ -243,6 +243,6 @@ template <class F> const Format& format() {
             result.candidate_value_equivalent = &detail::text_candidate_equivalent;
         return result;
     }();
-    return result;
+    return descriptor;
 }
 } // namespace lo6rs::serialization

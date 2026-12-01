@@ -240,17 +240,18 @@ void test_reproduction() {
             int energy = parent->energy, types = 0;
             std::set<int> cells;
             for (std::size_t i = 1; i < live; ++i) {
-                const auto& child = dynamic_cast<const ReproductiveCreature&>(*g->creatures[i]);
-                energy += child.energy;
-                types |= child.mating_type == MatingType::a ? 1 : 2;
-                scrambled |= child.mating_emission != founder.mating_emission ||
-                             child.mating_response != founder.mating_response;
-                require(child.reproduction_mode == ReproductionMode::sexual && child.energy > 0 &&
-                            child.age == 0 && child.parents[0].lock() == parent &&
-                            child.parents[1].expired() &&
-                            child.parent_ids == std::array<int, 2>{parent->id, 0} &&
-                            distance(parent->x, parent->y, child) <= 2 &&
-                            cells.insert(cell(*g->level, child.x, child.y)).second,
+                const auto& offspring = dynamic_cast<const ReproductiveCreature&>(*g->creatures[i]);
+                energy += offspring.energy;
+                types |= offspring.mating_type == MatingType::a ? 1 : 2;
+                scrambled |= offspring.mating_emission != founder.mating_emission ||
+                             offspring.mating_response != founder.mating_response;
+                require(offspring.reproduction_mode == ReproductionMode::sexual &&
+                            offspring.energy > 0 && offspring.age == 0 &&
+                            offspring.parents[0].lock() == parent &&
+                            offspring.parents[1].expired() &&
+                            offspring.parent_ids == std::array<int, 2>{parent->id, 0} &&
+                            distance(parent->x, parent->y, offspring) <= 2 &&
+                            cells.insert(cell(*g->level, offspring.x, offspring.y)).second,
                         "invalid sexual founder or placement");
             }
             require(types == 3 && energy == 80 && parent->energy == 40 && founder.cooldown == 4 &&
@@ -259,12 +260,12 @@ void test_reproduction() {
                     "founder brood mating types, energy or parent strategy invalid");
             validate(*g);
             if (seed == 1) {
-                const auto canonical = encode(*g, format<Binary>(), false, true);
+                const auto brood_canonical = encode(*g, format<Binary>(), false, true);
                 for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
                     std::istringstream in(encode(*g, *f, false));
                     auto restored = decode<FounderBroodGame>(in, *f, false);
                     validate(*restored);
-                    require(encode(*restored, format<Binary>(), false, true) == canonical,
+                    require(encode(*restored, format<Binary>(), false, true) == brood_canonical,
                             "founder brood persistence diverged");
                 }
             }

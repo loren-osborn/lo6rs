@@ -74,9 +74,10 @@ public:
     StreamBoundary boundary_contract() const noexcept override {
         if constexpr (std::same_as<F, Text>)
             return {StreamBoundaryKind::grammar_separator};
-        if constexpr (std::same_as<F, Binary>)
+        else if constexpr (std::same_as<F, Binary>)
             return {StreamBoundaryKind::schema_extent};
-        return {StreamBoundaryKind::intrinsic};
+        else
+            return {StreamBoundaryKind::intrinsic};
     }
     void write(std::ostream& out, std::uint64_t bits, StreamIntegerShape shape) const override {
         if (bits > integer_max(shape))

@@ -36,8 +36,8 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class Res
         }
     }
     static auto& active_setters() {
-        static thread_local memory::Vector<const ResourceIndex*> active;
-        return active;
+        static thread_local memory::Vector<const ResourceIndex*> active_indices;
+        return active_indices;
     }
 
 public:

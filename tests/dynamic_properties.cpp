@@ -226,13 +226,13 @@ int main() {
                 write_graph(encoded, r, format<Text>());
             else
                 write_tree(encoded, r, format<Text>());
-            auto bytes = encoded.str();
-            auto field = bytes.find("\"N\" =");
+            auto embedded_bytes = encoded.str();
+            auto field = embedded_bytes.find("\"N\" =");
             CHECK(field != std::string::npos);
-            auto end = bytes.find('\n', field);
+            auto end = embedded_bytes.find('\n', field);
             CHECK(end != std::string::npos);
-            bytes.insert(end, "\n\"Extra Sample\" = 17;");
-            std::istringstream input(bytes);
+            embedded_bytes.insert(end, "\n\"Extra Sample\" = 17;");
+            std::istringstream input(embedded_bytes);
             if (graph) {
                 auto loaded = read_graph(input, format<Text>(), recover);
                 const auto& embedded = loaded.root().dynamic_property("Embedded").value.get<Leaf>();
@@ -256,12 +256,12 @@ int main() {
             a.reset();
             b.reset();
             auto prior = Root::live;
-            auto bytes = out.str();
-            auto end = bytes.find_last_not_of(" \t\r\n");
-            CHECK(end != std::string::npos && bytes[end] == '}');
-            bytes.erase(end);
-            std::istringstream malformed(bytes);
-            THROWS(read_graph(malformed, format<Text>()));
+            auto cycle_bytes = out.str();
+            auto end = cycle_bytes.find_last_not_of(" \t\r\n");
+            CHECK(end != std::string::npos && cycle_bytes[end] == '}');
+            cycle_bytes.erase(end);
+            std::istringstream truncated_cycle(cycle_bytes);
+            THROWS(read_graph(truncated_cycle, format<Text>()));
             CHECK(Root::live == prior);
         }
         std::cout << "intentional dynamic properties: pass\n";

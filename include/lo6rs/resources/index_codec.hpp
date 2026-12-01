@@ -59,7 +59,8 @@ template <auto A, bool N, class O, class F> struct Codec<resources::ResourceInde
         if (n.empty()) {
             if constexpr (!N)
                 throw Error("empty nonnullable resource reference");
-            return Ref(resources::null_resource_index);
+            else
+                return Ref(resources::null_resource_index);
         }
         return Ref(A().find_id(n, use_human_name(c)));
     }

@@ -64,9 +64,8 @@ int main() {
             ++loads;
             return std::make_unique<int>(2);
         });
-        leaf.append({"bad", "Bad"}, [] {
+        leaf.append({"bad", "Bad"}, []() -> std::unique_ptr<int> {
             throw std::runtime_error("leaf failure");
-            return std::make_unique<int>(0);
         });
         mid.append({"a", "A"}, [] {
             auto result = std::make_unique<Mid>();
