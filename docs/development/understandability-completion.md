@@ -157,7 +157,7 @@ future library requirements.
 | 12. Metadata | Read-only snapshot, immutable definition and linked provider boundaries; full self-reflection deferred. |
 | 13. Dependencies | Focused header families, source map and retained meaningful umbrellas; independent include/consumer checks remain. |
 | 14. Diagnostics | Existing checked continuations, explicit preflight/rollback and allocation/factory rejection contracts retained; no suppression or weakening. |
-| 15. Documentation | Task-oriented index, executable quick start, technical guide updates, current-versus-historical status and source-linked reference. Actual generated reference awaits Doxygen. |
+| 15. Documentation | Task-oriented index, executable quick start, technical guide updates, current-versus-historical status and source-linked reference. Generated reference checked in and reviewed at `33082e4`; converter limitations documented. |
 
 No additional architecture or size-driven refactoring is proposed for these
 findings. Reopen a component only for a concrete defect, a new requirement,
@@ -194,9 +194,16 @@ independent consumers and all 18 byte witnesses passed. See the latest
 [verification record](understandability-progress.md#checkpoint-22--final-cognitive-clarity-closeout)
 for exact final-source results, including configuration and timing limits. The implementation/documentation scope is closed;
 this is not a claim that all release qualification has completed. Missing-tool
-checks, actual generated API extraction and inspection, any unrun build/test
-configurations and unverified platforms remain explicit verification tasks,
-not reasons to reopen the architecture. Follow the [release plan](../release-plan.md)
+checks, any unrun build/test configurations and unverified platforms remain
+explicit verification tasks, not reasons to reopen the architecture. The owner
+subsequently formatted the source at `5bb15d6` and checked in the generated API
+reference at `33082e4`. The final documentation review found no missing local
+link targets or duplicate explicit member anchors. The narrow converter
+follow-up removes trailing whitespace, improves parameter spacing and warns
+about reused IDs. Standalone concept pages and public/internal index organization
+are optional future improvements, not closure requirements. Actual regeneration
+with the final rendering adjustments remains to be confirmed using Doxygen;
+the checked-in pages were updated locally without the original XML. Follow the [release plan](../release-plan.md)
 for the separate 0.1.0 release requirements.
 
 When the necessary local tools are available, run `make format`, `make test`,

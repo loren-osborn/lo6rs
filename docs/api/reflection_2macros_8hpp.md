@@ -46,16 +46,9 @@ Declare reflected native identity and promise automatically generated bridges.
 
 **Param documentation**
 
-`CLASS`: 
+`CLASS`: Native class being declared, inside its class definition.
 
-
-Native class being declared, inside its class definition.
-
-
-`PARENT`: 
-
-
-Registered native parent; the reflected hierarchy is single-inheritance.
+`PARENT`: Registered native parent; the reflected hierarchy is single-inheritance.
 
 <a name="reflection_2macros_8hpp_1a4f0d576e7b97091fc14c531034481bca"></a>
 
@@ -114,14 +107,11 @@ Source: [`include/lo6rs/reflection/macros.hpp:37`](../../include/lo6rs/reflectio
 
 Begin the first-use descriptor builder; initializes the parent first.
 
-Pair with a class terminator in exactly one implementation translation unit. 
+Pair with a class terminator in exactly one implementation translation unit.
 
 **Param documentation**
 
-`HUMAN`: 
-
-
-Canonical human-readable class spelling; not a localized UI label.
+`HUMAN`: Canonical human-readable class spelling; not a localized UI label.
 
 <a name="reflection_2macros_8hpp_1ac8f5b5dbf43fb896edc941aebbc2c217"></a>
 

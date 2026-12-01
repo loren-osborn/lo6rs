@@ -58,23 +58,24 @@ LO6RS converts that data into GitHub-flavored Markdown, using a small Python
 standard-library tool in `tools/scripts/doxygen-markdown.py`. This avoids a
 second documentation generator or a JavaScript package dependency.
 
-Once generated, open `docs/api/README.md` in the ordinary GitHub file browser.
+Open the [checked-in API reference](api/README.md) in the ordinary GitHub file browser.
 The index links to headers, classes, structures and namespaces. Pages include
 Doxygen-extracted signatures, overloads, enum values, common documentation
 markup, cross-references and repository-relative source links. Generated
 pages are intended to be checked into Git; no GitHub Pages deployment or
 external publication is necessary.
 
-The generation command and converter are implemented and tested against
-synthetic Doxygen XML. The owner's Doxygen 1.18.0 extraction completed, but
-conversion stopped on a repeated member ID for `Codec<T, F>`. The converter
-now preserves repeated member/enum IDs with distinct page-local anchors;
-regression fixtures cover the reported ID. Full reference generation and
-inspection using the actual extracted XML remain to be verified.
-Until then, use the source-linked contracts above, the
-[public header map](index.md#public-header-map) and
-[contributor source layout](development/source-layout.md). These are usable
-on GitHub now, independently of the optional generation tools.
+The owner generated and checked in the first full reference at `33082e4`
+(496 compound pages and an index), after the converter was repaired to retain
+repeated member/enum IDs reported by Doxygen 1.18.0. The subsequent closeout
+review checked the existing pages and source links and corrected local rendering
+issues. Regression fixtures exercise the converter without requiring Doxygen.
+The final rendering adjustments were applied to the existing pages because the
+original XML and Doxygen executable were unavailable for a fresh extraction.
+Regenerate on a machine with Doxygen to confirm the updated output.
+The source-linked contracts above, [public header map](index.md#public-header-map)
+and [contributor source layout](development/source-layout.md) remain authoritative
+navigation aids.
 
 ## Regenerate and review
 
@@ -101,8 +102,12 @@ python3 -B -S tools/scripts/doxygen-markdown.py \
 ```
 
 Generate directly into the eventual destination rather than moving generated
-pages: relative source links are calculated from that destination. The
-converter contract can be tested without Doxygen:
+pages: relative source links are calculated from that destination. To check
+freshness, run `make doxygen-markdown` in a clean checkout with the intended
+Doxygen version, then inspect `git status --short -- docs/api` and
+`git diff -- docs/api`. New untracked pages also need review. A different Doxygen
+version may change extracted declarations even when the source is unchanged.
+The converter contract can be tested without Doxygen:
 
 ```sh
 python3 -B -S tests/documentation/test_doxygen_markdown.py -v
@@ -130,7 +135,11 @@ The converter uses a documented subset of Doxygen XML. It preserves the
 literal declaration text Doxygen reports, along with common prose, inline
 code, examples, lists, parameters and references. Unrecognized documentation
 markup falls back to its textual content; it does not reproduce every
-Doxygen graph, layout or search feature. References to external or excluded
+Doxygen graph, layout or search feature. Output strips trailing horizontal
+whitespace, using Markdown backslash hard breaks for explicit XML line breaks.
+Parameter names and descriptions are rendered together. Standalone concept
+compounds are not currently included; consult their source definitions.
+References to external or excluded
 compounds remain text. The C++ headers are authoritative for constraints,
 macros and exact signatures, especially where Doxygen's C++20 parser cannot
 fully represent them. Do not treat an undocumented member as a supported
@@ -143,7 +152,7 @@ occurrence retains the original anchor; later occurrences use unique suffixes
 that cannot collide with original XML IDs. XML references that share an ID
 resolve to its first occurrence in the preferred owning compound, because the
 XML ID cannot distinguish the alternatives. Consult the linked source for the
-actual constraints and declarations. Invalid IDs and duplicate compound IDs
+actual constraints and declarations; affected pages display a warning. Invalid IDs and duplicate compound IDs
 are still rejected.
 
 Doxygen extraction includes developer-facing implementation declarations as

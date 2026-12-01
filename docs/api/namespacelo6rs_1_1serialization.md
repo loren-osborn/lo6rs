@@ -882,14 +882,11 @@ Source: [`include/lo6rs/formats/factory.hpp:13`](../../include/lo6rs/formats/fac
 
 Return the program-lifetime descriptor for a native format policy.
 
-Paired and dependent extension hooks are checked at compile time. Inherited [Text](structlo6rs_1_1serialization_1_1_text.md) preservation hooks are enabled only for compatible grammars. 
+Paired and dependent extension hooks are checked at compile time. Inherited [Text](structlo6rs_1_1serialization_1_1_text.md) preservation hooks are enabled only for compatible grammars.
 
 **Templateparam documentation**
 
-`F`: 
-
-
-Static native format policy with the required framing operations.
+`F`: Static native format policy with the required framing operations.
 
 <a name="namespacelo6rs_1_1serialization_1ab43697d142e5bae557a36d85fa5de0c1"></a>
 

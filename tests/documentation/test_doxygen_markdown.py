@@ -105,6 +105,7 @@ class ReferenceTests(unittest.TestCase):
         self.assertIn('[Choice](classlo6rs_1_1Example.md#classlo6rs_1_1Example_1a_enum_1a_choice)', cls)
         self.assertIn('name="classlo6rs_1_1Example_1a_enum_1a_choice"', cls)
         self.assertNotIn("secret", cls)
+        self.assertNotIn("Doxygen reused member IDs on this page", cls)
         self.assertNotIn("missing_external.md", cls)
         self.assertNotIn(str(self.root), cls)
         self.assertIn(b"classlo6rs_1_1Example.md", pages["example_8hpp.md"])
@@ -114,6 +115,31 @@ class ReferenceTests(unittest.TestCase):
         self.write("index", ET.tostring(index, encoding="unicode"))
         self.generate()
         self.assertEqual(self.snapshot(), pages)
+
+    def test_whitespace_and_parameter_rendering(self):
+        doc = ET.fromstring(CLASS)
+        member = doc.find("compounddef/sectiondef/memberdef")
+        member.find("definition").text = "T get = \n  T{}"
+        detail = member.find("detaileddescription")
+        detail.clear()
+        detail.append(ET.fromstring('''<para>First line<linebreak/>Second line.&#32;
+<parameterlist kind="param">
+ <parameteritem><parameternamelist><parametername>n</parametername></parameternamelist>
+ <parameterdescription><para>Input value.</para><para>Another paragraph.</para></parameterdescription></parameteritem>
+ <parameteritem><parameternamelist><parametername>x</parametername><parametername>y</parametername></parameternamelist>
+ <parameterdescription><para>Coordinates.</para></parameterdescription></parameteritem>
+</parameterlist></para>'''))
+        self.write("classlo6rs_1_1Example", ET.tostring(doc, encoding="unicode"))
+        self.generate()
+        page = (self.out / "classlo6rs_1_1Example.md").read_text()
+        self.assertIn("T get =\n  T{}", page)
+        self.assertIn("First line" + chr(92) + "\nSecond line.", page)
+        self.assertIn("`n`: Input value.\n\nAnother paragraph.", page)
+        self.assertIn("`x`, `y`: Coordinates.", page)
+        for data in self.snapshot().values():
+            self.assertTrue(all(line == line.rstrip(b" \t") for line in data.splitlines()))
+            self.assertTrue(data.endswith(b"\n"))
+            self.assertFalse(data.endswith(b"\n\n"))
 
     def test_repeated_member_ids_preserve_constrained_codec_declarations(self):
         # Doxygen 1.18 reported this ID twice for the two Codec<T,F>
@@ -141,6 +167,7 @@ class ReferenceTests(unittest.TestCase):
         self.generate()
         page = (self.out / (compound + ".md")).read_text()
         self.assertEqual(page.count("### read\n"), 2)
+        self.assertIn("Doxygen reused member IDs on this page", page)
         self.assertIn("requires std::integral<T>", page)
         self.assertIn("requires std::is_enum_v<T>", page)
         self.assertIn(f'name="{identity}"', page)

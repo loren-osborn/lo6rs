@@ -32,7 +32,7 @@ Source: [`include/lo6rs/editor/registry.hpp:14`](../../include/lo6rs/editor/regi
 ### CompositeControl
 
 ```cpp
-using lo6rs::editor::EditorRegistry::CompositeControl = 
+using lo6rs::editor::EditorRegistry::CompositeControl =
 std::function<std::optional<std::vector<std::any>>(const Session&, Backend&)>
 ```
 

@@ -21,7 +21,7 @@ Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:13`](../../inclu
 ### ScriptNumbers
 
 ```cpp
-using lo6rs::scripting::detail::ScriptNumbers = 
+using lo6rs::scripting::detail::ScriptNumbers =
 std::tuple<signed char, unsigned char, char, short, unsigned short, int, unsigned int, long,
            unsigned long, long long, unsigned long long, float, double>
 ```

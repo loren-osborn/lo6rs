@@ -69,7 +69,7 @@ native values or newly assigned graph identities.
 | Lua | Experimental 5.4 adapter, tested against actual Debian 5.4.7 runtime using explicit local ABI declarations; official development headers and broader platform qualification remain outstanding. |
 | PhysicsFS | Optional archive overlays and virtual resource discovery; historical owner Intel macOS SDK verification recorded in [status history](status-history.md). |
 | UI | Headless/stream and ncurses paths exercised historically; Qt and Dear ImGui SDK qualification remains outstanding. |
-| Documentation | Handwritten guides, executable examples and optional Doxygen XML/HTML plus Markdown conversion tooling; the first real generated reference remains outstanding. |
+| Documentation | Handwritten guides, executable examples and [generated API reference](api/README.md); optional Doxygen XML/HTML and Markdown regeneration tooling. Source remains authoritative for constraints and exact signatures. |
 
 The scripting adapters support retained named callable snapshots and checked
 engine expiry; mutable registered host callable state persists across calls.
@@ -141,8 +141,9 @@ Velocity code/assets are not included.
 
 The owner selected 0.1.0 as the initial release, not a 1.0 compatibility promise.
 The principal cognitive clarity refactor is complete. Current release
-priorities include actual API-reference generation, remaining qualification,
-and external historical-format acceptance work. See the
+priorities include remaining qualification and external historical-format
+acceptance work. The generated API reference is checked in; regenerate it
+when public declarations or documentation comments change. See the
 [release plan](release-plan.md) and [roadmap](roadmap.md) for the outstanding
 requirements; this summary does not close or modify them.
 

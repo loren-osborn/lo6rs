@@ -56,7 +56,12 @@ Finish unavailable-class reconstruction and typed promotion, general schema
 providers and grammar extension contracts, and the
 remaining resource/API audits. Run the full clean Debug and optimized matrix
 on the final source, optional engines where available, and sanitizer/fuzz
-qualification before beta/RC. The latest full Linux Debug baseline after the `1f983d9` owner formatting
+qualification before beta/RC. The cognitive clarity closeout subsequently accounted for 235 engine-free
+Linux Debug CTest entries (223 passed, 12 configured skips, zero failures);
+see [checkpoint 22](development/understandability-progress.md#checkpoint-22--final-cognitive-clarity-closeout).
+The owner formatted the source and generated the checked-in reference after
+that baseline. The exact release candidate still requires qualification.
+An earlier full Linux Debug baseline after the `1f983d9` owner formatting
 and resource-collection portability repair is 199 passed, 11 skipped, zero
 failed (101.47 s). The owner confirmed the portability repair at `1f392e5`
 on Intel macOS/AppleClang: 199 passed, 11 scripting skips, zero failures

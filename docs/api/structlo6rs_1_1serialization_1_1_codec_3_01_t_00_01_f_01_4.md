@@ -16,6 +16,8 @@ struct lo6rs::serialization::Codec< T, F >
 
 ## Members
 
+Doxygen reused member IDs on this page. Declarations may belong to different constrained specializations; consult their individual source links for exact constraints. References to a shared ID cannot distinguish these occurrences.
+
 <a name="structlo6rs_1_1serialization_1_1_codec_3_01_t_00_01_f_01_4_1a90f558dc2409c60ea26d8c871eeaab23"></a>
 
 ### U
