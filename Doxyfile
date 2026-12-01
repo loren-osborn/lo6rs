@@ -45,3 +45,5 @@ PREDEFINED             = LO6RS_DECLARE_CLASS(x)= \
                          LO6RS_METHOD(x,...)=
 GENERATE_TREEVIEW      = YES
 SEARCHENGINE           = YES
+# Generate identical reference identifiers on every platform.
+CASE_SENSE_NAMES        = NO
