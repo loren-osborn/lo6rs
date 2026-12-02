@@ -60,8 +60,9 @@ definition(const char* name, const CClassInfo& parent = Behavior::static_class_i
 const CClassInfo* publish(std::unique_ptr<CRuntimeDefinedClass> cls) {
     return &register_runtime_class(std::move(cls));
 }
-int main() {
+static int run() {
     try {
+        std::cerr << "runtime dispatch: native and runtime registration\n";
         auto calls = std::make_shared<int>(0);
         const auto& base = Behavior::static_class_info();
         CHECK(base.method("score").is_runtime_extensible());
@@ -110,6 +111,7 @@ int main() {
             "resting_score",
             [](ObjectView, const std::vector<std::any>&) -> std::any { return 15; });
         const auto& grazer = *publish(std::move(b));
+        std::cerr << "runtime dispatch: native and reflected invocation\n";
         auto x = hunter.create(), y = grazer.create();
         auto& hx = dynamic_cast<Behavior&>(*x);
         auto& gy = dynamic_cast<Behavior&>(*y);
@@ -130,6 +132,7 @@ int main() {
         rejects([&] { gy.adjust(3); });
         rejects([&] { dispatch_runtime_method(ObjectView(hx), "ordinary", {}); });
         CHECK(hx.rank == 7 && gy.rank == 2);
+        std::cerr << "runtime dispatch: inherited and invalid implementations\n";
         auto child = definition("ChildDispatch", hunter);
         auto& inherited = *publish(std::move(child));
         auto z = inherited.create();
@@ -169,6 +172,7 @@ int main() {
         } catch (const std::runtime_error& e) {
             CHECK(std::string_view(e.what()) == "callback failure");
         }
+        std::cerr << "runtime dispatch: script bindings and expiration\n";
         auto session = std::make_shared<scripting::Session>();
         auto scripted = definition("EngineNeutralDispatch");
         scripted->implement_method(
@@ -196,6 +200,7 @@ int main() {
         ObjectView expired(*s);
         s.reset();
         rejects([&] { dispatch_runtime_method(expired, "score", {4}); });
+        std::cerr << "runtime dispatch: method contracts and metadata snapshot\n";
         auto malformed =
             CClassInfo(Name{"Unpublished", "Unpublished"}, &Behavior::static_class_info());
         malformed.add_method(Name{"reference", "Reference"}, &Behavior::reference,
@@ -232,9 +237,17 @@ int main() {
                         found = std::find(method->details.begin(), method->details.end(),
                                           "runtime override: required") != method->details.end();
         CHECK(found);
-        std::cout << "runtime dispatch passed\n";
+        std::cerr << "runtime dispatch: assertions complete; destroying local values\n";
+        return 0;
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
+}
+
+int main() {
+    const auto status = run();
+    if (status == 0)
+        std::cout << "runtime dispatch passed (local teardown complete)" << std::endl;
+    return status;
 }

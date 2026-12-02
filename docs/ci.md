@@ -43,7 +43,14 @@ its additional reproducibly seeded libFuzzer run is bounded to 10,000 inputs.
 Full compiler output (`build.log`), CTest JUnit XML, inventory, configuration
 and test logs are retained as per-job artifacts for seven days, including on
 failures when available. The build pipeline preserves the build's exit status
-while capturing both standard output and standard error.
+while capturing both standard output and standard error. On a failed MSVC
+runtime dispatch or runtime value test, CI also runs the failed executable
+again to record its full Windows exit status, then builds those targets in a
+separate AddressSanitizer-enabled tree using the same configuration. The
+`msvc-runtime-diagnostics.log` artifact retains the result; this is supplemental
+diagnostics, never a replacement for or override of the original CTest result.
+The targeted step requires the Visual Studio ASan component already installed
+on the runner; if unavailable, its setup failure is retained in the log.
 
 ## Formatting and reference gates
 
@@ -83,6 +90,7 @@ Run tooling regressions independently, without installing either generator:
 python3 -B -S tests/formatting/test_tools.py -v
 python3 -B -S tests/documentation/test_doxygen_markdown.py -v
 python3 -B -S tests/ci/test_reference_check.py -v
+python3 -B -S tests/ci/test_msvc_runtime_diagnostics.py -v
 ```
 
 The first command uses POSIX shell/Git fixtures, and is intended for Unix-like

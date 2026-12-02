@@ -155,6 +155,7 @@ jobs:
           set -o pipefail
           cmake --build build/ci --config "$CONFIG" --parallel 2 2>&1 | tee build/ci/build.log
       - name: Run entire CTest inventory
+        id: ctest
         working-directory: build/ci
         env:
           ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
@@ -174,6 +175,10 @@ jobs:
         run: |
           build/ci/lo6rs_serialization_fuzz_smoke build/ci/corpus
           build/ci/lo6rs_serialization_fuzzer -seed=1 -max_len=16384 -runs=10000 build/ci/corpus
+      - name: Diagnose failed MSVC runtime lifetime tests
+        if: failure() && matrix.compiler == 'msvc' && steps.ctest.outcome == 'failure'
+        shell: pwsh
+        run: python -B -S tools/scripts/diagnose-msvc-runtime.py --build-dir build/ci --config "$env:CONFIG"
       - name: Preserve build and test diagnostics
         if: always()
         uses: actions/upload-artifact@v6
@@ -181,6 +186,7 @@ jobs:
           name: tests-${{ matrix.os }}-${{ matrix.compiler == '/usr/bin/clang++' && 'apple-clang' || matrix.compiler }}-${{ matrix.config }}
           path: |
             build/ci/build.log
+            build/ci/msvc-runtime-diagnostics.log
             build/ci/ctest.xml
             build/ci/ctest-inventory.json
             build/ci/Testing/Temporary/*.log

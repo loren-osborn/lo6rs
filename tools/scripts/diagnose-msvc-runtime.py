@@ -1,0 +1,107 @@
+"""On failed Windows CTest runs, diagnose the two runtime/lifetime contracts.
+
+Keep the original CI failure authoritative. Re-execute the failed binaries to
+record full Windows exit codes, then build only those targets with MSVC ASan.
+No SDKs or developer packages are installed by this diagnostic.
+"""
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+RUNTIME_TESTS = ("lo6rs_runtime_dispatch_tests", "lo6rs_runtime_values_tests")
+
+
+def failed_runtime_tests(junit):
+    root = ET.parse(junit).getroot()
+    failed = {case.get("name") for case in root.iter("testcase")
+              if case.find("failure") is not None or case.find("error") is not None}
+    return [name for name in RUNTIME_TESTS if name in failed]
+
+
+def windows_status(code):
+    return f"{code} (0x{code & 0xffffffff:08x})"
+
+
+def asan_configure(source, build):
+    # Debug's default /RTC1 and incremental linking are incompatible with ASan.
+    # Preserve the chosen configuration's optimization level and CRT selection.
+    return ["cmake", "-S", str(source), "-B", str(build), "-G", "Visual Studio 17 2022",
+            "-A", "x64", "-DBUILD_TESTING=ON", "-DLO6RS_BUILD_TESTS=ON",
+            "-DLO6RS_BUILD_EXAMPLES=OFF", "-DLO6RS_BUILD_BENCHMARKS=OFF",
+            "-DLO6RS_INSTALL=ON", "-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON",
+            *[f"-DLO6RS_WITH_{sdk}=OFF" for sdk in
+              ("DUKTAPE", "NODE", "LUA", "PHYSFS", "NCURSES", "QT", "IMGUI")],
+            "-DCMAKE_CXX_FLAGS=/bigobj /Zc:preprocessor /Zc:__cplusplus /fsanitize=address /Zi",
+            "-DCMAKE_CXX_FLAGS_DEBUG=/Od /Ob0 /Zi",
+            "-DCMAKE_EXE_LINKER_FLAGS_DEBUG=/DEBUG /INCREMENTAL:NO",
+            "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=/DEBUG /INCREMENTAL:NO"]
+
+
+def compiler_directory(build):
+    for path in sorted((build / "CMakeFiles").glob("*/CMakeCXXCompiler.cmake")):
+        match = re.search(r'set\(CMAKE_CXX_COMPILER "([^"]+)"\)',
+                          path.read_text(encoding="utf-8"))
+        if match:
+            return Path(match.group(1)).parent
+    raise RuntimeError("Could not locate the compiler selected by CMake")
+
+
+def diagnose(source, build, config, log):
+    def emit(line):
+        print(line, flush=True)
+        print(line, file=log, flush=True)
+
+    def run(command, env=None):
+        emit(f"\nCommand: {subprocess.list2cmdline([str(arg) for arg in command])}")
+        with subprocess.Popen(command, cwd=source, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors="replace") as process:
+            for line in process.stdout:
+                emit(line.rstrip("\n"))
+            code = process.wait()
+        emit(f"Exit status: {windows_status(code)}")
+        return code
+
+    try:
+        tests = failed_runtime_tests(build / "ctest.xml")
+        if not tests:
+            emit("Neither runtime lifetime contract failed; no targeted diagnostic needed.")
+            return 0
+        for name in tests:
+            run([str(build / config / f"{name}.exe")])
+        instrumented = build.with_name(build.name + "-asan")
+        if run(asan_configure(source, instrumented)):
+            return 1
+        if run(["cmake", "--build", str(instrumented), "--config", config,
+                "--parallel", "2", "--target", *tests]):
+            return 1
+        env = dict(os.environ)
+        compiler = compiler_directory(instrumented)
+        env["PATH"] = str(compiler) + os.pathsep + env.get("PATH", "")
+        env["ASAN_OPTIONS"] = "halt_on_error=1"
+        failed = False
+        for name in tests:
+            if run([str(instrumented / config / f"{name}.exe")], env):
+                failed = True
+        return int(failed)
+    except (OSError, ET.ParseError, RuntimeError) as error:
+        emit(f"Diagnostic could not complete: {error}")
+        return 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build-dir", type=Path, required=True)
+    parser.add_argument("--config", choices=("Debug", "Release"), required=True)
+    args = parser.parse_args()
+    source = Path(__file__).resolve().parents[2]
+    build = args.build_dir.resolve()
+    with (build / "msvc-runtime-diagnostics.log").open("w", encoding="utf-8") as log:
+        return diagnose(source, build, args.config, log)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

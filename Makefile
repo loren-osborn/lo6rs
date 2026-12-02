@@ -21,41 +21,41 @@ check-build-dir:
 	case "/$(BUILD_DIR)/" in */../*) echo 'BUILD_DIR must not contain .. components' >&2; exit 1;; esac
 
 configure: check-build-dir
-	$(CMAKE) -S . -B "$(BUILD_DIR)" -DCMAKE_BUILD_TYPE="$(CONFIG)" $(CMAKE_ARGS)
+	"$(CMAKE)" -S . -B "$(BUILD_DIR)" -DCMAKE_BUILD_TYPE="$(CONFIG)" $(CMAKE_ARGS)
 
 build: configure
-	+$(CMAKE) --build "$(BUILD_DIR)" --config "$(CONFIG)" --parallel $(JOBS)
+	+"$(CMAKE)" --build "$(BUILD_DIR)" --config "$(CONFIG)" --parallel $(JOBS)
 
 test: build
-	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" --output-on-failure --parallel $(TEST_JOBS) $(CTEST_ARGS)
-	@if test -s "$(BUILD_DIR)/lo6rs-scripting-status.txt"; then $(CMAKE) -E cat "$(BUILD_DIR)/lo6rs-scripting-status.txt"; fi
-	@if test -s "$(BUILD_DIR)/lo6rs-physfs-status.txt"; then $(CMAKE) -E cat "$(BUILD_DIR)/lo6rs-physfs-status.txt"; fi
+	"$(CTEST)" --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" --output-on-failure --parallel $(TEST_JOBS) $(CTEST_ARGS)
+	@if test -s "$(BUILD_DIR)/lo6rs-scripting-status.txt"; then "$(CMAKE)" -E cat "$(BUILD_DIR)/lo6rs-scripting-status.txt"; fi
+	@if test -s "$(BUILD_DIR)/lo6rs-physfs-status.txt"; then "$(CMAKE)" -E cat "$(BUILD_DIR)/lo6rs-physfs-status.txt"; fi
 
 list-tests: configure
-	$(CTEST) --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" -N $(CTEST_ARGS)
+	"$(CTEST)" --test-dir "$(BUILD_DIR)" -C "$(CONFIG)" -N $(CTEST_ARGS)
 
 clean: check-build-dir
-	@if test -f "$(BUILD_DIR)/CMakeCache.txt"; then $(CMAKE) --build "$(BUILD_DIR)" --config "$(CONFIG)" --target clean; fi
+	@if test -f "$(BUILD_DIR)/CMakeCache.txt"; then "$(CMAKE)" --build "$(BUILD_DIR)" --config "$(CONFIG)" --target clean; fi
 
 # Never clean a parent checkout or an exported source archive. Git's ignore
 # rules are the cleanup inventory; one force flag protects nested repositories.
 check-clean-checkout:
-	@test "$$($(GIT) rev-parse --is-inside-work-tree 2>/dev/null)" = true && \
-	  test -z "$$($(GIT) rev-parse --show-prefix)" || \
+	@test "$$("$(GIT)" rev-parse --is-inside-work-tree 2>/dev/null)" = true && \
+	  test -z "$$("$(GIT)" rev-parse --show-prefix)" || \
 	  { echo 'distclean requires Git and must run from the checkout root.' >&2; exit 1; }
 
 distclean-preview: check-clean-checkout
-	$(GIT) clean -ndX
+	"$(GIT)" clean -ndX
 
 distclean: check-clean-checkout
 	@echo 'Removing ignored, untracked artifacts (including any ignored bundles inside this checkout).'
-	$(GIT) clean -fdX
+	"$(GIT)" clean -fdX
 
 install: build
-	$(CMAKE) --install "$(BUILD_DIR)" --config "$(CONFIG)" --prefix "$(PREFIX)"
+	"$(CMAKE)" --install "$(BUILD_DIR)" --config "$(CONFIG)" --prefix "$(PREFIX)"
 
 alife format format-check install-hooks uninstall-hooks doxygen doxygen-markdown: configure
-	+$(CMAKE) --build "$(BUILD_DIR)" --config "$(CONFIG)" --target $@
+	+"$(CMAKE)" --build "$(BUILD_DIR)" --config "$(CONFIG)" --target $@
 
 help:
 	@printf '%s\n' \

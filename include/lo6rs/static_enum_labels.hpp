@@ -23,8 +23,7 @@ class StaticEnumLabels {
 
 public:
     consteval explicit StaticEnumLabels(std::array<EnumLabel<E>, N> entries) : entries_(entries) {
-        if constexpr (N == 0)
-            throw "empty static enum labels";
+        static_assert(N != 0, "empty static enum labels");
         for (std::size_t i = 0; i < N; ++i) {
             const auto& a = entries_[i];
             if (a.programmatic.empty() || a.human.empty())

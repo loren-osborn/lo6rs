@@ -63,8 +63,9 @@ public:
         ++destroyed;
     }
 };
-int main() {
+static int run() {
     try {
+        std::cerr << "runtime values: integer lifetime and assignment\n";
         auto integer = integer_type<int>(1, 100, 7);
         RuntimeValue value(integer);
         CHECK(value.get<int>() == 7 && probe::owns(value.address()));
@@ -90,10 +91,12 @@ int main() {
         CHECK(copy.get<int>() == 7);
         rejects<std::invalid_argument>([] { RuntimeValue bad(TypePtr{}); });
         rejects<std::invalid_argument>([] { RuntimeValue bad(void_type()); });
+        std::cerr << "runtime values: explicit construction without a default\n";
         auto no_default = make_type<NativeType<NoDefault>>();
         rejects<std::logic_error>([&] { RuntimeValue bad(no_default); });
         RuntimeValue explicit_value(no_default, NoDefault(18));
         CHECK(explicit_value.get<NoDefault>().number == 18);
+        std::cerr << "runtime values: allocator-aware string copies\n";
         auto text = make_type<NativeType<std::pmr::string>>();
         std::pmr::string source(300, 'x');
         RuntimeValue pmr(text, std::any(source));
@@ -103,6 +106,7 @@ int main() {
         CHECK(pmr_copy.get<std::pmr::string>().get_allocator().resource() == memory::resource());
         CHECK(pmr_copy.get<std::pmr::string>() == source);
         CHECK(pmr_copy.get<std::pmr::string>().data() != pmr.get<std::pmr::string>().data());
+        std::cerr << "runtime values: over-aligned storage and throwing copies\n";
         auto tracked = make_type<NativeType<Tracked>>();
         before = probe::outstanding();
         {
@@ -115,6 +119,7 @@ int main() {
             Tracked sample;
             std::any boxed(sample);
             auto count = probe::outstanding();
+            std::cerr << "runtime values: expect copy and construction failures\n";
             Tracked::fail = true;
             rejects<std::runtime_error>([&] { b = a; });
             rejects<std::runtime_error>([&] { b.assign(boxed); });
@@ -123,6 +128,7 @@ int main() {
             Tracked::fail = false;
         }
         CHECK(Tracked::live == 0 && probe::outstanding() == before);
+        std::cerr << "runtime values: graph population rollback\n";
         // Warm the lazy descriptors before checking the population rollback.
         (void)CUnknownObject::static_class_info();
         auto candidate = memory::make_shared<FailingCandidate>();
@@ -142,9 +148,17 @@ int main() {
         });
         CHECK(candidate->constructed == 1 && candidate->destroyed == 1);
         CHECK(probe::outstanding() == before);
-        std::cout << "runtime value lifetime PASS\n";
+        std::cerr << "runtime values: assertions complete; destroying local values\n";
+        return 0;
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
+}
+
+int main() {
+    const auto status = run();
+    if (status == 0)
+        std::cout << "runtime value lifetime PASS (local teardown complete)" << std::endl;
+    return status;
 }
