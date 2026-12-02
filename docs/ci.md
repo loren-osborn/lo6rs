@@ -48,7 +48,7 @@ runtime dispatch or runtime value test, CI also runs the failed executable
 again to record its full Windows exit status, then builds those targets in a
 separate AddressSanitizer-enabled tree using the same configuration. The
 `msvc-runtime-diagnostics.log` artifact retains the result; this is supplemental
-diagnostics, never a replacement for or override of the original CTest result.
+diagnostics, never a replacement for or override of the original CTest result. The instrumented build retains `/EHsc` and RTTI; exception unwinding is essential for the lifetime and rollback contracts. The runtime-values executable also runs an isolated `--native-probe` CTest case to distinguish exceptions during aligned allocation, `std::any` construction/copy, and placement construction from LO6RS-owned storage failures. Both modes are rerun when either fails.
 The targeted step requires the Visual Studio ASan component already installed
 on the runner; if unavailable, its setup failure is retained in the log.
 

@@ -1,7 +1,11 @@
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/runtime_value.hpp>
+#include <any>
 #include <cstddef>
 #include <iostream>
+#include <memory>
+#include <string_view>
+#include <utility>
 
 namespace probe {
 std::size_t outstanding();
@@ -42,6 +46,42 @@ struct alignas(128) Tracked {
         --live;
     }
 };
+// Isolate compiler/STL exception paths from LO6RS's type-erased storage.
+// Run in a separate process so a native heap failure cannot hide its origin.
+static int native_probe() {
+    try {
+        {
+            Tracked sample;
+            std::any boxed(sample);
+            CHECK(Tracked::live == 2);
+            Tracked::fail = true;
+            std::cerr << "native probe: throwing aligned new\n";
+            rejects<std::runtime_error>([&] { auto copy = std::make_unique<Tracked>(sample); });
+            CHECK(Tracked::live == 2);
+            std::cerr << "native probe: throwing std::any construction\n";
+            rejects<std::runtime_error>([&] { std::any copy(std::as_const(sample)); });
+            CHECK(Tracked::live == 2);
+            std::cerr << "native probe: throwing std::any copy\n";
+            rejects<std::runtime_error>([&] { std::any copy(boxed); });
+            CHECK(Tracked::live == 2);
+            std::cerr << "native probe: throwing placement construction\n";
+            alignas(Tracked) std::byte storage[sizeof(Tracked)];
+            rejects<std::runtime_error>([&] {
+                auto* copy = std::construct_at(reinterpret_cast<Tracked*>(storage), sample);
+                std::destroy_at(copy);
+            });
+            CHECK(Tracked::live == 2);
+            Tracked::fail = false;
+            std::cerr << "native probe: destroying original objects\n";
+        }
+        CHECK(Tracked::live == 0);
+        std::cout << "native probe PASS" << std::endl;
+        return 0;
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}
 // A native type with a usable explicit value but no default constructor.
 struct NoDefault {
     int number;
@@ -119,13 +159,17 @@ static int run() {
             Tracked sample;
             std::any boxed(sample);
             auto count = probe::outstanding();
-            std::cerr << "runtime values: expect copy and construction failures\n";
+            std::cerr << "runtime values: expect copy failure during boxing\n";
             Tracked::fail = true;
             rejects<std::runtime_error>([&] { b = a; });
+            CHECK(Tracked::live == 4 && b.get<Tracked>().value == 3);
+            CHECK(probe::outstanding() == count);
+            std::cerr << "runtime values: expect failure during owned construction\n";
             rejects<std::runtime_error>([&] { b.assign(boxed); });
             CHECK(Tracked::live == 4 && b.get<Tracked>().value == 3);
             CHECK(probe::outstanding() == count);
             Tracked::fail = false;
+            std::cerr << "runtime values: destroying over-aligned values\n";
         }
         CHECK(Tracked::live == 0 && probe::outstanding() == before);
         std::cerr << "runtime values: graph population rollback\n";
@@ -146,6 +190,8 @@ static int run() {
             std::istringstream input(bytes);
             (void)read_graph(input, format<LegacyText>(), c);
         });
+        std::cerr << "runtime values: rollback constructed=" << candidate->constructed
+                  << " destroyed=" << candidate->destroyed << '\n';
         CHECK(candidate->constructed == 1 && candidate->destroyed == 1);
         CHECK(probe::outstanding() == before);
         std::cerr << "runtime values: assertions complete; destroying local values\n";
@@ -156,7 +202,11 @@ static int run() {
     }
 }
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--native-probe")
+        return native_probe();
+    if (argc != 1)
+        return 2;
     const auto status = run();
     if (status == 0)
         std::cout << "runtime value lifetime PASS (local teardown complete)" << std::endl;

@@ -1139,6 +1139,7 @@ if(lo6rs_testing)
   # Standalone documentation programs supply their own providers.
   include(tests/documentation/examples.cmake)
   lo6rs_test(lo6rs_runtime_values_tests tests/runtime_values.cpp)
+  add_test(NAME lo6rs_runtime_native_probe COMMAND lo6rs_runtime_values_tests --native-probe)
   target_sources(lo6rs_runtime_values_tests PRIVATE tests/memory/provider.cpp $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
   add_executable(lo6rs_memory_contracts tests/memory/main.cpp tests/memory/provider.cpp $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
   target_link_libraries(lo6rs_memory_contracts PRIVATE lo6rs)

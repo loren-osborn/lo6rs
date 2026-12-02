@@ -36,6 +36,11 @@ class DiagnosticTests(unittest.TestCase):
                    f'<testcase name="{dispatch}"/>')
         self.assertEqual(diagnostics.failed_runtime_tests(self.build / "ctest.xml"), [values])
 
+    def test_native_probe_failure_selects_runtime_values_target(self):
+        self.junit(f'<testcase name="{diagnostics.NATIVE_PROBE}"><failure/></testcase>')
+        self.assertEqual(diagnostics.failed_runtime_tests(self.build / "ctest.xml"),
+                         [diagnostics.RUNTIME_TESTS[1]])
+
     def test_no_runtime_failure_does_not_launch_process(self):
         self.junit('<testcase name="other"><failure/></testcase>')
         with patch.object(diagnostics.subprocess, "Popen") as popen:
@@ -57,6 +62,8 @@ class DiagnosticTests(unittest.TestCase):
         self.assertIn("-DCMAKE_EXE_LINKER_FLAGS_DEBUG=/DEBUG /INCREMENTAL:NO", args)
         self.assertIn("-DCMAKE_CXX_FLAGS_DEBUG=/Od /Ob0 /Zi", args)
         self.assertTrue(any("/fsanitize=address" in arg for arg in args))
+        self.assertTrue(any("/EHsc" in arg for arg in args))
+        self.assertTrue(any("/GR" in arg for arg in args))
         self.assertFalse(any("/RTC" in arg for arg in args))
 
     def test_compiler_directory_from_generated_configuration(self):
@@ -73,10 +80,12 @@ class DiagnosticTests(unittest.TestCase):
              patch.object(diagnostics, "compiler_directory", return_value=self.root / "compiler"):
             process = popen.return_value.__enter__.return_value
             process.stdout = ["diagnostic output\n"]
-            process.wait.side_effect = [0, 0, 0, 0xC0000374]
+            process.wait.side_effect = [0, 0, 0, 0, 0, 0xC0000374]
             self.assertEqual(diagnostics.diagnose(self.root, self.build, "Release", self.log), 1)
-            self.assertEqual(popen.call_count, 4)
-            self.assertIn(name, popen.call_args_list[2].args[0])
+            self.assertEqual(popen.call_count, 6)
+            self.assertIn(name, popen.call_args_list[3].args[0])
+            self.assertIn("--native-probe", popen.call_args_list[0].args[0])
+            self.assertIn("--native-probe", popen.call_args_list[4].args[0])
             self.assertIn(str(self.root / "compiler"), popen.call_args.kwargs["env"]["PATH"])
         self.assertIn("0xc0000374", self.log.getvalue())
 

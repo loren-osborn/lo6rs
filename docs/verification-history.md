@@ -2376,3 +2376,29 @@ and a deterministic formatter double; real Doxygen/clang-format binaries are
 unavailable in this environment. Both actual generation/format commands were
 attempted and rejected for missing tools. No C++ source, API or serialized
 format changed; no full C++ regression rerun or generated API output is claimed.
+
+## MSVC Release follow-up: clean fixture and exception diagnostics
+
+The owner supplied CI output and a matching full-history bundle at `fd963a7`.
+MSVC Release completed compilation, with 224 executed tests passing, 12
+optional tests skipped and two failures among 238 entries. The three earlier
+compile-rejection contracts and runtime-dispatch test passed. The Make launcher
+reached its clean assertion; use a real compiled executable instead of a custom
+target byproduct, whose cleanup is generator-dependent. Verify installation,
+cleaning while retaining the cache, and rebuilding. The fixture passes locally
+with Unix Makefiles and Ninja Multi-Config.
+
+The ordinary runtime-values test still reports Windows status `0xc0000374`
+after entering the throwing-copy checks. The diagnostic ASan build instead
+reaches a graph rollback assertion, but emitted C4530 because the custom
+`CMAKE_CXX_FLAGS` omitted `/EHsc`. Restore the Windows CMake defaults required
+for exception unwinding and RTTI. The new diagnostic flag test fails before the
+fix and passes afterward (9/9 tooling tests). Add a separate native-library
+probe mode and more precise failure checkpoints without changing or weakening
+runtime-value semantics. Clang 17 Linux, Release configuration with `-O0
+-DNDEBUG`, ASan and nonrecovering UBSan, built the runtime-values target and
+passed all four selected CTest entries (2.72 s). The optimized sanitizer build
+was interrupted at the local execution limit. No native MSVC execution, full
+regression run or pinned formatting verification is claimed. The heap corruption
+remains unresolved pending Windows evidence; the sanitizer rollback assertion
+must be rechecked with correct unwinding before diagnosing it separately.
