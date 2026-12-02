@@ -1,3 +1,4 @@
+#include "noninteractive_errors.hpp"
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/runtime_value.hpp>
 #include <any>
@@ -203,6 +204,7 @@ static int run() {
 }
 
 int main(int argc, char** argv) {
+    configure_noninteractive_test_errors();
     if (argc == 2 && std::string_view(argv[1]) == "--native-probe")
         return native_probe();
     if (argc != 1)

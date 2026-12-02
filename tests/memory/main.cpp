@@ -1,3 +1,4 @@
+#include "../noninteractive_errors.hpp"
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/memory.hpp>
 #include <cstdint>
@@ -44,6 +45,7 @@ struct alignas(128) Aligned {
     int value = 42;
 };
 int main(int argc, char** argv) {
+    configure_noninteractive_test_errors();
     try {
         CHECK(argc == 2);
         std::string_view test = argv[1];
@@ -199,6 +201,7 @@ int main(int argc, char** argv) {
                 CHECK(restored.numbers == obj.numbers);
             }
         } else if (test == "catalog_failure") {
+            std::cerr << "catalog failure: append rollback\n";
             struct Tag {
                 using dependencies = resources::Dependencies<>;
             };
@@ -208,6 +211,7 @@ int main(int argc, char** argv) {
                 auto first =
                     catalog.append({"old", "Old"}, [] { return std::make_unique<int>(3); });
                 catalog.preload(first);
+                std::cerr << "catalog failure: append allocation " << n << '\n';
                 probe::fail_after(n);
                 try {
                     auto next =
@@ -241,6 +245,7 @@ int main(int argc, char** argv) {
                     catalog.append({"other", "Other"}, [] { return std::make_unique<int>(5); });
                 catalog.preload(other);
                 catalog.erase(first);
+                std::cerr << "catalog failure: reinstate allocation " << n << '\n';
                 probe::fail_after(n);
                 try {
                     auto restored =
@@ -278,6 +283,7 @@ int main(int argc, char** argv) {
             }
             CHECK(failed && completed);
         } else if (test == "editor_failure") {
+            std::cerr << "editor failure: undo and redo rollback\n";
             Item item;
             editor::Session session;
             session.select(item);
@@ -305,6 +311,7 @@ int main(int argc, char** argv) {
                     const auto before = probe::outstanding();
                     edit.edit("value", 10);
                     CHECK(probe::outstanding() == before && !edit.undo());
+                    std::cerr << "editor failure: grouped edit allocation " << n << '\n';
                     probe::fail_after(n);
                     try {
                         edit.transaction([](editor::Session& e) {

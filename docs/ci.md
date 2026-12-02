@@ -37,7 +37,14 @@ and link contracts, ALife and source/installed consumer tests. No test-name
 filter is used. `--no-tests=error` prevents a missing test inventory from passing.
 Build parallelism is limited to two jobs (including nested consumer builds),
 and CTest runs serially to avoid overcommitting template-heavy builds. This is
-not an assertion that the test-runtime target has been met. Sanitized Clang
+not an assertion that the test-runtime target has been met. CI uses a
+300-second default per-test timeout for nested builds and a 60-second limit
+for the runtime dispatch, runtime values, native probe and primary memory
+contracts. Test-specific timeouts take precedence. MSVC test executables in
+those groups direct CRT diagnostics to stderr instead of displaying dialogs;
+assertions and iterator checks remain enabled. Direct runtime diagnostic
+reruns also time out after 60 seconds, retaining their output, and the
+supplemental CI diagnostic step is bounded to 15 minutes. Sanitized Clang
 Debug uses AddressSanitizer (including leak detection) and non-recovering UBSan;
 its additional reproducibly seeded libFuzzer run is bounded to 10,000 inputs.
 Full compiler output (`build.log`), CTest JUnit XML, inventory, configuration

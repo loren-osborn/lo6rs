@@ -1,10 +1,11 @@
 """Check diagnostic selection and failure propagation without Windows or MSVC."""
 import importlib.util
 import io
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 SCRIPT = Path(__file__).resolve().parents[2] / "tools/scripts/diagnose-msvc-runtime.py"
 spec = importlib.util.spec_from_file_location("msvc_diagnostics", SCRIPT)
@@ -80,7 +81,9 @@ class DiagnosticTests(unittest.TestCase):
              patch.object(diagnostics, "compiler_directory", return_value=self.root / "compiler"):
             process = popen.return_value.__enter__.return_value
             process.stdout = ["diagnostic output\n"]
-            process.wait.side_effect = [0, 0, 0, 0, 0, 0xC0000374]
+            process.wait.side_effect = [0, 0]
+            process.communicate.return_value = ("diagnostic output\n", None)
+            type(process).returncode = PropertyMock(side_effect=[0, 0, 0, 0xC0000374])
             self.assertEqual(diagnostics.diagnose(self.root, self.build, "Release", self.log), 1)
             self.assertEqual(popen.call_count, 6)
             self.assertIn(name, popen.call_args_list[3].args[0])
@@ -95,11 +98,28 @@ class DiagnosticTests(unittest.TestCase):
         with patch.object(diagnostics.subprocess, "Popen") as popen:
             process = popen.return_value.__enter__.return_value
             process.stdout = ["diagnostic output\n"]
-            process.wait.side_effect = [0xC0000374, 1]
+            process.wait.return_value = 1
+            process.communicate.return_value = ("diagnostic output\n", None)
+            process.returncode = 0xC0000374
             self.assertEqual(diagnostics.diagnose(self.root, self.build, "Release", self.log), 1)
             self.assertEqual(popen.call_count, 2)
         self.assertIn("0xc0000374", self.log.getvalue())
         self.assertIn("diagnostic output", self.log.getvalue())
+
+    def test_hung_diagnostic_is_killed_and_output_preserved(self):
+        name = diagnostics.RUNTIME_TESTS[0]
+        self.junit(f'<testcase name="{name}"><failure/></testcase>')
+        with patch.object(diagnostics.subprocess, "Popen") as popen:
+            process = popen.return_value.__enter__.return_value
+            process.communicate.side_effect = [
+                subprocess.TimeoutExpired("test", 60), ("last checkpoint\n", None)]
+            process.stdout = ["configuration failed\n"]
+            process.wait.return_value = 1
+            self.assertEqual(diagnostics.diagnose(self.root, self.build, "Debug", self.log), 1)
+            process.kill.assert_called_once()
+            self.assertEqual(popen.call_count, 2)
+        self.assertIn("last checkpoint", self.log.getvalue())
+        self.assertIn("timed out after 60 seconds", self.log.getvalue())
 
 
 if __name__ == "__main__":

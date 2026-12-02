@@ -162,7 +162,7 @@ jobs:
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: |
           ctest -C "$CONFIG" --show-only=json-v1 > ctest-inventory.json
-          ctest -C "$CONFIG" --no-tests=error --output-on-failure --parallel 1 --output-junit ctest.xml
+          ctest -C "$CONFIG" --no-tests=error --output-on-failure --parallel 1 --timeout 300 --interactive-debug-mode 0 --output-junit ctest.xml
           # The strict SDK profiles must not turn missing dependencies into skips.
           if [[ "$PROFILE" == full || "$PROFILE" == mac-sdk ]]; then
             python -c 'import sys, xml.etree.ElementTree as E; root = E.parse("ctest.xml"); skipped = [case.get("name") for case in root.findall(".//testcase") if case.find("skipped") is not None]; sys.exit("Unexpected skipped tests: " + ", ".join(skipped) if skipped else 0)'
@@ -176,6 +176,7 @@ jobs:
           build/ci/lo6rs_serialization_fuzz_smoke build/ci/corpus
           build/ci/lo6rs_serialization_fuzzer -seed=1 -max_len=16384 -runs=10000 build/ci/corpus
       - name: Diagnose failed MSVC runtime lifetime tests
+        timeout-minutes: 15
         if: failure() && matrix.compiler == 'msvc' && steps.ctest.outcome == 'failure'
         shell: pwsh
         run: python -B -S tools/scripts/diagnose-msvc-runtime.py --build-dir build/ci --config "$env:CONFIG"

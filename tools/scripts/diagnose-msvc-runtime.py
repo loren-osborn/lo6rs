@@ -60,13 +60,27 @@ def diagnose(source, build, config, log):
         print(line, flush=True)
         print(line, file=log, flush=True)
 
-    def run(command, env=None):
+    def run(command, env=None, timeout=None):
         emit(f"\nCommand: {subprocess.list2cmdline([str(arg) for arg in command])}")
         with subprocess.Popen(command, cwd=source, env=env, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, errors="replace") as process:
-            for line in process.stdout:
-                emit(line.rstrip("\n"))
-            code = process.wait()
+            if timeout is None:
+                for line in process.stdout:
+                    emit(line.rstrip("\n"))
+                code = process.wait()
+            else:
+                try:
+                    output, _ = process.communicate(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    output, _ = process.communicate()
+                    for line in output.splitlines():
+                        emit(line)
+                    emit(f"Diagnostic executable timed out after {timeout} seconds")
+                    return 1
+                for line in output.splitlines():
+                    emit(line)
+                code = process.returncode
         emit(f"Exit status: {windows_status(code)}")
         return code
 
@@ -81,8 +95,8 @@ def diagnose(source, build, config, log):
                 command = [str(directory / config / f"{name}.exe")]
                 if name == RUNTIME_TESTS[1]:
                     # A separate process isolates the native compiler/STL paths.
-                    failed |= bool(run([*command, "--native-probe"], env))
-                failed |= bool(run(command, env))
+                    failed |= bool(run([*command, "--native-probe"], env, timeout=60))
+                failed |= bool(run(command, env, timeout=60))
             return failed
 
         run_contracts(build)

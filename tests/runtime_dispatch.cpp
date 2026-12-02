@@ -1,3 +1,4 @@
+#include "noninteractive_errors.hpp"
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/metadata.hpp>
 #include <iostream>
@@ -246,6 +247,7 @@ static int run() {
 }
 
 int main() {
+    configure_noninteractive_test_errors();
     const auto status = run();
     if (status == 0)
         std::cout << "runtime dispatch passed (local teardown complete)" << std::endl;
