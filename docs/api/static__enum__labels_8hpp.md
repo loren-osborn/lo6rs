@@ -27,4 +27,4 @@ Source: [`include/lo6rs/static_enum_labels.hpp`](../../include/lo6rs/static_enum
 }
 ```
 
-Source: [`include/lo6rs/static_enum_labels.hpp:67`](../../include/lo6rs/static_enum_labels.hpp#L67)
+Source: [`include/lo6rs/static_enum_labels.hpp:66`](../../include/lo6rs/static_enum_labels.hpp#L66)

@@ -34,7 +34,7 @@ Source: [`include/lo6rs/static_enum_labels.hpp:25`](../../include/lo6rs/static_e
 std::size_t lo6rs::StaticEnumLabels< E, N >::size() const noexcept
 ```
 
-Source: [`include/lo6rs/static_enum_labels.hpp:39`](../../include/lo6rs/static_enum_labels.hpp#L39)
+Source: [`include/lo6rs/static_enum_labels.hpp:38`](../../include/lo6rs/static_enum_labels.hpp#L38)
 
 <a name="classlo6rs_1_1_static_enum_labels_1a1ff4d81e744c3b7cc59d1a0fc19246a8"></a>
 
@@ -44,7 +44,7 @@ Source: [`include/lo6rs/static_enum_labels.hpp:39`](../../include/lo6rs/static_e
 const auto & lo6rs::StaticEnumLabels< E, N >::entries() const noexcept
 ```
 
-Source: [`include/lo6rs/static_enum_labels.hpp:42`](../../include/lo6rs/static_enum_labels.hpp#L42)
+Source: [`include/lo6rs/static_enum_labels.hpp:41`](../../include/lo6rs/static_enum_labels.hpp#L41)
 
 <a name="classlo6rs_1_1_static_enum_labels_1a256485f4919c77acc86a221541d311b1"></a>
 
@@ -54,7 +54,7 @@ Source: [`include/lo6rs/static_enum_labels.hpp:42`](../../include/lo6rs/static_e
 auto lo6rs::StaticEnumLabels< E, N >::begin() const noexcept
 ```
 
-Source: [`include/lo6rs/static_enum_labels.hpp:45`](../../include/lo6rs/static_enum_labels.hpp#L45)
+Source: [`include/lo6rs/static_enum_labels.hpp:44`](../../include/lo6rs/static_enum_labels.hpp#L44)
 
 <a name="classlo6rs_1_1_static_enum_labels_1aca40bc88ae5cdd3ca5fefc9fab66ca5e"></a>
 
@@ -64,7 +64,7 @@ Source: [`include/lo6rs/static_enum_labels.hpp:45`](../../include/lo6rs/static_e
 auto lo6rs::StaticEnumLabels< E, N >::end() const noexcept
 ```
 
-Source: [`include/lo6rs/static_enum_labels.hpp:48`](../../include/lo6rs/static_enum_labels.hpp#L48)
+Source: [`include/lo6rs/static_enum_labels.hpp:47`](../../include/lo6rs/static_enum_labels.hpp#L47)
 
 <a name="classlo6rs_1_1_static_enum_labels_1a5816d67d1a0d98cfa0723ea231d3e0f3"></a>
 
@@ -74,7 +74,7 @@ Source: [`include/lo6rs/static_enum_labels.hpp:48`](../../include/lo6rs/static_e
 std::optional< E > lo6rs::StaticEnumLabels< E, N >::find(std::string_view name, bool human=false) const noexcept
 ```
 
-Source: [`include/lo6rs/static_enum_labels.hpp:51`](../../include/lo6rs/static_enum_labels.hpp#L51)
+Source: [`include/lo6rs/static_enum_labels.hpp:50`](../../include/lo6rs/static_enum_labels.hpp#L50)
 
 <a name="classlo6rs_1_1_static_enum_labels_1a0f0dc3a0b6edfe09755370d6c89c7abf"></a>
 
@@ -84,4 +84,4 @@ Source: [`include/lo6rs/static_enum_labels.hpp:51`](../../include/lo6rs/static_e
 std::optional< std::string_view > lo6rs::StaticEnumLabels< E, N >::name(E value, bool human=false) const noexcept
 ```
 
-Source: [`include/lo6rs/static_enum_labels.hpp:57`](../../include/lo6rs/static_enum_labels.hpp#L57)
+Source: [`include/lo6rs/static_enum_labels.hpp:56`](../../include/lo6rs/static_enum_labels.hpp#L56)
