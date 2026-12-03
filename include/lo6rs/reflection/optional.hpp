@@ -32,23 +32,23 @@ public:
         auto p = dynamic_cast<const COptionalType*>(&rhs);
         return p && element_->equals(*p->element_);
     }
-    std::vector<std::any> elements(const std::any& a) const override {
+    std::vector<memory::any> elements(const memory::any& a) const override {
         using Storage = std::optional<T>;
-        auto& v = std::any_cast<const Storage&>(a);
-        std::vector<std::any> result;
+        auto& v = memory::any_cast<const Storage&>(a);
+        std::vector<memory::any> result;
         auto n = element_count(&v);
         result.reserve(n);
         for (std::size_t i = 0; i < n; ++i)
             result.push_back(element_->copy_value(element_address(&v, i)));
         return result;
     }
-    std::any compose(const std::vector<std::any>& values) const override {
+    memory::any compose(const std::vector<memory::any>& values) const override {
         using Storage = std::optional<T>;
         if (values.size() > 1)
             throw std::invalid_argument("optional size mismatch");
         if (values.empty())
             return Storage{};
-        auto& v = std::any_cast<const T&>(values.front());
+        auto& v = memory::any_cast<const T&>(values.front());
         element_->validate(&v);
         return Storage{v};
     }
@@ -85,26 +85,26 @@ public:
         }
         serialization::detail::sequence_end(s, f, c);
     }
-    std::any read_default(std::istream& s, const serialization::Format& f,
+    memory::any read_default(std::istream& s, const serialization::Format& f,
                           const serialization::Context& c) const override {
         auto child = c.sequence_element();
         auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection ? 1 : 0, c);
         Value next;
         if (sequence.next()) {
             sequence.begin_item();
-            next.emplace(std::any_cast<T>(element_->read_default(s, f, child)));
+            next.emplace(memory::any_cast<T>(element_->read_default(s, f, child)));
             sequence.item();
         }
         sequence.finish();
         validate(&next);
         return next;
     }
-    std::any read_value(std::istream& s, const void*, const serialization::Format& f,
+    memory::any read_value(std::istream& s, const void*, const serialization::Format& f,
                         const serialization::Context& c) const override {
         return read_default(s, f, c);
     }
-    void restore_value(void* p, const std::any& a) const override {
-        auto& next = std::any_cast<const Value&>(a);
+    void restore_value(void* p, const memory::any& a) const override {
+        auto& next = memory::any_cast<const Value&>(a);
         auto& target = *static_cast<Value*>(p);
         if constexpr (detail::SafeCopyAssignment<Value>::value)
             target = next;
@@ -116,8 +116,8 @@ public:
         } else
             throw std::logic_error("optional element requires safe replacement");
     }
-    void assign_value(void* p, const std::any& a) const override {
-        validate(&std::any_cast<const Value&>(a));
+    void assign_value(void* p, const memory::any& a) const override {
+        validate(&memory::any_cast<const Value&>(a));
         restore_value(p, a);
     }
     void read(std::istream& s, void* p, const serialization::Format& f,

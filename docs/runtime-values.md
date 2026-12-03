@@ -72,7 +72,7 @@ application; use the application's existing providers instead when integrating.
 ## Custom type descriptors
 
 `CType` has three optional lifecycle operations: `supports_owned_value`,
-`construct_owned_value(void*, const any&)` and `destroy_owned_value(void*)`.
+`construct_owned_value(void*, const memory::any&)` and `destroy_owned_value(void*)`.
 The base opts out. `NativeType<T>` implements the contract for copyable,
 nothrow-destructible native values, including provider-aware PMR copies.
 Explicit construction must validate the value and either establish exactly one
@@ -84,7 +84,8 @@ unusable default is not required when an explicit value is provided. The
 value holder cannot make an arbitrary noncopyable or unsafe type supported.
 
 Library-managed holder storage and PMR strings/vectors use the provider;
-`std::any` snapshots and ordinary native STL payload allocations retain their
+`lo6rs::memory::any` snapshots (currently `std::any`) and ordinary native STL
+payload allocations retain their
 normal allocation behavior. This is not a universal allocator interception
 mechanism. There is no new resource-retention traversal or object-identity
 contract; the existing value-only candidate policy still excludes exposed

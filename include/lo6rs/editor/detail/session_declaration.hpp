@@ -11,7 +11,7 @@ namespace lo6rs::editor {
 struct Field {
     Name name;
     const CType* type;
-    std::any value;
+    memory::any value;
     PropertyPresentation presentation = PropertyPresentation::normal;
     bool inferred = false;
     TypePtr type_owner{}; // retain provisional descriptors in field snapshots
@@ -30,8 +30,8 @@ class Session {
     Backend* backend_{};
     EditorRegistry* editors_{};
     const serialization::Format* readable_{};
-    std::any application_context_;
-    std::any format_state_;
+    memory::any application_context_;
+    memory::any format_state_;
     using GenericSnapshot = serialization::GenericSnapshot;
     /// Select a configured human-readable codec; prefer Text by default.
     static const serialization::Format* select_readable(const serialization::Format* requested);
@@ -44,9 +44,9 @@ class Session {
     EditorRegistry::Composite composite_named(std::string_view name) const;
     static void require_end(std::istream& in);
     /// Stage a complete native-property snapshot before assignment.
-    void commit(const CProperty& p, std::any next, bool composite = false);
+    void commit(const CProperty& p, memory::any next, bool composite = false);
     /// Dispatch a reflected edit to native, dynamic or inferred storage.
-    void edit_value(const ReflectedPropertyView& p, std::any next);
+    void edit_value(const ReflectedPropertyView& p, memory::any next);
     void commit_generic_structure(GenericSnapshot before, GenericSnapshot after);
     void commit_dynamic_structure(DynamicPropertyBag before, DynamicPropertyBag after);
     /// Rebuild a boxed nested value and commit the entire reflected property.
@@ -71,17 +71,17 @@ public:
     template <class Edit> void transaction(Edit&& edit) {
         history_.transaction([&] { std::invoke(std::forward<Edit>(edit), *this); });
     }
-    std::any& application_context() noexcept {
+    memory::any& application_context() noexcept {
         return application_context_;
     }
-    const std::any& application_context() const noexcept {
+    const memory::any& application_context() const noexcept {
         return application_context_;
     }
     // Consumer-supplied shared document codec state, not editor UI context.
-    std::any& format_state() noexcept {
+    memory::any& format_state() noexcept {
         return format_state_;
     }
-    const std::any& format_state() const noexcept {
+    const memory::any& format_state() const noexcept {
         return format_state_;
     }
     /// Release all owning history snapshots. Not permitted during an edit.
@@ -100,37 +100,37 @@ public:
     /// Replace retained opaque evidence using its originating format, dropping its promotion.
     void edit_generic_text(std::string_view key, std::string_view value);
     /// Encode a typed edit using the originating format and preserve undo evidence.
-    void edit_promoted(std::string_view key, const std::any& value);
+    void edit_promoted(std::string_view key, const memory::any& value);
     /// Explicitly add an opaque field without inferring its type or object references.
     void add_generic_text(std::string key, std::string_view value);
     void erase_generic(std::string_view key);
-    void add_dynamic(std::string_view key, std::string_view tag, const std::any& value);
+    void add_dynamic(std::string_view key, std::string_view tag, const memory::any& value);
     void rename_dynamic(std::string_view key, std::string_view replacement);
     void erase_dynamic(std::string_view key);
     std::string text(std::string_view n) const;
-    void edit(std::string_view n, std::any next);
+    void edit(std::string_view n, memory::any next);
     /// Decode one complete property value in the selected readable format, then commit.
     void edit_text(std::string_view n, std::string_view value);
     /// Restore an authoritative default; inferred fields have no such default.
     void reset(std::string_view n);
     // Structured values and nested collection paths.
-    std::any bitfield_value(std::string_view n, std::string_view member) const;
-    void edit_bitfield(std::string_view n, std::string_view member, const std::any& next);
+    memory::any bitfield_value(std::string_view n, std::string_view member) const;
+    void edit_bitfield(std::string_view n, std::string_view member, const memory::any& next);
     void edit_bitfield_text(std::string_view n, std::string_view member, std::string_view text);
-    void set_map_entry(std::string_view n, const std::any& key, const std::any& value);
-    void erase_map_entry(std::string_view n, const std::any& key);
-    void rename_map_key(std::string_view n, const std::any& old_key, const std::any& new_key);
-    void edit_path(std::string_view n, std::span<const std::size_t> path, const std::any& next);
+    void set_map_entry(std::string_view n, const memory::any& key, const memory::any& value);
+    void erase_map_entry(std::string_view n, const memory::any& key);
+    void rename_map_key(std::string_view n, const memory::any& old_key, const memory::any& new_key);
+    void edit_path(std::string_view n, std::span<const std::size_t> path, const memory::any& next);
     void edit_path(std::string_view n, std::initializer_list<std::size_t> path,
-                   const std::any& next);
-    void edit_element(std::string_view n, std::size_t index, const std::any& next);
+                   const memory::any& next);
+    void edit_element(std::string_view n, std::size_t index, const memory::any& next);
     void insert_path(std::string_view n, std::span<const std::size_t> path, std::size_t index,
-                     const std::any& next);
+                     const memory::any& next);
     void insert_path(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index,
-                     const std::any& next);
+                     const memory::any& next);
     void erase_path(std::string_view n, std::span<const std::size_t> path, std::size_t index);
     void erase_path(std::string_view n, std::initializer_list<std::size_t> path, std::size_t index);
-    void insert_element(std::string_view n, std::size_t index, const std::any& next);
+    void insert_element(std::string_view n, std::size_t index, const memory::any& next);
     void erase_element(std::string_view n, std::size_t index);
     void insert_default(std::string_view n, std::size_t index);
     void edit_path_text(std::string_view n, std::span<const std::size_t> path,
@@ -149,7 +149,7 @@ public:
     std::vector<EditorRegistry::Composite> composites() const;
     std::vector<std::string> composite_text(std::string_view name) const;
     /// Validate all values, then apply them as one transaction with optional post-validation.
-    void edit_composite(std::string_view name, const std::vector<std::any>& values,
+    void edit_composite(std::string_view name, const std::vector<memory::any>& values,
                         const std::function<void()>& validate = {});
     /// Decode all composite components before applying any edits.
     void edit_composite_text(std::string_view name, std::istream& input,
@@ -185,7 +185,7 @@ public:
     void follow_path(std::string_view n, std::initializer_list<std::size_t> path);
     void follow(std::string_view n);
     /// Invoke a reflected method outside grouped edits; arbitrary side effects are not recorded.
-    std::any invoke(std::string_view n, const std::vector<std::any>& args);
+    memory::any invoke(std::string_view n, const std::vector<memory::any>& args);
     /// Decode method arguments and encode the result in the readable format.
     std::string invoke_text(std::string_view n, std::istream& input);
 };

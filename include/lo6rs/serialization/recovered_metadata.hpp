@@ -55,7 +55,7 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
                 entry.status = RecoveredMetadataStatus::invalid_value;
             } catch (const std::out_of_range&) {
                 entry.status = RecoveredMetadataStatus::invalid_value;
-            } catch (const std::bad_any_cast&) {
+            } catch (const memory::bad_any_cast&) {
                 entry.status = RecoveredMetadataStatus::invalid_value;
             } catch (const std::logic_error&) {
                 entry.status = RecoveredMetadataStatus::unsupported_encoding;

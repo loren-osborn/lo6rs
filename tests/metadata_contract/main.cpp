@@ -55,13 +55,13 @@ int main() {
     try {
         CHECK(provider_calls() == 1);
         auto& native = Native::static_class_info();
-        CHECK(std::any_cast<int>(native.metadata("version").value) == 2);
+        CHECK(memory::any_cast<int>(native.metadata("version").value) == 2);
         CHECK(native.find_metadata("note") == nullptr);
-        CHECK(std::any_cast<Tag>(native.metadata("tag").value).code == 42);
-        CHECK(std::any_cast<int>(native.property("value").metadata("priority").value) == 4);
-        CHECK(!std::any_cast<bool>(native.property("value").metadata("visible").value));
-        CHECK(!std::any_cast<bool>(native.metadata("enabled").value));
-        CHECK(std::any_cast<bool>(native.property("value").metadata("enabled").value));
+        CHECK(memory::any_cast<Tag>(native.metadata("tag").value).code == 42);
+        CHECK(memory::any_cast<int>(native.property("value").metadata("priority").value) == 4);
+        CHECK(!memory::any_cast<bool>(native.property("value").metadata("visible").value));
+        CHECK(!memory::any_cast<bool>(native.metadata("enabled").value));
+        CHECK(memory::any_cast<bool>(native.property("value").metadata("enabled").value));
         CHECK(UnknownNative::static_class_info().find_metadata("version") == nullptr);
         auto descriptor = std::make_unique<CClassInfo>(Name{"runtime", "Runtime"}, &native);
         descriptor->add_metadata("version", 3);
@@ -73,10 +73,10 @@ int main() {
             std::move(descriptor), [](const CClassInfo& d) { return std::make_unique<Bridge>(d); });
         CHECK(runtime_ptr == pending_runtime);
         const auto& runtime = *runtime_ptr;
-        CHECK(std::any_cast<int>(runtime.metadata("version").value) == 3);
+        CHECK(memory::any_cast<int>(runtime.metadata("version").value) == 3);
         CHECK(&runtime.property("value") == &native.property("value"));
-        CHECK(std::any_cast<std::string>(runtime.metadata("note").value).empty());
-        CHECK(std::any_cast<int>(runtime.property("extra").metadata("priority").value) == 6);
+        CHECK(memory::any_cast<std::string>(runtime.metadata("note").value).empty());
+        CHECK(memory::any_cast<int>(runtime.property("extra").metadata("priority").value) == 6);
         auto instance = runtime.create();
         runtime.property("extra").set(*instance, 17);
         CHECK(dynamic_cast<Bridge&>(*instance).extra == 17);
@@ -127,7 +127,7 @@ int main() {
         bool found = false;
         for (auto node : native_node->children)
             if (node->programmatic == "tag" && node->attribute) {
-                CHECK(std::any_cast<Tag>(node->attribute->value).code == 42);
+                CHECK(memory::any_cast<Tag>(node->attribute->value).code == 42);
                 CHECK(node->attribute->type->native_type() == typeid(Tag));
                 found = true;
             }
@@ -225,19 +225,19 @@ int main() {
         auto inferred = external_trees[0]->generic_data()->unknown_class;
         CHECK(inferred == external_trees[1]->generic_data()->unknown_class);
         CHECK(inferred->missing_required_metadata.empty());
-        CHECK(std::any_cast<int>(inferred->find_metadata("version")->value) == 3);
-        CHECK(std::any_cast<std::string>(inferred->find_metadata("note")->value).empty());
+        CHECK(memory::any_cast<int>(inferred->find_metadata("version")->value) == 3);
+        CHECK(memory::any_cast<std::string>(inferred->find_metadata("note")->value).empty());
         CHECK(!inferred->find_metadata("foreign") && !inferred->find_metadata("enabled"));
         CHECK(inferred->metadata[2].source.bytes == "  opaque  ");
         CHECK(inferred->metadata[2].status == RecoveredMetadataStatus::unknown_key);
         CHECK(inferred->metadata[3].status == RecoveredMetadataStatus::duplicate_key);
         CHECK(inferred->metadata[4].status == RecoveredMetadataStatus::duplicate_key);
-        CHECK(std::any_cast<Tag>(inferred->find_metadata("tag")->value).code == 42);
+        CHECK(memory::any_cast<Tag>(inferred->find_metadata("tag")->value).code == 42);
         CHECK(inferred->metadata[5].source.bytes == "<consumer:42>");
         auto field = inferred->definitions->find("Future");
         CHECK(field->missing_required_metadata.empty());
-        CHECK(std::any_cast<int>(field->find_metadata("priority")->value) == 4);
-        CHECK(!std::any_cast<bool>(field->find_metadata("visible")->value));
+        CHECK(memory::any_cast<int>(field->find_metadata("priority")->value) == 4);
+        CHECK(!memory::any_cast<bool>(field->find_metadata("visible")->value));
         auto invalid = external_trees[2]->generic_data()->unknown_definitions->find("Future");
         CHECK(invalid->missing_required_metadata.size() == 1 &&
               !invalid->find_metadata("priority"));
@@ -252,7 +252,7 @@ int main() {
         bool found_version = false, found_foreign = false;
         for (auto child : recovered_node->children) {
             if (child->programmatic == "version" && child->attribute)
-                found_version = std::any_cast<int>(child->attribute->value) == 3;
+                found_version = memory::any_cast<int>(child->attribute->value) == 3;
             if (child->programmatic == "foreign" && child->raw_metadata)
                 found_foreign = !child->attribute && child->raw_metadata->bytes == "  opaque  ";
         }
@@ -264,7 +264,7 @@ int main() {
                             {"Value" = 3;"Future" = 9;};];
         })");
         auto graph_metadata = read_graph(external_graph, format<LegacyText>(), external);
-        CHECK(std::any_cast<int>(
+        CHECK(memory::any_cast<int>(
                   graph_metadata.unknown_classes()[0]->find_metadata("version")->value) == 3);
         // Metadata callback failure participates in direct-object rollback.
         Native destination;

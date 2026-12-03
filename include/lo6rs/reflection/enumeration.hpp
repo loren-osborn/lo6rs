@@ -33,7 +33,7 @@ public:
                     throw std::invalid_argument("duplicate enum choice");
         validate(&default_);
     }
-    std::any default_value() const override {
+    memory::any default_value() const override {
         return default_;
     }
     TypeKind kind() const noexcept override {
@@ -45,10 +45,10 @@ public:
             n.push_back(name);
         return n;
     }
-    std::string enum_name(const std::any& a) const override {
-        return std::string(name_of(std::any_cast<T>(a)).programmatic);
+    std::string enum_name(const memory::any& a) const override {
+        return std::string(name_of(memory::any_cast<T>(a)).programmatic);
     }
-    std::any enum_value(std::string_view n) const override {
+    memory::any enum_value(std::string_view n) const override {
         for (auto& [v, name] : choices_)
             if (name.programmatic == n)
                 return v;

@@ -20,7 +20,7 @@ public:
             throw std::invalid_argument("inverted bounds");
         validate(&default_);
     }
-    std::any default_value() const override {
+    memory::any default_value() const override {
         return default_;
     }
     TypeKind kind() const noexcept override {
@@ -67,7 +67,7 @@ public:
             throw std::invalid_argument("invalid floating bounds");
         validate(&default_);
     }
-    std::any default_value() const override {
+    memory::any default_value() const override {
         return default_;
     }
     TypeKind kind() const noexcept override {
@@ -114,7 +114,7 @@ class CDefaultValueType final : public NativeType<T> {
 
 public:
     explicit CDefaultValueType(T value) : default_(store(std::move(value))) {}
-    std::any default_value() const override {
+    memory::any default_value() const override {
         return this->copy_value(&default_);
     }
     bool equals(const CType& other) const noexcept override {

@@ -75,21 +75,21 @@ static int run() {
         auto a = definition("HunterDispatch");
         a->add_runtime_property(Name{"factor", "Factor"}, integer_type<int>(1, 5, 3));
         a->implement_method(
-            "score", [calls](ObjectView self, const std::vector<std::any>& args) -> std::any {
+            "score", [calls](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 ++*calls;
                 CHECK(self.read_only());
                 rejects([&] { self.get(); });
                 return self.read().class_info().property("factor").get<int>(self.read()) *
-                           std::any_cast<int>(args.at(0)) +
-                       std::any_cast<int>(args.at(1));
+                           memory::any_cast<int>(args.at(0)) +
+                       memory::any_cast<int>(args.at(1));
             });
         a->implement_method("adjust",
-                            [](ObjectView self, const std::vector<std::any>& args) -> std::any {
+                            [](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
                                 self.read().class_info().property("rank").set(
-                                    self.get(), std::any_cast<int>(args.at(0)));
+                                    self.get(), memory::any_cast<int>(args.at(0)));
                                 return {};
                             });
-        auto noop = [](ObjectView, const std::vector<std::any>&) -> std::any { return 0; };
+        auto noop = [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 0; };
         rejects([&] { a->implement_method("score", noop); });
         rejects([&] { a->implement_method("adjust", {}); });
         rejects([&] { a->implement_method("ordinary", noop); });
@@ -104,13 +104,13 @@ static int run() {
         CHECK(class_registry().size() == prior);
         auto b = definition("GrazerDispatch");
         b->implement_method(
-            "score", [](ObjectView self, const std::vector<std::any>& args) -> std::any {
+            "score", [](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 return dynamic_cast<const Behavior&>(self.read()).rank +
-                       std::any_cast<int>(args.at(0)) - std::any_cast<int>(args.at(1));
+                       memory::any_cast<int>(args.at(0)) - memory::any_cast<int>(args.at(1));
             });
         b->implement_method(
             "resting_score",
-            [](ObjectView, const std::vector<std::any>&) -> std::any { return 15; });
+            [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 15; });
         const auto& grazer = *publish(std::move(b));
         std::cerr << "runtime dispatch: native and reflected invocation\n";
         auto x = hunter.create(), y = grazer.create();
@@ -119,8 +119,8 @@ static int run() {
         CHECK(typeid(hx) == typeid(gy));
         CHECK(hx.score(4) == 14 && gy.score(4) == 4);
         CHECK(hx.resting_score() == 2 && gy.resting_score() == 15);
-        CHECK(std::any_cast<int>(hunter.method("score").invoke(hx, {4})) == 14);
-        CHECK(std::any_cast<int>(dispatch_runtime_method(ObjectView(hx), "score", {4})) == 14);
+        CHECK(memory::any_cast<int>(hunter.method("score").invoke(hx, {4})) == 14);
+        CHECK(memory::any_cast<int>(dispatch_runtime_method(ObjectView(hx), "score", {4})) == 14);
         auto before = *calls;
         rejects([&] { hx.score(11); });
         rejects([&] { dispatch_runtime_method(ObjectView(hx), "score", {}); });
@@ -143,7 +143,7 @@ static int run() {
         CHECK(!inherited_runtime.has_runtime_implementation("resting_score"));
         auto override = definition("OverrideDispatch", inherited);
         override->implement_method(
-            "score", [](ObjectView, const std::vector<std::any>&) -> std::any { return 42; });
+            "score", [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 42; });
         auto& derived = *publish(std::move(override));
         auto q = derived.create();
         CHECK(dynamic_cast<Behavior&>(*q).score(4) == 42);
@@ -151,19 +151,19 @@ static int run() {
         CHECK(dynamic_cast<Behavior&>(*q).rank == 6);
         auto bad = definition("BadReturn");
         bad->implement_method(
-            "score", [](ObjectView, const std::vector<std::any>&) -> std::any { return 101; });
+            "score", [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 101; });
         bad->implement_method("adjust", noop);
         auto v = publish(std::move(bad))->create();
         rejects([&] { dynamic_cast<Behavior&>(*v).score(1); });
         rejects([&] { dynamic_cast<Behavior&>(*v).adjust(1); });
         auto wrong = definition("WrongReturn");
         wrong->implement_method(
-            "score", [](ObjectView, const std::vector<std::any>&) -> std::any { return 1.0; });
+            "score", [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 1.0; });
         auto w = publish(std::move(wrong))->create();
         rejects([&] { dynamic_cast<Behavior&>(*w).score(1); });
         auto throwing = definition("ThrowingDispatch");
         throwing->implement_method("score",
-                                   [](ObjectView, const std::vector<std::any>&) -> std::any {
+                                   [](ObjectView, const std::vector<memory::any>&) -> memory::any {
                                        throw std::runtime_error("callback failure");
                                    });
         auto t = publish(std::move(throwing))->create();
@@ -179,7 +179,7 @@ static int run() {
         scripted->implement_method(
             "score",
             [weak = std::weak_ptr(session)](ObjectView self,
-                                            const std::vector<std::any>& args) -> std::any {
+                                            const std::vector<memory::any>& args) -> memory::any {
                 auto engine = weak.lock();
                 if (!engine)
                     throw std::runtime_error("session expired");

@@ -3,7 +3,7 @@
  */
 #pragma once
 #include <lo6rs/memory.hpp>
-#include <any>
+#include <lo6rs/memory/any.hpp>
 #include <initializer_list>
 #include <memory>
 #include <stdexcept>
@@ -92,7 +92,7 @@ inline const MetadataSchema& metadata_schema() {
 }
 struct MetadataValue {
     memory::String key;
-    std::any value;
+    memory::any value;
     TypePtr type; // Bound to the schema on successful validation.
 };
 using MetadataValues = memory::Vector<MetadataValue>;
@@ -109,7 +109,7 @@ inline const MetadataValue& require_metadata_value(const MetadataValues& values,
         return *value;
     throw std::out_of_range("absent metadata: " + std::string(key));
 }
-inline void append_metadata(MetadataValues& values, std::string_view key, std::any value,
+inline void append_metadata(MetadataValues& values, std::string_view key, memory::any value,
                             std::string_view owner) {
     if (key.empty() || find_metadata_value(values, key))
         throw std::invalid_argument(std::string(owner) + " metadata '" + std::string(key) +

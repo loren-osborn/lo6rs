@@ -133,27 +133,27 @@ int main() {
         CHECK(inferred.inferred() && !inferred.native_property());
         CHECK(inferred.inferred_definition() ==
               typed_copy.generic_data()->unknown_definitions->find("Extra"));
-        CHECK(std::any_cast<double>(inferred.boxed()) == 12.0);
+        CHECK(memory::any_cast<double>(inferred.boxed()) == 12.0);
         CHECK(reflected_properties(ObjectView(typed.at(2))).empty());
         THROWS(reflected_property(ObjectView(typed_copy), "Mixed"));
         THROWS(typed_session.reset("Extra"));
         THROWS(typed_session.insert_default("Nested", 0));
         auto native = reflected_property(ObjectView(typed.at(4)), "value");
         CHECK(!native.inferred() && native.native_property() &&
-              std::any_cast<int>(native.boxed()) == 1);
+              memory::any_cast<int>(native.boxed()) == 1);
         CHECK(reflected_properties(ObjectView(typed.at(4))).size() == 2);
         auto readonly = reflected_property(ObjectView(std::as_const(typed_copy)), "Extra");
         CHECK(readonly.read_only());
         THROWS(readonly.assign(4.0));
         inferred.assign(14.5);
-        CHECK(std::any_cast<double>(inferred.boxed()) == 14.5);
+        CHECK(memory::any_cast<double>(inferred.boxed()) == 14.5);
         typed_copy = dynamic_cast<CUnknownObject&>(typed.at(0));
         CHECK(typed_session.text("Extra") == "12");
         std::istringstream prompt_input("17.5\n");
         std::ostringstream prompt_output;
         editor::StreamBackend stream(prompt_input, prompt_output);
         CHECK(typed_session.edit_interactively("Extra", stream));
-        CHECK(std::any_cast<double>(inferred.boxed()) == 17.5);
+        CHECK(memory::any_cast<double>(inferred.boxed()) == 17.5);
         CHECK(typed_session.undo());
         typed_session.edit_element("Nested", 1, 7);
         CHECK(typed_copy.generic_properties()[1].promoted->get<std::vector<int>>()[1] == 7);
@@ -179,7 +179,7 @@ int main() {
         bool invalid_edit = false;
         try {
             typed_session.edit_promoted("Extra", std::string("wrong type"));
-        } catch (const std::bad_any_cast&) {
+        } catch (const memory::bad_any_cast&) {
             invalid_edit = true;
         }
         CHECK(invalid_edit && typed_copy.generic_properties()[0].promoted->get<double>() == 42.25);
@@ -199,7 +199,7 @@ int main() {
         CHECK(typed_session.redo());
         CHECK(!typed_copy.generic_properties()[0].promoted);
         CHECK(typed_session.undo());
-        CHECK(std::any_cast<double>(inferred.boxed()) == 42.25);
+        CHECK(memory::any_cast<double>(inferred.boxed()) == 42.25);
         typed_session.select(typed.at(0));
         typed_session.edit_promoted("Extra", 51.5);
         std::ostringstream edited_export;

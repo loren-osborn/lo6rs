@@ -31,7 +31,7 @@ class CProperty {
     PropertyPresentation presentation_;
     std::function<void*(CObject&)> mutable_;
     std::function<const void*(const CObject&)> const_;
-    std::function<void(CObject&, const std::any&)> setter_;
+    std::function<void(CObject&, const memory::any&)> setter_;
     bool runtime_ = false;
     CProperty(Name name, TypePtr type, PropertyPresentation presentation)
         : name_(std::move(name)), type_(std::move(type)), presentation_(presentation),
@@ -70,17 +70,17 @@ public:
     CProperty(Name name, T C::* member, TypedType<T> type, Setter setter,
               PropertyPresentation presentation = PropertyPresentation::normal)
         : CProperty(std::move(name), member, std::move(type), presentation) {
-        setter_ = [setter = std::move(setter)](CObject& obj, const std::any& value) {
-            std::invoke(setter, dynamic_cast<C&>(obj), std::any_cast<const T&>(value));
+        setter_ = [setter = std::move(setter)](CObject& obj, const memory::any& value) {
+            std::invoke(setter, dynamic_cast<C&>(obj), memory::any_cast<const T&>(value));
         };
     }
-    void assign(CObject& obj, const std::any& value) const {
+    void assign(CObject& obj, const memory::any& value) const {
         if (setter_)
             setter_(obj, value);
         else
             type_->assign_value(address(obj), value);
     }
-    void restore(CObject& obj, const std::any& value) const {
+    void restore(CObject& obj, const memory::any& value) const {
         if (setter_)
             setter_(obj, value);
         else
@@ -144,7 +144,7 @@ public:
     template <class T> void set(CObject& obj, const T& value) const {
         if (type_->native_type() != typeid(T))
             throw std::invalid_argument("property native type mismatch");
-        assign(obj, std::any(value));
+        assign(obj, memory::any(value));
     }
 };
 } // namespace lo6rs

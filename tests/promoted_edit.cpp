@@ -31,7 +31,7 @@ public:
 };
 GenericProperty original(const TypePtr& type, const Format& f) {
     GenericProperty field("Extra", parse_generic_value("\"old\"", f));
-    field.promoted = memory::make_shared<RuntimeValue>(type, std::any(std::string("old")));
+    field.promoted = memory::make_shared<RuntimeValue>(type, memory::any(std::string("old")));
     return field;
 }
 void exercise(const Format& f) {
@@ -39,7 +39,7 @@ void exercise(const Format& f) {
     auto previous = field.promoted;
     Context options;
     // The value's actual encoded extent is six bytes, including delimiters.
-    const std::any replacement = std::string("abcd");
+    const memory::any replacement = std::string("abcd");
     options.max_string = 32;
     options.max_graph_bytes = 6;
     auto edited = edited_promoted_property(field, f, replacement, options);

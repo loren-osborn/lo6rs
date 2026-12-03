@@ -58,8 +58,8 @@ int main() {
         CHECK(type->ordered_keys() && type->key_type()->native_type() == typeid(std::string));
         CHECK(type->mapped_type()->native_type() == typeid(int));
         auto entries = type->entries(h.ordered);
-        CHECK(entries.size() == 2 && std::any_cast<std::string>(entries[0].first) == "a");
-        CHECK(std::any_cast<Scores>(type->compose_entries(entries)) == h.ordered);
+        CHECK(entries.size() == 2 && memory::any_cast<std::string>(entries[0].first) == "a");
+        CHECK(memory::any_cast<Scores>(type->compose_entries(entries)) == h.ordered);
         entries.push_back(entries.front());
         THROWS(type->compose_entries(entries));
         auto* property = Holder::static_class_info().properties()[0];
@@ -221,7 +221,7 @@ int main() {
         PmrMap pmr(&local);
         pmr.emplace(8, 9);
         auto pmr_box = pmr_type->copy_value(&pmr);
-        CHECK(std::any_cast<const PmrMap&>(pmr_box).get_allocator().resource() ==
+        CHECK(memory::any_cast<const PmrMap&>(pmr_box).get_allocator().resource() ==
               memory::resource());
         auto pmr_next = pmr_type->map_set(pmr_box, 7, 6);
         pmr_type->assign_value(&pmr, pmr_next);
@@ -240,8 +240,8 @@ int main() {
         std::stringstream hash_bytes;
         hash_type->write(hash_bytes, &pmr_hash, format<Wire>(), {});
         auto hash_box = hash_type->read_default(hash_bytes, format<Wire>(), {});
-        CHECK(std::any_cast<const PmrHash&>(hash_box) == pmr_hash);
-        CHECK(std::any_cast<const PmrHash&>(hash_box).get_allocator().resource() ==
+        CHECK(memory::any_cast<const PmrHash&>(hash_box) == pmr_hash);
+        CHECK(memory::any_cast<const PmrHash&>(hash_box).get_allocator().resource() ==
               memory::resource());
         std::cout << "associative types PASS\n";
     } catch (const std::exception& e) {

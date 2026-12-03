@@ -26,12 +26,12 @@ public:
     const CListBase* target_list() const override {
         return &accessor_();
     }
-    std::int32_t list_index(const std::any& a) const override {
-        auto v = std::any_cast<Index>(a);
+    std::int32_t list_index(const memory::any& a) const override {
+        auto v = memory::any_cast<Index>(a);
         validate(&v);
         return v.value();
     }
-    std::any list_value(std::int32_t id) const override {
+    memory::any list_value(std::int32_t id) const override {
         Index v{id};
         validate(&v);
         return v;

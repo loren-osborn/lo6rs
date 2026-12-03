@@ -175,7 +175,7 @@ void test_local_contracts() {
         require(std::get<double>(script.invoke(token, "heal", {})) == 30,
                 "parameter default failed");
         auto& heal = c.class_info().method("heal");
-        require(std::any_cast<int>(heal.parameters()[0].type->default_value()) == 5,
+        require(lo6rs::memory::any_cast<int>(heal.parameters()[0].type->default_value()) == 5,
                 "independent type default failed");
         editor::Session edit;
         edit.select(c);

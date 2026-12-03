@@ -1132,6 +1132,7 @@ foreach(target IN LISTS lo6rs_local_targets)
   endif()
 endforeach()
 if(lo6rs_testing)
+  lo6rs_test(lo6rs_memory_any_tests tests/memory/any.cpp)
   # Pure value descriptors intentionally do not need a metadata provider.
   lo6rs_test(lo6rs_reflection_value_only_tests tests/reflection_value_only.cpp)
   target_sources(lo6rs_reflection_value_only_tests PRIVATE tests/memory/default.cpp)

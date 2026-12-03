@@ -149,7 +149,7 @@ private:
             type->second(cls, Name{key, name(property.human)}, session,
                          initial.empty() ? std::nullopt : std::optional<Value>(initial.front()));
             metadata(session, property.metadata, MetadataTarget::property,
-                     [&](const auto& k, std::any value) {
+                     [&](const auto& k, memory::any value) {
                          cls.add_property_metadata(key, k, std::move(value));
                      });
         }
@@ -167,7 +167,7 @@ private:
             cls.implement_method(
                 key,
                 [weak = session_, key, callable = std::move(callable)](
-                    ObjectView receiver, const std::vector<std::any>& args) -> std::any {
+                    ObjectView receiver, const std::vector<memory::any>& args) -> memory::any {
                     auto active = weak.lock();
                     if (!active)
                         throw std::runtime_error("runtime script session expired");
@@ -197,7 +197,7 @@ private:
             Name{name(declaration.programmatic), name(declaration.human)}, &base);
         metadata(
             session, declaration.metadata, MetadataTarget::class_definition,
-            [&](const auto& key, std::any value) { cls->add_metadata(key, std::move(value)); });
+            [&](const auto& key, memory::any value) { cls->add_metadata(key, std::move(value)); });
         add_properties(*cls, session, declaration.properties);
         add_methods(*cls, base, declaration.methods);
         return register_runtime_class(std::move(cls), std::move(bridge));

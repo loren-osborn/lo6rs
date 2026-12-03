@@ -30,7 +30,7 @@ bool narrow_reflection_contract() {
         health.get<int>(*object) != 5 || !view.alive())
         return false;
     health.set(*object, 6);
-    if (std::any_cast<int>(increment.invoke(*object, {})) != 8)
+    if (memory::any_cast<int>(increment.invoke(*object, {})) != 8)
         return false;
     try {
         health.set(*object, 11);

@@ -3,7 +3,7 @@
 namespace lo6rs {
 // A synchronous, engine-neutral implementation of a reflected value signature.
 // A const native signature always supplies a read-only receiver view.
-using RuntimeMethod = std::function<std::any(ObjectView, const std::vector<std::any>&)>;
+using RuntimeMethod = std::function<memory::any(ObjectView, const std::vector<memory::any>&)>;
 
 // Authoritative class layout, distinct from graph-scoped inferred definitions.
 class CRuntimeDefinedClass final : public CClassInfo {
@@ -25,8 +25,8 @@ class CRuntimeDefinedClass final : public CClassInfo {
         return nullptr;
     }
 
-    friend std::any dispatch_runtime_method(ObjectView, std::string_view,
-                                            const std::vector<std::any>&);
+    friend memory::any dispatch_runtime_method(ObjectView, std::string_view,
+                                            const std::vector<memory::any>&);
     void validate_runtime_definition() const override {
         // Native override contracts cannot be shadowed with a new reflected
         // signature by an authoritative runtime layout.
@@ -79,8 +79,8 @@ public:
 
 // A native bridge explicitly calls this from its virtual override. Do not
 // call the reflected member itself here: that would re-enter the override.
-inline std::any dispatch_runtime_method(ObjectView receiver, std::string_view name,
-                                        const std::vector<std::any>& arguments = {}) {
+inline memory::any dispatch_runtime_method(ObjectView receiver, std::string_view name,
+                                        const std::vector<memory::any>& arguments = {}) {
     const auto& object = receiver.read();
     auto* cls = dynamic_cast<const CRuntimeDefinedClass*>(&object.class_info());
     if (!cls || !cls->is_published())
@@ -96,7 +96,7 @@ inline std::any dispatch_runtime_method(ObjectView receiver, std::string_view na
     const auto& params = signature.parameters();
     if (arguments.size() < signature.required_parameters() || arguments.size() > params.size())
         throw std::invalid_argument("wrong runtime method argument count");
-    std::vector<std::any> values;
+    std::vector<memory::any> values;
     values.reserve(params.size());
     for (std::size_t i = 0; i < params.size(); ++i) {
         const auto& value = i < arguments.size() ? arguments[i] : *params[i].default_value;
@@ -192,12 +192,12 @@ inline bool has_generated_implementation(const CObject& object, std::string_view
         .has_runtime_implementation(key);
 }
 template <class R>
-R invoke_generated(ObjectView receiver, std::string_view key, const std::vector<std::any>& args) {
+R invoke_generated(ObjectView receiver, std::string_view key, const std::vector<memory::any>& args) {
     static_assert(!std::is_reference_v<R>, "generated methods require value results");
     if constexpr (std::is_void_v<R>)
         (void)dispatch_runtime_method(receiver, key, args);
     else
-        return std::any_cast<R>(dispatch_runtime_method(receiver, key, args));
+        return memory::any_cast<R>(dispatch_runtime_method(receiver, key, args));
 }
 // A header-visible method contract supplies actual named C++ overrides, not
 // merely runtime descriptors. Unlisted classes contribute no template layer.

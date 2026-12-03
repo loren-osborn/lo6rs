@@ -2,6 +2,7 @@
 #include <lo6rs/lo6rs.hpp>
 #include <lo6rs/runtime_value.hpp>
 #include <any>
+#include <lo6rs/memory/any.hpp>
 #include <cstddef>
 #include <iostream>
 #include <memory>
@@ -93,7 +94,7 @@ struct NoDefault {
 class FailingCandidate final : public NativeType<int> {
 public:
     mutable int constructed = 0, destroyed = 0;
-    void construct_owned_value(void* p, const std::any& value) const override {
+    void construct_owned_value(void* p, const memory::any& value) const override {
         if (constructed == 1)
             throw std::bad_alloc();
         NativeType<int>::construct_owned_value(p, value);
@@ -115,7 +116,7 @@ static int run() {
         copy.assign(12);
         CHECK(copy.get<int>() == 12 && value.get<int>() == 7);
         rejects<std::out_of_range>([&] { copy.assign(101); });
-        rejects<std::bad_any_cast>([&] { copy.assign(std::string("bad")); });
+        rejects<memory::bad_any_cast>([&] { copy.assign(std::string("bad")); });
         CHECK(copy.get<int>() == 12);
         auto before = probe::outstanding();
         auto address = copy.address();
@@ -140,7 +141,7 @@ static int run() {
         std::cerr << "runtime values: allocator-aware string copies\n";
         auto text = make_type<NativeType<std::pmr::string>>();
         std::pmr::string source(300, 'x');
-        RuntimeValue pmr(text, std::any(source));
+        RuntimeValue pmr(text, memory::any(source));
         CHECK(pmr.get<std::pmr::string>().get_allocator().resource() == memory::resource());
         CHECK(probe::owns(pmr.get<std::pmr::string>().data()));
         auto pmr_copy = pmr;
@@ -158,7 +159,7 @@ static int run() {
             CHECK(Tracked::live == 2);
             // Failure after the snapshot was created, during owned construction.
             Tracked sample;
-            std::any boxed(sample);
+            memory::any boxed(sample);
             auto count = probe::outstanding();
             std::cerr << "runtime values: expect copy failure during boxing\n";
             Tracked::fail = true;

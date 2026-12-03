@@ -66,7 +66,7 @@ struct TestBackend : Backend {
     void present(Session& s) override {
         for (auto& p : s.fields())
             names.emplace_back(p.name.human);
-        s.edit("health", std::any(90));
+        s.edit("health", memory::any(90));
     }
 };
 int main() {
@@ -82,7 +82,7 @@ int main() {
         s.present(backend);
         CHECK(backend.names == std::vector<std::string>({"Health", "Other", "Scores"}));
         CHECK(a.health == 90);
-        THROWS(s.edit("health", std::any(101)));
+        THROWS(s.edit("health", memory::any(101)));
         CHECK(a.health == 90);
         CHECK(s.undo());
         CHECK(a.health == 75);
@@ -92,9 +92,9 @@ int main() {
         CHECK(a.health == 80);
         THROWS(s.edit_text("health", "10 trailing"));
         CHECK(a.health == 80);
-        s.edit_element("scores", 1, std::any(7));
+        s.edit_element("scores", 1, memory::any(7));
         CHECK(a.scores[1] == 7);
-        THROWS(s.edit_element("scores", 0, std::any(11)));
+        THROWS(s.edit_element("scores", 0, memory::any(11)));
         CHECK(s.undo());
         CHECK(a.scores[1] == 2);
         s.follow("other");
@@ -103,7 +103,7 @@ int main() {
         CHECK(&s.selected() == &a);
         CHECK(s.back());
         CHECK(&s.selected() == &b);
-        CHECK(std::any_cast<int>(s.invoke("increment", {5})) == 80);
+        CHECK(memory::any_cast<int>(s.invoke("increment", {5})) == 80);
         CommandModel model(s);
         CHECK(model.execute("set health 81").keep_open);
         CHECK(b.health == 81);
@@ -122,7 +122,7 @@ int main() {
         CHECK(output.str().find("Health") != std::string::npos);
         auto dying = std::make_unique<Node>();
         s.select(*dying);
-        s.edit("health", std::any(10));
+        s.edit("health", memory::any(10));
         dying.reset();
         THROWS(s.selected());
         THROWS(s.undo());

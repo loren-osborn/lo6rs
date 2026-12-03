@@ -20,13 +20,13 @@ Session::locate_path(std::string_view name, std::span<const std::size_t> path) c
     return internal::locate_value(p.type(), p.address(), path);
 }
 
-inline std::any Session::bitfield_value(std::string_view n, std::string_view member) const {
+inline memory::any Session::bitfield_value(std::string_view n, std::string_view member) const {
     auto p = reflected(n);
     return p.type().bitfield_get(p.boxed(), member);
 }
 
 inline void Session::edit_bitfield(std::string_view n, std::string_view member,
-                                   const std::any& next) {
+                                   const memory::any& next) {
     (void)selected();
     auto p = reflected(n);
     edit_value(p, p.type().bitfield_set(p.boxed(), member, next));
@@ -42,42 +42,42 @@ inline void Session::edit_bitfield_text(std::string_view n, std::string_view mem
     edit_bitfield(n, member, next);
 }
 
-inline void Session::set_map_entry(std::string_view n, const std::any& key, const std::any& value) {
+inline void Session::set_map_entry(std::string_view n, const memory::any& key, const memory::any& value) {
     (void)selected();
     auto p = reflected(n);
     edit_value(p, p.type().map_set(p.boxed(), key, value));
 }
 
-inline void Session::erase_map_entry(std::string_view n, const std::any& key) {
+inline void Session::erase_map_entry(std::string_view n, const memory::any& key) {
     (void)selected();
     auto p = reflected(n);
     edit_value(p, p.type().map_erase(p.boxed(), key));
 }
 
-inline void Session::rename_map_key(std::string_view n, const std::any& old_key,
-                                    const std::any& new_key) {
+inline void Session::rename_map_key(std::string_view n, const memory::any& old_key,
+                                    const memory::any& new_key) {
     (void)selected();
     auto p = reflected(n);
     edit_value(p, p.type().map_rename(p.boxed(), old_key, new_key));
 }
 
 inline void Session::edit_path(std::string_view n, std::span<const std::size_t> path,
-                               const std::any& next) {
-    modify_path(n, path, [&](const CType& type, const std::any&) { return type.copy_boxed(next); });
+                               const memory::any& next) {
+    modify_path(n, path, [&](const CType& type, const memory::any&) { return type.copy_boxed(next); });
 }
 
 inline void Session::edit_path(std::string_view n, std::initializer_list<std::size_t> path,
-                               const std::any& next) {
+                               const memory::any& next) {
     edit_path(n, std::span<const std::size_t>(path.begin(), path.size()), next);
 }
 
-inline void Session::edit_element(std::string_view n, std::size_t index, const std::any& next) {
+inline void Session::edit_element(std::string_view n, std::size_t index, const memory::any& next) {
     edit_path(n, {index}, next);
 }
 
 inline void Session::insert_path(std::string_view n, std::span<const std::size_t> path,
-                                 std::size_t index, const std::any& next) {
-    modify_path(n, path, [&](const CType& type, const std::any& value) {
+                                 std::size_t index, const memory::any& next) {
+    modify_path(n, path, [&](const CType& type, const memory::any& value) {
         auto items = type.elements(value);
         if (index > items.size())
             throw std::out_of_range("collection index");
@@ -87,13 +87,13 @@ inline void Session::insert_path(std::string_view n, std::span<const std::size_t
 }
 
 inline void Session::insert_path(std::string_view n, std::initializer_list<std::size_t> path,
-                                 std::size_t index, const std::any& next) {
+                                 std::size_t index, const memory::any& next) {
     insert_path(n, std::span<const std::size_t>(path.begin(), path.size()), index, next);
 }
 
 inline void Session::erase_path(std::string_view n, std::span<const std::size_t> path,
                                 std::size_t index) {
-    modify_path(n, path, [&](const CType& type, const std::any& value) {
+    modify_path(n, path, [&](const CType& type, const memory::any& value) {
         auto items = type.elements(value);
         if (index >= items.size())
             throw std::out_of_range("collection index");
@@ -107,7 +107,7 @@ inline void Session::erase_path(std::string_view n, std::initializer_list<std::s
     erase_path(n, std::span<const std::size_t>(path.begin(), path.size()), index);
 }
 
-inline void Session::insert_element(std::string_view n, std::size_t index, const std::any& next) {
+inline void Session::insert_element(std::string_view n, std::size_t index, const memory::any& next) {
     insert_path(n, {}, index, next);
 }
 

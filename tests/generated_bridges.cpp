@@ -111,10 +111,10 @@ const CClassInfo& define_runtime(std::string_view name, const CClassInfo& base) 
     auto cls = std::make_unique<CRuntimeDefinedClass>(Name{name, name}, &base);
     cls->add_runtime_property(Name{"extra", "Extra"}, integer_type<int>(0, 100, 7));
     cls->implement_method(
-        "score_n", [](ObjectView self, const std::vector<std::any>& args) -> std::any {
+        "score_n", [](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
             CHECK(self.read_only());
             return self.read().class_info().property("extra").get<int>(self.read()) +
-                   std::any_cast<int>(args.at(0));
+                   memory::any_cast<int>(args.at(0));
         });
     return register_runtime_class(std::move(cls));
 }

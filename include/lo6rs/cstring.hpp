@@ -53,7 +53,7 @@ public:
         auto p = dynamic_cast<const CStringType*>(&other);
         return p && p->max_bytes_ == max_bytes_ && p->nullable_ == nullable_;
     }
-    std::any default_value() const override {
+    memory::any default_value() const override {
         return nullable_ ? CString{} : CString("");
     }
     void validate(const void* p) const override {
@@ -63,8 +63,8 @@ public:
         if (value && value->size() > max_bytes_)
             throw std::length_error("C string byte limit exceeded");
     }
-    void restore_value(void* p, const std::any& a) const override {
-        auto next = std::any_cast<const CString&>(a);
+    void restore_value(void* p, const memory::any& a) const override {
+        auto next = memory::any_cast<const CString&>(a);
         *static_cast<CString*>(p) = std::move(next);
     }
     void read(std::istream& s, void* p, const serialization::Format& f,

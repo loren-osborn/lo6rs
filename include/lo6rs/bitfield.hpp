@@ -22,8 +22,8 @@ class BitfieldField {
         requires(!std::same_as<U, bool> && sizeof(U) <= 8)
     friend class CBitfieldType;
     BitfieldMember member_;
-    std::function<std::uint64_t(const std::any&)> encode_;
-    std::function<std::any(std::uint64_t)> decode_;
+    std::function<std::uint64_t(const memory::any&)> encode_;
+    std::function<memory::any(std::uint64_t)> decode_;
 
 public:
     template <class T>
@@ -43,10 +43,10 @@ public:
             if (type->kind() != TypeKind::integer && type->kind() != TypeKind::enumeration)
                 throw std::invalid_argument("integer bitfield requires integer or enum descriptor");
         }
-        encode_ = [type, width](const std::any& boxed) {
+        encode_ = [type, width](const memory::any& boxed) {
             const auto mask = detail::bitfield_mask(width);
             type->validate_boxed(boxed);
-            auto v = static_cast<I>(std::any_cast<const T&>(boxed));
+            auto v = static_cast<I>(memory::any_cast<const T&>(boxed));
             if constexpr (std::is_signed_v<I>) {
                 if (width < 64) {
                     auto half = std::int64_t{1} << (width - 1);
@@ -57,7 +57,7 @@ public:
                 throw std::out_of_range("unsigned bitfield value does not fit");
             return static_cast<std::uint64_t>(v) & mask;
         };
-        decode_ = [type, width](std::uint64_t raw) -> std::any {
+        decode_ = [type, width](std::uint64_t raw) -> memory::any {
             const auto mask = detail::bitfield_mask(width);
             raw &= mask;
             I v{};
@@ -102,7 +102,7 @@ class CBitfieldType final : public NativeType<U> {
     static std::uint64_t mask(const BitfieldField& f) {
         return detail::bitfield_mask(f.member_.width) << f.member_.offset;
     }
-    static U put(U value, const BitfieldField& f, const std::any& next) {
+    static U put(U value, const BitfieldField& f, const memory::any& next) {
         return static_cast<U>((static_cast<std::uint64_t>(value) & ~mask(f)) |
                               (f.encode_(next) << f.member_.offset));
     }
@@ -131,7 +131,7 @@ public:
     std::span<const BitfieldMember> bitfield_members() const noexcept override {
         return members_;
     }
-    std::any default_value() const override {
+    memory::any default_value() const override {
         return default_;
     }
     bool equals(const CType& other) const noexcept override {
@@ -154,15 +154,15 @@ public:
         for (auto& f : fields_)
             (void)f.decode_(value >> f.member_.offset);
     }
-    std::any bitfield_get(const std::any& value, std::string_view name) const override {
-        auto v = std::any_cast<U>(value);
+    memory::any bitfield_get(const memory::any& value, std::string_view name) const override {
+        auto v = memory::any_cast<U>(value);
         validate(&v);
         auto& f = field(name);
         return f.decode_(static_cast<std::uint64_t>(v) >> f.member_.offset);
     }
-    std::any bitfield_set(const std::any& value, std::string_view name,
-                          const std::any& next) const override {
-        auto v = std::any_cast<U>(value);
+    memory::any bitfield_set(const memory::any& value, std::string_view name,
+                          const memory::any& next) const override {
+        auto v = memory::any_cast<U>(value);
         validate(&v);
         v = put(v, field(name), next);
         validate(&v);

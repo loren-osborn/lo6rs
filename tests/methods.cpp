@@ -88,48 +88,48 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         Hero h;
         Actor a;
         Other other;
-        CHECK(std::any_cast<int>(h.class_info().method("scale_int").invoke(h, {5})) == 10);
-        CHECK(std::any_cast<double>(
+        CHECK(memory::any_cast<int>(h.class_info().method("scale_int").invoke(h, {5})) == 10);
+        CHECK(memory::any_cast<double>(
                   h.class_info().method("scale_float").invoke(std::as_const(h), {4.0})) == 2.0);
         THROWS(h.class_info().method("scale_int").invoke(h, {5.0}));
         auto& dmg = h.class_info().method("damage");
         CHECK(dmg.name().human == "Damage");
         CHECK(dmg.parameters().size() == 1);
-        CHECK(std::any_cast<int>(dmg.invoke(h, {std::any(5)})) == 70);
+        CHECK(memory::any_cast<int>(dmg.invoke(h, {memory::any(5)})) == 70);
         CHECK(h.health == 70);
-        THROWS(dmg.invoke(h, {std::any(-1)}));
-        THROWS(dmg.invoke(h, {std::any(1.0)}));
+        THROWS(dmg.invoke(h, {memory::any(-1)}));
+        THROWS(dmg.invoke(h, {memory::any(1.0)}));
         THROWS(dmg.invoke(h, {}));
-        THROWS(dmg.invoke(other, {std::any(1)}));
+        THROWS(dmg.invoke(other, {memory::any(1)}));
         CHECK(h.health == 70);
         const Hero& ch = h;
-        THROWS(dmg.invoke(ch, {std::any(1)}));
-        CHECK(std::any_cast<int>(h.class_info().method("get_health").invoke(ch, {})) == 70);
+        THROWS(dmg.invoke(ch, {memory::any(1)}));
+        CHECK(memory::any_cast<int>(h.class_info().method("get_health").invoke(ch, {})) == 70);
         auto& set = h.class_info().method("set_target");
         set.invoke(a, {ObjectRef{&h, false}});
         CHECK(a.target == &h);
         THROWS(set.invoke(a, {ObjectRef{&other, false}}));
         THROWS(set.invoke(a, {ObjectRef{&h, true}}));
         auto& get = h.class_info().method("get_target");
-        CHECK(std::any_cast<Actor*>(get.invoke(a, {})) == &h);
+        CHECK(memory::any_cast<Actor*>(get.invoke(a, {})) == &h);
         auto& inc = h.class_info().method("increase");
         int n = 3;
         inc.invoke(h, {std::ref(n)});
         CHECK(n == 4);
-        THROWS(inc.invoke(h, {std::any(4)}));
+        THROWS(inc.invoke(h, {memory::any(4)}));
         auto& ref = h.class_info().method("health_ref");
         CHECK(ref.return_passing() == Passing::const_reference);
-        CHECK(&std::any_cast<std::reference_wrapper<const int>>(ref.invoke(ch, {})).get() ==
+        CHECK(&memory::any_cast<std::reference_wrapper<const int>>(ref.invoke(ch, {})).get() ==
               &h.health);
         CHECK(h.class_info().method("const_target").return_type().pointee_const());
-        CHECK(std::any_cast<const Actor*>(h.class_info().method("const_target").invoke(a, {})) ==
+        CHECK(memory::any_cast<const Actor*>(h.class_info().method("const_target").invoke(a, {})) ==
               &h);
-        CHECK(std::any_cast<int>(h.class_info().method("see").invoke(ch, {ObjectRef{&h, true}})) ==
+        CHECK(memory::any_cast<int>(h.class_info().method("see").invoke(ch, {ObjectRef{&h, true}})) ==
               70);
-        CHECK(&std::any_cast<std::reference_wrapper<Actor>>(
+        CHECK(&memory::any_cast<std::reference_wrapper<Actor>>(
                    h.class_info().method("self").invoke(h, {}))
                    .get() == &h);
-        CHECK(&std::any_cast<std::reference_wrapper<const CObject>>(
+        CHECK(&memory::any_cast<std::reference_wrapper<const CObject>>(
                    h.class_info().method("root_ref").invoke(h, {}))
                    .get() == &h);
         auto exact = object_type<Actor>();

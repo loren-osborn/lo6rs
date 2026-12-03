@@ -5,6 +5,7 @@
  * provider is a link-time application contract; the core remains header-only.
  */
 #pragma once
+#include <lo6rs/memory/any.hpp>
 #include <cstddef>
 #include <concepts>
 #include <cstring>

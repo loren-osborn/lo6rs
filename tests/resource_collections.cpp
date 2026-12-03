@@ -106,7 +106,7 @@ static void associative_replacement() {
             CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
             CHECK(c.count(0) == 3 && c.count(1) == 0);
         }
-        THROWS(type->restore_value(&target, std::any(42)));
+        THROWS(type->restore_value(&target, memory::any(42)));
         CHECK(target.at(7).index() == 0 && c.count(0) == 3);
         target.clear();
         target.emplace(8, Ref(1));

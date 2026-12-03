@@ -11,16 +11,16 @@ class Session {
     detail::ObjectBindings bindings_;
     detail::ValueConversions conversions_;
     const serialization::Format* generic_default_{};
-    std::any format_state_;
+    memory::any format_state_;
     serialization::Context format_context() const {
         serialization::Context c;
         c.format_state = format_state_;
         return c;
     }
-    std::any native(const CType& type, const Value& value) const {
+    memory::any native(const CType& type, const Value& value) const {
         return conversions_.native(type, value, bindings_);
     }
-    Value script(const CType& type, const std::any& value) const {
+    Value script(const CType& type, const memory::any& value) const {
         return conversions_.script(type, value, bindings_);
     }
 
@@ -39,18 +39,18 @@ public:
             throw std::invalid_argument(
                 "generic format must be configured, readable and support opaque fields");
     }
-    std::any& format_state() noexcept {
+    memory::any& format_state() noexcept {
         return format_state_;
     }
-    const std::any& format_state() const noexcept {
+    const memory::any& format_state() const noexcept {
         return format_state_;
     }
     // A synchronous, borrowed callable boundary. The engine adapter and its
     // session must remain alive for the call; no engine handle is retained here.
     using Callable = std::function<Value(const Array&)>;
-    std::any invoke_callable(const Callable& callable, const CType& result,
+    memory::any invoke_callable(const Callable& callable, const CType& result,
                              const std::vector<Parameter>& parameters,
-                             const std::vector<std::any>& arguments) const {
+                             const std::vector<memory::any>& arguments) const {
         if (!callable || arguments.size() > parameters.size())
             throw std::invalid_argument("invalid script callable or argument count");
         bool optional = false;
@@ -86,7 +86,7 @@ public:
         return boxed;
     }
     // Convert using the same semantic checks as reflected property access.
-    std::any decode_value(const CType& type, const Value& value) const {
+    memory::any decode_value(const CType& type, const Value& value) const {
         auto result = native(type, value);
         type.validate_boxed(result);
         return result;
@@ -176,7 +176,7 @@ public:
         auto& m = o.class_info().method(n);
         if (args.size() < m.required_parameters() || args.size() > m.parameters().size())
             throw std::invalid_argument("wrong script argument count");
-        std::vector<std::any> a;
+        std::vector<memory::any> a;
         for (std::size_t i = 0; i < args.size(); ++i) {
             auto& p = m.parameters()[i];
             if (p.passing != Passing::value && p.type->kind() == TypeKind::object) {

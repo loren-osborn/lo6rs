@@ -19,7 +19,7 @@ struct Creature : CObject {
     // Intentions refer to existing world objects; collections own them.
     std::weak_ptr<Creature> creature_target;
     std::weak_ptr<Food> food_target;
-    std::uint16_t status = std::any_cast<std::uint16_t>(creature_status_type()->default_value());
+    std::uint16_t status = lo6rs::memory::any_cast<std::uint16_t>(creature_status_type()->default_value());
     Creature() = default;
     Creature(const Creature&) = default;
     Creature& operator=(const Creature& other) {
@@ -83,7 +83,7 @@ struct EcologicalCreature : Creature {
     // Borrowed alias, deliberately not a weak_ptr: the owning Game validates
     // membership before detaching the ObjectGraph, and clears it before removal.
     Creature* companion = nullptr;
-    std::uint8_t senses = std::any_cast<std::uint8_t>(ecology_senses_type()->default_value());
+    std::uint8_t senses = lo6rs::memory::any_cast<std::uint8_t>(ecology_senses_type()->default_value());
     bool senses_enabled(unsigned bit) const {
         return (senses >> bit) & 1;
     }

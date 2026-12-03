@@ -48,7 +48,7 @@ static std::string sequence(std::initializer_list<std::string> values) {
     return bytes;
 }
 static std::uint8_t& version(const Context& c) {
-    auto state = std::any_cast<std::shared_ptr<std::uint8_t>>(&c.format_state);
+    auto state = memory::any_cast<std::shared_ptr<std::uint8_t>>(&c.format_state);
     if (!state || !*state)
         throw Error("missing staged schema context");
     return **state;
@@ -71,8 +71,8 @@ static std::string logical_slot(std::uint8_t n) {
 // deliberately lossy prefix so complete decoding cannot serve as the proof.
 class AlternateStringCandidate final : public NativeType<std::string> {
 public:
-    std::any read_default(std::istream& in, const Format& f, const Context& c) const override {
-        auto value = std::any_cast<std::string>(NativeType<std::string>::read_default(in, f, c));
+    memory::any read_default(std::istream& in, const Format& f, const Context& c) const override {
+        auto value = memory::any_cast<std::string>(NativeType<std::string>::read_default(in, f, c));
         if (!value.empty() && (value.front() == '~' || value.front() == '!'))
             value.erase(0, 1);
         return value;
@@ -127,7 +127,7 @@ static void candidate_contract_test() {
     test(format<StagedFramed>(), c, "~value", true);
     test(format<StagedFramed>(), c, "!value", false);
     // The proof may reject even byte-identical encodings in a different context.
-    *std::any_cast<std::shared_ptr<std::uint8_t>>(c.format_state) = 4;
+    *memory::any_cast<std::shared_ptr<std::uint8_t>>(c.format_state) = 4;
     test(format<StagedFramed>(), c, "value", false);
 }
 std::string StagedFramed::graph_allocate_identity(const CObject&, std::size_t index,
@@ -239,7 +239,7 @@ static void staged_recovery_test() {
     rejects([&] { (void)output(c); });
     auto property = reflected_property(ObjectView(*world.broad), "Opaque");
     rejects([&] { property.assign(std::string("changed"), c); });
-    CHECK(std::any_cast<std::string>(property.boxed()) == "abc");
+    CHECK(memory::any_cast<std::string>(property.boxed()) == "abc");
     *schema = 3;
     editor::Session session;
     session.select(*world.broad);
@@ -247,7 +247,7 @@ static void staged_recovery_test() {
     session.edit_promoted("Opaque", std::string("new"));
     CHECK(output(c) != bytes);
     CHECK(session.undo() && output(c) == bytes);
-    CHECK(session.redo() && std::any_cast<std::string>(property.boxed()) == "new");
+    CHECK(session.redo() && memory::any_cast<std::string>(property.boxed()) == "new");
     CHECK(session.undo() && output(c) == bytes);
     Context absent = c;
     absent.format_state.reset();

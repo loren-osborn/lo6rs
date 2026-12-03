@@ -68,10 +68,10 @@ LO6RS_BEGIN_CLASS(Derived, "Derived") LO6RS_END_CLASS() int main() {
         auto strong = shared_object_type<Node>();
         auto weak = weak_object_type<Node>();
         auto a = strong->object_value(child.get());
-        CHECK(std::any_cast<std::shared_ptr<Node>>(a) == child);
+        CHECK(memory::any_cast<std::shared_ptr<Node>>(a) == child);
         auto old = child.use_count();
         auto w = weak->object_value(child.get());
-        CHECK(child.use_count() == old && std::any_cast<std::weak_ptr<Node>>(w).lock() == child);
+        CHECK(child.use_count() == old && memory::any_cast<std::weak_ptr<Node>>(w).lock() == child);
         Node stack;
         THROWS(strong->object_value(&stack));
         THROWS(weak->object_value(&stack));

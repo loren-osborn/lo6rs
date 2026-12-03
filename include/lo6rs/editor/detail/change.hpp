@@ -15,15 +15,15 @@ struct DynamicStructure {};
 struct Change {
     ObjectView object;
     std::variant<const CProperty*, std::string, GenericStructure, DynamicStructure> target;
-    std::any before, after;
+    memory::any before, after;
     /// Capture the actual current value; replay may follow external native edits.
-    std::any snapshot() const;
+    memory::any snapshot() const;
     /// Apply a value, restoring the current native value if a setter fails.
-    void apply(const std::any& value, const std::any& current) const;
+    void apply(const memory::any& value, const memory::any& current) const;
 };
 
-inline void assign_transaction(const CProperty& p, CObject& o, const std::any& next,
-                               const std::any& before) {
+inline void assign_transaction(const CProperty& p, CObject& o, const memory::any& next,
+                               const memory::any& before) {
     try {
         p.assign(o, next);
     } catch (...) {
@@ -35,7 +35,7 @@ inline void assign_transaction(const CProperty& p, CObject& o, const std::any& n
         throw;
     }
 }
-inline std::any Change::snapshot() const {
+inline memory::any Change::snapshot() const {
     auto& o = object.get();
     if (auto p = std::get_if<const CProperty*>(&target))
         return ::lo6rs::detail::copy_property_value(**p, o);
@@ -48,16 +48,16 @@ inline std::any Change::snapshot() const {
             return field;
     throw std::out_of_range("unknown generic property");
 }
-inline void Change::apply(const std::any& value, const std::any& current) const {
+inline void Change::apply(const memory::any& value, const memory::any& current) const {
     auto& o = object.get();
     if (auto p = std::get_if<const CProperty*>(&target))
         assign_transaction(**p, o, value, current);
     else if (std::holds_alternative<GenericStructure>(target))
         serialization::replace_generic_snapshot(
-            o, std::any_cast<const serialization::GenericSnapshot&>(value));
+            o, memory::any_cast<const serialization::GenericSnapshot&>(value));
     else if (std::holds_alternative<DynamicStructure>(target))
-        o.set_dynamic_properties(std::any_cast<const DynamicPropertyBag&>(value));
+        o.set_dynamic_properties(memory::any_cast<const DynamicPropertyBag&>(value));
     else
-        o.replace_generic_property(std::any_cast<const serialization::GenericProperty&>(value));
+        o.replace_generic_property(memory::any_cast<const serialization::GenericProperty&>(value));
 }
 } // namespace lo6rs::editor::internal

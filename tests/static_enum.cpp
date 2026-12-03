@@ -65,14 +65,14 @@ int main() {
             std::stringstream encoded;
             type->write_value(encoded, Mode::attack, *f, {});
             CHECK(encoded.str().find(f->human_readable ? "Attack" : "attack") != std::string::npos);
-            CHECK(std::any_cast<RevisedMode>(revised->read_default(encoded, *f, {})) ==
+            CHECK(memory::any_cast<RevisedMode>(revised->read_default(encoded, *f, {})) ==
                   RevisedMode::attack);
             std::stringstream packed;
             auto old_value =
                 old_packed->bitfield_set(old_packed->default_value(), "mode", Mode::attack);
             old_packed->write_value(packed, old_value, *f, {});
             auto new_value = new_packed->read_default(packed, *f, {});
-            CHECK(std::any_cast<RevisedMode>(new_packed->bitfield_get(new_value, "mode")) ==
+            CHECK(memory::any_cast<RevisedMode>(new_packed->bitfield_get(new_value, "mode")) ==
                   RevisedMode::attack);
             std::stringstream invalid;
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),

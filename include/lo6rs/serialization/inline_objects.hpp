@@ -78,10 +78,10 @@ public:
     ClassAccessor class_accessor() const noexcept override {
         return &T::static_class_info;
     }
-    const CObject* object_reference_from_value(const std::any& a, bool constant) const override {
+    const CObject* object_reference_from_value(const memory::any& a, bool constant) const override {
         if (constant)
-            return &std::any_cast<std::reference_wrapper<const T>>(a).get();
-        return &std::any_cast<std::reference_wrapper<T>>(a).get();
+            return &memory::any_cast<std::reference_wrapper<const T>>(a).get();
+        return &memory::any_cast<std::reference_wrapper<T>>(a).get();
     }
     void validate(const void* p) const override {
         auto& object = *static_cast<const T*>(p);

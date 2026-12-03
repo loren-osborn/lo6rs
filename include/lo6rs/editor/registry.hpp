@@ -13,7 +13,7 @@ class EditorRegistry {
 public:
     using Editor = std::function<bool(Session&, Backend&, const CProperty&)>;
     using CompositeControl =
-        std::function<std::optional<std::vector<std::any>>(const Session&, Backend&)>;
+        std::function<std::optional<std::vector<memory::any>>(const Session&, Backend&)>;
     struct Composite {
         const CClassInfo* owner;
         Name name;

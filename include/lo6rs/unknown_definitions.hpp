@@ -14,7 +14,7 @@ class CType;
 // its semantic type and constraints still come from the linked schema.
 struct SerializedMetadata {
     memory::String key, bytes;
-    std::any interpreted{};
+    memory::any interpreted{};
 };
 enum class RecoveredMetadataStatus {
     valid,

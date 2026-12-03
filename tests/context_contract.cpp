@@ -63,14 +63,14 @@ static void copy_and_location() {
     CHECK(c.has_identity_bindings() && c.has_read_identity_context());
     CHECK(c.objects.at("a") == &a && c.const_objects.at("b") == &b);
     CHECK(c.object_ids.size() == 2 && c.profiles.at(&cls) == "short");
-    CHECK(std::any_cast<std::string>(c.format_state) == "caller");
+    CHECK(memory::any_cast<std::string>(c.format_state) == "caller");
     CHECK(c.field.owner == nullptr && c.max_depth == 3 && c.requests_unknown_recovery());
     CHECK(!c.has_traversal_services() && !c.has_representation_services());
     auto scoped = document_read_context(c);
     CHECK(scoped.defer_unknown_population && !c.defer_unknown_population);
     auto shared = std::make_shared<int>(1);
     c.format_state = shared;
-    ++*std::any_cast<std::shared_ptr<int>>(c.nested().format_state);
+    ++*memory::any_cast<std::shared_ptr<int>>(c.nested().format_state);
     CHECK(*shared == 2);
 }
 
@@ -184,7 +184,7 @@ static void document_isolation() {
         CHECK(read_tree(tree, *f, options));
         CHECK(!options.has_identity_bindings() && !options.has_traversal_services());
         CHECK(!options.defer_unknown_population && options.max_depth == 16);
-        CHECK(std::any_cast<int>(options.format_state) == 42);
+        CHECK(memory::any_cast<int>(options.format_state) == 42);
     }
     auto check_reentry = [&](const Context& active) {
         std::istringstream in("unread");

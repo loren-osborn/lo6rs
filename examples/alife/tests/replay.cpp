@@ -169,15 +169,15 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 const auto before_hp = field->promoted->get<int>();
                 auto reflected_hp = reflected_property(ObjectView(*placeholder), "Current HP");
                 require(reflected_hp.inferred() &&
-                            std::any_cast<int>(reflected_hp.boxed()) == before_hp,
+                            lo6rs::memory::any_cast<int>(reflected_hp.boxed()) == before_hp,
                         "ordinary inferred terrain reflection failed");
                 editor::CommandModel recovery_commands(recovered_editor);
                 const auto edit_result = recovery_commands.execute("set \"Current HP\" 7");
                 require(edit_result.message.empty() &&
-                            std::any_cast<int>(reflected_hp.boxed()) == 7,
+                            lo6rs::memory::any_cast<int>(reflected_hp.boxed()) == 7,
                         "ordinary inferred terrain command edit failed");
                 require(recovered_editor.undo() &&
-                            std::any_cast<int>(reflected_hp.boxed()) == before_hp,
+                            lo6rs::memory::any_cast<int>(reflected_hp.boxed()) == before_hp,
                         "ordinary inferred terrain undo failed");
                 std::ostringstream recovered_text;
                 write_tree(recovered_text, *recovered_level, format<Text>(), recovery);

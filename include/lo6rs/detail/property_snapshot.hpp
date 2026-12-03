@@ -7,7 +7,7 @@
 namespace lo6rs::detail {
 /// Capture the actual native value, including owning resource or object handles.
 /// The descriptor and source object are borrowed only for the copy operation.
-inline std::any copy_property_value(const CProperty& property, CObject& object) {
+inline memory::any copy_property_value(const CProperty& property, CObject& object) {
     return property.type().copy_value(property.address(object));
 }
 
@@ -15,7 +15,7 @@ inline std::any copy_property_value(const CProperty& property, CObject& object) 
 /// owner chooses the live destination, restore order and failure policy.
 struct PropertySnapshot {
     const CProperty* property;
-    std::any value;
+    memory::any value;
 
     static PropertySnapshot capture(const CProperty& property, CObject& object) {
         return {&property, copy_property_value(property, object)};

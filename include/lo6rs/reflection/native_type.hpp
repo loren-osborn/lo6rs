@@ -48,90 +48,90 @@ public:
         return typeid(*this) == typeid(rhs);
     }
     void validate(const void*) const override {}
-    std::any default_value() const override {
+    memory::any default_value() const override {
         if constexpr (memory::is_pmr_value<T>) {
             T v(memory::resource());
             validate(&v);
-            return std::any(std::move(v));
+            return memory::any(std::move(v));
         } else if constexpr (std::default_initializable<T> && std::is_copy_constructible_v<T>) {
             T v{};
             validate(&v);
-            return std::any(std::move(v));
+            return memory::any(std::move(v));
         } else
             throw std::logic_error("type has no copyable default");
     }
-    void validate_boxed(const std::any& a) const override {
+    void validate_boxed(const memory::any& a) const override {
         if constexpr (std::is_copy_constructible_v<T>)
-            validate(&std::any_cast<const T&>(a));
+            validate(&memory::any_cast<const T&>(a));
         else
             throw std::logic_error("type has no boxed value");
     }
-    std::any read_default(std::istream& s, const serialization::Format& f,
+    memory::any read_default(std::istream& s, const serialization::Format& f,
                           const serialization::Context& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
             T next(memory::resource());
             read(s, &next, f, c);
-            return std::any(std::move(next));
+            return memory::any(std::move(next));
         } else if constexpr (std::default_initializable<T> && std::is_copy_constructible_v<T>) {
             T next{};
             read(s, &next, f, c);
-            return std::any(std::move(next));
+            return memory::any(std::move(next));
         } else
             throw std::logic_error("type has no default value");
     }
-    void write_value(std::ostream& s, const std::any& a, const serialization::Format& f,
+    void write_value(std::ostream& s, const memory::any& a, const serialization::Format& f,
                      const serialization::Context& c) const override {
         if constexpr (std::is_copy_constructible_v<T>)
-            write(s, &std::any_cast<const T&>(a), f, c);
+            write(s, &memory::any_cast<const T&>(a), f, c);
         else
             throw std::logic_error("type has no copyable value");
     }
-    std::any read_value(std::istream& s, const void* current_value, const serialization::Format& f,
+    memory::any read_value(std::istream& s, const void* current_value, const serialization::Format& f,
                         const serialization::Context& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
             T next(*static_cast<const T*>(current_value), memory::resource());
             read(s, &next, f, c);
-            return std::any(std::move(next));
+            return memory::any(std::move(next));
         } else if constexpr (std::is_copy_constructible_v<T>) {
             T next = *static_cast<const T*>(current_value);
             read(s, &next, f, c);
-            return std::any(std::move(next));
+            return memory::any(std::move(next));
         } else
             throw std::logic_error("value is not copyable");
     }
-    std::any copy_reference(const std::any& a, bool constant) const override {
+    memory::any copy_reference(const memory::any& a, bool constant) const override {
         if constexpr (memory::is_pmr_value<T>) {
             if (constant)
-                return copy_value(&std::any_cast<std::reference_wrapper<const T>>(a).get());
-            return copy_value(&std::any_cast<std::reference_wrapper<T>>(a).get());
+                return copy_value(&memory::any_cast<std::reference_wrapper<const T>>(a).get());
+            return copy_value(&memory::any_cast<std::reference_wrapper<T>>(a).get());
         } else if constexpr (std::is_copy_constructible_v<T>) {
             if (constant)
-                return std::any(std::any_cast<std::reference_wrapper<const T>>(a).get());
-            return std::any(std::any_cast<std::reference_wrapper<T>>(a).get());
+                return memory::any(memory::any_cast<std::reference_wrapper<const T>>(a).get());
+            return memory::any(memory::any_cast<std::reference_wrapper<T>>(a).get());
         } else
             throw std::logic_error("reference is not copyable");
     }
-    std::any copy_value(const void* p) const override {
+    memory::any copy_value(const void* p) const override {
         if constexpr (memory::is_pmr_value<T>)
-            return std::any(T(*static_cast<const T*>(p), memory::resource()));
+            return memory::any(T(*static_cast<const T*>(p), memory::resource()));
         else if constexpr (std::is_copy_constructible_v<T>)
-            return std::any(*static_cast<const T*>(p));
+            return memory::any(*static_cast<const T*>(p));
         else
             throw std::logic_error("value is not copyable");
     }
-    std::any copy_boxed(const std::any& value) const override {
+    memory::any copy_boxed(const memory::any& value) const override {
         if constexpr (memory::is_pmr_value<T>)
-            return copy_value(&std::any_cast<const T&>(value));
+            return copy_value(&memory::any_cast<const T&>(value));
         else
             return value;
     }
     bool supports_owned_value() const noexcept override {
         return std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>;
     }
-    void construct_owned_value(void* p, const std::any& a) const override {
+    void construct_owned_value(void* p, const memory::any& a) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             validate_boxed(a);
-            const auto& v = std::any_cast<const T&>(a);
+            const auto& v = memory::any_cast<const T&>(a);
             if constexpr (memory::is_pmr_value<T>)
                 std::construct_at(static_cast<T*>(p), v, memory::resource());
             else
@@ -145,18 +145,18 @@ public:
         else
             std::terminate();
     }
-    void restore_value(void* p, const std::any& a) const override {
+    void restore_value(void* p, const memory::any& a) const override {
         if constexpr (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value) {
             auto& target = *static_cast<T*>(p);
-            T next(std::any_cast<const T&>(a), target.get_allocator());
+            T next(memory::any_cast<const T&>(a), target.get_allocator());
             target.swap(next);
         } else if constexpr (detail::SafeCopyAssignment<T>::value)
-            *static_cast<T*>(p) = std::any_cast<const T&>(a);
+            *static_cast<T*>(p) = memory::any_cast<const T&>(a);
         else
             throw std::logic_error("value is not copy assignable");
     }
-    void assign_value(void* p, const std::any& a) const override {
-        auto& v = std::any_cast<const T&>(a);
+    void assign_value(void* p, const memory::any& a) const override {
+        auto& v = memory::any_cast<const T&>(a);
         validate(&v);
         restore_value(p, a);
     }
@@ -204,26 +204,26 @@ public:
         return r.kind() == TypeKind::void_type;
     }
     void validate(const void*) const override {}
-    std::any read_default(std::istream&, const serialization::Format&,
+    memory::any read_default(std::istream&, const serialization::Format&,
                           const serialization::Context&) const override {
         throw std::logic_error("void cannot be read");
     }
-    void write_value(std::ostream&, const std::any&, const serialization::Format&,
+    void write_value(std::ostream&, const memory::any&, const serialization::Format&,
                      const serialization::Context&) const override {}
-    std::any read_value(std::istream&, const void*, const serialization::Format&,
+    memory::any read_value(std::istream&, const void*, const serialization::Format&,
                         const serialization::Context&) const override {
         throw std::logic_error("void cannot be read");
     }
-    std::any copy_reference(const std::any&, bool) const override {
+    memory::any copy_reference(const memory::any&, bool) const override {
         throw std::logic_error("void reference");
     }
-    std::any copy_value(const void*) const override {
+    memory::any copy_value(const void*) const override {
         return {};
     }
-    void assign_value(void*, const std::any&) const override {
+    void assign_value(void*, const memory::any&) const override {
         throw std::logic_error("void is not assignable");
     }
-    void restore_value(void*, const std::any&) const override {
+    void restore_value(void*, const memory::any&) const override {
         throw std::logic_error("void is not assignable");
     }
     void write(std::ostream&, const void*, const serialization::Format&,

@@ -48,11 +48,11 @@ int main() {
         THROWS(e.insert_element("data", 0, std::optional<int>{11}));
         THROWS(e.erase_element("fixed", 0));
         CHECK(v.data.size() == 2);
-        e.edit_path("data", {1, 0}, std::any(5));
+        e.edit_path("data", {1, 0}, memory::any(5));
         CHECK(v.data[1] == 5);
         CHECK(e.undo());
         CHECK(v.data[1] == 2);
-        THROWS(e.edit_path("data", {0, 0}, std::any(12)));
+        THROWS(e.edit_path("data", {0, 0}, memory::any(12)));
         CHECK(v.data[0] == 3);
         scripting::Session s;
         auto id = s.bind(v);

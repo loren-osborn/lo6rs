@@ -44,12 +44,12 @@ void allow_behavior_types(scripting::ClassDeclarations& declarations) {
     declarations.allow_type<int>("energy", [](Session& session, const std::optional<Value>& value) {
         auto type = integer_type<int>(0, 100);
         return value ? integer_type<int>(0, 100,
-                                         std::any_cast<int>(session.decode_value(*type, *value)))
+                                         lo6rs::memory::any_cast<int>(session.decode_value(*type, *value)))
                      : type;
     });
     declarations.allow_type<bool>("flag", [](Session& session, const std::optional<Value>& value) {
         return value ? boolean_type(
-                           std::any_cast<bool>(session.decode_value(*boolean_type(), *value)))
+                           lo6rs::memory::any_cast<bool>(session.decode_value(*boolean_type(), *value)))
                      : boolean_type();
     });
 }

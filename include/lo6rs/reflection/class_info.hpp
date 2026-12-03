@@ -118,11 +118,11 @@ public:
     const MetadataValue& metadata(std::string_view key) const {
         return require_metadata_value(metadata_, key);
     }
-    void add_metadata(std::string_view key, std::any value) {
+    void add_metadata(std::string_view key, memory::any value) {
         require_unpublished();
         append_metadata(metadata_, key, std::move(value), name_.programmatic);
     }
-    void add_property_metadata(std::string_view property, std::string_view key, std::any value) {
+    void add_property_metadata(std::string_view property, std::string_view key, memory::any value) {
         require_unpublished();
         for (auto& p : properties_) {
             if (p.name().programmatic == property) {

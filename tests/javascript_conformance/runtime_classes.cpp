@@ -3,7 +3,7 @@
 struct RuntimeDecision : CRuntimeDefined<NativeDecision> {
     using CRuntimeDefined<NativeDecision>::CRuntimeDefined;
     int decide(int energy) const override {
-        return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
+        return lo6rs::memory::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
     }
 };
 struct RuntimeScriptHost {
@@ -20,7 +20,7 @@ define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const cha
     definition->implement_method(
         "decide",
         [weak = std::weak_ptr(host), function = std::move(function_name)](
-            ObjectView receiver, const std::vector<std::any>& args) -> std::any {
+            ObjectView receiver, const std::vector<lo6rs::memory::any>& args) -> lo6rs::memory::any {
             auto active = weak.lock();
             if (!active)
                 throw std::runtime_error("runtime script host expired");
@@ -52,7 +52,7 @@ void runtime_script_dispatch() {
     CHECK(a.decide(15) == 2 && b.decide(15) == 3);
     hunter->class_info().property("threshold").set(*hunter, 30);
     CHECK(a.decide(15) == 1);
-    CHECK(std::any_cast<int>(a.class_info().method("decide").invoke(a, {15})) == 1);
+    CHECK(lo6rs::memory::any_cast<int>(a.class_info().method("decide").invoke(a, {15})) == 1);
     THROWS(a.decide(101));
     host->engine.evaluate("hunt=function(self,energy){self.threshold=0;return 1;}; void 0;");
     THROWS(a.decide(15));
@@ -83,12 +83,12 @@ void script_class_declarations() {
     declarations->allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
         auto type = integer_type<int>(0, 100);
         return initial
-                   ? integer_type<int>(0, 100, std::any_cast<int>(s.decode_value(*type, *initial)))
+                   ? integer_type<int>(0, 100, lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial)))
                    : type;
     });
     declarations->allow_type<bool>("boolean", [](Session& s, const std::optional<Value>& initial) {
         return initial
-                   ? boolean_type(std::any_cast<bool>(s.decode_value(*boolean_type(), *initial)))
+                   ? boolean_type(lo6rs::memory::any_cast<bool>(s.decode_value(*boolean_type(), *initial)))
                    : boolean_type();
     });
     engine->bind_host_callable("defineClass", [declarations](const Array& args) -> Value {

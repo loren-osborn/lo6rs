@@ -36,7 +36,7 @@ LO6RS_END_CLASS()
 struct Bridge : CRuntimeDefined<Actor> {
     using CRuntimeDefined<Actor>::CRuntimeDefined;
     int decide(int energy) const override {
-        return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
+        return memory::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
     }
 };
 Array declaration(std::string name, std::string parent, double initial, std::string function) {
@@ -76,7 +76,7 @@ struct Host {
                                                    const std::optional<Value>& initial) {
             auto type = integer_type<int>(0, 100);
             return initial ? integer_type<int>(0, 100,
-                                               std::any_cast<int>(s.decode_value(*type, *initial)))
+                                               memory::any_cast<int>(s.decode_value(*type, *initial)))
                            : type;
         });
         session->register_value_conversion<Tag>(
@@ -99,9 +99,9 @@ void produce(Host& host, const std::filesystem::path& dir) {
     const auto& native_b = *b;
     CHECK(typeid(native_a) == typeid(native_b));
     CHECK(dynamic_cast<Actor&>(*a).decide(15) == 2 && dynamic_cast<Actor&>(*b).decide(15) == 3);
-    CHECK(std::any_cast<int>(hunter.metadata("version").value) == 3);
-    CHECK(std::any_cast<Tag>(hunter.metadata("tag").value).code == 42);
-    CHECK(std::any_cast<int>(hunter.property("threshold").metadata("priority").value) == 2);
+    CHECK(memory::any_cast<int>(hunter.metadata("version").value) == 3);
+    CHECK(memory::any_cast<Tag>(hunter.metadata("tag").value).code == 42);
+    CHECK(memory::any_cast<int>(hunter.property("threshold").metadata("priority").value) == 2);
     session->set(session->bind(*a), "threshold", 30.0);
     CHECK(dynamic_cast<Actor&>(*a).decide(15) == 1);
     auto& child = declarations.define(

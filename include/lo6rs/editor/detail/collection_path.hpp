@@ -19,7 +19,7 @@ inline std::pair<const CType*, const void*> locate_value(const CType& root_type,
     return {type, value};
 }
 template <class Edit>
-std::any transform_path(const CType& type, const std::any& value, std::span<const std::size_t> path,
+memory::any transform_path(const CType& type, const memory::any& value, std::span<const std::size_t> path,
                         const Edit& edit) {
     if (path.empty())
         return edit(type, value);

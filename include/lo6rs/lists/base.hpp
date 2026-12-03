@@ -50,13 +50,13 @@ public:
     virtual bool editable() const noexcept {
         return false;
     }
-    std::any copy_item(std::int32_t id) const {
+    memory::any copy_item(std::int32_t id) const {
         return element_type().copy_value(item_address(id));
     }
-    virtual std::int32_t insert_value(Name, const std::any&) {
+    virtual std::int32_t insert_value(Name, const memory::any&) {
         throw std::logic_error("read-only list");
     }
-    virtual void assign_item(std::int32_t, const std::any&) {
+    virtual void assign_item(std::int32_t, const memory::any&) {
         throw std::logic_error("read-only list");
     }
     virtual void erase_id(std::int32_t) {

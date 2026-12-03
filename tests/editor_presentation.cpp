@@ -56,11 +56,11 @@ int main() try {
     bool cancel = true;
     registry.composite(
         cls, {"custom"}, {"x", "y"},
-        [&](const Session& session, Backend&) -> std::optional<std::vector<std::any>> {
+        [&](const Session& session, Backend&) -> std::optional<std::vector<memory::any>> {
             CHECK(session.composite_text("custom").size() == 2);
             if (cancel)
                 return std::nullopt;
-            return std::vector<std::any>{3, 4};
+            return std::vector<memory::any>{3, 4};
         });
     Session s(nullptr, &registry);
     s.select(sample);
@@ -135,13 +135,13 @@ int main() try {
         CHECK(n == 0);
     }
     std::vector<Parameter> signature{{integer_type<int>(0, 10), Passing::value, "a", {}},
-                                     {integer_type<int>(0, 10), Passing::value, "b", std::any(3)}};
+                                     {integer_type<int>(0, 10), Passing::value, "b", memory::any(3)}};
     int called = 0;
     auto callback = [&](const scripting::Array& a) -> scripting::Value {
         ++called;
         return std::get<double>(a[0]) + std::get<double>(a[1]);
     };
-    CHECK(std::any_cast<int>(
+    CHECK(memory::any_cast<int>(
               script.invoke_callable(callback, *integer_type<int>(0, 20), signature, {4})) == 7);
     THROWS(script.invoke_callable(callback, *integer_type<int>(), signature, {}));
     THROWS(script.invoke_callable(callback, *integer_type<int>(), signature, {11}));

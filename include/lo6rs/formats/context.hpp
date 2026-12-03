@@ -3,7 +3,7 @@
  */
 #pragma once
 #include <lo6rs/formats/sessions.hpp>
-#include <any>
+#include <lo6rs/memory/any.hpp>
 
 namespace lo6rs::serialization {
 // A small configurable textual token vocabulary. Both enclosure pairs are
@@ -108,7 +108,7 @@ struct Context {
     std::size_t max_blob_bytes = 16u << 20;
     // Optional consumer-owned document state. Use a shared handle for state
     // that must survive nested Context copies; the core never interprets it.
-    std::any format_state;
+    memory::any format_state;
     // Explicit migration of pre-canonical-name asset references. Class and
     // enum naming domains are unaffected. Never guess the old domain.
     bool legacy_resource_name_domain = false;

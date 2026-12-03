@@ -98,7 +98,7 @@ static void component_plan_once() {
     f.write_graph(again, graph, caller);
     CHECK(envelope->queries == before + 3 && again.str() == out.str());
     CHECK(!caller.has_representation_services() && !caller.has_traversal_services());
-    CHECK(std::any_cast<int>(caller.format_state) == 123);
+    CHECK(memory::any_cast<int>(caller.format_state) == 123);
     envelope->mode = static_cast<StreamGraphBodyMode>(99);
     std::istringstream invalid(out.str());
     rejects([&] { (void)f.read_graph_strict(invalid, caller); });

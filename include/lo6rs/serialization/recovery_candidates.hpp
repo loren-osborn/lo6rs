@@ -29,7 +29,7 @@ inline std::shared_ptr<const RuntimeValue> decode_candidate(const TypePtr& type,
                                                             const Format& f, const Context& probe) {
     if (!type->supports_owned_value())
         return {};
-    std::any decoded;
+    memory::any decoded;
     try {
         decoded = detail::decode_generic_candidate(*type, sample, f, probe);
     } catch (const Error&) {

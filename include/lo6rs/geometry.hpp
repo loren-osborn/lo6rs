@@ -55,8 +55,8 @@ template <class D, class T, T D::*... Members> class CComponentsType final : pub
             result.*members[i] = value[i];
         return result;
     }
-    static D pack(const std::any& a) {
-        return pack(std::any_cast<const std::array<T, count>&>(a));
+    static D pack(const memory::any& a) {
+        return pack(memory::any_cast<const std::array<T, count>&>(a));
     }
 
 public:
@@ -76,8 +76,8 @@ public:
         auto p = dynamic_cast<const CComponentsType*>(&rhs);
         return p && component_->equals(*p->component_) && default_ == p->default_;
     }
-    std::any default_value() const override {
-        return default_ ? std::any(*default_) : std::any(pack(array_->default_value()));
+    memory::any default_value() const override {
+        return default_ ? memory::any(*default_) : memory::any(pack(array_->default_value()));
     }
     std::optional<std::size_t> fixed_extent() const noexcept override {
         return count;
@@ -95,10 +95,10 @@ public:
         for (auto member : members)
             component_->validate(&(static_cast<const D*>(p)->*member));
     }
-    std::vector<std::any> elements(const std::any& value) const override {
-        return array_->elements(unpack(std::any_cast<const D&>(value)));
+    std::vector<memory::any> elements(const memory::any& value) const override {
+        return array_->elements(unpack(memory::any_cast<const D&>(value)));
     }
-    std::any compose(const std::vector<std::any>& values) const override {
+    memory::any compose(const std::vector<memory::any>& values) const override {
         return pack(array_->compose(values));
     }
     void write(std::ostream& out, const void* p, const serialization::Format& f,
@@ -106,11 +106,11 @@ public:
         auto values = unpack(*static_cast<const D*>(p));
         array_->write(out, &values, f, c);
     }
-    std::any read_default(std::istream& in, const serialization::Format& f,
+    memory::any read_default(std::istream& in, const serialization::Format& f,
                           const serialization::Context& c) const override {
         return pack(array_->read_default(in, f, c));
     }
-    std::any read_value(std::istream& in, const void*, const serialization::Format& f,
+    memory::any read_value(std::istream& in, const void*, const serialization::Format& f,
                         const serialization::Context& c) const override {
         return read_default(in, f, c);
     }

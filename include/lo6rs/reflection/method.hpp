@@ -15,11 +15,11 @@ class CMethod {
     Passing result_passing_;
     std::vector<Parameter> params_;
     bool const_;
-    std::function<std::any(const CObject&, std::span<const std::any>,
+    std::function<memory::any(const CObject&, std::span<const memory::any>,
                            const std::vector<Parameter>&)>
         invoke_;
     template <class C, class R, bool Const, class... A, class Fn, std::size_t... I>
-    static std::any call(Fn fn, const CObject& obj, std::span<const std::any> args,
+    static memory::any call(Fn fn, const CObject& obj, std::span<const memory::any> args,
                          const TypePtr& result, const std::vector<Parameter>& params,
                          std::index_sequence<I...>) {
         using Receiver = std::conditional_t<Const, const C, C>;
@@ -46,7 +46,7 @@ class CMethod {
             static_assert(!std::is_rvalue_reference_v<R>);
             auto r = std::apply(run, holders);
             result->validate(&r);
-            return std::any(std::move(r));
+            return memory::any(std::move(r));
         }
     }
     template <class C, class R, bool Const, class... A, class Fn>
@@ -73,7 +73,7 @@ class CMethod {
             } else if (optional)
                 throw std::invalid_argument("required parameter after optional parameter");
         }
-        auto invoke = [fn, r](const CObject& obj, std::span<const std::any> args,
+        auto invoke = [fn, r](const CObject& obj, std::span<const memory::any> args,
                               const std::vector<Parameter>& params) {
             return call<C, R, Const, A...>(fn, obj, args, r, params,
                                            std::index_sequence_for<A...>{});
@@ -99,7 +99,7 @@ class CMethod {
         return build_parameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
                                                    std::move(params));
     }
-    std::any invoke_defaults(const CObject& obj, const std::vector<std::any>& args) const {
+    memory::any invoke_defaults(const CObject& obj, const std::vector<memory::any>& args) const {
         if (args.size() < required_parameters() || args.size() > params_.size())
             throw std::invalid_argument("wrong method argument count");
         return invoke_(obj, args, params_);
@@ -165,10 +165,10 @@ public:
                 ++n;
         return n;
     }
-    std::any invoke(CObject& obj, const std::vector<std::any>& args) const {
+    memory::any invoke(CObject& obj, const std::vector<memory::any>& args) const {
         return invoke_defaults(obj, args);
     }
-    std::any invoke(const CObject& obj, const std::vector<std::any>& args) const {
+    memory::any invoke(const CObject& obj, const std::vector<memory::any>& args) const {
         if (!const_)
             throw std::invalid_argument("nonconst method on const receiver");
         return invoke_defaults(obj, args);

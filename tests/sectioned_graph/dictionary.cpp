@@ -28,7 +28,7 @@ struct DictionaryState {
     std::vector<std::string> names;
 };
 static DictionaryState& dictionary(const Context& c) {
-    auto state = std::any_cast<std::shared_ptr<DictionaryState>>(&c.format_state);
+    auto state = lo6rs::memory::any_cast<std::shared_ptr<DictionaryState>>(&c.format_state);
     if (!state || !*state)
         throw Error("missing document dictionary");
     return **state;

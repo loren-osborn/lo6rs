@@ -68,12 +68,12 @@ public:
         dynamic_ = std::move(data);
     }
     void set_dynamic_properties(DynamicPropertyBag next);
-    void add_dynamic_property(std::string_view key, std::string_view tag, const std::any& value) {
+    void add_dynamic_property(std::string_view key, std::string_view tag, const memory::any& value) {
         auto next = dynamic_snapshot();
         next.add(key, tag, value);
         set_dynamic_properties(std::move(next));
     }
-    void set_dynamic_property(std::string_view key, const std::any& value) {
+    void set_dynamic_property(std::string_view key, const memory::any& value) {
         auto next = dynamic_snapshot();
         next.set(key, value);
         set_dynamic_properties(std::move(next));

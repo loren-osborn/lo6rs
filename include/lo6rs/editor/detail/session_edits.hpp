@@ -5,14 +5,14 @@
 #include <lo6rs/editor/detail/session_declaration.hpp>
 
 namespace lo6rs::editor {
-inline void Session::commit(const CProperty& p, std::any next, bool composite) {
+inline void Session::commit(const CProperty& p, memory::any next, bool composite) {
     require_editable(p, composite);
     auto& o = selected();
     auto before = ::lo6rs::detail::copy_property_value(p, o);
     history_.record({selected_, &p, std::move(before), std::move(next)});
 }
 
-inline void Session::edit_value(const ReflectedPropertyView& p, std::any next) {
+inline void Session::edit_value(const ReflectedPropertyView& p, memory::any next) {
     if (auto native = p.native_property())
         commit(*native, std::move(next));
     else if (p.dynamic()) {
@@ -56,7 +56,7 @@ inline void Session::edit_generic_text(std::string_view key, std::string_view va
     history_.record({selected_, std::string(key), *item, std::move(next)});
 }
 
-inline void Session::edit_promoted(std::string_view key, const std::any& value) {
+inline void Session::edit_promoted(std::string_view key, const memory::any& value) {
     auto& object = selected();
     auto data = object.generic_data();
     if (!data)
@@ -86,7 +86,7 @@ inline void Session::erase_generic(std::string_view key) {
 }
 
 inline void Session::add_dynamic(std::string_view key, std::string_view tag,
-                                 const std::any& value) {
+                                 const memory::any& value) {
     auto before = selected().dynamic_snapshot();
     auto after = before;
     after.add(key, tag, value);
@@ -114,7 +114,7 @@ inline std::string Session::text(std::string_view n) const {
     return s.str();
 }
 
-inline void Session::edit(std::string_view n, std::any next) {
+inline void Session::edit(std::string_view n, memory::any next) {
     edit_value(reflected(n), std::move(next));
 }
 

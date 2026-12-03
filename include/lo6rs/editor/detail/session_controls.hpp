@@ -72,7 +72,7 @@ inline std::vector<std::string> Session::composite_text(std::string_view name) c
     return result;
 }
 
-inline void Session::edit_composite(std::string_view name, const std::vector<std::any>& values,
+inline void Session::edit_composite(std::string_view name, const std::vector<memory::any>& values,
                                     const std::function<void()>& validate) {
     auto c = composite_named(name);
     (void)selected();
@@ -92,7 +92,7 @@ inline void Session::edit_composite_text(std::string_view name, std::istream& in
                                          const std::function<void()>& validate) {
     auto c = composite_named(name);
     (void)selected();
-    std::vector<std::any> values;
+    std::vector<memory::any> values;
     for (auto p : c.components)
         values.push_back(
             p->type().read_value(input, p->address(inspect()), readable_format(), context()));
@@ -111,7 +111,7 @@ inline bool Session::edit_composite_interactively(std::string_view name, Backend
         return true;
     }
     auto current = composite_text(name);
-    std::vector<std::any> values;
+    std::vector<memory::any> values;
     for (std::size_t i = 0; i < c.components.size(); ++i) {
         auto p = c.components[i];
         auto input = backend.prompt(*p, current[i]);

@@ -16,8 +16,8 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::array;
     }
-    std::any default_value() const override {
-        std::vector<std::any> values;
+    memory::any default_value() const override {
+        std::vector<memory::any> values;
         values.reserve(N);
         for (std::size_t i = 0; i < N; ++i)
             values.push_back(element_->default_value());
@@ -35,23 +35,23 @@ public:
         auto p = dynamic_cast<const CArrayType*>(&r);
         return p && element_->equals(*p->element_);
     }
-    std::vector<std::any> elements(const std::any& a) const override {
+    std::vector<memory::any> elements(const memory::any& a) const override {
         using Storage = std::array<T, N>;
-        auto& v = std::any_cast<const Storage&>(a);
-        std::vector<std::any> result;
+        auto& v = memory::any_cast<const Storage&>(a);
+        std::vector<memory::any> result;
         auto n = element_count(&v);
         result.reserve(n);
         for (std::size_t i = 0; i < n; ++i)
             result.push_back(element_->copy_value(element_address(&v, i)));
         return result;
     }
-    std::any compose(const std::vector<std::any>& values) const override {
+    memory::any compose(const std::vector<memory::any>& values) const override {
         using Storage = std::array<T, N>;
         if (values.size() != N)
             throw std::invalid_argument("array size mismatch");
         if constexpr (std::is_copy_constructible_v<T>) {
             auto make = [&]<std::size_t... I>(std::index_sequence<I...>) {
-                return Storage{std::any_cast<const T&>(values[I])...};
+                return Storage{memory::any_cast<const T&>(values[I])...};
             };
             auto result = make(std::make_index_sequence<N>{});
             validate(&result);
@@ -90,13 +90,13 @@ public:
         }
         serialization::detail::sequence_end(s, f, c);
     }
-    std::any read_default(std::istream& s, const serialization::Format& f,
+    memory::any read_default(std::istream& s, const serialization::Format& f,
                           const serialization::Context& c) const override {
         auto child = c.sequence_element();
         if (N > c.max_collection)
             throw serialization::Error("array size mismatch");
         auto sequence = serialization::detail::sequence_reader(s, f, N, c);
-        std::vector<std::any> values;
+        std::vector<memory::any> values;
         values.reserve(N);
         for (std::size_t i = 0; i < N; ++i) {
             if (!sequence.next())
@@ -108,17 +108,17 @@ public:
         sequence.finish();
         return compose(values);
     }
-    std::any read_value(std::istream& s, const void*, const serialization::Format& f,
+    memory::any read_value(std::istream& s, const void*, const serialization::Format& f,
                         const serialization::Context& c) const override {
         return read_default(s, f, c);
     }
-    void restore_value(void* p, const std::any& value) const override {
-        auto& next = std::any_cast<const std::array<T, N>&>(value);
+    void restore_value(void* p, const memory::any& value) const override {
+        auto& next = memory::any_cast<const std::array<T, N>&>(value);
         for (std::size_t i = 0; i < N; ++i)
             element_->restore_value(element_address(p, i), element_->copy_value(&next[i]));
     }
-    void assign_value(void* p, const std::any& value) const override {
-        auto& next = std::any_cast<const std::array<T, N>&>(value);
+    void assign_value(void* p, const memory::any& value) const override {
+        auto& next = memory::any_cast<const std::array<T, N>&>(value);
         validate(&next);
         auto before = this->copy_value(p);
         try {

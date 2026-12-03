@@ -92,15 +92,15 @@ public:
     bool editable() const noexcept override {
         return generic_edits_ && std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>;
     }
-    std::int32_t insert_value(Name n, const std::any& v) override {
+    std::int32_t insert_value(Name n, const memory::any& v) override {
         if (!editable())
             throw std::logic_error("read-only list");
         if constexpr (std::is_copy_constructible_v<T>)
-            return insert(std::move(n), std::any_cast<const T&>(v)).value();
+            return insert(std::move(n), memory::any_cast<const T&>(v)).value();
         else
             throw std::logic_error("noncopyable list value");
     }
-    void assign_item(std::int32_t id, const std::any& v) override {
+    void assign_item(std::int32_t id, const memory::any& v) override {
         if (!editable())
             throw std::logic_error("read-only list");
         element_->assign_value(&at(index_type{id}), v);

@@ -42,7 +42,7 @@ enum class TypeKind {
     blob,
     image
 };
-using AssociativeEntries = std::vector<std::pair<std::any, std::any>>;
+using AssociativeEntries = std::vector<std::pair<memory::any, memory::any>>;
 struct NumericBounds {
     long double minimum, maximum;
 };
@@ -72,10 +72,10 @@ public:
     virtual std::span<const BitfieldMember> bitfield_members() const noexcept {
         return {};
     }
-    virtual std::any bitfield_get(const std::any&, std::string_view) const {
+    virtual memory::any bitfield_get(const memory::any&, std::string_view) const {
         throw std::logic_error("not a bitfield");
     }
-    virtual std::any bitfield_set(const std::any&, std::string_view, const std::any&) const {
+    virtual memory::any bitfield_set(const memory::any&, std::string_view, const memory::any&) const {
         throw std::logic_error("not a bitfield");
     }
     const BitfieldMember& bitfield_member(std::string_view name) const {
@@ -105,19 +105,19 @@ public:
     virtual bool ordered_keys() const noexcept {
         return false;
     }
-    virtual AssociativeEntries entries(const std::any&) const {
+    virtual AssociativeEntries entries(const memory::any&) const {
         throw std::logic_error("not an associative collection");
     }
-    virtual std::any compose_entries(const AssociativeEntries&) const {
+    virtual memory::any compose_entries(const AssociativeEntries&) const {
         throw std::logic_error("not an associative collection");
     }
-    virtual std::any map_set(const std::any&, const std::any&, const std::any&) const {
+    virtual memory::any map_set(const memory::any&, const memory::any&, const memory::any&) const {
         throw std::logic_error("not an associative collection");
     }
-    virtual std::any map_erase(const std::any&, const std::any&) const {
+    virtual memory::any map_erase(const memory::any&, const memory::any&) const {
         throw std::logic_error("not an associative collection");
     }
-    virtual std::any map_rename(const std::any&, const std::any&, const std::any&) const {
+    virtual memory::any map_rename(const memory::any&, const memory::any&, const memory::any&) const {
         throw std::logic_error("not an associative collection");
     }
     // Visit only mutable mapped storage, never immutable native keys.
@@ -134,10 +134,10 @@ public:
     virtual const CListBase* target_list() const {
         return nullptr;
     }
-    virtual std::int32_t list_index(const std::any&) const {
+    virtual std::int32_t list_index(const memory::any&) const {
         throw std::logic_error("not a list item type");
     }
-    virtual std::any list_value(std::int32_t) const {
+    virtual memory::any list_value(std::int32_t) const {
         throw std::logic_error("not a list item type");
     }
     virtual const CObject* object_target(const void*) const {
@@ -148,24 +148,24 @@ public:
     virtual bool can_follow_unbound_object() const noexcept {
         return false;
     }
-    virtual const CObject* object_from_value(const std::any&) const {
+    virtual const CObject* object_from_value(const memory::any&) const {
         throw std::logic_error("not an object pointer type");
     }
-    virtual std::any object_value(const CObject*, bool = false) const {
+    virtual memory::any object_value(const CObject*, bool = false) const {
         throw std::logic_error("not an object pointer type");
     }
-    virtual const CObject* object_reference_from_value(const std::any&, bool) const {
+    virtual const CObject* object_reference_from_value(const memory::any&, bool) const {
         throw std::logic_error("not an object reference type");
     }
     virtual bool pointee_const() const noexcept {
         return false;
     }
-    virtual std::any copy_reference(const std::any&, bool) const = 0;
-    virtual std::any read_default(std::istream&, const serialization::Format&,
+    virtual memory::any copy_reference(const memory::any&, bool) const = 0;
+    virtual memory::any read_default(std::istream&, const serialization::Format&,
                                   const serialization::Context&) const = 0;
-    virtual void write_value(std::ostream&, const std::any&, const serialization::Format&,
+    virtual void write_value(std::ostream&, const memory::any&, const serialization::Format&,
                              const serialization::Context&) const = 0;
-    virtual std::any read_value(std::istream&, const void*, const serialization::Format&,
+    virtual memory::any read_value(std::istream&, const void*, const serialization::Format&,
                                 const serialization::Context&) const = 0;
     virtual const void* dereference(const void*) const {
         throw std::logic_error("not dereferenceable");
@@ -176,16 +176,16 @@ public:
     virtual bool is_const() const noexcept {
         return false;
     }
-    virtual std::vector<std::any> elements(const std::any&) const {
+    virtual std::vector<memory::any> elements(const memory::any&) const {
         throw std::logic_error("not a collection");
     }
-    virtual std::any compose(const std::vector<std::any>&) const {
+    virtual memory::any compose(const std::vector<memory::any>&) const {
         throw std::logic_error("not a collection");
     }
-    virtual std::string enum_name(const std::any&) const {
+    virtual std::string enum_name(const memory::any&) const {
         throw std::logic_error("not an enumeration");
     }
-    virtual std::any enum_value(std::string_view) const {
+    virtual memory::any enum_value(std::string_view) const {
         throw std::logic_error("not an enumeration");
     }
     virtual std::size_t element_count(const void*) const {
@@ -202,20 +202,20 @@ public:
     virtual std::size_t alignment() const noexcept = 0;
     virtual bool equals(const CType&) const noexcept = 0;
     virtual void validate(const void*) const = 0;
-    virtual std::any copy_value(const void*) const = 0;
+    virtual memory::any copy_value(const void*) const = 0;
     // A semantic default is distinct from an unvalidated deserialization scratch value.
-    virtual std::any default_value() const {
+    virtual memory::any default_value() const {
         throw std::logic_error("type has no context-independent default");
     }
-    virtual void validate_boxed(const std::any&) const {
+    virtual void validate_boxed(const memory::any&) const {
         throw std::logic_error("type has no boxed validation");
     }
     void reset_value(void* initialized_storage) const {
         assign_value(initialized_storage, default_value());
     }
     // Type-directed copying of a boxed value lets stateful standard PMR
-    // types retain provider-backed snapshots, rather than std::any's default copy.
-    virtual std::any copy_boxed(const std::any& value) const {
+    // types retain provider-backed snapshots, rather than memory::any's default copy.
+    virtual memory::any copy_boxed(const memory::any& value) const {
         return value;
     }
     // Optional lifetime contract for independently allocated runtime values.
@@ -223,14 +223,14 @@ public:
     virtual bool supports_owned_value() const noexcept {
         return false;
     }
-    virtual void construct_owned_value(void*, const std::any&) const {
+    virtual void construct_owned_value(void*, const memory::any&) const {
         throw std::logic_error("type does not support owned values");
     }
     virtual void destroy_owned_value(void*) const noexcept {
         std::terminate();
     }
-    virtual void assign_value(void*, const std::any&) const = 0;
-    virtual void restore_value(void*, const std::any&) const = 0;
+    virtual void assign_value(void*, const memory::any&) const = 0;
+    virtual void restore_value(void*, const memory::any&) const = 0;
     virtual void write(std::ostream&, const void*, const serialization::Format&,
                        const serialization::Context&) const = 0;
     virtual void read(std::istream&, void*, const serialization::Format&,

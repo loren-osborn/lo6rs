@@ -31,17 +31,17 @@ public:
         auto p = dynamic_cast<const CSequenceType*>(&r);
         return p && element_->equals(*p->element_);
     }
-    std::vector<std::any> elements(const std::any& a) const override {
+    std::vector<memory::any> elements(const memory::any& a) const override {
         using Storage = std::vector<T, A>;
-        auto& v = std::any_cast<const Storage&>(a);
-        std::vector<std::any> result;
+        auto& v = memory::any_cast<const Storage&>(a);
+        std::vector<memory::any> result;
         auto n = element_count(&v);
         result.reserve(n);
         for (std::size_t i = 0; i < n; ++i)
             result.push_back(element_->copy_value(element_address(&v, i)));
         return result;
     }
-    std::any compose(const std::vector<std::any>& values) const override {
+    memory::any compose(const std::vector<memory::any>& values) const override {
         using Storage = std::vector<T, A>;
         Storage result = [] {
             if constexpr (memory::is_pmr_allocator<A, T>)
@@ -51,7 +51,7 @@ public:
         }();
         result.reserve(values.size());
         for (auto& value : values) {
-            auto& v = std::any_cast<const T&>(value);
+            auto& v = memory::any_cast<const T&>(value);
             element_->validate(&v);
             result.push_back(v);
         }
@@ -95,7 +95,7 @@ public:
         next.reserve(sequence.reserve_hint());
         while (sequence.next()) {
             sequence.begin_item();
-            next.emplace_back(std::any_cast<T>(element_->read_default(s, f, child)));
+            next.emplace_back(memory::any_cast<T>(element_->read_default(s, f, child)));
             sequence.item();
         }
         sequence.finish();

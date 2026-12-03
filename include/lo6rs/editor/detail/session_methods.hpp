@@ -5,7 +5,7 @@
 #include <lo6rs/editor/detail/session_declaration.hpp>
 
 namespace lo6rs::editor {
-inline std::any Session::invoke(std::string_view n, const std::vector<std::any>& args) {
+inline memory::any Session::invoke(std::string_view n, const std::vector<memory::any>& args) {
     history_.require_no_group();
     auto& o = inspect();
     auto& m = o.class_info().method(n);
@@ -14,7 +14,7 @@ inline std::any Session::invoke(std::string_view n, const std::vector<std::any>&
 
 inline std::string Session::invoke_text(std::string_view n, std::istream& input) {
     auto& m = inspect().class_info().method(n);
-    std::vector<std::any> args;
+    std::vector<memory::any> args;
     auto c = context();
     auto& f = readable_format();
     for (auto& p : m.parameters()) {

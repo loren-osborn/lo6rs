@@ -91,10 +91,10 @@ public:
                : dynamic_ ? dynamic_entry().value.address()
                           : inferred_field().promoted->address();
     }
-    std::any boxed() const {
+    memory::any boxed() const {
         return type().copy_value(address());
     }
-    void assign(const std::any& value, const serialization::Context& context = {}) const {
+    void assign(const memory::any& value, const serialization::Context& context = {}) const {
         auto& o = object_.get();
         if (native_) {
             (void)object();

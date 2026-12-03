@@ -81,7 +81,7 @@ public:
                 return entry;
         throw std::out_of_range("unknown dynamic property: " + std::string(key));
     }
-    void add(std::string_view key, std::string_view tag, const std::any& value) {
+    void add(std::string_view key, std::string_view tag, const memory::any& value) {
         auto schema = dynamic_property_schema();
         if (!schema)
             throw std::logic_error("dynamic property mode disabled");
@@ -90,7 +90,7 @@ public:
         auto& type = schema->require(tag);
         entries_.push_back({memory::String(key), type.tag, RuntimeValue(type.type, value)});
     }
-    void set(std::string_view key, const std::any& value) {
+    void set(std::string_view key, const memory::any& value) {
         auto p = locate(key);
         if (p == entries_.end())
             throw std::out_of_range("unknown dynamic property");

@@ -48,9 +48,9 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         auto& list = catalog();
         CListBase& generic = list;
         CHECK(generic.editable());
-        auto x = generic.insert_value({"one", "One"}, std::any(1));
-        auto y = generic.insert_value({"two", "Two"}, std::any(2));
-        CHECK(std::any_cast<int>(generic.copy_item(x)) == 1);
+        auto x = generic.insert_value({"one", "One"}, memory::any(1));
+        auto y = generic.insert_value({"two", "Two"}, memory::any(2));
+        CHECK(memory::any_cast<int>(generic.copy_item(x)) == 1);
         generic.assign_item(x, 5);
         CHECK(list.at(Index{x}) == 5);
         THROWS(generic.assign_item(x, 11));

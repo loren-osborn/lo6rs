@@ -54,7 +54,7 @@ int main() {
         THROWS(bad_rgb.validate());
         auto type = image_type();
         CHECK(type->kind() == TypeKind::image &&
-              std::any_cast<Image>(type->default_value()) == Image{});
+              memory::any_cast<Image>(type->default_value()) == Image{});
         CHECK(byte_buffer_type()->kind() == TypeKind::blob);
         Picture picture;
         picture.image = rgb;

@@ -7,7 +7,7 @@ struct IdentifiedTree : Binary {
     static constexpr std::string_view id = "identified-tree", label = "Identified tree";
     using Counter = std::shared_ptr<std::uint32_t>;
     static std::uint32_t next(const Context& c) {
-        const auto* state = std::any_cast<Counter>(&c.format_state);
+        const auto* state = lo6rs::memory::any_cast<Counter>(&c.format_state);
         if (!state || !*state || **state == UINT32_MAX)
             throw Error("missing or exhausted tree identity counter");
         return ++**state;

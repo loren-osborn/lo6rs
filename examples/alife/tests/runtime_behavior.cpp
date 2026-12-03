@@ -26,8 +26,8 @@ void test_runtime_behavior() {
             "runtime layouts must share one compiled bridge");
     a->energy = b->energy = 25;
     require(a->permits_movement() && !b->permits_movement(), "runtime dispatch mismatch");
-    require(std::any_cast<std::string>(grazer.metadata("behavior_family").value) == "graze" &&
-                std::any_cast<std::string>(grazer.property("threshold").metadata("units").value) ==
+    require(lo6rs::memory::any_cast<std::string>(grazer.metadata("behavior_family").value) == "graze" &&
+                lo6rs::memory::any_cast<std::string>(grazer.property("threshold").metadata("units").value) ==
                     "energy",
             "runtime metadata missing");
     editor::Session editor;

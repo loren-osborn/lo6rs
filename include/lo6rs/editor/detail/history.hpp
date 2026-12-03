@@ -38,7 +38,7 @@ class History {
         const bool forward = direction == Replay::redo;
         struct Applied {
             std::size_t index;
-            std::any previous;
+            memory::any previous;
         };
         memory::Vector<Applied> applied;
         applied.reserve(batch.size());

@@ -97,7 +97,7 @@ int main() {
         registry.property(p, record(2, 2, true));
         registry.property_for<First>(p, [&](Session& s, Backend&, const CProperty& f) {
             visited.push_back(1);
-            if (!std::any_cast<bool>(s.application_context()))
+            if (!memory::any_cast<bool>(s.application_context()))
                 return false;
             s.edit(f.name().programmatic, 9);
             return true;
@@ -141,7 +141,7 @@ int main() {
         const auto& world = scene.class_info().property("world");
         const auto& contained = scene.class_info().property("contained");
         points.property_for<First>(world, [](Session& s, Backend&, const CProperty& f) {
-            auto picked = std::any_cast<Point>(&s.application_context());
+            auto picked = memory::any_cast<Point>(&s.application_context());
             if (!picked)
                 return false;
             s.edit(f.name().programmatic, *picked);

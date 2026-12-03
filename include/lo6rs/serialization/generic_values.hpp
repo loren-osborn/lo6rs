@@ -63,7 +63,7 @@ inline Context value_probe_context(const Context& c) {
     probe.format_state = c.format_state;
     return probe;
 }
-inline std::any decode_generic_candidate(const CType& type, const GenericValue& sample,
+inline memory::any decode_generic_candidate(const CType& type, const GenericValue& sample,
                                          const Format& f, const Context& probe) {
     if (!f.complete_generic_value)
         throw Error("format cannot decode opaque values independently");
@@ -131,7 +131,7 @@ inline bool candidate_matches(const RuntimeValue& value, const GenericValue& sam
  * typed state. Neither the typed value nor opaque bytes are published on failure.
  */
 inline GenericProperty edited_promoted_property(const GenericProperty& field, const Format& f,
-                                                const std::any& value, const Context& c = {}) {
+                                                const memory::any& value, const Context& c = {}) {
     detail::check_format(f);
     if (!field.promoted || !f.complete_generic_value || !f.read_generic || !f.write_generic)
         throw std::invalid_argument("property has no promoted value for this format");

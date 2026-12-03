@@ -16,7 +16,7 @@ class RuntimeValue {
         if (!detail::valid_owned_value_layout(type))
             throw std::invalid_argument("unsupported runtime value type");
     }
-    void initialize(const std::any& value) {
+    void initialize(const memory::any& value) {
         storage_ = memory::allocate(type_->size(), type_->alignment());
         try {
             type_->construct_owned_value(storage_, value);
@@ -38,7 +38,7 @@ public:
         check(type_);
         initialize(type_->default_value());
     }
-    RuntimeValue(TypePtr type, const std::any& value) : type_(std::move(type)) {
+    RuntimeValue(TypePtr type, const memory::any& value) : type_(std::move(type)) {
         check(type_);
         initialize(value);
     }
@@ -84,7 +84,7 @@ public:
         (void)type();
         return storage_;
     }
-    std::any boxed() const {
+    memory::any boxed() const {
         return type().copy_value(address());
     }
     template <class T> const T& get() const {
@@ -92,7 +92,7 @@ public:
             throw std::invalid_argument("runtime value native type mismatch");
         return *static_cast<const T*>(address());
     }
-    void assign(const std::any& value) {
+    void assign(const memory::any& value) {
         (void)type();
         RuntimeValue next(type_, value);
         swap(next);

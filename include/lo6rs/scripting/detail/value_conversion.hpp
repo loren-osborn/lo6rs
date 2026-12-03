@@ -15,8 +15,8 @@ inline bool allows_custom_conversion(TypeKind kind) {
 
 class ValueConversions {
     struct Conversion {
-        std::function<Value(const std::any&)> to_script;
-        std::function<std::any(const CType&, const Value&)> from_script;
+        std::function<Value(const memory::any&)> to_script;
+        std::function<memory::any(const CType&, const Value&)> from_script;
     };
     memory::UnorderedMap<std::type_index, Conversion> conversions_;
 
@@ -30,19 +30,19 @@ public:
         if (!to_script || !from_script)
             throw std::invalid_argument("empty native value converter");
         Conversion conversion{
-            [fn = std::move(to_script)](const std::any& a) {
-                return fn(std::any_cast<const T&>(a));
+            [fn = std::move(to_script)](const memory::any& a) {
+                return fn(memory::any_cast<const T&>(a));
             },
-            [fn = std::move(from_script)](const CType& type, const Value& v) -> std::any {
+            [fn = std::move(from_script)](const CType& type, const Value& v) -> memory::any {
                 T result = fn(v);
                 type.validate(&result);
-                return std::any(std::move(result));
+                return memory::any(std::move(result));
             }};
         if (!conversions_.emplace(typeid(T), std::move(conversion)).second)
             throw std::invalid_argument("duplicate native value converter");
     }
 
-    std::any native(const CType& t, const Value& value, const ObjectBindings& bindings) const {
+    memory::any native(const CType& t, const Value& value, const ObjectBindings& bindings) const {
         if (t.kind() == TypeKind::associative) {
             auto array = std::get_if<Array>(&value);
             if (!array)
@@ -63,7 +63,7 @@ public:
             auto a = std::get_if<Array>(&value);
             if (!a)
                 throw std::invalid_argument("expected array");
-            std::vector<std::any> items;
+            std::vector<memory::any> items;
             for (auto& v : *a)
                 items.push_back(native(*t.element_type(), v, bindings));
             return t.compose(items);
@@ -125,7 +125,7 @@ public:
                 return std::pmr::string(*p, memory::resource());
             return *p;
         }
-        auto v = convert_number<std::any>([&]<class T> { return number_in<T>(t, value); },
+        auto v = convert_number<memory::any>([&]<class T> { return number_in<T>(t, value); },
                                           static_cast<ScriptNumbers*>(nullptr));
         if (v)
             return std::move(*v);
@@ -134,7 +134,7 @@ public:
                 return i->second.from_script(t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
     }
-    Value script(const CType& t, const std::any& a, const ObjectBindings& bindings) const {
+    Value script(const CType& t, const memory::any& a, const ObjectBindings& bindings) const {
         if (t.kind() == TypeKind::associative) {
             Array result;
             for (auto& [key, value] : t.entries(a))
@@ -176,13 +176,13 @@ public:
             return id < 0 ? Value(std::monostate{}) : Value(ListToken{t.target_list(), id});
         }
         if (t.native_type() == typeid(bool))
-            return std::any_cast<bool>(a);
+            return memory::any_cast<bool>(a);
         if (t.native_type() == typeid(std::string))
-            return std::any_cast<std::string>(a);
+            return memory::any_cast<std::string>(a);
         if (t.native_type() == typeid(memory::String))
-            return std::string(std::any_cast<const memory::String&>(a));
+            return std::string(memory::any_cast<const memory::String&>(a));
         if (t.native_type() == typeid(std::pmr::string))
-            return std::string(std::any_cast<const std::pmr::string&>(a));
+            return std::string(memory::any_cast<const std::pmr::string&>(a));
         auto v = convert_number<Value>([&]<class T> { return number_out<T>(t, a); },
                                        static_cast<ScriptNumbers*>(nullptr));
         if (v)

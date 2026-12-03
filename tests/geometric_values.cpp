@@ -35,18 +35,18 @@ LO6RS_END_CLASS()
 int main() {
     try {
         auto point = point_type(integer_type<int>(-100, 100, 5));
-        CHECK(std::any_cast<Point2<int>>(point->default_value()) == Point2<int>{5, 5});
+        CHECK(memory::any_cast<Point2<int>>(point->default_value()) == Point2<int>{5, 5});
         CHECK(point->element_type()->numeric_bounds()->maximum == 100);
-        CHECK(std::any_cast<Point2<int>>(point->compose({-1, 2})) == Point2<int>{-1, 2});
+        CHECK(memory::any_cast<Point2<int>>(point->compose({-1, 2})) == Point2<int>{-1, 2});
         THROWS(point->compose({1, 101}));
         THROWS(point->compose({1}));
         auto color = rgba8_type();
-        CHECK(std::any_cast<Rgba8>(color->default_value()) == Rgba8{0, 0, 0, 255});
+        CHECK(memory::any_cast<Rgba8>(color->default_value()) == Rgba8{0, 0, 0, 255});
         auto text = cstring_type(12, true);
         auto required = cstring_type(2, false);
         CHECK(text->nullable() && !required->nullable());
-        CHECK(std::any_cast<CString>(text->default_value()).c_str() == nullptr);
-        CHECK(std::string_view(std::any_cast<CString>(required->default_value()).c_str()).empty());
+        CHECK(memory::any_cast<CString>(text->default_value()).c_str() == nullptr);
+        CHECK(std::string_view(memory::any_cast<CString>(required->default_value()).c_str()).empty());
         CHECK(CString{} != CString(""));
         CHECK(CString(static_cast<const char*>(nullptr)) == CString{});
         THROWS(CString(std::string_view("a\0b", 3)));

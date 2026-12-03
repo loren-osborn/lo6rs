@@ -33,13 +33,13 @@ public:
     const CObject* object_target(const void* p) const override {
         return *static_cast<T* const*>(p);
     }
-    const CObject* object_from_value(const std::any& a) const override {
-        return std::any_cast<T*>(a);
+    const CObject* object_from_value(const memory::any& a) const override {
+        return memory::any_cast<T*>(a);
     }
     bool pointee_const() const noexcept override {
         return std::is_const_v<T>;
     }
-    std::any object_value(const CObject* obj, bool read_only = false) const override {
+    memory::any object_value(const CObject* obj, bool read_only = false) const override {
         if (obj && read_only && !std::is_const_v<T>)
             throw std::invalid_argument("read-only object cannot convert to mutable pointer");
         auto p = dynamic_cast<const Base*>(obj);
@@ -114,14 +114,14 @@ public:
     bool can_follow_unbound_object() const noexcept override {
         return true;
     }
-    const CObject* object_from_value(const std::any& v) const override {
-        return lock(std::any_cast<const Storage&>(v)).get();
+    const CObject* object_from_value(const memory::any& v) const override {
+        return lock(memory::any_cast<const Storage&>(v)).get();
     }
     void validate(const void* p) const override {
         if (!nullable_ && !lock(*static_cast<const Storage*>(p)))
             throw std::invalid_argument("null or expired smart object reference");
     }
-    std::any object_value(const CObject* o, bool read_only = false) const override {
+    memory::any object_value(const CObject* o, bool read_only = false) const override {
         if (o && read_only && !std::is_const_v<T>)
             throw std::invalid_argument("read-only object cannot convert to mutable smart pointer");
         std::shared_ptr<T> value;

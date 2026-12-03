@@ -51,7 +51,7 @@ LO6RS_END_CLASS()
 struct Bridge : CRuntimeDefined<Behavior> {
     using CRuntimeDefined<Behavior>::CRuntimeDefined;
     int score() const override {
-        return std::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "score"));
+        return memory::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "score"));
     }
 };
 struct WrongBridge : Behavior {
@@ -102,7 +102,7 @@ std::unique_ptr<CRuntimeDefinedClass> definition(bool hunter) {
     }
     cls->implement_method("score",
                           [property = hunter ? "aggression" : "caution"](
-                              ObjectView self, const std::vector<std::any>&) -> std::any {
+                              ObjectView self, const std::vector<memory::any>&) -> memory::any {
                               const auto& object = self.read();
                               return dynamic_cast<const Behavior&>(object).rank *
                                      object.class_info().property(property).get<int>(object);
@@ -163,7 +163,7 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
     CHECK(std::get<std::string>(script.get(token, "food")) == "grass");
     script.set(token, "food", std::string("fruit"));
     CHECK(grazer.property("food").get<int>(y) == 9);
-    CHECK(std::any_cast<int>(hunter.property("aggression").metadata("priority").value) == 2);
+    CHECK(memory::any_cast<int>(hunter.property("aggression").metadata("priority").value) == 2);
     before = probe::outstanding();
     probe::fail_after(3);
     rejects([&] { hunter.create(); });
@@ -224,7 +224,7 @@ void invalid_definitions() {
                                                        &Behavior::static_class_info());
     fake->add_metadata("version", 1);
     fake->implement_method("score",
-                           [](ObjectView, const std::vector<std::any>&) -> std::any { return 0; });
+                           [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 0; });
     const auto* nonbridge = fake.get();
     register_runtime_class(std::move(fake),
                            [](const CClassInfo& c) { return std::make_unique<WrongBridge>(c); });
