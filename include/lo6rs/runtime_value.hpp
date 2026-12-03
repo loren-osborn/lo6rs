@@ -16,15 +16,18 @@ class RuntimeValue {
         if (!detail::valid_owned_value_layout(type))
             throw std::invalid_argument("unsupported runtime value type");
     }
-    void initialize(const memory::any& value) {
+    template <class Construct> void initialize_with(Construct construct) {
         storage_ = memory::allocate(type_->size(), type_->alignment());
         try {
-            type_->construct_owned_value(storage_, value);
+            construct(storage_);
         } catch (...) {
             memory::deallocate(storage_, type_->size(), type_->alignment());
             storage_ = nullptr;
             throw;
         }
+    }
+    void initialize(const memory::any& value) {
+        initialize_with([&](void* p) { type_->construct_owned_value(p, value); });
     }
     void clear() noexcept {
         if (storage_) {
@@ -44,7 +47,7 @@ public:
     }
     RuntimeValue(const RuntimeValue& other) : type_(other.type_) {
         if (other)
-            initialize(other.boxed());
+            initialize_with([&](void* p) { type_->copy_construct_owned_value(p, other.address()); });
     }
     RuntimeValue(RuntimeValue&& other) noexcept
         : type_(std::move(other.type_)), storage_(std::exchange(other.storage_, nullptr)) {}

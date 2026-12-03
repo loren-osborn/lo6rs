@@ -139,6 +139,22 @@ public:
         } else
             throw std::logic_error("type does not support owned values");
     }
+    void copy_construct_owned_value(void* destination, const void* source) const override {
+        // Preserve custom descriptor overrides unless they explicitly opt in.
+        if (typeid(*this) != typeid(NativeType<T>)) {
+            CType::copy_construct_owned_value(destination, source);
+            return;
+        }
+        if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
+            validate(source);
+            const auto& value = *static_cast<const T*>(source);
+            if constexpr (memory::is_pmr_value<T>)
+                std::construct_at(static_cast<T*>(destination), value, memory::resource());
+            else
+                std::construct_at(static_cast<T*>(destination), value);
+        } else
+            throw std::logic_error("type does not support owned values");
+    }
     void destroy_owned_value(void* p) const noexcept override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>)
             std::destroy_at(static_cast<T*>(p));

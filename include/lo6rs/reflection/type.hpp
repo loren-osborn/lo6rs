@@ -226,6 +226,11 @@ public:
     virtual void construct_owned_value(void*, const memory::any&) const {
         throw std::logic_error("type does not support owned values");
     }
+    // Copy from initialized native storage into a new, independent lifetime.
+    // The default preserves existing custom boxed-copy and construction hooks.
+    virtual void copy_construct_owned_value(void* destination, const void* source) const {
+        construct_owned_value(destination, copy_value(source));
+    }
     virtual void destroy_owned_value(void*) const noexcept {
         std::terminate();
     }

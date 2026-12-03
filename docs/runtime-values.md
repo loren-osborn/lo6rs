@@ -55,8 +55,10 @@ application; use the application's existing providers instead when integrating.
   exposes a borrowed const pointer; it is not a C++ member address or a
   `CProperty::offset`. No mutable raw address is exposed.
 - Copy construction and copy assignment create independent native storage
-  using the descriptor's copy semantics. Native shared references, if supplied
-  in a standalone value, retain their normal native copy semantics. Assignment
+  using the descriptor's copy semantics. Plain `NativeType<T>` descriptors copy
+  directly from the existing value without a temporary `memory::any`. Native
+  shared references, if supplied in a standalone value, retain their normal
+  native copy semantics. Assignment
   of another holder replaces the entire value and descriptor; `assign(any)`
   preserves the descriptor and validates the replacement, and `reset()` uses
   its semantic default. These operations stage new storage before committing.
@@ -71,10 +73,15 @@ application; use the application's existing providers instead when integrating.
 
 ## Custom type descriptors
 
-`CType` has three optional lifecycle operations: `supports_owned_value`,
-`construct_owned_value(void*, const memory::any&)` and `destroy_owned_value(void*)`.
+`CType` has four optional lifecycle operations: `supports_owned_value`,
+`construct_owned_value(void*, const memory::any&)`,
+`copy_construct_owned_value(void*, const void*)` and `destroy_owned_value(void*)`.
 The base opts out. `NativeType<T>` implements the contract for copyable,
 nothrow-destructible native values, including provider-aware PMR copies.
+The copy operation defaults to the existing boxed snapshot and construction
+hooks, including for subclasses of `NativeType<T>`; custom descriptors may
+override it to copy directly if their semantics permit. The plain-native
+fast path currently uses the existing RTTI-based descriptor identity model.
 Explicit construction must validate the value and either establish exactly one
 native lifetime or throw without leaving a live object. Destruction must end
 that lifetime without throwing. Custom descriptors not derived from

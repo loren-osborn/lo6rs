@@ -89,6 +89,24 @@ struct NoDefault {
     int number;
     explicit NoDefault(int n) : number(n) {}
 };
+// Copying an owned value should require just one native copy.
+struct CopyCounted {
+    static inline int copies = 0;
+    int number = 0;
+    explicit CopyCounted(int n) : number(n) {}
+    CopyCounted(const CopyCounted& other) : number(other.number) {
+        ++copies;
+    }
+    CopyCounted& operator=(const CopyCounted&) = default;
+};
+class CustomCopyDescriptor final : public NativeType<CopyCounted> {
+public:
+    mutable int constructions = 0;
+    void construct_owned_value(void* p, const memory::any& value) const override {
+        NativeType<CopyCounted>::construct_owned_value(p, value);
+        ++constructions;
+    }
+};
 // Fail only on the second native construction, after a previous sample has
 // already been staged. This must not leak either slot on graph-read failure.
 class FailingCandidate final : public NativeType<int> {
@@ -138,6 +156,19 @@ static int run() {
         rejects<std::logic_error>([&] { RuntimeValue bad(no_default); });
         RuntimeValue explicit_value(no_default, NoDefault(18));
         CHECK(explicit_value.get<NoDefault>().number == 18);
+        auto counted = make_type<NativeType<CopyCounted>>();
+        RuntimeValue original(counted, CopyCounted(24));
+        CopyCounted::copies = 0;
+        RuntimeValue duplicate(original);
+        CHECK(CopyCounted::copies == 1 && duplicate.get<CopyCounted>().number == 24);
+        CHECK(duplicate.address() != original.address());
+        CopyCounted::copies = 0;
+        duplicate = original;
+        CHECK(CopyCounted::copies == 1 && duplicate.get<CopyCounted>().number == 24);
+        auto custom = memory::make_shared<CustomCopyDescriptor>();
+        RuntimeValue custom_original(custom, CopyCounted(42));
+        RuntimeValue custom_copy(custom_original);
+        CHECK(custom->constructions == 2 && custom_copy.get<CopyCounted>().number == 42);
         std::cerr << "runtime values: allocator-aware string copies\n";
         auto text = make_type<NativeType<std::pmr::string>>();
         std::pmr::string source(300, 'x');
@@ -157,11 +188,11 @@ static int run() {
             CHECK(reinterpret_cast<std::uintptr_t>(a.address()) % alignof(Tracked) == 0);
             RuntimeValue b(a);
             CHECK(Tracked::live == 2);
-            // Failure after the snapshot was created, during owned construction.
+            // Explicit boxed assignment and independent owned copies both preserve the old value.
             Tracked sample;
             memory::any boxed(sample);
             auto count = probe::outstanding();
-            std::cerr << "runtime values: expect copy failure during boxing\n";
+            std::cerr << "runtime values: expect copy failure during value copy\n";
             Tracked::fail = true;
             rejects<std::runtime_error>([&] { b = a; });
             CHECK(Tracked::live == 4 && b.get<Tracked>().value == 3);
