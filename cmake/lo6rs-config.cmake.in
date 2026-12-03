@@ -1,3 +1,7 @@
 @PACKAGE_INIT@
+if(@lo6rs_use_boost_any@)
+  include(CMakeFindDependencyMacro)
+  find_dependency(Boost 1.83 CONFIG)
+endif()
 include("${CMAKE_CURRENT_LIST_DIR}/lo6rs-targets.cmake")
 check_required_components(lo6rs)

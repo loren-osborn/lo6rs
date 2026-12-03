@@ -270,15 +270,18 @@ its own paired allocator. Retaining an index still does not load a payload.
 
 Include `<lo6rs/memory/any.hpp>` (also included by `<lo6rs/memory.hpp>`)
 for `lo6rs::memory::any`, `any_cast`, `make_any`, and `bad_any_cast`.
-These names are currently an alias and using-declarations for the corresponding
-standard-library facilities. Existing `std::any` values, callback signatures,
-virtual overrides, and exception handlers remain source- and type-compatible.
-The header alone requires neither an allocation nor a metadata provider.
+In the standard backend these names are aliases/using-declarations for the
+standard-library facilities. The temporary MSVC backend wraps `boost::any`,
+providing the same names, pointer/reference/value casts, empty/reset/swap,
+copy/move, type queries, emplacement and factories. Bad casts still throw
+`std::bad_any_cast`. The header needs neither an allocation nor a metadata
+provider. Use the LO6RS names in all LO6RS-facing code: native `std::any` is
+not interchangeable with the Boost-backed type. See [backend selection](build.md#type-erased-value-backend).
 
-Use the LO6RS names in library implementations and new LO6RS-facing code.
-The abstraction does not change storage, exception, or allocation behavior:
-its payloads still follow the standard library's allocation policy rather than
-implicitly using the LO6RS provider.
+The Boost adapter implements emplacement by constructing a temporary and
+moving (or copying) it into Boost.Any. Unlike genuine in-place construction,
+this may perform an additional move/copy and may propagate its exception.
+Neither backend routes its own payload allocation through the LO6RS provider.
 
 ## Allocation boundaries
 
@@ -294,7 +297,7 @@ The following coverage describes the current implementation, not aspirations.
 | Allocator-aware reflected strings and PMR containers | `memory::String`, explicitly bound `std::pmr::string` and `std::pmr::vector<T>` (including nested PMR-aware elements); built-in string codecs fill managed character buffers directly. |
 | Preserved opaque fields and layout | Provider-backed token spellings, keys, original class names, schema/order strings, preserved headers, whitespace and child/property containers. Native format callbacks and rendered string results can still use ordinary strings. |
 | Duktape adapter and Duktape heap | Provider-aware C++ state and explicit Duktape allocation/reallocation/free callbacks for each heap. Callbacks use an aligned size prefix, copy on reallocation, and translate allocation failure to a null result without throwing across the C ABI. |
-| Ordinary `std::string`, `memory::any` (currently `std::any`), `std::function`, standard streams, standard exceptions and filesystem internals | Their own standard C++ allocation behavior. Some do not accept an allocator at all. |
+| Ordinary `std::string`, `memory::any` (standard or Boost backend), `std::function`, standard streams, standard exceptions and filesystem internals | Their own allocation behavior. Some do not accept an allocator at all. |
 | Remaining ordinary STL containers in public results, native fields, callbacks and parts of library storage | Standard allocator unless explicitly using `memory::Allocator`; no transparent injection of allocator template arguments |
 | Qt/ncurses/ImGui and arbitrary third-party libraries | SDK- or application-specific mechanisms; no universal SDK heap interception is claimed. |
 

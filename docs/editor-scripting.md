@@ -44,7 +44,7 @@ transaction boundary.
 lo6rs::editor::Session session;
 session.bind("guard", guard);
 session.select(guard);
-session.edit("health", std::any(90));
+session.edit("health", lo6rs::memory::any(90));
 session.undo();
 lo6rs::editor::StreamBackend ui(std::cin, std::cout);
 session.present(ui);
@@ -104,7 +104,7 @@ See [unknown recovery](unknown-recovery.md#instance-level-typed-reflection).
 
 ### Nested editing and choices
 
-`edit_path("values", {1, 0}, std::any(5))` edits the first child of the second
+`edit_path("values", {1, 0}, lo6rs::memory::any(5))` edits the first child of the second
 collection element. `insert_element` and `erase_element` reconstruct a collection
 from typed values; fixed arrays reject resizing and optionals permit at most
 one element. Undo/redo stores complete property values rather than pointers into
@@ -157,7 +157,7 @@ covers each precedence tier and fallback.
 
 ### Registering an application editor
 
-The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `EditorRegistry` and the backend are borrowed by the session and must remain alive while used. `Session::application_context()` provides an application-managed `std::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
+The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `EditorRegistry` and the backend are borrowed by the session and must remain alive while used. `Session::application_context()` provides an application-managed `lo6rs::memory::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
 
 For a minimal backend-independent override, assuming a reflected `actor` with a `health` property:
 
@@ -374,7 +374,7 @@ inheritance family. The original five-tier single-property resolver is unchanged
 `edit-composite NAME` uses common backend prompts by default; cancelling any
 prompt changes nothing. An optional fourth registration argument is a
 `CompositeControl`, a callable receiving `const Session&` and `Backend&` and
-returning `std::optional<std::vector<std::any>>`. Return `std::nullopt` to cancel,
+returning `std::optional<std::vector<lo6rs::memory::any>>`. Return `std::nullopt` to cancel,
 or one boxed value per component to propose a change. The callback must not
 mutate the object or change selection. This supports custom controls without
 binding the core to a GUI toolkit. The common command model also works in the

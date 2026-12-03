@@ -12,7 +12,7 @@ endif()
 # The synthetic SDK inventory must not be overridden by an installed Homebrew
 # Lua keg on the SDK-enabled macOS CI runner.
 set(args -S "${SOURCE_DIR}" ${generator_args}
-  "-DCMAKE_CXX_COMPILER=${COMPILER}" -DBUILD_TESTING=ON
+  "-DCMAKE_CXX_COMPILER=${COMPILER}" -DBUILD_TESTING=ON -DLO6RS_ANY_BACKEND=STD
   "-DLO6RS_BREW_EXECUTABLE=${base}/absent/brew"
   -DLO6RS_BUILD_TESTS=ON -DLO6RS_BUILD_EXAMPLES=ON
   -DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON -DLO6RS_WITH_LUA=ON
@@ -203,7 +203,7 @@ if(CMAKE_HOST_SYSTEM_NAME MATCHES "^(Linux|Darwin)$")
   file(WRITE "${sdk}/node/include/node/node_api.h" "")
   list(APPEND auto_args "-DLO6RS_NODE_EXECUTABLE=${sdk}/node/bin/node" -U LO6RS_NODE_INCLUDE_DIR)
 endif()
-execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE_DIR}" ${generator_args} -B "${base}/auto" ${auto_args}
+execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE_DIR}" ${generator_args} -B "${base}/auto" -DLO6RS_ANY_BACKEND=STD ${auto_args}
   RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
 if(NOT status EQUAL 0)
   message(FATAL_ERROR "AUTO did not activate newly available SDKs:\n${out}\n${err}")
@@ -214,7 +214,7 @@ if(summary MATCHES "LO6RS_WITH_DUKTAPE|LO6RS_WITH_LUA" OR
   message(FATAL_ERROR "Available AUTO adapters still skipped: ${summary}")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE_DIR}" ${generator_args} -B "${base}/auto"
-  -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_NODE=OFF
+  -DLO6RS_ANY_BACKEND=STD -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_NODE=OFF
   RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
 if(NOT status EQUAL 0)
   message(FATAL_ERROR "Explicit OFF must override available SDKs: ${out}\n${err}")

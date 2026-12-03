@@ -34,8 +34,12 @@ The Windows lanes explicitly select `windows-2025-vs2026` and the
 `Visual Studio 18 2026` generator (CMake 4.2 or newer) to investigate whether
 a newer MSVC toolset resolves the runtime-value failures observed with VS 2022.
 Update the runner label and generator together when migrating Visual Studio
-versions; this does not raise the project's minimum CMake version. No tests
-are excluded and the older toolset's failure remains documented.
+versions; this does not raise the project's minimum CMake version. The Windows
+jobs explicitly select the temporary Boost.Any backend and install its headers
+and CMake metadata via vcpkg. GCC/Clang jobs retain the standard backend and
+need no Boost dependency. See [backend selection](build.md#type-erased-value-backend).
+The independent native standard-library probe stays in the test inventory but
+is disabled when Boost is selected; LO6RS runtime-value tests remain required.
 
 Every build includes tests, examples, installation support and benchmark smoke
 tests. CTest runs its entire registered inventory, including negative compile
@@ -65,7 +69,7 @@ generator, platform, explicitly selected toolset and installation instance.
 It reports a missing cache or unsupported generator rather than silently
 selecting a different toolchain. The
 `msvc-runtime-diagnostics.log` artifact retains the result; this is supplemental
-diagnostics, never a replacement for or override of the original CTest result. The instrumented build retains `/EHsc` and RTTI; exception unwinding is essential for the lifetime and rollback contracts. The runtime-values executable also runs an isolated `--native-probe` CTest case to distinguish exceptions during aligned allocation, `std::any` construction/copy, and placement construction from LO6RS-owned storage failures. Both modes are rerun when either fails.
+diagnostics, never a replacement for or override of the original CTest result. The instrumented build retains `/EHsc` and RTTI; exception unwinding is essential for the lifetime and rollback contracts. The runtime-values executable also runs an isolated `--native-probe` CTest case to distinguish exceptions during aligned allocation, `std::any` construction/copy, and placement construction from LO6RS-owned storage failures. The independent standard-library probe is not a required test under the Boost backend.
 The targeted step requires the Visual Studio ASan component already installed
 on the runner; if unavailable, its setup failure is retained in the log.
 

@@ -59,15 +59,15 @@ LO6RS_END_CLASS()
 int main() {
     const auto& cls = Example::static_class_info();
     const auto& length = cls.property("length");
-    std::cout << std::any_cast<int>(cls.metadata("version").value) << '\n';
-    std::cout << std::any_cast<std::string>(length.metadata("units").value) << '\n';
-    return std::any_cast<int>(length.metadata("priority").value) == 4 ? 0 : 1;
+    std::cout << lo6rs::memory::any_cast<int>(cls.metadata("version").value) << '\n';
+    std::cout << lo6rs::memory::any_cast<std::string>(length.metadata("units").value) << '\n';
+    return lo6rs::memory::any_cast<int>(length.metadata("priority").value) == 4 ? 0 : 1;
 }
 ```
 
 Compile with `c++ -std=c++20 -Iinclude example.cpp -o example` from the repository root. Supply values of the exact native type (`std::string`, not a string literal's pointer type); semantic validation uses `CType::validate_boxed`, and descriptor-owned values are copied with `CType::copy_boxed`. Custom copyable `NativeType<T>` implementations may provide metadata types even without serialized value codecs. The `bool required` in `MetadataDefinition` is independent of a type's semantic default. Optional attributes have no implicit default.
 
-`MetadataTarget::both` applies a key to both class and property definitions with the same requirement and type. Independent definitions for the same key in disjoint target domains are allowed; overlapping programmatic or human-readable names are rejected. `metadata_schema().definitions()` enumerates the contract. Its `find(key, target)` returns a nullable descriptor pointer. Each class and property exposes `metadata_values()`, `find_metadata(key)` (null if absent), and `metadata(key)` (throws `std::out_of_range` if absent). A validated `MetadataValue` contains its programmatic key, `std::any` value and shared semantic type descriptor.
+`MetadataTarget::both` applies a key to both class and property definitions with the same requirement and type. Independent definitions for the same key in disjoint target domains are allowed; overlapping programmatic or human-readable names are rejected. `metadata_schema().definitions()` enumerates the contract. Its `find(key, target)` returns a nullable descriptor pointer. Each class and property exposes `metadata_values()`, `find_metadata(key)` (null if absent), and `metadata(key)` (throws `std::out_of_range` if absent). A validated `MetadataValue` contains its programmatic key, `lo6rs::memory::any` value and shared semantic type descriptor.
 
 ## Registration and lifetime
 
@@ -93,7 +93,7 @@ population is collected. It receives the class-qualified property set, a
 nullable property pointer (null for an unresolved class), and the originating
 format. The consumer parses its own physical metadata placement and returns
 `SerializedMetadata` records (logical key, original value bytes, optional
-independently interpreted `std::any`). The core validates known metadata against
+independently interpreted `lo6rs::memory::any`). The core validates known metadata against
 the linked schema and attempts ordinary bounded complete-value decoding when
 supported. No graph resolution or speculative object construction is used for
 value-only decoding. An independently decoded value still needs the exact

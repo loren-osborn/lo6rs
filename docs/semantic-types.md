@@ -37,7 +37,7 @@ auto probability = integer_type<int>(0, 100, 50);
 auto visible = boolean_type(true);
 auto label = value_type(std::string("Untitled"));
 auto scale = float_type<double>(0.0, 10.0, 1.0);
-int value = std::any_cast<int>(opacity->default_value()); // 100
+int value = lo6rs::memory::any_cast<int>(opacity->default_value()); // 100
 opacity->reset_value(&value); // already-constructed native storage only
 ```
 
@@ -158,7 +158,7 @@ auto status = bitfield_type<std::uint16_t>({
 });
 auto packed = status->default_value();
 packed = status->bitfield_set(packed, "bias", -8);
-int bias = std::any_cast<int>(status->bitfield_get(packed, "bias"));
+int bias = lo6rs::memory::any_cast<int>(status->bitfield_get(packed, "bias"));
 ```
 
 `CBitfieldType<U>` validates a declaration, composes its default from its

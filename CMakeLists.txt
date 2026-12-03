@@ -26,6 +26,30 @@ endif()
 add_library(lo6rs INTERFACE)
 target_include_directories(lo6rs INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
 target_compile_features(lo6rs INTERFACE cxx_std_20)
+# Backend selection is program-wide: propagate it through the public target
+# and through the installed package, not through individual test flags.
+set(LO6RS_ANY_BACKEND AUTO CACHE STRING "Type-erased value backend (AUTO, STD, BOOST)")
+set_property(CACHE LO6RS_ANY_BACKEND PROPERTY STRINGS AUTO STD BOOST)
+set(lo6rs_any_backend "${LO6RS_ANY_BACKEND}")
+if(lo6rs_any_backend STREQUAL "AUTO")
+  if(MSVC)
+    set(lo6rs_any_backend BOOST)
+  else()
+    set(lo6rs_any_backend STD)
+  endif()
+endif()
+set(lo6rs_use_boost_any OFF)
+if(lo6rs_any_backend STREQUAL "BOOST")
+  find_package(Boost 1.83 CONFIG REQUIRED)
+  target_link_libraries(lo6rs INTERFACE Boost::headers)
+  target_compile_definitions(lo6rs INTERFACE LO6RS_USE_BOOST_ANY=1)
+  set(lo6rs_use_boost_any ON)
+elseif(lo6rs_any_backend STREQUAL "STD")
+  target_compile_definitions(lo6rs INTERFACE LO6RS_USE_BOOST_ANY=0)
+else()
+  message(FATAL_ERROR "LO6RS_ANY_BACKEND must be AUTO, STD or BOOST")
+endif()
+message(STATUS "LO6RS any backend: ${lo6rs_any_backend}")
 option(LO6RS_COLLECT_LOCALIZATION "Collect translation source strings in editor builds" OFF)
 if(LO6RS_COLLECT_LOCALIZATION)
   target_compile_definitions(lo6rs INTERFACE LO6RS_COLLECT_LOCALIZATION=1)
@@ -615,6 +639,8 @@ if(lo6rs_testing)
     "-DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DGENERATOR=${CMAKE_GENERATOR}"
     "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}" "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}"
     "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DFLAGS=${CMAKE_CXX_FLAGS}" "-DCMAKE_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
+    "-DANY_BACKEND=${lo6rs_any_backend}" "-DBOOST_DIR=${Boost_DIR}"
+    "-DTOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/consumer/run.cmake)
   set_tests_properties(lo6rs_installed_consumer PROPERTIES RUN_SERIAL TRUE)
   set(contract_dir ${CMAKE_CURRENT_SOURCE_DIR}/tests/build_contracts)
@@ -1098,6 +1124,8 @@ if(lo6rs_testing)
     "-DCOMPILER=${CMAKE_CXX_COMPILER}" "-DFLAGS=${CMAKE_CXX_FLAGS}" "-DCMAKE_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
     "-DWITH_DUKTAPE=${lo6rs_has_duktape}" "-DDUKTAPE_ABI=${LO6RS_DUKTAPE_DEBIAN_ABI}"
     "-DWITH_NCURSES=${LO6RS_WITH_NCURSES}" "-DNCURSES_ABI=${LO6RS_NCURSES_DEBIAN_ABI}"
+    "-DANY_BACKEND=${lo6rs_any_backend}" "-DBOOST_DIR=${Boost_DIR}"
+    "-DTOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/source_consumer/run.cmake)
   set_tests_properties(lo6rs_source_consumer PROPERTIES RUN_SERIAL TRUE)
 endif()
@@ -1143,6 +1171,11 @@ if(lo6rs_testing)
   lo6rs_test(lo6rs_runtime_values_tests tests/runtime_values.cpp)
   add_test(NAME lo6rs_runtime_native_probe COMMAND lo6rs_runtime_values_tests --native-probe)
   set_tests_properties(lo6rs_runtime_values_tests lo6rs_runtime_native_probe PROPERTIES TIMEOUT 60)
+  # The native probe is a standard-library diagnostic, not a Boost backend test.
+  # Leave it visible in the inventory, but do not gate the alternative backend on it.
+  if(lo6rs_use_boost_any)
+    set_tests_properties(lo6rs_runtime_native_probe PROPERTIES DISABLED TRUE)
+  endif()
   target_sources(lo6rs_runtime_values_tests PRIVATE tests/memory/provider.cpp $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
   add_executable(lo6rs_memory_contracts tests/memory/main.cpp tests/memory/provider.cpp $<TARGET_OBJECTS:lo6rs_empty_metadata_provider>)
   target_link_libraries(lo6rs_memory_contracts PRIVATE lo6rs)

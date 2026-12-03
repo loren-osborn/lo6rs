@@ -96,7 +96,7 @@ unusable default is not required when an explicit value is provided. The
 value holder cannot make an arbitrary noncopyable or unsafe type supported.
 
 Library-managed holder storage and PMR strings/vectors use the provider;
-`lo6rs::memory::any` snapshots (currently `std::any`) and ordinary native STL
+`lo6rs::memory::any` snapshots (standard or Boost backend) and ordinary native STL
 payload allocations retain their
 normal allocation behavior. This is not a universal allocator interception
 mechanism. There is no new resource-retention traversal or object-identity

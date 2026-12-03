@@ -89,7 +89,7 @@ exposes them on one aggregate.
 | Internal traversal | `discover_object`, `resolve_object`, object-edge callbacks, opaque-reference callbacks, `defer_unknown_population` | Installed for an active graph/tree or population transaction; callbacks borrow operation-local owners. |
 | Physical representation | `binary_document`, `stream_values`, `stream_collections`, `stream_graph_envelope`, `stream_text_syntax` | Borrow synchronous compiled-format services; do not start another compiled-format session with these installed. |
 | Current location | `field`, remaining `max_depth` | Scoped to the current recursive value. |
-| Consumer state | `format_state` | `std::any` is copied normally; use a shared handle only when deliberate shared state is required. |
+| Consumer state | `format_state` | `lo6rs::memory::any` is copied normally; use a shared handle only when deliberate shared state is required. |
 
 `Context::at_field(location)` copies the current context and replaces only its
 field location; it does not consume structural depth. `nested()` copies and

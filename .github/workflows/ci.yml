@@ -113,6 +113,13 @@ jobs:
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: brew install duktape node lua@5.4 physfs
+      - name: Install Boost.Any for MSVC
+        if: matrix.compiler == 'msvc'
+        run: |
+          root="$(cygpath -u "${VCPKG_INSTALLATION_ROOT:-${VCPKG_ROOT:-C:/vcpkg}}")"
+          "$root/vcpkg.exe" install boost-any:x64-windows boost-cmake:x64-windows
+          # The same toolchain is inherited by nested consumer and diagnostic builds.
+          echo "CMAKE_TOOLCHAIN_FILE=$(cygpath -m "$root/scripts/buildsystems/vcpkg.cmake")" >> "$GITHUB_ENV"
       - name: Configure
         run: |
           args=(-S . -B build/ci -DBUILD_TESTING=ON -DLO6RS_BUILD_TESTS=ON
@@ -120,7 +127,7 @@ jobs:
                 -DLO6RS_INSTALL=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON)
           if [[ "$COMPILER" == msvc ]]; then
             export CXXFLAGS="${CXXFLAGS:-} /bigobj /Zc:preprocessor /Zc:__cplusplus"
-            args+=(-G 'Visual Studio 18 2026' -A x64)
+            args+=(-G 'Visual Studio 18 2026' -A x64 -DLO6RS_ANY_BACKEND=BOOST)
           else
             "$COMPILER" --version
             args+=(-G Ninja "-DCMAKE_CXX_COMPILER=$COMPILER" "-DCMAKE_BUILD_TYPE=$CONFIG")

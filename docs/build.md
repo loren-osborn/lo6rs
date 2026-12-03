@@ -8,6 +8,7 @@ configuration, allocation and metadata contracts.
 ## Contents
 
 - [Requirements and build commands](#requirements)
+  - [Type-erased value backend](#type-erased-value-backend)
 - [Options and optional adapters](#options-and-optional-adapters)
   - [PhysicsFS](#optional-physicsfs-archive-support)
   - [Scripting SDKs](#enable-scripting-adapters-on-macos-homebrew)
@@ -21,7 +22,34 @@ configuration, allocation and metadata contracts.
 
 ## Requirements
 
-The core is a header-only C++20 library with no third-party dependencies. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. RTTI and exceptions are used; builds disabling either are not supported. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
+The core is a header-only C++20 library with no third-party dependencies when using the standard `any` backend. MSVC builds temporarily require Boost.Any headers by default. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. RTTI and exceptions are used; builds disabling either are not supported. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
+
+### Type-erased value backend
+
+`LO6RS_ANY_BACKEND` is a CMake cache setting: `AUTO` (default) selects `BOOST`
+for MSVC-compatible builds and `STD` elsewhere. `STD` uses `std::any` and
+never searches for Boost. `BOOST` requires Boost 1.83 or newer, with Boost.Any
+headers and CMake package metadata, and can also be selected on GCC/Clang for
+qualification. MSVC CI installs just `boost-any` and `boost-cmake` plus their
+transitive prerequisites through vcpkg. No compiled Boost library is linked.
+
+On Windows with vcpkg installed, for example in a PowerShell developer prompt:
+
+```powershell
+& "$env:VCPKG_ROOT/vcpkg.exe" install boost-any:x64-windows boost-cmake:x64-windows
+cmake -S . -B build/msvc -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build build/msvc --config Debug
+ctest --test-dir build/msvc -C Debug --output-on-failure
+```
+
+Use `-DLO6RS_ANY_BACKEND=BOOST` to test the fallback on another compiler, or
+`-DLO6RS_ANY_BACKEND=STD` to opt back into the standard backend. Use separate
+build directories when comparing backends. The `lo6rs::core` CMake target
+propagates the backend definition and its include dependencies, including for
+installed packages. All translation units in a program must agree; these
+backends are not ABI interchangeable. Direct header-only consumers that do not
+use CMake must consistently define `LO6RS_USE_BOOST_ANY=1` and supply the Boost
+headers to opt in; otherwise the header defaults to the standard backend.
 
 ### GNU Make launcher (recommended)
 

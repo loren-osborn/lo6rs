@@ -312,10 +312,10 @@ int main() {
     auto cls = std::make_unique<CRuntimeDefinedClass>(
         Name{"hunter", "Hunter"}, &Behavior::static_class_info());
     cls->add_runtime_property(Name{"factor", "Factor"}, integer_type<int>(1, 10, 3));
-    cls->implement_method("decide", [](ObjectView self, const std::vector<std::any>& args) {
+    cls->implement_method("decide", [](ObjectView self, const std::vector<lo6rs::memory::any>& args) {
         const auto& obj = self.read();
-        return std::any(obj.class_info().property("factor").get<int>(obj) *
-                        std::any_cast<int>(args.at(0)));
+        return lo6rs::memory::any(obj.class_info().property("factor").get<int>(obj) *
+                        lo6rs::memory::any_cast<int>(args.at(0)));
     });
     const auto* descriptor = cls.get();
     register_runtime_class(std::move(cls));
@@ -326,7 +326,7 @@ int main() {
 ```
 
 `CRuntimeDefinedClass::implement_method` installs an owned synchronous
-`RuntimeMethod` (`std::function<std::any(ObjectView, const std::vector<std::any>&)>`)
+`RuntimeMethod` (`std::function<lo6rs::memory::any(ObjectView, const std::vector<lo6rs::memory::any>&)>`)
 for an explicitly marked inherited signature. Bindings are finalized before
 publication and resolved by exact reflected method identity along the runtime
 class's parent chain. Derived definitions may supply a new implementation; a
@@ -342,7 +342,7 @@ runtime override contracts.
 name and boxed value arguments. It checks argument count, fills omitted trailing
 parameters with the native descriptor's independent defaults, validates and
 copies each value using its `CType`, invokes the implementation, and validates
-the result (a void implementation must return an empty `std::any`). A const
+the result (a void implementation must return an empty `lo6rs::memory::any`). A const
 method always receives a read-only view, even when the original view was mutable;
 this is shallow C++ constness, not transitive immutability. Expired receivers,
 nonconst calls through read-only views, wrong native types, out-of-range values

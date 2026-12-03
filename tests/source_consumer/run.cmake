@@ -13,6 +13,12 @@ endif()
 if(TOOLSET)
   list(APPEND generator_args -T "${TOOLSET}")
 endif()
+if(TOOLCHAIN_FILE)
+  list(APPEND generator_args "-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}")
+endif()
+if(ANY_BACKEND STREQUAL "BOOST" AND BOOST_DIR)
+  list(APPEND generator_args "-DBoost_DIR=${BOOST_DIR}")
+endif()
 set(config_args)
 set(ctest_config)
 if(CONFIG)
@@ -20,6 +26,7 @@ if(CONFIG)
   list(APPEND ctest_config -C "${CONFIG}")
 endif()
 run("${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_LIST_DIR}" -B "${base}" ${generator_args}
+    "-DLO6RS_ANY_BACKEND=${ANY_BACKEND}" "-DEXPECT_ANY_BACKEND=${ANY_BACKEND}"
     "-DLO6RS_SOURCE_DIR=${SOURCE_DIR}" "-DCMAKE_CXX_COMPILER=${COMPILER}"
     "-DCMAKE_BUILD_TYPE=${CONFIG}" "-DCMAKE_CXX_FLAGS=${FLAGS}"
     "-DWITH_DUKTAPE=${WITH_DUKTAPE}" "-DDUKTAPE_ABI=${DUKTAPE_ABI}"

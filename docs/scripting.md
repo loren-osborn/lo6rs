@@ -211,13 +211,13 @@ the supplied callable, then converts and validates its return value:
 ```cpp
 std::vector<Parameter> parameters{
     {integer_type<int>(0, 100), Passing::value, "energy", {}},
-    {integer_type<int>(0, 10), Passing::value, "bias", std::any(2)}
+    {integer_type<int>(0, 10), Passing::value, "bias", lo6rs::memory::any(2)}
 };
 auto result = session.invoke_callable(
     [](const scripting::Array& args) -> scripting::Value {
         return std::get<double>(args.at(0)) + std::get<double>(args.at(1));
     }, *integer_type<int>(0, 110), parameters, {20});
-// std::any_cast<int>(result) == 22
+// lo6rs::memory::any_cast<int>(result) == 22
 ```
 
 The callback sees only engine-neutral values. This first contract accepts
@@ -329,7 +329,7 @@ definitions.allow_base(NativeDecision::static_class_info());
 definitions.allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
     auto type = integer_type<int>(0, 100);
     return initial ? integer_type<int>(0, 100,
-                        std::any_cast<int>(s.decode_value(*type, *initial))) : type;
+                        lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial))) : type;
 });
 ```
 

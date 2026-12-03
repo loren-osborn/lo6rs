@@ -1,6 +1,6 @@
 # Quick start: native reflection, serialization and resources
 
-These examples use only the dependency-free core. All are standalone C++20 programs; no GUI or scripting adapter is required. See [build.md](build.md) for CMake integration and installed headers. Each program supplies the default allocator and an explicit empty metadata contract once. See [consumer metadata](metadata-contract.md) for custom requirements. Use [memory.md](memory.md) to substitute an application-owned provider without recompiling the callers. All APIs are provisional.
+These examples use only the core (see [MSVC backend requirements](build.md#type-erased-value-backend)). All are standalone C++20 programs; no GUI or scripting adapter is required. See [build.md](build.md) for CMake integration and installed headers. Each program supplies the default allocator and an explicit empty metadata contract once. See [consumer metadata](metadata-contract.md) for custom requirements. Use [memory.md](memory.md) to substitute an application-owned provider without recompiling the callers. All APIs are provisional.
 
 ## Contents
 

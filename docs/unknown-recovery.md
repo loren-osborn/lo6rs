@@ -343,7 +343,7 @@ schema to the authoritative class registry.
 // recovered is a live CObject with a promoted property named Extra.
 auto field = lo6rs::reflected_property(lo6rs::ObjectView(recovered), "Extra");
 if (field.inferred() && field.type().native_type() == typeid(double)) {
-    auto before = std::any_cast<double>(field.boxed());
+    auto before = lo6rs::memory::any_cast<double>(field.boxed());
     field.assign(before + 1.0);
 }
 ```
