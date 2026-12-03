@@ -1187,6 +1187,10 @@ if(lo6rs_testing)
   # Separate application provider TU, never link the empty provider here.
   lo6rs_test(lo6rs_metadata_contract_tests tests/metadata_contract/main.cpp)
   target_sources(lo6rs_metadata_contract_tests PRIVATE tests/metadata_contract/provider.cpp tests/memory/default.cpp)
+  if(MSVC)
+    # Invalid metadata can terminate before main; configure the test CRT first.
+    target_sources(lo6rs_metadata_contract_tests PRIVATE tests/noninteractive_startup.cpp)
+  endif()
   foreach(kind class property)
     add_test(NAME metadata.startup_missing_${kind} COMMAND ${CMAKE_COMMAND}
       "-DPROGRAM=$<TARGET_FILE:lo6rs_metadata_contract_tests>" "-DKIND=${kind}"

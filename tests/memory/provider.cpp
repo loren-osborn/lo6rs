@@ -1,5 +1,6 @@
 #include <lo6rs/memory.hpp>
 #include <array>
+#include <cstdio>
 #include <cstdlib>
 #include <cstdint>
 #include <type_traits>
@@ -93,13 +94,20 @@ void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept {
     auto& s = state();
     for (auto& r : s.records)
         if (r.p == p) {
-            if (r.bytes != bytes || r.alignment != alignment)
+            if (r.bytes != bytes || r.alignment != alignment) {
+                std::fprintf(stderr,
+                             "provider deallocation mismatch: expected %zu/%zu, got %zu/%zu\n",
+                             r.bytes, r.alignment, bytes, alignment);
+                std::fflush(stderr);
                 std::abort();
+            }
             r = {};
             --s.live;
             default_deallocate(p, bytes, alignment);
             return;
         }
+    std::fprintf(stderr, "provider deallocation: unknown pointer %p\n", p);
+    std::fflush(stderr);
     std::abort();
 }
 } // namespace lo6rs::memory

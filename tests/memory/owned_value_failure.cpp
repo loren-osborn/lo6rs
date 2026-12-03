@@ -1,3 +1,4 @@
+#include "../noninteractive_errors.hpp"
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 namespace probe {
@@ -34,6 +35,7 @@ std::string encode(const OwnedValues& obj, const Format& fmt) {
     return out.str();
 }
 int main() {
+    configure_noninteractive_test_errors();
     try {
         OwnedValues source;
         source.image = Image{2, 1, PixelFormat::indexed8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
