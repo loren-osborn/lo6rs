@@ -29,13 +29,33 @@ def windows_status(code):
     return f"{code} (0x{code & 0xffffffff:08x})"
 
 
-def asan_configure(source, build):
+def generator_arguments(primary_build):
+    """Reuse the primary build's Visual Studio selection without copying its flags."""
+    settings = {}
+    for line in (primary_build / "CMakeCache.txt").read_text(encoding="utf-8").splitlines():
+        match = re.fullmatch(r"(CMAKE_GENERATOR(?:_PLATFORM|_TOOLSET|_INSTANCE)?):[^=]+=(.*)", line)
+        if match:
+            settings[match.group(1)] = match.group(2)
+    generator = settings.get("CMAKE_GENERATOR", "")
+    if not generator.startswith("Visual Studio "):
+        raise RuntimeError("Primary build must use a Visual Studio generator")
+    args = ["-G", generator]
+    for key, option in (("CMAKE_GENERATOR_PLATFORM", "-A"),
+                        ("CMAKE_GENERATOR_TOOLSET", "-T")):
+        if settings.get(key):
+            args.extend((option, settings[key]))
+    if settings.get("CMAKE_GENERATOR_INSTANCE"):
+        args.append("-DCMAKE_GENERATOR_INSTANCE=" + settings["CMAKE_GENERATOR_INSTANCE"])
+    return args
+
+
+def asan_configure(source, build, primary_build):
     # Debug's default /RTC1 and incremental linking are incompatible with ASan.
     # Preserve the chosen configuration's optimization level and CRT selection.
     # Replacing CMAKE_CXX_FLAGS also replaces CMake's MSVC defaults; keep
     # exception unwinding, RTTI and the ordinary Windows preprocessor macros.
-    return ["cmake", "-S", str(source), "-B", str(build), "-G", "Visual Studio 17 2022",
-            "-A", "x64", "-DBUILD_TESTING=ON", "-DLO6RS_BUILD_TESTS=ON",
+    return ["cmake", "-S", str(source), "-B", str(build), *generator_arguments(primary_build),
+            "-DBUILD_TESTING=ON", "-DLO6RS_BUILD_TESTS=ON",
             "-DLO6RS_BUILD_EXAMPLES=OFF", "-DLO6RS_BUILD_BENCHMARKS=OFF",
             "-DLO6RS_INSTALL=ON", "-DLO6RS_REQUIRE_SCRIPT_ENGINES=ON",
             *[f"-DLO6RS_WITH_{sdk}=OFF" for sdk in
@@ -101,7 +121,7 @@ def diagnose(source, build, config, log):
 
         run_contracts(build)
         instrumented = build.with_name(build.name + "-asan")
-        if run(asan_configure(source, instrumented)):
+        if run(asan_configure(source, instrumented, build)):
             return 1
         if run(["cmake", "--build", str(instrumented), "--config", config,
                 "--parallel", "2", "--target", *tests]):

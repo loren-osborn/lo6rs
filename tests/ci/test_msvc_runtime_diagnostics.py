@@ -21,6 +21,12 @@ class DiagnosticTests(unittest.TestCase):
         self.build = self.root / "build" / "ci"
         self.build.mkdir(parents=True)
         self.log = io.StringIO()
+        self.cache = self.build / "CMakeCache.txt"
+        self.cache.write_text(
+            "CMAKE_GENERATOR:INTERNAL=Visual Studio 17 2022\n"
+            "CMAKE_GENERATOR_PLATFORM:INTERNAL=x64\n"
+            "CMAKE_GENERATOR_TOOLSET:INTERNAL=\n"
+            "CMAKE_GENERATOR_INSTANCE:INTERNAL=\n", encoding="utf-8")
 
     def junit(self, entries):
         (self.build / "ctest.xml").write_text(
@@ -58,7 +64,7 @@ class DiagnosticTests(unittest.TestCase):
         self.assertEqual(diagnostics.windows_status(0), "0 (0x00000000)")
 
     def test_configure_preserves_core_profile_and_disables_incompatible_flags(self):
-        args = diagnostics.asan_configure(self.root, self.build)
+        args = diagnostics.asan_configure(self.root, self.build / "asan", self.build)
         self.assertIn("-DLO6RS_WITH_DUKTAPE=OFF", args)
         self.assertIn("-DCMAKE_EXE_LINKER_FLAGS_DEBUG=/DEBUG /INCREMENTAL:NO", args)
         self.assertIn("-DCMAKE_CXX_FLAGS_DEBUG=/Od /Ob0 /Zi", args)
@@ -66,6 +72,48 @@ class DiagnosticTests(unittest.TestCase):
         self.assertTrue(any("/EHsc" in arg for arg in args))
         self.assertTrue(any("/GR" in arg for arg in args))
         self.assertFalse(any("/RTC" in arg for arg in args))
+
+    def test_configure_uses_primary_visual_studio_selection(self):
+        self.cache.write_text(
+            "# comment\n// documentation\n"
+            "CMAKE_GENERATOR:INTERNAL=Visual Studio 18 2026\n"
+            "CMAKE_GENERATOR_PLATFORM:INTERNAL=x64,version=10.0.26100.0\n"
+            "CMAKE_GENERATOR_TOOLSET:INTERNAL=v145,host=x64\n"
+            "CMAKE_GENERATOR_INSTANCE:INTERNAL=C:/Program Files/Microsoft Visual Studio/18/Enterprise\n",
+            encoding="utf-8")
+        args = diagnostics.asan_configure(self.root, self.build / "asan", self.build)
+        self.assertEqual(args[args.index("-G") + 1], "Visual Studio 18 2026")
+        self.assertEqual(args[args.index("-A") + 1], "x64,version=10.0.26100.0")
+        self.assertEqual(args[args.index("-T") + 1], "v145,host=x64")
+        self.assertIn("-DCMAKE_GENERATOR_INSTANCE=C:/Program Files/Microsoft Visual Studio/18/Enterprise", args)
+
+    def test_empty_optional_generator_settings_are_not_forwarded(self):
+        args = diagnostics.asan_configure(self.root, self.build / "asan", self.build)
+        self.assertEqual(args[args.index("-G") + 1], "Visual Studio 17 2022")
+        self.assertEqual(args[args.index("-A") + 1], "x64")
+        self.assertNotIn("-T", args)
+        self.assertFalse(any(arg.startswith("-DCMAKE_GENERATOR_INSTANCE=") for arg in args))
+
+    def test_missing_or_unsupported_generator_is_rejected(self):
+        for content in ("", "CMAKE_GENERATOR:INTERNAL=Ninja\n"):
+            with self.subTest(content=content):
+                self.cache.write_text(content, encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "Visual Studio generator"):
+                    diagnostics.asan_configure(self.root, self.build / "asan", self.build)
+        self.cache.unlink()
+        with self.assertRaises(OSError):
+            diagnostics.asan_configure(self.root, self.build / "asan", self.build)
+
+    def test_missing_cache_is_reported_after_original_retry(self):
+        self.junit(f'<testcase name="{diagnostics.RUNTIME_TESTS[0]}"><failure/></testcase>')
+        self.cache.unlink()
+        with patch.object(diagnostics.subprocess, "Popen") as popen:
+            process = popen.return_value.__enter__.return_value
+            process.communicate.return_value = ("retry output\n", None)
+            process.returncode = 1
+            self.assertEqual(diagnostics.diagnose(self.root, self.build, "Debug", self.log), 1)
+            popen.assert_called_once()
+        self.assertIn("CMakeCache.txt", self.log.getvalue())
 
     def test_compiler_directory_from_generated_configuration(self):
         folder = self.build / "CMakeFiles" / "3.31.6"

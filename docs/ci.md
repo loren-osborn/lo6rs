@@ -17,7 +17,7 @@ runs on the same ref, while compiler failures do not cancel other matrix jobs.
 | macOS 26 ARM64 | Apple Clang (runner Xcode) | Debug | Scripting and PhysicsFS |
 | macOS 26 ARM64 | Apple Clang (runner Xcode) | Release | Core |
 | macOS 26 Intel | Apple Clang (runner Xcode) | Debug | Core |
-| Windows Server 2022 x64 | MSVC (Visual Studio 2022) | Debug, Release | Core |
+| Windows Server 2025 x64 | MSVC (Visual Studio 2026) | Debug, Release | Core |
 
 The full Linux profile requires real Duktape, Node/V8 (matching runtime and
 Node-API headers), Lua 5.4, PhysicsFS, ncurses, Qt Widgets and Dear ImGui SDKs.
@@ -30,6 +30,12 @@ optional-test skip diagnostics. Node is not yet supported on Windows by this
 repository; Windows SDK-enabled and GUI tests on other OSes remain additional
 qualification tasks. Compiler and SDK patch versions can change with runner
 image and package updates; formatting and Doxygen have separate exact pins.
+The Windows lanes explicitly select `windows-2025-vs2026` and the
+`Visual Studio 18 2026` generator (CMake 4.2 or newer) to investigate whether
+a newer MSVC toolset resolves the runtime-value failures observed with VS 2022.
+Update the runner label and generator together when migrating Visual Studio
+versions; this does not raise the project's minimum CMake version. No tests
+are excluded and the older toolset's failure remains documented.
 
 Every build includes tests, examples, installation support and benchmark smoke
 tests. CTest runs its entire registered inventory, including negative compile
@@ -54,6 +60,10 @@ while capturing both standard output and standard error. On a failed MSVC
 runtime dispatch or runtime value test, CI also runs the failed executable
 again to record its full Windows exit status, then builds those targets in a
 separate AddressSanitizer-enabled tree using the same configuration. The
+script reads the primary build's `CMakeCache.txt` to reuse its Visual Studio
+generator, platform, explicitly selected toolset and installation instance.
+It reports a missing cache or unsupported generator rather than silently
+selecting a different toolchain. The
 `msvc-runtime-diagnostics.log` artifact retains the result; this is supplemental
 diagnostics, never a replacement for or override of the original CTest result. The instrumented build retains `/EHsc` and RTTI; exception unwinding is essential for the lifetime and rollback contracts. The runtime-values executable also runs an isolated `--native-probe` CTest case to distinguish exceptions during aligned allocation, `std::any` construction/copy, and placement construction from LO6RS-owned storage failures. Both modes are rerun when either fails.
 The targeted step requires the Visual Studio ASan component already installed

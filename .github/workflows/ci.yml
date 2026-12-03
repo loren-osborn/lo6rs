@@ -68,12 +68,12 @@ jobs:
             config: Debug
             profile: core
           - name: MSVC x64 / Debug / core
-            os: windows-2022
+            os: windows-2025-vs2026
             compiler: msvc
             config: Debug
             profile: core
           - name: MSVC x64 / Release / core
-            os: windows-2022
+            os: windows-2025-vs2026
             compiler: msvc
             config: Release
             profile: core
@@ -120,7 +120,7 @@ jobs:
                 -DLO6RS_INSTALL=ON -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON)
           if [[ "$COMPILER" == msvc ]]; then
             export CXXFLAGS="${CXXFLAGS:-} /bigobj /Zc:preprocessor /Zc:__cplusplus"
-            args+=(-G 'Visual Studio 17 2022' -A x64)
+            args+=(-G 'Visual Studio 18 2026' -A x64)
           else
             "$COMPILER" --version
             args+=(-G Ninja "-DCMAKE_CXX_COMPILER=$COMPILER" "-DCMAKE_BUILD_TYPE=$CONFIG")
