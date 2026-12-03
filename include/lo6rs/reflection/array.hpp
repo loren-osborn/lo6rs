@@ -7,6 +7,7 @@
 namespace lo6rs {
 template <class T, std::size_t N> class CArrayType final : public NativeType<std::array<T, N>> {
     TypedType<T> element_;
+    using Storage = std::array<T, N>;
 
 public:
     explicit CArrayType(TypedType<T> e) : element_(std::move(e)) {
@@ -16,12 +17,21 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::array;
     }
-    memory::any default_value() const override {
+    // Typed helpers also serve composite descriptors without boxing the array.
+    Storage native_default_value() const {
         std::vector<memory::any> values;
         values.reserve(N);
         for (std::size_t i = 0; i < N; ++i)
             values.push_back(element_->default_value());
-        return compose(values);
+        return native_compose(values);
+    }
+    memory::any default_value() const override {
+        if constexpr (std::is_copy_constructible_v<T>)
+            return native_default_value();
+        else {
+            (void)native_default_value();
+            throw std::logic_error("array elements cannot be copied");
+        }
     }
     void visit_resource_references(const void* p,
                                    const ResourceReferenceVisitor& visit) const override {
@@ -36,7 +46,6 @@ public:
         return p && element_->equals(*p->element_);
     }
     std::vector<memory::any> elements(const memory::any& a) const override {
-        using Storage = std::array<T, N>;
         auto& v = memory::any_cast<const Storage&>(a);
         std::vector<memory::any> result;
         auto n = element_count(&v);
@@ -45,8 +54,7 @@ public:
             result.push_back(element_->copy_value(element_address(&v, i)));
         return result;
     }
-    memory::any compose(const std::vector<memory::any>& values) const override {
-        using Storage = std::array<T, N>;
+    Storage native_compose(const std::vector<memory::any>& values) const {
         if (values.size() != N)
             throw std::invalid_argument("array size mismatch");
         if constexpr (std::is_copy_constructible_v<T>) {
@@ -58,6 +66,14 @@ public:
             return result;
         } else
             throw std::logic_error("array elements cannot be copied");
+    }
+    memory::any compose(const std::vector<memory::any>& values) const override {
+        if constexpr (std::is_copy_constructible_v<T>)
+            return native_compose(values);
+        else {
+            (void)native_compose(values);
+            throw std::logic_error("array elements cannot be copied");
+        }
     }
     std::optional<std::size_t> fixed_extent() const noexcept override {
         return N;
@@ -90,8 +106,8 @@ public:
         }
         serialization::detail::sequence_end(s, f, c);
     }
-    memory::any read_default(std::istream& s, const serialization::Format& f,
-                          const serialization::Context& c) const override {
+    Storage native_read_default(std::istream& s, const serialization::Format& f,
+                                const serialization::Context& c) const {
         auto child = c.sequence_element();
         if (N > c.max_collection)
             throw serialization::Error("array size mismatch");
@@ -106,7 +122,16 @@ public:
             sequence.item();
         }
         sequence.finish();
-        return compose(values);
+        return native_compose(values);
+    }
+    memory::any read_default(std::istream& s, const serialization::Format& f,
+                             const serialization::Context& c) const override {
+        if constexpr (std::is_copy_constructible_v<T>)
+            return native_read_default(s, f, c);
+        else {
+            (void)native_read_default(s, f, c);
+            throw std::logic_error("array elements cannot be copied");
+        }
     }
     memory::any read_value(std::istream& s, const void*, const serialization::Format& f,
                         const serialization::Context& c) const override {

@@ -286,7 +286,10 @@ script value conversion registration works for these descriptors.
 
 `Point2<T>` and `point_type<T>(component)` expose two real native components
 through the fixed-array contract, including component validation, scripting and
-editing. `polygon_type` is an ordinary ordered sequence of points; it does not
+editing. Component enumeration snapshots the actual native members, without
+first boxing a temporary array. Geometry descriptors also reuse the typed array
+composition, default and read helpers without boxing the intermediate array.
+`polygon_type` is an ordinary ordered sequence of points; it does not
 impose a winding or topology policy. `Rgba8` / `rgba8_type()` represent four
 8-bit channels, with opaque alpha as the semantic default. These are reusable
 semantic values, not a claim about historical Velocity struct layouts.

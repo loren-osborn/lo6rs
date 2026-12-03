@@ -44,7 +44,7 @@ template <class D, class T, T D::*... Members> class CComponentsType final : pub
     static constexpr std::size_t count = sizeof...(Members);
     static constexpr std::array<T D::*, count> members{Members...};
     TypedType<T> component_;
-    TypedType<std::array<T, count>> array_;
+    CArrayType<T, count> array_;
     std::optional<D> default_;
     static std::array<T, count> unpack(const D& value) {
         return {value.*Members...};
@@ -55,13 +55,10 @@ template <class D, class T, T D::*... Members> class CComponentsType final : pub
             result.*members[i] = value[i];
         return result;
     }
-    static D pack(const memory::any& a) {
-        return pack(memory::any_cast<const std::array<T, count>&>(a));
-    }
 
 public:
     CComponentsType(TypedType<T> component, std::optional<D> initial = {})
-        : component_(std::move(component)), array_(array_type<T, count>(component_)),
+        : component_(std::move(component)), array_(component_),
           default_(std::move(initial)) {
         if (default_)
             validate(&*default_);
@@ -77,7 +74,7 @@ public:
         return p && component_->equals(*p->component_) && default_ == p->default_;
     }
     memory::any default_value() const override {
-        return default_ ? memory::any(*default_) : memory::any(pack(array_->default_value()));
+        return default_ ? memory::any(*default_) : memory::any(pack(array_.native_default_value()));
     }
     std::optional<std::size_t> fixed_extent() const noexcept override {
         return count;
@@ -96,19 +93,24 @@ public:
             component_->validate(&(static_cast<const D*>(p)->*member));
     }
     std::vector<memory::any> elements(const memory::any& value) const override {
-        return array_->elements(unpack(memory::any_cast<const D&>(value)));
+        const auto& native = memory::any_cast<const D&>(value);
+        std::vector<memory::any> result;
+        result.reserve(count);
+        for (auto member : members)
+            result.push_back(component_->copy_value(&(native.*member)));
+        return result;
     }
     memory::any compose(const std::vector<memory::any>& values) const override {
-        return pack(array_->compose(values));
+        return pack(array_.native_compose(values));
     }
     void write(std::ostream& out, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
         auto values = unpack(*static_cast<const D*>(p));
-        array_->write(out, &values, f, c);
+        array_.write(out, &values, f, c);
     }
     memory::any read_default(std::istream& in, const serialization::Format& f,
                           const serialization::Context& c) const override {
-        return pack(array_->read_default(in, f, c));
+        return pack(array_.native_read_default(in, f, c));
     }
     memory::any read_value(std::istream& in, const void*, const serialization::Format& f,
                         const serialization::Context& c) const override {

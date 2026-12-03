@@ -17,6 +17,18 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
+class ObservedComponent final : public NativeType<int> {
+public:
+    std::vector<const void*> expected_sources;
+    mutable std::size_t copies = 0;
+    mutable bool original_sources = true;
+    memory::any copy_value(const void* source) const override {
+        original_sources = original_sources && copies < expected_sources.size() &&
+                           source == expected_sources[copies];
+        ++copies;
+        return NativeType<int>::copy_value(source);
+    }
+};
 struct Shape : CObject {
     Point2<int> origin;
     Point2<double> direction;
@@ -40,6 +52,17 @@ int main() {
         CHECK(memory::any_cast<Point2<int>>(point->compose({-1, 2})) == Point2<int>{-1, 2});
         THROWS(point->compose({1, 101}));
         THROWS(point->compose({1}));
+        auto observed = memory::make_shared<ObservedComponent>();
+        auto observed_point = point_type<int>(observed);
+        memory::any boxed_point = Point2<int>{7, 8};
+        const auto& native_point = memory::any_cast<const Point2<int>&>(boxed_point);
+        observed->expected_sources = {&native_point.x, &native_point.y};
+        auto components = observed_point->elements(boxed_point);
+        CHECK(components.size() == 2);
+        CHECK(memory::any_cast<int>(components[0]) == 7);
+        CHECK(memory::any_cast<int>(components[1]) == 8);
+        CHECK(observed->copies == 2 && observed->original_sources);
+        THROWS(observed_point->elements(memory::any(42)));
         auto color = rgba8_type();
         CHECK(memory::any_cast<Rgba8>(color->default_value()) == Rgba8{0, 0, 0, 255});
         auto text = cstring_type(12, true);
