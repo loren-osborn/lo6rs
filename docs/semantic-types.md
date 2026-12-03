@@ -282,6 +282,15 @@ can replace an image with a validated owned value; image preview/crop widgets
 and application-specific scripting conversions are not built in. Custom
 script value conversion registration works for these descriptors.
 
+## Native assignment
+
+Typed property assignment uses native storage directly for descriptors that
+explicitly support it. Managed setters, self-assignment and custom descriptors
+without that capability retain the existing boxed-value path. Fixed-array
+assignment and restoration use the element descriptor's native assignment
+hooks, which default to its previous boxed snapshot behavior. Array assignment
+retains the rollback snapshot and semantic validation.
+
 ## Geometry and owned C strings
 
 `Point2<T>` and `point_type<T>(component)` expose two real native components

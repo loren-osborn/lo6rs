@@ -33,6 +33,32 @@ template <class T> struct IsStructuredCollection<std::optional<T>> : std::true_t
 } // namespace detail
 /// Default native storage operations; descriptor subclasses supply semantic constraints.
 template <class T> class NativeType : public CType {
+    void restore_native(void* p, const T& value) const {
+        if constexpr (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value) {
+            auto& target = *static_cast<T*>(p);
+            T next(value, target.get_allocator());
+            target.swap(next);
+        } else if constexpr (detail::SafeCopyAssignment<T>::value)
+            *static_cast<T*>(p) = value;
+        else
+            throw std::logic_error("value is not copy assignable");
+    }
+
+protected:
+    static constexpr bool native_assignment_possible =
+        std::is_copy_constructible_v<T> && !std::is_same_v<T, memory::any> &&
+        (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value ||
+         detail::SafeCopyAssignment<T>::value);
+    void construct_native_copy(void* p, const T& value) const {
+        if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
+            if constexpr (memory::is_pmr_value<T>)
+                std::construct_at(static_cast<T*>(p), value, memory::resource());
+            else
+                std::construct_at(static_cast<T*>(p), value);
+        } else
+            throw std::logic_error("type does not support owned values");
+    }
+
 public:
     using native = T;
     std::type_index native_type() const noexcept override {
@@ -131,13 +157,24 @@ public:
     void construct_owned_value(void* p, const memory::any& a) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             validate_boxed(a);
-            const auto& v = memory::any_cast<const T&>(a);
-            if constexpr (memory::is_pmr_value<T>)
-                std::construct_at(static_cast<T*>(p), v, memory::resource());
-            else
-                std::construct_at(static_cast<T*>(p), v);
+            construct_native_copy(p, memory::any_cast<const T&>(a));
         } else
             throw std::logic_error("type does not support owned values");
+    }
+    void construct_default_owned_value(void* p) const override {
+        if (typeid(*this) == typeid(NativeType<T>)) {
+            if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T> &&
+                          !std::is_same_v<T, memory::any>) {
+                if constexpr (memory::is_pmr_value<T>) {
+                    std::construct_at(static_cast<T*>(p), memory::resource());
+                    return;
+                } else if constexpr (std::default_initializable<T>) {
+                    std::construct_at(static_cast<T*>(p));
+                    return;
+                }
+            }
+        }
+        CType::construct_default_owned_value(p);
     }
     void copy_construct_owned_value(void* destination, const void* source) const override {
         // Preserve custom descriptor overrides unless they explicitly opt in.
@@ -147,11 +184,7 @@ public:
         }
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             validate(source);
-            const auto& value = *static_cast<const T*>(source);
-            if constexpr (memory::is_pmr_value<T>)
-                std::construct_at(static_cast<T*>(destination), value, memory::resource());
-            else
-                std::construct_at(static_cast<T*>(destination), value);
+            construct_native_copy(destination, *static_cast<const T*>(source));
         } else
             throw std::logic_error("type does not support owned values");
     }
@@ -162,12 +195,9 @@ public:
             std::terminate();
     }
     void restore_value(void* p, const memory::any& a) const override {
-        if constexpr (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value) {
-            auto& target = *static_cast<T*>(p);
-            T next(memory::any_cast<const T&>(a), target.get_allocator());
-            target.swap(next);
-        } else if constexpr (detail::SafeCopyAssignment<T>::value)
-            *static_cast<T*>(p) = memory::any_cast<const T&>(a);
+        if constexpr (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value ||
+                      detail::SafeCopyAssignment<T>::value)
+            restore_native(p, memory::any_cast<const T&>(a));
         else
             throw std::logic_error("value is not copy assignable");
     }
@@ -175,6 +205,22 @@ public:
         auto& v = memory::any_cast<const T&>(a);
         validate(&v);
         restore_value(p, a);
+    }
+    bool supports_direct_native_assignment() const noexcept override {
+        return native_assignment_possible && typeid(*this) == typeid(NativeType<T>);
+    }
+    void restore_native_value(void* p, const void* source) const override {
+        if (supports_direct_native_assignment() && p != source)
+            restore_native(p, *static_cast<const T*>(source));
+        else
+            CType::restore_native_value(p, source);
+    }
+    void assign_native_value(void* p, const void* source) const override {
+        if (supports_direct_native_assignment() && p != source) {
+            validate(source);
+            restore_native(p, *static_cast<const T*>(source));
+        } else
+            CType::assign_native_value(p, source);
     }
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {

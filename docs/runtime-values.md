@@ -47,6 +47,8 @@ application; use the application's existing providers instead when integrating.
 - `RuntimeValue(TypePtr)` uses the type's semantic default; the explicit
   boxed-value constructor does not require a default. Null descriptors,
   unsupported lifetime contracts, zero sizes and invalid alignment are rejected.
+  Plain native descriptors and built-in scalar defaults construct directly in
+  owned storage; custom descriptors retain their boxed default hooks.
 - The descriptor owns the native size/alignment and lifetime contract. Storage
   uses the linked allocator with those exact parameters. Native values are
   constructed, not zeroed or bit-copied, and destroyed before deallocation.
@@ -73,12 +75,15 @@ application; use the application's existing providers instead when integrating.
 
 ## Custom type descriptors
 
-`CType` has four optional lifecycle operations: `supports_owned_value`,
+`CType` has five optional lifecycle operations: `supports_owned_value`,
 `construct_owned_value(void*, const memory::any&)`,
+`construct_default_owned_value(void*)`,
 `copy_construct_owned_value(void*, const void*)` and `destroy_owned_value(void*)`.
 The base opts out. `NativeType<T>` implements the contract for copyable,
 nothrow-destructible native values, including provider-aware PMR copies.
-The copy operation defaults to the existing boxed snapshot and construction
+Default construction falls back to `default_value()` followed by
+`construct_owned_value()` for custom descriptors. The copy operation defaults
+to the existing boxed snapshot and construction
 hooks, including for subclasses of `NativeType<T>`; custom descriptors may
 override it to copy directly if their semantics permit. The plain-native
 fast path currently uses the existing RTTI-based descriptor identity model.

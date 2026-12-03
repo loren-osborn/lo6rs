@@ -39,7 +39,7 @@ class RuntimeValue {
 public:
     explicit RuntimeValue(TypePtr type) : type_(std::move(type)) {
         check(type_);
-        initialize(type_->default_value());
+        initialize_with([&](void* p) { type_->construct_default_owned_value(p); });
     }
     RuntimeValue(TypePtr type, const memory::any& value) : type_(std::move(type)) {
         check(type_);
@@ -101,7 +101,9 @@ public:
         swap(next);
     }
     void reset() {
-        assign(type().default_value());
+        (void)type();
+        RuntimeValue next(type_);
+        swap(next);
     }
 };
 } // namespace lo6rs

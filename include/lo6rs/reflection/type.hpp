@@ -226,6 +226,10 @@ public:
     virtual void construct_owned_value(void*, const memory::any&) const {
         throw std::logic_error("type does not support owned values");
     }
+    // Construct the semantic default; custom descriptors retain their boxed hooks.
+    virtual void construct_default_owned_value(void* destination) const {
+        construct_owned_value(destination, default_value());
+    }
     // Copy from initialized native storage into a new, independent lifetime.
     // The default preserves existing custom boxed-copy and construction hooks.
     virtual void copy_construct_owned_value(void* destination, const void* source) const {
@@ -236,6 +240,16 @@ public:
     }
     virtual void assign_value(void*, const memory::any&) const = 0;
     virtual void restore_value(void*, const memory::any&) const = 0;
+    // Native assignment is optional. The default retains descriptor snapshot hooks.
+    virtual bool supports_direct_native_assignment() const noexcept {
+        return false;
+    }
+    virtual void assign_native_value(void* destination, const void* source) const {
+        assign_value(destination, copy_value(source));
+    }
+    virtual void restore_native_value(void* destination, const void* source) const {
+        restore_value(destination, copy_value(source));
+    }
     virtual void write(std::ostream&, const void*, const serialization::Format&,
                        const serialization::Context&) const = 0;
     virtual void read(std::istream&, void*, const serialization::Format&,

@@ -144,6 +144,15 @@ public:
     template <class T> void set(CObject& obj, const T& value) const {
         if (type_->native_type() != typeid(T))
             throw std::invalid_argument("property native type mismatch");
+        if constexpr (std::is_same_v<T, std::decay_t<T>> && !std::is_same_v<T, memory::any>) {
+            if (!setter_ && type_->supports_direct_native_assignment()) {
+                auto* destination = address(obj);
+                if (destination != std::addressof(value)) {
+                    type_->assign_native_value(destination, std::addressof(value));
+                    return;
+                }
+            }
+        }
         assign(obj, memory::any(value));
     }
 };

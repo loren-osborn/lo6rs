@@ -140,7 +140,7 @@ public:
     void restore_value(void* p, const memory::any& value) const override {
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
         for (std::size_t i = 0; i < N; ++i)
-            element_->restore_value(element_address(p, i), element_->copy_value(&next[i]));
+            element_->restore_native_value(element_address(p, i), &next[i]);
     }
     void assign_value(void* p, const memory::any& value) const override {
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
@@ -148,7 +148,7 @@ public:
         auto before = this->copy_value(p);
         try {
             for (std::size_t i = 0; i < N; ++i)
-                element_->assign_value(element_address(p, i), element_->copy_value(&next[i]));
+                element_->assign_native_value(element_address(p, i), &next[i]);
         } catch (...) {
             restore_value(p, before);
             throw;

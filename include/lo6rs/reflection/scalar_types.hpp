@@ -23,6 +23,12 @@ public:
     memory::any default_value() const override {
         return default_;
     }
+    void construct_default_owned_value(void* p) const override {
+        this->construct_native_copy(p, default_);
+    }
+    bool supports_direct_native_assignment() const noexcept override {
+        return this->native_assignment_possible;
+    }
     TypeKind kind() const noexcept override {
         return TypeKind::integer;
     }
@@ -70,6 +76,12 @@ public:
     memory::any default_value() const override {
         return default_;
     }
+    void construct_default_owned_value(void* p) const override {
+        this->construct_native_copy(p, default_);
+    }
+    bool supports_direct_native_assignment() const noexcept override {
+        return this->native_assignment_possible;
+    }
     TypeKind kind() const noexcept override {
         return TypeKind::floating;
     }
@@ -116,6 +128,15 @@ public:
     explicit CDefaultValueType(T value) : default_(store(std::move(value))) {}
     memory::any default_value() const override {
         return this->copy_value(&default_);
+    }
+    void construct_default_owned_value(void* p) const override {
+        if constexpr (std::is_same_v<T, memory::any>)
+            CType::construct_default_owned_value(p);
+        else
+            this->construct_native_copy(p, default_);
+    }
+    bool supports_direct_native_assignment() const noexcept override {
+        return this->native_assignment_possible;
     }
     bool equals(const CType& other) const noexcept override {
         auto p = dynamic_cast<const CDefaultValueType*>(&other);
