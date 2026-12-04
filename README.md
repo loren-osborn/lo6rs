@@ -62,6 +62,15 @@ LO6RS aims to have **no required third-party library dependencies** for its
 header-only core beyond the C++20 standard library. The build tools listed
 above are separate from library dependencies.
 
+### In-tree component under development
+
+[ILCPL (Interlanguage Call Portability Layer)](ILCPL/README.md) is an
+independently buildable library developed in this repository for native
+type resolution and bidirectional calls. It does not depend on LO6RS.
+LO6RS will use it after its invocation machinery is implemented and tested;
+it is not currently required by the LO6RS build and needs no separate
+installation. See the [ILCPL roadmap](ILCPL/docs/roadmap.md).
+
 ### Temporary MSVC exception
 
 A defect in the Microsoft C++ standard library's `std::any` implementation

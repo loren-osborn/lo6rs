@@ -1,0 +1,51 @@
+# Design decisions and deferred questions
+
+The [design contract](design-contract.md) records agreed requirements. This
+ledger preserves the original discussion numbering so that a later decision
+can be tied to its motivating question. `Iterative` means that implementation
+may begin without resolving every detail. `Deferred` means no initial feature
+is required. Proposed policies are not silently promoted to requirements.
+
+| # | Subject | Status and remaining work |
+|---:|---|---|
+| 1 | Descriptor names | Agreed provisionally; include CFunction and CConstructor. |
+| 2 | Native type coverage | Iterative; extend structural representation through concrete tests. |
+| 3 | Identity and normalized names | Templates and recursive registration agreed; leaf naming, normalization algorithm, cross-library identity and aliases remain. Try a dependency-free approach first; any temporary dependency needs separate approval. |
+| 4 | Automatic registration | Agreed; recursively register constituent types, without implicitly exposing members. |
+| 5 | Boundary values | Basic categories agreed; defer void, undefined and omitted-argument details until required. |
+| 6 | Numeric capabilities | Agreed; bindings describe their values and preferences without engine-specific logic in the core. |
+| 7 | Numeric width preferences | Iterative; avoid unnecessary narrowing, prefer meaningful source widths, then conventional native widths. Resolve equally viable signedness, integral and floating alternatives in tests. |
+| 8 | Integer conversion tolerance | Fixed configurable 1/256 agreed; inclusive boundary is the initial proposal. No magnitude scaling. |
+| 9 | Other numeric conversions | Iterative; precision loss, special values, Boolean/enum semantics and range boundaries. |
+| 10 | String grammar | Initial decimal grammar agreed; defer thousands separators and extended syntax. |
+| 11 | Custom implicit conversions | Deferred; exposed constructors address the first use cases. |
+| 12 | Conversion ranking | Initial seven-category ranking agreed; refine interactions and ambiguity through tests. |
+| 13 | Inheritance and visibility | One scripting member per overload set agreed. Ordinary C++ hiding is the proposed default; decide explicitly exposed base overloads and qualified calls later. `ClassName__methodName` is a suggested binding spelling, not a shared API mandate. Qualified virtual base calls must preserve their intended nonvirtual semantics. |
+| 14 | Default arguments | Agreed; reject ambiguous calls, not merely the presence of legal declarations. |
+| 15 | Explicit native type selection | Agreed in principle; choose binding syntax and conversion behavior during implementation. |
+| 16 | Handle identity | Agreed; globally unique non-reused IDs within a running instance; scope visibility separately. |
+| 17 | Ownership and state | Hybrid ownership/execution state agreed; borrowed lifetimes, cycles, shared state scope and destruction scheduling require tests. |
+| 18 | Value/reference semantics | Preserve native semantics internally; advanced smart-pointer and move-only transfer deferred until required. |
+| 19 | Mutable primitive references | Wrapper/storage approach agreed in principle; detailed binding behavior deferred. |
+| 20 | Proxy reflection | Agreed; native representation opaque, exposed structure visible, read-only class information, automatic lifetime management. Reserved name collisions and reflection conventions remain. |
+| 21 | Callable identity | Named and retained call semantics to be refined when implementing reverse calls; optimize lookup without changing caller intent. |
+| 22 | First-class callables | Agreed; distinguish callable wrappers from raw native function pointers. |
+| 23 | Returns | Agreed; same general conversion policies as arguments; no return-type overload selection. |
+| 24 | Fallback | Agreed in principle; base implementation for non-pure virtuals, reject incomplete pure-virtual implementations. LO6RS owns runtime-class policy. |
+| 25 | Errors | Structured native errors and script exceptions agreed; decide failure behavior for signatures without an error return channel before reverse invocation. |
+| 26 | Execution | Single-threaded, synchronous; reentrancy as supported. Threading and async deferred. |
+| 27 | Roadmap | Agreed with independent ILCPL separation; see the [roadmap](roadmap.md). |
+| 28 | Enums and bitfields | Actual positioned native values only; no second ordinal. Refine sparse values, flag combinations and packed composition iteratively. |
+
+## Additional separation decisions
+
+- The project is named Interlanguage Call Portability Layer (`ILCPL/`), with
+  namespace `ilcpl`. It has its own README, copied MIT license, build and tests.
+- LO6RS will consume ILCPL as an embedded component, not an external dependency.
+  Separate distribution and installed package contracts are deferred.
+- Generic scripting binding interfaces and optional reference adapters belong
+  to ILCPL; LO6RS-specific extensions belong in LO6RS.
+- ILCPL cannot import LO6RS allocation or type-erasure facilities. Establish
+  its own application-configurable facilities as real requirements emerge.
+- Native type identities and textual names are separate from LO6RS wire names.
+  See [LO6RS integration decisions](../../docs/ilcpl-integration.md).

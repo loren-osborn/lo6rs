@@ -1,0 +1,69 @@
+# ILCPL implementation roadmap
+
+Develop in small, independently verifiable steps. Each item below can be
+split into multiple TDD commits. Keep the existing LO6RS implementation
+working until the replacement is ready. A completed item means its stated
+acceptance evidence exists, not that all subsequent features are implemented.
+The [design contract](design-contract.md) defines the intended behavior;
+[design decisions](design-decisions.md) records unresolved policies.
+
+## Phase A — Establish ILCPL
+
+| Item | Milestone | Acceptance evidence | Status |
+|---|---|---|---|
+| A1 | Independent directory, namespace and CMake project | Configure and compile an isolated copy; source consumer links `ilcpl::core` without LO6RS. | Complete |
+| A2 | README, license and design contract | Standalone build instructions, identical MIT license and documented architectural boundaries. | Complete |
+| A3 | Independent testing infrastructure | Durable standalone and embedded build-contract tests, explicit test selection and ordinary positive/negative test conventions. | Started: CTest smoke test only |
+| A4 | Agreed and deferred decisions | Review the decision ledger and refine outstanding policies as needed. | Draft recorded; review pending |
+
+## Phase B — Native invocation fundamentals
+
+| Item | Milestone | Acceptance evidence |
+|---|---|---|
+| B1 | Native type identity | Same native type has consistent identity across translation units, with RTTI disabled; distinct types stay distinct. |
+| B2 | Recursive structural registration | Encountering a pointer, reference or qualified type also registers its constituents. |
+| B3 | Canonical names and lookup | Equivalent spellings resolve to the same type; structurally different types and namespaced types remain distinct. |
+| B4 | Neutral values and binding capabilities | Simulated bindings express different numeric categories and widths without engine-specific core branches. |
+| B5 | Primitive and enum conversions | Tests cover conversion eligibility, rounding tolerance, numeric limits, parsing and actual enum values. |
+| B6 | Native function descriptors and calls | Register and invoke a simple global/static function with a typed signature, independently of CType. |
+| B7 | Overload resolution | Viability, ranking, defaults, ambiguous calls and explicit native typing are verified. |
+
+All Phase B items are pending. Establish a minimal end-to-end call early;
+B1–B6 may be interleaved in vertical slices where a concrete test motivates
+an otherwise unnecessary type or conversion feature.
+
+## Phase C — Objects and bidirectional calls
+
+| Item | Milestone | Acceptance evidence |
+|---|---|---|
+| C1 | Native handles and lifetime | Non-reused identities, constness, ownership and expiry tested. |
+| C2 | Member functions and constructors | Ordinary native objects can be constructed and called without CObject. |
+| C3 | Member lookup and introspection | One exposed method per overload set, properties and read-only class query. |
+| C4 | Reverse invocation and callables | Signature-checked calls in both directions using a simulated binding. |
+| C5 | Error translation | Structured errors independent of C++ exceptions and native script error translation; define reverse-call failure policy before C4 requires it. |
+| C6 | Actual scripting bindings | Duktape, Lua and Node/V8 individually pass shared behavioral tests; application bindings remain possible. |
+| C7 | Shared state and advanced argument handling | Cross-language shared values, deferred destruction, mutable references and ownership transfer. |
+
+All Phase C items are pending. Introduce the foundational error contract and
+single-threaded execution restriction early, not only when C5 is reached.
+
+## Phase D — LO6RS integration
+
+| Item | Milestone | Acceptance evidence |
+|---|---|---|
+| D1 | Connect reflection | LO6RS provides its own property/semantic adapters. |
+| D2 | Migrate invocation | Existing script and native calls use ILCPL with regression coverage. |
+| D3 | Migrate generated virtual overrides | Exact native signature identity is preserved for runtime implementations. |
+| D4 | Separate CType | Invocation no longer requires CType; semantic construction and property validation remain LO6RS responsibilities. |
+| D5 | Qualification | Existing acceptance tests and full compiler CI matrix pass. |
+
+All Phase D items are pending. Until integration, LO6RS has no build or link
+dependency on the new component. Source and installed consumer packaging must
+be tested before changing the parent public target.
+
+## Phase E — Return to the LO6RS CType redesign
+
+After Phase D, resume the semantic type redesign: defaults, units, allowed
+value and editor increments, enumeration/bitfield composition, editing and
+serialization contracts. These are LO6RS milestones, not ILCPL requirements.
+See the [parent roadmap](../../docs/roadmap.md).
