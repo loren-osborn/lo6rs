@@ -953,6 +953,10 @@ if(LO6RS_BUILD_EXAMPLES)
   target_link_libraries(lo6rs_alife PRIVATE lo6rs Threads::Threads)
   if(MSVC)
     target_compile_options(lo6rs_alife PRIVATE /W4)
+    # ALife's dense native graph fixtures use a larger application depth budget
+    # than the library default. Match a typical Unix main-thread stack reserve
+    # without changing the graph limits or the LO6RS consumer link interface.
+    target_link_options(lo6rs_alife PRIVATE /STACK:8388608)
   else()
     target_compile_options(lo6rs_alife PRIVATE -Wall -Wextra -Wpedantic)
   endif()

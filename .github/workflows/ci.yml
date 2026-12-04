@@ -182,7 +182,7 @@ jobs:
         run: |
           build/ci/lo6rs_serialization_fuzz_smoke build/ci/corpus
           build/ci/lo6rs_serialization_fuzzer -seed=1 -max_len=16384 -runs=10000 build/ci/corpus
-      - name: Diagnose failed MSVC runtime lifetime tests
+      - name: Diagnose failed MSVC lifetime and Debug contracts
         timeout-minutes: 15
         if: failure() && matrix.compiler == 'msvc' && steps.ctest.outcome == 'failure'
         shell: pwsh

@@ -54,6 +54,45 @@ class DiagnosticTests(unittest.TestCase):
             self.assertEqual(diagnostics.diagnose(self.root, self.build, "Release", self.log), 0)
             popen.assert_not_called()
 
+    def test_select_failed_debug_contracts(self):
+        self.junit('<testcase name="memory.catalog_failure"><failure/></testcase>'
+                   '<testcase name="memory.editor_failure"><error/></testcase>'
+                   '<testcase name="memory.owned_value_failure"><skipped/></testcase>'
+                   '<testcase name="lo6rs_alife_cooperative_acceptance"><failure/></testcase>')
+        self.assertEqual(diagnostics.failed_debug_tests(self.build / "ctest.xml"),
+                         ["lo6rs_alife_cooperative_acceptance", "memory.catalog_failure",
+                          "memory.editor_failure"])
+
+    def test_debug_contracts_rerun_without_rebuilding(self):
+        self.junit('<testcase name="memory.editor_failure"><failure/></testcase>')
+        with patch.object(diagnostics.subprocess, "Popen") as popen, \
+             patch.object(diagnostics, "find_debugger", return_value=None):
+            process = popen.return_value.__enter__.return_value
+            process.communicate.return_value = ("test output\n", None)
+            process.returncode = 3
+            self.assertEqual(diagnostics.diagnose(self.root, self.build, "Debug", self.log), 1)
+            popen.assert_called_once()
+            self.assertEqual(popen.call_args.args[0],
+                             [str(self.build / "Debug" / "lo6rs_memory_contracts.exe"),
+                              "editor_failure"])
+        self.assertIn("0x00000003", self.log.getvalue())
+        self.assertIn("debugger not found", self.log.getvalue())
+
+    def test_debugger_retry_preserves_original_failure(self):
+        self.junit('<testcase name="lo6rs_alife_cooperative_acceptance"><failure/></testcase>')
+        debugger = self.root / "cdb.exe"
+        with patch.object(diagnostics.subprocess, "Popen") as popen, \
+             patch.object(diagnostics, "find_debugger", return_value=debugger):
+            process = popen.return_value.__enter__.return_value
+            process.communicate.return_value = ("test output\n", None)
+            type(process).returncode = PropertyMock(side_effect=[0xC00000FD, 0])
+            self.assertEqual(diagnostics.diagnose(self.root, self.build, "Debug", self.log), 1)
+            self.assertEqual(popen.call_count, 2)
+            command = popen.call_args.args[0]
+            self.assertEqual(command[0], str(debugger))
+            self.assertEqual(command[-1], "cooperative-self-test")
+        self.assertIn("0xc00000fd", self.log.getvalue())
+
     def test_missing_junit_is_reported(self):
         self.assertEqual(diagnostics.diagnose(self.root, self.build, "Debug", self.log), 1)
         self.assertIn("Diagnostic could not complete", self.log.getvalue())

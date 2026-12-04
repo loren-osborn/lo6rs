@@ -82,6 +82,18 @@ CTest retains this output for failed tests in its console log, JUnit report and
 investigation, not proof of the cause of a failure. The editor-publication
 contract also uses the existing noninteractive CRT reporting setup. These
 changes do not relax any assertions or alter the expected test outcomes.
+On failure, the diagnostic script also reruns these five named contracts to
+capture their native Windows exit statuses. In MSVC Debug, the test-only
+termination handler also reports whether an active C++ exception is present.
+If the Windows SDK console debugger
+is already installed, it attempts to capture the abort or exception call stack;
+otherwise the native exit status is still recorded. No debugger is downloaded,
+and the original CTest failure remains authoritative. ALife's MSVC executable
+reserves an 8 MiB main-thread stack for its deliberately deep application graph
+fixtures, without changing the library's limits, checks or consumer link options.
+The stack change is a candidate for the Debug-only cooperative failure, not a
+confirmed diagnosis. The allocation-failure contracts retain all their assertions
+and the standard Debug iterator checking configuration.
 
 ## Formatting and reference gates
 

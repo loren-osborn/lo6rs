@@ -1,4 +1,4 @@
-"""On failed Windows CTest runs, diagnose the two runtime/lifetime contracts.
+"""On failed Windows CTest runs, diagnose selected lifetime and Debug contracts.
 
 Keep the original CI failure authoritative. Re-execute the failed binaries to
 record full Windows exit codes, then build only those targets with MSVC ASan.
@@ -8,6 +8,7 @@ import argparse
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -16,10 +17,41 @@ RUNTIME_TESTS = ("lo6rs_runtime_dispatch_tests", "lo6rs_runtime_values_tests")
 NATIVE_PROBE = "lo6rs_runtime_native_probe"
 
 
-def failed_runtime_tests(junit):
+DEBUG_TESTS = {
+    "lo6rs_alife_cooperative_acceptance": ("lo6rs_alife", "cooperative-self-test"),
+    "memory.catalog_failure": ("lo6rs_memory_contracts", "catalog_failure"),
+    "memory.editor_failure": ("lo6rs_memory_contracts", "editor_failure"),
+    "memory.owned_value_failure": ("lo6rs_owned_value_failure",),
+    "memory.editor_publication_failure": ("lo6rs_editor_publication_failure",),
+}
+
+
+def failed_test_names(junit):
     root = ET.parse(junit).getroot()
-    failed = {case.get("name") for case in root.iter("testcase")
-              if case.find("failure") is not None or case.find("error") is not None}
+    return {case.get("name") for case in root.iter("testcase")
+            if case.find("failure") is not None or case.find("error") is not None}
+
+
+def failed_debug_tests(junit):
+    failed = failed_test_names(junit)
+    return [name for name in DEBUG_TESTS if name in failed]
+
+
+def find_debugger():
+    """Use only a debugger already installed on the runner."""
+    found = shutil.which("cdb.exe")
+    if found:
+        return Path(found)
+    program_files = os.environ.get("ProgramFiles(x86)")
+    if program_files:
+        candidate = Path(program_files) / "Windows Kits" / "10" / "Debuggers" / "x64" / "cdb.exe"
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def failed_runtime_tests(junit):
+    failed = failed_test_names(junit)
     if NATIVE_PROBE in failed:
         failed.add(RUNTIME_TESTS[1])
     return [name for name in RUNTIME_TESTS if name in failed]
@@ -80,9 +112,9 @@ def diagnose(source, build, config, log):
         print(line, flush=True)
         print(line, file=log, flush=True)
 
-    def run(command, env=None, timeout=None):
+    def run(command, env=None, timeout=None, cwd=source):
         emit(f"\nCommand: {subprocess.list2cmdline([str(arg) for arg in command])}")
-        with subprocess.Popen(command, cwd=source, env=env, stdout=subprocess.PIPE,
+        with subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, errors="replace") as process:
             if timeout is None:
                 for line in process.stdout:
@@ -105,10 +137,31 @@ def diagnose(source, build, config, log):
         return code
 
     try:
-        tests = failed_runtime_tests(build / "ctest.xml")
+        junit = build / "ctest.xml"
+        tests = failed_runtime_tests(junit)
+        debug_tests = failed_debug_tests(junit)
+        debug_failed = False
+        if debug_tests:
+            debugger = find_debugger()
+            if debugger is None:
+                emit("Windows debugger not found; recording native exit statuses only.")
+            for name in debug_tests:
+                target, *arguments = DEBUG_TESTS[name]
+                command = [str(build / config / f"{target}.exe"), *arguments]
+                emit(f"\nFailed CTest contract: {name}")
+                code = run(command, timeout=60, cwd=build)
+                debug_failed |= bool(code)
+                if code and debugger is not None:
+                    # Break at the CRT abort path or an unhandled native exception,
+                    # then print the event and stack. The direct exit code above
+                    # remains authoritative even if the debugger itself exits zero.
+                    run([str(debugger), "-c",
+                         "bu ucrtbased!abort; bu ucrtbase!abort; g; .lastevent; kv; q",
+                         *command], timeout=90, cwd=build)
         if not tests:
-            emit("Neither runtime lifetime contract failed; no targeted diagnostic needed.")
-            return 0
+            if not debug_tests:
+                emit("No selected CTest contract failed; no targeted diagnostic needed.")
+            return int(debug_failed)
         def run_contracts(directory, env=None):
             failed = False
             for name in tests:
@@ -130,7 +183,7 @@ def diagnose(source, build, config, log):
         compiler = compiler_directory(instrumented)
         env["PATH"] = str(compiler) + os.pathsep + env.get("PATH", "")
         env["ASAN_OPTIONS"] = "halt_on_error=1"
-        return int(run_contracts(instrumented, env))
+        return int(run_contracts(instrumented, env) or debug_failed)
     except (OSError, ET.ParseError, RuntimeError) as error:
         emit(f"Diagnostic could not complete: {error}")
         return 1
