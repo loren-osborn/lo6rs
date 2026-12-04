@@ -35,12 +35,12 @@ void lo6rs::CImageType::validate(const void *p) const override
 
 Source: [`include/lo6rs/image.hpp:250`](../../include/lo6rs/image.hpp#L250)
 
-<a name="classlo6rs_1_1_c_image_type_1abc286684693747b06197888b31e5e89d"></a>
+<a name="classlo6rs_1_1_c_image_type_1a5644ef8965e976106633a14ec2ac6de3"></a>
 
 ### restore\_value
 
 ```cpp
-void lo6rs::CImageType::restore_value(void *p, const std::any &value) const override
+void lo6rs::CImageType::restore_value(void *p, const memory::any &value) const override
 ```
 
 Source: [`include/lo6rs/image.hpp:253`](../../include/lo6rs/image.hpp#L253)

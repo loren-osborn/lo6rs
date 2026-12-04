@@ -6,7 +6,7 @@
 
 Kind: class
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:106`](../../include/lo6rs/reflection/scalar_types.hpp#L106)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:118`](../../include/lo6rs/reflection/scalar_types.hpp#L118)
 
 ```cpp
 template <class T>
@@ -28,17 +28,37 @@ class lo6rs::CDefaultValueType
 lo6rs::CDefaultValueType< T >::CDefaultValueType(T value)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:116`](../../include/lo6rs/reflection/scalar_types.hpp#L116)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:128`](../../include/lo6rs/reflection/scalar_types.hpp#L128)
 
-<a name="classlo6rs_1_1_c_default_value_type_1a070317639bda0fd89e634c9c361eb1fb"></a>
+<a name="classlo6rs_1_1_c_default_value_type_1a265160dd7634ea12b98fa61742f82282"></a>
 
 ### default\_value
 
 ```cpp
-std::any lo6rs::CDefaultValueType< T >::default_value() const override
+memory::any lo6rs::CDefaultValueType< T >::default_value() const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:117`](../../include/lo6rs/reflection/scalar_types.hpp#L117)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:129`](../../include/lo6rs/reflection/scalar_types.hpp#L129)
+
+<a name="classlo6rs_1_1_c_default_value_type_1a13f792148d2cf9e16587da390f8358bf"></a>
+
+### construct\_default\_owned\_value
+
+```cpp
+void lo6rs::CDefaultValueType< T >::construct_default_owned_value(void *p) const override
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:132`](../../include/lo6rs/reflection/scalar_types.hpp#L132)
+
+<a name="classlo6rs_1_1_c_default_value_type_1a8cc51706a6bfb3ffa4c319074918911a"></a>
+
+### supports\_direct\_native\_assignment
+
+```cpp
+bool lo6rs::CDefaultValueType< T >::supports_direct_native_assignment() const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:138`](../../include/lo6rs/reflection/scalar_types.hpp#L138)
 
 <a name="classlo6rs_1_1_c_default_value_type_1af73e4c18c9c419993b164675418285b7"></a>
 
@@ -48,4 +68,4 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:117`](../../include/lo6rs/re
 bool lo6rs::CDefaultValueType< T >::equals(const CType &other) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:120`](../../include/lo6rs/reflection/scalar_types.hpp#L120)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:141`](../../include/lo6rs/reflection/scalar_types.hpp#L141)

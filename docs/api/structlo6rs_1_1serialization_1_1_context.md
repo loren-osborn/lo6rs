@@ -323,12 +323,12 @@ std::size_t lo6rs::serialization::Context::max_blob_bytes = 16u << 20
 
 Source: [`include/lo6rs/formats/context.hpp:108`](../../include/lo6rs/formats/context.hpp#L108)
 
-<a name="structlo6rs_1_1serialization_1_1_context_1a391c174e2de865f97b54be813e2e39c1"></a>
+<a name="structlo6rs_1_1serialization_1_1_context_1ace42fd81b46e3b661c46ad0e322f4fc5"></a>
 
 ### format\_state
 
 ```cpp
-std::any lo6rs::serialization::Context::format_state
+memory::any lo6rs::serialization::Context::format_state
 ```
 
 Source: [`include/lo6rs/formats/context.hpp:111`](../../include/lo6rs/formats/context.hpp#L111)

@@ -124,8 +124,8 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         CHECK(h.class_info().method("const_target").return_type().pointee_const());
         CHECK(memory::any_cast<const Actor*>(h.class_info().method("const_target").invoke(a, {})) ==
               &h);
-        CHECK(memory::any_cast<int>(h.class_info().method("see").invoke(ch, {ObjectRef{&h, true}})) ==
-              70);
+        CHECK(memory::any_cast<int>(
+                  h.class_info().method("see").invoke(ch, {ObjectRef{&h, true}})) == 70);
         CHECK(&memory::any_cast<std::reference_wrapper<Actor>>(
                    h.class_info().method("self").invoke(h, {}))
                    .get() == &h);

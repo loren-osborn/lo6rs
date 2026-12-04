@@ -30,15 +30,35 @@ lo6rs::CIntegerType< T >::CIntegerType(T min, T max, std::optional< T > initial=
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:15`](../../include/lo6rs/reflection/scalar_types.hpp#L15)
 
-<a name="classlo6rs_1_1_c_integer_type_1aa7c7a2cb9c51eb0b2d231c427282364e"></a>
+<a name="classlo6rs_1_1_c_integer_type_1a2f68868a9bd06db4fac7983992460b7f"></a>
 
 ### default\_value
 
 ```cpp
-std::any lo6rs::CIntegerType< T >::default_value() const override
+memory::any lo6rs::CIntegerType< T >::default_value() const override
 ```
 
 Source: [`include/lo6rs/reflection/scalar_types.hpp:23`](../../include/lo6rs/reflection/scalar_types.hpp#L23)
+
+<a name="classlo6rs_1_1_c_integer_type_1a002336da71be0bab189b7bf9d58b20f7"></a>
+
+### construct\_default\_owned\_value
+
+```cpp
+void lo6rs::CIntegerType< T >::construct_default_owned_value(void *p) const override
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:26`](../../include/lo6rs/reflection/scalar_types.hpp#L26)
+
+<a name="classlo6rs_1_1_c_integer_type_1a05c69b37e1238293b924f658ee998d2c"></a>
+
+### supports\_direct\_native\_assignment
+
+```cpp
+bool lo6rs::CIntegerType< T >::supports_direct_native_assignment() const noexcept override
+```
+
+Source: [`include/lo6rs/reflection/scalar_types.hpp:29`](../../include/lo6rs/reflection/scalar_types.hpp#L29)
 
 <a name="classlo6rs_1_1_c_integer_type_1ac368c751c7ae05df20d6e5e2b72044cf"></a>
 
@@ -48,7 +68,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:23`](../../include/lo6rs/ref
 TypeKind lo6rs::CIntegerType< T >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:26`](../../include/lo6rs/reflection/scalar_types.hpp#L26)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:32`](../../include/lo6rs/reflection/scalar_types.hpp#L32)
 
 <a name="classlo6rs_1_1_c_integer_type_1a3209f7a99710a527da0125dac89f851a"></a>
 
@@ -58,7 +78,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:26`](../../include/lo6rs/ref
 std::optional< NumericBounds > lo6rs::CIntegerType< T >::numeric_bounds() const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:29`](../../include/lo6rs/reflection/scalar_types.hpp#L29)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:35`](../../include/lo6rs/reflection/scalar_types.hpp#L35)
 
 <a name="classlo6rs_1_1_c_integer_type_1a6d63c239978c3d60eac2d99c4628be3f"></a>
 
@@ -68,7 +88,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:29`](../../include/lo6rs/ref
 T lo6rs::CIntegerType< T >::minimum() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:32`](../../include/lo6rs/reflection/scalar_types.hpp#L32)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:38`](../../include/lo6rs/reflection/scalar_types.hpp#L38)
 
 <a name="classlo6rs_1_1_c_integer_type_1a200a43f348c19b106e6f2ef365e58bec"></a>
 
@@ -78,7 +98,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:32`](../../include/lo6rs/ref
 T lo6rs::CIntegerType< T >::maximum() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:35`](../../include/lo6rs/reflection/scalar_types.hpp#L35)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:41`](../../include/lo6rs/reflection/scalar_types.hpp#L41)
 
 <a name="classlo6rs_1_1_c_integer_type_1a6e26bc9da7aa3b162bfa8252fef966e3"></a>
 
@@ -88,7 +108,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:35`](../../include/lo6rs/ref
 bool lo6rs::CIntegerType< T >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:38`](../../include/lo6rs/reflection/scalar_types.hpp#L38)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:44`](../../include/lo6rs/reflection/scalar_types.hpp#L44)
 
 <a name="classlo6rs_1_1_c_integer_type_1ae5bbd64346cb6db9d65820c8a55ebaf0"></a>
 
@@ -98,4 +118,4 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:38`](../../include/lo6rs/ref
 void lo6rs::CIntegerType< T >::validate(const void *value) const override
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:42`](../../include/lo6rs/reflection/scalar_types.hpp#L42)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:48`](../../include/lo6rs/reflection/scalar_types.hpp#L48)

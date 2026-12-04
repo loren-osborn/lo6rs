@@ -78,7 +78,7 @@ public:
         return memory::any(std::move(result));
     }
     memory::any map_set(const memory::any& current, const memory::any& key,
-                     const memory::any& value) const override {
+                        const memory::any& value) const override {
         key_->validate_boxed(key);
         mapped_->validate_boxed(value);
         auto result = snapshot(current);
@@ -98,7 +98,7 @@ public:
         return memory::any(std::move(result));
     }
     memory::any map_rename(const memory::any& current, const memory::any& old_key,
-                        const memory::any& new_key) const override {
+                           const memory::any& new_key) const override {
         key_->validate_boxed(old_key);
         key_->validate_boxed(new_key);
         auto result = snapshot(current);
@@ -134,7 +134,9 @@ public:
         serialization::detail::read_associative(
             s, f, c,
             [&](const auto& child) { return memory::any_cast<K>(key_->read_default(s, f, child)); },
-            [&](const auto& child) { return memory::any_cast<V>(mapped_->read_default(s, f, child)); },
+            [&](const auto& child) {
+                return memory::any_cast<V>(mapped_->read_default(s, f, child));
+            },
             [&](K key, V value) { return next.emplace(std::move(key), std::move(value)).second; });
         validate(&next);
         target.swap(next);

@@ -80,22 +80,22 @@ bool lo6rs::COptionalType< T >::equals(const CType &rhs) const noexcept override
 
 Source: [`include/lo6rs/reflection/optional.hpp:31`](../../include/lo6rs/reflection/optional.hpp#L31)
 
-<a name="classlo6rs_1_1_c_optional_type_1a2daee143d2c04d252cca02e7e7fea27a"></a>
+<a name="classlo6rs_1_1_c_optional_type_1a150a79ea0a73ce940e3b2b769d2cbdba"></a>
 
 ### elements
 
 ```cpp
-std::vector< std::any > lo6rs::COptionalType< T >::elements(const std::any &a) const override
+std::vector< memory::any > lo6rs::COptionalType< T >::elements(const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/reflection/optional.hpp:35`](../../include/lo6rs/reflection/optional.hpp#L35)
 
-<a name="classlo6rs_1_1_c_optional_type_1a7f9705e61d4b8bfc233af0b8ed697b0c"></a>
+<a name="classlo6rs_1_1_c_optional_type_1a1091b8a7540dd95ed1375e35e4be05c5"></a>
 
 ### compose
 
 ```cpp
-std::any lo6rs::COptionalType< T >::compose(const std::vector< std::any > &values) const override
+memory::any lo6rs::COptionalType< T >::compose(const std::vector< memory::any > &values) const override
 ```
 
 Source: [`include/lo6rs/reflection/optional.hpp:45`](../../include/lo6rs/reflection/optional.hpp#L45)
@@ -150,42 +150,42 @@ void lo6rs::COptionalType< T >::write(std::ostream &s, const void *p, const seri
 
 Source: [`include/lo6rs/reflection/optional.hpp:73`](../../include/lo6rs/reflection/optional.hpp#L73)
 
-<a name="classlo6rs_1_1_c_optional_type_1a890a9cd77ac9afb0d780378554a03825"></a>
+<a name="classlo6rs_1_1_c_optional_type_1acf4d2e43d725c9415c215572ec9d6816"></a>
 
 ### read\_default
 
 ```cpp
-std::any lo6rs::COptionalType< T >::read_default(std::istream &s, const serialization::Format &f, const serialization::Context &c) const override
+memory::any lo6rs::COptionalType< T >::read_default(std::istream &s, const serialization::Format &f, const serialization::Context &c) const override
 ```
 
 Source: [`include/lo6rs/reflection/optional.hpp:88`](../../include/lo6rs/reflection/optional.hpp#L88)
 
-<a name="classlo6rs_1_1_c_optional_type_1a763dcd67fd972666f39d53bf27a56f9d"></a>
+<a name="classlo6rs_1_1_c_optional_type_1a75afe1f2c0f4189a1e0cdd0cbbd4886f"></a>
 
 ### read\_value
 
 ```cpp
-std::any lo6rs::COptionalType< T >::read_value(std::istream &s, const void *, const serialization::Format &f, const serialization::Context &c) const override
+memory::any lo6rs::COptionalType< T >::read_value(std::istream &s, const void *, const serialization::Format &f, const serialization::Context &c) const override
 ```
 
 Source: [`include/lo6rs/reflection/optional.hpp:102`](../../include/lo6rs/reflection/optional.hpp#L102)
 
-<a name="classlo6rs_1_1_c_optional_type_1ab47c686e5ec05b831691ef98a4cf2205"></a>
+<a name="classlo6rs_1_1_c_optional_type_1a77345ff17ba5bce955da8fb8bc9c4d9e"></a>
 
 ### restore\_value
 
 ```cpp
-void lo6rs::COptionalType< T >::restore_value(void *p, const std::any &a) const override
+void lo6rs::COptionalType< T >::restore_value(void *p, const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/reflection/optional.hpp:106`](../../include/lo6rs/reflection/optional.hpp#L106)
 
-<a name="classlo6rs_1_1_c_optional_type_1aa1341667e3a3756faf42f74d4f222b72"></a>
+<a name="classlo6rs_1_1_c_optional_type_1af2262b939d4c62695ed3f13097cbd37b"></a>
 
 ### assign\_value
 
 ```cpp
-void lo6rs::COptionalType< T >::assign_value(void *p, const std::any &a) const override
+void lo6rs::COptionalType< T >::assign_value(void *p, const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/reflection/optional.hpp:119`](../../include/lo6rs/reflection/optional.hpp#L119)

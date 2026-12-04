@@ -36,12 +36,12 @@ memory::String lo6rs::NamedParameter< T >::internal_name
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:35`](../../include/lo6rs/reflection/method_parameters.hpp#L35)
 
-<a name="structlo6rs_1_1_named_parameter_1a64042b82cdd4de4f028ea71ae0496a1a"></a>
+<a name="structlo6rs_1_1_named_parameter_1a89bf19d55b29063e39cafd001588560a"></a>
 
 ### default\_value
 
 ```cpp
-std::optional<std::any> lo6rs::NamedParameter< T >::default_value
+std::optional<memory::any> lo6rs::NamedParameter< T >::default_value
 ```
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:36`](../../include/lo6rs/reflection/method_parameters.hpp#L36)

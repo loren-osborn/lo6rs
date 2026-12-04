@@ -83,12 +83,12 @@ static int run() {
                            memory::any_cast<int>(args.at(0)) +
                        memory::any_cast<int>(args.at(1));
             });
-        a->implement_method("adjust",
-                            [](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
-                                self.read().class_info().property("rank").set(
-                                    self.get(), memory::any_cast<int>(args.at(0)));
-                                return {};
-                            });
+        a->implement_method(
+            "adjust", [](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
+                self.read().class_info().property("rank").set(self.get(),
+                                                              memory::any_cast<int>(args.at(0)));
+                return {};
+            });
         auto noop = [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 0; };
         rejects([&] { a->implement_method("score", noop); });
         rejects([&] { a->implement_method("adjust", {}); });
@@ -151,14 +151,16 @@ static int run() {
         CHECK(dynamic_cast<Behavior&>(*q).rank == 6);
         auto bad = definition("BadReturn");
         bad->implement_method(
-            "score", [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 101; });
+            "score",
+            [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 101; });
         bad->implement_method("adjust", noop);
         auto v = publish(std::move(bad))->create();
         rejects([&] { dynamic_cast<Behavior&>(*v).score(1); });
         rejects([&] { dynamic_cast<Behavior&>(*v).adjust(1); });
         auto wrong = definition("WrongReturn");
         wrong->implement_method(
-            "score", [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 1.0; });
+            "score",
+            [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 1.0; });
         auto w = publish(std::move(wrong))->create();
         rejects([&] { dynamic_cast<Behavior&>(*w).score(1); });
         auto throwing = definition("ThrowingDispatch");

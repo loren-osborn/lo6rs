@@ -30,12 +30,12 @@ lo6rs::CEnumeratedType< T >::CEnumeratedType(std::vector< std::pair< T, Name > >
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:21`](../../include/lo6rs/reflection/enumeration.hpp#L21)
 
-<a name="classlo6rs_1_1_c_enumerated_type_1a92547a108524112b92785d785dabc0af"></a>
+<a name="classlo6rs_1_1_c_enumerated_type_1a867388e46d21cef096fd13590375cbab"></a>
 
 ### default\_value
 
 ```cpp
-std::any lo6rs::CEnumeratedType< T >::default_value() const override
+memory::any lo6rs::CEnumeratedType< T >::default_value() const override
 ```
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:36`](../../include/lo6rs/reflection/enumeration.hpp#L36)
@@ -60,22 +60,22 @@ std::vector< Name > lo6rs::CEnumeratedType< T >::choices() const override
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:42`](../../include/lo6rs/reflection/enumeration.hpp#L42)
 
-<a name="classlo6rs_1_1_c_enumerated_type_1a9894e03d7adeca84ffb5c36c66e35bce"></a>
+<a name="classlo6rs_1_1_c_enumerated_type_1a6405af9b8c09a8dbadf49425950ca902"></a>
 
 ### enum\_name
 
 ```cpp
-std::string lo6rs::CEnumeratedType< T >::enum_name(const std::any &a) const override
+std::string lo6rs::CEnumeratedType< T >::enum_name(const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:48`](../../include/lo6rs/reflection/enumeration.hpp#L48)
 
-<a name="classlo6rs_1_1_c_enumerated_type_1a465d1fe4884bd100969577c016f7598e"></a>
+<a name="classlo6rs_1_1_c_enumerated_type_1ab64aeeb2651272f9561b1df0ae9e44c8"></a>
 
 ### enum\_value
 
 ```cpp
-std::any lo6rs::CEnumeratedType< T >::enum_value(std::string_view n) const override
+memory::any lo6rs::CEnumeratedType< T >::enum_value(std::string_view n) const override
 ```
 
 Source: [`include/lo6rs/reflection/enumeration.hpp:51`](../../include/lo6rs/reflection/enumeration.hpp#L51)

@@ -16,12 +16,12 @@ class lo6rs::detail::ArgumentHolder
 
 ## Members
 
-<a name="classlo6rs_1_1detail_1_1_argument_holder_1aae5428e595f7860691bd08b67b66eea5"></a>
+<a name="classlo6rs_1_1detail_1_1_argument_holder_1ac15e763c2fe9c4ceb730b9c25e3d05f2"></a>
 
 ### ArgumentHolder
 
 ```cpp
-lo6rs::detail::ArgumentHolder< A >::ArgumentHolder(const std::any &a, const CType &type)
+lo6rs::detail::ArgumentHolder< A >::ArgumentHolder(const memory::any &a, const CType &type)
 ```
 
 Source: [`include/lo6rs/reflection/method_parameters.hpp:61`](../../include/lo6rs/reflection/method_parameters.hpp#L61)
@@ -34,4 +34,4 @@ Source: [`include/lo6rs/reflection/method_parameters.hpp:61`](../../include/lo6r
 decltype(auto) lo6rs::detail::ArgumentHolder< A >::get()
 ```
 
-Source: [`include/lo6rs/reflection/method_parameters.hpp:110`](../../include/lo6rs/reflection/method_parameters.hpp#L110)
+Source: [`include/lo6rs/reflection/method_parameters.hpp:111`](../../include/lo6rs/reflection/method_parameters.hpp#L111)

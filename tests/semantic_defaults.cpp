@@ -275,7 +275,8 @@ int main() {
         auto& text = serialization::format<serialization::Text>();
         std::istringstream reordered(
             "{\"Level\" = 85; \"Bias\" = -3; \"Mode\" = \"Active\"; \"Enabled\" = true;}");
-        CHECK(memory::any_cast<std::uint16_t>(packed->read_default(reordered, text, {})) == initial);
+        CHECK(memory::any_cast<std::uint16_t>(packed->read_default(reordered, text, {})) ==
+              initial);
         std::istringstream duplicate("{\"Enabled\" = true; \"Enabled\" = true;}");
         THROWS(packed->read(duplicate, &obj.packed, text, {}));
         CHECK(obj.packed == initial);

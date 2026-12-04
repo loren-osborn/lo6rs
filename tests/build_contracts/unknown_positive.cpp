@@ -19,7 +19,10 @@ int main() {
     auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
         lo6rs::Name{"RuntimeSplit", "Runtime Split"}, &split::Base::static_class_info());
     definition->implement_method(
-        "action", [](lo6rs::ObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any { return 19; });
+        "action",
+        [](lo6rs::ObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any {
+            return 19;
+        });
     auto runtime = lo6rs::register_runtime_class(std::move(definition)).create();
     if (dynamic_cast<split::Base&>(*runtime).action() != 19)
         return 3;
@@ -40,11 +43,13 @@ int main() {
             native);
         child->implement_method(
             "action",
-            [](lo6rs::ObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any { return 27; });
+            [](lo6rs::ObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any {
+                return 27;
+            });
         if (native == &split::Derived::static_class_info())
-            child->implement_method(
-                "bonus",
-                [](lo6rs::ObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any { return 11; });
+            child->implement_method("bonus",
+                                    [](lo6rs::ObjectView, const std::vector<lo6rs::memory::any>&)
+                                        -> lo6rs::memory::any { return 11; });
         auto object = lo6rs::register_runtime_class(std::move(child)).create();
         if (dynamic_cast<split::Base&>(*object).action() != 27 ||
             dynamic_cast<const split::Base&>(*object).baseline() != expected_baseline)

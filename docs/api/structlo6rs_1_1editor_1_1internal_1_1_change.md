@@ -33,44 +33,44 @@ std::variant<const CProperty*, std::string, GenericStructure, DynamicStructure> 
 
 Source: [`include/lo6rs/editor/detail/change.hpp:17`](../../include/lo6rs/editor/detail/change.hpp#L17)
 
-<a name="structlo6rs_1_1editor_1_1internal_1_1_change_1a00628f1d6351a4cb8d6d69a732f41176"></a>
+<a name="structlo6rs_1_1editor_1_1internal_1_1_change_1a5baea2da8b657af2561511e6ccc62a02"></a>
 
 ### before
 
 ```cpp
-std::any lo6rs::editor::internal::Change::before
+memory::any lo6rs::editor::internal::Change::before
 ```
 
 Source: [`include/lo6rs/editor/detail/change.hpp:18`](../../include/lo6rs/editor/detail/change.hpp#L18)
 
-<a name="structlo6rs_1_1editor_1_1internal_1_1_change_1a6dd2a9a6f22dca5cbfe9e7bc88c4bd23"></a>
+<a name="structlo6rs_1_1editor_1_1internal_1_1_change_1a8fa4b06d36864f202fd14cf5280678f2"></a>
 
 ### after
 
 ```cpp
-std::any lo6rs::editor::internal::Change::after
+memory::any lo6rs::editor::internal::Change::after
 ```
 
 Source: [`include/lo6rs/editor/detail/change.hpp:18`](../../include/lo6rs/editor/detail/change.hpp#L18)
 
-<a name="structlo6rs_1_1editor_1_1internal_1_1_change_1a60120af89ca1aa76dde07b6030451492"></a>
+<a name="structlo6rs_1_1editor_1_1internal_1_1_change_1ad06dfc9da41bcc316c6cdb10cd5b5127"></a>
 
 ### snapshot
 
 ```cpp
-std::any lo6rs::editor::internal::Change::snapshot() const
+memory::any lo6rs::editor::internal::Change::snapshot() const
 ```
 
 Source: [`include/lo6rs/editor/detail/change.hpp:20`](../../include/lo6rs/editor/detail/change.hpp#L20)
 
 Capture the actual current value; replay may follow external native edits.
 
-<a name="structlo6rs_1_1editor_1_1internal_1_1_change_1a0a9006004a5600fbd10a9008552d71ee"></a>
+<a name="structlo6rs_1_1editor_1_1internal_1_1_change_1ac59bd881fef34b22378fcfc3445f60ab"></a>
 
 ### apply
 
 ```cpp
-void lo6rs::editor::internal::Change::apply(const std::any &value, const std::any &current) const
+void lo6rs::editor::internal::Change::apply(const memory::any &value, const memory::any &current) const
 ```
 
 Source: [`include/lo6rs/editor/detail/change.hpp:22`](../../include/lo6rs/editor/detail/change.hpp#L22)

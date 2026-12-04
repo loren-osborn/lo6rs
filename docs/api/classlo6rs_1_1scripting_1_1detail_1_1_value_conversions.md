@@ -27,22 +27,22 @@ requires std::copy_constructible<T>
 
 Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:28`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L28)
 
-<a name="classlo6rs_1_1scripting_1_1detail_1_1_value_conversions_1a3c5a8460f52c1f4460500c66b3990bfe"></a>
+<a name="classlo6rs_1_1scripting_1_1detail_1_1_value_conversions_1abc2e14a05bf9aef0b08944480fafb423"></a>
 
 ### native
 
 ```cpp
-std::any lo6rs::scripting::detail::ValueConversions::native(const CType &t, const Value &value, const ObjectBindings &bindings) const
+memory::any lo6rs::scripting::detail::ValueConversions::native(const CType &t, const Value &value, const ObjectBindings &bindings) const
 ```
 
 Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:45`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L45)
 
-<a name="classlo6rs_1_1scripting_1_1detail_1_1_value_conversions_1ae110c64925997da980d66732e0cd718c"></a>
+<a name="classlo6rs_1_1scripting_1_1detail_1_1_value_conversions_1af53e453250370d346a366e242787e739"></a>
 
 ### script
 
 ```cpp
-Value lo6rs::scripting::detail::ValueConversions::script(const CType &t, const std::any &a, const ObjectBindings &bindings) const
+Value lo6rs::scripting::detail::ValueConversions::script(const CType &t, const memory::any &a, const ObjectBindings &bindings) const
 ```
 
 Source: [`include/lo6rs/scripting/detail/value_conversion.hpp:137`](../../include/lo6rs/scripting/detail/value_conversion.hpp#L137)

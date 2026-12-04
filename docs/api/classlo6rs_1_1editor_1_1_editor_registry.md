@@ -27,13 +27,13 @@ using lo6rs::editor::EditorRegistry::Editor = std::function<bool(Session&, Backe
 
 Source: [`include/lo6rs/editor/registry.hpp:14`](../../include/lo6rs/editor/registry.hpp#L14)
 
-<a name="classlo6rs_1_1editor_1_1_editor_registry_1afad29344c49b3774e4fde21fd0de0ccf"></a>
+<a name="classlo6rs_1_1editor_1_1_editor_registry_1ab90aabeab4ddced937495cd595804356"></a>
 
 ### CompositeControl
 
 ```cpp
 using lo6rs::editor::EditorRegistry::CompositeControl =
-std::function<std::optional<std::vector<std::any>>(const Session&, Backend&)>
+std::function<std::optional<std::vector<memory::any>>(const Session&, Backend&)>
 ```
 
 Source: [`include/lo6rs/editor/registry.hpp:15`](../../include/lo6rs/editor/registry.hpp#L15)

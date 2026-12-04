@@ -134,7 +134,7 @@ public:
         }
     }
     memory::any read_value(std::istream& s, const void*, const serialization::Format& f,
-                        const serialization::Context& c) const override {
+                           const serialization::Context& c) const override {
         return read_default(s, f, c);
     }
     void restore_value(void* p, const memory::any& value) const override {

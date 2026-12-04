@@ -16,12 +16,12 @@ class CMethod {
     std::vector<Parameter> params_;
     bool const_;
     std::function<memory::any(const CObject&, std::span<const memory::any>,
-                           const std::vector<Parameter>&)>
+                              const std::vector<Parameter>&)>
         invoke_;
     template <class C, class R, bool Const, class... A, class Fn, std::size_t... I>
     static memory::any call(Fn fn, const CObject& obj, std::span<const memory::any> args,
-                         const TypePtr& result, const std::vector<Parameter>& params,
-                         std::index_sequence<I...>) {
+                            const TypePtr& result, const std::vector<Parameter>& params,
+                            std::index_sequence<I...>) {
         using Receiver = std::conditional_t<Const, const C, C>;
         auto& receiver = dynamic_cast<const C&>(obj);
         (void)args;

@@ -31,12 +31,12 @@ memory::String lo6rs::SerializedMetadata::bytes
 
 Source: [`include/lo6rs/unknown_definitions.hpp:16`](../../include/lo6rs/unknown_definitions.hpp#L16)
 
-<a name="structlo6rs_1_1_serialized_metadata_1a46a521bdee14fa0bdc05f485013ecf5b"></a>
+<a name="structlo6rs_1_1_serialized_metadata_1af02b359c52fbce16922d9960b9620b30"></a>
 
 ### interpreted
 
 ```cpp
-std::any lo6rs::SerializedMetadata::interpreted {}
+memory::any lo6rs::SerializedMetadata::interpreted {}
 ```
 
 Source: [`include/lo6rs/unknown_definitions.hpp:17`](../../include/lo6rs/unknown_definitions.hpp#L17)

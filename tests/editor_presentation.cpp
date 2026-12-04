@@ -134,8 +134,9 @@ int main() try {
         e->read(bytes, &n, *f, {});
         CHECK(n == 0);
     }
-    std::vector<Parameter> signature{{integer_type<int>(0, 10), Passing::value, "a", {}},
-                                     {integer_type<int>(0, 10), Passing::value, "b", memory::any(3)}};
+    std::vector<Parameter> signature{
+        {integer_type<int>(0, 10), Passing::value, "a", {}},
+        {integer_type<int>(0, 10), Passing::value, "b", memory::any(3)}};
     int called = 0;
     auto callback = [&](const scripting::Array& a) -> scripting::Value {
         ++called;

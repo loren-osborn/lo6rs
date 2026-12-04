@@ -49,8 +49,9 @@ void custom_values(TestEngine& js) {
     THROWS(js.evaluate("lo6rsGeneric.keys(dying)"));
     custom.evaluate("function add(a,b){return a+b;} function vector(a){return [a,a+1];} function "
                     "fail(){throw new Error('test');} function identity(a){return a;}");
-    std::vector<Parameter> signature{{integer_type<int>(0, 10), Passing::value, "a", {}},
-                                     {integer_type<int>(0, 10), Passing::value, "b", lo6rs::memory::any(3)}};
+    std::vector<Parameter> signature{
+        {integer_type<int>(0, 10), Passing::value, "a", {}},
+        {integer_type<int>(0, 10), Passing::value, "b", lo6rs::memory::any(3)}};
     CHECK(lo6rs::memory::any_cast<int>(
               session.invoke_callable([&](const Array& a) { return custom.call_global("add", a); },
                                       *integer_type<int>(0, 20), signature, {4})) == 7);
@@ -65,7 +66,8 @@ void custom_values(TestEngine& js) {
     ScriptDecision scripted(session, custom);
     const NativeDecision& native = scripted;
     CHECK(native.decide(5) == 1 && native.decide(20) == 2);
-    CHECK(lo6rs::memory::any_cast<int>(native.class_info().method("decide").invoke(native, {5})) == 1);
+    CHECK(lo6rs::memory::any_cast<int>(native.class_info().method("decide").invoke(native, {5})) ==
+          1);
     THROWS(native.decide(101));
     custom.evaluate("decision=function(){return 999;}; void 0;");
     THROWS(native.decide(5));

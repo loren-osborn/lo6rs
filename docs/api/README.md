@@ -102,6 +102,7 @@ Generated from Doxygen XML. For usage, architecture and compatibility contracts,
 - [`include/lo6rs/localization.hpp`](localization_8hpp.md)
 - [`include/lo6rs/lua.hpp`](lua_8hpp.md)
 - [`include/lo6rs/memory.hpp`](memory_8hpp.md)
+- [`include/lo6rs/memory/any.hpp`](any_8hpp.md)
 - [`include/lo6rs/metadata.hpp`](metadata_8hpp.md)
 - [`include/lo6rs/metadata_contract.hpp`](metadata__contract_8hpp.md)
 - [`include/lo6rs/node.hpp`](node_8hpp.md)

@@ -58,12 +58,12 @@ public:
         assign_value(p, read_default(s, f, c));
     }
     memory::any read_default(std::istream& s, const serialization::Format& f,
-                          const serialization::Context& c) const override {
+                             const serialization::Context& c) const override {
         return serialization::read_dispatch<Ref>(
             static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
     }
     memory::any read_value(std::istream& s, const void*, const serialization::Format& f,
-                        const serialization::Context& c) const override {
+                           const serialization::Context& c) const override {
         return read_default(s, f, c);
     }
 };

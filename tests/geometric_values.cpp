@@ -69,7 +69,8 @@ int main() {
         auto required = cstring_type(2, false);
         CHECK(text->nullable() && !required->nullable());
         CHECK(memory::any_cast<CString>(text->default_value()).c_str() == nullptr);
-        CHECK(std::string_view(memory::any_cast<CString>(required->default_value()).c_str()).empty());
+        CHECK(
+            std::string_view(memory::any_cast<CString>(required->default_value()).c_str()).empty());
         CHECK(CString{} != CString(""));
         CHECK(CString(static_cast<const char*>(nullptr)) == CString{});
         THROWS(CString(std::string_view("a\0b", 3)));

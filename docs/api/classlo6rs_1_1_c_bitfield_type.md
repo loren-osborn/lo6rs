@@ -50,12 +50,12 @@ std::span< const BitfieldMember > lo6rs::CBitfieldType< U >::bitfield_members() 
 
 Source: [`include/lo6rs/bitfield.hpp:131`](../../include/lo6rs/bitfield.hpp#L131)
 
-<a name="classlo6rs_1_1_c_bitfield_type_1af3ba3f250bb3ac732ff9233aa93122f6"></a>
+<a name="classlo6rs_1_1_c_bitfield_type_1a268083b04dccfa920a35f1a29599282a"></a>
 
 ### default\_value
 
 ```cpp
-std::any lo6rs::CBitfieldType< U >::default_value() const override
+memory::any lo6rs::CBitfieldType< U >::default_value() const override
 ```
 
 Source: [`include/lo6rs/bitfield.hpp:134`](../../include/lo6rs/bitfield.hpp#L134)
@@ -80,22 +80,22 @@ void lo6rs::CBitfieldType< U >::validate(const void *p) const override
 
 Source: [`include/lo6rs/bitfield.hpp:150`](../../include/lo6rs/bitfield.hpp#L150)
 
-<a name="classlo6rs_1_1_c_bitfield_type_1aac1c81d3b529052c87340186ebc13ac9"></a>
+<a name="classlo6rs_1_1_c_bitfield_type_1adacd64c58629bd224fc21443d4d42481"></a>
 
 ### bitfield\_get
 
 ```cpp
-std::any lo6rs::CBitfieldType< U >::bitfield_get(const std::any &value, std::string_view name) const override
+memory::any lo6rs::CBitfieldType< U >::bitfield_get(const memory::any &value, std::string_view name) const override
 ```
 
 Source: [`include/lo6rs/bitfield.hpp:157`](../../include/lo6rs/bitfield.hpp#L157)
 
-<a name="classlo6rs_1_1_c_bitfield_type_1a803ac42a0bf97aebf6290ff0e7012a68"></a>
+<a name="classlo6rs_1_1_c_bitfield_type_1af2cc7d17f4b1f95b686b7048f171a788"></a>
 
 ### bitfield\_set
 
 ```cpp
-std::any lo6rs::CBitfieldType< U >::bitfield_set(const std::any &value, std::string_view name, const std::any &next) const override
+memory::any lo6rs::CBitfieldType< U >::bitfield_set(const memory::any &value, std::string_view name, const memory::any &next) const override
 ```
 
 Source: [`include/lo6rs/bitfield.hpp:163`](../../include/lo6rs/bitfield.hpp#L163)

@@ -18,12 +18,12 @@ Source: [`include/lo6rs/editor/detail/change.hpp:10`](../../include/lo6rs/editor
 
 ## Members
 
-<a name="namespacelo6rs_1_1editor_1_1internal_1a964f1c48643e1e3d36374c067d3b950a"></a>
+<a name="namespacelo6rs_1_1editor_1_1internal_1af29f04e18945d9aa630a24f8f02042fe"></a>
 
 ### assign\_transaction
 
 ```cpp
-void lo6rs::editor::internal::assign_transaction(const CProperty &p, CObject &o, const std::any &next, const std::any &before)
+void lo6rs::editor::internal::assign_transaction(const CProperty &p, CObject &o, const memory::any &next, const memory::any &before)
 ```
 
 Source: [`include/lo6rs/editor/detail/change.hpp:25`](../../include/lo6rs/editor/detail/change.hpp#L25)
@@ -40,13 +40,13 @@ Source: [`include/lo6rs/editor/detail/collection_path.hpp:9`](../../include/lo6r
 
 Follow a reflected collection path without retaining a borrowed address.
 
-<a name="namespacelo6rs_1_1editor_1_1internal_1aa2881c48c47e448c6878bf0746f81e34"></a>
+<a name="namespacelo6rs_1_1editor_1_1internal_1a2e6dea8865331f01a902b5aced29a539"></a>
 
 ### transform\_path
 
 ```cpp
 template <class Edit>
-std::any lo6rs::editor::internal::transform_path(const CType &type, const std::any &value, std::span< const std::size_t > path, const Edit &edit)
+memory::any lo6rs::editor::internal::transform_path(const CType &type, const memory::any &value, std::span< const std::size_t > path, const Edit &edit)
 ```
 
 Source: [`include/lo6rs/editor/detail/collection_path.hpp:22`](../../include/lo6rs/editor/detail/collection_path.hpp#L22)

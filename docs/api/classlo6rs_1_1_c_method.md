@@ -138,22 +138,22 @@ std::size_t lo6rs::CMethod::required_parameters() const noexcept
 
 Source: [`include/lo6rs/reflection/method.hpp:161`](../../include/lo6rs/reflection/method.hpp#L161)
 
-<a name="classlo6rs_1_1_c_method_1a57481842d1f0db4832da8e7360ad2c1f"></a>
+<a name="classlo6rs_1_1_c_method_1af97921505ed00a2e039007cd8cf4960a"></a>
 
 ### invoke
 
 ```cpp
-std::any lo6rs::CMethod::invoke(CObject &obj, const std::vector< std::any > &args) const
+memory::any lo6rs::CMethod::invoke(CObject &obj, const std::vector< memory::any > &args) const
 ```
 
 Source: [`include/lo6rs/reflection/method.hpp:168`](../../include/lo6rs/reflection/method.hpp#L168)
 
-<a name="classlo6rs_1_1_c_method_1a207c1cd018891c091d64337d16f2e08d"></a>
+<a name="classlo6rs_1_1_c_method_1a5a65251d802068777bf1b818604a64a8"></a>
 
 ### invoke
 
 ```cpp
-std::any lo6rs::CMethod::invoke(const CObject &obj, const std::vector< std::any > &args) const
+memory::any lo6rs::CMethod::invoke(const CObject &obj, const std::vector< memory::any > &args) const
 ```
 
 Source: [`include/lo6rs/reflection/method.hpp:171`](../../include/lo6rs/reflection/method.hpp#L171)

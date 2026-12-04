@@ -58,8 +58,7 @@ template <class D, class T, T D::*... Members> class CComponentsType final : pub
 
 public:
     CComponentsType(TypedType<T> component, std::optional<D> initial = {})
-        : component_(std::move(component)), array_(component_),
-          default_(std::move(initial)) {
+        : component_(std::move(component)), array_(component_), default_(std::move(initial)) {
         if (default_)
             validate(&*default_);
     }
@@ -109,11 +108,11 @@ public:
         array_.write(out, &values, f, c);
     }
     memory::any read_default(std::istream& in, const serialization::Format& f,
-                          const serialization::Context& c) const override {
+                             const serialization::Context& c) const override {
         return pack(array_.native_read_default(in, f, c));
     }
     memory::any read_value(std::istream& in, const void*, const serialization::Format& f,
-                        const serialization::Context& c) const override {
+                           const serialization::Context& c) const override {
         return read_default(in, f, c);
     }
     void read(std::istream& in, void* p, const serialization::Format& f,

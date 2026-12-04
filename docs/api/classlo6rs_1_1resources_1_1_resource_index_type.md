@@ -70,22 +70,22 @@ void lo6rs::resources::ResourceIndexType< Ref >::validate(const void *p) const o
 
 Source: [`include/lo6rs/resources/index_type.hpp:26`](../../include/lo6rs/resources/index_type.hpp#L26)
 
-<a name="classlo6rs_1_1resources_1_1_resource_index_type_1a88d2159103126b41d681a6ffe9bb8828"></a>
+<a name="classlo6rs_1_1resources_1_1_resource_index_type_1ae6618a2eac3d00c63ed3e013e2c89844"></a>
 
 ### list\_index
 
 ```cpp
-std::int32_t lo6rs::resources::ResourceIndexType< Ref >::list_index(const std::any &a) const override
+std::int32_t lo6rs::resources::ResourceIndexType< Ref >::list_index(const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/resources/index_type.hpp:33`](../../include/lo6rs/resources/index_type.hpp#L33)
 
-<a name="classlo6rs_1_1resources_1_1_resource_index_type_1aae15c50e2e0d370f9634a35094a3eeeb"></a>
+<a name="classlo6rs_1_1resources_1_1_resource_index_type_1ab8b6a8f2ad3925081c93d9464b671a2e"></a>
 
 ### list\_value
 
 ```cpp
-std::any lo6rs::resources::ResourceIndexType< Ref >::list_value(std::int32_t i) const override
+memory::any lo6rs::resources::ResourceIndexType< Ref >::list_value(std::int32_t i) const override
 ```
 
 Source: [`include/lo6rs/resources/index_type.hpp:38`](../../include/lo6rs/resources/index_type.hpp#L38)
@@ -100,22 +100,22 @@ const void * lo6rs::resources::ResourceIndexType< Ref >::dereference(const void 
 
 Source: [`include/lo6rs/resources/index_type.hpp:41`](../../include/lo6rs/resources/index_type.hpp#L41)
 
-<a name="classlo6rs_1_1resources_1_1_resource_index_type_1a169f24c74408867165dfec41b99d87ac"></a>
+<a name="classlo6rs_1_1resources_1_1_resource_index_type_1ac28017ff0bd19e2f83f58abc5b8e800f"></a>
 
 ### restore\_value
 
 ```cpp
-void lo6rs::resources::ResourceIndexType< Ref >::restore_value(void *p, const std::any &a) const override
+void lo6rs::resources::ResourceIndexType< Ref >::restore_value(void *p, const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/resources/index_type.hpp:48`](../../include/lo6rs/resources/index_type.hpp#L48)
 
-<a name="classlo6rs_1_1resources_1_1_resource_index_type_1ad17b37f6212535896862cdd771a6eaa4"></a>
+<a name="classlo6rs_1_1resources_1_1_resource_index_type_1a99940caa6fca20ab1b627e28f885a40b"></a>
 
 ### assign\_value
 
 ```cpp
-void lo6rs::resources::ResourceIndexType< Ref >::assign_value(void *p, const std::any &a) const override
+void lo6rs::resources::ResourceIndexType< Ref >::assign_value(void *p, const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/resources/index_type.hpp:52`](../../include/lo6rs/resources/index_type.hpp#L52)
@@ -130,22 +130,22 @@ void lo6rs::resources::ResourceIndexType< Ref >::read(std::istream &s, void *p, 
 
 Source: [`include/lo6rs/resources/index_type.hpp:56`](../../include/lo6rs/resources/index_type.hpp#L56)
 
-<a name="classlo6rs_1_1resources_1_1_resource_index_type_1acea29e70b03708e37515552ae3f5aa1d"></a>
+<a name="classlo6rs_1_1resources_1_1_resource_index_type_1aa2d50cd36e293f076b26a19736f36a29"></a>
 
 ### read\_default
 
 ```cpp
-std::any lo6rs::resources::ResourceIndexType< Ref >::read_default(std::istream &s, const serialization::Format &f, const serialization::Context &c) const override
+memory::any lo6rs::resources::ResourceIndexType< Ref >::read_default(std::istream &s, const serialization::Format &f, const serialization::Context &c) const override
 ```
 
 Source: [`include/lo6rs/resources/index_type.hpp:60`](../../include/lo6rs/resources/index_type.hpp#L60)
 
-<a name="classlo6rs_1_1resources_1_1_resource_index_type_1af8664acf206e1c02b34045a4b71e050d"></a>
+<a name="classlo6rs_1_1resources_1_1_resource_index_type_1a05beaa160bf83e23d9ae2723072b3d77"></a>
 
 ### read\_value
 
 ```cpp
-std::any lo6rs::resources::ResourceIndexType< Ref >::read_value(std::istream &s, const void *, const serialization::Format &f, const serialization::Context &c) const override
+memory::any lo6rs::resources::ResourceIndexType< Ref >::read_value(std::istream &s, const void *, const serialization::Format &f, const serialization::Context &c) const override
 ```
 
 Source: [`include/lo6rs/resources/index_type.hpp:65`](../../include/lo6rs/resources/index_type.hpp#L65)

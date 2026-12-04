@@ -79,7 +79,8 @@ public:
                 ptr_ = p;
             else if (auto reference = memory::any_cast<std::reference_wrapper<T>>(&a))
                 ptr_ = &reference->get();
-            else if (auto constant_reference = memory::any_cast<std::reference_wrapper<const T>>(&a))
+            else if (auto constant_reference =
+                         memory::any_cast<std::reference_wrapper<const T>>(&a))
                 ptr_ = &constant_reference->get();
             else if constexpr (passing<A> == Passing::const_reference &&
                                std::derived_from<T, CObject>) {

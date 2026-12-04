@@ -55,22 +55,22 @@ const DynamicProperty & lo6rs::DynamicPropertyBag::at(std::string_view key) cons
 
 Source: [`include/lo6rs/reflection/dynamic_properties.hpp:78`](../../include/lo6rs/reflection/dynamic_properties.hpp#L78)
 
-<a name="classlo6rs_1_1_dynamic_property_bag_1a3e3455ce01f1b1202b26e8bf92b878f9"></a>
+<a name="classlo6rs_1_1_dynamic_property_bag_1ae9873d220b2f0cf6e945978c00a9842d"></a>
 
 ### add
 
 ```cpp
-void lo6rs::DynamicPropertyBag::add(std::string_view key, std::string_view tag, const std::any &value)
+void lo6rs::DynamicPropertyBag::add(std::string_view key, std::string_view tag, const memory::any &value)
 ```
 
 Source: [`include/lo6rs/reflection/dynamic_properties.hpp:84`](../../include/lo6rs/reflection/dynamic_properties.hpp#L84)
 
-<a name="classlo6rs_1_1_dynamic_property_bag_1a29b8a8bdd15dfddc27b4b1be9c224e8f"></a>
+<a name="classlo6rs_1_1_dynamic_property_bag_1ac06c7bc072d58dea8cbda58702f6e3cd"></a>
 
 ### set
 
 ```cpp
-void lo6rs::DynamicPropertyBag::set(std::string_view key, const std::any &value)
+void lo6rs::DynamicPropertyBag::set(std::string_view key, const memory::any &value)
 ```
 
 Source: [`include/lo6rs/reflection/dynamic_properties.hpp:93`](../../include/lo6rs/reflection/dynamic_properties.hpp#L93)

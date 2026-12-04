@@ -129,22 +129,22 @@ const MetadataValue & lo6rs::CClassInfo::metadata(std::string_view key) const
 
 Source: [`include/lo6rs/reflection/class_info.hpp:118`](../../include/lo6rs/reflection/class_info.hpp#L118)
 
-<a name="classlo6rs_1_1_c_class_info_1a0a43827d31d4898fcbd2c073ccab9f83"></a>
+<a name="classlo6rs_1_1_c_class_info_1a8e0b1b2a81b2b32eebb3fcdfac759d73"></a>
 
 ### add\_metadata
 
 ```cpp
-void lo6rs::CClassInfo::add_metadata(std::string_view key, std::any value)
+void lo6rs::CClassInfo::add_metadata(std::string_view key, memory::any value)
 ```
 
 Source: [`include/lo6rs/reflection/class_info.hpp:121`](../../include/lo6rs/reflection/class_info.hpp#L121)
 
-<a name="classlo6rs_1_1_c_class_info_1a4f134f810d574e6a619bd7823d87c217"></a>
+<a name="classlo6rs_1_1_c_class_info_1acadc9b55991d5bca9950401ac68fe14f"></a>
 
 ### add\_property\_metadata
 
 ```cpp
-void lo6rs::CClassInfo::add_property_metadata(std::string_view property, std::string_view key, std::any value)
+void lo6rs::CClassInfo::add_property_metadata(std::string_view property, std::string_view key, memory::any value)
 ```
 
 Source: [`include/lo6rs/reflection/class_info.hpp:125`](../../include/lo6rs/reflection/class_info.hpp#L125)

@@ -113,22 +113,22 @@ const void * lo6rs::ReflectedPropertyView::address() const
 
 Source: [`include/lo6rs/property_view.hpp:89`](../../include/lo6rs/property_view.hpp#L89)
 
-<a name="classlo6rs_1_1_reflected_property_view_1a71de6ac6dbe25f98625ee56faa329a0e"></a>
+<a name="classlo6rs_1_1_reflected_property_view_1ac611205ad48ef82e409e93660813ebf7"></a>
 
 ### boxed
 
 ```cpp
-std::any lo6rs::ReflectedPropertyView::boxed() const
+memory::any lo6rs::ReflectedPropertyView::boxed() const
 ```
 
 Source: [`include/lo6rs/property_view.hpp:94`](../../include/lo6rs/property_view.hpp#L94)
 
-<a name="classlo6rs_1_1_reflected_property_view_1a0dc4e517b157586659226e0daafdbc04"></a>
+<a name="classlo6rs_1_1_reflected_property_view_1a85fda99b190ed11137786512641769ab"></a>
 
 ### assign
 
 ```cpp
-void lo6rs::ReflectedPropertyView::assign(const std::any &value, const serialization::Context &context={}) const
+void lo6rs::ReflectedPropertyView::assign(const memory::any &value, const serialization::Context &context={}) const
 ```
 
 Source: [`include/lo6rs/property_view.hpp:97`](../../include/lo6rs/property_view.hpp#L97)

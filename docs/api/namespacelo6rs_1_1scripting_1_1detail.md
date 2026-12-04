@@ -38,24 +38,24 @@ double lo6rs::scripting::detail::max_exact_integer = 9007199254740991.0
 
 Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:15`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L15)
 
-<a name="namespacelo6rs_1_1scripting_1_1detail_1a8f33c3c3f87839b58f3a1a1d01ebe13c"></a>
+<a name="namespacelo6rs_1_1scripting_1_1detail_1aa03e1276124e01f412963f38fdf6a4b2"></a>
 
 ### number\_in
 
 ```cpp
 template <class T>
-std::optional< std::any > lo6rs::scripting::detail::number_in(const CType &type, const Value &value)
+std::optional< memory::any > lo6rs::scripting::detail::number_in(const CType &type, const Value &value)
 ```
 
 Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:16`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L16)
 
-<a name="namespacelo6rs_1_1scripting_1_1detail_1ab1f8c32506bfb2d5c2a1a47932d2c630"></a>
+<a name="namespacelo6rs_1_1scripting_1_1detail_1a1255c3ff3463394c6efcf67bbd4fa666"></a>
 
 ### number\_out
 
 ```cpp
 template <class T>
-std::optional< Value > lo6rs::scripting::detail::number_out(const CType &type, const std::any &a)
+std::optional< Value > lo6rs::scripting::detail::number_out(const CType &type, const memory::any &a)
 ```
 
 Source: [`include/lo6rs/scripting/detail/numeric_conversion.hpp:34`](../../include/lo6rs/scripting/detail/numeric_conversion.hpp#L34)

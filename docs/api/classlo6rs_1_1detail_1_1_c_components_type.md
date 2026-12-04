@@ -28,7 +28,7 @@ class lo6rs::detail::CComponentsType
 lo6rs::detail::CComponentsType< D, T, Members >::CComponentsType(TypedType< T > component, std::optional< D > initial={})
 ```
 
-Source: [`include/lo6rs/geometry.hpp:63`](../../include/lo6rs/geometry.hpp#L63)
+Source: [`include/lo6rs/geometry.hpp:60`](../../include/lo6rs/geometry.hpp#L60)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1acc2ddf21a81e47c43d82424316d2139d"></a>
 
@@ -38,7 +38,7 @@ Source: [`include/lo6rs/geometry.hpp:63`](../../include/lo6rs/geometry.hpp#L63)
 TypeKind lo6rs::detail::CComponentsType< D, T, Members >::kind() const noexcept override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:69`](../../include/lo6rs/geometry.hpp#L69)
+Source: [`include/lo6rs/geometry.hpp:65`](../../include/lo6rs/geometry.hpp#L65)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1ae7debe4c8e5bce425e22574ce7d15530"></a>
 
@@ -48,7 +48,7 @@ Source: [`include/lo6rs/geometry.hpp:69`](../../include/lo6rs/geometry.hpp#L69)
 const CType * lo6rs::detail::CComponentsType< D, T, Members >::element_type() const noexcept override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:72`](../../include/lo6rs/geometry.hpp#L72)
+Source: [`include/lo6rs/geometry.hpp:68`](../../include/lo6rs/geometry.hpp#L68)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1a28d6fe6e1fab975979d5a891c73ad932"></a>
 
@@ -58,17 +58,17 @@ Source: [`include/lo6rs/geometry.hpp:72`](../../include/lo6rs/geometry.hpp#L72)
 bool lo6rs::detail::CComponentsType< D, T, Members >::equals(const CType &rhs) const noexcept override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:75`](../../include/lo6rs/geometry.hpp#L75)
+Source: [`include/lo6rs/geometry.hpp:71`](../../include/lo6rs/geometry.hpp#L71)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a0342b894df649857a1de34dc3c76659a"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a0085823f2d3389294ed89a78f85fe4a4"></a>
 
 ### default\_value
 
 ```cpp
-std::any lo6rs::detail::CComponentsType< D, T, Members >::default_value() const override
+memory::any lo6rs::detail::CComponentsType< D, T, Members >::default_value() const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:79`](../../include/lo6rs/geometry.hpp#L79)
+Source: [`include/lo6rs/geometry.hpp:75`](../../include/lo6rs/geometry.hpp#L75)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1a0da9512c1bb158c60d14aefa50c0d7cf"></a>
 
@@ -78,7 +78,7 @@ Source: [`include/lo6rs/geometry.hpp:79`](../../include/lo6rs/geometry.hpp#L79)
 std::optional< std::size_t > lo6rs::detail::CComponentsType< D, T, Members >::fixed_extent() const noexcept override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:82`](../../include/lo6rs/geometry.hpp#L82)
+Source: [`include/lo6rs/geometry.hpp:78`](../../include/lo6rs/geometry.hpp#L78)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1a8a38a53a171efbcbabb9a3fc354d5ac7"></a>
 
@@ -88,7 +88,7 @@ Source: [`include/lo6rs/geometry.hpp:82`](../../include/lo6rs/geometry.hpp#L82)
 std::size_t lo6rs::detail::CComponentsType< D, T, Members >::element_count(const void *) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:85`](../../include/lo6rs/geometry.hpp#L85)
+Source: [`include/lo6rs/geometry.hpp:81`](../../include/lo6rs/geometry.hpp#L81)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1a3030678035e94b74afe4fc166c511d0e"></a>
 
@@ -98,7 +98,7 @@ Source: [`include/lo6rs/geometry.hpp:85`](../../include/lo6rs/geometry.hpp#L85)
 const void * lo6rs::detail::CComponentsType< D, T, Members >::element_address(const void *p, std::size_t i) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:88`](../../include/lo6rs/geometry.hpp#L88)
+Source: [`include/lo6rs/geometry.hpp:84`](../../include/lo6rs/geometry.hpp#L84)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1a4162a145c681a61a1397071519f25f4c"></a>
 
@@ -108,7 +108,7 @@ Source: [`include/lo6rs/geometry.hpp:88`](../../include/lo6rs/geometry.hpp#L88)
 void * lo6rs::detail::CComponentsType< D, T, Members >::element_address(void *p, std::size_t i) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:91`](../../include/lo6rs/geometry.hpp#L91)
+Source: [`include/lo6rs/geometry.hpp:87`](../../include/lo6rs/geometry.hpp#L87)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1af61654ad88300cb640d7944c931ae9be"></a>
 
@@ -118,27 +118,27 @@ Source: [`include/lo6rs/geometry.hpp:91`](../../include/lo6rs/geometry.hpp#L91)
 void lo6rs::detail::CComponentsType< D, T, Members >::validate(const void *p) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:94`](../../include/lo6rs/geometry.hpp#L94)
+Source: [`include/lo6rs/geometry.hpp:90`](../../include/lo6rs/geometry.hpp#L90)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a691618bb7415403207908c152a036b07"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a10eb4ce58b8ef3315175c9f599eb507e"></a>
 
 ### elements
 
 ```cpp
-std::vector< std::any > lo6rs::detail::CComponentsType< D, T, Members >::elements(const std::any &value) const override
+std::vector< memory::any > lo6rs::detail::CComponentsType< D, T, Members >::elements(const memory::any &value) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:98`](../../include/lo6rs/geometry.hpp#L98)
+Source: [`include/lo6rs/geometry.hpp:94`](../../include/lo6rs/geometry.hpp#L94)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a3d765cb214f6655178c05fcaaca6923e"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a692440dfbd339aeb93beb13999d171d4"></a>
 
 ### compose
 
 ```cpp
-std::any lo6rs::detail::CComponentsType< D, T, Members >::compose(const std::vector< std::any > &values) const override
+memory::any lo6rs::detail::CComponentsType< D, T, Members >::compose(const std::vector< memory::any > &values) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:101`](../../include/lo6rs/geometry.hpp#L101)
+Source: [`include/lo6rs/geometry.hpp:102`](../../include/lo6rs/geometry.hpp#L102)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1a752584680b29fac3e2178df860ea550e"></a>
 
@@ -148,27 +148,27 @@ Source: [`include/lo6rs/geometry.hpp:101`](../../include/lo6rs/geometry.hpp#L101
 void lo6rs::detail::CComponentsType< D, T, Members >::write(std::ostream &out, const void *p, const serialization::Format &f, const serialization::Context &c) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:104`](../../include/lo6rs/geometry.hpp#L104)
+Source: [`include/lo6rs/geometry.hpp:105`](../../include/lo6rs/geometry.hpp#L105)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1adf9bcafc2a0ca76b57df0d35047dd6ed"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a1f7b0808470dbe7bf5a0dfbd07467fd1"></a>
 
 ### read\_default
 
 ```cpp
-std::any lo6rs::detail::CComponentsType< D, T, Members >::read_default(std::istream &in, const serialization::Format &f, const serialization::Context &c) const override
+memory::any lo6rs::detail::CComponentsType< D, T, Members >::read_default(std::istream &in, const serialization::Format &f, const serialization::Context &c) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:109`](../../include/lo6rs/geometry.hpp#L109)
+Source: [`include/lo6rs/geometry.hpp:110`](../../include/lo6rs/geometry.hpp#L110)
 
-<a name="classlo6rs_1_1detail_1_1_c_components_type_1a47da233325de35f4ffafedd7513f25af"></a>
+<a name="classlo6rs_1_1detail_1_1_c_components_type_1a5e61842c6e78d27a63d8417635e67da0"></a>
 
 ### read\_value
 
 ```cpp
-std::any lo6rs::detail::CComponentsType< D, T, Members >::read_value(std::istream &in, const void *, const serialization::Format &f, const serialization::Context &c) const override
+memory::any lo6rs::detail::CComponentsType< D, T, Members >::read_value(std::istream &in, const void *, const serialization::Format &f, const serialization::Context &c) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:113`](../../include/lo6rs/geometry.hpp#L113)
+Source: [`include/lo6rs/geometry.hpp:114`](../../include/lo6rs/geometry.hpp#L114)
 
 <a name="classlo6rs_1_1detail_1_1_c_components_type_1a0c91e94b0b4aa925a86b292275411d21"></a>
 
@@ -178,4 +178,4 @@ Source: [`include/lo6rs/geometry.hpp:113`](../../include/lo6rs/geometry.hpp#L113
 void lo6rs::detail::CComponentsType< D, T, Members >::read(std::istream &in, void *p, const serialization::Format &f, const serialization::Context &c) const override
 ```
 
-Source: [`include/lo6rs/geometry.hpp:117`](../../include/lo6rs/geometry.hpp#L117)
+Source: [`include/lo6rs/geometry.hpp:118`](../../include/lo6rs/geometry.hpp#L118)

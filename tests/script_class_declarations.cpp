@@ -36,7 +36,8 @@ LO6RS_END_CLASS()
 struct Bridge : CRuntimeDefined<Actor> {
     using CRuntimeDefined<Actor>::CRuntimeDefined;
     int decide(int energy) const override {
-        return memory::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
+        return memory::any_cast<int>(
+            dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
     }
 };
 Array declaration(std::string name, std::string parent, double initial, std::string function) {
@@ -72,13 +73,13 @@ struct Host {
         declarations.allow_base(Actor::static_class_info(), [](const CClassInfo& info) {
             return std::make_unique<Bridge>(info);
         });
-        declarations.allow_type<int>("bounded", [](Session& s,
-                                                   const std::optional<Value>& initial) {
-            auto type = integer_type<int>(0, 100);
-            return initial ? integer_type<int>(0, 100,
-                                               memory::any_cast<int>(s.decode_value(*type, *initial)))
-                           : type;
-        });
+        declarations.allow_type<int>(
+            "bounded", [](Session& s, const std::optional<Value>& initial) {
+                auto type = integer_type<int>(0, 100);
+                return initial ? integer_type<int>(
+                                     0, 100, memory::any_cast<int>(s.decode_value(*type, *initial)))
+                               : type;
+            });
         session->register_value_conversion<Tag>(
             [](const Tag& t) -> Value { return static_cast<double>(t.code); },
             [](const Value& v) -> Tag {

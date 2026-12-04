@@ -70,12 +70,12 @@ ClassAccessor lo6rs::CObjectType< T >::class_accessor() const noexcept override
 
 Source: [`include/lo6rs/serialization/inline_objects.hpp:78`](../../include/lo6rs/serialization/inline_objects.hpp#L78)
 
-<a name="classlo6rs_1_1_c_object_type_1acdee2305f9b624cf60cfa9804f0ec797"></a>
+<a name="classlo6rs_1_1_c_object_type_1a132a6b09dc7263fc8f29bfe603f5f545"></a>
 
 ### object\_reference\_from\_value
 
 ```cpp
-const CObject * lo6rs::CObjectType< T >::object_reference_from_value(const std::any &a, bool constant) const override
+const CObject * lo6rs::CObjectType< T >::object_reference_from_value(const memory::any &a, bool constant) const override
 ```
 
 Source: [`include/lo6rs/serialization/inline_objects.hpp:81`](../../include/lo6rs/serialization/inline_objects.hpp#L81)

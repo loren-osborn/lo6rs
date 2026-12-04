@@ -223,8 +223,8 @@ void invalid_definitions() {
     auto fake = std::make_unique<CRuntimeDefinedClass>(Name{"fake", "Fake"},
                                                        &Behavior::static_class_info());
     fake->add_metadata("version", 1);
-    fake->implement_method("score",
-                           [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 0; });
+    fake->implement_method(
+        "score", [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 0; });
     const auto* nonbridge = fake.get();
     register_runtime_class(std::move(fake),
                            [](const CClassInfo& c) { return std::make_unique<WrongBridge>(c); });

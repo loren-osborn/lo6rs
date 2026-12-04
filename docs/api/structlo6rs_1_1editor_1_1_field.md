@@ -31,12 +31,12 @@ const CType* lo6rs::editor::Field::type
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:13`](../../include/lo6rs/editor/detail/session_declaration.hpp#L13)
 
-<a name="structlo6rs_1_1editor_1_1_field_1a34e5c94377cc30baf00449a8dbdd9fa2"></a>
+<a name="structlo6rs_1_1editor_1_1_field_1ae0ae60e27ae62f39d0e69c8affba46ea"></a>
 
 ### value
 
 ```cpp
-std::any lo6rs::editor::Field::value
+memory::any lo6rs::editor::Field::value
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:14`](../../include/lo6rs/editor/detail/session_declaration.hpp#L14)

@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/memory.hpp:25`](../../include/lo6rs/memory.hpp#L25)
+Source: [`include/lo6rs/memory.hpp:26`](../../include/lo6rs/memory.hpp#L26)
 
 
 ## Related declarations
@@ -27,7 +27,7 @@ Source: [`include/lo6rs/memory.hpp:25`](../../include/lo6rs/memory.hpp#L25)
 using lo6rs::memory::String = std::basic_string<char, std::char_traits<char>, Allocator<char>>
 ```
 
-Source: [`include/lo6rs/memory.hpp:90`](../../include/lo6rs/memory.hpp#L90)
+Source: [`include/lo6rs/memory.hpp:91`](../../include/lo6rs/memory.hpp#L91)
 
 <a name="namespacelo6rs_1_1memory_1aa79ecf166f7cd636d98620505a46a4f5"></a>
 
@@ -38,7 +38,7 @@ template <class T>
 using lo6rs::memory::Vector = std::vector<T, Allocator<T>>
 ```
 
-Source: [`include/lo6rs/memory.hpp:107`](../../include/lo6rs/memory.hpp#L107)
+Source: [`include/lo6rs/memory.hpp:108`](../../include/lo6rs/memory.hpp#L108)
 
 <a name="namespacelo6rs_1_1memory_1a38b86f44a29689225c5862a735c43b30"></a>
 
@@ -49,7 +49,7 @@ template <class K, class V, class Compare = std::less<K>>
 using lo6rs::memory::Map = std::map<K, V, Compare, Allocator<std::pair<const K, V>>>
 ```
 
-Source: [`include/lo6rs/memory.hpp:109`](../../include/lo6rs/memory.hpp#L109)
+Source: [`include/lo6rs/memory.hpp:110`](../../include/lo6rs/memory.hpp#L110)
 
 <a name="namespacelo6rs_1_1memory_1afc0daa4efff96bef127ef16dab1143a6"></a>
 
@@ -60,7 +60,7 @@ template <class K, class Compare = std::less<K>>
 using lo6rs::memory::Set = std::set<K, Compare, Allocator<K>>
 ```
 
-Source: [`include/lo6rs/memory.hpp:110`](../../include/lo6rs/memory.hpp#L110)
+Source: [`include/lo6rs/memory.hpp:111`](../../include/lo6rs/memory.hpp#L111)
 
 <a name="namespacelo6rs_1_1memory_1aa2371f08dd9b6bff2382c0988385bccb"></a>
 
@@ -71,7 +71,7 @@ template <class K, class V, class Hash = std::hash<K>, class Equal = std::equal_
 using lo6rs::memory::UnorderedMap = std::unordered_map<K, V, Hash, Equal, Allocator<std::pair<const K, V>>>
 ```
 
-Source: [`include/lo6rs/memory.hpp:112`](../../include/lo6rs/memory.hpp#L112)
+Source: [`include/lo6rs/memory.hpp:113`](../../include/lo6rs/memory.hpp#L113)
 
 <a name="namespacelo6rs_1_1memory_1a4d05f9baa18da73863c65f12429ca741"></a>
 
@@ -82,7 +82,7 @@ template <class K, class Hash = std::hash<K>, class Equal = std::equal_to<K>>
 using lo6rs::memory::UnorderedSet = std::unordered_set<K, Hash, Equal, Allocator<K>>
 ```
 
-Source: [`include/lo6rs/memory.hpp:114`](../../include/lo6rs/memory.hpp#L114)
+Source: [`include/lo6rs/memory.hpp:115`](../../include/lo6rs/memory.hpp#L115)
 
 <a name="namespacelo6rs_1_1memory_1a10c6eeeb064cb99db3e957106df45486"></a>
 
@@ -93,7 +93,19 @@ template <class T>
 using lo6rs::memory::UniquePtr = std::unique_ptr<T, Deleter<T>>
 ```
 
-Source: [`include/lo6rs/memory.hpp:135`](../../include/lo6rs/memory.hpp#L135)
+Source: [`include/lo6rs/memory.hpp:136`](../../include/lo6rs/memory.hpp#L136)
+
+<a name="namespacelo6rs_1_1memory_1a5cadcd39288087d410c5ec1a131cabdf"></a>
+
+### any
+
+```cpp
+using lo6rs::memory::any = std::any
+```
+
+Source: [`include/lo6rs/memory/any.hpp:165`](../../include/lo6rs/memory/any.hpp#L165)
+
+Type-erased value storage; currently identical to the standard-library type.
 
 <a name="namespacelo6rs_1_1memory_1aa956dbeb3578585d291c28a77c8b319f"></a>
 
@@ -104,7 +116,7 @@ template <class A, class T>
 bool lo6rs::memory::is_pmr_allocator = std::same_as<A, std::pmr::polymorphic_allocator<T>>
 ```
 
-Source: [`include/lo6rs/memory.hpp:100`](../../include/lo6rs/memory.hpp#L100)
+Source: [`include/lo6rs/memory.hpp:101`](../../include/lo6rs/memory.hpp#L101)
 
 <a name="namespacelo6rs_1_1memory_1a0e306f232c03ad08195e7f62c00b3ca2"></a>
 
@@ -115,7 +127,7 @@ template <class T>
 bool lo6rs::memory::is_pmr_value = std::same_as<T, std::pmr::string>
 ```
 
-Source: [`include/lo6rs/memory.hpp:101`](../../include/lo6rs/memory.hpp#L101)
+Source: [`include/lo6rs/memory.hpp:102`](../../include/lo6rs/memory.hpp#L102)
 
 <a name="namespacelo6rs_1_1memory_1aa55386070736c690d618caa5a968e96e"></a>
 
@@ -126,7 +138,7 @@ template <class T>
 bool lo6rs::memory::is_pmr_value< std::pmr::vector< T > > = true
 ```
 
-Source: [`include/lo6rs/memory.hpp:102`](../../include/lo6rs/memory.hpp#L102)
+Source: [`include/lo6rs/memory.hpp:103`](../../include/lo6rs/memory.hpp#L103)
 
 <a name="namespacelo6rs_1_1memory_1a5d31f7a88ed065b3951a7314960380dc"></a>
 
@@ -137,7 +149,7 @@ template <class K, class V, class C>
 bool lo6rs::memory::is_pmr_value< std::pmr::map< K, V, C > > = true
 ```
 
-Source: [`include/lo6rs/memory.hpp:104`](../../include/lo6rs/memory.hpp#L104)
+Source: [`include/lo6rs/memory.hpp:105`](../../include/lo6rs/memory.hpp#L105)
 
 <a name="namespacelo6rs_1_1memory_1aa0c51bfe4a4f8603f5115fcb57bb7cbe"></a>
 
@@ -148,7 +160,7 @@ template <class K, class V, class H, class E>
 bool lo6rs::memory::is_pmr_value< std::pmr::unordered_map< K, V, H, E > > = true
 ```
 
-Source: [`include/lo6rs/memory.hpp:106`](../../include/lo6rs/memory.hpp#L106)
+Source: [`include/lo6rs/memory.hpp:107`](../../include/lo6rs/memory.hpp#L107)
 
 <a name="namespacelo6rs_1_1memory_1aedb302bc818281f5b2066530e058c8c1"></a>
 
@@ -158,7 +170,7 @@ Source: [`include/lo6rs/memory.hpp:106`](../../include/lo6rs/memory.hpp#L106)
 void * lo6rs::memory::allocate(std::size_t bytes, std::size_t alignment, std::source_location location=std::source_location::current())
 ```
 
-Source: [`include/lo6rs/memory.hpp:30`](../../include/lo6rs/memory.hpp#L30)
+Source: [`include/lo6rs/memory.hpp:31`](../../include/lo6rs/memory.hpp#L31)
 
 <a name="namespacelo6rs_1_1memory_1aaef531f7f772488e3d360d87a8e4f6d0"></a>
 
@@ -168,7 +180,7 @@ Source: [`include/lo6rs/memory.hpp:30`](../../include/lo6rs/memory.hpp#L30)
 void lo6rs::memory::deallocate(void *p, std::size_t bytes, std::size_t alignment) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:32`](../../include/lo6rs/memory.hpp#L32)
+Source: [`include/lo6rs/memory.hpp:33`](../../include/lo6rs/memory.hpp#L33)
 
 <a name="namespacelo6rs_1_1memory_1af70123f1fe382453ebad3c4424007584"></a>
 
@@ -178,7 +190,7 @@ Source: [`include/lo6rs/memory.hpp:32`](../../include/lo6rs/memory.hpp#L32)
 void * lo6rs::memory::default_allocate(std::size_t bytes, std::size_t alignment)
 ```
 
-Source: [`include/lo6rs/memory.hpp:36`](../../include/lo6rs/memory.hpp#L36)
+Source: [`include/lo6rs/memory.hpp:37`](../../include/lo6rs/memory.hpp#L37)
 
 <a name="namespacelo6rs_1_1memory_1abc76f9454bda53da68013d7fd562044e"></a>
 
@@ -188,7 +200,7 @@ Source: [`include/lo6rs/memory.hpp:36`](../../include/lo6rs/memory.hpp#L36)
 void lo6rs::memory::default_deallocate(void *p, std::size_t, std::size_t alignment) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:41`](../../include/lo6rs/memory.hpp#L41)
+Source: [`include/lo6rs/memory.hpp:42`](../../include/lo6rs/memory.hpp#L42)
 
 <a name="namespacelo6rs_1_1memory_1a0096a8d9726a299d6286dff4b0be8391"></a>
 
@@ -198,7 +210,7 @@ Source: [`include/lo6rs/memory.hpp:41`](../../include/lo6rs/memory.hpp#L41)
 std::pmr::memory_resource * lo6rs::memory::resource() noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:66`](../../include/lo6rs/memory.hpp#L66)
+Source: [`include/lo6rs/memory.hpp:67`](../../include/lo6rs/memory.hpp#L67)
 
 <a name="namespacelo6rs_1_1memory_1ae390e38217901bb1016491240835cb90"></a>
 
@@ -209,7 +221,7 @@ template <class T, class... A>
 auto lo6rs::memory::make_shared(A &&... a)
 ```
 
-Source: [`include/lo6rs/memory.hpp:115`](../../include/lo6rs/memory.hpp#L115)
+Source: [`include/lo6rs/memory.hpp:116`](../../include/lo6rs/memory.hpp#L116)
 
 <a name="namespacelo6rs_1_1memory_1ad25ae98c99d2b29ea203ea73d710489c"></a>
 
@@ -220,7 +232,7 @@ template <class T>
 std::shared_ptr< T > lo6rs::memory::share(std::unique_ptr< T > p)
 ```
 
-Source: [`include/lo6rs/memory.hpp:121`](../../include/lo6rs/memory.hpp#L121)
+Source: [`include/lo6rs/memory.hpp:122`](../../include/lo6rs/memory.hpp#L122)
 
 <a name="namespacelo6rs_1_1memory_1aad81447b1f4d32836e8b41ec4cd075be"></a>
 
@@ -231,4 +243,4 @@ template <class T, class... A>
 UniquePtr< T > lo6rs::memory::make_unique(A &&... a)
 ```
 
-Source: [`include/lo6rs/memory.hpp:137`](../../include/lo6rs/memory.hpp#L137)
+Source: [`include/lo6rs/memory.hpp:138`](../../include/lo6rs/memory.hpp#L138)

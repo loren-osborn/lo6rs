@@ -21,17 +21,17 @@ This is not a member of the reflected [CObject](classlo6rs_1_1_c_object.md) and 
 lo6rs::RuntimeValue::RuntimeValue(TypePtr type)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:37`](../../include/lo6rs/runtime_value.hpp#L37)
+Source: [`include/lo6rs/runtime_value.hpp:40`](../../include/lo6rs/runtime_value.hpp#L40)
 
-<a name="classlo6rs_1_1_runtime_value_1a40d36f719e4b329c658edd56e45a9892"></a>
+<a name="classlo6rs_1_1_runtime_value_1a8f7424797243cafabdaf4cce0fc2018c"></a>
 
 ### RuntimeValue
 
 ```cpp
-lo6rs::RuntimeValue::RuntimeValue(TypePtr type, const std::any &value)
+lo6rs::RuntimeValue::RuntimeValue(TypePtr type, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:41`](../../include/lo6rs/runtime_value.hpp#L41)
+Source: [`include/lo6rs/runtime_value.hpp:44`](../../include/lo6rs/runtime_value.hpp#L44)
 
 <a name="classlo6rs_1_1_runtime_value_1adac59882e7d78014f6c8ac0111c77a2e"></a>
 
@@ -41,7 +41,7 @@ Source: [`include/lo6rs/runtime_value.hpp:41`](../../include/lo6rs/runtime_value
 lo6rs::RuntimeValue::RuntimeValue(const RuntimeValue &other)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:45`](../../include/lo6rs/runtime_value.hpp#L45)
+Source: [`include/lo6rs/runtime_value.hpp:48`](../../include/lo6rs/runtime_value.hpp#L48)
 
 <a name="classlo6rs_1_1_runtime_value_1a165a4e037027844bc7f5199ab9cb4bfc"></a>
 
@@ -51,7 +51,7 @@ Source: [`include/lo6rs/runtime_value.hpp:45`](../../include/lo6rs/runtime_value
 lo6rs::RuntimeValue::RuntimeValue(RuntimeValue &&other) noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:49`](../../include/lo6rs/runtime_value.hpp#L49)
+Source: [`include/lo6rs/runtime_value.hpp:53`](../../include/lo6rs/runtime_value.hpp#L53)
 
 <a name="classlo6rs_1_1_runtime_value_1ac754a2d8423d2329bf71ea2a2fee8c32"></a>
 
@@ -61,7 +61,7 @@ Source: [`include/lo6rs/runtime_value.hpp:49`](../../include/lo6rs/runtime_value
 lo6rs::RuntimeValue::~RuntimeValue()
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:51`](../../include/lo6rs/runtime_value.hpp#L51)
+Source: [`include/lo6rs/runtime_value.hpp:55`](../../include/lo6rs/runtime_value.hpp#L55)
 
 <a name="classlo6rs_1_1_runtime_value_1a2a89d2a0641b1eef4e74e0a67ca9ecbd"></a>
 
@@ -71,7 +71,7 @@ Source: [`include/lo6rs/runtime_value.hpp:51`](../../include/lo6rs/runtime_value
 void lo6rs::RuntimeValue::swap(RuntimeValue &other) noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:54`](../../include/lo6rs/runtime_value.hpp#L54)
+Source: [`include/lo6rs/runtime_value.hpp:58`](../../include/lo6rs/runtime_value.hpp#L58)
 
 <a name="classlo6rs_1_1_runtime_value_1a4c613190a1ca0b12693bbf5a80a6f28f"></a>
 
@@ -81,7 +81,7 @@ Source: [`include/lo6rs/runtime_value.hpp:54`](../../include/lo6rs/runtime_value
 RuntimeValue & lo6rs::RuntimeValue::operator=(const RuntimeValue &other)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:58`](../../include/lo6rs/runtime_value.hpp#L58)
+Source: [`include/lo6rs/runtime_value.hpp:62`](../../include/lo6rs/runtime_value.hpp#L62)
 
 <a name="classlo6rs_1_1_runtime_value_1a9e670ee6141e4c9c56b6d5403f62c9ce"></a>
 
@@ -91,7 +91,7 @@ Source: [`include/lo6rs/runtime_value.hpp:58`](../../include/lo6rs/runtime_value
 RuntimeValue & lo6rs::RuntimeValue::operator=(RuntimeValue &&other) noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:65`](../../include/lo6rs/runtime_value.hpp#L65)
+Source: [`include/lo6rs/runtime_value.hpp:69`](../../include/lo6rs/runtime_value.hpp#L69)
 
 <a name="classlo6rs_1_1_runtime_value_1ae5335fdb88ba01700b7b0964ef7777a2"></a>
 
@@ -101,7 +101,7 @@ Source: [`include/lo6rs/runtime_value.hpp:65`](../../include/lo6rs/runtime_value
 lo6rs::RuntimeValue::operator bool() const noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:72`](../../include/lo6rs/runtime_value.hpp#L72)
+Source: [`include/lo6rs/runtime_value.hpp:76`](../../include/lo6rs/runtime_value.hpp#L76)
 
 <a name="classlo6rs_1_1_runtime_value_1acad6a56e2e82e9fee6dac6f363805fc1"></a>
 
@@ -111,7 +111,7 @@ Source: [`include/lo6rs/runtime_value.hpp:72`](../../include/lo6rs/runtime_value
 const CType & lo6rs::RuntimeValue::type() const
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:75`](../../include/lo6rs/runtime_value.hpp#L75)
+Source: [`include/lo6rs/runtime_value.hpp:79`](../../include/lo6rs/runtime_value.hpp#L79)
 
 <a name="classlo6rs_1_1_runtime_value_1a04f606f98f8aa62179fa725fd4631273"></a>
 
@@ -121,7 +121,7 @@ Source: [`include/lo6rs/runtime_value.hpp:75`](../../include/lo6rs/runtime_value
 TypePtr lo6rs::RuntimeValue::descriptor() const noexcept
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:80`](../../include/lo6rs/runtime_value.hpp#L80)
+Source: [`include/lo6rs/runtime_value.hpp:84`](../../include/lo6rs/runtime_value.hpp#L84)
 
 <a name="classlo6rs_1_1_runtime_value_1a5148ee2c0807456fbf62eb161910d911"></a>
 
@@ -131,17 +131,17 @@ Source: [`include/lo6rs/runtime_value.hpp:80`](../../include/lo6rs/runtime_value
 const void * lo6rs::RuntimeValue::address() const
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:83`](../../include/lo6rs/runtime_value.hpp#L83)
+Source: [`include/lo6rs/runtime_value.hpp:87`](../../include/lo6rs/runtime_value.hpp#L87)
 
-<a name="classlo6rs_1_1_runtime_value_1a868a56e6d580b90a43aaa0fdea98c45b"></a>
+<a name="classlo6rs_1_1_runtime_value_1aba62173fa33a41044e0bd36678fc507a"></a>
 
 ### boxed
 
 ```cpp
-std::any lo6rs::RuntimeValue::boxed() const
+memory::any lo6rs::RuntimeValue::boxed() const
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:87`](../../include/lo6rs/runtime_value.hpp#L87)
+Source: [`include/lo6rs/runtime_value.hpp:91`](../../include/lo6rs/runtime_value.hpp#L91)
 
 <a name="classlo6rs_1_1_runtime_value_1acb64e3b29ae727add33c809b6adc1290"></a>
 
@@ -152,17 +152,17 @@ template <class T>
 const T & lo6rs::RuntimeValue::get() const
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:90`](../../include/lo6rs/runtime_value.hpp#L90)
+Source: [`include/lo6rs/runtime_value.hpp:94`](../../include/lo6rs/runtime_value.hpp#L94)
 
-<a name="classlo6rs_1_1_runtime_value_1aa37d3c993233e21834e1cbfb9e6a1e5f"></a>
+<a name="classlo6rs_1_1_runtime_value_1a412c3256f7f7e34eef1aaba85f3dcb19"></a>
 
 ### assign
 
 ```cpp
-void lo6rs::RuntimeValue::assign(const std::any &value)
+void lo6rs::RuntimeValue::assign(const memory::any &value)
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:95`](../../include/lo6rs/runtime_value.hpp#L95)
+Source: [`include/lo6rs/runtime_value.hpp:99`](../../include/lo6rs/runtime_value.hpp#L99)
 
 <a name="classlo6rs_1_1_runtime_value_1a70cd56f928e535fe9d3187cd2d9b78b1"></a>
 
@@ -172,4 +172,4 @@ Source: [`include/lo6rs/runtime_value.hpp:95`](../../include/lo6rs/runtime_value
 void lo6rs::RuntimeValue::reset()
 ```
 
-Source: [`include/lo6rs/runtime_value.hpp:100`](../../include/lo6rs/runtime_value.hpp#L100)
+Source: [`include/lo6rs/runtime_value.hpp:104`](../../include/lo6rs/runtime_value.hpp#L104)

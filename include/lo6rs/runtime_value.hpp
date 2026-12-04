@@ -47,7 +47,8 @@ public:
     }
     RuntimeValue(const RuntimeValue& other) : type_(other.type_) {
         if (other)
-            initialize_with([&](void* p) { type_->copy_construct_owned_value(p, other.address()); });
+            initialize_with(
+                [&](void* p) { type_->copy_construct_owned_value(p, other.address()); });
     }
     RuntimeValue(RuntimeValue&& other) noexcept
         : type_(std::move(other.type_)), storage_(std::exchange(other.storage_, nullptr)) {}

@@ -141,25 +141,25 @@ void lo6rs::CObject::set_dynamic_properties(DynamicPropertyBag next)
 
 Source: [`include/lo6rs/reflection/object.hpp:70`](../../include/lo6rs/reflection/object.hpp#L70)
 
-<a name="classlo6rs_1_1_c_object_1ad88fa9a0852ddc0e545c4e262bb74180"></a>
+<a name="classlo6rs_1_1_c_object_1a5e6db8ad7c4eaf9c730d9ebfacda9dd6"></a>
 
 ### add\_dynamic\_property
 
 ```cpp
-void lo6rs::CObject::add_dynamic_property(std::string_view key, std::string_view tag, const std::any &value)
+void lo6rs::CObject::add_dynamic_property(std::string_view key, std::string_view tag, const memory::any &value)
 ```
 
 Source: [`include/lo6rs/reflection/object.hpp:71`](../../include/lo6rs/reflection/object.hpp#L71)
 
-<a name="classlo6rs_1_1_c_object_1aa0a1b8acd0cbefa93fe1e128ec667d38"></a>
+<a name="classlo6rs_1_1_c_object_1a49d36b49c32ce33fe4f2d7b79f172069"></a>
 
 ### set\_dynamic\_property
 
 ```cpp
-void lo6rs::CObject::set_dynamic_property(std::string_view key, const std::any &value)
+void lo6rs::CObject::set_dynamic_property(std::string_view key, const memory::any &value)
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:76`](../../include/lo6rs/reflection/object.hpp#L76)
+Source: [`include/lo6rs/reflection/object.hpp:77`](../../include/lo6rs/reflection/object.hpp#L77)
 
 <a name="classlo6rs_1_1_c_object_1a1064e9dedae667e67a037c0f9ac207c2"></a>
 
@@ -169,7 +169,7 @@ Source: [`include/lo6rs/reflection/object.hpp:76`](../../include/lo6rs/reflectio
 void lo6rs::CObject::erase_dynamic_property(std::string_view key)
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:81`](../../include/lo6rs/reflection/object.hpp#L81)
+Source: [`include/lo6rs/reflection/object.hpp:82`](../../include/lo6rs/reflection/object.hpp#L82)
 
 <a name="classlo6rs_1_1_c_object_1aa586bdad04964244507d4193c94fca78"></a>
 
@@ -179,7 +179,7 @@ Source: [`include/lo6rs/reflection/object.hpp:81`](../../include/lo6rs/reflectio
 void lo6rs::CObject::rename_dynamic_property(std::string_view key, std::string_view replacement)
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:86`](../../include/lo6rs/reflection/object.hpp#L86)
+Source: [`include/lo6rs/reflection/object.hpp:87`](../../include/lo6rs/reflection/object.hpp#L87)
 
 <a name="classlo6rs_1_1_c_object_1a50c357f3449d9685ac57e5c2dd6f6a7d"></a>
 
@@ -189,7 +189,7 @@ Source: [`include/lo6rs/reflection/object.hpp:86`](../../include/lo6rs/reflectio
 const serialization::GenericData * lo6rs::CObject::generic_data() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:91`](../../include/lo6rs/reflection/object.hpp#L91)
+Source: [`include/lo6rs/reflection/object.hpp:92`](../../include/lo6rs/reflection/object.hpp#L92)
 
 <a name="classlo6rs_1_1_c_object_1a2cb73bc5208053c847bc7df3b88b11d9"></a>
 
@@ -199,7 +199,7 @@ Source: [`include/lo6rs/reflection/object.hpp:91`](../../include/lo6rs/reflectio
 const memory::Vector< serialization::GenericProperty > & lo6rs::CObject::generic_properties() const noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:94`](../../include/lo6rs/reflection/object.hpp#L94)
+Source: [`include/lo6rs/reflection/object.hpp:95`](../../include/lo6rs/reflection/object.hpp#L95)
 
 <a name="classlo6rs_1_1_c_object_1aff0d6e99429b228bc6af9a054a8adefd"></a>
 
@@ -209,7 +209,7 @@ Source: [`include/lo6rs/reflection/object.hpp:94`](../../include/lo6rs/reflectio
 void lo6rs::CObject::replace_generic_data(std::unique_ptr< serialization::GenericData > data) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:98`](../../include/lo6rs/reflection/object.hpp#L98)
+Source: [`include/lo6rs/reflection/object.hpp:99`](../../include/lo6rs/reflection/object.hpp#L99)
 
 <a name="classlo6rs_1_1_c_object_1a825655e3ec03221f26490c8ba81c03b4"></a>
 
@@ -219,7 +219,7 @@ Source: [`include/lo6rs/reflection/object.hpp:98`](../../include/lo6rs/reflectio
 void lo6rs::CObject::edit_generic_property(std::string_view key, serialization::GenericValue value)
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:101`](../../include/lo6rs/reflection/object.hpp#L101)
+Source: [`include/lo6rs/reflection/object.hpp:102`](../../include/lo6rs/reflection/object.hpp#L102)
 
 <a name="classlo6rs_1_1_c_object_1a835068acb96a79efaa466bf42404a49a"></a>
 
@@ -229,7 +229,7 @@ Source: [`include/lo6rs/reflection/object.hpp:101`](../../include/lo6rs/reflecti
 void lo6rs::CObject::replace_generic_property(serialization::GenericProperty value)
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:116`](../../include/lo6rs/reflection/object.hpp#L116)
+Source: [`include/lo6rs/reflection/object.hpp:117`](../../include/lo6rs/reflection/object.hpp#L117)
 
 <a name="classlo6rs_1_1_c_object_1a352e714f8007c33d7ea8dc8e33ddea3a"></a>
 
@@ -239,7 +239,7 @@ Source: [`include/lo6rs/reflection/object.hpp:116`](../../include/lo6rs/reflecti
 virtual bool lo6rs::CObject::handle_unknown_property(std::string_view, const serialization::GenericValue &)
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:125`](../../include/lo6rs/reflection/object.hpp#L125)
+Source: [`include/lo6rs/reflection/object.hpp:126`](../../include/lo6rs/reflection/object.hpp#L126)
 
 <a name="classlo6rs_1_1_c_object_1af76a97f67998d140cd18d88199ce3823"></a>
 
@@ -249,7 +249,7 @@ Source: [`include/lo6rs/reflection/object.hpp:125`](../../include/lo6rs/reflecti
 virtual lo6rs::CObject::~CObject()
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:128`](../../include/lo6rs/reflection/object.hpp#L128)
+Source: [`include/lo6rs/reflection/object.hpp:129`](../../include/lo6rs/reflection/object.hpp#L129)
 
 <a name="classlo6rs_1_1_c_object_1a6d49423dfa38159aadd2bfd36691b326"></a>
 
@@ -259,7 +259,7 @@ Source: [`include/lo6rs/reflection/object.hpp:128`](../../include/lo6rs/reflecti
 virtual const CClassInfo & lo6rs::CObject::class_info() const =0
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:131`](../../include/lo6rs/reflection/object.hpp#L131)
+Source: [`include/lo6rs/reflection/object.hpp:132`](../../include/lo6rs/reflection/object.hpp#L132)
 
 <a name="classlo6rs_1_1_c_object_1a1c25ea7961931874a283a2df24e003f0"></a>
 
@@ -269,7 +269,7 @@ Source: [`include/lo6rs/reflection/object.hpp:131`](../../include/lo6rs/reflecti
 const CClassInfo & lo6rs::CObject::static_class_info()
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:132`](../../include/lo6rs/reflection/object.hpp#L132)
+Source: [`include/lo6rs/reflection/object.hpp:133`](../../include/lo6rs/reflection/object.hpp#L133)
 
 <a name="classlo6rs_1_1_c_object_1ae82af99fbb718d2708e8993792e64d23"></a>
 
@@ -279,4 +279,4 @@ Source: [`include/lo6rs/reflection/object.hpp:132`](../../include/lo6rs/reflecti
 std::unique_ptr< CObject > lo6rs::CObject::lo6rs_make_unknown()
 ```
 
-Source: [`include/lo6rs/reflection/object.hpp:133`](../../include/lo6rs/reflection/object.hpp#L133)
+Source: [`include/lo6rs/reflection/object.hpp:134`](../../include/lo6rs/reflection/object.hpp#L134)

@@ -1269,12 +1269,12 @@ Context lo6rs::serialization::detail::value_probe_context(const Context &c)
 
 Source: [`include/lo6rs/serialization/generic_values.hpp:55`](../../include/lo6rs/serialization/generic_values.hpp#L55)
 
-<a name="namespacelo6rs_1_1serialization_1_1detail_1ada8403849e2a08ae5eed26613eed894d"></a>
+<a name="namespacelo6rs_1_1serialization_1_1detail_1ad7b06ee585b8d0d3957e1f0ef045fc2d"></a>
 
 ### decode\_generic\_candidate
 
 ```cpp
-std::any lo6rs::serialization::detail::decode_generic_candidate(const CType &type, const GenericValue &sample, const Format &f, const Context &probe)
+memory::any lo6rs::serialization::detail::decode_generic_candidate(const CType &type, const GenericValue &sample, const Format &f, const Context &probe)
 ```
 
 Source: [`include/lo6rs/serialization/generic_values.hpp:66`](../../include/lo6rs/serialization/generic_values.hpp#L66)

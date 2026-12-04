@@ -64,7 +64,7 @@ inline Context value_probe_context(const Context& c) {
     return probe;
 }
 inline memory::any decode_generic_candidate(const CType& type, const GenericValue& sample,
-                                         const Format& f, const Context& probe) {
+                                            const Format& f, const Context& probe) {
     if (!f.complete_generic_value)
         throw Error("format cannot decode opaque values independently");
     std::istringstream in(sample.render());

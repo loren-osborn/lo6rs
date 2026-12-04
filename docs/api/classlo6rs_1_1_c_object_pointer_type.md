@@ -90,12 +90,12 @@ const CObject * lo6rs::CObjectPointerType< T >::object_target(const void *p) con
 
 Source: [`include/lo6rs/reflection/object_references.hpp:33`](../../include/lo6rs/reflection/object_references.hpp#L33)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1abbec3bd26221c1b76506d9f4cd2457a8"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1a6d0b4796ba9481de7dcf6d9caf8924ee"></a>
 
 ### object\_from\_value
 
 ```cpp
-const CObject * lo6rs::CObjectPointerType< T >::object_from_value(const std::any &a) const override
+const CObject * lo6rs::CObjectPointerType< T >::object_from_value(const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:36`](../../include/lo6rs/reflection/object_references.hpp#L36)
@@ -110,12 +110,12 @@ bool lo6rs::CObjectPointerType< T >::pointee_const() const noexcept override
 
 Source: [`include/lo6rs/reflection/object_references.hpp:39`](../../include/lo6rs/reflection/object_references.hpp#L39)
 
-<a name="classlo6rs_1_1_c_object_pointer_type_1aa6f17aa3e16989a86a8a83dcda46dbbe"></a>
+<a name="classlo6rs_1_1_c_object_pointer_type_1a835b0627314c914d05e737aaf590b0c1"></a>
 
 ### object\_value
 
 ```cpp
-std::any lo6rs::CObjectPointerType< T >::object_value(const CObject *obj, bool read_only=false) const override
+memory::any lo6rs::CObjectPointerType< T >::object_value(const CObject *obj, bool read_only=false) const override
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:42`](../../include/lo6rs/reflection/object_references.hpp#L42)

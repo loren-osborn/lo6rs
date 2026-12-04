@@ -21,12 +21,12 @@ memory::String lo6rs::MetadataValue::key
 
 Source: [`include/lo6rs/metadata_contract.hpp:94`](../../include/lo6rs/metadata_contract.hpp#L94)
 
-<a name="structlo6rs_1_1_metadata_value_1af29398c570ef612f8461356a178ca2bf"></a>
+<a name="structlo6rs_1_1_metadata_value_1a07642be608603d5a4fe212b031fa5375"></a>
 
 ### value
 
 ```cpp
-std::any lo6rs::MetadataValue::value
+memory::any lo6rs::MetadataValue::value
 ```
 
 Source: [`include/lo6rs/metadata_contract.hpp:95`](../../include/lo6rs/metadata_contract.hpp#L95)

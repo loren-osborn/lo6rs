@@ -120,12 +120,12 @@ bool lo6rs::CSmartObjectType< T, Weak >::can_follow_unbound_object() const noexc
 
 Source: [`include/lo6rs/reflection/object_references.hpp:114`](../../include/lo6rs/reflection/object_references.hpp#L114)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1a9e7f0bd28827d57960b5037908c67f8f"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1ac9b5c5664da6c3e3728430be08d2958e"></a>
 
 ### object\_from\_value
 
 ```cpp
-const CObject * lo6rs::CSmartObjectType< T, Weak >::object_from_value(const std::any &v) const override
+const CObject * lo6rs::CSmartObjectType< T, Weak >::object_from_value(const memory::any &v) const override
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:117`](../../include/lo6rs/reflection/object_references.hpp#L117)
@@ -140,12 +140,12 @@ void lo6rs::CSmartObjectType< T, Weak >::validate(const void *p) const override
 
 Source: [`include/lo6rs/reflection/object_references.hpp:120`](../../include/lo6rs/reflection/object_references.hpp#L120)
 
-<a name="classlo6rs_1_1_c_smart_object_type_1af7c9a7a9259571b598e888d88d0984a0"></a>
+<a name="classlo6rs_1_1_c_smart_object_type_1aa956165ce38bf3a9cb3a825116bd7607"></a>
 
 ### object\_value
 
 ```cpp
-std::any lo6rs::CSmartObjectType< T, Weak >::object_value(const CObject *o, bool read_only=false) const override
+memory::any lo6rs::CSmartObjectType< T, Weak >::object_value(const CObject *o, bool read_only=false) const override
 ```
 
 Source: [`include/lo6rs/reflection/object_references.hpp:124`](../../include/lo6rs/reflection/object_references.hpp#L124)

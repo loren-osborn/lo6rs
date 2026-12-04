@@ -68,7 +68,8 @@ LO6RS_END_CLASS()
 template <class T> void numeric_roundtrip(Session& s, TypedType<T> descriptor, T native) {
     const std::vector<Parameter> parameters{{descriptor, Passing::value, "number", {}}};
     auto echo = [](const Array& args) -> Value { return args.at(0); };
-    CHECK(memory::any_cast<T>(s.invoke_callable(echo, *descriptor, parameters, {native})) == native);
+    CHECK(memory::any_cast<T>(s.invoke_callable(echo, *descriptor, parameters, {native})) ==
+          native);
     CHECK(memory::any_cast<T>(s.decode_value(*descriptor, static_cast<double>(native))) == native);
 }
 

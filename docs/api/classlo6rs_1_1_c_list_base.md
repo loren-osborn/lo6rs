@@ -150,32 +150,32 @@ virtual bool lo6rs::CListBase::editable() const noexcept
 
 Source: [`include/lo6rs/lists/base.hpp:50`](../../include/lo6rs/lists/base.hpp#L50)
 
-<a name="classlo6rs_1_1_c_list_base_1a60df831332a09f28f26e4b7ec96dc542"></a>
+<a name="classlo6rs_1_1_c_list_base_1a74bd68740748cd2b3ac258c91ceecfe1"></a>
 
 ### copy\_item
 
 ```cpp
-std::any lo6rs::CListBase::copy_item(std::int32_t id) const
+memory::any lo6rs::CListBase::copy_item(std::int32_t id) const
 ```
 
 Source: [`include/lo6rs/lists/base.hpp:53`](../../include/lo6rs/lists/base.hpp#L53)
 
-<a name="classlo6rs_1_1_c_list_base_1a2cf77acaf2a1d6662edf571905272afd"></a>
+<a name="classlo6rs_1_1_c_list_base_1a5fe202d30fa22893faddcba040824d89"></a>
 
 ### insert\_value
 
 ```cpp
-virtual std::int32_t lo6rs::CListBase::insert_value(Name, const std::any &)
+virtual std::int32_t lo6rs::CListBase::insert_value(Name, const memory::any &)
 ```
 
 Source: [`include/lo6rs/lists/base.hpp:56`](../../include/lo6rs/lists/base.hpp#L56)
 
-<a name="classlo6rs_1_1_c_list_base_1a50c7578ec6bdc6c44ad2821fda1d9566"></a>
+<a name="classlo6rs_1_1_c_list_base_1a17d8cd5c94fe01dc099f8f77bd5db448"></a>
 
 ### assign\_item
 
 ```cpp
-virtual void lo6rs::CListBase::assign_item(std::int32_t, const std::any &)
+virtual void lo6rs::CListBase::assign_item(std::int32_t, const memory::any &)
 ```
 
 Source: [`include/lo6rs/lists/base.hpp:59`](../../include/lo6rs/lists/base.hpp#L59)

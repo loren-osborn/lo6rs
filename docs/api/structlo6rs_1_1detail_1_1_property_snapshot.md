@@ -23,12 +23,12 @@ const CProperty* lo6rs::detail::PropertySnapshot::property
 
 Source: [`include/lo6rs/detail/property_snapshot.hpp:17`](../../include/lo6rs/detail/property_snapshot.hpp#L17)
 
-<a name="structlo6rs_1_1detail_1_1_property_snapshot_1a81b849a4066cce3c85d0db527889b270"></a>
+<a name="structlo6rs_1_1detail_1_1_property_snapshot_1a4fa4be2202f8659205023f02727d65f6"></a>
 
 ### value
 
 ```cpp
-std::any lo6rs::detail::PropertySnapshot::value
+memory::any lo6rs::detail::PropertySnapshot::value
 ```
 
 Source: [`include/lo6rs/detail/property_snapshot.hpp:18`](../../include/lo6rs/detail/property_snapshot.hpp#L18)

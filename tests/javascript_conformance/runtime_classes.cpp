@@ -3,7 +3,8 @@
 struct RuntimeDecision : CRuntimeDefined<NativeDecision> {
     using CRuntimeDefined<NativeDecision>::CRuntimeDefined;
     int decide(int energy) const override {
-        return lo6rs::memory::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
+        return lo6rs::memory::any_cast<int>(
+            dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
     }
 };
 struct RuntimeScriptHost {
@@ -20,7 +21,8 @@ define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const cha
     definition->implement_method(
         "decide",
         [weak = std::weak_ptr(host), function = std::move(function_name)](
-            ObjectView receiver, const std::vector<lo6rs::memory::any>& args) -> lo6rs::memory::any {
+            ObjectView receiver,
+            const std::vector<lo6rs::memory::any>& args) -> lo6rs::memory::any {
             auto active = weak.lock();
             if (!active)
                 throw std::runtime_error("runtime script host expired");
@@ -82,14 +84,14 @@ void script_class_declarations() {
     declarations->allow_base(NativeDecision::static_class_info());
     declarations->allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
         auto type = integer_type<int>(0, 100);
-        return initial
-                   ? integer_type<int>(0, 100, lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial)))
-                   : type;
+        return initial ? integer_type<int>(
+                             0, 100, lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial)))
+                       : type;
     });
     declarations->allow_type<bool>("boolean", [](Session& s, const std::optional<Value>& initial) {
-        return initial
-                   ? boolean_type(lo6rs::memory::any_cast<bool>(s.decode_value(*boolean_type(), *initial)))
-                   : boolean_type();
+        return initial ? boolean_type(lo6rs::memory::any_cast<bool>(
+                             s.decode_value(*boolean_type(), *initial)))
+                       : boolean_type();
     });
     engine->bind_host_callable("defineClass", [declarations](const Array& args) -> Value {
         if (args.size() != 1)

@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/memory.hpp:127`](../../include/lo6rs/memory.hpp#L127)
+Source: [`include/lo6rs/memory.hpp:128`](../../include/lo6rs/memory.hpp#L128)
 
 ```cpp
 template <class T>
@@ -24,4 +24,4 @@ struct lo6rs::memory::Deleter
 void lo6rs::memory::Deleter< T >::operator()(T *p) const noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:128`](../../include/lo6rs/memory.hpp#L128)
+Source: [`include/lo6rs/memory.hpp:129`](../../include/lo6rs/memory.hpp#L129)

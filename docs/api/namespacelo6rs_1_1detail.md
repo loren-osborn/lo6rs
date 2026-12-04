@@ -163,12 +163,12 @@ std::uint64_t lo6rs::detail::bitfield_mask(std::size_t width)
 
 Source: [`include/lo6rs/bitfield.hpp:14`](../../include/lo6rs/bitfield.hpp#L14)
 
-<a name="namespacelo6rs_1_1detail_1a662a33b9f2b8fe3bf8341d3569a7b1ee"></a>
+<a name="namespacelo6rs_1_1detail_1aca0599bc5bdf1e121360393c7c115590"></a>
 
 ### copy\_property\_value
 
 ```cpp
-std::any lo6rs::detail::copy_property_value(const CProperty &property, CObject &object)
+memory::any lo6rs::detail::copy_property_value(const CProperty &property, CObject &object)
 ```
 
 Source: [`include/lo6rs/detail/property_snapshot.hpp:10`](../../include/lo6rs/detail/property_snapshot.hpp#L10)
@@ -187,13 +187,13 @@ bool lo6rs::detail::has_generated_implementation(const CObject &object, std::str
 
 Source: [`include/lo6rs/detail/runtime_class_impl.hpp:190`](../../include/lo6rs/detail/runtime_class_impl.hpp#L190)
 
-<a name="namespacelo6rs_1_1detail_1a6d482670c0ef50c02a70cdc1bf60aef6"></a>
+<a name="namespacelo6rs_1_1detail_1a3c5a4fd57b75846db9ad02e3076312a0"></a>
 
 ### invoke\_generated
 
 ```cpp
 template <class R>
-R lo6rs::detail::invoke_generated(ObjectView receiver, std::string_view key, const std::vector< std::any > &args)
+R lo6rs::detail::invoke_generated(ObjectView receiver, std::string_view key, const std::vector< memory::any > &args)
 ```
 
 Source: [`include/lo6rs/detail/runtime_class_impl.hpp:195`](../../include/lo6rs/detail/runtime_class_impl.hpp#L195)
@@ -207,7 +207,7 @@ template <class Unknown, class Runtime, class Native>
 void lo6rs::detail::install_method_bridges(CClassInfo &builder, std::initializer_list< std::string_view > keys)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:234`](../../include/lo6rs/detail/runtime_class_impl.hpp#L234)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:235`](../../include/lo6rs/detail/runtime_class_impl.hpp#L235)
 
 <a name="namespacelo6rs_1_1detail_1a6ff8837263da0a7beb3efd9dee7acbaf"></a>
 
@@ -218,7 +218,7 @@ template <class Native>
 void lo6rs::detail::install_default_bridges(CClassInfo &builder)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:261`](../../include/lo6rs/detail/runtime_class_impl.hpp#L261)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:262`](../../include/lo6rs/detail/runtime_class_impl.hpp#L262)
 
 <a name="namespacelo6rs_1_1detail_1ae8227bc9e76349e4a21f6a32109d5234"></a>
 
@@ -228,7 +228,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:261`](../../include/lo6rs/
 const CClassInfo & lo6rs::detail::native_runtime_base(const CClassInfo &cls)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:289`](../../include/lo6rs/detail/runtime_class_impl.hpp#L289)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:290`](../../include/lo6rs/detail/runtime_class_impl.hpp#L290)
 
 <a name="namespacelo6rs_1_1detail_1aebfa565ed3342e20ed9319d6c0fdd97d"></a>
 
@@ -308,7 +308,7 @@ Source: [`include/lo6rs/reflection/unknown_object.hpp:56`](../../include/lo6rs/r
 bool lo6rs::detail::valid_owned_value_layout(const TypePtr &type) noexcept
 ```
 
-Source: [`include/lo6rs/reflection/type.hpp:242`](../../include/lo6rs/reflection/type.hpp#L242)
+Source: [`include/lo6rs/reflection/type.hpp:263`](../../include/lo6rs/reflection/type.hpp#L263)
 
 Validate the common layout preconditions before accepting an owned value type.
 

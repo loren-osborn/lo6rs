@@ -161,7 +161,7 @@ public:
         return f.decode_(static_cast<std::uint64_t>(v) >> f.member_.offset);
     }
     memory::any bitfield_set(const memory::any& value, std::string_view name,
-                          const memory::any& next) const override {
+                             const memory::any& next) const override {
         auto v = memory::any_cast<U>(value);
         validate(&v);
         v = put(v, field(name), next);

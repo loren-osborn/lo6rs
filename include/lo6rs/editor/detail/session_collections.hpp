@@ -42,7 +42,8 @@ inline void Session::edit_bitfield_text(std::string_view n, std::string_view mem
     edit_bitfield(n, member, next);
 }
 
-inline void Session::set_map_entry(std::string_view n, const memory::any& key, const memory::any& value) {
+inline void Session::set_map_entry(std::string_view n, const memory::any& key,
+                                   const memory::any& value) {
     (void)selected();
     auto p = reflected(n);
     edit_value(p, p.type().map_set(p.boxed(), key, value));
@@ -63,7 +64,8 @@ inline void Session::rename_map_key(std::string_view n, const memory::any& old_k
 
 inline void Session::edit_path(std::string_view n, std::span<const std::size_t> path,
                                const memory::any& next) {
-    modify_path(n, path, [&](const CType& type, const memory::any&) { return type.copy_boxed(next); });
+    modify_path(n, path,
+                [&](const CType& type, const memory::any&) { return type.copy_boxed(next); });
 }
 
 inline void Session::edit_path(std::string_view n, std::initializer_list<std::size_t> path,
@@ -107,7 +109,8 @@ inline void Session::erase_path(std::string_view n, std::initializer_list<std::s
     erase_path(n, std::span<const std::size_t>(path.begin(), path.size()), index);
 }
 
-inline void Session::insert_element(std::string_view n, std::size_t index, const memory::any& next) {
+inline void Session::insert_element(std::string_view n, std::size_t index,
+                                    const memory::any& next) {
     insert_path(n, {}, index, next);
 }
 

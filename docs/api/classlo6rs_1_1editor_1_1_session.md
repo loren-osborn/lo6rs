@@ -52,42 +52,42 @@ Group reflected edits; roll them back on failure.
 
 Untracked native changes and arbitrary method side effects are outside this contract.
 
-<a name="classlo6rs_1_1editor_1_1_session_1a1dab8c3cec4277254995641e97cc2e77"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a44771ee7f6ee2b2c6dfe514a17a1f19c"></a>
 
 ### application\_context
 
 ```cpp
-std::any & lo6rs::editor::Session::application_context() noexcept
+memory::any & lo6rs::editor::Session::application_context() noexcept
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:74`](../../include/lo6rs/editor/detail/session_declaration.hpp#L74)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a6a37da1f5e6023a9acb8f5c50e44b969"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a25ca87f2ee683d83b4a969d4d091d70d"></a>
 
 ### application\_context
 
 ```cpp
-const std::any & lo6rs::editor::Session::application_context() const noexcept
+const memory::any & lo6rs::editor::Session::application_context() const noexcept
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:77`](../../include/lo6rs/editor/detail/session_declaration.hpp#L77)
 
-<a name="classlo6rs_1_1editor_1_1_session_1ae9a6a176993cd8ec9eda7fe5964b6de3"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a68d6d22dd36b9a8c3e3de7b80ea0088b"></a>
 
 ### format\_state
 
 ```cpp
-std::any & lo6rs::editor::Session::format_state() noexcept
+memory::any & lo6rs::editor::Session::format_state() noexcept
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:81`](../../include/lo6rs/editor/detail/session_declaration.hpp#L81)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a92eeb2b868210c1bbcb023b29dfa2e6a"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a743bb893a33da2184405c0c26c2dbccd"></a>
 
 ### format\_state
 
 ```cpp
-const std::any & lo6rs::editor::Session::format_state() const noexcept
+const memory::any & lo6rs::editor::Session::format_state() const noexcept
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:84`](../../include/lo6rs/editor/detail/session_declaration.hpp#L84)
@@ -146,12 +146,12 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:101`](../../includ
 
 Replace retained opaque evidence using its originating format, dropping its promotion.
 
-<a name="classlo6rs_1_1editor_1_1_session_1a5c2379b1590bbd6678de4c65979bb41a"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a3f22a6f00379caaf53f3ac29fb433123"></a>
 
 ### edit\_promoted
 
 ```cpp
-void lo6rs::editor::Session::edit_promoted(std::string_view key, const std::any &value)
+void lo6rs::editor::Session::edit_promoted(std::string_view key, const memory::any &value)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:103`](../../include/lo6rs/editor/detail/session_declaration.hpp#L103)
@@ -180,12 +180,12 @@ void lo6rs::editor::Session::erase_generic(std::string_view key)
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:106`](../../include/lo6rs/editor/detail/session_declaration.hpp#L106)
 
-<a name="classlo6rs_1_1editor_1_1_session_1af6eb33d08670ad0be9ee164daf0420c0"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a8a1bca879d476fbc17135f99d21ab944"></a>
 
 ### add\_dynamic
 
 ```cpp
-void lo6rs::editor::Session::add_dynamic(std::string_view key, std::string_view tag, const std::any &value)
+void lo6rs::editor::Session::add_dynamic(std::string_view key, std::string_view tag, const memory::any &value)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:107`](../../include/lo6rs/editor/detail/session_declaration.hpp#L107)
@@ -220,12 +220,12 @@ std::string lo6rs::editor::Session::text(std::string_view n) const
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:110`](../../include/lo6rs/editor/detail/session_declaration.hpp#L110)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a6982a5c1a1fe5354d295280d2a9b517b"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1ad30535ff2eaaf17bf01d4f5466e79096"></a>
 
 ### edit
 
 ```cpp
-void lo6rs::editor::Session::edit(std::string_view n, std::any next)
+void lo6rs::editor::Session::edit(std::string_view n, memory::any next)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:111`](../../include/lo6rs/editor/detail/session_declaration.hpp#L111)
@@ -254,22 +254,22 @@ Source: [`include/lo6rs/editor/detail/session_declaration.hpp:115`](../../includ
 
 Restore an authoritative default; inferred fields have no such default.
 
-<a name="classlo6rs_1_1editor_1_1_session_1aa9467d366ad372d23ec1d1987b5006b5"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1af993f23bb93a590d1a67f90065aa4c1d"></a>
 
 ### bitfield\_value
 
 ```cpp
-std::any lo6rs::editor::Session::bitfield_value(std::string_view n, std::string_view member) const
+memory::any lo6rs::editor::Session::bitfield_value(std::string_view n, std::string_view member) const
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:117`](../../include/lo6rs/editor/detail/session_declaration.hpp#L117)
 
-<a name="classlo6rs_1_1editor_1_1_session_1acee29493964eca57f1ab9fac0efd2cfd"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1aba3f61b6117f6a9c6e61558569dde471"></a>
 
 ### edit\_bitfield
 
 ```cpp
-void lo6rs::editor::Session::edit_bitfield(std::string_view n, std::string_view member, const std::any &next)
+void lo6rs::editor::Session::edit_bitfield(std::string_view n, std::string_view member, const memory::any &next)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:118`](../../include/lo6rs/editor/detail/session_declaration.hpp#L118)
@@ -284,82 +284,82 @@ void lo6rs::editor::Session::edit_bitfield_text(std::string_view n, std::string_
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:119`](../../include/lo6rs/editor/detail/session_declaration.hpp#L119)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a0bde33a88b7897a17b34df3a0063bda1"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1aa4b39997e9672639320353c3f4a24318"></a>
 
 ### set\_map\_entry
 
 ```cpp
-void lo6rs::editor::Session::set_map_entry(std::string_view n, const std::any &key, const std::any &value)
+void lo6rs::editor::Session::set_map_entry(std::string_view n, const memory::any &key, const memory::any &value)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:120`](../../include/lo6rs/editor/detail/session_declaration.hpp#L120)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a3892a20e6ad2ea007e52fdf47f6a1d82"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a7279cceb83349cf789308bb683bf2a8e"></a>
 
 ### erase\_map\_entry
 
 ```cpp
-void lo6rs::editor::Session::erase_map_entry(std::string_view n, const std::any &key)
+void lo6rs::editor::Session::erase_map_entry(std::string_view n, const memory::any &key)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:121`](../../include/lo6rs/editor/detail/session_declaration.hpp#L121)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a94c90ca2718c389f6436750e41d5e93f"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a98eeb1ec494f5c0798f3a1ad2a874ab2"></a>
 
 ### rename\_map\_key
 
 ```cpp
-void lo6rs::editor::Session::rename_map_key(std::string_view n, const std::any &old_key, const std::any &new_key)
+void lo6rs::editor::Session::rename_map_key(std::string_view n, const memory::any &old_key, const memory::any &new_key)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:122`](../../include/lo6rs/editor/detail/session_declaration.hpp#L122)
 
-<a name="classlo6rs_1_1editor_1_1_session_1ad3df8651bcd0ea6960beced888f84188"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a3ffdbc583902631b09ead8a2bca3f95e"></a>
 
 ### edit\_path
 
 ```cpp
-void lo6rs::editor::Session::edit_path(std::string_view n, std::span< const std::size_t > path, const std::any &next)
+void lo6rs::editor::Session::edit_path(std::string_view n, std::span< const std::size_t > path, const memory::any &next)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:123`](../../include/lo6rs/editor/detail/session_declaration.hpp#L123)
 
-<a name="classlo6rs_1_1editor_1_1_session_1aab1dc5f1f8c355576911c6489bee4074"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a80bf12dfcfe9a5933c3c612b425e65c1"></a>
 
 ### edit\_path
 
 ```cpp
-void lo6rs::editor::Session::edit_path(std::string_view n, std::initializer_list< std::size_t > path, const std::any &next)
+void lo6rs::editor::Session::edit_path(std::string_view n, std::initializer_list< std::size_t > path, const memory::any &next)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:124`](../../include/lo6rs/editor/detail/session_declaration.hpp#L124)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a596234f74f2be9c1d61acc522bb61c4d"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1af05a90ea65a9a45c9c997fb9787798c3"></a>
 
 ### edit\_element
 
 ```cpp
-void lo6rs::editor::Session::edit_element(std::string_view n, std::size_t index, const std::any &next)
+void lo6rs::editor::Session::edit_element(std::string_view n, std::size_t index, const memory::any &next)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:126`](../../include/lo6rs/editor/detail/session_declaration.hpp#L126)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a9457ddfa22a49e8570ede6aeee12c1e6"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1ac5bb00d508fc30d2256b3c0e3d4739a2"></a>
 
 ### insert\_path
 
 ```cpp
-void lo6rs::editor::Session::insert_path(std::string_view n, std::span< const std::size_t > path, std::size_t index, const std::any &next)
+void lo6rs::editor::Session::insert_path(std::string_view n, std::span< const std::size_t > path, std::size_t index, const memory::any &next)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:127`](../../include/lo6rs/editor/detail/session_declaration.hpp#L127)
 
-<a name="classlo6rs_1_1editor_1_1_session_1ab18bbab89b8764c47ca545df60ae6d0a"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a84e3259099472e2735e662805f064e7c"></a>
 
 ### insert\_path
 
 ```cpp
-void lo6rs::editor::Session::insert_path(std::string_view n, std::initializer_list< std::size_t > path, std::size_t index, const std::any &next)
+void lo6rs::editor::Session::insert_path(std::string_view n, std::initializer_list< std::size_t > path, std::size_t index, const memory::any &next)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:129`](../../include/lo6rs/editor/detail/session_declaration.hpp#L129)
@@ -384,12 +384,12 @@ void lo6rs::editor::Session::erase_path(std::string_view n, std::initializer_lis
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:132`](../../include/lo6rs/editor/detail/session_declaration.hpp#L132)
 
-<a name="classlo6rs_1_1editor_1_1_session_1adb488691dd458a151be41372c6b103ad"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a7ea266313435756bd822992370c29cc8"></a>
 
 ### insert\_element
 
 ```cpp
-void lo6rs::editor::Session::insert_element(std::string_view n, std::size_t index, const std::any &next)
+void lo6rs::editor::Session::insert_element(std::string_view n, std::size_t index, const memory::any &next)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:133`](../../include/lo6rs/editor/detail/session_declaration.hpp#L133)
@@ -526,12 +526,12 @@ std::vector< std::string > lo6rs::editor::Session::composite_text(std::string_vi
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:150`](../../include/lo6rs/editor/detail/session_declaration.hpp#L150)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a58cb18c9400bc39f29ceefb0135d9e3c"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1a0ed951cdd220837e8027efbf31bb2712"></a>
 
 ### edit\_composite
 
 ```cpp
-void lo6rs::editor::Session::edit_composite(std::string_view name, const std::vector< std::any > &values, const std::function< void()> &validate={})
+void lo6rs::editor::Session::edit_composite(std::string_view name, const std::vector< memory::any > &values, const std::function< void()> &validate={})
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:152`](../../include/lo6rs/editor/detail/session_declaration.hpp#L152)
@@ -784,12 +784,12 @@ void lo6rs::editor::Session::follow(std::string_view n)
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:186`](../../include/lo6rs/editor/detail/session_declaration.hpp#L186)
 
-<a name="classlo6rs_1_1editor_1_1_session_1a48cff159adcd14e7947b04875dbc54c0"></a>
+<a name="classlo6rs_1_1editor_1_1_session_1ab3ca0c6bf86819d6574a1c45e1ab1ce9"></a>
 
 ### invoke
 
 ```cpp
-std::any lo6rs::editor::Session::invoke(std::string_view n, const std::vector< std::any > &args)
+memory::any lo6rs::editor::Session::invoke(std::string_view n, const std::vector< memory::any > &args)
 ```
 
 Source: [`include/lo6rs/editor/detail/session_declaration.hpp:188`](../../include/lo6rs/editor/detail/session_declaration.hpp#L188)

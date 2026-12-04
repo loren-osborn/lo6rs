@@ -93,7 +93,7 @@ public:
             throw std::logic_error("type has no boxed value");
     }
     memory::any read_default(std::istream& s, const serialization::Format& f,
-                          const serialization::Context& c) const override {
+                             const serialization::Context& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
             T next(memory::resource());
             read(s, &next, f, c);
@@ -112,8 +112,9 @@ public:
         else
             throw std::logic_error("type has no copyable value");
     }
-    memory::any read_value(std::istream& s, const void* current_value, const serialization::Format& f,
-                        const serialization::Context& c) const override {
+    memory::any read_value(std::istream& s, const void* current_value,
+                           const serialization::Format& f,
+                           const serialization::Context& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
             T next(*static_cast<const T*>(current_value), memory::resource());
             read(s, &next, f, c);
@@ -267,13 +268,13 @@ public:
     }
     void validate(const void*) const override {}
     memory::any read_default(std::istream&, const serialization::Format&,
-                          const serialization::Context&) const override {
+                             const serialization::Context&) const override {
         throw std::logic_error("void cannot be read");
     }
     void write_value(std::ostream&, const memory::any&, const serialization::Format&,
                      const serialization::Context&) const override {}
     memory::any read_value(std::istream&, const void*, const serialization::Format&,
-                        const serialization::Context&) const override {
+                           const serialization::Context&) const override {
         throw std::logic_error("void cannot be read");
     }
     memory::any copy_reference(const memory::any&, bool) const override {

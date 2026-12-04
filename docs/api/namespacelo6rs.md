@@ -370,12 +370,12 @@ Source: [`include/lo6rs/unknown_definitions.hpp:19`](../../include/lo6rs/unknown
 **`unsupported_encoding`**
 
 
-<a name="namespacelo6rs_1a9413bf3b10e801407094bfe62439075d"></a>
+<a name="namespacelo6rs_1a35e018ca390729caebcf25370d6b24dc"></a>
 
 ### RuntimeMethod
 
 ```cpp
-using lo6rs::RuntimeMethod = std::function<std::any(ObjectView, const std::vector<std::any>&)>
+using lo6rs::RuntimeMethod = std::function<memory::any(ObjectView, const std::vector<memory::any>&)>
 ```
 
 Source: [`include/lo6rs/detail/runtime_class_impl.hpp:6`](../../include/lo6rs/detail/runtime_class_impl.hpp#L6)
@@ -440,7 +440,7 @@ template <class T>
 using lo6rs::TypedType = std::shared_ptr<const NativeType<T>>
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:238`](../../include/lo6rs/reflection/native_type.hpp#L238)
+Source: [`include/lo6rs/reflection/native_type.hpp:301`](../../include/lo6rs/reflection/native_type.hpp#L301)
 
 <a name="namespacelo6rs_1a8f4c074fd23e597a6c0f9cda3905bbb5"></a>
 
@@ -462,12 +462,12 @@ using lo6rs::ResourceReferenceVisitor = std::function<void(const CListBase&, std
 
 Source: [`include/lo6rs/reflection/type.hpp:25`](../../include/lo6rs/reflection/type.hpp#L25)
 
-<a name="namespacelo6rs_1a79461aff3ff766b2c9ef2d5011e2b896"></a>
+<a name="namespacelo6rs_1af480d255dcedbfd1ca628b21e622780d"></a>
 
 ### AssociativeEntries
 
 ```cpp
-using lo6rs::AssociativeEntries = std::vector<std::pair<std::any, std::any>>
+using lo6rs::AssociativeEntries = std::vector<std::pair<memory::any, memory::any>>
 ```
 
 Source: [`include/lo6rs/reflection/type.hpp:45`](../../include/lo6rs/reflection/type.hpp#L45)
@@ -514,12 +514,12 @@ TypedType< CString > lo6rs::cstring_type(std::size_t max_bytes, bool nullable=tr
 
 Source: [`include/lo6rs/cstring.hpp:77`](../../include/lo6rs/cstring.hpp#L77)
 
-<a name="namespacelo6rs_1ab9f2d37f20d772b3ed09c5b593fedc59"></a>
+<a name="namespacelo6rs_1a8e037533274a2d2bf25dcb930140246a"></a>
 
 ### dispatch\_runtime\_method
 
 ```cpp
-std::any lo6rs::dispatch_runtime_method(ObjectView receiver, std::string_view name, const std::vector< std::any > &arguments={})
+memory::any lo6rs::dispatch_runtime_method(ObjectView receiver, std::string_view name, const std::vector< memory::any > &arguments={})
 ```
 
 Source: [`include/lo6rs/detail/runtime_class_impl.hpp:82`](../../include/lo6rs/detail/runtime_class_impl.hpp#L82)
@@ -532,7 +532,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:82`](../../include/lo6rs/d
 const CClassInfo & lo6rs::register_runtime_class(std::unique_ptr< CClassInfo > info)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:301`](../../include/lo6rs/detail/runtime_class_impl.hpp#L301)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:302`](../../include/lo6rs/detail/runtime_class_impl.hpp#L302)
 
 <a name="namespacelo6rs_1a0f918602ddc27dde1871636cd1bc0ac0"></a>
 
@@ -543,7 +543,7 @@ template <Coordinate T>
 TypedType< Point2< T > > lo6rs::point_type(TypedType< T > coordinate)
 ```
 
-Source: [`include/lo6rs/geometry.hpp:126`](../../include/lo6rs/geometry.hpp#L126)
+Source: [`include/lo6rs/geometry.hpp:127`](../../include/lo6rs/geometry.hpp#L127)
 
 <a name="namespacelo6rs_1a6de3577d31125934ce7110ba1ee00059"></a>
 
@@ -553,7 +553,7 @@ Source: [`include/lo6rs/geometry.hpp:126`](../../include/lo6rs/geometry.hpp#L126
 TypedType< Rgba8 > lo6rs::rgba8_type()
 ```
 
-Source: [`include/lo6rs/geometry.hpp:130`](../../include/lo6rs/geometry.hpp#L130)
+Source: [`include/lo6rs/geometry.hpp:131`](../../include/lo6rs/geometry.hpp#L131)
 
 <a name="namespacelo6rs_1a9c68e6044cc757f958f9e02c3a0bd45b"></a>
 
@@ -564,7 +564,7 @@ template <Coordinate T, class A = std::allocator<Point2<T>>>
 TypedType< std::vector< Point2< T >, A > > lo6rs::polygon_type(TypedType< T > coordinate)
 ```
 
-Source: [`include/lo6rs/geometry.hpp:138`](../../include/lo6rs/geometry.hpp#L138)
+Source: [`include/lo6rs/geometry.hpp:139`](../../include/lo6rs/geometry.hpp#L139)
 
 <a name="namespacelo6rs_1ac238b320203b94d67430f9794da8275b"></a>
 
@@ -711,12 +711,12 @@ const MetadataValue & lo6rs::require_metadata_value(const MetadataValues &values
 
 Source: [`include/lo6rs/metadata_contract.hpp:106`](../../include/lo6rs/metadata_contract.hpp#L106)
 
-<a name="namespacelo6rs_1a6b5d6637741facb3f5e2213b891e2d6e"></a>
+<a name="namespacelo6rs_1a12a80ee29b51fca7393584b05807572b"></a>
 
 ### append\_metadata
 
 ```cpp
-void lo6rs::append_metadata(MetadataValues &values, std::string_view key, std::any value, std::string_view owner)
+void lo6rs::append_metadata(MetadataValues &values, std::string_view key, memory::any value, std::string_view owner)
 ```
 
 Source: [`include/lo6rs/metadata_contract.hpp:112`](../../include/lo6rs/metadata_contract.hpp#L112)
@@ -750,7 +750,7 @@ template <class T, std::size_t N>
 TypedType< std::array< T, N > > lo6rs::array_type(TypedType< T > e)
 ```
 
-Source: [`include/lo6rs/reflection/array.hpp:138`](../../include/lo6rs/reflection/array.hpp#L138)
+Source: [`include/lo6rs/reflection/array.hpp:163`](../../include/lo6rs/reflection/array.hpp#L163)
 
 <a name="namespacelo6rs_1a42fc2441a1556f5c52d0a795aa7c9709"></a>
 
@@ -762,7 +762,7 @@ TypedType< std::map< K, V, C, A > > lo6rs::map_type(TypedType< K > key, TypedTyp
 requires serialization::FullySerializable<std::map<K, V, C, A>>
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:145`](../../include/lo6rs/reflection/associative.hpp#L145)
+Source: [`include/lo6rs/reflection/associative.hpp:147`](../../include/lo6rs/reflection/associative.hpp#L147)
 
 <a name="namespacelo6rs_1a553fd68c649b569920ea74dbef6659eb"></a>
 
@@ -774,7 +774,7 @@ TypedType< std::unordered_map< K, V, H, E, A > > lo6rs::unordered_map_type(Typed
 requires serialization::FullySerializable<std::unordered_map<K, V, H, E, A>>
 ```
 
-Source: [`include/lo6rs/reflection/associative.hpp:151`](../../include/lo6rs/reflection/associative.hpp#L151)
+Source: [`include/lo6rs/reflection/associative.hpp:153`](../../include/lo6rs/reflection/associative.hpp#L153)
 
 <a name="namespacelo6rs_1a69bfaab85b729975f6d124631a5e8c47"></a>
 
@@ -870,7 +870,7 @@ template <class T>
 TypedType< T > lo6rs::canonical_type(TypedType< T > candidate)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:240`](../../include/lo6rs/reflection/native_type.hpp#L240)
+Source: [`include/lo6rs/reflection/native_type.hpp:303`](../../include/lo6rs/reflection/native_type.hpp#L303)
 
 <a name="namespacelo6rs_1afe0b2f73aecd06193ac7c2416a5151ad"></a>
 
@@ -881,7 +881,7 @@ template <class D, class... A>
 auto lo6rs::make_type(A &&... args)
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:257`](../../include/lo6rs/reflection/native_type.hpp#L257)
+Source: [`include/lo6rs/reflection/native_type.hpp:320`](../../include/lo6rs/reflection/native_type.hpp#L320)
 
 <a name="namespacelo6rs_1a55df29d46bd78bc6c01e782b60bcdd70"></a>
 
@@ -892,7 +892,7 @@ template <class T>
 TypedType< T > lo6rs::value_type()
 ```
 
-Source: [`include/lo6rs/reflection/native_type.hpp:260`](../../include/lo6rs/reflection/native_type.hpp#L260)
+Source: [`include/lo6rs/reflection/native_type.hpp:323`](../../include/lo6rs/reflection/native_type.hpp#L323)
 
 <a name="namespacelo6rs_1a0ac9b2be44ee4c0750e44c0f737170c5"></a>
 
@@ -973,7 +973,7 @@ TypedType< T > lo6rs::integer_type(T min=std::numeric_limits< T >::lowest(), T m
 requires (!std::same_as<T, bool>)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:50`](../../include/lo6rs/reflection/scalar_types.hpp#L50)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:56`](../../include/lo6rs/reflection/scalar_types.hpp#L56)
 
 <a name="namespacelo6rs_1acf4d282432ca59042c8fbbf3ef828adb"></a>
 
@@ -983,7 +983,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:50`](../../include/lo6rs/ref
 TypedType< std::string > lo6rs::string_type()
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:55`](../../include/lo6rs/reflection/scalar_types.hpp#L55)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:61`](../../include/lo6rs/reflection/scalar_types.hpp#L61)
 
 <a name="namespacelo6rs_1a470e3540aea4e6da7bed8192e3246097"></a>
 
@@ -994,7 +994,7 @@ template <std::floating_point T>
 TypedType< T > lo6rs::float_type(T min=std::numeric_limits< T >::lowest(), T max=std::numeric_limits< T >::max(), std::type_identity_t< std::optional< T > > initial={})
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:96`](../../include/lo6rs/reflection/scalar_types.hpp#L96)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:108`](../../include/lo6rs/reflection/scalar_types.hpp#L108)
 
 <a name="namespacelo6rs_1a566ce27516b60f189b6d1f00edfd66ca"></a>
 
@@ -1004,7 +1004,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:96`](../../include/lo6rs/ref
 TypedType< void > lo6rs::void_type()
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:101`](../../include/lo6rs/reflection/scalar_types.hpp#L101)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:113`](../../include/lo6rs/reflection/scalar_types.hpp#L113)
 
 <a name="namespacelo6rs_1a68e4e36b8f17772798eb38e705880c99"></a>
 
@@ -1016,7 +1016,7 @@ TypedType< T > lo6rs::value_type(T initial)
 requires std::copy_constructible<T> && std::equality_comparable<T>
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:133`](../../include/lo6rs/reflection/scalar_types.hpp#L133)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:154`](../../include/lo6rs/reflection/scalar_types.hpp#L154)
 
 <a name="namespacelo6rs_1a2a15a70c778c7bd57bbf471f112919bc"></a>
 
@@ -1026,7 +1026,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:133`](../../include/lo6rs/re
 TypedType< bool > lo6rs::boolean_type()
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:136`](../../include/lo6rs/reflection/scalar_types.hpp#L136)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:157`](../../include/lo6rs/reflection/scalar_types.hpp#L157)
 
 <a name="namespacelo6rs_1aa6ba6464568f443b685b395ed6f2cf56"></a>
 
@@ -1036,7 +1036,7 @@ Source: [`include/lo6rs/reflection/scalar_types.hpp:136`](../../include/lo6rs/re
 TypedType< bool > lo6rs::boolean_type(bool initial)
 ```
 
-Source: [`include/lo6rs/reflection/scalar_types.hpp:139`](../../include/lo6rs/reflection/scalar_types.hpp#L139)
+Source: [`include/lo6rs/reflection/scalar_types.hpp:160`](../../include/lo6rs/reflection/scalar_types.hpp#L160)
 
 <a name="namespacelo6rs_1ac5e2cbf2a1a32642708949a65abd3f8b"></a>
 

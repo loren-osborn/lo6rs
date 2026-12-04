@@ -49,8 +49,8 @@ public:
     // session must remain alive for the call; no engine handle is retained here.
     using Callable = std::function<Value(const Array&)>;
     memory::any invoke_callable(const Callable& callable, const CType& result,
-                             const std::vector<Parameter>& parameters,
-                             const std::vector<memory::any>& arguments) const {
+                                const std::vector<Parameter>& parameters,
+                                const std::vector<memory::any>& arguments) const {
         if (!callable || arguments.size() > parameters.size())
             throw std::invalid_argument("invalid script callable or argument count");
         bool optional = false;

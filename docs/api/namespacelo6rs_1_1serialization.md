@@ -1089,12 +1089,12 @@ GenericValue lo6rs::serialization::parse_generic_value(std::string_view value, c
 
 Source: [`include/lo6rs/serialization/generic_values.hpp:35`](../../include/lo6rs/serialization/generic_values.hpp#L35)
 
-<a name="namespacelo6rs_1_1serialization_1abc2592f69d4dc601643872074bd5c225"></a>
+<a name="namespacelo6rs_1_1serialization_1af50b2907ffb5729dfc50bb4762945b1c"></a>
 
 ### edited\_promoted\_property
 
 ```cpp
-GenericProperty lo6rs::serialization::edited_promoted_property(const GenericProperty &field, const Format &f, const std::any &value, const Context &c={})
+GenericProperty lo6rs::serialization::edited_promoted_property(const GenericProperty &field, const Format &f, const memory::any &value, const Context &c={})
 ```
 
 Source: [`include/lo6rs/serialization/generic_values.hpp:133`](../../include/lo6rs/serialization/generic_values.hpp#L133)

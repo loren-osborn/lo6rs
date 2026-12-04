@@ -25,12 +25,12 @@ TypeKind lo6rs::CByteBufferType::kind() const noexcept override
 
 Source: [`include/lo6rs/image.hpp:236`](../../include/lo6rs/image.hpp#L236)
 
-<a name="classlo6rs_1_1_c_byte_buffer_type_1af87ea79b8555bbf468648240b483fde2"></a>
+<a name="classlo6rs_1_1_c_byte_buffer_type_1ab687f06ec35a87ba132c71b787c6fd73"></a>
 
 ### restore\_value
 
 ```cpp
-void lo6rs::CByteBufferType::restore_value(void *p, const std::any &value) const override
+void lo6rs::CByteBufferType::restore_value(void *p, const memory::any &value) const override
 ```
 
 Source: [`include/lo6rs/image.hpp:240`](../../include/lo6rs/image.hpp#L240)

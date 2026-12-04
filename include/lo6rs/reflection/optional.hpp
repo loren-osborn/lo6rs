@@ -86,7 +86,7 @@ public:
         serialization::detail::sequence_end(s, f, c);
     }
     memory::any read_default(std::istream& s, const serialization::Format& f,
-                          const serialization::Context& c) const override {
+                             const serialization::Context& c) const override {
         auto child = c.sequence_element();
         auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection ? 1 : 0, c);
         Value next;
@@ -100,7 +100,7 @@ public:
         return next;
     }
     memory::any read_value(std::istream& s, const void*, const serialization::Format& f,
-                        const serialization::Context& c) const override {
+                           const serialization::Context& c) const override {
         return read_default(s, f, c);
     }
     void restore_value(void* p, const memory::any& a) const override {

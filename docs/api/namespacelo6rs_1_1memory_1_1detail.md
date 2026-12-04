@@ -6,7 +6,7 @@
 
 Kind: namespace
 
-Source: [`include/lo6rs/memory.hpp:50`](../../include/lo6rs/memory.hpp#L50)
+Source: [`include/lo6rs/memory.hpp:51`](../../include/lo6rs/memory.hpp#L51)
 
 
 ## Related declarations

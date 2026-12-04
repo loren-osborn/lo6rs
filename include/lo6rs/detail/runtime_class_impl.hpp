@@ -26,7 +26,7 @@ class CRuntimeDefinedClass final : public CClassInfo {
     }
 
     friend memory::any dispatch_runtime_method(ObjectView, std::string_view,
-                                            const std::vector<memory::any>&);
+                                               const std::vector<memory::any>&);
     void validate_runtime_definition() const override {
         // Native override contracts cannot be shadowed with a new reflected
         // signature by an authoritative runtime layout.
@@ -80,7 +80,7 @@ public:
 // A native bridge explicitly calls this from its virtual override. Do not
 // call the reflected member itself here: that would re-enter the override.
 inline memory::any dispatch_runtime_method(ObjectView receiver, std::string_view name,
-                                        const std::vector<memory::any>& arguments = {}) {
+                                           const std::vector<memory::any>& arguments = {}) {
     const auto& object = receiver.read();
     auto* cls = dynamic_cast<const CRuntimeDefinedClass*>(&object.class_info());
     if (!cls || !cls->is_published())
@@ -192,7 +192,8 @@ inline bool has_generated_implementation(const CObject& object, std::string_view
         .has_runtime_implementation(key);
 }
 template <class R>
-R invoke_generated(ObjectView receiver, std::string_view key, const std::vector<memory::any>& args) {
+R invoke_generated(ObjectView receiver, std::string_view key,
+                   const std::vector<memory::any>& args) {
     static_assert(!std::is_reference_v<R>, "generated methods require value results");
     if constexpr (std::is_void_v<R>)
         (void)dispatch_runtime_method(receiver, key, args);

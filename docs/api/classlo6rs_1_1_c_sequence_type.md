@@ -70,22 +70,22 @@ bool lo6rs::CSequenceType< T, A >::equals(const CType &r) const noexcept overrid
 
 Source: [`include/lo6rs/reflection/sequence.hpp:30`](../../include/lo6rs/reflection/sequence.hpp#L30)
 
-<a name="classlo6rs_1_1_c_sequence_type_1aae3470253afe1673eaaac327f2ee0e62"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1aff56830bd9c88cb6da6af859dfd54006"></a>
 
 ### elements
 
 ```cpp
-std::vector< std::any > lo6rs::CSequenceType< T, A >::elements(const std::any &a) const override
+std::vector< memory::any > lo6rs::CSequenceType< T, A >::elements(const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:34`](../../include/lo6rs/reflection/sequence.hpp#L34)
 
-<a name="classlo6rs_1_1_c_sequence_type_1a96f4dcea63a906c223431ace71edc5e6"></a>
+<a name="classlo6rs_1_1_c_sequence_type_1ad6d2eb689c8ef392c5c00b4a401bb689"></a>
 
 ### compose
 
 ```cpp
-std::any lo6rs::CSequenceType< T, A >::compose(const std::vector< std::any > &values) const override
+memory::any lo6rs::CSequenceType< T, A >::compose(const std::vector< memory::any > &values) const override
 ```
 
 Source: [`include/lo6rs/reflection/sequence.hpp:44`](../../include/lo6rs/reflection/sequence.hpp#L44)

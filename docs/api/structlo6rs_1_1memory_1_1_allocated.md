@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/memory.hpp:151`](../../include/lo6rs/memory.hpp#L151)
+Source: [`include/lo6rs/memory.hpp:152`](../../include/lo6rs/memory.hpp#L152)
 
 
 ## Related declarations
@@ -26,7 +26,7 @@ Source: [`include/lo6rs/memory.hpp:151`](../../include/lo6rs/memory.hpp#L151)
 static void * lo6rs::memory::Allocated::operator new(std::size_t n)
 ```
 
-Source: [`include/lo6rs/memory.hpp:152`](../../include/lo6rs/memory.hpp#L152)
+Source: [`include/lo6rs/memory.hpp:153`](../../include/lo6rs/memory.hpp#L153)
 
 <a name="structlo6rs_1_1memory_1_1_allocated_1ac7b1b0b6423663e342b7592a390a82b6"></a>
 
@@ -36,7 +36,7 @@ Source: [`include/lo6rs/memory.hpp:152`](../../include/lo6rs/memory.hpp#L152)
 static void lo6rs::memory::Allocated::operator delete(void *p, std::size_t n) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:155`](../../include/lo6rs/memory.hpp#L155)
+Source: [`include/lo6rs/memory.hpp:156`](../../include/lo6rs/memory.hpp#L156)
 
 <a name="structlo6rs_1_1memory_1_1_allocated_1aa89db8497788b620dae05b8c41346e15"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/memory.hpp:155`](../../include/lo6rs/memory.hpp#L155)
 static void * lo6rs::memory::Allocated::operator new(std::size_t n, std::align_val_t a)
 ```
 
-Source: [`include/lo6rs/memory.hpp:158`](../../include/lo6rs/memory.hpp#L158)
+Source: [`include/lo6rs/memory.hpp:159`](../../include/lo6rs/memory.hpp#L159)
 
 <a name="structlo6rs_1_1memory_1_1_allocated_1a70468fad0c885078c10d352c5d48991b"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/memory.hpp:158`](../../include/lo6rs/memory.hpp#L158)
 static void lo6rs::memory::Allocated::operator delete(void *p, std::align_val_t a) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:167`](../../include/lo6rs/memory.hpp#L167)
+Source: [`include/lo6rs/memory.hpp:168`](../../include/lo6rs/memory.hpp#L168)
 
 <a name="structlo6rs_1_1memory_1_1_allocated_1a8464227180fc38473ec9132d45e68c41"></a>
 
@@ -66,7 +66,7 @@ Source: [`include/lo6rs/memory.hpp:167`](../../include/lo6rs/memory.hpp#L167)
 static void * lo6rs::memory::Allocated::operator new(std::size_t, void *p) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:176`](../../include/lo6rs/memory.hpp#L176)
+Source: [`include/lo6rs/memory.hpp:177`](../../include/lo6rs/memory.hpp#L177)
 
 <a name="structlo6rs_1_1memory_1_1_allocated_1ae963933a63d36ef65b8f4aeb184016d4"></a>
 
@@ -76,7 +76,7 @@ Source: [`include/lo6rs/memory.hpp:176`](../../include/lo6rs/memory.hpp#L176)
 static void lo6rs::memory::Allocated::operator delete(void *, void *) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:179`](../../include/lo6rs/memory.hpp#L179)
+Source: [`include/lo6rs/memory.hpp:180`](../../include/lo6rs/memory.hpp#L180)
 
 <a name="structlo6rs_1_1memory_1_1_allocated_1a5b84aff8104b179f09e84618a8187a6e"></a>
 
@@ -86,7 +86,7 @@ Source: [`include/lo6rs/memory.hpp:179`](../../include/lo6rs/memory.hpp#L179)
 static void * lo6rs::memory::Allocated::operator new(std::size_t, std::align_val_t, void *p) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:180`](../../include/lo6rs/memory.hpp#L180)
+Source: [`include/lo6rs/memory.hpp:181`](../../include/lo6rs/memory.hpp#L181)
 
 <a name="structlo6rs_1_1memory_1_1_allocated_1a6937b5aed0d52d5fce3d433329f194fa"></a>
 
@@ -96,4 +96,4 @@ Source: [`include/lo6rs/memory.hpp:180`](../../include/lo6rs/memory.hpp#L180)
 static void lo6rs::memory::Allocated::operator delete(void *, std::align_val_t, void *) noexcept
 ```
 
-Source: [`include/lo6rs/memory.hpp:183`](../../include/lo6rs/memory.hpp#L183)
+Source: [`include/lo6rs/memory.hpp:184`](../../include/lo6rs/memory.hpp#L184)

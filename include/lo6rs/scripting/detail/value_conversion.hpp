@@ -126,7 +126,7 @@ public:
             return *p;
         }
         auto v = convert_number<memory::any>([&]<class T> { return number_in<T>(t, value); },
-                                          static_cast<ScriptNumbers*>(nullptr));
+                                             static_cast<ScriptNumbers*>(nullptr));
         if (v)
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))

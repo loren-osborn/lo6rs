@@ -36,22 +36,22 @@ lo6rs::CProperty::CProperty(Name name, T C::*member, TypedType< T > type, Setter
 
 Source: [`include/lo6rs/reflection/property.hpp:70`](../../include/lo6rs/reflection/property.hpp#L70)
 
-<a name="classlo6rs_1_1_c_property_1a83381cbe6e9250feb4fd317fd83f6104"></a>
+<a name="classlo6rs_1_1_c_property_1a81718812d97bba258860702e87b9e688"></a>
 
 ### assign
 
 ```cpp
-void lo6rs::CProperty::assign(CObject &obj, const std::any &value) const
+void lo6rs::CProperty::assign(CObject &obj, const memory::any &value) const
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:77`](../../include/lo6rs/reflection/property.hpp#L77)
 
-<a name="classlo6rs_1_1_c_property_1a5739fed31b63a8ac151d231044446609"></a>
+<a name="classlo6rs_1_1_c_property_1a1ab2f3c7d674edfae65292bf8bcdeb54"></a>
 
 ### restore
 
 ```cpp
-void lo6rs::CProperty::restore(CObject &obj, const std::any &value) const
+void lo6rs::CProperty::restore(CObject &obj, const memory::any &value) const
 ```
 
 Source: [`include/lo6rs/reflection/property.hpp:83`](../../include/lo6rs/reflection/property.hpp#L83)

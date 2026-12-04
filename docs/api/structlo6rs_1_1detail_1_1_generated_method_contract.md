@@ -6,7 +6,7 @@
 
 Kind: struct
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:206`](../../include/lo6rs/detail/runtime_class_impl.hpp#L206)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:207`](../../include/lo6rs/detail/runtime_class_impl.hpp#L207)
 
 ```cpp
 template <class Declaring>
@@ -25,7 +25,7 @@ template <class Native, class Parent>
 using lo6rs::detail::GeneratedMethodContract< Declaring >::Unknown = Parent
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:212`](../../include/lo6rs/detail/runtime_class_impl.hpp#L212)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:213`](../../include/lo6rs/detail/runtime_class_impl.hpp#L213)
 
 <a name="structlo6rs_1_1detail_1_1_generated_method_contract_1ad0c2ad073f27a4a3823857a642f2d3c1"></a>
 
@@ -36,7 +36,7 @@ template <class Native, class Parent>
 using lo6rs::detail::GeneratedMethodContract< Declaring >::Runtime = Parent
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:213`](../../include/lo6rs/detail/runtime_class_impl.hpp#L213)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:214`](../../include/lo6rs/detail/runtime_class_impl.hpp#L214)
 
 <a name="structlo6rs_1_1detail_1_1_generated_method_contract_1a0be951c9daeb9093c27580287c40b782"></a>
 
@@ -46,7 +46,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:213`](../../include/lo6rs/
 bool lo6rs::detail::GeneratedMethodContract< Declaring >::present = false
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:207`](../../include/lo6rs/detail/runtime_class_impl.hpp#L207)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:208`](../../include/lo6rs/detail/runtime_class_impl.hpp#L208)
 
 <a name="structlo6rs_1_1detail_1_1_generated_method_contract_1aa1c949ca2a7d492a58367bc81477eb2c"></a>
 
@@ -56,7 +56,7 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:207`](../../include/lo6rs/
 static void lo6rs::detail::GeneratedMethodContract< Declaring >::register_methods(CClassInfo *)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:208`](../../include/lo6rs/detail/runtime_class_impl.hpp#L208)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:209`](../../include/lo6rs/detail/runtime_class_impl.hpp#L209)
 
 <a name="structlo6rs_1_1detail_1_1_generated_method_contract_1a32bc2c6e5067d63222acd597a7b1de96"></a>
 
@@ -66,4 +66,4 @@ Source: [`include/lo6rs/detail/runtime_class_impl.hpp:208`](../../include/lo6rs/
 static bool lo6rs::detail::GeneratedMethodContract< Declaring >::contains(std::string_view)
 ```
 
-Source: [`include/lo6rs/detail/runtime_class_impl.hpp:209`](../../include/lo6rs/detail/runtime_class_impl.hpp#L209)
+Source: [`include/lo6rs/detail/runtime_class_impl.hpp:210`](../../include/lo6rs/detail/runtime_class_impl.hpp#L210)

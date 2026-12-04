@@ -32,42 +32,42 @@ lo6rs::scripting::Session::Session(const serialization::Format *generic_default=
 
 Source: [`include/lo6rs/scripting/session.hpp:28`](../../include/lo6rs/scripting/session.hpp#L28)
 
-<a name="classlo6rs_1_1scripting_1_1_session_1a809d633aa81351b9c87dcc3dbe0d0407"></a>
+<a name="classlo6rs_1_1scripting_1_1_session_1ae6f93dcbe58ac6ccd151c9a60bffa76b"></a>
 
 ### format\_state
 
 ```cpp
-std::any & lo6rs::scripting::Session::format_state() noexcept
+memory::any & lo6rs::scripting::Session::format_state() noexcept
 ```
 
 Source: [`include/lo6rs/scripting/session.hpp:42`](../../include/lo6rs/scripting/session.hpp#L42)
 
-<a name="classlo6rs_1_1scripting_1_1_session_1a339f046eeaf5dc39730023a095c70051"></a>
+<a name="classlo6rs_1_1scripting_1_1_session_1a0266facba51ef55fc0b5c8101fad1b4f"></a>
 
 ### format\_state
 
 ```cpp
-const std::any & lo6rs::scripting::Session::format_state() const noexcept
+const memory::any & lo6rs::scripting::Session::format_state() const noexcept
 ```
 
 Source: [`include/lo6rs/scripting/session.hpp:45`](../../include/lo6rs/scripting/session.hpp#L45)
 
-<a name="classlo6rs_1_1scripting_1_1_session_1ab10be8098a688627d7dd21c1e5399448"></a>
+<a name="classlo6rs_1_1scripting_1_1_session_1a2c35ca587334fdb1c5f886bef32a1716"></a>
 
 ### invoke\_callable
 
 ```cpp
-std::any lo6rs::scripting::Session::invoke_callable(const Callable &callable, const CType &result, const std::vector< Parameter > &parameters, const std::vector< std::any > &arguments) const
+memory::any lo6rs::scripting::Session::invoke_callable(const Callable &callable, const CType &result, const std::vector< Parameter > &parameters, const std::vector< memory::any > &arguments) const
 ```
 
 Source: [`include/lo6rs/scripting/session.hpp:51`](../../include/lo6rs/scripting/session.hpp#L51)
 
-<a name="classlo6rs_1_1scripting_1_1_session_1a455c5c31826a97fecdb15fa119acb915"></a>
+<a name="classlo6rs_1_1scripting_1_1_session_1a11b352ed2c9809186b41bba2e50f2277"></a>
 
 ### decode\_value
 
 ```cpp
-std::any lo6rs::scripting::Session::decode_value(const CType &type, const Value &value) const
+memory::any lo6rs::scripting::Session::decode_value(const CType &type, const Value &value) const
 ```
 
 Source: [`include/lo6rs/scripting/session.hpp:89`](../../include/lo6rs/scripting/session.hpp#L89)

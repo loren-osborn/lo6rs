@@ -45,12 +45,12 @@ bool lo6rs::CStringType::equals(const CType &other) const noexcept override
 
 Source: [`include/lo6rs/cstring.hpp:52`](../../include/lo6rs/cstring.hpp#L52)
 
-<a name="classlo6rs_1_1_c_string_type_1a7b3c6ad953c16a78187005f4bedf2826"></a>
+<a name="classlo6rs_1_1_c_string_type_1aee80e0aa4637fb3b49c13ccd96c2737a"></a>
 
 ### default\_value
 
 ```cpp
-std::any lo6rs::CStringType::default_value() const override
+memory::any lo6rs::CStringType::default_value() const override
 ```
 
 Source: [`include/lo6rs/cstring.hpp:56`](../../include/lo6rs/cstring.hpp#L56)
@@ -65,12 +65,12 @@ void lo6rs::CStringType::validate(const void *p) const override
 
 Source: [`include/lo6rs/cstring.hpp:59`](../../include/lo6rs/cstring.hpp#L59)
 
-<a name="classlo6rs_1_1_c_string_type_1a01af6bb5cc6ea4a8225648812212e459"></a>
+<a name="classlo6rs_1_1_c_string_type_1a308663d1a2e20d650f03d520b93ae1a3"></a>
 
 ### restore\_value
 
 ```cpp
-void lo6rs::CStringType::restore_value(void *p, const std::any &a) const override
+void lo6rs::CStringType::restore_value(void *p, const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/cstring.hpp:66`](../../include/lo6rs/cstring.hpp#L66)

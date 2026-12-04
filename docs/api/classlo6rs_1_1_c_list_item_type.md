@@ -61,22 +61,22 @@ const CListBase * lo6rs::CListItemType< T, Tag >::target_list() const override
 
 Source: [`include/lo6rs/lists/item_type.hpp:26`](../../include/lo6rs/lists/item_type.hpp#L26)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a90405679023719a929182aef3d7e6168"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a772a1740062d6225f5548704a3dc3a88"></a>
 
 ### list\_index
 
 ```cpp
-std::int32_t lo6rs::CListItemType< T, Tag >::list_index(const std::any &a) const override
+std::int32_t lo6rs::CListItemType< T, Tag >::list_index(const memory::any &a) const override
 ```
 
 Source: [`include/lo6rs/lists/item_type.hpp:29`](../../include/lo6rs/lists/item_type.hpp#L29)
 
-<a name="classlo6rs_1_1_c_list_item_type_1a494aa861e4683b43dd6bf53d45da1252"></a>
+<a name="classlo6rs_1_1_c_list_item_type_1a347e399558411a1955c910b5578c6853"></a>
 
 ### list\_value
 
 ```cpp
-std::any lo6rs::CListItemType< T, Tag >::list_value(std::int32_t id) const override
+memory::any lo6rs::CListItemType< T, Tag >::list_value(std::int32_t id) const override
 ```
 
 Source: [`include/lo6rs/lists/item_type.hpp:34`](../../include/lo6rs/lists/item_type.hpp#L34)
