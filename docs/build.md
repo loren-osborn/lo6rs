@@ -28,8 +28,8 @@ The core is a header-only C++20 library with no third-party dependencies when us
 
 The Boost backend is a temporary workaround for the Microsoft STL `std::any`
 defect tracked in [issue #6590](https://github.com/microsoft/STL/issues/6590).
-Its qualification on MSVC is pending Windows CI. The intended core dependency
-policy remains third-party-library-free; see the [dependency overview](../README.md#dependencies).
+The affected runtime-value tests pass in both MSVC CI configurations. The
+intended core dependency policy remains third-party-library-free; see the [dependency overview](../README.md#dependencies).
 
 `LO6RS_ANY_BACKEND` is a CMake cache setting: `AUTO` (default) selects `BOOST`
 for MSVC-compatible builds and `STD` elsewhere. `STD` uses `std::any` and

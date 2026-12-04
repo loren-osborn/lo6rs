@@ -73,7 +73,7 @@ class DiagnosticTests(unittest.TestCase):
             self.assertEqual(diagnostics.diagnose(self.root, self.build, "Debug", self.log), 1)
             popen.assert_called_once()
             self.assertEqual(popen.call_args.args[0],
-                             [str(self.build / "Debug" / "lo6rs_memory_contracts.exe"),
+                             [str(self.build / "Debug" / "lo6rs_memory_failure_sweeps.exe"),
                               "editor_failure"])
         self.assertIn("0x00000003", self.log.getvalue())
         self.assertIn("debugger not found", self.log.getvalue())

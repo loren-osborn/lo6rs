@@ -19,8 +19,8 @@ NATIVE_PROBE = "lo6rs_runtime_native_probe"
 
 DEBUG_TESTS = {
     "lo6rs_alife_cooperative_acceptance": ("lo6rs_alife", "cooperative-self-test"),
-    "memory.catalog_failure": ("lo6rs_memory_contracts", "catalog_failure"),
-    "memory.editor_failure": ("lo6rs_memory_contracts", "editor_failure"),
+    "memory.catalog_failure": ("lo6rs_memory_failure_sweeps", "catalog_failure"),
+    "memory.editor_failure": ("lo6rs_memory_failure_sweeps", "editor_failure"),
     "memory.owned_value_failure": ("lo6rs_owned_value_failure",),
     "memory.editor_publication_failure": ("lo6rs_editor_publication_failure",),
 }

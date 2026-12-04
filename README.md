@@ -40,15 +40,18 @@ Boost.Any (`boost::any`, Boost 1.83 or later) by default for MSVC builds, behind
 LO6RS's `lo6rs::memory::any` compatibility interface. Only headers and their
 transitive prerequisites are needed; no compiled Boost library is linked.
 Other compiler builds continue to use `std::any` by default, without Boost.
-The workaround is pending verification in Windows CI and is not intended to
-become a permanent dependency. See the
+The workaround passes the affected LO6RS runtime-value tests in MSVC Debug
+and Release CI and is not intended to become a permanent dependency. See the
 [type-erased value backend](docs/build.md#type-erased-value-backend) for
 installation and backend selection.
 
 ### Optional library dependencies
 
 The core does not require any of the following adapters. Applications can
-select only the integrations they need, or use the core without them.
+select only the integrations they need, or use the core without them. These
+adapters are also reference implementations of the extension interfaces:
+application developers can integrate their own third-party or proprietary
+in-house libraries instead of adopting the supplied dependencies.
 
 | Purpose | Optional dependencies |
 |---|---|

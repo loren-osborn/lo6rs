@@ -52,7 +52,8 @@ not an assertion that the test-runtime target has been met. CI uses a
 for the runtime dispatch, runtime values, native probe and primary memory
 contracts. Test-specific timeouts take precedence. MSVC test executables in
 those groups direct CRT diagnostics to stderr instead of displaying dialogs;
-assertions and iterator checks remain enabled. Direct runtime diagnostic
+assertions remain enabled; the four allocation sweeps have the iterator
+bookkeeping exception described below. Direct runtime diagnostic
 reruns also time out after 60 seconds, retaining their output, and the
 supplemental CI diagnostic step is bounded to 15 minutes. Sanitized Clang
 Debug uses AddressSanitizer (including leak detection) and non-recovering UBSan;
@@ -91,9 +92,28 @@ otherwise the native exit status is still recorded. No debugger is downloaded,
 and the original CTest failure remains authoritative. ALife's MSVC executable
 reserves an 8 MiB main-thread stack for its deliberately deep application graph
 fixtures, without changing the library's limits, checks or consumer link options.
-The stack change is a candidate for the Debug-only cooperative failure, not a
-confirmed diagnosis. The allocation-failure contracts retain all their assertions
-and the standard Debug iterator checking configuration.
+The subsequent MSVC Debug CI run passed the cooperative acceptance test.
+Its four remaining allocation-failure tests terminated with an active
+`std::bad_alloc`; debugger stacks identified the MSVC STL container proxy
+allocation in each case. The Debug STL can allocate its iterator bookkeeping
+inside non-throwing operations, so intentionally failing such an allocation
+can terminate the process before LO6RS can handle the exception.
+
+The four affected allocation-failure sweeps now use separate MSVC test
+executables configured with `_ITERATOR_DEBUG_LEVEL=0` in Debug. They still use
+the normal Debug CRT and the same LO6RS failure-injecting allocator, assert
+rollback and check for leaks. All other tests retain the compiler's ordinary
+iterator-debugging configuration, including the non-sweep cases in
+`lo6rs_memory_contracts`. The separate executable compiles its own metadata
+provider to avoid mixing incompatible STL configurations. No iterator flag is
+exported to consumers, and no sweep is skipped or converted into a passing
+termination. See [Microsoft's iterator debug level documentation](https://learn.microsoft.com/en-us/cpp/standard-library/iterator-debug-level).
+
+This is a test-configuration workaround, not a repair of the Microsoft STL or
+proof of recovery from every allocation failure in its ordinary Debug mode.
+Applications using a failing allocation provider with Debug iterator proxies
+can still encounter the STL limitation. Windows CI qualification of this
+change is pending.
 
 ## Formatting and reference gates
 

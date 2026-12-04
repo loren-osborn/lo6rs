@@ -5,6 +5,10 @@
 #include <cstdint>
 #include <type_traits>
 
+#if defined(LO6RS_TEST_MSVC_FAILURE_SWEEP)
+static_assert(_ITERATOR_DEBUG_LEVEL == 0, "MSVC failure sweeps require proxy-free iterators");
+#endif
+
 namespace {
 struct Record {
     void* p{};
