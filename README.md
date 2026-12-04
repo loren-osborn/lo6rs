@@ -2,7 +2,9 @@
 
 ![The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++ — six circular arrows surrounding three stacked squares](docs/images/lo6rs-hero.png)
 
-[![CI](https://github.com/loren-osborn/lo6rs/actions/workflows/ci.yml/badge.svg)](https://github.com/loren-osborn/lo6rs/actions/workflows/ci.yml)
+| CI status | Core requirements | Optional integrations |
+| :---: | :---: | :---: |
+| [![CI](https://img.shields.io/github/actions/workflow/status/loren-osborn/lo6rs/ci.yml?branch=main&label=CI)](https://github.com/loren-osborn/lo6rs/actions/workflows/ci.yml) [![C++ formatting](https://img.shields.io/github/check-runs/loren-osborn/lo6rs/main?nameFilter=C%2B%2B%20formatting&label=clang-format)](https://github.com/loren-osborn/lo6rs/actions/workflows/ci.yml) [![Doxygen](https://img.shields.io/github/check-runs/loren-osborn/lo6rs/main?nameFilter=Generated%20API%20reference&label=Doxygen)](https://github.com/loren-osborn/lo6rs/blob/main/docs/api/README.md) | [![C++](https://img.shields.io/badge/C%2B%2B-20-blue?logo=cplusplus)](https://isocpp.org/) [![CMake](https://img.shields.io/badge/CMake-3.20%2B-blue?logo=cmake)](https://cmake.org/) | [![Qt](https://img.shields.io/badge/Qt-5%20%7C%206-8a2be2?logo=qt)](https://www.qt.io/) [![Dear ImGui](https://img.shields.io/badge/Dear%20ImGui-optional-8a2be2)](https://github.com/ocornut/imgui) [![ncurses](https://img.shields.io/badge/ncurses-6.x-8a2be2)](https://invisible-island.net/ncurses/) [![PhysicsFS](https://img.shields.io/badge/PhysicsFS-3.0%2B-8a2be2)](https://icculus.org/physfs/) [![Duktape](https://img.shields.io/badge/Duktape-2.x-8a2be2)](https://duktape.org/) [![Node.js](https://img.shields.io/badge/Node--API-8%2B-8a2be2?logo=nodedotjs)](https://nodejs.org/) [![Lua](https://img.shields.io/badge/Lua-5.4.x-8a2be2?logo=lua)](https://www.lua.org/) |
 
 Six R’s, hence **LO6RS** (formal acronym: LORRRRRRS).
 
