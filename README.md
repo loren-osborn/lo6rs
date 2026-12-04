@@ -2,6 +2,8 @@
 
 ![The List Oriented Rich Resource Reflection Retention Revision and Reconstruction System for C++ — six circular arrows surrounding three stacked squares](docs/images/lo6rs-hero.png)
 
+[![CI](https://github.com/loren-osborn/lo6rs/actions/workflows/ci.yml/badge.svg)](https://github.com/loren-osborn/lo6rs/actions/workflows/ci.yml)
+
 Six R’s, hence **LO6RS** (formal acronym: LORRRRRRS).
 
 An independent C++20 library for native-object reflection, semantic types, serialization, list-oriented resource management and graph editing. Ordinary native members remain ordinary C++; resource identities are named, with retention independent of payload loading. The core is accompanied by optional UI and scripting adapters.
