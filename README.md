@@ -4,7 +4,7 @@
 
 Six R’s, hence **LO6RS** (formal acronym: LORRRRRRS).
 
-An independent C++20 library for native-object reflection, semantic types, serialization, list-oriented resource management and graph editing. Ordinary native members remain ordinary C++; resource identities are named, with retention independent of payload loading. The core is accompanied by optional UI and scripting adapters. MSVC builds temporarily use Boost.Any; other builds retain the dependency-free standard backend.
+An independent C++20 library for native-object reflection, semantic types, serialization, list-oriented resource management and graph editing. Ordinary native members remain ordinary C++; resource identities are named, with retention independent of payload loading. The core is accompanied by optional UI and scripting adapters.
 
 **Development status:** advanced alpha toward the initial 0.1.0 release, with provisional APIs and file formats. The supplied formats are illustrative, not verified Velocity formats. No original Velocity source or assets are included. See [current status](docs/status.md) for verified functionality and limitations.
 
@@ -24,6 +24,49 @@ SDKs. Missing SDKs skip their tests with enabling instructions; explicit `OFF`
 selects an engine-free build. Build artifacts stay under `build/`. See
 [build and consumption](docs/build.md) for setup, CMake embedding, and installed
 headers.
+
+## Dependencies
+
+LO6RS aims to have **no required third-party library dependencies** for its
+header-only core beyond the C++20 standard library. The build tools listed
+above are separate from library dependencies.
+
+### Temporary MSVC exception
+
+A defect in the Microsoft C++ standard library's `std::any` implementation
+([Microsoft STL issue #6590](https://github.com/microsoft/STL/issues/6590))
+causes failures in our MSVC tests. As a temporary workaround, CMake selects
+Boost.Any (`boost::any`, Boost 1.83 or later) by default for MSVC builds, behind
+LO6RS's `lo6rs::memory::any` compatibility interface. Only headers and their
+transitive prerequisites are needed; no compiled Boost library is linked.
+Other compiler builds continue to use `std::any` by default, without Boost.
+The workaround is pending verification in Windows CI and is not intended to
+become a permanent dependency. See the
+[type-erased value backend](docs/build.md#type-erased-value-backend) for
+installation and backend selection.
+
+### Optional library dependencies
+
+The core does not require any of the following adapters. Applications can
+select only the integrations they need, or use the core without them.
+
+| Purpose | Optional dependencies |
+|---|---|
+| Native object editing | ncurses (terminal), Qt 5/6 Widgets, Dear ImGui |
+| Scripting | Duktape 2.x and Node/V8 (JavaScript), Lua 5.4; the Node adapter currently supports Linux and macOS |
+| Virtual filesystem and archive access | PhysicsFS 3 or later |
+
+Editing and scripting remain toolkit- and engine-independent in the core.
+The built-in stream editor does not require an external UI library. Some
+adapters are experimental; see the [current status](docs/status.md) for
+qualification and limitations.
+
+For SDK installation, CMake options, platform restrictions and optional
+adapter discovery, see [build and consumption](docs/build.md#options-and-optional-adapters).
+Contributor tools such as clang-format, Doxygen and Python are described in
+[testing and contributing](docs/testing.md), the [CI guide](docs/ci.md) and
+[API reference generation](docs/reference.md); they are not core library
+dependencies.
 
 ## Use LO6RS in your own code
 
