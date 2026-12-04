@@ -4,7 +4,34 @@
 
 | CI status | Core requirements | Optional integrations |
 | :---: | :---: | :---: |
-| [![CI](https://img.shields.io/github/actions/workflow/status/loren-osborn/lo6rs/ci.yml?branch=main&label=CI)](https://github.com/loren-osborn/lo6rs/actions/workflows/ci.yml) [![C++ formatting](https://img.shields.io/github/check-runs/loren-osborn/lo6rs/main?nameFilter=C%2B%2B%20formatting&label=clang-format)](https://github.com/loren-osborn/lo6rs/actions/workflows/ci.yml) [![Doxygen](https://img.shields.io/github/check-runs/loren-osborn/lo6rs/main?nameFilter=Generated%20API%20reference&label=Doxygen)](https://github.com/loren-osborn/lo6rs/blob/main/docs/api/README.md) | [![C++](https://img.shields.io/badge/C%2B%2B-20-blue?logo=cplusplus)](https://isocpp.org/) [![CMake](https://img.shields.io/badge/CMake-3.20%2B-blue?logo=cmake)](https://cmake.org/) | [![Qt](https://img.shields.io/badge/Qt-5%20%7C%206-8a2be2?logo=qt)](https://www.qt.io/) [![Dear ImGui](https://img.shields.io/badge/Dear%20ImGui-optional-8a2be2)](https://github.com/ocornut/imgui) [![ncurses](https://img.shields.io/badge/ncurses-6.x-8a2be2)](https://invisible-island.net/ncurses/) [![PhysicsFS](https://img.shields.io/badge/PhysicsFS-3.0%2B-8a2be2)](https://icculus.org/physfs/) [![Duktape](https://img.shields.io/badge/Duktape-2.x-8a2be2)](https://duktape.org/) [![Node.js](https://img.shields.io/badge/Node--API-8%2B-8a2be2?logo=nodedotjs)](https://nodejs.org/) [![Lua](https://img.shields.io/badge/Lua-5.4.x-8a2be2?logo=lua)](https://www.lua.org/) |
+| [![CI][badge-ci]][link-ci] [![clang-format][badge-format]][link-ci] [![Doxygen][badge-doxygen]][link-doxygen] | [![C++][badge-cpp]][link-cpp] [![CMake][badge-cmake]][link-cmake] | [![Qt][badge-qt]][link-qt] [![Dear ImGui][badge-imgui]][link-imgui] [![ncurses][badge-ncurses]][link-ncurses] [![PhysicsFS][badge-physfs]][link-physfs] [![Duktape][badge-duktape]][link-duktape] [![Node][badge-node]][link-node] [![Lua][badge-lua]][link-lua] |
+
+[badge-ci]: https://img.shields.io/github/actions/workflow/status/loren-osborn/lo6rs/ci.yml?branch=main&label=CI
+[badge-format]: https://img.shields.io/github/check-runs/loren-osborn/lo6rs/main?nameFilter=C%2B%2B%20formatting&label=clang-format
+[badge-doxygen]: https://img.shields.io/github/check-runs/loren-osborn/lo6rs/main?nameFilter=Generated%20API%20reference&label=Doxygen
+
+[badge-cpp]: https://img.shields.io/badge/C%2B%2B-20-blue?logo=cplusplus
+[badge-cmake]: https://img.shields.io/badge/CMake-3.20%2B-blue?logo=cmake
+
+[badge-qt]: https://img.shields.io/badge/Qt-5%20%7C%206-8a2be2?logo=qt
+[badge-imgui]: https://img.shields.io/badge/Dear%20ImGui-optional-8a2be2
+[badge-ncurses]: https://img.shields.io/badge/ncurses-6.x-8a2be2
+[badge-physfs]: https://img.shields.io/badge/PhysicsFS-3.0%2B-8a2be2
+[badge-duktape]: https://img.shields.io/badge/Duktape-2.x-8a2be2
+[badge-node]: https://img.shields.io/badge/Node--API-8%2B-8a2be2?logo=nodedotjs
+[badge-lua]: https://img.shields.io/badge/Lua-5.4.x-8a2be2?logo=lua
+
+[link-ci]: https://github.com/loren-osborn/lo6rs/actions/workflows/ci.yml
+[link-doxygen]: https://github.com/loren-osborn/lo6rs/blob/main/docs/api/README.md
+[link-cpp]: https://isocpp.org/
+[link-cmake]: https://cmake.org/
+[link-qt]: https://www.qt.io/
+[link-imgui]: https://github.com/ocornut/imgui
+[link-ncurses]: https://invisible-island.net/ncurses/
+[link-physfs]: https://icculus.org/physfs/
+[link-duktape]: https://duktape.org/
+[link-node]: https://nodejs.org/
+[link-lua]: https://www.lua.org/
 
 Six R’s, hence **LO6RS** (formal acronym: LORRRRRRS).
 
