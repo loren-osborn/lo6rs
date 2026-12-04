@@ -6,15 +6,15 @@ It is currently developed in the LO6RS repository as an in-tree component,
 not a separately distributed dependency. ILCPL does not depend on LO6RS or
 its type system, allocation utilities, reflection, or serialization facilities.
 
-**Status:** project foundation and design specification only. The native type
-catalog, conversion and invocation machinery, object handles and scripting
-bindings described in the design are not yet implemented in ILCPL. Existing
-LO6RS invocation continues to use its existing implementation until migration.
+**Status:** project foundation and exact native type identity (roadmap B1).
+The structural type catalog, conversion and invocation machinery, object
+handles and scripting bindings are not yet implemented. Existing LO6RS
+invocation continues to use its existing implementation until migration.
 
 ## Build and test
 
 Requires a C++20 compiler and CMake 3.20 or later. No external library or
-scripting SDK is required for the current core or smoke test.
+scripting SDK is required for the current core or tests.
 
 From this directory:
 
@@ -36,7 +36,23 @@ The public include root is `include/`, and the namespace is `ilcpl`.
 Standalone builds enable the project's tests by default. Embedded builds
 leave them disabled by default; set `ILCPL_BUILD_TESTS=ON` and enable CTest
 in the enclosing project to include them. Standalone builds also respect
-CTest's `BUILD_TESTING` option. No installed package is provided yet.
+CTest's `BUILD_TESTING` option. Standalone tests include an isolated CMake
+build-contract test; set `ILCPL_BUILD_CONTRACT_TESTS=OFF` for a fast unit-only
+run. No installed package is provided yet.
+
+## Native type identity
+
+Include `<ilcpl/type_identity.hpp>` (also available through `<ilcpl/ilcpl.hpp>`):
+
+```cpp
+using Count = int;
+static_assert(ilcpl::type_id<Count>() == ilcpl::type_id<int>());
+static_assert(ilcpl::type_id<int>() != ilcpl::type_id<int&>());
+```
+
+`TypeId` identifies an exact C++ type without RTTI, allocation or value
+construction. See the [type identity contract](docs/type-identity.md) for
+semantics and limitations.
 
 ## Design and development
 

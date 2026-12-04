@@ -10,7 +10,7 @@ is required. Proposed policies are not silently promoted to requirements.
 |---:|---|---|
 | 1 | Descriptor names | Agreed provisionally; include CFunction and CConstructor. |
 | 2 | Native type coverage | Iterative; extend structural representation through concrete tests. |
-| 3 | Identity and normalized names | Templates and recursive registration agreed; leaf naming, normalization algorithm, cross-library identity and aliases remain. Try a dependency-free approach first; any temporary dependency needs separate approval. |
+| 3 | Identity and normalized names | B1 implements exact template-based identity within one linked program, independent of RTTI and names. Recursive registration (B2), textual naming and normalization (B3), cross-shared-library identity and aliases remain. No new dependency; any temporary dependency needs separate approval. |
 | 4 | Automatic registration | Agreed; recursively register constituent types, without implicitly exposing members. |
 | 5 | Boundary values | Basic categories agreed; defer void, undefined and omitted-argument details until required. |
 | 6 | Numeric capabilities | Agreed; bindings describe their values and preferences without engine-specific logic in the core. |
@@ -49,3 +49,13 @@ is required. Proposed policies are not silently promoted to requirements.
   its own application-configurable facilities as real requirements emerge.
 - Native type identities and textual names are separate from LO6RS wire names.
   See [LO6RS integration decisions](../../docs/ilcpl-integration.md).
+
+## B1 implementation decision
+
+The type identity token is the address of a distinct inline template object for
+each exact C++ type, hidden behind the equality-comparable `TypeId` API. The
+identity is not a name, persistent identifier, or cross-shared-library ABI
+contract. No registration side effects occur at this stage; recursive
+descriptor registration is B2. This is a deliberately narrow implementation
+decision, not a change to the agreed requirements. Other deferred decisions
+remain open and do not block B1.

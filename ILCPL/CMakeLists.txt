@@ -8,6 +8,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
   include(CTest)
 endif()
 option(ILCPL_BUILD_TESTS "Build ILCPL's own tests" ${ilcpl_standalone})
+option(ILCPL_BUILD_CONTRACT_TESTS "Test independent CMake build contracts" ${ilcpl_standalone})
 
 add_library(ilcpl INTERFACE)
 add_library(ilcpl::core ALIAS ilcpl)
@@ -19,4 +20,35 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
   add_executable(ilcpl_project_smoke tests/project_smoke.cpp)
   target_link_libraries(ilcpl_project_smoke PRIVATE ilcpl::core)
   add_test(NAME ilcpl.project_smoke COMMAND ilcpl_project_smoke)
+
+  add_executable(ilcpl_type_identity tests/type_identity.cpp tests/type_identity_other.cpp)
+  target_link_libraries(ilcpl_type_identity PRIVATE ilcpl::core)
+  add_test(NAME ilcpl.type_identity COMMAND ilcpl_type_identity)
+
+  if(MSVC OR CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_executable(ilcpl_type_identity_no_runtime tests/type_identity.cpp tests/type_identity_other.cpp)
+    target_link_libraries(ilcpl_type_identity_no_runtime PRIVATE ilcpl::core)
+    target_compile_definitions(ilcpl_type_identity_no_runtime PRIVATE ILCPL_TEST_NO_RUNTIME=1)
+    if(MSVC)
+      target_compile_options(ilcpl_type_identity_no_runtime PRIVATE /GR- /EHs-c-)
+      target_compile_definitions(ilcpl_type_identity_no_runtime PRIVATE _HAS_EXCEPTIONS=0)
+    else()
+      target_compile_options(ilcpl_type_identity_no_runtime PRIVATE -fno-rtti -fno-exceptions)
+    endif()
+    add_test(NAME ilcpl.type_identity_no_runtime COMMAND ilcpl_type_identity_no_runtime)
+  endif()
+  if(ilcpl_standalone AND ILCPL_BUILD_CONTRACT_TESTS)
+    add_test(NAME ilcpl.build_contract
+      COMMAND "${CMAKE_COMMAND}"
+        "-DILCPL_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
+        "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/build-contract"
+        "-DGENERATOR=${CMAKE_GENERATOR}"
+        "-DGENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        "-DGENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+        "-DCXX_COMPILER=${CMAKE_CXX_COMPILER}"
+        "-DCTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
+        "-DCONFIG=$<CONFIG>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/build_contract.cmake")
+    set_tests_properties(ilcpl.build_contract PROPERTIES TIMEOUT 120)
+  endif()
 endif()

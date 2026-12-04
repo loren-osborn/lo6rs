@@ -13,22 +13,22 @@ The [design contract](design-contract.md) defines the intended behavior;
 |---|---|---|---|
 | A1 | Independent directory, namespace and CMake project | Configure and compile an isolated copy; source consumer links `ilcpl::core` without LO6RS. | Complete |
 | A2 | README, license and design contract | Standalone build instructions, identical MIT license and documented architectural boundaries. | Complete |
-| A3 | Independent testing infrastructure | Durable standalone and embedded build-contract tests, explicit test selection and ordinary positive/negative test conventions. | Started: CTest smoke test only |
-| A4 | Agreed and deferred decisions | Review the decision ledger and refine outstanding policies as needed. | Draft recorded; review pending |
+| A3 | Independent testing infrastructure | Durable standalone and embedded build-contract tests, explicit test selection and ordinary positive/negative test conventions. | Complete: automated isolated and embedded builds |
+| A4 | Agreed and deferred decisions | Review the decision ledger and refine outstanding policies as needed. | Complete: reviewed decision ledger; deferred items tracked |
 
 ## Phase B — Native invocation fundamentals
 
-| Item | Milestone | Acceptance evidence |
-|---|---|---|
-| B1 | Native type identity | Same native type has consistent identity across translation units, with RTTI disabled; distinct types stay distinct. |
-| B2 | Recursive structural registration | Encountering a pointer, reference or qualified type also registers its constituents. |
-| B3 | Canonical names and lookup | Equivalent spellings resolve to the same type; structurally different types and namespaced types remain distinct. |
-| B4 | Neutral values and binding capabilities | Simulated bindings express different numeric categories and widths without engine-specific core branches. |
-| B5 | Primitive and enum conversions | Tests cover conversion eligibility, rounding tolerance, numeric limits, parsing and actual enum values. |
-| B6 | Native function descriptors and calls | Register and invoke a simple global/static function with a typed signature, independently of CType. |
-| B7 | Overload resolution | Viability, ranking, defaults, ambiguous calls and explicit native typing are verified. |
+| Item | Milestone | Acceptance evidence | Status |
+|---|---|---|---|
+| B1 | Native type identity | Same native type has consistent identity across translation units, with RTTI disabled; distinct types stay distinct. | Complete: GCC and Clang, including disabled RTTI and exceptions; MSVC pending CI |
+| B2 | Recursive structural registration | Encountering a pointer, reference or qualified type also registers its constituents. | Pending |
+| B3 | Canonical names and lookup | Equivalent spellings resolve to the same type; structurally different types and namespaced types remain distinct. | Pending |
+| B4 | Neutral values and binding capabilities | Simulated bindings express different numeric categories and widths without engine-specific core branches. | Pending |
+| B5 | Primitive and enum conversions | Tests cover conversion eligibility, rounding tolerance, numeric limits, parsing and actual enum values. | Pending |
+| B6 | Native function descriptors and calls | Register and invoke a simple global/static function with a typed signature, independently of CType. | Pending |
+| B7 | Overload resolution | Viability, ranking, defaults, ambiguous calls and explicit native typing are verified. | Pending |
 
-All Phase B items are pending. Establish a minimal end-to-end call early;
+B1 is complete locally; B2–B7 remain pending. Establish a minimal end-to-end call early;
 B1–B6 may be interleaved in vertical slices where a concrete test motivates
 an otherwise unnecessary type or conversion feature.
 
