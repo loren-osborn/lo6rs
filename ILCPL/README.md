@@ -6,8 +6,8 @@ It is currently developed in the LO6RS repository as an in-tree component,
 not a separately distributed dependency. ILCPL does not depend on LO6RS or
 its type system, allocation utilities, reflection, or serialization facilities.
 
-**Status:** project foundation and exact native type identity (roadmap B1).
-The structural type catalog, conversion and invocation machinery, object
+**Status:** project foundation, exact native type identity and structural registration (B2).
+The conversion and invocation machinery, object
 handles and scripting bindings are not yet implemented. Existing LO6RS
 invocation continues to use its existing implementation until migration.
 
@@ -53,6 +53,14 @@ static_assert(ilcpl::type_id<int>() != ilcpl::type_id<int&>());
 `TypeId` identifies an exact C++ type without RTTI, allocation or value
 construction. See the [type identity contract](docs/type-identity.md) for
 semantics and limitations.
+
+## Structural type registration
+
+`TypeCatalog` recursively registers pointer, reference and qualified types.
+See the [structural type catalog contract](docs/type-catalog.md).
+
+LO6RS also builds and runs the independent ILCPL tests when its own tests
+are enabled; this does not link ILCPL into the LO6RS production target.
 
 ## Design and development
 

@@ -21,14 +21,14 @@ The [design contract](design-contract.md) defines the intended behavior;
 | Item | Milestone | Acceptance evidence | Status |
 |---|---|---|---|
 | B1 | Native type identity | Same native type has consistent identity across translation units, with RTTI disabled; distinct types stay distinct. | Complete: GCC and Clang, including disabled RTTI and exceptions; MSVC pending CI |
-| B2 | Recursive structural registration | Encountering a pointer, reference or qualified type also registers its constituents. | Pending |
+| B2 | Recursive structural registration | Encountering a pointer, reference or qualified type also registers its constituents. | Complete: pointer, reference and cv structure |
 | B3 | Canonical names and lookup | Equivalent spellings resolve to the same type; structurally different types and namespaced types remain distinct. | Pending |
 | B4 | Neutral values and binding capabilities | Simulated bindings express different numeric categories and widths without engine-specific core branches. | Pending |
 | B5 | Primitive and enum conversions | Tests cover conversion eligibility, rounding tolerance, numeric limits, parsing and actual enum values. | Pending |
 | B6 | Native function descriptors and calls | Register and invoke a simple global/static function with a typed signature, independently of CType. | Pending |
 | B7 | Overload resolution | Viability, ranking, defaults, ambiguous calls and explicit native typing are verified. | Pending |
 
-B1 is complete locally; B2–B7 remain pending. Establish a minimal end-to-end call early;
+B1 and B2 are complete locally; B3–B7 remain pending. Establish a minimal end-to-end call early;
 B1–B6 may be interleaved in vertical slices where a concrete test motivates
 an otherwise unnecessary type or conversion feature.
 
@@ -57,8 +57,8 @@ single-threaded execution restriction early, not only when C5 is reached.
 | D4 | Separate CType | Invocation no longer requires CType; semantic construction and property validation remain LO6RS responsibilities. |
 | D5 | Qualification | Existing acceptance tests and full compiler CI matrix pass. |
 
-All Phase D items are pending. Until integration, LO6RS has no build or link
-dependency on the new component. Source and installed consumer packaging must
+All Phase D items are pending. LO6RS runs ILCPL tests with its own test suite;
+production targets do not yet build or link the component. Source and installed consumer packaging must
 be tested before changing the parent public target.
 
 ## Phase E — Return to the LO6RS CType redesign
