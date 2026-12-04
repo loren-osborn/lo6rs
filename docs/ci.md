@@ -73,6 +73,16 @@ diagnostics, never a replacement for or override of the original CTest result. T
 The targeted step requires the Visual Studio ASan component already installed
 on the runner; if unavailable, its setup failure is retained in the log.
 
+### Debug test progress
+
+The cooperative ALife acceptance test and the catalog, editor, owned-value and
+editor-publication memory contracts report their major test phases on stderr.
+CTest retains this output for failed tests in its console log, JUnit report and
+`Testing/Temporary/LastTest.log`. A last reported phase is a starting point for
+investigation, not proof of the cause of a failure. The editor-publication
+contract also uses the existing noninteractive CRT reporting setup. These
+changes do not relax any assertions or alter the expected test outcomes.
+
 ## Formatting and reference gates
 
 The separate formatting and reference jobs use clang-format **23.1.1** and

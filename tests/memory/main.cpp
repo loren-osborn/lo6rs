@@ -235,7 +235,9 @@ int main(int argc, char** argv) {
                 }
             }
             CHECK(failed && completed);
+            std::cerr << "catalog failure: append contract passed\n";
             // Failed reinstatement must preserve the canonical tombstone.
+            std::cerr << "catalog failure: reinstatement contract\n";
             failed = completed = false;
             for (std::size_t n = 0; n < 64; ++n) {
                 resources::DynamicResourceList<int, Tag> catalog({"faults", "Faults"});
@@ -298,8 +300,10 @@ int main(int argc, char** argv) {
             }
             CHECK(failed && item.value == 7);
             CHECK(session.redo() && item.value == 9);
+            std::cerr << "editor failure: undo and redo contract passed\n";
             // Discard mode never keeps a successful scalar edit's snapshots.
             // A failed allocation in a grouped edit must still roll back.
+            std::cerr << "editor failure: grouped edit contract\n";
             bool completed = false;
             std::size_t failures = 0;
             for (std::size_t n = 0; n < 64 && !completed; ++n) {

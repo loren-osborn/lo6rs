@@ -1,3 +1,4 @@
+#include "../noninteractive_errors.hpp"
 #include <lo6rs/editor.hpp>
 #include <iostream>
 
@@ -97,9 +98,13 @@ static void publication_validation() {
 }
 
 int main() {
+    configure_noninteractive_test_errors();
     try {
+        std::cerr << "editor publication: create contract\n";
         publication_sweep(false);
+        std::cerr << "editor publication: duplicate contract\n";
         publication_sweep(true);
+        std::cerr << "editor publication: validation contract\n";
         publication_validation();
         std::cout << "editor publication failure sweeps passed\n";
     } catch (const std::exception& e) {

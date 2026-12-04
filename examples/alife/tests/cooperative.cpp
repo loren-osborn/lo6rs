@@ -5,6 +5,7 @@
 
 namespace alife {
 void test_cooperative_colony() {
+    std::cerr << "cooperative acceptance: small colony setup\n";
     const auto grazer_id = living_types().find_canonical_id("grazer");
     const auto retained = living_types().count(grazer_id);
     {
@@ -13,6 +14,7 @@ void test_cooperative_colony() {
         auto recipient = std::dynamic_pointer_cast<CooperativeCreature>(game->creatures.at(1));
         require(donor && recipient, "cooperative class lost");
         {
+            std::cerr << "cooperative acceptance: editor operations\n";
             editor::Session edit;
             edit.select(*donor);
             edit.erase_map_entry("allies", recipient->id);
@@ -23,6 +25,7 @@ void test_cooperative_colony() {
             require(donor->reserve == 15 && edit.undo() && donor->reserve == 12,
                     "cooperative policy editor undo failed");
         }
+        std::cerr << "cooperative acceptance: validation\n";
         auto reject = [&] {
             bool rejected = false;
             try {
@@ -43,6 +46,7 @@ void test_cooperative_colony() {
         donor->allies.emplace(external->id, external);
         reject();
         donor->allies.erase(external->id);
+        std::cerr << "cooperative acceptance: small colony round trips and replay\n";
         for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
             std::istringstream in(encode(*game, *f, false));
             auto resumed = decode<Game>(in, *f, false);
@@ -60,6 +64,7 @@ void test_cooperative_colony() {
                         encode(*direct, format<Binary>(), false, true),
                     "cooperative replay diverged");
         }
+        std::cerr << "cooperative acceptance: reproduction and cleanup\n";
         donor->energy = 70;
         advance(*game, 1);
         require(game->creatures.size() == 3, "cooperative creature did not reproduce");
@@ -78,6 +83,7 @@ void test_cooperative_colony() {
     // encounter of each object and can become very deeply indented. The table
     // codecs exercise all 140 members; Text exercises a smaller dense world.
     for (const int population : {48, max_population}) {
+        std::cerr << "cooperative acceptance: dense colony setup\n";
         auto game = memory::make_shared<Game>();
         game->level = memory::make_shared<Level>(16, 16);
         game->level->title = "Dense cooperative colony";
@@ -115,6 +121,7 @@ void test_cooperative_colony() {
             require(rejected && output.str().empty(),
                     "bounded Text graph did not reject atomically");
         };
+        std::cerr << "cooperative acceptance: dense colony validation and text limits\n";
         std::vector<const Format*> codecs{&format<Binary>(), &format<Wire>()};
         if (population == max_population) {
             // Even with a sufficient depth allowance, the actual application
@@ -126,14 +133,17 @@ void test_cooperative_colony() {
             rejected_text(shallow, "depth limit");
             codecs.insert(codecs.begin(), &format<Text>());
         }
+        std::cerr << "cooperative acceptance: dense colony save\n";
         std::vector<std::string> initial;
         for (auto f : codecs) {
             initial.push_back(encode(*game, *f, false));
             std::cout << f->id << " dense save (" << population
                       << " creatures): " << initial.back().size() << " bytes\n";
         }
+        std::cerr << "cooperative acceptance: dense colony simulation\n";
         advance(*game, 2);
         const auto expected = encode(*game, format<Binary>(), false, true);
+        std::cerr << "cooperative acceptance: dense colony restore and replay\n";
         for (std::size_t i = 0; i < codecs.size(); ++i) {
             std::istringstream input(initial[i]);
             auto restored = decode<Game>(input, *codecs[i], false);
@@ -158,6 +168,7 @@ void test_cooperative_colony() {
                     "dense colony reconstruction leaked resources");
         }
     }
+    std::cerr << "cooperative acceptance: final resource check\n";
     require(living_types().count(grazer_id) == retained, "dense colony leaked resources");
     std::cout << "ALife cooperative colony PASS (" << max_population << " creatures, "
               << max_population * (max_population - 1) << " weak edges)\n";

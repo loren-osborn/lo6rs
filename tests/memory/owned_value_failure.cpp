@@ -37,6 +37,7 @@ std::string encode(const OwnedValues& obj, const Format& fmt) {
 int main() {
     configure_noninteractive_test_errors();
     try {
+        std::cerr << "owned value failure: fixture setup\n";
         OwnedValues source;
         source.image = Image{2, 1, PixelFormat::indexed8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
         source.bytes.bytes.assign(256, 42);
@@ -44,6 +45,7 @@ int main() {
         source.values = {{1, 2}, {3, 4}, {5, 6}};
         std::size_t failures = 0;
         for (auto fmt : formats()) {
+            std::cerr << "owned value failure: prepare format\n";
             auto document = encode(source, *fmt);
             // Warm up format-specific static caches before counting live allocations.
             {
@@ -51,6 +53,7 @@ int main() {
                 std::istringstream in(document);
                 read_object(in, warm, *fmt);
             }
+            std::cerr << "owned value failure: verify format contract\n";
             bool reached_success = false;
             for (std::size_t i = 0; i < 2048 && !reached_success; ++i) {
                 const auto baseline = probe::outstanding();
