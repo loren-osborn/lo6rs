@@ -17,20 +17,20 @@
     } while (false)
 using namespace ilcpl;
 struct CValue {
-    int n = 7;
+    int m_n = 7;
 };
 struct CContainer {
-    CValue member;
-    int* destroyed;
-    explicit CContainer(int& count) : destroyed(&count) {}
+    CValue m_member;
+    int* m_pDestroyed;
+    explicit CContainer(int& count) : m_pDestroyed(&count) {}
     ~CContainer() {
-        ++*destroyed;
+        ++*m_pDestroyed;
     }
     CValue& field() {
-        return member;
+        return m_member;
     }
     const CValue& view() const {
-        return member;
+        return m_member;
     }
     CContainer& self() {
         return *this;
@@ -72,13 +72,13 @@ int main() {
     auto read_only = result_handle(view.invoke(objects, owner.asConst(), {}));
     CHECK(member && read_only && member.id() == read_only.id());
     CHECK(member.ownership() == ObjectOwnership::DEPENDENT &&
-          member.get<CValue>() == &owner.get<CContainer>()->member);
-    CHECK(!read_only.get<CValue>() && read_only.get<const CValue>()->n == 7);
+          member.get<CValue>() == &owner.get<CContainer>()->m_member);
+    CHECK(!read_only.get<CValue>() && read_only.get<const CValue>()->m_n == 7);
     CHECK(!field.invoke(objects, owner.asConst(), {}));
     CHECK(result_handle(self.invoke(objects, owner, {})).id() == owner.id());
     // A dependent result must not silently merge with a separately owned or borrowed entry.
     auto separately_registered = objects.make<CContainer>(destroyed);
-    auto separate_field = objects.borrow(separately_registered.get<CContainer>()->member);
+    auto separate_field = objects.borrow(separately_registered.get<CContainer>()->m_member);
     CHECK(field.invoke(objects, separately_registered, {}).m_error ==
           InvocationError::INVALID_RETURN_LIFETIME);
     CHECK(objects.invalidate(separate_field));
@@ -98,9 +98,9 @@ int main() {
     CHECK(other.invoke(objects, {}).m_error == InvocationError::INVALID_RETURN_LIFETIME);
     owner = {};
     objects.collect();
-    CHECK(destroyed == 0 && member.get<CValue>()->n == 7);
-    member.get<CValue>()->n = 19;
-    CHECK(read_only.get<const CValue>()->n == 19);
+    CHECK(destroyed == 0 && member.get<CValue>()->m_n == 7);
+    member.get<CValue>()->m_n = 19;
+    CHECK(read_only.get<const CValue>()->m_n == 19);
     member = {};
     read_only = {};
     const_result = {};
@@ -126,7 +126,7 @@ int main() {
         auto temporary_owner = temporary.make<CContainer>(destroyed);
         retained = result_handle(field.invoke(temporary, temporary_owner, {}));
     }
-    CHECK(retained && retained.get<CValue>()->n == 7);
+    CHECK(retained && retained.get<CValue>()->m_n == 7);
     retained = {};
     {
         CContainer local(destroyed);

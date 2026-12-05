@@ -16,15 +16,15 @@
     } while (false)
 using namespace ilcpl;
 struct CPrefix {
-    int prefix = 3;
+    int m_prefix = 3;
 };
 struct CBase {
-    int value = 7;
+    int m_value = 7;
     int read() const {
-        return value;
+        return m_value;
     }
     void write(int n) {
-        value = n;
+        m_value = n;
     }
     int access() {
         return 1;
@@ -37,8 +37,8 @@ struct CDerived : CPrefix, CBase {};
 struct CVirtualDerived : virtual CBase {};
 struct CFurther : CDerived {};
 struct CConstructed {
-    int value;
-    explicit CConstructed(const CBase& b) : value(b.value) {}
+    int m_value;
+    explicit CConstructed(const CBase& b) : m_value(b.m_value) {}
 };
 struct CPrivateDerived : private CBase {};
 struct CLeft : CBase {};
@@ -54,7 +54,7 @@ struct CConsumer {
     void change(CBase& b) const {
         b.write(14);
     }
-    int by_value(CBase b) const {
+    int byValue(CBase b) const {
         b.write(99);
         return b.read();
     }
@@ -103,22 +103,22 @@ int main() {
     CHECK(result_int(getter.invoke(objects, derived, {})) == 7);
     const std::array<BoundaryValue, 1> arg{CNumber{std::int64_t{9}, {}}};
     CHECK(setter.invoke(objects, derived, arg));
-    CHECK(derived.get<CDerived>()->value == 9 && derived.get<CDerived>()->prefix == 3);
+    CHECK(derived.get<CDerived>()->m_value == 9 && derived.get<CDerived>()->m_prefix == 3);
     CHECK(setter.invoke(objects, derived.asConst(), arg).m_error ==
           InvocationError::INVALID_RECEIVER);
     const auto read = CMethod::bind<&CConsumer::read>(types);
     const auto ptr = CMethod::bind<&CConsumer::ptr>(types);
     const auto change = CMethod::bind<&CConsumer::change>(types);
-    const auto by_value = CMethod::bind<&CConsumer::by_value>(types);
+    const auto by_value = CMethod::bind<&CConsumer::byValue>(types);
     const std::array<BoundaryValue, 1> object_arg{derived};
     CHECK(result_int(read.invoke(objects, consumer, object_arg)) == 9);
     CHECK(result_int(ptr.invoke(objects, consumer, object_arg)) == 9);
     CHECK(result_int(ptr.invoke(objects, consumer, std::array<BoundaryValue, 1>{CNull{}})) == -1);
     CHECK(change.invoke(objects, consumer, object_arg));
-    CHECK(derived.get<CDerived>()->value == 14);
+    CHECK(derived.get<CDerived>()->m_value == 14);
     CHECK(!change.invoke(objects, consumer, std::array<BoundaryValue, 1>{derived.asConst()}));
     CHECK(result_int(by_value.invoke(objects, consumer, object_arg)) == 99);
-    CHECK(derived.get<CDerived>()->value == 14);
+    CHECK(derived.get<CDerived>()->m_value == 14);
     const std::array<CMethodCandidate, 2> overloads{
         {{CMethod::bind<static_cast<int (CConsumer::*)(const CBase&) const>(&CConsumer::choose)>(
              types)},
@@ -141,7 +141,7 @@ int main() {
     const auto constructed =
         CConstructor::bind<CConstructed, const CBase&>(types).invoke(objects, object_arg);
     CHECK(constructed &&
-          std::get<CObjectHandle>(*constructed.m_value).get<CConstructed>()->value == 14);
+          std::get<CObjectHandle>(*constructed.m_value).get<CConstructed>()->m_value == 14);
     auto base = objects.make<CBase>();
     CHECK(!base.getCompatible<CDerived>());
     CHECK(result_int(invoke_method(objects, consumer, overloads, std::array<BoundaryValue, 1>{base})
@@ -176,6 +176,6 @@ int main() {
         short_lived.registerBase<CDerived, CBase>();
         retained = short_lived.make<CDerived>();
     }
-    CHECK(retained.getCompatible<CBase>()->value == 7);
+    CHECK(retained.getCompatible<CBase>()->m_value == 7);
     return 0;
 }

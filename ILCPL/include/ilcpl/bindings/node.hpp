@@ -453,17 +453,17 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
         }
         ++it;
     }
-    napi_value proxy{};
-    if (napi_create_object(pEnv, &proxy) != napi_ok ||
-        napi_type_tag_object(pEnv, proxy, &OBJECT_TAG) != napi_ok)
+    napi_value pProxy{};
+    if (napi_create_object(pEnv, &pProxy) != napi_ok ||
+        napi_type_tag_object(pEnv, pProxy, &OBJECT_TAG) != napi_ok)
         return false;
-    auto data = std::make_unique<CProxy>(CProxy{*this, handle});
+    auto pData = std::make_unique<CProxy>(CProxy{*this, handle});
     if (napi_wrap(
-            pEnv, proxy, data.get(),
+            pEnv, pProxy, pData.get(),
             [](napi_env, void* pPointer, void*) { delete static_cast<CProxy*>(pPointer); }, nullptr,
             nullptr) != napi_ok)
         return false;
-    (void)data.release();
+    (void)pData.release();
     std::optional<CClass> descriptor;
     for (const auto& candidate : m_pEnvironment->m_classes)
         if (handle.type() == candidate.type().id()) {
@@ -471,18 +471,18 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
             break;
         }
     if (descriptor) {
-        const auto define_value = [&](std::string_view name, napi_value value) {
+        const auto define_value = [&](std::string_view name, napi_value pValue) {
             napi_property_descriptor property{};
-            property.value = value;
+            property.value = pValue;
             property.attributes = napi_enumerable;
             return napi_create_string_utf8(pEnv, name.data(), name.size(), &property.name) ==
                        napi_ok &&
-                   napi_define_properties(pEnv, proxy, 1, &property) == napi_ok;
+                   napi_define_properties(pEnv, pProxy, 1, &property) == napi_ok;
         };
-        napi_value name{};
+        napi_value pName{};
         if (napi_create_string_utf8(pEnv, descriptor->name().data(), descriptor->name().size(),
-                                    &name) != napi_ok ||
-            !define_value("class", name))
+                                    &pName) != napi_ok ||
+            !define_value("class", pName))
             return false;
         for (const auto& method : descriptor->methods()) {
             auto callable = make_callable(
@@ -490,9 +490,9 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
                     std::span<const BoundaryValue> args, std::pmr::memory_resource* pResource) {
                     return class_info.invoke(binding.objects(), handle, member, args, {}, pResource);
                 });
-            napi_value member{};
-            if (!write(BoundaryValue{std::move(callable)}, member) ||
-                !define_value(method.m_name, member))
+            napi_value pMember{};
+            if (!write(BoundaryValue{std::move(callable)}, pMember) ||
+                !define_value(method.m_name, pMember))
                 return false;
         }
         for (const auto& member : descriptor->properties()) {
@@ -504,7 +504,7 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
             property.attributes = napi_enumerable;
             if (napi_create_string_utf8(pEnv, member.m_name.data(), member.m_name.size(),
                                         &property.name) != napi_ok ||
-                napi_define_properties(pEnv, proxy, 1, &property) != napi_ok)
+                napi_define_properties(pEnv, pProxy, 1, &property) != napi_ok)
                 return false;
         }
     } else if (const auto* pCell = findCell<bool, char, signed char, unsigned char, wchar_t,
@@ -518,17 +518,17 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
         property.setter = handle.isConst() ? nullptr : &CBinding::setCell;
         property.data = const_cast<CCellAccess*>(pCell);
         property.attributes = napi_enumerable;
-        if (napi_define_properties(pEnv, proxy, 1, &property) != napi_ok)
+        if (napi_define_properties(pEnv, pProxy, 1, &property) != napi_ok)
             return false;
     }
     // Reserve before creating the weak reference, so a vector allocation failure
     // cannot lose a successfully created reference.
     cache.reserve(cache.size() + 1);
-    napi_ref weak{};
-    if (napi_create_reference(pEnv, proxy, 0, &weak) != napi_ok)
+    napi_ref pWeak{};
+    if (napi_create_reference(pEnv, pProxy, 0, &pWeak) != napi_ok)
         return false;
-    cache.push_back({handle.id(), handle.isConst(), weak});
-    output = proxy;
+    cache.push_back({handle.id(), handle.isConst(), pWeak});
+    output = pProxy;
     return true;
 }
 
@@ -632,41 +632,41 @@ inline bool CBinding::write(const BoundaryValue& input, napi_value& output) cons
         return false;
     if (std::holds_alternative<CNull>(input))
         return napi_get_null(pEnv, &output) == napi_ok;
-    if (const auto* value = std::get_if<bool>(&input))
-        return napi_get_boolean(pEnv, *value, &output) == napi_ok;
-    if (const auto* value = std::get_if<std::pmr::string>(&input))
-        return napi_create_string_utf8(pEnv, value->data(), value->size(), &output) == napi_ok;
+    if (const auto* pValue = std::get_if<bool>(&input))
+        return napi_get_boolean(pEnv, *pValue, &output) == napi_ok;
+    if (const auto* pValue = std::get_if<std::pmr::string>(&input))
+        return napi_create_string_utf8(pEnv, pValue->data(), pValue->size(), &output) == napi_ok;
     if (const auto* pMember = std::get_if<CEnumerationValue>(&input))
         return !pMember->m_name.empty() &&
                napi_create_string_utf8(pEnv, pMember->m_name.data(), pMember->m_name.size(), &output) ==
                    napi_ok;
-    if (const auto* value = std::get_if<CNumber>(&input)) {
+    if (const auto* pValue = std::get_if<CNumber>(&input)) {
         constexpr std::int64_t SAFE = 9007199254740991LL;
-        if (const auto* integer = std::get_if<std::int64_t>(&value->m_storage);
-            integer && (*integer < -SAFE || *integer > SAFE))
-            return napi_create_bigint_int64(pEnv, *integer, &output) == napi_ok;
-        if (const auto* integer = std::get_if<std::uint64_t>(&value->m_storage);
-            integer && *integer > static_cast<std::uint64_t>(SAFE))
-            return napi_create_bigint_uint64(pEnv, *integer, &output) == napi_ok;
+        if (const auto* pInteger = std::get_if<std::int64_t>(&pValue->m_storage);
+            pInteger && (*pInteger < -SAFE || *pInteger > SAFE))
+            return napi_create_bigint_int64(pEnv, *pInteger, &output) == napi_ok;
+        if (const auto* pInteger = std::get_if<std::uint64_t>(&pValue->m_storage);
+            pInteger && *pInteger > static_cast<std::uint64_t>(SAFE))
+            return napi_create_bigint_uint64(pEnv, *pInteger, &output) == napi_ok;
         const auto converted =
             convert<double>(input, {.m_allowLossy = false, .m_allowNonfinite = true});
         return converted && napi_create_double(pEnv, *converted.m_value, &output) == napi_ok;
     }
     if (const auto* pHandle = std::get_if<CObjectHandle>(&input))
         return writeObject(*pHandle, output);
-    if (const auto* value = std::get_if<CCallableHandle>(&input); value && *value) {
-        auto data = std::make_unique<CCallback>(CCallback{*this, *value});
-        if (napi_create_function(pEnv, nullptr, 0, &CBinding::callback, data.get(), &output) !=
+    if (const auto* pValue = std::get_if<CCallableHandle>(&input); pValue && *pValue) {
+        auto pData = std::make_unique<CCallback>(CCallback{*this, *pValue});
+        if (napi_create_function(pEnv, nullptr, 0, &CBinding::callback, pData.get(), &output) !=
                 napi_ok ||
             napi_type_tag_object(pEnv, output, &CALLABLE_TAG) != napi_ok ||
             napi_wrap(
-                pEnv, output, data.get(),
+                pEnv, output, pData.get(),
                 [](napi_env, void* pPointer, void*) { delete static_cast<CCallback*>(pPointer); },
                 nullptr, nullptr) != napi_ok) {
             output = nullptr;
             return false;
         }
-        (void)data.release();
+        (void)pData.release();
         return true;
     }
     return false;

@@ -18,11 +18,11 @@
     } while (false)
 using namespace ilcpl;
 struct CItem {
-    int* destroyed;
-    int value;
-    CItem(int& count, int n) : destroyed(&count), value(n) {}
+    int* m_pDestroyed;
+    int m_value;
+    CItem(int& count, int n) : m_pDestroyed(&count), m_value(n) {}
     ~CItem() {
-        ++*destroyed;
+        ++*m_pDestroyed;
     }
 };
 int main() {
@@ -31,10 +31,10 @@ int main() {
     CObjectRegistry second;
     auto owned = registry.make<CItem>(destroyed, 7);
     CHECK(owned && owned.type() == type_id<CItem>());
-    CHECK(owned.get<CItem>()->value == 7 && !owned.get<int>());
+    CHECK(owned.get<CItem>()->m_value == 7 && !owned.get<int>());
     auto readonly = owned.asConst();
     CHECK(readonly.id() == owned.id() && !readonly.get<CItem>());
-    CHECK(readonly.get<const CItem>()->value == 7);
+    CHECK(readonly.get<const CItem>()->m_value == 7);
     BoundaryValue boundary = owned;
     CHECK(std::get<CObjectHandle>(boundary).id() == owned.id());
     CHECK(!convert<int>(boundary));
@@ -83,7 +83,7 @@ int main() {
         pShared.reset();
         handle = {};
         registry.collect();
-        CHECK(destroyed == 3 && again.get<CItem>()->value == 10);
+        CHECK(destroyed == 3 && again.get<CItem>()->m_value == 10);
         again = {};
         registry.collect();
         CHECK(destroyed == 4);
@@ -98,7 +98,7 @@ int main() {
         expired = temporary.borrow(item);
         retained = temporary.make<CItem>(destroyed, 12);
     }
-    CHECK(!expired && retained.get<CItem>()->value == 12);
+    CHECK(!expired && retained.get<CItem>()->m_value == 12);
     CHECK(destroyed == 5);
     retained = {};
     CHECK(destroyed == 6);

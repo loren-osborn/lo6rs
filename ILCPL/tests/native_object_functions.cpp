@@ -18,37 +18,37 @@
     } while (false)
 using namespace ilcpl;
 struct CBase {
-    int value = 7;
+    int m_value = 7;
 };
 struct CPrefix {
-    int prefix = 3;
+    int m_prefix = 3;
 };
 struct CDerived : CPrefix, CBase {};
 static int g_calls = 0;
 static int read_base(const CBase& object) noexcept {
     ++g_calls;
-    return object.value;
+    return object.m_value;
 }
 static int read_derived(const CDerived& object) {
     ++g_calls;
-    return object.value + 1;
+    return object.m_value + 1;
 }
 static int pointer(const CBase* pObject) {
     ++g_calls;
-    return pObject ? pObject->value : -1;
+    return pObject ? pObject->m_value : -1;
 }
 static void change(CBase& object, int n) {
     ++g_calls;
-    object.value = n;
+    object.m_value = n;
 }
 static CBase copy(CBase object) {
     ++g_calls;
-    ++object.value;
+    ++object.m_value;
     return object;
 }
 static void output(const CBase& object, int& n) {
     ++g_calls;
-    n = object.value;
+    n = object.m_value;
 }
 static int result_int(const CInvocationResult& result) {
     if (!result || !result.m_value)
@@ -75,7 +75,7 @@ int main() {
     CHECK(result_int(ptr.invoke(objects, arg)) == 7);
     const BoundaryValue n = CNumber{std::int64_t{11}, {}};
     CHECK(setter.invoke(objects, std::array<BoundaryValue, 2>{handle, n}));
-    CHECK(handle.get<CDerived>()->value == 11);
+    CHECK(handle.get<CDerived>()->m_value == 11);
     const auto before = g_calls;
     CHECK(
         setter.invoke(objects, std::array<BoundaryValue, 2>{handle.asConst(), n}).m_argumentIndex ==
@@ -86,8 +86,8 @@ int main() {
     auto copied = copier.invoke(objects, arg);
     CHECK(copied && copied.m_value);
     auto result = std::get<CObjectHandle>(*copied.m_value);
-    CHECK(result.id() != handle.id() && result.get<CBase>()->value == 12 &&
-          handle.get<CDerived>()->value == 11);
+    CHECK(result.id() != handle.id() && result.get<CBase>()->m_value == 12 &&
+          handle.get<CDerived>()->m_value == 11);
     auto cell = objects.make<int>(0);
     CHECK(writer.invoke(objects, std::array<BoundaryValue, 2>{handle, cell}));
     CHECK(*cell.get<int>() == 11);
@@ -96,9 +96,9 @@ int main() {
     CHECK(result_int(invoke_overload(objects, candidates, arg).m_invocation) == 12);
     const std::array<COverloadCandidate, 1> defaults{
         {{setter, std::span<const BoundaryValue>(&n, 1)}}};
-    handle.get<CDerived>()->value = 0;
+    handle.get<CDerived>()->m_value = 0;
     CHECK(invoke_overload(objects, defaults, arg));
-    CHECK(handle.get<CDerived>()->value == 11);
+    CHECK(handle.get<CDerived>()->m_value == 11);
     CBase external;
     auto borrowed = objects.borrow(external);
     CHECK(objects.invalidate(borrowed));

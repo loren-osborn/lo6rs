@@ -125,19 +125,19 @@ make_callable(F&& callable,
 
 [[nodiscard]] inline CInvocationResult
 invoke_callable(const CCallableHandle& callable, std::span<const BoundaryValue> arguments,
-                std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
+                std::pmr::memory_resource* pResource = std::pmr::get_default_resource()) {
     // A named call may rebind itself while running. Retain the selected target.
-    auto target = callable_detail::CAccess::target(callable);
-    if (!target)
+    auto pTarget = callable_detail::CAccess::target(callable);
+    if (!pTarget)
         return callable_detail::failure(InvocationError::INVALID_CALLABLE);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     try {
-        return target->invoke(arguments, resource);
+        return pTarget->invoke(arguments, pResource);
     } catch (...) {
         return callable_detail::failure(InvocationError::NATIVE_EXCEPTION);
     }
 #else
-    return target->invoke(arguments, resource);
+    return pTarget->invoke(arguments, pResource);
 #endif
 }
 

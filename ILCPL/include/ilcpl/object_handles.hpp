@@ -196,10 +196,10 @@ public:
         auto& entry = *handle.m_pEntry;
         // Only adopt<T> can create an exclusive entry, with this exact holder
         // type. The exact CTypeId check above excludes base-class extraction.
-        auto* holder = const_cast<std::unique_ptr<T>*>(
+        auto* pHolder = const_cast<std::unique_ptr<T>*>(
             static_cast<const std::unique_ptr<T>*>(entry.m_pOwner.get()));
         entry.m_pAddress = nullptr;
-        auto result = std::move(*holder);
+        auto result = std::move(*pHolder);
         entry.m_pOwner.reset();
         return result;
     }
@@ -287,9 +287,9 @@ public:
                 ++it;
             if (it == m_entries.end())
                 break;
-            auto entry = std::move(*it);
+            auto pEntry = std::move(*it);
             m_entries.erase(it);
-            entry.reset();
+            pEntry.reset();
             if (m_depth)
                 break;
         }
@@ -320,12 +320,12 @@ private:
         }
         if (object_detail::g_lastId == std::numeric_limits<ObjectId>::max())
             return {};
-        auto entry = std::allocate_shared<object_detail::CEntry>(
+        auto pEntry = std::allocate_shared<object_detail::CEntry>(
             std::pmr::polymorphic_allocator<object_detail::CEntry>(resource()),
             object_detail::CEntry{++object_detail::g_lastId, type, pAddress, ownership,
                                  std::move(pOwner), m_pBases, !std::is_const_v<T>, std::move(pAnchor)});
-        m_entries.push_back(entry);
-        return CObjectHandle(std::move(entry), std::is_const_v<T>);
+        m_entries.push_back(pEntry);
+        return CObjectHandle(std::move(pEntry), std::is_const_v<T>);
     }
     std::pmr::vector<std::shared_ptr<object_detail::CEntry>> m_entries;
     std::shared_ptr<object_detail::BaseConversions> m_pBases;

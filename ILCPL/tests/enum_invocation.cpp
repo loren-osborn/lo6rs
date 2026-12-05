@@ -52,13 +52,13 @@ static int integer(int) {
     return 7;
 }
 struct CCreature {
-    Behavior behavior;
-    explicit CCreature(Behavior b) : behavior(b) {}
+    Behavior m_behavior;
+    explicit CCreature(Behavior b) : m_behavior(b) {}
     Behavior read() const {
-        return behavior;
+        return m_behavior;
     }
     void write(Behavior b) {
-        behavior = b;
+        m_behavior = b;
     }
 };
 int main() {
@@ -98,15 +98,15 @@ int main() {
     const auto constructed = CConstructor::bind<CCreature, Behavior>(types).invoke(objects, text);
     CHECK(constructed && constructed.m_value);
     const auto handle = std::get<CObjectHandle>(*constructed.m_value);
-    CHECK(handle.get<CCreature>()->behavior == Behavior::FEEDING);
+    CHECK(handle.get<CCreature>()->m_behavior == Behavior::FEEDING);
     CHECK(CMethod::bind<&CCreature::write>(types).invoke(
         objects, handle, std::array<BoundaryValue, 1>{std::pmr::string("Idle")}));
     auto read = CMethod::bind<&CCreature::read>(types).invoke(objects, handle, {});
     CHECK(read && std::get<CEnumerationValue>(*read.m_value).m_name == "Idle");
     CHECK(!CMethod::bind<&CCreature::write>(types).invoke(
         objects, handle, std::array<BoundaryValue, 1>{CNumber{std::int64_t{2}, {}}}));
-    CHECK(handle.get<CCreature>()->behavior == Behavior::IDLE);
-    handle.get<CCreature>()->behavior = static_cast<Behavior>(2);
+    CHECK(handle.get<CCreature>()->m_behavior == Behavior::IDLE);
+    handle.get<CCreature>()->m_behavior = static_cast<Behavior>(2);
     CHECK(CMethod::bind<&CCreature::read>(types).invoke(objects, handle, {}).m_error ==
           InvocationError::RETURN_CONVERSION);
     auto callable =

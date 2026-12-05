@@ -238,8 +238,8 @@ public:
     }
 
     [[nodiscard]] std::pmr::string canonicalName(const CNativeType& descriptor) const {
-        if (const auto* component = descriptor.component()) {
-            auto result = canonicalName(*component);
+        if (const auto* pComponent = descriptor.component()) {
+            auto result = canonicalName(*pComponent);
             if (result.empty())
                 return result;
             switch (descriptor.kind()) {

@@ -16,14 +16,14 @@
     } while (false)
 using namespace ilcpl;
 struct CCounter {
-    int n;
-    explicit CCounter(int v) : n(v) {}
-    CCounter(int a, int b) : n(a + b) {}
+    int m_n;
+    explicit CCounter(int v) : m_n(v) {}
+    CCounter(int a, int b) : m_n(a + b) {}
     int read() const {
-        return n;
+        return m_n;
     }
     void write(int v) {
-        n = v;
+        m_n = v;
     }
     int select(int) {
         return 1;
@@ -69,7 +69,7 @@ int main() {
     const auto with_default =
         invoke_constructor(objects, std::span<const CConstructorCandidate>{ctors}.last(1), args);
     CHECK(with_default &&
-          std::get<CObjectHandle>(*with_default.m_invocation.m_value).get<CCounter>()->n == 12);
+          std::get<CObjectHandle>(*with_default.m_invocation.m_value).get<CCounter>()->m_n == 12);
     const std::array<BoundaryValue, 2> two{args[0], args[0]};
     const auto instance = descriptor->construct(objects, two);
     CHECK(instance && instance.m_value);

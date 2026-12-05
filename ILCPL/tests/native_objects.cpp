@@ -18,29 +18,29 @@
     } while (false)
 using namespace ilcpl;
 struct CPoint {
-    int x;
-    int y;
-    CPoint(int a, int b) : x(a), y(b) {}
+    int m_x;
+    int m_y;
+    CPoint(int a, int b) : m_x(a), m_y(b) {}
     int sum() const noexcept {
-        return x + y;
+        return m_x + m_y;
     }
     void move(int n) {
-        x += n;
+        m_x += n;
     }
-    void copy_from(const CPoint& other) {
+    void copyFrom(const CPoint& other) {
         *this = other;
     }
     void output(int& result) const {
         result = sum();
     }
     CPoint shifted(int n) const {
-        return CPoint(x + n, y);
+        return CPoint(m_x + n, m_y);
     }
-    int pointer_sum(const CPoint* pOther) const {
+    int pointerSum(const CPoint* pOther) const {
         return pOther ? pOther->sum() : -1;
     }
-    int copy_sum(CPoint other) const {
-        other.x++;
+    int copySum(CPoint other) const {
+        other.m_x++;
         return other.sum();
     }
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
@@ -60,7 +60,7 @@ int main() {
     const auto ctor = CConstructor::bind<CPoint, int, int>(types);
     const auto sum = CMethod::bind<&CPoint::sum>(types);
     const auto move = CMethod::bind<&CPoint::move>(types);
-    const auto copy = CMethod::bind<&CPoint::copy_from>(types);
+    const auto copy = CMethod::bind<&CPoint::copyFrom>(types);
     const auto output = CMethod::bind<&CPoint::output>(types);
     const auto shifted = CMethod::bind<&CPoint::shifted>(types);
     CHECK(ctor.signature().m_pReturnType->id() == type_id<CPoint>());
@@ -76,7 +76,7 @@ int main() {
     auto constructed = ctor.invoke(objects, values);
     CHECK(constructed && constructed.m_value);
     auto point = std::get<CObjectHandle>(*constructed.m_value);
-    CHECK(point && point.get<CPoint>()->x == 2);
+    CHECK(point && point.get<CPoint>()->m_x == 2);
     CHECK(result_int(sum.invoke(objects, point, {})) == 5);
     auto read = point.asConst();
     CHECK(result_int(sum.invoke(objects, read, {})) == 5);
@@ -90,7 +90,7 @@ int main() {
     CHECK(result_int(sum.invoke(objects, point, {})) == 9);
     auto new_point = shifted.invoke(objects, point, increment);
     CHECK(new_point && std::get<CObjectHandle>(*new_point.m_value).id() != point.id());
-    CHECK(std::get<CObjectHandle>(*new_point.m_value).get<CPoint>()->x == 10);
+    CHECK(std::get<CObjectHandle>(*new_point.m_value).get<CPoint>()->m_x == 10);
     auto other = objects.make<CPoint>(7, 8);
     CHECK(copy.invoke(objects, point, std::array<BoundaryValue, 1>{other.asConst()}));
     CHECK(result_int(sum.invoke(objects, point, {})) == 15);
@@ -100,11 +100,11 @@ int main() {
     CHECK(*cell.get<int>() == 15);
     CHECK(!output.invoke(objects, point, std::array<BoundaryValue, 1>{cell.asConst()}));
     CHECK(!output.invoke(objects, point, increment));
-    auto ptr = CMethod::bind<&CPoint::pointer_sum>(types);
+    auto ptr = CMethod::bind<&CPoint::pointerSum>(types);
     CHECK(result_int(ptr.invoke(objects, point, std::array<BoundaryValue, 1>{CNull{}})) == -1);
     CHECK(result_int(ptr.invoke(objects, point, std::array<BoundaryValue, 1>{other.asConst()})) ==
           15);
-    auto byvalue = CMethod::bind<&CPoint::copy_sum>(types);
+    auto byvalue = CMethod::bind<&CPoint::copySum>(types);
     CHECK(result_int(byvalue.invoke(objects, point, std::array<BoundaryValue, 1>{other})) == 16);
     CHECK(other.get<CPoint>()->sum() == 15);
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)

@@ -37,16 +37,16 @@ static int destructions() {
     return g_destroyed;
 }
 struct CCounter {
-    int value;
-    explicit CCounter(int n) : value(n) {}
+    int m_value;
+    explicit CCounter(int n) : m_value(n) {}
     ~CCounter() {
         ++g_destroyed;
     }
     int read() const {
-        return value;
+        return m_value;
     }
     void write(int n) {
-        value = n;
+        m_value = n;
     }
     int select(int) {
         return 1;
@@ -55,7 +55,7 @@ struct CCounter {
         return 2;
     }
     int add(int n) {
-        return value += n;
+        return m_value += n;
     }
 };
 
@@ -76,12 +76,12 @@ static const CCounter& read_counter(const CCounter& value) {
 }
 
 struct CGaugeBase {
-    int value = 7;
+    int m_value = 7;
     int read() const {
-        return value;
+        return m_value;
     }
     void write(int n) {
-        value = n;
+        m_value = n;
     }
 };
 static int read_gauge(const CGaugeBase& gauge) {
@@ -91,7 +91,7 @@ static void write_gauge(CGaugeBase& gauge, int n) {
     gauge.write(n);
 }
 struct CGaugePrefix {
-    int prefix = 3;
+    int m_prefix = 3;
 };
 struct CGauge : CGaugePrefix, CGaugeBase {};
 

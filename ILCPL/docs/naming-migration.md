@@ -297,3 +297,9 @@ Compiler-resolved declarations and references were used to migrate 270 local and
 ## Constant and static storage tranche
 
 Named constants now use uppercase spellings in the native signature, ownership, conversion and Node-tag metadata. The enum specialization contract is `CEnumTraits<E>::MEMBERS` (formerly `members`); explicit symbolic and human-readable names are unchanged. Namespace-scope mutable identity counters use `g_lastId`, and selected test globals use `g_`/`g_p` prefixes. The full GCC 40-test suite passed again after these changes. Other static variables, fixture fields and names that could not be reliably classified still require review.
+
+## Residual ILCPL pointer and fixture pass
+
+A compiler-derived inventory identified remaining nonconforming pointer declarations in the Node binding, callable invocation, conversion, object registry and type-name code, and instance fields and method names in test fixtures. These were individually migrated, with no changes to explicit string literals or Node-API field names. All 40 standalone GCC tests passed again (including both Node variants and both consumer contracts). This pass does not establish exhaustive compliance for every identifier category, dependent template or uncompiled configuration.
+
+The repeated compiler-derived inventory of the ILCPL test translation units reported only two namespace-scope shared-pointer globals (`g_pSharedSource` and `g_pSavedBase`), which already conform to the global pointer convention. The inventory checks a limited set of naming patterns and is not a replacement for qualified clang-tidy checks.

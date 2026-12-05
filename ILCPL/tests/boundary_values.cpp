@@ -20,21 +20,21 @@
 
 // Simulate two bindings without introducing language-specific core code.
 struct CSingleCategoryBinding {
-    ilcpl::CNumericCapabilities capabilities{};
+    ilcpl::CNumericCapabilities m_capabilities{};
     ilcpl::CNumber number(double value) const {
-        return capabilities.describe(ilcpl::NumericStorage{static_cast<long double>(value)},
+        return m_capabilities.describe(ilcpl::NumericStorage{static_cast<long double>(value)},
                                      ilcpl::NumericCategory::UNSPECIFIED, 64);
     }
 };
 
 struct CDistinctCategoryBinding {
-    ilcpl::CNumericCapabilities capabilities{true, true, true, true};
+    ilcpl::CNumericCapabilities m_capabilities{true, true, true, true};
     ilcpl::CNumber number(double value) const {
-        return capabilities.describe(ilcpl::NumericStorage{static_cast<long double>(value)},
+        return m_capabilities.describe(ilcpl::NumericStorage{static_cast<long double>(value)},
                                      ilcpl::NumericCategory::FLOATING_POINT, 64);
     }
     ilcpl::CNumber integer(std::int64_t value) const {
-        return capabilities.describe(ilcpl::NumericStorage{value},
+        return m_capabilities.describe(ilcpl::NumericStorage{value},
                                      ilcpl::NumericCategory::SIGNED_INTEGER, 64);
     }
 };
@@ -53,11 +53,11 @@ int main() {
     CHECK(b.m_preference.m_category == NumericCategory::FLOATING_POINT);
     CHECK(b.m_preference.m_widthBits == 64);
     const auto transported_integer =
-        distinct.capabilities.describe(NumericStorage{56.0L}, NumericCategory::INTEGER, 32);
+        distinct.m_capabilities.describe(NumericStorage{56.0L}, NumericCategory::INTEGER, 32);
     CHECK(transported_integer.m_storage == a.m_storage);
     CHECK(transported_integer.m_preference.m_category == NumericCategory::INTEGER);
     CHECK(transported_integer.m_preference.m_widthBits == 32);
-    CHECK(single.capabilities
+    CHECK(single.m_capabilities
               .describe(NumericStorage{std::int64_t{56}}, NumericCategory::SIGNED_INTEGER, 64)
               .m_preference.m_category == NumericCategory::UNSPECIFIED);
     const auto c = distinct.integer(std::numeric_limits<std::int64_t>::min());
@@ -66,7 +66,7 @@ int main() {
     CHECK(std::get_if<std::int64_t>(&c.m_storage));
     CHECK(*std::get_if<std::int64_t>(&c.m_storage) == std::numeric_limits<std::int64_t>::min());
     const auto u =
-        distinct.capabilities.describe(NumericStorage{std::numeric_limits<std::uint64_t>::max()},
+        distinct.m_capabilities.describe(NumericStorage{std::numeric_limits<std::uint64_t>::max()},
                                        NumericCategory::UNSIGNED_INTEGER, 64);
     CHECK(u.m_preference.m_category == NumericCategory::UNSIGNED_INTEGER);
     CHECK(*std::get_if<std::uint64_t>(&u.m_storage) == std::numeric_limits<std::uint64_t>::max());
@@ -77,7 +77,7 @@ int main() {
     CHECK(!integral.m_preference.m_widthBits);
     CHECK(no_width.describe(NumericStorage{std::uint64_t{5}}, NumericCategory::UNSIGNED_INTEGER, 32)
               .m_preference.m_category == NumericCategory::INTEGER);
-    CHECK(!distinct.capabilities.describe(NumericStorage{1.25L}, NumericCategory::FLOATING_POINT)
+    CHECK(!distinct.m_capabilities.describe(NumericStorage{1.25L}, NumericCategory::FLOATING_POINT)
                .m_preference.m_widthBits);
     const auto negative_zero = single.number(-0.0);
     CHECK(std::signbit(*std::get_if<long double>(&negative_zero.m_storage)));

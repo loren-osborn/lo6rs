@@ -293,35 +293,35 @@ template <class T>
         if (const auto* pHandle = std::get_if<T>(&value); pHandle && *pHandle)
             return success(*pHandle, ConversionRank::PREFERRED);
     } else if constexpr (std::is_same_v<T, std::string_view>) {
-        if (const auto* s = std::get_if<std::pmr::string>(&value))
-            return success(std::string_view(*s), ConversionRank::PREFERRED);
+        if (const auto* pText = std::get_if<std::pmr::string>(&value))
+            return success(std::string_view(*pText), ConversionRank::PREFERRED);
     } else if constexpr (std::is_same_v<T, std::nullptr_t>) {
         if (std::holds_alternative<CNull>(value))
             return success(nullptr, ConversionRank::PREFERRED);
     } else if constexpr (std::is_same_v<T, bool>) {
-        if (const auto* pB = std::get_if<bool>(&value))
-            return success(*pB, ConversionRank::PREFERRED);
-        if (const auto* s = std::get_if<std::pmr::string>(&value)) {
-            if (*s == "true" || *s == "TRUE" || *s == "True")
+        if (const auto* pBoolean = std::get_if<bool>(&value))
+            return success(*pBoolean, ConversionRank::PREFERRED);
+        if (const auto* pText = std::get_if<std::pmr::string>(&value)) {
+            if (*pText == "true" || *pText == "TRUE" || *pText == "True")
                 return success(true, ConversionRank::PARSED);
-            if (*s == "false" || *s == "FALSE" || *s == "False")
+            if (*pText == "false" || *pText == "FALSE" || *pText == "False")
                 return success(false, ConversionRank::PARSED);
             return failure<T>(ConversionError::INVALID_ENUM);
         }
-        if (const auto* n = std::get_if<CNumber>(&value)) {
+        if (const auto* pNumber = std::get_if<CNumber>(&value)) {
             policy.m_integerTolerance = 0;
             auto integer = std::visit(
-                [&](auto v) { return numeric<unsigned>(v, n->m_preference, policy); }, n->m_storage);
+                [&](auto v) { return numeric<unsigned>(v, pNumber->m_preference, policy); }, pNumber->m_storage);
             if (integer && *integer.m_value <= 1)
                 return success(*integer.m_value != 0, ConversionRank::LOSSLESS);
             return failure<T>(ConversionError::INVALID_ENUM);
         }
     } else {
-        if (const auto* n = std::get_if<CNumber>(&value))
-            return std::visit([&](auto v) { return numeric<T>(v, n->m_preference, policy); },
-                              n->m_storage);
-        if (const auto* s = std::get_if<std::pmr::string>(&value))
-            return parse<T>(*s, policy);
+        if (const auto* pNumber = std::get_if<CNumber>(&value))
+            return std::visit([&](auto v) { return numeric<T>(v, pNumber->m_preference, policy); },
+                              pNumber->m_storage);
+        if (const auto* pText = std::get_if<std::pmr::string>(&value))
+            return parse<T>(*pText, policy);
     }
     return failure<T>(ConversionError::INCOMPATIBLE);
 }

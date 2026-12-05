@@ -16,11 +16,11 @@
     } while (false)
 using namespace ilcpl;
 struct CTracked {
-    int* destroyed;
-    int value;
-    CTracked(int& d, int v) : destroyed(&d), value(v) {}
+    int* m_pDestroyed;
+    int m_value;
+    CTracked(int& d, int v) : m_pDestroyed(&d), m_value(v) {}
     ~CTracked() {
-        ++*destroyed;
+        ++*m_pDestroyed;
     }
 };
 int main() {
@@ -54,8 +54,8 @@ int main() {
         CHECK(language_a && language_b);
         CHECK(std::get<CObjectHandle>(*language_a).id() == id);
         CHECK(std::get<CObjectHandle>(*language_b).id() == id);
-        std::get<CObjectHandle>(*language_a).get<CTracked>()->value = 19;
-        CHECK(std::get<CObjectHandle>(*language_b).get<CTracked>()->value == 19);
+        std::get<CObjectHandle>(*language_a).get<CTracked>()->m_value = 19;
+        CHECK(std::get<CObjectHandle>(*language_b).get<CTracked>()->m_value == 19);
         CHECK(state.erase("object"));
         language_a.reset();
         language_b.reset();
