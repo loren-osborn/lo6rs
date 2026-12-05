@@ -50,7 +50,7 @@ static int throws() {
 #endif
 
 int main() {
-    TypeCatalog catalog;
+    CTypeCatalog catalog;
     const auto sum = CFunction::bind<&add>(catalog);
     CHECK(sum.signature().return_type->id() == type_id<int>());
     CHECK(sum.signature().parameters.size() == 2);

@@ -10,7 +10,7 @@ struct Point {
     int sum() const noexcept { return x + y; }
 };
 
-ilcpl::TypeCatalog types;
+ilcpl::CTypeCatalog types;
 ilcpl::ObjectRegistry objects;
 const auto construct = ilcpl::CConstructor::bind<Point, int, int>(types);
 const auto sum = ilcpl::CMethod::bind<&Point::sum>(types);

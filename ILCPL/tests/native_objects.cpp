@@ -56,7 +56,7 @@ static int result_int(const InvocationResult& result) {
 }
 int main() {
     ObjectRegistry objects;
-    TypeCatalog types;
+    CTypeCatalog types;
     const auto ctor = CConstructor::bind<Point, int, int>(types);
     const auto sum = CMethod::bind<&Point::sum>(types);
     const auto move = CMethod::bind<&Point::move>(types);

@@ -150,7 +150,7 @@ public:
                const StreamStringServices& s) const override {
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes / 2;
-        detail::LimitedOutput bounded(&buffer, remaining);
+        detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream raw(&bounded);
         inner_->write(raw, value, c, s);
         if (!raw)

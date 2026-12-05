@@ -102,7 +102,7 @@ file(WRITE "${installed_consumer}/main.cpp" [=[
 #include <array>
 int twice(int n) noexcept { return 2 * n; }
 int main() {
-    ilcpl::TypeCatalog catalog;
+    ilcpl::CTypeCatalog catalog;
     auto function = ilcpl::CFunction::bind<&twice>(catalog);
     const std::array<ilcpl::BoundaryValue, 1> args{ilcpl::Number{std::int64_t{21}, {}}};
     auto result = function.invoke(args);

@@ -9,20 +9,20 @@
 #endif
 
 namespace {
-struct Local {};
-struct Distinct {};
+struct CLocal {};
+struct CDistinct {};
 } // namespace
 
 using ilcpl::type_id;
 using namespace identity_test;
 
 namespace another {
-struct Object {};
+struct CObject {};
 } // namespace another
 
-static_assert(type_id<Object>() == type_id<Alias>());
-static_assert(type_id<Object>() != type_id<Distinct>());
-static_assert(type_id<Object>() != type_id<another::Object>());
+static_assert(type_id<CObject>() == type_id<Alias>());
+static_assert(type_id<CObject>() != type_id<CDistinct>());
+static_assert(type_id<CObject>() != type_id<another::CObject>());
 static_assert(type_id<int>() != type_id<unsigned int>());
 static_assert(type_id<int>() != type_id<const int>());
 static_assert(type_id<int>() != type_id<volatile int>());
@@ -34,8 +34,8 @@ static_assert(type_id<int[2]>() != type_id<int[3]>());
 static_assert(type_id<int[]>() != type_id<int[2]>());
 static_assert(type_id<Function>() != type_id<Function*>());
 static_assert(type_id<Function>() != type_id<int(double) noexcept>());
-static_assert(type_id<Member>() != type_id<int Distinct::*>());
-static_assert(type_id<void>() != type_id<Incomplete>());
+static_assert(type_id<Member>() != type_id<int CDistinct::*>());
+static_assert(type_id<void>() != type_id<CIncomplete>());
 
 #define CHECK(condition)                                                                           \
     do {                                                                                           \
@@ -46,15 +46,15 @@ static_assert(type_id<void>() != type_id<Incomplete>());
     } while (false)
 
 int main() {
-    CHECK(type_id<Object>() == other_object());
-    CHECK(type_id<const Object*&>() == other_reference());
-    CHECK(type_id<Incomplete>() == other_incomplete());
+    CHECK(type_id<CObject>() == other_object());
+    CHECK(type_id<const CObject*&>() == other_reference());
+    CHECK(type_id<CIncomplete>() == other_incomplete());
     CHECK(type_id<Function>() == other_function());
-    CHECK(type_id<Local>() != other_private_type());
-    CHECK(type_id<Object>() != other_reference());
-    auto id = type_id<Object>();
+    CHECK(type_id<CLocal>() != other_private_type());
+    CHECK(type_id<CObject>() != other_reference());
+    auto id = type_id<CObject>();
     CHECK(id == type_id<Alias>());
-    id = type_id<Distinct>();
+    id = type_id<CDistinct>();
     CHECK(id != other_object());
     return 0;
 }

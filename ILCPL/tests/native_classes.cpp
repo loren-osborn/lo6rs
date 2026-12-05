@@ -44,7 +44,7 @@ static int result_int(const InvocationResult& result) {
     return static_cast<int>(std::get<std::int64_t>(std::get<Number>(*result.value).storage));
 }
 int main() {
-    TypeCatalog types;
+    CTypeCatalog types;
     ObjectRegistry objects;
     const auto getter = CMethod::bind<&Counter::read>(types);
     const auto setter = CMethod::bind<&Counter::write>(types);

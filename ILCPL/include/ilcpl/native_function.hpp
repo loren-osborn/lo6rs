@@ -285,9 +285,9 @@ template <class R, bool Noexcept, class... Args> struct Signature {
     static inline constexpr std::array<CParameter, sizeof...(Args)> parameters{
         {{&native_type<Args>()}...}};
     static inline constexpr CFunctionSignature signature{&native_type<R>(), parameters, Noexcept};
-    static void register_types(TypeCatalog& catalog) {
-        catalog.register_type<R>();
-        (catalog.register_type<Args>(), ...);
+    static void register_types(CTypeCatalog& catalog) {
+        catalog.registerType<R>();
+        (catalog.registerType<Args>(), ...);
     }
     static ArgumentMatch assess(std::size_t index, const BoundaryValue& value,
                                 ConversionPolicy policy) {
@@ -436,9 +436,9 @@ struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
     static constexpr bool requires_registry =
         !(function_detail::direct_type<Args> && ...) ||
         (!std::is_void_v<R> && !function_detail::direct_type<R>);
-    static void register_types(TypeCatalog& catalog) {
+    static void register_types(CTypeCatalog& catalog) {
         Signature<R, Noexcept, Args...>::register_types(catalog);
-        catalog.register_type<decltype(Function)>();
+        catalog.registerType<decltype(Function)>();
     }
     static InvocationResult invoke(ObjectRegistry* objects,
                                    std::span<const BoundaryValue> arguments,
@@ -492,7 +492,7 @@ struct FunctionBinding<Function, Lifetime, R (*)(Args...) noexcept>
 class CFunction {
 public:
     template <auto Function, ReturnLifetime Lifetime = ReturnLifetime::none>
-    [[nodiscard]] static CFunction bind(TypeCatalog& catalog) {
+    [[nodiscard]] static CFunction bind(CTypeCatalog& catalog) {
         static_assert(Function != nullptr, "A registered function must not be null");
         using B = object_call_detail::FunctionBinding<Function, Lifetime>;
         B::register_types(catalog);

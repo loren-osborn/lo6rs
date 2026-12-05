@@ -1,13 +1,13 @@
 # Canonical type names
 
 Native type identity is independent of its spelling. `TypeNames` is a
-catalog-scoped name service; it does not determine `TypeId` equality.
+catalog-scoped name service; it does not determine `CTypeId` equality.
 
 ```cpp
-ilcpl::TypeCatalog catalog;
+ilcpl::CTypeCatalog catalog;
 ilcpl::TypeNames names(catalog);
 names.bind<world::Enemy>("world::Enemy");
-const auto& descriptor = catalog.register_type<const world::Enemy*>();
+const auto& descriptor = catalog.registerType<const world::Enemy*>();
 // names.canonical_name(descriptor) == "world::Enemy const*"
 // names.find("const world :: Enemy *") == &descriptor
 ```

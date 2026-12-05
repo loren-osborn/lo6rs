@@ -98,7 +98,7 @@ static bool result_is(const OverloadCallResult& result, int value) {
 }
 
 int main() {
-    TypeCatalog catalog;
+    CTypeCatalog catalog;
     const OverloadCandidate i{CFunction::bind<&select_int>(catalog)};
     const OverloadCandidate s{CFunction::bind<&select_short>(catalog)};
     const OverloadCandidate d{CFunction::bind<&select_double>(catalog)};

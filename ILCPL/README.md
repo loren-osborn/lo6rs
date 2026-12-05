@@ -98,13 +98,13 @@ static_assert(ilcpl::type_id<Count>() == ilcpl::type_id<int>());
 static_assert(ilcpl::type_id<int>() != ilcpl::type_id<int&>());
 ```
 
-`TypeId` identifies an exact C++ type without RTTI, allocation or value
+`CTypeId` identifies an exact C++ type without RTTI, allocation or value
 construction. See the [type identity contract](docs/type-identity.md) for
 semantics and limitations.
 
 ## Structural type registration
 
-`TypeCatalog` recursively registers pointer, reference and qualified types.
+`CTypeCatalog` recursively registers pointer, reference and qualified types.
 See the [structural type catalog contract](docs/type-catalog.md) and
 [canonical name lookup](docs/type-names.md).
 
@@ -178,3 +178,6 @@ without adopting any particular scripting engine. Core development begins with
 engine-independent tests, followed by real SDK integration tests.
 
 ILCPL is licensed under the [MIT License](LICENSE), copied from LO6RS.
+
+Development follows the [shared C++ coding standard](docs/coding-style.md),
+identical to the LO6RS policy.

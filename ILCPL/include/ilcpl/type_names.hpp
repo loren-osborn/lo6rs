@@ -12,7 +12,7 @@ namespace detail {
 
 struct FundamentalName {
     std::string_view name;
-    TypeId id;
+    CTypeId id;
 };
 
 inline constexpr FundamentalName fundamental_names[] = {
@@ -214,14 +214,14 @@ inline std::pmr::string normalize_type_name(std::string_view input,
 /// Application-defined leaf names are supplied explicitly. Lookup never adds types.
 class TypeNames {
 public:
-    explicit TypeNames(TypeCatalog& catalog,
+    explicit TypeNames(CTypeCatalog& catalog,
                        std::pmr::memory_resource* resource = std::pmr::get_default_resource())
         : catalog_(catalog), resource_(resource), names_(resource) {}
 
     template <class T> bool bind(std::string_view spelling) {
         const auto& descriptor = native_type<T>();
-        if (descriptor.kind() != TypeKind::class_type &&
-            descriptor.kind() != TypeKind::union_type && descriptor.kind() != TypeKind::enumeration)
+        if (descriptor.kind() != TypeKind::CLASS_TYPE &&
+            descriptor.kind() != TypeKind::UNION_TYPE && descriptor.kind() != TypeKind::ENUMERATION)
             return false;
         auto name = detail::normalize_type_name(spelling, resource_);
         if (name.empty() || name.find_first_of(" *&") != std::pmr::string::npos)
@@ -232,7 +232,7 @@ public:
         for (const auto& entry : names_)
             if (entry.id == descriptor.id() || entry.name == name)
                 return entry.id == descriptor.id() && entry.name == name;
-        catalog_.register_type<T>();
+        catalog_.registerType<T>();
         names_.push_back({descriptor.id(), std::move(name)});
         return true;
     }
@@ -243,17 +243,17 @@ public:
             if (result.empty())
                 return result;
             switch (descriptor.kind()) {
-            case TypeKind::pointer:
+            case TypeKind::POINTER:
                 result += '*';
                 break;
-            case TypeKind::lvalue_reference:
+            case TypeKind::LVALUE_REFERENCE:
                 result += '&';
                 break;
-            case TypeKind::rvalue_reference:
+            case TypeKind::RVALUE_REFERENCE:
                 result += "&&";
                 break;
-            case TypeKind::qualified:
-                detail::Qualifiers{descriptor.is_const(), descriptor.is_volatile()}.append(result);
+            case TypeKind::QUALIFIED:
+                detail::Qualifiers{descriptor.isConst(), descriptor.isVolatile()}.append(result);
                 break;
             default:
                 return std::pmr::string(resource_);
@@ -281,11 +281,11 @@ public:
 
 private:
     struct Name {
-        TypeId id;
+        CTypeId id;
         std::pmr::string name;
     };
 
-    TypeCatalog& catalog_;
+    CTypeCatalog& catalog_;
     std::pmr::memory_resource* resource_;
     std::pmr::vector<Name> names_;
 };

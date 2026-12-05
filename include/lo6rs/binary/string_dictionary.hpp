@@ -54,7 +54,7 @@ public:
             throw Error("binary string dictionary byte limit exceeded");
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
-        detail::LimitedOutput bounded(&buffer, remaining);
+        detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         // N starts plus terminal offset. Equal adjacent offsets encode empty strings.
         put_index(out, offsets_.size());

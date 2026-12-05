@@ -15,10 +15,10 @@ struct MethodBinding : Signature<R, Noexcept, Args...> {
                     owned_class_return<R>)) ||
                       (Lifetime != ReturnLifetime::none && indirect_return<R>),
                   "reference and pointer returns require an explicit lifetime contract");
-    static void register_types(TypeCatalog& catalog) {
+    static void register_types(CTypeCatalog& catalog) {
         Signature<R, Noexcept, Args...>::register_types(catalog);
-        catalog.register_type<Receiver>();
-        catalog.register_type<decltype(Method)>();
+        catalog.registerType<Receiver>();
+        catalog.registerType<decltype(Method)>();
     }
     static ArgumentMatch assess_receiver(const ObjectHandle& receiver) {
         if (!receiver.template get_compatible<Receiver>())
@@ -109,7 +109,7 @@ struct ConstructorBinding : Signature<T, std::is_nothrow_constructible_v<T, Args
 class CMethod {
 public:
     template <auto Method, ReturnLifetime Lifetime = ReturnLifetime::none>
-    static CMethod bind(TypeCatalog& catalog) {
+    static CMethod bind(CTypeCatalog& catalog) {
         static_assert(Method != nullptr);
         using B = object_call_detail::MethodTraits<Method, Lifetime>;
         B::register_types(catalog);
@@ -157,7 +157,7 @@ private:
 /// handle. Construction occurs only after every argument has been validated.
 class CConstructor {
 public:
-    template <class T, class... Args> static CConstructor bind(TypeCatalog& catalog) {
+    template <class T, class... Args> static CConstructor bind(CTypeCatalog& catalog) {
         using B = object_call_detail::ConstructorBinding<T, Args...>;
         B::register_types(catalog);
         return {&B::signature, &B::assess, &B::invoke};

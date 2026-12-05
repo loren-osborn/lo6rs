@@ -35,7 +35,7 @@ const auto b = typed.describe(56.0L, ilcpl::NumericCategory::integer, 32);
 // Same numeric transport; different overload preference metadata.
 ```
 
-Enumeration values preserve a native `TypeId` and one actual signed or
+Enumeration values preserve a native `CTypeId` and one actual signed or
 unsigned integer value, including pre-positioned values. No separate ordinal
 is stored. Enum membership checks and symbolic conversions are B5 work.
 Strings may use an application-selected polymorphic memory resource; as with

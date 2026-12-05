@@ -22,7 +22,7 @@ is required. Proposed policies are not silently promoted to requirements.
 | 12 | Conversion ranking | B7 compares per-argument rank, notation and width preferences without summing costs. Refine additional native types iteratively. |
 | 13 | Inheritance and visibility | One scripting member per overload set agreed. Ordinary C++ hiding is the proposed default; decide explicitly exposed base overloads and qualified calls later. `ClassName__methodName` is a suggested binding spelling, not a shared API mandate. Qualified virtual base calls must preserve their intended nonvirtual semantics. |
 | 14 | Default arguments | Agreed; reject ambiguous calls, not merely the presence of legal declarations. |
-| 15 | Explicit native type selection | B7 supports checked explicit primitive casts by template type or runtime TypeId; binding syntax remains deferred. |
+| 15 | Explicit native type selection | B7 supports checked explicit primitive casts by template type or runtime CTypeId; binding syntax remains deferred. |
 | 16 | Handle identity | Agreed; globally unique non-reused IDs within a running instance; scope visibility separately. |
 | 17 | Ownership and state | C1 implements owned/shared/explicitly invalidated borrowed handles and outermost-call collection. C7 provides opt-in shared values; real engine finalizers, cross-engine qualification and cycles remain. |
 | 18 | Value/reference semantics | Preserve native semantics internally; advanced smart-pointer and move-only transfer deferred until required. |
@@ -54,7 +54,7 @@ is required. Proposed policies are not silently promoted to requirements.
 ## B1 implementation decision
 
 The type identity token is the address of a distinct inline template object for
-each exact C++ type, hidden behind the equality-comparable `TypeId` API. The
+each exact C++ type, hidden behind the equality-comparable `CTypeId` API. The
 identity is not a name, persistent identifier, or cross-shared-library ABI
 contract. No registration side effects occur at this stage; recursive
 descriptor registration is B2. This is a deliberately narrow implementation

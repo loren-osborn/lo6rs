@@ -255,14 +255,14 @@ template <class R, class... Args> class ScriptFunction<R(Args...)> {
 
 public:
     static ScriptFunction
-    bind(TypeCatalog& types, CallableHandle callable, ConversionPolicy policy = {},
+    bind(CTypeCatalog& types, CallableHandle callable, ConversionPolicy policy = {},
          std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
         register_types(types);
         return ScriptFunction(std::move(callable), nullptr, {}, policy, resource);
     }
     /// The directory must outlive this wrapper. Names are resolved on every call.
     static ScriptFunction
-    bind_named(TypeCatalog& types, const CallableDirectory& directory, std::string_view name,
+    bind_named(CTypeCatalog& types, const CallableDirectory& directory, std::string_view name,
                ConversionPolicy policy = {},
                std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
         register_types(types);
@@ -296,10 +296,10 @@ public:
     }
 
 private:
-    static void register_types(TypeCatalog& types) {
-        types.register_type<R(Args...)>();
-        types.register_type<R>();
-        (types.register_type<Args>(), ...);
+    static void register_types(CTypeCatalog& types) {
+        types.registerType<R(Args...)>();
+        types.registerType<R>();
+        (types.registerType<Args>(), ...);
     }
     ScriptFunction(CallableHandle callable, const CallableDirectory* directory,
                    std::string_view name, ConversionPolicy policy,

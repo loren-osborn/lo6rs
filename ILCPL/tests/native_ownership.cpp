@@ -99,7 +99,7 @@ static ObjectHandle result_handle(const InvocationResult& result) {
 int main() {
     int destroyed = 0;
     ObjectRegistry objects;
-    TypeCatalog types;
+    CTypeCatalog types;
     std::unique_ptr<Item> source = std::make_unique<Item>(destroyed, 7);
     auto* address = source.get();
     auto handle = objects.adopt(source);

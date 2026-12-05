@@ -59,7 +59,7 @@ inline std::string stage_payload(const Context& c,
                                  const std::function<void(std::ostream&)>& value) {
     std::stringbuf buffer;
     auto remaining = c.max_graph_bytes;
-    detail::LimitedOutput bounded(&buffer, remaining);
+    detail::CLimitedOutput bounded(&buffer, remaining);
     std::ostream staged(&bounded);
     value(staged);
     if (!staged)
@@ -68,7 +68,7 @@ inline std::string stage_payload(const Context& c,
 }
 inline void read_payload(std::istream& in, std::size_t size,
                          const std::function<void(std::istream&)>& value) {
-    detail::LimitedInput bounded(in.rdbuf(), size);
+    detail::CLimitedInput bounded(in.rdbuf(), size);
     std::istream field(&bounded);
     value(field);
     if (!field || bounded.remaining())

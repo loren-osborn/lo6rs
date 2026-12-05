@@ -105,7 +105,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
             remaining -= id.size();
         }
         std::stringbuf buffer;
-        detail::LimitedOutput bounded(&buffer, remaining);
+        detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream payload(&bounded);
         if (f.graph_parameters_write)
             f.graph_parameters_write(payload, *node, c);
@@ -122,7 +122,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     if (!s)
         throw Error("graph output stream is invalid");
     remaining = c.max_graph_bytes;
-    detail::LimitedOutput bounded(s.rdbuf(), remaining);
+    detail::CLimitedOutput bounded(s.rdbuf(), remaining);
     std::ostream out(&bounded);
     if (plan.component_envelope())
         c.stream_graph_envelope->write(out, records, f, c);

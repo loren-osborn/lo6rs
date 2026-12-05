@@ -24,7 +24,7 @@ class ClassDictionary {
     memory::UnorderedMap<const CClassInfo*, memory::Vector<std::string>> plans_;
     std::stringbuf class_buffer_;
     std::size_t class_remaining_;
-    detail::LimitedOutput class_limit_;
+    detail::CLimitedOutput class_limit_;
     std::ostream class_out_;
     void put_index(std::ostream& s, std::size_t n) const {
         index_.write(s, n);
@@ -255,7 +255,7 @@ public:
     std::string encode_classes(const Context& c) {
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
-        detail::LimitedOutput bounded(&buffer, remaining);
+        detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         put_index(out, classes_.size());
         detail::literal(out, std::move(class_buffer_).str());

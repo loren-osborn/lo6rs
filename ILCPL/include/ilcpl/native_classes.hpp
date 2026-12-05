@@ -103,7 +103,7 @@ public:
     template <class T, class... Bases>
         requires(object_detail::PublicBase<T, Bases> && ...)
     [[nodiscard]] static std::optional<CClass>
-    bind(TypeCatalog& types, std::string_view name, std::span<const NamedMethod> methods,
+    bind(CTypeCatalog& types, std::string_view name, std::span<const NamedMethod> methods,
          std::span<const NamedProperty> properties,
          std::span<const ConstructorCandidate> constructors = {}) {
         static_assert(std::is_class_v<T> && std::is_same_v<T, std::remove_cv_t<T>>);
@@ -157,8 +157,8 @@ public:
                 candidate.trailing_defaults.size() >
                     candidate.function.signature().parameters.size())
                 return {};
-        (types.register_type<Bases>(), ...);
-        return CClass(types.register_type<T>(), name, methods, properties, constructors);
+        (types.registerType<Bases>(), ...);
+        return CClass(types.registerType<T>(), name, methods, properties, constructors);
     }
     [[nodiscard]] std::string_view name() const noexcept {
         return name_;

@@ -209,7 +209,7 @@ cast_native(const BoundaryValue& value, ConversionPolicy policy = {},
 
 namespace overload_detail {
 template <class... T>
-ConversionResult<BoundaryValue> cast_direct_type(TypeId target, const BoundaryValue& value,
+ConversionResult<BoundaryValue> cast_direct_type(CTypeId target, const BoundaryValue& value,
                                                  ConversionPolicy policy,
                                                  std::pmr::memory_resource* resource) {
     auto result = conversion_detail::failure<BoundaryValue>(ConversionError::incompatible);
@@ -225,7 +225,7 @@ ConversionResult<BoundaryValue> cast_direct_type(TypeId target, const BoundaryVa
 /// Runtime counterpart of cast_native<T>, e.g. after resolving a textual name
 /// through TypeNames. Unsupported native types return incompatible.
 [[nodiscard]] inline ConversionResult<BoundaryValue>
-cast_native(TypeId target, const BoundaryValue& value, ConversionPolicy policy = {},
+cast_native(CTypeId target, const BoundaryValue& value, ConversionPolicy policy = {},
             std::pmr::memory_resource* resource = std::pmr::get_default_resource()) {
     return overload_detail::cast_direct_type<
         bool, char, signed char, unsigned char, wchar_t, char8_t, char16_t, char32_t, short,

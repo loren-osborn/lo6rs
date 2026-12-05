@@ -14,7 +14,7 @@ read_tree(std::istream& s, const Format& f, const Context& options = {},
     detail::check_tree_read(s, f, options);
     detail::TreeReadSession session(f);
     auto c = detail::document_read_context(options);
-    detail::LimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
+    detail::CLimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
     std::istream in(&bounded);
     std::optional<std::string> captured;
     if (detail::tree_discovery_supported(f, options)) {
@@ -52,7 +52,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
         discovery.emplace(f, options);
     else
         session.install(c);
-    detail::LimitedInput bounded(s.rdbuf(), byte_count);
+    detail::CLimitedInput bounded(s.rdbuf(), byte_count);
     std::istream in(&bounded);
     memory::Vector<std::shared_ptr<CObject>> roots;
     memory::Vector<std::string> captured;

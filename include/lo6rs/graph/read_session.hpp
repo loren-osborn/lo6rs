@@ -304,7 +304,7 @@ class GraphReadSession {
     ObjectGraph read(std::istream& source) {
         if (!source)
             throw Error("graph input stream is invalid");
-        LimitedInput bounded(source.rdbuf(), context_.max_graph_bytes);
+        CLimitedInput bounded(source.rdbuf(), context_.max_graph_bytes);
         std::istream in(&bounded);
         records_ = read_graph_records(in, format_, context_, plan_);
         index_records();

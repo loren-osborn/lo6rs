@@ -50,7 +50,7 @@ public:
     std::string encode_extra(std::string_view name, const Context& c) {
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
-        detail::LimitedOutput limited(&buffer, remaining);
+        detail::CLimitedOutput limited(&buffer, remaining);
         std::ostream out(&limited);
         extra_states_.at(name).write(out, c, values_.services());
         if (!out)

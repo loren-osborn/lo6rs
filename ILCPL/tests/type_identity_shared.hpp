@@ -4,16 +4,16 @@
 
 namespace identity_test {
 
-struct Incomplete;
-struct Object {};
-using Alias = Object;
+struct CIncomplete;
+struct CObject {};
+using Alias = CObject;
 using Function = int(double);
-using Member = int Object::*;
+using Member = int CObject::*;
 
-ilcpl::TypeId other_object();
-ilcpl::TypeId other_reference();
-ilcpl::TypeId other_incomplete();
-ilcpl::TypeId other_function();
-ilcpl::TypeId other_private_type();
+ilcpl::CTypeId other_object();
+ilcpl::CTypeId other_reference();
+ilcpl::CTypeId other_incomplete();
+ilcpl::CTypeId other_function();
+ilcpl::CTypeId other_private_type();
 
 } // namespace identity_test

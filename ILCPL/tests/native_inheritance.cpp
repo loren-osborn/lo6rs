@@ -86,7 +86,7 @@ static int result_int(const InvocationResult& result) {
 }
 int main() {
     ObjectRegistry objects;
-    TypeCatalog types;
+    CTypeCatalog types;
     auto derived = objects.make<Derived>();
     auto consumer = objects.make<Consumer>();
     CHECK(!derived.get<Base>() && !derived.get_compatible<Base>());

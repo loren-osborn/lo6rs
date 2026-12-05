@@ -110,7 +110,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
         throw Error("graph output stream is invalid");
     auto remaining = c.max_graph_bytes;
     std::stringbuf buffer;
-    LimitedOutput bounded(&buffer, remaining);
+    CLimitedOutput bounded(&buffer, remaining);
     std::ostream out(&bounded);
     write_node(out, &root, c, true);
     if (f.tree_finish_write)

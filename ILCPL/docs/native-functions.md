@@ -13,7 +13,7 @@ it does not attempt to discover functions by name.
 int add(int a, int b) { return a + b; }
 
 int main() {
-    ilcpl::TypeCatalog types;
+    ilcpl::CTypeCatalog types;
     const auto function = ilcpl::CFunction::bind<&add>(types);
     const std::array<ilcpl::BoundaryValue, 2> arguments{
         ilcpl::Number{std::int64_t{3}, {}},

@@ -14,7 +14,7 @@ double scale(double n) { return n * 2; }
 
 int main() {
     using namespace ilcpl;
-    TypeCatalog types;
+    CTypeCatalog types;
     const std::array candidates{
         OverloadCandidate{CFunction::bind<static_cast<int (*)(int)>(&scale)>(types)},
         OverloadCandidate{CFunction::bind<static_cast<double (*)(double)>(&scale)>(types)},

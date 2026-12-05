@@ -24,14 +24,14 @@ concept PublicBase =
     std::is_same_v<B, std::remove_cv_t<B>> && !std::is_same_v<D, B> && std::is_base_of_v<B, D> &&
     std::is_convertible_v<D*, B*>;
 struct BaseConversion {
-    TypeId source;
-    TypeId destination;
+    CTypeId source;
+    CTypeId destination;
     const void* (*adjust)(const void*) noexcept;
 };
 using BaseConversions = std::pmr::vector<BaseConversion>;
 struct Entry {
     ObjectId id;
-    TypeId type;
+    CTypeId type;
     const void* address;
     ObjectOwnership ownership;
     std::shared_ptr<const void> owner;
@@ -57,7 +57,7 @@ public:
     [[nodiscard]] ObjectId id() const noexcept {
         return entry_ ? entry_->id : 0;
     }
-    [[nodiscard]] std::optional<TypeId> type() const noexcept {
+    [[nodiscard]] std::optional<CTypeId> type() const noexcept {
         return entry_ ? std::optional{entry_->type} : std::nullopt;
     }
     [[nodiscard]] explicit operator bool() const noexcept {
@@ -195,7 +195,7 @@ public:
             return {};
         auto& entry = *handle.entry_;
         // Only adopt<T> can create an exclusive entry, with this exact holder
-        // type. The exact TypeId check above excludes base-class extraction.
+        // type. The exact CTypeId check above excludes base-class extraction.
         auto* holder = const_cast<std::unique_ptr<T>*>(
             static_cast<const std::unique_ptr<T>*>(entry.owner.get()));
         entry.address = nullptr;

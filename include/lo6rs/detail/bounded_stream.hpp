@@ -8,63 +8,63 @@
 
 namespace lo6rs::serialization::detail {
 // No seeking or buffering ahead: consecutive graphs can share a transport.
-class LimitedOutput final : public std::streambuf {
-    std::streambuf* target_;
-    std::size_t& remaining_;
+class CLimitedOutput final : public std::streambuf {
+    std::streambuf* m_pTarget;
+    std::size_t& m_remaining;
 
 protected:
     int_type overflow(int_type ch) override {
         if (traits_type::eq_int_type(ch, traits_type::eof()))
             return traits_type::not_eof(ch);
-        if (!remaining_)
+        if (!m_remaining)
             return traits_type::eof();
-        auto result = target_->sputc(traits_type::to_char_type(ch));
+        auto result = m_pTarget->sputc(traits_type::to_char_type(ch));
         if (!traits_type::eq_int_type(result, traits_type::eof()))
-            --remaining_;
+            --m_remaining;
         return result;
     }
-    std::streamsize xsputn(const char* p, std::streamsize n) override {
-        if (n < 0 || static_cast<std::size_t>(n) > remaining_)
+    std::streamsize xsputn(const char* pBuffer, std::streamsize n) override {
+        if (n < 0 || static_cast<std::size_t>(n) > m_remaining)
             return 0;
-        auto done = target_->sputn(p, n);
-        remaining_ -= static_cast<std::size_t>(done);
+        auto done = m_pTarget->sputn(pBuffer, n);
+        m_remaining -= static_cast<std::size_t>(done);
         return done;
     }
 
 public:
-    LimitedOutput(std::streambuf* target, std::size_t& remaining)
-        : target_(target), remaining_(remaining) {}
+    CLimitedOutput(std::streambuf* pTarget, std::size_t& remaining)
+        : m_pTarget(pTarget), m_remaining(remaining) {}
 };
-class LimitedInput final : public std::streambuf {
-    std::streambuf* source_;
-    std::size_t remaining_;
+class CLimitedInput final : public std::streambuf {
+    std::streambuf* m_pSource;
+    std::size_t m_remaining;
 
 protected:
     int_type underflow() override {
-        return remaining_ ? source_->sgetc() : traits_type::eof();
+        return m_remaining ? m_pSource->sgetc() : traits_type::eof();
     }
     int_type uflow() override {
-        if (!remaining_)
+        if (!m_remaining)
             return traits_type::eof();
-        auto ch = source_->sbumpc();
+        auto ch = m_pSource->sbumpc();
         if (!traits_type::eq_int_type(ch, traits_type::eof()))
-            --remaining_;
+            --m_remaining;
         return ch;
     }
-    std::streamsize xsgetn(char* p, std::streamsize n) override {
+    std::streamsize xsgetn(char* pBuffer, std::streamsize n) override {
         if (n <= 0)
             return 0;
-        auto take = std::min(static_cast<std::size_t>(n), remaining_);
-        auto done = source_->sgetn(p, static_cast<std::streamsize>(take));
-        remaining_ -= static_cast<std::size_t>(done);
+        auto take = std::min(static_cast<std::size_t>(n), m_remaining);
+        auto done = m_pSource->sgetn(pBuffer, static_cast<std::streamsize>(take));
+        m_remaining -= static_cast<std::size_t>(done);
         return done;
     }
 
 public:
-    LimitedInput(std::streambuf* source, std::size_t remaining)
-        : source_(source), remaining_(remaining) {}
+    CLimitedInput(std::streambuf* pSource, std::size_t remaining)
+        : m_pSource(pSource), m_remaining(remaining) {}
     std::size_t remaining() const noexcept {
-        return remaining_;
+        return m_remaining;
     }
 };
 } // namespace lo6rs::serialization::detail

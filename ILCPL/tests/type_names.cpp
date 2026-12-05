@@ -25,11 +25,11 @@ struct Enemy;
 
 int main() {
     using namespace ilcpl;
-    TypeCatalog catalog;
+    CTypeCatalog catalog;
     TypeNames names(catalog);
-    const auto& left = catalog.register_type<const world::Enemy*>();
-    const auto& right = catalog.register_type<world::Enemy* const>();
-    const auto& reference = catalog.register_type<world::Enemy*&>();
+    const auto& left = catalog.registerType<const world::Enemy*>();
+    const auto& right = catalog.registerType<world::Enemy* const>();
+    const auto& reference = catalog.registerType<world::Enemy*&>();
     CHECK(names.canonical_name(left).empty());
     CHECK(names.bind<world::Enemy>("world::Enemy"));
     CHECK(names.bind<world::Enemy>(" ::world :: Enemy "));
@@ -52,14 +52,14 @@ int main() {
     CHECK(names.find("world::Enemy const const*") == nullptr);
     CHECK(names.find("world::Enemy garbage") == nullptr);
     CHECK(names.find("") == nullptr);
-    const auto& number = catalog.register_type<unsigned long long>();
+    const auto& number = catalog.registerType<unsigned long long>();
     CHECK(names.find("long unsigned long int") == &number);
     CHECK(names.canonical_name(number) == "unsigned long long");
-    const auto& integer = catalog.register_type<int>();
+    const auto& integer = catalog.registerType<int>();
     CHECK(names.find("signed") == &integer);
     CHECK(names.find("int signed") == &integer);
     CHECK(names.find("unsigned unsigned int") == nullptr);
-    const auto& cv = catalog.register_type<volatile const int* volatile&>();
+    const auto& cv = catalog.registerType<volatile const int* volatile&>();
     CHECK(names.find("volatile int const * volatile &") == &cv);
     CHECK(names.canonical_name(cv) == "int const volatile* volatile&");
     CHECK(names.find("double") == nullptr);

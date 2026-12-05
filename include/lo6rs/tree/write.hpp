@@ -73,7 +73,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     // leave a partially serialized tree in the destination stream.
     std::stringbuf buffer;
     auto remaining = c.max_graph_bytes;
-    detail::LimitedOutput bounded(&buffer, remaining);
+    detail::CLimitedOutput bounded(&buffer, remaining);
     std::ostream out(&bounded);
     for (auto root : roots) {
         if (!root)

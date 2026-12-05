@@ -113,7 +113,7 @@ static napi_value initialize(napi_env env, napi_value exports) {
         napi_set_named_property(env, exports, "boolReference", bool_reference) != napi_ok ||
         napi_get_global(env, &named_receiver) != napi_ok)
         return nullptr;
-    TypeCatalog types;
+    CTypeCatalog types;
     const auto inc = CFunction::bind<&increment>(types);
     const auto count = CFunction::bind<&destructions>(types);
     const auto integer = CFunction::bind<&integer_choice>(types);
@@ -163,7 +163,7 @@ static napi_value initialize(napi_env env, napi_value exports) {
                      if (!callback)
                          return InvocationResult{
                              {}, InvocationError::argument_conversion, 0, callback.error};
-                     TypeCatalog types(resource);
+                     CTypeCatalog types(resource);
                      const auto result = ScriptFunction<Behavior(Behavior)>::bind(
                                              types, *callback.value, {}, resource)
                                              .invoke(Behavior::feeding);
@@ -213,7 +213,7 @@ static napi_value initialize(napi_env env, napi_value exports) {
                      if (!value)
                          return InvocationResult{
                              {}, InvocationError::argument_conversion, 1, value.error};
-                     TypeCatalog types(resource);
+                     CTypeCatalog types(resource);
                      auto native =
                          ScriptFunction<int(int)>::bind(types, *callback.value, {}, resource)
                              .invoke(*value.value);

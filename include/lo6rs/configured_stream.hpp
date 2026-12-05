@@ -187,7 +187,7 @@ public:
         const auto& options = operation.context;
         std::stringbuf buffer;
         auto remaining = options.max_graph_bytes;
-        detail::LimitedOutput bounded(&buffer, remaining);
+        detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         serialization::write_object(out, object, *grammar_, options);
         if (!out)
@@ -202,7 +202,7 @@ private:
             throw Error("object byte limit exceeded");
         Operation operation(*this, c);
         const auto& options = operation.context;
-        detail::LimitedInput limited(in.rdbuf(), size);
+        detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
         detail::read_object_checked(bounded, object, *grammar_, options, [&] {
             if (limited.remaining())

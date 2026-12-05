@@ -10,7 +10,7 @@ must be released using that engine's lifetime contract. The chosen memory
 resource must outlive the target and all retained handles.
 
 ```cpp
-ilcpl::TypeCatalog types;
+ilcpl::CTypeCatalog types;
 auto function = ilcpl::make_callable([](std::span<const ilcpl::BoundaryValue> args,
                                         std::pmr::memory_resource*) {
     if (args.size() != 1)

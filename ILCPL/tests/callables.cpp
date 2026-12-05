@@ -30,7 +30,7 @@ static int run_callback(CallableHandle callback, int n) {
     return converted ? *converted.value : -2;
 }
 int main() {
-    TypeCatalog types;
+    CTypeCatalog types;
     CallableDirectory functions;
     int calls = 0;
     auto first = make_callable([&](std::span<const BoundaryValue> args,

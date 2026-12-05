@@ -36,7 +36,7 @@ class Binding {
     struct Callback;
     struct Proxy;
     struct CellAccess {
-        TypeId type;
+        CTypeId type;
         InvocationResult (*read)(const ObjectHandle&);
         InvocationResult (*write)(const ObjectHandle&, const BoundaryValue&);
     };
@@ -60,7 +60,7 @@ class Binding {
                     return {};
                 }};
     }
-    template <class... T> static const CellAccess* find_cell(std::optional<TypeId> type) {
+    template <class... T> static const CellAccess* find_cell(std::optional<CTypeId> type) {
         static constexpr std::array cells{cell_access<T>()...};
         for (const auto& cell : cells)
             if (cell.type == type)

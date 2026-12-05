@@ -58,7 +58,7 @@ static ObjectHandle result_handle(const InvocationResult& result) {
 int main() {
     int destroyed = 0;
     ObjectRegistry objects;
-    TypeCatalog types;
+    CTypeCatalog types;
     const auto field = CMethod::bind<&Container::field, ReturnLifetime::receiver>(types);
     const auto view = CMethod::bind<&Container::view, ReturnLifetime::receiver>(types);
     const auto self = CMethod::bind<&Container::self, ReturnLifetime::receiver>(types);

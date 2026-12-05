@@ -62,7 +62,7 @@ struct Creature {
     }
 };
 int main() {
-    TypeCatalog types;
+    CTypeCatalog types;
     ObjectRegistry objects;
     const auto function = CFunction::bind<&echo>(types);
     CHECK(function.signature().return_type->id() == type_id<Behavior>());

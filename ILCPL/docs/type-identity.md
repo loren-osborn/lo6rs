@@ -1,7 +1,7 @@
 # Native type identity (B1)
 
-`<ilcpl/type_identity.hpp>` provides `ilcpl::TypeId` and
-`ilcpl::type_id<T>()`. A `TypeId` is a copyable, equality-comparable token
+`<ilcpl/type_identity.hpp>` provides `ilcpl::CTypeId` and
+`ilcpl::type_id<T>()`. A `CTypeId` is a copyable, equality-comparable token
 obtained from a C++ type. There is no default or invalid token, ordering,
 serialization, or public numeric representation. Equality and inequality are
 constexpr and noexcept; obtaining an identity requires no RTTI, allocation,

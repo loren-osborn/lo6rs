@@ -68,7 +68,7 @@ struct DocumentTransport {
         // the object payload. The component cannot overrun its declared extent.
         std::stringbuf header_buffer;
         auto header_remaining = header_size();
-        detail::LimitedOutput header_limit(&header_buffer, header_remaining);
+        detail::CLimitedOutput header_limit(&header_buffer, header_remaining);
         std::ostream header_out(&header_limit);
         header_.write(header_out, header);
         if (!header_out || header_remaining)
@@ -93,7 +93,7 @@ struct DocumentTransport {
             throw Error("bare binary has no inspectable document header");
         if (max_bytes < header_size())
             throw Error("binary header byte limit exceeded");
-        detail::LimitedInput header_limit(in.rdbuf(), header_size());
+        detail::CLimitedInput header_limit(in.rdbuf(), header_size());
         std::istream header_in(&header_limit);
         auto header = header_.read(header_in, f_.extra_sections.size());
         if (!header_in || header_limit.remaining() || header.magic != f_.magic ||

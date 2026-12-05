@@ -1,29 +1,29 @@
 #include "type_identity_shared.hpp"
 
 namespace {
-struct Local {};
+struct CLocal {};
 } // namespace
 
 namespace identity_test {
 
-ilcpl::TypeId other_object() {
+ilcpl::CTypeId other_object() {
     return ilcpl::type_id<Alias>();
 }
 
-ilcpl::TypeId other_reference() {
-    return ilcpl::type_id<const Object*&>();
+ilcpl::CTypeId other_reference() {
+    return ilcpl::type_id<const CObject*&>();
 }
 
-ilcpl::TypeId other_incomplete() {
-    return ilcpl::type_id<Incomplete>();
+ilcpl::CTypeId other_incomplete() {
+    return ilcpl::type_id<CIncomplete>();
 }
 
-ilcpl::TypeId other_function() {
+ilcpl::CTypeId other_function() {
     return ilcpl::type_id<Function>();
 }
 
-ilcpl::TypeId other_private_type() {
-    return ilcpl::type_id<Local>();
+ilcpl::CTypeId other_private_type() {
+    return ilcpl::type_id<CLocal>();
 }
 
 } // namespace identity_test

@@ -103,7 +103,7 @@ class CompiledBinaryFormat {
         auto& [session, c] = operation;
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
-        detail::LimitedOutput bounded(&buffer, remaining);
+        detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream payload(&bounded);
         write(payload, c);
         if (!payload)
@@ -284,7 +284,7 @@ public:
         require_recovery_profile(c);
         if (f_.magic.empty())
             return serialization::read_tree_section(in, size, format<Binary>(), c, expected);
-        detail::LimitedInput limited(in.rdbuf(), size);
+        detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
         auto document = parse_document(bounded, session, c, DocumentMode::forest);
         if (limited.remaining())
@@ -337,7 +337,7 @@ public:
         Operation operation(*this, StreamDirection::read, std::move(prepared),
                             DocumentMode::direct_object);
         auto& [session, c] = operation;
-        detail::LimitedInput limited(in.rdbuf(), size);
+        detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
         if (f_.magic.empty()) {
             detail::read_object_checked(bounded, object, format<Binary>(), c, [&] {

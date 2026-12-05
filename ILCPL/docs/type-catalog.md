@@ -2,9 +2,9 @@
 
 `native_type<T>()` describes an exact native type without constructing it or
 requiring RTTI. Descriptors have program-lifetime storage; their identity is
-independent of which catalog registers them. `TypeCatalog::register_type<T>()`
+independent of which catalog registers them. `CTypeCatalog::registerType<T>()`
 records the descriptor and recursively records its constituents, once each.
-`find(TypeId)` returns null for an unregistered identity.
+`find(CTypeId)` returns null for an unregistered identity.
 
 The initial structural vocabulary covers pointers, lvalue and rvalue
 references, and const/volatile qualifications. A qualified descriptor points
@@ -15,8 +15,8 @@ leaves until their structural operations are needed. Registration does not
 reflect constructors, members or inheritance automatically.
 
 ```cpp
-ilcpl::TypeCatalog catalog;
-const auto& reference = catalog.register_type<Enemy*&>();
+ilcpl::CTypeCatalog catalog;
+const auto& reference = catalog.registerType<Enemy*&>();
 // reference.component() describes Enemy*; its component describes Enemy.
 ```
 

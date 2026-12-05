@@ -16,42 +16,42 @@
         }                                                                                          \
     } while (false)
 
-struct Enemy;
-enum class Mode : unsigned { idle };
+struct CEnemy;
+enum class Mode : unsigned { IDLE };
 
 int main() {
     using namespace ilcpl;
-    TypeCatalog catalog;
+    CTypeCatalog catalog;
     CHECK(catalog.size() == 0);
-    CHECK(catalog.find(type_id<Enemy>()) == nullptr);
-    const auto& reference = catalog.register_type<Enemy*&>();
+    CHECK(catalog.find(type_id<CEnemy>()) == nullptr);
+    const auto& reference = catalog.registerType<CEnemy*&>();
     CHECK(catalog.size() == 3);
-    CHECK(reference.id() == type_id<Enemy*&>());
-    CHECK(reference.kind() == TypeKind::lvalue_reference);
-    const auto* pointer = reference.component();
-    CHECK(pointer && pointer->kind() == TypeKind::pointer);
-    CHECK(pointer->id() == type_id<Enemy*>());
-    CHECK(pointer->component()->kind() == TypeKind::class_type);
-    CHECK(pointer->component()->id() == type_id<Enemy>());
-    CHECK(pointer->component()->component() == nullptr);
-    CHECK(catalog.find(type_id<Enemy*>()) == pointer);
-    CHECK(&catalog.register_type<Enemy*&>() == &reference);
+    CHECK(reference.id() == type_id<CEnemy*&>());
+    CHECK(reference.kind() == TypeKind::LVALUE_REFERENCE);
+    const auto* pPointer = reference.component();
+    CHECK(pPointer && pPointer->kind() == TypeKind::POINTER);
+    CHECK(pPointer->id() == type_id<CEnemy*>());
+    CHECK(pPointer->component()->kind() == TypeKind::CLASS_TYPE);
+    CHECK(pPointer->component()->id() == type_id<CEnemy>());
+    CHECK(pPointer->component()->component() == nullptr);
+    CHECK(catalog.find(type_id<CEnemy*>()) == pPointer);
+    CHECK(&catalog.registerType<CEnemy*&>() == &reference);
     CHECK(catalog.size() == 3);
-    const auto& qualified = catalog.register_type<const volatile Enemy* const&&>();
-    CHECK(qualified.kind() == TypeKind::rvalue_reference);
-    const auto* const_pointer = qualified.component();
-    CHECK(const_pointer->kind() == TypeKind::qualified);
-    CHECK(const_pointer->is_const() && !const_pointer->is_volatile());
-    const auto* pointee = const_pointer->component()->component();
-    CHECK(pointee->kind() == TypeKind::qualified);
-    CHECK(pointee->is_const() && pointee->is_volatile());
-    CHECK(pointee->component() == pointer->component());
-    CHECK(catalog.register_type<Mode>().kind() == TypeKind::enumeration);
-    CHECK(catalog.register_type<void>().kind() == TypeKind::void_type);
-    CHECK(catalog.register_type<int>().kind() == TypeKind::fundamental);
-    CHECK(catalog.find(type_id<Enemy*&>()) == &reference);
-    TypeCatalog independent;
+    const auto& qualified = catalog.registerType<const volatile CEnemy* const&&>();
+    CHECK(qualified.kind() == TypeKind::RVALUE_REFERENCE);
+    const auto* pConstPointer = qualified.component();
+    CHECK(pConstPointer->kind() == TypeKind::QUALIFIED);
+    CHECK(pConstPointer->isConst() && !pConstPointer->isVolatile());
+    const auto* pPointee = pConstPointer->component()->component();
+    CHECK(pPointee->kind() == TypeKind::QUALIFIED);
+    CHECK(pPointee->isConst() && pPointee->isVolatile());
+    CHECK(pPointee->component() == pPointer->component());
+    CHECK(catalog.registerType<Mode>().kind() == TypeKind::ENUMERATION);
+    CHECK(catalog.registerType<void>().kind() == TypeKind::VOID_TYPE);
+    CHECK(catalog.registerType<int>().kind() == TypeKind::FUNDAMENTAL);
+    CHECK(catalog.find(type_id<CEnemy*&>()) == &reference);
+    CTypeCatalog independent;
     CHECK(independent.size() == 0);
-    CHECK(&independent.register_type<Enemy>() == pointer->component());
+    CHECK(&independent.registerType<CEnemy>() == pPointer->component());
     return 0;
 }

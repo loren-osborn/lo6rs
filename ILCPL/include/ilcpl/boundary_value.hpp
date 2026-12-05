@@ -29,7 +29,7 @@ struct NumericPreference {
     NumericCategory category = NumericCategory::unspecified;
     std::optional<unsigned> width_bits;
     // Explicit native intent, not a guarantee of representability.
-    std::optional<TypeId> native_type;
+    std::optional<CTypeId> native_type;
 };
 
 struct Number {
@@ -69,7 +69,7 @@ struct Null {};
 /// Preserve the enum's actual native integer value, including positioned values.
 /// Declared member validation and symbolic conversion belong to B5.
 struct EnumerationValue {
-    TypeId type;
+    CTypeId type;
     std::variant<std::int64_t, std::uint64_t> value;
     // Optional symbolic name from static, application-registered metadata.
     // The name is presentation metadata, never authoritative for conversion.

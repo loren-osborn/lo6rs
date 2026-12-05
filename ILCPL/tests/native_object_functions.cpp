@@ -57,7 +57,7 @@ static int result_int(const InvocationResult& result) {
 }
 int main() {
     ObjectRegistry objects;
-    TypeCatalog types;
+    CTypeCatalog types;
     auto handle = objects.make<Derived>();
     const auto getter = CFunction::bind<&read_base>(types);
     const auto setter = CFunction::bind<&change>(types);

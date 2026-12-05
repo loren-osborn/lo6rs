@@ -55,6 +55,7 @@ Start with the smallest relevant path, then follow its cross-references.
 | [Performance notes](performance.md) | Collector implementation notes, benchmark commands and workload limitations |
 | [Historical status snapshots](status-history.md) | Archived implementation milestones; statements of current capability are historical |
 | [Verification history](verification-history.md) | Historical checkpoint evidence; older behavior and test counts are not current guarantees |
+| [Shared C++ coding standard](development/coding-style.md) | Identifier conventions, portability and staged migration |
 | [Source layout](development/source-layout.md) | Where subsystem contracts, adapters, tests and examples live |
 | [ALife developer guide](../examples/alife/DEVELOPMENT.md) | Persistent model, source map, build and verification boundaries |
 | [Reconstruction policy study](development/reconstruction-policy-study.md) | First-encounter construction, explicit tree IDs, ownership and compatibility decisions |
