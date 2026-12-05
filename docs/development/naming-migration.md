@@ -1966,3 +1966,10 @@ remaining legacy `pCamelCase` tokens outside comments/literals in either
 library's tracked C++ code. All 26 rebuilt LO6RS tests passed, including
 configured binary, stream components, generated bridges and graph rollback.
 Node and Duktape (existing Debian ABI mode) syntax checks passed.
+
+The optional adapter audit also exposed pre-existing `CCommandResult::message`
+and `CField::name` references. The three editor backends now refer to
+`m_message` and `m_name`; ImGui's open-state member and the Qt/ImGui Boolean
+temporaries follow the new marker policy. The ncurses syntax check passed using
+the existing Debian ABI mode. Qt and ImGui SDKs are not available locally;
+their corresponding changes need qualification on the full SDK CI profile.

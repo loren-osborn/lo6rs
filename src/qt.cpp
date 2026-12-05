@@ -25,10 +25,10 @@ std::optional<std::string> CQtBackend::promptInferred(const CReflectedPropertyVi
 }
 std::optional<std::string> CQtBackend::promptText(std::string_view label,
                                                   std::string_view current) {
-    bool ok = false;
+    bool ok_bool = false;
     auto result = QInputDialog::getText(QApplication::activeModalWidget(), qtext(label),
-                                        qtext(label), QLineEdit::Normal, qtext(current), &ok);
-    if (!ok)
+                                        qtext(label), QLineEdit::Normal, qtext(current), &ok_bool);
+    if (!ok_bool)
         return std::nullopt;
     return result.toStdString();
 }
@@ -65,11 +65,11 @@ void CQtBackend::present(CSession& s) {
         title->setText(qtext(s.inspect().classInfo().name().m_human));
         for (auto& f : s.fields()) {
             auto* item = new QTreeWidgetItem(tree);
-            item->setText(0, qtext(f.name.m_human));
-            item->setData(0, Qt::UserRole, qtext(f.name.m_programmatic));
+            item->setText(0, qtext(f.m_name.m_human));
+            item->setData(0, Qt::UserRole, qtext(f.m_name.m_programmatic));
             try {
-                item->setText(1, qtext(s.text(f.name.m_programmatic)));
-                if (s.editable(f.name.m_programmatic))
+                item->setText(1, qtext(s.text(f.m_name.m_programmatic)));
+                if (s.editable(f.m_name.m_programmatic))
                     item->setFlags(item->flags() | Qt::ItemIsEditable);
             } catch (const std::exception&) {
                 item->setText(1, "<unavailable>");
@@ -80,7 +80,7 @@ void CQtBackend::present(CSession& s) {
     };
     auto execute = [&](std::string text) {
         auto result = model.execute(text);
-        status->setText(qtext(result.message));
+        status->setText(qtext(result.m_message));
         if (!result.m_bKeepOpen) {
             dialog.accept();
             return;

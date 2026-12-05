@@ -4,7 +4,7 @@ namespace lo6rs::editor {
 void CImGuiBackend::present(CSession& s) {
     if (!ImGui::GetCurrentContext())
         throw std::logic_error("ImGui backend needs a host context");
-    if (!m_open)
+    if (!m_bOpen)
         return;
     if (m_pSelection != &s.inspect()) {
         m_pSelection = &s.inspect();
@@ -14,50 +14,50 @@ void CImGuiBackend::present(CSession& s) {
     CCommandModel model(s, this);
     auto run = [&](std::string_view cmd) {
         auto result = model.execute(cmd);
-        m_status = std::move(result.message);
-        m_open = result.m_bKeepOpen;
+        m_status = std::move(result.m_message);
+        m_bOpen = result.m_bKeepOpen;
     };
-    if (ImGui::Begin("LO6RS Object Graph", &m_open)) {
+    if (ImGui::Begin("LO6RS Object Graph", &m_bOpen)) {
         ImGui::TextUnformatted(s.inspect().classInfo().name().m_human.c_str());
         std::string next_active;
         for (auto& f : s.fields()) {
-            ImGui::PushID(f.name.m_programmatic.c_str());
-            ImGui::TextUnformatted(f.name.m_human.c_str());
+            ImGui::PushID(f.m_name.m_programmatic.c_str());
+            ImGui::TextUnformatted(f.m_name.m_human.c_str());
             ImGui::SameLine();
-            if (s.editable(f.name.m_programmatic) &&
-                s.trySpecializedEditor(f.name.m_programmatic, *this)) {
+            if (s.editable(f.m_name.m_programmatic) &&
+                s.trySpecializedEditor(f.m_name.m_programmatic, *this)) {
                 ImGui::PopID();
                 continue;
             }
-            auto& buffer = m_fields[std::string(f.name.m_programmatic)];
-            bool available = true;
+            auto& buffer = m_fields[std::string(f.m_name.m_programmatic)];
+            bool available_bool = true;
             try {
-                if (std::string_view(m_active) != f.name.m_programmatic) {
-                    auto text = s.text(f.name.m_programmatic);
+                if (std::string_view(m_active) != f.m_name.m_programmatic) {
+                    auto text = s.text(f.m_name.m_programmatic);
                     if (text.size() >= buffer.size())
-                        available = false;
+                        available_bool = false;
                     else {
                         buffer.fill(0);
                         std::copy(text.begin(), text.end(), buffer.begin());
                     }
                 }
             } catch (const std::exception&) {
-                available = false;
+                available_bool = false;
             }
-            if (available) {
+            if (available_bool) {
                 if (ImGui::InputText(
                         "##value", buffer.data(), buffer.size(),
                         ImGuiInputTextFlags_EnterReturnsTrue |
-                            (s.editable(f.name.m_programmatic) ? 0 : ImGuiInputTextFlags_ReadOnly))) {
+                            (s.editable(f.m_name.m_programmatic) ? 0 : ImGuiInputTextFlags_ReadOnly))) {
                     try {
-                        s.editText(f.name.m_programmatic, buffer.data());
+                        s.editText(f.m_name.m_programmatic, buffer.data());
                         m_status.clear();
                     } catch (const std::exception& e) {
                         m_status = e.what();
                     }
                 }
                 if (ImGui::IsItemActive())
-                    next_active = f.name.m_programmatic;
+                    next_active = f.m_name.m_programmatic;
             } else
                 ImGui::TextUnformatted("<unavailable>");
             ImGui::PopID();

@@ -8,12 +8,12 @@ class CImGuiBackend final : public CBackend {
     std::array<char, 4096> m_command{};
     std::string m_active, m_status;
     const CObject* m_pSelection{};
-    bool m_open = true;
+    bool m_bOpen = true;
 
 public:
     void present(CSession&) override;
     bool open() const noexcept {
-        return m_open;
+        return m_bOpen;
     }
 };
 } // namespace lo6rs::editor

@@ -110,7 +110,7 @@ void CNcursesBackend::present(CSession& s) {
         auto response = model.execute(cmd);
         if (!response.m_bKeepOpen)
             return;
-        status = std::move(response.message);
+        status = std::move(response.m_message);
         offset = 0;
     }
 }
