@@ -33,6 +33,29 @@ enum class ScriptErrorCategory { none, type_error, reference_error, runtime_erro
     return ScriptErrorCategory::runtime_error;
 }
 
+/// Stable, engine-independent descriptions for bindings that do not have a
+/// richer diagnostic message from the invocation itself.
+[[nodiscard]] constexpr const char* invocation_error_message(InvocationError error) noexcept {
+    switch (error) {
+    case InvocationError::none: return "No invocation error";
+    case InvocationError::wrong_arity: return "Incorrect number of arguments";
+    case InvocationError::argument_conversion: return "Argument cannot be converted to the native parameter type";
+    case InvocationError::native_exception: return "Native invocation failed";
+    case InvocationError::no_viable_overload: return "No viable native overload";
+    case InvocationError::ambiguous_overload: return "Ambiguous native overload";
+    case InvocationError::invalid_receiver: return "Invalid or incompatible native receiver";
+    case InvocationError::handle_exhausted: return "Native handle identities exhausted";
+    case InvocationError::unknown_member: return "Unknown native member";
+    case InvocationError::read_only_member: return "Native member is read-only";
+    case InvocationError::invalid_callable: return "Invalid or expired callable";
+    case InvocationError::script_exception: return "Scripting invocation failed";
+    case InvocationError::return_conversion: return "Result cannot be converted to the destination type";
+    case InvocationError::missing_result: return "Expected a result but the callable returned none";
+    case InvocationError::unexpected_result: return "Unexpected result from a void callable";
+    }
+    return "ILCPL invocation failed";
+}
+
 namespace callable_detail {
 class Target {
 public:

@@ -1,0 +1,86 @@
+#include <ilcpl/bindings/node.hpp>
+#include <ilcpl/overload.hpp>
+#include <ilcpl/native_classes.hpp>
+
+#if defined(ILCPL_TEST_NO_RUNTIME)
+#if defined(__cpp_rtti) || defined(_CPPRTTI) || defined(__cpp_exceptions) || defined(_CPPUNWIND)
+#error The no-runtime test must be compiled without RTTI or C++ exceptions.
+#endif
+#endif
+using namespace ilcpl;
+static int increment(int value) { return value + 1; }
+static int integer_choice(int) { return 1; }
+static int floating_choice(double) { return 2; }
+static int destroyed = 0;
+static int destructions() { return destroyed; }
+struct Counter {
+    int value;
+    explicit Counter(int n) : value(n) {}
+    ~Counter() { ++destroyed; }
+    int read() const { return value; }
+    void write(int n) { value = n; }
+    int select(int) { return 1; }
+    int select(double) { return 2; }
+    int add(int n) { return value += n; }
+};
+
+static napi_value initialize(napi_env env, napi_value exports) {
+    auto binding = node::Binding::create(env);
+    if (!binding) return nullptr;
+    TypeCatalog types;
+    const auto inc = CFunction::bind<&increment>(types);
+    const auto count = CFunction::bind<&destructions>(types);
+    const auto integer = CFunction::bind<&integer_choice>(types);
+    const auto floating = CFunction::bind<&floating_choice>(types);
+    auto publish = [&](const char* name, CallableHandle target) {
+        napi_value value{};
+        return binding->write(BoundaryValue{std::move(target)}, value) &&
+            napi_set_named_property(env, exports, name, value) == napi_ok;
+    };
+    if (!publish("destructions", make_callable([count](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            return count.invoke(args, {}, resource);
+        }))) return nullptr;
+    if (!publish("increment", make_callable([inc](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            return inc.invoke(args, {}, resource);
+        }))) return nullptr;
+    if (!publish("choose", make_callable([integer, floating](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            const std::array<OverloadCandidate, 2> candidates{{{integer}, {floating}}};
+            return invoke_overload(candidates, args, {}, resource).invocation;
+        }))) return nullptr;
+    if (!publish("echo", make_callable([](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            if (args.size() != 1) return InvocationResult{{}, InvocationError::wrong_arity, {}, ConversionError::none};
+            return InvocationResult{overload_detail::copy_value(args[0], resource), InvocationError::none, {}, ConversionError::none};
+        }))) return nullptr;
+    if (!publish("apply", make_callable([](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            if (args.size() != 2) return InvocationResult{{}, InvocationError::wrong_arity, {}, ConversionError::none};
+            const auto callback = convert<CallableHandle>(args[0]);
+            if (!callback) return InvocationResult{{}, InvocationError::argument_conversion, 0, callback.error};
+            const auto value = convert<int>(args[1]);
+            if (!value) return InvocationResult{{}, InvocationError::argument_conversion, 1, value.error};
+            TypeCatalog types(resource);
+            auto native = ScriptFunction<int(int)>::bind(types, *callback.value, {}, resource).invoke(*value.value);
+            if (!native) return InvocationResult{{}, native.error, native.argument_index, native.conversion_error, std::move(native.message)};
+            return InvocationResult{function_detail::to_boundary(*native.value, resource), InvocationError::none, {}, ConversionError::none};
+        }))) return nullptr;
+    static const auto getter = CMethod::bind<&Counter::read>(types);
+    static const auto setter = CMethod::bind<&Counter::write>(types);
+    static const std::array<MethodCandidate, 2> choose{{
+        {CMethod::bind<static_cast<int (Counter::*)(int)>(&Counter::select)>(types)},
+        {CMethod::bind<static_cast<int (Counter::*)(double)>(&Counter::select)>(types)}}};
+    static const std::array<MethodCandidate, 1> add{{{CMethod::bind<&Counter::add>(types)}}};
+    static const std::array<NamedMethod, 2> methods{{{"choose", choose}, {"add", add}}};
+    static const std::array<NamedProperty, 2> properties{{{"value", getter, setter}, {"readonly", getter, {}}}};
+    static const std::array<ConstructorCandidate, 1> constructors{{{CConstructor::bind<Counter, int>(types)}}};
+    const auto counter = CClass::bind<Counter>(types, "Counter", methods, properties, constructors);
+    napi_value constructor{};
+    if (!counter || !binding->expose_class(*counter, constructor) ||
+        napi_set_named_property(env, exports, "Counter", constructor) != napi_ok) return nullptr;
+    if (!publish("asConst", make_callable([](std::span<const BoundaryValue> args, std::pmr::memory_resource*) {
+            if (args.size() != 1) return InvocationResult{{}, InvocationError::wrong_arity, {}, ConversionError::none};
+            auto handle = convert<ObjectHandle>(args[0]);
+            if (!handle) return InvocationResult{{}, InvocationError::argument_conversion, 0, handle.error};
+            return InvocationResult{BoundaryValue{handle.value->as_const()}, InvocationError::none, {}, ConversionError::none};
+        }))) return nullptr;
+    return exports;
+}
+NAPI_MODULE(NODE_GYP_MODULE_NAME, initialize)

@@ -28,11 +28,11 @@ is required. Proposed policies are not silently promoted to requirements.
 | 18 | Value/reference semantics | Preserve native semantics internally; advanced smart-pointer and move-only transfer deferred until required. |
 | 19 | Mutable primitive references | C2 accepts native cell handles for mutable references; real binding syntax and advanced ownership transfer remain. |
 | 20 | Proxy reflection | C3 exposes exact-type class metadata, one method per overload group, properties and reserved read-only class fallback. Binding-specific reflection and inheritance remain. |
-| 21 | Callable identity | C4 implements named directory lookup on every call and retained callable identities; actual engine lookup and rooting remain C6. |
+| 21 | Callable identity | C4 implements named directory lookup on every call and retained callable identities; Node captures rooted functions in C6; actual engine named lookup and other bindings remain. |
 | 22 | First-class callables | Agreed; distinguish callable wrappers from raw native function pointers. |
 | 23 | Returns | Agreed; same general conversion policies as arguments; no return-type overload selection. |
 | 24 | Fallback | Agreed in principle; base implementation for non-pure virtuals, reject incomplete pure-virtual implementations. LO6RS owns runtime-class policy. |
-| 25 | Errors | C4/C5 use explicit typed results and engine-neutral error categories. Fixed native signatures require an explicit failure policy (permitted native exception, application fallback, or termination); no fabricated default. Engine exception translation remains C6. |
+| 25 | Errors | C4/C5 use explicit typed results and engine-neutral error categories. Fixed native signatures require an explicit failure policy (permitted native exception, application fallback, or termination); no fabricated default. Node engine exception translation is verified in C6; other language bindings remain. |
 | 26 | Execution | Single-threaded, synchronous; reentrancy as supported. Threading and async deferred. |
 | 27 | Roadmap | Agreed with independent ILCPL separation; see the [roadmap](roadmap.md). |
 | 28 | Enums and bitfields | Actual positioned native values only; no second ordinal. Refine sparse values, flag combinations and packed composition iteratively. |

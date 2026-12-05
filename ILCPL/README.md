@@ -114,6 +114,12 @@ callables, named lookup and checked native-to-script calls. See the
 `SharedState` lets cooperating bindings exchange retained native objects,
 callables and primitive values. See the [shared state contract](docs/shared-state.md).
 
+## Optional Node/V8 binding
+
+Build with `-DILCPL_WITH_NODE=ON` to enable the first real SDK reference
+binding and its Node-API tests. See the [Node binding contract](docs/node-binding.md)
+for installation, scope and limitations. The core remains SDK-independent.
+
 ## Design and development
 
 - [Design contract](docs/design-contract.md): agreed requirements and boundaries.
