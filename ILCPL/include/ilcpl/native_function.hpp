@@ -139,10 +139,10 @@ template <class T> CArgumentMatch assess(const BoundaryValue& value, CConversion
         return match;
     if constexpr (std::is_arithmetic_v<T> && !std::is_same_v<T, bool>) {
         const auto* number_ptr = std::get_if<CNumber>(&value);
-        const auto* pText = std::get_if<std::pmr::string>(&value);
+        const auto* text_ptr = std::get_if<std::pmr::string>(&value);
         // Integer-shaped strings prefer integer destinations if no string overload exists.
         if constexpr (std::is_floating_point_v<T>) {
-            if (pText && conversion_detail::decimal_grammar(conversion_detail::trim(*pText), true))
+            if (text_ptr && conversion_detail::decimal_grammar(conversion_detail::trim(*text_ptr), true))
                 match.m_score.m_notationPenalty = 1;
         }
         std::optional<unsigned> width;

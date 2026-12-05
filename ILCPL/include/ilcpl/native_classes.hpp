@@ -230,9 +230,9 @@ public:
             return object_call_detail::failure(InvocationError::INVALID_RECEIVER);
         if (member == "class")
             return object_call_detail::failure(InvocationError::READ_ONLY_MEMBER);
-        if (const auto* pProperty = findProperty(member)) {
-            if (pProperty->m_setter)
-                return pProperty->m_setter->invoke(
+        if (const auto* property_ptr = findProperty(member)) {
+            if (property_ptr->m_setter)
+                return property_ptr->m_setter->invoke(
                     objects, receiver, std::span<const BoundaryValue>(&value, 1), policy, resource_ptr);
             return object_call_detail::failure(InvocationError::READ_ONLY_MEMBER);
         }

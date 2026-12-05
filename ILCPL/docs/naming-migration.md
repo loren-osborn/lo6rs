@@ -338,3 +338,12 @@ build/install contracts.
 | `m_prefersIntegerWidth` | `m_bPrefersIntegerWidth` |
 | `m_readonly` | `m_bReadonly` |
 | `m_volatile` | `m_bVolatile` |
+
+The follow-up reviewed all 25 remaining legacy `pCamelCase` spellings (208
+identifier occurrences), including template-dependent references and lambda
+parameters. All 40 standalone tests passed again. A fresh semantic scan of
+the same 20 translation units identified two remaining variables: the Node
+Boolean conversion temporary and the move-only callable's pointer capture.
+Both were migrated, and all four affected normal/no-runtime and Node tests
+passed. The scan is not exhaustive for uninstantiated templates or other
+compiler/SDK configurations.

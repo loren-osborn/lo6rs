@@ -87,20 +87,20 @@ class CBinding {
 
 public:
     [[nodiscard]] static std::optional<CBinding>
-    create(napi_env env_ptr, std::shared_ptr<CObjectRegistry> pObjects = {}) {
+    create(napi_env env_ptr, std::shared_ptr<CObjectRegistry> objects_ptr = {}) {
         if (!env_ptr)
             return {};
-        if (!pObjects)
-            pObjects = std::make_shared<CObjectRegistry>();
+        if (!objects_ptr)
+            objects_ptr = std::make_shared<CObjectRegistry>();
         auto environment_ptr =
-            std::make_shared<CEnvironment>(CEnvironment{env_ptr, std::move(pObjects), {}, {}});
+            std::make_shared<CEnvironment>(CEnvironment{env_ptr, std::move(objects_ptr), {}, {}});
         auto cleanup_ptr = std::make_unique<std::shared_ptr<CEnvironment>>(environment_ptr);
         if (napi_add_env_cleanup_hook(
                 env_ptr,
-                [](void* pData) {
-                    std::unique_ptr<std::shared_ptr<CEnvironment>> pOwned(
-                        static_cast<std::shared_ptr<CEnvironment>*>(pData));
-                    (*pOwned)->m_pEnv = nullptr;
+                [](void* data_ptr) {
+                    std::unique_ptr<std::shared_ptr<CEnvironment>> owned_ptr(
+                        static_cast<std::shared_ptr<CEnvironment>*>(data_ptr));
+                    (*owned_ptr)->m_pEnv = nullptr;
                 },
                 cleanup_ptr.get()) != napi_ok)
             return {};
@@ -148,8 +148,8 @@ public:
         m_pEnvironment->m_classes.push_back(descriptor);
         auto callable =
             make_callable([binding = *this, descriptor](std::span<const BoundaryValue> args,
-                                                        std::pmr::memory_resource* pResource) {
-                return descriptor.construct(binding.objects(), args, {}, pResource);
+                                                        std::pmr::memory_resource* resource_ptr) {
+                return descriptor.construct(binding.objects(), args, {}, resource_ptr);
             });
         if (write(BoundaryValue{std::move(callable)}, constructor))
             return true;
@@ -172,10 +172,10 @@ public:
         case napi_null:
             return success(CNull{});
         case napi_boolean: {
-            bool value{};
-            if (napi_get_value_bool(env_ptr, input_ptr, &value) != napi_ok)
+            bool value_bool{};
+            if (napi_get_value_bool(env_ptr, input_ptr, &value_bool) != napi_ok)
                 return apiFailure(resource_ptr);
-            return success(value);
+            return success(value_bool);
         }
         case napi_number: {
             double value{};
@@ -238,8 +238,8 @@ public:
             return {};
         return make_callable(
             [binding = *this, root_ptr](std::span<const BoundaryValue> args,
-                                    std::pmr::memory_resource* pResultResource) {
-                return binding.call(*root_ptr, args, pResultResource);
+                                    std::pmr::memory_resource* result_resource_ptr) {
+                return binding.call(*root_ptr, args, result_resource_ptr);
             },
             resource_ptr);
     }
@@ -261,8 +261,8 @@ public:
             return {};
         return make_callable(
             [binding = *this, root_ptr, name = std::pmr::string(name, resource_ptr)](
-                std::span<const BoundaryValue> args, std::pmr::memory_resource* pResultResource) {
-                return binding.call(*root_ptr, args, pResultResource, std::string_view(name));
+                std::span<const BoundaryValue> args, std::pmr::memory_resource* result_resource_ptr) {
+                return binding.call(*root_ptr, args, result_resource_ptr, std::string_view(name));
             },
             resource_ptr);
     }
@@ -416,8 +416,8 @@ inline CInvocationResult CBinding::readObject(napi_value input_ptr) const {
     if (napi_check_object_type_tag(env_ptr, input_ptr, &TYPED_NUMBER_TAG, &tagged_bool) == napi_ok && tagged_bool &&
         napi_unwrap(env_ptr, input_ptr, &data_ptr) == napi_ok && data_ptr)
         return success(*static_cast<const CNumber*>(data_ptr));
-    if (const auto* pProxy = unwrapProxy(m_pEnvironment->m_pEnv, input_ptr); pProxy && pProxy->m_handle)
-        return success(pProxy->m_handle);
+    if (const auto* proxy_ptr = unwrapProxy(m_pEnvironment->m_pEnv, input_ptr); proxy_ptr && proxy_ptr->m_handle)
+        return success(proxy_ptr->m_handle);
     return failure(InvocationError::ARGUMENT_CONVERSION, ConversionError::INCOMPATIBLE);
 }
 
@@ -460,7 +460,7 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
     auto data_ptr = std::make_unique<CProxy>(CProxy{*this, handle});
     if (napi_wrap(
             env_ptr, proxy_ptr, data_ptr.get(),
-            [](napi_env, void* pPointer, void*) { delete static_cast<CProxy*>(pPointer); }, nullptr,
+            [](napi_env, void* pointer_ptr, void*) { delete static_cast<CProxy*>(pointer_ptr); }, nullptr,
             nullptr) != napi_ok)
         return false;
     (void)data_ptr.release();
@@ -471,9 +471,9 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
             break;
         }
     if (descriptor) {
-        const auto define_value = [&](std::string_view name, napi_value pValue) {
+        const auto define_value = [&](std::string_view name, napi_value value_ptr) {
             napi_property_descriptor property{};
-            property.value = pValue;
+            property.value = value_ptr;
             property.attributes = napi_enumerable;
             return napi_create_string_utf8(env_ptr, name.data(), name.size(), &property.name) ==
                        napi_ok &&
@@ -487,8 +487,8 @@ inline bool CBinding::writeObject(const CObjectHandle& handle, napi_value& outpu
         for (const auto& method : descriptor->methods()) {
             auto callable = make_callable(
                 [binding = *this, class_info = *descriptor, handle, member = method.m_name](
-                    std::span<const BoundaryValue> args, std::pmr::memory_resource* pResource) {
-                    return class_info.invoke(binding.objects(), handle, member, args, {}, pResource);
+                    std::span<const BoundaryValue> args, std::pmr::memory_resource* resource_ptr) {
+                    return class_info.invoke(binding.objects(), handle, member, args, {}, resource_ptr);
                 });
             napi_value member_ptr{};
             if (!write(BoundaryValue{std::move(callable)}, member_ptr) ||
@@ -544,31 +544,31 @@ inline napi_value CBinding::propertyCallback(napi_env env_ptr, napi_callback_inf
                              &opaque_ptr) != napi_ok ||
             !opaque_ptr)
             return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
-        auto* pProxy = unwrapProxy(env_ptr, receiver_ptr);
-        if (!pProxy || !pProxy->m_handle)
+        auto* proxy_ptr = unwrapProxy(env_ptr, receiver_ptr);
+        if (!proxy_ptr || !proxy_ptr->m_handle)
             return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
-        auto execution = pProxy->m_binding.objects().execution();
+        auto execution = proxy_ptr->m_binding.objects().execution();
         const auto& property = *static_cast<const CNamedProperty*>(opaque_ptr);
         CInvocationResult result;
         if (writing_bool) {
-            if (!property.m_setter || pProxy->m_handle.isConst())
+            if (!property.m_setter || proxy_ptr->m_handle.isConst())
                 return raise(env_ptr, failure(InvocationError::READ_ONLY_MEMBER));
             if (count != 1)
                 return raise(env_ptr, failure(InvocationError::WRONG_ARITY));
-            auto value = pProxy->m_binding.read(argument_ptr);
+            auto value = proxy_ptr->m_binding.read(argument_ptr);
             if (!value)
                 return raise(env_ptr, value);
             if (!value.m_value)
                 return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION));
-            result = property.m_setter->invoke(pProxy->m_binding.objects(), pProxy->m_handle,
+            result = property.m_setter->invoke(proxy_ptr->m_binding.objects(), proxy_ptr->m_handle,
                                              std::span<const BoundaryValue>(&*value.m_value, 1));
         } else {
-            result = property.m_getter.invoke(pProxy->m_binding.objects(), pProxy->m_handle, {});
+            result = property.m_getter.invoke(proxy_ptr->m_binding.objects(), proxy_ptr->m_handle, {});
         }
         if (!result)
             return raise(env_ptr, result);
         napi_value output_ptr{};
-        if (result.m_value ? pProxy->m_binding.write(*result.m_value, output_ptr)
+        if (result.m_value ? proxy_ptr->m_binding.write(*result.m_value, output_ptr)
                          : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
             return output_ptr;
         return raise(env_ptr,
@@ -591,30 +591,30 @@ inline napi_value CBinding::cellCallback(napi_env env_ptr, napi_callback_info in
         if (napi_get_cb_info(env_ptr, info_ptr, &count, writing_bool ? &argument_ptr : nullptr, &receiver_ptr,
                              &opaque_ptr) != napi_ok || !opaque_ptr)
             return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
-        auto* pProxy = unwrapProxy(env_ptr, receiver_ptr);
+        auto* proxy_ptr = unwrapProxy(env_ptr, receiver_ptr);
         const auto& cell = *static_cast<const CCellAccess*>(opaque_ptr);
-        if (!pProxy || !pProxy->m_handle || pProxy->m_handle.type() != cell.m_type)
+        if (!proxy_ptr || !proxy_ptr->m_handle || proxy_ptr->m_handle.type() != cell.m_type)
             return raise(env_ptr, failure(InvocationError::INVALID_RECEIVER));
-        auto execution = pProxy->m_binding.objects().execution();
+        auto execution = proxy_ptr->m_binding.objects().execution();
         CInvocationResult result;
         if (writing_bool) {
-            if (pProxy->m_handle.isConst())
+            if (proxy_ptr->m_handle.isConst())
                 return raise(env_ptr, failure(InvocationError::READ_ONLY_MEMBER));
             if (count != 1)
                 return raise(env_ptr, failure(InvocationError::WRONG_ARITY));
-            auto input = pProxy->m_binding.read(argument_ptr);
+            auto input = proxy_ptr->m_binding.read(argument_ptr);
             if (!input)
                 return raise(env_ptr, input);
             if (!input.m_value)
                 return raise(env_ptr, failure(InvocationError::ARGUMENT_CONVERSION));
-            result = cell.m_pWrite(pProxy->m_handle, *input.m_value);
+            result = cell.m_pWrite(proxy_ptr->m_handle, *input.m_value);
         } else {
-            result = cell.m_pRead(pProxy->m_handle);
+            result = cell.m_pRead(proxy_ptr->m_handle);
         }
         if (!result)
             return raise(env_ptr, result);
         napi_value output_ptr{};
-        if (result.m_value ? pProxy->m_binding.write(*result.m_value, output_ptr)
+        if (result.m_value ? proxy_ptr->m_binding.write(*result.m_value, output_ptr)
                          : napi_get_undefined(env_ptr, &output_ptr) == napi_ok)
             return output_ptr;
         return raise(env_ptr, failure(InvocationError::RETURN_CONVERSION, ConversionError::INCOMPATIBLE));
@@ -632,36 +632,36 @@ inline bool CBinding::write(const BoundaryValue& input, napi_value& output) cons
         return false;
     if (std::holds_alternative<CNull>(input))
         return napi_get_null(env_ptr, &output) == napi_ok;
-    if (const auto* pValue = std::get_if<bool>(&input))
-        return napi_get_boolean(env_ptr, *pValue, &output) == napi_ok;
-    if (const auto* pValue = std::get_if<std::pmr::string>(&input))
-        return napi_create_string_utf8(env_ptr, pValue->data(), pValue->size(), &output) == napi_ok;
+    if (const auto* value_ptr = std::get_if<bool>(&input))
+        return napi_get_boolean(env_ptr, *value_ptr, &output) == napi_ok;
+    if (const auto* value_ptr = std::get_if<std::pmr::string>(&input))
+        return napi_create_string_utf8(env_ptr, value_ptr->data(), value_ptr->size(), &output) == napi_ok;
     if (const auto* member_ptr = std::get_if<CEnumerationValue>(&input))
         return !member_ptr->m_name.empty() &&
                napi_create_string_utf8(env_ptr, member_ptr->m_name.data(), member_ptr->m_name.size(), &output) ==
                    napi_ok;
-    if (const auto* pValue = std::get_if<CNumber>(&input)) {
+    if (const auto* value_ptr = std::get_if<CNumber>(&input)) {
         constexpr std::int64_t SAFE = 9007199254740991LL;
-        if (const auto* pInteger = std::get_if<std::int64_t>(&pValue->m_storage);
-            pInteger && (*pInteger < -SAFE || *pInteger > SAFE))
-            return napi_create_bigint_int64(env_ptr, *pInteger, &output) == napi_ok;
-        if (const auto* pInteger = std::get_if<std::uint64_t>(&pValue->m_storage);
-            pInteger && *pInteger > static_cast<std::uint64_t>(SAFE))
-            return napi_create_bigint_uint64(env_ptr, *pInteger, &output) == napi_ok;
+        if (const auto* integer_ptr = std::get_if<std::int64_t>(&value_ptr->m_storage);
+            integer_ptr && (*integer_ptr < -SAFE || *integer_ptr > SAFE))
+            return napi_create_bigint_int64(env_ptr, *integer_ptr, &output) == napi_ok;
+        if (const auto* integer_ptr = std::get_if<std::uint64_t>(&value_ptr->m_storage);
+            integer_ptr && *integer_ptr > static_cast<std::uint64_t>(SAFE))
+            return napi_create_bigint_uint64(env_ptr, *integer_ptr, &output) == napi_ok;
         const auto converted =
             convert<double>(input, {.m_bAllowLossy = false, .m_bAllowNonfinite = true});
         return converted && napi_create_double(env_ptr, *converted.m_value, &output) == napi_ok;
     }
     if (const auto* handle_ptr = std::get_if<CObjectHandle>(&input))
         return writeObject(*handle_ptr, output);
-    if (const auto* pValue = std::get_if<CCallableHandle>(&input); pValue && *pValue) {
-        auto data_ptr = std::make_unique<CCallback>(CCallback{*this, *pValue});
+    if (const auto* value_ptr = std::get_if<CCallableHandle>(&input); value_ptr && *value_ptr) {
+        auto data_ptr = std::make_unique<CCallback>(CCallback{*this, *value_ptr});
         if (napi_create_function(env_ptr, nullptr, 0, &CBinding::callback, data_ptr.get(), &output) !=
                 napi_ok ||
             napi_type_tag_object(env_ptr, output, &CALLABLE_TAG) != napi_ok ||
             napi_wrap(
                 env_ptr, output, data_ptr.get(),
-                [](napi_env, void* pPointer, void*) { delete static_cast<CCallback*>(pPointer); },
+                [](napi_env, void* pointer_ptr, void*) { delete static_cast<CCallback*>(pointer_ptr); },
                 nullptr, nullptr) != napi_ok) {
             output = nullptr;
             return false;
@@ -672,11 +672,11 @@ inline bool CBinding::write(const BoundaryValue& input, napi_value& output) cons
     return false;
 }
 
-inline bool CBinding::exposeSharedState(std::shared_ptr<CSharedState> pState,
+inline bool CBinding::exposeSharedState(std::shared_ptr<CSharedState> state_ptr,
                                          napi_value& output) const {
     output = nullptr;
     const auto env_ptr = m_pEnvironment->m_pEnv;
-    if (!env_ptr || !pState)
+    if (!env_ptr || !state_ptr)
         return false;
     napi_value object_ptr{};
     if (napi_create_object(env_ptr, &object_ptr) != napi_ok)
@@ -687,24 +687,24 @@ inline bool CBinding::exposeSharedState(std::shared_ptr<CSharedState> pState,
                                                                 {"erase", Operation::ERASE},
                                                                 {"take", Operation::TAKE}};
     for (const auto& [name, operation] : operations) {
-        auto callable = make_callable([pState, operation](
+        auto callable = make_callable([state_ptr, operation](
                                           std::span<const BoundaryValue> args,
-                                          std::pmr::memory_resource* pResource) -> CInvocationResult {
+                                          std::pmr::memory_resource* resource_ptr) -> CInvocationResult {
             if (args.size() != (operation == Operation::SET ? 2u : 1u))
                 return failure(InvocationError::WRONG_ARITY);
-            const auto* pKey = std::get_if<std::pmr::string>(&args[0]);
-            if (!pKey || pKey->empty())
+            const auto* key_ptr = std::get_if<std::pmr::string>(&args[0]);
+            if (!key_ptr || key_ptr->empty())
                 return {{}, InvocationError::ARGUMENT_CONVERSION, 0, ConversionError::INCOMPATIBLE};
             if (operation == Operation::SET) {
-                if (!pState->set(*pKey, args[1]))
+                if (!state_ptr->set(*key_ptr, args[1]))
                     return {
                         {}, InvocationError::ARGUMENT_CONVERSION, 1, ConversionError::INCOMPATIBLE};
                 return success(true);
             }
             if (operation == Operation::ERASE)
-                return success(pState->erase(*pKey));
+                return success(state_ptr->erase(*key_ptr));
             auto value =
-                operation == Operation::GET ? pState->get(*pKey, pResource) : pState->take(*pKey);
+                operation == Operation::GET ? state_ptr->get(*key_ptr, resource_ptr) : state_ptr->take(*key_ptr);
             return {std::move(value), InvocationError::NONE, {}, ConversionError::NONE};
         });
         napi_value function_ptr{};
@@ -732,7 +732,7 @@ inline bool CBinding::exposeNumericCast(napi_value& function) const {
                              &created_ptr) != napi_ok ||
         napi_wrap(
             env_ptr, created_ptr, data_ptr.get(),
-            [](napi_env, void* pPointer, void*) { delete static_cast<CBinding*>(pPointer); }, nullptr,
+            [](napi_env, void* pointer_ptr, void*) { delete static_cast<CBinding*>(pointer_ptr); }, nullptr,
             nullptr) != napi_ok)
         return false;
     (void)data_ptr.release();
@@ -761,12 +761,12 @@ inline napi_value CBinding::numericCastCallback(napi_env env_ptr, napi_callback_
             return raise(env_ptr, name);
         if (!input)
             return raise(env_ptr, input);
-        const auto* pText = name.m_value ? std::get_if<std::pmr::string>(&*name.m_value) : nullptr;
-        if (!pText || !input.m_value)
+        const auto* text_ptr = name.m_value ? std::get_if<std::pmr::string>(&*name.m_value) : nullptr;
+        if (!text_ptr || !input.m_value)
             return raise(
                 env_ptr, failure(InvocationError::ARGUMENT_CONVERSION, ConversionError::INCOMPATIBLE));
         const auto normalized =
-            ilcpl::detail::normalize_type_name(*pText, std::pmr::get_default_resource());
+            ilcpl::detail::normalize_type_name(*text_ptr, std::pmr::get_default_resource());
         for (const auto& entry : ilcpl::detail::FUNDAMENTAL_NAMES) {
             if (entry.m_name != normalized)
                 continue;
@@ -782,7 +782,7 @@ inline napi_value CBinding::numericCastCallback(napi_env env_ptr, napi_callback_
                 napi_type_tag_object(env_ptr, result_ptr, &TYPED_NUMBER_TAG) != napi_ok ||
                 napi_wrap(
                     env_ptr, result_ptr, retained_ptr.get(),
-                    [](napi_env, void* pPointer, void*) { delete static_cast<CNumber*>(pPointer); },
+                    [](napi_env, void* pointer_ptr, void*) { delete static_cast<CNumber*>(pointer_ptr); },
                     nullptr, nullptr) != napi_ok)
                 return raise(env_ptr, failure(InvocationError::NATIVE_EXCEPTION));
             (void)retained_ptr.release();

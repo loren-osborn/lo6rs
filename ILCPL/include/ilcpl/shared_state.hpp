@@ -61,10 +61,10 @@ public:
 
 private:
     static bool valid(const BoundaryValue& value) noexcept {
-        if (const auto* pObject = std::get_if<CObjectHandle>(&value))
-            return static_cast<bool>(*pObject);
-        if (const auto* pCallable = std::get_if<CCallableHandle>(&value))
-            return static_cast<bool>(*pCallable);
+        if (const auto* object_ptr = std::get_if<CObjectHandle>(&value))
+            return static_cast<bool>(*object_ptr);
+        if (const auto* callable_ptr = std::get_if<CCallableHandle>(&value))
+            return static_cast<bool>(*callable_ptr);
         return !value.valueless_by_exception();
     }
     static BoundaryValue copy(const BoundaryValue& value, std::pmr::memory_resource* resource_ptr) {

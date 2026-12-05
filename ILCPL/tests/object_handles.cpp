@@ -75,12 +75,12 @@ int main() {
     }
     CHECK(destroyed == 3);
     {
-        auto pShared = std::make_shared<CItem>(destroyed, 10);
-        auto handle = registry.share(pShared);
-        auto again = registry.share(pShared);
+        auto shared_ptr = std::make_shared<CItem>(destroyed, 10);
+        auto handle = registry.share(shared_ptr);
+        auto again = registry.share(shared_ptr);
         CHECK(handle.id() == again.id());
         CHECK(!registry.invalidate(handle));
-        pShared.reset();
+        shared_ptr.reset();
         handle = {};
         registry.collect();
         CHECK(destroyed == 3 && again.get<CItem>()->m_value == 10);

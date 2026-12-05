@@ -69,8 +69,8 @@ int main() {
     CHECK(callback.invoke(std::array<BoundaryValue, 2>{CNull{}, arguments[1]}).m_argumentIndex == 0);
     CHECK(invoke_callable({}, {}).m_error == InvocationError::INVALID_CALLABLE);
     auto text =
-        make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* pResource) {
-            return CInvocationResult{BoundaryValue{std::pmr::string("56.0", pResource)},
+        make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource_ptr) {
+            return CInvocationResult{BoundaryValue{std::pmr::string("56.0", resource_ptr)},
                                     InvocationError::NONE,
                                     {},
                                     ConversionError::NONE};
@@ -89,10 +89,10 @@ int main() {
     CHECK(CScriptFunction<void()>::bind(types, text).invoke().m_error ==
           InvocationError::UNEXPECTED_RESULT);
     auto failed =
-        make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* pResource) {
+        make_callable([](std::span<const BoundaryValue>, std::pmr::memory_resource* resource_ptr) {
             CInvocationResult result;
             result.m_error = InvocationError::SCRIPT_EXCEPTION;
-            result.m_message.emplace("script failed", pResource);
+            result.m_message.emplace("script failed", resource_ptr);
             return result;
         });
     auto error = CScriptFunction<int()>::bind(types, failed).invoke();
@@ -132,9 +132,9 @@ int main() {
     CHECK(convert<int>(*invoke_callable(counter_copy, {}).m_value).m_value == 2);
     counter_copy = {};
     CHECK(lifetime_ptr.expired());
-    auto move_only = make_callable([count = std::make_unique<int>(0)](
+    auto move_only = make_callable([count_ptr = std::make_unique<int>(0)](
                                        std::span<const BoundaryValue>, std::pmr::memory_resource*) {
-        return number(++*count);
+        return number(++*count_ptr);
     });
     CHECK(convert<int>(*invoke_callable(move_only, {}).m_value).m_value == 1);
     CHECK(convert<int>(*invoke_callable(move_only, {}).m_value).m_value == 2);

@@ -152,8 +152,8 @@ public:
             if (conversion.m_source == type_id<D>() && conversion.m_destination == type_id<B>())
                 return;
         m_pBases->push_back(
-            {type_id<D>(), type_id<B>(), [](const void* pAddress) noexcept -> const void* {
-                 return static_cast<const B*>(static_cast<const D*>(pAddress));
+            {type_id<D>(), type_id<B>(), [](const void* address_ptr) noexcept -> const void* {
+                 return static_cast<const B*>(static_cast<const D*>(address_ptr));
              }});
     }
 
