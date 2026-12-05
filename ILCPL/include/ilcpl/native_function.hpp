@@ -239,6 +239,48 @@ template <class T> struct Argument {
     }
 };
 
+// A shared-pointer value uses the pointee handle, not an exposed smart-pointer
+// object. Preserve the original control block rather than inventing ownership.
+template <class T> struct Argument<std::shared_ptr<T>> {
+    using Storage = std::shared_ptr<T>;
+    static_assert(std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>,
+                  "unsupported shared pointer argument");
+    ConversionResult<Storage> converted;
+    ObjectHandle retained;
+
+    static Argument prepare(const BoundaryValue& value, ConversionPolicy policy) {
+        using namespace conversion_detail;
+        if (!valid_policy(policy))
+            return {failure<Storage>(ConversionError::invalid_policy), {}};
+        if (std::holds_alternative<Null>(value))
+            return {success(Storage{}, ConversionRank::lossless), {}};
+        if (const auto* handle = std::get_if<ObjectHandle>(&value)) {
+            if (auto object = handle->template get_shared<T>()) {
+                const auto rank = handle->type() != type_id<std::remove_const_t<T>>()
+                                      ? ConversionRank::lossless
+                                  : std::is_const_v<T> && !handle->is_const()
+                                      ? ConversionRank::promotion
+                                      : ConversionRank::preferred;
+                return {success(std::move(object), rank), *handle};
+            }
+        }
+        return {failure<Storage>(ConversionError::incompatible), {}};
+    }
+    static ArgumentMatch assess(const BoundaryValue& value, ConversionPolicy policy) {
+        const auto argument = prepare(value, policy);
+        ArgumentMatch match{{argument.converted.rank}, argument.converted.error};
+        if constexpr (std::is_const_v<T>) {
+            if (match && argument.retained && !argument.retained.is_const() &&
+                argument.converted.rank == ConversionRank::lossless)
+                match.score.qualification_penalty = 1;
+        }
+        return match;
+    }
+    Storage get() {
+        return std::move(*converted.value);
+    }
+};
+
 template <class R, bool Noexcept, class... Args> struct Signature {
     static inline constexpr std::array<CParameter, sizeof...(Args)> parameters{
         {{&native_type<Args>()}...}};

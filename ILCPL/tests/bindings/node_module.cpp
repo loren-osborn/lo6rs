@@ -55,6 +55,12 @@ struct Counter {
 static std::unique_ptr<Counter> make_counter(int n) {
     return std::make_unique<Counter>(n);
 }
+static std::shared_ptr<Counter> make_shared_counter(int n) {
+    return std::make_shared<Counter>(n);
+}
+static std::shared_ptr<Counter> echo_shared_counter(std::shared_ptr<Counter> value) {
+    return value;
+}
 static Counter& same_counter(Counter& value) {
     return value;
 }
@@ -218,6 +224,19 @@ static napi_value initialize(napi_env env, napi_value exports) {
                  make_callable([objects, factory](std::span<const BoundaryValue> args,
                                                   std::pmr::memory_resource* resource) {
                      return factory.invoke(*objects, args, {}, resource);
+                 })))
+        return nullptr;
+    const auto shared_factory = CFunction::bind<&make_shared_counter>(types);
+    const auto shared_echo = CFunction::bind<&echo_shared_counter>(types);
+    if (!publish("makeSharedCounter",
+                 make_callable([objects, shared_factory](std::span<const BoundaryValue> args,
+                                                         std::pmr::memory_resource* resource) {
+                     return shared_factory.invoke(*objects, args, {}, resource);
+                 })) ||
+        !publish("echoSharedCounter",
+                 make_callable([objects, shared_echo](std::span<const BoundaryValue> args,
+                                                      std::pmr::memory_resource* resource) {
+                     return shared_echo.invoke(*objects, args, {}, resource);
                  })))
         return nullptr;
     const auto same = CFunction::bind<&same_counter, ReturnLifetime::registered_object>(types);

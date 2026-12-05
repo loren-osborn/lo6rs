@@ -105,6 +105,18 @@ public:
         return nullptr;
     }
 
+    /// Recover the original shared ownership control block with checked access.
+    /// Owned, exclusive, borrowed and dependent handles cannot be promoted.
+    template <class T> [[nodiscard]] std::shared_ptr<T> get_shared() const noexcept {
+        static_assert(std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
+        if (!*this || entry_->ownership != ObjectOwnership::shared ||
+            !entry_->owner.use_count())
+            return {};
+        if (auto* address = get_compatible<T>())
+            return std::shared_ptr<T>(entry_->owner, address);
+        return {};
+    }
+
 private:
     friend class ObjectRegistry;
     ObjectHandle(std::shared_ptr<object_detail::Entry> entry, bool readonly) noexcept

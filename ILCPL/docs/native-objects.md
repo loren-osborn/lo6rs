@@ -60,9 +60,21 @@ without an owning control block, or a conflicting registry ownership
 contract, produces `invalid_return_lifetime`. The native callable may have
 already run. The originating application must ensure any aliased pointee
 remains valid for the lifetime of its control block. Array, volatile and
-void shared-pointer returns are unsupported. Passing `shared_ptr` as a
-native parameter and implicit consumption of native unique-pointer
-arguments remain deferred.
+void shared-pointer returns are unsupported.
+
+## Shared ownership arguments
+
+By-value `std::shared_ptr<T>` and `std::shared_ptr<const T>` parameters are
+supported for free functions, methods and constructors. They accept live
+shared handles (including registered public base conversions) or null. The
+native pointer aliases the original control block, so it may safely outlive
+the invocation and registry. Const views cannot grant mutable access. Exact
+types outrank registered base conversions; mutable access outranks an otherwise
+equivalent const conversion. Owned, exclusive, borrowed and dependent handles
+are not silently promoted to shared ownership. Overloads with equal conversion
+ranks (such as raw and shared pointer parameters of the same pointee type)
+remain ambiguous. Smart-pointer reference parameters and implicit consumption
+of native unique-pointer arguments remain deferred.
 
 ## Non-owning native results
 

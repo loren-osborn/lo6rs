@@ -50,6 +50,38 @@ static std::shared_ptr<const Item> get_const_shared() {
 static std::shared_ptr<Item> get_shared() {
     return shared_source;
 }
+struct SharedBase {
+    int value = 8;
+};
+struct SharedPrefix {
+    int prefix = 1;
+};
+struct SharedDerived : SharedPrefix, SharedBase {};
+static std::shared_ptr<SharedBase> saved_base;
+static int shared_calls = 0;
+static int retain_shared(std::shared_ptr<SharedBase> object) {
+    ++shared_calls;
+    saved_base = std::move(object);
+    return saved_base ? saved_base->value : -1;
+}
+static int read_const_shared(std::shared_ptr<const SharedBase> object) {
+    ++shared_calls;
+    return object ? object->value : -1;
+}
+static int read_exact_shared(std::shared_ptr<SharedDerived> object) {
+    ++shared_calls;
+    return object ? object->value + 1 : -1;
+}
+static std::shared_ptr<SharedDerived> echo_shared(std::shared_ptr<SharedDerived> object) {
+    return object;
+}
+struct SharedConsumer {
+    std::shared_ptr<SharedBase> value;
+    explicit SharedConsumer(std::shared_ptr<SharedBase> object) : value(std::move(object)) {}
+    int read(std::shared_ptr<const SharedBase> object) const {
+        return object ? object->value : -1;
+    }
+};
 struct Factory {
     std::unique_ptr<Item> create_item(int n) const {
         return create(n);
@@ -186,5 +218,56 @@ int main() {
     shared_source = std::shared_ptr<Item>(std::shared_ptr<Item>{}, &unmanaged);
     CHECK(existing_factory.invoke(objects, {}).error == InvocationError::invalid_return_lifetime);
     shared_source.reset();
+    const auto retain = CFunction::bind<&retain_shared>(types);
+    const auto read = CFunction::bind<&read_const_shared>(types);
+    const auto exact = CFunction::bind<&read_exact_shared>(types);
+    const auto echo = CFunction::bind<&echo_shared>(types);
+    const auto construct = CConstructor::bind<SharedConsumer, std::shared_ptr<SharedBase>>(types);
+    const auto read_method = CMethod::bind<&SharedConsumer::read>(types);
+    auto native_shared = std::make_shared<SharedDerived>();
+    std::weak_ptr<SharedDerived> weak = native_shared;
+    auto shared_derived = objects.share(native_shared);
+    std::array<BoundaryValue, 1> shared_arg{shared_derived};
+    CHECK(!retain.invoke(objects, shared_arg) && shared_calls == 0);
+    objects.register_base<SharedDerived, SharedBase>();
+    CHECK(retain.invoke(shared_arg).error == InvocationError::missing_object_registry);
+    CHECK(retain.invoke(objects, shared_arg) && shared_calls == 1);
+    CHECK(saved_base.get() == static_cast<SharedBase*>(native_shared.get()));
+    CHECK(!saved_base.owner_before(native_shared) && !native_shared.owner_before(saved_base));
+    CHECK(result_handle(echo.invoke(objects, shared_arg)).id() == shared_derived.id());
+    CHECK(read.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.as_const()}));
+    CHECK(!retain.invoke(objects, std::array<BoundaryValue, 1>{shared_derived.as_const()}));
+    const std::array<OverloadCandidate, 2> shared_overloads{{{retain}, {exact}}};
+    const auto selected = invoke_overload(objects, shared_overloads, shared_arg).invocation;
+    CHECK(selected && selected.value &&
+          std::get<std::int64_t>(std::get<Number>(*selected.value).storage) == 9);
+    const std::array<OverloadCandidate, 2> qualified_overloads{{{retain}, {read}}};
+    const auto qualified = invoke_overload(objects, qualified_overloads, shared_arg).invocation;
+    CHECK(qualified && qualified.value &&
+          std::get<std::int64_t>(std::get<Number>(*qualified.value).storage) == 8);
+    auto constructed = result_handle(construct.invoke(objects, shared_arg));
+    CHECK(constructed && constructed.get<SharedConsumer>()->value == saved_base);
+    CHECK(read_method.invoke(objects, constructed, shared_arg));
+    auto owned = objects.make<SharedDerived>();
+    SharedDerived external;
+    auto borrowed = objects.borrow(external);
+    auto unique = std::make_unique<SharedDerived>();
+    auto exclusive = objects.adopt(unique);
+    auto dependent = objects.alias(shared_derived, native_shared->prefix);
+    const auto before = shared_calls;
+    for (auto bad : {owned, borrowed, exclusive, dependent, ObjectHandle{}})
+        CHECK(!retain.invoke(objects, std::array<BoundaryValue, 1>{bad}));
+    CHECK(shared_calls == before);
+    CHECK(objects.invalidate(borrowed));
+    CHECK(!retain.invoke(objects, shared_arg, ConversionPolicy{-1}));
+    native_shared.reset();
+    shared_arg[0] = Null{};
+    shared_derived = {};
+    dependent = {};
+    constructed = {};
+    objects.collect();
+    CHECK(!weak.expired() && saved_base);
+    CHECK(retain.invoke(objects, std::array<BoundaryValue, 1>{Null{}}) && !saved_base);
+    CHECK(weak.expired());
     return 0;
 }

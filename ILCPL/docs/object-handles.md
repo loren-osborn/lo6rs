@@ -88,5 +88,9 @@ views and foreign handles. A successful transfer invalidates every view of
 the old identity, including dependent subobjects. A later adoption receives a
 new ID. Applications must not retain untracked native raw references across
 an ownership transfer. Custom deleters, array ownership, transferring into
-native parameters and shared-pointer parameter conversions remain extensions.
-Native shared-pointer factory returns are supported; see [native objects](native-objects.md).
+native parameters remain extensions.
+`get_shared<T>()` recovers the original control block from a live shared handle
+with exact or registered public base access. It rejects incompatible access,
+non-shared handles and a non-owning alias of an empty shared pointer. The
+returned smart pointer can retain the pointee independently of the registry.
+Native shared-pointer factory returns and by-value parameters are supported; see [native objects](native-objects.md).
