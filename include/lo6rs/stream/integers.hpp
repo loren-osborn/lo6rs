@@ -114,8 +114,8 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamIntegerCodec> decimal_integer() {
-    static const auto v = std::make_shared<stream_detail::IntegerCodec<CText>>();
-    return v;
+    static const auto pV = std::make_shared<stream_detail::IntegerCodec<CText>>();
+    return pV;
 }
 namespace stream_detail {
 class DelimitedDecimalInteger final : public CStreamIntegerCodec {
@@ -138,15 +138,15 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamIntegerCodec> delimited_decimal_integer() {
-    static const auto v = std::make_shared<stream_detail::DelimitedDecimalInteger>();
-    return v;
+    static const auto pV = std::make_shared<stream_detail::DelimitedDecimalInteger>();
+    return pV;
 }
 inline std::shared_ptr<const CStreamIntegerCodec> little_endian_integer() {
-    static const auto v = std::make_shared<stream_detail::IntegerCodec<CBinary>>();
-    return v;
+    static const auto pV = std::make_shared<stream_detail::IntegerCodec<CBinary>>();
+    return pV;
 }
 inline std::shared_ptr<const CStreamIntegerCodec> zigzag_integer() {
-    static const auto v = std::make_shared<stream_detail::IntegerCodec<CWire>>();
-    return v;
+    static const auto pV = std::make_shared<stream_detail::IntegerCodec<CWire>>();
+    return pV;
 }
 } // namespace lo6rs::serialization

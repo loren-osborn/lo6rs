@@ -34,8 +34,8 @@ public:
         return nullptr;
     }
     const CDynamicPropertyType& require(std::string_view tag) const {
-        if (auto p = find(tag))
-            return *p;
+        if (auto pP = find(tag))
+            return *pP;
         throw std::invalid_argument("unregistered dynamic property type: " + std::string(tag));
     }
 };
@@ -82,12 +82,12 @@ public:
         throw std::out_of_range("unknown dynamic property: " + std::string(key));
     }
     void add(std::string_view key, std::string_view tag, const memory::any& value) {
-        auto schema = dynamic_property_schema();
-        if (!schema)
+        auto pSchema = dynamic_property_schema();
+        if (!pSchema)
             throw std::logic_error("dynamic property mode disabled");
         if (key.empty() || key == dynamic_section_name || locate(key) != m_entries.end())
             throw std::invalid_argument("empty, reserved or duplicate dynamic property name");
-        auto& type = schema->require(tag);
+        auto& type = pSchema->require(tag);
         m_entries.push_back({memory::String(key), type.tag, CRuntimeValue(type.type, value)});
     }
     void set(std::string_view key, const memory::any& value) {

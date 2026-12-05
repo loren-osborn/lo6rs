@@ -13,8 +13,8 @@ inline void CSession::commit(const CProperty& p, memory::any next, bool composit
 }
 
 inline void CSession::edit_value(const CReflectedPropertyView& p, memory::any next) {
-    if (auto native = p.native_property())
-        commit(*native, std::move(next));
+    if (auto pNative = p.native_property())
+        commit(*pNative, std::move(next));
     else if (p.dynamic()) {
         auto before = selected().dynamicSnapshot();
         auto after = before;
@@ -40,15 +40,15 @@ inline const auto& CSession::generic_fields() const {
 
 inline void CSession::edit_generic_text(std::string_view key, std::string_view value) {
     auto& object = selected();
-    auto data = object.genericData();
-    if (!data)
+    auto pData = object.genericData();
+    if (!pData)
         throw std::out_of_range("unknown generic property");
-    auto& f = serialization::generic_format(data->format);
+    auto& f = serialization::generic_format(pData->format);
     auto options = context();
-    serialization::require_opaque_context(*data, f, options);
-    auto item = std::find_if(data->properties.begin(), data->properties.end(),
+    serialization::require_opaque_context(*pData, f, options);
+    auto item = std::find_if(pData->properties.begin(), pData->properties.end(),
                              [&](auto& p) { return p.key == std::string_view(key); });
-    if (item == data->properties.end())
+    if (item == pData->properties.end())
         throw std::out_of_range("unknown generic property");
     auto next = *item;
     next.value = serialization::parse_generic_value(value, f, options);
@@ -58,16 +58,16 @@ inline void CSession::edit_generic_text(std::string_view key, std::string_view v
 
 inline void CSession::edit_promoted(std::string_view key, const memory::any& value) {
     auto& object = selected();
-    auto data = object.genericData();
-    if (!data)
+    auto pData = object.genericData();
+    if (!pData)
         throw std::out_of_range("unknown generic property");
-    auto item = std::find_if(data->properties.begin(), data->properties.end(),
+    auto item = std::find_if(pData->properties.begin(), pData->properties.end(),
                              [&](auto& p) { return p.key == key; });
-    if (item == data->properties.end())
+    if (item == pData->properties.end())
         throw std::out_of_range("unknown generic property");
-    auto& f = serialization::generic_format(data->format);
+    auto& f = serialization::generic_format(pData->format);
     auto options = context();
-    serialization::require_opaque_context(*data, f, options);
+    serialization::require_opaque_context(*pData, f, options);
     auto next = serialization::edited_promoted_property(*item, f, value, options);
     m_history.record({m_selected, std::string(key), *item, std::move(next)});
 }

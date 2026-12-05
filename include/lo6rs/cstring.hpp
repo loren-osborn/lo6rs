@@ -9,8 +9,8 @@ class CString {
 
 public:
     CString() = default;
-    explicit CString(const char* value)
-        : CString(value ? CString(std::string_view(value)) : CString{}) {}
+    explicit CString(const char* pValue)
+        : CString(pValue ? CString(std::string_view(pValue)) : CString{}) {}
     explicit CString(std::string_view value) {
         if (value.find('\0') != std::string_view::npos)
             throw std::invalid_argument("embedded NUL in C string");
@@ -50,28 +50,28 @@ public:
         return m_nullable;
     }
     bool equals(const CType& other) const noexcept override {
-        auto p = dynamic_cast<const CStringType*>(&other);
-        return p && p->m_maxBytes == m_maxBytes && p->m_nullable == m_nullable;
+        auto pP = dynamic_cast<const CStringType*>(&other);
+        return pP && pP->m_maxBytes == m_maxBytes && pP->m_nullable == m_nullable;
     }
     memory::any defaultValue() const override {
         return m_nullable ? CString{} : CString("");
     }
-    void validate(const void* p) const override {
-        auto& value = static_cast<const CString*>(p)->value();
+    void validate(const void* pP) const override {
+        auto& value = static_cast<const CString*>(pP)->value();
         if (!value && !m_nullable)
             throw std::invalid_argument("null C string not allowed");
         if (value && value->size() > m_maxBytes)
             throw std::length_error("C string byte limit exceeded");
     }
-    void restoreValue(void* p, const memory::any& a) const override {
+    void restoreValue(void* pP, const memory::any& a) const override {
         auto next = memory::any_cast<const CString&>(a);
-        *static_cast<CString*>(p) = std::move(next);
+        *static_cast<CString*>(pP) = std::move(next);
     }
-    void read(std::istream& s, void* p, const serialization::CFormat& f,
+    void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto limited = c;
         limited.max_string = std::min(c.max_string, m_maxBytes);
-        CNativeType<CString>::read(s, p, f, limited);
+        CNativeType<CString>::read(s, pP, f, limited);
     }
 };
 inline TypedType<CString> cstring_type(std::size_t max_bytes, bool nullable = true) {

@@ -19,10 +19,10 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::SEQUENCE;
     }
-    void visitResourceReferences(const void* p,
+    void visitResourceReferences(const void* pP,
                                    const ResourceReferenceVisitor& visit) const override {
-        for (std::size_t i = 0; i < elementCount(p); ++i)
-            m_pElement->visitResourceReferences(elementAddress(p, i), visit);
+        for (std::size_t i = 0; i < elementCount(pP); ++i)
+            m_pElement->visitResourceReferences(elementAddress(pP, i), visit);
     }
     const CType* elementType() const noexcept override {
         return m_pElement.get();
@@ -57,24 +57,24 @@ public:
         }
         return result;
     }
-    std::size_t elementCount(const void* p) const override {
-        return static_cast<const std::vector<T, A>*>(p)->size();
+    std::size_t elementCount(const void* pP) const override {
+        return static_cast<const std::vector<T, A>*>(pP)->size();
     }
-    const void* elementAddress(const void* p, std::size_t i) const override {
-        return &static_cast<const std::vector<T, A>*>(p)->at(i);
+    const void* elementAddress(const void* pP, std::size_t i) const override {
+        return &static_cast<const std::vector<T, A>*>(pP)->at(i);
     }
-    void* elementAddress(void* p, std::size_t i) const override {
-        return &static_cast<std::vector<T, A>*>(p)->at(i);
+    void* elementAddress(void* pP, std::size_t i) const override {
+        return &static_cast<std::vector<T, A>*>(pP)->at(i);
     }
-    void validate(const void* p) const override {
-        for (auto& x : *static_cast<const std::vector<T, A>*>(p))
+    void validate(const void* pP) const override {
+        for (auto& x : *static_cast<const std::vector<T, A>*>(pP))
             m_pElement->validate(&x);
     }
-    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         auto child = c.sequence_element();
-        validate(p);
-        auto& v = *static_cast<const std::vector<T, A>*>(p);
+        validate(pP);
+        auto& v = *static_cast<const std::vector<T, A>*>(pP);
         if (v.size() > c.max_collection)
             throw serialization::CError("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, v.size(), c);
@@ -86,11 +86,11 @@ public:
         }
         serialization::detail::sequence_end(s, f, c);
     }
-    void read(std::istream& s, void* p, const serialization::CFormat& f,
+    void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto child = c.sequence_element();
         auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection, c);
-        auto& target = *static_cast<std::vector<T, A>*>(p);
+        auto& target = *static_cast<std::vector<T, A>*>(pP);
         std::vector<T, A> next(target.get_allocator());
         next.reserve(sequence.reserve_hint());
         while (sequence.next()) {

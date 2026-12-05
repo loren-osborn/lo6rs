@@ -37,8 +37,8 @@ inline void assign_transaction(const CProperty& p, CObject& o, const memory::any
 }
 inline memory::any CChange::snapshot() const {
     auto& o = object.get();
-    if (auto p = std::get_if<const CProperty*>(&target))
-        return ::lo6rs::detail::copy_property_value(**p, o);
+    if (auto pP = std::get_if<const CProperty*>(&target))
+        return ::lo6rs::detail::copy_property_value(**pP, o);
     if (std::holds_alternative<CGenericStructure>(target))
         return serialization::generic_snapshot(o);
     if (std::holds_alternative<CDynamicStructure>(target))
@@ -50,8 +50,8 @@ inline memory::any CChange::snapshot() const {
 }
 inline void CChange::apply(const memory::any& value, const memory::any& current) const {
     auto& o = object.get();
-    if (auto p = std::get_if<const CProperty*>(&target))
-        assign_transaction(**p, o, value, current);
+    if (auto pP = std::get_if<const CProperty*>(&target))
+        assign_transaction(**pP, o, value, current);
     else if (std::holds_alternative<CGenericStructure>(target))
         serialization::replace_generic_snapshot(
             o, memory::any_cast<const serialization::GenericSnapshot&>(value));

@@ -12,11 +12,11 @@ inline memory::Vector<const CClassInfo*>& registry() {
     return value;
 }
 inline void register_class(CClassInfo& info, bool internal) {
-    for (auto p : registry()) {
-        if (p == &info)
+    for (auto pP : registry()) {
+        if (pP == &info)
             return;
-        if (p->name().programmatic == info.name().programmatic ||
-            p->name().human == info.name().human)
+        if (pP->name().programmatic == info.name().programmatic ||
+            pP->name().human == info.name().human)
             throw std::invalid_argument("duplicate class name");
     }
     // Even internal-only reflection requires an explicit provider. Internal
@@ -42,22 +42,22 @@ inline void register_native_class(CClassInfo& info, bool internal = false) {
 /// Transfer ownership of a fully built descriptor to the permanent class registry.
 /// Native bridge code is responsible for implementing its declared C++ base.
 /// Registration is append-only and, like other registry operations, single-threaded.
-inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info,
+inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> pInfo,
                                                 RuntimeClassFactory factory) {
-    if (!info || !factory)
+    if (!pInfo || !factory)
         throw std::invalid_argument("runtime class requires a descriptor and factory");
     auto& registry = detail::registry();
-    if (!info->parent() || info->parent()->recoveryOnly() ||
-        std::find(registry.begin(), registry.end(), info->parent()) == registry.end())
+    if (!pInfo->parent() || pInfo->parent()->recoveryOnly() ||
+        std::find(registry.begin(), registry.end(), pInfo->parent()) == registry.end())
         throw std::invalid_argument("runtime class requires a registered parent");
-    auto* descriptor = info.get();
-    info->m_factory = [descriptor, factory = std::move(factory)] {
+    auto* descriptor = pInfo.get();
+    pInfo->m_factory = [descriptor, factory = std::move(factory)] {
         return factory(*descriptor); // CClassInfo::create validates the result.
     };
     // Acquire ownership before publishing the non-owning registry pointer.
     // On duplicate names or allocation failure, leave the registry unchanged.
     static memory::Vector<std::unique_ptr<const CClassInfo>> owned;
-    owned.push_back(std::move(info));
+    owned.push_back(std::move(pInfo));
     try {
         detail::register_class(*descriptor);
     } catch (...) {
@@ -74,11 +74,11 @@ inline const memory::Vector<const CClassInfo*>& class_registry() {
     return detail::registry();
 }
 inline const CClassInfo& CObject::staticClassInfo() {
-    static const auto info = [] {
-        auto p = std::make_unique<CClassInfo>(CName{"lo6rs::CObject", "Object"}, nullptr);
-        detail::register_native_class(*p, true);
-        return p;
+    static const auto pInfo = [] {
+        auto pP = std::make_unique<CClassInfo>(CName{"lo6rs::CObject", "Object"}, nullptr);
+        detail::register_native_class(*pP, true);
+        return pP;
     }();
-    return *info;
+    return *pInfo;
 }
 } // namespace lo6rs

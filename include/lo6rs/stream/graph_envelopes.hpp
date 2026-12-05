@@ -45,8 +45,8 @@ class FramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {
 
 public:
     FramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count,
-                        std::shared_ptr<const CStreamFieldCodec> body)
-        : m_pCount(std::move(count)), m_pBody(std::move(body)) {
+                        std::shared_ptr<const CStreamFieldCodec> pBody)
+        : m_pCount(std::move(count)), m_pBody(std::move(pBody)) {
         if (!m_pCount)
             throw CError("missing graph record count codec");
         require_stream_index_boundary(m_pCount->boundary_contract());
@@ -107,12 +107,12 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamGraphEnvelopeCodec> table_graph_envelope() {
-    static const auto table = std::make_shared<stream_detail::TableGraphEnvelope>();
-    return table;
+    static const auto pTable = std::make_shared<stream_detail::TableGraphEnvelope>();
+    return pTable;
 }
 inline std::shared_ptr<const CStreamGraphEnvelopeCodec>
-framed_graph_envelope(std::shared_ptr<const CStreamIndexCodec> count,
-                      std::shared_ptr<const CStreamFieldCodec> body) {
-    return std::make_shared<stream_detail::FramedGraphEnvelope>(std::move(count), std::move(body));
+framed_graph_envelope(std::shared_ptr<const CStreamIndexCodec> pCount,
+                      std::shared_ptr<const CStreamFieldCodec> pBody) {
+    return std::make_shared<stream_detail::FramedGraphEnvelope>(std::move(pCount), std::move(pBody));
 }
 } // namespace lo6rs::serialization

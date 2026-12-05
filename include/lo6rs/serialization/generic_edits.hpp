@@ -9,12 +9,12 @@ namespace lo6rs::serialization {
 /// A detached snapshot, suitable for staging edits and undo without modifying the object.
 using GenericSnapshot = std::optional<CGenericData>;
 inline GenericSnapshot generic_snapshot(const CObject& object) {
-    if (auto data = object.genericData())
-        return *data;
+    if (auto pData = object.genericData())
+        return *pData;
     return std::nullopt;
 }
 inline GenericSnapshot with_generic_added(const CObject& object, std::string_view key,
-                                          std::string_view value, const CFormat* initial_format,
+                                          std::string_view value, const CFormat* pInitialFormat,
                                           const CContext& c = {}) {
     if (key.empty() || key.size() > c.max_string)
         throw std::invalid_argument("invalid generic property name");
@@ -27,12 +27,12 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
             throw std::invalid_argument("generic property collides with dynamic property");
     auto after = generic_snapshot(object);
     if (!after) {
-        if (!initial_format || !initial_format->human_readable)
+        if (!pInitialFormat || !pInitialFormat->human_readable)
             throw CError("no configured human-readable generic format");
-        detail::check_format(*initial_format);
+        detail::check_format(*pInitialFormat);
         after.emplace();
-        after->format = initial_format->id;
-        after->opaque_context = opaque_context_key(*initial_format, c);
+        after->format = pInitialFormat->id;
+        after->opaque_context = opaque_context_key(*pInitialFormat, c);
         after->schema = detail::field_schema(detail::fields(object.classInfo(), c));
         after->order = after->schema;
     }

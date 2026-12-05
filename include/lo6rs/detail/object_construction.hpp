@@ -11,28 +11,28 @@ namespace lo6rs::serialization::detail {
 using ParameterFactory = std::unique_ptr<CObject> (*)(std::istream&, const CClassInfo&,
                                                       const CContext&);
 inline std::unique_ptr<CObject> construct_document_object(std::istream& in, const CClassInfo& cls,
-                                                          ParameterFactory factory,
+                                                          ParameterFactory pFactory,
                                                           const CContext& c) {
-    auto object = factory ? factory(in, cls, c) : cls.create();
-    if (!in || (factory && (!object || &object->classInfo() != &cls)))
+    auto pObject = pFactory ? pFactory(in, cls, c) : cls.create();
+    if (!in || (pFactory && (!pObject || &pObject->classInfo() != &cls)))
         throw CError("invalid document construction result or parameters");
-    if (factory)
-        cls.validateFactoryResult(*object);
-    return object;
+    if (pFactory)
+        cls.validateFactoryResult(*pObject);
+    return pObject;
 }
 
 /// Create a compatible placeholder and attach the original serialized class evidence.
 /// The caller must first authorize the missing class and choose its native base.
 inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
                                                          const CClassInfo& base, const CFormat& f) {
-    auto object = ::lo6rs::detail::make_unknown(base);
-    if (!object || !object->classInfo().isA(base))
+    auto pObject = ::lo6rs::detail::make_unknown(base);
+    if (!pObject || !pObject->classInfo().isA(base))
         throw CError("rejected unknown placeholder: " + std::string(name));
-    auto data = std::make_unique<CGenericData>();
-    data->format = f.id;
-    data->unknown_class_name = name;
-    data->unknown_base = &base;
-    object->replaceGenericData(std::move(data));
-    return memory::share(std::move(object));
+    auto pData = std::make_unique<CGenericData>();
+    pData->format = f.id;
+    pData->unknown_class_name = name;
+    pData->unknown_base = &base;
+    pObject->replaceGenericData(std::move(pData));
+    return memory::share(std::move(pObject));
 }
 } // namespace lo6rs::serialization::detail

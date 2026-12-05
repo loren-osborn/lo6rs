@@ -86,23 +86,23 @@ public:
 };
 } // namespace stream_detail
 inline auto little_endian_index32() {
-    static const std::shared_ptr<const CStreamIndexCodec> v =
+    static const std::shared_ptr<const CStreamIndexCodec> pV =
         std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::FIXED32);
-    return v;
+    return pV;
 }
 inline auto varuint_index() {
-    static const std::shared_ptr<const CStreamIndexCodec> v =
+    static const std::shared_ptr<const CStreamIndexCodec> pV =
         std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::VARIABLE);
-    return v;
+    return pV;
 }
 inline auto network_index32() {
-    static const std::shared_ptr<const CStreamIndexCodec> v =
+    static const std::shared_ptr<const CStreamIndexCodec> pV =
         std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::NETWORK32);
-    return v;
+    return pV;
 }
 inline auto decimal_index() {
-    static const std::shared_ptr<const CStreamIndexCodec> v =
+    static const std::shared_ptr<const CStreamIndexCodec> pV =
         std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::DECIMAL);
-    return v;
+    return pV;
 }
 } // namespace lo6rs::serialization

@@ -40,8 +40,8 @@ struct CSerializedField {
                                       const serialization::CContext& c) -> std::function<void()> {
             T v{};
             type->read(s, &v, f, c);
-            auto* target = &dynamic_cast<C&>(o);
-            return [setter, target, v = std::move(v)] { std::invoke(setter, *target, v); };
+            auto* pTarget = &dynamic_cast<C&>(o);
+            return [setter, pTarget, v = std::move(v)] { std::invoke(setter, *pTarget, v); };
         };
         return field;
     }

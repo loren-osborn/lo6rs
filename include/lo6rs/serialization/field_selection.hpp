@@ -53,8 +53,8 @@ inline memory::Vector<memory::String> field_schema(const memory::Vector<CBoundFi
 }
 /// Native names are reserved even when a migration profile omits a property.
 inline bool declared_property_name(const CClassInfo& cls, std::string_view name) {
-    for (auto property : cls.properties())
-        if (property->name().programmatic == name || property->name().human == name)
+    for (auto pProperty : cls.properties())
+        if (pProperty->name().programmatic == name || pProperty->name().human == name)
             return true;
     return false;
 }

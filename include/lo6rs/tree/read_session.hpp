@@ -31,43 +31,43 @@ class CTreeReadSession {
         if (!child.max_depth || m_count >= child.max_collection)
             throw CError("tree object limit exceeded");
         ++m_count;
-        auto cls = detail::graph_class(name, m_format, child);
-        if (!cls && child.load_graph_class && !m_unknownBases.contains(std::string(name))) {
+        auto pCls = detail::graph_class(name, m_format, child);
+        if (!pCls && child.load_graph_class && !m_unknownBases.contains(std::string(name))) {
             child.load_graph_class(name, m_format);
-            cls = detail::graph_class(name, m_format, child);
+            pCls = detail::graph_class(name, m_format, child);
         }
-        if (cls && (m_unknownBases.contains(std::string(name)) ||
-                    (child.allow_graph_class && !child.allow_graph_class(*cls))))
+        if (pCls && (m_unknownBases.contains(std::string(name)) ||
+                    (child.allow_graph_class && !child.allow_graph_class(*pCls))))
             throw CError("rejected tree class: " + std::string(name));
-        return cls;
+        return pCls;
     }
     std::shared_ptr<CObject> read_node(std::istream& in, const CClassInfo& base,
                                        const CContext& child, bool root) {
         auto name = tree_header_read(in, m_format, root ? nullptr : &base, child);
         if (name.empty())
             return {};
-        auto known = resolve(name, child);
-        if (!known) {
+        auto pKnown = resolve(name, child);
+        if (!pKnown) {
             if (child.unknown_classes != UnknownClassPolicy::PRESERVE ||
                 !recoverable_tree_class(m_format))
                 throw CError("unknown tree class: " + name);
             auto prior = m_unknownBases.find(name);
-            auto native = m_discovered && prior != m_unknownBases.end() ? prior->second : nullptr;
-            if (!native && child.unknown_base_for)
-                native = child.unknown_base_for(name);
-            if (!native && root)
-                native = child.unknown_root_base;
-            if (!native)
-                native = prior == m_unknownBases.end() ? &base : prior->second;
-            if (!native->isA(base) || !allow_unknown_class(name, *native, child))
+            auto pNative = m_discovered && prior != m_unknownBases.end() ? prior->second : nullptr;
+            if (!pNative && child.unknown_base_for)
+                pNative = child.unknown_base_for(name);
+            if (!pNative && root)
+                pNative = child.unknown_root_base;
+            if (!pNative)
+                pNative = prior == m_unknownBases.end() ? &base : prior->second;
+            if (!pNative->isA(base) || !allow_unknown_class(name, *pNative, child))
                 throw CError("incompatible or rejected unknown tree class: " + name);
-            remember_tree_unknown_base(m_unknownBases, name, *native);
-            auto object = construct_unknown_object(name, *native, m_format);
+            remember_tree_unknown_base(m_unknownBases, name, *pNative);
+            auto object = construct_unknown_object(name, *pNative, m_format);
             read_tree_body(in, *object, m_format, child);
             m_nodes.push_back(object);
             return object;
         }
-        const auto& cls = *known;
+        const auto& cls = *pKnown;
         if (!cls.isA(base) || !cls.constructible())
             throw CError("incompatible or nonconstructible tree class: " + name);
         auto object =

@@ -25,8 +25,8 @@ struct Actor : CObject {
     int damage(int n) {
         return health -= n;
     }
-    void target_actor(Actor* a) {
-        target = a;
+    void target_actor(Actor* pA) {
+        target = pA;
     }
     Actor* get_target() const {
         return target;
@@ -94,9 +94,9 @@ static void check_numeric_contract(CSession& s) {
     THROWS(s.decode_value(*float_type<double>(), std::numeric_limits<double>::infinity()));
     THROWS(s.decode_value(*float_type<double>(), std::numeric_limits<double>::quiet_NaN()));
     THROWS(s.decode_value(*float_type<float>(), std::numeric_limits<double>::max()));
-    auto wide = integer_type<unsigned long long>();
-    const std::vector<CParameter> signature{{wide, Passing::VALUE, "number", {}}};
-    THROWS(s.invoke_callable([](const Array& a) { return a.at(0); }, *wide, signature,
+    auto pWide = integer_type<unsigned long long>();
+    const std::vector<CParameter> signature{{pWide, Passing::VALUE, "number", {}}};
+    THROWS(s.invoke_callable([](const Array& a) { return a.at(0); }, *pWide, signature,
                              {9007199254740992ULL}));
 }
 
@@ -134,9 +134,9 @@ int main() {
         CHECK(std::get<CObjectToken>(s.get(ta, "target")) == tb);
         s.set(ta, "target", std::monostate{});
         CHECK(a.target == nullptr);
-        auto dying = std::make_unique<Actor>();
-        auto td = s.bind(*dying);
-        dying.reset();
+        auto pDying = std::make_unique<Actor>();
+        auto td = s.bind(*pDying);
+        pDying.reset();
         THROWS(s.get(td, "health"));
         THROWS(s.invoke(td, "damage", {1.0}));
         CHECK(s.describe(ta).properties.size() == 3);

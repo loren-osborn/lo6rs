@@ -23,8 +23,8 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     const bool binary_opaque = binary && generic && binary->accepts_opaque(*generic);
     if (generic && generic->stream_provenance && !binary_opaque)
         throw CError("incompatible opaque stream provenance");
-    const auto* binary_order = binary ? binary->write_order(o, c) : nullptr;
-    if (binary_opaque && !binary_order && !generic->properties.empty())
+    const auto* pBinaryOrder = binary ? binary->write_order(o, c) : nullptr;
+    if (binary_opaque && !pBinaryOrder && !generic->properties.empty())
         throw CError("opaque binary fields require their retained class layout");
     if (generic && (!generic->properties.empty() || generic->unknown_class_name)) {
         if (!binary_opaque && c.stream_values && !c.stream_values->preserves_opaque_values())
@@ -155,11 +155,11 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
         f.begin_write(s);
     memory::Vector<bool> emitted(fields.size());
     memory::Vector<bool> opaque_emitted(generic ? generic->properties.size() : 0);
-    if (binary_order) {
+    if (pBinaryOrder) {
         // An original dictionary layout describes all instances of a class.
         // Every position must be supplied by a native or retained field, and
         // no edited native field may silently disappear from the old layout.
-        for (const auto& name : *binary_order) {
+        for (const auto& name : *pBinaryOrder) {
             bool found = false;
             for (std::size_t i = 0; i < fields.size(); ++i)
                 if (!emitted[i] && fields[i].name == name) {

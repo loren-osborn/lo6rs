@@ -232,14 +232,14 @@ public:
 };
 // Non-owning startup-selected pack; caller keeps it alive until deselection.
 inline const CLanguagePack*& active_language() {
-    static const CLanguagePack* value = nullptr;
-    return value;
+    static const CLanguagePack* pValue = nullptr;
+    return pValue;
 }
-inline void select_language(const CLanguagePack* pack) noexcept {
-    active_language() = pack;
+inline void select_language(const CLanguagePack* pPack) noexcept {
+    active_language() = pPack;
 }
 inline std::string translate(const CLocalizedString& key) {
-    auto pack = active_language();
-    return pack ? pack->translate(key) : std::string(key.source());
+    auto pPack = active_language();
+    return pPack ? pPack->translate(key) : std::string(key.source());
 }
 } // namespace lo6rs::localization

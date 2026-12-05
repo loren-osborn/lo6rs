@@ -199,8 +199,8 @@ int main() {
         recover.unknown_classes = UnknownClassPolicy::PRESERVE;
         recover.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown(bytes);
-        auto recovered = read_tree(unknown, format<CText>(), recover);
-        auto& unknown_root = dynamic_cast<Root&>(*recovered);
+        auto pRecovered = read_tree(unknown, format<CText>(), recover);
+        auto& unknown_root = dynamic_cast<Root&>(*pRecovered);
         CHECK(dynamic_cast<Leaf*>(unknown_root.broad.get()));
         CHECK(unknown_root.dynamicProperty("Object")
                   .value.get<std::shared_ptr<Leaf>>()
@@ -246,15 +246,15 @@ int main() {
         // A failed graph read must not leak an installed dynamic owning cycle.
         {
             auto a = std::make_shared<Root>();
-            auto b = std::make_shared<Root>();
-            a->addDynamicProperty("Next", "root", b);
-            b->addDynamicProperty("Next", "root", a);
+            auto pB = std::make_shared<Root>();
+            a->addDynamicProperty("Next", "root", pB);
+            pB->addDynamicProperty("Next", "root", a);
             std::ostringstream out;
             write_graph(out, *a, format<CText>());
             a->eraseDynamicProperty("Next");
-            b->eraseDynamicProperty("Next");
+            pB->eraseDynamicProperty("Next");
             a.reset();
-            b.reset();
+            pB.reset();
             auto prior = Root::live;
             auto cycle_bytes = out.str();
             auto end = cycle_bytes.find_last_not_of(" \t\r\n");

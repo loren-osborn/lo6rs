@@ -280,12 +280,12 @@ inline void read_framed_value(const CStreamFieldCodec& frame, std::istream& in, 
 }
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamFieldCodec> positional_field() {
-    static const auto v = std::make_shared<stream_detail::PositionalField>();
-    return v;
+    static const auto pV = std::make_shared<stream_detail::PositionalField>();
+    return pV;
 }
 inline std::shared_ptr<const CStreamFieldCodec>
-length_framed_field(std::shared_ptr<const CStreamIndexCodec> length) {
-    return std::make_shared<stream_detail::LengthField>(std::move(length));
+length_framed_field(std::shared_ptr<const CStreamIndexCodec> pLength) {
+    return std::make_shared<stream_detail::LengthField>(std::move(pLength));
 }
 inline std::shared_ptr<const CStreamFieldCodec> fixed_byte_field(std::size_t bytes) {
     return std::make_shared<stream_detail::FixedField>(bytes);
@@ -297,7 +297,7 @@ inline std::shared_ptr<const CStreamFieldCodec> escaped_terminator_field(char en
     return std::make_shared<stream_detail::TerminatorField>(end, escape);
 }
 inline std::shared_ptr<const CStreamFieldCodec> quoted_field() {
-    static const auto v = std::make_shared<stream_detail::QuotedField>();
-    return v;
+    static const auto pV = std::make_shared<stream_detail::QuotedField>();
+    return pV;
 }
 } // namespace lo6rs::serialization

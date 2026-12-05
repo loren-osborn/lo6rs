@@ -29,7 +29,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         throw CError("object depth limit exceeded");
     auto fields = detail::fields(o.classInfo(), c);
     auto* binary = f.type == typeid(CBinary) ? c.binary_document : nullptr;
-    const auto* binary_order = binary ? binary->read_order(o.classInfo(), c) : nullptr;
+    const auto* pBinaryOrder = binary ? binary->read_order(o.classInfo(), c) : nullptr;
     detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
     memory::Vector<std::function<void()>> staged;
@@ -41,9 +41,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
             if (field.adapter)
                 staged.push_back(field.adapter->custom_stage(source, o, f, field_options));
             else {
-                auto p = field.property;
-                auto v = p->type().readValue(source, p->address(o), f, field_options);
-                staged.push_back([p, &o, v = std::move(v)] { p->assign(o, v); });
+                auto pP = field.property;
+                auto v = pP->type().readValue(source, pP->address(o), f, field_options);
+                staged.push_back([pP, &o, v = std::move(v)] { pP->assign(o, v); });
             }
         };
         if (f.field_payload_read) {
@@ -160,22 +160,22 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                 stage(field, s);
             f.field_end_read(s);
         };
-        if (binary_order) {
-            for (auto& name : *binary_order) {
+        if (pBinaryOrder) {
+            for (auto& name : *pBinaryOrder) {
                 auto it = std::find_if(fields.begin(), fields.end(),
                                        [&](const auto& field) { return field.name == name; });
                 if (it == fields.end()) {
                     if (field_policy == UnknownFieldPolicy::PRESERVE) {
-                        auto provenance = binary->opaque_provenance();
-                        if (!provenance)
+                        auto pProvenance = binary->opaque_provenance();
+                        if (!pProvenance)
                             throw CError("binary opaque recovery is unavailable");
                         if (!generic) {
                             generic = std::make_unique<CGenericData>();
                             generic->format = binary->opaque_format_id();
                             generic->graph_identity_context = c.has_read_identity_context();
-                            generic->stream_provenance = std::move(provenance);
+                            generic->stream_provenance = std::move(pProvenance);
                             generic->schema = field_schema(fields);
-                            for (auto& key : *binary_order)
+                            for (auto& key : *pBinaryOrder)
                                 generic->order.emplace_back(key);
                         }
                         unknown.emplace_back(name, binary->capture_opaque(s, c));
@@ -209,8 +209,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
     for (auto p : o.classInfo().properties())
         snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*p, o));
-    auto previous = o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
-    auto previous_dynamic = o.copyDynamicData();
+    auto pPrevious = o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
+    auto pPreviousDynamic = o.copyDynamicData();
     try {
         for (auto& apply : staged)
             apply();
@@ -247,8 +247,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         try {
             for (const auto& snapshot : snapshots)
                 snapshot.restore(o);
-            o.replaceGenericData(std::move(previous));
-            o.replaceDynamicData(std::move(previous_dynamic));
+            o.replaceGenericData(std::move(pPrevious));
+            o.replaceDynamicData(std::move(pPreviousDynamic));
         } catch (...) {
             throw CError("rollback failed: native assignment threw");
         }

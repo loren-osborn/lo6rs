@@ -227,14 +227,14 @@ int main() {
         CHECK(master.order()[0] == &im && master.order()[1] == &m);
         auto& cy = cycles();
         cy.append({"zero", "Zero"}, [] {
-            auto p = std::make_unique<Cycle>();
-            p->links.emplace_back(1);
-            return p;
+            auto pP = std::make_unique<Cycle>();
+            pP->links.emplace_back(1);
+            return pP;
         });
         cy.append({"one", "One"}, [] {
-            auto p = std::make_unique<Cycle>();
-            p->links.emplace_back(0);
-            return p;
+            auto pP = std::make_unique<Cycle>();
+            pP->links.emplace_back(0);
+            return pP;
         });
         cy.seal();
         {

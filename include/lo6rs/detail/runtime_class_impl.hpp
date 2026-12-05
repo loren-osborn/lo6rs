@@ -14,11 +14,11 @@ class CRuntimeDefinedClass final : public CClassInfo {
     memory::Vector<CMethodBinding> m_implementations;
 
     const RuntimeMethod* find_implementation(const CMethod& signature) const noexcept {
-        for (const CClassInfo* cls = this; cls; cls = cls->parent()) {
-            auto* runtime = dynamic_cast<const CRuntimeDefinedClass*>(cls);
-            if (!runtime)
+        for (const CClassInfo* pCls = this; pCls; pCls = pCls->parent()) {
+            auto* pRuntime = dynamic_cast<const CRuntimeDefinedClass*>(pCls);
+            if (!pRuntime)
                 break;
-            for (const auto& binding : runtime->m_implementations)
+            for (const auto& binding : pRuntime->m_implementations)
                 if (binding.signature == &signature)
                     return &binding.implementation;
         }
@@ -43,9 +43,9 @@ class CRuntimeDefinedClass final : public CClassInfo {
     void validateRuntimeInstance(CObject& object) const override {
         if (!dynamic_cast<detail::CRuntimePropertyAccess*>(&object))
             throw std::logic_error("runtime class factory requires a runtime-defined bridge");
-        for (auto property : properties())
-            if (property->isRuntime())
-                (void)property->address(object);
+        for (auto pProperty : properties())
+            if (pProperty->isRuntime())
+                (void)pProperty->address(object);
     }
 
 public:
@@ -82,15 +82,15 @@ public:
 inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_view name,
                                            const std::vector<memory::any>& arguments = {}) {
     const auto& object = receiver.read();
-    auto* cls = dynamic_cast<const CRuntimeDefinedClass*>(&object.classInfo());
-    if (!cls || !cls->isPublished())
+    auto* pCls = dynamic_cast<const CRuntimeDefinedClass*>(&object.classInfo());
+    if (!pCls || !pCls->isPublished())
         throw std::invalid_argument("runtime method requires an authoritative runtime object");
-    const auto& signature = cls->method(name);
+    const auto& signature = pCls->method(name);
     if (!signature.is_runtime_extensible())
         throw std::invalid_argument("method is not runtime extensible");
     if (!signature.isConst() && receiver.readOnly())
         throw std::invalid_argument("nonconst runtime method on const receiver");
-    const auto* implementation = cls->find_implementation(signature);
+    const auto* implementation = pCls->find_implementation(signature);
     if (!implementation)
         throw std::logic_error("runtime method implementation unavailable");
     const auto& params = signature.parameters();
@@ -299,10 +299,10 @@ inline const CClassInfo& native_runtime_base(const CClassInfo& cls) {
 } // namespace detail
 // A generated native bridge is selected by the authoritative definition's
 // native base. Publishing a definition is still an explicit host operation.
-inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info) {
-    if (!info || !info->parent())
+inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> pInfo) {
+    if (!pInfo || !pInfo->parent())
         throw std::invalid_argument("runtime class requires a descriptor and parent");
-    const auto& native = detail::native_runtime_base(*info->parent());
+    const auto& native = detail::native_runtime_base(*pInfo->parent());
     auto factory = native.generatedRuntimeFactory();
     if (!factory && &native == &CObject::staticClassInfo())
         factory = [](const CClassInfo& cls) {
@@ -310,6 +310,6 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
         };
     if (!factory)
         throw std::invalid_argument("native class has no generated runtime bridge");
-    return register_runtime_class(std::move(info), std::move(factory));
+    return register_runtime_class(std::move(pInfo), std::move(factory));
 }
 } // namespace lo6rs

@@ -40,22 +40,22 @@ public:
         auto p = dynamic_cast<const CListItemType*>(&rhs);
         return p && p->m_pAccessor == m_pAccessor && p->m_nullable == m_nullable;
     }
-    void validate(const void* p) const override {
-        auto index = *static_cast<const Index*>(p);
+    void validate(const void* pP) const override {
+        auto index = *static_cast<const Index*>(pP);
         if (index.is_null() && m_nullable)
             return;
         if (!m_pAccessor().valid(index))
             throw std::out_of_range("invalid list reference");
     }
-    const void* dereference(const void* p) const override {
-        validate(p);
-        auto index = *static_cast<const Index*>(p);
+    const void* dereference(const void* pP) const override {
+        validate(pP);
+        auto index = *static_cast<const Index*>(pP);
         return index.is_null() ? nullptr : &m_pAccessor().at(index);
     }
-    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        validate(p);
-        auto index = *static_cast<const Index*>(p);
+        validate(pP);
+        auto index = *static_cast<const Index*>(pP);
         std::string name;
         if (!index.is_null()) {
             auto& n = m_pAccessor().item_name(index.value());
@@ -68,7 +68,7 @@ public:
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           f, s, name, c);
     }
-    void read(std::istream& s, void* p, const serialization::CFormat& f,
+    void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto name = f.type == typeid(serialization::CBinary) && c.binary_document
                         ? c.binary_document->read_string(
@@ -79,11 +79,11 @@ public:
         if (!name.empty())
             index = Index{m_pAccessor().find_id(name, f.human_readable)};
         validate(&index);
-        *static_cast<Index*>(p) = index;
+        *static_cast<Index*>(pP) = index;
     }
 };
 template <class T, class Tag>
-TypedType<CListIndex<Tag>> list_item_type(CList<T, Tag>& (*accessor)(), bool nullable = true) {
-    return make_type<CListItemType<T, Tag>>(accessor, nullable);
+TypedType<CListIndex<Tag>> list_item_type(CList<T, Tag>& (*pAccessor)(), bool nullable = true) {
+    return make_type<CListItemType<T, Tag>>(pAccessor, nullable);
 }
 } // namespace lo6rs

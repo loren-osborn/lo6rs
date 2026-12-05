@@ -81,15 +81,15 @@ public:
     std::size_t elementCount(const void*) const override {
         return count;
     }
-    const void* elementAddress(const void* p, std::size_t i) const override {
-        return &(static_cast<const D*>(p)->*members.at(i));
+    const void* elementAddress(const void* pP, std::size_t i) const override {
+        return &(static_cast<const D*>(pP)->*members.at(i));
     }
-    void* elementAddress(void* p, std::size_t i) const override {
-        return &(static_cast<D*>(p)->*members.at(i));
+    void* elementAddress(void* pP, std::size_t i) const override {
+        return &(static_cast<D*>(pP)->*members.at(i));
     }
-    void validate(const void* p) const override {
+    void validate(const void* pP) const override {
         for (auto member : members)
-            m_pComponent->validate(&(static_cast<const D*>(p)->*member));
+            m_pComponent->validate(&(static_cast<const D*>(pP)->*member));
     }
     std::vector<memory::any> elements(const memory::any& value) const override {
         const auto& native = memory::any_cast<const D&>(value);
@@ -102,9 +102,9 @@ public:
     memory::any compose(const std::vector<memory::any>& values) const override {
         return pack(m_array.native_compose(values));
     }
-    void write(std::ostream& out, const void* p, const serialization::CFormat& f,
+    void write(std::ostream& out, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        auto values = unpack(*static_cast<const D*>(p));
+        auto values = unpack(*static_cast<const D*>(pP));
         m_array.write(out, &values, f, c);
     }
     memory::any readDefault(std::istream& in, const serialization::CFormat& f,
@@ -115,10 +115,10 @@ public:
                            const serialization::CContext& c) const override {
         return readDefault(in, f, c);
     }
-    void read(std::istream& in, void* p, const serialization::CFormat& f,
+    void read(std::istream& in, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         auto value = readDefault(in, f, c);
-        this->assignValue(p, value);
+        this->assignValue(pP, value);
     }
 };
 } // namespace lo6rs::detail

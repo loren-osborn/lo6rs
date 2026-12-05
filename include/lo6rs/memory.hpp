@@ -30,7 +30,7 @@ namespace lo6rs::memory {
 // with the original size/alignment and must not throw.
 [[nodiscard]] void* allocate(std::size_t bytes, std::size_t alignment,
                              std::source_location location = std::source_location::current());
-void deallocate(void* p, std::size_t bytes, std::size_t alignment) noexcept;
+void deallocate(void* pP, std::size_t bytes, std::size_t alignment) noexcept;
 
 // These helpers intentionally call ordinary global C++ allocation; a provider
 // that is also used by global new/delete must use a different backing heap.
@@ -39,13 +39,13 @@ inline void* default_allocate(std::size_t bytes, std::size_t alignment) {
         return ::operator new(bytes ? bytes : 1, std::align_val_t(alignment));
     return ::operator new(bytes ? bytes : 1);
 }
-inline void default_deallocate(void* p, std::size_t, std::size_t alignment) noexcept {
-    if (!p)
+inline void default_deallocate(void* pP, std::size_t, std::size_t alignment) noexcept {
+    if (!pP)
         return;
     if (alignment > __STDCPP_DEFAULT_NEW_ALIGNMENT__)
-        ::operator delete(p, std::align_val_t(alignment));
+        ::operator delete(pP, std::align_val_t(alignment));
     else
-        ::operator delete(p);
+        ::operator delete(pP);
 }
 
 namespace detail {
@@ -53,8 +53,8 @@ class CProviderResource final : public std::pmr::memory_resource {
     void* do_allocate(std::size_t bytes, std::size_t alignment) override {
         return memory::allocate(bytes, alignment);
     }
-    void do_deallocate(void* p, std::size_t bytes, std::size_t alignment) override {
-        memory::deallocate(p, bytes, alignment);
+    void do_deallocate(void* pP, std::size_t bytes, std::size_t alignment) override {
+        memory::deallocate(pP, bytes, alignment);
     }
     bool do_is_equal(const std::pmr::memory_resource& other) const noexcept override {
         return this == &other;
@@ -66,8 +66,8 @@ class CProviderResource final : public std::pmr::memory_resource {
 // static teardown. Never change the application's process-wide PMR default.
 inline std::pmr::memory_resource* resource() noexcept {
     alignas(detail::CProviderResource) static std::byte storage[sizeof(detail::CProviderResource)];
-    static auto* const instance = ::new (static_cast<void*>(storage)) detail::CProviderResource;
-    return instance;
+    static auto* const pInstance = ::new (static_cast<void*>(storage)) detail::CProviderResource;
+    return pInstance;
 }
 
 template <class T> struct CAllocator {
@@ -81,8 +81,8 @@ template <class T> struct CAllocator {
             throw std::bad_array_new_length();
         return static_cast<T*>(memory::allocate(n * sizeof(T), alignof(T), site));
     }
-    void deallocate(T* p, std::size_t n) noexcept {
-        memory::deallocate(p, n * sizeof(T), alignof(T));
+    void deallocate(T* pP, std::size_t n) noexcept {
+        memory::deallocate(pP, n * sizeof(T), alignof(T));
     }
     template <class U> constexpr bool operator==(const CAllocator<U>&) const noexcept {
         return true;
@@ -126,10 +126,10 @@ template <class T> std::shared_ptr<T> share(std::unique_ptr<T> p) {
 }
 
 template <class T> struct CDeleter {
-    void operator()(T* p) const noexcept {
-        if (p) {
-            std::destroy_at(p);
-            memory::deallocate(p, sizeof(T), alignof(T));
+    void operator()(T* pP) const noexcept {
+        if (pP) {
+            std::destroy_at(pP);
+            memory::deallocate(pP, sizeof(T), alignof(T));
         }
     }
 };
@@ -153,33 +153,33 @@ struct CAllocated {
     static void* operator new(std::size_t n) {
         return memory::allocate(n, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
     }
-    static void operator delete(void* p, std::size_t n) noexcept {
-        memory::deallocate(p, n, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
+    static void operator delete(void* pP, std::size_t n) noexcept {
+        memory::deallocate(pP, n, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
     }
     static void* operator new(std::size_t n, std::align_val_t a) {
         auto alignment = static_cast<std::size_t>(a);
         if (n > std::numeric_limits<std::size_t>::max() - alignment)
             throw std::bad_alloc();
         auto bytes = n + alignment;
-        auto base = static_cast<std::byte*>(memory::allocate(bytes, alignment));
-        std::memcpy(base, &bytes, sizeof(bytes));
-        return base + alignment;
+        auto pBase = static_cast<std::byte*>(memory::allocate(bytes, alignment));
+        std::memcpy(pBase, &bytes, sizeof(bytes));
+        return pBase + alignment;
     }
-    static void operator delete(void* p, std::align_val_t a) noexcept {
-        if (!p)
+    static void operator delete(void* pP, std::align_val_t a) noexcept {
+        if (!pP)
             return;
         auto alignment = static_cast<std::size_t>(a);
-        auto base = static_cast<std::byte*>(p) - alignment;
+        auto pBase = static_cast<std::byte*>(pP) - alignment;
         std::size_t bytes;
-        std::memcpy(&bytes, base, sizeof(bytes));
-        memory::deallocate(base, bytes, alignment);
+        std::memcpy(&bytes, pBase, sizeof(bytes));
+        memory::deallocate(pBase, bytes, alignment);
     }
-    static void* operator new(std::size_t, void* p) noexcept {
-        return p;
+    static void* operator new(std::size_t, void* pP) noexcept {
+        return pP;
     }
     static void operator delete(void*, void*) noexcept {}
-    static void* operator new(std::size_t, std::align_val_t, void* p) noexcept {
-        return p;
+    static void* operator new(std::size_t, std::align_val_t, void* pP) noexcept {
+        return pP;
     }
     static void operator delete(void*, std::align_val_t, void*) noexcept {}
 };

@@ -120,10 +120,10 @@ int main() {
         s.present(stream);
         CHECK(static_cast<Node&>(s.selected()).health == 25);
         CHECK(output.str().find("Health") != std::string::npos);
-        auto dying = std::make_unique<Node>();
-        s.select(*dying);
+        auto pDying = std::make_unique<Node>();
+        s.select(*pDying);
         s.edit("health", memory::any(10));
-        dying.reset();
+        pDying.reset();
         THROWS(s.selected());
         THROWS(s.undo());
         FragileNode fragile;

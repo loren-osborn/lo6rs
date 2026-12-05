@@ -32,8 +32,8 @@ struct Actor : CObject {
     int get_health() const {
         return health;
     }
-    void set_target(Actor* a) {
-        target = a;
+    void set_target(Actor* pA) {
+        target = pA;
     }
     Actor* get_target() const {
         return target;
@@ -132,8 +132,8 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         CHECK(&memory::any_cast<std::reference_wrapper<const CObject>>(
                    h.classInfo().method("root_ref").invoke(h, {}))
                    .get() == &h);
-        auto exact = object_type<Actor>();
-        THROWS(exact->validate(static_cast<Actor*>(&h)));
+        auto pExact = object_type<Actor>();
+        THROWS(pExact->validate(static_cast<Actor*>(&h)));
         std::cout << "methods: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

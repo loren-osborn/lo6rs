@@ -32,12 +32,12 @@ public:
         : m_pGeneric(std::move(other.m_pGeneric)), m_pDynamic(std::move(other.m_pDynamic)) {}
     CObject& operator=(const CObject& other) {
         if (this != &other) {
-            auto next_generic = other.m_pGeneric
+            auto pNextGeneric = other.m_pGeneric
                                     ? std::make_unique<serialization::CGenericData>(*other.m_pGeneric)
                                     : nullptr;
-            auto next_dynamic = other.copyDynamicData();
-            m_pGeneric = std::move(next_generic);
-            m_pDynamic = std::move(next_dynamic);
+            auto pNextDynamic = other.copyDynamicData();
+            m_pGeneric = std::move(pNextGeneric);
+            m_pDynamic = std::move(pNextDynamic);
         }
         return *this;
     }
@@ -64,8 +64,8 @@ public:
         return m_pDynamic ? std::make_unique<CDynamicPropertyBag>(*m_pDynamic) : nullptr;
     }
     // Trusted transaction rollback, analogous to replace_generic_data.
-    void replaceDynamicData(std::unique_ptr<CDynamicPropertyBag> data) noexcept {
-        m_pDynamic = std::move(data);
+    void replaceDynamicData(std::unique_ptr<CDynamicPropertyBag> pData) noexcept {
+        m_pDynamic = std::move(pData);
     }
     void setDynamicProperties(CDynamicPropertyBag next);
     void addDynamicProperty(std::string_view key, std::string_view tag,
@@ -96,8 +96,8 @@ public:
         static const memory::Vector<serialization::CGenericProperty> empty;
         return m_pGeneric ? m_pGeneric->properties : empty;
     }
-    void replaceGenericData(std::unique_ptr<serialization::CGenericData> data) noexcept {
-        m_pGeneric = std::move(data);
+    void replaceGenericData(std::unique_ptr<serialization::CGenericData> pData) noexcept {
+        m_pGeneric = std::move(pData);
     }
     void editGenericProperty(std::string_view key, serialization::CGenericValue value) {
         if (m_pGeneric && m_pGeneric->stream_provenance)

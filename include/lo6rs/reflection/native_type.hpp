@@ -33,13 +33,13 @@ template <class T> struct CIsStructuredCollection<std::optional<T>> : std::true_
 } // namespace detail
 /// Default native storage operations; descriptor subclasses supply semantic constraints.
 template <class T> class CNativeType : public CType {
-    void restore_native(void* p, const T& value) const {
+    void restore_native(void* pP, const T& value) const {
         if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value) {
-            auto& target = *static_cast<T*>(p);
+            auto& target = *static_cast<T*>(pP);
             T next(value, target.get_allocator());
             target.swap(next);
         } else if constexpr (detail::CSafeCopyAssignment<T>::value)
-            *static_cast<T*>(p) = value;
+            *static_cast<T*>(pP) = value;
         else
             throw std::logic_error("value is not copy assignable");
     }
@@ -49,12 +49,12 @@ protected:
         std::is_copy_constructible_v<T> && !std::is_same_v<T, memory::any> &&
         (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
          detail::CSafeCopyAssignment<T>::value);
-    void construct_native_copy(void* p, const T& value) const {
+    void construct_native_copy(void* pP, const T& value) const {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             if constexpr (memory::is_pmr_value<T>)
-                std::construct_at(static_cast<T*>(p), value, memory::resource());
+                std::construct_at(static_cast<T*>(pP), value, memory::resource());
             else
-                std::construct_at(static_cast<T*>(p), value);
+                std::construct_at(static_cast<T*>(pP), value);
         } else
             throw std::logic_error("type does not support owned values");
     }
@@ -112,15 +112,15 @@ public:
         else
             throw std::logic_error("type has no copyable value");
     }
-    memory::any readValue(std::istream& s, const void* current_value,
+    memory::any readValue(std::istream& s, const void* pCurrentValue,
                            const serialization::CFormat& f,
                            const serialization::CContext& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
-            T next(*static_cast<const T*>(current_value), memory::resource());
+            T next(*static_cast<const T*>(pCurrentValue), memory::resource());
             read(s, &next, f, c);
             return memory::any(std::move(next));
         } else if constexpr (std::is_copy_constructible_v<T>) {
-            T next = *static_cast<const T*>(current_value);
+            T next = *static_cast<const T*>(pCurrentValue);
             read(s, &next, f, c);
             return memory::any(std::move(next));
         } else
@@ -138,11 +138,11 @@ public:
         } else
             throw std::logic_error("reference is not copyable");
     }
-    memory::any copyValue(const void* p) const override {
+    memory::any copyValue(const void* pP) const override {
         if constexpr (memory::is_pmr_value<T>)
-            return memory::any(T(*static_cast<const T*>(p), memory::resource()));
+            return memory::any(T(*static_cast<const T*>(pP), memory::resource()));
         else if constexpr (std::is_copy_constructible_v<T>)
-            return memory::any(*static_cast<const T*>(p));
+            return memory::any(*static_cast<const T*>(pP));
         else
             throw std::logic_error("value is not copyable");
     }
@@ -155,95 +155,95 @@ public:
     bool supportsOwnedValue() const noexcept override {
         return std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>;
     }
-    void constructOwnedValue(void* p, const memory::any& a) const override {
+    void constructOwnedValue(void* pP, const memory::any& a) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             validateBoxed(a);
-            construct_native_copy(p, memory::any_cast<const T&>(a));
+            construct_native_copy(pP, memory::any_cast<const T&>(a));
         } else
             throw std::logic_error("type does not support owned values");
     }
-    void constructDefaultOwnedValue(void* p) const override {
+    void constructDefaultOwnedValue(void* pP) const override {
         if (typeid(*this) == typeid(CNativeType<T>)) {
             if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T> &&
                           !std::is_same_v<T, memory::any>) {
                 if constexpr (memory::is_pmr_value<T>) {
-                    std::construct_at(static_cast<T*>(p), memory::resource());
+                    std::construct_at(static_cast<T*>(pP), memory::resource());
                     return;
                 } else if constexpr (std::default_initializable<T>) {
-                    std::construct_at(static_cast<T*>(p));
+                    std::construct_at(static_cast<T*>(pP));
                     return;
                 }
             }
         }
-        CType::constructDefaultOwnedValue(p);
+        CType::constructDefaultOwnedValue(pP);
     }
-    void copyConstructOwnedValue(void* destination, const void* source) const override {
+    void copyConstructOwnedValue(void* pDestination, const void* pSource) const override {
         // Preserve custom descriptor overrides unless they explicitly opt in.
         if (typeid(*this) != typeid(CNativeType<T>)) {
-            CType::copyConstructOwnedValue(destination, source);
+            CType::copyConstructOwnedValue(pDestination, pSource);
             return;
         }
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
-            validate(source);
-            construct_native_copy(destination, *static_cast<const T*>(source));
+            validate(pSource);
+            construct_native_copy(pDestination, *static_cast<const T*>(pSource));
         } else
             throw std::logic_error("type does not support owned values");
     }
-    void destroyOwnedValue(void* p) const noexcept override {
+    void destroyOwnedValue(void* pP) const noexcept override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>)
-            std::destroy_at(static_cast<T*>(p));
+            std::destroy_at(static_cast<T*>(pP));
         else
             std::terminate();
     }
-    void restoreValue(void* p, const memory::any& a) const override {
+    void restoreValue(void* pP, const memory::any& a) const override {
         if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
                       detail::CSafeCopyAssignment<T>::value)
-            restore_native(p, memory::any_cast<const T&>(a));
+            restore_native(pP, memory::any_cast<const T&>(a));
         else
             throw std::logic_error("value is not copy assignable");
     }
-    void assignValue(void* p, const memory::any& a) const override {
+    void assignValue(void* pP, const memory::any& a) const override {
         auto& v = memory::any_cast<const T&>(a);
         validate(&v);
-        restoreValue(p, a);
+        restoreValue(pP, a);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
         return native_assignment_possible && typeid(*this) == typeid(CNativeType<T>);
     }
-    void restoreNativeValue(void* p, const void* source) const override {
-        if (supportsDirectNativeAssignment() && p != source)
-            restore_native(p, *static_cast<const T*>(source));
+    void restoreNativeValue(void* pP, const void* pSource) const override {
+        if (supportsDirectNativeAssignment() && pP != pSource)
+            restore_native(pP, *static_cast<const T*>(pSource));
         else
-            CType::restoreNativeValue(p, source);
+            CType::restoreNativeValue(pP, pSource);
     }
-    void assignNativeValue(void* p, const void* source) const override {
-        if (supportsDirectNativeAssignment() && p != source) {
-            validate(source);
-            restore_native(p, *static_cast<const T*>(source));
+    void assignNativeValue(void* pP, const void* pSource) const override {
+        if (supportsDirectNativeAssignment() && pP != pSource) {
+            validate(pSource);
+            restore_native(pP, *static_cast<const T*>(pSource));
         } else
-            CType::assignNativeValue(p, source);
+            CType::assignNativeValue(pP, pSource);
     }
-    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+    void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         if constexpr (serialization::FullySerializable<T>) {
-            validate(p);
+            validate(pP);
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
-                                          f, s, *static_cast<const T*>(p), c);
+                                          f, s, *static_cast<const T*>(pP), c);
         } else
             throw serialization::CError("type has no serialization contract");
     }
-    void read(std::istream& s, void* p, const serialization::CFormat& f,
+    void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
         if constexpr (serialization::FullySerializable<T> && std::is_move_assignable_v<T>) {
             auto v = serialization::read_dispatch<T>(
                 static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
             validate(&v);
             if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value) {
-                auto& target = *static_cast<T*>(p);
+                auto& target = *static_cast<T*>(pP);
                 T next(std::move(v), target.get_allocator());
                 target.swap(next);
             } else
-                *static_cast<T*>(p) = std::move(v);
+                *static_cast<T*>(pP) = std::move(v);
         } else
             throw serialization::CError("type has no deserialization contract");
     }

@@ -23,8 +23,8 @@ public:
     memory::any defaultValue() const override {
         return m_default;
     }
-    void constructDefaultOwnedValue(void* p) const override {
-        this->construct_native_copy(p, m_default);
+    void constructDefaultOwnedValue(void* pP) const override {
+        this->construct_native_copy(pP, m_default);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
         return this->native_assignment_possible;
@@ -45,8 +45,8 @@ public:
         auto p = dynamic_cast<const CIntegerType*>(&rhs);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
     }
-    void validate(const void* value) const override {
-        const T v = *static_cast<const T*>(value);
+    void validate(const void* pValue) const override {
+        const T v = *static_cast<const T*>(pValue);
         if (v < m_min || v > m_max)
             throw std::out_of_range("integer outside semantic range");
     }
@@ -76,8 +76,8 @@ public:
     memory::any defaultValue() const override {
         return m_default;
     }
-    void constructDefaultOwnedValue(void* p) const override {
-        this->construct_native_copy(p, m_default);
+    void constructDefaultOwnedValue(void* pP) const override {
+        this->construct_native_copy(pP, m_default);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
         return this->native_assignment_possible;
@@ -98,8 +98,8 @@ public:
         auto p = dynamic_cast<const CFloatType*>(&r);
         return p && p->m_min == m_min && p->m_max == m_max && p->m_default == m_default;
     }
-    void validate(const void* v) const override {
-        auto x = *static_cast<const T*>(v);
+    void validate(const void* pV) const override {
+        auto x = *static_cast<const T*>(pV);
         if (!(x >= m_min && x <= m_max))
             throw std::out_of_range("float outside semantic range");
     }
@@ -129,11 +129,11 @@ public:
     memory::any defaultValue() const override {
         return this->copyValue(&m_default);
     }
-    void constructDefaultOwnedValue(void* p) const override {
+    void constructDefaultOwnedValue(void* pP) const override {
         if constexpr (std::is_same_v<T, memory::any>)
-            CType::constructDefaultOwnedValue(p);
+            CType::constructDefaultOwnedValue(pP);
         else
-            this->construct_native_copy(p, m_default);
+            this->construct_native_copy(pP, m_default);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
         return this->native_assignment_possible;

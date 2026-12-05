@@ -25,17 +25,17 @@ class CSession {
     }
 
 public:
-    explicit CSession(const serialization::CFormat* generic_default = nullptr) {
-        for (auto f : serialization::formats())
-            if (f->human_readable && f->read_generic && f->write_generic) {
-                if (generic_default == f) {
-                    m_pGenericDefault = f;
+    explicit CSession(const serialization::CFormat* pGenericDefault = nullptr) {
+        for (auto pF : serialization::formats())
+            if (pF->human_readable && pF->read_generic && pF->write_generic) {
+                if (pGenericDefault == pF) {
+                    m_pGenericDefault = pF;
                     return;
                 }
-                if (!m_pGenericDefault || f == &serialization::format<serialization::CText>())
-                    m_pGenericDefault = f;
+                if (!m_pGenericDefault || pF == &serialization::format<serialization::CText>())
+                    m_pGenericDefault = pF;
             }
-        if (generic_default)
+        if (pGenericDefault)
             throw std::invalid_argument(
                 "generic format must be configured, readable and support opaque fields");
     }
@@ -144,8 +144,8 @@ public:
         auto& cls = m_bindings.object(t).classInfo();
         for (auto& p : reflected_properties(m_bindings.view(t)))
             d.properties.push_back(p.name());
-        for (auto m : cls.methods())
-            d.methods.push_back(m->name());
+        for (auto pM : cls.methods())
+            d.methods.push_back(pM->name());
         return d;
     }
     CValue get(CObjectToken t, std::string_view n) const {
@@ -180,11 +180,11 @@ public:
         for (std::size_t i = 0; i < args.size(); ++i) {
             auto& p = m.parameters()[i];
             if (p.passing != Passing::VALUE && p.type->kind() == TypeKind::OBJECT) {
-                auto token = std::get_if<CObjectToken>(&args[i]);
-                if (!token)
+                auto pToken = std::get_if<CObjectToken>(&args[i]);
+                if (!pToken)
                     throw std::invalid_argument("expected object reference");
                 a.emplace_back(
-                    CObjectRef{&m_bindings.object(*token), m_bindings.view(*token).readOnly()});
+                    CObjectRef{&m_bindings.object(*pToken), m_bindings.view(*pToken).readOnly()});
             } else {
                 if (p.passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument(

@@ -284,8 +284,8 @@ public:
     }
     template <class... Bases>
     CObjectGraph read_graph_permissive(std::istream& in, const CContext& c = {}) const {
-        if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return p->template read_graph_permissive<Bases...>(in, c);
+        if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
+            return pP->template read_graph_permissive<Bases...>(in, c);
         return std::get<CCompiledBinaryFormat>(m_plan).read_graph(
             in, detail::permissive_read_options<Bases...>(c));
     }
@@ -293,8 +293,8 @@ public:
     std::shared_ptr<CObject>
     read_tree_permissive(std::istream& in, const CContext& c = {},
                          const CClassInfo& expected = CObject::staticClassInfo()) const {
-        if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return p->template read_tree_permissive<Bases...>(in, c, expected);
+        if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
+            return pP->template read_tree_permissive<Bases...>(in, c, expected);
         return std::get<CCompiledBinaryFormat>(m_plan).read_tree(
             in, detail::permissive_read_options<Bases...>(c), expected);
     }
@@ -313,8 +313,8 @@ public:
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_permissive(std::istream& in, std::size_t size, const CContext& c = {},
                                  const CClassInfo& expected = CObject::staticClassInfo()) const {
-        if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return p->template read_tree_section_permissive<Bases...>(in, size, c, expected);
+        if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
+            return pP->template read_tree_section_permissive<Bases...>(in, size, c, expected);
         return std::get<CCompiledBinaryFormat>(m_plan).read_tree_section(
             in, size, detail::permissive_read_options<Bases...>(c), expected);
     }
@@ -329,8 +329,8 @@ public:
     template <class... Bases>
     void read_object_permissive(std::istream& in, std::size_t size, CObject& object,
                                 const CContext& c = {}) const {
-        if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
-            return p->template read_object_permissive<Bases...>(in, size, object, c);
+        if (auto pP = std::get_if<CCompiledStreamFormat>(&m_plan))
+            return pP->template read_object_permissive<Bases...>(in, size, object, c);
         std::get<CCompiledBinaryFormat>(m_plan).read_object(
             in, size, object, detail::permissive_read_options<Bases...>(c));
     }

@@ -37,8 +37,8 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
 }
 template <class Visit>
 void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c, Visit visit) {
-    auto schema = dynamic_property_schema();
-    if (!schema)
+    auto pSchema = dynamic_property_schema();
+    if (!pSchema)
         throw CError("dynamic property mode disabled");
     auto entry = c.sequence_element();
     auto item = entry.sequence_element();
@@ -62,7 +62,7 @@ void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c,
         auto tag = string_item();
         if (key.empty() || key == dynamic_section_name || !keys.insert(memory::String(key)).second)
             throw CError("invalid or duplicate dynamic property name");
-        auto type = schema->find(tag);
+        auto type = pSchema->find(tag);
         if (!type)
             throw CError("unregistered dynamic property type: " + tag);
         if (!triple.next())

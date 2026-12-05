@@ -89,14 +89,14 @@ protected:
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
         }
-        for (auto p : properties())
-            if (p->name().programmatic == name.programmatic || p->name().human == name.human)
+        for (auto pP : properties())
+            if (pP->name().programmatic == name.programmatic || pP->name().human == name.human)
                 throw std::invalid_argument("duplicate property name");
         m_properties.push_back(CProperty(std::move(name), std::move(type), presentation));
     }
 
 public:
-    CClassInfo(CName name, const CClassInfo* parent) : m_name(std::move(name)), m_pParent(parent) {
+    CClassInfo(CName name, const CClassInfo* pParent) : m_name(std::move(name)), m_pParent(pParent) {
         m_name.validate();
     }
     // Descriptor identity is its address. The registry, inherited layouts and
@@ -143,9 +143,9 @@ public:
                       !std::is_abstract_v<C>)
             m_factory = []() -> std::unique_ptr<CObject> { return std::make_unique<C>(); };
     }
-    void setGeneratedBridges(detail::UnknownMaker unknown, RuntimeClassFactory runtime) {
+    void setGeneratedBridges(detail::UnknownMaker pUnknown, RuntimeClassFactory runtime) {
         requireUnpublished();
-        m_pGeneratedUnknown = unknown;
+        m_pGeneratedUnknown = pUnknown;
         m_generatedRuntime = std::move(runtime);
     }
     detail::UnknownMaker generatedUnknownFactory() const noexcept {
@@ -184,8 +184,8 @@ public:
         return m_pParent;
     }
     bool isA(const CClassInfo& other) const noexcept {
-        for (auto p = this; p; p = p->m_pParent)
-            if (p == &other)
+        for (auto pP = this; pP; pP = pP->m_pParent)
+            if (pP == &other)
                 return true;
         return false;
     }
@@ -199,9 +199,9 @@ public:
         return v;
     }
     const CProperty& property(std::string_view name) const {
-        for (auto p : properties())
-            if (p->name().programmatic == name)
-                return *p;
+        for (auto pP : properties())
+            if (pP->name().programmatic == name)
+                return *pP;
         throw std::out_of_range("unknown property: " + std::string(name));
     }
     const auto& ownMethods() const noexcept {
@@ -221,9 +221,9 @@ public:
         return v;
     }
     const CMethod& method(std::string_view n) const {
-        for (auto p : methods())
-            if (p->name().programmatic == n)
-                return *p;
+        for (auto pP : methods())
+            if (pP->name().programmatic == n)
+                return *pP;
         throw std::out_of_range("unknown method");
     }
     // Method descriptor addresses are stable once published; runtime bindings
@@ -292,7 +292,7 @@ public:
         m_profiles.push_back({std::move(name), std::move(fields), std::move(serialized_class_name)});
     }
     template <class C, class T>
-    void addProperty(CName n, T C::* member, TypedType<T> type,
+    void addProperty(CName n, T C::* pMember, TypedType<T> type,
                       PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(
@@ -308,13 +308,13 @@ public:
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
         }
-        for (auto p : properties())
-            if (p->name().programmatic == n.programmatic || p->name().human == n.human)
+        for (auto pP : properties())
+            if (pP->name().programmatic == n.programmatic || pP->name().human == n.human)
                 throw std::invalid_argument("duplicate property name");
-        m_properties.emplace_back(std::move(n), member, std::move(type), presentation);
+        m_properties.emplace_back(std::move(n), pMember, std::move(type), presentation);
     }
     template <class C, class T, class Setter>
-    void addManagedProperty(CName n, T C::* member, TypedType<T> type, Setter setter,
+    void addManagedProperty(CName n, T C::* pMember, TypedType<T> type, Setter setter,
                               PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(
@@ -322,10 +322,10 @@ public:
             "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> && std::is_invocable_v<Setter, C&, const T&>,
                       "managed property requires copy snapshots and a typed setter");
-        for (auto p : properties())
-            if (p->name().programmatic == n.programmatic || p->name().human == n.human)
+        for (auto pP : properties())
+            if (pP->name().programmatic == n.programmatic || pP->name().human == n.human)
                 throw std::invalid_argument("duplicate property name");
-        m_properties.emplace_back(std::move(n), member, std::move(type), std::move(setter),
+        m_properties.emplace_back(std::move(n), pMember, std::move(type), std::move(setter),
                                  presentation);
     }
 };
@@ -333,22 +333,22 @@ inline void CObject::setDynamicProperties(CDynamicPropertyBag next) {
     if (!next.empty() && !dynamic_property_schema())
         throw std::logic_error("dynamic property mode disabled");
     for (const auto& entry : next.entries()) {
-        for (auto p : classInfo().properties())
-            if (p->name().programmatic == entry.key || p->name().human == entry.key)
+        for (auto pP : classInfo().properties())
+            if (pP->name().programmatic == entry.key || pP->name().human == entry.key)
                 throw std::invalid_argument("dynamic property collides with declared property");
         for (const auto& field : genericProperties())
             if (field.key == entry.key)
                 throw std::invalid_argument("dynamic property collides with recovered property");
         entry.value.type().validate(entry.value.address());
     }
-    auto staged = next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
-    replaceDynamicData(std::move(staged));
+    auto pStaged = next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
+    replaceDynamicData(std::move(pStaged));
 }
 
 inline void visit_owned_resource_references(const CObject& obj,
                                             const ResourceReferenceVisitor& visit) {
-    for (auto p : obj.classInfo().properties())
-        p->type().visitResourceReferences(p->address(obj), visit);
+    for (auto pP : obj.classInfo().properties())
+        pP->type().visitResourceReferences(pP->address(obj), visit);
     for (const auto& entry : obj.dynamicProperties())
         entry.value.type().visitResourceReferences(entry.value.address(), visit);
 }

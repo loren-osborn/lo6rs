@@ -70,27 +70,27 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
             throw CError("duplicate staged graph definition");
         auto id = traversal.identity(i);
         auto& cls = node->classInfo();
-        const auto* evidence = node->genericData();
-        if (!(evidence && evidence->unknown_class_name) &&
+        const auto* pEvidence = node->genericData();
+        if (!(pEvidence && pEvidence->unknown_class_name) &&
             (!cls.constructible() || (c.allow_graph_class && !c.allow_graph_class(cls))))
             throw CError("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
         std::string name(f.human_readable ? names.human : names.programmatic);
-        if (auto data = node->genericData();
-            data && (!data->properties.empty() || data->unknown_class_name)) {
+        if (auto pData = node->genericData();
+            pData && (!pData->properties.empty() || pData->unknown_class_name)) {
             if (!original)
                 throw CError("opaque graph fields require the original ObjectGraph identity order");
-            if (data->unknown_class_name) {
+            if (pData->unknown_class_name) {
                 if (c.unknown_classes != UnknownClassPolicy::PRESERVE)
                     throw CError("unresolved class requires original graph preservation");
                 if (f.graph_parameters_write || f.graph_body_write)
                     throw CError(
                         "unknown class requires ordinary graph construction and body framing");
-                if (data->format != f.id)
+                if (pData->format != f.id)
                     throw CError("unknown object requires original format");
-                name = *data->unknown_class_name;
+                name = *pData->unknown_class_name;
                 auto& base =
-                    data->unknown_base ? *data->unknown_base : (cls.parent() ? *cls.parent() : cls);
+                    pData->unknown_base ? *pData->unknown_base : (cls.parent() ? *cls.parent() : cls);
                 if (!detail::allow_unknown_class(name, base, c))
                     throw CError("rejected unknown class");
             }

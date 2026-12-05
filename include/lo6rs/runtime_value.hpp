@@ -27,7 +27,7 @@ class CRuntimeValue {
         }
     }
     void initialize(const memory::any& value) {
-        initialize_with([&](void* p) { m_pType->constructOwnedValue(p, value); });
+        initialize_with([&](void* pP) { m_pType->constructOwnedValue(pP, value); });
     }
     void clear() noexcept {
         if (m_pStorage) {
@@ -37,18 +37,18 @@ class CRuntimeValue {
     }
 
 public:
-    explicit CRuntimeValue(TypePtr type) : m_pType(std::move(type)) {
+    explicit CRuntimeValue(TypePtr pType) : m_pType(std::move(pType)) {
         check(m_pType);
-        initialize_with([&](void* p) { m_pType->constructDefaultOwnedValue(p); });
+        initialize_with([&](void* pP) { m_pType->constructDefaultOwnedValue(pP); });
     }
-    CRuntimeValue(TypePtr type, const memory::any& value) : m_pType(std::move(type)) {
+    CRuntimeValue(TypePtr pType, const memory::any& value) : m_pType(std::move(pType)) {
         check(m_pType);
         initialize(value);
     }
     CRuntimeValue(const CRuntimeValue& other) : m_pType(other.m_pType) {
         if (other)
             initialize_with(
-                [&](void* p) { m_pType->copyConstructOwnedValue(p, other.address()); });
+                [&](void* pP) { m_pType->copyConstructOwnedValue(pP, other.address()); });
     }
     CRuntimeValue(CRuntimeValue&& other) noexcept
         : m_pType(std::move(other.m_pType)), m_pStorage(std::exchange(other.m_pStorage, nullptr)) {}

@@ -57,14 +57,14 @@ int main() {
         CHECK(wire.str() == std::string("\xf0\xd9\xa2\xa3\x02\x01\x04"
                                         "A\n\"B",
                                         11));
-        for (auto f : formats()) {
+        for (auto pF : formats()) {
             std::ostringstream s;
-            write_object(s, r, *f);
+            write_object(s, r, *pF);
             Nonseekable buf(s.str());
             std::istream in(&buf);
             CRecord d;
             d.number = 0;
-            read_object(in, d, *f);
+            read_object(in, d, *pF);
             CHECK(d.number == r.number && d.name == r.name && d.flag);
         }
         CContext c;

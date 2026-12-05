@@ -105,8 +105,8 @@ inline const CMetadataValue* find_metadata_value(const MetadataValues& values,
 }
 inline const CMetadataValue& require_metadata_value(const MetadataValues& values,
                                                    std::string_view key) {
-    if (auto value = find_metadata_value(values, key))
-        return *value;
+    if (auto pValue = find_metadata_value(values, key))
+        return *pValue;
     throw std::out_of_range("absent metadata: " + std::string(key));
 }
 inline void append_metadata(MetadataValues& values, std::string_view key, memory::any value,

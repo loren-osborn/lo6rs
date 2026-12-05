@@ -168,8 +168,8 @@ public:
         if (t.kind() == TypeKind::POINTER) {
             if (!t.classAccessor())
                 throw std::invalid_argument("native pointer is not scriptable");
-            auto o = t.objectFromValue(a);
-            return o ? CValue(bindings.find(o, t.pointeeConst())) : CValue(std::monostate{});
+            auto pO = t.objectFromValue(a);
+            return pO ? CValue(bindings.find(pO, t.pointeeConst())) : CValue(std::monostate{});
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
             auto id = t.listIndex(a);

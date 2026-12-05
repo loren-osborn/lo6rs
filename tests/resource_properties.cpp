@@ -73,11 +73,11 @@ int main() {
             p.set(c, Ref(1));
             CHECK(c.index() == 1 && c.calls == 1 && m.count(0) == 0 && m.count(1) == 1 &&
                   loads == 0);
-            for (auto f : serialization::formats()) {
+            for (auto pF : serialization::formats()) {
                 std::stringstream s;
-                serialization::write_object(s, c, *f);
+                serialization::write_object(s, c, *pF);
                 Character copy;
-                serialization::read_object(s, copy, *f);
+                serialization::read_object(s, copy, *pF);
                 CHECK(copy.index() == 1 && copy.calls == 1 && loads == 0);
             }
             {

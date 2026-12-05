@@ -64,9 +64,9 @@ inline std::vector<CEditorRegistry::CComposite> CSession::composites() const {
 
 inline std::vector<std::string> CSession::composite_text(std::string_view name) const {
     std::vector<std::string> result;
-    for (auto p : composite_named(name).components) {
+    for (auto pP : composite_named(name).components) {
         std::ostringstream out;
-        p->type().write(out, p->address(inspect()), readable_format(), context());
+        pP->type().write(out, pP->address(inspect()), readable_format(), context());
         result.push_back(out.str());
     }
     return result;
@@ -93,9 +93,9 @@ inline void CSession::edit_composite_text(std::string_view name, std::istream& i
     auto c = composite_named(name);
     (void)selected();
     std::vector<memory::any> values;
-    for (auto p : c.components)
+    for (auto pP : c.components)
         values.push_back(
-            p->type().readValue(input, p->address(inspect()), readable_format(), context()));
+            pP->type().readValue(input, pP->address(inspect()), readable_format(), context()));
     require_end(input);
     edit_composite(name, values, validate);
 }
@@ -113,13 +113,13 @@ inline bool CSession::edit_composite_interactively(std::string_view name, CBacke
     auto current = composite_text(name);
     std::vector<memory::any> values;
     for (std::size_t i = 0; i < c.components.size(); ++i) {
-        auto p = c.components[i];
-        auto input = backend.prompt(*p, current[i]);
+        auto pP = c.components[i];
+        auto input = backend.prompt(*pP, current[i]);
         if (!input)
             return false;
         std::istringstream in(*input);
         values.push_back(
-            p->type().readValue(in, p->address(inspect()), readable_format(), context()));
+            pP->type().readValue(in, pP->address(inspect()), readable_format(), context()));
         require_end(in);
     }
     edit_composite(name, values);

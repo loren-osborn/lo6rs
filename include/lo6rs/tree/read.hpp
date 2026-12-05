@@ -23,16 +23,16 @@ read_tree(std::istream& s, const CFormat& f, const CContext& options = {},
         discovery.finish(session.unknown_bases());
     }
     session.install(c, captured.has_value());
-    std::shared_ptr<CObject> root;
+    std::shared_ptr<CObject> pRoot;
     if (captured) {
         std::istringstream replay(std::move(*captured));
-        root = session.read_root(replay, expected, c);
+        pRoot = session.read_root(replay, expected, c);
         if (replay.rdbuf()->sgetc() != EOF)
             throw CError("trailing captured tree data");
     } else
-        root = session.read_root(in, expected, c);
+        pRoot = session.read_root(in, expected, c);
     session.finalize(c);
-    return root;
+    return pRoot;
 }
 /// Read exactly the externally framed byte count, with no seeking or reads
 // past the section. An empty section is a valid empty forest. A caller can

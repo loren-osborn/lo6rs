@@ -84,11 +84,11 @@ class CGraphReadSession {
         // Unknown placeholders are authorized after inference.
         memory::Vector<const CClassInfo*> classes(size());
         for (std::size_t i = 0; i < size(); ++i) {
-            auto cls = graph_class(m_names[i], m_format, m_context);
-            classes[i] = cls;
-            if (cls) {
-                if (!cls->constructible() ||
-                    (m_context.allow_graph_class && !m_context.allow_graph_class(*cls)))
+            auto pCls = graph_class(m_names[i], m_format, m_context);
+            classes[i] = pCls;
+            if (pCls) {
+                if (!pCls->constructible() ||
+                    (m_context.allow_graph_class && !m_context.allow_graph_class(*pCls)))
                     throw CError("nonconstructible or rejected graph class: " + m_names[i]);
             } else {
                 if (m_context.unknown_classes != UnknownClassPolicy::PRESERVE ||
@@ -100,11 +100,11 @@ class CGraphReadSession {
         }
         return classes;
     }
-    void install(std::size_t i, std::shared_ptr<CObject> object) {
-        m_result.m_nodes[i] = std::move(object);
+    void install(std::size_t i, std::shared_ptr<CObject> pObject) {
+        m_result.m_nodes[i] = std::move(pObject);
         auto& node = m_result.at(i);
-        for (auto p : node.classInfo().properties())
-            m_initial.push_back({&node, ::lo6rs::detail::CPropertySnapshot::capture(*p, node)});
+        for (auto pP : node.classInfo().properties())
+            m_initial.push_back({&node, ::lo6rs::detail::CPropertySnapshot::capture(*pP, node)});
         m_context.bind(m_result.m_identities[i], node);
     }
     void construct_known(const memory::Vector<const CClassInfo*>& classes) {
@@ -118,13 +118,13 @@ class CGraphReadSession {
             // Factories run after class/identity authorization, before references
             // are decoded. Retain only the unread suffix for the reflected body.
             std::istringstream parameters(m_records[i].body);
-            auto object = construct_document_object(parameters, *classes[i],
+            auto pObject = construct_document_object(parameters, *classes[i],
                                                     m_format.graph_construct_read, m_context);
             const auto position = parameters.tellg();
             if (position < 0 || static_cast<std::size_t>(position) > m_records[i].body.size())
                 throw CError("invalid graph construction parameter boundary");
             m_records[i].body.erase(0, static_cast<std::size_t>(position));
-            install(i, memory::share(std::move(object)));
+            install(i, memory::share(std::move(pObject)));
         }
     }
     CObject* placeholder(std::size_t i, const CClassInfo& expected) {

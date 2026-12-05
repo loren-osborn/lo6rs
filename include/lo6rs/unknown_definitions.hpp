@@ -67,9 +67,9 @@ struct CUnknownClass {
     const std::shared_ptr<const CUnknownPropertySet> definitions;
     const memory::Vector<memory::String> missing_required_metadata;
     const RecoveredMetadata metadata;
-    CUnknownClass(std::shared_ptr<const CUnknownPropertySet> properties,
+    CUnknownClass(std::shared_ptr<const CUnknownPropertySet> pProperties,
                   memory::Vector<memory::String> missing, RecoveredMetadata captured = {})
-        : definitions(std::move(properties)), missing_required_metadata(std::move(missing)),
+        : definitions(std::move(pProperties)), missing_required_metadata(std::move(missing)),
           metadata(std::move(captured)) {
         if (!definitions || !definitions->native_class || !definitions->unresolved_class ||
             definitions->class_name.empty())

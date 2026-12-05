@@ -14,15 +14,15 @@ inline const CName& graph_class_name(const CClassInfo& cls, const CContext& c) {
     return cls.name();
 }
 inline const CClassInfo* graph_class(std::string_view name, const CFormat& f, const CContext& c) {
-    const CClassInfo* result = nullptr;
-    for (auto p : class_registry()) {
-        auto& n = graph_class_name(*p, c);
+    const CClassInfo* pResult = nullptr;
+    for (auto pP : class_registry()) {
+        auto& n = graph_class_name(*pP, c);
         if ((f.human_readable ? n.human : n.programmatic) == name) {
-            if (result)
+            if (pResult)
                 throw CError("ambiguous serialized class name");
-            result = p;
+            pResult = pP;
         }
     }
-    return result;
+    return pResult;
 }
 } // namespace lo6rs::serialization::detail

@@ -130,9 +130,9 @@ inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) 
         }
         if (token.empty())
             return std::nullopt;
-        auto end = token.data() + token.size();
-        auto r = std::from_chars(token.data(), end, result.exponent);
-        if (r.ec != std::errc{} || r.ptr != end || result.exponent < -bound ||
+        auto pEnd = token.data() + token.size();
+        auto r = std::from_chars(token.data(), pEnd, result.exponent);
+        if (r.ec != std::errc{} || r.ptr != pEnd || result.exponent < -bound ||
             result.exponent > bound)
             return std::nullopt;
     }

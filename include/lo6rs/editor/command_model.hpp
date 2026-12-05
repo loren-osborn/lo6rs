@@ -37,8 +37,8 @@ class CCommandModel {
     }
 
 public:
-    explicit CCommandModel(CSession& s, CBackend* backend = nullptr)
-        : m_session(s), m_pBackend(backend) {}
+    explicit CCommandModel(CSession& s, CBackend* pBackend = nullptr)
+        : m_session(s), m_pBackend(pBackend) {}
     std::vector<std::string> rows() const {
         std::vector<std::string> lines{std::string(m_session.inspect().classInfo().name().human)};
         for (auto& f : m_session.fields()) {
@@ -73,15 +73,15 @@ public:
         for (auto& id : m_session.object_names())
             objects += " " + id;
         lines.push_back(std::move(objects));
-        for (auto list : list_registry()) {
-            std::string row = "List " + std::string(list->name().human) + ":";
-            for (auto id : list->ids())
-                row += " " + list->item_name(id).human;
+        for (auto pList : list_registry()) {
+            std::string row = "List " + std::string(pList->name().human) + ":";
+            for (auto id : pList->ids())
+                row += " " + pList->item_name(id).human;
             lines.push_back(std::move(row));
         }
         std::string methods = "Methods:";
-        for (auto m : m_session.inspect().classInfo().methods())
-            methods += " " + m->name().programmatic;
+        for (auto pM : m_session.inspect().classInfo().methods())
+            methods += " " + pM->name().programmatic;
         lines.push_back(std::move(methods));
         return lines;
     }

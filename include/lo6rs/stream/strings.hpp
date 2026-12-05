@@ -190,23 +190,23 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamStringCodec> quoted_string() {
-    static const auto v = std::make_shared<stream_detail::QuotedString>();
-    return v;
+    static const auto pV = std::make_shared<stream_detail::QuotedString>();
+    return pV;
 }
 inline std::shared_ptr<const CStreamStringCodec> terminated_string() {
-    static const auto v = std::make_shared<stream_detail::TerminatedString>();
-    return v;
+    static const auto pV = std::make_shared<stream_detail::TerminatedString>();
+    return pV;
 }
 inline std::shared_ptr<const CStreamStringCodec>
-length_prefixed_string(std::shared_ptr<const CStreamIndexCodec> length) {
-    return std::make_shared<stream_detail::LengthString>(std::move(length));
+length_prefixed_string(std::shared_ptr<const CStreamIndexCodec> pLength) {
+    return std::make_shared<stream_detail::LengthString>(std::move(pLength));
 }
 inline std::shared_ptr<const CStreamStringCodec> dictionary_string() {
-    static const auto v = std::make_shared<stream_detail::PooledString>();
-    return v;
+    static const auto pV = std::make_shared<stream_detail::PooledString>();
+    return pV;
 }
 inline std::shared_ptr<const CStreamStringCodec>
-hex_text_string(std::shared_ptr<const CStreamStringCodec> inner) {
-    return std::make_shared<stream_detail::HexString>(std::move(inner));
+hex_text_string(std::shared_ptr<const CStreamStringCodec> pInner) {
+    return std::make_shared<stream_detail::HexString>(std::move(pInner));
 }
 } // namespace lo6rs::serialization

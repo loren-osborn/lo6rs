@@ -26,11 +26,11 @@ class CSequenceReader {
 
 public:
     CSequenceReader(std::istream& in, std::size_t limit, std::size_t count,
-                   bool (*has_item)(std::istream&), void (*item)(std::istream&),
-                   void (*end)(std::istream&), const CContext* context = nullptr,
-                   void (*prefix)(std::istream&, const CContext&, std::size_t) = nullptr)
-        : m_in(in), m_count(count), m_limit(limit), m_pHasItem(has_item), m_pItem(item), m_pEnd(end),
-          m_pContext(context), m_pPrefix(prefix) {
+                   bool (*pHasItem)(std::istream&), void (*pItem)(std::istream&),
+                   void (*pEnd)(std::istream&), const CContext* pContext = nullptr,
+                   void (*pPrefix)(std::istream&, const CContext&, std::size_t) = nullptr)
+        : m_in(in), m_count(count), m_limit(limit), m_pHasItem(pHasItem), m_pItem(pItem), m_pEnd(pEnd),
+          m_pContext(pContext), m_pPrefix(pPrefix) {
         if (!m_pHasItem && m_count > m_limit)
             throw CError("collection limit exceeded");
     }
@@ -107,19 +107,19 @@ template <class F>
 CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CContext& c) {
     if (c.stream_collections)
         return {in, limit, c};
-    bool (*has_item)(std::istream&) = nullptr;
+    bool (*pHasItem)(std::istream&) = nullptr;
     if constexpr (requires { &F::sequence_has_item; })
-        has_item = &F::sequence_has_item;
-    void (*prefix)(std::istream&, const CContext&, std::size_t) = nullptr;
+        pHasItem = &F::sequence_has_item;
+    void (*pPrefix)(std::istream&, const CContext&, std::size_t) = nullptr;
     if constexpr (requires(std::istream& s, const CContext& ctx, std::size_t i) {
                       F::sequence_item_prefix_read(s, ctx, i);
                   })
-        prefix = [](std::istream& s, const CContext& ctx, std::size_t i) {
+        pPrefix = [](std::istream& s, const CContext& ctx, std::size_t i) {
             F::sequence_item_prefix_read(s, ctx, i);
         };
     return {
-        in, limit, sequence_count<F>(in, c), has_item, F::sequence_item_read, F::sequence_end_read,
-        &c, prefix};
+        in, limit, sequence_count<F>(in, c), pHasItem, F::sequence_item_read, F::sequence_end_read,
+        &c, pPrefix};
 }
 template <class F>
 void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index) {

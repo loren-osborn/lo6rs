@@ -21,8 +21,8 @@ class CUnknownPopulationBuilder {
         if (type.kind() != TypeKind::ARRAY && type.kind() != TypeKind::SEQUENCE &&
             type.kind() != TypeKind::OPTIONAL)
             return false;
-        auto element = type.elementType();
-        return element && contains_inline(*element, depth - 1);
+        auto pElement = type.elementType();
+        return pElement && contains_inline(*pElement, depth - 1);
     }
     using PopulationNodes = memory::Vector<CObject*>;
     using PopulationSeen = memory::UnorderedSet<const CObject*>;
@@ -32,16 +32,16 @@ class CUnknownPopulationBuilder {
             return;
         if (type.kind() == TypeKind::OBJECT) {
             // The address originates in a mutable reflected property or element.
-            auto* object = const_cast<CObject*>(type.objectTarget(address));
-            if (object && seen.insert(object).second) {
-                nodes.push_back(object);
-                collect_fields(*object, c, depth - 1, nodes, seen);
+            auto* pObject = const_cast<CObject*>(type.objectTarget(address));
+            if (pObject && seen.insert(pObject).second) {
+                nodes.push_back(pObject);
+                collect_fields(*pObject, c, depth - 1, nodes, seen);
             }
             return;
         }
         if (type.kind() == TypeKind::ASSOCIATIVE) {
-            type.visitMappedValues(address, [&](void* value) {
-                collect_value(*type.mappedType(), value, c, depth - 2, nodes, seen);
+            type.visitMappedValues(address, [&](void* pValue) {
+                collect_value(*type.mappedType(), pValue, c, depth - 2, nodes, seen);
             });
             return;
         }
@@ -54,13 +54,13 @@ class CUnknownPopulationBuilder {
                                PopulationNodes& nodes, PopulationSeen& seen) {
         if (!depth)
             return;
-        auto data = object.genericData();
+        auto pData = object.genericData();
         for (auto& field : detail::fields(object.classInfo(), c)) {
             // Custom adapters need not represent a native member. Omitted fields
             // of a placeholder are defaults, not instances from the document.
-            if (!field.property || (data && data->unknown_class_name &&
-                                    std::find(data->order.begin(), data->order.end(), field.name) ==
-                                        data->order.end()))
+            if (!field.property || (pData && pData->unknown_class_name &&
+                                    std::find(pData->order.begin(), pData->order.end(), field.name) ==
+                                        pData->order.end()))
                 continue;
             auto& type = field.property->type();
             if (contains_inline(type, depth))
@@ -71,8 +71,8 @@ class CUnknownPopulationBuilder {
                 collect_value(entry.value.type(), const_cast<void*>(entry.value.address()), c,
                               depth, nodes, seen);
     }
-    static CObject* root_pointer(CObject* node) noexcept {
-        return node;
+    static CObject* root_pointer(CObject* pNode) noexcept {
+        return pNode;
     }
     static CObject* root_pointer(const std::shared_ptr<CObject>& node) noexcept {
         return node.get();
@@ -91,44 +91,44 @@ class CUnknownPopulationBuilder {
 
     static Populations collect_populations(const PopulationNodes& m_nodes, bool infer,
                                            const memory::Vector<memory::String>& required_property,
-                                           PropertyDefinitions& m_unknownPropertySets) {
+                                           PropertyDefinitions& m_unknown_property_sets) {
         memory::Vector<CPopulation> populations;
         memory::UnorderedMap<std::string_view, std::size_t> unresolved;
         memory::UnorderedMap<const CClassInfo*, std::size_t> authoritative;
         // Establish populations only for classes with retained recovery evidence.
         // The key views refer to stable per-instance values, not the growing catalog.
         for (auto& node : m_nodes) {
-            auto data = node->m_pGeneric.get();
-            if (!data)
+            auto pData = node->m_pGeneric.get();
+            if (!pData)
                 continue;
-            const auto* native =
-                data->unknown_class_name ? data->unknown_base : &node->classInfo();
+            const auto* pNative =
+                pData->unknown_class_name ? pData->unknown_base : &node->classInfo();
             auto [index, inserted] = [&]() -> std::pair<std::size_t, bool> {
-                if (data->unknown_class_name) {
+                if (pData->unknown_class_name) {
                     auto [it, fresh] =
-                        unresolved.emplace(*data->unknown_class_name, populations.size());
+                        unresolved.emplace(*pData->unknown_class_name, populations.size());
                     return {it->second, fresh};
                 }
-                auto [it, fresh] = authoritative.emplace(native, populations.size());
+                auto [it, fresh] = authoritative.emplace(pNative, populations.size());
                 return {it->second, fresh};
             }();
             if (inserted) {
                 auto definitions = memory::make_shared<CUnknownPropertySet>();
-                definitions->class_name = data->unknown_class_name
-                                              ? std::string_view(*data->unknown_class_name)
-                                              : std::string_view(native->name().programmatic);
-                definitions->native_class = native;
-                definitions->unresolved_class = data->unknown_class_name.has_value();
-                definitions->format = data->format;
+                definitions->class_name = pData->unknown_class_name
+                                              ? std::string_view(*pData->unknown_class_name)
+                                              : std::string_view(pNative->name().programmatic);
+                definitions->native_class = pNative;
+                definitions->unresolved_class = pData->unknown_class_name.has_value();
+                definitions->format = pData->format;
                 populations.push_back({definitions, nullptr, {}, {}, {}});
-                m_unknownPropertySets.push_back(definitions);
+                m_unknown_property_sets.push_back(definitions);
             }
             auto& population = populations[index];
             auto& definitions = *population.definitions;
-            if (definitions.native_class != native || definitions.format != data->format)
+            if (definitions.native_class != pNative || definitions.format != pData->format)
                 throw CError("inconsistent unknown class population: " +
                             std::string(definitions.class_name));
-            for (auto& property : data->properties) {
+            for (auto& property : pData->properties) {
                 auto [it, fresh] =
                     population.fields.emplace(property.key, definitions.properties.size());
                 if (fresh) {
@@ -142,7 +142,7 @@ class CUnknownPopulationBuilder {
             }
             if (definitions.unresolved_class)
                 ++definitions.instance_count;
-            population.members.push_back(data);
+            population.members.push_back(pData);
         }
         // Include authoritative instances with no opaque fields in denominators,
         // without allocating empty GenericData or altering their serialization.
@@ -154,7 +154,7 @@ class CUnknownPopulationBuilder {
     }
     static void attach_metadata(Populations& populations, const CFormat& f, const CContext& c,
                                 const memory::Vector<memory::String>& required_class,
-                                ClassDefinitions& m_unknownClasses) {
+                                ClassDefinitions& m_unknown_classes) {
         // A format may have captured its descriptor metadata separately from
         // object bodies. Retain raw samples and validate the known keys without
         // publishing authoritative definitions or inventing absent defaults.
@@ -167,7 +167,7 @@ class CUnknownPopulationBuilder {
                 account_metadata(missing, captured);
                 population.unknown = memory::make_shared<CUnknownClass>(
                     population.definitions, std::move(missing), std::move(captured));
-                m_unknownClasses.push_back(population.unknown);
+                m_unknown_classes.push_back(population.unknown);
             }
             for (auto& property : definition.properties) {
                 property.metadata = recover_metadata(definition, &property, f, c, metadata_budget);
@@ -189,8 +189,8 @@ class CUnknownPopulationBuilder {
             if (c.promote_unknown_properties)
                 staged.reserve(samples.size());
             bool matches = true;
-            for (auto* sample : samples) {
-                auto value = decode_candidate(type, sample->value, f, probe);
+            for (auto* pSample : samples) {
+                auto value = decode_candidate(type, pSample->value, f, probe);
                 if (!value) {
                     matches = false;
                     break;
@@ -222,9 +222,9 @@ class CUnknownPopulationBuilder {
     static void publish_definitions(const Populations& populations) {
         // Publish only complete snapshots. The reconstructed population has not escaped its reader.
         for (auto& population : populations)
-            for (auto* data : population.members) {
-                data->unknown_definitions = population.definitions;
-                data->unknown_class = population.unknown;
+            for (auto* pData : population.members) {
+                pData->unknown_definitions = population.definitions;
+                pData->unknown_class = population.unknown;
             }
     }
 
@@ -232,8 +232,8 @@ public:
     template <class Roots>
     static void
     finalize(const Roots& owned, const CFormat& f, const CContext& c,
-             memory::Vector<std::shared_ptr<const CUnknownClass>>& m_unknownClasses,
-             memory::Vector<std::shared_ptr<const CUnknownPropertySet>>& m_unknownPropertySets) {
+             memory::Vector<std::shared_ptr<const CUnknownClass>>& m_unknown_classes,
+             memory::Vector<std::shared_ptr<const CUnknownPropertySet>>& m_unknown_property_sets) {
         if (c.unknown_classes != UnknownClassPolicy::PRESERVE &&
             c.unknown_fields != UnknownFieldPolicy::PRESERVE &&
             c.unknown_fields != UnknownFieldPolicy::DELEGATE &&
@@ -262,8 +262,8 @@ public:
                 required_property.push_back(definition.name.programmatic);
         }
         auto populations =
-            collect_populations(m_nodes, infer, required_property, m_unknownPropertySets);
-        attach_metadata(populations, f, c, required_class, m_unknownClasses);
+            collect_populations(m_nodes, infer, required_property, m_unknown_property_sets);
+        attach_metadata(populations, f, c, required_class, m_unknown_classes);
         if (infer)
             infer_properties(populations, f, c);
         publish_definitions(populations);

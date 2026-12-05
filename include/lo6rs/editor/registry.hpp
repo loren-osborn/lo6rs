@@ -30,13 +30,13 @@ private:
     };
     memory::Vector<CEntry> m_entries;
     memory::Vector<CComposite> m_composites;
-    void add(const CProperty* p, TypePtr type, std::optional<std::type_index> ui, Editor editor) {
-        if ((!p && !type) || !editor)
+    void add(const CProperty* pP, TypePtr type, std::optional<std::type_index> ui, Editor editor) {
+        if ((!pP && !type) || !editor)
             throw std::invalid_argument("invalid editor registration");
         for (auto& e : m_entries)
-            if (e.property == p && e.backend == ui && (p || (e.type && e.type->equals(*type))))
+            if (e.property == pP && e.backend == ui && (pP || (e.type && e.type->equals(*type))))
                 throw std::invalid_argument("duplicate editor override");
-        m_entries.push_back({p, std::move(type), ui, std::move(editor)});
+        m_entries.push_back({pP, std::move(type), ui, std::move(editor)});
     }
 
 public:
@@ -79,13 +79,13 @@ public:
     void property_for(const CProperty& p, Editor e) {
         add(&p, {}, typeid(UI), std::move(e));
     }
-    void type(TypePtr t, Editor e) {
-        add(nullptr, std::move(t), std::nullopt, std::move(e));
+    void type(TypePtr pT, Editor e) {
+        add(nullptr, std::move(pT), std::nullopt, std::move(e));
     }
     template <class UI>
         requires std::derived_from<UI, CBackend>
-    void type_for(TypePtr t, Editor e) {
-        add(nullptr, std::move(t), typeid(UI), std::move(e));
+    void type_for(TypePtr pT, Editor e) {
+        add(nullptr, std::move(pT), typeid(UI), std::move(e));
     }
     bool resolve(CSession& s, CBackend& b, const CProperty& p) const {
         // Snapshot matching callbacks before dispatch. Decline must not mutate

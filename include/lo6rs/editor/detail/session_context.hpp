@@ -6,18 +6,18 @@
 
 namespace lo6rs::editor {
 inline const serialization::CFormat*
-CSession::select_readable(const serialization::CFormat* requested) {
-    const serialization::CFormat* first = nullptr;
-    for (auto f : serialization::formats())
-        if (f->human_readable) {
-            if (requested == f)
-                return f;
-            if (!first || f == &serialization::format<serialization::CText>())
-                first = f;
+CSession::select_readable(const serialization::CFormat* pRequested) {
+    const serialization::CFormat* pFirst = nullptr;
+    for (auto pF : serialization::formats())
+        if (pF->human_readable) {
+            if (pRequested == pF)
+                return pF;
+            if (!pFirst || pF == &serialization::format<serialization::CText>())
+                pFirst = pF;
         }
-    if (requested)
+    if (pRequested)
         throw std::invalid_argument("editor format must be configured and human-readable");
-    return first;
+    return pFirst;
 }
 
 inline const serialization::CFormat& CSession::readable_format() const {

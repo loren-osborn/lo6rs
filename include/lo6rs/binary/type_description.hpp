@@ -20,13 +20,13 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     if (f.describe_type)
         if (auto custom = f.describe_type(t))
             return std::move(*custom);
-    auto nested = [&](const CType* p) {
-        if (!p)
+    auto nested = [&](const CType* pP) {
+        if (!pP)
             throw CError("incomplete binary type descriptor");
-        return describe(*p, f, c, depth - 1);
+        return describe(*pP, f, c, depth - 1);
     };
-    auto child = [&](std::string tag, const CType* p) {
-        return CBinaryTypeLayout{std::move(tag), {}, {nested(p)}};
+    auto child = [&](std::string tag, const CType* pP) {
+        return CBinaryTypeLayout{std::move(tag), {}, {nested(pP)}};
     };
     auto n = t.nativeType();
     switch (t.kind()) {
@@ -88,9 +88,9 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
             return {"object", {class_name(*cls, c)}, {}};
         break;
     case TypeKind::LIST_ITEM:
-        if (auto list = t.targetList())
+        if (auto pList = t.targetList())
             return {"resource-name",
-                    {std::string(list->name().programmatic), t.nullable() ? "nullable" : "nonnull"},
+                    {std::string(pList->name().programmatic), t.nullable() ? "nullable" : "nonnull"},
                     {}};
         break;
     case TypeKind::BLOB:

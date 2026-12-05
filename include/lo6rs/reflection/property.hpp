@@ -49,14 +49,14 @@ class CProperty {
 public:
     template <class C, class T>
         requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
-    CProperty(CName name, T C::* member, TypedType<T> type,
+    CProperty(CName name, T C::* pMember, TypedType<T> type,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : m_name(std::move(name)), m_pType(std::move(type)), m_presentation(presentation),
-          m_mutable([member](CObject& obj) -> void* {
-              return std::addressof(dynamic_cast<C&>(obj).*member);
+          m_mutable([pMember](CObject& obj) -> void* {
+              return std::addressof(dynamic_cast<C&>(obj).*pMember);
           }),
-          m_constAddress([member](const CObject& obj) -> const void* {
-              return std::addressof(dynamic_cast<const C&>(obj).*member);
+          m_constAddress([pMember](const CObject& obj) -> const void* {
+              return std::addressof(dynamic_cast<const C&>(obj).*pMember);
           }) {
         m_name.validate();
         if (!m_pType)
@@ -67,9 +67,9 @@ public:
             throw std::invalid_argument("invalid property presentation");
     }
     template <class C, class T, class Setter>
-    CProperty(CName name, T C::* member, TypedType<T> type, Setter setter,
+    CProperty(CName name, T C::* pMember, TypedType<T> type, Setter setter,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
-        : CProperty(std::move(name), member, std::move(type), presentation) {
+        : CProperty(std::move(name), pMember, std::move(type), presentation) {
         m_setter = [setter = std::move(setter)](CObject& obj, const memory::any& value) {
             std::invoke(setter, dynamic_cast<C&>(obj), memory::any_cast<const T&>(value));
         };
@@ -146,9 +146,9 @@ public:
             throw std::invalid_argument("property native type mismatch");
         if constexpr (std::is_same_v<T, std::decay_t<T>> && !std::is_same_v<T, memory::any>) {
             if (!m_setter && m_pType->supportsDirectNativeAssignment()) {
-                auto* destination = address(obj);
-                if (destination != std::addressof(value)) {
-                    m_pType->assignNativeValue(destination, std::addressof(value));
+                auto* pDestination = address(obj);
+                if (pDestination != std::addressof(value)) {
+                    m_pType->assignNativeValue(pDestination, std::addressof(value));
                     return;
                 }
             }

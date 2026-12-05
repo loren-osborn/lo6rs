@@ -9,9 +9,9 @@ namespace lo6rs::serialization {
 // Common opaque-field operations for editors and scripting. The originating
 // codec, not a guessed native type, determines the representation.
 inline const CFormat& generic_format(std::string_view id) {
-    for (auto f : formats())
-        if (f->id == id && f->read_generic && f->write_generic)
-            return *f;
+    for (auto pF : formats())
+        if (pF->id == id && pF->read_generic && pF->write_generic)
+            return *pF;
     throw CError("generic fields unavailable for format");
 }
 // Stateful independent formats must explicitly identify the physical context
@@ -89,10 +89,10 @@ protected:
         }
         return traits_type::not_eof(ch);
     }
-    std::streamsize xsputn(const char* p, std::streamsize n) override {
+    std::streamsize xsputn(const char* pP, std::streamsize n) override {
         if (n < 0 || static_cast<std::size_t>(n) > m_limit - m_bytes.size())
             throw CError("encoded evidence byte limit exceeded");
-        m_bytes.append(p, static_cast<std::size_t>(n));
+        m_bytes.append(pP, static_cast<std::size_t>(n));
         return n;
     }
 
@@ -136,14 +136,14 @@ inline CGenericProperty edited_promoted_property(const CGenericProperty& field, 
     if (!field.promoted || !f.complete_generic_value || !f.read_generic || !f.write_generic)
         throw std::invalid_argument("property has no promoted value for this format");
     auto probe = detail::value_probe_context(c);
-    auto type = field.promoted->descriptor();
-    CRuntimeValue requested(type, value);
+    auto pType = field.promoted->descriptor();
+    CRuntimeValue requested(pType, value);
     auto encoded =
         detail::encode_value_evidence(requested, f, probe, detail::EvidenceSpelling::ORDINARY);
     auto captured = parse_generic_value(encoded, f, probe);
-    auto decoded = detail::decode_generic_candidate(*type, captured, f, probe);
+    auto decoded = detail::decode_generic_candidate(*pType, captured, f, probe);
     auto next = field;
-    next.promoted = memory::make_shared<CRuntimeValue>(type, decoded);
+    next.promoted = memory::make_shared<CRuntimeValue>(pType, decoded);
     next.value = std::move(captured);
     return next;
 }

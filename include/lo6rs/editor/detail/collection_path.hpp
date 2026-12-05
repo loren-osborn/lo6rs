@@ -6,29 +6,29 @@
 
 namespace lo6rs::editor::internal {
 /// Follow a reflected collection path without retaining a borrowed address.
-inline std::pair<const CType*, const void*> locate_value(const CType& root_type, const void* value,
+inline std::pair<const CType*, const void*> locate_value(const CType& root_type, const void* pValue,
                                                          std::span<const std::size_t> path) {
-    auto type = &root_type;
+    auto pType = &root_type;
     for (auto i : path) {
-        auto element = type->elementType();
-        if (!element)
+        auto pElement = pType->elementType();
+        if (!pElement)
             throw std::invalid_argument("not a collection");
-        value = type->elementAddress(value, i);
-        type = element;
+        pValue = pType->elementAddress(pValue, i);
+        pType = pElement;
     }
-    return {type, value};
+    return {pType, pValue};
 }
 template <class Edit>
 memory::any transform_path(const CType& type, const memory::any& value,
                            std::span<const std::size_t> path, const Edit& edit) {
     if (path.empty())
         return edit(type, value);
-    auto element = type.elementType();
-    if (!element)
+    auto pElement = type.elementType();
+    if (!pElement)
         throw std::invalid_argument("not a collection");
     auto items = type.elements(value);
     auto& item = items.at(path.front());
-    item = transform_path(*element, item, path.subspan(1), edit);
+    item = transform_path(*pElement, item, path.subspan(1), edit);
     return type.compose(items);
 }
 } // namespace lo6rs::editor::internal

@@ -27,9 +27,9 @@ class CReflectedPropertyView {
     }
     const serialization::CGenericProperty& inferred_field() const {
         auto& o = object();
-        auto data = o.genericData();
-        if (data && data->unknown_definitions == m_pPopulation)
-            for (auto& field : data->properties)
+        auto pData = o.genericData();
+        if (pData && pData->unknown_definitions == m_pPopulation)
+            for (auto& field : pData->properties)
                 if (field.key == m_name.programmatic && field.promoted &&
                     field.promoted->descriptor() == m_pInferredType)
                     return field;

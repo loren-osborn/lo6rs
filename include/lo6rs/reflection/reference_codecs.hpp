@@ -11,11 +11,11 @@ namespace detail {
 // A reference codec describes ownership; the traversal service decides whether
 // to emit a body, write an existing identity, or reject the relationship.
 template <class F, class T>
-void write_reference(std::ostream& s, T* p, ObjectEdgeKind kind, const CContext& c) {
+void write_reference(std::ostream& s, T* pP, ObjectEdgeKind kind, const CContext& c) {
     if (c.write_object_edge) {
-        auto id = c.write_object_edge(s, {p, kind, &std::remove_const_t<T>::staticClassInfo}, c);
+        auto id = c.write_object_edge(s, {pP, kind, &std::remove_const_t<T>::staticClassInfo}, c);
         if (id) {
-            if (p && id->empty())
+            if (pP && id->empty())
                 throw CError("empty nonnull object identity");
             write_object_identity<F>(s, *id, c);
         }
@@ -23,16 +23,16 @@ void write_reference(std::ostream& s, T* p, ObjectEdgeKind kind, const CContext&
     }
     // Direct-object operations can use explicitly bound external identities.
     std::string id;
-    if (p) {
-        auto i = c.object_ids.find(p);
+    if (pP) {
+        auto i = c.object_ids.find(pP);
         if (i != c.object_ids.end())
             id = i->second;
         else if (c.discover_object)
-            id = c.discover_object(*p);
+            id = c.discover_object(*pP);
         else
             throw CError("unregistered object reference");
     }
-    if (p && id.empty())
+    if (pP && id.empty())
         throw CError("empty nonnull object identity");
     write_object_identity<F>(s, id, c);
 }
@@ -40,7 +40,7 @@ void write_reference(std::ostream& s, T* p, ObjectEdgeKind kind, const CContext&
 // control block unless the destination is a smart pointer. Document readers
 // provide their own scoped reconstruction service.
 template <class T>
-T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo& (*expected)()) {
+T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo& (*pExpected)()) {
     if (id.empty())
         return nullptr;
     auto checked = [](auto* object) {
@@ -55,7 +55,7 @@ T* resolve_reference(const std::string& id, const CContext& c, const CClassInfo&
         if (auto i = c.const_objects.find(id); i != c.const_objects.end())
             return checked(i->second);
     if (c.resolve_object)
-        return checked(c.resolve_object(id, expected()));
+        return checked(c.resolve_object(id, pExpected()));
     throw CError("unresolved or read-only object reference: " + id);
 }
 

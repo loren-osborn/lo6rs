@@ -74,7 +74,7 @@ public:
 };
 } // namespace binary_detail
 inline std::shared_ptr<const CStreamBinaryHeaderCodec> default_binary_header() {
-    static const auto header = std::make_shared<const binary_detail::DefaultHeader>();
-    return header;
+    static const auto pHeader = std::make_shared<const binary_detail::DefaultHeader>();
+    return pHeader;
 }
 } // namespace lo6rs::serialization

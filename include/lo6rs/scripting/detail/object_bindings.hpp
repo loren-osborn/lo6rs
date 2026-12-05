@@ -27,16 +27,16 @@ public:
     const CObject& object(CObjectToken t) const {
         return view(t).read();
     }
-    CObjectToken find(const CObject* o, bool readOnly = false) const {
+    CObjectToken find(const CObject* pO, bool readOnly = false) const {
         bool exposed = false;
         for (std::size_t i = 0; i < m_objects.size(); ++i)
-            if (m_objects[i].alive() && m_objects[i].identity() == o) {
+            if (m_objects[i].alive() && m_objects[i].identity() == pO) {
                 exposed = true;
                 if (m_objects[i].readOnly() == readOnly)
                     return {i};
             }
         if (exposed && readOnly) {
-            m_objects.emplace_back(*o);
+            m_objects.emplace_back(*pO);
             return {m_objects.size() - 1};
         }
         throw std::invalid_argument("object is not exposed with requested access");

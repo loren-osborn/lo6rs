@@ -130,8 +130,8 @@ public:
         return nullptr;
     }
     const CClassInfo* referencedClass() const {
-        auto f = classAccessor();
-        return f ? &f() : nullptr;
+        auto pF = classAccessor();
+        return pF ? &pF() : nullptr;
     }
     virtual const CListBase* targetList() const {
         return nullptr;
@@ -212,8 +212,8 @@ public:
     virtual void validateBoxed(const memory::any&) const {
         throw std::logic_error("type has no boxed validation");
     }
-    void resetValue(void* initialized_storage) const {
-        assignValue(initialized_storage, defaultValue());
+    void resetValue(void* pInitializedStorage) const {
+        assignValue(pInitializedStorage, defaultValue());
     }
     // Type-directed copying of a boxed value lets stateful standard PMR
     // types retain provider-backed snapshots, rather than memory::any's default copy.
@@ -229,13 +229,13 @@ public:
         throw std::logic_error("type does not support owned values");
     }
     // Construct the semantic default; custom descriptors retain their boxed hooks.
-    virtual void constructDefaultOwnedValue(void* destination) const {
-        constructOwnedValue(destination, defaultValue());
+    virtual void constructDefaultOwnedValue(void* pDestination) const {
+        constructOwnedValue(pDestination, defaultValue());
     }
     // Copy from initialized native storage into a new, independent lifetime.
     // The default preserves existing custom boxed-copy and construction hooks.
-    virtual void copyConstructOwnedValue(void* destination, const void* source) const {
-        constructOwnedValue(destination, copyValue(source));
+    virtual void copyConstructOwnedValue(void* pDestination, const void* pSource) const {
+        constructOwnedValue(pDestination, copyValue(pSource));
     }
     virtual void destroyOwnedValue(void*) const noexcept {
         std::terminate();
@@ -246,11 +246,11 @@ public:
     virtual bool supportsDirectNativeAssignment() const noexcept {
         return false;
     }
-    virtual void assignNativeValue(void* destination, const void* source) const {
-        assignValue(destination, copyValue(source));
+    virtual void assignNativeValue(void* pDestination, const void* pSource) const {
+        assignValue(pDestination, copyValue(pSource));
     }
-    virtual void restoreNativeValue(void* destination, const void* source) const {
-        restoreValue(destination, copyValue(source));
+    virtual void restoreNativeValue(void* pDestination, const void* pSource) const {
+        restoreValue(pDestination, copyValue(pSource));
     }
     virtual void write(std::ostream&, const void*, const serialization::CFormat&,
                        const serialization::CContext&) const = 0;

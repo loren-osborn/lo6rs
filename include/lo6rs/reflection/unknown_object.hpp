@@ -8,15 +8,15 @@ namespace lo6rs {
 class CUnknownObject final : public CObject {
 public:
     static const CClassInfo& staticClassInfo() {
-        static const auto info = [] {
-            auto p = std::make_unique<CClassInfo>(CName{"lo6rs::CUnknownObject", "Unknown Object"},
+        static const auto pInfo = [] {
+            auto pP = std::make_unique<CClassInfo>(CName{"lo6rs::CUnknownObject", "Unknown Object"},
                                                   &CObject::staticClassInfo());
-            p->setFactory<CUnknownObject>();
-            p->markRecoveryOnly();
-            detail::register_native_class(*p, true);
-            return p;
+            pP->setFactory<CUnknownObject>();
+            pP->markRecoveryOnly();
+            detail::register_native_class(*pP, true);
+            return pP;
         }();
-        return *info;
+        return *pInfo;
     }
     const CClassInfo& classInfo() const override {
         return staticClassInfo();

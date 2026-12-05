@@ -143,11 +143,11 @@ inline void CSession::insert_path_text(std::string_view n, std::span<const std::
     (void)selected();
     auto [type, value] = locate_path(n, path);
     (void)value;
-    auto element = type->elementType();
-    if (!element)
+    auto pElement = type->elementType();
+    if (!pElement)
         throw std::invalid_argument("not a collection");
     std::istringstream in{std::string(text)};
-    auto next = element->readDefault(in, readable_format(), context());
+    auto next = pElement->readDefault(in, readable_format(), context());
     require_end(in);
     insert_path(n, path, index, next);
 }

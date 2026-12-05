@@ -6,12 +6,12 @@
 
 namespace lo6rs::serialization::detail {
 inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
-                                          const CUnknownProperty* property, const CFormat& f,
+                                          const CUnknownProperty* pProperty, const CFormat& f,
                                           const CContext& c, std::size_t& remaining) {
     RecoveredMetadata result;
     if (!c.capture_unknown_metadata)
         return result;
-    auto values = c.capture_unknown_metadata(definition, property, f);
+    auto values = c.capture_unknown_metadata(definition, pProperty, f);
     if (values.size() > c.max_collection)
         throw CError("metadata entry limit exceeded");
     memory::UnorderedMap<std::string_view, std::size_t> counts;
@@ -24,7 +24,7 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
         remaining -= value.bytes.size();
         ++counts[value.key];
     }
-    const auto target = property ? MetadataTarget::PROPERTY : MetadataTarget::CLASS_DEFINITION;
+    const auto target = pProperty ? MetadataTarget::PROPERTY : MetadataTarget::CLASS_DEFINITION;
     auto probe = value_probe_context(c);
     result.reserve(values.size());
     for (auto& value : values) {

@@ -29,8 +29,8 @@ inline const auto& formats() {
 }
 namespace detail {
 inline void check_format(const CFormat& f) {
-    for (auto p : formats())
-        if (p == &f)
+    for (auto pP : formats())
+        if (pP == &f)
             return;
     throw CError("format not configured");
 }

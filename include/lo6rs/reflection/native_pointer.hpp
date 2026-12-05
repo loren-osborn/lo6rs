@@ -35,13 +35,13 @@ public:
         auto p = dynamic_cast<const CNativePointerType*>(&r);
         return p && p->m_nullable == m_nullable && m_pElement->equals(*p->m_pElement);
     }
-    void validate(const void* p) const override {
-        if (!m_nullable && !*static_cast<T* const*>(p))
+    void validate(const void* pP) const override {
+        if (!m_nullable && !*static_cast<T* const*>(pP))
             throw std::invalid_argument("null native pointer");
     }
-    const void* dereference(const void* p) const override {
-        validate(p);
-        return *static_cast<T* const*>(p);
+    const void* dereference(const void* pP) const override {
+        validate(pP);
+        return *static_cast<T* const*>(pP);
     }
 };
 template <class T>

@@ -120,18 +120,18 @@ public:
         if (!supports_recovery(m_configuration, c))
             throw CError(
                 "configured binary recovery requires the default framed dictionary profile");
-        auto state = memory::make_shared<RecoveryProvenance>();
-        state->strings = m_strings.snapshot();
-        state->classes = m_classes.classes();
-        state->legacy_resource_names = c.legacy_resource_name_domain;
-        state->kind = kind;
-        m_pRecovery = std::move(state);
+        auto pState = memory::make_shared<RecoveryProvenance>();
+        pState->strings = m_strings.snapshot();
+        pState->classes = m_classes.classes();
+        pState->legacy_resource_names = c.legacy_resource_name_domain;
+        pState->kind = kind;
+        m_pRecovery = std::move(pState);
     }
-    void seed_recovery(std::shared_ptr<const COpaqueStreamProvenance> state, const CContext& c,
+    void seed_recovery(std::shared_ptr<const COpaqueStreamProvenance> pState, const CContext& c,
                        RecoveryDocumentKind kind) {
-        if (!state)
+        if (!pState)
             return;
-        m_pRecovery = std::dynamic_pointer_cast<const RecoveryProvenance>(std::move(state));
+        m_pRecovery = std::dynamic_pointer_cast<const RecoveryProvenance>(std::move(pState));
         if (!m_pRecovery || !supports_recovery(m_configuration, c) || m_pRecovery->kind != kind ||
             m_pRecovery->legacy_resource_names != c.legacy_resource_name_domain)
             throw CError("incompatible binary recovery provenance");
@@ -179,10 +179,10 @@ public:
     void attach_root_provenance(CObject& root) const {
         if (!m_capturedOpaque || root.genericData())
             return;
-        auto data = std::make_unique<CGenericData>();
-        data->format = opaque_format_id();
-        data->stream_provenance = m_pRecovery;
-        root.replaceGenericData(std::move(data));
+        auto pData = std::make_unique<CGenericData>();
+        pData->format = opaque_format_id();
+        pData->stream_provenance = m_pRecovery;
+        root.replaceGenericData(std::move(pData));
     }
     void write_payload(std::ostream& out, const CContext& c,
                        const std::function<void(std::ostream&)>& value) override {

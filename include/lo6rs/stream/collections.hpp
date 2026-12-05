@@ -104,8 +104,8 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamCollectionCodec>
-counted_collection(std::shared_ptr<const CStreamIndexCodec> count) {
-    return std::make_shared<stream_detail::CountedCollection>(std::move(count));
+counted_collection(std::shared_ptr<const CStreamIndexCodec> pCount) {
+    return std::make_shared<stream_detail::CountedCollection>(std::move(pCount));
 }
 inline std::shared_ptr<const CStreamCollectionCodec> marked_collection(char begin, char item,
                                                                       char end) {
@@ -173,15 +173,15 @@ public:
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamCollectionCodec>
 text_collection(TextCollectionLayout layout = TextCollectionLayout::INDENTED) {
-    static const auto indented =
+    static const auto pIndented =
         std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::INDENTED);
-    static const auto compact =
+    static const auto pCompact =
         std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::COMPACT);
     switch (layout) {
     case TextCollectionLayout::INDENTED:
-        return indented;
+        return pIndented;
     case TextCollectionLayout::COMPACT:
-        return compact;
+        return pCompact;
     }
     throw CError("invalid text collection layout");
 }

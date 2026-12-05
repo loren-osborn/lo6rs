@@ -12,8 +12,8 @@ class FramedString final : public CStreamStringCodec {
     std::shared_ptr<const CStreamFieldCodec> m_pFrame;
 
 public:
-    explicit FramedString(std::shared_ptr<const CStreamFieldCodec> frame)
-        : m_pFrame(std::move(frame)) {
+    explicit FramedString(std::shared_ptr<const CStreamFieldCodec> pFrame)
+        : m_pFrame(std::move(pFrame)) {
         require_payload_frame(m_pFrame);
     }
     // Arbitrary string bytes are not guaranteed to be text, even with a textual prefix.
@@ -59,8 +59,8 @@ class FramedInteger final : public CStreamIntegerCodec {
 
 public:
     FramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner,
-                  std::shared_ptr<const CStreamFieldCodec> frame, std::size_t maximum)
-        : m_pInner(std::move(inner)), m_pFrame(std::move(frame)), m_maximum(maximum) {
+                  std::shared_ptr<const CStreamFieldCodec> pFrame, std::size_t maximum)
+        : m_pInner(std::move(inner)), m_pFrame(std::move(pFrame)), m_maximum(maximum) {
         require_payload_frame(m_pFrame);
         if (!m_pInner || !m_maximum)
             throw CError("invalid framed integer configuration");
@@ -90,14 +90,14 @@ public:
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamStringCodec>
-framed_string(std::shared_ptr<const CStreamFieldCodec> frame) {
-    return std::make_shared<stream_detail::FramedString>(std::move(frame));
+framed_string(std::shared_ptr<const CStreamFieldCodec> pFrame) {
+    return std::make_shared<stream_detail::FramedString>(std::move(pFrame));
 }
 inline std::shared_ptr<const CStreamIntegerCodec>
-framed_integer(std::shared_ptr<const CStreamIntegerCodec> inner,
-               std::shared_ptr<const CStreamFieldCodec> frame,
+framed_integer(std::shared_ptr<const CStreamIntegerCodec> pInner,
+               std::shared_ptr<const CStreamFieldCodec> pFrame,
                std::size_t maximum_encoded_bytes = 4096) {
-    return std::make_shared<stream_detail::FramedInteger>(std::move(inner), std::move(frame),
+    return std::make_shared<stream_detail::FramedInteger>(std::move(pInner), std::move(pFrame),
                                                           maximum_encoded_bytes);
 }
 } // namespace lo6rs::serialization

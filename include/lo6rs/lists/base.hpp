@@ -24,8 +24,8 @@ class CListBase {
 protected:
     explicit CListBase(CName n) : m_name(std::move(n)) {
         m_name.validate();
-        for (auto p : list_registry())
-            if (p->name().programmatic == m_name.programmatic || p->name().human == m_name.human)
+        for (auto pP : list_registry())
+            if (pP->name().programmatic == m_name.programmatic || pP->name().human == m_name.human)
                 throw std::invalid_argument("duplicate list name");
         detail::lists().push_back(this);
     }

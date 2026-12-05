@@ -13,13 +13,13 @@ namespace lo6rs::serialization::detail {
 inline std::string inline_class_name(const CObject& object, const CFormat& f, const CContext& c,
                                      bool original) {
     const auto& cls = object.classInfo();
-    if (auto data = object.genericData(); data && data->unknown_class_name) {
+    if (auto pData = object.genericData(); pData && pData->unknown_class_name) {
         if (!original || c.unknown_classes != UnknownClassPolicy::PRESERVE)
             throw CError("unresolved class requires original graph preservation");
-        auto& base = data->unknown_base ? *data->unknown_base : cls;
-        if (!allow_unknown_class(*data->unknown_class_name, base, c))
+        auto& base = pData->unknown_base ? *pData->unknown_base : cls;
+        if (!allow_unknown_class(*pData->unknown_class_name, base, c))
             throw CError("rejected unknown graph class");
-        return std::string(*data->unknown_class_name);
+        return std::string(*pData->unknown_class_name);
     }
     if (cls.recoveryOnly() || (c.allow_graph_class && !c.allow_graph_class(cls)))
         throw CError("rejected graph class");
@@ -61,29 +61,29 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
         });
     };
     c.discover_object = identity;
-    auto write_node = [&](std::ostream& out, const CObject* object, const CContext& child,
+    auto write_node = [&](std::ostream& out, const CObject* pObject, const CContext& child,
                           bool root_node, std::string_view opaque_spelling = {},
                           bool has_separator = false) {
-        if (!object) {
+        if (!pObject) {
             f.inline_graph->write_reference(out, {}, child);
             return;
         }
-        traversal.require_addressable(*object);
-        auto name = inline_class_name(*object, f, child, original != nullptr);
-        auto id = identity(*object);
+        traversal.require_addressable(*pObject);
+        auto name = inline_class_name(*pObject, f, child, original != nullptr);
+        auto id = identity(*pObject);
         if (opaque_spelling.empty())
             f.inline_graph->write_reference(out, {name, id}, child);
         else
             literal(out, opaque_spelling);
-        if (!traversal.begin_definition(*object, child.max_collection))
+        if (!traversal.begin_definition(*pObject, child.max_collection))
             return;
-        if (!object->classInfo().constructible() &&
-            !(object->genericData() && object->genericData()->unknown_class_name))
+        if (!pObject->classInfo().constructible() &&
+            !(pObject->genericData() && pObject->genericData()->unknown_class_name))
             throw CError("nonconstructible graph class");
         auto body_context = root_node ? child : child.nested();
         if (!has_separator)
             f.inline_graph->definition_separator(out);
-        write_object(out, *object, f, body_context);
+        write_object(out, *pObject, f, body_context);
     };
     c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const CContext& child) -> std::optional<std::string> {

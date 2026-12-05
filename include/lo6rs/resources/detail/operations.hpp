@@ -38,8 +38,8 @@ inline std::uint32_t decrement_count(std::uint32_t count) {
 }
 struct CLoadingScope {
     const CResourceList* previous;
-    explicit CLoadingScope(const CResourceList* list)
-        : previous(std::exchange(active_loader, list)) {}
+    explicit CLoadingScope(const CResourceList* pList)
+        : previous(std::exchange(active_loader, pList)) {}
     ~CLoadingScope() {
         active_loader = previous;
     }

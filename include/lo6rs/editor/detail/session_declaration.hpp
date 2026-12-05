@@ -34,7 +34,7 @@ class CSession {
     memory::any m_formatState;
     using GenericSnapshot = serialization::GenericSnapshot;
     /// Select a configured human-readable codec; prefer Text by default.
-    static const serialization::CFormat* select_readable(const serialization::CFormat* requested);
+    static const serialization::CFormat* select_readable(const serialization::CFormat* pRequested);
     const serialization::CFormat& readable_format() const;
     /// Rebuild codec context from live identity bindings and caller format state.
     serialization::CContext context() const;
@@ -55,14 +55,14 @@ class CSession {
     std::pair<const CType*, const void*> locate_path(std::string_view name,
                                                      std::span<const std::size_t> path) const;
     /// Prepare allocation and identity validation before publishing an owned object.
-    CObject& publish_owned(std::string id, std::shared_ptr<CObject> object);
+    CObject& publish_owned(std::string id, std::shared_ptr<CObject> pObject);
 
 public:
-    explicit CSession(CBackend* backend = nullptr, CEditorRegistry* editors = nullptr,
-                     const serialization::CFormat* readable = nullptr,
+    explicit CSession(CBackend* pBackend = nullptr, CEditorRegistry* pEditors = nullptr,
+                     const serialization::CFormat* pReadable = nullptr,
                      HistoryRetention retention = HistoryRetention::RETAIN)
-        : m_history(retention), m_pBackend(backend), m_pEditors(editors),
-          m_pReadable(select_readable(readable)) {}
+        : m_history(retention), m_pBackend(pBackend), m_pEditors(pEditors),
+          m_pReadable(select_readable(pReadable)) {}
     /// Edit without retaining successful snapshots, if requested. Failed edits
     /// and transactions retain the same rollback guarantees in either mode.
     explicit CSession(HistoryRetention retention) : CSession(nullptr, nullptr, nullptr, retention) {}

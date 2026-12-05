@@ -12,11 +12,11 @@ struct CStreamValueConfiguration {
     std::shared_ptr<const CStreamStringCodec> strings;
     std::array<std::shared_ptr<const CStreamStringCodec>, 5> roles{};
     std::shared_ptr<const CStreamIntegerCodec> integers;
-    void bind_string(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec) {
+    void bind_string(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> pCodec) {
         auto i = static_cast<std::size_t>(role);
         if (i >= roles.size())
             throw CError("invalid stream string role");
-        roles[i] = std::move(codec);
+        roles[i] = std::move(pCodec);
     }
     static CStreamValueConfiguration text() {
         return {quoted_string(), {}, decimal_integer()};

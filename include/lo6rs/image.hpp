@@ -237,9 +237,9 @@ public:
         return TypeKind::BLOB;
     }
     // Copy before replacing storage, preserving the old value on allocation failure.
-    void restoreValue(void* p, const memory::any& value) const override {
+    void restoreValue(void* pP, const memory::any& value) const override {
         auto next = memory::any_cast<const CByteBuffer&>(value);
-        *static_cast<CByteBuffer*>(p) = std::move(next);
+        *static_cast<CByteBuffer*>(pP) = std::move(next);
     }
 };
 class CImageType final : public CNativeType<CImage> {
@@ -247,12 +247,12 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::IMAGE;
     }
-    void validate(const void* p) const override {
-        static_cast<const CImage*>(p)->validate();
+    void validate(const void* pP) const override {
+        static_cast<const CImage*>(pP)->validate();
     }
-    void restoreValue(void* p, const memory::any& value) const override {
+    void restoreValue(void* pP, const memory::any& value) const override {
         auto next = memory::any_cast<const CImage&>(value);
-        *static_cast<CImage*>(p) = std::move(next);
+        *static_cast<CImage*>(pP) = std::move(next);
     }
 };
 inline TypedType<CByteBuffer> byte_buffer_type() {

@@ -70,20 +70,20 @@ LO6RS_END_CLASS()
 void test_embedded_alias() {
     EmbeddedAlias root;
     Inline separate;
-    for (auto f : formats()) {
+    for (auto pF : formats()) {
         for (bool alias_first : {false, true}) {
             CContext c;
             if (alias_first)
                 c.select(EmbeddedAlias::staticClassInfo(), "alias_first");
             root.alias = &separate;
             std::stringstream ordinary;
-            write_graph(ordinary, root, *f, c);
-            auto graph = read_graph(ordinary, *f, c);
+            write_graph(ordinary, root, *pF, c);
+            auto graph = read_graph(ordinary, *pF, c);
             const auto& decoded = dynamic_cast<const EmbeddedAlias&>(graph.root());
             CHECK(decoded.alias && decoded.alias != &decoded.values.at(1) && graph.size() == 2);
             root.alias = &root.values.at(1);
             std::ostringstream rejected;
-            THROWS(write_graph(rejected, root, *f, c));
+            THROWS(write_graph(rejected, root, *pF, c));
             CHECK(rejected.str().empty());
         }
     }
@@ -98,71 +98,71 @@ int main() {
         root.next = &child;
         root.edges = {&child, &root, nullptr};
         child.next = &root;
-        for (auto f : formats()) {
+        for (auto pF : formats()) {
             std::stringstream s;
-            write_graph(s, root, *f);
+            write_graph(s, root, *pF);
             auto bytes = s.str();
-            if (f->human_readable) {
+            if (pF->human_readable) {
                 CHECK(bytes.find("Special Node") != std::string::npos);
                 CHECK(bytes.find("\"Number\" = 3") != std::string::npos);
                 CHECK(bytes.find("\\\"Number") == std::string::npos);
             }
-            auto graph = read_graph(s, *f);
+            auto graph = read_graph(s, *pF);
             CHECK(graph.size() == 2);
             auto& r = dynamic_cast<Node&>(graph.root());
-            auto* c = dynamic_cast<Special*>(r.next);
-            CHECK(c && c->n == 7 && c->label == "special");
-            CHECK(r.n == 3 && r.edges.size() == 3 && r.edges[0] == c && r.edges[1] == &r &&
-                  r.edges[2] == nullptr && c->next == &r);
+            auto* pC = dynamic_cast<Special*>(r.next);
+            CHECK(pC && pC->n == 7 && pC->label == "special");
+            CHECK(r.n == 3 && r.edges.size() == 3 && r.edges[0] == pC && r.edges[1] == &r &&
+                  r.edges[2] == nullptr && pC->next == &r);
             std::stringstream again;
-            write_graph(again, r, *f);
+            write_graph(again, r, *pF);
             CHECK(again.str() == bytes);
             CContext legacy;
             legacy.select(Special::staticClassInfo(), "legacy");
             std::stringstream old;
-            write_graph(old, root, *f, legacy);
-            if (f->human_readable)
+            write_graph(old, root, *pF, legacy);
+            if (pF->human_readable)
                 CHECK(old.str().find("Old Special") != std::string::npos);
             std::istringstream old_without_profile(old.str());
-            THROWS(read_graph(old_without_profile, *f));
-            auto old_graph = read_graph(old, *f, legacy);
+            THROWS(read_graph(old_without_profile, *pF));
+            auto old_graph = read_graph(old, *pF, legacy);
             CHECK(dynamic_cast<Special&>(*dynamic_cast<Node&>(old_graph.root()).next).label ==
                   "special");
             CContext bytes_limit;
             bytes_limit.max_graph_bytes = bytes.size() / 2;
             std::stringstream limited_out;
-            THROWS(write_graph(limited_out, root, *f, bytes_limit));
+            THROWS(write_graph(limited_out, root, *pF, bytes_limit));
             std::istringstream limited_in(bytes);
-            THROWS(read_graph(limited_in, *f, bytes_limit));
+            THROWS(read_graph(limited_in, *pF, bytes_limit));
             std::stringstream concat;
-            write_graph(concat, root, *f);
-            write_graph(concat, root, *f);
-            CHECK(read_graph(concat, *f).size() == 2);
-            CHECK(read_graph(concat, *f).size() == 2);
+            write_graph(concat, root, *pF);
+            write_graph(concat, root, *pF);
+            CHECK(read_graph(concat, *pF).size() == 2);
+            CHECK(read_graph(concat, *pF).size() == 2);
             CContext limit;
             limit.max_collection = 1;
             std::stringstream out;
-            THROWS(write_graph(out, root, *f, limit));
+            THROWS(write_graph(out, root, *pF, limit));
             std::stringstream in(bytes);
-            THROWS(read_graph(in, *f, limit));
+            THROWS(read_graph(in, *pF, limit));
             std::stringstream truncated(bytes.substr(0, bytes.size() / 2));
-            THROWS(read_graph(truncated, *f));
+            THROWS(read_graph(truncated, *pF));
             CContext policy;
             policy.allow_graph_class = [](const CClassInfo& cls) {
                 return &cls != &Special::staticClassInfo();
             };
             std::stringstream denied(bytes);
             auto constructed = Node::constructions;
-            THROWS(read_graph(denied, *f, policy));
+            THROWS(read_graph(denied, *pF, policy));
             CHECK(Node::constructions == constructed);
             // No factory runs for a known-invalid body-count header either.
-            if (f == &format<CLegacyText>()) {
+            if (pF == &format<CLegacyText>()) {
                 auto bad = bytes;
                 auto pos = bad.find("\"Objects\" = [2;");
                 CHECK(pos != std::string::npos);
                 bad[pos + 13] = '1';
                 std::istringstream invalid(bad);
-                THROWS(read_graph(invalid, *f));
+                THROWS(read_graph(invalid, *pF));
                 CHECK(Node::constructions == constructed);
             }
         }
