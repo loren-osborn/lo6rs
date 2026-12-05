@@ -31,3 +31,8 @@ lifetimes. Mutable primitive references are supported in the member invocation
 layer via native cell handles. Native unique-ownership transfer (as opposed to
 transferring a retained boundary value), automatic synchronization of engine
 globals, actual cross-engine tests and cycle collection remain future work.
+
+The [Node binding](node-binding.md#explicit-shared-state) provides a tested
+explicit script interface to this store. Two cooperating Node binding
+instances can exchange values through it; tests with distinct scripting
+engines remain pending.

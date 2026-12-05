@@ -41,8 +41,8 @@ invocation features in vertical slices as later milestones require them.
 | C3 | Member lookup and introspection | One exposed method per overload set, properties and read-only class query. | Initial scope complete: exact-type interfaces; inheritance still pending. |
 | C4 | Reverse invocation and callables | Signature-checked calls in both directions using a simulated binding. | Initial scope complete: typed direct values and retained handles. |
 | C5 | Error translation | Structured errors independent of C++ exceptions and native script error translation; define reverse-call failure policy before C4 requires it. | Neutral contract and actual Node translation tested; other engine mappings follow C6. |
-| C6 | Actual scripting bindings | Duktape, Lua and Node/V8 individually pass shared behavioral tests; application bindings remain possible. | In progress: initial Node-API direct values, callbacks, proxies and error tests pass. Duktape and Lua pending. |
-| C7 | Shared state and advanced argument handling | Cross-language shared values, deferred destruction, mutable references and ownership transfer. | In progress: neutral shared state, native reference cells, deferred destruction; unique-ownership transfer and actual cross-engine tests pending. |
+| C6 | Actual scripting bindings | Duktape, Lua and Node/V8 individually pass shared behavioral tests; application bindings remain possible. | In progress: Node-API direct values, callbacks, proxies, numeric casts and error tests pass. Duktape and Lua pending. |
+| C7 | Shared state and advanced argument handling | Cross-language shared values, deferred destruction, mutable references and ownership transfer. | In progress: neutral shared state, native reference cells, deferred destruction and two cooperating Node bindings; unique-ownership transfer and actual cross-engine tests pending. |
 
 Phase C remains in progress. Native MSVC and Apple Clang qualification is
 pending CI. Do not begin Phase D migration until the required invocation and

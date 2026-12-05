@@ -11,6 +11,26 @@ assert.throws(() => binding.increment({}), TypeError);
 assert.throws(() => binding.choose(5), /Ambiguous native overload/);
 assert.equal(binding.choose(5.25), 2);
 assert.equal(binding.choose(5n), 1);
+const explicitInt = binding.asNative(' signed int ', 5);
+const explicitDouble = binding.asNative('double', 5);
+assert.equal(binding.choose(explicitInt), 1);
+assert.equal(binding.choose(explicitDouble), 2);
+assert.equal(binding.choose(binding.asNative('int', '5.')), 1);
+assert.equal(binding.increment(binding.asNative('int', 5.003)), 6);
+assert.throws(() => binding.asNative('int', 5.5), TypeError);
+assert.throws(() => binding.asNative('int', '5.0'), TypeError);
+assert.throws(() => binding.asNative('unsigned int', -1), TypeError);
+assert.throws(() => binding.asNative('int*', 5), TypeError);
+assert.throws(() => binding.asNative('NotAType', 5), TypeError);
+assert.throws(() => binding.asNative('int'), TypeError);
+assert.throws(() => binding.asNative(1, 5), TypeError);
+assert.throws(() => binding.asNative('int', {}), TypeError);
+assert.throws(() => binding.asNative('bool', true), TypeError);
+assert.throws(() => binding.asNative('int', 5, 6), TypeError);
+assert.equal(binding.echo(binding.asNative('unsigned long long', 18446744073709551615n)), 18446744073709551615n);
+assert.equal(binding.choose(binding.asNative('double', explicitInt)), 2);
+assert.throws(() => binding.choose({ value: 5, type: 'int' }), TypeError);
+
 assert.equal(binding.echo(18446744073709551615n), 18446744073709551615n);
 assert.equal(binding.echo(-9223372036854775808n), -9223372036854775808n);
 assert.throws(() => binding.echo(18446744073709551616n), TypeError);
@@ -45,6 +65,8 @@ assert.throws(() => { counter.value = 'invalid'; }, TypeError);
 assert.equal(counter.add(2), 11);
 assert.throws(() => counter.choose(5), TypeError);
 assert.equal(counter.choose(5n), 1);
+assert.equal(counter.choose(explicitInt), 1);
+assert.equal(counter.choose(explicitDouble), 2);
 assert.equal(counter.choose(5.25), 2);
 assert.equal(binding.echo(counter), counter);
 const readOnly = binding.asConst(counter);
@@ -59,6 +81,39 @@ const detached = counter.add;
 assert.equal(detached(1), 12);
 assert.equal(readOnly.value, 12);
 assert.throws(() => new binding.Counter('bad'), TypeError);
+
+// The two independent binding instances use the same neutral store and registry.
+const a = binding.sharedA, b = binding.sharedB;
+assert.equal(a.get('missing'), undefined);
+assert.equal(a.erase('missing'), false);
+assert.equal(a.set('nil', null), true);
+assert.equal(b.get('nil'), null);
+assert.equal(b.set('number', 18446744073709551615n), true);
+assert.equal(a.get('number'), 18446744073709551615n);
+assert.equal(a.take('number'), 18446744073709551615n);
+assert.equal(b.get('number'), undefined);
+assert.equal(b.take('number'), undefined);
+assert.equal(a.set('counter', counter), true);
+assert.equal(a.get('counter'), counter);
+const otherView = b.get('counter');
+assert.notEqual(otherView, counter);
+assert.equal(otherView.class, 'Counter');
+otherView.value = 18;
+assert.equal(counter.value, 18);
+counter.value = 12;
+assert.equal(otherView.value, 12);
+assert.equal(b.erase('counter'), true);
+assert.equal(a.get('counter'), undefined);
+assert.equal(a.set('callback', () => 43), true);
+assert.equal(b.get('callback')(), 43);
+assert.equal(a.erase('callback'), true);
+assert.throws(() => a.set('', 1), TypeError);
+assert.throws(() => a.set('x', undefined), TypeError);
+assert.throws(() => a.set(1, 2), TypeError);
+assert.throws(() => a.get(), TypeError);
+assert.throws(() => a.erase(1), TypeError);
+assert.throws(() => a.take(''), TypeError);
+assert.throws(() => { a.get = null; }, TypeError);
 
 // Finalization is engine-scheduled; the native registry collects at the next
 // invocation boundary after a proxy or detached bound method releases it.
@@ -78,6 +133,21 @@ assert.throws(() => new binding.Counter('bad'), TypeError);
         binding.destructions();
     }
     assert.equal(binding.destructions(), baseline + 1);
+    // A store entry retains an otherwise unreachable native object.
+    let stored = new binding.Counter(31);
+    a.set('temporary', stored);
+    stored = null;
+    global.gc();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(binding.destructions(), baseline + 1);
+    assert.equal(b.get('temporary').value, 31);
+    assert.equal(b.erase('temporary'), true);
+    for (let i = 0; i < 20 && binding.destructions() === baseline + 1; ++i) {
+        global.gc();
+        await new Promise(resolve => setImmediate(resolve));
+        binding.destructions();
+    }
+    assert.equal(binding.destructions(), baseline + 2);
     // Keep these other references live while checking the temporary's lifetime.
     assert.equal(counter.value, 12);
     assert.equal(readOnly.value, 12);

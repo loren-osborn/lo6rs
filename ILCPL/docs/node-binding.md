@@ -60,6 +60,58 @@ explicitly bind a method before passing it. Closure lifetime is controlled by
 retained references. A cleanup hook invalidates the environment for outstanding
 callables at teardown. The API is single-threaded.
 
+## Explicit native numeric casts
+
+An embedding application can publish a casting function with
+`binding->expose_numeric_cast(function)`, for example as `asNative`:
+
+```javascript
+binding.choose(binding.asNative('int', 56));
+binding.choose(binding.asNative('double', 56));
+```
+
+Unlike a JavaScript Number, the returned opaque numeric wrapper preserves
+explicit native type intent when passed into ILCPL. The wrapper can be reused
+for multiple calls; it is not an ordinary JavaScript arithmetic operand.
+The same checked conversion rules as native `cast_native` apply, including
+range checks and the default integer tolerance. Fundamental arithmetic type
+names use the existing normalization grammar (for example, `signed int` and
+`int` are equivalent). Boolean, void, pointer, enumeration and class casts are
+not included in this numeric interface. Unknown names, invalid arguments and
+failed conversions raise a JavaScript TypeError. Normal numeric return values
+remain Numbers or BigInts; returning a cast through an ordinary native call
+does not preserve its JavaScript wrapper or explicit type intent.
+
+## Explicit shared state
+
+An application may expose a shared `std::shared_ptr<ilcpl::SharedState>`
+using `binding->expose_shared_state(state, object)`. The application chooses
+which scripts receive the object. Cooperating binding instances should use
+the same native object registry. The exposed object's four methods are
+read-only:
+
+| Method | Behavior |
+|---|---|
+| `get(name)` | Read a retained value, or return `undefined` if absent. |
+| `set(name, value)` | Store a retained value and return `true`. |
+| `erase(name)` | Remove a value; return whether the name existed. |
+| `take(name)` | Remove and return the value, or return `undefined` if absent. |
+
+Names must be nonempty strings and are case-sensitive. Invalid arguments
+raise TypeErrors. Explicit null is distinct from absence. `take` removes the
+entry before translating its result to JavaScript; if that translation fails,
+the entry is still removed. Native objects retain their identity across
+binding instances, although each instance has its own JavaScript proxy cache.
+Ordinary numeric outputs follow the standard Number/BigInt representation,
+not the explicit numeric-cast wrapper. Retained callbacks keep their original
+execution environment. Shared variables do not automatically synchronize
+engine-private globals or closure state.
+
+The integration tests exercise two cooperating Node binding instances in one
+Node environment, including object mutation, callback invocation and object
+retention until garbage collection and store release. This is not yet a
+cross-language integration test.
+
 ## Object proxies
 
 `expose_class(descriptor, constructor)` publishes a native construction
@@ -94,7 +146,7 @@ application-allocator-controlled. The initial optional test addon uses standard
 Node and C++ allocations for these parts.
 
 This is the first real SDK slice of C6, not the complete three-engine contract.
-Duktape and Lua adapters, cross-engine integration, explicit scripting cast
-syntax, full enum integration, inheritance and advanced ownership transfer
-remain outstanding. LO6RS's existing production scripting implementation is
+Duktape and Lua adapters, cross-engine integration, nonnumeric casts, full
+enum integration, inheritance and advanced ownership transfer remain
+outstanding. LO6RS's existing production scripting implementation is
 unchanged.

@@ -25,8 +25,12 @@ struct Counter {
 };
 
 static napi_value initialize(napi_env env, napi_value exports) {
-    auto binding = node::Binding::create(env);
+    auto objects = std::make_shared<ObjectRegistry>();
+    auto binding = node::Binding::create(env, objects);
     if (!binding) return nullptr;
+    napi_value cast{};
+    if (!binding->expose_numeric_cast(cast) || napi_set_named_property(env, exports, "asNative", cast) != napi_ok)
+        return nullptr;
     TypeCatalog types;
     const auto inc = CFunction::bind<&increment>(types);
     const auto count = CFunction::bind<&destructions>(types);
@@ -81,6 +85,13 @@ static napi_value initialize(napi_env env, napi_value exports) {
             if (!handle) return InvocationResult{{}, InvocationError::argument_conversion, 0, handle.error};
             return InvocationResult{BoundaryValue{handle.value->as_const()}, InvocationError::none, {}, ConversionError::none};
         }))) return nullptr;
+    auto second = node::Binding::create(env, objects);
+    auto state = std::make_shared<SharedState>();
+    napi_value second_constructor{}, shared_a{}, shared_b{};
+    if (!second || !second->expose_class(*counter, second_constructor) ||
+        !binding->expose_shared_state(state, shared_a) || !second->expose_shared_state(state, shared_b) ||
+        napi_set_named_property(env, exports, "sharedA", shared_a) != napi_ok ||
+        napi_set_named_property(env, exports, "sharedB", shared_b) != napi_ok) return nullptr;
     return exports;
 }
 NAPI_MODULE(NODE_GYP_MODULE_NAME, initialize)
