@@ -6,7 +6,7 @@
 
 namespace lo6rs::scripting::detail {
 /// A registry belongs to an engine instance, even when it borrows a Session.
-class HostCallables {
+class CHostCallables {
     memory::UnorderedMap<std::string, CSession::Callable> callables_;
 
 public:

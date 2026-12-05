@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 // Shared boundary contracts and reusable payload framing, independent of CType.
-class UnboundedString final : public CStreamStringCodec {
+class CUnboundedString final : public CStreamStringCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
@@ -17,7 +17,7 @@ public:
         return {std::istreambuf_iterator<char>(in), {}};
     }
 };
-class MissingContinuation final : public CStreamFieldCodec {
+class CMissingContinuation final : public CStreamFieldCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
@@ -31,7 +31,7 @@ public:
               const std::function<void(std::istream&)>&) const override {}
     void skip(std::istream&, const CContext&) const override {}
 };
-class UnboundedIndex final : public CStreamIndexCodec {
+class CUnboundedIndex final : public CStreamIndexCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
@@ -62,11 +62,11 @@ void boundaries() {
           StreamBoundaryKind::BYTE_LENGTH_PREFIX);
     CContext c;
     auto config = CStreamValueConfiguration::packed();
-    config.m_pStrings = std::make_shared<UnboundedString>();
+    config.m_pStrings = std::make_shared<CUnboundedString>();
     THROWS(
         CCompiledStreamValues(config, StreamDocumentKind::BINARY, StreamPoolAvailability::ABSENT));
     config = CStreamValueConfiguration::text();
-    config.m_pStrings = std::make_shared<UnboundedString>();
+    config.m_pStrings = std::make_shared<CUnboundedString>();
     THROWS(CCompiledStreamValues(config, StreamDocumentKind::TEXT, StreamPoolAvailability::ABSENT));
     // The same frame can delimit a raw string, integer, or arbitrary payload.
     auto frame = escaped_terminator_field(';', '\\');
@@ -121,10 +121,10 @@ void boundaries() {
     std::istringstream bad_quote("\"12 junk\"");
     THROWS(framed_decimal->read(bad_quote, shape));
     THROWS(framed_integer(decimal_integer(), positional_field()));
-    THROWS(length_framed_field(std::make_shared<UnboundedIndex>()));
-    THROWS(counted_collection(std::make_shared<UnboundedIndex>()));
-    THROWS(length_prefixed_string(std::make_shared<UnboundedIndex>()));
-    auto no_callback = std::make_shared<MissingContinuation>();
+    THROWS(length_framed_field(std::make_shared<CUnboundedIndex>()));
+    THROWS(counted_collection(std::make_shared<CUnboundedIndex>()));
+    THROWS(length_prefixed_string(std::make_shared<CUnboundedIndex>()));
+    auto no_callback = std::make_shared<CMissingContinuation>();
     auto bad_string = framed_string(no_callback);
     auto bad_int = framed_integer(decimal_integer(), no_callback);
     THROWS(bad_string->write(bytes, "x", c, {}));

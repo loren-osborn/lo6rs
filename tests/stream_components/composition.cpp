@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 // Consumer-defined piece: no new core enum, dispatch branch or serializer.
-class ReversedQuoted final : public CStreamStringCodec {
+class CReversedQuoted final : public CStreamStringCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
@@ -34,7 +34,7 @@ void format_cases() {
         check(dynamic_cast<CRecord&>(graph.root()));
     }
     auto config = CStreamConfiguration::native(StreamGrammar::TEXT);
-    config.m_values.m_pStrings = std::make_shared<ReversedQuoted>();
+    config.m_values.m_pStrings = std::make_shared<CReversedQuoted>();
     CCompiledStreamFormat custom(config);
     std::stringstream text;
     custom.writeGraph(text, a);

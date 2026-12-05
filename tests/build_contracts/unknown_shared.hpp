@@ -1,28 +1,28 @@
 #pragma once
 #include <lo6rs/graph.hpp>
 namespace split {
-struct Base : lo6rs::CObject {
+struct CBase : lo6rs::CObject {
     virtual int action() = 0;
     virtual int baseline() const {
         return 3;
     }
-    LO6RS_DECLARE_CLASS(Base, lo6rs::CObject);
+    LO6RS_DECLARE_CLASS(CBase, lo6rs::CObject);
 };
-struct Derived : Base {
+struct CDerived : CBase {
     virtual int bonus() const {
         return 5;
     }
     int baseline() const override {
         return 8;
     }
-    LO6RS_DECLARE_CLASS(Derived, Base);
+    LO6RS_DECLARE_CLASS(CDerived, CBase);
 };
-struct InheritedOnly : Base {
-    LO6RS_DECLARE_CLASS(InheritedOnly, Base);
+struct CInheritedOnly : CBase {
+    LO6RS_DECLARE_CLASS(CInheritedOnly, CBase);
 };
-struct Holder : lo6rs::CObject {
-    std::shared_ptr<Base> target;
-    LO6RS_DECLARE_CLASS(Holder, lo6rs::CObject);
+struct CHolder : lo6rs::CObject {
+    std::shared_ptr<CBase> target;
+    LO6RS_DECLARE_CLASS(CHolder, lo6rs::CObject);
 };
 } // namespace split
 
@@ -35,5 +35,5 @@ struct Holder : lo6rs::CObject {
     X(                                                                                             \
         fallback_allowed, int, baseline, "baseline", (), const, (), "Baseline",                    \
         { return Lo6rsSelf::baseline(); }, ::lo6rs::integer_type<int>())
-LO6RS_DECLARE_INHERITABLE_METHODS(split::Base, SPLIT_BASE_METHODS)
+LO6RS_DECLARE_INHERITABLE_METHODS(split::CBase, SPLIT_BASE_METHODS)
 #undef SPLIT_BASE_METHODS

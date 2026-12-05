@@ -1,5 +1,5 @@
 #include <lo6rs/reflection.hpp>
-struct Native : lo6rs::CObject {
+struct CNative : lo6rs::CObject {
 #if defined(REJECT_FINAL_METHOD)
     virtual int run() final {
         return 1;
@@ -12,9 +12,9 @@ struct Native : lo6rs::CObject {
     virtual int run() = 0;
     virtual int other() = 0;
 #endif
-    LO6RS_DECLARE_CLASS(Native, lo6rs::CObject);
+    LO6RS_DECLARE_CLASS(CNative, lo6rs::CObject);
 };
-LO6RS_BEGIN_CLASS(Native, "Native")
+LO6RS_BEGIN_CLASS_NAMED(CNative, "Native", "Native")
 #if defined(REJECT_BOOLEAN_POLICY)
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
     X(true, int, run, "run", (), , (), "Run", { return 0; }, lo6rs::integer_type<int>())

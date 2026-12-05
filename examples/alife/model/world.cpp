@@ -6,9 +6,9 @@
 namespace alife {
 // Called while ObjectGraph still owns all reconstructed nodes. Raw edges must
 // not be the sole reason a creature survives reconstruction.
-void validate_companions(const Game& game) {
+void validate_companions(const CGame& game) {
     for (const auto& member : game.creatures) {
-        if (auto reproductive = dynamic_cast<const ReproductiveCreature*>(member.get())) {
+        if (auto reproductive = dynamic_cast<const CReproductiveCreature*>(member.get())) {
             const auto& ids = reproductive->parent_ids;
             if (ids[0] < 0 || ids[1] < 0 || ids[0] >= member->id || ids[1] >= member->id ||
                 (ids[1] != 0 && (ids[0] == 0 || ids[0] == ids[1])))
@@ -21,7 +21,7 @@ void validate_companions(const Game& game) {
                     throw std::runtime_error(
                         "parent must belong to the same world and match its ID");
         }
-        auto ecological = dynamic_cast<const EcologicalCreature*>(member.get());
+        auto ecological = dynamic_cast<const CEcologicalCreature*>(member.get());
         if (!ecological || !ecological->companion)
             continue;
         const auto target = ecological->companion;

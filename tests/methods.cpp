@@ -16,9 +16,9 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Actor : CObject {
+struct CActor : CObject {
     int health = 75;
-    Actor* target = nullptr;
+    CActor* target = nullptr;
     int scale(int x) {
         return x * 2;
     }
@@ -32,10 +32,10 @@ struct Actor : CObject {
     int get_health() const {
         return health;
     }
-    void set_target(Actor* pA) {
+    void set_target(CActor* pA) {
         target = pA;
     }
-    Actor* get_target() const {
+    CActor* get_target() const {
         return target;
     }
     void increase(int& amount) {
@@ -44,50 +44,50 @@ struct Actor : CObject {
     const int& health_ref() const {
         return health;
     }
-    const Actor* const_target() const {
+    const CActor* const_target() const {
         return target;
     }
-    int see(const Actor& a) const {
+    int see(const CActor& a) const {
         return a.health;
     }
-    Actor& self() {
+    CActor& self() {
         return *this;
     }
     const CObject& root_ref() const {
         return *this;
     }
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-struct Hero : Actor {
-    LO6RS_DECLARE_CLASS(Hero, Actor);
+struct CHero : CActor {
+    LO6RS_DECLARE_CLASS(CHero, CActor);
 };
-struct Other : CObject {
-    LO6RS_DECLARE_CLASS(Other, CObject);
+struct COther : CObject {
+    LO6RS_DECLARE_CLASS(COther, CObject);
 };
-LO6RS_BEGIN_CLASS(Actor, "Actor")
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
 LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 100));
-LO6RS_METHOD_NAMED("scale_int", "Scale Integer", static_cast<int (Actor::*)(int)>(&Actor::scale),
+LO6RS_METHOD_NAMED("scale_int", "Scale Integer", static_cast<int (CActor::*)(int)>(&CActor::scale),
                    integer_type<int>(), integer_type<int>());
 LO6RS_METHOD_NAMED("scale_float", "Scale Float",
-                   static_cast<double (Actor::*)(double) const>(&Actor::scale),
+                   static_cast<double (CActor::*)(double) const>(&CActor::scale),
                    float_type<double>(), float_type<double>());
 LO6RS_METHOD(damage, "Damage", integer_type<int>(), integer_type<int>(0, 100));
 LO6RS_METHOD(get_health, "Get Health", integer_type<int>());
-LO6RS_METHOD(set_target, "Set Target", void_type(), object_pointer_type<Actor>());
-LO6RS_METHOD(get_target, "Get Target", object_pointer_type<Actor>());
+LO6RS_METHOD(set_target, "Set Target", void_type(), object_pointer_type<CActor>());
+LO6RS_METHOD(get_target, "Get Target", object_pointer_type<CActor>());
 LO6RS_METHOD(increase, "Increase", void_type(), integer_type<int>());
 LO6RS_METHOD(health_ref, "Health Ref", integer_type<int>());
-LO6RS_METHOD(const_target, "Const Target", object_pointer_type<const Actor>());
-LO6RS_METHOD(see, "See", integer_type<int>(), object_type<Actor>());
-LO6RS_METHOD(self, "Self", object_type<Actor>());
+LO6RS_METHOD(const_target, "Const Target", object_pointer_type<const CActor>());
+LO6RS_METHOD(see, "See", integer_type<int>(), object_type<CActor>());
+LO6RS_METHOD(self, "Self", object_type<CActor>());
 LO6RS_METHOD(root_ref, "Root Ref", object_type<CObject>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Hero, "Hero")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main() {
+LO6RS_BEGIN_CLASS_NAMED(CHero, "Hero", "Hero")
+LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CLASS() int main() {
     try {
-        Hero h;
-        Actor a;
-        Other other;
+        CHero h;
+        CActor a;
+        COther other;
         CHECK(memory::any_cast<int>(h.classInfo().method("scale_int").invoke(h, {5})) == 10);
         CHECK(memory::any_cast<double>(
                   h.classInfo().method("scale_float").invoke(std::as_const(h), {4.0})) == 2.0);
@@ -102,7 +102,7 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         THROWS(dmg.invoke(h, {}));
         THROWS(dmg.invoke(other, {memory::any(1)}));
         CHECK(h.health == 70);
-        const Hero& ch = h;
+        const CHero& ch = h;
         THROWS(dmg.invoke(ch, {memory::any(1)}));
         CHECK(memory::any_cast<int>(h.classInfo().method("get_health").invoke(ch, {})) == 70);
         auto& set = h.classInfo().method("set_target");
@@ -111,7 +111,7 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         THROWS(set.invoke(a, {CObjectRef{&other, false}}));
         THROWS(set.invoke(a, {CObjectRef{&h, true}}));
         auto& get = h.classInfo().method("get_target");
-        CHECK(memory::any_cast<Actor*>(get.invoke(a, {})) == &h);
+        CHECK(memory::any_cast<CActor*>(get.invoke(a, {})) == &h);
         auto& inc = h.classInfo().method("increase");
         int n = 3;
         inc.invoke(h, {std::ref(n)});
@@ -122,18 +122,18 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         CHECK(&memory::any_cast<std::reference_wrapper<const int>>(ref.invoke(ch, {})).get() ==
               &h.health);
         CHECK(h.classInfo().method("const_target").returnType().pointeeConst());
-        CHECK(memory::any_cast<const Actor*>(h.classInfo().method("const_target").invoke(a, {})) ==
+        CHECK(memory::any_cast<const CActor*>(h.classInfo().method("const_target").invoke(a, {})) ==
               &h);
         CHECK(memory::any_cast<int>(
                   h.classInfo().method("see").invoke(ch, {CObjectRef{&h, true}})) == 70);
-        CHECK(&memory::any_cast<std::reference_wrapper<Actor>>(
+        CHECK(&memory::any_cast<std::reference_wrapper<CActor>>(
                    h.classInfo().method("self").invoke(h, {}))
                    .get() == &h);
         CHECK(&memory::any_cast<std::reference_wrapper<const CObject>>(
                    h.classInfo().method("root_ref").invoke(h, {}))
                    .get() == &h);
-        auto pExact = object_type<Actor>();
-        THROWS(pExact->validate(static_cast<Actor*>(&h)));
+        auto pExact = object_type<CActor>();
+        THROWS(pExact->validate(static_cast<CActor*>(&h)));
         std::cout << "methods: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

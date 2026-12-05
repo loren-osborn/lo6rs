@@ -1,6 +1,6 @@
 #include "fixture.hpp"
 
-LO6RS_BEGIN_CLASS(Base, "Base")
+LO6RS_BEGIN_CLASS_NAMED(CBase, "Base", "Base")
 LO6RS_PROPERTY(number, "Number", integer_type<int>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS_NAMED(CEntry, "Entry", "Entry")
@@ -41,8 +41,8 @@ LO6RS_PROFILE("wrong", "Wrong",
                {"words", "Words"},
                {"next", "Next"}});
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(TreeRoot, "Tree root")
+LO6RS_BEGIN_CLASS_NAMED(CTreeRoot, "TreeRoot", "Tree root")
 LO6RS_PROPERTY(embedded, "Embedded", object_type<CEntry>());
-LO6RS_PROPERTY(child, "Child", shared_object_type<Base>());
-LO6RS_PROPERTY(empty, "Empty", shared_object_type<Base>());
+LO6RS_PROPERTY(child, "Child", shared_object_type<CBase>());
+LO6RS_PROPERTY(empty, "Empty", shared_object_type<CBase>());
 LO6RS_END_CLASS()

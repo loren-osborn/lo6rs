@@ -3,7 +3,7 @@ namespace lo6rs::serialization {
 // Synthetic historical-style layout: every non-null definition carries an
 // explicit ordinal, despite the topology being a tree. Not a Velocity codec.
 // The header hook owns the physical policy; Context copies share its counter.
-struct IdentifiedTree : CBinary {
+struct CIdentifiedTree : CBinary {
     static constexpr std::string_view ID = "identified-tree", LABEL = "Identified tree";
     using Counter = std::shared_ptr<std::uint32_t>;
     static std::uint32_t next(const CContext& c) {
@@ -26,5 +26,5 @@ struct IdentifiedTree : CBinary {
         return name;
     }
 };
-using ConfiguredFormats = std::tuple<CText, CBinary, CWire, IdentifiedTree>;
+using ConfiguredFormats = std::tuple<CText, CBinary, CWire, CIdentifiedTree>;
 } // namespace lo6rs::serialization

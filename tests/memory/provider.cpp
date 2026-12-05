@@ -19,18 +19,18 @@ constinit std::size_t initializations{};
 // A real first-use provider, with no allocation through itself during
 // initialization. Trivial destruction keeps the bookkeeping available during
 // static teardown; no dependency on another TU's dynamic initializer.
-struct State {
+struct CState {
     std::array<CRecord, 16384> records{};
     std::size_t allocations{}, live{}, remaining = no_failure;
     unsigned line{};
     const char* file = "";
-    State() {
+    CState() {
         ++initializations;
     }
 };
-static_assert(std::is_trivially_destructible_v<State>);
-State& state() {
-    static State value;
+static_assert(std::is_trivially_destructible_v<CState>);
+CState& state() {
+    static CState value;
     return value;
 }
 } // namespace

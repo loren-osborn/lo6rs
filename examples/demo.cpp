@@ -13,26 +13,26 @@
 #include <sstream>
 
 namespace demo {
-struct Point {
+struct CPoint {
     float x{}, y{};
 };
-struct TextureTag {
+struct CTextureTag {
     using dependencies = lo6rs::resources::CDependencies<>;
 };
-using Textures = lo6rs::resources::StaticResourceList<std::string, TextureTag>;
+using Textures = lo6rs::resources::StaticResourceList<std::string, CTextureTag>;
 Textures& textures() {
     static Textures list({"textures", "Textures"});
     return list;
 }
-struct ModelTag {
-    using dependencies = lo6rs::resources::CDependencies<TextureTag>;
+struct CModelTag {
+    using dependencies = lo6rs::resources::CDependencies<CTextureTag>;
 };
-using TextureRef = lo6rs::resources::CResourceIndex<textures, false, ModelTag>;
-struct Model {
+using TextureRef = lo6rs::resources::CResourceIndex<textures, false, CModelTag>;
+struct CModel {
     std::string mesh;
     TextureRef texture;
 };
-using Models = lo6rs::resources::StaticResourceList<Model, ModelTag>;
+using Models = lo6rs::resources::StaticResourceList<CModel, CModelTag>;
 Models& models() {
     (void)textures();
     static Models list({"models", "Models"});
@@ -43,8 +43,8 @@ using ModelIndex = lo6rs::resources::CResourceIndex<models, true>;
 // Value types do not need to derive from CObject. This codec composes the
 // configured format's scalar operations and works for each built-in format.
 namespace lo6rs::serialization {
-template <class F> struct CCodec<demo::Point, F> {
-    static void write(std::ostream& out, const demo::Point& p, const CContext& c) {
+template <class F> struct CCodec<demo::CPoint, F> {
+    static void write(std::ostream& out, const demo::CPoint& p, const CContext& c) {
         F::beginWrite(out);
         F::fieldWrite(out, "X");
         CCodec<float, F>::write(out, p.x, c);
@@ -54,7 +54,7 @@ template <class F> struct CCodec<demo::Point, F> {
         F::fieldEndWrite(out);
         F::endWrite(out);
     }
-    static demo::Point read(std::istream& in, const CContext& c) {
+    static demo::CPoint read(std::istream& in, const CContext& c) {
         F::beginRead(in);
         F::fieldRead(in, "X");
         auto x = CCodec<float, F>::read(in, c);
@@ -68,32 +68,32 @@ template <class F> struct CCodec<demo::Point, F> {
 };
 } // namespace lo6rs::serialization
 namespace demo {
-struct Actor : lo6rs::CObject {
+struct CActor : lo6rs::CObject {
     std::string name = "Guard";
     int health = 75;
-    Point position{4, 8};
+    CPoint position{4, 8};
     ModelIndex model;
     void set_model(int index) {
         LO6RS_SET_RESOURCE(model, index);
     }
-    Actor* target = nullptr;
+    CActor* target = nullptr;
     int damage(int amount) {
         health = std::max(0, health - amount);
         return health;
     }
-    LO6RS_DECLARE_CLASS(Actor, lo6rs::CObject);
+    LO6RS_DECLARE_CLASS(CActor, lo6rs::CObject);
 };
-struct Hero : Actor {
+struct CHero : CActor {
     bool enabled = true;
-    LO6RS_DECLARE_CLASS(Hero, Actor);
+    LO6RS_DECLARE_CLASS(CHero, CActor);
 };
 } // namespace demo
-LO6RS_BEGIN_CLASS(demo::Actor, "Actor")
+LO6RS_BEGIN_CLASS_NAMED(demo::CActor, "demo::Actor", "Actor")
 LO6RS_PROPERTY(name, "Name", lo6rs::string_type());
 LO6RS_PROPERTY(health, "Current Health", lo6rs::integer_type<int>(0, 100));
-LO6RS_PROPERTY(position, "Position", lo6rs::value_type<demo::Point>());
+LO6RS_PROPERTY(position, "Position", lo6rs::value_type<demo::CPoint>());
 LO6RS_RESOURCE_PROPERTY(model, "Model");
-LO6RS_PROPERTY(target, "Target", lo6rs::object_pointer_type<demo::Actor>());
+LO6RS_PROPERTY(target, "Target", lo6rs::object_pointer_type<demo::CActor>());
 LO6RS_METHOD(damage, "Take Damage", lo6rs::integer_type<int>(0, 100),
              lo6rs::integer_type<int>(0, 100));
 LO6RS_PROFILE("legacy", "Legacy Actor",
@@ -103,7 +103,7 @@ LO6RS_PROFILE("legacy", "Legacy Actor",
                {"model", "Model"},
                {"target", "Target"}});
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(demo::Hero, "Hero")
+LO6RS_BEGIN_CLASS_NAMED(demo::CHero, "demo::Hero", "Hero")
 LO6RS_PROPERTY(enabled, "Enabled", lo6rs::boolean_type());
 LO6RS_END_CLASS()
 int main(int argc, char** argv) {
@@ -112,15 +112,15 @@ int main(int argc, char** argv) {
         auto texture = demo::textures().appendNamed(
             "Texture", [] { return std::make_unique<std::string>("pixels"); });
         auto soldier = demo::models().appendNamed("Soldier", [texture] {
-            return std::make_unique<demo::Model>(
-                demo::Model{"mesh data", demo::TextureRef(texture)});
+            return std::make_unique<demo::CModel>(
+                demo::CModel{"mesh data", demo::TextureRef(texture)});
         });
         demo::textures().seal();
         demo::models().seal();
         resources::CMasterResourceList master(demo::models(), demo::textures());
         {
-            demo::Hero hero;
-            demo::Actor guard;
+            demo::CHero hero;
+            demo::CActor guard;
             hero.set_model(soldier);
             guard.set_model(soldier);
             hero.target = &guard;
@@ -131,7 +131,7 @@ int main(int argc, char** argv) {
             context.bind("hero", hero);
             context.bind("guard", guard);
             auto legacy = context;
-            legacy.select(demo::Actor::staticClassInfo(), "legacy");
+            legacy.select(demo::CActor::staticClassInfo(), "legacy");
             if (argc > 1 && std::string_view(argv[1]) == "--legacy") {
                 serialization::write_object(std::cout, hero,
                                             serialization::format<serialization::CText>(), legacy);
@@ -186,7 +186,7 @@ int main(int argc, char** argv) {
             for (auto format : serialization::formats()) {
                 std::stringstream data;
                 serialization::write_object(data, hero, *format, context);
-                demo::Hero copy;
+                demo::CHero copy;
                 serialization::CContext reader;
                 reader.bind("guard", guard);
                 serialization::read_object(data, copy, *format, reader);

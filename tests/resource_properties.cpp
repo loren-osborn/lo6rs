@@ -17,16 +17,16 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct ModelsTag {
+struct CModelsTag {
     using dependencies = CDependencies<>;
 };
-using Models = StaticResourceList<int, ModelsTag>;
+using Models = StaticResourceList<int, CModelsTag>;
 Models& models() {
     static Models m({"models", "Models"});
     return m;
 }
 using Ref = CResourceIndex<models>;
-class Character : public CObject {
+class CCharacter : public CObject {
     Ref model;
     void on_model_changing(const Ref& r, int old, int next) {
         CHECK(r.index() == old);
@@ -45,9 +45,9 @@ public:
     int index() const {
         return model.index();
     }
-    LO6RS_DECLARE_CLASS(Character, CObject);
+    LO6RS_DECLARE_CLASS(CCharacter, CObject);
 };
-LO6RS_BEGIN_CLASS(Character, "Character")
+LO6RS_BEGIN_CLASS_NAMED(CCharacter, "Character", "Character")
 LO6RS_RESOURCE_PROPERTY(model, "Model");
 LO6RS_END_CLASS()
 int main() {
@@ -66,7 +66,7 @@ int main() {
         CHECK(std::find(list_registry().begin(), list_registry().end(),
                         static_cast<const CListBase*>(&m)) != list_registry().end());
         {
-            Character c;
+            CCharacter c;
             CHECK(m.count(0) == 1 && loads == 0);
             auto& p = c.classInfo().property("model");
             CHECK(p.type().targetList() == &m);
@@ -76,7 +76,7 @@ int main() {
             for (auto pF : serialization::formats()) {
                 std::stringstream s;
                 serialization::write_object(s, c, *pF);
-                Character copy;
+                CCharacter copy;
                 serialization::read_object(s, copy, *pF);
                 CHECK(copy.index() == 1 && copy.calls == 1 && loads == 0);
             }
@@ -101,7 +101,7 @@ int main() {
             CHECK(c.calls == 5 && loads == 0);
         }
         {
-            Character c;
+            CCharacter c;
             editor::CSession edit(editor::HistoryRetention::DISCARD);
             edit.select(c);
             edit.chooseListItem("model", 1);

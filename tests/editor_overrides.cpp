@@ -17,28 +17,28 @@ using namespace lo6rs::editor;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Sample : CObject {
+struct CSample : CObject {
     int x = 1, y = 2;
-    LO6RS_DECLARE_CLASS(Sample, CObject);
+    LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_BEGIN_CLASS(Sample, "Sample") LO6RS_PROPERTY(x, "X", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample") LO6RS_PROPERTY(x, "X", integer_type<int>(0, 10));
 LO6RS_PROPERTY(y, "Y", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 // Non-CObject value with its own complete, compositional codec. Its readable
 // syntax is deliberately not the syntax of a reflected CObject.
-struct Point {
+struct CPoint {
     int x = 0, y = 0;
-    bool operator==(const Point&) const = default;
+    bool operator==(const CPoint&) const = default;
 };
 namespace lo6rs::serialization {
-template <class F> struct CCodec<Point, F> {
-    static void write(std::ostream& s, const Point& p, const CContext& c) {
+template <class F> struct CCodec<CPoint, F> {
+    static void write(std::ostream& s, const CPoint& p, const CContext& c) {
         CCodec<int, F>::write(s, p.x, c);
         if constexpr (F::HUMAN_READABLE)
             detail::put(s, ',');
         CCodec<int, F>::write(s, p.y, c);
     }
-    static Point read(std::istream& s, const CContext& c) {
+    static CPoint read(std::istream& s, const CContext& c) {
         auto x = CCodec<int, F>::read(s, c);
         if constexpr (F::HUMAN_READABLE)
             detail::expect(s, ',');
@@ -46,23 +46,23 @@ template <class F> struct CCodec<Point, F> {
     }
 };
 } // namespace lo6rs::serialization
-struct Inline : CObject {
+struct CInline : CObject {
     int value = 1;
-    LO6RS_DECLARE_CLASS(Inline, CObject);
+    LO6RS_DECLARE_CLASS(CInline, CObject);
 };
-LO6RS_BEGIN_CLASS(Inline, "Inline") LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CInline, "Inline", "Inline") LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
-struct Scene : CObject {
-    Point world{1, 2}, texture{3, 4};
-    Inline contained;
-    LO6RS_DECLARE_CLASS(Scene, CObject);
+struct CScene : CObject {
+    CPoint world{1, 2}, texture{3, 4};
+    CInline contained;
+    LO6RS_DECLARE_CLASS(CScene, CObject);
 };
-LO6RS_BEGIN_CLASS(Scene, "Scene")
-LO6RS_PROPERTY(world, "World", value_type<Point>());
-LO6RS_PROPERTY(texture, "Texture", value_type<Point>());
-LO6RS_PROPERTY(contained, "Contained", object_type<Inline>());
+LO6RS_BEGIN_CLASS_NAMED(CScene, "Scene", "Scene")
+LO6RS_PROPERTY(world, "World", value_type<CPoint>());
+LO6RS_PROPERTY(texture, "Texture", value_type<CPoint>());
+LO6RS_PROPERTY(contained, "Contained", object_type<CInline>());
 LO6RS_END_CLASS()
-struct First : CBackend {
+struct CFirst : CBackend {
     int prompts = 0;
     std::optional<std::string> text = "5";
     void present(CSession&) override {}
@@ -71,13 +71,13 @@ struct First : CBackend {
         return text;
     }
 };
-struct Second : First {};
+struct CSecond : CFirst {};
 int main() {
     try {
         CEditorRegistry registry;
-        First a;
-        Second b;
-        Sample x;
+        CFirst a;
+        CSecond b;
+        CSample x;
         CSession session(&a, &registry);
         session.select(x);
         auto& p = x.classInfo().property("x");
@@ -93,9 +93,9 @@ int main() {
             };
         };
         registry.type(type, record(4, 4, true));
-        registry.type_for<First>(type, record(3, 3, true));
+        registry.type_for<CFirst>(type, record(3, 3, true));
         registry.property(p, record(2, 2, true));
-        registry.property_for<First>(p, [&](CSession& s, CBackend&, const CProperty& f) {
+        registry.property_for<CFirst>(p, [&](CSession& s, CBackend&, const CProperty& f) {
             visited.push_back(1);
             if (!memory::any_cast<bool>(s.applicationContext()))
                 return false;
@@ -125,7 +125,7 @@ int main() {
         CHECK(x.y == 5);
         a.text.reset();
         CHECK(!fallback.editInteractively("y", a) && x.y == 5);
-        fallback.select(static_cast<const Sample&>(x));
+        fallback.select(static_cast<const CSample&>(x));
         THROWS(fallback.editInteractively("y", a));
         std::istringstream commands("edit y\n6\nquit\n");
         std::ostringstream output;
@@ -134,43 +134,43 @@ int main() {
         fallback.present(stream);
         CHECK(x.y == 6 && output.str().find("Y [5]") != std::string::npos);
         // The same custom value type has different property-specific controls.
-        Scene scene;
+        CScene scene;
         CEditorRegistry points;
         CSession scene_editor(&a, &points);
         scene_editor.select(scene);
         const auto& world = scene.classInfo().property("world");
         const auto& contained = scene.classInfo().property("contained");
-        points.property_for<First>(world, [](CSession& s, CBackend&, const CProperty& f) {
-            auto picked = memory::any_cast<Point>(&s.applicationContext());
+        points.property_for<CFirst>(world, [](CSession& s, CBackend&, const CProperty& f) {
+            auto picked = memory::any_cast<CPoint>(&s.applicationContext());
             if (!picked)
                 return false;
             s.edit(f.name().m_programmatic, *picked);
             return true;
         });
-        points.type(value_type<Point>(), [](CSession& s, CBackend&, const CProperty& f) {
-            s.edit(f.name().m_programmatic, Point{5, 6});
+        points.type(value_type<CPoint>(), [](CSession& s, CBackend&, const CProperty& f) {
+            s.edit(f.name().m_programmatic, CPoint{5, 6});
             return true;
         });
         points.property(contained, [](CSession& s, CBackend&, const CProperty& f) {
-            Inline next;
+            CInline next;
             next.value = 8;
             s.edit(f.name().m_programmatic, next);
             return true;
         });
-        scene_editor.applicationContext() = Point{9, 10};
-        CHECK(scene_editor.editInteractively("world") && scene.world == Point{9, 10});
-        CHECK(scene_editor.editInteractively("texture") && scene.texture == Point{5, 6});
+        scene_editor.applicationContext() = CPoint{9, 10};
+        CHECK(scene_editor.editInteractively("world") && scene.world == CPoint{9, 10});
+        CHECK(scene_editor.editInteractively("texture") && scene.texture == CPoint{5, 6});
         scene_editor.applicationContext().reset();
-        CHECK(scene_editor.editInteractively("world") && scene.world == Point{5, 6});
+        CHECK(scene_editor.editInteractively("world") && scene.world == CPoint{5, 6});
         CHECK(scene_editor.editInteractively("contained") && scene.contained.value == 8);
         CHECK(scene_editor.undo() && scene.contained.value == 1);
         CSession point_fallback(&a);
         point_fallback.select(scene);
         a.text = "11,12";
-        CHECK(point_fallback.editInteractively("world") && scene.world == Point{11, 12});
+        CHECK(point_fallback.editInteractively("world") && scene.world == CPoint{11, 12});
         a.text = "11;12";
         THROWS(point_fallback.editInteractively("world"));
-        CHECK(scene.world == Point{11, 12});
+        CHECK(scene.world == CPoint{11, 12});
         (void)q;
         std::cout << "editor overrides PASS\n";
     } catch (const std::exception& e) {

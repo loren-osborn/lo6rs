@@ -17,33 +17,33 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct FrameInfo : CObject {
+struct CFrameInfo : CObject {
     std::int32_t offset = 7;
-    LO6RS_DECLARE_CLASS(FrameInfo, CObject);
+    LO6RS_DECLARE_CLASS(CFrameInfo, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(FrameInfo, UnknownFrameInfo, "Unknown Frame Info")
-struct SequenceInfo : CObject {
-    std::shared_ptr<FrameInfo> frame = std::make_shared<FrameInfo>();
-    LO6RS_DECLARE_CLASS(SequenceInfo, CObject);
+LO6RS_DEFINE_UNKNOWN_OBJECT(CFrameInfo, UnknownFrameInfo, "Unknown Frame Info")
+struct CSequenceInfo : CObject {
+    std::shared_ptr<CFrameInfo> frame = std::make_shared<CFrameInfo>();
+    LO6RS_DECLARE_CLASS(CSequenceInfo, CObject);
 };
-LO6RS_BEGIN_CLASS(FrameInfo, "Frame Info")
+LO6RS_BEGIN_CLASS_NAMED(CFrameInfo, "FrameInfo", "Frame Info")
 LO6RS_PROPERTY(offset, "Offset", integer_type<std::int32_t>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(SequenceInfo, "Sequence Info")
-LO6RS_PROPERTY(frame, "Frame", shared_object_type<FrameInfo>());
+LO6RS_BEGIN_CLASS_NAMED(CSequenceInfo, "SequenceInfo", "Sequence Info")
+LO6RS_PROPERTY(frame, "Frame", shared_object_type<CFrameInfo>());
 LO6RS_END_CLASS()
-class Nonseekable : public std::streambuf {
+class CNonseekable : public std::streambuf {
     std::string m_bytes;
 
 public:
-    explicit Nonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
+    explicit CNonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
         setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
     }
 };
 int main() {
     try {
-        SequenceInfo sequence;
-        FrameInfo other;
+        CSequenceInfo sequence;
+        CFrameInfo other;
         other.offset = -9;
         const std::array<const CObject*, 2> roots{&sequence, &other};
         const std::string expected = R"("Sequence Info" {
@@ -64,13 +64,13 @@ int main() {
         std::ostringstream mixed;
         CCodec<std::uint32_t, CBinary>::write(mixed, static_cast<std::uint32_t>(section.size()), {});
         mixed << section << pixels;
-        Nonseekable buffer(mixed.str());
+        CNonseekable buffer(mixed.str());
         std::istream in(&buffer);
         const auto n = CCodec<std::uint32_t, CBinary>::read(in, {});
         auto copies = read_tree_section(in, n, text);
         CHECK(copies.size() == 2);
-        CHECK(dynamic_cast<SequenceInfo&>(*copies[0]).frame->offset == 7);
-        CHECK(dynamic_cast<FrameInfo&>(*copies[1]).offset == -9);
+        CHECK(dynamic_cast<CSequenceInfo&>(*copies[0]).frame->offset == 7);
+        CHECK(dynamic_cast<CFrameInfo&>(*copies[1]).offset == -9);
         CHECK(std::string(std::istreambuf_iterator<char>(in), {}) == pixels);
         for (auto f : {&format<CBinary>(), &format<CWire>()}) {
             std::ostringstream singles;
@@ -78,10 +78,10 @@ int main() {
                 write_tree(singles, *root, *f);
             auto bytes = encode_tree_section(roots, *f);
             CHECK(bytes == singles.str());
-            Nonseekable binary_buffer(bytes + pixels);
+            CNonseekable binary_buffer(bytes + pixels);
             std::istream binary(&binary_buffer);
             auto decoded = read_tree_section(binary, bytes.size(), *f);
-            CHECK(decoded.size() == 2 && dynamic_cast<FrameInfo&>(*decoded[1]).offset == -9);
+            CHECK(decoded.size() == 2 && dynamic_cast<CFrameInfo&>(*decoded[1]).offset == -9);
             CHECK(std::string(std::istreambuf_iterator<char>(binary), {}) == pixels);
             std::istringstream cut(bytes + pixels);
             THROWS(read_tree_section(cut, bytes.size() - 1, *f));
@@ -99,7 +99,7 @@ int main() {
         CHECK(encode_tree_section({}, text).empty());
         THROWS(read(expected, expected.size() + 1));
         THROWS(read(expected, expected.size() - 2));
-        Nonseekable truncated_buffer(expected + pixels);
+        CNonseekable truncated_buffer(expected + pixels);
         std::istream truncated(&truncated_buffer);
         THROWS(read_tree_section(truncated, expected.size() - 2, text));
         CHECK(truncated.peek() == '}');
@@ -122,7 +122,7 @@ int main() {
         THROWS(encode_tree_section(null, text));
         std::istringstream wrong_base(expected);
         THROWS(read_tree_section(wrong_base, expected.size(), text, {},
-                                 FrameInfo::staticClassInfo()));
+                                 CFrameInfo::staticClassInfo()));
         std::cout << "tree sections PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

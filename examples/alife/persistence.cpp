@@ -37,10 +37,10 @@ void write_new(const fs::path& path, std::string_view bytes) {
 void save(const fs::path& path, const CObject& object, bool level, bool legacy_level) {
     write_new(path, encode(object, file_format(path), level, false, legacy_level));
 }
-std::shared_ptr<Level> clone_level(const Level& level) {
+std::shared_ptr<CLevel> clone_level(const CLevel& level) {
     auto bytes = encode(level, format<CText>(), true);
     std::istringstream in(bytes);
-    return decode<Level>(in, format<CText>(), true);
+    return decode<CLevel>(in, format<CText>(), true);
 }
 void discover(const fs::path& directory) {
     discover_directory(
@@ -52,9 +52,9 @@ void discover(const fs::path& directory) {
             return name;
         },
         [](const fs::path& path) {
-            auto level = load<Level>(path, true);
+            auto level = load<CLevel>(path, true);
             validate(*level);
-            return std::make_unique<LevelAsset>(LevelAsset{level});
+            return std::make_unique<CLevelAsset>(CLevelAsset{level});
         });
     levels().seal();
 }

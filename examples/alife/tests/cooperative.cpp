@@ -10,8 +10,8 @@ void test_cooperative_colony() {
     const auto retained = living_types().count(grazer_id);
     {
         auto game = cooperative_demo();
-        auto donor = std::dynamic_pointer_cast<CooperativeCreature>(game->creatures.at(0));
-        auto recipient = std::dynamic_pointer_cast<CooperativeCreature>(game->creatures.at(1));
+        auto donor = std::dynamic_pointer_cast<CCooperativeCreature>(game->creatures.at(0));
+        auto recipient = std::dynamic_pointer_cast<CCooperativeCreature>(game->creatures.at(1));
         require(donor && recipient, "cooperative class lost");
         {
             std::cerr << "cooperative acceptance: editor operations\n";
@@ -41,7 +41,7 @@ void test_cooperative_colony() {
         donor->allies.emplace(99, recipient);
         reject();
         donor->allies.erase(99);
-        auto external = memory::make_shared<CooperativeCreature>();
+        auto external = memory::make_shared<CCooperativeCreature>();
         external->id = 99;
         donor->allies.emplace(external->id, external);
         reject();
@@ -49,10 +49,10 @@ void test_cooperative_colony() {
         std::cerr << "cooperative acceptance: small colony round trips and replay\n";
         for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
             std::istringstream in(encode(*game, *f, false));
-            auto resumed = decode<Game>(in, *f, false);
+            auto resumed = decode<CGame>(in, *f, false);
             validate(*resumed);
-            auto a = std::dynamic_pointer_cast<CooperativeCreature>(resumed->creatures.at(0));
-            auto b = std::dynamic_pointer_cast<CooperativeCreature>(resumed->creatures.at(1));
+            auto a = std::dynamic_pointer_cast<CCooperativeCreature>(resumed->creatures.at(0));
+            auto b = std::dynamic_pointer_cast<CCooperativeCreature>(resumed->creatures.at(1));
             require(a && b && a->allies.at(b->id).lock() == b && b->allies.at(a->id).lock() == a,
                     "alliance graph identity lost");
             advance(*resumed, 1);
@@ -68,7 +68,7 @@ void test_cooperative_colony() {
         donor->energy = 70;
         advance(*game, 1);
         require(game->creatures.size() == 3, "cooperative creature did not reproduce");
-        auto child = std::dynamic_pointer_cast<CooperativeCreature>(game->creatures.back());
+        auto child = std::dynamic_pointer_cast<CCooperativeCreature>(game->creatures.back());
         require(child && child->allies.empty() && child->reserve == 12,
                 "cooperative offspring lost class or inherited live alliances");
         donor->reserve = 100; // withhold aid to exercise actual death
@@ -84,8 +84,8 @@ void test_cooperative_colony() {
     // codecs exercise all 140 members; Text exercises a smaller dense world.
     for (const int population : {48, max_population}) {
         std::cerr << "cooperative acceptance: dense colony setup\n";
-        auto game = memory::make_shared<Game>();
-        game->level = memory::make_shared<Level>(16, 16);
+        auto game = memory::make_shared<CGame>();
+        game->level = memory::make_shared<CLevel>(16, 16);
         game->level->title = "Dense cooperative colony";
         game->level->grazer_start = population;
         game->level->hunter_start = 0;
@@ -93,7 +93,7 @@ void test_cooperative_colony() {
         game->level->ambient_food = 1;
         game->baseline = *game->level;
         for (int i = 0; i < population; ++i) {
-            auto member = memory::make_shared<CooperativeCreature>();
+            auto member = memory::make_shared<CCooperativeCreature>();
             member->set_type(grazer_id);
             member->id = game->next_id++;
             member->x = i % game->level->width;
@@ -103,7 +103,7 @@ void test_cooperative_colony() {
             game->creatures.push_back(member);
         }
         for (const auto& member : game->creatures) {
-            auto& cooperative = dynamic_cast<CooperativeCreature&>(*member);
+            auto& cooperative = dynamic_cast<CCooperativeCreature&>(*member);
             for (const auto& ally : game->creatures)
                 if (ally != member)
                     cooperative.allies.emplace(ally->id, ally);
@@ -146,12 +146,12 @@ void test_cooperative_colony() {
         std::cerr << "cooperative acceptance: dense colony restore and replay\n";
         for (std::size_t i = 0; i < codecs.size(); ++i) {
             std::istringstream input(initial[i]);
-            auto restored = decode<Game>(input, *codecs[i], false);
+            auto restored = decode<CGame>(input, *codecs[i], false);
             validate(*restored);
             require(restored->creatures.size() == static_cast<std::size_t>(population),
                     "dense colony population lost");
             for (const auto& member : restored->creatures) {
-                const auto& cooperative = dynamic_cast<const CooperativeCreature&>(*member);
+                const auto& cooperative = dynamic_cast<const CCooperativeCreature&>(*member);
                 require(cooperative.allies.size() == static_cast<std::size_t>(population - 1),
                         "dense colony edges lost");
                 for (const auto& [id, reference] : cooperative.allies)
@@ -161,7 +161,7 @@ void test_cooperative_colony() {
             advance(*restored, 2);
             require(encode(*restored, format<CBinary>(), false, true) == expected,
                     "dense colony replay diverged");
-            std::weak_ptr<Creature> observer = restored->creatures.front();
+            std::weak_ptr<CCreature> observer = restored->creatures.front();
             restored.reset();
             require(observer.expired(), "dense weak graph retained a world member");
             require(living_types().count(grazer_id) == retained + population,

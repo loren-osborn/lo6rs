@@ -12,7 +12,7 @@ std::shared_ptr<World> reproductive_demo(std::uint32_t seed, ReproductionMode mo
                                          int transition_rate) {
     auto base = evolving_trail_demo(seed);
     auto game = memory::make_shared<World>();
-    static_cast<TrailGame&>(*game) = *base;
+    static_cast<CTrailGame&>(*game) = *base;
     game->level->title = "Reproductive ecology";
     game->baseline.title = game->level->title;
     game->transition_per_million = transition_rate;
@@ -20,12 +20,12 @@ std::shared_ptr<World> reproductive_demo(std::uint32_t seed, ReproductionMode mo
     for (auto& c : game->creatures) {
         if (hunter(*c))
             continue;
-        auto individual = std::dynamic_pointer_cast<ReproductiveCreature>(
-            create(false, &ReproductiveCreature::staticClassInfo()));
-        static_cast<EvolvingTrailCreature&>(*individual) =
-            dynamic_cast<const EvolvingTrailCreature&>(*c);
+        auto individual = std::dynamic_pointer_cast<CReproductiveCreature>(
+            create(false, &CReproductiveCreature::staticClassInfo()));
+        static_cast<CEvolvingTrailCreature&>(*individual) =
+            dynamic_cast<const CEvolvingTrailCreature&>(*c);
         individual->reproduction_mode = mode;
-        individual->mating_type = individual->id % 2 ? MatingType::a : MatingType::b;
+        individual->mating_type = individual->id % 2 ? MatingType::A : MatingType::B;
         for (auto& allele : individual->mating_response)
             allele = random(game->rng, 4);
         for (auto& allele : individual->mating_emission)
@@ -37,8 +37,8 @@ std::shared_ptr<World> reproductive_demo(std::uint32_t seed, ReproductionMode mo
     return game;
 }
 // Both supported world types use the same construction algorithm.
-template std::shared_ptr<ReproductiveGame>
-reproductive_demo<ReproductiveGame>(std::uint32_t, ReproductionMode, int);
-template std::shared_ptr<FounderBroodGame>
-reproductive_demo<FounderBroodGame>(std::uint32_t, ReproductionMode, int);
+template std::shared_ptr<CReproductiveGame>
+reproductive_demo<CReproductiveGame>(std::uint32_t, ReproductionMode, int);
+template std::shared_ptr<CFounderBroodGame>
+reproductive_demo<CFounderBroodGame>(std::uint32_t, ReproductionMode, int);
 } // namespace alife

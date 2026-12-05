@@ -8,7 +8,7 @@ const CMetadataSchema& application_metadata_schema() {
     ++calls;
     static const CMetadataSchema schema{
         {{"version", "Version"}, MetadataTarget::CLASS_DEFINITION, integer_type<int>(1, 9), true},
-        {{"tag", "Tag"}, MetadataTarget::CLASS_DEFINITION, make_type<TagType>(), false},
+        {{"tag", "Tag"}, MetadataTarget::CLASS_DEFINITION, make_type<CTagType>(), false},
         {{"note", "Note"}, MetadataTarget::CLASS_DEFINITION, string_type(), false},
         {{"priority", "Priority"}, MetadataTarget::PROPERTY, integer_type<int>(0, 10), true},
         {{"visible", "Visible"}, MetadataTarget::PROPERTY, boolean_type(), false},

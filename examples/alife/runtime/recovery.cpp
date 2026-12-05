@@ -20,7 +20,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
     require(fs::file_size(input) <= max_save_bytes, "input too large");
     auto c = context();
     c.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
-        return behavior_definition(name, true) && &base == &Creature::staticClassInfo();
+        return behavior_definition(name, true) && &base == &CCreature::staticClassInfo();
     };
     c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
@@ -29,10 +29,10 @@ void recover_game(const fs::path& input, const fs::path& output) {
         return {boolean_type(), integer_type<int>(), string_type()};
     };
     c.m_promoteUnknownProperties = true;
-    auto graph = read_graph_permissive<Creature>(in, format<CText>(), c);
+    auto graph = read_graph_permissive<CCreature>(in, format<CText>(), c);
     in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
-    auto* game = dynamic_cast<Game*>(&graph.root());
+    auto* game = dynamic_cast<CGame*>(&graph.root());
     require(game != nullptr, "wrong document root");
     validate(*game);
     require(!graph.unknownClasses().empty(), "no unresolved behavior classes");

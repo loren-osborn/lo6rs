@@ -16,33 +16,33 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Leaf : CObject {
+struct CLeaf : CObject {
     int value = 5;
-    LO6RS_DECLARE_CLASS(Leaf, CObject);
+    LO6RS_DECLARE_CLASS(CLeaf, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Leaf, UnknownLeaf, "Unknown Leaf")
-LO6RS_BEGIN_CLASS(Leaf, "Leaf") LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
+LO6RS_DEFINE_UNKNOWN_OBJECT(CLeaf, UnknownLeaf, "Unknown Leaf")
+LO6RS_BEGIN_CLASS_NAMED(CLeaf, "Leaf", "Leaf") LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
-struct Owner : CObject {
-    Leaf direct;
-    std::vector<Leaf> children{Leaf{}};
-    std::shared_ptr<Leaf> shared = std::make_shared<Leaf>();
-    std::weak_ptr<Leaf> weak = shared;
-    Leaf* raw = shared.get();
-    std::shared_ptr<const Leaf> constant = shared;
-    LO6RS_DECLARE_CLASS(Owner, CObject);
+struct COwner : CObject {
+    CLeaf direct;
+    std::vector<CLeaf> children{CLeaf{}};
+    std::shared_ptr<CLeaf> shared = std::make_shared<CLeaf>();
+    std::weak_ptr<CLeaf> weak = shared;
+    CLeaf* raw = shared.get();
+    std::shared_ptr<const CLeaf> constant = shared;
+    LO6RS_DECLARE_CLASS(COwner, CObject);
 };
-LO6RS_BEGIN_CLASS(Owner, "Owner")
-LO6RS_PROPERTY(direct, "Direct", object_type<Leaf>());
-LO6RS_PROPERTY(children, "Children", sequence_type<Leaf>(object_type<Leaf>()));
-LO6RS_PROPERTY(shared, "Shared", shared_object_type<Leaf>());
-LO6RS_PROPERTY(weak, "Weak", weak_object_type<Leaf>());
-LO6RS_PROPERTY(raw, "Raw", object_pointer_type<Leaf>());
-LO6RS_PROPERTY(constant, "Constant", shared_object_type<const Leaf>());
+LO6RS_BEGIN_CLASS_NAMED(COwner, "Owner", "Owner")
+LO6RS_PROPERTY(direct, "Direct", object_type<CLeaf>());
+LO6RS_PROPERTY(children, "Children", sequence_type<CLeaf>(object_type<CLeaf>()));
+LO6RS_PROPERTY(shared, "Shared", shared_object_type<CLeaf>());
+LO6RS_PROPERTY(weak, "Weak", weak_object_type<CLeaf>());
+LO6RS_PROPERTY(raw, "Raw", object_pointer_type<CLeaf>());
+LO6RS_PROPERTY(constant, "Constant", shared_object_type<const CLeaf>());
 LO6RS_END_CLASS()
 int main() {
     try {
-        Owner owner;
+        COwner owner;
         editor::CSession session;
         session.select(owner);
         session.follow("direct");

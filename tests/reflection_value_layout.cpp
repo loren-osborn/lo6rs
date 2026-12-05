@@ -16,12 +16,12 @@ template <class Action> void rejects(Action action, const char* message) {
     }
     throw std::runtime_error(message);
 }
-class InvalidLayout final : public CNativeType<int> {
+class CInvalidLayout final : public CNativeType<int> {
     std::size_t size_, alignment_;
     bool m_owned;
 
 public:
-    InvalidLayout(std::size_t size, std::size_t alignment, bool owned)
+    CInvalidLayout(std::size_t size, std::size_t alignment, bool owned)
         : size_(size), alignment_(alignment), m_owned(owned) {}
     std::size_t size() const noexcept override {
         return size_;
@@ -44,10 +44,10 @@ void exercise(const TypedType<int>& type) {
 }
 } // namespace
 int main() try {
-    for (const auto& type : {memory::make_shared<InvalidLayout>(0, alignof(int), true),
-                             memory::make_shared<InvalidLayout>(sizeof(int), 0, true),
-                             memory::make_shared<InvalidLayout>(sizeof(int), 3, true),
-                             memory::make_shared<InvalidLayout>(sizeof(int), alignof(int), false)})
+    for (const auto& type : {memory::make_shared<CInvalidLayout>(0, alignof(int), true),
+                             memory::make_shared<CInvalidLayout>(sizeof(int), 0, true),
+                             memory::make_shared<CInvalidLayout>(sizeof(int), 3, true),
+                             memory::make_shared<CInvalidLayout>(sizeof(int), alignof(int), false)})
         exercise(type);
     auto type = integer_type<int>(1, 5, 3);
     CDynamicPropertySchema vocabulary{{"rank", type}};

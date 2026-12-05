@@ -17,27 +17,27 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Node : CObject {
-    std::shared_ptr<Node> child, alias;
-    std::weak_ptr<Node> parent;
-    Node* raw = nullptr;
-    LO6RS_DECLARE_CLASS(Node, CObject);
+struct CTestNode : CObject {
+    std::shared_ptr<CTestNode> child, alias;
+    std::weak_ptr<CTestNode> parent;
+    CTestNode* raw = nullptr;
+    LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-struct Future : Node {
+struct CFuture : CTestNode {
     int extra = 42;
-    Node* hidden = nullptr;
-    LO6RS_DECLARE_CLASS(Future, Node);
+    CTestNode* hidden = nullptr;
+    LO6RS_DECLARE_CLASS(CFuture, CTestNode);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Address Node")
-LO6RS_BEGIN_CLASS(Node, "Address Node")
-LO6RS_PROPERTY(child, "Child", shared_object_type<Node>());
-LO6RS_PROPERTY(alias, "Alias", shared_object_type<Node>());
-LO6RS_PROPERTY(parent, "Parent", weak_object_type<Node>());
-LO6RS_PROPERTY(raw, "Raw", object_pointer_type<Node>());
+LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Address Node")
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Address Node")
+LO6RS_PROPERTY(child, "Child", shared_object_type<CTestNode>());
+LO6RS_PROPERTY(alias, "Alias", shared_object_type<CTestNode>());
+LO6RS_PROPERTY(parent, "Parent", weak_object_type<CTestNode>());
+LO6RS_PROPERTY(raw, "Raw", object_pointer_type<CTestNode>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Future, "Future Address Node")
+LO6RS_BEGIN_CLASS_NAMED(CFuture, "Future", "Future Address Node")
 LO6RS_PROPERTY(extra, "Extra", integer_type<int>());
-LO6RS_PROPERTY(hidden, "Hidden", object_pointer_type<Node>());
+LO6RS_PROPERTY(hidden, "Hidden", object_pointer_type<CTestNode>());
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -49,8 +49,8 @@ int main() {
         CHECK(allocator.assign(UINT32_MAX) == 2); // wraps, skips zero and occupied ids
         THROWS(allocator.reserve(0));
         THROWS(allocator.reserve(3));
-        auto root = std::make_shared<Node>();
-        auto child = std::make_shared<Future>();
+        auto root = std::make_shared<CTestNode>();
+        auto child = std::make_shared<CFuture>();
         root->child = root->alias = child;
         root->raw = root.get();
         child->parent = root;
@@ -62,10 +62,10 @@ int main() {
             write_graph(s, *root, *f, c);
             auto bytes = s.str();
             auto graph = read_graph(s, *f, c);
-            auto& r = dynamic_cast<Node&>(graph.root());
+            auto& r = dynamic_cast<CTestNode&>(graph.root());
             CHECK(r.child && r.alias == r.child && r.raw == &r &&
                   r.child->parent.lock().get() == &r && r.child->raw == &r);
-            CHECK(dynamic_cast<Future&>(*r.child).extra == 42);
+            CHECK(dynamic_cast<CFuture&>(*r.child).extra == 42);
             CHECK(graph.size() == 2 && graph.identity(0) != graph.identity(1));
             serialization::detail::CAddressIdentity32 expected;
             CHECK(graph.identity(0) ==
@@ -89,7 +89,7 @@ int main() {
                 preserve.m_unknownClasses = UnknownClassPolicy::PRESERVE;
                 std::istringstream u(unknown);
                 auto g = read_graph(u, *f, preserve);
-                auto& n = dynamic_cast<Node&>(g.root());
+                auto& n = dynamic_cast<CTestNode&>(g.root());
                 CHECK(dynamic_cast<UnknownNode*>(n.child.get()) && n.child == n.alias &&
                       n.child->parent.lock().get() == &n);
                 std::stringstream round;
@@ -121,7 +121,7 @@ int main() {
         }
         // An opaque unknown class may be the only reference to another record.
         // Preserve both IDs even when an edited graph discovers another node.
-        Node hidden;
+        CTestNode hidden;
         child->hidden = &hidden;
         std::stringstream hidden_bytes;
         write_graph(hidden_bytes, *root, format<CLegacyText>(), c);
@@ -135,8 +135,8 @@ int main() {
         std::stringstream unchanged;
         write_graph(unchanged, g, format<CLegacyText>(), preserve);
         CHECK(unchanged.str() == opaque);
-        auto& g_root = dynamic_cast<Node&>(g.root());
-        auto new_node = std::make_shared<Node>();
+        auto& g_root = dynamic_cast<CTestNode&>(g.root());
+        auto new_node = std::make_shared<CTestNode>();
         g_root.alias = new_node;
         std::stringstream extended;
         write_graph(extended, g, format<CLegacyText>(), preserve);
@@ -165,21 +165,21 @@ int main() {
         CContext bound = c;
         bound.bind("305419896", *root);
         std::stringstream direct;
-        CCodec<Node*, CBinary>::write(direct, root.get(), bound);
+        CCodec<CTestNode*, CBinary>::write(direct, root.get(), bound);
         CHECK(direct.str() == std::string("\x78\x56\x34\x12", 4));
-        CHECK(CCodec<Node*, CBinary>::read(direct, bound) == root.get());
+        CHECK(CCodec<CTestNode*, CBinary>::read(direct, bound) == root.get());
         std::stringstream null;
-        CCodec<Node*, CBinary>::write(null, nullptr, bound);
+        CCodec<CTestNode*, CBinary>::write(null, nullptr, bound);
         CHECK(null.str() == std::string(4, '\0') &&
-              CCodec<Node*, CBinary>::read(null, bound) == nullptr);
+              CCodec<CTestNode*, CBinary>::read(null, bound) == nullptr);
         for (auto bad : {"0", "01", "4294967296", "-1", "x"}) {
             CContext invalid = c;
             invalid.bind(bad, *root);
             std::stringstream out;
-            THROWS(CCodec<Node*, CBinary>::write(out, root.get(), invalid));
+            THROWS(CCodec<CTestNode*, CBinary>::write(out, root.get(), invalid));
         }
         std::stringstream missing(std::string("\x01\0\0\0", 4));
-        THROWS(CCodec<Node*, CBinary>::read(missing, bound));
+        THROWS(CCodec<CTestNode*, CBinary>::read(missing, bound));
         std::cout << "address identity PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

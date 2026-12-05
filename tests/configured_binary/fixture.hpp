@@ -20,30 +20,30 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Base : CObject {
+struct CBase : CObject {
     int number = 5;
-    LO6RS_DECLARE_CLASS(Base, CObject);
+    LO6RS_DECLARE_CLASS(CBase, CObject);
 };
-struct CEntry : Base {
+struct CEntry : CBase {
     static inline int getter_calls = 0;
     std::string name = "repeat";
     std::string future = "future-default";
     std::shared_ptr<CEntry> future_link;
     std::vector<std::string> words{"repeat", "", std::string("a\0b", 3)};
     CEntry* next = nullptr;
-    LO6RS_DECLARE_CLASS(CEntry, Base);
+    LO6RS_DECLARE_CLASS(CEntry, CBase);
 };
-struct TreeRoot : CObject {
+struct CTreeRoot : CObject {
     CEntry embedded;
-    std::shared_ptr<Base> child;
-    std::shared_ptr<Base> empty;
-    LO6RS_DECLARE_CLASS(TreeRoot, CObject);
+    std::shared_ptr<CBase> child;
+    std::shared_ptr<CBase> empty;
+    LO6RS_DECLARE_CLASS(CTreeRoot, CObject);
 };
-class Nonseekable : public std::streambuf {
+class CNonseekable : public std::streambuf {
     std::string m_bytes;
 
 public:
-    explicit Nonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
+    explicit CNonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
         setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
     }
 };

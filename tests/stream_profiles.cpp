@@ -18,25 +18,25 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct ProfileNode : CObject {
+struct CProfileNode : CObject {
     std::string label = "a;[b]{c}";
     std::vector<std::vector<int>> numbers{{12, 34}, {}, {-56}};
-    ProfileNode* link = nullptr;
-    LO6RS_DECLARE_CLASS(ProfileNode, CObject);
+    CProfileNode* link = nullptr;
+    LO6RS_DECLARE_CLASS(CProfileNode, CObject);
 };
-LO6RS_BEGIN_CLASS(ProfileNode, "ProfileNode")
+LO6RS_BEGIN_CLASS_NAMED(CProfileNode, "ProfileNode", "ProfileNode")
 LO6RS_PROPERTY(label, "Label", string_type());
 LO6RS_PROPERTY(numbers, "Numbers",
                sequence_type<std::vector<int>>(sequence_type<int>(integer_type<int>())));
-LO6RS_PROPERTY(link, "Link", object_pointer_type<ProfileNode>());
+LO6RS_PROPERTY(link, "Link", object_pointer_type<CProfileNode>());
 LO6RS_END_CLASS()
-struct OtherProfile : CObject {
-    LO6RS_DECLARE_CLASS(OtherProfile, CObject);
+struct COtherProfile : CObject {
+    LO6RS_DECLARE_CLASS(COtherProfile, CObject);
 };
-LO6RS_BEGIN_CLASS(OtherProfile, "OtherProfile")
+LO6RS_BEGIN_CLASS_NAMED(COtherProfile, "OtherProfile", "OtherProfile")
 LO6RS_END_CLASS()
 static void defaults() {
-    ProfileNode a, b;
+    CProfileNode a, b;
     a.link = &b;
     b.link = &a;
     for (const auto* f :
@@ -44,7 +44,7 @@ static void defaults() {
         std::stringstream out;
         f->writeGraph(out, a);
         auto graph = f->readGraphStrict(out);
-        auto& r = dynamic_cast<ProfileNode&>(graph.root());
+        auto& r = dynamic_cast<CProfileNode&>(graph.root());
         CHECK(r.label == a.label && r.numbers == a.numbers && r.link->link == &r);
         std::stringstream old;
         if (f == &default_stream_binary())
@@ -52,10 +52,10 @@ static void defaults() {
         else
             write_graph(old, a, f == &default_stream_text() ? format<CText>() : format<CWire>());
         CHECK(out.str() == old.str());
-        ProfileNode tree;
+        CProfileNode tree;
         std::stringstream bytes;
         f->writeTree(bytes, tree);
-        auto result = std::dynamic_pointer_cast<ProfileNode>(f->readTreeStrict(bytes));
+        auto result = std::dynamic_pointer_cast<CProfileNode>(f->readTreeStrict(bytes));
         CHECK(result && result->numbers == tree.numbers && !result->link);
     }
     CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
@@ -65,7 +65,7 @@ static void defaults() {
     CHECK(out.str() == old.str());
 }
 // The public bounded API must not seek even when Binary dictionaries are present.
-class NonseekableInput : public std::stringbuf {
+class CNonseekableInput : public std::stringbuf {
 protected:
     pos_type seekoff(off_type, std::ios_base::seekdir, std::ios_base::openmode) override {
         return pos_type(off_type(-1));
@@ -75,10 +75,10 @@ protected:
     }
 
 public:
-    explicit NonseekableInput(std::string data) : std::stringbuf(std::move(data), std::ios::in) {}
+    explicit CNonseekableInput(std::string data) : std::stringbuf(std::move(data), std::ios::in) {}
 };
 static void forest_sections() {
-    ProfileNode a, b;
+    CProfileNode a, b;
     a.label = "shared";
     b.label = a.label;
     b.numbers = {{99}};
@@ -89,12 +89,12 @@ static void forest_sections() {
     for (const auto* f : {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
                           static_cast<const CCompiledDocumentFormat*>(&packed)}) {
         auto bytes = f->encodeTreeSection(roots);
-        NonseekableInput source(bytes + "sentinel");
+        CNonseekableInput source(bytes + "sentinel");
         std::istream in(&source);
         auto result = f->readTreeSectionStrict(in, bytes.size());
         CHECK(result.size() == 2 && result[0] != result[1]);
-        CHECK(dynamic_cast<ProfileNode&>(*result[0]).label == a.label);
-        CHECK(dynamic_cast<ProfileNode&>(*result[1]).numbers == b.numbers);
+        CHECK(dynamic_cast<CProfileNode&>(*result[0]).label == a.label);
+        CHECK(dynamic_cast<CProfileNode&>(*result[1]).numbers == b.numbers);
         CHECK(in.peek() == 's');
         auto empty = f->encodeTreeSection({});
         if (f == &default_stream_binary()) {
@@ -126,18 +126,18 @@ static void forest_sections() {
     text.insert(at, "\"Future\" = 99;\n    ");
     std::istringstream in(text);
     auto recovered =
-        default_stream_text().readTreeSectionPermissive<ProfileNode>(in, text.size());
+        default_stream_text().readTreeSectionPermissive<CProfileNode>(in, text.size());
     CHECK(recovered.size() == 2 && recovered[0]->genericProperties().size() == 1);
 }
 static void direct_objects() {
-    ProfileNode a;
+    CProfileNode a;
     a.label = "new";
     a.numbers = {{123}};
     CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
     for (const auto* f : {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
                           static_cast<const CCompiledDocumentFormat*>(&packed)}) {
         auto bytes = f->encodeObject(a);
-        ProfileNode target;
+        CProfileNode target;
         auto original = target.label;
         std::istringstream extra(bytes + "!");
         THROWS(f->readObjectStrict(extra, bytes.size() + 1, target));
@@ -145,7 +145,7 @@ static void direct_objects() {
         std::istringstream truncated(bytes.substr(0, bytes.size() - 1));
         THROWS(f->readObjectStrict(truncated, bytes.size(), target));
         CHECK(target.label == original && target.numbers != a.numbers);
-        NonseekableInput source(bytes + "sentinel");
+        CNonseekableInput source(bytes + "sentinel");
         std::istream in(&source);
         f->readObjectStrict(in, bytes.size(), target);
         CHECK(target.label == a.label && target.numbers == a.numbers && in.peek() == 's');
@@ -162,7 +162,7 @@ static void direct_objects() {
             std::stringstream tree;
             f->writeTree(tree, a);
             THROWS(f->readObjectStrict(tree, tree.str().size(), target));
-            OtherProfile base;
+            COtherProfile base;
             std::istringstream mismatch(bytes);
             THROWS(f->readObjectStrict(mismatch, bytes.size(), base));
             std::istringstream inspect(bytes);
@@ -173,13 +173,13 @@ static void direct_objects() {
     auto at = text.find("\"Label\"");
     CHECK(at != std::string::npos);
     text.insert(at, "\"Future\" = 99;\n    ");
-    ProfileNode target;
+    CProfileNode target;
     std::istringstream in(text);
-    default_stream_text().readObjectPermissive<ProfileNode>(in, text.size(), target);
+    default_stream_text().readObjectPermissive<CProfileNode>(in, text.size(), target);
     CHECK(target.label == a.label && target.genericProperties().size() == 1);
 }
 static void text_layout_and_recovery() {
-    ProfileNode a, b;
+    CProfileNode a, b;
     a.link = &b;
     b.link = &a;
     auto config = CDocumentConfiguration::text();
@@ -190,7 +190,7 @@ static void text_layout_and_recovery() {
     compact.writeGraph(out, a);
     CHECK(out.str().find("[[12;34;];[];[-56;];]") != std::string::npos);
     auto graph = compact.readGraphStrict(out);
-    auto& r = dynamic_cast<ProfileNode&>(graph.root());
+    auto& r = dynamic_cast<CProfileNode&>(graph.root());
     CHECK(r.numbers == a.numbers && r.link->link == &r);
     // Different whitespace, same scanner, type grammar and opaque field semantics.
     auto bytes = out.str();
@@ -200,15 +200,15 @@ static void text_layout_and_recovery() {
     std::istringstream unknown(bytes);
     THROWS(compact.readGraphStrict(unknown));
     std::istringstream recover(bytes);
-    auto preserved = compact.readGraphPermissive<ProfileNode>(recover);
+    auto preserved = compact.readGraphPermissive<CProfileNode>(recover);
     CHECK(preserved.root().genericProperties().size() == 1);
     std::stringstream saved;
     compact.writeGraph(saved, preserved);
-    auto again = default_stream_text().readGraphPermissive<ProfileNode>(saved);
+    auto again = default_stream_text().readGraphPermissive<CProfileNode>(saved);
     CHECK(again.root().genericProperties().size() == 1 &&
           again.root().genericProperties()[0] == preserved.root().genericProperties()[0]);
     // A missing root class can also be reconstructed under an explicit base.
-    ProfileNode leaf;
+    CProfileNode leaf;
     std::stringstream known;
     compact.writeGraph(known, leaf);
     auto missing = known.str();
@@ -216,10 +216,10 @@ static void text_layout_and_recovery() {
     CHECK(label != std::string::npos);
     missing.replace(label, std::string("ProfileNode").size(), "FutureNode");
     CContext recovery;
-    recovery.m_pUnknownRootBase = &ProfileNode::staticClassInfo();
+    recovery.m_pUnknownRootBase = &CProfileNode::staticClassInfo();
     std::istringstream absent(missing);
-    auto unknown_graph = compact.readGraphPermissive<ProfileNode>(absent, recovery);
-    CHECK(dynamic_cast<ProfileNode*>(&unknown_graph.root()) &&
+    auto unknown_graph = compact.readGraphPermissive<CProfileNode>(absent, recovery);
+    CHECK(dynamic_cast<CProfileNode*>(&unknown_graph.root()) &&
           unknown_graph.root().genericData()->m_unknownClassName == "FutureNode");
     recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     std::stringstream reexport;
@@ -229,14 +229,14 @@ static void text_layout_and_recovery() {
     text.m_values.m_pStrings = hex_text_string(terminated_string());
     CCompiledDocumentFormat custom(config);
     std::istringstream unsafe(bytes);
-    THROWS(custom.readGraphPermissive<ProfileNode>(unsafe));
+    THROWS(custom.readGraphPermissive<CProfileNode>(unsafe));
     std::stringstream rejected;
     THROWS(custom.writeGraph(rejected, preserved));
     text.m_pCollections = marked_collection('[', '+', ']');
     THROWS(CCompiledDocumentFormat(config));
 }
 static void text_syntax() {
-    ProfileNode a, b;
+    CProfileNode a, b;
     a.link = &b;
     b.link = &a;
     auto config = CDocumentConfiguration::text();
@@ -250,16 +250,16 @@ static void text_syntax() {
     CHECK(bytes.find("\"Numbers\" : {") != std::string::npos);
     CHECK(bytes.find("a;[b]{c}") != std::string::npos);
     auto graph = alternative.readGraphStrict(out);
-    auto& root = dynamic_cast<ProfileNode&>(graph.root());
+    auto& root = dynamic_cast<CProfileNode&>(graph.root());
     CHECK(root.link->link == &root && root.numbers == a.numbers && root.label == a.label);
     std::istringstream wrong(bytes);
     THROWS(default_stream_text().readGraphStrict(wrong));
     std::istringstream opaque(bytes);
-    THROWS(alternative.readGraphPermissive<ProfileNode>(opaque));
-    ProfileNode leaf;
+    THROWS(alternative.readGraphPermissive<CProfileNode>(opaque));
+    CProfileNode leaf;
     std::stringstream tree;
     alternative.writeTree(tree, leaf);
-    auto restored = std::dynamic_pointer_cast<ProfileNode>(alternative.readTreeStrict(tree));
+    auto restored = std::dynamic_pointer_cast<CProfileNode>(alternative.readTreeStrict(tree));
     CHECK(restored && restored->numbers == leaf.numbers);
     auto bad = bytes;
     bad[bad.find(" : ") + 1] = '=';
@@ -275,7 +275,7 @@ static void text_syntax() {
     THROWS(CCompiledDocumentFormat(wire));
 }
 static void graph_envelopes() {
-    ProfileNode a, b;
+    CProfileNode a, b;
     a.link = &b;
     b.link = &a;
     CHECK(table_graph_envelope()->bodyMode() == StreamGraphBodyMode::STREAMED);
@@ -295,7 +295,7 @@ static void graph_envelopes() {
         custom.writeGraph(out, a);
         auto bytes = out.str();
         auto graph = custom.readGraphStrict(out);
-        auto& root = dynamic_cast<ProfileNode&>(graph.root());
+        auto& root = dynamic_cast<CProfileNode&>(graph.root());
         CHECK(root.link && root.link->link == &root && root.numbers == a.numbers);
         for (std::size_t n = 0; n < bytes.size(); ++n) {
             std::istringstream truncated(bytes.substr(0, n));
@@ -310,7 +310,7 @@ static void graph_envelopes() {
         std::stringstream ids;
         custom.writeGraph(ids, a, address);
         auto addressed = custom.readGraphStrict(ids, address);
-        auto& addressed_root = dynamic_cast<ProfileNode&>(addressed.root());
+        auto& addressed_root = dynamic_cast<CProfileNode&>(addressed.root());
         CHECK(addressed_root.link->link == &addressed_root);
     }
     auto text = CDocumentConfiguration::text();

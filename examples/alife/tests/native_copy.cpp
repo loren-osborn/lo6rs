@@ -10,9 +10,9 @@ constexpr bool native_object_conventions =
     ((std::is_default_constructible_v<T> && std::is_copy_constructible_v<T> &&
       std::is_copy_assignable_v<T>) &&
      ...);
-static_assert(native_object_conventions<LivingType, WallType, Terrain, Wall, Food, Hazard, Spring,
-                                        LevelSettings, TerrainSpec, Baseline, Level, Creature, Game,
-                                        CooperativeCreature, Bookmark, TerrainPreview>);
+static_assert(native_object_conventions<CLivingType, CWallType, CTerrain, CWall, CFood, CHazard, CSpring,
+                                        CLevelSettings, CTerrainSpec, CBaseline, CLevel, CCreature, CGame,
+                                        CCooperativeCreature, CBookmark, CTerrainPreview>);
 
 void test_native_object_copy() {
     const auto grazer = living_types().findCanonicalId("grazer");
@@ -24,7 +24,7 @@ void test_native_object_copy() {
     const auto s = living_types().count(scout), w = wall_types().count(stone);
     const auto b = wall_types().count(brittle);
     {
-        auto source = memory::make_shared<Creature>();
+        auto source = memory::make_shared<CCreature>();
         source->set_type(grazer);
         source->id = 7;
         source->x = 3;
@@ -32,8 +32,8 @@ void test_native_object_copy() {
         source->energy = 34;
         source->age = 8;
         source->thrift = 1;
-        auto prey = memory::make_shared<Creature>();
-        auto food = memory::make_shared<Food>();
+        auto prey = memory::make_shared<CCreature>();
+        auto food = memory::make_shared<CFood>();
         source->creature_target = prey;
         source->food_target = food;
         {
@@ -43,15 +43,15 @@ void test_native_object_copy() {
             editor.addGenericText("Future field", "42");
         }
         CObjectView source_view(*source);
-        auto copy = memory::make_shared<Creature>(*source);
+        auto copy = memory::make_shared<CCreature>(*source);
         CObjectView copy_view(*copy);
         require(copy.get() != source.get() && copy->shared_from_this().get() == copy.get() &&
                     living_types().count(grazer) == g + 2,
                 "copy identity or retention failed");
-        auto destination = memory::make_shared<Creature>();
+        auto destination = memory::make_shared<CCreature>();
         destination->set_type(hunter);
         CObjectView destination_view(*destination);
-        std::weak_ptr<Creature> observer = destination;
+        std::weak_ptr<CCreature> observer = destination;
         *destination = *source;
         require(living_types().count(grazer) == g + 3 && living_types().count(hunter) == h,
                 "assignment did not transfer prototype retention");
@@ -86,7 +86,7 @@ void test_native_object_copy() {
         require(!source_view.alive() && copy_view.alive() && destination_view.alive() &&
                     living_types().count(grazer) == g + 2,
                 "source destruction affected copies");
-        Creature empty;
+        CCreature empty;
         *destination = empty;
         require(!destination->living_type && destination->genericProperties().empty() &&
                     destination->creature_target.expired() && destination->food_target.expired() &&
@@ -94,12 +94,12 @@ void test_native_object_copy() {
                 "default assignment failed");
     }
     {
-        Wall source;
+        CWall source;
         source.set_type(brittle);
         source.x = 2;
         source.y = 3;
         source.hp = 1;
-        Wall copy(source), destination;
+        CWall copy(source), destination;
         destination.set_type(stone);
         CObjectView view(destination);
         destination = source;
@@ -110,16 +110,16 @@ void test_native_object_copy() {
                 "wall assignment failed");
         destination.hp = 2;
         require(source.hp == 1 && copy.hp == 1, "wall instance HP was shared");
-        destination = Wall{};
+        destination = CWall{};
         require(!destination.wall_type && wall_types().count(brittle) == b + 2,
                 "wall release failed");
     }
     {
-        WallType source;
+        CWallType source;
         source.max_hp = 20;
         source.destructible = true;
         source.passable.emplace_back(scout);
-        WallType copy(source), destination;
+        CWallType copy(source), destination;
         destination.passable.emplace_back(hunter);
         destination = source; // Instantiate the actual assignment, not just a type trait.
         require(destination.max_hp == 20 && destination.destructible &&
@@ -135,19 +135,19 @@ void test_native_object_copy() {
                 "prototype collection was shared");
     }
     {
-        Game source;
+        CGame source;
         source.baseline.title = "Original";
-        auto original_wall = memory::make_shared<Wall>();
+        auto original_wall = memory::make_shared<CWall>();
         original_wall->set_type(brittle);
         source.baseline.terrain.push_back(original_wall);
-        source.level = memory::make_shared<Level>();
-        source.landmark = memory::make_shared<Wall>();
+        source.level = memory::make_shared<CLevel>();
+        source.landmark = memory::make_shared<CWall>();
         source.level->terrain.push_back(source.landmark);
-        source.creatures.push_back(memory::make_shared<Creature>());
+        source.creatures.push_back(memory::make_shared<CCreature>());
         source.tracked = source.creatures.front();
-        Game copy(source), destination;
-        destination.baseline.terrain.push_back(memory::make_shared<Wall>());
-        static_cast<Wall&>(*destination.baseline.terrain.front()).set_type(stone);
+        CGame copy(source), destination;
+        destination.baseline.terrain.push_back(memory::make_shared<CWall>());
+        static_cast<CWall&>(*destination.baseline.terrain.front()).set_type(stone);
         destination = source;
         require(copy.baseline.terrain.front() == original_wall &&
                     destination.baseline.terrain.front() == original_wall &&

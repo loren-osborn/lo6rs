@@ -1,12 +1,12 @@
 #include <lo6rs/catalogs.hpp>
 using namespace lo6rs::resources;
-struct Missing {
+struct CMissing {
     using dependencies = CDependencies<>;
 };
-struct Tag {
-    using dependencies = CDependencies<Missing>;
+struct CTag {
+    using dependencies = CDependencies<CMissing>;
 };
 int main() {
-    StaticResourceList<int, Tag> list({"list", "List"});
+    StaticResourceList<int, CTag> list({"list", "List"});
     CMasterResourceList master(list);
 }

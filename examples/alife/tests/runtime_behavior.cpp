@@ -12,16 +12,16 @@ void test_runtime_behavior() {
     auto active_context = context();
     require(active_context.m_loadGraphClass && active_context.m_allowGraphClass(grazer) &&
                 active_context.m_allowGraphClass(hunter) &&
-                active_context.m_allowGraphClass(Game::staticClassInfo()) &&
-                !active_context.m_allowGraphClass(ArchiveAliasProbe::staticClassInfo()),
+                active_context.m_allowGraphClass(CGame::staticClassInfo()) &&
+                !active_context.m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()),
             "runtime document authorization changed");
     require(behavior_definition("Cautious grazer", true) == &behavior_definitions[0] &&
                 behavior_definition("ALifePatientHunter", false) == &behavior_definitions[1] &&
                 !behavior_definition("untrusted script.js", true),
             "runtime class lookup changed");
     auto a = create(false, &grazer), b = create(true, &hunter);
-    const Creature& native_a = *a;
-    const Creature& native_b = *b;
+    const CCreature& native_a = *a;
+    const CCreature& native_b = *b;
     require(typeid(native_a) == typeid(native_b) && &a->classInfo() != &b->classInfo(),
             "runtime layouts must share one compiled bridge");
     a->energy = b->energy = 25;
@@ -52,8 +52,8 @@ void test_runtime_behavior() {
     require(!b->permits_movement(), "second runtime layout did not affect behavior");
     // An edited high threshold prevents movement; birth still uses the same
     // logical class with fresh defaults. Test the actual simulation kernel.
-    Game game;
-    Level level;
+    CGame game;
+    CLevel level;
     level.width = level.height = 8;
     level.ambient_food = 0;
     a->id = game.next_id++;
@@ -78,8 +78,8 @@ void test_runtime_behavior() {
             "dead runtime creature remained in population");
     // Force repeated actual kernel turnover with both logical runtime classes.
     // Holding external owners deliberately tests removal independently of death.
-    Game turnover;
-    Level arena;
+    CGame turnover;
+    CLevel arena;
     arena.width = arena.height = 8;
     arena.ambient_food = 10;
     const auto grazer_id = living_types().findCanonicalId("grazer");
@@ -101,7 +101,7 @@ void test_runtime_behavior() {
         turnover.tracked = parent;
         step(turnover, arena, terrain);
         require(turnover.creatures.size() >= 3, "runtime turnover did not reproduce");
-        std::vector<std::weak_ptr<Creature>> observed;
+        std::vector<std::weak_ptr<CCreature>> observed;
         for (const auto& member : turnover.creatures) {
             observed.push_back(member);
             if (member != parent && member != predator)

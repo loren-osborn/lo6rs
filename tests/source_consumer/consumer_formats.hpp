@@ -2,7 +2,7 @@
 namespace lo6rs::serialization {
 // Consumer-side override of one primitive. The inherited count encoding and
 // every other scalar deliberately remain Binary's original encoding.
-struct BigEndian32 : CBinary {
+struct CBigEndian32 : CBinary {
     static constexpr std::string_view ID = "be32", LABEL = "Big endian signed 32-bit values";
     template <class T> static void scalarWrite(std::ostream& out, T value) {
         if constexpr (std::same_as<T, std::int32_t>) {
@@ -29,7 +29,7 @@ struct BigEndian32 : CBinary {
     }
 };
 // An independent encoding component, reusable with either scalar policy.
-template <class Base> struct TerminatedStrings : Base {
+template <class Base> struct CTerminatedStrings : Base {
     static void stringWrite(std::ostream& out, std::string_view value) {
         if (value.find('\0') != std::string_view::npos)
             throw CError("embedded NUL in terminated string");
@@ -52,11 +52,11 @@ template <class Base> struct TerminatedStrings : Base {
         }
     }
 };
-struct NulStrings : TerminatedStrings<CBinary> {
+struct CNulStrings : CTerminatedStrings<CBinary> {
     static constexpr std::string_view ID = "nul", LABEL = "NUL-terminated strings";
 };
-struct Combined : TerminatedStrings<BigEndian32> {
+struct CCombined : CTerminatedStrings<CBigEndian32> {
     static constexpr std::string_view ID = "combined", LABEL = "Combined overrides";
 };
-using ConfiguredFormats = std::tuple<CBinary, BigEndian32, NulStrings, Combined>;
+using ConfiguredFormats = std::tuple<CBinary, CBigEndian32, CNulStrings, CCombined>;
 } // namespace lo6rs::serialization

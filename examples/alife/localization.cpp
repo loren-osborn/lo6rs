@@ -36,7 +36,7 @@ void write_language_pack(const fs::path& path) {
 }
 // Keep the selected pack alive until after play's worker joins. No language
 // selection or pack mutation occurs while the simulation is running.
-LanguageSelection::LanguageSelection(const char* path) {
+CLanguageSelection::CLanguageSelection(const char* path) {
     if (!path)
         return;
     std::ifstream in(path, std::ios::binary);
@@ -48,7 +48,7 @@ LanguageSelection::LanguageSelection(const char* path) {
     require(in.peek() == EOF, "trailing language pack data");
     localization::select_language(&pack_);
 }
-LanguageSelection::~LanguageSelection() {
+CLanguageSelection::~CLanguageSelection() {
     localization::select_language(nullptr);
 }
 } // namespace alife

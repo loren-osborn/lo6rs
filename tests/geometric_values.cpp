@@ -17,7 +17,7 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-class ObservedComponent final : public CNativeType<int> {
+class CObservedComponent final : public CNativeType<int> {
 public:
     std::vector<const void*> expected_sources;
     mutable std::size_t copies = 0;
@@ -29,15 +29,15 @@ public:
         return CNativeType<int>::copyValue(source);
     }
 };
-struct Shape : CObject {
+struct CShape : CObject {
     CPoint2<int> origin;
     CPoint2<double> direction;
     std::vector<CPoint2<int>> outline;
     CRgba8 color;
     CString label;
-    LO6RS_DECLARE_CLASS(Shape, CObject);
+    LO6RS_DECLARE_CLASS(CShape, CObject);
 };
-LO6RS_BEGIN_CLASS(Shape, "Shape")
+LO6RS_BEGIN_CLASS_NAMED(CShape, "Shape", "Shape")
 LO6RS_PROPERTY(origin, "Origin", point_type(integer_type<int>(-100, 100, 5)));
 LO6RS_PROPERTY(direction, "Direction", point_type(float_type<double>(-1, 1)));
 LO6RS_PROPERTY(outline, "Outline", polygon_type(integer_type<int>(-100, 100)));
@@ -52,7 +52,7 @@ int main() {
         CHECK(memory::any_cast<CPoint2<int>>(point->compose({-1, 2})) == CPoint2<int>{-1, 2});
         THROWS(point->compose({1, 101}));
         THROWS(point->compose({1}));
-        auto observed = memory::make_shared<ObservedComponent>();
+        auto observed = memory::make_shared<CObservedComponent>();
         auto observed_point = point_type<int>(observed);
         memory::any boxed_point = CPoint2<int>{7, 8};
         const auto& native_point = memory::any_cast<const CPoint2<int>&>(boxed_point);
@@ -76,7 +76,7 @@ int main() {
         THROWS(CString(std::string_view("a\0b", 3)));
         THROWS(required->validateBoxed(CString{}));
         THROWS(required->validateBoxed(CString("abc")));
-        Shape s;
+        CShape s;
         s.origin = {-3, 4};
         s.direction = {-0.5, 0.25};
         s.outline = {{1, 2}, {3, 4}, {-5, 6}};
@@ -86,7 +86,7 @@ int main() {
             std::stringstream bytes;
             write_tree(bytes, s, *f);
             auto tree = read_tree(bytes, *f);
-            auto& other = dynamic_cast<Shape&>(*tree);
+            auto& other = dynamic_cast<CShape&>(*tree);
             CHECK(other.origin == s.origin && other.direction == s.direction &&
                   other.outline == s.outline && other.color == s.color && other.label == s.label);
             for (auto v : {CString{}, CString(""), CString("ab")}) {

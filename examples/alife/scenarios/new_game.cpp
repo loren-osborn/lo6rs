@@ -7,8 +7,8 @@
 #include "runtime/behavior.hpp"
 
 namespace alife {
-std::shared_ptr<Game> new_game(std::string_view name, std::optional<std::uint32_t> seed) {
-    auto game = memory::make_shared<Game>();
+std::shared_ptr<CGame> new_game(std::string_view name, std::optional<std::uint32_t> seed) {
+    auto game = memory::make_shared<CGame>();
     LevelRef source(levels().findCanonicalId(name));
     game->baseline = *source->data;
     game->level = clone_level(game->baseline);

@@ -7,10 +7,10 @@
 namespace {
 using namespace lo6rs;
 using namespace lo6rs::resources;
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
 };
-using Catalog = DynamicResourceList<int, Tag>;
+using Catalog = DynamicResourceList<int, CTag>;
 Catalog& catalog() {
     static Catalog list({"narrow", "Narrow"});
     return list;

@@ -20,19 +20,19 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct SectionNode : CObject {
+struct CSectionNode : CObject {
     static inline int live = 0;
     std::uint8_t value = 0;
     std::uint8_t width = 1;
-    std::shared_ptr<SectionNode> next;
-    SectionNode* alias = nullptr;
-    explicit SectionNode(std::uint8_t w = 1) : width(w) {
+    std::shared_ptr<CSectionNode> next;
+    CSectionNode* alias = nullptr;
+    explicit CSectionNode(std::uint8_t w = 1) : width(w) {
         ++live;
     }
-    ~SectionNode() override {
+    ~CSectionNode() override {
         --live;
     }
-    LO6RS_DECLARE_CLASS(SectionNode, CObject);
+    LO6RS_DECLARE_CLASS(CSectionNode, CObject);
 };
 
 void parameterized_test();

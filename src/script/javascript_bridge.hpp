@@ -26,21 +26,21 @@ inline void validate_binding_name(std::string_view name) {
         name == "lo6rsHost")
         throw std::invalid_argument("reserved global");
 }
-enum class Operation { describe, get, set, invoke, generic, bitfield, host_call };
+enum class Operation { DESCRIBE, GET, SET, INVOKE, GENERIC, BITFIELD, HOST_CALL };
 using OperationResult = std::variant<CValue, CDescription>;
 
 /// State scoped to one adapter/realm. Session may be borrowed; list wrapper
 /// identities and host operations are local to this bridge, not the Session.
-class JavaScriptBridge {
+class CJavaScriptBridge {
     CSession owned_session_;
     memory::Vector<CListToken> m_lists;
-    HostCallables host_callables_;
+    CHostCallables host_callables_;
 
 public:
     CSession& session;
-    explicit JavaScriptBridge(CSession* external) : session(external ? *external : owned_session_) {}
-    JavaScriptBridge(const JavaScriptBridge&) = delete;
-    JavaScriptBridge& operator=(const JavaScriptBridge&) = delete;
+    explicit CJavaScriptBridge(CSession* external) : session(external ? *external : owned_session_) {}
+    CJavaScriptBridge(const CJavaScriptBridge&) = delete;
+    CJavaScriptBridge& operator=(const CJavaScriptBridge&) = delete;
     std::size_t list_id(CListToken t) {
         auto i = std::find(m_lists.begin(), m_lists.end(), t);
         if (i != m_lists.end())
@@ -62,21 +62,21 @@ public:
     OperationResult operation(Operation op, std::size_t n, Token token, Text text,
                               ReadValue value) {
         switch (op) {
-        case Operation::describe:
+        case Operation::DESCRIBE:
             if (n == 1)
                 return session.describe(token(0));
             break;
-        case Operation::get:
+        case Operation::GET:
             if (n == 2)
                 return session.get(token(0), text(1));
             break;
-        case Operation::set:
+        case Operation::SET:
             if (n == 4) {
                 session.set(token(0), text(1), value(2));
                 return CValue{};
             }
             break;
-        case Operation::invoke:
+        case Operation::INVOKE:
             if (n >= 2 && n % 2 == 0) {
                 Array args;
                 for (std::size_t i = 2; i < n; i += 2)
@@ -84,7 +84,7 @@ public:
                 return session.invoke(token(0), text(1), args);
             }
             break;
-        case Operation::generic:
+        case Operation::GENERIC:
             if (n >= 2) {
                 auto command = text(0);
                 auto t = token(1);
@@ -107,7 +107,7 @@ public:
                 return CValue{};
             }
             break;
-        case Operation::bitfield:
+        case Operation::BITFIELD:
             if (n == 4 && text(0) == "get")
                 return session.getBitfield(token(1), text(2), text(3));
             if (n == 6 && text(0) == "set") {
@@ -115,7 +115,7 @@ public:
                 return CValue{};
             }
             break;
-        case Operation::host_call:
+        case Operation::HOST_CALL:
             if (n == 3) {
                 return host_callables_.invoke(text(0), [&] {
                     auto args = value(1);

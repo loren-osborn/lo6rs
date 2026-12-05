@@ -17,20 +17,20 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
-struct Payload;
-using List = DynamicResourceList<Payload, Tag>;
+struct CPayload;
+using List = DynamicResourceList<CPayload, CTag>;
 List& catalog();
-using Ref = CResourceIndex<catalog, true, Tag>;
-struct Payload {
+using Ref = CResourceIndex<catalog, true, CTag>;
+struct CPayload {
     int value{};
     std::vector<Ref> refs;
 };
 List& catalog() {
-    static List list({"loading", "Loading"}, [](const Payload& p, const List::Visit& visit) {
+    static List list({"loading", "Loading"}, [](const CPayload& p, const List::Visit& visit) {
         for (auto& r : p.refs)
             if (r)
                 visit(r.index());
@@ -44,7 +44,7 @@ int main() {
         bool fail = true;
         l.append({"a", "A"}, [&] {
             ++allocations;
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->refs.emplace_back(1);
             CHECK(l.get(1).value == 20);
             CHECK(l.resident(1));
@@ -55,7 +55,7 @@ int main() {
         });
         l.append({"b", "B"}, [&] {
             ++allocations;
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->value = 20;
             p->refs.emplace_back(0);
             CHECK(!l.resident(0));
@@ -78,13 +78,13 @@ int main() {
         int cyclic_loads = 0;
         l.append({"c", "C"}, [&] {
             ++cyclic_loads;
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->refs.emplace_back(3);
             return p;
         });
         l.append({"d", "D"}, [&] {
             ++cyclic_loads;
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->refs.emplace_back(2);
             return p;
         });
@@ -99,14 +99,14 @@ int main() {
         // Recursive dereferencing is an error, not access to an unfinished object.
         bool recurse = true;
         l.append({"e", "E"}, [&] {
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->refs.emplace_back(5);
             if (recurse)
                 l.preload(5);
             return p;
         });
         l.append({"f", "F"}, [&] {
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->refs.emplace_back(4);
             if (recurse)
                 l.preload(4);
@@ -124,16 +124,16 @@ int main() {
             THROWS(l.get(6));
             THROWS(l.purge());
             THROWS(l.erase(7));
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->value = 42;
             return p;
         });
-        l.append({"null", "Null"}, [] { return std::unique_ptr<Payload>{}; });
+        l.append({"null", "Null"}, [] { return std::unique_ptr<CPayload>{}; });
         CHECK(l.get(6).value == 42 && l.resident(6) && !l.resident(7));
         CHECK(l.purge() == 1);
         // A previously loaded resource survives another failure unchanged.
         l.preload(2);
-        l.append({"broken", "Broken"}, [&]() -> std::unique_ptr<Payload> {
+        l.append({"broken", "Broken"}, [&]() -> std::unique_ptr<CPayload> {
             CHECK(l.resident(2));
             l.preload(3);
             throw std::runtime_error("failed");

@@ -17,38 +17,38 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Position : CObject {
+struct CPosition : CObject {
     int x = 1, y = 2;
-    LO6RS_DECLARE_CLASS(Position, CObject);
+    LO6RS_DECLARE_CLASS(CPosition, CObject);
 };
-struct Character : CObject {
+struct CCharacter : CObject {
     float health = 75.0f;
     int max = 100;
-    Position pos;
-    LO6RS_DECLARE_CLASS(Character, CObject);
+    CPosition pos;
+    LO6RS_DECLARE_CLASS(CCharacter, CObject);
 };
-LO6RS_BEGIN_CLASS(Position, "Position")
+LO6RS_BEGIN_CLASS_NAMED(CPosition, "Position", "Position")
 LO6RS_PROPERTY(x, "X", integer_type<int>(0, 100));
 LO6RS_PROPERTY(y, "Y", integer_type<int>());
 LO6RS_PROFILE("old", "Old Position", {{"y", "Old Y"}, {"x", "Old X"}});
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Character, "Character")
+LO6RS_BEGIN_CLASS_NAMED(CCharacter, "Character", "Character")
 LO6RS_PROPERTY(health, "Health", float_type<float>(0, 100));
 LO6RS_PROPERTY(max, "Maximum", integer_type<int>(1, 100));
-LO6RS_PROPERTY(pos, "Location", object_type<Position>());
+LO6RS_PROPERTY(pos, "Location", object_type<CPosition>());
 LO6RS_PROFILE("invalid", "Invalid Setter",
-              {CSerializedField::adapt<Character, int>(
-                  "Invalid", integer_type<int>(), [](const Character& c) { return c.max; },
-                  [](Character& c, int) { c.max = 0; })});
+              {CSerializedField::adapt<CCharacter, int>(
+                  "Invalid", integer_type<int>(), [](const CCharacter& c) { return c.max; },
+                  [](CCharacter& c, int) { c.max = 0; })});
 LO6RS_PROFILE("old", "Old Character",
-              {CSerializedField::adapt<Character, int>(
+              {CSerializedField::adapt<CCharacter, int>(
                    "Hit Points", integer_type<int>(0, 100),
-                   [](const Character& c) {
+                   [](const CCharacter& c) {
                        if (std::trunc(c.health) != c.health)
                            throw serialization::CError("lossy health");
                        return static_cast<int>(c.health);
                    },
-                   [](Character& c, int v) {
+                   [](CCharacter& c, int v) {
                        c.health = static_cast<float>(v);
                        c.max = 100;
                    }),
@@ -56,7 +56,7 @@ LO6RS_PROFILE("old", "Old Character",
 LO6RS_END_CLASS()
 int main() {
     try {
-        Character src;
+        CCharacter src;
         src.health = 42;
         src.max = 90;
         src.pos.x = 3;
@@ -67,7 +67,7 @@ int main() {
         for (auto f : serialization::formats()) {
             std::stringstream ss;
             serialization::write_object(ss, src, *f, old);
-            Character dst;
+            CCharacter dst;
             dst.max = 15;
             dst.pos.x = 90;
             serialization::read_object(ss, dst, *f, old);
@@ -84,12 +84,12 @@ int main() {
             serialization::read_object(current, dst, *f);
             CHECK(dst.max == 90);
         }
-        Position invalid_position;
+        CPosition invalid_position;
         invalid_position.x = 101;
-        Character checked;
+        CCharacter checked;
         THROWS(checked.classInfo().property("pos").set(checked, invalid_position));
         CHECK(checked.pos.x == 1);
-        Character dst;
+        CCharacter dst;
         dst.health = 60;
         dst.max = 50;
         dst.pos.x = 11;
@@ -99,7 +99,7 @@ int main() {
             serialization::read_object(invalid, dst, serialization::format<serialization::CText>()));
         CHECK(dst.health == 60 && dst.max == 50 && dst.pos.x == 11);
         serialization::CContext bad;
-        bad.select(Character::staticClassInfo(), "invalid");
+        bad.select(CCharacter::staticClassInfo(), "invalid");
         std::stringstream invalid_setter;
         serialization::write_object(invalid_setter, src,
                                     serialization::format<serialization::CText>(), bad);

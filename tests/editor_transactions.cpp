@@ -17,23 +17,23 @@ using namespace lo6rs::editor;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Node : CObject {
+struct CTestNode : CObject {
     int x = 1;
     std::vector<int> values{2, 3};
-    LO6RS_DECLARE_CLASS(Node, CObject);
+    LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-LO6RS_BEGIN_CLASS(Node, "Transaction Node") LO6RS_PROPERTY(x, "X", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Transaction Node") LO6RS_PROPERTY(x, "X", integer_type<int>(0, 10));
 LO6RS_PROPERTY(values, "Values", sequence_type<int>(integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
-struct Controlled : CObject {
+struct CControlled : CObject {
     int value = 1;
     bool block = false;
     CSession* reenter = nullptr;
-    LO6RS_DECLARE_CLASS(Controlled, CObject);
+    LO6RS_DECLARE_CLASS(CControlled, CObject);
 };
-LO6RS_BEGIN_CLASS(Controlled, "Controlled")
-builder->addManagedProperty(CName{"value", "Value"}, &Controlled::value, integer_type<int>(0, 10),
-                              [](Controlled& owner, const int& next) {
+LO6RS_BEGIN_CLASS_NAMED(CControlled, "Controlled", "Controlled")
+builder->addManagedProperty(CName{"value", "Value"}, &CControlled::value, integer_type<int>(0, 10),
+                              [](CControlled& owner, const int& next) {
                                   if (next != owner.value && owner.block)
                                       throw std::runtime_error("blocked");
                                   if (next == 7 && owner.reenter)
@@ -44,7 +44,7 @@ LO6RS_END_CLASS()
 // An editor can discard successful edits while still rolling back a failed
 // group, including mixed native and opaque changes and repeated targets.
 static void without_history() {
-    Node a, b;
+    CTestNode a, b;
     CSession edit(HistoryRetention::DISCARD);
     edit.select(a);
     edit.edit("x", 2);
@@ -84,7 +84,7 @@ static void without_history() {
     THROWS(edit.transaction([&](CSession& e) { e.undo(); }));
     THROWS(edit.transaction([&](CSession& e) { e.clearHistory(); }));
     CHECK(!edit.undo() && !edit.redo());
-    Controlled controlled;
+    CControlled controlled;
     edit.select(controlled);
     controlled.reenter = &edit;
     THROWS(edit.edit("value", 7));
@@ -96,7 +96,7 @@ static void without_history() {
 int main() {
     try {
         without_history();
-        Node a, b;
+        CTestNode a, b;
         CSession s;
         s.select(a);
         s.edit("x", 2);
@@ -137,7 +137,7 @@ int main() {
             e.undo();
         }));
         CHECK(a.x == 5);
-        auto dying = std::make_unique<Node>();
+        auto dying = std::make_unique<CTestNode>();
         s.transaction([&](CSession& e) {
             e.select(a);
             e.edit("x", 7);
@@ -148,7 +148,7 @@ int main() {
         THROWS(s.undo());
         CHECK(a.x == 7);
         // Generic values and native fields participate in the same history entry.
-        Node g;
+        CTestNode g;
         serialization::CContext c;
         c.m_unknownFields = serialization::UnknownFieldPolicy::PRESERVE;
         std::istringstream in(R"({"X"=1;"Values"=[2;3;];"Future"=42;})");
@@ -164,7 +164,7 @@ int main() {
         CHECK(other.redo() && g.x == 9 && g.genericProperties()[0].m_value.render() == "99");
         // A failing history replay must restore actual pre-replay values, not
         // necessarily the recorded values (native code may have changed them).
-        Controlled first, second;
+        CControlled first, second;
         CSession replay;
         replay.transaction([&](CSession& e) {
             e.select(first);

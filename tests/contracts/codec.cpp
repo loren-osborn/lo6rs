@@ -141,7 +141,7 @@ FORMAT_CASE(collection_truncation_at_each_byte) {
         REJECTS_AS(CError, decode<F, T>(s.substr(0, i)));
 }
 FORMAT_CASE(nonseekable_input) {
-    struct Buffer : std::stringbuf {
+    struct CBuffer : std::stringbuf {
         using std::stringbuf::stringbuf;
         pos_type seekoff(off_type, std::ios_base::seekdir, std::ios_base::openmode) override {
             return pos_type(off_type(-1));
@@ -152,12 +152,12 @@ FORMAT_CASE(nonseekable_input) {
     };
     using T = std::vector<std::string>;
     T x{"foo", "bar"};
-    Buffer b(encode<F>(x));
+    CBuffer b(encode<F>(x));
     std::istream in(&b);
     CHECK(CCodec<T, F>::read(in, {}) == x);
 }
 FORMAT_CASE(failed_output_is_reported) {
-    struct Sink : std::streambuf {
+    struct CSink : std::streambuf {
         int_type overflow(int_type) override {
             return traits_type::eof();
         }

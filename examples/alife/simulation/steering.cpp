@@ -7,7 +7,7 @@
 namespace alife {
 // Retain an intention until its target disappears or changes role.
 // Stable traversal order breaks equal-distance ties.
-void choose_targets(Creature& c, const Game& game, const Level& level) {
+void choose_targets(CCreature& c, const CGame& game, const CLevel& level) {
     const bool h = hunter(c);
     auto target = c.creature_target.lock();
     if (!target || target.get() == &c || target->energy <= 0 || hunter(*target) == h) {
@@ -17,9 +17,9 @@ void choose_targets(Creature& c, const Game& game, const Level& level) {
             if (other.get() == &c || other->energy <= 0 || hunter(*other) == h)
                 continue;
             int d = distance(c.x, c.y, *other);
-            if (auto observer = dynamic_cast<const EcologicalCreature*>(&c);
+            if (auto observer = dynamic_cast<const CEcologicalCreature*>(&c);
                 h && observer && observer->senses_enabled(color_bit)) {
-                if (auto prey = dynamic_cast<const EcologicalCreature*>(other.get())) {
+                if (auto prey = dynamic_cast<const CEcologicalCreature*>(other.get())) {
                     const auto& desired = observer->preferred_color;
                     const auto& actual = prey->color;
                     d += (std::abs(int(desired.m_r) - int(actual.m_r)) +
@@ -40,7 +40,7 @@ void choose_targets(Creature& c, const Game& game, const Level& level) {
     else if (c.food_target.expired()) {
         int best = std::numeric_limits<int>::max();
         for (const auto& terrain : level.terrain) {
-            auto food = std::dynamic_pointer_cast<Food>(terrain);
+            auto food = std::dynamic_pointer_cast<CFood>(terrain);
             if (!food)
                 continue;
             int d = distance(c.x, c.y, *food);
@@ -53,8 +53,8 @@ void choose_targets(Creature& c, const Game& game, const Level& level) {
 }
 // Local steering rather than global pathfinding. Saved intentions influence
 // the next move even when other targets are nearer.
-int target_bias(const Creature& c, int x, int y) {
-    if (c.behavior() == Behavior::wander)
+int target_bias(const CCreature& c, int x, int y) {
+    if (c.behavior() == Behavior::WANDER)
         return 0;
     int bias = 0;
     if (auto target = c.creature_target.lock(); target && target->energy > 0) {
@@ -63,7 +63,7 @@ int target_bias(const Creature& c, int x, int y) {
     }
     if (auto food = c.food_target.lock())
         bias += c.drive() * (distance(c.x, c.y, *food) - distance(x, y, *food));
-    if (auto ecological = dynamic_cast<const EcologicalCreature*>(&c)) {
+    if (auto ecological = dynamic_cast<const CEcologicalCreature*>(&c)) {
         if (ecological->senses_enabled(waypoint_bit) && ecological->waypoint)
             bias += 2 * (distance(c.x, c.y, *ecological->waypoint) -
                          distance(x, y, *ecological->waypoint));

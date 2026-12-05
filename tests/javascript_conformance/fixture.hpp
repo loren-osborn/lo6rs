@@ -2,72 +2,72 @@
 // Common reflected types and scenario declarations.
 #include "engine.hpp"
 
-struct Actor : CObject {
+struct CActor : CObject {
     int health = 75;
     std::uint8_t status = 1;
-    Actor* target = nullptr;
+    CActor* target = nullptr;
     std::string name = "Guard";
     std::vector<std::optional<int>> values{1, 2};
-    std::vector<Actor*> targets;
+    std::vector<CActor*> targets;
     int damage(int n) {
         return health -= n;
     }
     int heal(int n) {
         return health += n;
     }
-    Actor* get_target() const {
+    CActor* get_target() const {
         return target;
     }
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-struct Hero : Actor {
-    LO6RS_DECLARE_CLASS(Hero, Actor);
+struct CHero : CActor {
+    LO6RS_DECLARE_CLASS(CHero, CActor);
 };
-struct Other : CObject {
-    LO6RS_DECLARE_CLASS(Other, CObject);
+struct COther : CObject {
+    LO6RS_DECLARE_CLASS(COther, CObject);
 };
 
-struct Point {
+struct CPoint {
     int x{}, y{};
 };
 namespace lo6rs::serialization {
-template <class F> struct CCodec<Point, F> {
-    static void write(std::ostream& out, const Point& p, const CContext& c) {
+template <class F> struct CCodec<CPoint, F> {
+    static void write(std::ostream& out, const CPoint& p, const CContext& c) {
         CCodec<std::array<int, 2>, F>::write(out, {p.x, p.y}, c);
     }
-    static Point read(std::istream& in, const CContext& c) {
+    static CPoint read(std::istream& in, const CContext& c) {
         auto p = CCodec<std::array<int, 2>, F>::read(in, c);
         return {p[0], p[1]};
     }
 };
 } // namespace lo6rs::serialization
-struct Marker : CObject {
-    Point point{3, 4};
-    LO6RS_DECLARE_CLASS(Marker, CObject);
+struct CMarker : CObject {
+    CPoint point{3, 4};
+    LO6RS_DECLARE_CLASS(CMarker, CObject);
 };
 // A host-supplied native trampoline exercises genuine virtual dispatch without
 // claiming that an engine can synthesize arbitrary C++ vtables at runtime.
-struct NativeDecision : CObject {
+struct CNativeDecision : CObject {
     virtual int decide(int energy) const = 0;
-    LO6RS_DECLARE_CLASS(NativeDecision, CObject);
+    LO6RS_DECLARE_CLASS(CNativeDecision, CObject);
 };
-struct ScriptDecision final : NativeDecision {
+struct CScriptDecision final : CNativeDecision {
     CSession& session;
-    TestEngine& engine;
-    ScriptDecision(CSession& s, TestEngine& e) : session(s), engine(e) {}
+    CTestEngine& engine;
+    CScriptDecision(CSession& s, CTestEngine& e) : session(s), engine(e) {}
     int decide(int energy) const override {
         return lo6rs::memory::any_cast<int>(session.invokeCallable(
             [&](const Array& args) { return engine.call_global("decision", args); },
             *integer_type<int>(0, 10), {{integer_type<int>(0, 100), Passing::VALUE, "energy", {}}},
             {energy}));
     }
-    LO6RS_DECLARE_CLASS(ScriptDecision, NativeDecision);
+    LO6RS_DECLARE_CLASS(CScriptDecision, CNativeDecision);
 };
 
 void host_callable_state();
 void retained_callable_lifetime();
 void promoted_fields();
 void native_properties();
-void custom_values(TestEngine& js);
+void custom_values(CTestEngine& js);
 void runtime_script_dispatch();
 void script_class_declarations();

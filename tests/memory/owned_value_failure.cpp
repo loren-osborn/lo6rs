@@ -14,14 +14,14 @@ using namespace lo6rs::serialization;
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
 using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
-struct OwnedValues : CObject {
+struct COwnedValues : CObject {
     CImage image;
     CByteBuffer bytes;
     CString label;
     std::pmr::map<int, int> values{memory::resource()};
-    LO6RS_DECLARE_CLASS(OwnedValues, CObject);
+    LO6RS_DECLARE_CLASS(COwnedValues, CObject);
 };
-LO6RS_BEGIN_CLASS(OwnedValues, "Owned values")
+LO6RS_BEGIN_CLASS_NAMED(COwnedValues, "OwnedValues", "Owned values")
 LO6RS_PROPERTY(image, "Image", image_type());
 LO6RS_PROPERTY(bytes, "Bytes", byte_buffer_type());
 LO6RS_PROPERTY(label, "Label", cstring_type(4096, true));
@@ -29,7 +29,7 @@ LO6RS_PROPERTY(values, "Values",
                (map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
                                                                   integer_type<int>())));
 LO6RS_END_CLASS()
-std::string encode(const OwnedValues& obj, const CFormat& fmt) {
+std::string encode(const COwnedValues& obj, const CFormat& fmt) {
     std::ostringstream out;
     write_object(out, obj, fmt);
     return out.str();
@@ -38,7 +38,7 @@ int main() {
     configure_noninteractive_test_errors();
     try {
         std::cerr << "owned value failure: fixture setup\n";
-        OwnedValues source;
+        COwnedValues source;
         source.image = CImage{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
         source.bytes.m_bytes.assign(256, 42);
         source.label = CString(std::string(180, 'a'));
@@ -49,7 +49,7 @@ int main() {
             auto document = encode(source, *fmt);
             // Warm up format-specific static caches before counting live allocations.
             {
-                OwnedValues warm;
+                COwnedValues warm;
                 std::istringstream in(document);
                 read_object(in, warm, *fmt);
             }
@@ -58,7 +58,7 @@ int main() {
             for (std::size_t i = 0; i < 2048 && !reached_success; ++i) {
                 const auto baseline = probe::outstanding();
                 {
-                    OwnedValues dest;
+                    COwnedValues dest;
                     dest.bytes.m_bytes = {9, 8, 7};
                     dest.label = CString("before");
                     dest.values = {{9, 9}};

@@ -18,12 +18,12 @@ using namespace lo6rs::editor;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Sample : CObject {
+struct CSample : CObject {
     int x = 1, y = 2, id = 7, normal = 4;
     std::vector<int> locked{1, 2};
-    LO6RS_DECLARE_CLASS(Sample, CObject);
+    LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_BEGIN_CLASS(Sample, "Sample")
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PRESENTED_PROPERTY(x, "X", PropertyPresentation::HIDDEN, integer_type<int>(0, 10));
 LO6RS_PRESENTED_PROPERTY(y, "Y", PropertyPresentation::HIDDEN, integer_type<int>(0, 10));
 LO6RS_PRESENTED_PROPERTY(id, "ID", PropertyPresentation::NON_EDITABLE, integer_type<int>());
@@ -31,10 +31,10 @@ LO6RS_PRESENTED_PROPERTY(locked, "Locked", PropertyPresentation::NON_EDITABLE,
                          sequence_type<int>(integer_type<int>()));
 LO6RS_PROPERTY(normal, "Normal", integer_type<int>());
 LO6RS_END_CLASS()
-struct Child : Sample {
-    LO6RS_DECLARE_CLASS(Child, Sample);
+struct CChild : CSample {
+    LO6RS_DECLARE_CLASS(CChild, CSample);
 };
-LO6RS_BEGIN_CLASS(Child, "Child") LO6RS_END_CLASS() struct TestBackend : CBackend {
+LO6RS_BEGIN_CLASS_NAMED(CChild, "Child", "Child") LO6RS_END_CLASS() struct CTestBackend : CBackend {
     std::vector<std::optional<std::string>> inputs;
     std::size_t count = 0;
     void present(CSession&) override {}
@@ -43,7 +43,7 @@ LO6RS_BEGIN_CLASS(Child, "Child") LO6RS_END_CLASS() struct TestBackend : CBacken
     }
 };
 int main() try {
-    Sample sample;
+    CSample sample;
     CEditorRegistry registry;
     auto& cls = sample.classInfo();
     registry.composite(cls, {"position"}, {"x", "y"});
@@ -91,7 +91,7 @@ int main() try {
     CHECK(sample.x == 2 && sample.y == 3);
     CHECK(!commands.execute("set x 9").m_message.empty());
     CHECK(s.compositeText("position") == std::vector<std::string>({"2", "3"}));
-    TestBackend backend;
+    CTestBackend backend;
     CHECK(!s.editCompositeInteractively("custom", backend) && sample.x == 2 && sample.y == 3);
     cancel = false;
     CHECK(s.editCompositeInteractively("custom", backend) && sample.x == 3 && sample.y == 4);
@@ -106,7 +106,7 @@ int main() try {
     THROWS(s.editComposite("position", {8, 9}));
     THROWS(s.editCompositeInteractively("custom", backend));
     CHECK(!s.editable("normal"));
-    Child child;
+    CChild child;
     s.select(child);
     s.editComposite("position", {9, 10});
     CHECK(child.x == 9 && child.y == 10);
@@ -118,7 +118,7 @@ int main() try {
     for (auto f : serialization::formats()) {
         std::stringstream bytes;
         serialization::write_object(bytes, sample, *f);
-        Sample copy;
+        CSample copy;
         serialization::read_object(bytes, copy, *f);
         CHECK(copy.x == 8 && copy.y == 3 && copy.id == 42 && copy.locked == sample.locked);
     }

@@ -53,7 +53,7 @@ void graph_and_schema() {
     wrong.select(CEntry::staticClassInfo(), "wrong");
     THROWS(load_graph(f, bytes, wrong));
     // Multiple documents on a non-seekable stream, no session state leaking.
-    Nonseekable buf(bytes + old_bytes);
+    CNonseekable buf(bytes + old_bytes);
     std::istream stream(&buf);
     check_graph(g = f.readGraph(stream), a, b);
     CHECK(f.readGraph(stream).size() == 2 && stream.rdbuf()->sgetc() == EOF);

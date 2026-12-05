@@ -19,68 +19,68 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-enum class Mode : int { idle = 4, patrol = -3, attack = 20 };
-inline constexpr CStaticEnumLabels labels(std::array{CEnumLabel{Mode::patrol, "patrol", "On Patrol"},
-                                                    LO6RS_ENUM_LABEL(Mode, idle, "Idle"),
-                                                    LO6RS_ENUM_LABEL(Mode, attack, "Attack")});
-static_assert(labels.size() == 3 && labels.entries()[0].value == Mode::patrol);
-static_assert(labels.find("idle") == Mode::idle && labels.find("On Patrol", true) == Mode::patrol);
-static_assert(!labels.find("missing") && labels.name(Mode::attack, true) == "Attack");
+enum class Mode : int { IDLE = 4, PATROL = -3, ATTACK = 20 };
+inline constexpr CStaticEnumLabels labels(std::array{CEnumLabel{Mode::PATROL, "patrol", "On Patrol"},
+                                                    CEnumLabel{Mode::IDLE, "idle", "Idle"},
+                                                    CEnumLabel{Mode::ATTACK, "attack", "Attack"}});
+static_assert(labels.size() == 3 && labels.entries()[0].value == Mode::PATROL);
+static_assert(labels.find("idle") == Mode::IDLE && labels.find("On Patrol", true) == Mode::PATROL);
+static_assert(!labels.find("missing") && labels.name(Mode::ATTACK, true) == "Attack");
 static_assert(!labels.name(static_cast<Mode>(0)));
-enum class RevisedMode : int { idle = 20, patrol = 4, attack = -3 };
-struct Actor : CObject {
-    Mode mode = Mode::idle;
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+enum class RevisedMode : int { IDLE = 20, PATROL = 4, ATTACK = -3 };
+struct CActor : CObject {
+    Mode mode = Mode::IDLE;
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-LO6RS_BEGIN_CLASS(Actor, "Static Enum Actor") LO6RS_PROPERTY(mode, "Mode", enum_type(labels));
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Static Enum Actor") LO6RS_PROPERTY(mode, "Mode", enum_type(labels));
 LO6RS_END_CLASS()
 int main() {
     try {
         auto type = enum_type(labels);
         CHECK(type == enum_type(labels));
         CHECK(type->choices()[0].m_programmatic == "patrol" && type->choices()[1].m_human == "Idle");
-        Actor a;
+        CActor a;
         editor::CSession edit;
         edit.select(a);
         edit.editText("mode", "\"On Patrol\"");
-        CHECK(a.mode == Mode::patrol && edit.undo() && a.mode == Mode::idle);
+        CHECK(a.mode == Mode::PATROL && edit.undo() && a.mode == Mode::IDLE);
         THROWS(edit.editText("mode", "\"patrol\""));
-        a.mode = Mode::attack;
+        a.mode = Mode::ATTACK;
         for (auto f : serialization::formats()) {
             std::stringstream out;
             serialization::write_object(out, a, *f);
-            Actor b;
+            CActor b;
             serialization::read_object(out, b, *f);
             CHECK(b.mode == a.mode);
             if (f->m_humanReadable)
                 CHECK(out.str().find("Attack") != std::string::npos);
         }
         // Same persistent choice names, different native codes and declaration order.
-        auto revised = enum_type<RevisedMode>({{RevisedMode::attack, {"attack", "Attack"}},
-                                               {RevisedMode::idle, {"idle", "Idle"}},
-                                               {RevisedMode::patrol, {"patrol", "On Patrol"}}});
+        auto revised = enum_type<RevisedMode>({{RevisedMode::ATTACK, {"attack", "Attack"}},
+                                               {RevisedMode::IDLE, {"idle", "Idle"}},
+                                               {RevisedMode::PATROL, {"patrol", "On Patrol"}}});
         auto old_packed = bitfield_type<unsigned>({{{"mode", "Mode"}, 0, 6, type}});
         auto new_packed = bitfield_type<unsigned>({{{"mode", "Mode"}, 2, 6, revised}});
         for (auto f : serialization::formats()) {
             std::stringstream encoded;
-            type->writeValue(encoded, Mode::attack, *f, {});
+            type->writeValue(encoded, Mode::ATTACK, *f, {});
             CHECK(encoded.str().find(f->m_humanReadable ? "Attack" : "attack") != std::string::npos);
             CHECK(memory::any_cast<RevisedMode>(revised->readDefault(encoded, *f, {})) ==
-                  RevisedMode::attack);
+                  RevisedMode::ATTACK);
             std::stringstream packed;
             auto old_value =
-                old_packed->bitfieldSet(old_packed->defaultValue(), "mode", Mode::attack);
+                old_packed->bitfieldSet(old_packed->defaultValue(), "mode", Mode::ATTACK);
             old_packed->writeValue(packed, old_value, *f, {});
             auto new_value = new_packed->readDefault(packed, *f, {});
             CHECK(memory::any_cast<RevisedMode>(new_packed->bitfieldGet(new_value, "mode")) ==
-                  RevisedMode::attack);
+                  RevisedMode::ATTACK);
             std::stringstream invalid;
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           *f, invalid, std::string("unknown"), {});
             THROWS(revised->readDefault(invalid, *f, {}));
         }
         THROWS(edit.edit("mode", static_cast<Mode>(0)));
-        CHECK(a.mode == Mode::attack);
+        CHECK(a.mode == Mode::ATTACK);
         std::cout << "static enum PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

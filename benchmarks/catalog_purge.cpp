@@ -5,7 +5,7 @@
 #include <iomanip>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-struct BenchTag {
+struct CBenchTag {
     using dependencies = CDependencies<>;
 };
 using Clock = std::chrono::steady_clock;
@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
         if (!n || n > 1000000 || k > n || !repetitions || repetitions > 100000)
             throw std::invalid_argument(
                 "use 1..1000000 entries, 0..entries candidates, 1..100000 repetitions");
-        StaticResourceList<int, BenchTag> catalog({"bench", "Benchmark"});
+        StaticResourceList<int, CBenchTag> catalog({"bench", "Benchmark"});
         // Zero padding gives monotonically increasing names and avoids measuring
         // insertion into the middle of the sorted enumeration vector.
         for (std::size_t i = 0; i < n; ++i) {

@@ -8,7 +8,7 @@ namespace lo6rs::serialization {
 // Dimensions are physically in the asset header, not repeated in its body.
 // The profile remains explicitly selected only for this illustrative fixture.
 static bool asset_header_profile(const CContext& c) {
-    auto it = c.m_profiles.find(&alife::LevelSettings::staticClassInfo());
+    auto it = c.m_profiles.find(&alife::CLevelSettings::staticClassInfo());
     return it != c.m_profiles.end() && it->second == "asset-header";
 }
 static void check_asset_dimensions(int w, int h) {
@@ -21,9 +21,9 @@ static std::pair<int, int> read_asset_dimensions(std::istream& in, const CContex
     check_asset_dimensions(w, h);
     return {w, h};
 }
-void AssetHeaderBinary::treeParametersWrite(std::ostream& out, const CObject& object,
+void CAssetHeaderBinary::treeParametersWrite(std::ostream& out, const CObject& object,
                                               const CContext& c) {
-    if (auto level = dynamic_cast<const alife::Level*>(&object)) {
+    if (auto level = dynamic_cast<const alife::CLevel*>(&object)) {
         if (!asset_header_profile(c))
             throw CError("ALife asset header profile required");
         check_asset_dimensions(level->width, level->height);
@@ -32,17 +32,17 @@ void AssetHeaderBinary::treeParametersWrite(std::ostream& out, const CObject& ob
     }
 }
 std::unique_ptr<CObject>
-AssetHeaderBinary::treeConstructRead(std::istream& in, const CClassInfo& cls, const CContext& c) {
-    if (&cls != &alife::Level::staticClassInfo())
+CAssetHeaderBinary::treeConstructRead(std::istream& in, const CClassInfo& cls, const CContext& c) {
+    if (&cls != &alife::CLevel::staticClassInfo())
         return cls.create();
     if (!asset_header_profile(c))
         throw CError("ALife asset header profile required");
     auto [w, h] = read_asset_dimensions(in, c);
-    return std::make_unique<alife::Level>(w, h);
+    return std::make_unique<alife::CLevel>(w, h);
 }
-void AssetHeaderBinary::treeEmbeddedParametersRead(std::istream& in, CObject& object,
+void CAssetHeaderBinary::treeEmbeddedParametersRead(std::istream& in, CObject& object,
                                                       const CContext& c) {
-    if (auto level = dynamic_cast<alife::Level*>(&object)) {
+    if (auto level = dynamic_cast<alife::CLevel*>(&object)) {
         if (!asset_header_profile(c))
             throw CError("ALife asset header profile required");
         auto [w, h] = read_asset_dimensions(in, c);
@@ -52,14 +52,14 @@ void AssetHeaderBinary::treeEmbeddedParametersRead(std::istream& in, CObject& ob
 }
 // Illustrative external asset has a raw occupancy preview before the ordinary
 // reflected level. This is redundant metadata, not a second terrain serializer.
-static std::size_t asset_preview_size(const alife::Level& level, const CContext& c) {
+static std::size_t asset_preview_size(const alife::CLevel& level, const CContext& c) {
     check_asset_dimensions(level.width, level.height);
     auto size = static_cast<std::size_t>(level.width) * level.height;
     if (size > c.m_maxCollection || size > c.m_maxGraphBytes)
         throw CError("ALife asset preview limit exceeded");
     return size;
 }
-static std::string asset_preview(const alife::Level& level, const CContext& c) {
+static std::string asset_preview(const alife::CLevel& level, const CContext& c) {
     std::string pixels(asset_preview_size(level, c), '\0');
     for (const auto& terrain : level.terrain) {
         if (!terrain || terrain->x < 0 || terrain->x >= level.width || terrain->y < 0 ||
@@ -69,9 +69,9 @@ static std::string asset_preview(const alife::Level& level, const CContext& c) {
     }
     return pixels;
 }
-void AssetHeaderBinary::treeBodyWrite(std::ostream& out, const CObject& object, const CContext& c,
+void CAssetHeaderBinary::treeBodyWrite(std::ostream& out, const CObject& object, const CContext& c,
                                         const std::function<void()>& reflected) {
-    if (auto level = dynamic_cast<const alife::Level*>(&object)) {
+    if (auto level = dynamic_cast<const alife::CLevel*>(&object)) {
         auto pixels = asset_preview(*level, c);
         out.write(pixels.data(), pixels.size());
         if (!out)
@@ -79,9 +79,9 @@ void AssetHeaderBinary::treeBodyWrite(std::ostream& out, const CObject& object, 
     }
     reflected();
 }
-void AssetHeaderBinary::treeBodyRead(std::istream& in, CObject& object, const CContext& c,
+void CAssetHeaderBinary::treeBodyRead(std::istream& in, CObject& object, const CContext& c,
                                        const std::function<void()>& reflected) {
-    if (auto level = dynamic_cast<alife::Level*>(&object)) {
+    if (auto level = dynamic_cast<alife::CLevel*>(&object)) {
         std::string pixels(asset_preview_size(*level, c), '\0');
         if (!in.read(pixels.data(), pixels.size()))
             throw CError("truncated ALife asset preview");

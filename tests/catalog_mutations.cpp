@@ -8,19 +8,19 @@ using namespace lo6rs::resources;
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
-struct Payload;
-using List = DynamicResourceList<Payload, Tag>;
+struct CPayload;
+using List = DynamicResourceList<CPayload, CTag>;
 List& catalog();
-using Ref = CResourceIndex<catalog, true, Tag>;
-struct Payload {
+using Ref = CResourceIndex<catalog, true, CTag>;
+struct CPayload {
     std::array<Ref, 2> refs;
 };
 List& catalog() {
-    static List l({"mutable", "Mutable"}, [](const Payload& p, const List::Visit& visit) {
+    static List l({"mutable", "Mutable"}, [](const CPayload& p, const List::Visit& visit) {
         for (auto& r : p.refs)
             if (r)
                 visit(r.index());
@@ -29,18 +29,18 @@ List& catalog() {
 }
 int main() {
     try {
-        struct Expected {
+        struct CExpected {
             bool resident = false, deleted = false;
             std::array<int, 2> edges{-1, -1};
             unsigned external = 0;
         };
         auto& l = catalog();
-        std::vector<Expected> model;
+        std::vector<CExpected> model;
         std::vector<std::vector<Ref>> roots;
         std::mt19937 rng(137);
         auto append = [&] {
             auto name = std::to_string(model.size());
-            CHECK(l.append({name, name}, [] { return std::make_unique<Payload>(); }) ==
+            CHECK(l.append({name, name}, [] { return std::make_unique<CPayload>(); }) ==
                   static_cast<int>(model.size()));
             model.emplace_back();
             roots.emplace_back();

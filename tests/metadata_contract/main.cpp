@@ -23,16 +23,16 @@ using namespace lo6rs;
             throw std::runtime_error(#x);                                                          \
     } while (false)
 int provider_calls();
-struct Native : CObject {
+struct CNative : CObject {
     int value{};
-    LO6RS_DECLARE_CLASS(Native, CObject);
+    LO6RS_DECLARE_CLASS(CNative, CObject);
 };
-LO6RS_BEGIN_CLASS(Native, "Native")
+LO6RS_BEGIN_CLASS_NAMED(CNative, "Native", "Native")
 if (const auto* missing = read_environment("LO6RS_TEST_MISSING");
     !missing || std::string_view(missing) != "class") {
     LO6RS_CLASS_METADATA("version", 2);
 }
-LO6RS_CLASS_METADATA("tag", Tag{42});
+LO6RS_CLASS_METADATA("tag", CTag{42});
 LO6RS_CLASS_METADATA("enabled", false);
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
 if (const auto* missing = read_environment("LO6RS_TEST_MISSING");
@@ -42,11 +42,11 @@ if (const auto* missing = read_environment("LO6RS_TEST_MISSING");
 LO6RS_PROPERTY_METADATA(value, "visible", false);
 LO6RS_PROPERTY_METADATA(value, "enabled", true);
 LO6RS_END_CLASS()
-LO6RS_DEFINE_UNKNOWN_OBJECT(Native, UnknownNative, "Unknown Native")
-struct Bridge : Native {
+LO6RS_DEFINE_UNKNOWN_OBJECT(CNative, UnknownNative, "Unknown Native")
+struct CBridge : CNative {
     int extra{};
     const CClassInfo* descriptor;
-    explicit Bridge(const CClassInfo& d) : descriptor(&d) {}
+    explicit CBridge(const CClassInfo& d) : descriptor(&d) {}
     const CClassInfo& classInfo() const override {
         return *descriptor;
     }
@@ -54,10 +54,10 @@ struct Bridge : Native {
 int main() {
     try {
         CHECK(provider_calls() == 1);
-        auto& native = Native::staticClassInfo();
+        auto& native = CNative::staticClassInfo();
         CHECK(memory::any_cast<int>(native.metadata("version").m_value) == 2);
         CHECK(native.findMetadata("note") == nullptr);
-        CHECK(memory::any_cast<Tag>(native.metadata("tag").m_value).code == 42);
+        CHECK(memory::any_cast<CTag>(native.metadata("tag").m_value).code == 42);
         CHECK(memory::any_cast<int>(native.property("value").metadata("priority").m_value) == 4);
         CHECK(!memory::any_cast<bool>(native.property("value").metadata("visible").m_value));
         CHECK(!memory::any_cast<bool>(native.metadata("enabled").m_value));
@@ -66,11 +66,11 @@ int main() {
         auto descriptor = std::make_unique<CClassInfo>(CName{"runtime", "Runtime"}, &native);
         descriptor->addMetadata("version", 3);
         descriptor->addMetadata("note", std::string{});
-        descriptor->addProperty(CName{"extra"}, &Bridge::extra, integer_type<int>());
+        descriptor->addProperty(CName{"extra"}, &CBridge::extra, integer_type<int>());
         descriptor->addPropertyMetadata("extra", "priority", 6);
         auto* const pending_runtime = descriptor.get();
         const auto* runtime_ptr = &register_runtime_class(
-            std::move(descriptor), [](const CClassInfo& d) { return std::make_unique<Bridge>(d); });
+            std::move(descriptor), [](const CClassInfo& d) { return std::make_unique<CBridge>(d); });
         CHECK(runtime_ptr == pending_runtime);
         const auto& runtime = *runtime_ptr;
         CHECK(memory::any_cast<int>(runtime.metadata("version").m_value) == 3);
@@ -79,7 +79,7 @@ int main() {
         CHECK(memory::any_cast<int>(runtime.property("extra").metadata("priority").m_value) == 6);
         auto instance = runtime.create();
         runtime.property("extra").set(*instance, 17);
-        CHECK(dynamic_cast<Bridge&>(*instance).extra == 17);
+        CHECK(dynamic_cast<CBridge&>(*instance).extra == 17);
         auto count = class_registry().size();
         for (int i = 0; i < 10; ++i) {
             auto invalid = std::make_unique<CClassInfo>(CName{"invalid", "Invalid"}, &native);
@@ -96,9 +96,9 @@ int main() {
             if (i == 4)
                 invalid->addMetadata("undeclared", 1);
             if (i == 5)
-                invalid->addMetadata("tag", Tag{0});
+                invalid->addMetadata("tag", CTag{0});
             if (i >= 6)
-                invalid->addProperty(CName{"extra"}, &Bridge::extra, integer_type<int>());
+                invalid->addProperty(CName{"extra"}, &CBridge::extra, integer_type<int>());
             if (i == 7)
                 invalid->addPropertyMetadata("extra", "priority", 11);
             if (i == 8) {
@@ -110,7 +110,7 @@ int main() {
             bool rejected = false;
             try {
                 register_runtime_class(std::move(invalid), [](const CClassInfo& d) {
-                    return std::make_unique<Bridge>(d);
+                    return std::make_unique<CBridge>(d);
                 });
             } catch (const std::invalid_argument&) {
                 rejected = true;
@@ -127,8 +127,8 @@ int main() {
         bool found = false;
         for (auto node : native_node->m_children)
             if (node->m_programmatic == "tag" && node->m_attribute) {
-                CHECK(memory::any_cast<Tag>(node->m_attribute->m_value).code == 42);
-                CHECK(node->m_attribute->m_pType->nativeType() == typeid(Tag));
+                CHECK(memory::any_cast<CTag>(node->m_attribute->m_value).code == 42);
+                CHECK(node->m_attribute->m_pType->nativeType() == typeid(CTag));
                 found = true;
             }
         CHECK(found);
@@ -149,7 +149,7 @@ int main() {
         pending.addMetadata("version", 2);
         rejects([&] { pending.addMetadata("version", 3); });
         rejects([&] { pending.addPropertyMetadata("value", "priority", 1); });
-        pending.addProperty(CName{"extra"}, &Bridge::extra, integer_type<int>());
+        pending.addProperty(CName{"extra"}, &CBridge::extra, integer_type<int>());
         pending.addPropertyMetadata("extra", "priority", 1);
         rejects([&] { pending.addPropertyMetadata("extra", "priority", 2); });
         CHECK(runtime.findMetadata("tag") == nullptr);
@@ -212,7 +212,7 @@ int main() {
                 values.push_back({"foreign", "  opaque  "});
                 values.push_back({"enabled", "true"});
                 values.push_back({"enabled", "false"});
-                values.push_back({"tag", "<consumer:42>", Tag{42}});
+                values.push_back({"tag", "<consumer:42>", CTag{42}});
             } else if (property && property->m_name == "Future") {
                 values.push_back({"priority", set.m_unresolvedClass ? "4" : "99"});
                 values.push_back({"visible", "false"});
@@ -232,7 +232,7 @@ int main() {
         CHECK(inferred->m_metadata[2].m_status == RecoveredMetadataStatus::UNKNOWN_KEY);
         CHECK(inferred->m_metadata[3].m_status == RecoveredMetadataStatus::DUPLICATE_KEY);
         CHECK(inferred->m_metadata[4].m_status == RecoveredMetadataStatus::DUPLICATE_KEY);
-        CHECK(memory::any_cast<Tag>(inferred->findMetadata("tag")->m_value).code == 42);
+        CHECK(memory::any_cast<CTag>(inferred->findMetadata("tag")->m_value).code == 42);
         CHECK(inferred->m_metadata[5].m_source.m_bytes == "<consumer:42>");
         auto field = inferred->m_pDefinitions->find("Future");
         CHECK(field->m_missingRequiredMetadata.empty());
@@ -267,7 +267,7 @@ int main() {
         CHECK(memory::any_cast<int>(
                   graph_metadata.unknownClasses()[0]->findMetadata("version")->m_value) == 3);
         // Metadata callback failure participates in direct-object rollback.
-        Native destination;
+        CNative destination;
         destination.value = 7;
         auto rejected = recovery;
         rejected.m_captureUnknownMetadata = [](auto&, auto*,

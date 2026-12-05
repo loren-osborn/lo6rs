@@ -6,8 +6,8 @@
 
 namespace alife {
 // The scheduler checks population limits and energy before requesting a birth.
-bool clonal_birth(Game& game, const Level& level, const Grid& terrain,
-                  std::vector<Creature*>& occupied, Creature& parent, bool h) {
+bool clonal_birth(CGame& game, const CLevel& level, const Grid& terrain,
+                  std::vector<CCreature*>& occupied, CCreature& parent, bool h) {
     constexpr int dx[] = {0, 1, 0, -1, 0};
     constexpr int dy[] = {0, 0, 1, 0, -1};
     int start = random(game.rng, 4);
@@ -22,7 +22,7 @@ bool clonal_birth(Game& game, const Level& level, const Grid& terrain,
         // their semantic defaults, just like the native status field.
         const auto& child_class = parent.classInfo();
         auto child =
-            create(h, &child_class == &Creature::staticClassInfo() ? nullptr : &child_class);
+            create(h, &child_class == &CCreature::staticClassInfo() ? nullptr : &child_class);
         child->set_type(parent.living_type.index());
         require(game.next_id < std::numeric_limits<int>::max(), "creature ID exhausted");
         child->id = game.next_id++;
@@ -31,16 +31,16 @@ bool clonal_birth(Game& game, const Level& level, const Grid& terrain,
         child->energy = parent.energy / 2;
         parent.energy -= child->energy;
         child->thrift = parent.thrift;
-        if (auto ecological = dynamic_cast<EcologicalCreature*>(&parent)) {
-            auto& offspring = dynamic_cast<EcologicalCreature&>(*child);
+        if (auto ecological = dynamic_cast<CEcologicalCreature*>(&parent)) {
+            auto& offspring = dynamic_cast<CEcologicalCreature&>(*child);
             offspring.color = ecological->color;
             offspring.preferred_color = ecological->preferred_color;
             offspring.waypoint = ecological->waypoint;
             offspring.senses = ecological->senses;
             // An individual relationship is not a heritable trait.
         }
-        if (auto evolving = dynamic_cast<EvolvingTrailCreature*>(&parent)) {
-            auto& offspring = dynamic_cast<EvolvingTrailCreature&>(*child);
+        if (auto evolving = dynamic_cast<CEvolvingTrailCreature*>(&parent)) {
+            auto& offspring = dynamic_cast<CEvolvingTrailCreature&>(*child);
             offspring.trail_response = evolving->trail_response;
             offspring.emission = evolving->emission;
             if (random(game.rng, 100) < level.mutation_rate) {
@@ -51,8 +51,8 @@ bool clonal_birth(Game& game, const Level& level, const Grid& terrain,
                     offspring.emission = mutate_trail_trait(offspring.emission, 0, 3, game.rng);
             }
         }
-        if (auto genetic = dynamic_cast<GeneticCreature*>(&parent)) {
-            auto& offspring = dynamic_cast<GeneticCreature&>(*child);
+        if (auto genetic = dynamic_cast<CGeneticCreature*>(&parent)) {
+            auto& offspring = dynamic_cast<CGeneticCreature&>(*child);
             auto& inherited = offspring.genome;
             inherited = genetic->genome;
             if (random(game.rng, 100) < level.mutation_rate) {

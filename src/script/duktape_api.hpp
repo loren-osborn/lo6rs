@@ -59,17 +59,17 @@ const char* duk_safe_to_lstring(duk_context*, int, std::size_t*);
 namespace lo6rs::scripting::detail::duktape_api {
 // Duktape's C callbacks do not report allocation sizes when freeing. Keep
 // the size in an aligned prefix; never let a C++ exception cross the C ABI.
-struct alignas(std::max_align_t) HeapHeader {
+struct alignas(std::max_align_t) CHeapHeader {
     std::size_t size;
 };
 inline void* heap_allocate(void*, std::size_t n) noexcept {
-    if (!n || n > std::numeric_limits<std::size_t>::max() - sizeof(HeapHeader))
+    if (!n || n > std::numeric_limits<std::size_t>::max() - sizeof(CHeapHeader))
         return nullptr;
     try {
         auto raw =
-            static_cast<std::byte*>(memory::allocate(n + sizeof(HeapHeader), alignof(HeapHeader)));
+            static_cast<std::byte*>(memory::allocate(n + sizeof(CHeapHeader), alignof(CHeapHeader)));
         std::memcpy(raw, &n, sizeof(n));
-        return raw + sizeof(HeapHeader);
+        return raw + sizeof(CHeapHeader);
     } catch (...) {
         return nullptr;
     }
@@ -77,10 +77,10 @@ inline void* heap_allocate(void*, std::size_t n) noexcept {
 inline void heap_free(void*, void* p) noexcept {
     if (!p)
         return;
-    auto raw = static_cast<std::byte*>(p) - sizeof(HeapHeader);
+    auto raw = static_cast<std::byte*>(p) - sizeof(CHeapHeader);
     std::size_t n;
     std::memcpy(&n, raw, sizeof(n));
-    memory::deallocate(raw, n + sizeof(HeapHeader), alignof(HeapHeader));
+    memory::deallocate(raw, n + sizeof(CHeapHeader), alignof(CHeapHeader));
 }
 inline void* heap_reallocate(void* user, void* p, std::size_t n) noexcept {
     if (!p)
@@ -90,7 +90,7 @@ inline void* heap_reallocate(void* user, void* p, std::size_t n) noexcept {
         return nullptr;
     }
     std::size_t old;
-    std::memcpy(&old, static_cast<std::byte*>(p) - sizeof(HeapHeader), sizeof(old));
+    std::memcpy(&old, static_cast<std::byte*>(p) - sizeof(CHeapHeader), sizeof(old));
     if (n == old)
         return p;
     auto next = heap_allocate(user, n);
@@ -118,10 +118,10 @@ inline void push_pair(duk_context* c, std::string_view tag, std::string_view tex
     push_string(c, text);
     duk_put_prop_index(c, a, 1);
 }
-struct StackRestore {
+struct CStackRestore {
     duk_context* c;
     int top;
-    ~StackRestore() {
+    ~CStackRestore() {
         duk_set_top(c, top);
     }
 };

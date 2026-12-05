@@ -16,24 +16,24 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-enum class State { idle, active };
-struct Values : CObject {
+enum class State { IDLE, ACTIVE };
+struct CValues : CObject {
     std::vector<std::optional<int>> data{1, 2};
     std::array<int, 2> fixed{1, 2};
-    State state = State::idle;
-    LO6RS_DECLARE_CLASS(Values, CObject);
+    State state = State::IDLE;
+    LO6RS_DECLARE_CLASS(CValues, CObject);
 };
-LO6RS_BEGIN_CLASS(Values, "Values")
+LO6RS_BEGIN_CLASS_NAMED(CValues, "Values", "Values")
 LO6RS_PROPERTY(data, "Data",
                sequence_type<std::optional<int>>(optional_type<int>(integer_type<int>(0, 10))));
 LO6RS_PROPERTY(fixed, "Fixed", array_type<int, 2>(integer_type<int>(0, 10)));
 LO6RS_PROPERTY(state, "State",
-               enum_type<State>({{State::idle, {"idle", "Idle"}},
-                                 {State::active, {"active", "Active"}}}));
+               enum_type<State>({{State::IDLE, {"idle", "Idle"}},
+                                 {State::ACTIVE, {"active", "Active"}}}));
 LO6RS_END_CLASS()
 int main() {
     try {
-        Values v;
+        CValues v;
         editor::CSession e;
         e.select(v);
         e.insertElement("data", 1, std::optional<int>{3});
@@ -67,7 +67,7 @@ int main() {
         CHECK(v.data.size() == 3);
         THROWS(s.set(id, "fixed", Array{CValue(1.0)}));
         s.set(id, "state", std::string("active"));
-        CHECK(v.state == State::active);
+        CHECK(v.state == State::ACTIVE);
         CHECK(std::get<std::string>(s.get(id, "state")) == "active");
         THROWS(s.set(id, "state", std::string("Active")));
         std::cout << "composition: PASS\n";

@@ -18,13 +18,13 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Point {
+struct CPoint {
     int x{}, y{};
-    bool operator==(const Point&) const = default;
+    bool operator==(const CPoint&) const = default;
 };
 namespace lo6rs::serialization {
-template <class F> struct CCodec<Point, F> {
-    static void write(std::ostream& s, const Point& p, const CContext& c) {
+template <class F> struct CCodec<CPoint, F> {
+    static void write(std::ostream& s, const CPoint& p, const CContext& c) {
         F::beginWrite(s);
         F::fieldWrite(s, "X");
         CCodec<int, F>::write(s, p.x, c);
@@ -34,7 +34,7 @@ template <class F> struct CCodec<Point, F> {
         F::fieldEndWrite(s);
         F::endWrite(s);
     }
-    static Point read(std::istream& s, const CContext& c) {
+    static CPoint read(std::istream& s, const CContext& c) {
         F::beginRead(s);
         F::fieldRead(s, "X");
         auto x = CCodec<int, F>::read(s, c);
@@ -47,38 +47,38 @@ template <class F> struct CCodec<Point, F> {
     }
 };
 } // namespace lo6rs::serialization
-enum class Mood : int { calm = 1, alert = 4 };
-struct Weapon;
-struct Actor : CObject {
-    Weapon* weapon = nullptr;
-    Point point{2, 3};
+enum class Mood : int { CALM = 1, ALERT = 4 };
+struct CWeapon;
+struct CActor : CObject {
+    CWeapon* weapon = nullptr;
+    CPoint point{2, 3};
     std::array<int, 2> ratings{3, 4};
     std::optional<int> bonus{3};
-    Mood mood = Mood::alert;
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+    Mood mood = Mood::ALERT;
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-struct Weapon : CObject {
-    Actor* owner = nullptr;
-    LO6RS_DECLARE_CLASS(Weapon, CObject);
+struct CWeapon : CObject {
+    CActor* owner = nullptr;
+    LO6RS_DECLARE_CLASS(CWeapon, CObject);
 };
-struct Sword : Weapon {
-    LO6RS_DECLARE_CLASS(Sword, Weapon);
+struct CSword : CWeapon {
+    LO6RS_DECLARE_CLASS(CSword, CWeapon);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
-LO6RS_DEFINE_UNKNOWN_OBJECT(Weapon, UnknownWeapon, "Unknown Weapon")
-LO6RS_BEGIN_CLASS(Actor, "Actor")
-LO6RS_PROPERTY(weapon, "Weapon", object_pointer_type<Weapon>());
-LO6RS_PROPERTY(point, "Location", value_type<Point>());
+LO6RS_DEFINE_UNKNOWN_OBJECT(CActor, UnknownActor, "Unknown Actor")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CWeapon, UnknownWeapon, "Unknown Weapon")
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
+LO6RS_PROPERTY(weapon, "Weapon", object_pointer_type<CWeapon>());
+LO6RS_PROPERTY(point, "Location", value_type<CPoint>());
 LO6RS_PROPERTY(ratings, "Ratings", array_type<int, 2>(integer_type<int>(0, 10)));
 LO6RS_PROPERTY(bonus, "Bonus", optional_type<int>(integer_type<int>(0, 5)));
 LO6RS_PROPERTY(mood, "Mood",
-               enum_type<Mood>({{Mood::calm, {"calm", "Calm"}},
-                                {Mood::alert, {"alert", "Alert"}}}));
+               enum_type<Mood>({{Mood::CALM, {"calm", "Calm"}},
+                                {Mood::ALERT, {"alert", "Alert"}}}));
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Weapon, "Weapon")
-LO6RS_PROPERTY(owner, "Owner", object_pointer_type<Actor>());
+LO6RS_BEGIN_CLASS_NAMED(CWeapon, "Weapon", "Weapon")
+LO6RS_PROPERTY(owner, "Owner", object_pointer_type<CActor>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Sword, "Sword")
+LO6RS_BEGIN_CLASS_NAMED(CSword, "Sword", "Sword")
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -86,14 +86,14 @@ int main() {
         CHECK(std::any_of(class_registry().begin(), class_registry().end(), [](auto p) {
             return p->name().m_programmatic == "lo6rs::CUnknownObject";
         }));
-        Actor a;
-        Sword w;
+        CActor a;
+        CSword w;
         a.weapon = &w;
         w.owner = &a;
         auto& p = a.classInfo().property("weapon");
         CHECK(p.type().kind() == TypeKind::POINTER);
-        CHECK(p.type().classAccessor() == &Weapon::staticClassInfo);
-        CHECK(p.type().referencedClass()->isA(Weapon::staticClassInfo()));
+        CHECK(p.type().classAccessor() == &CWeapon::staticClassInfo);
+        CHECK(p.type().referencedClass()->isA(CWeapon::staticClassInfo()));
         auto& ratings = a.classInfo().property("ratings");
         CHECK(ratings.type().kind() == TypeKind::ARRAY);
         CHECK(ratings.type().elementType()->equals(*integer_type<int>(0, 10)));
@@ -108,7 +108,7 @@ int main() {
         auto& mood = a.classInfo().property("mood");
         CHECK(mood.type().kind() == TypeKind::ENUMERATION);
         THROWS(mood.set(a, static_cast<Mood>(2)));
-        CHECK(a.mood == Mood::alert);
+        CHECK(a.mood == Mood::ALERT);
         for (auto pF : serialization::formats()) {
             serialization::CContext write;
             write.bind("actor", a);
@@ -116,8 +116,8 @@ int main() {
             std::stringstream ss;
             serialization::write_object(ss, a, *pF, write);
             serialization::write_object(ss, w, *pF, write);
-            Actor dst;
-            Sword dw;
+            CActor dst;
+            CSword dw;
             dst.point = {};
             serialization::CContext read;
             read.bind("actor", dst);
@@ -134,7 +134,7 @@ int main() {
                 CHECK(ss.str().find("Alert") != std::string::npos);
             std::stringstream invalid;
             serialization::write_object(invalid, a, *pF, write);
-            Actor wrong;
+            CActor wrong;
             serialization::CContext wrong_ctx;
             wrong_ctx.bind("sword", wrong);
             THROWS(serialization::read_object(invalid, wrong, *pF, wrong_ctx));
@@ -161,10 +161,10 @@ int main() {
         CHECK(pPp->elementType() == pPtype.get());
         pPptr = nullptr;
         THROWS(pPp->validate(&pPptr));
-        auto pNullable = object_pointer_type<Weapon>();
-        auto pNonnull = object_pointer_type<Weapon>(false);
+        auto pNullable = object_pointer_type<CWeapon>();
+        auto pNonnull = object_pointer_type<CWeapon>(false);
         CHECK(!pNullable->equals(*pNonnull));
-        Weapon* pNull = nullptr;
+        CWeapon* pNull = nullptr;
         THROWS(pNonnull->validate(&pNull));
         std::cout << "compositional types: PASS\n";
     } catch (const std::exception& e) {

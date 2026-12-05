@@ -8,12 +8,12 @@ void unknownClasses() {
     auto missing = missing_document();
     THROWS(read(missing));
     auto preserve = preserve_classes();
-    auto recovered = std::dynamic_pointer_cast<Root>(read(missing, preserve));
+    auto recovered = std::dynamic_pointer_cast<CRoot>(read(missing, preserve));
     CHECK(recovered && recovered->children.size() == 3);
-    auto unknown = std::dynamic_pointer_cast<UnknownLeaf>(recovered->children[1]);
+    auto unknown = std::dynamic_pointer_cast<CUnknownLeaf>(recovered->children[1]);
     CHECK(unknown && unknown->value == 2);
     CHECK(unknown->genericData()->m_unknownClassName == "Missing" &&
-          unknown->genericData()->m_pUnknownBase == &Leaf::staticClassInfo());
+          unknown->genericData()->m_pUnknownBase == &CLeaf::staticClassInfo());
     CHECK(unknown->genericProperties().size() == 1 &&
           unknown->genericProperties()[0].m_key == "Label");
     std::ostringstream recovered_out;
@@ -26,14 +26,14 @@ void unknownClasses() {
     THROWS(write_tree(wrong_format, *recovered, format<CBinary>(), preserve));
     CHECK(wrong_format.str().empty());
     CContext historical;
-    historical.select(Other::staticClassInfo(), "historical");
-    auto authoritative = std::dynamic_pointer_cast<Root>(read(recovered_out.str(), historical));
-    CHECK(dynamic_cast<Other&>(*authoritative->children[1]).label == "a");
+    historical.select(COther::staticClassInfo(), "historical");
+    auto authoritative = std::dynamic_pointer_cast<CRoot>(read(recovered_out.str(), historical));
+    CHECK(dynamic_cast<COther&>(*authoritative->children[1]).label == "a");
     CContext reject_unknown = preserve;
     reject_unknown.m_allowGraphClass = [](const CClassInfo&) { return true; };
     THROWS(read(missing, reject_unknown));
     reject_unknown.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
-        return name == "Missing" && &base == &Leaf::staticClassInfo();
+        return name == "Missing" && &base == &CLeaf::staticClassInfo();
     };
     CHECK(read(missing, reject_unknown));
     reject_unknown.m_allowUnknownGraphClass = [](std::string_view, const CClassInfo&) {
@@ -48,7 +48,7 @@ void unknownClasses() {
     const auto forest = unknown_root + missing;
     std::istringstream ambiguous(forest);
     auto narrowed = read_tree_section(ambiguous, forest.size(), f, preserve);
-    CHECK(narrowed.size() == 2 && dynamic_cast<UnknownLeaf&>(*narrowed[0]).value == 4);
+    CHECK(narrowed.size() == 2 && dynamic_cast<CUnknownLeaf&>(*narrowed[0]).value == 4);
 }
 
 void narrowing() {
@@ -71,24 +71,24 @@ void narrowing() {
 })";
     CContext narrowing = preserve;
     narrowing.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
-        return (name == "Future Leaf" && &base == &Leaf::staticClassInfo()) ||
-               (name == "Future Branch" && &base == &Branch::staticClassInfo());
+        return (name == "Future Leaf" && &base == &CLeaf::staticClassInfo()) ||
+               (name == "Future Branch" && &base == &CBranch::staticClassInfo());
     };
     memory::UnorderedMap<std::string, int> loads;
     narrowing.m_loadGraphClass = [&](std::string_view name, const CFormat&) {
         ++loads[std::string(name)];
     };
-    Nonseekable iterative_input(iterative + "TAIL");
+    CNonseekable iterative_input(iterative + "TAIL");
     std::istream iterative_stream(&iterative_input);
     auto iterative_root =
-        std::dynamic_pointer_cast<NarrowRoot>(read_tree(iterative_stream, f, narrowing));
-    CHECK(iterative_root && dynamic_cast<UnknownLeaf&>(*iterative_root->broad_leaf).value == 9);
-    auto& branch = dynamic_cast<UnknownBranch&>(*iterative_root->broad_branch);
-    CHECK(dynamic_cast<UnknownLeaf&>(*branch.link).value == 8);
+        std::dynamic_pointer_cast<CNarrowRoot>(read_tree(iterative_stream, f, narrowing));
+    CHECK(iterative_root && dynamic_cast<CUnknownLeaf&>(*iterative_root->broad_leaf).value == 9);
+    auto& branch = dynamic_cast<CUnknownBranch&>(*iterative_root->broad_branch);
+    CHECK(dynamic_cast<CUnknownLeaf&>(*branch.link).value == 8);
     CHECK(branch.link->genericData()->m_pUnknownClass ==
           iterative_root->broad_leaf->genericData()->m_pUnknownClass);
     CHECK(branch.link->genericData()->m_pUnknownDefinitions->m_instanceCount == 2);
-    CHECK(dynamic_cast<UnknownBranch*>(iterative_root->narrow_branch.get()));
+    CHECK(dynamic_cast<CUnknownBranch*>(iterative_root->narrow_branch.get()));
     CHECK(std::string(std::istreambuf_iterator<char>(iterative_stream), {}) == "TAIL");
     CHECK(loads.size() == 2 && loads.at("Future Leaf") == 1 && loads.at("Future Branch") == 1);
     std::ostringstream iterative_out;
@@ -100,7 +100,7 @@ void narrowing() {
     auto opaque = iterative;
     auto leaf_end = opaque.find(";", opaque.find("Value"));
     opaque.insert(leaf_end + 1, "\n        \"Opaque\" = \"Future opaque\" {\"Value\" = 7;};");
-    auto opaque_root = std::dynamic_pointer_cast<NarrowRoot>(read(opaque, narrowing));
+    auto opaque_root = std::dynamic_pointer_cast<CNarrowRoot>(read(opaque, narrowing));
     CHECK(opaque_root->broad_leaf->genericProperties().size() == 1);
     CHECK(!loads.contains("Future opaque"));
     auto conflict = iterative;
@@ -114,21 +114,21 @@ void narrowing() {
     THROWS(read(iterative, rejected_hint));
     CContext hinted = preserve;
     hinted.m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
-        return name == "Missing" ? &Leaf::staticClassInfo() : nullptr;
+        return name == "Missing" ? &CLeaf::staticClassInfo() : nullptr;
     };
     std::istringstream hinted_forest(forest);
     auto roots = read_tree_section(hinted_forest, forest.size(), f, hinted);
-    CHECK(roots.size() == 2 && dynamic_cast<UnknownLeaf&>(*roots[0]).value == 4);
+    CHECK(roots.size() == 2 && dynamic_cast<CUnknownLeaf&>(*roots[0]).value == 4);
     const CObject* root_views[] = {roots[0].get(), roots[1].get()};
     CHECK(encode_tree_section(root_views, f, hinted) == forest);
     // Reversing the roots permits a later less-specific constraint.
     const auto reversed = missing + unknown_root;
     std::istringstream reversed_input(reversed);
     auto reversed_roots = read_tree_section(reversed_input, reversed.size(), f, preserve);
-    CHECK(reversed_roots.size() == 2 && dynamic_cast<UnknownLeaf&>(*reversed_roots[1]).value == 4);
+    CHECK(reversed_roots.size() == 2 && dynamic_cast<CUnknownLeaf&>(*reversed_roots[1]).value == 4);
     CContext root_hint = preserve;
-    root_hint.m_pUnknownRootBase = &Leaf::staticClassInfo();
-    CHECK(std::dynamic_pointer_cast<UnknownLeaf>(read(unknown_root, root_hint)));
-    root_hint.m_pUnknownRootBase = &Other::staticClassInfo();
-    CHECK(std::dynamic_pointer_cast<Other>(read(unknown_root, root_hint)));
+    root_hint.m_pUnknownRootBase = &CLeaf::staticClassInfo();
+    CHECK(std::dynamic_pointer_cast<CUnknownLeaf>(read(unknown_root, root_hint)));
+    root_hint.m_pUnknownRootBase = &COther::staticClassInfo();
+    CHECK(std::dynamic_pointer_cast<COther>(read(unknown_root, root_hint)));
 }

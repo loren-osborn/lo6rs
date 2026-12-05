@@ -19,38 +19,38 @@ using namespace lo6rs::serialization;
     } while (false)
 using Scores = std::map<std::string, int>;
 using HashScores = std::unordered_map<std::string, int>;
-struct Leaf : CObject {
+struct CLeaf : CObject {
     int n = 0;
-    LO6RS_DECLARE_CLASS(Leaf, CObject);
+    LO6RS_DECLARE_CLASS(CLeaf, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Leaf, UnknownLeaf, "Unknown Leaf")
-LO6RS_BEGIN_CLASS(Leaf, "Leaf")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CLeaf, UnknownLeaf, "Unknown Leaf")
+LO6RS_BEGIN_CLASS_NAMED(CLeaf, "Leaf", "Leaf")
 LO6RS_PROPERTY(n, "N", integer_type<int>());
 LO6RS_END_CLASS()
-using Children = std::map<std::string, std::shared_ptr<Leaf>>;
-using Embedded = std::map<int, Leaf>;
-struct Holder : CObject {
+using Children = std::map<std::string, std::shared_ptr<CLeaf>>;
+using Embedded = std::map<int, CLeaf>;
+struct CHolder : CObject {
     Scores ordered;
     HashScores hashed;
     std::shared_ptr<CObject> broad;
     Children children;
     Embedded embedded;
-    LO6RS_DECLARE_CLASS(Holder, CObject);
+    LO6RS_DECLARE_CLASS(CHolder, CObject);
 };
-LO6RS_BEGIN_CLASS(Holder, "Holder")
+LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder")
 LO6RS_PROPERTY(ordered, "Ordered",
                map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
 LO6RS_PROPERTY(hashed, "Hashed",
                unordered_map_type<std::string, int>(string_type(), integer_type<int>(0, 10)));
 LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
 LO6RS_PROPERTY(children, "Children",
-               map_type<std::string, std::shared_ptr<Leaf>>(string_type(),
-                                                            shared_object_type<Leaf>()));
-LO6RS_PROPERTY(embedded, "Embedded", map_type<int, Leaf>(integer_type<int>(), object_type<Leaf>()));
+               map_type<std::string, std::shared_ptr<CLeaf>>(string_type(),
+                                                            shared_object_type<CLeaf>()));
+LO6RS_PROPERTY(embedded, "Embedded", map_type<int, CLeaf>(integer_type<int>(), object_type<CLeaf>()));
 LO6RS_END_CLASS()
 int main() {
     try {
-        Holder h;
+        CHolder h;
         h.ordered = {{"z", 2}, {"a", 1}};
         h.hashed = {{"z", 2}, {"a", 1}};
         auto type = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
@@ -62,12 +62,12 @@ int main() {
         CHECK(memory::any_cast<Scores>(type->composeEntries(entries)) == h.ordered);
         entries.push_back(entries.front());
         THROWS(type->composeEntries(entries));
-        auto* property = Holder::staticClassInfo().properties()[0];
+        auto* property = CHolder::staticClassInfo().properties()[0];
         CHECK(property->type().equals(*type));
         for (auto f : formats()) {
             std::ostringstream bytes;
             write_object(bytes, h, *f);
-            Holder b;
+            CHolder b;
             std::istringstream in(bytes.str());
             read_object(in, b, *f);
             CHECK(b.ordered == h.ordered && b.hashed == h.hashed);
@@ -135,22 +135,22 @@ int main() {
                           scripting::Array{scripting::Array{std::string("b"), 1.0},
                                            scripting::Array{std::string("b"), 2.0}}));
         CHECK(h.hashed == HashScores({{"b", 7}}));
-        h.children["one"] = std::make_shared<Leaf>();
+        h.children["one"] = std::make_shared<CLeaf>();
         h.children["one"]->n = 6;
         h.children["two"] = h.children["one"];
         for (auto f : formats()) {
             std::stringstream graph_bytes;
             write_graph(graph_bytes, h, *f);
             auto graph = read_graph(graph_bytes, *f);
-            auto& root = dynamic_cast<Holder&>(graph.root());
+            auto& root = dynamic_cast<CHolder&>(graph.root());
             CHECK(root.children.at("one") == root.children.at("two") &&
                   root.children.at("one")->n == 6);
             std::ostringstream tree_bytes;
             THROWS(write_tree(tree_bytes, h, *f));
         }
         h.children.erase("two");
-        h.broad = std::make_shared<Leaf>();
-        static_cast<Leaf&>(*h.broad).n = 4;
+        h.broad = std::make_shared<CLeaf>();
+        static_cast<CLeaf&>(*h.broad).n = 4;
         std::ostringstream tree_bytes;
         write_tree(tree_bytes, h, format<CText>());
         auto unknown = tree_bytes.str();
@@ -166,10 +166,10 @@ int main() {
         recover.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown_in(unknown);
         auto recovered = read_tree(unknown_in, format<CText>(), recover);
-        auto& recovered_holder = dynamic_cast<Holder&>(*recovered);
+        auto& recovered_holder = dynamic_cast<CHolder&>(*recovered);
         CHECK(recovered_holder.children.at("one")->genericData()->m_unknownClassName ==
               "Missing Leaf");
-        CHECK(dynamic_cast<Leaf*>(recovered_holder.broad.get()));
+        CHECK(dynamic_cast<CLeaf*>(recovered_holder.broad.get()));
         CHECK(recovered_holder.broad->genericData()->m_pUnknownClass ==
               recovered_holder.children.at("one")->genericData()->m_pUnknownClass);
         // Graph scanning must find the same constraint in map values, even
@@ -183,8 +183,8 @@ int main() {
             graph_unknown.replace(at, 6, "\"Missing Leaf\"");
         std::istringstream graph_in(graph_unknown);
         auto recovered_graph = read_graph(graph_in, format<CText>(), recover);
-        auto& g = dynamic_cast<Holder&>(recovered_graph.root());
-        CHECK(g.broad == g.children.at("one") && dynamic_cast<Leaf*>(g.broad.get()));
+        auto& g = dynamic_cast<CHolder&>(recovered_graph.root());
+        CHECK(g.broad == g.children.at("one") && dynamic_cast<CLeaf*>(g.broad.get()));
         h.broad.reset();
         h.children.clear();
         h.embedded[1].n = 3;
@@ -204,7 +204,7 @@ int main() {
         recover.m_promoteUnknownProperties = true;
         std::istringstream embedded_in(embedded_bytes);
         auto embedded = read_tree(embedded_in, format<CText>(), recover);
-        auto& values = dynamic_cast<Holder&>(*embedded).embedded;
+        auto& values = dynamic_cast<CHolder&>(*embedded).embedded;
         auto first = values.at(1).genericData();
         auto second = values.at(2).genericData();
         CHECK(first && second && first->m_pUnknownDefinitions &&

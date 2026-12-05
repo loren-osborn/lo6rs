@@ -18,68 +18,68 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Node : CObject {
+struct CTestNode : CObject {
     static inline int constructions = 0;
-    Node() {
+    CTestNode() {
         ++constructions;
     }
     int n = 0;
-    Node* next = nullptr;
-    std::vector<Node*> edges;
-    LO6RS_DECLARE_CLASS(Node, CObject);
+    CTestNode* next = nullptr;
+    std::vector<CTestNode*> edges;
+    LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-struct Special : Node {
+struct CSpecial : CTestNode {
     std::string label = "special";
-    LO6RS_DECLARE_CLASS(Special, Node);
+    LO6RS_DECLARE_CLASS(CSpecial, CTestNode);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
-LO6RS_BEGIN_CLASS(Node, "Graph Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Node")
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Graph Node")
 LO6RS_PROPERTY(n, "Number", integer_type<int>(0, 100));
-LO6RS_PROPERTY(next, "Next", object_pointer_type<Node>());
-LO6RS_PROPERTY(edges, "Edges", sequence_type<Node*>(object_pointer_type<Node>()));
+LO6RS_PROPERTY(next, "Next", object_pointer_type<CTestNode>());
+LO6RS_PROPERTY(edges, "Edges", sequence_type<CTestNode*>(object_pointer_type<CTestNode>()));
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Special, "Special Node")
+LO6RS_BEGIN_CLASS_NAMED(CSpecial, "Special", "Special Node")
 LO6RS_PROPERTY(label, "Label", string_type());
 LO6RS_PROFILE_NAMED("legacy", "Legacy", "old_special", "Old Special", {{"label", "Old Label"}});
 LO6RS_END_CLASS()
-struct Inline : CObject {
+struct CInline : CObject {
     int value = 3;
-    LO6RS_DECLARE_CLASS(Inline, CObject);
+    LO6RS_DECLARE_CLASS(CInline, CObject);
 };
-struct Envelope : CObject {
-    Inline nested;
-    Node* reference = nullptr;
-    LO6RS_DECLARE_CLASS(Envelope, CObject);
+struct CEnvelope : CObject {
+    CInline nested;
+    CTestNode* reference = nullptr;
+    LO6RS_DECLARE_CLASS(CEnvelope, CObject);
 };
-LO6RS_BEGIN_CLASS(Inline, "Inline") LO6RS_PROPERTY(value, "Value", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CInline, "Inline", "Inline") LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Envelope, "Envelope") LO6RS_PROPERTY(nested, "Nested", object_type<Inline>());
-LO6RS_PROPERTY(reference, "Reference", object_pointer_type<Node>());
+LO6RS_BEGIN_CLASS_NAMED(CEnvelope, "Envelope", "Envelope") LO6RS_PROPERTY(nested, "Nested", object_type<CInline>());
+LO6RS_PROPERTY(reference, "Reference", object_pointer_type<CTestNode>());
 LO6RS_END_CLASS()
 // An embedded object is a value, not a separately addressable graph node.
-struct EmbeddedAlias : CObject {
-    std::map<int, Inline> values{{1, Inline{}}};
-    Inline* alias = nullptr;
-    LO6RS_DECLARE_CLASS(EmbeddedAlias, CObject);
+struct CEmbeddedAlias : CObject {
+    std::map<int, CInline> values{{1, CInline{}}};
+    CInline* alias = nullptr;
+    LO6RS_DECLARE_CLASS(CEmbeddedAlias, CObject);
 };
-LO6RS_BEGIN_CLASS(EmbeddedAlias, "Embedded alias")
-LO6RS_PROPERTY(values, "Values", map_type<int, Inline>(integer_type<int>(), object_type<Inline>()));
-LO6RS_PROPERTY(alias, "Alias", object_pointer_type<Inline>());
+LO6RS_BEGIN_CLASS_NAMED(CEmbeddedAlias, "EmbeddedAlias", "Embedded alias")
+LO6RS_PROPERTY(values, "Values", map_type<int, CInline>(integer_type<int>(), object_type<CInline>()));
+LO6RS_PROPERTY(alias, "Alias", object_pointer_type<CInline>());
 LO6RS_PROFILE("alias_first", "Alias first", {{"alias", "Alias"}, {"values", "Values"}});
 LO6RS_END_CLASS()
 void test_embedded_alias() {
-    EmbeddedAlias root;
-    Inline separate;
+    CEmbeddedAlias root;
+    CInline separate;
     for (auto pF : formats()) {
         for (bool alias_first : {false, true}) {
             CContext c;
             if (alias_first)
-                c.select(EmbeddedAlias::staticClassInfo(), "alias_first");
+                c.select(CEmbeddedAlias::staticClassInfo(), "alias_first");
             root.alias = &separate;
             std::stringstream ordinary;
             write_graph(ordinary, root, *pF, c);
             auto graph = read_graph(ordinary, *pF, c);
-            const auto& decoded = dynamic_cast<const EmbeddedAlias&>(graph.root());
+            const auto& decoded = dynamic_cast<const CEmbeddedAlias&>(graph.root());
             CHECK(decoded.alias && decoded.alias != &decoded.values.at(1) && graph.size() == 2);
             root.alias = &root.values.at(1);
             std::ostringstream rejected;
@@ -91,8 +91,8 @@ void test_embedded_alias() {
 int main() {
     try {
         test_embedded_alias();
-        Node root;
-        Special child;
+        CTestNode root;
+        CSpecial child;
         root.n = 3;
         child.n = 7;
         root.next = &child;
@@ -109,8 +109,8 @@ int main() {
             }
             auto graph = read_graph(s, *pF);
             CHECK(graph.size() == 2);
-            auto& r = dynamic_cast<Node&>(graph.root());
-            auto* pC = dynamic_cast<Special*>(r.next);
+            auto& r = dynamic_cast<CTestNode&>(graph.root());
+            auto* pC = dynamic_cast<CSpecial*>(r.next);
             CHECK(pC && pC->n == 7 && pC->label == "special");
             CHECK(r.n == 3 && r.edges.size() == 3 && r.edges[0] == pC && r.edges[1] == &r &&
                   r.edges[2] == nullptr && pC->next == &r);
@@ -118,7 +118,7 @@ int main() {
             write_graph(again, r, *pF);
             CHECK(again.str() == bytes);
             CContext legacy;
-            legacy.select(Special::staticClassInfo(), "legacy");
+            legacy.select(CSpecial::staticClassInfo(), "legacy");
             std::stringstream old;
             write_graph(old, root, *pF, legacy);
             if (pF->m_humanReadable)
@@ -126,7 +126,7 @@ int main() {
             std::istringstream old_without_profile(old.str());
             THROWS(read_graph(old_without_profile, *pF));
             auto old_graph = read_graph(old, *pF, legacy);
-            CHECK(dynamic_cast<Special&>(*dynamic_cast<Node&>(old_graph.root()).next).label ==
+            CHECK(dynamic_cast<CSpecial&>(*dynamic_cast<CTestNode&>(old_graph.root()).next).label ==
                   "special");
             CContext bytes_limit;
             bytes_limit.m_maxGraphBytes = bytes.size() / 2;
@@ -149,12 +149,12 @@ int main() {
             THROWS(read_graph(truncated, *pF));
             CContext policy;
             policy.m_allowGraphClass = [](const CClassInfo& cls) {
-                return &cls != &Special::staticClassInfo();
+                return &cls != &CSpecial::staticClassInfo();
             };
             std::stringstream denied(bytes);
-            auto constructed = Node::constructions;
+            auto constructed = CTestNode::constructions;
             THROWS(read_graph(denied, *pF, policy));
-            CHECK(Node::constructions == constructed);
+            CHECK(CTestNode::constructions == constructed);
             // No factory runs for a known-invalid body-count header either.
             if (pF == &format<CLegacyText>()) {
                 auto bad = bytes;
@@ -163,13 +163,13 @@ int main() {
                 bad[pos + 13] = '1';
                 std::istringstream invalid(bad);
                 THROWS(read_graph(invalid, *pF));
-                CHECK(Node::constructions == constructed);
+                CHECK(CTestNode::constructions == constructed);
             }
         }
         // A known graph class can contain an inline object with opaque references.
         // Root-only traversal cannot discover a node reachable solely through them.
-        Envelope envelope;
-        Node hidden;
+        CEnvelope envelope;
+        CTestNode hidden;
         envelope.reference = &hidden;
         std::stringstream serialized;
         write_graph(serialized, envelope, format<CLegacyText>());
@@ -186,7 +186,7 @@ int main() {
         preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown(opaque);
         auto original = read_graph(unknown, format<CLegacyText>(), preserve);
-        auto& restored = dynamic_cast<Envelope&>(original.root());
+        auto& restored = dynamic_cast<CEnvelope&>(original.root());
         CHECK(!restored.reference && restored.nested.genericProperties().size() == 1 &&
               original.size() == 2);
         std::ostringstream incomplete;
@@ -195,7 +195,7 @@ int main() {
         std::stringstream complete;
         write_graph(complete, original, format<CLegacyText>(), preserve);
         auto reconstructed = read_graph(complete, format<CLegacyText>(), preserve);
-        CHECK(reconstructed.size() == 2 && dynamic_cast<Envelope&>(reconstructed.root())
+        CHECK(reconstructed.size() == 2 && dynamic_cast<CEnvelope&>(reconstructed.root())
                                                    .nested.genericProperties()[0]
                                                    .m_value.render() == "\"2\"");
         std::cout << "graph: PASS\n";

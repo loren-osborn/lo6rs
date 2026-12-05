@@ -12,22 +12,22 @@ namespace alife {
 #ifdef LO6RS_ALIFE_JS
 // Only explicitly supplied, trusted scripts can publish species. A save's
 // class name is never a script filename or permission to execute code.
-class ScriptSpeciesHost {
+class CScriptSpeciesHost {
     using Declarations = scripting::CClassDeclarations;
     std::shared_ptr<scripting::CSession> m_pSession = std::make_shared<scripting::CSession>();
     std::shared_ptr<JavaScriptEngine> engine_ = make_javascript_engine(*m_pSession);
-    struct Registration {
+    struct CRegistration {
         Declarations declarations;
         std::vector<const CClassInfo*> species;
         bool accepting = true;
     };
-    std::shared_ptr<Registration> registration_;
+    std::shared_ptr<CRegistration> registration_;
 
 public:
-    explicit ScriptSpeciesHost(const fs::path& script);
+    explicit CScriptSpeciesHost(const fs::path& script);
     bool allows(const CClassInfo& cls) const;
     const CClassInfo& find(std::string_view name) const;
 };
-extern ScriptSpeciesHost* script_species_host;
+extern CScriptSpeciesHost* script_species_host;
 #endif
 } // namespace alife

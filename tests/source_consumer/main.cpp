@@ -77,21 +77,21 @@ void operator delete[](void* p, std::size_t) noexcept {
 }
 
 using namespace lo6rs;
-struct Item : CObject {
+struct CItem : CObject {
     int value = 7;
-    LO6RS_DECLARE_CLASS(Item, CObject);
+    LO6RS_DECLARE_CLASS(CItem, CObject);
 };
-LO6RS_BEGIN_CLASS(Item, "Item") LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
+LO6RS_BEGIN_CLASS_NAMED(CItem, "Item", "Item") LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 #ifdef CUSTOM_CONFIG
-struct FormatSample : CObject {
+struct CFormatSample : CObject {
     std::int32_t number = 0x01020304;
     std::vector<std::int32_t> numbers{-2, 0x10203040};
     std::string name = "AB";
     bool flag = true;
-    LO6RS_DECLARE_CLASS(FormatSample, CObject);
+    LO6RS_DECLARE_CLASS(CFormatSample, CObject);
 };
-LO6RS_BEGIN_CLASS(FormatSample, "Format Sample")
+LO6RS_BEGIN_CLASS_NAMED(CFormatSample, "FormatSample", "Format Sample")
 LO6RS_PROPERTY(number, "Number", integer_type<std::int32_t>());
 LO6RS_PROPERTY(numbers, "Numbers", sequence_type<std::int32_t>(integer_type<std::int32_t>()));
 LO6RS_PROPERTY(name, "Name", string_type());
@@ -120,7 +120,7 @@ void check_format_extensions() {
                             7);
     const std::string terminated("AB\x00\x01", 4);
     const std::array expected{little + sized, big + sized, little + terminated, big + terminated};
-    FormatSample sample;
+    CFormatSample sample;
     std::size_t index = 0;
     for (auto codec : formats()) {
         const auto& bytes = expected.at(index++);
@@ -128,7 +128,7 @@ void check_format_extensions() {
         write_object(output, sample, *codec);
         require(output.str() == bytes);
         std::istringstream input(bytes);
-        FormatSample decoded;
+        CFormatSample decoded;
         decoded.number = 0;
         decoded.numbers.clear();
         decoded.name.clear();
@@ -139,7 +139,7 @@ void check_format_extensions() {
         // Every strict prefix must fail, without committing early properties.
         for (std::size_t length = 0; length < bytes.size(); ++length) {
             std::istringstream truncated(bytes.substr(0, length));
-            FormatSample untouched;
+            CFormatSample untouched;
             untouched.number = 7;
             rejects([&] { read_object(truncated, untouched, *codec); });
             require(untouched.number == 7);
@@ -180,13 +180,13 @@ int main() {
 #endif
         auto a = allocations.load(), d = deallocations.load();
         {
-            Item item;
+            CItem item;
             if (!binary_document_roundtrip(item))
                 return 3;
             auto& format = *serialization::formats().front();
             std::stringstream stream;
             serialization::write_object(stream, item, format);
-            Item copy;
+            CItem copy;
             copy.value = 0;
             serialization::read_object(stream, copy, format);
             if (copy.value != 7)

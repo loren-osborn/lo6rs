@@ -6,29 +6,29 @@ using namespace lo6rs::serialization;
 
 // Explicit custom recovery factories are trusted application code, but an
 // invalid return value must be rejected before dereferencing the result.
-struct RecoveryBase : CObject {
-    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(RecoveryBase, CObject);
+struct CRecoveryBase : CObject {
+    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(CRecoveryBase, CObject);
 };
-struct KnownRecovery : RecoveryBase {
-    LO6RS_DECLARE_CLASS(KnownRecovery, RecoveryBase);
+struct CKnownRecovery : CRecoveryBase {
+    LO6RS_DECLARE_CLASS(CKnownRecovery, CRecoveryBase);
 };
-std::unique_ptr<CObject> RecoveryBase::lo6rsMakeCustomUnknown() {
+std::unique_ptr<CObject> CRecoveryBase::lo6rsMakeCustomUnknown() {
     return {};
 }
 namespace {
 const bool registered = [] {
-    lo6rs::detail::unknown_factories().emplace_back(&RecoveryBase::staticClassInfo,
-                                                    &RecoveryBase::lo6rsMakeCustomUnknown);
+    lo6rs::detail::unknown_factories().emplace_back(&CRecoveryBase::staticClassInfo,
+                                                    &CRecoveryBase::lo6rsMakeCustomUnknown);
     return true;
 }();
 } // namespace
-LO6RS_BEGIN_CLASS(RecoveryBase, "Recovery Base")
+LO6RS_BEGIN_CLASS_NAMED(CRecoveryBase, "RecoveryBase", "Recovery Base")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(KnownRecovery, "Known Recovery")
+LO6RS_BEGIN_CLASS_NAMED(CKnownRecovery, "KnownRecovery", "Known Recovery")
 LO6RS_END_CLASS()
 
 static void check_null_factory(bool graph) {
-    KnownRecovery original;
+    CKnownRecovery original;
     const auto& f = format<CText>();
     std::ostringstream out;
     if (graph)
@@ -41,13 +41,13 @@ static void check_null_factory(bool graph) {
         throw std::runtime_error("missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
     CContext c;
-    c.m_pUnknownRootBase = &RecoveryBase::staticClassInfo();
+    c.m_pUnknownRootBase = &CRecoveryBase::staticClassInfo();
     std::istringstream in(bytes);
     try {
         if (graph)
-            (void)read_graph_permissive<RecoveryBase>(in, f, c);
+            (void)read_graph_permissive<CRecoveryBase>(in, f, c);
         else
-            (void)read_tree_permissive<RecoveryBase>(in, f, c);
+            (void)read_tree_permissive<CRecoveryBase>(in, f, c);
     } catch (const CError&) {
         return;
     }

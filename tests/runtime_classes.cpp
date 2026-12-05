@@ -21,23 +21,23 @@ template <class E = std::exception, class F> void rejects(F&& f, std::string_vie
     }
     throw std::runtime_error("expected failure: " + std::string(message));
 }
-struct Behavior : CObject {
+struct CBehavior : CObject {
     int rank = 1;
     virtual int score() const = 0;
-    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Behavior, CObject);
+    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(CBehavior, CObject);
 };
-struct UnknownBehavior : Behavior {
+struct CUnknownBehavior : CBehavior {
     int score() const override {
         return -1;
     }
-    LO6RS_DECLARE_CLASS(UnknownBehavior, Behavior);
+    LO6RS_DECLARE_CLASS(CUnknownBehavior, CBehavior);
 };
 // One compiled native bridge, deliberately not a statically registered class.
-struct Bridge : Behavior {
+struct CBridge : CBehavior {
     static inline int constructions = 0;
     const CClassInfo* descriptor;
     int weight = 4;
-    explicit Bridge(const CClassInfo& info) : descriptor(&info) {
+    explicit CBridge(const CClassInfo& info) : descriptor(&info) {
         ++constructions;
     }
     const CClassInfo& classInfo() const override {
@@ -47,34 +47,34 @@ struct Bridge : Behavior {
         return rank * weight;
     }
 };
-struct World : CObject {
-    std::vector<std::shared_ptr<Behavior>> objects;
-    std::shared_ptr<Behavior> alias;
-    std::weak_ptr<Behavior> weak;
-    LO6RS_DECLARE_CLASS(World, CObject);
+struct CWorld : CObject {
+    std::vector<std::shared_ptr<CBehavior>> objects;
+    std::shared_ptr<CBehavior> alias;
+    std::weak_ptr<CBehavior> weak;
+    LO6RS_DECLARE_CLASS(CWorld, CObject);
 };
-LO6RS_REGISTER_UNKNOWN(Behavior, UnknownBehavior)
-LO6RS_BEGIN_CLASS(Behavior, "Behavior")
+LO6RS_REGISTER_UNKNOWN(CBehavior, CUnknownBehavior)
+LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Behavior")
 LO6RS_PROPERTY(rank, "Rank", integer_type<int>(0, 10, 1));
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(UnknownBehavior, "Unknown Behavior")
+LO6RS_BEGIN_CLASS_NAMED(CUnknownBehavior, "UnknownBehavior", "Unknown Behavior")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(World, "World")
+LO6RS_BEGIN_CLASS_NAMED(CWorld, "World", "World")
 LO6RS_PROPERTY(objects, "Objects",
-               sequence_type<std::shared_ptr<Behavior>>(shared_object_type<Behavior>()));
-LO6RS_PROPERTY(alias, "Alias", shared_object_type<Behavior>());
-LO6RS_PROPERTY(weak, "Weak", weak_object_type<Behavior>());
+               sequence_type<std::shared_ptr<CBehavior>>(shared_object_type<CBehavior>()));
+LO6RS_PROPERTY(alias, "Alias", shared_object_type<CBehavior>());
+LO6RS_PROPERTY(weak, "Weak", weak_object_type<CBehavior>());
 LO6RS_END_CLASS()
 
 std::unique_ptr<CClassInfo> definition(const std::string& id) {
     auto cls =
-        std::make_unique<CClassInfo>(CName{id, "Behavior " + id}, &Behavior::staticClassInfo());
-    cls->addProperty(CName{"weight", "Weight"}, &Bridge::weight, integer_type<int>(1, 9, 4));
+        std::make_unique<CClassInfo>(CName{id, "Behavior " + id}, &CBehavior::staticClassInfo());
+    cls->addProperty(CName{"weight", "Weight"}, &CBridge::weight, integer_type<int>(1, 9, 4));
     return cls;
 }
 const CClassInfo& define(const std::string& id) {
     return register_runtime_class(
-        definition(id), [](const CClassInfo& cls) { return std::make_unique<Bridge>(cls); });
+        definition(id), [](const CClassInfo& cls) { return std::make_unique<CBridge>(cls); });
 }
 bool registered(std::string_view id) {
     for (auto* cls : class_registry())
@@ -91,12 +91,12 @@ CObjectGraph load(const std::string& data, const CFormat& f, const CContext& c =
     std::istringstream in(data, std::ios::binary);
     return read_graph(in, f, c);
 }
-struct Case {
+struct CCase {
     const CFormat& format;
     ObjectIdentityEncoding identity;
     std::string id;
 };
-std::vector<Case> cases() {
+std::vector<CCase> cases() {
     return {{format<CText>(), ObjectIdentityEncoding::SEQUENTIAL, "futureText"},
             {format<CBinary>(), ObjectIdentityEncoding::SEQUENTIAL, "futureBinary"},
             {format<CWire>(), ObjectIdentityEncoding::SEQUENTIAL, "futureWire"},
@@ -107,14 +107,14 @@ std::vector<Case> cases() {
 void produce(const fs::path& dir) {
     for (auto& test : cases()) {
         auto& cls = define(test.id);
-        auto a = std::dynamic_pointer_cast<Behavior>(memory::share(cls.create()));
-        auto b = std::dynamic_pointer_cast<Behavior>(memory::share(cls.create()));
+        auto a = std::dynamic_pointer_cast<CBehavior>(memory::share(cls.create()));
+        auto b = std::dynamic_pointer_cast<CBehavior>(memory::share(cls.create()));
         CHECK(a && b);
         a->rank = 3;
         b->rank = 6;
-        dynamic_cast<Bridge&>(*a).weight = 7;
-        dynamic_cast<Bridge&>(*b).weight = 2;
-        World world;
+        dynamic_cast<CBridge&>(*a).weight = 7;
+        dynamic_cast<CBridge&>(*b).weight = 2;
+        CWorld world;
         world.objects = {a, b, a};
         world.alias = a;
         world.weak = b;
@@ -134,7 +134,7 @@ void literal_fixture() {
 })";
     CHECK(!registered("futureLiteral"));
     CContext c;
-    c.m_pUnknownRootBase = &Behavior::staticClassInfo();
+    c.m_pUnknownRootBase = &CBehavior::staticClassInfo();
     int requests = 0;
     c.m_loadGraphClass = [&](std::string_view name, const CFormat& codec) {
         CHECK(name == "Behavior futureLiteral" && &codec == &f);
@@ -157,7 +157,7 @@ void literal_fixture() {
         define("futureLiteral");
     };
     auto graph = load(data, f, c);
-    CHECK(requests == 3 && dynamic_cast<Behavior&>(graph.root()).score() == 10);
+    CHECK(requests == 3 && dynamic_cast<CBehavior&>(graph.root()).score() == 10);
     CHECK(!graph.root().genericData());
     auto invalid = data;
     invalid.replace(invalid.find("= 5"), 3, "= 0");
@@ -185,13 +185,13 @@ void related_definitions() {
             auto info =
                 std::make_unique<CClassInfo>(CName{"futureDerived", "Future Derived"}, parent);
             register_runtime_class(std::move(info), [](const CClassInfo& cls) {
-                return std::make_unique<Bridge>(cls);
+                return std::make_unique<CBridge>(cls);
             });
         }
     };
     auto graph = load(data, format<CLegacyText>(), c);
     CHECK(requests == std::vector<std::string>({"Behavior futureParent", "Future Derived"}));
-    auto& world = dynamic_cast<World&>(graph.root());
+    auto& world = dynamic_cast<CWorld&>(graph.root());
     CHECK(world.objects.size() == 2 && world.alias == world.objects[0]);
     CHECK(world.weak.lock() == world.objects[1]);
     CHECK(world.objects[0]->score() == 6 && world.objects[1]->score() == 20);
@@ -223,7 +223,7 @@ void consume(const fs::path& dir) {
         c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         if (test.format.m_humanReadable) {
             auto opaque = load(data, test.format, c);
-            auto& world = dynamic_cast<World&>(opaque.root());
+            auto& world = dynamic_cast<CWorld&>(opaque.root());
             CHECK(requests == 1 && world.alias->score() == -1);
             CHECK(world.alias == world.objects[0] && world.objects[0] == world.objects[2]);
             CHECK(world.alias->genericProperties().size() == 1);
@@ -238,14 +238,14 @@ void consume(const fs::path& dir) {
             ++requests;
             define(test.id);
         };
-        auto before = Bridge::constructions;
+        auto before = CBridge::constructions;
         // Resolution does not bypass authorization. Registration is durable, even on failure.
         if (test.identity == ObjectIdentityEncoding::ADDRESS32) {
             c.m_allowGraphClass = [&](const CClassInfo& cls) {
                 return std::string_view(cls.name().m_programmatic) != test.id;
             };
             rejects<CError>([&] { load(data, test.format, c); }, "rejected graph class");
-            CHECK(requests == 1 && registered(test.id) && Bridge::constructions == before);
+            CHECK(requests == 1 && registered(test.id) && CBridge::constructions == before);
             c.m_allowGraphClass = {};
         }
         auto graph = load(data, test.format, c);
@@ -253,14 +253,14 @@ void consume(const fs::path& dir) {
         auto index = list.findId(test.id);
         CHECK(index > native && list.findId("Behavior") == native);
         CHECK(list.findId("Behavior " + test.id, true) == index && list.resident(index));
-        auto& world = dynamic_cast<World&>(graph.root());
-        CHECK(requests == 1 && Bridge::constructions == before + 2);
+        auto& world = dynamic_cast<CWorld&>(graph.root());
+        CHECK(requests == 1 && CBridge::constructions == before + 2);
         CHECK(world.objects.size() == 3 && world.alias == world.objects[0]);
         CHECK(world.objects[0] == world.objects[2] && world.objects[0] != world.objects[1]);
         CHECK(world.weak.lock() == world.objects[1]);
         CHECK(world.alias->score() == 21 && world.objects[1]->score() == 12);
         CHECK(&world.alias->classInfo() == &list.get(index));
-        CHECK(world.alias->classInfo().isA(Behavior::staticClassInfo()));
+        CHECK(world.alias->classInfo().isA(CBehavior::staticClassInfo()));
         CHECK(!world.alias->genericData());
         std::ostringstream round;
         write_graph(round, graph, test.format, c);
@@ -271,11 +271,11 @@ void consume(const fs::path& dir) {
         CHECK(world.alias->score() == 24 && edit.undo() && world.alias->score() == 21);
         rejects([&] { edit.edit("weight", 10); }, "");
         CHECK(world.alias->score() == 21);
-        auto& bridge = dynamic_cast<Bridge&>(*world.alias);
-        Bridge copied(bridge);
+        auto& bridge = dynamic_cast<CBridge&>(*world.alias);
+        CBridge copied(bridge);
         CHECK(&copied.classInfo() == &bridge.classInfo() && copied.score() == 21);
         auto new_object = world.alias->classInfo().create();
-        CHECK(dynamic_cast<Behavior&>(*new_object).score() == 4);
+        CHECK(dynamic_cast<CBehavior&>(*new_object).score() == 4);
         CHECK(requests == 1);
     }
     literal_fixture();
@@ -289,15 +289,15 @@ void consume(const fs::path& dir) {
     rejects<std::invalid_argument>(
         [&] {
             register_runtime_class(std::move(child),
-                                   [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
+                                   [](const CClassInfo& c) { return std::make_unique<CBridge>(c); });
         },
         "registered parent");
     auto duplicate = std::make_unique<CClassInfo>(CName{"different", "Behavior futureText"},
-                                                  &Behavior::staticClassInfo());
+                                                  &CBehavior::staticClassInfo());
     rejects<std::invalid_argument>(
         [&] {
             register_runtime_class(std::move(duplicate),
-                                   [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
+                                   [](const CClassInfo& c) { return std::make_unique<CBridge>(c); });
         },
         "duplicate class name");
     CHECK(class_registry().size() == size);
@@ -307,13 +307,13 @@ void consume(const fs::path& dir) {
         std::make_unique<CClassInfo>(CName{"futureChild", "Future Child"}, parent);
     const auto* child_info =
         &register_runtime_class(std::move(child_definition),
-                                [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
+                                [](const CClassInfo& c) { return std::make_unique<CBridge>(c); });
     CHECK(child_info->isA(*parent) && child_info->properties().size() == 2);
     CHECK(list.findId("futureChild") > parent_index && &list.get(parent_index) == parent);
     auto child_object = child_info->create();
-    CHECK(dynamic_cast<Behavior&>(*child_object).score() == 4);
+    CHECK(dynamic_cast<CBehavior&>(*child_object).score() == 4);
     auto* invalid = &register_runtime_class(definition("wrongFactory"), [](const CClassInfo&) {
-        return std::make_unique<UnknownBehavior>();
+        return std::make_unique<CUnknownBehavior>();
     });
     rejects<std::logic_error>([&] { invalid->create(); }, "incompatible object");
     auto* null =

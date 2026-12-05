@@ -9,12 +9,12 @@ namespace alife {
 // prototype names independently of the population and of editor snapshots.
 using Alleles = std::array<int, 2>;
 using Preferences = std::map<std::string, std::vector<LivingRef>>;
-struct Genome : CObject {
+struct CGenome : CObject {
     std::map<std::string, Alleles> loci{{"thrift", {0, 0}}};
     Preferences preferences;
-    Genome() = default;
-    Genome(const Genome&) = default;
-    Genome& operator=(const Genome& other) {
+    CGenome() = default;
+    CGenome(const CGenome&) = default;
+    CGenome& operator=(const CGenome& other) {
         if (this != &other) {
             // Copy construction retains resource indices; assignment of the
             // nested vector elements is deliberately unavailable.
@@ -26,15 +26,15 @@ struct Genome : CObject {
         }
         return *this;
     }
-    LO6RS_DECLARE_CLASS(Genome, CObject);
+    LO6RS_DECLARE_CLASS(CGenome, CObject);
 };
-struct GeneticCreature : Creature {
-    Genome genome;
+struct CGeneticCreature : CCreature {
+    CGenome genome;
     void express_genome() {
         const auto& alleles = genome.loci.at("thrift");
         const int sum = alleles[0] + alleles[1];
         thrift = (sum > 0) - (sum < 0);
     }
-    LO6RS_DECLARE_CLASS(GeneticCreature, Creature);
+    LO6RS_DECLARE_CLASS(CGeneticCreature, CCreature);
 };
 } // namespace alife

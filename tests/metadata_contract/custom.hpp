@@ -1,11 +1,11 @@
 #pragma once
 #include <lo6rs/reflection.hpp>
-struct Tag {
+struct CTag {
     int code;
 };
-struct TagType : lo6rs::CNativeType<Tag> {
+struct CTagType : lo6rs::CNativeType<CTag> {
     void validate(const void* value) const override {
-        if (static_cast<const Tag*>(value)->code != 42)
+        if (static_cast<const CTag*>(value)->code != 42)
             throw std::invalid_argument("invalid tag");
     }
 };

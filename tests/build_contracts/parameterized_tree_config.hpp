@@ -1,6 +1,6 @@
 #pragma once
 namespace lo6rs::serialization {
-struct ParameterizedTree : CBinary {
+struct CParameterizedTree : CBinary {
     static constexpr std::string_view ID = "parameterized-tree";
     static constexpr std::string_view LABEL = "Parameterized tree";
     static void treeParametersWrite(std::ostream&, const CObject&, const CContext&);
@@ -8,7 +8,7 @@ struct ParameterizedTree : CBinary {
                                                         const CContext&);
     static void treeEmbeddedParametersRead(std::istream&, CObject&, const CContext&);
 };
-struct SpecializedTree : ParameterizedTree {
+struct CSpecializedTree : CParameterizedTree {
     static constexpr std::string_view ID = "specialized-tree";
     static constexpr std::string_view LABEL = "Specialized tree";
     static void treeBodyWrite(std::ostream&, const CObject&, const CContext&,
@@ -16,5 +16,5 @@ struct SpecializedTree : ParameterizedTree {
     static void treeBodyRead(std::istream&, CObject&, const CContext&,
                                const std::function<void()>&);
 };
-using ConfiguredFormats = std::tuple<CText, CBinary, CWire, ParameterizedTree, SpecializedTree>;
+using ConfiguredFormats = std::tuple<CText, CBinary, CWire, CParameterizedTree, CSpecializedTree>;
 } // namespace lo6rs::serialization

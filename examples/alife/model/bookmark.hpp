@@ -8,35 +8,35 @@
 
 namespace alife {
 // A user bookmark is a separate document, not a change to the game schema.
-struct CellPosition {
+struct CCellPosition {
     int x = 0, y = 0;
 };
-struct Bookmark : CObject {
-    CellPosition position;
-    LO6RS_DECLARE_CLASS(Bookmark, CObject);
+struct CBookmark : CObject {
+    CCellPosition position;
+    LO6RS_DECLARE_CLASS(CBookmark, CObject);
 };
-struct TerrainPreview : CObject {
+struct CTerrainPreview : CObject {
     CImage image;
     std::vector<CPoint2<int>> boundary;
     CRgba8 color;
     CString label;
-    LO6RS_DECLARE_CLASS(TerrainPreview, CObject);
+    LO6RS_DECLARE_CLASS(CTerrainPreview, CObject);
 };
 } // namespace alife
 
 namespace lo6rs::serialization {
-template <class F> struct CCodec<alife::CellPosition, F> {
-    static void validate(const alife::CellPosition& p) {
+template <class F> struct CCodec<alife::CCellPosition, F> {
+    static void validate(const alife::CCellPosition& p) {
         if (p.x < 0 || p.x > 63 || p.y < 0 || p.y > 63)
             throw CError("bookmark coordinate out of range");
     }
-    static void write(std::ostream& out, const alife::CellPosition& p, const CContext& context) {
+    static void write(std::ostream& out, const alife::CCellPosition& p, const CContext& context) {
         validate(p);
         CCodec<std::array<int, 2>, F>::write(out, {p.x, p.y}, context);
     }
-    static alife::CellPosition read(std::istream& in, const CContext& context) {
+    static alife::CCellPosition read(std::istream& in, const CContext& context) {
         auto coordinates = CCodec<std::array<int, 2>, F>::read(in, context);
-        alife::CellPosition p{coordinates[0], coordinates[1]};
+        alife::CCellPosition p{coordinates[0], coordinates[1]};
         validate(p);
         return p;
     }

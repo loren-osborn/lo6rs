@@ -10,7 +10,7 @@ namespace alife {
 CContext context(bool canonical, bool legacy_level) {
     CContext c;
     if (legacy_level)
-        c.select(TerrainSpec::staticClassInfo(), "legacy");
+        c.select(CTerrainSpec::staticClassInfo(), "legacy");
     c.m_maxCollection = 8192;
     // Inline Text may discover a new creature through an ally map before the
     // population sequence reaches it. Budget for a path through all 140
@@ -30,23 +30,23 @@ CContext context(bool canonical, bool legacy_level) {
             return true;
 #endif
         if (behavior_host && dynamic_cast<const CRuntimeDefinedClass*>(&t) &&
-            t.isA(Creature::staticClassInfo()) &&
+            t.isA(CCreature::staticClassInfo()) &&
             behavior_definition(t.name().m_programmatic, false))
             return true;
-        return &t == &Level::staticClassInfo() || &t == &Wall::staticClassInfo() ||
-               &t == &Food::staticClassInfo() || &t == &Hazard::staticClassInfo() ||
-               &t == &FertilityZone::staticClassInfo() || &t == &Spring::staticClassInfo() ||
-               &t == &Game::staticClassInfo() || &t == &TrailGame::staticClassInfo() ||
-               &t == &ReproductiveGame::staticClassInfo() ||
-               &t == &FounderBroodGame::staticClassInfo() ||
-               &t == &Creature::staticClassInfo() ||
-               &t == &CooperativeCreature::staticClassInfo() ||
-               &t == &EcologicalCreature::staticClassInfo() ||
-               &t == &EvolvingTrailCreature::staticClassInfo() ||
-               &t == &ReproductiveCreature::staticClassInfo() ||
-               &t == &GeneticCreature::staticClassInfo() || &t == &Genome::staticClassInfo() ||
-               &t == &EvolutionExperiment::staticClassInfo() ||
-               &t == &Bookmark::staticClassInfo() || &t == &TerrainPreview::staticClassInfo();
+        return &t == &CLevel::staticClassInfo() || &t == &CWall::staticClassInfo() ||
+               &t == &CFood::staticClassInfo() || &t == &CHazard::staticClassInfo() ||
+               &t == &CFertilityZone::staticClassInfo() || &t == &CSpring::staticClassInfo() ||
+               &t == &CGame::staticClassInfo() || &t == &CTrailGame::staticClassInfo() ||
+               &t == &CReproductiveGame::staticClassInfo() ||
+               &t == &CFounderBroodGame::staticClassInfo() ||
+               &t == &CCreature::staticClassInfo() ||
+               &t == &CCooperativeCreature::staticClassInfo() ||
+               &t == &CEcologicalCreature::staticClassInfo() ||
+               &t == &CEvolvingTrailCreature::staticClassInfo() ||
+               &t == &CReproductiveCreature::staticClassInfo() ||
+               &t == &CGeneticCreature::staticClassInfo() || &t == &CGenome::staticClassInfo() ||
+               &t == &CEvolutionExperiment::staticClassInfo() ||
+               &t == &CBookmark::staticClassInfo() || &t == &CTerrainPreview::staticClassInfo();
     };
     return c;
 }

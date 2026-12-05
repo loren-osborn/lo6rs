@@ -7,23 +7,23 @@
 #include <type_traits>
 
 namespace alife {
-using Grid = std::vector<Terrain*>;
-int cell(const Level& level, int x, int y);
-bool inside(const Level& level, int x, int y);
-std::vector<int> fertility(const Level& level);
-Grid grid(const Level& level);
+using Grid = std::vector<CTerrain*>;
+int cell(const CLevel& level, int x, int y);
+bool inside(const CLevel& level, int x, int y);
+std::vector<int> fertility(const CLevel& level);
+Grid grid(const CLevel& level);
 bool open(const Grid& terrain, int index, const LivingRef* type = nullptr);
-void validate(const Level& level);
-template <class T> std::shared_ptr<T> place(Level& level, int x, int y) {
+void validate(const CLevel& level);
+template <class T> std::shared_ptr<T> place(CLevel& level, int x, int y) {
     auto t = memory::make_shared<T>();
     t->x = x;
     t->y = y;
-    if constexpr (std::is_same_v<T, Wall>)
+    if constexpr (std::is_same_v<T, CWall>)
         t->set_type(wall_types().findCanonicalId("stone"));
     level.terrain.push_back(t);
     return t;
 }
 // Legacy schema conversion is used only by explicit migration/profile tests.
-Baseline baseline_from(const Level& level);
-std::shared_ptr<Level> materialize(const Baseline& baseline);
+CBaseline baseline_from(const CLevel& level);
+std::shared_ptr<CLevel> materialize(const CBaseline& baseline);
 } // namespace alife

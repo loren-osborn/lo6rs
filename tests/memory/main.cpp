@@ -36,8 +36,8 @@ struct alignas(128) Throwing : memory::CAllocated {
         throw 1;
     }
 };
-struct OrdinaryThrowing : memory::CAllocated {
-    OrdinaryThrowing() {
+struct COrdinaryThrowing : memory::CAllocated {
+    COrdinaryThrowing() {
         throw 1;
     }
 };
@@ -131,7 +131,7 @@ int main(int argc, char** argv) {
             auto baseline = probe::outstanding();
             bool threw = false;
             try {
-                (void)new OrdinaryThrowing;
+                (void)new COrdinaryThrowing;
             } catch (int) {
                 threw = true;
             }
@@ -171,11 +171,11 @@ int main(int argc, char** argv) {
             }
             CHECK(threw && !p && probe::outstanding() == baseline);
         } else if (test == "catalog") {
-            struct Tag {
+            struct CTag {
                 using dependencies = resources::CDependencies<>;
             };
             {
-                resources::DynamicResourceList<Item, Tag> catalog({"items", "Items"});
+                resources::DynamicResourceList<Item, CTag> catalog({"items", "Items"});
                 auto id = catalog.append({"one", "One"}, [] { return std::make_unique<Item>(); });
                 CHECK(!catalog.resident(id));
                 auto baseline = probe::outstanding();
@@ -202,12 +202,12 @@ int main(int argc, char** argv) {
             }
         } else if (test == "catalog_failure") {
             std::cerr << "catalog failure: append rollback\n";
-            struct Tag {
+            struct CTag {
                 using dependencies = resources::CDependencies<>;
             };
             bool failed = false, completed = false;
             for (std::size_t n = 0; n < 64; ++n) {
-                resources::DynamicResourceList<int, Tag> catalog({"faults", "Faults"});
+                resources::DynamicResourceList<int, CTag> catalog({"faults", "Faults"});
                 auto first =
                     catalog.append({"old", "Old"}, [] { return std::make_unique<int>(3); });
                 catalog.preload(first);
@@ -240,7 +240,7 @@ int main(int argc, char** argv) {
             std::cerr << "catalog failure: reinstatement contract\n";
             failed = completed = false;
             for (std::size_t n = 0; n < 64; ++n) {
-                resources::DynamicResourceList<int, Tag> catalog({"faults", "Faults"});
+                resources::DynamicResourceList<int, CTag> catalog({"faults", "Faults"});
                 auto first =
                     catalog.append({"old", "Old"}, [] { return std::make_unique<int>(3); });
                 auto other =

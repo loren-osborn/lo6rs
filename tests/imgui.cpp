@@ -1,10 +1,10 @@
 #include <lo6rs/backends/imgui.hpp>
 #include <imgui.h>
-struct Sample : lo6rs::CObject {
+struct CSample : lo6rs::CObject {
     int value = 10;
-    LO6RS_DECLARE_CLASS(Sample, lo6rs::CObject);
+    LO6RS_DECLARE_CLASS(CSample, lo6rs::CObject);
 };
-LO6RS_BEGIN_CLASS(Sample, "Sample")
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY(value, "Value", lo6rs::integer_type<int>(0, 100));
 LO6RS_END_CLASS()
 int main() {
@@ -17,7 +17,7 @@ int main() {
     unsigned char* pixels;
     int w, h;
     io.Fonts->GetTexDataAsRGBA32(&pixels, &w, &h);
-    Sample s;
+    CSample s;
     lo6rs::editor::CSession session;
     session.select(s);
     lo6rs::editor::CImGuiBackend backend;

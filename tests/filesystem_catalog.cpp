@@ -20,12 +20,12 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
 };
 int main() {
     try {
-        TestDirectory directory("lo6rs-discovery");
+        CTestDirectory directory("lo6rs-discovery");
         auto root = directory.path();
         std::filesystem::create_directory(root / "sub");
         auto file = [&](const auto& path, int number) {
@@ -52,7 +52,7 @@ int main() {
                 throw std::runtime_error("bad resource");
             return std::make_unique<int>(number);
         };
-        StaticResourceList<int, Tag> list({"files", "Files"});
+        StaticResourceList<int, CTag> list({"files", "Files"});
         auto ids = discover_directory(list, root, name, load, true);
         CHECK(ids == std::vector<std::int32_t>({0, 1, 2}) && loads == 0);
         CHECK(list.findId("a.res") == 0 && list.findId("sub/b.res") == 1 &&
@@ -63,11 +63,11 @@ int main() {
         CHECK(list.purge() == 1);
         CHECK(list.get(1) == 2 && loads == 2);
         THROWS(discover_directory(list, root, name, load, true));
-        DynamicResourceList<int, Tag> flat({"flat", "Flat"});
+        DynamicResourceList<int, CTag> flat({"flat", "Flat"});
         CHECK(discover_directory(flat, root, name, load).size() == 2 && loads == 2);
         THROWS(discover_directory(flat, root, name, load));
         CHECK(flat.size() == 2);
-        DynamicResourceList<int, Tag> canonical({"canonical", "Canonical"});
+        DynamicResourceList<int, CTag> canonical({"canonical", "Canonical"});
         auto canonical_name =
             [](const std::filesystem::path& relative) -> std::optional<std::string> {
             if (relative.extension() != ".res")
@@ -88,7 +88,7 @@ int main() {
         CHECK(discover_directory(canonical, root, only_b, load, true) ==
               std::vector<std::int32_t>{canonical_id});
         CHECK(canonical.extent() == 3 && !canonical.resident(canonical_id) && loads == 2);
-        DynamicResourceList<int, Tag> duplicate({"duplicates", "Duplicates"});
+        DynamicResourceList<int, CTag> duplicate({"duplicates", "Duplicates"});
         auto collision = [](const std::filesystem::path&) -> std::optional<CName> {
             return CName{"same", "Same"};
         };
@@ -107,7 +107,7 @@ int main() {
         THROWS(discover_directory(duplicate, root, invalid, load));
         CHECK(duplicate.size() == 0);
         // Move-only decoder state is shared by all lazy loader closures.
-        DynamicResourceList<int, Tag> move_only({"move-only", "Move only"});
+        DynamicResourceList<int, CTag> move_only({"move-only", "Move only"});
         auto decoder = [n = std::make_unique<int>(0)](const std::filesystem::path&) mutable {
             return std::make_unique<int>(++*n);
         };
@@ -122,7 +122,7 @@ int main() {
         CHECK(!flat.resident(flat.findId("z.res")) && flat.size() == 2);
         // Resource provenance can be attached to an application file loader.
         using namespace lo6rs::localization;
-        DynamicResourceList<CLocalizedString, Tag> strings({"localized", "Localized"});
+        DynamicResourceList<CLocalizedString, CTag> strings({"localized", "Localized"});
         auto text_root = root / "sub";
         auto name_text = [](const std::filesystem::path& path) -> std::optional<CName> {
             auto key = path.generic_string();

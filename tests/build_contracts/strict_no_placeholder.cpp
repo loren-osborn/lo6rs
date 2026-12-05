@@ -1,60 +1,60 @@
 #include <lo6rs/lo6rs.hpp>
 #include <iostream>
 using namespace lo6rs;
-struct Base : CObject {
-    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Base, CObject);
+struct CBase : CObject {
+    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(CBase, CObject);
 };
-struct NativeOnly : CObject {
-    LO6RS_DECLARE_CLASS_NO_BRIDGES(NativeOnly, CObject);
+struct CNativeOnly : CObject {
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CNativeOnly, CObject);
 };
-struct Holder : CObject {
-    std::shared_ptr<Base> value;
-    std::map<int, std::optional<std::shared_ptr<NativeOnly>>> native_only;
-    LO6RS_DECLARE_CLASS(Holder, CObject);
+struct CHolder : CObject {
+    std::shared_ptr<CBase> value;
+    std::map<int, std::optional<std::shared_ptr<CNativeOnly>>> native_only;
+    LO6RS_DECLARE_CLASS(CHolder, CObject);
 };
-LO6RS_BEGIN_CLASS(Base, "Base")
+LO6RS_BEGIN_CLASS_NAMED(CBase, "Base", "Base")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(NativeOnly, "Native only")
+LO6RS_BEGIN_CLASS_NAMED(CNativeOnly, "NativeOnly", "Native only")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Holder, "Holder")
-LO6RS_PROPERTY(value, "Value", shared_object_type<Base>());
+LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder")
+LO6RS_PROPERTY(value, "Value", shared_object_type<CBase>());
 LO6RS_PROPERTY(native_only, "Native only",
-               (map_type<int, std::optional<std::shared_ptr<NativeOnly>>>(
+               (map_type<int, std::optional<std::shared_ptr<CNativeOnly>>>(
                    integer_type<int>(),
-                   optional_type<std::shared_ptr<NativeOnly>>(shared_object_type<NativeOnly>()))));
+                   optional_type<std::shared_ptr<CNativeOnly>>(shared_object_type<CNativeOnly>()))));
 LO6RS_END_CLASS()
 int main() {
     using namespace serialization;
-    Holder source;
-    source.value = std::make_shared<Base>();
-    source.native_only.emplace(7, std::make_shared<NativeOnly>());
+    CHolder source;
+    source.value = std::make_shared<CBase>();
+    source.native_only.emplace(7, std::make_shared<CNativeOnly>());
     for (auto f : formats()) {
         std::stringstream tree, graph;
         write_tree(tree, source, *f);
         write_graph(graph, source, *f);
         auto tree_copy = read_tree_strict(tree, *f);
         auto graph_copy = read_graph_strict(graph, *f);
-        if (!dynamic_cast<Holder&>(*tree_copy).value ||
-            !dynamic_cast<Holder&>(graph_copy.root()).value ||
-            !dynamic_cast<Holder&>(*tree_copy).native_only.at(7).value() ||
-            !dynamic_cast<Holder&>(graph_copy.root()).native_only.at(7).value())
+        if (!dynamic_cast<CHolder&>(*tree_copy).value ||
+            !dynamic_cast<CHolder&>(graph_copy.root()).value ||
+            !dynamic_cast<CHolder&>(*tree_copy).native_only.at(7).value() ||
+            !dynamic_cast<CHolder&>(graph_copy.root()).native_only.at(7).value())
             return 1;
     }
     // Authoritative runtime classes must work without an unknown factory.
     auto definition = std::make_unique<CRuntimeDefinedClass>(CName{"RuntimeBase", "Runtime Base"},
-                                                             &Base::staticClassInfo());
+                                                             &CBase::staticClassInfo());
     definition->addRuntimeProperty(CName{"value", "Value"}, integer_type<int>());
     const auto* runtime =
         &register_runtime_class(std::move(definition), [](const CClassInfo& info) {
-            return std::make_unique<CRuntimeDefined<Base>>(info);
+            return std::make_unique<CRuntimeDefined<CBase>>(info);
         });
-    source.value = std::dynamic_pointer_cast<Base>(memory::share(runtime->create()));
+    source.value = std::dynamic_pointer_cast<CBase>(memory::share(runtime->create()));
     for (auto f : formats()) {
         std::stringstream tree, graph;
         write_tree(tree, source, *f);
         write_graph(graph, source, *f);
-        if (&dynamic_cast<Holder&>(*read_tree_strict(tree, *f)).value->classInfo() != runtime ||
-            &dynamic_cast<Holder&>(read_graph_strict(graph, *f).root()).value->classInfo() !=
+        if (&dynamic_cast<CHolder&>(*read_tree_strict(tree, *f)).value->classInfo() != runtime ||
+            &dynamic_cast<CHolder&>(read_graph_strict(graph, *f).root()).value->classInfo() !=
                 runtime)
             return 2;
     }
@@ -71,7 +71,7 @@ int main() {
     std::istringstream unknown(R"("Holder" { "Value" = "Missing Base" {}; })");
     if (!rejects([&] { read_tree_strict(unknown, format<CText>()); }, "unknown"))
         return 3;
-    source.value = std::make_shared<Base>();
+    source.value = std::make_shared<CBase>();
     std::ostringstream known_graph;
     write_graph(known_graph, source, format<CText>());
     auto missing_graph = known_graph.str();
@@ -83,7 +83,7 @@ int main() {
     if (!rejects([&] { read_graph_strict(unknown_graph, format<CText>()); }, "unknown"))
         return 5;
     std::istringstream unknown_field(R"({"Extra"=42;})");
-    Base base;
+    CBase base;
     if (!rejects([&] { read_object_strict(unknown_field, base, format<CText>()); }, "unknown"))
         return 6;
     std::istringstream section(R"("Holder" { "Value" = "Missing Base" {}; })");
@@ -102,7 +102,7 @@ int main() {
     if (!rejects(
             [&] {
                 (void)read_tree_permissive<>(missing, format<CText>(), recovery,
-                                             NativeOnly::staticClassInfo());
+                                             CNativeOnly::staticClassInfo());
             },
             "factory"))
         return 9;

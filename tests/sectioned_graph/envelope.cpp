@@ -1,19 +1,19 @@
 #include "fixture.hpp"
 
-LO6RS_BEGIN_CLASS(SectionNode, "Section Node")
+LO6RS_BEGIN_CLASS_NAMED(CSectionNode, "SectionNode", "Section Node")
 LO6RS_PROPERTY(value, "Value", integer_type<std::uint8_t>());
-LO6RS_PROPERTY(next, "Next", shared_object_type<SectionNode>());
-LO6RS_PROPERTY(alias, "Alias", object_pointer_type<SectionNode>());
+LO6RS_PROPERTY(next, "Next", shared_object_type<CSectionNode>());
+LO6RS_PROPERTY(alias, "Alias", object_pointer_type<CSectionNode>());
 LO6RS_END_CLASS()
-LO6RS_DEFINE_UNKNOWN_OBJECT(SectionNode, UnknownSectionNode, "Unknown Section Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CSectionNode, UnknownSectionNode, "Unknown Section Node")
 static bool duplicate_ids = false;
-std::string SectionedGraph::graphAllocateIdentity(const CObject&, std::size_t index,
+std::string CSectionedGraph::graphAllocateIdentity(const CObject&, std::size_t index,
                                                     const CContext&) {
     if (index >= 254)
         throw CError("slot limit");
     return "record/" + std::to_string(duplicate_ids ? 1 : index + 1);
 }
-void SectionedGraph::graphReferenceWrite(std::ostream& s, std::string_view identity,
+void CSectionedGraph::graphReferenceWrite(std::ostream& s, std::string_view identity,
                                            const CContext&) {
     if (identity.empty()) {
         detail::put(s, 0);
@@ -28,11 +28,11 @@ void SectionedGraph::graphReferenceWrite(std::ostream& s, std::string_view ident
         throw CError("invalid record slot");
     detail::put(s, static_cast<char>(n));
 }
-std::string SectionedGraph::graphReferenceRead(std::istream& s, const CContext&) {
+std::string CSectionedGraph::graphReferenceRead(std::istream& s, const CContext&) {
     unsigned n = static_cast<unsigned char>(detail::get(s));
     return n ? "record/" + std::to_string(n) : std::string{};
 }
-void SectionedGraph::graphEnvelopeWrite(std::ostream& s,
+void CSectionedGraph::graphEnvelopeWrite(std::ostream& s,
                                           std::span<const CInlineGraphRecord> records,
                                           const CContext& c) {
     if (records.empty() || records.size() > 254)
@@ -53,7 +53,7 @@ void SectionedGraph::graphEnvelopeWrite(std::ostream& s,
     }
     detail::put(s, 'E');
 }
-memory::Vector<CInlineGraphRecord> SectionedGraph::graphEnvelopeRead(std::istream& s,
+memory::Vector<CInlineGraphRecord> CSectionedGraph::graphEnvelopeRead(std::istream& s,
                                                                       const CContext& c) {
     if (detail::get(s) != 'S')
         throw CError("missing envelope");
@@ -80,7 +80,7 @@ memory::Vector<CInlineGraphRecord> SectionedGraph::graphEnvelopeRead(std::istrea
 }
 
 void sectioned_test() {
-    const auto& f = format<SectionedGraph>();
+    const auto& f = format<CSectionedGraph>();
     CHECK(f.m_pGraphEnvelopeWrite && f.m_pGraphEnvelopeRead);
     const auto plan = lo6rs::serialization::detail::graph_plan(f, {});
     CHECK(plan.m_envelope == lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
@@ -92,8 +92,8 @@ void sectioned_test() {
          {0x53, 0x02, 0x03, 0x16, 0x01, 0x01, 0x03, 0x0b, 0x02, 0x02, 0xa7, 0x02, 0xa7, 0x01, 0x45})
         expected.push_back(static_cast<char>(ch));
     {
-        auto a = std::make_shared<SectionNode>();
-        auto b = std::make_shared<SectionNode>();
+        auto a = std::make_shared<CSectionNode>();
+        auto b = std::make_shared<CSectionNode>();
         a->value = 11;
         b->value = 22;
         a->next = b;
@@ -110,7 +110,7 @@ void sectioned_test() {
         a->next.reset();
         b->next.reset();
     }
-    CHECK(SectionNode::live == 0);
+    CHECK(CSectionNode::live == 0);
     {
         std::istringstream in(expected + "tail");
         auto graph = read_graph(in, f);
@@ -119,7 +119,7 @@ void sectioned_test() {
         std::ostringstream wrong_format;
         THROWS(write_graph(wrong_format, graph, format<CBinary>()));
         CHECK(graph.identity(0) == "record/1" && graph.identity(1) == "record/2");
-        auto& a = dynamic_cast<SectionNode&>(graph.root());
+        auto& a = dynamic_cast<CSectionNode&>(graph.root());
         CHECK(a.value == 11 && a.next->value == 22 && a.alias == a.next.get());
         CHECK(a.next->next.get() == &a && a.next->alias == &a);
         std::ostringstream roundtrip;
@@ -128,11 +128,11 @@ void sectioned_test() {
         CHECK(in.get() == 't');
         a.next->next.reset();
     }
-    CHECK(SectionNode::live == 0);
+    CHECK(CSectionNode::live == 0);
     for (std::size_t len = 0; len < expected.size(); ++len) {
         std::istringstream truncated(expected.substr(0, len));
         THROWS(read_graph(truncated, f));
-        CHECK(SectionNode::live == 0);
+        CHECK(CSectionNode::live == 0);
     }
     for (auto [position, byte] :
          {std::pair{13, 2}, std::pair{11, 0}, std::pair{5, 9}, std::pair{10, 0}}) {
@@ -140,23 +140,23 @@ void sectioned_test() {
         bad[position] = static_cast<char>(byte);
         std::istringstream in(bad);
         THROWS(read_graph(in, f));
-        CHECK(SectionNode::live == 0);
+        CHECK(CSectionNode::live == 0);
     }
     for (auto limit : {std::size_t(0), std::size_t(1)}) {
         CContext limited;
         limited.m_maxCollection = limit;
         std::istringstream in(expected);
         THROWS(read_graph(in, f, limited));
-        CHECK(SectionNode::live == 0);
+        CHECK(CSectionNode::live == 0);
     }
     CContext limited;
     limited.m_maxGraphBytes = expected.size() - 1;
     std::istringstream oversized(expected);
     THROWS(read_graph(oversized, f, limited));
-    CHECK(SectionNode::live == 0);
+    CHECK(CSectionNode::live == 0);
     CContext denied;
     denied.m_allowGraphClass = [](const CClassInfo&) { return false; };
     std::istringstream unauthorized(expected);
     THROWS(read_graph(unauthorized, f, denied));
-    CHECK(SectionNode::live == 0);
+    CHECK(CSectionNode::live == 0);
 }

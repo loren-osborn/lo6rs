@@ -9,31 +9,31 @@ int expression(const MatingAlleles& alleles) {
     return (alleles[0] + alleles[1] + 1) / 2;
 }
 std::size_t mating_index(MatingType type) {
-    return type == MatingType::a ? 0 : 1;
+    return type == MatingType::A ? 0 : 1;
 }
-bool reproductive_ready(const ReproductiveCreature& c) {
+bool reproductive_ready(const CReproductiveCreature& c) {
     return c.age >= 4 && c.cooldown == 0 && c.energy >= c.living_type->reproduction;
 }
-bool mating_ready(const ReproductiveCreature& c) {
-    return c.reproduction_mode != ReproductionMode::clonal && reproductive_ready(c);
+bool mating_ready(const CReproductiveCreature& c) {
+    return c.reproduction_mode != ReproductionMode::CLONAL && reproductive_ready(c);
 }
-bool compatible(const ReproductiveCreature& a, const ReproductiveCreature& b) {
+bool compatible(const CReproductiveCreature& a, const CReproductiveCreature& b) {
     return &a != &b && mating_ready(a) && mating_ready(b) && a.mating_type != b.mating_type &&
            a.living_type.index() == b.living_type.index() && &a.classInfo() == &b.classInfo();
 }
 // Separate phase: both mates have finished moving and aging. Newborns cannot
 // mate in this phase, and cooldown prevents either parent from being reused.
-void reproduce(ReproductiveGame& game, const Level& level, const Grid& terrain,
-               std::vector<Creature*>& occupied, std::size_t initial, std::size_t& live) {
+void reproduce(CReproductiveGame& game, const CLevel& level, const Grid& terrain,
+               std::vector<CCreature*>& occupied, std::size_t initial, std::size_t& live) {
     constexpr int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
     for (std::size_t i = 0; i < initial && live < max_population; ++i) {
-        auto a = std::dynamic_pointer_cast<ReproductiveCreature>(game.creatures[i]);
+        auto a = std::dynamic_pointer_cast<CReproductiveCreature>(game.creatures[i]);
         if (!a || !reproductive_ready(*a))
             continue;
-        std::shared_ptr<ReproductiveCreature> b;
+        std::shared_ptr<CReproductiveCreature> b;
         if (mating_ready(*a)) {
             for (std::size_t j = 0; j < initial; ++j) {
-                auto candidate = std::dynamic_pointer_cast<ReproductiveCreature>(game.creatures[j]);
+                auto candidate = std::dynamic_pointer_cast<CReproductiveCreature>(game.creatures[j]);
                 if (candidate && compatible(*a, *candidate) &&
                     distance(a->x, a->y, *candidate) == 1) {
                     b = std::move(candidate);
@@ -41,10 +41,10 @@ void reproduce(ReproductiveGame& game, const Level& level, const Grid& terrain,
                 }
             }
         }
-        if (!b && a->reproduction_mode == ReproductionMode::sexual)
+        if (!b && a->reproduction_mode == ReproductionMode::SEXUAL)
             continue;
-        const bool brood_transition = dynamic_cast<FounderBroodGame*>(&game) &&
-                                      a->reproduction_mode == ReproductionMode::clonal;
+        const bool brood_transition = dynamic_cast<CFounderBroodGame*>(&game) &&
+                                      a->reproduction_mode == ReproductionMode::CLONAL;
         if (brood_transition && random(game.rng, 1000000) < game.transition_per_million &&
             founder_brood(game, level, terrain, occupied, a, live))
             continue;
@@ -64,7 +64,7 @@ void reproduce(ReproductiveGame& game, const Level& level, const Grid& terrain,
             continue;
         require(game.next_id < std::numeric_limits<int>::max(), "creature ID exhausted");
         auto child =
-            std::dynamic_pointer_cast<ReproductiveCreature>(create(false, &a->classInfo()));
+            std::dynamic_pointer_cast<CReproductiveCreature>(create(false, &a->classInfo()));
         require(bool(child), "invalid reproductive creature factory");
         child->set_type(a->living_type.index());
         child->id = game.next_id++;
@@ -81,7 +81,7 @@ void reproduce(ReproductiveGame& game, const Level& level, const Grid& terrain,
         }
         child->parent_ids = {a->id, b ? b->id : 0};
         child->parents = {a, b};
-        auto choose = [&]() -> const ReproductiveCreature& {
+        auto choose = [&]() -> const CReproductiveCreature& {
             return b && random(game.rng, 2) ? *b : *a;
         };
         child->thrift = choose().thrift;
@@ -106,17 +106,17 @@ void reproduce(ReproductiveGame& game, const Level& level, const Grid& terrain,
             // A facultative clonal lineage can eventually produce a compatible mate.
             if (random(game.rng, 4) == 0)
                 child->mating_type =
-                    child->mating_type == MatingType::a ? MatingType::b : MatingType::a;
+                    child->mating_type == MatingType::A ? MatingType::B : MatingType::A;
             child->trail_response = mutate_trail_trait(child->trail_response, -3, 3, game.rng);
             child->emission = mutate_trail_trait(child->emission, 0, 3, game.rng);
             child->thrift = random(game.rng, 3) - 1;
         }
         // Explicit stepwise model; not a claim about real evolutionary mechanisms.
-        if (!brood_transition && child->reproduction_mode != ReproductionMode::sexual &&
+        if (!brood_transition && child->reproduction_mode != ReproductionMode::SEXUAL &&
             random(game.rng, 1000000) < game.transition_per_million) {
-            child->reproduction_mode = child->reproduction_mode == ReproductionMode::clonal
-                                           ? ReproductionMode::facultative
-                                           : ReproductionMode::sexual;
+            child->reproduction_mode = child->reproduction_mode == ReproductionMode::CLONAL
+                                           ? ReproductionMode::FACULTATIVE
+                                           : ReproductionMode::SEXUAL;
             ++game.strategy_mutations;
         }
         if (b)

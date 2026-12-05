@@ -17,14 +17,14 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Parent : CObject {
-    LO6RS_DECLARE_CLASS(Parent, CObject);
+struct CParent : CObject {
+    LO6RS_DECLARE_CLASS(CParent, CObject);
 };
-struct Child : Parent {
-    LO6RS_DECLARE_CLASS(Child, Parent);
+struct CChild : CParent {
+    LO6RS_DECLARE_CLASS(CChild, CParent);
 };
-LO6RS_BEGIN_CLASS(Child, "Child")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Parent, "Parent") LO6RS_END_CLASS() struct OtherTag {
+LO6RS_BEGIN_CLASS_NAMED(CChild, "Child", "Child")
+LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(CParent, "Parent", "Parent") LO6RS_END_CLASS() struct COtherTag {
     using dependencies = CDependencies<CClassListTag>;
 };
 int main() {
@@ -36,21 +36,21 @@ int main() {
         auto parent = list.findId("Parent"), child = list.findId("Child", true);
         CHECK(parent < child && list.resident(child) && list.count(child) == 0);
         CHECK(list.ids().size() == list.extent());
-        CHECK(&list.get(child) == &Child::staticClassInfo());
+        CHECK(&list.get(child) == &CChild::staticClassInfo());
         CHECK(list.findId("Child") == child);
         CHECK(list.permits(typeid(CClassListTag)));
         {
             CResourceIndex<class_list> ref(child);
-            CHECK(list.count(child) == 1 && &*ref == &Child::staticClassInfo());
+            CHECK(list.count(child) == 1 && &*ref == &CChild::staticClassInfo());
             CHECK(list.purge() == 0);
         }
         CHECK(list.count(child) == 0 && list.resident(child));
         THROWS(list.release(child));
         THROWS(list.preload(-1));
         THROWS(list.findId("not present"));
-        StaticResourceList<int, OtherTag> other({"other", "Other"});
+        StaticResourceList<int, COtherTag> other({"other", "Other"});
         other.append({"a", "A"}, [&] {
-            CResourceIndex<class_list, false, OtherTag> r(child);
+            CResourceIndex<class_list, false, COtherTag> r(child);
             return std::make_unique<int>(r.index());
         });
         other.seal();

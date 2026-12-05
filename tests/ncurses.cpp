@@ -1,15 +1,15 @@
 #include <lo6rs/backends/ncurses.hpp>
 #include <iostream>
-struct Sample : lo6rs::CObject {
+struct CSample : lo6rs::CObject {
     int value = 10;
-    LO6RS_DECLARE_CLASS(Sample, lo6rs::CObject);
+    LO6RS_DECLARE_CLASS(CSample, lo6rs::CObject);
 };
-LO6RS_BEGIN_CLASS(Sample, "Sample")
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY(value, "Value", lo6rs::integer_type<int>(0, 100));
 LO6RS_END_CLASS()
 int main() {
     try {
-        Sample s;
+        CSample s;
         lo6rs::editor::CNcursesBackend backend;
         lo6rs::editor::CSession session(&backend);
         session.select(s);

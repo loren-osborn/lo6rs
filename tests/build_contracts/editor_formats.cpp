@@ -19,20 +19,20 @@ using namespace lo6rs::editor;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Sample : CObject {
+struct CSample : CObject {
     int value = 2;
     std::vector<int> values{1, 2};
     int sum(int n) const {
         return value + n;
     }
-    LO6RS_DECLARE_CLASS(Sample, CObject);
+    LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_BEGIN_CLASS(Sample, "Sample")
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_PROPERTY(values, "Values", sequence_type<int>(integer_type<int>(0, 10)));
 LO6RS_METHOD(sum, "Sum", integer_type<int>(), integer_type<int>());
 LO6RS_END_CLASS()
-struct Prompt : CBackend {
+struct CPrompt : CBackend {
     std::string current;
     void present(CSession&) override {}
     std::optional<std::string> prompt(const CProperty&, std::string_view text) override {
@@ -42,8 +42,8 @@ struct Prompt : CBackend {
 };
 int main() {
     try {
-        Sample s;
-        Prompt backend;
+        CSample s;
+        CPrompt backend;
         CSession session(&backend);
         session.select(s);
 #ifndef LO6RS_EDITOR_BINARY_ONLY
@@ -66,14 +66,14 @@ int main() {
         CHECK(s.genericProperties().front().m_value.render() == "@9");
         CHECK(commands.execute("set-generic Future @3; injected").m_message.starts_with("Error:"));
         std::stringstream file;
-        write_object(file, s, format<Alternate>());
-        Sample copy;
+        write_object(file, s, format<CAlternate>());
+        CSample copy;
         CContext preserve;
         preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-        read_object(file, copy, format<Alternate>(), preserve);
+        read_object(file, copy, format<CAlternate>(), preserve);
         CHECK(copy.value == 6 && copy.values == s.values &&
               copy.genericProperties().front().m_value.render() == "@9");
-        CSession alternate(&backend, nullptr, &format<OtherReadable>());
+        CSession alternate(&backend, nullptr, &format<COtherReadable>());
         alternate.select(s);
         CHECK(alternate.text("value") == "#6");
         alternate.editText("value", "#9");
@@ -82,7 +82,7 @@ int main() {
         // Opaque fields remain editable using their originating format.
         alternate.editGenericText("Future", "@8");
         CHECK(s.genericProperties().front().m_value.render() == "@8");
-        scripting::CSession script(&format<OtherReadable>());
+        scripting::CSession script(&format<COtherReadable>());
         auto token = script.bind(s);
         CHECK(script.genericGet(token, "Future") == "@8");
         script.genericSet(token, "Future", "@6");
@@ -90,10 +90,10 @@ int main() {
         script.genericAdd(token, "Another", "@7");
         CHECK(s.genericData()->m_format == "alternate");
         script.genericErase(token, "Another");
-        Sample fresh;
+        CSample fresh;
         auto fresh_token = script.bind(fresh);
         script.genericAdd(fresh_token, "Future", "#9");
-        CHECK(fresh.genericData()->m_format == format<OtherReadable>().m_id);
+        CHECK(fresh.genericData()->m_format == format<COtherReadable>().m_id);
         CHECK(script.genericGet(fresh_token, "Future") == "#9");
         THROWS(script.genericSet(token, "Future", "@3; injected"));
         CHECK(script.genericGet(token, "Future") == "@6");

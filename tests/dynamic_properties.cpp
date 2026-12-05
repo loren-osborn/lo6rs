@@ -17,37 +17,37 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Leaf : CObject {
+struct CLeaf : CObject {
     int n = 0;
-    LO6RS_DECLARE_CLASS(Leaf, CObject);
+    LO6RS_DECLARE_CLASS(CLeaf, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Leaf, UnknownLeaf, "Unknown Leaf")
-LO6RS_BEGIN_CLASS(Leaf, "Leaf")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CLeaf, UnknownLeaf, "Unknown Leaf")
+LO6RS_BEGIN_CLASS_NAMED(CLeaf, "Leaf", "Leaf")
 LO6RS_PROPERTY(n, "N", integer_type<int>());
 LO6RS_END_CLASS()
-struct Root : CObject {
+struct CRoot : CObject {
     static inline int live = 0;
-    Root() {
+    CRoot() {
         ++live;
     }
-    Root(const Root& other) : CObject(other), broad(other.broad), child(other.child) {
+    CRoot(const CRoot& other) : CObject(other), broad(other.broad), child(other.child) {
         ++live;
     }
-    Root& operator=(const Root&) = default;
-    ~Root() override {
+    CRoot& operator=(const CRoot&) = default;
+    ~CRoot() override {
         --live;
     }
     std::shared_ptr<CObject> broad;
-    std::shared_ptr<Leaf> child;
-    LO6RS_DECLARE_CLASS(Root, CObject);
+    std::shared_ptr<CLeaf> child;
+    LO6RS_DECLARE_CLASS(CRoot, CObject);
 };
-LO6RS_BEGIN_CLASS(Root, "Root")
+LO6RS_BEGIN_CLASS_NAMED(CRoot, "Root", "Root")
 LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
-LO6RS_PROPERTY(child, "Child", shared_object_type<Leaf>());
+LO6RS_PROPERTY(child, "Child", shared_object_type<CLeaf>());
 LO6RS_END_CLASS()
 int main() {
     try {
-        Root r;
+        CRoot r;
         CHECK(!dynamic_property_schema());
         THROWS(r.addDynamicProperty("Label", "string", std::string("disabled")));
         CHECK(r.dynamicProperties().empty());
@@ -69,9 +69,9 @@ int main() {
         }
         configure_dynamic_properties({{"string", string_type()},
                                       {"int", integer_type<int>(0, 10)},
-                                      {"leaf", shared_object_type<Leaf>()},
-                                      {"embedded", object_type<Leaf>()},
-                                      {"root", shared_object_type<Root>()}});
+                                      {"leaf", shared_object_type<CLeaf>()},
+                                      {"embedded", object_type<CLeaf>()},
+                                      {"root", shared_object_type<CRoot>()}});
         THROWS(configure_dynamic_properties({{"string", string_type()}}));
         r.addDynamicProperty("Label", "string", std::string("hello"));
         r.addDynamicProperty("Count", "int", 3);
@@ -81,11 +81,11 @@ int main() {
         THROWS(r.addDynamicProperty("Bad", "int", 11));
         THROWS(r.addDynamicProperty("Bad", "missing", 1));
         CHECK(r.dynamicProperties().size() == 2);
-        Root copy = r;
+        CRoot copy = r;
         copy.setDynamicProperty("Label", std::string("copy"));
         CHECK(r.dynamicProperty("Label").m_value.get<std::string>() == "hello");
         CHECK(copy.dynamicProperty("Label").m_value.get<std::string>() == "copy");
-        Leaf l;
+        CLeaf l;
         l.addDynamicProperty("Label", "int", 2);
         CHECK(l.dynamicProperty("Label").m_value.get<int>() == 2);
         auto view = reflected_property(CObjectView(r), "Label");
@@ -160,31 +160,31 @@ int main() {
         r.renameDynamicProperty("Extra", "Renamed");
         THROWS(stale.boxed());
         r.renameDynamicProperty("Renamed", "Extra");
-        auto readOnly = reflected_property(CObjectView(static_cast<const Root&>(r)), "Count");
+        auto readOnly = reflected_property(CObjectView(static_cast<const CRoot&>(r)), "Count");
         THROWS(readOnly.assign(2));
         THROWS(with_generic_added(r, "Count", "9", &format<CText>()));
-        r.child = std::make_shared<Leaf>();
+        r.child = std::make_shared<CLeaf>();
         r.child->n = 7;
         r.addDynamicProperty("Object", "leaf", r.child);
         for (auto f : formats()) {
             std::stringstream out;
             write_graph(out, r, *f);
             auto graph = read_graph(out, *f);
-            auto& root = dynamic_cast<Root&>(graph.root());
-            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<Leaf>>() == root.child);
+            auto& root = dynamic_cast<CRoot&>(graph.root());
+            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>() == root.child);
             CHECK(root.dynamicProperty("Count").m_value.get<int>() == 5);
             CHECK(!root.genericData());
             std::ostringstream denied;
             THROWS(write_tree(denied, r, *f));
         }
         r.child.reset();
-        r.broad = std::make_shared<Leaf>();
+        r.broad = std::make_shared<CLeaf>();
         for (auto f : formats()) {
             std::stringstream out;
             write_tree(out, r, *f);
             auto tree = read_tree(out, *f);
-            auto& root = dynamic_cast<Root&>(*tree);
-            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<Leaf>>()->n == 7);
+            auto& root = dynamic_cast<CRoot&>(*tree);
+            CHECK(root.dynamicProperty("Object").m_value.get<std::shared_ptr<CLeaf>>()->n == 7);
             CHECK(root.dynamicProperty("Label").m_value.get<std::string>() == "view");
         }
         // The dynamic object's narrower declared type participates in population-wide
@@ -200,10 +200,10 @@ int main() {
         recover.m_unknownFields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown(bytes);
         auto pRecovered = read_tree(unknown, format<CText>(), recover);
-        auto& unknown_root = dynamic_cast<Root&>(*pRecovered);
-        CHECK(dynamic_cast<Leaf*>(unknown_root.broad.get()));
+        auto& unknown_root = dynamic_cast<CRoot&>(*pRecovered);
+        CHECK(dynamic_cast<CLeaf*>(unknown_root.broad.get()));
         CHECK(unknown_root.dynamicProperty("Object")
-                  .m_value.get<std::shared_ptr<Leaf>>()
+                  .m_value.get<std::shared_ptr<CLeaf>>()
                   ->genericData());
         r.broad.reset();
         r.eraseDynamicProperty("Object");
@@ -213,13 +213,13 @@ int main() {
         auto at = bad.find("\"string\"");
         CHECK(at != std::string::npos);
         bad.replace(at, 8, "\"unregistered\"");
-        Root unchanged = r;
+        CRoot unchanged = r;
         std::istringstream malformed(bad);
         THROWS(read_object(malformed, unchanged, format<CText>(), recover));
         CHECK(unchanged.dynamicProperty("Count").m_value.get<int>() == 5);
         CHECK(unchanged.dynamicProperty("Label").m_value.get<std::string>() == "view");
         // Both ordinary graph and tree code must collect final embedded dynamic values.
-        r.addDynamicProperty("Embedded", "embedded", Leaf{});
+        r.addDynamicProperty("Embedded", "embedded", CLeaf{});
         for (bool graph : {false, true}) {
             std::ostringstream encoded;
             if (graph)
@@ -235,18 +235,18 @@ int main() {
             std::istringstream input(embedded_bytes);
             if (graph) {
                 auto loaded = read_graph(input, format<CText>(), recover);
-                const auto& embedded = loaded.root().dynamicProperty("Embedded").m_value.get<Leaf>();
+                const auto& embedded = loaded.root().dynamicProperty("Embedded").m_value.get<CLeaf>();
                 CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
             } else {
                 auto loaded = read_tree(input, format<CText>(), recover);
-                const auto& embedded = loaded->dynamicProperty("Embedded").m_value.get<Leaf>();
+                const auto& embedded = loaded->dynamicProperty("Embedded").m_value.get<CLeaf>();
                 CHECK(embedded.genericData() && embedded.genericData()->m_pUnknownDefinitions);
             }
         }
         // A failed graph read must not leak an installed dynamic owning cycle.
         {
-            auto a = std::make_shared<Root>();
-            auto pB = std::make_shared<Root>();
+            auto a = std::make_shared<CRoot>();
+            auto pB = std::make_shared<CRoot>();
             a->addDynamicProperty("Next", "root", pB);
             pB->addDynamicProperty("Next", "root", a);
             std::ostringstream out;
@@ -255,14 +255,14 @@ int main() {
             pB->eraseDynamicProperty("Next");
             a.reset();
             pB.reset();
-            auto prior = Root::live;
+            auto prior = CRoot::live;
             auto cycle_bytes = out.str();
             auto end = cycle_bytes.find_last_not_of(" \t\r\n");
             CHECK(end != std::string::npos && cycle_bytes[end] == '}');
             cycle_bytes.erase(end);
             std::istringstream truncated_cycle(cycle_bytes);
             THROWS(read_graph(truncated_cycle, format<CText>()));
-            CHECK(Root::live == prior);
+            CHECK(CRoot::live == prior);
         }
         std::cout << "intentional dynamic properties: pass\n";
     } catch (const std::exception& e) {

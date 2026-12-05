@@ -21,25 +21,25 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Base : CObject {
+struct CBase : CObject {
     int health = 75;
-    LO6RS_DECLARE_CLASS(Base, CObject);
+    LO6RS_DECLARE_CLASS(CBase, CObject);
 };
-struct Derived : Base {
+struct CDerived : CBase {
     std::string name = "Guard";
-    LO6RS_DECLARE_CLASS(Derived, Base);
+    LO6RS_DECLARE_CLASS(CDerived, CBase);
 };
 // Intentionally register child first.
-LO6RS_BEGIN_CLASS(Derived, "Derived Object")
+LO6RS_BEGIN_CLASS_NAMED(CDerived, "Derived", "Derived Object")
 LO6RS_PROPERTY(name, "Display Name", string_type());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Base, "Base Object")
+LO6RS_BEGIN_CLASS_NAMED(CBase, "Base", "Base Object")
 LO6RS_PROPERTY(health, "Current Health", integer_type<int>(0, 100));
 LO6RS_PROFILE("legacy", "Legacy Base", {{"health", "Hit Points"}});
 LO6RS_END_CLASS()
 void reflection_tests() {
-    auto& d = Derived::staticClassInfo();
-    auto& b = Base::staticClassInfo();
+    auto& d = CDerived::staticClassInfo();
+    auto& b = CBase::staticClassInfo();
     CHECK(d.parent() == &b);
     CHECK(d.isA(b));
     CHECK(!b.isA(d));
@@ -48,8 +48,8 @@ void reflection_tests() {
     auto classes = class_registry();
     CHECK(std::find(classes.begin(), classes.end(), &b) <
           std::find(classes.begin(), classes.end(), &d));
-    CHECK(&d == &Derived::staticClassInfo());
-    Derived obj;
+    CHECK(&d == &CDerived::staticClassInfo());
+    CDerived obj;
     CObject& o = obj;
     CHECK(&o.classInfo() == &d);
     auto& p = d.property("health");
@@ -62,7 +62,7 @@ void reflection_tests() {
     CHECK(obj.health == 90);
     THROWS(p.get<std::string>(o));
     THROWS(d.property("missing"));
-    Base only;
+    CBase only;
     THROWS(d.property("name").get<std::string>(only));
     obj.health = 25;
     CHECK(p.get<int>(o) == 25);
@@ -72,14 +72,14 @@ void reflection_tests() {
     CHECK(x->equals(*integer_type<int>(0, 100)));
 }
 void serialization_tests() {
-    Derived src;
+    CDerived src;
     src.health = 42;
     src.name = "A \"guard\"\n";
     for (auto* f : serialization::formats()) {
         std::stringstream ss;
         serialization::CContext ctx;
         serialization::write_object(ss, src, *f, ctx);
-        Derived dst;
+        CDerived dst;
         dst.health = 1;
         dst.name = "other";
         serialization::read_object(ss, dst, *f, ctx);
@@ -92,18 +92,18 @@ void serialization_tests() {
         }
     }
     serialization::CContext legacy;
-    legacy.select(Base::staticClassInfo(), "legacy");
+    legacy.select(CBase::staticClassInfo(), "legacy");
     std::stringstream ss;
     serialization::write_object(ss, src, serialization::format<serialization::CText>(), legacy);
     CHECK(ss.str().find("Hit Points") != std::string::npos);
     CHECK(ss.str().find("Current Health") == std::string::npos);
-    Derived dst;
+    CDerived dst;
     serialization::read_object(ss, dst, serialization::format<serialization::CText>(), legacy);
     CHECK(dst.health == 42);
     std::istringstream bad("{ \"Current Health\" = 999; \"Display Name\" = \"x\"; }");
     THROWS(serialization::read_object(bad, dst, serialization::format<serialization::CText>(), {}));
     CHECK(dst.health == 42);
-    THROWS(legacy.select(Base::staticClassInfo(), "missing"));
+    THROWS(legacy.select(CBase::staticClassInfo(), "missing"));
 }
 int main() {
     try {

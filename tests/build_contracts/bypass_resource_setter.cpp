@@ -1,10 +1,10 @@
 #include <lo6rs/catalogs.hpp>
 using namespace lo6rs::resources;
-struct A {
+struct CA {
     using dependencies = CDependencies<>;
 };
-StaticResourceList<int, A>& catalog() {
-    static StaticResourceList<int, A> v({"a", "A"});
+StaticResourceList<int, CA>& catalog() {
+    static StaticResourceList<int, CA> v({"a", "A"});
     return v;
 }
 int main() {

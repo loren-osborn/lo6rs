@@ -4,14 +4,14 @@ void rejection_cases() {
     const auto& f = format<MergeText>();
     auto preserve = preserve_classes();
     auto missing = missing_document();
-    const auto& custom = format<CustomTreeBody>();
+    const auto& custom = format<CCustomTreeBody>();
     std::istringstream custom_known(expected);
     CHECK(read_tree(custom_known, custom, preserve));
     std::istringstream custom_in(missing);
     THROWS(read_tree(custom_in, custom, preserve));
     CContext denied;
     denied.m_allowGraphClass = [](const CClassInfo& c) {
-        return &c != &Other::staticClassInfo();
+        return &c != &COther::staticClassInfo();
     };
     THROWS(read(expected, denied));
     CContext small;

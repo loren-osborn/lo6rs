@@ -17,79 +17,79 @@ using namespace lo6rs::resources;
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
-struct Node;
-using Catalog = DynamicResourceList<Node, Tag>;
+struct CTestNode;
+using Catalog = DynamicResourceList<CTestNode, CTag>;
 Catalog& catalog();
-using Ref = CResourceIndex<catalog, true, Tag>;
-struct Nested : CObject {
+using Ref = CResourceIndex<catalog, true, CTag>;
+struct CNested : CObject {
     std::optional<Ref> link;
-    Nested() = default;
-    Nested(const Nested&) = default;
-    Nested& operator=(const Nested& other) {
+    CNested() = default;
+    CNested(const CNested&) = default;
+    CNested& operator=(const CNested& other) {
         auto copy = other.link;
         link.reset();
         if (copy)
             link.emplace(std::move(*copy));
         return *this;
     }
-    LO6RS_DECLARE_CLASS(Nested, CObject);
+    LO6RS_DECLARE_CLASS(CNested, CObject);
 };
-struct Node : CObject {
+struct CTestNode : CObject {
     Ref direct;
     std::vector<Ref> more;
-    Nested nested;
-    LO6RS_DECLARE_CLASS(Node, CObject);
+    CNested nested;
+    LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-LO6RS_BEGIN_CLASS(Nested, "Nested")
+LO6RS_BEGIN_CLASS_NAMED(CNested, "Nested", "Nested")
 LO6RS_PROPERTY(link, "Link", optional_type<Ref>(resource_index_type<Ref>()));
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Node, "Node") LO6RS_RESOURCE_PROPERTY(direct, "Direct");
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Node") LO6RS_RESOURCE_PROPERTY(direct, "Direct");
 LO6RS_PROPERTY(more, "More", sequence_type<Ref>(resource_index_type<Ref>()));
-LO6RS_PROPERTY(nested, "Nested", object_type<Nested>());
+LO6RS_PROPERTY(nested, "Nested", object_type<CNested>());
 LO6RS_END_CLASS()
 Catalog& catalog() {
     static Catalog c({"catalog", "Catalog"});
     return c;
 }
-struct ForeignTag {
+struct CForeignTag {
     using dependencies = CDependencies<>;
 };
-using Foreign = DynamicResourceList<int, ForeignTag>;
+using Foreign = DynamicResourceList<int, CForeignTag>;
 Foreign& foreign() {
     static Foreign c({"foreign", "Foreign"});
     return c;
 }
 using ForeignRef = CResourceIndex<foreign, true>;
-struct Unchecked : CObject {
+struct CUnchecked : CObject {
     std::vector<ForeignRef> links;
-    LO6RS_DECLARE_CLASS(Unchecked, CObject);
+    LO6RS_DECLARE_CLASS(CUnchecked, CObject);
 };
-LO6RS_BEGIN_CLASS(Unchecked, "Unchecked")
+LO6RS_BEGIN_CLASS_NAMED(CUnchecked, "Unchecked", "Unchecked")
 LO6RS_PROPERTY(links, "Links", sequence_type<ForeignRef>(resource_index_type<ForeignRef>()));
 LO6RS_END_CLASS()
-struct OwnerTag {
+struct COwnerTag {
     using dependencies = CDependencies<>;
 };
-struct AllowedTag {
-    using dependencies = CDependencies<ForeignTag>;
+struct CAllowedTag {
+    using dependencies = CDependencies<CForeignTag>;
 };
 static void dependency_publication() {
     auto& f = foreign();
     f.append({"a", "A"}, [] { return std::make_unique<int>(42); });
-    DynamicResourceList<Unchecked, OwnerTag> bad({"bad-owner", "Bad owner"});
+    DynamicResourceList<CUnchecked, COwnerTag> bad({"bad-owner", "Bad owner"});
     // Moving a preconstructed payload into a loader can bypass the retain-time guard.
-    auto prepared = std::make_unique<Unchecked>();
+    auto prepared = std::make_unique<CUnchecked>();
     prepared->links.emplace_back(0);
     bad.append({"a", "A"}, [&] { return std::move(prepared); });
     THROWS(bad.preload(0));
     CHECK(!bad.resident(0) && f.count(0) == 0 && !f.resident(0));
     bad.validateDependencies(0);
     CHECK(!bad.resident(0));
-    bad.append({"b", "B"}, [] { return std::make_unique<Unchecked>(); });
+    bad.append({"b", "B"}, [] { return std::make_unique<CUnchecked>(); });
     bad.preload(1);
     bad.get(1).links.emplace_back(0);
     THROWS(bad.validateDependencies(1));
@@ -97,8 +97,8 @@ static void dependency_publication() {
     bad.get(1).links.clear();
     bad.validateDependencies(1);
     CHECK(bad.purge() == 1 && f.count(0) == 0);
-    DynamicResourceList<Unchecked, AllowedTag> good({"good-owner", "Good owner"});
-    auto allowed = std::make_unique<Unchecked>();
+    DynamicResourceList<CUnchecked, CAllowedTag> good({"good-owner", "Good owner"});
+    auto allowed = std::make_unique<CUnchecked>();
     allowed->links.emplace_back(0);
     good.append({"a", "A"}, [&] { return std::move(allowed); });
     good.preload(0);
@@ -111,14 +111,14 @@ int main() {
         dependency_publication();
         auto& c = catalog();
         c.append({"a", "A"}, [] {
-            auto n = std::make_unique<Node>();
+            auto n = std::make_unique<CTestNode>();
             n->direct.try_set(1, [](auto&, auto, auto) {});
             n->more.emplace_back(1);
             n->nested.link.emplace(1);
             return n;
         });
         c.append({"b", "B"}, [] {
-            auto n = std::make_unique<Node>();
+            auto n = std::make_unique<CTestNode>();
             n->direct.try_set(0, [](auto&, auto, auto) {});
             return n;
         });

@@ -18,12 +18,12 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
 };
 int main() {
     try {
-        DynamicResourceList<int, Tag> list({"candidates", "Candidates"});
+        DynamicResourceList<int, CTag> list({"candidates", "Candidates"});
         struct CEntry {
             unsigned count{};
             bool resident{}, deleted{};

@@ -5,16 +5,16 @@
 
 namespace alife {
 void test_prototypes() {
-    Level level;
-    auto a = place<Wall>(level, 1, 1);
-    auto b = place<Wall>(level, 2, 1);
+    CLevel level;
+    auto a = place<CWall>(level, 1, 1);
+    auto b = place<CWall>(level, 2, 1);
     a->set_type(wall_types().findCanonicalId("brittle"));
     b->set_type(a->wall_type.index());
     a->hp = 1;
     b->hp = b->wall_type->max_hp;
     require(&a->wall_type.get() == &b->wall_type.get() && a->hp != b->hp,
             "wall prototype sharing or instance HP lost");
-    auto gate = place<Wall>(level, 3, 1);
+    auto gate = place<CWall>(level, 3, 1);
     gate->set_type(wall_types().findCanonicalId("gate"));
     gate->hp = gate->wall_type->max_hp;
     auto c = create(false), d = create(false);
@@ -28,20 +28,20 @@ void test_prototypes() {
             "living prototype sharing or independent state lost");
     // Exercise the actual movement kernel, not just the passage predicate.
     for (bool scout : {false, true}) {
-        Level corridor;
+        CLevel corridor;
         corridor.width = corridor.height = 8;
         corridor.ambient_food = 0;
         for (int y = 0; y < 8; ++y)
             for (int x = 0; x < 8; ++x) {
                 if (x == 2 && y == 3)
                     continue;
-                auto barrier = place<Wall>(corridor, x, y);
+                auto barrier = place<CWall>(corridor, x, y);
                 if (x == 3 && y == 3) {
                     barrier->set_type(wall_types().findCanonicalId("gate"));
                     barrier->hp = barrier->wall_type->max_hp;
                 }
             }
-        Game simulation;
+        CGame simulation;
         auto creature = create(false);
         if (scout)
             creature->set_type(living_types().findCanonicalId("scout"));
@@ -57,11 +57,11 @@ void test_prototypes() {
         require(crossed == scout, "selective wall traversal failed in movement kernel");
     }
     // A controlled hunter next to a one-HP wall damages it and destroys it.
-    Game game;
-    game.level = memory::make_shared<Level>();
+    CGame game;
+    game.level = memory::make_shared<CLevel>();
     game.level->title = "test";
     game.level->grazer_start = game.level->hunter_start = 0;
-    auto wall = place<Wall>(*game.level, 2, 1);
+    auto wall = place<CWall>(*game.level, 2, 1);
     wall->set_type(wall_types().findCanonicalId("brittle"));
     wall->hp = 1;
     game.landmark = wall;

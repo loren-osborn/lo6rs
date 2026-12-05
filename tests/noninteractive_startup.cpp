@@ -7,11 +7,11 @@
 #pragma init_seg(lib)
 #pragma warning(pop)
 namespace {
-struct NoninteractiveStartup {
-    NoninteractiveStartup() {
+struct CNoninteractiveStartup {
+    CNoninteractiveStartup() {
         configure_noninteractive_test_errors();
     }
 };
-NoninteractiveStartup noninteractive_startup;
+CNoninteractiveStartup noninteractive_startup;
 } // namespace
 #endif

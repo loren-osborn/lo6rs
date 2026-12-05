@@ -9,17 +9,17 @@
 namespace alife {
 // A deliberately small reflected object inspector. Session owns undo/redo;
 // application validation rejects edits that violate world-wide invariants.
-void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream& out) {
+void inspect_object(CGame& game, CObject& object, std::istream& in, std::ostream& out) {
     editor::CEditorRegistry registry;
-    registry.composite(Terrain::staticClassInfo(), {"position", "Position"}, {"x", "y"});
-    registry.composite(Creature::staticClassInfo(), {"position", "Position"}, {"x", "y"});
+    registry.composite(CTerrain::staticClassInfo(), {"position", "Position"}, {"x", "y"});
+    registry.composite(CCreature::staticClassInfo(), {"position", "Position"}, {"x", "y"});
     editor::CSession session(nullptr, &registry);
     // Convenient session labels, distinct from saved address32 tokens.
     for (auto& c : game.creatures)
         session.bind("creature-" + std::to_string(c->id), *c);
     for (std::size_t i = 0; i < game.level->terrain.size(); ++i) {
         auto& t = game.level->terrain[i];
-        if (dynamic_cast<FertilityZone*>(t.get()))
+        if (dynamic_cast<CFertilityZone*>(t.get()))
             session.bind("zone-" + std::to_string(i), *t);
         else
             session.bind("terrain-" + std::to_string(t->x) + "-" + std::to_string(t->y), *t);
@@ -45,7 +45,7 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
                 out << ' ' << value;
             out << '\n';
         }
-        if (auto wall = dynamic_cast<Wall*>(&object)) {
+        if (auto wall = dynamic_cast<CWall*>(&object)) {
             out << "Prototype " << wall->wall_type.name().m_programmatic << " (shared, read-only)\n";
             prototype(*wall->wall_type);
             out << "Wall type choices:";
@@ -53,7 +53,7 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
                 out << ' ' << wall_types().itemName(index).m_human;
             out << '\n';
         }
-        if (auto c = dynamic_cast<Creature*>(&object)) {
+        if (auto c = dynamic_cast<CCreature*>(&object)) {
             out << "Prototype " << c->living_type.name().m_programmatic << " (shared, read-only)\n";
             prototype(*c->living_type);
             out << "Living type choices:";

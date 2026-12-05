@@ -17,58 +17,58 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Behavior : CObject {
+struct CBehavior : CObject {
     int rank = 1;
-    std::weak_ptr<Behavior> peer;
+    std::weak_ptr<CBehavior> peer;
     virtual int score() const = 0;
-    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(Behavior, CObject);
+    LO6RS_DECLARE_CLASS_CUSTOM_BRIDGES(CBehavior, CObject);
 };
-struct UnknownBehavior : Behavior {
+struct CUnknownBehavior : CBehavior {
     int score() const override {
         return -1;
     }
-    LO6RS_DECLARE_CLASS(UnknownBehavior, Behavior);
+    LO6RS_DECLARE_CLASS(CUnknownBehavior, CBehavior);
 };
-struct Future : Behavior {
+struct CFuture : CBehavior {
     std::string extra = "extra";
     int score() const override {
         return rank;
     }
-    LO6RS_DECLARE_CLASS(Future, Behavior);
+    LO6RS_DECLARE_CLASS(CFuture, CBehavior);
 };
-struct Other : CObject {
-    LO6RS_DECLARE_CLASS(Other, CObject);
+struct COther : CObject {
+    LO6RS_DECLARE_CLASS(COther, CObject);
 };
-struct World : CObject {
+struct CWorld : CObject {
     std::shared_ptr<CObject> broad, second;
-    std::vector<std::optional<std::shared_ptr<Behavior>>> narrow;
-    std::shared_ptr<Other> incompatible;
-    LO6RS_DECLARE_CLASS(World, CObject);
+    std::vector<std::optional<std::shared_ptr<CBehavior>>> narrow;
+    std::shared_ptr<COther> incompatible;
+    LO6RS_DECLARE_CLASS(CWorld, CObject);
 };
-LO6RS_REGISTER_UNKNOWN(Behavior, UnknownBehavior)
-LO6RS_DEFINE_UNKNOWN_OBJECT(Other, UnknownOther, "Unknown Other")
-LO6RS_BEGIN_CLASS(Behavior, "Behavior") LO6RS_PROPERTY(rank, "Rank", integer_type<int>());
-LO6RS_PROPERTY(peer, "Peer", weak_object_type<Behavior>());
+LO6RS_REGISTER_UNKNOWN(CBehavior, CUnknownBehavior)
+LO6RS_DEFINE_UNKNOWN_OBJECT(COther, UnknownOther, "Unknown Other")
+LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Behavior") LO6RS_PROPERTY(rank, "Rank", integer_type<int>());
+LO6RS_PROPERTY(peer, "Peer", weak_object_type<CBehavior>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(UnknownBehavior, "Unknown Behavior")
+LO6RS_BEGIN_CLASS_NAMED(CUnknownBehavior, "UnknownBehavior", "Unknown Behavior")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Future, "Future Known") LO6RS_PROPERTY(extra, "Extra", string_type());
+LO6RS_BEGIN_CLASS_NAMED(CFuture, "Future", "Future Known") LO6RS_PROPERTY(extra, "Extra", string_type());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Other, "Other")
+LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(World, "World") LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
+LO6RS_BEGIN_CLASS_NAMED(CWorld, "World", "World") LO6RS_PROPERTY(broad, "Broad", shared_object_type<CObject>());
 LO6RS_PROPERTY(second, "Second", shared_object_type<CObject>());
 LO6RS_PROPERTY(narrow, "Narrow",
-               sequence_type<std::optional<std::shared_ptr<Behavior>>>(
-                   optional_type(shared_object_type<Behavior>())));
-LO6RS_PROPERTY(incompatible, "Incompatible", shared_object_type<Other>());
+               sequence_type<std::optional<std::shared_ptr<CBehavior>>>(
+                   optional_type(shared_object_type<CBehavior>())));
+LO6RS_PROPERTY(incompatible, "Incompatible", shared_object_type<COther>());
 LO6RS_END_CLASS()
 int main() {
     try {
-        World w;
-        auto b = std::make_shared<Future>();
+        CWorld w;
+        auto b = std::make_shared<CFuture>();
         b->rank = 7;
-        auto b2 = std::make_shared<Future>();
+        auto b2 = std::make_shared<CFuture>();
         b2->rank = 9;
         b->peer = b2;
         w.broad = b;
@@ -87,18 +87,18 @@ int main() {
         c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream in(bytes);
         auto graph = read_graph(in, format<CLegacyText>(), c);
-        auto& out = dynamic_cast<World&>(graph.root());
-        auto p = std::dynamic_pointer_cast<UnknownBehavior>(out.broad);
+        auto& out = dynamic_cast<CWorld&>(graph.root());
+        auto p = std::dynamic_pointer_cast<CUnknownBehavior>(out.broad);
         CHECK(p && p->rank == 7 && p->genericProperties().size() == 1);
         CHECK(*out.narrow[0] == p && *out.narrow[1] == p);
-        auto p2 = std::dynamic_pointer_cast<UnknownBehavior>(out.second);
+        auto p2 = std::dynamic_pointer_cast<CUnknownBehavior>(out.second);
         CHECK(p2 && p2->rank == 9 && p->peer.lock() == p2);
         std::stringstream again;
         write_graph(again, graph, format<CLegacyText>(), c);
         CHECK(again.str() == bytes);
         // Explicit hints may narrow the inferred target but cannot contradict it.
         auto wrong = c;
-        wrong.m_unknownBaseFor = [](std::string_view) { return &Other::staticClassInfo(); };
+        wrong.m_unknownBaseFor = [](std::string_view) { return &COther::staticClassInfo(); };
         std::istringstream wrong_hint(bytes);
         THROWS(read_graph(wrong_hint, format<CLegacyText>(), wrong));
         auto incompatible = bytes;
@@ -120,8 +120,8 @@ int main() {
             population.replace(at, 12, "Future Unknown");
         std::istringstream population_in(population);
         auto population_graph = read_graph(population_in, format<CLegacyText>(), c);
-        auto& population_world = dynamic_cast<World&>(population_graph.root());
-        auto second = std::dynamic_pointer_cast<UnknownBehavior>(population_world.second);
+        auto& population_world = dynamic_cast<CWorld&>(population_graph.root());
+        auto second = std::dynamic_pointer_cast<CUnknownBehavior>(population_world.second);
         CHECK(second && second->rank == 9 && second != population_world.broad);
         CHECK(second->genericProperties().size() == 1);
         std::ostringstream population_out;
@@ -149,8 +149,8 @@ int main() {
         independent.replace(second_name, 14, "Different Unknown");
         std::istringstream independent_in(independent);
         auto independent_graph = read_graph(independent_in, format<CLegacyText>(), c);
-        auto& independent_world = dynamic_cast<World&>(independent_graph.root());
-        CHECK(dynamic_cast<UnknownBehavior*>(independent_world.broad.get()));
+        auto& independent_world = dynamic_cast<CWorld&>(independent_graph.root());
+        CHECK(dynamic_cast<CUnknownBehavior*>(independent_world.broad.get()));
         CHECK(dynamic_cast<CUnknownObject*>(independent_world.second.get()));
         // Independently authored records. Only the first Future instance has
         // a restrictive incoming pointer. The second Future instance exposes
@@ -165,11 +165,11 @@ int main() {
 })";
         std::istringstream transitive_in(transitive);
         auto transitive_graph = read_graph(transitive_in, format<CLegacyText>(), c);
-        auto& transitive_world = dynamic_cast<World&>(transitive_graph.root());
-        auto& transitive_second = dynamic_cast<UnknownBehavior&>(*transitive_world.second);
+        auto& transitive_world = dynamic_cast<CWorld&>(transitive_graph.root());
+        auto& transitive_second = dynamic_cast<CUnknownBehavior&>(*transitive_world.second);
         CHECK(transitive_second.rank == 9);
         CHECK(transitive_second.peer.lock() == transitive_graph.sharedAt(3));
-        CHECK(dynamic_cast<UnknownBehavior&>(transitive_graph.at(3)).rank == 11);
+        CHECK(dynamic_cast<CUnknownBehavior&>(transitive_graph.at(3)).rank == 11);
         // The same fixed-point operation must work with nonsequential IDs.
         const std::string addressed = R"({
   "Classes" = [4;"World";"Future Unknown";"Future Unknown";"Leaf Unknown";];
@@ -184,9 +184,9 @@ int main() {
         address_context.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
         std::istringstream addressed_in(addressed);
         auto addressed_graph = read_graph(addressed_in, format<CLegacyText>(), address_context);
-        auto& addressed_world = dynamic_cast<World&>(addressed_graph.root());
+        auto& addressed_world = dynamic_cast<CWorld&>(addressed_graph.root());
         CHECK(addressed_graph.identity(3) == "77");
-        CHECK(dynamic_cast<UnknownBehavior&>(*addressed_world.second).peer.lock() ==
+        CHECK(dynamic_cast<CUnknownBehavior&>(*addressed_world.second).peer.lock() ==
               addressed_graph.sharedAt(3));
         // A root hint is a lower bound on the entire unresolved population.
         const std::string rooted = R"({
@@ -194,10 +194,10 @@ int main() {
   "Objects" = [2;{"Rank" = 4;"Peer" = "2";};{"Rank" = 5;"Peer" = "";};];
 })";
         auto root_context = c;
-        root_context.m_pUnknownRootBase = &Behavior::staticClassInfo();
+        root_context.m_pUnknownRootBase = &CBehavior::staticClassInfo();
         std::istringstream rooted_in(rooted);
         auto rooted_graph = read_graph(rooted_in, format<CLegacyText>(), root_context);
-        CHECK(dynamic_cast<UnknownBehavior&>(rooted_graph.root()).peer.lock() ==
+        CHECK(dynamic_cast<CUnknownBehavior&>(rooted_graph.root()).peer.lock() ==
               rooted_graph.sharedAt(1));
         std::cout << "unknown type inference PASS\n";
     } catch (const std::exception& e) {

@@ -16,21 +16,21 @@ std::size_t get_id(duk_context* c, int i) {
 } // namespace
 struct CDuktapeEngine::CImpl {
     duk_context* ctx{};
-    detail::JavaScriptBridge bridge;
+    detail::CJavaScriptBridge bridge;
     // Permanent runtime descriptors may own callables, but must never extend
     // the engine's lifetime or dereference a destroyed heap.
-    struct Lifetime {
+    struct CLifetime {
         CImpl* engine;
         std::thread::id owner;
     };
-    std::shared_ptr<Lifetime> lifetime =
-        memory::make_shared<Lifetime>(Lifetime{this, std::this_thread::get_id()});
+    std::shared_ptr<CLifetime> lifetime =
+        memory::make_shared<CLifetime>(CLifetime{this, std::this_thread::get_id()});
     std::uint64_t next_retained = 1;
-    struct Retained {
-        std::weak_ptr<Lifetime> lifetime;
+    struct CRetained {
+        std::weak_ptr<CLifetime> lifetime;
         std::thread::id owner;
         std::uint32_t id = 0;
-        ~Retained() {
+        ~CRetained() {
             // Destruction on another thread cannot enter the engine. Its
             // remaining root will be reclaimed with the heap instead.
             if (id && std::this_thread::get_id() == owner)
@@ -56,13 +56,13 @@ struct CDuktapeEngine::CImpl {
             throw std::bad_alloc();
         try {
             instances().emplace(ctx, this);
-            register_native("__lo6rs_describe", &dispatch<Operation::describe>);
-            register_native("__lo6rs_get", &dispatch<Operation::get>);
-            register_native("__lo6rs_set", &dispatch<Operation::set>);
-            register_native("__lo6rs_invoke", &dispatch<Operation::invoke>);
-            register_native("__lo6rs_generic", &dispatch<Operation::generic>);
-            register_native("__lo6rs_bitfield", &dispatch<Operation::bitfield>);
-            register_native("__lo6rs_host_call", &dispatch<Operation::host_call>);
+            register_native("__lo6rs_describe", &dispatch<Operation::DESCRIBE>);
+            register_native("__lo6rs_get", &dispatch<Operation::GET>);
+            register_native("__lo6rs_set", &dispatch<Operation::SET>);
+            register_native("__lo6rs_invoke", &dispatch<Operation::INVOKE>);
+            register_native("__lo6rs_generic", &dispatch<Operation::GENERIC>);
+            register_native("__lo6rs_bitfield", &dispatch<Operation::BITFIELD>);
+            register_native("__lo6rs_host_call", &dispatch<Operation::HOST_CALL>);
             (void)evaluate(detail::bootstrap);
         } catch (...) {
             instances().erase(ctx);
@@ -151,7 +151,7 @@ struct CDuktapeEngine::CImpl {
             Array values;
             values.reserve(n);
             for (unsigned k = 0; k < n; ++k) {
-                StackRestore restore{c, duk_get_top(c)};
+                CStackRestore restore{c, duk_get_top(c)};
                 auto pair = duk_get_top(c);
                 duk_get_prop_index(c, j, k);
                 if (!duk_is_array(c, pair) || duk_get_length(c, pair) != 2)
@@ -216,7 +216,7 @@ struct CDuktapeEngine::CImpl {
         });
     }
     CValue evaluate(std::string_view code) {
-        StackRestore restore{ctx, duk_get_top(ctx)};
+        CStackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "eval");
         push_string(ctx, code);
         check_call(ctx, 1);
@@ -232,7 +232,7 @@ struct CDuktapeEngine::CImpl {
     }
     bool has_global_callable(std::string_view name) {
         detail::validate_name(name);
-        StackRestore restore{ctx, duk_get_top(ctx)};
+        CStackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "__lo6rs_has_callable");
         push_string(ctx, name);
         check_call(ctx, 1);
@@ -242,7 +242,7 @@ struct CDuktapeEngine::CImpl {
     }
     CValue call_global(std::string_view name, const Array& args) {
         detail::validate_name(name);
-        StackRestore restore{ctx, duk_get_top(ctx)};
+        CStackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "__lo6rs_call");
         push_string(ctx, name);
         push_value(ctx, CValue(args));
@@ -263,13 +263,13 @@ struct CDuktapeEngine::CImpl {
             throw std::logic_error("retained callable created on another thread");
         if (next_retained > std::numeric_limits<std::uint32_t>::max())
             throw std::overflow_error("retained callable identity exhausted");
-        auto handle = memory::make_shared<Retained>();
+        auto handle = memory::make_shared<CRetained>();
         handle->lifetime = lifetime;
         handle->owner = lifetime->owner;
         const auto id = static_cast<std::uint32_t>(next_retained++);
         // Allocate the native callable before rooting the engine function.
         CSession::Callable callable = [handle](const Array& args) { return handle->invoke(args); };
-        StackRestore restore{ctx, duk_get_top(ctx)};
+        CStackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "__lo6rs_capture");
         push_string(ctx, name);
         duk_push_number(ctx, id);
@@ -279,7 +279,7 @@ struct CDuktapeEngine::CImpl {
     }
     void release_retained(std::uint32_t id) noexcept {
         try {
-            StackRestore restore{ctx, duk_get_top(ctx)};
+            CStackRestore restore{ctx, duk_get_top(ctx)};
             duk_get_global_string(ctx, "__lo6rs_release");
             duk_push_number(ctx, id);
             check_call(ctx, 1);
@@ -289,7 +289,7 @@ struct CDuktapeEngine::CImpl {
         }
     }
     CValue call_retained(std::uint32_t id, const Array& args) {
-        StackRestore restore{ctx, duk_get_top(ctx)};
+        CStackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "__lo6rs_call_retained");
         duk_push_number(ctx, id);
         push_value(ctx, CValue(args));
@@ -298,7 +298,7 @@ struct CDuktapeEngine::CImpl {
     }
     void bind_global(std::string_view name, const char* helper, std::size_t id) {
         detail::validate_binding_name(name);
-        StackRestore restore{ctx, duk_get_top(ctx)};
+        CStackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, helper);
         duk_push_number(ctx, static_cast<double>(id));
         check_call(ctx, 1);

@@ -33,21 +33,21 @@ inline void check(napi_env env, napi_status status) {
     }
     throw std::runtime_error("Node-API operation failed: " + std::to_string(status));
 }
-struct Scope {
+struct CScope {
     napi_env env;
     napi_handle_scope scope{};
-    explicit Scope(napi_env e) : env(e) {
+    explicit CScope(napi_env e) : env(e) {
         check(env, napi_open_handle_scope(env, &scope));
     }
-    ~Scope() {
+    ~CScope() {
         napi_close_handle_scope(env, scope);
     }
 };
-struct Root {
+struct CRoot {
     napi_env env;
     napi_ref ref{};
-    explicit Root(napi_env e) : env(e) {}
-    ~Root() {
+    explicit CRoot(napi_env e) : env(e) {}
+    ~CRoot() {
         if (ref)
             napi_delete_reference(env, ref);
     }
@@ -61,7 +61,7 @@ struct Root {
             throw std::runtime_error("expired Node reference");
         return result;
     }
-    Root(const Root&) = delete;
-    Root& operator=(const Root&) = delete;
+    CRoot(const CRoot&) = delete;
+    CRoot& operator=(const CRoot&) = delete;
 };
 } // namespace lo6rs::scripting::detail::node_api

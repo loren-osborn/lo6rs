@@ -19,20 +19,20 @@ using namespace lo6rs::serialization;
         CHECK(caught);                                                                             \
     } while (false)
 using Data = std::vector<std::optional<std::array<int, 2>>>;
-struct Values : CObject {
+struct CValues : CObject {
     Data data{std::array<int, 2>{1, 2}};
-    LO6RS_DECLARE_CLASS(Values, CObject);
+    LO6RS_DECLARE_CLASS(CValues, CObject);
 };
-LO6RS_BEGIN_CLASS(Values, "Values")
+LO6RS_BEGIN_CLASS_NAMED(CValues, "Values", "Values")
 LO6RS_PROPERTY(data, "Data",
                sequence_type<std::optional<std::array<int, 2>>>(
                    optional_type(array_type<int, 2>(integer_type<int>()))));
 LO6RS_END_CLASS()
-struct Fields : CObject {
+struct CFields : CObject {
     int a = 1, b = 2, c = 3;
-    LO6RS_DECLARE_CLASS(Fields, CObject);
+    LO6RS_DECLARE_CLASS(CFields, CObject);
 };
-LO6RS_BEGIN_CLASS(Fields, "Fields") LO6RS_PROPERTY(a, "Alpha", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CFields, "Fields", "Fields") LO6RS_PROPERTY(a, "Alpha", integer_type<int>());
 LO6RS_PROPERTY(b, "Beta", integer_type<int>());
 LO6RS_PROPERTY(c, "Gamma", integer_type<int>());
 LO6RS_END_CLASS()
@@ -101,13 +101,13 @@ int main() {
         direct<CText>();
         direct<CBinary>();
         direct<CWire>();
-        Values x;
+        CValues x;
         for (auto f : formats()) {
             CContext full;
             full.m_maxDepth = 4;
             std::stringstream s;
             write_object(s, x, *f, full);
-            Values y;
+            CValues y;
             y.data.clear();
             read_object(s, y, *f, full);
             CHECK(y.data == x.data);
@@ -121,7 +121,7 @@ int main() {
             THROWS(read_object(valid, y, *f, shallow));
             CHECK(y.data.empty());
         }
-        Fields fields;
+        CFields fields;
         for (auto f : formats()) {
             std::stringstream good;
             write_object(good, fields, *f);
@@ -130,7 +130,7 @@ int main() {
             std::stringstream bad;
             THROWS(write_object(bad, fields, *f, small));
             CHECK(bad.str().empty());
-            Fields unchanged;
+            CFields unchanged;
             unchanged.a = 9;
             THROWS(read_object(good, unchanged, *f, small));
             CHECK(unchanged.a == 9);

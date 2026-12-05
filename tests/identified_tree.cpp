@@ -19,15 +19,15 @@ template <class Operation> void reject(Operation&& operation) {
     CHECK(rejected);
 }
 
-struct Node : CObject {
+struct CTestNode : CObject {
     int value = 7;
-    std::shared_ptr<Node> child, other;
-    LO6RS_DECLARE_CLASS(Node, CObject);
+    std::shared_ptr<CTestNode> child, other;
+    LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-LO6RS_BEGIN_CLASS(Node, "Node")
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
-LO6RS_PROPERTY(child, "Child", shared_object_type<Node>());
-LO6RS_PROPERTY(other, "Other", shared_object_type<Node>());
+LO6RS_PROPERTY(child, "Child", shared_object_type<CTestNode>());
+LO6RS_PROPERTY(other, "Other", shared_object_type<CTestNode>());
 LO6RS_END_CLASS()
 
 static CContext document_context() {
@@ -37,11 +37,11 @@ static CContext document_context() {
 }
 
 int main() try {
-    Node root, second;
-    root.child = std::make_shared<Node>();
+    CTestNode root, second;
+    root.child = std::make_shared<CTestNode>();
     root.child->value = 8;
     second.value = 9;
-    const auto& f = format<IdentifiedTree>();
+    const auto& f = format<CIdentifiedTree>();
     const CObject* roots[]{&root, &second};
     auto bytes = encode_tree_section(roots, f, document_context());
     std::string expected;
@@ -68,10 +68,10 @@ int main() try {
     std::istringstream input(bytes + "!");
     auto forest = read_tree_section_strict(input, bytes.size(), f, document_context());
     CHECK(forest.size() == 2 && input.rdbuf()->sgetc() == '!');
-    auto& copy = dynamic_cast<Node&>(*forest[0]);
+    auto& copy = dynamic_cast<CTestNode&>(*forest[0]);
     CHECK(copy.value == 7 && copy.child && copy.child->value == 8 && !copy.other);
     CHECK(!copy.child->child && !copy.child->other);
-    CHECK(dynamic_cast<Node&>(*forest[1]).value == 9);
+    CHECK(dynamic_cast<CTestNode&>(*forest[1]).value == 9);
     auto bad = bytes;
     bad[child_offset + 8] = 1; // duplicate serialized definition ID
     std::istringstream duplicated(bad);

@@ -18,23 +18,23 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
 };
-using Catalog = DynamicResourceList<int, Tag>;
+using Catalog = DynamicResourceList<int, CTag>;
 Catalog* current = nullptr;
 Catalog& catalog() {
     return *current;
 }
 using Ref = CResourceIndex<catalog, true>;
-struct Model : CObject {
+struct CModel : CObject {
     Ref resource;
     void set(int i) {
         LO6RS_SET_RESOURCE(resource, i);
     }
-    LO6RS_DECLARE_CLASS(Model, CObject);
+    LO6RS_DECLARE_CLASS(CModel, CObject);
 };
-LO6RS_BEGIN_CLASS(Model, "Identity Model") LO6RS_RESOURCE_PROPERTY(resource, "Resource");
+LO6RS_BEGIN_CLASS_NAMED(CModel, "Model", "Identity Model") LO6RS_RESOURCE_PROPERTY(resource, "Resource");
 LO6RS_END_CLASS()
 template <class F> void check_canonical_codec(int index) {
     Ref ref(index);
@@ -69,7 +69,7 @@ int main() {
             current = &original;
             auto old = original.append({"original", "Original"}, load);
             original.append({"other", "Other"}, load);
-            Model model;
+            CModel model;
             model.set(old);
             CHECK(original.count(old) == 1);
             check_canonical_codec<CText>(old);
@@ -142,7 +142,7 @@ int main() {
             CHECK(original == 1);
             std::size_t n = 0;
             for (auto f : formats()) {
-                Model model;
+                CModel model;
                 std::istringstream s(files[n++]);
                 read_object(s, model, *f);
                 CHECK(model.resource.index() == original &&
@@ -153,7 +153,7 @@ int main() {
             reopened.erase(original);
             n = 0;
             for (auto f : formats()) {
-                Model model;
+                CModel model;
                 std::istringstream s(files[n++]);
                 THROWS(read_object(s, model, *f));
                 CHECK(!model.resource && loads == 0);

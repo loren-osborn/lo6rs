@@ -17,10 +17,10 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
 };
-using Catalog = StaticResourceList<int, Tag>;
+using Catalog = StaticResourceList<int, CTag>;
 Catalog& catalog() {
     static Catalog c({"catalog", "Catalog"});
     return c;
@@ -39,7 +39,7 @@ static_assert(!lo6rs::detail::CSafeCopyAssignment<PmrNamedRefs>::value);
 static_assert(!lo6rs::detail::CSafeCopyAssignment<std::optional<NestedRefs>>::value);
 static_assert(lo6rs::detail::CSafeCopyAssignment<std::map<int, int>>::value);
 
-class FailingResource final : public std::pmr::memory_resource {
+class CFailingResource final : public std::pmr::memory_resource {
 public:
     bool fail = false;
 
@@ -90,7 +90,7 @@ static void associative_replacement() {
     CHECK(c.count(0) == 0 && c.count(1) == 0);
     {
         std::pmr::monotonic_buffer_resource first;
-        FailingResource second;
+        CFailingResource second;
         PmrNamedRefs source(&first), target(&second);
         source.emplace(7, Ref(0));
         target.emplace(8, Ref(1));
@@ -136,13 +136,13 @@ static void associative_replacement() {
     CHECK(c.count(0) == 0 && c.count(1) == 0);
 }
 
-struct Object : CObject {
+struct CTestObject : CObject {
     std::vector<Ref> refs;
     std::array<Ref, 2> pair;
     std::optional<Ref> maybe;
-    LO6RS_DECLARE_CLASS(Object, CObject);
+    LO6RS_DECLARE_CLASS(CTestObject, CObject);
 };
-LO6RS_BEGIN_CLASS(Object, "Object With Resources")
+LO6RS_BEGIN_CLASS_NAMED(CTestObject, "Object", "Object With Resources")
 LO6RS_PROPERTY(refs, "References", sequence_type<Ref>(resource_index_type<Ref>()));
 LO6RS_PROPERTY(pair, "Pair", array_type<Ref, 2>(resource_index_type<Ref>()));
 LO6RS_PROPERTY(maybe, "Maybe", optional_type<Ref>(resource_index_type<Ref>()));
@@ -163,7 +163,7 @@ int main() {
         associative_replacement();
         CHECK(loads == 0);
         {
-            Object a;
+            CTestObject a;
             a.refs.emplace_back(0);
             a.refs.emplace_back(1);
             a.pair[0].try_set(0, [](auto&, int, int) {});
@@ -172,7 +172,7 @@ int main() {
             for (auto f : serialization::formats()) {
                 std::stringstream stream;
                 serialization::write_object(stream, a, *f);
-                Object b;
+                CTestObject b;
                 serialization::read_object(stream, b, *f);
                 CHECK(b.refs[0].index() == 0 && b.refs[1].index() == 1 && b.pair[0].index() == 0 &&
                       b.maybe->index() == 1);

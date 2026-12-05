@@ -6,7 +6,7 @@
 #include <lo6rs/geometry.hpp>
 
 namespace alife {
-struct Terrain : CObject {
+struct CTerrain : CObject {
     int x = 0, y = 0;
     virtual char glyph() const {
         return '?';
@@ -17,17 +17,17 @@ struct Terrain : CObject {
     virtual bool solid() const {
         return false;
     }
-    LO6RS_DECLARE_CLASS(Terrain, CObject);
+    LO6RS_DECLARE_CLASS(CTerrain, CObject);
 };
-struct Wall : Terrain {
+struct CWall : CTerrain {
     WallRef wall_type;
     int hp = 100;
-    Wall() = default;
-    Wall(const Wall&) = default;
-    Wall& operator=(const Wall& other) {
+    CWall() = default;
+    CWall(const CWall&) = default;
+    CWall& operator=(const CWall& other) {
         if (this != &other) {
             set_type(other.wall_type.index());
-            Terrain::operator=(other);
+            CTerrain::operator=(other);
             hp = other.hp;
         }
         return *this;
@@ -50,9 +50,9 @@ struct Wall : Terrain {
                : wall_type && !wall_type->passable.empty() ? '='
                                                            : '#';
     }
-    LO6RS_DECLARE_CLASS(Wall, Terrain);
+    LO6RS_DECLARE_CLASS(CWall, CTerrain);
 };
-struct Food : Terrain {
+struct CFood : CTerrain {
     int nutrition = 9;
     int effect() const override {
         return nutrition;
@@ -60,11 +60,11 @@ struct Food : Terrain {
     char glyph() const override {
         return '+';
     }
-    LO6RS_DECLARE_CLASS(Food, Terrain);
+    LO6RS_DECLARE_CLASS(CFood, CTerrain);
 };
 // Area terrain coexists with ordinary cell terrain. The polygon uses cell
 // coordinates, implicit closure, and includes its boundary.
-struct FertilityZone : Terrain {
+struct CFertilityZone : CTerrain {
     std::vector<CPoint2<int>> vertices{{1, 1}, {5, 1}, {5, 5}, {1, 5}};
     int bonus = 3;
     bool contains(CPoint2<int> point) const {
@@ -83,9 +83,9 @@ struct FertilityZone : Terrain {
         }
         return inside;
     }
-    LO6RS_DECLARE_CLASS(FertilityZone, Terrain);
+    LO6RS_DECLARE_CLASS(CFertilityZone, CTerrain);
 };
-struct Hazard : Terrain {
+struct CHazard : CTerrain {
     int damage = 5;
     int effect() const override {
         return -damage;
@@ -93,9 +93,9 @@ struct Hazard : Terrain {
     char glyph() const override {
         return '!';
     }
-    LO6RS_DECLARE_CLASS(Hazard, Terrain);
+    LO6RS_DECLARE_CLASS(CHazard, CTerrain);
 };
-struct Spring : Terrain {
+struct CSpring : CTerrain {
     int healing = 3;
     int effect() const override {
         return healing;
@@ -103,6 +103,6 @@ struct Spring : Terrain {
     char glyph() const override {
         return '~';
     }
-    LO6RS_DECLARE_CLASS(Spring, Terrain);
+    LO6RS_DECLARE_CLASS(CSpring, CTerrain);
 };
 } // namespace alife

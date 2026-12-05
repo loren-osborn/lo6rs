@@ -6,12 +6,12 @@
 #include <algorithm>
 
 namespace alife {
-void validate(const Game& game) {
+void validate(const CGame& game) {
     require(bool(game.level), "save has no level");
     validate_companions(game);
     validate(game.baseline);
     const auto& level = *game.level;
-    std::unordered_set<const Terrain*> original_terrain;
+    std::unordered_set<const CTerrain*> original_terrain;
     for (const auto& t : game.baseline.terrain)
         original_terrain.insert(t.get());
     for (const auto& t : level.terrain)
@@ -20,7 +20,7 @@ void validate(const Game& game) {
                                         game.landmark) != level.terrain.end(),
             "landmark not in world");
     auto terrain = grid(level);
-    if (auto trails = dynamic_cast<const TrailGame*>(&game)) {
+    if (auto trails = dynamic_cast<const CTrailGame*>(&game)) {
         trails->trails.validate();
         require(trails->trails.m_format == PixelFormat::INDEXED8 &&
                     trails->trails.m_width == static_cast<unsigned>(level.width) &&
@@ -29,7 +29,7 @@ void validate(const Game& game) {
                     trails->history.m_bytes.size() <= 256 &&
                     trails->history.m_bytes.size() <= static_cast<std::size_t>(game.generation),
                 "invalid trail world raster or history");
-        for (auto p : TrailGame::staticClassInfo().properties())
+        for (auto p : CTrailGame::staticClassInfo().properties())
             p->type().validate(p->address(*trails));
         int weight = 0;
         for (const auto& row : trails->kernel)
@@ -37,7 +37,7 @@ void validate(const Game& game) {
                 weight += v;
         require(weight > 0, "empty diffusion kernel");
     }
-    if (auto reproductive = dynamic_cast<const ReproductiveGame*>(&game)) {
+    if (auto reproductive = dynamic_cast<const CReproductiveGame*>(&game)) {
         for (const auto& field : reproductive->mating_fields) {
             field.validate();
             require(field.m_format == PixelFormat::INDEXED8 &&
@@ -46,7 +46,7 @@ void validate(const Game& game) {
                         field.m_palette.m_bytes.size() == 1024,
                     "invalid mating field");
         }
-        for (auto p : ReproductiveGame::staticClassInfo().properties())
+        for (auto p : CReproductiveGame::staticClassInfo().properties())
             p->type().validate(p->address(*reproductive));
         const auto births =
             static_cast<std::int64_t>(reproductive->clonal_births) + reproductive->sexual_births;
@@ -60,8 +60,8 @@ void validate(const Game& game) {
     auto tracked = game.tracked.lock();
     bool found = !tracked;
     int hunters = 0;
-    std::unordered_set<const Creature*> members;
-    std::unordered_set<const Terrain*> terrain_members;
+    std::unordered_set<const CCreature*> members;
+    std::unordered_set<const CTerrain*> terrain_members;
     for (const auto& c : game.creatures)
         members.insert(c.get());
     for (const auto& t : level.terrain)
@@ -81,7 +81,7 @@ void validate(const Game& game) {
                     "invalid creature target");
         if (auto target = c->food_target.lock())
             require(terrain_members.contains(target.get()), "food target not in world");
-        if (auto cooperative = dynamic_cast<const CooperativeCreature*>(c.get())) {
+        if (auto cooperative = dynamic_cast<const CCooperativeCreature*>(c.get())) {
             require(cooperative->reserve >= 1 && cooperative->reserve <= 100,
                     "invalid cooperative energy reserve");
             for (const auto& [id, reference] : cooperative->allies) {
@@ -91,26 +91,26 @@ void validate(const Game& game) {
                         "invalid cooperative ally");
             }
         }
-        if (auto ecological = dynamic_cast<const EcologicalCreature*>(c.get())) {
+        if (auto ecological = dynamic_cast<const CEcologicalCreature*>(c.get())) {
             ecology_senses_type()->validate(&ecological->senses);
             require(!ecological->waypoint ||
                         inside(level, ecological->waypoint->m_x, ecological->waypoint->m_y),
                     "waypoint outside level");
         }
-        if (auto evolving = dynamic_cast<const EvolvingTrailCreature*>(c.get())) {
+        if (auto evolving = dynamic_cast<const CEvolvingTrailCreature*>(c.get())) {
             require(evolving->trail_response >= -3 && evolving->trail_response <= 3 &&
                         evolving->emission >= 0 && evolving->emission <= 3,
                     "invalid inherited trail traits");
         }
-        if (auto reproductive = dynamic_cast<const ReproductiveCreature*>(c.get())) {
-            require(dynamic_cast<const ReproductiveGame*>(&game) && !hunter(*c),
+        if (auto reproductive = dynamic_cast<const CReproductiveCreature*>(c.get())) {
+            require(dynamic_cast<const CReproductiveGame*>(&game) && !hunter(*c),
                     "reproductive grazer outside reproductive world");
-            for (auto property : ReproductiveCreature::staticClassInfo().properties())
+            for (auto property : CReproductiveCreature::staticClassInfo().properties())
                 property->type().validate(property->address(*reproductive));
         }
-        if (auto genetic = dynamic_cast<const GeneticCreature*>(c.get())) {
+        if (auto genetic = dynamic_cast<const CGeneticCreature*>(c.get())) {
             require(genetic->genome.loci.contains("thrift"), "missing thrift locus");
-            for (auto property : Genome::staticClassInfo().properties())
+            for (auto property : CGenome::staticClassInfo().properties())
                 property->type().validate(property->address(genetic->genome));
         }
         if (c == tracked)

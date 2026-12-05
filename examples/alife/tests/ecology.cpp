@@ -6,10 +6,10 @@
 namespace alife {
 void test_ecology() {
     auto game = ecology_demo();
-    auto& zone = dynamic_cast<FertilityZone&>(*game->level->terrain.front());
-    auto& red = dynamic_cast<EcologicalCreature&>(*game->creatures[0]);
-    auto& blue = dynamic_cast<EcologicalCreature&>(*game->creatures[1]);
-    auto& predator = dynamic_cast<EcologicalCreature&>(*game->creatures[2]);
+    auto& zone = dynamic_cast<CFertilityZone&>(*game->level->terrain.front());
+    auto& red = dynamic_cast<CEcologicalCreature&>(*game->creatures[0]);
+    auto& blue = dynamic_cast<CEcologicalCreature&>(*game->creatures[1]);
+    auto& predator = dynamic_cast<CEcologicalCreature&>(*game->creatures[2]);
     const auto initial = encode(*game, format<CBinary>(), false, true);
     require(zone.contains({2, 2}) && zone.contains({1, 1}) && !zone.contains({8, 8}) &&
                 !zone.contains({0, 0}),
@@ -17,7 +17,7 @@ void test_ecology() {
     require(red.companion == &blue && red.waypoint == CPoint2<int>{2, 2},
             "missing ecological traits");
     // Two independent area records may overlap without occupying a cell twice.
-    auto overlap = memory::make_shared<FertilityZone>(zone);
+    auto overlap = memory::make_shared<CFertilityZone>(zone);
     overlap->bonus = 12;
     game->level->terrain.push_back(overlap);
     (void)grid(*game->level);
@@ -26,18 +26,18 @@ void test_ecology() {
     game->level->terrain.pop_back();
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream tree(encode(game->baseline, *f, true));
-        auto original_level = decode<Level>(tree, *f, true);
+        auto original_level = decode<CLevel>(tree, *f, true);
         validate(*original_level);
-        auto* original_zone = dynamic_cast<FertilityZone*>(original_level->terrain.front().get());
+        auto* original_zone = dynamic_cast<CFertilityZone*>(original_level->terrain.front().get());
         require(original_zone && original_zone->vertices == zone.vertices,
                 "fertility polygon lost in standalone level");
         std::istringstream in(encode(*game, *f, false));
-        auto world = decode<Game>(in, *f, false);
+        auto world = decode<CGame>(in, *f, false);
         validate(*world);
-        auto& region = dynamic_cast<FertilityZone&>(*world->level->terrain.front());
-        auto& a = dynamic_cast<EcologicalCreature&>(*world->creatures[0]);
-        auto& b = dynamic_cast<EcologicalCreature&>(*world->creatures[1]);
-        auto& h = dynamic_cast<EcologicalCreature&>(*world->creatures[2]);
+        auto& region = dynamic_cast<CFertilityZone&>(*world->level->terrain.front());
+        auto& a = dynamic_cast<CEcologicalCreature&>(*world->creatures[0]);
+        auto& b = dynamic_cast<CEcologicalCreature&>(*world->creatures[1]);
+        auto& h = dynamic_cast<CEcologicalCreature&>(*world->creatures[2]);
         require(a.companion == &b && a.companion != &blue && a.waypoint == red.waypoint &&
                     a.color == red.color && h.preferred_color == predator.preferred_color &&
                     h.senses == predator.senses && region.vertices == zone.vertices &&
@@ -84,7 +84,7 @@ void test_ecology() {
             edit.edit("waypoint", std::optional<CPoint2<int>>{CPoint2<int>{4, 4}});
             require(a.waypoint == CPoint2<int>{4, 4} && edit.undo() && a.waypoint == red.waypoint,
                     "point edit/undo failed");
-            edit.edit("companion", static_cast<Creature*>(nullptr));
+            edit.edit("companion", static_cast<CCreature*>(nullptr));
             require(!a.companion && edit.undo() && a.companion == &b,
                     "entity alias edit/undo failed");
             edit.editBitfield("senses", "waypoint", false);
@@ -123,7 +123,7 @@ void test_ecology() {
         rejected = false;
         try {
             std::istringstream invalid(encode(*world, *f, false));
-            (void)decode<Game>(invalid, *f, false);
+            (void)decode<CGame>(invalid, *f, false);
         } catch (const std::exception& error) {
             rejected = std::string_view(error.what()).find("companion must belong") !=
                        std::string_view::npos;
@@ -149,20 +149,20 @@ void test_ecology() {
                 "dead companion alias was not cleared");
         validate(*world);
         std::istringstream seed_input(encode(*game, *f, false));
-        auto breeding = decode<Game>(seed_input, *f, false);
-        auto& parent = dynamic_cast<EcologicalCreature&>(*breeding->creatures.front());
+        auto breeding = decode<CGame>(seed_input, *f, false);
+        auto& parent = dynamic_cast<CEcologicalCreature&>(*breeding->creatures.front());
         parent.energy = 40;
         for (auto& c : breeding->creatures)
             c->status &= ~(1u << enabled_bit);
         advance(*breeding, 1);
         require(breeding->creatures.size() == 4, "ecological creature did not reproduce");
-        auto& child = dynamic_cast<EcologicalCreature&>(*breeding->creatures.back());
+        auto& child = dynamic_cast<CEcologicalCreature&>(*breeding->creatures.back());
         require(child.color == parent.color && child.preferred_color == parent.preferred_color &&
                     child.waypoint == parent.waypoint && child.senses == parent.senses &&
                     !child.companion,
                 "offspring lost ecological traits or inherited a live alias");
         std::istringstream next(encode(*breeding, *f, false));
-        auto resumed = decode<Game>(next, *f, false);
+        auto resumed = decode<CGame>(next, *f, false);
         advance(*breeding, 20);
         advance(*resumed, 20);
         require(encode(*breeding, format<CBinary>(), false, true) ==

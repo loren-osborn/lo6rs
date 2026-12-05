@@ -52,8 +52,8 @@ napi_value run(napi_env env, napi_callback_info info) noexcept {
         argv.push_back(nullptr);
         alife::command_env = env;
         alife::realm_factory = args[0];
-        struct Reset {
-            ~Reset() {
+        struct CReset {
+            ~CReset() {
                 alife::command_env = nullptr;
                 alife::realm_factory = nullptr;
             }

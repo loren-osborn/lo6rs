@@ -4,7 +4,7 @@
 #include "tests/contract_support.hpp"
 
 namespace alife {
-void check_target_aliases(const Game& original, const Game& restored) {
+void check_target_aliases(const CGame& original, const CGame& restored) {
     std::size_t creature_edges = 0, food_edges = 0;
     std::unordered_set<const CObject*> targets;
     bool shared = false;
@@ -91,7 +91,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             if (std::string_view(name) == filenames[0]) {
                 // Mixed-format acceptance: independent reflected level and
                 // bookmark roots in a bounded text section followed by data.
-                Bookmark bookmark;
+                CBookmark bookmark;
                 bookmark.position = {7, 12};
                 const CObject* roots[] = {&original, &bookmark};
                 auto section = encode_tree_section(roots, format<CText>(), context());
@@ -100,8 +100,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto restored =
                     read_tree_section_strict(stream, section.size(), format<CText>(), context());
                 require(restored.size() == 2, "bounded ALife metadata root count");
-                auto level = std::dynamic_pointer_cast<Level>(restored[0]);
-                auto saved_bookmark = std::dynamic_pointer_cast<Bookmark>(restored[1]);
+                auto level = std::dynamic_pointer_cast<CLevel>(restored[0]);
+                auto saved_bookmark = std::dynamic_pointer_cast<CBookmark>(restored[1]);
                 require(level && saved_bookmark, "bounded ALife metadata root classes");
                 validate(*level);
                 require(encode(*level, format<CText>(), true) == initial &&
@@ -126,7 +126,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto recovery = context();
                 recovery.m_allowUnknownGraphClass = [](std::string_view name,
                                                         const CClassInfo& base) {
-                    return name == "Future wall" && &base == &Terrain::staticClassInfo();
+                    return name == "Future wall" && &base == &CTerrain::staticClassInfo();
                 };
                 recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
                 recovery.m_unknownPropertyCandidates =
@@ -138,13 +138,13 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 };
                 recovery.m_promoteUnknownProperties = true;
                 std::istringstream missing_input(missing);
-                auto recovered_level = std::dynamic_pointer_cast<Level>(
+                auto recovered_level = std::dynamic_pointer_cast<CLevel>(
                     read_tree(missing_input, format<CText>(), recovery));
                 require(recovered_level &&
                             recovered_level->terrain.size() == original.terrain.size(),
                         "recovered level lost terrain");
                 auto placeholder =
-                    std::dynamic_pointer_cast<Terrain>(recovered_level->terrain.front());
+                    std::dynamic_pointer_cast<CTerrain>(recovered_level->terrain.front());
                 require(placeholder && placeholder->x == original.terrain.front()->x &&
                             placeholder->y == original.terrain.front()->y &&
                             placeholder->genericProperties().size() == 2,
@@ -162,7 +162,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                                           [](const auto& p) { return p.m_key == "Current HP"; });
                 require(field != evidence->m_properties.end() && field->m_pPromoted &&
                             field->m_pPromoted->get<int>() ==
-                                dynamic_cast<const Wall&>(*original.terrain.front()).hp,
+                                dynamic_cast<const CWall&>(*original.terrain.front()).hp,
                         "unknown terrain HP promotion failed");
                 editor::CSession recovered_editor;
                 recovered_editor.select(*placeholder);
@@ -186,14 +186,14 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 repaired.replace(wall_header, std::string_view("\"Future wall\"").size(),
                                  "\"Wall\"");
                 std::istringstream repaired_input(repaired);
-                auto restored_level = std::dynamic_pointer_cast<Level>(
+                auto restored_level = std::dynamic_pointer_cast<CLevel>(
                     read_tree(repaired_input, format<CText>(), context()));
                 require(restored_level && encode(*restored_level, format<CText>(), true) == initial,
                         "authoritative terrain reconstruction failed");
                 validate(*restored_level);
                 // Move the actual level dimensions out of its reflected body
                 // and into the construction header of an independent format.
-                Level asset_source = original;
+                CLevel asset_source = original;
                 // Non-default dimensions make the constructor contract
                 // observable even when the input sample has default values.
                 asset_source.width = original.width + 1;
@@ -202,15 +202,15 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto asset_initial = encode(asset_source, format<CText>(), true);
                 const CObject* asset_roots[] = {&asset_source, &bookmark};
                 auto asset_context = context();
-                asset_context.select(LevelSettings::staticClassInfo(), "asset-header");
-                const auto& asset_format = format<AssetHeaderBinary>();
+                asset_context.select(CLevelSettings::staticClassInfo(), "asset-header");
+                const auto& asset_format = format<CAssetHeaderBinary>();
                 auto asset = encode_tree_section(asset_roots, asset_format, asset_context);
                 std::istringstream asset_stream(asset + tail, std::ios::binary);
                 auto decoded_asset = read_tree_section_strict(asset_stream, asset.size(),
                                                               asset_format, asset_context);
                 require(decoded_asset.size() == 2, "asset header root count");
-                auto asset_level = std::dynamic_pointer_cast<Level>(decoded_asset[0]);
-                auto asset_bookmark = std::dynamic_pointer_cast<Bookmark>(decoded_asset[1]);
+                auto asset_level = std::dynamic_pointer_cast<CLevel>(decoded_asset[0]);
+                auto asset_bookmark = std::dynamic_pointer_cast<CBookmark>(decoded_asset[1]);
                 require(asset_level && asset_bookmark, "asset header root classes");
                 validate(*asset_level);
                 require(encode(*asset_level, format<CText>(), true) == asset_initial &&
@@ -263,7 +263,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(rejected, "inconsistent asset preview accepted");
                 // A separate reflected image document exercises the semantic
                 // image property without changing ordinary level/save schemas.
-                TerrainPreview preview;
+                CTerrainPreview preview;
                 preview.image.m_width = asset_source.width;
                 preview.image.m_height = asset_source.height;
                 preview.image.m_format = PixelFormat::INDEXED8;
@@ -277,14 +277,14 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 preview.label = CString("Terrain occupancy");
                 for (auto f : formats()) {
                     std::stringstream bytes;
-                    std::shared_ptr<TerrainPreview> copy;
+                    std::shared_ptr<CTerrainPreview> copy;
                     if (f->m_pTreeClassRead || f->m_pTreeClassContextRead) {
                         write_tree(bytes, preview, *f, context());
-                        copy = std::dynamic_pointer_cast<TerrainPreview>(
+                        copy = std::dynamic_pointer_cast<CTerrainPreview>(
                             read_tree(bytes, *f, context()));
                     } else {
                         write_object(bytes, preview, *f, context());
-                        copy = std::make_shared<TerrainPreview>();
+                        copy = std::make_shared<CTerrainPreview>();
                         read_object(bytes, *copy, *f, context());
                     }
                     require(copy && copy->image == preview.image &&
@@ -307,14 +307,14 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             for (auto f : {&format<CLegacyText>(), &format<CBinary>(), &format<CWire>()}) {
                 auto legacy_bytes = encode(baseline_from(original), *f, true, false, true);
                 std::istringstream legacy_stream(legacy_bytes, std::ios::binary);
-                auto migrated = decode<Baseline>(legacy_stream, *f, true, true);
+                auto migrated = decode<CBaseline>(legacy_stream, *f, true, true);
                 require(encode(*materialize(*migrated), format<CText>(), true) == initial,
                         "legacy profile changed level data");
             }
             for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
                 auto bytes = encode(original, *f, true);
                 std::istringstream in(bytes, std::ios::binary);
-                auto copy = decode<Level>(in, *f, true);
+                auto copy = decode<CLevel>(in, *f, true);
                 validate(*copy);
                 require(encode(*copy, format<CText>(), true) == initial &&
                             copy->terrain.front() != original.terrain.front() &&
@@ -359,7 +359,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 };
                 std::istringstream future_input(future);
                 auto graph = read_graph(future_input, format<CText>(), recovery);
-                auto& restored_game = dynamic_cast<Game&>(graph.at(0));
+                auto& restored_game = dynamic_cast<CGame&>(graph.at(0));
                 auto* baseline = restored_game.baseline.genericData();
                 auto* running = restored_game.level->genericData();
                 require(baseline && running && baseline->m_pUnknownDefinitions &&
@@ -381,7 +381,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             // shared object from the population, not a duplicate allocation.
             auto before = encode(*game, format<CText>(), false);
             std::istringstream initial_stream(before);
-            auto initial_copy = decode<Game>(initial_stream, format<CText>(), false);
+            auto initial_copy = decode<CGame>(initial_stream, format<CText>(), false);
             validate(*initial_copy);
             require(initial_copy->tracked.lock() == initial_copy->creatures.front(),
                     "weak identity lost");
@@ -389,11 +389,11 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     "DAG identity lost");
             require(encode(initial_copy->baseline, format<CText>(), true) == initial,
                     "original tree not embedded");
-            auto wall = std::dynamic_pointer_cast<Wall>(initial_copy->landmark);
+            auto wall = std::dynamic_pointer_cast<CWall>(initial_copy->landmark);
             editor::CSession alias_editor;
             alias_editor.select(*wall);
             alias_editor.edit("hp", 99);
-            require(static_cast<Wall&>(*initial_copy->level->terrain.front()).hp == 99,
+            require(static_cast<CWall&>(*initial_copy->level->terrain.front()).hp == 99,
                     "DAG edit did not propagate");
             alias_editor.undo();
             initial_copy.reset();
@@ -410,11 +410,11 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             // Reconstruct each codec directly from the live checkpoint, rather than
             // decoding an intermediate Binary copy three times. The CLI tests
             // consume these exact checked bytes in fresh processes.
-            std::vector<std::shared_ptr<Game>> standalone_replays;
+            std::vector<std::shared_ptr<CGame>> standalone_replays;
             for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
                 auto bytes = encode(*game, *f, false);
                 std::istringstream in(bytes, std::ios::binary);
-                auto resumed = decode<Game>(in, *f, false);
+                auto resumed = decode<CGame>(in, *f, false);
                 validate(*resumed);
                 require(encode(*resumed, *f, false, true) == encode(*game, *f, false, true),
                         "save round trip differs");

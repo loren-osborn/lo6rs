@@ -6,27 +6,27 @@
 #include <filesystem>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-struct FuzzNode : CObject {
+struct CFuzzNode : CObject {
     int value = 4;
     std::string label = "example";
     std::string future = "future label";
     std::uint8_t flags = 1;
     std::vector<int> items{1, 2, 3};
-    std::weak_ptr<FuzzNode> link;
-    LO6RS_DECLARE_CLASS(FuzzNode, CObject);
+    std::weak_ptr<CFuzzNode> link;
+    LO6RS_DECLARE_CLASS(CFuzzNode, CObject);
 };
-struct FuzzRoot : CObject {
-    std::vector<std::shared_ptr<FuzzNode>> nodes;
-    LO6RS_DECLARE_CLASS(FuzzRoot, CObject);
+struct CFuzzRoot : CObject {
+    std::vector<std::shared_ptr<CFuzzNode>> nodes;
+    LO6RS_DECLARE_CLASS(CFuzzRoot, CObject);
 };
-LO6RS_BEGIN_CLASS(FuzzNode, "Fuzz Node")
+LO6RS_BEGIN_CLASS_NAMED(CFuzzNode, "FuzzNode", "Fuzz Node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 100));
 LO6RS_PROPERTY(label, "Label", string_type());
 LO6RS_PROPERTY(flags, "Flags",
                bitfield_type<std::uint8_t>({{{"enabled"}, 0, 1, boolean_type(true)},
                                             {{"count"}, 1, 3, integer_type<unsigned>(0, 7)}}));
 LO6RS_PROPERTY(items, "Items", sequence_type<int>(integer_type<int>()));
-LO6RS_PROPERTY(link, "Link", weak_object_type<FuzzNode>());
+LO6RS_PROPERTY(link, "Link", weak_object_type<CFuzzNode>());
 LO6RS_PROFILE("old", "Old",
               {{"label", "Old Label"},
                {"value", "Old Value"},
@@ -39,13 +39,13 @@ LO6RS_PROFILE("future", "Future",
                {"flags", "Flags"},
                {"items", "Items"},
                {"link", "Link"},
-               CSerializedField::adapt<FuzzNode, std::string>(
-                   "Future Value", string_type(), [](const FuzzNode& n) { return n.future; },
-                   [](FuzzNode& n, std::string v) { n.future = std::move(v); })});
+               CSerializedField::adapt<CFuzzNode, std::string>(
+                   "Future Value", string_type(), [](const CFuzzNode& n) { return n.future; },
+                   [](CFuzzNode& n, std::string v) { n.future = std::move(v); })});
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(FuzzRoot, "Fuzz Root")
+LO6RS_BEGIN_CLASS_NAMED(CFuzzRoot, "FuzzRoot", "Fuzz Root")
 LO6RS_PROPERTY(nodes, "Nodes",
-               sequence_type<std::shared_ptr<FuzzNode>>(shared_object_type<FuzzNode>()));
+               sequence_type<std::shared_ptr<CFuzzNode>>(shared_object_type<CFuzzNode>()));
 LO6RS_END_CLASS()
 namespace {
 constexpr unsigned tree_mode = 64u;
@@ -60,7 +60,7 @@ CContext bounded() {
     c.m_maxBlobBytes = 4096;
     c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     c.m_allowGraphClass = [](const CClassInfo& cl) {
-        return &cl == &FuzzNode::staticClassInfo() || &cl == &FuzzRoot::staticClassInfo();
+        return &cl == &CFuzzNode::staticClassInfo() || &cl == &CFuzzRoot::staticClassInfo();
     };
     return c;
 }
@@ -88,11 +88,11 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
     if (mode & 8)
         c.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
     if (mode & 16)
-        c.select(FuzzNode::staticClassInfo(), "old");
+        c.select(CFuzzNode::staticClassInfo(), "old");
     if (mode & 32) {
         c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         c.m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
-            return &base == &FuzzNode::staticClassInfo();
+            return &base == &CFuzzNode::staticClassInfo();
         };
     }
     try {
@@ -107,14 +107,14 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
                 c.m_profiles.clear();
                 const auto& binary = default_stream_binary();
                 if (mode & forest_mode)
-                    (void)binary.readTreeSectionPermissive<FuzzNode, FuzzRoot>(in, size - 1, c);
+                    (void)binary.readTreeSectionPermissive<CFuzzNode, CFuzzRoot>(in, size - 1, c);
                 else if (mode & tree_mode)
-                    (void)binary.readTreePermissive<FuzzNode, FuzzRoot>(in, c);
+                    (void)binary.readTreePermissive<CFuzzNode, CFuzzRoot>(in, c);
                 else if (mode & 1)
-                    (void)binary.readGraphPermissive<FuzzNode, FuzzRoot>(in, c);
+                    (void)binary.readGraphPermissive<CFuzzNode, CFuzzRoot>(in, c);
                 else {
-                    FuzzNode node;
-                    binary.readObjectPermissive<FuzzNode>(in, size - 1, node, c);
+                    CFuzzNode node;
+                    binary.readObjectPermissive<CFuzzNode>(in, size - 1, node, c);
                 }
             } else if (mode & 32) {
                 (void)default_binary_format().inspect(in, c);
@@ -125,7 +125,7 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
             } else if (mode & 1) {
                 (void)default_stream_binary().readGraphStrict(in, c);
             } else {
-                FuzzNode node;
+                CFuzzNode node;
                 default_stream_binary().readObjectStrict(in, size - 1, node, c);
             }
             return true;
@@ -140,7 +140,7 @@ bool exercise(const std::uint8_t* data, std::size_t size, std::string* failure =
             auto g = read_graph(in, f, c);
             (void)g.root();
         } else {
-            FuzzNode node;
+            CFuzzNode node;
             read_object(in, node, f, c);
         }
         return true;
@@ -155,7 +155,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
     std::vector<std::string> result;
     unsigned mode = 0;
     for (auto f : formats()) {
-        FuzzNode node;
+        CFuzzNode node;
         std::ostringstream tree;
         write_object(tree, node, *f, bounded());
         result.push_back(std::string(1, char(mode)) + tree.str());
@@ -172,13 +172,13 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
             result.push_back(std::string(1, char(mode)) + recovered);
         }
         auto old = bounded();
-        old.select(FuzzNode::staticClassInfo(), "old");
+        old.select(CFuzzNode::staticClassInfo(), "old");
         std::ostringstream legacy;
         write_object(legacy, node, *f, old);
         result.push_back(std::string(1, char(mode | 16)) + legacy.str());
-        FuzzRoot root;
-        auto a = memory::make_shared<FuzzNode>();
-        auto b = memory::make_shared<FuzzNode>();
+        CFuzzRoot root;
+        auto a = memory::make_shared<CFuzzNode>();
+        auto b = memory::make_shared<CFuzzNode>();
         a->link = b;
         b->link = a;
         root.nodes = {a, b, a};
@@ -262,13 +262,13 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         constexpr unsigned selector = 6;
         auto c = bounded();
         c.m_unknownFields = UnknownFieldPolicy::REJECT;
-        FuzzNode node;
+        CFuzzNode node;
         result.push_back(std::string(1, char(selector)) + f.encodeObject(node, c));
         auto old = c;
-        old.select(FuzzNode::staticClassInfo(), "old");
+        old.select(CFuzzNode::staticClassInfo(), "old");
         result.push_back(std::string(1, char(selector | 16)) + f.encodeObject(node, old));
-        FuzzRoot root;
-        auto a = memory::make_shared<FuzzNode>(), b = memory::make_shared<FuzzNode>();
+        CFuzzRoot root;
+        auto a = memory::make_shared<CFuzzNode>(), b = memory::make_shared<CFuzzNode>();
         a->link = b;
         b->link = a;
         root.nodes = {a, b, a};
@@ -293,7 +293,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
                                     forest.substr(0, forest.size() - 1));
         result.push_back(std::string(1, char(selector | 32)) + tree.str());
         auto future = c;
-        future.select(FuzzNode::staticClassInfo(), "future");
+        future.select(CFuzzNode::staticClassInfo(), "future");
         constexpr unsigned recover = selector | binary_recovery_mode;
         result.push_back(std::string(1, char(recover)) + f.encodeObject(node, future));
         std::ostringstream future_tree;

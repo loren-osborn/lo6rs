@@ -17,11 +17,11 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Sample : CObject {
+struct CSample : CObject {
     int value = 0;
-    LO6RS_DECLARE_CLASS(Sample, CObject);
+    LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_BEGIN_CLASS_NAMED(Sample, "SampleID", "Sample")
+LO6RS_BEGIN_CLASS_NAMED(CSample, "SampleID", "Sample")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_END_CLASS()
 
@@ -92,7 +92,7 @@ int main() {
         CHECK(definition->find("Extra") != different->m_pUnknownDefinitions->find("Extra"));
         CHECK(!known->m_pUnknownClass && known->m_pUnknownDefinitions);
         CHECK(known->m_pUnknownDefinitions == graph.at(5).genericData()->m_pUnknownDefinitions);
-        CHECK(known->m_pUnknownDefinitions->m_pNativeClass == &Sample::staticClassInfo());
+        CHECK(known->m_pUnknownDefinitions->m_pNativeClass == &CSample::staticClassInfo());
         // A serialized unknown human name can equal a known programmatic name.
         // The two logical key domains remain independently identifiable.
         CHECK(different->m_pUnknownDefinitions->m_className == known->m_pUnknownDefinitions->m_className);
@@ -293,7 +293,7 @@ int main() {
         CHECK(precise_graph.at(1).genericProperties()[0].m_pPromoted->get<double>() == 16777217.0);
         // A shortest floating spelling can conceal rounding. Require exact value evidence.
         auto check_direct = [&](std::string_view sample, TypePtr expected) {
-            Sample target;
+            CSample target;
             std::istringstream stream("{\"Value\" = 0;\"Extra\" = " + std::string(sample) + ";}");
             read_object(stream, target, format<CText>(), precise);
             auto data = target.genericData();
@@ -321,7 +321,7 @@ int main() {
         check_direct("1e20", floating);
         auto limited = precise;
         limited.m_maxString = 16;
-        Sample limited_target;
+        CSample limited_target;
         std::istringstream short_source(R"({"Value" = 0;"Extra" = 1e20;})");
         read_object(short_source, limited_target, format<CText>(), limited);
         CHECK(!limited_target.genericData()->m_pUnknownDefinitions->find("Extra")->m_pSuggestedType);
@@ -332,7 +332,7 @@ int main() {
         quoted.m_unknownPropertyCandidates = [&](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{string};
         };
-        Sample quoted_target;
+        CSample quoted_target;
         std::istringstream quoted_source(R"({"Value" = 0;"Extra" = "\x41\x09";})");
         read_object(quoted_source, quoted_target, format<CText>(), quoted);
         CHECK(quoted_target.genericProperties()[0].m_pPromoted->get<std::string>() == "A\t");

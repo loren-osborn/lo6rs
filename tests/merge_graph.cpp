@@ -17,26 +17,26 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Node : CObject {
+struct CTestNode : CObject {
     int value = 10;
-    std::shared_ptr<Node> child, alias;
-    std::weak_ptr<Node> parent;
-    Node* raw = nullptr;
-    LO6RS_DECLARE_CLASS(Node, CObject);
+    std::shared_ptr<CTestNode> child, alias;
+    std::weak_ptr<CTestNode> parent;
+    CTestNode* raw = nullptr;
+    LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-struct Future : Node {
+struct CFuture : CTestNode {
     int extra = 42;
-    LO6RS_DECLARE_CLASS(Future, Node);
+    LO6RS_DECLARE_CLASS(CFuture, CTestNode);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Merge Node")
-LO6RS_BEGIN_CLASS(Node, "Graph node")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Merge Node")
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Graph node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
-LO6RS_PROPERTY(child, "Child", shared_object_type<Node>());
-LO6RS_PROPERTY(alias, "Alias", shared_object_type<Node>());
-LO6RS_PROPERTY(parent, "Parent", weak_object_type<Node>());
-LO6RS_PROPERTY(raw, "Raw", object_pointer_type<Node>());
+LO6RS_PROPERTY(child, "Child", shared_object_type<CTestNode>());
+LO6RS_PROPERTY(alias, "Alias", shared_object_type<CTestNode>());
+LO6RS_PROPERTY(parent, "Parent", weak_object_type<CTestNode>());
+LO6RS_PROPERTY(raw, "Raw", object_pointer_type<CTestNode>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Future, "Graph future")
+LO6RS_BEGIN_CLASS_NAMED(CFuture, "Future", "Graph future")
 LO6RS_PROPERTY(extra, "Extra", integer_type<int>());
 LO6RS_END_CLASS()
 void replace_all(std::string& value, std::string_view from, std::string_view to) {
@@ -46,8 +46,8 @@ void replace_all(std::string& value, std::string_view from, std::string_view to)
 int main() {
     try {
         auto& f = format<MergeText>();
-        auto root = std::make_shared<Node>();
-        auto child = std::make_shared<Future>();
+        auto root = std::make_shared<CTestNode>();
+        auto child = std::make_shared<CFuture>();
         child->value = 20;
         root->child = root->alias = child;
         root->raw = child.get();
@@ -76,10 +76,10 @@ int main() {
             return read_graph(in, f, c);
         };
         auto graph = read(expected);
-        auto& copy = dynamic_cast<Node&>(graph.root());
+        auto& copy = dynamic_cast<CTestNode&>(graph.root());
         CHECK(graph.size() == 2 && copy.child == copy.alias && copy.raw == copy.child.get());
         CHECK(copy.child->parent.lock().get() == &copy && copy.child->raw == &copy);
-        CHECK(dynamic_cast<Future&>(*copy.child).extra == 42);
+        CHECK(dynamic_cast<CFuture&>(*copy.child).extra == 42);
         std::ostringstream again;
         write_graph(again, graph, f);
         CHECK(again.str() == expected);
@@ -97,11 +97,11 @@ int main() {
         auto alias = forward.find("\"Alias\" = \"Graph future\" 0x00000002;");
         forward.replace(alias + 10, std::string("\"Graph future\" 0x00000002").size(), definition);
         auto merged = read(forward);
-        CHECK(dynamic_cast<Node&>(merged.root()).child == dynamic_cast<Node&>(merged.root()).alias);
+        CHECK(dynamic_cast<CTestNode&>(merged.root()).child == dynamic_cast<CTestNode&>(merged.root()).alias);
         std::istringstream strict_forward(forward);
         auto strict_merged = read_graph_strict(strict_forward, f);
-        CHECK(dynamic_cast<Node&>(strict_merged.root()).child ==
-              dynamic_cast<Node&>(strict_merged.root()).alias);
+        CHECK(dynamic_cast<CTestNode&>(strict_merged.root()).child ==
+              dynamic_cast<CTestNode&>(strict_merged.root()).alias);
         auto wrong = expected;
         replace_all(wrong, "\"Alias\" = \"Graph future\"", "\"Alias\" = \"Graph node\"");
         THROWS(read(wrong));
@@ -124,7 +124,7 @@ int main() {
         };
         preserve.m_promoteUnknownProperties = true;
         auto recovered = read(unknown, preserve);
-        auto& recovered_root = dynamic_cast<Node&>(recovered.root());
+        auto& recovered_root = dynamic_cast<CTestNode&>(recovered.root());
         CHECK(dynamic_cast<UnknownNode*>(recovered_root.child.get()) &&
               recovered_root.child == recovered_root.alias);
         CHECK(recovered.unknownClasses().size() == 1);
@@ -134,14 +134,14 @@ int main() {
         CHECK(exported.str() == unknown);
         // Normal graph writes depend only on the current live addresses, not
         // the IDs from the document that originally created the objects.
-        auto surviving = std::dynamic_pointer_cast<Node>(graph.sharedRoot());
-        std::weak_ptr<Node> removed = surviving->child;
+        auto surviving = std::dynamic_pointer_cast<CTestNode>(graph.sharedRoot());
+        std::weak_ptr<CTestNode> removed = surviving->child;
         graph = CObjectGraph{};
         surviving->child.reset();
         surviving->alias.reset();
         surviving->raw = nullptr;
         CHECK(removed.expired());
-        surviving->child = std::make_shared<Node>();
+        surviving->child = std::make_shared<CTestNode>();
         surviving->alias = surviving->child;
         CContext addressed;
         addressed.m_objectIdentity = ObjectIdentityEncoding::ADDRESS32;
@@ -155,7 +155,7 @@ int main() {
         CHECK(address_graph.identity(1) ==
               std::to_string(expected_addresses.assign(reinterpret_cast<std::uintptr_t>(
                   static_cast<const CObject*>(surviving->child.get())))));
-        auto& address_root = dynamic_cast<Node&>(address_graph.root());
+        auto& address_root = dynamic_cast<CTestNode&>(address_graph.root());
         CHECK(address_root.child == address_root.alias && address_root.value == 11);
         // A new normal save of the reconstructed objects uses their current
         // addresses again; compare the exact allocator result, not inequality
@@ -169,7 +169,7 @@ int main() {
         CHECK(fresh.identity(1) ==
               std::to_string(fresh_addresses.assign(reinterpret_cast<std::uintptr_t>(
                   static_cast<const CObject*>(address_root.child.get())))));
-        CHECK(dynamic_cast<Node&>(fresh.root()).child == dynamic_cast<Node&>(fresh.root()).alias);
+        CHECK(dynamic_cast<CTestNode&>(fresh.root()).child == dynamic_cast<CTestNode&>(fresh.root()).alias);
         auto opaque = expected;
         opaque.insert(opaque.rfind("}\n"), R"(    "Opaque" = "Graph future" 0x00000003 {
         "Value" = 30;

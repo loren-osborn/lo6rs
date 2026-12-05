@@ -13,18 +13,18 @@ inline auto& cases() {
     static std::map<std::string, Test> result;
     return result;
 }
-struct Register {
-    Register(std::string name, Test test) {
+struct CRegister {
+    CRegister(std::string name, Test test) {
         if (!cases().emplace(std::move(name), std::move(test)).second)
             throw std::logic_error("duplicate test name");
     }
 };
-template <template <class> class T> struct RegisterFormats {
-    explicit RegisterFormats(std::string name) {
+template <template <class> class T> struct CRegisterFormats {
+    explicit CRegisterFormats(std::string name) {
         using namespace lo6rs::serialization;
-        Register(name + ".text", &T<CText>::run);
-        Register(name + ".binary", &T<CBinary>::run);
-        Register(name + ".wire", &T<CWire>::run);
+        CRegister(name + ".text", &T<CText>::run);
+        CRegister(name + ".binary", &T<CBinary>::run);
+        CRegister(name + ".wire", &T<CWire>::run);
     }
 };
 inline int run(int argc, char** argv) {
@@ -74,11 +74,11 @@ template <class E, class Fn> void rejects(Fn&& fn) {
 #define REJECTS(...) REJECTS_AS(std::exception, __VA_ARGS__)
 #define CASE(name)                                                                                 \
     static void name();                                                                            \
-    static const ::contracts::Register reg_##name(#name, &name);                                   \
+    static const ::contracts::CRegister reg_##name(#name, &name);                                   \
     static void name()
 #define FORMAT_CASE(name)                                                                          \
     template <class F> struct name {                                                               \
         static void run();                                                                         \
     };                                                                                             \
-    static const ::contracts::RegisterFormats<name> reg_##name(#name);                             \
+    static const ::contracts::CRegisterFormats<name> reg_##name(#name);                             \
     template <class F> void name<F>::run()

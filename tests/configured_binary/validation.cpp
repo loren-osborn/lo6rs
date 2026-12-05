@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 void tree_and_errors() {
-    TreeRoot tree;
+    CTreeRoot tree;
     tree.child = memory::make_shared<CEntry>();
     dynamic_cast<CEntry&>(*tree.child).number = -1234;
     tree.embedded.name = "embedded";
@@ -10,7 +10,7 @@ void tree_and_errors() {
     f.writeTree(out, tree);
     auto bytes = out.str();
     std::istringstream in(bytes);
-    auto root = std::dynamic_pointer_cast<TreeRoot>(f.readTree(in));
+    auto root = std::dynamic_pointer_cast<CTreeRoot>(f.readTree(in));
     CHECK(root && root->embedded.name == "embedded" &&
           root->child->classInfo().name().m_programmatic == "Entry");
     CHECK(root->child->number == -1234 && !root->empty);

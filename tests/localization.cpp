@@ -20,11 +20,11 @@ using namespace lo6rs::serialization;
         CHECK(caught);                                                                             \
     } while (false)
 static const CLocalizedString built_in{"Play", "button"};
-struct Menu : CObject {
+struct CMenu : CObject {
     CLocalizedString label{"Play", "button"};
-    LO6RS_DECLARE_CLASS(Menu, CObject);
+    LO6RS_DECLARE_CLASS(CMenu, CObject);
 };
-LO6RS_BEGIN_CLASS(Menu, "Menu") LO6RS_PROPERTY(label, "Label", value_type<CLocalizedString>());
+LO6RS_BEGIN_CLASS_NAMED(CMenu, "Menu", "Menu") LO6RS_PROPERTY(label, "Label", value_type<CLocalizedString>());
 LO6RS_END_CLASS()
 int main() {
     try {
@@ -44,14 +44,14 @@ int main() {
             CLanguagePack loaded;
             loaded.read(file, *pF);
             CHECK(loaded.translate(noun) == "Pièce" && loaded.translate(plain) == "Play");
-            Menu m;
+            CMenu m;
             std::stringstream before, after;
             write_object(before, m, *pF);
             select_language(&loaded);
             CHECK(translate(m.label) == "Jouer");
             write_object(after, m, *pF);
             CHECK(before.str() == after.str());
-            Menu result;
+            CMenu result;
             read_object(after, result, *pF);
             CHECK(result.label == verb);
             select_language(nullptr);
@@ -78,14 +78,14 @@ int main() {
         CHECK(pack.translate(verb) == "Jouer");
         {
             CResourceOrigin origin("menus/loaded.menu");
-            Menu m;
+            CMenu m;
             std::istringstream input(
                 R"({"Label" = {"Source" = "New Game"; "Context" = true;};})"); // invalid context
                                                                                // must not yield a
                                                                                // new key
             THROWS(read_object(input, m, format<CText>()));
             std::stringstream data;
-            Menu source;
+            CMenu source;
             source.label = CLocalizedString("Resume", "menu");
             write_object(data, source, format<CText>());
             read_object(data, m, format<CText>());
@@ -98,7 +98,7 @@ int main() {
             CHECK(name.find('/') == std::string::npos && name.find("..") == std::string::npos &&
                   !contents.empty());
         }
-        TestDirectory temporary("lo6rs-localization-test");
+        CTestDirectory temporary("lo6rs-localization-test");
         auto directory = temporary.path();
         catalog.writeFiles(directory);
         for (auto& [name, contents] : files) {

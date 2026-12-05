@@ -17,20 +17,20 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Sample : CObject {
+struct CSample : CObject {
     int health = 4;
-    const Sample* peer = nullptr;
-    LO6RS_DECLARE_CLASS(Sample, CObject);
+    const CSample* peer = nullptr;
+    LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Sample, UnknownSample, "Unknown Sample")
-LO6RS_BEGIN_CLASS(Sample, "Sample")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CSample, UnknownSample, "Unknown Sample")
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
-LO6RS_PROPERTY(peer, "Peer", object_pointer_type<const Sample>());
+LO6RS_PROPERTY(peer, "Peer", object_pointer_type<const CSample>());
 LO6RS_END_CLASS()
-struct CatalogTag {
+struct CCatalogTag {
     using dependencies = resources::CDependencies<>;
 };
-using Catalog = resources::DynamicResourceList<int, CatalogTag>;
+using Catalog = resources::DynamicResourceList<int, CCatalogTag>;
 Catalog& catalog() {
     static Catalog list({"metadata.catalog", "Metadata Catalog"});
     return list;
@@ -38,7 +38,7 @@ Catalog& catalog() {
 using Ref = resources::CResourceIndex<catalog>;
 int main() {
     try {
-        Sample a, b;
+        CSample a, b;
         a.peer = &b;
         editor::CSession s;
         s.bind("a", a);

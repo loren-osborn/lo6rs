@@ -14,17 +14,17 @@ using namespace lo6rs::serialization;
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
 
-struct OperationNode : CObject {
+struct COperationNode : CObject {
     int value = 12;
-    std::shared_ptr<OperationNode> child;
-    LO6RS_DECLARE_CLASS(OperationNode, CObject);
+    std::shared_ptr<COperationNode> child;
+    LO6RS_DECLARE_CLASS(COperationNode, CObject);
 };
-LO6RS_BEGIN_CLASS(OperationNode, "Operation Node")
+LO6RS_BEGIN_CLASS_NAMED(COperationNode, "OperationNode", "Operation Node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
-LO6RS_PROPERTY(child, "Child", shared_object_type<OperationNode>());
+LO6RS_PROPERTY(child, "Child", shared_object_type<COperationNode>());
 LO6RS_END_CLASS()
 
-struct CountingEnvelope final : CStreamGraphEnvelopeCodec {
+struct CCountingEnvelope final : CStreamGraphEnvelopeCodec {
     std::shared_ptr<const CStreamGraphEnvelopeCodec> inner = table_graph_envelope();
     mutable int queries = 0;
     StreamGraphBodyMode mode = StreamGraphBodyMode::STREAMED;
@@ -61,7 +61,7 @@ template <class Action> void rejects(Action action) {
 }
 
 static void invalid_plan_before_transport() {
-    OperationNode root;
+    COperationNode root;
     const auto& f = default_binary_format();
     std::ostringstream out;
     f.writeGraph(out, root);
@@ -71,16 +71,16 @@ static void invalid_plan_before_transport() {
     rejects([&] { (void)f.readGraphStrict(in, bad); });
     CHECK(in.tellg() == 0);
     auto graph = f.readGraphStrict(in);
-    CHECK(graph.size() == 1 && static_cast<OperationNode&>(graph.root()).value == 12);
+    CHECK(graph.size() == 1 && static_cast<COperationNode&>(graph.root()).value == 12);
     std::string suffix;
     std::getline(in, suffix);
     CHECK(suffix == "next document");
 }
 
 static void component_plan_once() {
-    OperationNode root;
-    root.child = std::make_shared<OperationNode>();
-    auto envelope = std::make_shared<CountingEnvelope>();
+    COperationNode root;
+    root.child = std::make_shared<COperationNode>();
+    auto envelope = std::make_shared<CCountingEnvelope>();
     auto config = CBinaryConfiguration::dictionary();
     config.m_revision = 2;
     config.m_pGraphEnvelope = envelope;

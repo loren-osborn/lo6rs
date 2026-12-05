@@ -6,7 +6,7 @@ void population() {
     const auto forest = unknown_root + missing;
     auto hinted = preserve_classes();
     hinted.m_unknownBaseFor = [](std::string_view name) -> const CClassInfo* {
-        return name == "Missing" ? &Leaf::staticClassInfo() : nullptr;
+        return name == "Missing" ? &CLeaf::staticClassInfo() : nullptr;
     };
     // Population evidence spans all owning roots and descendants, including
     // unresolved instances that have no opaque fields of their own.
@@ -20,7 +20,7 @@ void population() {
     std::istringstream population_input(forest);
     auto population = read_tree_section(population_input, forest.size(), f, inferred);
     auto* first = population[0]->genericData();
-    auto nested = std::dynamic_pointer_cast<Root>(population[1])->children[1];
+    auto nested = std::dynamic_pointer_cast<CRoot>(population[1])->children[1];
     auto* second = nested->genericData();
     CHECK(first && second && first->m_pUnknownClass && first->m_pUnknownDefinitions);
     CHECK(first->m_pUnknownClass == second->m_pUnknownClass);
@@ -82,7 +82,7 @@ void population() {
           floating);
     CHECK(!suggested[0]->genericProperties().front().m_pPromoted);
     auto single = read(missing, inferred);
-    auto single_child = std::dynamic_pointer_cast<Root>(single)->children[1];
+    auto single_child = std::dynamic_pointer_cast<CRoot>(single)->children[1];
     CHECK(single_child->genericData()->m_pUnknownClass->name() == "Missing");
     CHECK(single_child->genericProperties().front().m_pPromoted->get<std::string>() == "a");
 }

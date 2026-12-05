@@ -13,14 +13,14 @@ using namespace lo6rs::serialization::detail;
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
 
-struct ContextNode : CObject {
+struct CContextNode : CObject {
     int value = 5;
-    std::shared_ptr<ContextNode> child;
-    LO6RS_DECLARE_CLASS(ContextNode, CObject);
+    std::shared_ptr<CContextNode> child;
+    LO6RS_DECLARE_CLASS(CContextNode, CObject);
 };
-LO6RS_BEGIN_CLASS(ContextNode, "Context Node")
+LO6RS_BEGIN_CLASS_NAMED(CContextNode, "ContextNode", "Context Node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
-LO6RS_PROPERTY(child, "Child", shared_object_type<ContextNode>());
+LO6RS_PROPERTY(child, "Child", shared_object_type<CContextNode>());
 LO6RS_PROFILE("short", "Short", {CSerializedField{"value", "V"}});
 LO6RS_END_CLASS()
 
@@ -36,15 +36,15 @@ template <class Action> void rejects(Action action) {
 }
 
 static void copy_and_location() {
-    ContextNode a, b;
+    CContextNode a, b;
     CContext c;
     c.m_maxDepth = 3;
     c.bind("a", a);
     c.bind("b", std::as_const(b));
-    c.select(ContextNode::staticClassInfo(), "short");
+    c.select(CContextNode::staticClassInfo(), "short");
     c.m_unknownFields = UnknownFieldPolicy::DELEGATE;
     c.m_formatState = std::string("caller");
-    auto& cls = ContextNode::staticClassInfo();
+    auto& cls = CContextNode::staticClassInfo();
     auto& property = cls.property("value");
     auto field = c.atField({&cls, &property, &property.type(), "V", 0});
     CHECK(field.m_maxDepth == 3 && field.m_field.m_pOwner == &cls && field.m_field.m_name == "V");
@@ -74,7 +74,7 @@ static void copy_and_location() {
     CHECK(*shared == 2);
 }
 
-struct InvalidEnvelope : CStreamGraphEnvelopeAccess {
+struct CInvalidEnvelope : CStreamGraphEnvelopeAccess {
     StreamGraphBodyMode bodyMode() const noexcept override {
         return static_cast<StreamGraphBodyMode>(99);
     }
@@ -111,7 +111,7 @@ static void graph_plans() {
     CHECK(staged.m_envelope == GraphEnvelope::COMPONENT_RECORDS && staged.stagedBodies());
     CHECK(staged.budgetsExplicitTableIds());
     rejects([&] { (void)graph_plan(format<CText>(), c); });
-    InvalidEnvelope bad;
+    CInvalidEnvelope bad;
     c.m_pStreamGraphEnvelope = &bad;
     rejects([&] { (void)graph_plan(format<CWire>(), c); });
     c.m_pStreamGraphEnvelope = nullptr;
@@ -120,10 +120,10 @@ static void graph_plans() {
 }
 
 // A component's mode is a representation capability, not a per-node policy.
-struct CountingEnvelope : CStreamGraphEnvelopeAccess {
+struct CCountingEnvelope : CStreamGraphEnvelopeAccess {
     const CStreamGraphEnvelopeAccess& implementation;
     mutable int mode_queries = 0;
-    explicit CountingEnvelope(const CStreamGraphEnvelopeAccess& envelope)
+    explicit CCountingEnvelope(const CStreamGraphEnvelopeAccess& envelope)
         : implementation(envelope) {}
     StreamGraphBodyMode bodyMode() const noexcept override {
         ++mode_queries;
@@ -146,12 +146,12 @@ struct CountingEnvelope : CStreamGraphEnvelopeAccess {
 };
 
 static void component_mode_once() {
-    ContextNode root;
-    root.child = std::make_shared<ContextNode>();
+    CContextNode root;
+    root.child = std::make_shared<CContextNode>();
     for (auto component :
          {table_graph_envelope(),
           framed_graph_envelope(network_index32(), length_framed_field(varuint_index()))}) {
-        CountingEnvelope counted(*component);
+        CCountingEnvelope counted(*component);
         CContext c;
         c.m_pStreamGraphEnvelope = &counted;
         std::stringstream out;
@@ -166,8 +166,8 @@ static void component_mode_once() {
 }
 
 static void document_isolation() {
-    ContextNode root;
-    root.child = std::make_shared<ContextNode>();
+    CContextNode root;
+    root.child = std::make_shared<CContextNode>();
     CContext options;
     options.m_formatState = 42;
     options.m_maxDepth = 16;
@@ -204,7 +204,7 @@ static void document_isolation() {
     };
     check_reentry(active);
     active = options;
-    InvalidEnvelope bad;
+    CInvalidEnvelope bad;
     active.m_pStreamGraphEnvelope = &bad;
     std::istringstream input("unread");
     std::ostringstream output;
@@ -219,7 +219,7 @@ static void document_isolation() {
 // Configured Binary has an outer physical transport. Reentry must fail
 // before it reads that transport, not merely before native reconstruction.
 static void compiled_document_reentry() {
-    ContextNode root;
+    CContextNode root;
     auto& f = default_stream_binary();
     std::ostringstream graph, tree;
     f.writeGraph(graph, root);
@@ -242,10 +242,10 @@ static void compiled_document_reentry() {
     rejects([&] { (void)f.encodeTreeSection(roots, c); });
     CHECK(out.str().empty());
     // Direct object operations still accept external identity bindings.
-    root.child = memory::make_shared<ContextNode>();
+    root.child = memory::make_shared<CContextNode>();
     c.bind("2", *root.child);
     const auto bytes = f.encodeObject(root, c);
-    ContextNode copy;
+    CContextNode copy;
     std::istringstream input(bytes);
     f.readObjectStrict(input, bytes.size(), copy, c);
     CHECK(copy.child == root.child && copy.value == root.value);

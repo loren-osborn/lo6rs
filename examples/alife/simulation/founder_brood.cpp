@@ -8,9 +8,9 @@ namespace alife {
 // A founder brood is a single strategy transition, not six independent
 // mutation events. Require room for the entire drawn brood; otherwise defer
 // the transition and use ordinary clonal reproduction. No extra energy is created.
-bool founder_brood(ReproductiveGame& game, const Level& level, const Grid& terrain,
-                   std::vector<Creature*>& occupied,
-                   const std::shared_ptr<ReproductiveCreature>& parent, std::size_t& live) {
+bool founder_brood(CReproductiveGame& game, const CLevel& level, const Grid& terrain,
+                   std::vector<CCreature*>& occupied,
+                   const std::shared_ptr<CReproductiveCreature>& parent, std::size_t& live) {
     const int count = 2 + random(game.rng, 5);
     const int budget = parent->energy / 2;
     if (live + count > max_population || budget < count)
@@ -40,14 +40,14 @@ bool founder_brood(ReproductiveGame& game, const Level& level, const Grid& terra
     if (positions.size() < static_cast<std::size_t>(count))
         return false;
     require(game.next_id <= std::numeric_limits<int>::max() - count, "creature ID exhausted");
-    std::vector<std::shared_ptr<ReproductiveCreature>> children;
+    std::vector<std::shared_ptr<CReproductiveCreature>> children;
     children.reserve(count);
     const int first_type = random(game.rng, 2);
     for (int i = 0; i < count; ++i) {
         const auto j = i + random(game.rng, static_cast<int>(positions.size()) - i);
         std::swap(positions[i], positions[j]);
         auto child =
-            std::dynamic_pointer_cast<ReproductiveCreature>(create(false, &parent->classInfo()));
+            std::dynamic_pointer_cast<CReproductiveCreature>(create(false, &parent->classInfo()));
         require(bool(child), "invalid reproductive creature factory");
         child->set_type(parent->living_type.index());
         child->id = game.next_id + i;
@@ -56,10 +56,10 @@ bool founder_brood(ReproductiveGame& game, const Level& level, const Grid& terra
         child->energy = budget / count + (i < budget % count ? 1 : 0);
         child->parent_ids = {parent->id, 0};
         child->parents = {parent, {}};
-        child->reproduction_mode = ReproductionMode::sexual;
+        child->reproduction_mode = ReproductionMode::SEXUAL;
         // Guarantee complementary types, then independently choose the rest.
         child->mating_type =
-            (i < 2 ? (first_type + i) % 2 : random(game.rng, 2)) ? MatingType::b : MatingType::a;
+            (i < 2 ? (first_type + i) % 2 : random(game.rng, 2)) ? MatingType::B : MatingType::A;
         for (auto& allele : child->mating_emission)
             allele = random(game.rng, 4);
         for (auto& allele : child->mating_response)

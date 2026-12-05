@@ -19,53 +19,53 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Leaf : CObject {
+struct CLeaf : CObject {
     int value = 1;
-    LO6RS_DECLARE_CLASS(Leaf, CObject);
+    LO6RS_DECLARE_CLASS(CLeaf, CObject);
 };
-struct Other : Leaf {
+struct COther : CLeaf {
     std::string label = "a";
-    LO6RS_DECLARE_CLASS(Other, Leaf);
+    LO6RS_DECLARE_CLASS(COther, CLeaf);
 };
-struct UnknownLeaf : Leaf {
-    LO6RS_DECLARE_CLASS_NO_BRIDGES(UnknownLeaf, Leaf);
+struct CUnknownLeaf : CLeaf {
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CUnknownLeaf, CLeaf);
 };
-struct Root : CObject {
-    std::vector<std::shared_ptr<Leaf>> children;
+struct CRoot : CObject {
+    std::vector<std::shared_ptr<CLeaf>> children;
     std::vector<std::optional<std::array<int, 2>>> values;
-    LO6RS_DECLARE_CLASS(Root, CObject);
+    LO6RS_DECLARE_CLASS(CRoot, CObject);
 };
-struct EmbeddedRoot : CObject {
-    Leaf single;
-    std::vector<std::optional<Leaf>> nested;
-    Leaf omitted;
-    LO6RS_DECLARE_CLASS(EmbeddedRoot, CObject);
+struct CEmbeddedRoot : CObject {
+    CLeaf single;
+    std::vector<std::optional<CLeaf>> nested;
+    CLeaf omitted;
+    LO6RS_DECLARE_CLASS(CEmbeddedRoot, CObject);
 };
-struct Branch : CObject {
-    std::shared_ptr<Leaf> link;
-    LO6RS_DECLARE_CLASS(Branch, CObject);
+struct CBranch : CObject {
+    std::shared_ptr<CLeaf> link;
+    LO6RS_DECLARE_CLASS(CBranch, CObject);
 };
-struct UnknownBranch : Branch {
-    LO6RS_DECLARE_CLASS_NO_BRIDGES(UnknownBranch, Branch);
+struct CUnknownBranch : CBranch {
+    LO6RS_DECLARE_CLASS_NO_BRIDGES(CUnknownBranch, CBranch);
 };
-struct NarrowRoot : CObject {
+struct CNarrowRoot : CObject {
     std::shared_ptr<CObject> broad_leaf, broad_branch;
-    std::shared_ptr<Branch> narrow_branch;
-    LO6RS_DECLARE_CLASS(NarrowRoot, CObject);
+    std::shared_ptr<CBranch> narrow_branch;
+    LO6RS_DECLARE_CLASS(CNarrowRoot, CObject);
 };
-class Nonseekable : public std::streambuf {
+class CNonseekable : public std::streambuf {
     std::string m_bytes;
 
 public:
-    explicit Nonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
+    explicit CNonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
         setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
     }
 };
 
-inline Root make_root() {
-    Root root;
-    auto a = std::make_shared<Leaf>();
-    auto b = std::make_shared<Other>();
+inline CRoot make_root() {
+    CRoot root;
+    auto a = std::make_shared<CLeaf>();
+    auto b = std::make_shared<COther>();
     b->value = 2;
     root.children = {a, b, nullptr};
     root.values = {std::array<int, 2>{3, 4}, std::nullopt};

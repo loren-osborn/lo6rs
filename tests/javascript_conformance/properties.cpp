@@ -3,7 +3,7 @@
 void promoted_fields() {
     // Test ordinary and explicit typed access to a genuinely promoted
     // field, including read-only views and native method-name collisions.
-    Marker source;
+    CMarker source;
     std::ostringstream encoded;
     serialization::write_tree(encoded, source, serialization::format<serialization::CText>());
     auto text = encoded.str();
@@ -18,7 +18,7 @@ void promoted_fields() {
     std::istringstream recovered_input(text);
     auto recovered = serialization::read_tree(
         recovered_input, serialization::format<serialization::CText>(), recovery);
-    TestEngine recovery_js;
+    CTestEngine recovery_js;
     recovery_js.bind("recovered", *recovered);
     recovery_js.bind("observer", std::as_const(*recovered));
     CHECK(std::get<double>(recovery_js.evaluate("recovered['Future rating']")) == 12);
@@ -32,7 +32,7 @@ void promoted_fields() {
     THROWS(recovery_js.bind("lo6rsProperties", *recovered));
     // The method name is legal as an unknown serialized field, but must
     // not prevent the native method from being called in JavaScript.
-    Actor actor_source;
+    CActor actor_source;
     std::ostringstream actor_encoded;
     serialization::write_tree(actor_encoded, actor_source,
                               serialization::format<serialization::CText>());
@@ -54,10 +54,10 @@ void promoted_fields() {
 }
 
 void native_properties() {
-    TestEngine js;
-    Actor a;
-    Hero b;
-    Other o;
+    CTestEngine js;
+    CActor a;
+    CHero b;
+    COther o;
     js.bind("actor", a);
     js.bind("hero", b);
     js.bind("other", o);
@@ -84,7 +84,7 @@ void native_properties() {
     THROWS(js.evaluate("actor.targets=[other]"));
     THROWS(js.evaluate("var cycle=[]; cycle.push(cycle); actor.values=cycle"));
     CHECK(a.values.size() == 3 && a.targets.size() == 3);
-    auto dying = std::make_unique<Actor>();
+    auto dying = std::make_unique<CActor>();
     js.bind("dying", *dying);
     dying.reset();
     THROWS(js.evaluate("dying.health"));

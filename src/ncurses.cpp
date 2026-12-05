@@ -55,9 +55,9 @@ void CNcursesBackend::present(CSession& s) {
     if (!window)
         throw std::runtime_error("cannot initialize terminal");
     m_pActiveWindow = window;
-    struct End {
+    struct CEnd {
         void*& window;
-        ~End() {
+        ~CEnd() {
             window = nullptr;
             endwin();
         }

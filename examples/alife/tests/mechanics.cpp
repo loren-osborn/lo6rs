@@ -7,15 +7,15 @@ namespace alife {
 // Small controlled environments supplement the long replay acceptance tests.
 // They deliberately call the kernel without a catalog to isolate its rules.
 void test_mechanics() {
-    auto confined = [](Level& level, int first, int last) {
+    auto confined = [](CLevel& level, int first, int last) {
         level.width = level.height = 8;
         level.ambient_food = 0;
         for (int y = 0; y < 8; ++y)
             for (int x = 0; x < 8; ++x)
                 if (y != 3 || x < first || x > last)
-                    place<Wall>(level, x, y);
+                    place<CWall>(level, x, y);
     };
-    auto spawn = [](Game& game, bool h, int x, int energy, int age = 0) {
+    auto spawn = [](CGame& game, bool h, int x, int energy, int age = 0) {
         auto c = create(h);
         c->id = game.next_id++;
         c->x = x;
@@ -25,10 +25,10 @@ void test_mechanics() {
         game.creatures.push_back(c);
     };
     {
-        Level level;
+        CLevel level;
         confined(level, 3, 3);
-        place<Food>(level, 3, 3)->nutrition = 8;
-        Game game;
+        place<CFood>(level, 3, 3)->nutrition = 8;
+        CGame game;
         spawn(game, false, 3, 20);
         step(game, level, grid(level));
         require(game.creatures.front()->energy == 27 && game.creatures.front()->x == 3 &&
@@ -36,10 +36,10 @@ void test_mechanics() {
                 "food or wall behavior");
     }
     {
-        Level level;
+        CLevel level;
         confined(level, 3, 3);
-        place<Hazard>(level, 3, 3)->damage = 9;
-        Game game;
+        place<CHazard>(level, 3, 3)->damage = 9;
+        CGame game;
         spawn(game, false, 3, 7);
         game.tracked = game.creatures.front();
         step(game, level, grid(level));
@@ -47,18 +47,18 @@ void test_mechanics() {
                 "hazard or weak lifetime behavior");
     }
     {
-        Level level;
+        CLevel level;
         confined(level, 3, 3);
-        place<Spring>(level, 3, 3)->healing = 6;
-        Game game;
+        place<CSpring>(level, 3, 3)->healing = 6;
+        CGame game;
         spawn(game, true, 3, 20);
         step(game, level, grid(level));
         require(game.creatures.front()->energy == 25, "spring behavior");
     }
     {
-        Level level;
+        CLevel level;
         confined(level, 2, 4);
-        Game game;
+        CGame game;
         // The first hunter consumes prey but dies of age in the same turn.
         // The second must not see the prey's stale occupancy or eat it again.
         spawn(game, true, 2, 20, 84);
@@ -70,10 +70,10 @@ void test_mechanics() {
                 "dead prey consumed twice");
     }
     {
-        Level level;
+        CLevel level;
         confined(level, 2, 3);
-        place<Food>(level, 3, 3);
-        Game game;
+        place<CFood>(level, 3, 3);
+        CGame game;
         spawn(game, true, 2, 20);
         spawn(game, false, 3, 20);
         step(game, level, grid(level));
@@ -81,9 +81,9 @@ void test_mechanics() {
                 "food refuge behavior");
     }
     {
-        Level level;
+        CLevel level;
         confined(level, 2, 3);
-        Game game;
+        CGame game;
         spawn(game, false, 2, 36);
         step(game, level, grid(level));
         require(game.creatures.size() == 2 && game.creatures.back()->age == 0 &&

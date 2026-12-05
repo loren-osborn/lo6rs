@@ -17,12 +17,12 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Picture : CObject {
+struct CPicture : CObject {
     CImage image;
     CByteBuffer extra;
-    LO6RS_DECLARE_CLASS(Picture, CObject);
+    LO6RS_DECLARE_CLASS(CPicture, CObject);
 };
-LO6RS_BEGIN_CLASS(Picture, "Picture")
+LO6RS_BEGIN_CLASS_NAMED(CPicture, "Picture", "Picture")
 LO6RS_PROPERTY(image, "Image", image_type());
 LO6RS_PROPERTY(extra, "Extra", byte_buffer_type());
 LO6RS_END_CLASS()
@@ -56,7 +56,7 @@ int main() {
         CHECK(type->kind() == TypeKind::IMAGE &&
               memory::any_cast<CImage>(type->defaultValue()) == CImage{});
         CHECK(byte_buffer_type()->kind() == TypeKind::BLOB);
-        Picture picture;
+        CPicture picture;
         picture.image = rgb;
         picture.extra.m_bytes = {0, 255, 10, 34};
         for (auto f : formats()) {
@@ -79,12 +79,12 @@ int main() {
             std::stringstream tree;
             write_tree(tree, picture, *f);
             auto decoded = read_tree(tree, *f);
-            CHECK(dynamic_cast<Picture&>(*decoded).image == rgb);
-            CHECK(dynamic_cast<Picture&>(*decoded).extra == picture.extra);
+            CHECK(dynamic_cast<CPicture&>(*decoded).image == rgb);
+            CHECK(dynamic_cast<CPicture&>(*decoded).extra == picture.extra);
             std::stringstream graph;
             write_graph(graph, picture, *f);
             auto g = read_graph(graph, *f);
-            CHECK(dynamic_cast<Picture&>(g.root()).image == rgb);
+            CHECK(dynamic_cast<CPicture&>(g.root()).image == rgb);
             CContext limit;
             limit.m_maxBlobBytes = 11;
             std::ostringstream denied;

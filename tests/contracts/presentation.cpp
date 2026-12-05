@@ -4,7 +4,7 @@
 using namespace lo6rs;
 using namespace lo6rs::serialization;
 using namespace lo6rs::localization;
-struct Model : CObject {
+struct CModel : CObject {
     std::int64_t wide = 1;
     unsigned int unsigned_value = 2;
     float fraction = 0.5f;
@@ -14,9 +14,9 @@ struct Model : CObject {
         wide -= n;
         return n;
     }
-    LO6RS_DECLARE_CLASS(Model, CObject);
+    LO6RS_DECLARE_CLASS(CModel, CObject);
 };
-LO6RS_BEGIN_CLASS(Model, "Presentation Model")
+LO6RS_BEGIN_CLASS_NAMED(CModel, "Model", "Presentation Model")
 LO6RS_PROPERTY(wide, "Wide", integer_type<std::int64_t>());
 LO6RS_PROPERTY(unsigned_value, "Unsigned", integer_type<unsigned int>());
 LO6RS_PROPERTY(fraction, "Fraction", float_type<float>());
@@ -86,21 +86,21 @@ CASE(language_switch_does_not_change_key) {
     CHECK(translate(a) == "source" && a.context() == "context");
 }
 CASE(script_rejects_nan_without_native_mutation) {
-    Model m;
+    CModel m;
     scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "fraction", std::numeric_limits<double>::quiet_NaN()));
     CHECK(m.fraction == 0.5f);
 }
 CASE(script_rejects_infinity_without_native_mutation) {
-    Model m;
+    CModel m;
     scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "wide", std::numeric_limits<double>::infinity()));
     CHECK(m.wide == 1);
 }
 CASE(script_accepts_largest_safe_integer) {
-    Model m;
+    CModel m;
     scripting::CSession s;
     auto t = s.bind(m);
     s.set(t, "wide", 9007199254740991.0);
@@ -108,14 +108,14 @@ CASE(script_accepts_largest_safe_integer) {
           std::get<double>(s.get(t, "wide")) == 9007199254740991.0);
 }
 CASE(script_rejects_unsafe_integer_input) {
-    Model m;
+    CModel m;
     scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "wide", 9007199254740992.0));
     CHECK(m.wide == 1);
 }
 CASE(script_rejects_unsafe_native_integer_output) {
-    Model m;
+    CModel m;
     m.wide = INT64_MAX;
     scripting::CSession s;
     auto t = s.bind(m);
@@ -123,35 +123,35 @@ CASE(script_rejects_unsafe_native_integer_output) {
     CHECK(m.wide == INT64_MAX);
 }
 CASE(script_rejects_negative_unsigned) {
-    Model m;
+    CModel m;
     scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "unsigned_value", -1.0));
     CHECK(m.unsigned_value == 2);
 }
 CASE(script_rejects_float_overflow) {
-    Model m;
+    CModel m;
     scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "fraction", std::numeric_limits<double>::max()));
     CHECK(m.fraction == 0.5f);
 }
 CASE(script_does_not_coerce_boolean_from_number) {
-    Model m;
+    CModel m;
     scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "enabled", 0.0));
     CHECK(m.enabled);
 }
 CASE(script_nested_invalid_element_does_not_partially_update) {
-    Model m;
+    CModel m;
     scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "values", scripting::Array{2.0, std::monostate{}, 11.0}));
     CHECK(m.values == std::vector<std::optional<int>>({1, std::nullopt}));
 }
 CASE(script_wrong_argument_count_has_no_native_side_effect) {
-    Model m;
+    CModel m;
     scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.invoke(t, "take", {1.0, 2.0}));
@@ -159,10 +159,10 @@ CASE(script_wrong_argument_count_has_no_native_side_effect) {
 }
 CASE(script_expired_token_never_rebinds_to_replacement) {
     scripting::CSession s;
-    auto m = std::make_unique<Model>();
+    auto m = std::make_unique<CModel>();
     auto old = s.bind(*m);
     m.reset();
-    auto n = std::make_unique<Model>();
+    auto n = std::make_unique<CModel>();
     auto fresh = s.bind(*n);
     CHECK(old != fresh);
     REJECTS(s.set(old, "wide", 5.0));

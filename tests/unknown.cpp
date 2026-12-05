@@ -17,7 +17,7 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Sample : CObject {
+struct CSample : CObject {
     int a = 1, b = 2;
     bool handleUnknownProperty(std::string_view key, const CGenericValue& value) override {
         if (key == "Magic") {
@@ -26,12 +26,12 @@ struct Sample : CObject {
         }
         return false;
     }
-    LO6RS_DECLARE_CLASS(Sample, CObject);
+    LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_BEGIN_CLASS(Sample, "Sample") LO6RS_PROPERTY(a, "A", integer_type<int>());
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample") LO6RS_PROPERTY(a, "A", integer_type<int>());
 LO6RS_PROPERTY(b, "B", integer_type<int>());
 LO6RS_END_CLASS()
-static void read(std::string_view text, Sample& x, CContext c = {}) {
+static void read(std::string_view text, CSample& x, CContext c = {}) {
     std::istringstream in{std::string(text)};
     read_object(in, x, format<CLegacyText>(), c);
 }
@@ -39,7 +39,7 @@ int main() {
     try {
         const std::string text =
             R"({"A" = 4; "Extra" = [2; {"nested" = "semi; } ] \"";}; 3;]; "B" = 5;})";
-        Sample x;
+        CSample x;
         THROWS(read(text, x));
         CHECK(x.a == 1 && x.b == 2 && x.genericProperties().empty());
         CContext ignore;
@@ -58,7 +58,7 @@ int main() {
         std::stringstream out;
         write_object(out, x, format<CLegacyText>());
         CHECK(out.str().find("\"Extra\"") < out.str().find("\"B\""));
-        Sample round;
+        CSample round;
         read(out.str(), round, preserve);
         CHECK(round.genericProperties().front().m_value.render() == old);
         std::stringstream again;
@@ -90,14 +90,14 @@ int main() {
         CHECK(x.genericProperties()[0].m_value.render() == "[1; 10;]");
         CHECK(session.undo() && x.genericProperties()[0].m_value.render() == saved);
         CHECK(session.redo() && x.genericProperties()[0].m_value.render() == "[1; 10;]");
-        auto& duplicate = dynamic_cast<Sample&>(session.duplicate("duplicate"));
+        auto& duplicate = dynamic_cast<CSample&>(session.duplicate("duplicate"));
         CHECK(duplicate.genericProperties().size() == 1 &&
               duplicate.genericProperties()[0].m_value.render() == "[1; 10;]");
         session.editGenericText("Other", "42");
         CHECK(x.genericProperties()[0].m_value.render() == "[1; 10;]");
         session.select(x);
         const std::string lexical = R"({"A"=4; "Ex\x74ra"  =	 [2;  1; 3;] 	; "B"=5;})";
-        Sample lex;
+        CSample lex;
         read(lexical, lex, preserve);
         std::stringstream lexical_out;
         write_object(lexical_out, lex, format<CLegacyText>());
@@ -105,7 +105,7 @@ int main() {
         // Preserve field layout, including noncanonical whitespace surrounding opaque fields.
         const std::string layout =
             "{\t\"A\"=4;\r\n\t\t\"Ex\\x74ra\"  =\t [2;  1; 3;] \t;\n  \n\"B\" = 5;\r\n\t}\n";
-        Sample spaced;
+        CSample spaced;
         read(layout, spaced, preserve);
         std::stringstream layout_out;
         write_object(layout_out, spaced, format<CLegacyText>());
@@ -130,7 +130,7 @@ int main() {
         THROWS(write_object(injected_layout, spaced, format<CLegacyText>()));
         auto layout_limit = preserve;
         layout_limit.m_maxGraphBytes = 16;
-        Sample limited_layout;
+        CSample limited_layout;
         THROWS(read(layout, limited_layout, layout_limit));
         CHECK(limited_layout.a == 1 && limited_layout.genericProperties().empty());
         auto poisoned = std::make_unique<CGenericData>(*lex.genericData());
@@ -138,12 +138,12 @@ int main() {
         lex.replaceGenericData(std::move(poisoned));
         std::stringstream bad_header;
         THROWS(write_object(bad_header, lex, format<CLegacyText>()));
-        Sample copy = x;
+        CSample copy = x;
         CHECK(copy.genericProperties()[0].m_value.render() == "[1; 10;]");
         read(R"({"A" = 1; "B" = 2;})", x, preserve);
         CHECK(x.genericProperties().empty());
         // Generic field membership can be changed explicitly, including on a fresh object.
-        Sample fresh;
+        CSample fresh;
         editor::CSession membership(nullptr, nullptr, &format<CLegacyText>());
         membership.select(fresh);
         editor::CCommandModel commands(membership);
@@ -163,7 +163,7 @@ int main() {
         CHECK(membership.redo() && fresh.genericProperties()[0].m_value.render() == "[1; 2;]");
         std::stringstream new_field;
         write_object(new_field, fresh, format<CLegacyText>());
-        Sample reopened;
+        CSample reopened;
         read(new_field.str(), reopened, preserve);
         CHECK(reopened.genericProperties().size() == 1 &&
               reopened.genericProperties()[0].m_key == "Future field" &&

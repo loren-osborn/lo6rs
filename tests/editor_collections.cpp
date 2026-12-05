@@ -18,18 +18,18 @@ using namespace lo6rs;
     } while (false)
 using Row = std::vector<int>;
 using Matrix = std::vector<Row>;
-struct Grid : CObject {
+struct CGrid : CObject {
     Matrix rows{{1, 2}, {3, 4}};
     std::array<Row, 1> fixed{{{5, 6}}};
-    LO6RS_DECLARE_CLASS(Grid, CObject);
+    LO6RS_DECLARE_CLASS(CGrid, CObject);
 };
-LO6RS_BEGIN_CLASS(Grid, "Grid")
+LO6RS_BEGIN_CLASS_NAMED(CGrid, "Grid", "Grid")
 LO6RS_PROPERTY(rows, "Rows", sequence_type<Row>(sequence_type<int>(integer_type<int>(0, 10))));
 LO6RS_PROPERTY(fixed, "Fixed", array_type<Row, 1>(sequence_type<int>(integer_type<int>(0, 10))));
 LO6RS_END_CLASS()
 int main() {
     try {
-        Grid g;
+        CGrid g;
         editor::CSession s;
         s.select(g);
         editor::CCommandModel commands(s);

@@ -6,6 +6,6 @@
 
 namespace alife {
 inline constexpr const char* filenames[] = {"maze.level", "meadow.level", "volcanic.level"};
-std::shared_ptr<Level> generate(int kind, std::uint32_t seed);
+std::shared_ptr<CLevel> generate(int kind, std::uint32_t seed);
 void generate_files(const fs::path& directory, std::uint32_t seed);
 } // namespace alife

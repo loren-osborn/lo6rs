@@ -20,22 +20,22 @@ using namespace lo6rs::resources;
         CHECK(caught);                                                                             \
     } while (false)
 
-struct TextureTag {
+struct CTextureTag {
     using dependencies = CDependencies<>;
 };
-using Textures = StaticResourceList<int, TextureTag>;
+using Textures = StaticResourceList<int, CTextureTag>;
 Textures& textures() {
     static Textures list({"retention.textures", "Textures"});
     return list;
 }
-struct ModelTag {
-    using dependencies = CDependencies<TextureTag>;
+struct CModelTag {
+    using dependencies = CDependencies<CTextureTag>;
 };
-using TextureRef = CResourceIndex<textures, false, ModelTag>;
-struct Model {
+using TextureRef = CResourceIndex<textures, false, CModelTag>;
+struct CModel {
     std::vector<TextureRef> textures;
 };
-using Models = StaticResourceList<Model, ModelTag>;
+using Models = StaticResourceList<CModel, CModelTag>;
 Models& models() {
     static Models list({"retention.models", "Models"});
     return list;
@@ -61,7 +61,7 @@ int main() {
                     edges[i].push_back(j);
             model.append({std::to_string(i), std::to_string(i)}, [&, i] {
                 ++model_loads[i];
-                auto p = std::make_unique<Model>();
+                auto p = std::make_unique<CModel>();
                 for (int j : edges[i]) {
                     p->textures.emplace_back(j);
                     CHECK(*p->textures.back() == j);
@@ -157,7 +157,7 @@ int main() {
         CHECK(master.purge() == 0);
         THROWS(ModelRef(-1));
         THROWS(ModelRef(nm));
-        THROWS(model.append({"late", "Late"}, [] { return std::make_unique<Model>(); }));
+        THROWS(model.append({"late", "Late"}, [] { return std::make_unique<CModel>(); }));
         std::cout << "catalog retention model PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -12,8 +12,8 @@ using detail::validate_name;
 struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
     napi_env env;
     const std::thread::id owner = std::this_thread::get_id();
-    detail::JavaScriptBridge bridge;
-    Root realm, evaluator;
+    detail::CJavaScriptBridge bridge;
+    CRoot realm, evaluator;
     std::uint64_t next_retained = 1;
     bool active = true;
 
@@ -202,12 +202,12 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
     void set_global(std::string_view name, napi_value value) const {
         check(env, napi_set_property(env, realm.get(), str(name), value));
     }
-    struct Callback {
+    struct CCallback {
         std::weak_ptr<CImpl> engine;
         Operation op;
     };
     static void finalize(napi_env, void* p, void*) noexcept {
-        memory::CDeleter<Callback>{}(static_cast<Callback*>(p));
+        memory::CDeleter<CCallback>{}(static_cast<CCallback*>(p));
     }
     static napi_value dispatch(napi_env env, napi_callback_info info) noexcept {
         try {
@@ -218,7 +218,7 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
                 throw std::invalid_argument("argument count limit");
             std::vector<napi_value> args(n);
             check(env, napi_get_cb_info(env, info, &n, args.data(), nullptr, &p));
-            auto* callback = static_cast<Callback*>(p);
+            auto* callback = static_cast<CCallback*>(p);
             auto engine = callback->engine.lock();
             if (!engine)
                 throw std::runtime_error("Node script engine expired");
@@ -232,7 +232,7 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
         return nullptr;
     }
     void install(const char* name, Operation op) {
-        auto data = memory::make_unique<Callback>(Callback{weak_from_this(), op});
+        auto data = memory::make_unique<CCallback>(CCallback{weak_from_this(), op});
         napi_value fn{};
         check(env, napi_create_function(env, name, NAPI_AUTO_LENGTH, dispatch, data.get(), &fn));
         check(env, napi_add_finalizer(env, fn, data.get(), finalize, nullptr, nullptr));
@@ -240,19 +240,19 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
         set_global(name, fn);
     }
     void initialize() {
-        Scope scope(env);
+        CScope scope(env);
         // Never overwrite a previous adapter's callbacks in the same realm.
         bool present{};
         check(env, napi_has_named_property(env, realm.get(), "__lo6rs_describe", &present));
         if (present)
             throw std::invalid_argument("realm already initialized");
-        install("__lo6rs_describe", Operation::describe);
-        install("__lo6rs_get", Operation::get);
-        install("__lo6rs_set", Operation::set);
-        install("__lo6rs_invoke", Operation::invoke);
-        install("__lo6rs_generic", Operation::generic);
-        install("__lo6rs_bitfield", Operation::bitfield);
-        install("__lo6rs_host_call", Operation::host_call);
+        install("__lo6rs_describe", Operation::DESCRIBE);
+        install("__lo6rs_get", Operation::GET);
+        install("__lo6rs_set", Operation::SET);
+        install("__lo6rs_invoke", Operation::INVOKE);
+        install("__lo6rs_generic", Operation::GENERIC);
+        install("__lo6rs_bitfield", Operation::BITFIELD);
+        install("__lo6rs_host_call", Operation::HOST_CALL);
         (void)call(evaluator.get(), {str(detail::bootstrap)});
     }
     napi_value operation(Operation op, const std::vector<napi_value>& a) {
@@ -279,16 +279,16 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
         detail::validate_binding_name(name);
         set_global(name, helper(fn, {num(static_cast<double>(index))}));
     }
-    struct Retained {
+    struct CRetained {
         std::weak_ptr<CImpl> engine;
         std::thread::id owner;
         std::uint32_t id = 0;
-        ~Retained() {
+        ~CRetained() {
             if (!id || std::this_thread::get_id() != owner)
                 return;
             if (auto e = engine.lock(); e && e->active) {
                 try {
-                    Scope scope(e->env);
+                    CScope scope(e->env);
                     (void)e->helper("__lo6rs_release", {e->num(id)});
                 } catch (...) {
                 }
@@ -301,14 +301,14 @@ struct CNodeEngine::CImpl : std::enable_shared_from_this<CImpl> {
             if (!e)
                 throw std::runtime_error("retained script engine expired");
             e->require_active();
-            Scope scope(e->env);
+            CScope scope(e->env);
             return e->unpack_pair(e->helper("__lo6rs_call_retained", {e->num(id), e->pack(args)}));
         }
     };
     CSession::Callable retain(std::string_view name) {
         if (next_retained > std::numeric_limits<std::uint32_t>::max())
             throw std::overflow_error("retained callable identity exhausted");
-        auto handle = memory::make_shared<Retained>();
+        auto handle = memory::make_shared<CRetained>();
         handle->engine = weak_from_this();
         handle->owner = owner;
         CSession::Callable result = [handle](const Array& args) { return handle->invoke(args); };
@@ -331,7 +331,7 @@ CNodeEngine::~CNodeEngine() {
     // function roots even in that case, and invalidate native callbacks.
     try {
         m_pImpl->require_active();
-        Scope scope(m_pImpl->env);
+        CScope scope(m_pImpl->env);
         (void)m_pImpl->helper("__lo6rs_clear_retained", {});
     } catch (...) {
         // Teardown cannot propagate a script exception.
@@ -340,43 +340,43 @@ CNodeEngine::~CNodeEngine() {
 }
 void CNodeEngine::bind(std::string_view name, CObject& o) {
     m_pImpl->require_active();
-    Scope scope(m_pImpl->env);
+    CScope scope(m_pImpl->env);
     m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).m_id);
 }
 void CNodeEngine::bind(std::string_view name, const CObject& o) {
     m_pImpl->require_active();
-    Scope scope(m_pImpl->env);
+    CScope scope(m_pImpl->env);
     m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).m_id);
 }
 void CNodeEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
     m_pImpl->require_active();
-    Scope scope(m_pImpl->env);
+    CScope scope(m_pImpl->env);
     if (!list.validId(index))
         throw std::invalid_argument("invalid list item");
     m_pImpl->bind_global(name, "__lo6rs_list", m_pImpl->bridge.list_id({&list, index}));
 }
 CValue CNodeEngine::evaluate(std::string_view source) {
     m_pImpl->require_active();
-    Scope scope(m_pImpl->env);
+    CScope scope(m_pImpl->env);
     return m_pImpl->primitive(m_pImpl->call(m_pImpl->evaluator.get(), {m_pImpl->str(source)}));
 }
 CValue CNodeEngine::call_global(std::string_view name, const Array& args) {
     m_pImpl->require_active();
     validate_name(name);
-    Scope scope(m_pImpl->env);
+    CScope scope(m_pImpl->env);
     return m_pImpl->unpack_pair(m_pImpl->helper("__lo6rs_call", {m_pImpl->str(name), m_pImpl->pack(args)}));
 }
 bool CNodeEngine::has_global_callable(std::string_view name) {
     m_pImpl->require_active();
     validate_name(name);
-    Scope scope(m_pImpl->env);
+    CScope scope(m_pImpl->env);
     return std::get<bool>(
         m_pImpl->primitive(m_pImpl->helper("__lo6rs_has_callable", {m_pImpl->str(name)})));
 }
 CSession::Callable CNodeEngine::retain_global_callable(std::string_view name) {
     m_pImpl->require_active();
     validate_name(name);
-    Scope scope(m_pImpl->env);
+    CScope scope(m_pImpl->env);
     return m_pImpl->retain(name);
 }
 void CNodeEngine::bind_host_callable(std::string name, CSession::Callable fn) {

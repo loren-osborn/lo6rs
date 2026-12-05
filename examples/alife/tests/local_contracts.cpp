@@ -40,8 +40,8 @@ void test_local_contracts() {
                 ordinary_context.m_maxCollection == 8192 &&
                 ordinary_context.m_maxDepth == 8 * max_population + 32 &&
                 ordinary_context.m_maxGraphBytes == max_save_bytes &&
-                ordinary_context.m_allowGraphClass(Game::staticClassInfo()) &&
-                !ordinary_context.m_allowGraphClass(ArchiveAliasProbe::staticClassInfo()),
+                ordinary_context.m_allowGraphClass(CGame::staticClassInfo()) &&
+                !ordinary_context.m_allowGraphClass(CArchiveAliasProbe::staticClassInfo()),
             "document identity, limits or class authorization changed");
     require(formats().front() == &format<CText>(), "revised text must be ALife's primary format");
     require(format<CText>().m_pInlineGraph && format<CText>().m_pTreeClassRead &&
@@ -50,7 +50,7 @@ void test_local_contracts() {
                 formats().back() == &format<CLegacyText>(),
             "ALife must select revised Text once and retain explicit legacy migration");
     {
-        Bookmark bookmark;
+        CBookmark bookmark;
         editor::CSession session;
         session.select(bookmark);
         session.addGenericText("Future bookmark field", "42");
@@ -59,11 +59,11 @@ void test_local_contracts() {
         require(session.undo() && !bookmark.genericData(), "generic field undo failed");
     }
     {
-        Bookmark bookmark;
+        CBookmark bookmark;
         bookmark.position = {7, 12};
         for (auto f : formats()) {
             std::istringstream in(encode(bookmark, *f, true));
-            auto copy = decode<Bookmark>(in, *f, true);
+            auto copy = decode<CBookmark>(in, *f, true);
             require(copy->position.x == 7 && copy->position.y == 12,
                     "custom bookmark codec round trip");
             bookmark.position = {64, 0};
@@ -80,8 +80,8 @@ void test_local_contracts() {
     {
         // Recovery is an inspection-only path. An unavailable terrain class
         // retains its coordinates and original fields; do not simulate it.
-        Level level;
-        auto food = std::make_shared<Food>();
+        CLevel level;
+        auto food = std::make_shared<CFood>();
         food->x = 3;
         food->y = 4;
         food->nutrition = 17;
@@ -94,19 +94,19 @@ void test_local_contracts() {
         bool rejected = false;
         try {
             std::istringstream strict(bytes);
-            (void)read_tree_strict(strict, format<CText>(), context(), Level::staticClassInfo());
+            (void)read_tree_strict(strict, format<CText>(), context(), CLevel::staticClassInfo());
         } catch (const CError&) {
             rejected = true;
         }
         require(rejected, "strict level load accepted missing terrain");
         auto recovery = context();
         recovery.m_allowUnknownGraphClass = [](std::string_view name, const CClassInfo& base) {
-            return name == "Unavailable terrain" && &base == &Terrain::staticClassInfo();
+            return name == "Unavailable terrain" && &base == &CTerrain::staticClassInfo();
         };
         recovery.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         std::istringstream input(bytes);
-        auto restored = std::dynamic_pointer_cast<Level>(read_tree_permissive<Terrain>(
-            input, format<CText>(), recovery, Level::staticClassInfo()));
+        auto restored = std::dynamic_pointer_cast<CLevel>(read_tree_permissive<CTerrain>(
+            input, format<CText>(), recovery, CLevel::staticClassInfo()));
         require(restored && restored->terrain.size() == 1, "missing terrain recovery failed");
         auto unknown = restored->terrain.front();
         require(unknown && unknown->x == 3 && unknown->y == 4 && unknown->genericData() &&
@@ -122,12 +122,12 @@ void test_local_contracts() {
     {
         auto& catalog = living_types();
         auto temporary = catalog.appendNamed("Temporary", [] {
-            auto p = std::make_unique<LivingType>();
+            auto p = std::make_unique<CLivingType>();
             p->metabolism = 3;
             return p;
         });
         {
-            Creature creature;
+            CCreature creature;
             creature.set_type(temporary);
             require(!catalog.resident(temporary) && catalog.count(temporary) == 1,
                     "temporary prototype eagerly loaded");
@@ -139,19 +139,19 @@ void test_local_contracts() {
                 refused = true;
             }
             require(refused, "retained prototype deletion allowed");
-            Creature duplicate = creature;
+            CCreature duplicate = creature;
             require(catalog.count(temporary) == 2, "copy did not retain temporary prototype");
         }
         require(catalog.count(temporary) == 0, "temporary prototype leaked retain");
         catalog.erase(temporary);
         auto replacement =
-            catalog.appendNamed("Replacement", [] { return std::make_unique<LivingType>(); });
+            catalog.appendNamed("Replacement", [] { return std::make_unique<CLivingType>(); });
         require(replacement > temporary && !catalog.validId(temporary),
                 "retired prototype slot reused");
         catalog.erase(replacement);
         const auto extent = catalog.extent();
         auto reinstated = catalog.appendNamed("Temporary", [] {
-            auto p = std::make_unique<LivingType>();
+            auto p = std::make_unique<CLivingType>();
             p->metabolism = 7;
             return p;
         });
@@ -159,15 +159,15 @@ void test_local_contracts() {
                     !catalog.resident(reinstated) && catalog.count(reinstated) == 0,
                 "same-name prototype did not reinstate its original slot");
         {
-            Creature creature;
+            CCreature creature;
             creature.set_type(reinstated);
             require(creature.living_type->metabolism == 7, "reinstated prototype loader");
         }
         catalog.erase(reinstated);
     }
     {
-        Creature c;
-        require(c.movement_enabled() && c.behavior() == Behavior::normal && c.modifier() == 0 &&
+        CCreature c;
+        require(c.movement_enabled() && c.behavior() == Behavior::NORMAL && c.modifier() == 0 &&
                     c.drive() == 2,
                 "semantic status defaults mismatch");
         scripting::CSession script;
@@ -182,13 +182,13 @@ void test_local_contracts() {
         edit.reset("energy");
         require(c.energy == 20, "energy reset failed");
         edit.editBitfieldText("status", "behavior", "\"Rest\"");
-        require(c.behavior() == Behavior::rest, "packed enum edit failed");
+        require(c.behavior() == Behavior::REST, "packed enum edit failed");
         edit.editBitfieldText("status", "modifier", "-2");
         require(c.modifier() == -2, "signed packed edit failed");
         script.setBitfield(token, "status", "drive", 3.0);
         require(c.drive() == 3, "script packed edit failed");
         edit.reset("status");
-        require(c.movement_enabled() && c.behavior() == Behavior::normal && c.modifier() == 0 &&
+        require(c.movement_enabled() && c.behavior() == Behavior::NORMAL && c.modifier() == 0 &&
                     c.drive() == 2,
                 "packed reset failed");
     }

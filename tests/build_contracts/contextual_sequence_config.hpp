@@ -1,7 +1,7 @@
 #pragma once
 namespace lo6rs::serialization {
 // Synthetic independent framing, not a claim about NuVelocity's bytes.
-struct ContextualSequence : CBinary {
+struct CContextualSequence : CBinary {
     static constexpr std::string_view ID = "contextual-sequence";
     static constexpr std::string_view LABEL = "Contextual sequence";
     template <class C> static char tag(const C& c) {
@@ -40,32 +40,32 @@ struct ContextualSequence : CBinary {
 // A count-free text variant with the same field-specific labels. Its
 // custom grammar is deliberately known-schema/tree-only until it has a
 // matching generic scanner and graph envelope.
-struct ContextualText : CText {
+struct CContextualText : CText {
     static constexpr std::string_view ID = "contextual-text";
     static constexpr std::string_view LABEL = "Contextual text";
     static constexpr bool GENERIC_REFERENCE_SCAN = false;
     static const CInlineGraphFraming& inlineGraphCodec() = delete;
     static CGenericValue readGeneric(std::istream&, const CContext&) = delete;
     static void sequenceItemPrefixWrite(std::ostream& s, const CContext& c, std::size_t) {
-        detail::put(s, ContextualSequence::tag(c));
+        detail::put(s, CContextualSequence::tag(c));
         detail::put(s, ':');
     }
     static void sequenceItemPrefixRead(std::istream& s, const CContext& c, std::size_t) {
-        detail::expect(s, ContextualSequence::tag(c));
+        detail::expect(s, CContextualSequence::tag(c));
         detail::expect(s, ':');
     }
 };
 // Count labels are independent of item prefixes and graph-table framing.
-struct ContextualCount : CBinary {
+struct CContextualCount : CBinary {
     static constexpr std::string_view ID = "contextual-count";
     static constexpr std::string_view LABEL = "Contextual count";
     static void sequenceBeginContextWrite(std::ostream& s, std::size_t n, const CContext& c) {
-        detail::put(s, ContextualSequence::tag(c));
+        detail::put(s, CContextualSequence::tag(c));
         detail::put(s, static_cast<char>(c.m_field.m_sequenceDepth));
         CBinary::sequenceBeginWrite(s, n);
     }
     static std::size_t sequenceBeginContextRead(std::istream& s, const CContext& c) {
-        if (detail::get(s) != ContextualSequence::tag(c) ||
+        if (detail::get(s) != CContextualSequence::tag(c) ||
             detail::get(s) != static_cast<char>(c.m_field.m_sequenceDepth))
             throw CError("incorrect contextual count prefix");
         return CBinary::sequenceBeginRead(s);
@@ -73,7 +73,7 @@ struct ContextualCount : CBinary {
 };
 // A separate grammar: explicit roots, nullable nested objects, and a
 // one-byte marker for an exactly implied declared class.
-struct ImpliedClass : CBinary {
+struct CImpliedClass : CBinary {
     static constexpr std::string_view ID = "implied-class";
     static constexpr std::string_view LABEL = "Implied class";
     template <class B> static std::string_view declared_name(const B& base, const CContext& c) {
@@ -120,6 +120,6 @@ struct ImpliedClass : CBinary {
         }
     }
 };
-using ConfiguredFormats = std::tuple<CText, CBinary, CWire, ContextualSequence, ContextualText,
-                                     ContextualCount, ImpliedClass>;
+using ConfiguredFormats = std::tuple<CText, CBinary, CWire, CContextualSequence, CContextualText,
+                                     CContextualCount, CImpliedClass>;
 } // namespace lo6rs::serialization

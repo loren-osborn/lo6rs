@@ -10,10 +10,10 @@ TypedType<std::uint16_t> creature_status_type() {
          {{"behavior", "Behavior"},
           behavior_bit,
           2,
-          enum_type<Behavior>({{Behavior::normal, {"normal", "Normal"}},
-                               {Behavior::rest, {"rest", "Rest"}},
-                               {Behavior::wander, {"wander", "Wander"}}},
-                              Behavior::normal)},
+          enum_type<Behavior>({{Behavior::NORMAL, {"normal", "Normal"}},
+                               {Behavior::REST, {"rest", "Rest"}},
+                               {Behavior::WANDER, {"wander", "Wander"}}},
+                              Behavior::NORMAL)},
          {{"modifier", "Metabolic modifier"}, modifier_bit, 3, integer_type<int>(-2, 2, 0)},
          {{"drive", "Target drive"}, drive_bit, 2, integer_type<unsigned>(0, 3, 2)}});
     return type;

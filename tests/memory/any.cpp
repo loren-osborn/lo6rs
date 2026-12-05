@@ -26,17 +26,17 @@ void check(bool result) {
     if (!result)
         throw std::runtime_error("any backend contract failed");
 }
-struct CopyOnly {
+struct CCopyOnly {
     int value;
-    explicit CopyOnly(int n) : value(n) {}
-    CopyOnly(const CopyOnly&) = default;
-    CopyOnly(CopyOnly&&) = delete;
+    explicit CCopyOnly(int n) : value(n) {}
+    CCopyOnly(const CCopyOnly&) = default;
+    CCopyOnly(CCopyOnly&&) = delete;
 };
-struct Abstract {
+struct CAbstract {
     virtual void run() = 0;
 };
-struct Throws {
-    explicit Throws(int) {
+struct CThrows {
+    explicit CThrows(int) {
         throw std::runtime_error("construction failed");
     }
 };
@@ -49,8 +49,8 @@ int main() try {
     value = 42;
     check(value.has_value() && mem::any_cast<int>(value) == 42);
     check(mem::any_cast<double>(&value) == nullptr);
-    check(mem::any_cast<Abstract>(&value) == nullptr);
-    check(mem::any_cast<Abstract>(static_cast<const mem::any*>(&value)) == nullptr);
+    check(mem::any_cast<CAbstract>(&value) == nullptr);
+    check(mem::any_cast<CAbstract>(static_cast<const mem::any*>(&value)) == nullptr);
     check(mem::any_cast<std::unique_ptr<int>>(&value) == nullptr);
     check(mem::any_cast<int>(static_cast<const mem::any*>(&value)) != nullptr);
     try {
@@ -83,12 +83,12 @@ int main() try {
     check(replaced.at(1) == 5);
     auto list = mem::make_any<std::vector<int>>({6, 7});
     check(mem::any_cast<std::vector<int>>(std::move(list)).at(0) == 6);
-    auto copy_only = mem::make_any<CopyOnly>(9);
-    check(mem::any_cast<const CopyOnly&>(copy_only).value == 9);
+    auto copy_only = mem::make_any<CCopyOnly>(9);
+    check(mem::any_cast<const CCopyOnly&>(copy_only).value == 9);
     auto copied = copy_only;
-    check(mem::any_cast<const CopyOnly&>(copied).value == 9);
+    check(mem::any_cast<const CCopyOnly&>(copied).value == 9);
     try {
-        copied.emplace<Throws>(0);
+        copied.emplace<CThrows>(0);
         throw std::logic_error("throwing constructor accepted");
     } catch (const std::runtime_error&) {
         check(!copied.has_value());

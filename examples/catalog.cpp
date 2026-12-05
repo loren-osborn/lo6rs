@@ -4,21 +4,21 @@ using namespace lo6rs;
 using namespace lo6rs::resources;
 using namespace lo6rs::localization;
 namespace example {
-struct ImageTag {
+struct CImageTag {
     using dependencies = CDependencies<>;
 };
-using Images = StaticResourceList<std::string, ImageTag>;
+using Images = StaticResourceList<std::string, CImageTag>;
 Images& images() {
     static Images list({"example.images", "Images"});
     return list;
 }
-struct ModelTag {
-    using dependencies = CDependencies<ImageTag>;
+struct CModelTag {
+    using dependencies = CDependencies<CImageTag>;
 };
 struct CModel {
-    CResourceIndex<images, false, ModelTag> texture;
+    CResourceIndex<images, false, CModelTag> texture;
 };
-using Models = DynamicResourceList<CModel, ModelTag>;
+using Models = DynamicResourceList<CModel, CModelTag>;
 Models& models() {
     static Models list({"example.models", "Models"});
     return list;
@@ -47,16 +47,16 @@ public:
     }
     LO6RS_DECLARE_CLASS(CCharacter, CObject);
 };
-struct Level : CObject {
+struct CLevel : CObject {
     std::vector<std::shared_ptr<CCharacter>> characters;
-    LO6RS_DECLARE_CLASS(Level, CObject);
+    LO6RS_DECLARE_CLASS(CLevel, CObject);
 };
 } // namespace example
 LO6RS_BEGIN_CLASS(example::CCharacter, "Character")
 LO6RS_RESOURCE_PROPERTY(model, "Model");
 LO6RS_PROPERTY(title, "Title", value_type<CLocalizedString>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(example::Level, "Level")
+LO6RS_BEGIN_CLASS_NAMED(example::CLevel, "example::Level", "Level")
 LO6RS_PROPERTY(
     characters, "Characters",
     sequence_type<std::shared_ptr<example::CCharacter>>(shared_object_type<example::CCharacter>()));
@@ -78,7 +78,7 @@ int main() {
         language.add(CLocalizedString("Clown", "character name"), "Clown (localized)");
         select_language(&language);
         {
-            Level level;
+            CLevel level;
             auto character = std::make_shared<CCharacter>();
             level.characters = {character, character};
             character->set_model(clown);
@@ -88,7 +88,7 @@ int main() {
             write_graph(stream, level, format<CText>());
             std::cout << stream.str();
             auto graph = read_graph(stream, format<CText>());
-            auto& restored = dynamic_cast<Level&>(graph.root());
+            auto& restored = dynamic_cast<CLevel&>(graph.root());
             if (restored.characters.size() != 2 ||
                 restored.characters[0] != restored.characters[1] || model.resident(clown))
                 return 2;

@@ -1,39 +1,39 @@
 #include "fixture.hpp"
 
-struct AssetTag {
+struct CAssetTag {
     using dependencies = resources::CDependencies<>;
 };
-using AssetCatalog = resources::DynamicResourceList<int, AssetTag>;
+using AssetCatalog = resources::DynamicResourceList<int, CAssetTag>;
 static AssetCatalog* active_catalog = nullptr;
 static AssetCatalog& assets() {
     return *active_catalog;
 }
 using AssetRef = resources::CResourceIndex<assets, true>;
-struct ResourceNode : CObject {
+struct CResourceNode : CObject {
     AssetRef resource;
-    std::shared_ptr<ResourceNode> next;
+    std::shared_ptr<CResourceNode> next;
     void set(int i) {
         LO6RS_SET_RESOURCE(resource, i);
     }
-    LO6RS_DECLARE_CLASS(ResourceNode, CObject);
+    LO6RS_DECLARE_CLASS(CResourceNode, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(ResourceNode, UnknownResourceNode, "Unknown Resource Node")
-LO6RS_BEGIN_CLASS(ResourceNode, "Resource Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CResourceNode, UnknownResourceNode, "Unknown Resource Node")
+LO6RS_BEGIN_CLASS_NAMED(CResourceNode, "ResourceNode", "Resource Node")
 LO6RS_RESOURCE_PROPERTY(resource, "Resource");
-LO6RS_PROPERTY(next, "Next", shared_object_type<ResourceNode>());
+LO6RS_PROPERTY(next, "Next", shared_object_type<CResourceNode>());
 LO6RS_END_CLASS()
 // The fixture owns one table per operation. Start with a known dictionary
 // independent of catalog order; the envelope writes it before its records.
-struct DictionaryState {
+struct CDictionaryState {
     std::vector<std::string> names;
 };
-static DictionaryState& dictionary(const CContext& c) {
-    auto state = lo6rs::memory::any_cast<std::shared_ptr<DictionaryState>>(&c.m_formatState);
+static CDictionaryState& dictionary(const CContext& c) {
+    auto state = lo6rs::memory::any_cast<std::shared_ptr<CDictionaryState>>(&c.m_formatState);
     if (!state || !*state)
         throw CError("missing document dictionary");
     return **state;
 }
-void DictionaryGraph::resourceNameWrite(std::ostream& s, const CListBase& list,
+void CDictionaryGraph::resourceNameWrite(std::ostream& s, const CListBase& list,
                                           std::string_view name, const CContext& c) {
     CHECK(&list == active_catalog);
     if (name.empty()) {
@@ -45,7 +45,7 @@ void DictionaryGraph::resourceNameWrite(std::ostream& s, const CListBase& list,
         throw CError("name missing from dictionary");
     detail::put(s, static_cast<char>(it - dictionary(c).names.begin() + 1));
 }
-std::string DictionaryGraph::resourceNameRead(std::istream& s, const CListBase& list,
+std::string CDictionaryGraph::resourceNameRead(std::istream& s, const CListBase& list,
                                                 const CContext& c) {
     CHECK(&list == active_catalog);
     auto slot = static_cast<unsigned char>(detail::get(s));
@@ -53,7 +53,7 @@ std::string DictionaryGraph::resourceNameRead(std::istream& s, const CListBase& 
         throw CError("unknown resource slot");
     return slot ? dictionary(c).names[slot - 1] : std::string{};
 }
-void DictionaryGraph::graphEnvelopeWrite(std::ostream& s,
+void CDictionaryGraph::graphEnvelopeWrite(std::ostream& s,
                                            std::span<const CInlineGraphRecord> records,
                                            const CContext& c) {
     detail::put(s, 'D');
@@ -71,7 +71,7 @@ void DictionaryGraph::graphEnvelopeWrite(std::ostream& s,
     }
     (void)c;
 }
-memory::Vector<CInlineGraphRecord> DictionaryGraph::graphEnvelopeRead(std::istream& s,
+memory::Vector<CInlineGraphRecord> CDictionaryGraph::graphEnvelopeRead(std::istream& s,
                                                                        const CContext& c) {
     if (detail::get(s) != 'D')
         throw CError("invalid dictionary header");
@@ -105,7 +105,7 @@ memory::Vector<CInlineGraphRecord> DictionaryGraph::graphEnvelopeRead(std::istre
     return records;
 }
 void dictionary_test() {
-    const auto& f = format<DictionaryGraph>();
+    const auto& f = format<CDictionaryGraph>();
     // Binary graph reference is a length-prefixed string (32-bit length).
     const char raw[] = {'D', 2, 1, 'B', 1, 'A', 2, 6, 2, 1, 0, 0, 0, '2', 6, 1, 1, 0, 0, 0, '1'};
     const std::string expected(raw, sizeof raw);
@@ -114,14 +114,14 @@ void dictionary_test() {
         ++loads;
         return std::make_unique<int>(1);
     };
-    auto state = std::make_shared<DictionaryState>(DictionaryState{{"B", "A"}});
+    auto state = std::make_shared<CDictionaryState>(CDictionaryState{{"B", "A"}});
     CContext c;
     c.m_formatState = state;
     {
         AssetCatalog catalog({"asset", "Asset"});
         active_catalog = &catalog;
         auto a = catalog.append({"a", "A"}, load), b = catalog.append({"b", "B"}, load);
-        auto first = std::make_shared<ResourceNode>(), second = std::make_shared<ResourceNode>();
+        auto first = std::make_shared<CResourceNode>(), second = std::make_shared<CResourceNode>();
         first->set(a);
         second->set(b);
         first->next = second;
@@ -140,7 +140,7 @@ void dictionary_test() {
         {
             std::istringstream in(expected + "tail");
             auto graph = read_graph(in, f, c);
-            auto& first = dynamic_cast<ResourceNode&>(graph.root());
+            auto& first = dynamic_cast<CResourceNode&>(graph.root());
             CHECK(first.resource.index() == a && first.next->resource.index() == b);
             CHECK(first.next->next.get() == &first && in.get() == 't');
             CHECK(catalog.count(a) == 1 && catalog.count(b) == 1 && loads == 0);

@@ -17,36 +17,36 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct LeafTag {
+struct CLeafTag {
     using dependencies = CDependencies<>;
 };
-using Leaves = DynamicResourceList<int, LeafTag>;
+using Leaves = DynamicResourceList<int, CLeafTag>;
 Leaves& leaves() {
     static Leaves list({"cross.leaf", "Cross Leaf"});
     return list;
 }
-struct MidTag {
-    using dependencies = CDependencies<LeafTag>;
+struct CMidTag {
+    using dependencies = CDependencies<CLeafTag>;
 };
-using LeafRef = CResourceIndex<leaves, false, MidTag>;
-struct Mid {
+using LeafRef = CResourceIndex<leaves, false, CMidTag>;
+struct CMid {
     LeafRef leaf;
 };
-using Mids = DynamicResourceList<Mid, MidTag>;
+using Mids = DynamicResourceList<CMid, CMidTag>;
 Mids& mids() {
     static Mids list({"cross.mid", "Cross Mid"});
     return list;
 }
-struct RootTag {
-    using dependencies = CDependencies<LeafTag, MidTag>;
+struct CRootTag {
+    using dependencies = CDependencies<CLeafTag, CMidTag>;
 };
-using MidRef = CResourceIndex<mids, false, RootTag>;
-using Roots = DynamicResourceList<MidRef, RootTag>;
-struct Logged {
+using MidRef = CResourceIndex<mids, false, CRootTag>;
+using Roots = DynamicResourceList<MidRef, CRootTag>;
+struct CLogged {
     int id;
     std::vector<int>& log;
-    Logged(int value, std::vector<int>& out) : id(value), log(out) {}
-    ~Logged() {
+    CLogged(int value, std::vector<int>& out) : id(value), log(out) {}
+    ~CLogged() {
         log.push_back(id);
     }
 };
@@ -67,13 +67,13 @@ int main() {
         leaf.append({"bad", "Bad"},
                     []() -> std::unique_ptr<int> { throw std::runtime_error("leaf failure"); });
         mid.append({"a", "A"}, [] {
-            auto result = std::make_unique<Mid>();
+            auto result = std::make_unique<CMid>();
             CHECK(result->leaf.get() == 1);
             return result;
         });
         mid.append({"bad", "Bad"}, [&] {
             leaf.preload(2);
-            return std::make_unique<Mid>();
+            return std::make_unique<CMid>();
         });
         bool fail = true;
         root.append({"a", "A"}, [&] {
@@ -115,17 +115,17 @@ int main() {
         // destroyed only by the subsequent explicit dependent-first purge.
         std::vector<int> destroyed;
         destroyed.reserve(3);
-        DynamicResourceList<Logged, LeafTag> logged_leaf({"logged.leaf", "Logged Leaf"});
-        DynamicResourceList<Logged, MidTag> logged_mid({"logged.mid", "Logged Mid"});
-        DynamicResourceList<Logged, RootTag> logged_root({"logged.root", "Logged Root"});
-        logged_leaf.append({"a", "A"}, [&] { return std::make_unique<Logged>(1, destroyed); });
+        DynamicResourceList<CLogged, CLeafTag> logged_leaf({"logged.leaf", "Logged Leaf"});
+        DynamicResourceList<CLogged, CMidTag> logged_mid({"logged.mid", "Logged Mid"});
+        DynamicResourceList<CLogged, CRootTag> logged_root({"logged.root", "Logged Root"});
+        logged_leaf.append({"a", "A"}, [&] { return std::make_unique<CLogged>(1, destroyed); });
         logged_mid.append({"a", "A"}, [&] {
-            auto p = std::make_unique<Logged>(2, destroyed);
+            auto p = std::make_unique<CLogged>(2, destroyed);
             logged_leaf.preload(0);
             return p;
         });
         logged_root.append({"a", "A"}, [&] {
-            auto p = std::make_unique<Logged>(3, destroyed);
+            auto p = std::make_unique<CLogged>(3, destroyed);
             logged_leaf.preload(0);
             logged_mid.preload(0);
             throw std::runtime_error("load failed");

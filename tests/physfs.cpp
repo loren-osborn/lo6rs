@@ -17,7 +17,7 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
 };
 struct CSession {
@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
         THROWS(fs->open_read("../outside"));
         THROWS(fs->list_files("assets/a.res", true));
         THROWS(fs->list_files("absent", true));
-        DynamicResourceList<int, Tag> catalog({"packs", "Packs"});
+        DynamicResourceList<int, CTag> catalog({"packs", "Packs"});
         int loads = 0;
         auto ids = discover_virtual_files(
             catalog, fs, "assets",

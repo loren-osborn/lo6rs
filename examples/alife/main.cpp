@@ -38,8 +38,8 @@ int main(int argc, char** argv) try {
 #endif
     // Scope exit occurs after command-local game objects are destroyed, but
     // before process-wide registries are torn down. Never change saved bytes.
-    struct ReportAllocations {
-        ~ReportAllocations() {
+    struct CReportAllocations {
+        ~CReportAllocations() {
             const auto* enabled = read_environment("LO6RS_ALIFE_ALLOCATIONS");
             if (enabled && std::string_view(enabled) == "1")
                 alife::allocation_profile::write(std::cerr, alife::allocation_profile::snapshot());
@@ -49,22 +49,22 @@ int main(int argc, char** argv) try {
     init_prototypes(read_environment("ALIFE_SHIFT_PROTOTYPES") != nullptr);
     if (argc < 2)
         throw std::invalid_argument("expected command; see examples/alife/README.md");
-    std::unique_ptr<BehaviorHost> host;
+    std::unique_ptr<CBehaviorHost> host;
     const std::string_view option = argv[1];
     if (option == "--runtime" || option == "--js") {
         require(argc >= 3, "expected command after behavior option");
-        host = std::make_unique<BehaviorHost>(option == "--js");
+        host = std::make_unique<CBehaviorHost>(option == "--js");
         behavior_host = host.get();
         --argc;
         ++argv;
     }
 #ifdef LO6RS_ALIFE_JS
-    std::unique_ptr<ScriptSpeciesHost> species_host;
+    std::unique_ptr<CScriptSpeciesHost> species_host;
 #endif
     if (option == "--species") {
         require(argc >= 4, "expected script and command after --species");
 #ifdef LO6RS_ALIFE_JS
-        species_host = std::make_unique<ScriptSpeciesHost>(argv[2]);
+        species_host = std::make_unique<CScriptSpeciesHost>(argv[2]);
         script_species_host = species_host.get();
         argc -= 2;
         argv += 2;
@@ -91,15 +91,15 @@ int main(int argc, char** argv) try {
         require(mode == "clonal" || mode == "facultative" || mode == "sexual",
                 "unknown reproductive strategy");
         auto game = reproductive_demo(argc >= 4 ? seed_number(argv[3]) : 1,
-                                      mode == "clonal"   ? ReproductionMode::clonal
-                                      : mode == "sexual" ? ReproductionMode::sexual
-                                                         : ReproductionMode::facultative,
+                                      mode == "clonal"   ? ReproductionMode::CLONAL
+                                      : mode == "sexual" ? ReproductionMode::SEXUAL
+                                                         : ReproductionMode::FACULTATIVE,
                                       argc >= 6 ? number(argv[5], 0, 1000000) : 10);
         save(argv[2], *game, false);
         display(*game->level, game.get());
     } else if (command == "founder-brood-demo" && argc >= 3 && argc <= 5) {
-        auto game = reproductive_demo<FounderBroodGame>(
-            argc >= 4 ? seed_number(argv[3]) : 1, ReproductionMode::clonal,
+        auto game = reproductive_demo<CFounderBroodGame>(
+            argc >= 4 ? seed_number(argv[3]) : 1, ReproductionMode::CLONAL,
             argc >= 5 ? number(argv[4], 0, 1000000) : 1000);
         save(argv[2], *game, false);
         display(*game->level, game.get());
@@ -110,7 +110,7 @@ int main(int argc, char** argv) try {
         require(habitat == "abundant" || habitat == "lean", "unknown evolving trail habitat");
         auto game =
             evolving_trail_demo(argc >= 4 ? seed_number(argv[3]) : 1,
-                                habitat == "lean" ? TrailHabitat::lean : TrailHabitat::abundant);
+                                habitat == "lean" ? TrailHabitat::LEAN : TrailHabitat::ABUNDANT);
         save(argv[2], *game, false);
         display(*game->level, game.get());
     } else if (command == "evolving-trail-self-test" && argc == 2) {
@@ -134,7 +134,7 @@ int main(int argc, char** argv) try {
         validate_experiment(*experiment);
         save(argv[2], *experiment, false);
     } else if (command == "experiment-resume" && argc == 5) {
-        auto experiment = load<EvolutionExperiment>(argv[2], false);
+        auto experiment = load<CEvolutionExperiment>(argv[2], false);
         advance_experiment(*experiment, number(argv[4], 0, max_generation));
         save(argv[3], *experiment, false);
         for (auto& [name, world] : experiment->worlds) {
@@ -159,7 +159,7 @@ int main(int argc, char** argv) try {
         recover_game(argv[2], argv[3]);
     } else if (command == "behavior-edit" && argc == 6) {
         require(behavior_host, "behavior-edit requires runtime provider");
-        auto game = load<Game>(argv[2], false);
+        auto game = load<CGame>(argv[2], false);
         validate(*game);
         const int id = number(argv[4], 1, std::numeric_limits<int>::max());
         auto it = std::find_if(game->creatures.begin(), game->creatures.end(),
@@ -191,27 +191,27 @@ int main(int argc, char** argv) try {
         if (importing) {
             std::ifstream in(argv[2], std::ios::binary);
             require(bool(in), "cannot open legacy level");
-            auto old = decode<Baseline>(in, legacy_format, true, true);
+            auto old = decode<CBaseline>(in, legacy_format, true, true);
             save(argv[3], *materialize(*old), true);
         } else {
-            auto level = load<Level>(argv[2], true);
+            auto level = load<CLevel>(argv[2], true);
             validate(*level);
             write_new(argv[3], encode(baseline_from(*level), legacy_format, true, false, true));
         }
     } else if (command == "migrate-legacy-level" && argc == 4) {
         std::ifstream in(argv[2], std::ios::binary);
         require(bool(in), "cannot open legacy level");
-        auto old = decode<Baseline>(in, format<CLegacyText>(), true);
+        auto old = decode<CBaseline>(in, format<CLegacyText>(), true);
         save(argv[3], *materialize(*old), true);
     } else if (command == "migrate-legacy-save" && argc == 4) {
         std::ifstream in(argv[2], std::ios::binary);
         require(bool(in), "cannot open legacy save");
         auto c = context();
-        c.select(Game::staticClassInfo(), "legacy_save");
+        c.select(CGame::staticClassInfo(), "legacy_save");
         auto graph = read_graph_strict(in, format<CLegacyText>(), c);
         in >> std::ws;
         require(in.peek() == EOF, "trailing legacy data");
-        auto* game = dynamic_cast<Game*>(&graph.root());
+        auto* game = dynamic_cast<CGame*>(&graph.root());
         require(game, "wrong legacy save root");
         validate(*game);
         save(argv[3], *game, false);
@@ -222,7 +222,7 @@ int main(int argc, char** argv) try {
         LevelRef reference(levels().findCanonicalId(argv[3]));
         display(*reference->data);
     } else if (command == "tune" && argc == 6) {
-        auto level = load<Level>(argv[2], true);
+        auto level = load<CLevel>(argv[2], true);
         validate(*level);
         std::string_view property = argv[4];
         // Limit this simple CLI to settings that have native int semantics.
@@ -244,26 +244,26 @@ int main(int argc, char** argv) try {
         save(argv[4], *game, false);
         display(*game->level, game.get());
     } else if (command == "resume" && argc == 5) {
-        auto game = load<Game>(argv[2], false);
+        auto game = load<CGame>(argv[2], false);
         advance(*game, number(argv[4], 0, max_generation));
         save(argv[3], *game, false);
         display(*game->level, game.get());
     } else if (command == "inspect" && (argc == 3 || argc == 4)) {
-        LanguageSelection language(argc == 4 ? argv[3] : nullptr);
-        auto game = load<Game>(argv[2], false);
+        CLanguageSelection language(argc == 4 ? argv[3] : nullptr);
+        auto game = load<CGame>(argv[2], false);
         validate(*game);
         display(*game->level, game.get());
     } else if (command == "extract-level" && argc == 4) {
-        auto game = load<Game>(argv[2], false);
+        auto game = load<CGame>(argv[2], false);
         validate(*game);
         save(argv[3], game->baseline, true);
     } else if (command == "canonical" && argc == 3) {
-        auto game = load<Game>(argv[2], false);
+        auto game = load<CGame>(argv[2], false);
         validate(*game);
         std::cout << encode(*game, format<CText>(), false, true);
     } else if (command == "play" && (argc == 3 || argc == 4)) {
-        LanguageSelection language(argc == 4 ? argv[3] : nullptr);
-        auto game = load<Game>(argv[2], false);
+        CLanguageSelection language(argc == 4 ? argv[3] : nullptr);
+        auto game = load<CGame>(argv[2], false);
         play(*game);
     } else if (command == "play-new" && (argc == 4 || argc == 5)) {
         const auto seed =

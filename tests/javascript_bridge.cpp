@@ -35,7 +35,7 @@ int main() try {
         rejects([&] { validate_binding_name(name); });
 
     CSession session;
-    JavaScriptBridge bridge(&session), other(&session);
+    CJavaScriptBridge bridge(&session), other(&session);
     CHECK(&bridge.session == &session && &other.session == &session);
     CListToken a{nullptr, 1}, b{nullptr, 2};
     CHECK(bridge.list_id(a) == 0 && bridge.list_id(b) == 1 && bridge.list_id(a) == 0);
@@ -57,7 +57,7 @@ int main() try {
     });
     auto call = [&](auto read) {
         return std::get<double>(
-            std::get<CValue>(bridge.operation(Operation::host_call, 3, token, text, read)));
+            std::get<CValue>(bridge.operation(Operation::HOST_CALL, 3, token, text, read)));
     };
     CHECK(call(empty_args) == 1);
     // Decoding can enter trusted script and insert operations, rehashing the
@@ -73,14 +73,14 @@ int main() try {
     rejects(
         [&] { bridge.bind_host_callable("counter", [](const Array&) -> CValue { return {}; }); });
     rejects([&] { bridge.bind_host_callable("empty", {}); });
-    rejects([&] { (void)other.operation(Operation::host_call, 3, token, text, empty_args); });
+    rejects([&] { (void)other.operation(Operation::HOST_CALL, 3, token, text, empty_args); });
     // Invalid arities must not attempt to decode any arguments.
     auto unexpected = [](std::size_t) -> CValue { throw std::logic_error("unexpected value"); };
     auto unexpected_text = [](std::size_t) -> std::string {
         throw std::logic_error("unexpected text");
     };
-    for (auto op : {Operation::describe, Operation::get, Operation::set, Operation::invoke,
-                    Operation::generic, Operation::bitfield, Operation::host_call})
+    for (auto op : {Operation::DESCRIBE, Operation::GET, Operation::SET, Operation::INVOKE,
+                    Operation::GENERIC, Operation::BITFIELD, Operation::HOST_CALL})
         rejects([&] { (void)bridge.operation(op, 0, token, unexpected_text, unexpected); });
     CHECK(call(empty_args) == 4);
     std::cout << "JavaScript bridge contract PASS\n";

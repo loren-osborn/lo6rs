@@ -1,9 +1,9 @@
 #include "fixture.hpp"
 
-void custom_values(TestEngine& js) {
+void custom_values(CTestEngine& js) {
     CSession session;
-    session.register_value_conversion<Point>(
-        [](const Point& p) -> CValue { return Array{double(p.x), double(p.y)}; },
+    session.register_value_conversion<CPoint>(
+        [](const CPoint& p) -> CValue { return Array{double(p.x), double(p.y)}; },
         [](const CValue& v) {
             auto& a = std::get<Array>(v);
             if (a.size() != 2)
@@ -14,10 +14,10 @@ void custom_values(TestEngine& js) {
                     throw std::invalid_argument("point coordinate");
                 return static_cast<int>(n);
             };
-            return Point{integer(a[0]), integer(a[1])};
+            return CPoint{integer(a[0]), integer(a[1])};
         });
-    TestEngine custom(session);
-    Marker marker;
+    CTestEngine custom(session);
+    CMarker marker;
     custom.bind("marker", marker);
     custom.bind("readonly", std::as_const(marker));
     CHECK(std::get<bool>(
@@ -63,8 +63,8 @@ void custom_values(TestEngine& js) {
     THROWS(custom.call_global("__lo6rs_call", {}));
     CHECK(std::get<double>(custom.call_global("add", {2.0, 3.0})) == 5);
     custom.evaluate("function decision(energy){return energy<10?1:2;}");
-    ScriptDecision scripted(session, custom);
-    const NativeDecision& native = scripted;
+    CScriptDecision scripted(session, custom);
+    const CNativeDecision& native = scripted;
     CHECK(native.decide(5) == 1 && native.decide(20) == 2);
     CHECK(lo6rs::memory::any_cast<int>(native.classInfo().method("decide").invoke(native, {5})) ==
           1);

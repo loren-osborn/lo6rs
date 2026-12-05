@@ -4,7 +4,7 @@ void recover_known_tree_fields() {
     const auto& f = default_binary_format();
     CContext future;
     future.select(CEntry::staticClassInfo(), "future");
-    TreeRoot root;
+    CTreeRoot root;
     root.embedded.future = "original hidden text";
     root.child = memory::make_shared<CEntry>();
     dynamic_cast<CEntry&>(*root.child).future = "second hidden text";
@@ -16,7 +16,7 @@ void recover_known_tree_fields() {
     THROWS(f.readTreeStrict(strict));
     CContext preserve;
     preserve.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-    auto recovered = std::dynamic_pointer_cast<TreeRoot>(f.readTree(original, preserve));
+    auto recovered = std::dynamic_pointer_cast<CTreeRoot>(f.readTree(original, preserve));
     CHECK(recovered && recovered->embedded.genericProperties().size() == 1);
     auto& child = dynamic_cast<CEntry&>(*recovered->child);
     CHECK(child.genericProperties().size() == 1);
@@ -24,7 +24,7 @@ void recover_known_tree_fields() {
     THROWS(recovered->embedded.editGenericProperty("Future Value",
                                                      parse_generic_value("42", format<CText>())));
     std::istringstream facade_input(original_bytes);
-    auto facade_tree = default_stream_binary().readTreePermissive<CEntry, TreeRoot>(facade_input);
+    auto facade_tree = default_stream_binary().readTreePermissive<CEntry, CTreeRoot>(facade_input);
     std::ostringstream facade_output;
     default_stream_binary().writeTree(facade_output, *facade_tree);
     CHECK(facade_output.str() == original_bytes);
@@ -39,7 +39,7 @@ void recover_known_tree_fields() {
     CHECK(changed_info.m_strings.size() == original_info.m_strings.size() + 1);
     CHECK(std::equal(original_info.m_strings.begin(), original_info.m_strings.end(),
                      changed_info.m_strings.begin()));
-    auto authoritative = std::dynamic_pointer_cast<TreeRoot>(f.readTreeStrict(changed, future));
+    auto authoritative = std::dynamic_pointer_cast<CTreeRoot>(f.readTreeStrict(changed, future));
     CHECK(authoritative->embedded.name == "new pooled string" &&
           authoritative->embedded.future == root.embedded.future);
     CHECK(dynamic_cast<CEntry&>(*authoritative->child).future ==
@@ -51,7 +51,7 @@ void recover_known_tree_fields() {
     CHECK(missing.str().empty());
     // Mixing opaque values from independent input documents is not safe.
     std::istringstream other_input(original_bytes);
-    auto other = std::dynamic_pointer_cast<TreeRoot>(f.readTree(other_input, preserve));
+    auto other = std::dynamic_pointer_cast<CTreeRoot>(f.readTree(other_input, preserve));
     recovered->child = other->child;
     std::ostringstream mixed;
     THROWS(f.writeTree(mixed, *recovered));

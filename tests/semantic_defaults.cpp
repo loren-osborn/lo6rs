@@ -17,12 +17,12 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-enum class Mode : std::uint8_t { idle = 0, active = 3, sleeping = 7 };
+enum class Mode : std::uint8_t { IDLE = 0, ACTIVE = 3, SLEEPING = 7 };
 auto mode_type() {
-    return enum_type<Mode>({{Mode::idle, {"idle", "Idle"}},
-                            {Mode::active, {"active", "Active"}},
-                            {Mode::sleeping, {"sleeping", "Sleeping"}}},
-                           Mode::active);
+    return enum_type<Mode>({{Mode::IDLE, {"idle", "Idle"}},
+                            {Mode::ACTIVE, {"active", "Active"}},
+                            {Mode::SLEEPING, {"sleeping", "Sleeping"}}},
+                           Mode::ACTIVE);
 }
 auto packed_type() {
     return bitfield_type<std::uint16_t>(
@@ -31,35 +31,35 @@ auto packed_type() {
          {{"bias", "Bias"}, 4, 4, integer_type<int>(-8, 7, -3)},
          {{"level", "Level"}, 8, 7, integer_type<unsigned>(0, 127, 85)}});
 }
-struct CountedValue {
+struct CCountedValue {
     static inline int copies = 0;
     int number = 17;
-    CountedValue() = default;
-    explicit CountedValue(int n) : number(n) {}
-    CountedValue(const CountedValue& other) : number(other.number) {
+    CCountedValue() = default;
+    explicit CCountedValue(int n) : number(n) {}
+    CCountedValue(const CCountedValue& other) : number(other.number) {
         ++copies;
     }
-    CountedValue& operator=(const CountedValue&) = default;
-    bool operator==(const CountedValue&) const = default;
+    CCountedValue& operator=(const CCountedValue&) = default;
+    bool operator==(const CCountedValue&) const = default;
 };
-class ObservedValueType final : public CNativeType<CountedValue> {
+class CObservedValueType final : public CNativeType<CCountedValue> {
 public:
     mutable int assignments = 0;
     mutable int constructions = 0;
     memory::any defaultValue() const override {
-        return CountedValue(73);
+        return CCountedValue(73);
     }
     void assignValue(void* p, const memory::any& value) const override {
-        CNativeType<CountedValue>::assignValue(p, value);
+        CNativeType<CCountedValue>::assignValue(p, value);
         ++assignments;
     }
     void constructOwnedValue(void* p, const memory::any& value) const override {
-        CNativeType<CountedValue>::constructOwnedValue(p, value);
+        CNativeType<CCountedValue>::constructOwnedValue(p, value);
         ++constructions;
     }
 };
-struct Sample final : CObject {
-    CountedValue counted;
+struct CSample final : CObject {
+    CCountedValue counted;
     int energy = 20;
     std::vector<int> ratings{3};
     std::uint16_t packed = memory::any_cast<std::uint16_t>(packed_type()->defaultValue());
@@ -77,9 +77,9 @@ struct Sample final : CObject {
     const int& echo(const int& value, int) const {
         return value;
     }
-    LO6RS_DECLARE_CLASS(Sample, CObject);
+    LO6RS_DECLARE_CLASS(CSample, CObject);
 };
-LO6RS_BEGIN_CLASS(Sample, "Sample")
+LO6RS_BEGIN_CLASS_NAMED(CSample, "Sample", "Sample")
 LO6RS_PROPERTY(energy, "Energy", integer_type<int>(1, 100, 20));
 LO6RS_PROPERTY(packed, "Packed", packed_type());
 LO6RS_PROPERTY(ratings, "Ratings", sequence_type<int>(integer_type<int>(1, 10, 7)));
@@ -116,64 +116,64 @@ int main() {
         CHECK(memory::any_cast<std::array<int, 2>>(array_type<int, 2>(percent)->defaultValue()) ==
               std::array<int, 2>{100, 100});
         CHECK(!memory::any_cast<std::optional<int>>(optional_type<int>(percent)->defaultValue()));
-        CHECK(memory::any_cast<Mode>(mode_type()->defaultValue()) == Mode::active);
+        CHECK(memory::any_cast<Mode>(mode_type()->defaultValue()) == Mode::ACTIVE);
         auto plain = enum_type<int>({{3, {"three", "Three"}}, {9, {"nine", "Nine"}}}, 9);
         CHECK(memory::any_cast<int>(plain->defaultValue()) == 9);
         THROWS(plain->enumValue("missing"));
-        THROWS(enum_type<Mode>({{Mode::idle, {"idle", "Idle"}}}, Mode::sleeping));
-        Sample obj;
-        auto counted = value_type<CountedValue>();
-        CProperty direct({"counted", "Counted"}, &Sample::counted, counted);
-        CountedValue supplied(34);
-        CountedValue::copies = 0;
+        THROWS(enum_type<Mode>({{Mode::IDLE, {"idle", "Idle"}}}, Mode::SLEEPING));
+        CSample obj;
+        auto counted = value_type<CCountedValue>();
+        CProperty direct({"counted", "Counted"}, &CSample::counted, counted);
+        CCountedValue supplied(34);
+        CCountedValue::copies = 0;
         direct.set(obj, supplied);
-        CHECK(obj.counted.number == 34 && CountedValue::copies == 0);
+        CHECK(obj.counted.number == 34 && CCountedValue::copies == 0);
         direct.set(obj, obj.counted);
         CHECK(obj.counted.number == 34);
         THROWS(direct.set(obj, 9));
         int setter_calls = 0;
-        CProperty managed({"counted", "Counted"}, &Sample::counted, counted,
-                          [&](Sample& sample, const CountedValue& value) {
+        CProperty managed({"counted", "Counted"}, &CSample::counted, counted,
+                          [&](CSample& sample, const CCountedValue& value) {
                               ++setter_calls;
                               sample.counted = value;
                           });
-        managed.set(obj, CountedValue(57));
+        managed.set(obj, CCountedValue(57));
         CHECK(setter_calls == 1 && obj.counted.number == 57);
-        auto observed = memory::make_shared<ObservedValueType>();
-        CProperty custom({"counted", "Counted"}, &Sample::counted,
-                         TypedType<CountedValue>(observed));
+        auto observed = memory::make_shared<CObservedValueType>();
+        CProperty custom({"counted", "Counted"}, &CSample::counted,
+                         TypedType<CCountedValue>(observed));
         custom.set(obj, supplied);
         CHECK(observed->assignments == 1 && obj.counted.number == 34);
-        CountedValue::copies = 0;
+        CCountedValue::copies = 0;
         CRuntimeValue runtime(counted);
-        CHECK(runtime.get<CountedValue>().number == 17 && CountedValue::copies == 0);
+        CHECK(runtime.get<CCountedValue>().number == 17 && CCountedValue::copies == 0);
         runtime.assign(supplied);
-        CountedValue::copies = 0;
+        CCountedValue::copies = 0;
         runtime.reset();
-        CHECK(runtime.get<CountedValue>().number == 17 && CountedValue::copies == 0);
+        CHECK(runtime.get<CCountedValue>().number == 17 && CCountedValue::copies == 0);
         CRuntimeValue custom_runtime(observed);
-        CHECK(custom_runtime.get<CountedValue>().number == 73 && observed->constructions == 1);
+        CHECK(custom_runtime.get<CCountedValue>().number == 73 && observed->constructions == 1);
         custom_runtime.reset();
-        CHECK(custom_runtime.get<CountedValue>().number == 73 && observed->constructions == 2);
-        auto counted_array = array_type<CountedValue, 2>(counted);
-        std::array<CountedValue, 2> destination{CountedValue(1), CountedValue(2)};
-        memory::any replacement = std::array<CountedValue, 2>{CountedValue(3), CountedValue(4)};
-        CountedValue::copies = 0;
+        CHECK(custom_runtime.get<CCountedValue>().number == 73 && observed->constructions == 2);
+        auto counted_array = array_type<CCountedValue, 2>(counted);
+        std::array<CCountedValue, 2> destination{CCountedValue(1), CCountedValue(2)};
+        memory::any replacement = std::array<CCountedValue, 2>{CCountedValue(3), CCountedValue(4)};
+        CCountedValue::copies = 0;
         counted_array->restoreValue(&destination, replacement);
         CHECK(destination[0].number == 3 && destination[1].number == 4);
-        CHECK(CountedValue::copies == 0);
-        CountedValue::copies = 0;
+        CHECK(CCountedValue::copies == 0);
+        CCountedValue::copies = 0;
         counted_array->assignValue(&destination, replacement);
-        CHECK(CountedValue::copies == 2); // Only the rollback snapshot is copied.
+        CHECK(CCountedValue::copies == 2); // Only the rollback snapshot is copied.
         THROWS(counted_array->assignValue(&destination, 17));
         CHECK(destination[0].number == 3 && destination[1].number == 4);
-        auto custom_array = array_type<CountedValue, 2>(observed);
+        auto custom_array = array_type<CCountedValue, 2>(observed);
         custom_array->assignValue(&destination, replacement);
         CHECK(observed->assignments == 3);
-        auto explicit_default = value_type(CountedValue(81));
-        CountedValue::copies = 0;
+        auto explicit_default = value_type(CCountedValue(81));
+        CCountedValue::copies = 0;
         CRuntimeValue explicit_runtime(explicit_default);
-        CHECK(explicit_runtime.get<CountedValue>().number == 81 && CountedValue::copies == 1);
+        CHECK(explicit_runtime.get<CCountedValue>().number == 81 && CCountedValue::copies == 1);
         auto& p = obj.classInfo().property("energy");
         CHECK(reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj)) + p.offset(obj) ==
               reinterpret_cast<std::uintptr_t>(p.address(obj)));
@@ -198,17 +198,17 @@ int main() {
               &memory::any_cast<const int&>(argument[0]));
         CHECK(memory::any_cast<int>(total.invoke(std::as_const(obj), {2})) == 6);
         THROWS(total.invoke(obj, {}));
-        THROWS(CMethod::create({"bad", "Bad"}, &Sample::total, integer_type<int>(),
+        THROWS(CMethod::create({"bad", "Bad"}, &CSample::total, integer_type<int>(),
                                parameter("a", integer_type<int>(), 1),
                                parameter("b", integer_type<int>())));
-        THROWS(CMethod::create({"bad", "Bad"}, &Sample::total, integer_type<int>(),
+        THROWS(CMethod::create({"bad", "Bad"}, &CSample::total, integer_type<int>(),
                                parameter("a", integer_type<int>()),
                                parameter("a", integer_type<int>())));
-        THROWS(CMethod::create({"bad", "Bad"}, &Sample::heal, integer_type<int>(),
+        THROWS(CMethod::create({"bad", "Bad"}, &CSample::heal, integer_type<int>(),
                                parameter("", integer_type<int>())));
-        THROWS(CMethod::create({"bad", "Bad"}, &Sample::heal, integer_type<int>(),
+        THROWS(CMethod::create({"bad", "Bad"}, &CSample::heal, integer_type<int>(),
                                parameter("amount", integer_type<int>(1, 2), 3)));
-        THROWS(CMethod::create({"bad", "Bad"}, &Sample::change, void_type(),
+        THROWS(CMethod::create({"bad", "Bad"}, &CSample::change, void_type(),
                                parameter("value", integer_type<int>(), 1)));
         auto packed = packed_type();
         auto initial = obj.packed;
@@ -216,7 +216,7 @@ int main() {
         CHECK(packed->size() == 2);
         CHECK(initial == 0x55d7);
         CHECK(memory::any_cast<int>(packed->bitfieldGet(initial, "bias")) == -3);
-        CHECK(memory::any_cast<Mode>(packed->bitfieldGet(initial, "mode")) == Mode::active);
+        CHECK(memory::any_cast<Mode>(packed->bitfieldGet(initial, "mode")) == Mode::ACTIVE);
         auto changed = memory::any_cast<std::uint16_t>(packed->bitfieldSet(initial, "bias", -8));
         CHECK((changed & 0xff0f) == (initial & 0xff0f));
         CHECK(memory::any_cast<int>(packed->bitfieldGet(changed, "bias")) == -8);
@@ -256,7 +256,7 @@ int main() {
         for (auto f : serialization::formats()) {
             std::stringstream ss;
             serialization::write_object(ss, obj, *f, {});
-            Sample restored;
+            CSample restored;
             restored.packed = changed;
             serialization::read_object(ss, restored, *f, {});
             CHECK(restored.packed == initial && restored.energy == obj.energy);
@@ -305,7 +305,7 @@ int main() {
         CHECK(std::get<double>(script.invoke(token, "heal", {})) == 42);
         CHECK(std::get<std::string>(script.getBitfield(token, "packed", "mode")) == "active");
         script.setBitfield(token, "packed", "mode", std::string("sleeping"));
-        CHECK(memory::any_cast<Mode>(packed->bitfieldGet(obj.packed, "mode")) == Mode::sleeping);
+        CHECK(memory::any_cast<Mode>(packed->bitfieldGet(obj.packed, "mode")) == Mode::SLEEPING);
         THROWS(script.setBitfield(token, "packed", "mode", std::string("missing")));
         THROWS(script.set(token, "packed", scripting::Array{true}));
         auto values = std::get<scripting::Array>(script.get(token, "packed"));

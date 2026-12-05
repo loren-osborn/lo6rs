@@ -5,12 +5,12 @@
 
 namespace alife {
 void test_target_graph() {
-    Game game;
-    game.level = memory::make_shared<Level>();
+    CGame game;
+    game.level = memory::make_shared<CLevel>();
     game.level->title = "Target test";
     game.level->grazer_start = game.level->hunter_start = 0;
-    auto food = place<Food>(*game.level, 5, 2);
-    auto other_food = place<Food>(*game.level, 1, 1);
+    auto food = place<CFood>(*game.level, 5, 2);
+    auto other_food = place<CFood>(*game.level, 1, 1);
     game.baseline = *clone_level(*game.level);
     auto spawn = [&](bool predator, int x, int y) {
         auto c = create(predator);
@@ -34,10 +34,10 @@ void test_target_graph() {
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         auto bytes = encode(game, *f, false);
         std::istringstream in(bytes, std::ios::binary);
-        auto copy = decode<Game>(in, *f, false);
+        auto copy = decode<CGame>(in, *f, false);
         validate(*copy);
         auto x = copy->creatures[0], y = copy->creatures[1], predator = copy->creatures[2];
-        auto patch = std::dynamic_pointer_cast<Food>(copy->level->terrain[0]);
+        auto patch = std::dynamic_pointer_cast<CFood>(copy->level->terrain[0]);
         require(x->creature_target.lock() == predator && y->creature_target.lock() == predator &&
                     predator->creature_target.lock() == x && x->food_target.lock() == patch &&
                     y->food_target.lock() == patch && patch != food && predator != h,
@@ -72,7 +72,7 @@ void test_target_graph() {
         session.undo();
         validate(*copy);
         // Neither a mutual weak reference nor editor bindings keep a dead target alive.
-        std::weak_ptr<Creature> dead = predator;
+        std::weak_ptr<CCreature> dead = predator;
         predator.reset();
         copy->creatures.pop_back();
         require(dead.expired() && x->creature_target.expired() && y->creature_target.expired(),

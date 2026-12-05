@@ -16,34 +16,34 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Tag {};
-using Index = CListIndex<Tag>;
-CList<int, Tag>& catalog() {
-    static CList<int, Tag> list({"catalog", "Catalog"}, integer_type<int>(0, 10));
+struct CTag {};
+using Index = CListIndex<CTag>;
+CList<int, CTag>& catalog() {
+    static CList<int, CTag> list({"catalog", "Catalog"}, integer_type<int>(0, 10));
     return list;
 }
-struct Actor : CObject {
+struct CActor : CObject {
     Index item;
-    Actor* peer = nullptr;
-    const Actor* readonly = nullptr;
+    CActor* peer = nullptr;
+    const CActor* readonly = nullptr;
     int health = 3;
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-struct Derived : Actor {
-    LO6RS_DECLARE_CLASS(Derived, Actor);
+struct CDerived : CActor {
+    LO6RS_DECLARE_CLASS(CDerived, CActor);
 };
-struct Other : CObject {
-    LO6RS_DECLARE_CLASS(Other, CObject);
+struct COther : CObject {
+    LO6RS_DECLARE_CLASS(COther, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
-LO6RS_BEGIN_CLASS(Actor, "Actor")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CActor, UnknownActor, "Unknown Actor")
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
 LO6RS_PROPERTY(item, "Item", list_item_type(&catalog));
-LO6RS_PROPERTY(peer, "Peer", object_pointer_type<Actor>());
-LO6RS_PROPERTY(readonly, "Read Only", object_pointer_type<const Actor>());
+LO6RS_PROPERTY(peer, "Peer", object_pointer_type<CActor>());
+LO6RS_PROPERTY(readonly, "Read Only", object_pointer_type<const CActor>());
 LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Derived, "Derived")
-LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main() {
+LO6RS_BEGIN_CLASS_NAMED(CDerived, "Derived", "Derived")
+LO6RS_END_CLASS() LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other") LO6RS_END_CLASS() int main() {
     try {
         auto& list = catalog();
         CListBase& generic = list;
@@ -59,10 +59,10 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         generic.eraseId(y);
         THROWS(generic.copyItem(y));
         CHECK(!class_list().editable());
-        Actor a;
-        Derived d;
-        Other o;
-        const Actor c;
+        CActor a;
+        CDerived d;
+        COther o;
+        const CActor c;
         editor::CSession s;
         s.bind("a", a);
         s.bind("d", d);
@@ -85,7 +85,7 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         THROWS(s.chooseObject("peer", "o"));
         s.chooseObject("readonly", "c");
         CHECK(a.readonly == &c);
-        auto& copy = dynamic_cast<Actor&>(s.duplicate("copy"));
+        auto& copy = dynamic_cast<CActor&>(s.duplicate("copy"));
         CHECK(&copy != &a && copy.item == a.item && copy.peer == &d && copy.readonly == &c);
         THROWS(s.duplicate("copy"));
         CHECK(s.objectNames().size() == 5);

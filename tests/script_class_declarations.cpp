@@ -20,11 +20,11 @@ template <class F> void rejects(F f) {
     }
     throw std::runtime_error("expected rejection");
 }
-struct Actor : CObject {
+struct CActor : CObject {
     virtual int decide(int energy) const = 0;
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-LO6RS_BEGIN_CLASS(Actor, "Actor")
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
 LO6RS_CLASS_METADATA("version", 1);
 #define DEFINE_EACH_METHOD_FOR_LO6RS(X)                                                            \
     X(                                                                                             \
@@ -33,8 +33,8 @@ LO6RS_CLASS_METADATA("version", 1);
         integer_type<int>(0, 100))
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
-struct Bridge : CRuntimeDefined<Actor> {
-    using CRuntimeDefined<Actor>::CRuntimeDefined;
+struct CBridge : CRuntimeDefined<CActor> {
+    using CRuntimeDefined<CActor>::CRuntimeDefined;
     int decide(int energy) const override {
         return memory::any_cast<int>(
             dispatch_runtime_method(CObjectView(*this), "decide", {energy}));
@@ -51,10 +51,10 @@ Array declaration(std::string name, std::string parent, double initial, std::str
         Array{CValue(Array{std::string("version"), 3.0}), CValue(Array{std::string("tag"), 42.0})},
         Array{CValue(Array{std::string("decide"), function})}};
 }
-struct Host {
+struct CHost {
     std::shared_ptr<CSession> session = std::make_shared<CSession>();
     CClassDeclarations declarations;
-    Host()
+    CHost()
         : declarations(session,
                        [weak = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
                            if (name != "hunt" && name != "graze")
@@ -70,8 +70,8 @@ struct Host {
                                                                                : (hunt ? 2.0 : 4.0);
                            };
                        }) {
-        declarations.allowBase(Actor::staticClassInfo(), [](const CClassInfo& info) {
-            return std::make_unique<Bridge>(info);
+        declarations.allowBase(CActor::staticClassInfo(), [](const CClassInfo& info) {
+            return std::make_unique<CBridge>(info);
         });
         declarations.allow_type<int>(
             "bounded", [](CSession& s, const std::optional<CValue>& initial) {
@@ -80,9 +80,9 @@ struct Host {
                                      0, 100, memory::any_cast<int>(s.decodeValue(*type, *initial)))
                                : type;
             });
-        session->register_value_conversion<Tag>(
-            [](const Tag& t) -> CValue { return static_cast<double>(t.code); },
-            [](const CValue& v) -> Tag {
+        session->register_value_conversion<CTag>(
+            [](const CTag& t) -> CValue { return static_cast<double>(t.code); },
+            [](const CValue& v) -> CTag {
                 if (std::get<double>(v) != 42.0)
                     throw std::invalid_argument("invalid tag");
                 return {42};
@@ -90,7 +90,7 @@ struct Host {
     }
 };
 const CFormat* formats_to_test[] = {&format<CText>(), &format<CBinary>(), &format<CWire>()};
-void produce(Host& host, const std::filesystem::path& dir) {
+void produce(CHost& host, const std::filesystem::path& dir) {
     auto& declarations = host.declarations;
     auto& session = host.session;
     auto& hunter = declarations.define(declaration("Hunter", "Actor", 10, "hunt"));
@@ -99,16 +99,16 @@ void produce(Host& host, const std::filesystem::path& dir) {
     const auto& native_a = *a;
     const auto& native_b = *b;
     CHECK(typeid(native_a) == typeid(native_b));
-    CHECK(dynamic_cast<Actor&>(*a).decide(15) == 2 && dynamic_cast<Actor&>(*b).decide(15) == 3);
+    CHECK(dynamic_cast<CActor&>(*a).decide(15) == 2 && dynamic_cast<CActor&>(*b).decide(15) == 3);
     CHECK(memory::any_cast<int>(hunter.metadata("version").m_value) == 3);
-    CHECK(memory::any_cast<Tag>(hunter.metadata("tag").m_value).code == 42);
+    CHECK(memory::any_cast<CTag>(hunter.metadata("tag").m_value).code == 42);
     CHECK(memory::any_cast<int>(hunter.property("threshold").metadata("priority").m_value) == 2);
     session->set(session->bind(*a), "threshold", 30.0);
-    CHECK(dynamic_cast<Actor&>(*a).decide(15) == 1);
+    CHECK(dynamic_cast<CActor&>(*a).decide(15) == 1);
     auto& child = declarations.define(
         Array{std::string("Child"), std::string("Child"), std::string("Hunter"), Array{},
               Array{CValue(Array{std::string("version"), 1.0})}, Array{}});
-    CHECK(dynamic_cast<Actor&>(*child.create()).decide(15) == 2);
+    CHECK(dynamic_cast<CActor&>(*child.create()).decide(15) == 2);
     for (std::size_t i = 0; i < std::size(formats_to_test); ++i) {
         std::ofstream out(dir / std::to_string(i), std::ios::binary);
         write_graph(out, *a, *formats_to_test[i]);
@@ -156,10 +156,10 @@ void produce(Host& host, const std::filesystem::path& dir) {
     rejects([&] { declarations.define(Array{}); });
     CHECK(class_registry().size() == n);
     session.reset();
-    rejects([&] { dynamic_cast<Actor&>(*a).decide(15); });
+    rejects([&] { dynamic_cast<CActor&>(*a).decide(15); });
     rejects([&] { declarations.define(declaration("Expired", "Actor", 10, "hunt")); });
 }
-void consume(Host& host, const std::filesystem::path& dir) {
+void consume(CHost& host, const std::filesystem::path& dir) {
     CHECK(std::none_of(class_registry().begin(), class_registry().end(),
                        [](auto cls) { return cls->name().m_programmatic == "Hunter"; }));
     CContext context;
@@ -188,7 +188,7 @@ void consume(Host& host, const std::filesystem::path& dir) {
         }
         std::istringstream data(bytes);
         auto graph = read_graph(data, *formats_to_test[i], context);
-        auto& actor = dynamic_cast<Actor&>(graph.root());
+        auto& actor = dynamic_cast<CActor&>(graph.root());
         CHECK(actor.decide(15) == 1);
         CHECK(actor.classInfo().property("threshold").get<int>(actor) == 30);
         CHECK(graph.unknownClasses().empty() && loads == 1);
@@ -200,7 +200,7 @@ void consume(Host& host, const std::filesystem::path& dir) {
 int main(int argc, char** argv) {
     try {
         CHECK(argc == 3);
-        Host host;
+        CHost host;
         if (std::string_view(argv[1]) == "produce")
             produce(host, argv[2]);
         else if (std::string_view(argv[1]) == "consume")

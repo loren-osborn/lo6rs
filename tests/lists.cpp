@@ -18,22 +18,22 @@ using namespace lo6rs;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct ModelTag {};
-struct SoundTag {};
-using ModelId = CListIndex<ModelTag>;
-using SoundId = CListIndex<SoundTag>;
+struct CModelTag {};
+struct CSoundTag {};
+using ModelId = CListIndex<CModelTag>;
+using SoundId = CListIndex<CSoundTag>;
 static_assert(!std::is_assignable_v<ModelId&, SoundId>);
 static_assert(sizeof(ModelId) == sizeof(std::int32_t));
-CList<std::string, ModelTag>& models() {
-    static CList<std::string, ModelTag> list({"models", "Models"});
+CList<std::string, CModelTag>& models() {
+    static CList<std::string, CModelTag> list({"models", "Models"});
     return list;
 }
-struct Entity : CObject {
+struct CEntity : CObject {
     ModelId model;
     std::array<ModelId, 2> alternatives{};
-    LO6RS_DECLARE_CLASS(Entity, CObject);
+    LO6RS_DECLARE_CLASS(CEntity, CObject);
 };
-LO6RS_BEGIN_CLASS(Entity, "Entity")
+LO6RS_BEGIN_CLASS_NAMED(CEntity, "Entity", "Entity")
 LO6RS_PROPERTY(model, "Model", list_item_type(&models, true));
 LO6RS_PROPERTY(alternatives, "Alternatives", array_type<ModelId, 2>(list_item_type(&models, true)));
 LO6RS_END_CLASS()
@@ -53,7 +53,7 @@ int main() {
         CHECK(list_list().itemName(list_list().findId("models")).m_human == "Models");
         CHECK(list_list().findId("lo6rs.classes") >= 0);
         CHECK(list_list().findId("lo6rs.lists") >= 0);
-        Entity e;
+        CEntity e;
         e.model = rock;
         e.alternatives = {tree, rock};
         auto& p = e.classInfo().property("model");
@@ -64,7 +64,7 @@ int main() {
         for (auto f : serialization::formats()) {
             std::stringstream ss;
             serialization::write_object(ss, e, *f);
-            Entity dst;
+            CEntity dst;
             serialization::read_object(ss, dst, *f);
             CHECK(dst.model == rock);
             CHECK(dst.alternatives == e.alternatives);

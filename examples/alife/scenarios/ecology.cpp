@@ -6,23 +6,23 @@
 #include "simulation/rules.hpp"
 
 namespace alife {
-std::shared_ptr<Game> ecology_demo() {
-    auto game = memory::make_shared<Game>();
-    game->level = memory::make_shared<Level>(12, 12);
+std::shared_ptr<CGame> ecology_demo() {
+    auto game = memory::make_shared<CGame>();
+    game->level = memory::make_shared<CLevel>(12, 12);
     auto& level = *game->level;
     level.title = "Color and habitat ecology";
     level.grazer_start = 2;
     level.hunter_start = 1;
     level.hunter_limit = 1;
     level.ambient_food = 1;
-    auto zone = place<FertilityZone>(level, 1, 1);
+    auto zone = place<CFertilityZone>(level, 1, 1);
     zone->vertices = {{1, 1}, {9, 1}, {9, 3}, {3, 3}, {3, 9}, {1, 9}};
     zone->bonus = 3;
     game->landmark = zone;
     game->baseline = *clone_level(level);
     auto add = [&](bool predatory, int x, int y, CRgba8 color) {
-        auto creature = std::dynamic_pointer_cast<EcologicalCreature>(
-            create(predatory, &EcologicalCreature::staticClassInfo()));
+        auto creature = std::dynamic_pointer_cast<CEcologicalCreature>(
+            create(predatory, &CEcologicalCreature::staticClassInfo()));
         creature->id = game->next_id++;
         creature->x = x;
         creature->y = y;
@@ -42,7 +42,7 @@ std::shared_ptr<Game> ecology_demo() {
     return game;
 }
 // Exercise geometry, color, raw aliases and packed policies in actual behavior.
-void initialize_trail_image(TrailGame& game) {
+void initialize_trail_image(CTrailGame& game) {
     auto& image = game.trails;
     image.m_width = static_cast<unsigned>(game.level->width);
     image.m_height = static_cast<unsigned>(game.level->height);
@@ -55,18 +55,18 @@ void initialize_trail_image(TrailGame& game) {
         image.m_palette.m_bytes.push_back(255);
     }
 }
-std::shared_ptr<TrailGame> trail_demo() {
+std::shared_ptr<CTrailGame> trail_demo() {
     auto base = ecology_demo();
-    auto game = memory::make_shared<TrailGame>();
+    auto game = memory::make_shared<CTrailGame>();
     // Transfer the existing independent baseline and world, retaining all aliases.
-    static_cast<Game&>(*game) = *base;
+    static_cast<CGame&>(*game) = *base;
     initialize_trail_image(*game);
     validate(*game);
     return game;
 }
-std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed, TrailHabitat habitat) {
-    auto game = memory::make_shared<TrailGame>();
-    game->level = memory::make_shared<Level>(24, 18);
+std::shared_ptr<CTrailGame> evolving_trail_demo(std::uint32_t seed, TrailHabitat habitat) {
+    auto game = memory::make_shared<CTrailGame>();
+    game->level = memory::make_shared<CLevel>(24, 18);
     auto& level = *game->level;
     level.title = "Evolving scent ecology";
     level.grazer_start = 30;
@@ -80,13 +80,13 @@ std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed, TrailHabitat 
     // Existing food cells provide shelter; fertile areas outside are exposed.
     for (int y : {3, 9, 15})
         for (int x : {3, 9, 15, 21}) {
-            auto food = place<Food>(level, x, y);
+            auto food = place<CFood>(level, x, y);
             food->nutrition = 4;
         }
     for (int x : {1, 13}) {
-        auto area = place<FertilityZone>(level, x, 1);
+        auto area = place<CFertilityZone>(level, x, 1);
         area->vertices = {{x, 1}, {x + 9, 1}, {x + 9, 16}, {x, 16}};
-        area->bonus = habitat == TrailHabitat::lean ? 1 : 2;
+        area->bonus = habitat == TrailHabitat::LEAN ? 1 : 2;
     }
     game->landmark = level.terrain.front();
     game->baseline = *clone_level(level);
@@ -95,8 +95,8 @@ std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed, TrailHabitat 
         free.push_back(i);
     for (int i = 0; i < level.grazer_start + level.hunter_start; ++i) {
         const bool h = i >= level.grazer_start;
-        auto c = std::dynamic_pointer_cast<EvolvingTrailCreature>(
-            create(h, &EvolvingTrailCreature::staticClassInfo()));
+        auto c = std::dynamic_pointer_cast<CEvolvingTrailCreature>(
+            create(h, &CEvolvingTrailCreature::staticClassInfo()));
         const auto n = random(game->rng, static_cast<int>(free.size()));
         const int p = free[n];
         free[n] = free.back();

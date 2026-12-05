@@ -14,7 +14,7 @@ void test_learned_trails() {
     const auto original = encode(*game, format<CBinary>(), false, true);
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(encode(*game, *f, false));
-        auto branch = decode<TrailGame>(input, *f, false);
+        auto branch = decode<CTrailGame>(input, *f, false);
         auto& learner = *branch->creatures.front();
         require(!learner.genericData() &&
                     learner.dynamicProperty("Trail response").m_value.get<int>() == 0,
@@ -49,7 +49,7 @@ void test_learned_trails() {
                     branch->creatures.back()->dynamicProperties().empty(),
                 "acquired preference unexpectedly inherited");
         std::istringstream checkpoint(encode(*branch, *f, false));
-        auto resumed = decode<TrailGame>(checkpoint, *f, false);
+        auto resumed = decode<CTrailGame>(checkpoint, *f, false);
         alife::advance(*branch, 10);
         alife::advance(*resumed, 10);
         require(encode(*branch, format<CBinary>(), false, true) ==

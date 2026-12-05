@@ -16,7 +16,7 @@ template <class F> void rejects(F&& f) {
     }
     throw std::runtime_error("expected rejection");
 }
-struct Behavior : CObject {
+struct CBehavior : CObject {
     int rank = 2;
     virtual int score(int energy, int bias = 2) const = 0;
     virtual void adjust(int amount) = 0;
@@ -32,9 +32,9 @@ struct Behavior : CObject {
     void reference_argument(int& value) {
         value = rank;
     }
-    LO6RS_DECLARE_CLASS(Behavior, CObject);
+    LO6RS_DECLARE_CLASS(CBehavior, CObject);
 };
-LO6RS_BEGIN_CLASS(Behavior, "Dispatch Behavior")
+LO6RS_BEGIN_CLASS_NAMED(CBehavior, "Behavior", "Dispatch Behavior")
 LO6RS_PROPERTY(rank, "Rank", integer_type<int>(0, 10, 2));
 LO6RS_METHOD(ordinary, "Ordinary", integer_type<int>());
 LO6RS_METHOD(reference, "Reference", integer_type<int>());
@@ -55,7 +55,7 @@ LO6RS_METHOD(reference_argument, "Reference argument", void_type(), integer_type
 LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 std::unique_ptr<CRuntimeDefinedClass>
-definition(const char* name, const CClassInfo& parent = Behavior::staticClassInfo()) {
+definition(const char* name, const CClassInfo& parent = CBehavior::staticClassInfo()) {
     return std::make_unique<CRuntimeDefinedClass>(CName{name, name}, &parent);
 }
 const CClassInfo* publish(std::unique_ptr<CRuntimeDefinedClass> cls) {
@@ -65,7 +65,7 @@ static int run() {
     try {
         std::cerr << "runtime dispatch: native and runtime registration\n";
         auto calls = std::make_shared<int>(0);
-        const auto& base = Behavior::staticClassInfo();
+        const auto& base = CBehavior::staticClassInfo();
         CHECK(base.method("score").isRuntimeExtensible());
         CHECK(base.method("score").requiresRuntimeImplementation());
         CHECK(!base.method("adjust").requiresRuntimeImplementation());
@@ -98,14 +98,14 @@ static int run() {
         const auto& hunter = *publish(std::move(a));
         rejects([&] { builder->implementMethod("score", noop); });
         auto shadow = definition("ShadowDispatch", hunter);
-        shadow->addMethod(CName{"score", "Shadow score"}, &Behavior::ordinary, integer_type<int>());
+        shadow->addMethod(CName{"score", "Shadow score"}, &CBehavior::ordinary, integer_type<int>());
         const auto prior = class_registry().size();
         rejects([&] { publish(std::move(shadow)); });
         CHECK(class_registry().size() == prior);
         auto b = definition("GrazerDispatch");
         b->implementMethod(
             "score", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
-                return dynamic_cast<const Behavior&>(self.read()).rank +
+                return dynamic_cast<const CBehavior&>(self.read()).rank +
                        memory::any_cast<int>(args.at(0)) - memory::any_cast<int>(args.at(1));
             });
         b->implementMethod(
@@ -114,8 +114,8 @@ static int run() {
         const auto& grazer = *publish(std::move(b));
         std::cerr << "runtime dispatch: native and reflected invocation\n";
         auto x = hunter.create(), y = grazer.create();
-        auto& hx = dynamic_cast<Behavior&>(*x);
-        auto& gy = dynamic_cast<Behavior&>(*y);
+        auto& hx = dynamic_cast<CBehavior&>(*x);
+        auto& gy = dynamic_cast<CBehavior&>(*y);
         CHECK(typeid(hx) == typeid(gy));
         CHECK(hx.score(4) == 14 && gy.score(4) == 4);
         CHECK(hx.resting_score() == 2 && gy.resting_score() == 15);
@@ -137,7 +137,7 @@ static int run() {
         auto child = definition("ChildDispatch", hunter);
         auto& inherited = *publish(std::move(child));
         auto z = inherited.create();
-        CHECK(dynamic_cast<Behavior&>(*z).score(4) == 14);
+        CHECK(dynamic_cast<CBehavior&>(*z).score(4) == 14);
         const auto& inherited_runtime = dynamic_cast<const CRuntimeDefinedClass&>(inherited);
         CHECK(inherited_runtime.hasRuntimeImplementation("score"));
         CHECK(!inherited_runtime.hasRuntimeImplementation("resting_score"));
@@ -146,23 +146,23 @@ static int run() {
             "score", [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 42; });
         auto& derived = *publish(std::move(override));
         auto q = derived.create();
-        CHECK(dynamic_cast<Behavior&>(*q).score(4) == 42);
-        dynamic_cast<Behavior&>(*q).adjust(6);
-        CHECK(dynamic_cast<Behavior&>(*q).rank == 6);
+        CHECK(dynamic_cast<CBehavior&>(*q).score(4) == 42);
+        dynamic_cast<CBehavior&>(*q).adjust(6);
+        CHECK(dynamic_cast<CBehavior&>(*q).rank == 6);
         auto bad = definition("BadReturn");
         bad->implementMethod(
             "score",
             [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 101; });
         bad->implementMethod("adjust", noop);
         auto v = publish(std::move(bad))->create();
-        rejects([&] { dynamic_cast<Behavior&>(*v).score(1); });
-        rejects([&] { dynamic_cast<Behavior&>(*v).adjust(1); });
+        rejects([&] { dynamic_cast<CBehavior&>(*v).score(1); });
+        rejects([&] { dynamic_cast<CBehavior&>(*v).adjust(1); });
         auto wrong = definition("WrongReturn");
         wrong->implementMethod(
             "score",
             [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 1.0; });
         auto w = publish(std::move(wrong))->create();
-        rejects([&] { dynamic_cast<Behavior&>(*w).score(1); });
+        rejects([&] { dynamic_cast<CBehavior&>(*w).score(1); });
         auto throwing = definition("ThrowingDispatch");
         throwing->implementMethod("score",
                                    [](CObjectView, const std::vector<memory::any>&) -> memory::any {
@@ -170,7 +170,7 @@ static int run() {
                                    });
         auto t = publish(std::move(throwing))->create();
         try {
-            dynamic_cast<Behavior&>(*t).score(1);
+            dynamic_cast<CBehavior&>(*t).score(1);
             CHECK(false);
         } catch (const std::runtime_error& e) {
             CHECK(std::string_view(e.what()) == "callback failure");
@@ -195,27 +195,27 @@ static int run() {
                     m.returnType(), m.parameters(), args);
             });
         auto s = publish(std::move(scripted))->create();
-        CHECK(dynamic_cast<Behavior&>(*s).score(4) == 8);
+        CHECK(dynamic_cast<CBehavior&>(*s).score(4) == 8);
         auto token = session->bind(*s);
         CHECK(std::get<double>(session->invoke(token, "score", {4.0})) == 8);
         session.reset();
-        rejects([&] { dynamic_cast<Behavior&>(*s).score(4); });
+        rejects([&] { dynamic_cast<CBehavior&>(*s).score(4); });
         CObjectView expired(*s);
         s.reset();
         rejects([&] { dispatch_runtime_method(expired, "score", {4}); });
         std::cerr << "runtime dispatch: method contracts and metadata snapshot\n";
         auto malformed =
-            CClassInfo(CName{"Unpublished", "Unpublished"}, &Behavior::staticClassInfo());
-        malformed.addMethod(CName{"reference", "Reference"}, &Behavior::reference,
+            CClassInfo(CName{"Unpublished", "Unpublished"}, &CBehavior::staticClassInfo());
+        malformed.addMethod(CName{"reference", "Reference"}, &CBehavior::reference,
                              integer_type<int>());
         rejects([&] { malformed.markRuntimeExtensible("reference"); });
         malformed.addMethod(CName{"reference_argument", "Reference argument"},
-                             &Behavior::reference_argument, void_type(), integer_type<int>());
+                             &CBehavior::reference_argument, void_type(), integer_type<int>());
         rejects([&] { malformed.markRuntimeExtensible("reference_argument"); });
         rejects([&] { malformed.markRuntimeExtensible("missing"); });
         // Direct C++ registration uses the same strongly typed policies as
         // the macro registration pass, including validation before mutation.
-        malformed.addMethod(CName{"typed", "Typed"}, &Behavior::ordinary, integer_type<int>());
+        malformed.addMethod(CName{"typed", "Typed"}, &CBehavior::ordinary, integer_type<int>());
         malformed.markRuntimeExtensible("typed", RuntimeOverride::REQUIRED);
         CHECK(malformed.method("typed").isRuntimeExtensible());
         CHECK(malformed.method("typed").requiresRuntimeImplementation());
@@ -229,7 +229,7 @@ static int run() {
         rejects([&] { unpublished->implementMethod("score", noop); });
         rejects([&] { builder->markRuntimeExtensible("score"); });
         rejects([&] {
-            builder->addMethod(CName{"late", "Late"}, &Behavior::ordinary, integer_type<int>());
+            builder->addMethod(CName{"late", "Late"}, &CBehavior::ordinary, integer_type<int>());
         });
         metadata::CSnapshot snapshot;
         bool found = false;

@@ -2,19 +2,19 @@
 
 namespace {
 using namespace lo6rs;
-struct EditedActor : CObject {
+struct CEditedActor : CObject {
     int value = 3;
     std::vector<int> items{1, 2};
-    LO6RS_DECLARE_CLASS(EditedActor, CObject);
+    LO6RS_DECLARE_CLASS(CEditedActor, CObject);
 };
-LO6RS_BEGIN_CLASS(EditedActor, "Edited Actor")
+LO6RS_BEGIN_CLASS_NAMED(CEditedActor, "EditedActor", "Edited Actor")
 LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_PROPERTY(items, "Items", sequence_type<int>(integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
 } // namespace
 
 bool narrow_editor_contract() {
-    EditedActor actor;
+    CEditedActor actor;
     editor::CSession edit;
     edit.bind("actor", actor);
     edit.select(actor);
@@ -35,6 +35,6 @@ bool narrow_editor_contract() {
             return false;
     }
     auto& copy = edit.duplicate("copy");
-    return &edit.inspect() == &copy && static_cast<EditedActor&>(copy).items == actor.items &&
+    return &edit.inspect() == &copy && static_cast<CEditedActor&>(copy).items == actor.items &&
            edit.back() && &edit.inspect() == &actor;
 }

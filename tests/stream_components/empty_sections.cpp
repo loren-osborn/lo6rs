@@ -1,11 +1,11 @@
 #include "fixture.hpp"
 
-class EmptySectionState final : public CStreamSectionState {
+class CEmptySectionState final : public CStreamSectionState {
 public:
     void write(std::ostream&, const CContext&, const CStreamStringServices&) override {}
     void read(std::istream&, const CContext&, const CStreamStringServices&) override {}
 };
-class EmptySection final : public CStreamSectionComponent {
+class CEmptySection final : public CStreamSectionComponent {
 public:
     CStreamSectionSpec specification() const override {
         return {"empty", {}};
@@ -14,7 +14,7 @@ public:
         return StreamRepresentation::BINARY_ONLY;
     }
     std::unique_ptr<CStreamSectionState> create(StreamDirection, const CContext&) const override {
-        return std::make_unique<EmptySectionState>();
+        return std::make_unique<CEmptySectionState>();
     }
 };
 void empty_auxiliary_sections() {
@@ -23,7 +23,7 @@ void empty_auxiliary_sections() {
     b.next = &a;
     auto config = CBinaryConfiguration::dictionary();
     config.m_revision = 2;
-    config.m_extraSections.push_back(std::make_shared<EmptySection>());
+    config.m_extraSections.push_back(std::make_shared<CEmptySection>());
     for (const auto& order :
          {memory::Vector<std::string>{"empty", "objects", "strings", "classes"},
           memory::Vector<std::string>{"strings", "empty", "classes", "objects"},

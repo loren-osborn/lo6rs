@@ -8,14 +8,14 @@
 #endif
 
 namespace alife {
-const BehaviorDefinition* behavior_definition(std::string_view name, bool human) {
+const CBehaviorDefinition* behavior_definition(std::string_view name, bool human) {
     for (const auto& definition : behavior_definitions)
         if (name == (human ? definition.m_pHuman : definition.m_pProgrammatic))
             return &definition;
     return nullptr;
 }
-BehaviorHost::Declarations::CallableResolver
-BehaviorHost::native_resolver(const std::shared_ptr<scripting::CSession>& session) {
+CBehaviorHost::Declarations::CallableResolver
+CBehaviorHost::native_resolver(const std::shared_ptr<scripting::CSession>& session) {
     using namespace scripting;
     return [weak = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
         require(name == "hunt" || name == "graze", "unknown behavior callable");
@@ -29,8 +29,8 @@ BehaviorHost::native_resolver(const std::shared_ptr<scripting::CSession>& sessio
         };
     };
 }
-BehaviorHost::Declarations::CallableResolver
-BehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::CSession>& session) {
+CBehaviorHost::Declarations::CallableResolver
+CBehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::CSession>& session) {
     if (!javascript)
         return native_resolver(session);
 #ifdef LO6RS_ALIFE_JS
@@ -54,13 +54,13 @@ void allow_behavior_types(scripting::CClassDeclarations& declarations) {
                      : boolean_type();
     });
 }
-BehaviorHost::BehaviorHost(bool javascript)
+CBehaviorHost::CBehaviorHost(bool javascript)
     : declarations_(m_pSession, resolver(javascript, m_pSession)) {
     using namespace scripting;
-    declarations_.allowBase(Creature::staticClassInfo());
+    declarations_.allowBase(CCreature::staticClassInfo());
     allow_behavior_types(declarations_);
 }
-const CClassInfo& BehaviorHost::ensure(const BehaviorDefinition& definition) {
+const CClassInfo& CBehaviorHost::ensure(const CBehaviorDefinition& definition) {
     using namespace scripting;
     for (auto cls : class_registry())
         if (cls->name().m_programmatic == definition.m_pProgrammatic)
@@ -74,10 +74,10 @@ const CClassInfo& BehaviorHost::ensure(const BehaviorDefinition& definition) {
                                    std::string("flag"), Array{true}, Array{}});
     return declarations_.define(Array{
         std::string(definition.m_pProgrammatic), std::string(definition.m_pHuman),
-        std::string(Creature::staticClassInfo().name().m_programmatic), properties,
+        std::string(CCreature::staticClassInfo().name().m_programmatic), properties,
         Array{CValue(Array{std::string("behavior_family"), std::string(definition.callable)})},
         Array{CValue(Array{std::string("permits_movement"), std::string(definition.callable)})}});
 }
 // Command-scoped, non-owning pointer. No provider is required for native play.
-BehaviorHost* behavior_host = nullptr;
+CBehaviorHost* behavior_host = nullptr;
 } // namespace alife

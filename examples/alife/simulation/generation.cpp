@@ -6,21 +6,21 @@
 namespace alife {
 // Sequential turns with a deterministic randomized direction tie-break.
 // Newborns act next generation; dead creatures are removed after this turn.
-void step(Game& game, const Level& level, const Grid& terrain) {
+void step(CGame& game, const CLevel& level, const Grid& terrain) {
     const auto nutrients = fertility(level);
-    auto trails = dynamic_cast<TrailGame*>(&game);
+    auto trails = dynamic_cast<CTrailGame*>(&game);
     if (trails)
         diffuse(*trails, level);
-    auto reproductive = dynamic_cast<ReproductiveGame*>(&game);
+    auto reproductive = dynamic_cast<CReproductiveGame*>(&game);
     if (reproductive) {
         for (auto& field : reproductive->mating_fields)
             diffuse_image(field, reproductive->kernel, reproductive->decay, level);
         for (auto& c : game.creatures)
-            if (auto individual = dynamic_cast<ReproductiveCreature*>(c.get());
+            if (auto individual = dynamic_cast<CReproductiveCreature*>(c.get());
                 individual && individual->cooldown)
                 --individual->cooldown;
     }
-    std::vector<Creature*> occupied(terrain.size());
+    std::vector<CCreature*> occupied(terrain.size());
     for (auto& c : game.creatures)
         occupied[cell(level, c->x, c->y)] = c.get();
     auto initial = game.creatures.size();
@@ -34,14 +34,14 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         if (c->energy <= 0)
             continue;
         bool h = hunter(*c);
-        if (auto genetic = dynamic_cast<GeneticCreature*>(c.get()))
+        if (auto genetic = dynamic_cast<CGeneticCreature*>(c.get()))
             genetic->express_genome();
         choose_targets(*c, game, level);
         int old = cell(level, c->x, c->y), best = old, best_score = -10000;
         int rotation = random(game.rng, 5);
         bool attacked = false;
         const bool can_move =
-            c->movement_enabled() && c->behavior() != Behavior::rest && c->permits_movement();
+            c->movement_enabled() && c->behavior() != Behavior::REST && c->permits_movement();
         for (int j = 0; j < 5; ++j) {
             int d = (j + rotation) % 5, x = c->x + dx[d], y = c->y + dy[d];
             if (d && !can_move)
@@ -50,7 +50,7 @@ void step(Game& game, const Level& level, const Grid& terrain) {
                 continue;
             int p = cell(level, x, y);
             if (!open(terrain, p, &c->living_type)) {
-                auto wall = dynamic_cast<Wall*>(terrain[p]);
+                auto wall = dynamic_cast<CWall*>(terrain[p]);
                 if (h && !attacked && wall && wall->wall_type->destructible) {
                     --wall->hp;
                     attacked = true;
@@ -62,13 +62,13 @@ void step(Game& game, const Level& level, const Grid& terrain) {
             // Food patches shelter grazers from predation. Hunters may
             // cross an unoccupied patch but cannot attack a grazer there.
             bool prey = other && other != c.get() && h && !hunter(*other) &&
-                        !dynamic_cast<const Food*>(terrain[p]);
+                        !dynamic_cast<const CFood*>(terrain[p]);
             if (other && other != c.get() && !prey)
                 continue;
             int effect = terrain[p] ? terrain[p]->effect() : 0;
             if (!h && !nutrients.empty())
                 effect += nutrients[p];
-            if (h && dynamic_cast<const Food*>(terrain[p]))
+            if (h && dynamic_cast<const CFood*>(terrain[p]))
                 effect = 0;
             // Small exploration term avoids completely stationary agents.
             int score = effect + (prey ? 20 : 0) + random(game.rng, 13) - (p == old ? 2 : 0) +
@@ -96,13 +96,13 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         int effect = t ? t->effect() : 0;
         if (!h && !nutrients.empty())
             effect += nutrients[best];
-        if (h && dynamic_cast<const Food*>(t))
+        if (h && dynamic_cast<const CFood*>(t))
             effect = 0;
         c->energy =
             std::min(100, c->energy + effect + (h ? 0 : level.ambient_food) -
                               std::max(1, c->living_type->metabolism - c->thrift + c->modifier()) -
                               (trails ? trail_cost(*c) : 0));
-        if (auto individual = dynamic_cast<ReproductiveCreature*>(c.get());
+        if (auto individual = dynamic_cast<CReproductiveCreature*>(c.get());
             individual && mating_ready(*individual) && expression(individual->mating_emission) == 3)
             --c->energy;
         ++c->age;
@@ -131,7 +131,7 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         }
         // Stable map order makes multiple donations reproducible. Share only
         // surplus, with adjacent living allies below this creature's reserve.
-        if (auto cooperative = dynamic_cast<CooperativeCreature*>(c.get())) {
+        if (auto cooperative = dynamic_cast<CCooperativeCreature*>(c.get())) {
             for (const auto& entry : cooperative->allies) {
                 auto ally = entry.second.lock();
                 if (!ally || ally->energy <= 0 || distance(c->x, c->y, *ally) > 1)
@@ -144,7 +144,7 @@ void step(Game& game, const Level& level, const Grid& terrain) {
                 }
             }
         }
-        if (dynamic_cast<ReproductiveCreature*>(c.get()))
+        if (dynamic_cast<CReproductiveCreature*>(c.get()))
             continue; // handled once, after all existing creatures have moved
         if (c->energy < c->living_type->reproduction || live >= max_population ||
             (h && hunters >= level.hunter_limit))
@@ -164,14 +164,14 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         record_mating_fields(*reproductive, level);
     ++game.generation;
 }
-void advance(Game& game, int count) {
+void advance(CGame& game, int count) {
     validate(game);
     require(count >= 0 && count <= max_generation - game.generation, "invalid generation count");
     auto& level = *game.level;
     for (int i = 0; i < count; ++i) {
         step(game, level, grid(level));
         std::erase_if(level.terrain, [&](const auto& t) {
-            auto wall = dynamic_cast<Wall*>(t.get());
+            auto wall = dynamic_cast<CWall*>(t.get());
             if (wall && !wall->solid()) {
                 if (game.landmark == t)
                     game.landmark.reset();

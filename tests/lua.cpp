@@ -19,19 +19,19 @@ using namespace lo6rs::scripting;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Actor : CObject {
+struct CActor : CObject {
     int energy = 75;
-    Actor* target = nullptr;
+    CActor* target = nullptr;
     std::uint8_t status = 1;
     std::vector<std::optional<int>> values{1, std::nullopt, 3};
     int gain(int n) {
         return energy += n;
     }
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-LO6RS_BEGIN_CLASS(Actor, "Actor")
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
 LO6RS_PROPERTY(energy, "Energy", integer_type<int>(0, 100));
-LO6RS_PROPERTY(target, "Target", object_pointer_type<Actor>());
+LO6RS_PROPERTY(target, "Target", object_pointer_type<CActor>());
 LO6RS_PROPERTY(status, "Status",
                bitfield_type<std::uint8_t>({{{"enabled", "Enabled"}, 0, 1, boolean_type(true)},
                                             {{"bias", "Bias"}, 1, 3, integer_type<int>(-4, 3)}}));
@@ -43,13 +43,13 @@ int main() {
     try {
         CSession session;
         CSession::Callable retained;
-        Actor a, b;
+        CActor a, b;
         a.target = &b;
         {
             CLuaEngine engine(session);
             engine.bind("a", a);
             engine.bind("b", b);
-            engine.bind("constant", static_cast<const Actor&>(a));
+            engine.bind("constant", static_cast<const CActor&>(a));
             THROWS(engine.bind("lo6rsNull", a));
             engine.evaluate("lo6rsBitfield.set(a, 'status', 'bias', -2)");
             CHECK(std::get<double>(
@@ -130,7 +130,7 @@ int main() {
             engine.evaluate("setmetatable(_G,nil)");
             THROWS(engine.evaluate("error('deliberate')"));
             {
-                Actor temporary;
+                CActor temporary;
                 engine.bind("expired", temporary);
             }
             THROWS(engine.evaluate("return expired.energy"));

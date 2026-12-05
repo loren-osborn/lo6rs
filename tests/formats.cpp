@@ -31,11 +31,11 @@ LO6RS_PROPERTY(flag, "Flag", boolean_type());
 LO6RS_PROPERTY(name, "Name", string_type());
 LO6RS_END_CLASS()
 // No seeking support: standard streambuf default seekoff/seekpos fail.
-class Nonseekable : public std::streambuf {
+class CNonseekable : public std::streambuf {
     std::string m_bytes;
 
 public:
-    explicit Nonseekable(std::string s) : m_bytes(std::move(s)) {
+    explicit CNonseekable(std::string s) : m_bytes(std::move(s)) {
         setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
     }
 };
@@ -60,7 +60,7 @@ int main() {
         for (auto pF : formats()) {
             std::ostringstream s;
             write_object(s, r, *pF);
-            Nonseekable buf(s.str());
+            CNonseekable buf(s.str());
             std::istream in(&buf);
             CRecord d;
             d.number = 0;

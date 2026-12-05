@@ -46,7 +46,7 @@ void test_experiment() {
                         experiment->archive.at("original").loci.at("thrift") == Alleles{0, 0},
                     "archive undo failed");
             // An embedded archive item cannot be a persistent graph identity.
-            ArchiveAliasProbe probe;
+            CArchiveAliasProbe probe;
             probe.experiment = experiment;
             probe.alias = &experiment->archive.at("original");
             for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
@@ -55,7 +55,7 @@ void test_experiment() {
                 auto options = context();
                 auto allow = options.m_allowGraphClass;
                 options.m_allowGraphClass = [allow](const CClassInfo& cls) {
-                    return &cls == &ArchiveAliasProbe::staticClassInfo() || allow(cls);
+                    return &cls == &CArchiveAliasProbe::staticClassInfo() || allow(cls);
                 };
                 try {
                     write_graph(rejected, probe, *f, options);
@@ -71,17 +71,17 @@ void test_experiment() {
         for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
             const auto bytes = encode(*experiment, *f, false);
             std::istringstream input(bytes);
-            auto restored = decode<EvolutionExperiment>(input, *f, false);
+            auto restored = decode<CEvolutionExperiment>(input, *f, false);
             validate_experiment(*restored);
             require(restored->selected.lock() == restored->worlds.at("selected"),
                     "wrong selected world");
             require(encode(*restored, format<CBinary>(), false, true) == expected,
                     "multi-world reconstruction diverged");
             advance_experiment(*restored, 1);
-            auto child = [&](const char* name) -> const GeneticCreature& {
+            auto child = [&](const char* name) -> const CGeneticCreature& {
                 const auto& world = *restored->worlds.at(name);
                 require(world.creatures.size() == 2, "branch reproduction failed");
-                return dynamic_cast<const GeneticCreature&>(*world.creatures.back());
+                return dynamic_cast<const CGeneticCreature&>(*world.creatures.back());
             };
             require(child("control").genome.loci.at("thrift") == Alleles{0, 0} &&
                         child("mutation").genome.loci.at("thrift") != Alleles{0, 0} &&
@@ -96,14 +96,14 @@ void test_experiment() {
             advance_experiment(*restored, 10);
             const auto continued = encode(*restored, format<CBinary>(), false, true);
             std::istringstream control_input(encode(*experiment, format<CBinary>(), false));
-            auto control = decode<EvolutionExperiment>(control_input, format<CBinary>(), false);
+            auto control = decode<CEvolutionExperiment>(control_input, format<CBinary>(), false);
             advance_experiment(*control, 11);
             require(encode(*control, format<CBinary>(), false, true) == continued,
                     "multi-world replay diverged");
             require(encode(*experiment, format<CBinary>(), false, true) == expected,
                     "multi-world replay mutated source");
             std::cout << f->m_id << " three-world checkpoint: " << bytes.size() << " bytes\n";
-            std::weak_ptr<Game> selected = restored->selected;
+            std::weak_ptr<CGame> selected = restored->selected;
             restored.reset();
             require(selected.expired(), "experiment retained a destroyed world");
         }

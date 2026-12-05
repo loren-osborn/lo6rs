@@ -9,9 +9,9 @@
 
 namespace alife {
 #ifdef LO6RS_ALIFE_JS
-ScriptSpeciesHost::ScriptSpeciesHost(const fs::path& script)
-    : registration_(std::make_shared<Registration>(
-          Registration{Declarations(m_pSession,
+CScriptSpeciesHost::CScriptSpeciesHost(const fs::path& script)
+    : registration_(std::make_shared<CRegistration>(
+          CRegistration{Declarations(m_pSession,
                                     [weak = std::weak_ptr(engine_)](std::string_view name) {
                                         auto active = weak.lock();
                                         require(bool(active), "expired species engine");
@@ -21,7 +21,7 @@ ScriptSpeciesHost::ScriptSpeciesHost(const fs::path& script)
                        true})) {
     using namespace scripting;
     auto& declarations = registration_->declarations;
-    declarations.allowBase(GeneticCreature::staticClassInfo());
+    declarations.allowBase(CGeneticCreature::staticClassInfo());
     allow_behavior_types(declarations);
     declarations.allow_type<Alleles>("alleles", [](CSession&, const std::optional<CValue>& v) {
         require(!v, "alleles use the semantic default [0, 0]");
@@ -49,16 +49,16 @@ ScriptSpeciesHost::ScriptSpeciesHost(const fs::path& script)
     registration_->accepting = false;
     require(!registration_->species.empty(), "script declared no species");
 }
-bool ScriptSpeciesHost::allows(const CClassInfo& cls) const {
+bool CScriptSpeciesHost::allows(const CClassInfo& cls) const {
     const auto& species = registration_->species;
     return std::find(species.begin(), species.end(), &cls) != species.end();
 }
-const CClassInfo& ScriptSpeciesHost::find(std::string_view name) const {
+const CClassInfo& CScriptSpeciesHost::find(std::string_view name) const {
     for (auto cls : registration_->species)
         if (cls->name().m_programmatic == name)
             return *cls;
     throw std::invalid_argument("species not declared by the supplied script");
 }
-ScriptSpeciesHost* script_species_host = nullptr;
+CScriptSpeciesHost* script_species_host = nullptr;
 #endif
 } // namespace alife

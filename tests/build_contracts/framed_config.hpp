@@ -2,7 +2,7 @@
 namespace lo6rs::serialization {
 // Consumer test format: tagged records and sequences, length-framed leaf
 // payloads. The payload itself need not identify its type. Not a core format.
-struct Framed : CBinary {
+struct CFramed : CBinary {
     static constexpr std::string_view ID = "framed", LABEL = "Test framed binary";
     static constexpr bool GENERIC_REFERENCE_SCAN = true;
     static constexpr unsigned char object = 0xf1, field = 0xf2, end = 0xf3, sequence = 0xf4,
@@ -155,20 +155,20 @@ struct Framed : CBinary {
 };
 // The same framing can preserve opaque values without promising candidate
 // decoding or structural reference discovery.
-struct FramedOpaqueOnly : Framed {
+struct CFramedOpaqueOnly : CFramed {
     static constexpr std::string_view ID = "framed-opaque", LABEL = "Opaque-only framed binary";
     static constexpr bool GENERIC_REFERENCE_SCAN = false;
     static bool completeGenericValue(std::istream&) = delete;
 };
 // A complete decoder is not by itself evidence of lossless inference.
-struct FramedCompleteOnly : Framed {
+struct CFramedCompleteOnly : CFramed {
     static constexpr std::string_view ID = "framed-complete", LABEL = "Complete-only framed binary";
     static bool candidateValueEquivalent(const CRuntimeValue&, std::string_view, std::string_view,
                                            const CContext&) = delete;
 };
 // Consumer-defined physical table and identity domain, using the same
 // framed field grammar for ordinary core reconstruction and recovery.
-struct StagedFramed : Framed {
+struct CStagedFramed : CFramed {
     static constexpr std::string_view ID = "staged-framed", LABEL = "Staged framed recovery";
     static std::string graphAllocateIdentity(const CObject&, std::size_t, const CContext&);
     static void graphReferenceWrite(std::ostream&, std::string_view, const CContext&);
@@ -181,5 +181,5 @@ struct StagedFramed : Framed {
                                            const CContext&);
 };
 using ConfiguredFormats =
-    std::tuple<CText, CBinary, CWire, Framed, FramedOpaqueOnly, FramedCompleteOnly, StagedFramed>;
+    std::tuple<CText, CBinary, CWire, CFramed, CFramedOpaqueOnly, CFramedCompleteOnly, CStagedFramed>;
 } // namespace lo6rs::serialization

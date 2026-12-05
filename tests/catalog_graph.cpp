@@ -18,40 +18,40 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct LeafTag {
+struct CLeafTag {
     using dependencies = CDependencies<>;
 };
-struct CycleTag {
-    using dependencies = CDependencies<LeafTag>;
+struct CCycleTag {
+    using dependencies = CDependencies<CLeafTag>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
-struct TopTag {
-    using dependencies = CDependencies<CycleTag, LeafTag>;
+struct CTopTag {
+    using dependencies = CDependencies<CCycleTag, CLeafTag>;
 };
-using Leaves = StaticResourceList<int, LeafTag>;
+using Leaves = StaticResourceList<int, CLeafTag>;
 Leaves& leaves() {
     static Leaves l({"leaf", "Leaf"});
     return l;
 }
-struct Payload;
-using Cycles = DynamicResourceList<Payload, CycleTag>;
+struct CPayload;
+using Cycles = DynamicResourceList<CPayload, CCycleTag>;
 Cycles& cycles();
-using Link = CResourceIndex<cycles, true, CycleTag>;
-using LeafRef = CResourceIndex<leaves, false, CycleTag>;
-struct Payload {
+using Link = CResourceIndex<cycles, true, CCycleTag>;
+using LeafRef = CResourceIndex<leaves, false, CCycleTag>;
+struct CPayload {
     std::vector<Link> links;
     LeafRef leaf;
 };
 Cycles& cycles() {
-    static Cycles l({"cycle", "Cycle"}, [](const Payload& p, const Cycles::Visit& visit) {
+    static Cycles l({"cycle", "Cycle"}, [](const CPayload& p, const Cycles::Visit& visit) {
         for (auto& link : p.links)
             if (link)
                 visit(link.index());
     });
     return l;
 }
-using TopLink = CResourceIndex<cycles, false, TopTag>;
-using Top = StaticResourceList<TopLink, TopTag>;
+using TopLink = CResourceIndex<cycles, false, CTopTag>;
+using Top = StaticResourceList<TopLink, CTopTag>;
 int main() {
     try {
         auto& l = leaves();
@@ -67,7 +67,7 @@ int main() {
         }
         for (int i = 0; i < n; ++i) {
             c.append({std::to_string(i), std::to_string(i)}, [&, i] {
-                auto p = std::make_unique<Payload>();
+                auto p = std::make_unique<CPayload>();
                 for (auto d : edges[i])
                     p->links.emplace_back(d);
                 return p;
@@ -152,14 +152,14 @@ int main() {
             CHECK(c.count(i) == 0 && !c.resident(i));
         auto recursive = c.append({"recursive", "Recursive"}, [&] {
             c.preload(n);
-            return std::make_unique<Payload>();
+            return std::make_unique<CPayload>();
         });
         CHECK(recursive == n);
         THROWS(c.preload(recursive));
         CHECK(!c.resident(recursive) && !c.count(recursive) && !l.count(0));
         auto during_load = c.append({"bad-purge", "Bad Purge"}, [&] {
             l.purge();
-            return std::make_unique<Payload>();
+            return std::make_unique<CPayload>();
         });
         THROWS(c.preload(during_load));
         CHECK(!c.resident(during_load));

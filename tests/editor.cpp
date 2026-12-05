@@ -17,12 +17,12 @@ using namespace lo6rs::editor;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Fragile {
+struct CFragile {
     int value = 1;
-    Fragile() = default;
-    explicit Fragile(int n) : value(n) {}
-    Fragile(const Fragile&) = default;
-    Fragile& operator=(const Fragile& r) {
+    CFragile() = default;
+    explicit CFragile(int n) : value(n) {}
+    CFragile(const CFragile&) = default;
+    CFragile& operator=(const CFragile& r) {
         value = r.value;
         if (value == 13)
             throw std::runtime_error("assignment failed");
@@ -30,38 +30,38 @@ struct Fragile {
     }
 };
 namespace lo6rs::serialization {
-template <class F> struct CCodec<Fragile, F> {
-    static void write(std::ostream& s, const Fragile& v, const CContext& c) {
+template <class F> struct CCodec<CFragile, F> {
+    static void write(std::ostream& s, const CFragile& v, const CContext& c) {
         CCodec<int, F>::write(s, v.value, c);
     }
-    static Fragile read(std::istream& s, const CContext& c) {
-        return Fragile{CCodec<int, F>::read(s, c)};
+    static CFragile read(std::istream& s, const CContext& c) {
+        return CFragile{CCodec<int, F>::read(s, c)};
     }
 };
 } // namespace lo6rs::serialization
-struct FragileNode : CObject {
-    Fragile data;
-    LO6RS_DECLARE_CLASS(FragileNode, CObject);
+struct CFragileNode : CObject {
+    CFragile data;
+    LO6RS_DECLARE_CLASS(CFragileNode, CObject);
 };
-LO6RS_BEGIN_CLASS(FragileNode, "Fragile Node") LO6RS_PROPERTY(data, "Data", value_type<Fragile>());
+LO6RS_BEGIN_CLASS_NAMED(CFragileNode, "FragileNode", "Fragile Node") LO6RS_PROPERTY(data, "Data", value_type<CFragile>());
 LO6RS_END_CLASS()
-struct Node : CObject {
+struct CTestNode : CObject {
     int health = 75;
-    Node* other = nullptr;
+    CTestNode* other = nullptr;
     std::array<int, 2> scores{1, 2};
     int increment(int x) {
         return health += x;
     }
-    LO6RS_DECLARE_CLASS(Node, CObject);
+    LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
-LO6RS_BEGIN_CLASS(Node, "Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Node")
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Node")
 LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 100));
-LO6RS_PROPERTY(other, "Other", object_pointer_type<Node>());
+LO6RS_PROPERTY(other, "Other", object_pointer_type<CTestNode>());
 LO6RS_PROPERTY(scores, "Scores", array_type<int, 2>(integer_type<int>(0, 10)));
 LO6RS_METHOD(increment, "Increment", integer_type<int>(), integer_type<int>());
 LO6RS_END_CLASS()
-struct TestBackend : CBackend {
+struct CTestBackend : CBackend {
     std::vector<std::string> names;
     void present(CSession& s) override {
         for (auto& p : s.fields())
@@ -71,14 +71,14 @@ struct TestBackend : CBackend {
 };
 int main() {
     try {
-        Node a, b;
+        CTestNode a, b;
         a.other = &b;
         b.other = &a;
         CSession s;
         s.select(a);
         s.bind("a", a);
         s.bind("b", b);
-        TestBackend backend;
+        CTestBackend backend;
         s.present(backend);
         CHECK(backend.names == std::vector<std::string>({"Health", "Other", "Scores"}));
         CHECK(a.health == 90);
@@ -118,21 +118,21 @@ int main() {
         std::ostringstream output;
         CStreamBackend stream(input, output);
         s.present(stream);
-        CHECK(static_cast<Node&>(s.selected()).health == 25);
+        CHECK(static_cast<CTestNode&>(s.selected()).health == 25);
         CHECK(output.str().find("Health") != std::string::npos);
-        auto pDying = std::make_unique<Node>();
+        auto pDying = std::make_unique<CTestNode>();
         s.select(*pDying);
         s.edit("health", memory::any(10));
         pDying.reset();
         THROWS(s.selected());
         THROWS(s.undo());
-        FragileNode fragile;
+        CFragileNode fragile;
         CSession fs;
         fs.select(fragile);
-        THROWS(fs.edit("data", Fragile{13}));
+        THROWS(fs.edit("data", CFragile{13}));
         CHECK(fragile.data.value == 1);
         CHECK(!fs.undo());
-        fs.edit("data", Fragile{4});
+        fs.edit("data", CFragile{4});
         CHECK(fragile.data.value == 4);
         CHECK(fs.undo());
         CHECK(fragile.data.value == 1);

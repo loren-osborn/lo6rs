@@ -5,15 +5,15 @@
 // invocation without including the entire native reflection umbrella.
 namespace {
 using namespace lo6rs;
-struct NarrowActor : CObject {
+struct CNarrowActor : CObject {
     int health = 5;
     int increment(int amount) {
         health += amount;
         return health;
     }
-    LO6RS_DECLARE_CLASS(NarrowActor, CObject);
+    LO6RS_DECLARE_CLASS(CNarrowActor, CObject);
 };
-LO6RS_BEGIN_CLASS(NarrowActor, "Narrow Actor")
+LO6RS_BEGIN_CLASS_NAMED(CNarrowActor, "NarrowActor", "Narrow Actor")
 LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 10));
 LO6RS_METHOD(increment, "Increment", integer_type<int>(),
              parameter("amount", integer_type<int>(0, 5), 2));
@@ -21,7 +21,7 @@ LO6RS_END_CLASS()
 } // namespace
 
 bool narrow_reflection_contract() {
-    const auto& cls = NarrowActor::staticClassInfo();
+    const auto& cls = CNarrowActor::staticClassInfo();
     auto object = cls.create();
     const auto& health = cls.property("health");
     const auto& increment = cls.method("increment");

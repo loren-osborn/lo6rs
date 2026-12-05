@@ -2,7 +2,7 @@
 #include <sstream>
 #include <iostream>
 // The only reference to this otherwise-unused archive member is a link anchor.
-LO6RS_LINK_CLASS(sample::ArchiveOnly);
+LO6RS_LINK_CLASS(sample::CArchiveOnly);
 int main() {
     using namespace lo6rs;
     auto& all = class_registry();
@@ -18,7 +18,7 @@ int main() {
     auto placeholder = detail::make_unknown(**a);
     if (!placeholder || &placeholder->classInfo() != *a)
         return 4;
-    sample::Child source, dest;
+    sample::CChild source, dest;
     source.value.value = 123;
     dest.value.value = 0;
     if (serialization::formats().size() != 4)

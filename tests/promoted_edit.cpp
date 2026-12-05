@@ -21,7 +21,7 @@ template <class Action> void rejects(Action action, const char* message) {
 
 // Even if a codec writes a complete-looking token, a reported stream failure
 // must not be accepted as a successful typed edit.
-class FailedStringWriter final : public CNativeType<std::string> {
+class CFailedStringWriter final : public CNativeType<std::string> {
 public:
     void write(std::ostream& out, const void* value, const CFormat& f,
                const CContext& c) const override {
@@ -59,7 +59,7 @@ void exercise(const CFormat& f) {
     check(field.m_pPromoted == previous && field.m_value.render() == "\"old\"" &&
               field.m_pPromoted->get<std::string>() == "old",
           "original evidence changed");
-    auto failed = original(make_type<FailedStringWriter>(), f);
+    auto failed = original(make_type<CFailedStringWriter>(), f);
     auto failed_previous = failed.m_pPromoted;
     rejects([&] { (void)edited_promoted_property(failed, f, replacement); },
             "failed codec accepted as successful edit");

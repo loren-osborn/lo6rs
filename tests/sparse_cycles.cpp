@@ -17,21 +17,21 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
-struct Payload;
-using List = DynamicResourceList<Payload, Tag>;
+struct CPayload;
+using List = DynamicResourceList<CPayload, CTag>;
 List& catalog();
-using Ref = CResourceIndex<catalog, true, Tag>;
-struct Payload {
+using Ref = CResourceIndex<catalog, true, CTag>;
+struct CPayload {
     std::vector<Ref> refs;
 };
 int visits = 0;
 bool bad_edges = false;
 List& catalog() {
-    static List list({"sparse", "Sparse"}, [](const Payload& p, const List::Visit& visit) {
+    static List list({"sparse", "Sparse"}, [](const CPayload& p, const List::Visit& visit) {
         ++visits;
         for (auto& r : p.refs) {
             visit(r.index());
@@ -45,19 +45,19 @@ int main() {
     try {
         auto& l = catalog();
         l.append({"a", "A"}, [] {
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->refs.emplace_back(1);
             p->refs.emplace_back(2);
             return p;
         });
         l.append({"b", "B"}, [] {
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->refs.emplace_back(0);
             return p;
         });
         for (int i = 2; i < 10000; ++i)
             l.append({std::to_string(i), std::to_string(i)},
-                     [] { return std::make_unique<Payload>(); });
+                     [] { return std::make_unique<CPayload>(); });
         CHECK(l.residentCount() == 0);
         l.preload(0);
         l.preload(1);
@@ -78,7 +78,7 @@ int main() {
         l.erase(9999);
         CHECK(l.residentCount() == 0);
         auto broken = l.append({"broken", "Broken"}, [&] {
-            auto p = std::make_unique<Payload>();
+            auto p = std::make_unique<CPayload>();
             p->refs.emplace_back(2);
             l.preload(2);
             throw std::runtime_error("fail");

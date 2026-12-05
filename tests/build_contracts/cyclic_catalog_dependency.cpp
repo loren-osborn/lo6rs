@@ -1,14 +1,14 @@
 #include <lo6rs/catalogs.hpp>
 using namespace lo6rs::resources;
-struct B;
-struct A {
-    using dependencies = CDependencies<B>;
+struct CB;
+struct CA {
+    using dependencies = CDependencies<CB>;
 };
-struct B {
-    using dependencies = CDependencies<A>;
+struct CB {
+    using dependencies = CDependencies<CA>;
 };
 int main() {
-    StaticResourceList<int, A> a({"a", "A"});
-    StaticResourceList<int, B> b({"b", "B"});
+    StaticResourceList<int, CA> a({"a", "A"});
+    StaticResourceList<int, CB> b({"b", "B"});
     CMasterResourceList master(a, b);
 }

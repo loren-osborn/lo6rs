@@ -17,22 +17,22 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct ImageTag {
+struct CImageTag {
     using dependencies = CDependencies<>;
 };
-struct ModelTag {
-    using dependencies = CDependencies<ImageTag>;
+struct CModelTag {
+    using dependencies = CDependencies<CImageTag>;
 };
-struct CycleTag {
+struct CCycleTag {
     using dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
-struct Reverse {
+struct CReverse {
     bool operator()(const CName& a, const CName& b) const {
         return a.m_human > b.m_human;
     }
 };
-struct ThrowingOrder {
+struct CThrowingOrder {
     bool* fail;
     bool operator()(const CName& a, const CName& b) const {
         if (*fail)
@@ -40,8 +40,8 @@ struct ThrowingOrder {
         return a.m_human < b.m_human;
     }
 };
-using Images = StaticResourceList<int, ImageTag>;
-using Models = DynamicResourceList<int, ModelTag, Reverse>;
+using Images = StaticResourceList<int, CImageTag>;
+using Models = DynamicResourceList<int, CModelTag, CReverse>;
 Images& images() {
     static Images l({"images", "Images"});
     return l;
@@ -52,15 +52,15 @@ Models& models() {
 }
 using ImageRef = CResourceIndex<images>;
 using ModelRef = CResourceIndex<models, true>;
-struct Cycle;
-using Cycles = DynamicResourceList<Cycle, CycleTag>;
+struct CCycle;
+using Cycles = DynamicResourceList<CCycle, CCycleTag>;
 Cycles& cycles();
-using CycleRef = CResourceIndex<cycles, true, CycleTag>;
-struct Cycle {
+using CycleRef = CResourceIndex<cycles, true, CCycleTag>;
+struct CCycle {
     std::vector<CycleRef> links;
 };
 Cycles& cycles() {
-    static Cycles l({"cycles", "Cycles"}, [](const Cycle& c, const Cycles::Visit& visit) {
+    static Cycles l({"cycles", "Cycles"}, [](const CCycle& c, const Cycles::Visit& visit) {
         for (auto& r : c.links)
             if (r)
                 visit(r.index());
@@ -73,8 +73,8 @@ static_assert(sizeof(ImageRef) == sizeof(std::int32_t));
 static_assert(!RvalueBorrowGet<CResourceBorrow<Images>>);
 static_assert(!std::is_assignable_v<ImageRef&, int> && !std::is_copy_assignable_v<ImageRef> &&
               !std::is_move_assignable_v<ImageRef>);
-static_assert(dependency_allowed<ModelTag, ImageTag> && !dependency_allowed<ImageTag, ModelTag>);
-struct Owner {
+static_assert(dependency_allowed<CModelTag, CImageTag> && !dependency_allowed<CImageTag, CModelTag>);
+struct COwner {
     ModelRef model;
     int calls = 0;
     bool fail = false;
@@ -136,7 +136,7 @@ int main() {
         CHECK(m.ids() == std::vector<std::int32_t>({b, a}));
         THROWS(m.append({"a", "Other"}, [] { return std::make_unique<int>(); }));
         {
-            Owner o;
+            COwner o;
             CHECK(!o.model);
             o.set(a);
             CHECK(o.model.index() == a && m.count(a) == 1 && !m.resident(a) && o.calls == 1);
@@ -172,8 +172,8 @@ int main() {
         }
         {
             bool fail = false;
-            DynamicResourceList<int, ModelTag, ThrowingOrder> rollback({"rollback", "Rollback"}, {},
-                                                                       ThrowingOrder{&fail});
+            DynamicResourceList<int, CModelTag, CThrowingOrder> rollback({"rollback", "Rollback"}, {},
+                                                                       CThrowingOrder{&fail});
             auto loader = [] { return std::make_unique<int>(1); };
             auto old = rollback.append({"old", "Old"}, loader);
             auto other = rollback.append({"other", "Other"}, loader);
@@ -227,12 +227,12 @@ int main() {
         CHECK(master.order()[0] == &im && master.order()[1] == &m);
         auto& cy = cycles();
         cy.append({"zero", "Zero"}, [] {
-            auto pP = std::make_unique<Cycle>();
+            auto pP = std::make_unique<CCycle>();
             pP->links.emplace_back(1);
             return pP;
         });
         cy.append({"one", "One"}, [] {
-            auto pP = std::make_unique<Cycle>();
+            auto pP = std::make_unique<CCycle>();
             pP->links.emplace_back(0);
             return pP;
         });
@@ -252,11 +252,11 @@ int main() {
         CHECK(cy.purge() == 2 && cy.count(0) == 0 && cy.count(1) == 0 && !cy.resident(0) &&
               !cy.resident(1));
         // Matching tags do not make two distinct catalog instances a single list.
-        Cycles impostor({"impostor", "Impostor"}, [](const Cycle&, const Cycles::Visit&) {});
-        impostor.append({"x", "X"}, [] { return std::make_unique<Cycle>(); });
+        Cycles impostor({"impostor", "Impostor"}, [](const CCycle&, const Cycles::Visit&) {});
+        impostor.append({"x", "X"}, [] { return std::make_unique<CCycle>(); });
         auto cross = cy.append({"cross", "Cross"}, [&] {
             impostor.preload(0);
-            return std::make_unique<Cycle>();
+            return std::make_unique<CCycle>();
         });
         THROWS(cy.preload(cross));
         CHECK(!cy.resident(cross) && !impostor.resident(0));

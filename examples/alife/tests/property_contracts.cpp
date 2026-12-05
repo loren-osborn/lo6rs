@@ -32,7 +32,7 @@ void test_dynamic_properties() {
     auto gate = wall_types().findCanonicalId("gate");
     auto count = wall_types().count(gate);
     {
-        Bookmark bookmark;
+        CBookmark bookmark;
         bookmark.position = {7, 12};
         bookmark.addDynamicProperty("Suggested wall", "wall", WallRef(gate));
         bookmark.addDynamicProperty("Label", "label", std::string("North"));
@@ -47,7 +47,7 @@ void test_dynamic_properties() {
         for (auto f : formats()) {
             std::stringstream out;
             write_object(out, bookmark, *f, context());
-            Bookmark restored;
+            CBookmark restored;
             read_object(out, restored, *f, context());
             require(restored.position.x == 7 && restored.position.y == 12 &&
                         restored.dynamicProperty("Suggested wall").m_value.get<WallRef>().index() ==
@@ -70,7 +70,7 @@ void test_dynamic_properties() {
                     "dynamic erase/undo");
         }
         require(wall_types().count(gate) == count + 1, "dynamic editor retention leaked");
-        Bookmark copy = bookmark;
+        CBookmark copy = bookmark;
         require(wall_types().count(gate) == count + 2, "dynamic copy retention");
         copy.eraseDynamicProperty("Suggested wall");
         require(wall_types().count(gate) == count + 1, "dynamic erase retention");
@@ -79,10 +79,10 @@ void test_dynamic_properties() {
             "dynamic object lifetime leaked resource retention");
 }
 void test_packed_status() {
-    Level level;
+    CLevel level;
     level.width = level.height = 8;
     level.ambient_food = 0;
-    Game game;
+    CGame game;
     auto c = create(false);
     c->x = 3;
     c->y = 3;
@@ -98,7 +98,7 @@ void test_packed_status() {
     require(c->x == 3 && c->y == 3 && c->energy == before - 3,
             "packed rest or metabolism did not affect gameplay");
     edit.reset("status");
-    require(c->behavior() == Behavior::normal && c->modifier() == 0,
+    require(c->behavior() == Behavior::NORMAL && c->modifier() == 0,
             "packed reset did not restore gameplay defaults");
 }
 } // namespace alife

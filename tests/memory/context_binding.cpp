@@ -18,7 +18,7 @@ using namespace lo6rs::serialization;
     } while (false)
 
 static_assert(std::is_aggregate_v<CContext>);
-struct Node : CObject {
+struct CTestNode : CObject {
     const CClassInfo& classInfo() const override {
         return CObject::staticClassInfo();
     }
@@ -27,7 +27,7 @@ struct Node : CObject {
 // A failed binding must leave both directions of the identity mapping intact.
 // Sweep every allocation, not a particular implementation's node/bucket order.
 template <class Object> void binding_failure_sweep(Object& target) {
-    Node existing, observer;
+    CTestNode existing, observer;
     bool succeeded = false;
     std::size_t failures = 0;
     for (std::size_t n = 0; n < 32 && !succeeded; ++n) {
@@ -78,7 +78,7 @@ template <class Object> void binding_failure_sweep(Object& target) {
 }
 
 static void invalid_bindings() {
-    Node a, b;
+    CTestNode a, b;
     CContext c;
     c.bind("a", a);
     auto reject = [&](std::string id, auto& obj) {
@@ -104,7 +104,7 @@ static void invalid_bindings() {
 // together. Failure of either allocation must permit a clean retry.
 static void traversal_failure_sweep() {
     using namespace lo6rs::serialization::detail;
-    Node existing, target;
+    CTestNode existing, target;
     bool succeeded = false;
     std::size_t failures = 0;
     for (std::size_t n = 0; n < 32 && !succeeded; ++n) {
@@ -136,7 +136,7 @@ static void traversal_failure_sweep() {
 
 int main() {
     try {
-        Node target;
+        CTestNode target;
         binding_failure_sweep(target);
         binding_failure_sweep(std::as_const(target));
         invalid_bindings();

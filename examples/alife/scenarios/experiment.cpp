@@ -7,18 +7,18 @@
 #include <unordered_set>
 
 namespace alife {
-std::shared_ptr<EvolutionExperiment> experiment_demo() {
-    auto experiment = memory::make_shared<EvolutionExperiment>();
+std::shared_ptr<CEvolutionExperiment> experiment_demo() {
+    auto experiment = memory::make_shared<CEvolutionExperiment>();
     auto seed = genome_demo();
     const auto checkpoint = encode(*seed, format<CBinary>(), false);
-    const auto& founder = dynamic_cast<const GeneticCreature&>(*seed->creatures.front());
+    const auto& founder = dynamic_cast<const CGeneticCreature&>(*seed->creatures.front());
     experiment->archive.emplace("original", founder.genome);
     for (const auto& name : {"control", "mutation", "selected"}) {
         std::istringstream input(checkpoint);
-        auto world = decode<Game>(input, format<CBinary>(), false);
+        auto world = decode<CGame>(input, format<CBinary>(), false);
         world->level->mutation_rate = std::string_view(name) == "mutation" ? 100 : 0;
         if (std::string_view(name) == "selected") {
-            auto& genetic = dynamic_cast<GeneticCreature&>(*world->creatures.front());
+            auto& genetic = dynamic_cast<CGeneticCreature&>(*world->creatures.front());
             genetic.genome.loci.at("thrift") = {-1, -1};
             experiment->selected = world;
         }
@@ -26,7 +26,7 @@ std::shared_ptr<EvolutionExperiment> experiment_demo() {
     }
     return experiment;
 }
-void validate_experiment(const EvolutionExperiment& experiment) {
+void validate_experiment(const CEvolutionExperiment& experiment) {
     std::unordered_set<const CObject*> identities;
     bool selected_found = false;
     for (const auto& [name, world] : experiment.worlds) {
@@ -50,11 +50,11 @@ void validate_experiment(const EvolutionExperiment& experiment) {
             "missing experiment selection or archive");
     for (const auto& [name, genome] : experiment.archive) {
         require(!name.empty() && genome.loci.contains("thrift"), "invalid archived genome");
-        for (auto p : Genome::staticClassInfo().properties())
+        for (auto p : CGenome::staticClassInfo().properties())
             p->type().validate(p->address(genome));
     }
 }
-void advance_experiment(EvolutionExperiment& experiment, int generations) {
+void advance_experiment(CEvolutionExperiment& experiment, int generations) {
     validate_experiment(experiment);
     // Validate all generation bounds before changing any branch.
     for (const auto& [name, world] : experiment.worlds)

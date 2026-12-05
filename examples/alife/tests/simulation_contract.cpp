@@ -19,7 +19,7 @@ template <class Action> void rejects(Action action) {
 
 // A deliberately small fixture with exactly two open cells. Separate native
 // objects are used for the baseline and live terrain, just as in a saved game.
-void corridor(Level& level) {
+void corridor(CLevel& level) {
     level.width = level.height = 8;
     level.title = "Simulation contract";
     level.grazer_start = 1;
@@ -29,12 +29,12 @@ void corridor(Level& level) {
     for (int y = 0; y < 8; ++y)
         for (int x = 0; x < 8; ++x)
             if (y != 3 || x < 2 || x > 3)
-                place<Wall>(level, x, y);
+                place<CWall>(level, x, y);
 }
-std::shared_ptr<Game> fixture() {
-    auto game = memory::make_shared<Game>();
+std::shared_ptr<CGame> fixture() {
+    auto game = memory::make_shared<CGame>();
     corridor(game->baseline);
-    game->level = memory::make_shared<Level>();
+    game->level = memory::make_shared<CLevel>();
     corridor(*game->level);
     auto parent = create(false);
     parent->id = game->next_id++;
@@ -83,8 +83,8 @@ void test_dead_membership() {
     auto game = fixture();
     auto dead = game->creatures.front(); // external owner keeps it alive
     dead->energy = 1;
-    auto companion = std::dynamic_pointer_cast<EcologicalCreature>(
-        create(false, &EcologicalCreature::staticClassInfo()));
+    auto companion = std::dynamic_pointer_cast<CEcologicalCreature>(
+        create(false, &CEcologicalCreature::staticClassInfo()));
     companion->id = game->next_id++;
     companion->x = 3;
     companion->y = 3;

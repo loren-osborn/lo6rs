@@ -17,19 +17,19 @@ template <class F> void rejects(F action) {
     }
     throw std::runtime_error("expected invalid_argument");
 }
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
 };
-struct Object : CObject {
+struct CTestObject : CObject {
     int number = 0;
     int method() const {
         return number;
     }
 };
-enum class Choice { one };
+enum class Choice { ONE };
 
 int main() try {
-    DynamicResourceList<int, Tag> catalog({"catalog", "Catalog"});
+    DynamicResourceList<int, CTag> catalog({"catalog", "Catalog"});
     CList<int> ordinary({"ordinary", "Ordinary"});
     CClassInfo info({"test", "Test"}, nullptr);
     auto load = [] { return std::make_unique<int>(3); };
@@ -40,11 +40,11 @@ int main() try {
         rejects([&] { ordinary.insert(bad, 1); });
         rejects([&] { CList<int> list(bad); });
         rejects([&] { CClassInfo cls(bad, nullptr); });
-        rejects([&] { CProperty p(bad, &Object::number, integer_type<int>()); });
-        rejects([&] { info.addMethod(bad, &Object::method, integer_type<int>()); });
+        rejects([&] { CProperty p(bad, &CTestObject::number, integer_type<int>()); });
+        rejects([&] { info.addMethod(bad, &CTestObject::method, integer_type<int>()); });
         rejects([&] { info.addProfile(bad, {}); });
         rejects([&] { info.addProfile({"profile", "Profile"}, {}, bad); });
-        rejects([&] { enum_type<Choice>({{Choice::one, bad}}); });
+        rejects([&] { enum_type<Choice>({{Choice::ONE, bad}}); });
         CHECK(catalog.size() == 0 && ordinary.size() == 0);
         CHECK(info.profiles().empty() && info.ownMethods().empty());
     }

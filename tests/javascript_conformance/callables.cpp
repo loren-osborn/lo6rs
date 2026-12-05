@@ -3,7 +3,7 @@
 void retained_callable_lifetime() {
     CSession::Callable retained;
     {
-        TestEngine engine;
+        CTestEngine engine;
         engine.evaluate(
             "var persistent = (function(){var n=0; return function(x){return n+=x;};})(); void 0;");
         retained = engine.retain_global_callable("persistent");
@@ -48,7 +48,7 @@ void retained_callable_lifetime() {
 }
 // A host callable is a registered instance, not a fresh copy per invocation.
 void host_callable_state() {
-    TestEngine js;
+    CTestEngine js;
     js.bind_host_callable("counter", [count = 0](const Array& args) mutable -> CValue {
         if (!args.empty())
             throw std::invalid_argument("counter takes no arguments");

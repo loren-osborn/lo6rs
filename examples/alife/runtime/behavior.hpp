@@ -8,20 +8,20 @@
 namespace alife {
 // Two logical creature layouts, one compiled bridge, and no engine types in
 // the simulation. The optional adapter supplies only a callable resolver.
-struct BehaviorDefinition {
+struct CBehaviorDefinition {
     const char* m_pProgrammatic;
     const char* m_pHuman;
     const char* callable;
     int threshold;
     bool predator;
 };
-inline constexpr BehaviorDefinition behavior_definitions[] = {
+inline constexpr CBehaviorDefinition behavior_definitions[] = {
     {"ALifeCautiousGrazer", "Cautious grazer", "graze", 24, false},
     {"ALifePatientHunter", "Patient hunter", "hunt", 30, true}};
-const BehaviorDefinition* behavior_definition(std::string_view name, bool human);
+const CBehaviorDefinition* behavior_definition(std::string_view name, bool human);
 // Both hosts use the same bounded energy and flag default conversion.
 void allow_behavior_types(scripting::CClassDeclarations& declarations);
-class BehaviorHost {
+class CBehaviorHost {
     using Declarations = scripting::CClassDeclarations;
     std::shared_ptr<scripting::CSession> m_pSession = std::make_shared<scripting::CSession>();
     Declarations declarations_;
@@ -31,9 +31,9 @@ class BehaviorHost {
     resolver(bool javascript, const std::shared_ptr<scripting::CSession>& session);
 
 public:
-    explicit BehaviorHost(bool javascript);
-    const CClassInfo& ensure(const BehaviorDefinition& definition);
+    explicit CBehaviorHost(bool javascript);
+    const CClassInfo& ensure(const CBehaviorDefinition& definition);
 };
 // Borrowed from the one command's owning host. No provider is required for native play.
-extern BehaviorHost* behavior_host;
+extern CBehaviorHost* behavior_host;
 } // namespace alife

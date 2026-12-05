@@ -21,28 +21,28 @@ inline void node_check(napi_status status) {
     if (status != napi_ok)
         throw std::runtime_error("Node conformance harness operation failed");
 }
-class TestEngine : public CNodeEngine {
-    struct Realm {
+class CTestEngine : public CNodeEngine {
+    struct CRealm {
         napi_value global, evaluator;
     };
-    static Realm fresh() {
+    static CRealm fresh() {
         napi_value global{}, pair{};
         node_check(napi_get_global(test_env, &global));
         node_check(napi_call_function(test_env, global, realm_factory, 0, nullptr, &pair));
-        Realm r{};
+        CRealm r{};
         node_check(napi_get_element(test_env, pair, 0, &r.global));
         node_check(napi_get_element(test_env, pair, 1, &r.evaluator));
         return r;
     }
-    explicit TestEngine(Realm r) : CNodeEngine(test_env, r.global, r.evaluator) {}
-    TestEngine(Realm r, CSession& s) : CNodeEngine(test_env, r.global, r.evaluator, s) {}
+    explicit CTestEngine(CRealm r) : CNodeEngine(test_env, r.global, r.evaluator) {}
+    CTestEngine(CRealm r, CSession& s) : CNodeEngine(test_env, r.global, r.evaluator, s) {}
 
 public:
-    TestEngine() : TestEngine(fresh()) {}
-    explicit TestEngine(CSession& s) : TestEngine(fresh(), s) {}
+    CTestEngine() : CTestEngine(fresh()) {}
+    explicit CTestEngine(CSession& s) : CTestEngine(fresh(), s) {}
 };
 #else
-using TestEngine = CDuktapeEngine;
+using CTestEngine = CDuktapeEngine;
 #endif
 
 #define CHECK(...)                                                                                 \

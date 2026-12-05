@@ -2,7 +2,7 @@
 namespace lo6rs::serialization {
 // Independent synthetic binary envelope: bodies precede a reverse-order class
 // and identity table; one-byte physical reference slots map to logical names.
-struct SectionedGraph : CBinary {
+struct CSectionedGraph : CBinary {
     static constexpr std::string_view ID = "sectioned-graph";
     static constexpr std::string_view LABEL = "Sectioned graph";
     static std::string graphAllocateIdentity(const CObject&, std::size_t, const CContext&);
@@ -12,7 +12,7 @@ struct SectionedGraph : CBinary {
                                      const CContext&);
     static memory::Vector<CInlineGraphRecord> graphEnvelopeRead(std::istream&, const CContext&);
 };
-struct ParameterizedGraph : SectionedGraph {
+struct CParameterizedGraph : CSectionedGraph {
     static constexpr std::string_view ID = "parameterized-graph";
     static constexpr std::string_view LABEL = "Parameterized graph";
     static void graphParametersWrite(std::ostream&, const CObject&, const CContext&);
@@ -25,7 +25,7 @@ struct ParameterizedGraph : SectionedGraph {
     static void fieldPayloadWrite(std::ostream&, const CContext&, const std::function<void()>&);
     static void fieldPayloadRead(std::istream&, const CContext&, const std::function<void()>&);
 };
-struct DictionaryGraph : CBinary {
+struct CDictionaryGraph : CBinary {
     static constexpr std::string_view ID = "dictionary-graph";
     static constexpr std::string_view LABEL = "Dictionary graph";
     static void resourceNameWrite(std::ostream&, const CListBase&, std::string_view,
@@ -36,5 +36,5 @@ struct DictionaryGraph : CBinary {
     static memory::Vector<CInlineGraphRecord> graphEnvelopeRead(std::istream&, const CContext&);
 };
 using ConfiguredFormats =
-    std::tuple<CText, CBinary, CWire, SectionedGraph, ParameterizedGraph, DictionaryGraph>;
+    std::tuple<CText, CBinary, CWire, CSectionedGraph, CParameterizedGraph, CDictionaryGraph>;
 } // namespace lo6rs::serialization

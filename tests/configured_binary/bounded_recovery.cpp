@@ -10,7 +10,7 @@ void recover_bounded_objects_and_forests() {
     b.future = "second hidden";
     const auto bytes = f.encodeObject(a, future);
     CEntry target;
-    Nonseekable source(bytes + "tail");
+    CNonseekable source(bytes + "tail");
     std::istream input(&source);
     f.readObjectPermissive<CEntry>(input, bytes.size(), target);
     CHECK(input.peek() == 't');
@@ -67,20 +67,20 @@ void recover_bounded_objects_and_forests() {
 
     // Even if only an embedded object captured a field, the direct root must
     // own provenance. Attach it within the destination rollback boundary.
-    TreeRoot parent, restored_parent;
+    CTreeRoot parent, restored_parent;
     parent.embedded.future = "embedded hidden value";
     auto embedded = f.encodeObject(parent, future);
     std::istringstream embedded_input(embedded);
-    f.readObjectPermissive<CEntry, TreeRoot>(embedded_input, embedded.size(), restored_parent);
+    f.readObjectPermissive<CEntry, CTreeRoot>(embedded_input, embedded.size(), restored_parent);
     CHECK(restored_parent.genericData() && restored_parent.genericData()->m_pStreamProvenance);
     CHECK(f.encodeObject(restored_parent) == embedded);
 
-    Base ordinary;
+    CBase ordinary;
     const CObject* roots[] = {&ordinary, &a, &b};
     auto forest = f.encodeTreeSection(roots, future);
-    Nonseekable forest_source(forest + "tail");
+    CNonseekable forest_source(forest + "tail");
     std::istream forest_input(&forest_source);
-    auto recovered = f.readTreeSectionPermissive<CEntry, Base>(forest_input, forest.size());
+    auto recovered = f.readTreeSectionPermissive<CEntry, CBase>(forest_input, forest.size());
     CHECK(forest_input.peek() == 't' && recovered.size() == 3);
     const CObject* replay[] = {recovered[0].get(), recovered[1].get(), recovered[2].get()};
     CHECK(f.encodeTreeSection(replay) == forest);
@@ -95,11 +95,11 @@ void recover_bounded_objects_and_forests() {
     CHECK(dynamic_cast<CEntry&>(*real[2]).future == b.future);
     CHECK(dynamic_cast<CEntry&>(*real[2]).name == "new forest value");
     std::istringstream independent(forest);
-    auto other = f.readTreeSectionPermissive<CEntry, Base>(independent, forest.size());
+    auto other = f.readTreeSectionPermissive<CEntry, CBase>(independent, forest.size());
     replay[0] = other[0].get(); // even an opaque-free root has provenance
     THROWS(f.encodeTreeSection(replay));
     std::istringstream short_forest(forest.substr(0, forest.size() - 1));
-    THROWS(f.readTreeSectionPermissive<CEntry, Base>(short_forest, forest.size()));
+    THROWS(f.readTreeSectionPermissive<CEntry, CBase>(short_forest, forest.size()));
     auto empty = f.encodeTreeSection({});
     std::istringstream empty_input(empty);
     CHECK(f.readTreeSectionPermissive<CEntry>(empty_input, empty.size()).empty());

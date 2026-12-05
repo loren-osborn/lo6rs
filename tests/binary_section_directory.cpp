@@ -13,11 +13,11 @@ struct CRecord : CObject {
 LO6RS_BEGIN_CLASS_NAMED(CRecord, "Record", "Record")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_END_CLASS()
-class Nonseekable : public std::streambuf {
+class CNonseekable : public std::streambuf {
     std::string m_bytes;
 
 public:
-    explicit Nonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
+    explicit CNonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
         setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
     }
 };
@@ -26,7 +26,7 @@ void patch_offset(std::string& bytes, std::size_t pos, std::uint64_t value) {
         bytes.at(pos + i) = static_cast<char>(value >> (8 * i));
 }
 void reject_before_payload(const CCompiledBinaryFormat& format, const std::string& bytes) {
-    Nonseekable buffer(bytes + "tail");
+    CNonseekable buffer(bytes + "tail");
     std::istream in(&buffer);
     bool rejected = false;
     try {

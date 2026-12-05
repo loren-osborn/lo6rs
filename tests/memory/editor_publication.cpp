@@ -13,11 +13,11 @@ using namespace lo6rs;
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-struct Node : CObject {
+struct CTestNode : CObject {
     int value = 1;
-    LO6RS_DECLARE_CLASS(Node, CObject);
+    LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-LO6RS_BEGIN_CLASS(Node, "Publication Node")
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Publication Node")
 LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 
@@ -29,7 +29,7 @@ static void publication_sweep(bool duplicate) {
     for (std::size_t n = 0; n < 64 && !succeeded; ++n) {
         auto before = probe::outstanding();
         {
-            Node original;
+            CTestNode original;
             editor::CSession session;
             session.select(original);
             session.bind("original", original);
@@ -40,7 +40,7 @@ static void publication_sweep(bool duplicate) {
             auto check_success = [&](CObject& object) {
                 CHECK(&session.inspect() == &object);
                 CHECK(&object != &original);
-                CHECK(static_cast<Node&>(object).value == (duplicate ? 4 : 1));
+                CHECK(static_cast<CTestNode&>(object).value == (duplicate ? 4 : 1));
                 CHECK(session.objectNames() == std::vector<std::string>({"new", "original"}));
                 CHECK(session.back() && &session.inspect() == &original);
                 CHECK(!session.back());
@@ -67,7 +67,7 @@ static void publication_sweep(bool duplicate) {
     CHECK(succeeded && failures > 0);
 }
 static void publication_validation() {
-    Node original;
+    CTestNode original;
     editor::CSession session;
     session.select(original);
     session.bind("original", original);
@@ -89,7 +89,7 @@ static void publication_validation() {
     // An expired identity may be reused, including when no object is selected.
     editor::CSession fresh;
     {
-        Node dying;
+        CTestNode dying;
         fresh.bind("reused", dying);
     }
     auto& created = fresh.create("Node", "reused");

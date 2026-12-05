@@ -20,24 +20,24 @@ using namespace lo6rs;
 using namespace lo6rs::serialization;
 // The late destructor is registered before the first use below. It must
 // still be able to allocate through the borrowed PMR resource.
-struct LateAllocation {
-    ~LateAllocation() {
+struct CLateAllocation {
+    ~CLateAllocation() {
         std::pmr::string s(400, 'l', memory::resource());
         if (!probe::owns(s.data()))
             std::abort();
     }
 };
-static LateAllocation late;
+static CLateAllocation late;
 // This object's allocation and destruction occur outside main().
 static std::pmr::string startup(300, 's', memory::resource());
-struct DefaultGuard {
+struct CDefaultGuard {
     std::pmr::memory_resource* previous =
         std::pmr::set_default_resource(std::pmr::null_memory_resource());
-    ~DefaultGuard() {
+    ~CDefaultGuard() {
         std::pmr::set_default_resource(previous);
     }
 };
-struct AlternateString : CText {
+struct CAlternateString : CText {
     static void stringWrite(std::ostream& out, std::string_view value) {
         out.put('!');
         CText::stringWrite(out, value);
@@ -48,9 +48,9 @@ struct AlternateString : CText {
         return CText::stringRead(in, max);
     }
 };
-struct SpecializedString : CText {};
+struct CSpecializedString : CText {};
 namespace lo6rs::serialization {
-template <> struct CCodec<std::string, SpecializedString> {
+template <> struct CCodec<std::string, CSpecializedString> {
     static void write(std::ostream& out, const std::string& value, const CContext& c) {
         out.put('@');
         CCodec<std::string, CText>::write(out, value, c);
@@ -62,7 +62,7 @@ template <> struct CCodec<std::string, SpecializedString> {
     }
 };
 } // namespace lo6rs::serialization
-struct LimitedString : CNativeType<std::pmr::string> {
+struct CLimitedString : CNativeType<std::pmr::string> {
     void validate(const void* p) const override {
         if (static_cast<const std::pmr::string*>(p)->size() > 20)
             throw std::out_of_range("string too long");
@@ -71,22 +71,22 @@ struct LimitedString : CNativeType<std::pmr::string> {
 struct alignas(128) Aligned {
     int value = 9;
 };
-struct PmrSequence : CObject {
+struct CPmrSequence : CObject {
     std::pmr::vector<std::pmr::string> texts{memory::resource()};
-    LO6RS_DECLARE_CLASS(PmrSequence, CObject);
+    LO6RS_DECLARE_CLASS(CPmrSequence, CObject);
 };
-LO6RS_BEGIN_CLASS(PmrSequence, "PMR sequence")
+LO6RS_BEGIN_CLASS_NAMED(CPmrSequence, "PmrSequence", "PMR sequence")
 LO6RS_PROPERTY(texts, "Texts",
                (sequence_type<std::pmr::string, std::pmr::polymorphic_allocator<std::pmr::string>>(
                    value_type<std::pmr::string>())));
 LO6RS_END_CLASS()
-struct TextObject : CObject {
+struct CTextObject : CObject {
     memory::String text;
     std::pmr::string pmr{memory::resource()};
     std::string ordinary;
-    LO6RS_DECLARE_CLASS(TextObject, CObject);
+    LO6RS_DECLARE_CLASS(CTextObject, CObject);
 };
-LO6RS_BEGIN_CLASS(TextObject, "Text object")
+LO6RS_BEGIN_CLASS_NAMED(CTextObject, "TextObject", "Text object")
 LO6RS_PROPERTY(text, "Text", value_type<memory::String>());
 LO6RS_PROPERTY(pmr, "PMR", value_type<std::pmr::string>());
 LO6RS_PROPERTY(ordinary, "Ordinary", string_type());
@@ -109,7 +109,7 @@ template <class F> void codec_case(std::string_view test) {
     CCodec<std::pmr::string, F>::write(pmr, p, {});
     CHECK(ordinary.str() == managed.str() && managed.str() == pmr.str());
     if (test == "roundtrip") {
-        DefaultGuard guard;
+        CDefaultGuard guard;
         auto a = CCodec<memory::String, F>::read(managed, {});
         auto b = CCodec<std::pmr::string, F>::read(pmr, {});
         CHECK(std::string_view(a) == s && std::string_view(b) == s && probe::owns(a.data()) &&
@@ -163,7 +163,7 @@ int main(int argc, char** argv) {
             CHECK(startup.size() == 300 && probe::owns(startup.data()));
             CHECK(startup.get_allocator().resource() == memory::resource());
         } else if (test == "default_unchanged") {
-            DefaultGuard guard;
+            CDefaultGuard guard;
             CHECK(std::pmr::get_default_resource() == std::pmr::null_memory_resource());
             std::pmr::string s(300, 'x', memory::resource());
             CHECK(probe::owns(s.data()));
@@ -188,7 +188,7 @@ int main(int argc, char** argv) {
         } else if (test == "nested") {
             auto before = probe::outstanding();
             {
-                DefaultGuard guard;
+                CDefaultGuard guard;
                 std::pmr::vector<std::pmr::string> v(memory::resource());
                 v.emplace_back(300, 'a');
                 v.emplace_back(500, 'b');
@@ -221,16 +221,16 @@ int main(int argc, char** argv) {
             }
             CHECK(failed && s.size() == 300 && s.front() == 'x' && probe::outstanding() == before);
         } else if (test == "reflected") {
-            DefaultGuard guard;
+            CDefaultGuard guard;
             auto s = sample();
-            TextObject a;
+            CTextObject a;
             a.text.assign(s);
             a.pmr.assign(s);
             a.ordinary = s;
             for (auto f : formats()) {
                 std::stringstream out;
                 write_object(out, a, *f);
-                TextObject b;
+                CTextObject b;
                 read_object(out, b, *f);
                 CHECK(std::string_view(b.text) == s && std::string_view(b.pmr) == s &&
                       b.ordinary == s);
@@ -238,8 +238,8 @@ int main(int argc, char** argv) {
                 CHECK(b.pmr.get_allocator().resource() == memory::resource());
             }
         } else if (test == "editor") {
-            DefaultGuard guard;
-            TextObject a;
+            CDefaultGuard guard;
+            CTextObject a;
             a.text.assign(400, 'a');
             a.pmr.assign(400, 'a');
             editor::CSession e;
@@ -253,8 +253,8 @@ int main(int argc, char** argv) {
             CHECK(e.undo() && a.pmr.size() == 400 && probe::owns(a.pmr.data()));
             CHECK(e.redo() && a.pmr.size() == 500);
         } else if (test == "validation") {
-            DefaultGuard guard;
-            auto t = make_type<LimitedString>();
+            CDefaultGuard guard;
+            auto t = make_type<CLimitedString>();
             std::pmr::string current(15, 'c', memory::resource());
             for (bool with_current : {false, true}) {
                 std::stringstream in;
@@ -302,7 +302,7 @@ int main(int argc, char** argv) {
                 std::stringstream in(document);
                 CContext c;
                 c.m_unknownFields = UnknownFieldPolicy::PRESERVE;
-                TextObject o;
+                CTextObject o;
                 read_object(in, o, format<CLegacyText>(), c);
                 auto& g = *o.genericData();
                 CHECK(probe::owns(g.m_properties[0].m_key.data()) &&
@@ -324,14 +324,14 @@ int main(int argc, char** argv) {
             }
             CHECK(probe::outstanding() == before);
         } else if (test == "pmr_sequence") {
-            DefaultGuard guard;
-            PmrSequence a;
+            CDefaultGuard guard;
+            CPmrSequence a;
             a.texts.emplace_back(300, 'a');
             a.texts.emplace_back(400, 'b');
             for (auto f : formats()) {
                 std::stringstream in;
                 write_object(in, a, *f);
-                PmrSequence b;
+                CPmrSequence b;
                 read_object(in, b, *f);
                 CHECK(b.texts == a.texts && probe::owns(b.texts.data()) &&
                       probe::owns(b.texts[1].data()));
@@ -348,7 +348,7 @@ int main(int argc, char** argv) {
                   probe::owns(a.texts[1].data()));
             CHECK(e.undo() && a.texts.size() == 2);
         } else if (test == "pmr_sequence_destination") {
-            DefaultGuard guard;
+            CDefaultGuard guard;
             std::pmr::monotonic_buffer_resource pool(memory::resource());
             using V = std::pmr::vector<std::pmr::string>;
             auto t =
@@ -375,12 +375,12 @@ int main(int argc, char** argv) {
             CHECK(probe::line() > 0 && std::string_view(probe::file()).size() > 0);
             r->deallocate(p, 64, alignof(int));
         } else if (test == "custom_format")
-            codec_case<AlternateString>("roundtrip");
+            codec_case<CAlternateString>("roundtrip");
         else if (test == "custom_specialization")
-            codec_case<SpecializedString>("roundtrip");
+            codec_case<CSpecializedString>("roundtrip");
         else if (test == "scripting") {
-            DefaultGuard guard;
-            TextObject a;
+            CDefaultGuard guard;
+            CTextObject a;
             scripting::CSession session;
             auto id = session.bind(a);
             auto s = sample();
@@ -412,7 +412,7 @@ int main(int argc, char** argv) {
             CHECK(probe::outstanding() == before);
         } else if (test == "destination_resource") {
             std::pmr::monotonic_buffer_resource pool(memory::resource());
-            TextObject a;
+            CTextObject a;
             a.pmr.assign(300,
                          'a'); // direct descriptor read must preserve a caller-selected resource
             std::pmr::string target(100, 'b', &pool);

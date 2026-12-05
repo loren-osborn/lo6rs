@@ -7,23 +7,23 @@
 #include <lo6rs/localization.hpp>
 
 namespace alife {
-void display(const Level& level, const Game* game = nullptr);
+void display(const CLevel& level, const CGame* game = nullptr);
 int number(std::string_view value, int min, int max);
 std::uint32_t seed_number(std::string_view value);
 void show_metadata(const fs::path& directory, std::optional<std::string_view> name = {});
 void extract_localization(const fs::path& levels_directory, const fs::path& output);
 void write_language_pack(const fs::path& path);
-void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream& out);
-void play(Game& game);
+void inspect_object(CGame& game, CObject& object, std::istream& in, std::ostream& out);
+void play(CGame& game);
 
 // Keep the selected pack alive until after play's worker joins.
-class LanguageSelection {
+class CLanguageSelection {
     localization::CLanguagePack pack_;
 
 public:
-    explicit LanguageSelection(const char* path);
-    ~LanguageSelection();
-    LanguageSelection(const LanguageSelection&) = delete;
-    LanguageSelection& operator=(const LanguageSelection&) = delete;
+    explicit CLanguageSelection(const char* path);
+    ~CLanguageSelection();
+    CLanguageSelection(const CLanguageSelection&) = delete;
+    CLanguageSelection& operator=(const CLanguageSelection&) = delete;
 };
 } // namespace alife

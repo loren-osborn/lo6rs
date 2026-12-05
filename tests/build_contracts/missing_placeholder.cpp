@@ -1,18 +1,18 @@
 #include <lo6rs/serialization.hpp>
 using namespace lo6rs;
-struct Base : CObject {
-    LO6RS_DECLARE_CLASS(Base, CObject);
+struct CBase : CObject {
+    LO6RS_DECLARE_CLASS(CBase, CObject);
 };
-struct Holder : CObject {
-    std::shared_ptr<Base> value;
-    LO6RS_DECLARE_CLASS(Holder, CObject);
+struct CHolder : CObject {
+    std::shared_ptr<CBase> value;
+    LO6RS_DECLARE_CLASS(CHolder, CObject);
 };
-LO6RS_BEGIN_CLASS(Base, "Base")
+LO6RS_BEGIN_CLASS_NAMED(CBase, "Base", "Base")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Holder, "Holder") LO6RS_PROPERTY(value, "Value", shared_object_type<Base>());
+LO6RS_BEGIN_CLASS_NAMED(CHolder, "Holder", "Holder") LO6RS_PROPERTY(value, "Value", shared_object_type<CBase>());
 LO6RS_END_CLASS()
 int main() {
-    auto placeholder = Base::lo6rsMakeUnknown();
-    return Holder::staticClassInfo().properties().size() != 1 ||
-           !dynamic_cast<Base*>(placeholder.get());
+    auto placeholder = CBase::lo6rsMakeUnknown();
+    return CHolder::staticClassInfo().properties().size() != 1 ||
+           !dynamic_cast<CBase*>(placeholder.get());
 }

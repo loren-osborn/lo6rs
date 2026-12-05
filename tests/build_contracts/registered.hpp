@@ -1,15 +1,15 @@
 #pragma once
 #include "custom.hpp"
 namespace sample {
-struct Parent : lo6rs::CObject {
-    Custom value{17};
-    LO6RS_DECLARE_CLASS(Parent, lo6rs::CObject);
+struct CParent : lo6rs::CObject {
+    CCustom value{17};
+    LO6RS_DECLARE_CLASS(CParent, lo6rs::CObject);
 };
-struct Child : Parent {
+struct CChild : CParent {
     int member = 9;
-    LO6RS_DECLARE_CLASS(Child, Parent);
+    LO6RS_DECLARE_CLASS(CChild, CParent);
 };
-struct ArchiveOnly : lo6rs::CObject {
-    LO6RS_DECLARE_CLASS(ArchiveOnly, lo6rs::CObject);
+struct CArchiveOnly : lo6rs::CObject {
+    LO6RS_DECLARE_CLASS(CArchiveOnly, lo6rs::CObject);
 };
 } // namespace sample

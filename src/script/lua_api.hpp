@@ -12,11 +12,11 @@ extern "C" {
 #include <string_view>
 
 namespace lo6rs::scripting::lua_detail {
-struct StackRestore {
+struct CStackRestore {
     lua_State* state;
     int top;
-    explicit StackRestore(lua_State* s) : state(s), top(lua_gettop(s)) {}
-    ~StackRestore() {
+    explicit CStackRestore(lua_State* s) : state(s), top(lua_gettop(s)) {}
+    ~CStackRestore() {
         lua_settop(state, top);
     }
 };

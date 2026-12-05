@@ -21,9 +21,9 @@ void test_trails() {
                 "diffusion or decay changed");
         auto& creature = *probe->creatures.front();
         require(trail_bias(*probe, creature, q, p) == 15, "trail attraction not applied");
-        probe->policy = TrailPolicy::avoid;
+        probe->policy = TrailPolicy::AVOID;
         require(trail_bias(*probe, creature, q, p) == -15, "trail avoidance not applied");
-        probe->policy = TrailPolicy::ignore;
+        probe->policy = TrailPolicy::IGNORE;
         require(trail_bias(*probe, creature, q, p) == 0, "ignored trail still affects movement");
         probe->kernel = {};
         bool rejected = false;
@@ -45,7 +45,7 @@ void test_trails() {
     }
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(encode(*game, *f, false));
-        auto restored = decode<TrailGame>(input, *f, false);
+        auto restored = decode<CTrailGame>(input, *f, false);
         validate(*restored);
         require(encode(*restored, format<CBinary>(), false, true) == original,
                 "trail checkpoint changed");
@@ -62,9 +62,9 @@ void test_trails() {
             edit.edit("sensitivity", 0.25);
             require(restored->sensitivity == 0.25 && edit.undo() && restored->sensitivity == 0.5,
                     "floating-point edit/undo");
-            edit.edit("policy", TrailPolicy::avoid);
-            require(restored->policy == TrailPolicy::avoid && edit.undo() &&
-                        restored->policy == TrailPolicy::follow,
+            edit.edit("policy", TrailPolicy::AVOID);
+            require(restored->policy == TrailPolicy::AVOID && edit.undo() &&
+                        restored->policy == TrailPolicy::FOLLOW,
                     "enum edit/undo");
             auto changed = field;
             changed.m_pixels.m_bytes[0] = 255;
@@ -87,7 +87,7 @@ void test_trails() {
                     restored->history.m_bytes.back() > 0,
                 "trail simulation did not change raster");
         std::istringstream checkpoint(encode(*restored, *f, false));
-        auto resumed = decode<TrailGame>(checkpoint, *f, false);
+        auto resumed = decode<CTrailGame>(checkpoint, *f, false);
         alife::advance(*restored, 30);
         alife::advance(*resumed, 30);
         require(encode(*restored, format<CBinary>(), false, true) ==

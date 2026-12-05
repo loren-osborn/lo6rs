@@ -9,23 +9,23 @@ using namespace lo6rs::serialization;
         if (!(__VA_ARGS__))                                                                        \
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
-struct Node : CObject {
+struct CTestNode : CObject {
     int number = 1;
     std::string label = "node";
-    std::vector<Node*> links;
+    std::vector<CTestNode*> links;
     std::optional<std::vector<int>> values;
-    LO6RS_DECLARE_CLASS(Node, CObject);
+    LO6RS_DECLARE_CLASS(CTestNode, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Node, UnknownNode, "Unknown Node")
-LO6RS_BEGIN_CLASS(Node, "Node")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CTestNode, UnknownNode, "Unknown Node")
+LO6RS_BEGIN_CLASS_NAMED(CTestNode, "Node", "Node")
 LO6RS_PROPERTY(number, "Number", integer_type<int>(0, 100));
 LO6RS_PROPERTY(label, "Label", string_type());
-LO6RS_PROPERTY(links, "Links", sequence_type<Node*>(object_pointer_type<Node>()));
+LO6RS_PROPERTY(links, "Links", sequence_type<CTestNode*>(object_pointer_type<CTestNode>()));
 LO6RS_PROPERTY(values, "Values", optional_type(sequence_type<int>(integer_type<int>(0, 10))));
 LO6RS_END_CLASS()
 int main() {
     try {
-        Node a, b;
+        CTestNode a, b;
         a.links = {&b, &a, nullptr};
         b.links = {&a};
         a.values = std::vector<int>{1, 2, 3};
@@ -37,7 +37,7 @@ int main() {
         options.m_maxString = 512;
         options.m_maxGraphBytes = 8192;
         options.m_allowGraphClass = [](const CClassInfo& cls) {
-            return &cls == &Node::staticClassInfo();
+            return &cls == &CTestNode::staticClassInfo();
         };
         std::mt19937 rng(0x10a55);
         std::size_t accepted = 0, rejected = 0;
@@ -84,7 +84,7 @@ int main() {
                 for (std::size_t j = 0; j < graph.size(); ++j)
                     identities.insert(&graph.at(j));
                 for (std::size_t j = 0; j < graph.size(); ++j) {
-                    auto& n = dynamic_cast<const Node&>(graph.at(j));
+                    auto& n = dynamic_cast<const CTestNode&>(graph.at(j));
                     CHECK(n.number >= 0 && n.number <= 100);
                     for (auto link : n.links)
                         CHECK(!link || identities.contains(link));

@@ -15,7 +15,7 @@ std::string encode(const CObject& object, const CFormat& f, bool level, bool can
                    bool legacy_level = false);
 void write_new(const fs::path& path, std::string_view bytes);
 void save(const fs::path& path, const CObject& object, bool level, bool legacy_level = false);
-std::shared_ptr<Level> clone_level(const Level& level);
+std::shared_ptr<CLevel> clone_level(const CLevel& level);
 void discover(const fs::path& directory);
 
 template <class T>
@@ -31,9 +31,9 @@ std::shared_ptr<T> decode(std::istream& in, const CFormat& f, bool level,
     } else {
         auto graph = read_graph_strict(in, f, context());
         root = std::dynamic_pointer_cast<T>(graph.sharedRoot());
-        if (auto game = dynamic_cast<const Game*>(root.get()))
+        if (auto game = dynamic_cast<const CGame*>(root.get()))
             validate_companions(*game);
-        if (auto experiment = dynamic_cast<const EvolutionExperiment*>(root.get()))
+        if (auto experiment = dynamic_cast<const CEvolutionExperiment*>(root.get()))
             for (const auto& entry : experiment->worlds)
                 if (entry.second)
                     validate_companions(*entry.second);

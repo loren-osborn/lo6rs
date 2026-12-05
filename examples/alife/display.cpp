@@ -10,7 +10,7 @@
 #include <iostream>
 
 namespace alife {
-void display(const Level& level, const Game* game) {
+void display(const CLevel& level, const CGame* game) {
     auto terrain = grid(level);
     std::string cells(terrain.size(), '.');
     const auto nutrients = fertility(level);
@@ -22,8 +22,8 @@ void display(const Level& level, const Game* game) {
     int grazers = 0, hunters = 0;
     if (game)
         for (const auto& c : game->creatures) {
-            char glyph = dynamic_cast<const CooperativeCreature*>(c.get()) ? 'C' : c->glyph();
-            if (auto ecological = dynamic_cast<const EcologicalCreature*>(c.get());
+            char glyph = dynamic_cast<const CCooperativeCreature*>(c.get()) ? 'C' : c->glyph();
+            if (auto ecological = dynamic_cast<const CEcologicalCreature*>(c.get());
                 ecological && !hunter(*c)) {
                 const auto& color = ecological->color;
                 if (color.m_r > color.m_g && color.m_r > color.m_b)
@@ -42,10 +42,10 @@ void display(const Level& level, const Game* game) {
                   << " rng=" << game->rng;
     std::cout << '\n';
     if (game) {
-        if (auto reproductive = dynamic_cast<const ReproductiveGame*>(game)) {
+        if (auto reproductive = dynamic_cast<const CReproductiveGame*>(game)) {
             std::array<int, 3> strategies{};
             for (const auto& c : game->creatures)
-                if (auto individual = dynamic_cast<const ReproductiveCreature*>(c.get()))
+                if (auto individual = dynamic_cast<const CReproductiveCreature*>(c.get()))
                     ++strategies.at(static_cast<std::size_t>(individual->reproduction_mode));
             std::cout << "Grazer strategies (clonal facultative sexual): " << strategies[0] << ' '
                       << strategies[1] << ' ' << strategies[2]
@@ -57,7 +57,7 @@ void display(const Level& level, const Game* game) {
         std::array<int, 4> emission{};
         int count = 0;
         for (const auto& c : game->creatures)
-            if (auto evolving = dynamic_cast<const EvolvingTrailCreature*>(c.get())) {
+            if (auto evolving = dynamic_cast<const CEvolvingTrailCreature*>(c.get())) {
                 ++count;
                 auto& response = hunter(*c) ? hunter_response : grazer_response;
                 ++response.at(static_cast<std::size_t>(evolving->trail_response + 3));
@@ -87,7 +87,7 @@ void display(const Level& level, const Game* game) {
         std::cout << (y < 10 ? " " : "") << y << ' ' << cells.substr(y * level.width, level.width)
                   << '\n';
     for (std::size_t i = 0; i < level.terrain.size(); ++i)
-        if (auto zone = dynamic_cast<const FertilityZone*>(level.terrain[i].get()))
+        if (auto zone = dynamic_cast<const CFertilityZone*>(level.terrain[i].get()))
             std::cout << "zone " << i << ": bonus=" << zone->bonus
                       << " vertices=" << zone->vertices.size() << '\n';
     std::cout << std::flush;

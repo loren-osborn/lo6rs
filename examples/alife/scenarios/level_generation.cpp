@@ -6,8 +6,8 @@
 #include "persistence.hpp"
 
 namespace alife {
-std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
-    auto level = memory::make_shared<Level>();
+std::shared_ptr<CLevel> generate(int kind, std::uint32_t seed) {
+    auto level = memory::make_shared<CLevel>();
     level->seed = seed;
     auto rng = seed;
     level->title = kind == 0 ? "Maze" : kind == 1 ? "Meadow" : "Volcanic springs";
@@ -19,15 +19,15 @@ std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
     for (int x = 0; x < level->width; ++x) {
         if (x == 0 || x == level->width - 1) {
             for (int y = 0; y < level->height; ++y)
-                place<Wall>(*level, x, y);
+                place<CWall>(*level, x, y);
         } else {
-            place<Wall>(*level, x, 0);
-            place<Wall>(*level, x, level->height - 1);
+            place<CWall>(*level, x, 0);
+            place<CWall>(*level, x, level->height - 1);
             if (kind == 0 && x % 5 == 0) {
                 int gap = (x / 5 % 2 ? 2 : level->height - 5) + random(rng, 2);
                 for (int y = 1; y < level->height - 1; ++y)
                     if (y < gap || y >= gap + 3) {
-                        auto wall = place<Wall>(*level, x, y);
+                        auto wall = place<CWall>(*level, x, y);
                         if (y % 7 == 0 || y % 7 == 1) {
                             wall->set_type(
                                 wall_types().findCanonicalId(y % 7 == 0 ? "brittle" : "gate"));
@@ -44,11 +44,11 @@ std::shared_ptr<Level> generate(int kind, std::uint32_t seed) {
                 continue;
             int roll = random(rng, 100);
             if (roll < (kind == 1 ? 30 : 19))
-                place<Food>(*level, x, y)->nutrition = 5 + random(rng, 10);
+                place<CFood>(*level, x, y)->nutrition = 5 + random(rng, 10);
             else if (roll < (kind == 2 ? 42 : 34))
-                place<Hazard>(*level, x, y)->damage = 2 + random(rng, 6);
+                place<CHazard>(*level, x, y)->damage = 2 + random(rng, 6);
             else if (roll < (kind == 2 ? 60 : 40))
-                place<Spring>(*level, x, y)->healing = 2 + random(rng, 5);
+                place<CSpring>(*level, x, y)->healing = 2 + random(rng, 5);
         }
     }
     validate(*level);

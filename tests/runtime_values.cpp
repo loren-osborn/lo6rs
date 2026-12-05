@@ -85,31 +85,31 @@ static int native_probe() {
     }
 }
 // A native type with a usable explicit value but no default constructor.
-struct NoDefault {
+struct CNoDefault {
     int number;
-    explicit NoDefault(int n) : number(n) {}
+    explicit CNoDefault(int n) : number(n) {}
 };
 // Copying an owned value should require just one native copy.
-struct CopyCounted {
+struct CCopyCounted {
     static inline int copies = 0;
     int number = 0;
-    explicit CopyCounted(int n) : number(n) {}
-    CopyCounted(const CopyCounted& other) : number(other.number) {
+    explicit CCopyCounted(int n) : number(n) {}
+    CCopyCounted(const CCopyCounted& other) : number(other.number) {
         ++copies;
     }
-    CopyCounted& operator=(const CopyCounted&) = default;
+    CCopyCounted& operator=(const CCopyCounted&) = default;
 };
-class CustomCopyDescriptor final : public CNativeType<CopyCounted> {
+class CCustomCopyDescriptor final : public CNativeType<CCopyCounted> {
 public:
     mutable int constructions = 0;
     void constructOwnedValue(void* pP, const memory::any& value) const override {
-        CNativeType<CopyCounted>::constructOwnedValue(pP, value);
+        CNativeType<CCopyCounted>::constructOwnedValue(pP, value);
         ++constructions;
     }
 };
 // Fail only on the second native construction, after a previous sample has
 // already been staged. This must not leak either slot on graph-read failure.
-class FailingCandidate final : public CNativeType<int> {
+class CFailingCandidate final : public CNativeType<int> {
 public:
     mutable int constructed = 0, destroyed = 0;
     void constructOwnedValue(void* pP, const memory::any& value) const override {
@@ -152,23 +152,23 @@ static int run() {
         rejects<std::invalid_argument>([] { CRuntimeValue bad(TypePtr{}); });
         rejects<std::invalid_argument>([] { CRuntimeValue bad(void_type()); });
         std::cerr << "runtime values: explicit construction without a default\n";
-        auto pNoDefault = make_type<CNativeType<NoDefault>>();
+        auto pNoDefault = make_type<CNativeType<CNoDefault>>();
         rejects<std::logic_error>([&] { CRuntimeValue bad(pNoDefault); });
-        CRuntimeValue explicit_value(pNoDefault, NoDefault(18));
-        CHECK(explicit_value.get<NoDefault>().number == 18);
-        auto pCounted = make_type<CNativeType<CopyCounted>>();
-        CRuntimeValue original(pCounted, CopyCounted(24));
-        CopyCounted::copies = 0;
+        CRuntimeValue explicit_value(pNoDefault, CNoDefault(18));
+        CHECK(explicit_value.get<CNoDefault>().number == 18);
+        auto pCounted = make_type<CNativeType<CCopyCounted>>();
+        CRuntimeValue original(pCounted, CCopyCounted(24));
+        CCopyCounted::copies = 0;
         CRuntimeValue duplicate(original);
-        CHECK(CopyCounted::copies == 1 && duplicate.get<CopyCounted>().number == 24);
+        CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().number == 24);
         CHECK(duplicate.address() != original.address());
-        CopyCounted::copies = 0;
+        CCopyCounted::copies = 0;
         duplicate = original;
-        CHECK(CopyCounted::copies == 1 && duplicate.get<CopyCounted>().number == 24);
-        auto pCustom = memory::make_shared<CustomCopyDescriptor>();
-        CRuntimeValue custom_original(pCustom, CopyCounted(42));
+        CHECK(CCopyCounted::copies == 1 && duplicate.get<CCopyCounted>().number == 24);
+        auto pCustom = memory::make_shared<CCustomCopyDescriptor>();
+        CRuntimeValue custom_original(pCustom, CCopyCounted(42));
         CRuntimeValue custom_copy(custom_original);
-        CHECK(pCustom->constructions == 2 && custom_copy.get<CopyCounted>().number == 42);
+        CHECK(pCustom->constructions == 2 && custom_copy.get<CCopyCounted>().number == 42);
         std::cerr << "runtime values: allocator-aware string copies\n";
         auto pText = make_type<CNativeType<std::pmr::string>>();
         std::pmr::string source(300, 'x');
@@ -208,7 +208,7 @@ static int run() {
         std::cerr << "runtime values: graph population rollback\n";
         // Warm the lazy descriptors before checking the population rollback.
         (void)CUnknownObject::staticClassInfo();
-        auto pCandidate = memory::make_shared<FailingCandidate>();
+        auto pCandidate = memory::make_shared<CFailingCandidate>();
         CContext c;
         c.m_unknownClasses = UnknownClassPolicy::PRESERVE;
         c.m_promoteUnknownProperties = true;

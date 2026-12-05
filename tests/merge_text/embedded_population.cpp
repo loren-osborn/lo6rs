@@ -6,7 +6,7 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     const auto& legacy = format<CLegacyText>();
     // Embedded values move through staged native assignments; population
     // evidence must be attached to their final locations, not scratch values.
-    EmbeddedRoot embedded;
+    CEmbeddedRoot embedded;
     embedded.single.value = 41;
     embedded.nested.resize(3);
     embedded.nested[0].emplace().value = 42;
@@ -20,7 +20,7 @@ void embedded_population(const std::string& known_forest, const CContext& known_
         }
         return bytes;
     };
-    auto check_embedded = [&](EmbeddedRoot& result, std::size_t count = 4) {
+    auto check_embedded = [&](CEmbeddedRoot& result, std::size_t count = 4) {
         CHECK(result.single.genericData());
         CHECK(result.nested[0]->genericData());
         auto definitions = result.single.genericData()->m_pUnknownDefinitions;
@@ -39,7 +39,7 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     auto embedded_bytes = add_extra(embedded_output.str());
     THROWS(read(embedded_bytes));
     auto embedded_result =
-        std::dynamic_pointer_cast<EmbeddedRoot>(read(embedded_bytes, known_recovery));
+        std::dynamic_pointer_cast<CEmbeddedRoot>(read(embedded_bytes, known_recovery));
     CHECK(embedded_result);
     check_embedded(*embedded_result);
     // Direct reflected reads must aggregate the same final locations, not
@@ -47,7 +47,7 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     std::ostringstream direct_output;
     write_object(direct_output, embedded, f);
     const auto direct_bytes = add_extra(direct_output.str());
-    EmbeddedRoot direct;
+    CEmbeddedRoot direct;
     std::istringstream direct_input(direct_bytes);
     read_object(direct_input, direct, f, known_recovery);
     check_embedded(direct);
@@ -75,18 +75,18 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     write_graph(graph_output, embedded, f);
     std::istringstream graph_input(add_extra(graph_output.str()));
     auto embedded_graph = read_graph(graph_input, f, known_recovery);
-    check_embedded(dynamic_cast<EmbeddedRoot&>(embedded_graph.at(0)));
+    check_embedded(dynamic_cast<CEmbeddedRoot&>(embedded_graph.at(0)));
     std::ostringstream legacy_embedded_output;
     write_graph(legacy_embedded_output, embedded, legacy);
     std::istringstream legacy_embedded_input(add_extra(legacy_embedded_output.str()));
     auto legacy_embedded_graph = read_graph(legacy_embedded_input, legacy, known_recovery);
-    check_embedded(dynamic_cast<EmbeddedRoot&>(legacy_embedded_graph.at(0)));
+    check_embedded(dynamic_cast<CEmbeddedRoot&>(legacy_embedded_graph.at(0)));
     auto partial = known_recovery;
-    partial.select(EmbeddedRoot::staticClassInfo(), "partial");
+    partial.select(CEmbeddedRoot::staticClassInfo(), "partial");
     std::ostringstream partial_output;
     write_tree(partial_output, embedded, f, partial);
     auto partial_root =
-        std::dynamic_pointer_cast<EmbeddedRoot>(read(add_extra(partial_output.str()), partial));
+        std::dynamic_pointer_cast<CEmbeddedRoot>(read(add_extra(partial_output.str()), partial));
     CHECK(partial_root);
     check_embedded(*partial_root, 3);
     // Separate owning and inline occurrences of the same class belong to
@@ -94,7 +94,7 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     auto mixed_forest = known_forest + embedded_bytes;
     std::istringstream mixed_input(mixed_forest);
     auto mixed = read_tree_section(mixed_input, mixed_forest.size(), f, known_recovery);
-    auto& inline_root = dynamic_cast<EmbeddedRoot&>(*mixed.back());
+    auto& inline_root = dynamic_cast<CEmbeddedRoot&>(*mixed.back());
     auto shared_definitions = inline_root.single.genericData()->m_pUnknownDefinitions;
     CHECK(shared_definitions == mixed.front()->genericData()->m_pUnknownDefinitions);
     CHECK(shared_definitions->m_instanceCount == 7);
@@ -106,7 +106,7 @@ void embedded_population(const std::string& known_forest, const CContext& known_
     CHECK(inline_root.single.genericProperties().front().m_pPromoted->get<double>() == 3.5);
     CHECK(inline_editor.undo());
     CHECK(inline_root.single.genericProperties().front() == original_value);
-    EmbeddedRoot inline_copy = inline_root;
+    CEmbeddedRoot inline_copy = inline_root;
     CHECK(inline_copy.single.genericData()->m_pUnknownDefinitions == shared_definitions);
     inline_editor.select(inline_copy.single);
     inline_editor.editPromoted("Extra", 4.5);

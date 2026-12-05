@@ -16,13 +16,13 @@ struct CLuaEngine::CImpl {
     CSession& session;
     lua_State* state{};
     std::thread::id thread = std::this_thread::get_id();
-    detail::HostCallables host_callables;
+    detail::CHostCallables host_callables;
     char null_marker{};
-    struct ObjectBox {
+    struct CObjectBox {
         CImpl* owner;
         CObjectToken token;
     };
-    struct ListBox {
+    struct CListBox {
         CImpl* owner;
         CListToken token;
     };
@@ -85,9 +85,9 @@ struct CLuaEngine::CImpl {
         else if (auto text = std::get_if<std::string>(&v))
             lua_pushlstring(s, text->data(), text->size());
         else if (auto t = std::get_if<CObjectToken>(&v))
-            push_token<ObjectBox>(s, object_type, *t);
+            push_token<CObjectBox>(s, object_type, *t);
         else if (auto l = std::get_if<CListToken>(&v))
-            push_token<ListBox>(s, list_type, *l);
+            push_token<CListBox>(s, list_type, *l);
         else {
             const auto& array = std::get<Array>(v);
             if (array.size() > max_array)
@@ -122,13 +122,13 @@ struct CLuaEngine::CImpl {
                 return {};
             break;
         case LUA_TUSERDATA:
-            if (auto* b = token<ObjectBox>(s, i, object_type))
+            if (auto* b = token<CObjectBox>(s, i, object_type))
                 return b->token;
-            if (auto* b = token<ListBox>(s, i, list_type))
+            if (auto* b = token<CListBox>(s, i, list_type))
                 return b->token;
             break;
         case LUA_TTABLE: {
-            StackRestore restore(s);
+            CStackRestore restore(s);
             int absolute = lua_absindex(s, i);
             if (lua_getmetatable(s, absolute))
                 throw std::invalid_argument("Lua array must be a plain table");
@@ -260,10 +260,10 @@ struct CLuaEngine::CImpl {
         if (!lua_isfunction(state, -1))
             throw std::invalid_argument("expected Lua function");
     }
-    struct Root {
+    struct CRoot {
         std::weak_ptr<CImpl> owner;
         int ref = LUA_NOREF;
-        ~Root() {
+        ~CRoot() {
             if (auto p = owner.lock(); p && p->thread == std::this_thread::get_id())
                 luaL_unref(p->state, LUA_REGISTRYINDEX, ref);
         }
@@ -274,14 +274,14 @@ CLuaEngine::CLuaEngine(CSession& session) : m_pImpl(memory::make_shared<CImpl>(&
 CLuaEngine::~CLuaEngine() = default;
 void CLuaEngine::bind(std::string_view name, CObject& object) {
     m_pImpl->on_thread();
-    StackRestore restore(m_pImpl->state);
+    CStackRestore restore(m_pImpl->state);
     auto key = binding_name(name);
     m_pImpl->push(m_pImpl->state, m_pImpl->session.bind(object));
     set_global(m_pImpl->state, key);
 }
 void CLuaEngine::bind(std::string_view name, const CObject& object) {
     m_pImpl->on_thread();
-    StackRestore restore(m_pImpl->state);
+    CStackRestore restore(m_pImpl->state);
     auto key = binding_name(name);
     m_pImpl->push(m_pImpl->state, m_pImpl->session.bind(object));
     set_global(m_pImpl->state, key);
@@ -290,7 +290,7 @@ void CLuaEngine::bind_list_item(std::string_view name, const CListBase& list, st
     if (!list.validId(index))
         throw std::invalid_argument("invalid list item");
     m_pImpl->on_thread();
-    StackRestore restore(m_pImpl->state);
+    CStackRestore restore(m_pImpl->state);
     auto key = binding_name(name);
     m_pImpl->push(m_pImpl->state, CListToken{&list, index});
     set_global(m_pImpl->state, key);
@@ -298,28 +298,28 @@ void CLuaEngine::bind_list_item(std::string_view name, const CListBase& list, st
 CValue CLuaEngine::evaluate(std::string_view source) {
     m_pImpl->on_thread();
     auto* s = m_pImpl->state;
-    StackRestore restore(s);
+    CStackRestore restore(s);
     check(s, luaL_loadbufferx(s, source.data(), source.size(), "lo6rs script", "t"));
     check(s, lua_pcall(s, 0, 1, 0));
     return m_pImpl->read(s, -1);
 }
 CValue CLuaEngine::call_global(std::string_view name, const Array& args) {
     m_pImpl->on_thread();
-    StackRestore restore(m_pImpl->state);
+    CStackRestore restore(m_pImpl->state);
     m_pImpl->get_callable(name);
     return m_pImpl->invoke(args);
 }
 bool CLuaEngine::has_global_callable(std::string_view name) {
     m_pImpl->on_thread();
-    StackRestore restore(m_pImpl->state);
+    CStackRestore restore(m_pImpl->state);
     get_global(m_pImpl->state, global_name(name));
     return lua_isfunction(m_pImpl->state, -1);
 }
 CSession::Callable CLuaEngine::retain_global_callable(std::string_view name) {
     m_pImpl->on_thread();
-    StackRestore restore(m_pImpl->state);
+    CStackRestore restore(m_pImpl->state);
     m_pImpl->get_callable(name);
-    auto root = memory::make_shared<CImpl::Root>();
+    auto root = memory::make_shared<CImpl::CRoot>();
     root->owner = m_pImpl;
     root->ref = luaL_ref(m_pImpl->state, LUA_REGISTRYINDEX);
     return [root](const Array& args) -> CValue {
@@ -327,7 +327,7 @@ CSession::Callable CLuaEngine::retain_global_callable(std::string_view name) {
         if (!p)
             throw std::runtime_error("Lua engine expired");
         p->on_thread();
-        StackRestore restore(p->state);
+        CStackRestore restore(p->state);
         lua_rawgeti(p->state, LUA_REGISTRYINDEX, root->ref);
         return p->invoke(args);
     };

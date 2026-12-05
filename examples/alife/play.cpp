@@ -13,7 +13,7 @@
 #include <sstream>
 
 namespace alife {
-void play(Game& game) {
+void play(CGame& game) {
     validate(game);
     std::mutex mutex;
     bool running = false;
@@ -75,7 +75,7 @@ void play(Game& game) {
                     std::string xs, ys, path, extra;
                     cmd >> xs >> ys >> path;
                     require(!path.empty() && !(cmd >> extra), "expected bookmark X Y FILE");
-                    Bookmark bookmark;
+                    CBookmark bookmark;
                     bookmark.position = {number(xs, 0, game.level->width - 1),
                                          number(ys, 0, game.level->height - 1)};
                     save(path, bookmark, true);
@@ -84,7 +84,7 @@ void play(Game& game) {
                     require(bool(cmd >> index) && !(cmd >> extra) && !game.level->terrain.empty(),
                             "expected edit-zone INDEX");
                     auto i = number(index, 0, static_cast<int>(game.level->terrain.size()) - 1);
-                    auto* zone = dynamic_cast<FertilityZone*>(game.level->terrain[i].get());
+                    auto* zone = dynamic_cast<CFertilityZone*>(game.level->terrain[i].get());
                     require(zone, "terrain index is not a fertility zone");
                     inspect_object(game, *zone, std::cin, std::cout);
                     display(*game.level, &game);
@@ -95,7 +95,7 @@ void play(Game& game) {
                         std::string path;
                         cmd >> path >> kind;
                         require(!path.empty(), "missing bookmark path");
-                        auto bookmark = load<Bookmark>(path, true);
+                        auto bookmark = load<CBookmark>(path, true);
                         x = bookmark->position.x;
                         y = bookmark->position.y;
                         require(inside(*game.level, x, y), "bookmark outside current level");
@@ -115,7 +115,7 @@ void play(Game& game) {
                                 target = c.get();
                     if (!target && kind != "creature")
                         for (const auto& t : game.level->terrain)
-                            if (!dynamic_cast<FertilityZone*>(t.get()) && t->x == x && t->y == y)
+                            if (!dynamic_cast<CFertilityZone*>(t.get()) && t->x == x && t->y == y)
                                 target = t.get();
                     require(target, "no object at cell");
                     inspect_object(game, *target, std::cin, std::cout);

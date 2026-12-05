@@ -9,42 +9,42 @@ namespace scene {
 using namespace lo6rs;
 using namespace lo6rs::resources;
 
-struct Point {
+struct CPoint {
     int x = 0, y = 0;
-    bool operator==(const Point&) const = default;
+    bool operator==(const CPoint&) const = default;
 };
-struct AssetTag {
+struct CAssetTag {
     using dependencies = CDependencies<>;
 };
-using Assets = StaticResourceList<std::string, AssetTag>;
+using Assets = StaticResourceList<std::string, CAssetTag>;
 Assets& assets() {
     static Assets list({"scene.assets", "Scene assets"});
     return list;
 }
 using AssetRef = CResourceIndex<assets, true>;
-struct Actor : CObject {
+struct CActor : CObject {
     std::string label;
-    Point position;
-    std::vector<std::optional<Point>> waypoints;
+    CPoint position;
+    std::vector<std::optional<CPoint>> waypoints;
     AssetRef asset;
     void set_asset(int index) {
         LO6RS_SET_RESOURCE(asset, index);
     }
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-struct Scene : CObject {
-    std::vector<std::shared_ptr<Actor>> actors;
-    std::weak_ptr<Actor> focus;
-    LO6RS_DECLARE_CLASS(Scene, CObject);
+struct CScene : CObject {
+    std::vector<std::shared_ptr<CActor>> actors;
+    std::weak_ptr<CActor> focus;
+    LO6RS_DECLARE_CLASS(CScene, CObject);
 };
 } // namespace scene
 
 namespace lo6rs::serialization {
-template <class F> struct CCodec<scene::Point, F> {
-    static void write(std::ostream& out, const scene::Point& point, const CContext& context) {
+template <class F> struct CCodec<scene::CPoint, F> {
+    static void write(std::ostream& out, const scene::CPoint& point, const CContext& context) {
         CCodec<std::array<int, 2>, F>::write(out, {point.x, point.y}, context);
     }
-    static scene::Point read(std::istream& in, const CContext& context) {
+    static scene::CPoint read(std::istream& in, const CContext& context) {
         auto coordinates = CCodec<std::array<int, 2>, F>::read(in, context);
         return {coordinates[0], coordinates[1]};
     }
@@ -53,18 +53,18 @@ template <class F> struct CCodec<scene::Point, F> {
 
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-LO6RS_BEGIN_CLASS(scene::Actor, "Scene Actor")
+LO6RS_BEGIN_CLASS_NAMED(scene::CActor, "scene::Actor", "Scene Actor")
 LO6RS_PROPERTY(label, "Label", string_type());
-LO6RS_PROPERTY(position, "Position", value_type<scene::Point>());
+LO6RS_PROPERTY(position, "Position", value_type<scene::CPoint>());
 LO6RS_PROPERTY(
     waypoints, "Waypoints",
-    sequence_type<std::optional<scene::Point>>(optional_type(value_type<scene::Point>())));
+    sequence_type<std::optional<scene::CPoint>>(optional_type(value_type<scene::CPoint>())));
 LO6RS_RESOURCE_PROPERTY(asset, "Asset");
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(scene::Scene, "Scene")
+LO6RS_BEGIN_CLASS_NAMED(scene::CScene, "scene::Scene", "Scene")
 LO6RS_PROPERTY(actors, "Actors",
-               sequence_type<std::shared_ptr<scene::Actor>>(shared_object_type<scene::Actor>()));
-LO6RS_PROPERTY(focus, "Focus", weak_object_type<scene::Actor>());
+               sequence_type<std::shared_ptr<scene::CActor>>(shared_object_type<scene::CActor>()));
+LO6RS_PROPERTY(focus, "Focus", weak_object_type<scene::CActor>());
 LO6RS_END_CLASS()
 
 namespace scene {
@@ -91,10 +91,10 @@ CContext scene_context() {
     context.m_unknownFields = UnknownFieldPolicy::PRESERVE;
     context.m_unknownClasses = UnknownClassPolicy::PRESERVE;
     context.m_allowGraphClass = [](const CClassInfo& type) {
-        return &type == &Scene::staticClassInfo() || type.isA(Actor::staticClassInfo());
+        return &type == &CScene::staticClassInfo() || type.isA(CActor::staticClassInfo());
     };
     context.m_allowUnknownGraphClass = [](std::string_view, const CClassInfo& base) {
-        return &base == &Actor::staticClassInfo();
+        return &base == &CActor::staticClassInfo();
     };
     return context;
 }
@@ -107,18 +107,18 @@ int coordinate(std::string_view text) {
 }
 // Command-specific backend and property override. The edit itself goes through
 // the same session and undo machinery as a GUI editor.
-struct MoveBackend : editor::CBackend {
-    Point destination;
-    explicit MoveBackend(Point p) : destination(p) {}
+struct CMoveBackend : editor::CBackend {
+    CPoint destination;
+    explicit CMoveBackend(CPoint p) : destination(p) {}
     void present(editor::CSession&) override {}
 };
-void move_actor(Actor& actor, Point destination) {
-    MoveBackend backend(destination);
+void move_actor(CActor& actor, CPoint destination) {
+    CMoveBackend backend(destination);
     editor::CEditorRegistry registry;
-    registry.property_for<MoveBackend>(
-        Actor::staticClassInfo().property("position"),
+    registry.property_for<CMoveBackend>(
+        CActor::staticClassInfo().property("position"),
         [](editor::CSession& session, editor::CBackend& ui, const CProperty& property) {
-            session.edit(property.name().m_programmatic, static_cast<MoveBackend&>(ui).destination);
+            session.edit(property.name().m_programmatic, static_cast<CMoveBackend&>(ui).destination);
             return true;
         });
     editor::CSession session(&backend, &registry);
@@ -137,7 +137,7 @@ void save(const std::filesystem::path& path, const auto& graph, const CContext& 
     if (!out)
         throw std::runtime_error("cannot write scene: " + path.string());
 }
-void report(const Scene& scene) {
+void report(const CScene& scene) {
     auto focus = scene.focus.lock();
     std::cout << "actors=" << scene.actors.size() << '\n';
     for (const auto& actor : scene.actors) {
@@ -168,10 +168,10 @@ int main(int argc, char** argv) try {
     discover(argv[2]);
     auto context = scene_context();
     if (command == "new") {
-        Scene document;
-        auto actor = std::make_shared<Actor>();
+        CScene document;
+        auto actor = std::make_shared<CActor>();
         actor->label = "Scout";
-        actor->waypoints = {Point{2, 3}, std::nullopt, Point{5, 8}};
+        actor->waypoints = {CPoint{2, 3}, std::nullopt, CPoint{5, 8}};
         actor->set_asset(assets().findCanonicalId(argv[4]));
         document.actors = {actor, actor};
         document.focus = actor;
@@ -182,7 +182,7 @@ int main(int argc, char** argv) try {
         in >> std::ws;
         if (in.peek() != EOF)
             throw CError("trailing scene data");
-        auto& document = dynamic_cast<Scene&>(graph.root());
+        auto& document = dynamic_cast<CScene&>(graph.root());
         if (command == "inspect")
             report(document);
         else {

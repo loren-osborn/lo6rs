@@ -5,21 +5,21 @@
 #include <iostream>
 using namespace lo6rs;
 using namespace lo6rs::resources;
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
     static constexpr auto SAME_LIST = SameList::CYCLIC;
 };
-struct Payload;
-using Catalog = StaticResourceList<Payload, Tag>;
+struct CPayload;
+using Catalog = StaticResourceList<CPayload, CTag>;
 Catalog& catalog();
-using Ref = CResourceIndex<catalog, true, Tag>;
-struct Payload {
+using Ref = CResourceIndex<catalog, true, CTag>;
+struct CPayload {
     Ref next;
-    explicit Payload(std::int32_t i) : next(i) {}
+    explicit CPayload(std::int32_t i) : next(i) {}
 };
 Catalog& catalog() {
     static Catalog c({"bench_cycles", "Cycle Benchmark"},
-                     [](const Payload& p, const Catalog::Visit& visit) {
+                     [](const CPayload& p, const Catalog::Visit& visit) {
                          if (p.next)
                              visit(p.next.index());
                      });
@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
         for (std::size_t i = 0; i < n; ++i) {
             auto name = std::to_string(1000000 + i);
             list.append({name, name}, [i, k] {
-                return std::make_unique<Payload>(i < k ? static_cast<std::int32_t>((i + 1) % k)
+                return std::make_unique<CPayload>(i < k ? static_cast<std::int32_t>((i + 1) % k)
                                                        : NULL_RESOURCE_INDEX);
             });
         }

@@ -18,10 +18,10 @@ using namespace lo6rs::resources;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Tag {
+struct CTag {
     using dependencies = CDependencies<>;
 };
-class MemoryFilesystem final : public CVirtualFilesystem {
+class CMemoryFilesystem final : public CVirtualFilesystem {
 public:
     std::vector<std::string> files{"z.res", "a.res", "sub/b.res", "a.res", "ignore.txt"};
     std::map<std::string, std::string> contents{
@@ -41,7 +41,7 @@ public:
 };
 int main() {
     try {
-        auto fs = std::make_shared<MemoryFilesystem>();
+        auto fs = std::make_shared<CMemoryFilesystem>();
         auto map = [](std::string_view p) -> std::optional<std::string> {
             if (!p.ends_with(".res"))
                 return {};
@@ -54,7 +54,7 @@ int main() {
                 throw std::runtime_error("invalid data");
             return std::make_unique<int>(n);
         };
-        DynamicResourceList<int, Tag> list({"assets", "Assets"});
+        DynamicResourceList<int, CTag> list({"assets", "Assets"});
         CHECK(discover_virtual_files(list, fs, "assets", map, load, true) ==
               std::vector<std::int32_t>({0, 1, 2}));
         CHECK(fs->opens == 0 && !list.resident(0) && !list.resident(1));
@@ -74,7 +74,7 @@ int main() {
         CHECK(!list.resident(2));
         fs->contents["assets/z.res"] = "33";
         CHECK(list.get(2) == 33);
-        DynamicResourceList<int, Tag> other({"other", "Other"});
+        DynamicResourceList<int, CTag> other({"other", "Other"});
         auto same = [](std::string_view) -> std::optional<std::string> { return "same"; };
         THROWS(discover_virtual_files(other, fs, "assets", same, load));
         CHECK(other.size() == 0);
@@ -84,7 +84,7 @@ int main() {
             CHECK(other.size() == 0);
         }
         fs->files = {"a.res"};
-        StaticResourceList<int, Tag> sealed({"sealed", "Sealed"});
+        StaticResourceList<int, CTag> sealed({"sealed", "Sealed"});
         sealed.seal();
         THROWS(discover_virtual_files(sealed, fs, "assets", map, load));
         CHECK(sealed.size() == 0);
@@ -96,7 +96,7 @@ int main() {
             return std::make_unique<int>(++*state);
         };
         CHECK(discover_virtual_files(other, fs, "assets", map, std::move(decoder)).size() == 1);
-        std::weak_ptr<MemoryFilesystem> weak = fs;
+        std::weak_ptr<CMemoryFilesystem> weak = fs;
         fs.reset();
         CHECK(!weak.expired() && other.get(0) == 41);
         std::cout << "virtual filesystem discovery PASS\n";

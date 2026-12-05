@@ -1,25 +1,25 @@
 #pragma once
 #include <lo6rs/serialization.hpp>
-struct Custom {
+struct CCustom {
     int value{};
 };
 namespace lo6rs::serialization {
-template <> struct CCodec<Custom, CText> {
-    static void write(std::ostream&, const Custom&, const CContext&);
-    static Custom read(std::istream&, const CContext&);
+template <> struct CCodec<CCustom, CText> {
+    static void write(std::ostream&, const CCustom&, const CContext&);
+    static CCustom read(std::istream&, const CContext&);
 };
-template <> struct CCodec<Custom, CBinary> {
-    static void write(std::ostream&, const Custom&, const CContext&);
-    static Custom read(std::istream&, const CContext&);
+template <> struct CCodec<CCustom, CBinary> {
+    static void write(std::ostream&, const CCustom&, const CContext&);
+    static CCustom read(std::istream&, const CContext&);
 };
-template <> struct CCodec<Custom, CWire> {
-    static void write(std::ostream&, const Custom&, const CContext&);
-    static Custom read(std::istream&, const CContext&);
+template <> struct CCodec<CCustom, CWire> {
+    static void write(std::ostream&, const CCustom&, const CContext&);
+    static CCustom read(std::istream&, const CContext&);
 };
 #ifdef LO6RS_EXTRA_CODEC
-template <> struct CCodec<Custom, Additional> {
-    static void write(std::ostream&, const Custom&, const CContext&);
-    static Custom read(std::istream&, const CContext&);
+template <> struct CCodec<CCustom, CAdditional> {
+    static void write(std::ostream&, const CCustom&, const CContext&);
+    static CCustom read(std::istream&, const CContext&);
 };
 #endif
 } // namespace lo6rs::serialization

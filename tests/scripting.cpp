@@ -18,51 +18,51 @@ using namespace lo6rs::scripting;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-struct Actor : CObject {
+struct CActor : CObject {
     int health = 75;
-    Actor* target = nullptr;
+    CActor* target = nullptr;
     std::string name = "Guard";
     int damage(int n) {
         return health -= n;
     }
-    void target_actor(Actor* pA) {
+    void target_actor(CActor* pA) {
         target = pA;
     }
-    Actor* get_target() const {
+    CActor* get_target() const {
         return target;
     }
-    const Actor* const_target() const {
+    const CActor* const_target() const {
         return target;
     }
-    int see(const Actor& a) const {
+    int see(const CActor& a) const {
         return a.health;
     }
-    Actor& self() {
+    CActor& self() {
         return *this;
     }
-    LO6RS_DECLARE_CLASS(Actor, CObject);
+    LO6RS_DECLARE_CLASS(CActor, CObject);
 };
-struct Hero : Actor {
-    LO6RS_DECLARE_CLASS(Hero, Actor);
+struct CHero : CActor {
+    LO6RS_DECLARE_CLASS(CHero, CActor);
 };
-struct Other : CObject {
-    LO6RS_DECLARE_CLASS(Other, CObject);
+struct COther : CObject {
+    LO6RS_DECLARE_CLASS(COther, CObject);
 };
-LO6RS_DEFINE_UNKNOWN_OBJECT(Actor, UnknownActor, "Unknown Actor")
-LO6RS_BEGIN_CLASS(Actor, "Actor")
+LO6RS_DEFINE_UNKNOWN_OBJECT(CActor, UnknownActor, "Unknown Actor")
+LO6RS_BEGIN_CLASS_NAMED(CActor, "Actor", "Actor")
 LO6RS_PROPERTY(health, "Health", integer_type<int>(0, 100));
 LO6RS_PROPERTY(name, "Name", string_type());
-LO6RS_PROPERTY(target, "Target", object_pointer_type<Actor>());
+LO6RS_PROPERTY(target, "Target", object_pointer_type<CActor>());
 LO6RS_METHOD(damage, "Damage", integer_type<int>(), integer_type<int>(0, 100));
-LO6RS_METHOD(target_actor, "Target Actor", void_type(), object_pointer_type<Actor>());
-LO6RS_METHOD(get_target, "Get Target", object_pointer_type<Actor>());
-LO6RS_METHOD(const_target, "Const Target", object_pointer_type<const Actor>());
-LO6RS_METHOD(see, "See", integer_type<int>(), object_type<Actor>());
-LO6RS_METHOD(self, "Self", object_type<Actor>());
+LO6RS_METHOD(target_actor, "Target Actor", void_type(), object_pointer_type<CActor>());
+LO6RS_METHOD(get_target, "Get Target", object_pointer_type<CActor>());
+LO6RS_METHOD(const_target, "Const Target", object_pointer_type<const CActor>());
+LO6RS_METHOD(see, "See", integer_type<int>(), object_type<CActor>());
+LO6RS_METHOD(self, "Self", object_type<CActor>());
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Hero, "Hero")
+LO6RS_BEGIN_CLASS_NAMED(CHero, "Hero", "Hero")
 LO6RS_END_CLASS()
-LO6RS_BEGIN_CLASS(Other, "Other")
+LO6RS_BEGIN_CLASS_NAMED(COther, "Other", "Other")
 LO6RS_END_CLASS()
 
 template <class T> void numeric_roundtrip(CSession& s, TypedType<T> descriptor, T native) {
@@ -104,16 +104,16 @@ int main() {
     try {
         CSession s;
         check_numeric_contract(s);
-        Actor a;
-        Hero b;
-        Other o;
+        CActor a;
+        CHero b;
+        COther o;
         auto ta = s.bind(a);
         auto tb = s.bind(b);
         auto to = s.bind(o);
         CHECK(s.bind(a) == ta);
         // Copying a session copies its registry, not a reference to the original.
         CSession copied = s;
-        Actor extra;
+        CActor extra;
         const auto new_token = copied.bind(extra);
         CHECK(std::get<double>(copied.get(new_token, "health")) == 75);
         THROWS(s.get(new_token, "health"));
@@ -134,7 +134,7 @@ int main() {
         CHECK(std::get<CObjectToken>(s.get(ta, "target")) == tb);
         s.set(ta, "target", std::monostate{});
         CHECK(a.target == nullptr);
-        auto pDying = std::make_unique<Actor>();
+        auto pDying = std::make_unique<CActor>();
         auto td = s.bind(*pDying);
         pDying.reset();
         THROWS(s.get(td, "health"));

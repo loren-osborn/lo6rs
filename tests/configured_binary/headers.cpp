@@ -1,6 +1,6 @@
 #include "fixture.hpp"
 
-class NetworkHeader final : public CStreamBinaryHeaderCodec {
+class CNetworkHeader final : public CStreamBinaryHeaderCodec {
 public:
     std::size_t extent(std::size_t extra) const override {
         return 20 + 4 * (3 + extra);
@@ -34,7 +34,7 @@ public:
         return h;
     }
 };
-class ShortHeader final : public CStreamBinaryHeaderCodec {
+class CShortHeader final : public CStreamBinaryHeaderCodec {
 public:
     std::size_t extent(std::size_t) const override {
         return 8;
@@ -51,7 +51,7 @@ void independent_header() {
     auto cfg = CBinaryConfiguration::dictionary();
     cfg.m_magic = "TEST";
     cfg.m_revision = 2;
-    cfg.m_pHeaderComponent = std::make_shared<NetworkHeader>();
+    cfg.m_pHeaderComponent = std::make_shared<CNetworkHeader>();
     cfg.m_sections = {BinarySection::OBJECTS, BinarySection::STRINGS, BinarySection::CLASSES};
     CCompiledBinaryFormat custom(cfg);
     CEntry a, b;
@@ -79,13 +79,13 @@ void independent_header() {
     cfg.m_revision = 1;
     THROWS(CCompiledBinaryFormat(cfg));
     cfg.m_revision = 2;
-    cfg.m_pHeaderComponent = std::make_shared<ShortHeader>();
+    cfg.m_pHeaderComponent = std::make_shared<CShortHeader>();
     CCompiledBinaryFormat broken(cfg);
     std::ostringstream out;
     THROWS(broken.writeGraph(out, a));
     CHECK(out.str().empty());
     THROWS(load_graph(broken, bytes));
     auto bare = CBinaryConfiguration::packed();
-    bare.m_pHeaderComponent = std::make_shared<NetworkHeader>();
+    bare.m_pHeaderComponent = std::make_shared<CNetworkHeader>();
     THROWS(CCompiledBinaryFormat(bare));
 }
