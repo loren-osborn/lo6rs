@@ -5,6 +5,7 @@
 #include <ilcpl/type_names.hpp>
 #include <ilcpl/boundary_value.hpp>
 #include <ilcpl/conversions.hpp>
+#include <ilcpl/native_function.hpp>
 
 /// Interlanguage Call Portability Layer.
 namespace ilcpl {}

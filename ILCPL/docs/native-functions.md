@@ -1,0 +1,72 @@
+# Registered native functions (B6)
+
+`<ilcpl/native_function.hpp>` implements a first end-to-end native call without
+CObject, CType or any scripting SDK. The application explicitly supplies a
+compile-time function pointer to an ordinary free or static function. The
+library retains the typed call operation and immutable signature metadata;
+it does not attempt to discover functions by name.
+
+```cpp
+#include <ilcpl/native_function.hpp>
+#include <array>
+
+int add(int a, int b) { return a + b; }
+
+int main() {
+    ilcpl::TypeCatalog types;
+    const auto function = ilcpl::CFunction::bind<&add>(types);
+    const std::array<ilcpl::BoundaryValue, 2> arguments{
+        ilcpl::Number{std::int64_t{3}, {}},
+        ilcpl::Number{4.0L, {}},
+    };
+    const auto result = function.invoke(arguments);
+    if (!result || !result.value)
+        return 1;
+    const auto* number = std::get_if<ilcpl::Number>(&*result.value);
+    return number && std::get<std::int64_t>(number->storage) == 7 ? 0 : 1;
+}
+```
+
+## Descriptor and call contract
+
+- `CParameter` records the exact native parameter type. Names and default
+  arguments are deferred to B7. `CFunctionSignature` records the result type,
+  ordered parameters and whether the function is `noexcept`.
+- `CFunction::bind<&function>(catalog)` registers the function pointer type
+  and all parameter/result types in the supplied catalog. The immutable
+  signature metadata is statically stored and remains valid if the catalog
+  is destroyed. The function itself must remain available in the linked program.
+- `invoke()` accepts a span of neutral values, optional conversion policy,
+  and optional memory resource for returned string storage. The resource
+  must remain alive until the result is destroyed.
+- All arguments are converted before the registered function is called.
+  Incorrect arity or failed conversion does not execute it. A failed
+  conversion reports the first invalid zero-based argument index and the
+  underlying conversion error.
+- A successful invocation returning `void` has no result value; a function
+  returning `std::nullptr_t` produces a distinct `Null` boundary value.
+- Native numeric results retain exact integer transport and native type,
+  category and width preferences. String-view results are copied into owned
+  boundary string storage before return. Native string-view parameters borrow
+  the input storage and the called function must not retain them beyond the
+  input's lifetime. Returned string views must be valid when the function returns.
+- In exception-enabled builds, a C++ exception propagating out of argument
+  preparation, the native call or return preparation becomes `native_exception`.
+  This error does not imply that a function was never executed; the call may
+  have completed or partially executed. Exception-disabled builds report
+  ordinary validation errors without exceptions. Process termination and
+  allocation failures that terminate a process are not recoverable here.
+
+## Initial scope
+
+B6 supports by-value arithmetic, Boolean, `std::string_view`, and
+`std::nullptr_t` parameters/results, plus void results and zero-argument
+functions. Overload selection, parameter names/defaults, registered enum
+parameter adapters, object/reference arguments, constructors, callable handles,
+reverse invocation and language bindings remain later work. The already selected
+function may itself be an explicitly disambiguated C++ overload.
+
+The API is intentionally incremental; no attempt has been made to dynamically
+construct arbitrary function signatures or to expose arbitrary unregistered
+functions. The initial test suite uses only application-provided functions
+compiled into the test executable.

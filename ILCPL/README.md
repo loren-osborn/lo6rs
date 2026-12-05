@@ -6,9 +6,9 @@ It is currently developed in the LO6RS repository as an in-tree component,
 not a separately distributed dependency. ILCPL does not depend on LO6RS or
 its type system, allocation utilities, reflection, or serialization facilities.
 
-**Status:** project foundation, exact native type identity and structural registration, canonical names, direct boundary values and initial primitive/enum conversions (B5).
-The invocation machinery, object
-handles and scripting bindings are not yet implemented. Existing LO6RS
+**Status:** project foundation, exact native type identity and structural registration, canonical names, direct boundary values and initial primitive/enum conversions and registered native functions (B6).
+Overload resolution, object handles, reverse calls and scripting bindings are
+not yet implemented. Existing LO6RS
 invocation continues to use its existing implementation until migration.
 
 ## Build and test
@@ -73,6 +73,11 @@ See the [boundary values contract](docs/boundary-values.md).
 
 `convert<T>()` and `EnumDescriptor<E>` provide checked conversion results
 with ranks and structured errors. See the [conversion contract](docs/conversions.md).
+
+## Native functions
+
+`CFunction::bind` registers an ordinary free/static function and exposes its
+checked primitive invocation interface. See the [native function contract](docs/native-functions.md).
 
 ## Design and development
 
