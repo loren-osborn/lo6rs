@@ -6,8 +6,8 @@ It is currently developed in the LO6RS repository as an in-tree component,
 not a separately distributed dependency. ILCPL does not depend on LO6RS or
 its type system, allocation utilities, reflection, or serialization facilities.
 
-**Status:** project foundation, exact native type identity and structural registration, canonical names and direct boundary values (B4).
-The conversion and invocation machinery, object
+**Status:** project foundation, exact native type identity and structural registration, canonical names, direct boundary values and initial primitive/enum conversions (B5).
+The invocation machinery, object
 handles and scripting bindings are not yet implemented. Existing LO6RS
 invocation continues to use its existing implementation until migration.
 
@@ -68,6 +68,11 @@ are enabled; this does not link ILCPL into the LO6RS production target.
 `BoundaryValue` and `NumericCapabilities` let bindings retain the source value
 and describe type preferences independently of the numeric transport type.
 See the [boundary values contract](docs/boundary-values.md).
+
+## Primitive conversions
+
+`convert<T>()` and `EnumDescriptor<E>` provide checked conversion results
+with ranks and structured errors. See the [conversion contract](docs/conversions.md).
 
 ## Design and development
 

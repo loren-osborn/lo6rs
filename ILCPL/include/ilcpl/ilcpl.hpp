@@ -4,6 +4,7 @@
 #include <ilcpl/type_catalog.hpp>
 #include <ilcpl/type_names.hpp>
 #include <ilcpl/boundary_value.hpp>
+#include <ilcpl/conversions.hpp>
 
 /// Interlanguage Call Portability Layer.
 namespace ilcpl {}
