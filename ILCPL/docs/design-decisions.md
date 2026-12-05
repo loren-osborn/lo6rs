@@ -26,9 +26,9 @@ is required. Proposed policies are not silently promoted to requirements.
 | 16 | Handle identity | Agreed; globally unique non-reused IDs within a running instance; scope visibility separately. |
 | 17 | Ownership and state | C1 implements owned/shared/explicitly invalidated borrowed handles and outermost-call collection. C7 provides opt-in shared values; real engine finalizers, cross-engine qualification and cycles remain. |
 | 18 | Value/reference semantics | Preserve native semantics internally; advanced smart-pointer and move-only transfer deferred until required. |
-| 19 | Mutable primitive references | C2 accepts native cell handles for mutable references; real binding syntax and advanced ownership transfer remain. |
+| 19 | Mutable primitive references | C2 accepts native cell handles for mutable references; Node exposes arithmetic reference cells with a checked value property and typed factories. Other bindings and advanced ownership transfer remain. |
 | 20 | Proxy reflection | C3 exposes exact-type class metadata, one method per overload group, properties and reserved read-only class fallback. Binding-specific reflection and inheritance remain. |
-| 21 | Callable identity | C4 implements named directory lookup on every call and retained callable identities; Node captures rooted functions in C6; actual engine named lookup and other bindings remain. |
+| 21 | Callable identity | C4 implements named directory lookup on every call and retained callable identities; Node captures rooted functions and late-bound receiver properties in C6; other engine bindings remain. |
 | 22 | First-class callables | Agreed; distinguish callable wrappers from raw native function pointers. |
 | 23 | Returns | Agreed; same general conversion policies as arguments; no return-type overload selection. |
 | 24 | Fallback | Agreed in principle; base implementation for non-pure virtuals, reject incomplete pure-virtual implementations. LO6RS owns runtime-class policy. |

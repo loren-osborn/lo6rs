@@ -35,6 +35,38 @@ class Binding {
     };
     struct Callback;
     struct Proxy;
+    struct CellAccess {
+        TypeId type;
+        InvocationResult (*read)(const ObjectHandle&);
+        InvocationResult (*write)(const ObjectHandle&, const BoundaryValue&);
+    };
+
+    template <class T> static constexpr CellAccess cell_access() {
+        return {type_id<T>(),
+                [](const ObjectHandle& handle) -> InvocationResult {
+                    const auto* value = handle.template get<const T>();
+                    if (!value)
+                        return failure(InvocationError::invalid_receiver);
+                    return function_detail::return_value(*value, std::pmr::get_default_resource());
+                },
+                [](const ObjectHandle& handle, const BoundaryValue& input) -> InvocationResult {
+                    auto* value = handle.template get<T>();
+                    if (!value)
+                        return failure(InvocationError::read_only_member);
+                    const auto converted = convert<T>(input);
+                    if (!converted)
+                        return failure(InvocationError::argument_conversion, converted.error);
+                    *value = *converted.value;
+                    return {};
+                }};
+    }
+    template <class... T> static const CellAccess* find_cell(std::optional<TypeId> type) {
+        static constexpr std::array cells{cell_access<T>()...};
+        for (const auto& cell : cells)
+            if (cell.type == type)
+                return &cell;
+        return nullptr;
+    }
     static inline constexpr napi_type_tag object_tag{0x1c1c9af90d23bc46ULL, 0xb851a96f645120d2ULL};
     static inline constexpr napi_type_tag typed_number_tag{0x6f131ca1d827468fULL,
                                                            0xb4d86a2510db33e9ULL};
@@ -83,6 +115,23 @@ public:
     /// Publish a JavaScript function accepting (native type name, value).
     /// Its opaque result preserves explicit numeric type intent on input.
     bool expose_numeric_cast(napi_value& function) const;
+
+    /// Publish a factory for an owned arithmetic reference cell. Its value
+    /// property uses checked conversions; native calls receive the actual T&.
+    template <class T>
+        requires(std::is_arithmetic_v<T> && std::is_same_v<T, std::remove_cv_t<T>>)
+    bool expose_reference_cell(napi_value& function) const {
+        auto factory = make_callable([binding = *this](std::span<const BoundaryValue> args,
+                                                        std::pmr::memory_resource*) -> InvocationResult {
+            if (args.size() != 1)
+                return failure(InvocationError::wrong_arity);
+            const auto initial = convert<T>(args[0]);
+            if (!initial)
+                return {{}, InvocationError::argument_conversion, 0, initial.error};
+            return object_call_detail::handle_result(binding.objects().make<T>(*initial.value));
+        });
+        return write(BoundaryValue{std::move(factory)}, function);
+    }
 
     /// Expose explicitly shared variables through get/set/erase/take methods.
     /// Cooperating bindings should use the same object registry.
@@ -195,6 +244,29 @@ public:
             resource);
     }
 
+    /// Retain a receiver, not its current function. Resolve its named property
+    /// on every call and invoke it with that receiver as JavaScript `this`.
+    /// Missing or non-callable properties fail at invocation time.
+    [[nodiscard]] CallableHandle
+    capture_named(napi_value receiver, std::string_view name,
+                  std::pmr::memory_resource* resource = std::pmr::get_default_resource()) const {
+        const auto env = environment_->env;
+        napi_valuetype type{};
+        if (!env || !receiver || name.empty() || napi_typeof(env, receiver, &type) != napi_ok ||
+            (type != napi_object && type != napi_function))
+            return {};
+        auto root = std::allocate_shared<Root>(std::pmr::polymorphic_allocator<Root>(resource));
+        root->environment = environment_;
+        if (napi_create_reference(env, receiver, 1, &root->reference) != napi_ok)
+            return {};
+        return make_callable(
+            [binding = *this, root, name = std::pmr::string(name, resource)](
+                std::span<const BoundaryValue> args, std::pmr::memory_resource* result_resource) {
+                return binding.call(*root, args, result_resource, std::string_view(name));
+            },
+            resource);
+    }
+
 private:
     explicit Binding(std::shared_ptr<Environment> environment)
         : environment_(std::move(environment)) {}
@@ -238,7 +310,8 @@ private:
         return result;
     }
     [[nodiscard]] InvocationResult call(const Root& root, std::span<const BoundaryValue> args,
-                                        std::pmr::memory_resource* resource) const {
+                                        std::pmr::memory_resource* resource,
+                                        std::optional<std::string_view> name = {}) const {
         const auto env = environment_->env;
         if (!env)
             return failure(InvocationError::invalid_callable);
@@ -247,9 +320,25 @@ private:
         if (!scope.scope)
             return api_failure(resource);
         napi_value function{}, receiver{}, result{};
-        if (napi_get_reference_value(env, root.reference, &function) != napi_ok || !function ||
-            napi_get_undefined(env, &receiver) != napi_ok)
+        napi_value retained{};
+        if (napi_get_reference_value(env, root.reference, &retained) != napi_ok || !retained)
             return api_failure(resource);
+        if (name) {
+            receiver = retained;
+            napi_value key{};
+            if (napi_create_string_utf8(env, name->data(), name->size(), &key) != napi_ok ||
+                napi_get_property(env, receiver, key, &function) != napi_ok)
+                return api_failure(resource);
+            napi_valuetype type{};
+            if (napi_typeof(env, function, &type) != napi_ok)
+                return api_failure(resource);
+            if (type != napi_function)
+                return failure(InvocationError::invalid_callable);
+        } else {
+            function = retained;
+            if (napi_get_undefined(env, &receiver) != napi_ok)
+                return api_failure(resource);
+        }
         std::pmr::vector<napi_value> values(args.size(), nullptr, resource);
         for (std::size_t i = 0; i < args.size(); ++i) {
             if (!write(args[i], values[i])) {
@@ -289,6 +378,13 @@ private:
     }
     static napi_value set_property(napi_env env, napi_callback_info info) noexcept {
         return property_callback(env, info, true);
+    }
+    static napi_value cell_callback(napi_env env, napi_callback_info info, bool writing) noexcept;
+    static napi_value get_cell(napi_env env, napi_callback_info info) noexcept {
+        return cell_callback(env, info, false);
+    }
+    static napi_value set_cell(napi_env env, napi_callback_info info) noexcept {
+        return cell_callback(env, info, true);
     }
     static napi_value callback(napi_env env, napi_callback_info info) noexcept;
     static napi_value numeric_cast_callback(napi_env env, napi_callback_info info) noexcept;
@@ -411,6 +507,19 @@ inline bool Binding::write_object(const ObjectHandle& handle, napi_value& output
                 napi_define_properties(env, proxy, 1, &property) != napi_ok)
                 return false;
         }
+    } else if (const auto* cell = find_cell<bool, char, signed char, unsigned char, wchar_t,
+                                           char8_t, char16_t, char32_t, short, unsigned short,
+                                           int, unsigned int, long, unsigned long, long long,
+                                           unsigned long long, float, double, long double>(
+                   handle.type())) {
+        napi_property_descriptor property{};
+        property.utf8name = "value";
+        property.getter = &Binding::get_cell;
+        property.setter = handle.is_const() ? nullptr : &Binding::set_cell;
+        property.data = const_cast<CellAccess*>(cell);
+        property.attributes = napi_enumerable;
+        if (napi_define_properties(env, proxy, 1, &property) != napi_ok)
+            return false;
     }
     // Reserve before creating the weak reference, so a vector allocation failure
     // cannot lose a successfully created reference.
@@ -464,6 +573,51 @@ inline napi_value Binding::property_callback(napi_env env, napi_callback_info in
             return output;
         return raise(env,
                      failure(InvocationError::return_conversion, ConversionError::incompatible));
+#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+    } catch (...) {
+        return raise(env, failure(InvocationError::native_exception));
+    }
+#endif
+}
+
+inline napi_value Binding::cell_callback(napi_env env, napi_callback_info info,
+                                         bool writing) noexcept {
+#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+    try {
+#endif
+        napi_value receiver{}, argument{};
+        void* opaque{};
+        std::size_t count = writing ? 1 : 0;
+        if (napi_get_cb_info(env, info, &count, writing ? &argument : nullptr, &receiver,
+                             &opaque) != napi_ok || !opaque)
+            return raise(env, failure(InvocationError::invalid_receiver));
+        auto* proxy = unwrap_proxy(env, receiver);
+        const auto& cell = *static_cast<const CellAccess*>(opaque);
+        if (!proxy || !proxy->handle || proxy->handle.type() != cell.type)
+            return raise(env, failure(InvocationError::invalid_receiver));
+        auto execution = proxy->binding.objects().execution();
+        InvocationResult result;
+        if (writing) {
+            if (proxy->handle.is_const())
+                return raise(env, failure(InvocationError::read_only_member));
+            if (count != 1)
+                return raise(env, failure(InvocationError::wrong_arity));
+            auto input = proxy->binding.read(argument);
+            if (!input)
+                return raise(env, input);
+            if (!input.value)
+                return raise(env, failure(InvocationError::argument_conversion));
+            result = cell.write(proxy->handle, *input.value);
+        } else {
+            result = cell.read(proxy->handle);
+        }
+        if (!result)
+            return raise(env, result);
+        napi_value output{};
+        if (result.value ? proxy->binding.write(*result.value, output)
+                         : napi_get_undefined(env, &output) == napi_ok)
+            return output;
+        return raise(env, failure(InvocationError::return_conversion, ConversionError::incompatible));
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
     } catch (...) {
         return raise(env, failure(InvocationError::native_exception));

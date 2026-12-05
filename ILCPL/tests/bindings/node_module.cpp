@@ -19,6 +19,13 @@ static Behavior echo_behavior(Behavior value) {
 static int increment(int value) {
     return value + 1;
 }
+static int borrowed_value = 21;
+static int& borrowed_reference() {
+    return borrowed_value;
+}
+static void increment_reference(int& value) {
+    ++value;
+}
 static int integer_choice(int) {
     return 1;
 }
@@ -97,6 +104,15 @@ static napi_value initialize(napi_env env, napi_value exports) {
     if (!binding->expose_numeric_cast(cast) ||
         napi_set_named_property(env, exports, "asNative", cast) != napi_ok)
         return nullptr;
+    napi_value reference{}, big_reference{}, bool_reference{}, named_receiver{};
+    if (!binding->expose_reference_cell<int>(reference) ||
+        !binding->expose_reference_cell<unsigned long long>(big_reference) ||
+        !binding->expose_reference_cell<bool>(bool_reference) ||
+        napi_set_named_property(env, exports, "intReference", reference) != napi_ok ||
+        napi_set_named_property(env, exports, "bigReference", big_reference) != napi_ok ||
+        napi_set_named_property(env, exports, "boolReference", bool_reference) != napi_ok ||
+        napi_get_global(env, &named_receiver) != napi_ok)
+        return nullptr;
     TypeCatalog types;
     const auto inc = CFunction::bind<&increment>(types);
     const auto count = CFunction::bind<&destructions>(types);
@@ -107,6 +123,31 @@ static napi_value initialize(napi_env env, napi_value exports) {
         return binding->write(BoundaryValue{std::move(target)}, value) &&
                napi_set_named_property(env, exports, name, value) == napi_ok;
     };
+    const auto increment_ref = CFunction::bind<&increment_reference>(types);
+    if (!publish("incrementReference",
+                 make_callable([objects, increment_ref](std::span<const BoundaryValue> args,
+                                                        std::pmr::memory_resource* resource) {
+                     return increment_ref.invoke(*objects, args, {}, resource);
+                 })) ||
+        !publish("named", binding->capture_named(named_receiver, "ilcplNamed")))
+        return nullptr;
+    const auto borrowed = objects->borrow(borrowed_value);
+    const auto get_borrowed =
+        CFunction::bind<&borrowed_reference, ReturnLifetime::registered_object>(types);
+    if (!borrowed ||
+        !publish("borrowedReference", make_callable([objects, get_borrowed](
+                                                        std::span<const BoundaryValue> args,
+                                                        std::pmr::memory_resource* resource) {
+            return get_borrowed.invoke(*objects, args, {}, resource);
+        })) ||
+        !publish("invalidateBorrowed", make_callable([objects, borrowed](
+                                                         std::span<const BoundaryValue> args,
+                                                         std::pmr::memory_resource* resource) {
+            if (!args.empty())
+                return InvocationResult{{}, InvocationError::wrong_arity, {}, ConversionError::none};
+            return function_detail::return_value(objects->invalidate(borrowed), resource);
+        })))
+        return nullptr;
     const auto behavior = CFunction::bind<&echo_behavior>(types);
     if (!publish("behavior", make_callable([behavior](std::span<const BoundaryValue> args,
                                                       std::pmr::memory_resource* resource) {

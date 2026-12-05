@@ -54,10 +54,17 @@ objects.
 returns a first-class `CallableHandle`. Native calls can invoke this handle via
 `ScriptFunction`. Exported native callables can round-trip without losing their
 native callable identity. Separate captures of an ordinary JavaScript function
-may produce distinct handles. Actual engine global-name lookup and receiver-
-bound JavaScript method capture are later extensions; JavaScript callers can
-explicitly bind a method before passing it. Closure lifetime is controlled by
-retained references. A cleanup hook invalidates the environment for outstanding
+may produce distinct handles. `capture_named(receiver, name)` instead retains
+an object or function receiver and looks up its property by name on every
+invocation. This includes global-name lookup when the receiver is the Node
+global object. The property is invoked with the retained receiver as `this`;
+ordinary JavaScript property lookup, including getters and inherited properties,
+applies. Replacing or deleting the property changes subsequent calls, while a
+previously captured closure continues to invoke its original function. Missing
+or non-function properties produce `invalid_callable`; exceptions from lookup
+or invocation produce `script_exception`. A named handle can be created before
+the property exists. Names are nonempty UTF-8 strings and are copied by the
+binding. Closure and receiver lifetime are controlled by retained references. A cleanup hook invalidates the environment for outstanding
 callables at teardown. The API is single-threaded.
 
 ## Registered enumerations
@@ -92,6 +99,34 @@ not included in this numeric interface. Unknown names, invalid arguments and
 failed conversions raise a JavaScript TypeError. Normal numeric return values
 remain Numbers or BigInts; returning a cast through an ordinary native call
 does not preserve its JavaScript wrapper or explicit type intent.
+
+## Mutable primitive reference cells
+
+An application can publish a typed cell factory using
+`binding->expose_reference_cell<int>(factory)` (for example as `intReference`).
+The factory accepts one initial value and uses the ordinary checked conversion
+rules. It creates an owned native arithmetic object in the binding's registry.
+For a registered native function `void increment(int& value)`, the script can
+then use:
+
+```javascript
+const cell = binding.intReference(41);
+binding.incrementReference(cell);
+console.log(cell.value); // 42
+cell.value = 7;
+```
+
+The enumerable `value` property accesses the native object, not a copy. It is
+read-only on const handles. Failed assignments leave the original value intact.
+Arithmetic handles returned by native code also receive this property, subject
+to their existing ownership, validity and lifetime contracts. Native reference
+and pointer arguments still require compatible handles: ordinary JavaScript
+numbers and lookalike objects are not implicitly reference cells. The property
+uses the existing Number/BigInt and Boolean representation rules, including
+lossless floating-point output. Cells can be retained and exchanged through
+shared state. They are not a mechanism for changing the identity of a
+JavaScript variable. String and enumeration reference cells are not exposed
+by this initial arithmetic interface.
 
 ## Explicit shared state
 
@@ -135,7 +170,7 @@ must remain alive and immutable for the environment's lifetime. The same
 native identity and access constness reuse a reachable proxy through a weak
 cache. A read-only view is a distinct proxy for the same native object and
 cannot be upgraded through the adapter. Detached bound methods retain their
-receiver. Unregistered objects can still round-trip as opaque proxies. A derived class
+receiver. Unregistered class objects can still round-trip as opaque proxies; arithmetic handles expose the reference cell interface above. A derived class
 may explicitly expose inherited members using the registered base-conversion
 and class-interface contracts. Its proxy retains its original class identity
 and access constness.
