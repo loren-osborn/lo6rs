@@ -17,7 +17,7 @@ endfunction()
 set(source "${WORK_DIR}/standalone-source")
 file(REMOVE_RECURSE "${WORK_DIR}")
 file(MAKE_DIRECTORY "${source}")
-foreach(item IN ITEMS CMakeLists.txt include tests cmake tools Doxyfile .clang-format)
+foreach(item IN ITEMS CMakeLists.txt include tests cmake tools Doxyfile .clang-format LICENSE)
   file(COPY "${ILCPL_SOURCE}/${item}" DESTINATION "${source}")
 endforeach()
 

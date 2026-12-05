@@ -71,6 +71,15 @@ int main() {
     CHECK(convert<int>(number(std::numeric_limits<long double>::quiet_NaN())).error ==
           E::nonfinite);
     CHECK(convert<float>(number(0.1L)).rank == R::lossy);
+    // Exercise signed/unsigned boundaries for integer transport, not just floats.
+    CHECK(convert<unsigned>(number(std::int64_t{-1})).error == E::out_of_range);
+    CHECK(convert<signed char>(number(std::int64_t{-128})).value == -128);
+    CHECK(convert<signed char>(number(std::int64_t{-129})).error == E::out_of_range);
+    CHECK(convert<double>(number(std::int64_t{-9007199254740992LL})).rank == R::preferred);
+    CHECK(convert<double>(number(std::int64_t{-9007199254740993LL})).rank == R::lossy);
+    CHECK(convert<double>(number(std::int64_t{0})).value == 0.0);
+    CHECK(convert<double>(number(std::numeric_limits<long double>::quiet_NaN()),
+                          {.allow_nonfinite = true}));
     const NumericPreference integral{NumericCategory::signed_integer, 32, {}};
     const NumericPreference floating{NumericCategory::floating_point, 64, {}};
     CHECK(convert<int>(number(std::int64_t{56}, integral)).rank <
@@ -100,6 +109,12 @@ int main() {
     CHECK(convert<double>(text("1e+")).error == E::invalid_text);
     CHECK(convert<double>(text(".")).error == E::invalid_text);
     CHECK(convert<int>(text("-0.")).value == 0);
+    CHECK(convert<int>(text("-56.")).value == -56);
+    CHECK(convert<std::int64_t>(text("-9223372036854775809")).error == E::out_of_range);
+    CHECK(convert<unsigned>(text("-1")).error == E::out_of_range);
+    CHECK(convert<double>(text("0e-100")).value == 0.0);
+    CHECK(convert<int>(text(" \t\r\n")).error == E::invalid_text);
+    CHECK(convert<double>(text("+")).error == E::invalid_text);
     const BoundaryValue string_value = std::pmr::string("56\0x", 4);
     CHECK(convert<std::string_view>(string_value).value == std::string_view("56\0x", 4));
     CHECK(convert<std::string_view>(string_value).rank == R::preferred);
@@ -110,6 +125,11 @@ int main() {
     CHECK(convert<bool>(BoundaryValue{true}).value == true);
     CHECK(convert<bool>(number(std::int64_t{1})).value == true);
     CHECK(convert<bool>(text("false")).value == false);
+    CHECK(convert<bool>(text("TRUE")).value == true);
+    CHECK(convert<bool>(text("False")).value == false);
+    CHECK(convert<bool>(text("yes")).error == E::invalid_enum);
+    CHECK(convert<bool>(number(0.001L)).error == E::invalid_enum);
+    CHECK(convert<bool>(number(std::int64_t{0})).value == false);
     CHECK(convert<bool>(number(std::int64_t{2})).error == E::invalid_enum);
     CHECK(convert<int>(BoundaryValue{true}).error == E::incompatible);
     CHECK(convert<int>(BoundaryValue{Null{}}).error == E::incompatible);
@@ -129,6 +149,17 @@ int main() {
           R::preferred);
     CHECK(behavior.name(Behavior::feeding) == "Feeding");
     CHECK(!behavior.name(static_cast<Behavior>(2)));
+    CHECK(behavior.convert(BoundaryValue{Null{}}).error == E::incompatible);
+    CHECK(behavior.convert(text("Unknown")).error == E::invalid_enum);
+    CHECK(behavior.convert(text("Feeding"), {.integer_tolerance = -1}).error == E::invalid_policy);
+    const std::array aliases{EnumMember<Behavior>{Behavior::idle, "IDLE", ""},
+                             EnumMember<Behavior>{Behavior::idle, "RESTING", "Resting"}};
+    const EnumDescriptor<Behavior> alias_descriptor{aliases};
+    CHECK(alias_descriptor.valid());
+    CHECK(alias_descriptor.name(Behavior::idle) == "IDLE");
+    CHECK(alias_descriptor.convert(text("Resting")).value == Behavior::idle);
+    const std::array unnamed{EnumMember<Behavior>{Behavior::idle, "", ""}};
+    CHECK(!EnumDescriptor<Behavior>{unnamed}.valid());
     const std::array conflicts{EnumMember<Behavior>{Behavior::idle, "SAME", "Idle"},
                                EnumMember<Behavior>{Behavior::feeding, "FEEDING", "SAME"}};
     CHECK(!EnumDescriptor<Behavior>{conflicts}.valid());

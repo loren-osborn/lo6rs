@@ -27,8 +27,10 @@ The core is a header-only C++20 library with no third-party dependencies when us
 ### Embedded ILCPL checks in CI
 
 The parent compiler matrix builds and runs ILCPL's tests, including its
-RTTI-disabled and exception-disabled variants and its independent CMake build
-contract. The full and macOS SDK profiles also require the Node tests; core
+RTTI-disabled and exception-disabled variants, its independent CMake build
+contract, and its relocated installed-core consumer contract. ILCPL installation
+is opt-in when embedded; the existing LO6RS package remains independent until
+production integration. The full and macOS SDK profiles also require the Node tests; core
 profiles must not register them. `tools/scripts/check-ilcpl-tests.py` checks the
 CTest inventory before execution and verifies that every registered ILCPL test
 has exactly one passing JUnit result afterward. Update its required-test list

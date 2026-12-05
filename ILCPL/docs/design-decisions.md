@@ -42,7 +42,8 @@ is required. Proposed policies are not silently promoted to requirements.
 - The project is named Interlanguage Call Portability Layer (`ILCPL/`), with
   namespace `ilcpl`. It has its own README, copied MIT license, build and tests.
 - LO6RS will consume ILCPL as an embedded component, not an external dependency.
-  Separate distribution and installed package contracts are deferred.
+  Separate distribution remains deferred. The optional standalone core install
+  exports `ilcpl::core`; embedded installation is opt-in and has no SDK dependency.
 - Generic scripting binding interfaces and optional reference adapters belong
   to ILCPL; LO6RS-specific extensions belong in LO6RS.
 - ILCPL cannot import LO6RS allocation or type-erasure facilities. Establish

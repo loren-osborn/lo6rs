@@ -40,6 +40,10 @@ class InventoryTests(unittest.TestCase):
         self.assertIn('ilcpl.native_ownership_no_runtime', errors[0])
         self.assertIn('ilcpl.project_smoke', errors[1])
 
+    def test_install_contract_required(self):
+        self.inventory['tests'].remove({'name': 'ilcpl.install_contract'})
+        self.assertIn('ilcpl.install_contract', guard.check(self.inventory, None, False)[0])
+
     def test_missing_result(self):
         self.results.remove(self.results[0])
         self.assertTrue(guard.check(self.inventory, self.results, False))

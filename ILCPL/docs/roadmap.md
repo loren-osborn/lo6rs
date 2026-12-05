@@ -61,8 +61,9 @@ slice's limits.
 | D5 | Qualification | Existing acceptance tests and full compiler CI matrix pass. |
 
 All Phase D items are pending. LO6RS runs ILCPL tests with its own test suite;
-production targets do not yet build or link the component. Source and installed consumer packaging must
-be tested before changing the parent public target.
+production targets do not yet build or link the component. Source and installed core consumer packaging are covered by the independent
+build contract. Parent package composition and production linkage remain
+pending Phase D.
 
 ## Phase E — Return to the LO6RS CType redesign
 

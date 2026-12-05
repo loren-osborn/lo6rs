@@ -43,7 +43,33 @@ in the enclosing project to include them. Standalone builds also respect
 CTest's `BUILD_TESTING` option. Standalone tests include an isolated CMake
 build-contract test. The nested test compiles representative targets and
 checks full test registration without rebuilding the entire unit suite twice.
-Set `ILCPL_BUILD_CONTRACT_TESTS=OFF` for a fast unit-only run. No installed package is provided yet.
+Set `ILCPL_BUILD_CONTRACT_TESTS=OFF` for a fast unit-only run.
+
+### Installed core consumers
+
+Standalone builds also support an optional local installation of the core:
+
+```sh
+cmake -S . -B build -DILCPL_BUILD_TESTS=OFF
+cmake --build build
+cmake --install build --prefix /path/to/prefix
+```
+
+In a separate CMake project, with the prefix in `CMAKE_PREFIX_PATH`:
+
+```cmake
+find_package(ilcpl 0.1 CONFIG REQUIRED)
+target_link_libraries(my_application PRIVATE ilcpl::core)
+```
+
+The package exports only the header-only C++20 core, with no SDK, test or
+maintenance targets. Optional engine bindings remain source-built. The
+installed package supports relocation with relative CMake install directories
+and same-minor-version compatibility. `ILCPL_INSTALL` defaults to `ON` for
+standalone builds and `OFF` for embedded builds. The independent build contract
+also builds and runs a relocated installed consumer without RTTI or exceptions
+on supported compilers. LO6RS does not yet require this installed package;
+its existing installation remains unchanged until production integration.
 
 ## Developer maintenance
 

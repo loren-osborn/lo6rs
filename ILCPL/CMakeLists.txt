@@ -20,6 +20,29 @@ add_library(ilcpl::core ALIAS ilcpl)
 target_include_directories(ilcpl INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
 target_compile_features(ilcpl INTERFACE cxx_std_20)
 
+# Only the SDK-independent core is exported. Embedded consumers opt in to
+# installation rather than inheriting the standalone project's defaults.
+option(ILCPL_INSTALL "Install the SDK-independent core package" ${ilcpl_standalone})
+if(ILCPL_INSTALL)
+  include(GNUInstallDirs)
+  include(CMakePackageConfigHelpers)
+  target_include_directories(ilcpl INTERFACE "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+  set_target_properties(ilcpl PROPERTIES EXPORT_NAME core)
+  set(ilcpl_package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/ilcpl")
+  configure_package_config_file(cmake/ilcpl-config.cmake.in
+    "${CMAKE_CURRENT_BINARY_DIR}/ilcpl-config.cmake"
+    INSTALL_DESTINATION "${ilcpl_package_dir}")
+  write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/ilcpl-config-version.cmake"
+    VERSION ${PROJECT_VERSION} COMPATIBILITY SameMinorVersion ARCH_INDEPENDENT)
+  install(TARGETS ilcpl EXPORT ilcplTargets)
+  install(DIRECTORY include/ilcpl DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}" PATTERN "bindings" EXCLUDE)
+  install(EXPORT ilcplTargets NAMESPACE ilcpl:: FILE ilcpl-targets.cmake
+    DESTINATION "${ilcpl_package_dir}")
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ilcpl-config.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/ilcpl-config-version.cmake" DESTINATION "${ilcpl_package_dir}")
+  install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/ilcpl")
+endif()
+
 # When embedded, the enclosing project is responsible for enabling CTest.
 if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
   add_executable(ilcpl_project_smoke tests/project_smoke.cpp)
@@ -78,6 +101,18 @@ if(ILCPL_BUILD_TESTS AND (NOT ilcpl_standalone OR BUILD_TESTING))
         "-DCONFIG=$<CONFIG>"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/build_contract.cmake")
     set_tests_properties(ilcpl.build_contract PROPERTIES TIMEOUT 120)
+    add_test(NAME ilcpl.install_contract
+      COMMAND "${CMAKE_COMMAND}"
+        "-DILCPL_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}"
+        "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/install-contract"
+        "-DGENERATOR=${CMAKE_GENERATOR}"
+        "-DGENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        "-DGENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+        "-DCXX_COMPILER=${CMAKE_CXX_COMPILER}"
+        "-DCTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
+        "-DCONFIG=$<CONFIG>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/install_contract.cmake")
+    set_tests_properties(ilcpl.install_contract PROPERTIES TIMEOUT 120)
   endif()
 endif()
 
