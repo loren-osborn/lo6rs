@@ -33,7 +33,7 @@ struct Value
     using variant::variant;
     using variant::operator=;
 };
-struct Description {
-    std::vector<Name> properties, methods;
+struct CDescription {
+    std::vector<CName> properties, methods;
 };
 } // namespace lo6rs::scripting

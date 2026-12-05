@@ -12,23 +12,23 @@ namespace lo6rs::serialization::detail {
 inline void put(std::ostream& s, char c) {
     s.put(c);
     if (!s)
-        throw Error("write failed");
+        throw CError("write failed");
 }
 inline char get(std::istream& s) {
     char c;
     if (!s.get(c))
-        throw Error("unexpected end of input");
+        throw CError("unexpected end of input");
     return c;
 }
 inline void literal(std::ostream& s, std::string_view x) {
     s.write(x.data(), static_cast<std::streamsize>(x.size()));
     if (!s)
-        throw Error("write failed");
+        throw CError("write failed");
 }
 inline void expect(std::istream& s, char c) {
     s >> std::ws;
     if (get(s) != c)
-        throw Error("unexpected text delimiter");
+        throw CError("unexpected text delimiter");
 }
 inline void quoted_write(std::ostream& s, std::string_view v) {
     put(s, '"');
@@ -72,7 +72,7 @@ template <class S> S quoted_read_into(std::istream& s, std::size_t max, S v) {
             return c - 'a' + 10;
         if (c >= 'A' && c <= 'F')
             return c - 'A' + 10;
-        throw Error("bad hex escape");
+        throw CError("bad hex escape");
     };
     for (;;) {
         char c = get(s);
@@ -98,12 +98,12 @@ template <class S> S quoted_read_into(std::istream& s, std::size_t max, S v) {
                 break;
             }
             default:
-                throw Error("unknown escape");
+                throw CError("unknown escape");
             }
         } else if (static_cast<unsigned char>(c) < 32)
-            throw Error("unescaped control character");
+            throw CError("unescaped control character");
         if (v.size() >= max)
-            throw Error("string limit exceeded");
+            throw CError("string limit exceeded");
         v.push_back(c);
     }
 }
@@ -113,10 +113,10 @@ inline std::string quoted_read(std::istream& s, std::size_t max) {
 // Allocate the actual character buffer with the caller's allocator.
 template <class S> S sized_string_read(std::istream& s, std::size_t n, std::size_t max, S v) {
     if (n > max)
-        throw Error("string limit exceeded");
+        throw CError("string limit exceeded");
     v.resize(n);
     if (n && !s.read(v.data(), static_cast<std::streamsize>(n)))
-        throw Error("truncated string");
+        throw CError("truncated string");
     return v;
 }
 } // namespace lo6rs::serialization::detail

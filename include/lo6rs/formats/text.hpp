@@ -8,7 +8,7 @@
 namespace lo6rs::serialization {
 // Merge-friendly default text grammar. Count-free sequences
 // are an independent capability; consumers can provide their own framing.
-struct Text : CLegacyText {
+struct CText : CLegacyText {
     static constexpr std::string_view id = "text", label = "Readable Text";
     static constexpr bool named_enumerations = true;
     static constexpr bool generic_reference_scan = true;
@@ -43,7 +43,7 @@ struct Text : CLegacyText {
         detail::put(s, ';');
     }
     static void write_preserved_header(std::ostream& s, std::string_view key,
-                                       std::string_view spelling, const Context& c) {
+                                       std::string_view spelling, const CContext& c) {
         validate_preserved_header(key, spelling, c);
         line(s);
         detail::literal(s, spelling);
@@ -53,7 +53,7 @@ struct Text : CLegacyText {
             &read_layout_space,
             &begin_write,
             [](std::ostream& s, std::string_view key, std::string_view prefix,
-               std::string_view spelling, const Context& c) {
+               std::string_view spelling, const CContext& c) {
                 write_layout_space(s, prefix, c);
                 if (spelling.empty()) {
                     detail::quoted_write(s, key);
@@ -64,7 +64,7 @@ struct Text : CLegacyText {
                 }
             },
             &field_end_write,
-            [](std::ostream& s, std::string_view closing, const Context& c) {
+            [](std::ostream& s, std::string_view closing, const CContext& c) {
                 --s.iword(depth_slot());
                 write_layout_space(s, closing, c);
                 detail::put(s, '}');
@@ -100,17 +100,17 @@ struct Text : CLegacyText {
     static bool sequence_has_item(std::istream& s) {
         s >> std::ws;
         if (s.peek() == EOF)
-            throw Error("truncated sequence");
+            throw CError("truncated sequence");
         return s.peek() != ']';
     }
-    static void tree_class_write(std::ostream& s, std::string_view name, const Context& c) {
+    static void tree_class_write(std::ostream& s, std::string_view name, const CContext& c) {
         if (name.size() > c.max_string)
-            throw Error("tree class name limit exceeded");
+            throw CError("tree class name limit exceeded");
         string_write(s, name);
         if (!name.empty())
             detail::put(s, ' ');
     }
-    static std::string tree_class_read(std::istream& s, const Context& c) {
+    static std::string tree_class_read(std::istream& s, const CContext& c) {
         return string_read(s, c.max_string);
     }
     static void tree_finish_write(std::ostream& s) {
@@ -120,51 +120,51 @@ struct Text : CLegacyText {
         s >> std::ws;
     }
     static const CInlineGraphFraming& inline_graph_codec();
-    static void write_generic(std::ostream&, const CGenericValue&, const Context&);
+    static void write_generic(std::ostream&, const CGenericValue&, const CContext&);
 };
 namespace detail {
-inline const CTextSyntax& text_syntax(const Context& c) {
+inline const CTextSyntax& text_syntax(const CContext& c) {
     static const CTextSyntax native;
     return c.stream_text_syntax ? *c.stream_text_syntax : native;
 }
-inline void text_line(std::ostream& s, const Context& c) {
+inline void text_line(std::ostream& s, const CContext& c) {
     put(s, '\n');
     const auto& syntax = text_syntax(c);
-    for (long i = 0; i < s.iword(Text::depth_slot()); ++i)
+    for (long i = 0; i < s.iword(CText::depth_slot()); ++i)
         literal(s, syntax.indentation);
 }
-inline void text_object_begin(std::ostream& s, const Context& c) {
+inline void text_object_begin(std::ostream& s, const CContext& c) {
     put(s, text_syntax(c).object_open);
-    ++s.iword(Text::depth_slot());
+    ++s.iword(CText::depth_slot());
 }
-inline void text_object_end(std::ostream& s, const Context& c) {
-    --s.iword(Text::depth_slot());
+inline void text_object_end(std::ostream& s, const CContext& c) {
+    --s.iword(CText::depth_slot());
     text_line(s, c);
     put(s, text_syntax(c).object_close);
 }
-inline void text_object_field(std::ostream& s, std::string_view name, const Context& c) {
+inline void text_object_field(std::ostream& s, std::string_view name, const CContext& c) {
     text_line(s, c);
     quoted_write(s, name);
     put(s, ' ');
     put(s, text_syntax(c).assignment);
     put(s, ' ');
 }
-inline std::optional<CFieldHeader> text_object_header(std::istream& in, const Context& c) {
+inline std::optional<CFieldHeader> text_object_header(std::istream& in, const CContext& c) {
     const auto& syntax = text_syntax(c);
     if (syntax.native_grammar())
-        return Text::next_field_header(in, c);
+        return CText::next_field_header(in, c);
     in >> std::ws;
     if (in.peek() == syntax.object_close)
         return std::nullopt;
     auto name = quoted_read(in, c.max_string);
     if (name.empty())
-        throw Error("empty field name");
+        throw CError("empty field name");
     expect(in, syntax.assignment);
     return CFieldHeader{std::move(name), {}};
 }
 } // namespace detail
 // Transitional spelling is a source alias, not a competing format identity.
-using MergeText = Text;
+using MergeText = CText;
 } // namespace lo6rs::serialization
 
 #include <lo6rs/detail/merge_text_graph.hpp>

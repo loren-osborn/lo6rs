@@ -5,14 +5,14 @@
 #include <lo6rs/editor/detail/session_declaration.hpp>
 
 namespace lo6rs::editor {
-inline const serialization::Format*
-Session::select_readable(const serialization::Format* requested) {
-    const serialization::Format* first = nullptr;
+inline const serialization::CFormat*
+CSession::select_readable(const serialization::CFormat* requested) {
+    const serialization::CFormat* first = nullptr;
     for (auto f : serialization::formats())
         if (f->human_readable) {
             if (requested == f)
                 return f;
-            if (!first || f == &serialization::format<serialization::Text>())
+            if (!first || f == &serialization::format<serialization::CText>())
                 first = f;
         }
     if (requested)
@@ -20,14 +20,14 @@ Session::select_readable(const serialization::Format* requested) {
     return first;
 }
 
-inline const serialization::Format& Session::readable_format() const {
+inline const serialization::CFormat& CSession::readable_format() const {
     if (!m_pReadable)
-        throw serialization::Error("no configured human-readable editor format");
+        throw serialization::CError("no configured human-readable editor format");
     return *m_pReadable;
 }
 
-inline serialization::Context Session::context() const {
-    serialization::Context c;
+inline serialization::CContext CSession::context() const {
+    serialization::CContext c;
     c.format_state = m_formatState;
     for (auto& [id, v] : m_objects)
         if (v.alive()) {
@@ -39,37 +39,37 @@ inline serialization::Context Session::context() const {
     return c;
 }
 
-inline const CProperty& Session::property(std::string_view n) const {
+inline const CProperty& CSession::property(std::string_view n) const {
     auto& p = inspect().classInfo().property(n);
     if (p.presentation() == PropertyPresentation::HIDDEN)
         throw std::invalid_argument("hidden property");
     return p;
 }
 
-inline CReflectedPropertyView Session::reflected(std::string_view name) const {
+inline CReflectedPropertyView CSession::reflected(std::string_view name) const {
     auto p = reflected_property(m_selected, name);
     if (p.presentation() == PropertyPresentation::HIDDEN)
         throw std::invalid_argument("hidden property");
     return p;
 }
 
-inline void Session::require_editable(const CProperty& p, bool composite) const {
+inline void CSession::require_editable(const CProperty& p, bool composite) const {
     (void)selected();
     if (p.presentation() == PropertyPresentation::NON_EDITABLE ||
         (!composite && p.presentation() == PropertyPresentation::HIDDEN))
         throw std::invalid_argument("non-editable property");
 }
 
-inline CEditorRegistry::Composite Session::composite_named(std::string_view name) const {
+inline CEditorRegistry::Composite CSession::composite_named(std::string_view name) const {
     for (auto& c : composites())
         if (c.name.programmatic == name)
             return c;
     throw std::out_of_range("unknown composite editor");
 }
 
-inline void Session::require_end(std::istream& in) {
+inline void CSession::require_end(std::istream& in) {
     in >> std::ws;
     if (in.peek() != EOF)
-        throw serialization::Error("trailing edit input");
+        throw serialization::CError("trailing edit input");
 }
 } // namespace lo6rs::editor

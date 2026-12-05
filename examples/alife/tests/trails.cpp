@@ -9,7 +9,7 @@ void test_trails() {
     auto& field = game->trails;
     require(field.pixels.bytes.size() == 144 && field.palette.bytes.size() == 1024,
             "missing trail raster");
-    const auto original = encode(*game, format<Binary>(), false, true);
+    const auto original = encode(*game, format<CBinary>(), false, true);
     {
         auto probe = trail_demo();
         auto& level = *probe->level;
@@ -43,14 +43,14 @@ void test_trails() {
         }
         require(rejected, "wrong raster dimensions accepted");
     }
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(encode(*game, *f, false));
         auto restored = decode<TrailGame>(input, *f, false);
         validate(*restored);
-        require(encode(*restored, format<Binary>(), false, true) == original,
+        require(encode(*restored, format<CBinary>(), false, true) == original,
                 "trail checkpoint changed");
         {
-            editor::Session edit;
+            editor::CSession edit;
             edit.select(*restored);
             edit.edit_path("kernel", {1, 1}, 8);
             require(restored->kernel[1][1] == 8 && edit.undo() && restored->kernel == game->kernel,
@@ -80,7 +80,7 @@ void test_trails() {
             }
             require(rejected && restored->trails == field, "invalid raster edit mutated field");
         }
-        require(encode(*restored, format<Binary>(), false, true) == original,
+        require(encode(*restored, format<CBinary>(), false, true) == original,
                 "editor changed checkpoint");
         alife::advance(*restored, 20);
         require(restored->trails != field && restored->history.bytes.size() == 20 &&
@@ -90,11 +90,11 @@ void test_trails() {
         auto resumed = decode<TrailGame>(checkpoint, *f, false);
         alife::advance(*restored, 30);
         alife::advance(*resumed, 30);
-        require(encode(*restored, format<Binary>(), false, true) ==
-                    encode(*resumed, format<Binary>(), false, true),
+        require(encode(*restored, format<CBinary>(), false, true) ==
+                    encode(*resumed, format<CBinary>(), false, true),
                 "trail replay diverged");
     }
-    require(encode(*game, format<Binary>(), false, true) == original,
+    require(encode(*game, format<CBinary>(), false, true) == original,
             "branch mutated original trail raster");
     auto long_run = trail_demo();
     alife::advance(*long_run, 300);

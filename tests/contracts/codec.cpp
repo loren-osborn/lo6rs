@@ -4,14 +4,14 @@
 #include <limits>
 using namespace lo6rs;
 using namespace lo6rs::serialization;
-template <class F, class T> std::string encode(const T& v, const Context& c = {}) {
+template <class F, class T> std::string encode(const T& v, const CContext& c = {}) {
     std::ostringstream out;
-    Codec<T, F>::write(out, v, c);
+    CCodec<T, F>::write(out, v, c);
     return out.str();
 }
-template <class F, class T> T decode(const std::string& bytes, const Context& c = {}) {
+template <class F, class T> T decode(const std::string& bytes, const CContext& c = {}) {
     std::istringstream in(bytes);
-    return Codec<T, F>::read(in, c);
+    return CCodec<T, F>::read(in, c);
 }
 template <class F, class T> void roundtrip(const T& v) {
     CHECK(decode<F, T>(encode<F>(v)) == v);
@@ -53,11 +53,11 @@ FORMAT_CASE(negative_zero_sign) {
 }
 FORMAT_CASE(boolean_invalid_representation) {
     std::string bytes;
-    if constexpr (std::same_as<F, Text>)
+    if constexpr (std::same_as<F, CText>)
         bytes = "TRUE";
     else
         bytes = std::string(1, '\x02');
-    REJECTS_AS(Error, decode<F, bool>(bytes));
+    REJECTS_AS(CError, decode<F, bool>(bytes));
 }
 FORMAT_CASE(all_byte_values_in_string) {
     std::string s;
@@ -69,62 +69,62 @@ FORMAT_CASE(utf8_and_delimiters) {
     roundtrip<F>(std::string("\xe2\x98\x83 \xf0\x9f\x98\x80 { ] ; \" \\ \r\n\t"));
 }
 FORMAT_CASE(empty_string_zero_budget) {
-    Context c;
+    CContext c;
     c.max_string = 0;
     CHECK(decode<F, std::string>(encode<F>(std::string{}, c), c).empty());
 }
 FORMAT_CASE(string_exact_budget) {
-    Context c;
+    CContext c;
     c.max_string = 3;
     std::string s = "abc";
     CHECK(decode<F, std::string>(encode<F>(s, c), c) == s);
 }
 FORMAT_CASE(string_write_exceeds_budget) {
-    Context c;
+    CContext c;
     c.max_string = 2;
-    REJECTS_AS(Error, encode<F>(std::string("abc"), c));
+    REJECTS_AS(CError, encode<F>(std::string("abc"), c));
 }
 FORMAT_CASE(string_read_exceeds_budget) {
-    Context c;
+    CContext c;
     c.max_string = 2;
-    REJECTS_AS(Error, decode<F, std::string>(encode<F>(std::string("abc")), c));
+    REJECTS_AS(CError, decode<F, std::string>(encode<F>(std::string("abc")), c));
 }
 FORMAT_CASE(string_truncation_at_each_byte) {
     auto s = encode<F>(std::string("abc\n\""));
     for (std::size_t i = 0; i < s.size(); ++i)
-        REJECTS_AS(Error, decode<F, std::string>(s.substr(0, i)));
+        REJECTS_AS(CError, decode<F, std::string>(s.substr(0, i)));
 }
 FORMAT_CASE(empty_collection_zero_budget) {
-    Context c;
+    CContext c;
     c.max_collection = 0;
     std::vector<int> v;
     CHECK(decode<F, decltype(v)>(encode<F>(v, c), c).empty());
 }
 FORMAT_CASE(collection_exact_budget) {
-    Context c;
+    CContext c;
     c.max_collection = 3;
     std::vector<int> v{3, 1, 3};
     CHECK(decode<F, decltype(v)>(encode<F>(v, c), c) == v);
 }
 FORMAT_CASE(collection_write_exceeds_budget) {
-    Context c;
+    CContext c;
     c.max_collection = 2;
-    REJECTS_AS(Error, encode<F>(std::vector<int>{1, 2, 3}, c));
+    REJECTS_AS(CError, encode<F>(std::vector<int>{1, 2, 3}, c));
 }
 FORMAT_CASE(collection_read_exceeds_budget) {
-    Context c;
+    CContext c;
     c.max_collection = 2;
-    REJECTS_AS(Error, decode<F, std::vector<int>>(encode<F>(std::vector<int>{1, 2, 3}), c));
+    REJECTS_AS(CError, decode<F, std::vector<int>>(encode<F>(std::vector<int>{1, 2, 3}), c));
 }
 FORMAT_CASE(fixed_array_wrong_cardinality) {
     for (auto v : {std::vector<int>{1}, std::vector<int>{1, 2, 3}})
-        REJECTS_AS(Error, decode<F, std::array<int, 2>>(encode<F>(v)));
+        REJECTS_AS(CError, decode<F, std::array<int, 2>>(encode<F>(v)));
 }
 FORMAT_CASE(optional_rejects_multiple_elements) {
-    REJECTS_AS(Error, decode<F, std::optional<int>>(encode<F>(std::vector<int>{1, 2})));
+    REJECTS_AS(CError, decode<F, std::optional<int>>(encode<F>(std::vector<int>{1, 2})));
 }
 FORMAT_CASE(absent_optional_zero_budget) {
-    Context c;
+    CContext c;
     c.max_collection = 0;
     std::optional<int> x;
     CHECK(!decode<F, decltype(x)>(encode<F>(x, c), c));
@@ -138,7 +138,7 @@ FORMAT_CASE(collection_truncation_at_each_byte) {
     using T = std::vector<std::string>;
     auto s = encode<F>(T{"abc", "", "xyz"});
     for (std::size_t i = 0; i < s.size(); ++i)
-        REJECTS_AS(Error, decode<F, T>(s.substr(0, i)));
+        REJECTS_AS(CError, decode<F, T>(s.substr(0, i)));
 }
 FORMAT_CASE(nonseekable_input) {
     struct Buffer : std::stringbuf {
@@ -154,7 +154,7 @@ FORMAT_CASE(nonseekable_input) {
     T x{"foo", "bar"};
     Buffer b(encode<F>(x));
     std::istream in(&b);
-    CHECK(Codec<T, F>::read(in, {}) == x);
+    CHECK(CCodec<T, F>::read(in, {}) == x);
 }
 FORMAT_CASE(failed_output_is_reported) {
     struct Sink : std::streambuf {
@@ -163,37 +163,37 @@ FORMAT_CASE(failed_output_is_reported) {
         }
     } sink;
     std::ostream out(&sink);
-    REJECTS_AS(Error, Codec<std::string, F>::write(out, "data", {}));
+    REJECTS_AS(CError, CCodec<std::string, F>::write(out, "data", {}));
 }
 CASE(text_rejects_numeric_overflow) {
-    REJECTS_AS(Error, decode<Text, std::int32_t>("2147483648"));
-    REJECTS_AS(Error, decode<Text, std::int32_t>("-2147483649"));
+    REJECTS_AS(CError, decode<CText, std::int32_t>("2147483648"));
+    REJECTS_AS(CError, decode<CText, std::int32_t>("-2147483649"));
 }
 CASE(text_rejects_unsigned_negative) {
-    REJECTS_AS(Error, decode<Text, std::uint32_t>("-1"));
+    REJECTS_AS(CError, decode<CText, std::uint32_t>("-1"));
 }
 CASE(text_rejects_partial_numeric_tokens) {
     for (std::string s : {"10x", "1.5", "--1", "1e"})
-        REJECTS_AS(Error, decode<Text, int>(s));
+        REJECTS_AS(CError, decode<CText, int>(s));
 }
 CASE(text_rejects_invalid_escapes) {
     for (std::string s : {R"("\q")", R"("\xG0")", R"("\x0")"})
-        REJECTS_AS(Error, decode<Text, std::string>(s));
+        REJECTS_AS(CError, decode<CText, std::string>(s));
 }
 CASE(text_rejects_unescaped_control) {
-    REJECTS_AS(Error, decode<Text, std::string>("\"a\nb\""));
+    REJECTS_AS(CError, decode<CText, std::string>("\"a\nb\""));
 }
 CASE(wire_rejects_noncanonical_varint) {
-    REJECTS_AS(Error, decode<Wire, std::uint32_t>(std::string("\x80\x00", 2)));
+    REJECTS_AS(CError, decode<CWire, std::uint32_t>(std::string("\x80\x00", 2)));
 }
 CASE(wire_rejects_overflowing_varint) {
-    REJECTS_AS(Error, decode<Wire, std::uint32_t>(std::string("\xff\xff\xff\xff\x10", 5)));
+    REJECTS_AS(CError, decode<CWire, std::uint32_t>(std::string("\xff\xff\xff\xff\x10", 5)));
 }
 CASE(wire_rejects_unterminated_varint) {
-    REJECTS_AS(Error, decode<Wire, std::uint64_t>(std::string(10, '\x80')));
+    REJECTS_AS(CError, decode<CWire, std::uint64_t>(std::string(10, '\x80')));
 }
 CASE(binary_rejects_short_scalar) {
-    REJECTS_AS(Error, decode<Binary, std::uint64_t>(std::string(7, '\0')));
+    REJECTS_AS(CError, decode<CBinary, std::uint64_t>(std::string(7, '\0')));
 }
 int main(int argc, char** argv) {
     return contracts::run(argc, argv);

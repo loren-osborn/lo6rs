@@ -37,28 +37,28 @@ struct DefaultGuard {
         std::pmr::set_default_resource(previous);
     }
 };
-struct AlternateString : Text {
+struct AlternateString : CText {
     static void string_write(std::ostream& out, std::string_view value) {
         out.put('!');
-        Text::string_write(out, value);
+        CText::string_write(out, value);
     }
     static std::string string_read(std::istream& in, std::size_t max) {
         if (in.get() != '!')
-            throw Error("missing alternate marker");
-        return Text::string_read(in, max);
+            throw CError("missing alternate marker");
+        return CText::string_read(in, max);
     }
 };
-struct SpecializedString : Text {};
+struct SpecializedString : CText {};
 namespace lo6rs::serialization {
-template <> struct Codec<std::string, SpecializedString> {
-    static void write(std::ostream& out, const std::string& value, const Context& c) {
+template <> struct CCodec<std::string, SpecializedString> {
+    static void write(std::ostream& out, const std::string& value, const CContext& c) {
         out.put('@');
-        Codec<std::string, Text>::write(out, value, c);
+        CCodec<std::string, CText>::write(out, value, c);
     }
-    static std::string read(std::istream& in, const Context& c) {
+    static std::string read(std::istream& in, const CContext& c) {
         if (in.get() != '@')
-            throw Error("missing specialized marker");
-        return Codec<std::string, Text>::read(in, c);
+            throw CError("missing specialized marker");
+        return CCodec<std::string, CText>::read(in, c);
     }
 };
 } // namespace lo6rs::serialization
@@ -104,29 +104,29 @@ template <class F> void codec_case(std::string_view test) {
     std::stringstream ordinary, managed, pmr;
     auto text = memory::String(s);
     auto p = std::pmr::string(s, memory::resource());
-    Codec<std::string, F>::write(ordinary, s, {});
-    Codec<memory::String, F>::write(managed, text, {});
-    Codec<std::pmr::string, F>::write(pmr, p, {});
+    CCodec<std::string, F>::write(ordinary, s, {});
+    CCodec<memory::String, F>::write(managed, text, {});
+    CCodec<std::pmr::string, F>::write(pmr, p, {});
     CHECK(ordinary.str() == managed.str() && managed.str() == pmr.str());
     if (test == "roundtrip") {
         DefaultGuard guard;
-        auto a = Codec<memory::String, F>::read(managed, {});
-        auto b = Codec<std::pmr::string, F>::read(pmr, {});
+        auto a = CCodec<memory::String, F>::read(managed, {});
+        auto b = CCodec<std::pmr::string, F>::read(pmr, {});
         CHECK(std::string_view(a) == s && std::string_view(b) == s && probe::owns(a.data()) &&
               probe::owns(b.data()));
         CHECK(b.get_allocator().resource() == memory::resource());
     } else if (test == "limit") {
-        Context c;
+        CContext c;
         c.max_string = s.size() - 1;
         bool a = false, b = false;
         try {
-            (void)Codec<memory::String, F>::read(managed, c);
-        } catch (const Error&) {
+            (void)CCodec<memory::String, F>::read(managed, c);
+        } catch (const CError&) {
             a = true;
         }
         try {
-            (void)Codec<std::pmr::string, F>::read(pmr, c);
-        } catch (const Error&) {
+            (void)CCodec<std::pmr::string, F>::read(pmr, c);
+        } catch (const CError&) {
             b = true;
         }
         CHECK(a && b);
@@ -137,8 +137,8 @@ template <class F> void codec_case(std::string_view test) {
         auto before = probe::outstanding();
         bool rejected = false;
         try {
-            (void)Codec<std::pmr::string, F>::read(input, {});
-        } catch (const Error&) {
+            (void)CCodec<std::pmr::string, F>::read(input, {});
+        } catch (const CError&) {
             rejected = true;
         }
         CHECK(rejected && probe::outstanding() == before);
@@ -147,7 +147,7 @@ template <class F> void codec_case(std::string_view test) {
         probe::fail();
         bool a = false;
         try {
-            (void)Codec<std::pmr::string, F>::read(pmr, {});
+            (void)CCodec<std::pmr::string, F>::read(pmr, {});
         } catch (const std::bad_alloc&) {
             a = true;
         }
@@ -242,7 +242,7 @@ int main(int argc, char** argv) {
             TextObject a;
             a.text.assign(400, 'a');
             a.pmr.assign(400, 'a');
-            editor::Session e;
+            editor::CSession e;
             e.select(a);
             e.edit("text", memory::String(500, 'b'));
             CHECK(a.text.size() == 500 && probe::owns(a.text.data()));
@@ -258,13 +258,13 @@ int main(int argc, char** argv) {
             std::pmr::string current(15, 'c', memory::resource());
             for (bool with_current : {false, true}) {
                 std::stringstream in;
-                Codec<std::string, Text>::write(in, std::string(100, 'a'), {});
+                CCodec<std::string, CText>::write(in, std::string(100, 'a'), {});
                 bool failed = false;
                 try {
                     if (with_current)
-                        (void)t->readValue(in, &current, format<Text>(), {});
+                        (void)t->readValue(in, &current, format<CText>(), {});
                     else
-                        (void)t->readDefault(in, format<Text>(), {});
+                        (void)t->readDefault(in, format<CText>(), {});
                 } catch (const std::out_of_range&) {
                     failed = true;
                 }
@@ -274,7 +274,7 @@ int main(int argc, char** argv) {
             auto before = probe::outstanding();
             {
                 auto s = sample();
-                Name n(s, s);
+                CName n(s, s);
                 CHECK(probe::owns(n.programmatic.data()) && probe::owns(n.human.data()));
                 auto copy = n;
                 CHECK(copy == n && probe::owns(copy.programmatic.data()) &&
@@ -286,7 +286,7 @@ int main(int argc, char** argv) {
             {
                 std::string raw(500, 'q');
                 std::stringstream in("\"" + raw + "\";");
-                auto value = Text::read_generic(in, {});
+                auto value = CText::read_generic(in, {});
                 CHECK(value.children.size() == 1 && probe::owns(value.children[0].spelling.data()));
                 CHECK(value.render() == "\"" + raw + "\"");
                 auto copy = value;
@@ -300,7 +300,7 @@ int main(int argc, char** argv) {
                 std::string document = "{\"Text\" = \"\";\"PMR\" = \"\";\"Ordinary\" = \"\";" +
                                        space + "\"" + key + "\" = \"" + raw + "\";" + space + "}\n";
                 std::stringstream in(document);
-                Context c;
+                CContext c;
                 c.unknown_fields = UnknownFieldPolicy::PRESERVE;
                 TextObject o;
                 read_object(in, o, format<CLegacyText>(), c);
@@ -314,7 +314,7 @@ int main(int argc, char** argv) {
                 std::stringstream out;
                 write_object(out, o, format<CLegacyText>());
                 CHECK(out.str() == document);
-                editor::Session e(nullptr, nullptr, &format<CLegacyText>());
+                editor::CSession e(nullptr, nullptr, &format<CLegacyText>());
                 e.select(o);
                 e.erase_generic(key);
                 CHECK(e.undo());
@@ -337,7 +337,7 @@ int main(int argc, char** argv) {
                       probe::owns(b.texts[1].data()));
                 CHECK(b.texts.get_allocator().resource() == memory::resource());
             }
-            editor::Session e;
+            editor::CSession e;
             e.select(a);
             e.edit_element("texts", 0, std::pmr::string(500, 'c', memory::resource()));
             CHECK(a.texts[0].size() == 500 && probe::owns(a.texts[0].data()));
@@ -381,7 +381,7 @@ int main(int argc, char** argv) {
         else if (test == "scripting") {
             DefaultGuard guard;
             TextObject a;
-            scripting::Session session;
+            scripting::CSession session;
             auto id = session.bind(a);
             auto s = sample();
             session.set(id, "text", s);
@@ -418,15 +418,15 @@ int main(int argc, char** argv) {
             std::pmr::string target(100, 'b', &pool);
             auto t = value_type<std::pmr::string>();
             std::stringstream in;
-            Codec<std::pmr::string, Text>::write(in, a.pmr, {});
-            t->read(in, &target, format<Text>(), {});
+            CCodec<std::pmr::string, CText>::write(in, a.pmr, {});
+            t->read(in, &target, format<CText>(), {});
             CHECK(target == a.pmr && target.get_allocator().resource() == &pool);
         } else if (test.starts_with("text."))
-            codec_case<Text>(test.substr(5));
+            codec_case<CText>(test.substr(5));
         else if (test.starts_with("binary."))
-            codec_case<Binary>(test.substr(7));
+            codec_case<CBinary>(test.substr(7));
         else if (test.starts_with("wire."))
-            codec_case<Wire>(test.substr(5));
+            codec_case<CWire>(test.substr(5));
         else
             return 2;
         return 0;

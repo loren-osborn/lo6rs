@@ -11,12 +11,12 @@ namespace lo6rs::scripting {
 /// exposes native bridge factories, semantic type factories and callable lookup.
 class CClassDeclarations {
 public:
-    using CallableResolver = std::function<Session::Callable(std::string_view)>;
+    using CallableResolver = std::function<CSession::Callable(std::string_view)>;
 
 private:
     using PropertyFactory =
-        std::function<void(CRuntimeDefinedClass&, Name, Session&, const std::optional<Value>&)>;
-    std::weak_ptr<Session> m_pSession;
+        std::function<void(CRuntimeDefinedClass&, CName, CSession&, const std::optional<Value>&)>;
+    std::weak_ptr<CSession> m_pSession;
     CallableResolver m_resolve;
     memory::UnorderedMap<const CClassInfo*, RuntimeClassFactory> m_bases;
     memory::UnorderedMap<std::string, PropertyFactory> m_types;
@@ -71,7 +71,7 @@ private:
         throw std::invalid_argument("unknown declaration parent");
     }
     template <class Add>
-    static void metadata(Session& session, const Value& data, MetadataTarget target, Add add) {
+    static void metadata(CSession& session, const Value& data, MetadataTarget target, Add add) {
         for (const auto& entry : array(data)) {
             const auto& pair = record(entry, 2);
             const auto& key = name(pair[0]);
@@ -83,7 +83,7 @@ private:
     }
 
 public:
-    CClassDeclarations(const std::shared_ptr<Session>& session, CallableResolver resolver)
+    CClassDeclarations(const std::shared_ptr<CSession>& session, CallableResolver resolver)
         : m_pSession(session), m_resolve(std::move(resolver)) {
         if (!session || !m_resolve)
             throw std::invalid_argument(
@@ -109,13 +109,13 @@ public:
     // default (or reject it); ordinary CProperty validation remains in force.
     template <class T>
     void allow_type(std::string key,
-                    std::function<TypedType<T>(Session&, const std::optional<Value>&)> factory) {
+                    std::function<TypedType<T>(CSession&, const std::optional<Value>&)> factory) {
         if (key.empty() || key.find('\0') != std::string::npos || !factory)
             throw std::invalid_argument("invalid declaration type factory");
         if (!m_types
                  .emplace(std::move(key),
-                          [factory = std::move(factory)](CRuntimeDefinedClass& cls, Name name,
-                                                         Session& session,
+                          [factory = std::move(factory)](CRuntimeDefinedClass& cls, CName name,
+                                                         CSession& session,
                                                          const std::optional<Value>& initial) {
                               auto type = factory(session, initial);
                               if (!type)
@@ -136,7 +136,7 @@ public:
     }
 
 private:
-    void add_properties(CRuntimeDefinedClass& cls, Session& session, const Value& properties) {
+    void add_properties(CRuntimeDefinedClass& cls, CSession& session, const Value& properties) {
         for (const auto& entry : array(properties)) {
             const auto property = property_record(entry);
             const auto& key = name(property.programmatic);
@@ -146,7 +146,7 @@ private:
             auto type = m_types.find(name(property.type));
             if (type == m_types.end())
                 throw std::invalid_argument("property type not exposed");
-            type->second(cls, Name{key, name(property.human)}, session,
+            type->second(cls, CName{key, name(property.human)}, session,
                          initial.empty() ? std::nullopt : std::optional<Value>(initial.front()));
             metadata(session, property.metadata, MetadataTarget::PROPERTY,
                      [&](const auto& k, memory::any value) {
@@ -183,7 +183,7 @@ private:
                 });
         }
     }
-    const CClassInfo& define_record(Session& session, const Array& fields) {
+    const CClassInfo& define_record(CSession& session, const Array& fields) {
         const auto declaration = class_record(fields);
         auto& base = parent(name(declaration.parent));
         auto native = &base;
@@ -194,7 +194,7 @@ private:
             throw std::invalid_argument("native declaration base not exposed");
         auto bridge = factory->second;
         auto cls = std::make_unique<CRuntimeDefinedClass>(
-            Name{name(declaration.programmatic), name(declaration.human)}, &base);
+            CName{name(declaration.programmatic), name(declaration.human)}, &base);
         metadata(
             session, declaration.metadata, MetadataTarget::CLASS_DEFINITION,
             [&](const auto& key, memory::any value) { cls->addMetadata(key, std::move(value)); });

@@ -36,7 +36,7 @@ void test_script_species() {
                 cls.property("traits").get<Alleles>(*founder) == Alleles{0, 0} &&
                 cls.property("alert").get<bool>(*founder),
             "script defaults lost");
-    editor::Session editor;
+    editor::CSession editor;
     editor.select(*founder);
     editor.edit("threshold", 70);
     editor.edit("traits", Alleles{1, -1});
@@ -54,13 +54,13 @@ void test_script_species() {
     editor.edit("alert", false);
     founder->energy = 100;
     require(!founder->permits_movement(), "script override did not read child property");
-    const auto initial = encode(*game, format<Binary>(), false, true);
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    const auto initial = encode(*game, format<CBinary>(), false, true);
+    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(encode(*game, *f, false));
         auto restored = decode<Game>(input, *f, false);
         auto original = std::dynamic_pointer_cast<GeneticCreature>(restored->creatures.front());
         require(original && &original->classInfo() == &cls && !original->permits_movement() &&
-                    encode(*restored, format<Binary>(), false, true) == initial,
+                    encode(*restored, format<CBinary>(), false, true) == initial,
                 "script species round trip failed");
         alife::advance(*restored, 1);
         require(restored->creatures.size() >= 2, "script species failed to reproduce");
@@ -75,8 +75,8 @@ void test_script_species() {
         auto resumed = decode<Game>(next, *f, false);
         alife::advance(*restored, 12);
         alife::advance(*resumed, 12);
-        require(encode(*restored, format<Binary>(), false, true) ==
-                    encode(*resumed, format<Binary>(), false, true),
+        require(encode(*restored, format<CBinary>(), false, true) ==
+                    encode(*resumed, format<CBinary>(), false, true),
                 "script species replay diverged");
     }
     std::cout << "ALife script-defined species: PASS\n";

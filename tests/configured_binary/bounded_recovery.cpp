@@ -2,7 +2,7 @@
 
 void recover_bounded_objects_and_forests() {
     const auto& f = default_stream_binary();
-    Context future;
+    CContext future;
     future.select(Entry::staticClassInfo(), "future");
     Entry a, b;
     a.name = "first known";
@@ -25,10 +25,10 @@ void recover_bounded_objects_and_forests() {
     std::istringstream trailing(bytes + "!");
     THROWS(f.read_object_permissive<Entry>(trailing, bytes.size() + 1, target));
     CHECK(f.encode_object(target) == bytes);
-    Context reject_metadata;
+    CContext reject_metadata;
     reject_metadata.capture_unknown_metadata =
         [](const auto&, const auto*, const auto&) -> memory::Vector<CSerializedMetadata> {
-        throw Error("injected metadata failure");
+        throw CError("injected metadata failure");
     };
     std::istringstream rejected(bytes);
     THROWS(f.read_object_permissive<Entry>(rejected, bytes.size(), target, reject_metadata));
@@ -39,7 +39,7 @@ void recover_bounded_objects_and_forests() {
     std::istringstream edited_input(edited);
     f.read_object_strict(edited_input, edited.size(), authoritative, future);
     CHECK(authoritative.name == target.name && authoritative.future == a.future);
-    Context external;
+    CContext external;
     external.bind("external", b);
     std::istringstream external_input(bytes);
     THROWS(f.read_object_permissive<Entry>(external_input, bytes.size(), target, external));
@@ -49,7 +49,7 @@ void recover_bounded_objects_and_forests() {
     // because the caller omitted the original reference context on recovery.
     Entry referencing;
     referencing.future_link = memory::make_shared<Entry>();
-    Context reference_profile;
+    CContext reference_profile;
     reference_profile.select(Entry::staticClassInfo(), "future-graph");
     reference_profile.bind("1", *referencing.future_link);
     auto reference_bytes = f.encode_object(referencing, reference_profile);

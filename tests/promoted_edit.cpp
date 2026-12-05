@@ -13,7 +13,7 @@ void check(bool condition, const char* message) {
 template <class Action> void rejects(Action action, const char* message) {
     try {
         action();
-    } catch (const Error&) {
+    } catch (const CError&) {
         return;
     }
     throw std::runtime_error(message);
@@ -23,21 +23,21 @@ template <class Action> void rejects(Action action, const char* message) {
 // must not be accepted as a successful typed edit.
 class FailedStringWriter final : public CNativeType<std::string> {
 public:
-    void write(std::ostream& out, const void* value, const Format& f,
-               const Context& c) const override {
+    void write(std::ostream& out, const void* value, const CFormat& f,
+               const CContext& c) const override {
         CNativeType<std::string>::write(out, value, f, c);
         out.setstate(std::ios::failbit);
     }
 };
-CGenericProperty original(const TypePtr& type, const Format& f) {
+CGenericProperty original(const TypePtr& type, const CFormat& f) {
     CGenericProperty field("Extra", parse_generic_value("\"old\"", f));
     field.promoted = memory::make_shared<CRuntimeValue>(type, memory::any(std::string("old")));
     return field;
 }
-void exercise(const Format& f) {
+void exercise(const CFormat& f) {
     auto field = original(string_type(), f);
     auto previous = field.promoted;
-    Context options;
+    CContext options;
     // The value's actual encoded extent is six bytes, including delimiters.
     const memory::any replacement = std::string("abcd");
     options.max_string = 32;
@@ -70,7 +70,7 @@ void exercise(const Format& f) {
 
 int main() {
     try {
-        exercise(format<Text>());
+        exercise(format<CText>());
         std::cout << "promoted edit evidence contracts passed\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

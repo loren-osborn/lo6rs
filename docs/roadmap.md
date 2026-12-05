@@ -57,7 +57,7 @@ noncopyable member defaults are a documented limitation, not a completion gate.
 | Registered private members | Existing typed macro access permits intentional access; add explicit regression coverage as needed. |
 | Normal / non-editable / hidden properties | Implemented in `CProperty`, shared editor enforcement and presentation tests. SDK-specific controls still require verification. |
 | Composite property editor | Implemented explicit class-level registry, ordered participating fields, optional custom control and transaction-based editing. ALife position demonstrates hidden fields. |
-| Optional derived enumeration label | Implemented deterministic ASCII-derived label in `Name`; explicit labels and collision checks preserved. |
+| Optional derived enumeration label | Implemented deterministic ASCII-derived label in `CName`; explicit labels and collision checks preserved. |
 
 ### §15: Consumer-defined metadata (authoritative portion implemented)
 
@@ -77,7 +77,7 @@ Work within the agreed contract before extending it. These are suggested priorit
 
 The [stable-release plan and design review](release-plan.md) organizes these obligations into proposed release gates and short owner-review batches. It does not supersede the governing design or silently defer any requirement.
 
-0. **Merge-friendly default serialization and ALife migration (immediate focus).** See [normative §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27) and [implementation/acceptance plan](text-format-revision.md). Count-free indented `Text` (formerly `MergeText`), polymorphic tree API, first-encounter inline graph framing, named semantic enum persistence and the six migrated ALife assets are implemented. Complete migration regression qualification; extend unresolved tree recovery, tree-merge and write-time graph identity coverage, independent structural format composition and explicit legacy enum migration tests. Keep JavaScript optional and do not maintain old-format normal ALife I/O.
+0. **Merge-friendly default serialization and ALife migration (immediate focus).** See [normative §7](design-decisions-2026-11-25.md#merge-friendly-default-text-and-polymorphic-persistence-2026-11-27) and [implementation/acceptance plan](text-format-revision.md). Count-free indented `CText` (formerly `MergeText`), polymorphic tree API, first-encounter inline graph framing, named semantic enum persistence and the six migrated ALife assets are implemented. Complete migration regression qualification; extend unresolved tree recovery, tree-merge and write-time graph identity coverage, independent structural format composition and explicit legacy enum migration tests. Keep JavaScript optional and do not maintain old-format normal ALife I/O.
 1. **Metadata, undefined data recovery and runtime-defined classes (continue after/alongside format dependencies).** The first native slice registers a missing reflected class on demand during graph loading, tested across independent processes and all codecs. The next milestones are:
    - Early linked consumer metadata contract and authoritative registration validation implemented (§15); missing required keys now reported on graph recovery descriptors. Consumer-supplied inferred metadata capture and validation now implemented; additional external grammar evidence needed.
    - Isolated scalar/string overrides and composition characterized in the independent source consumer; consumer framed binary recovery and opaque-only variant now tested. Independent sectioned layout and alternate identity fixture now implemented (§7); independent framed unknown records and staged graph-specific construction/body and field payload hooks are now tested. Broader external grammar composition and exact historical fixtures remain open.
@@ -148,7 +148,7 @@ GUI controls remain open; exact external grammar is unverified.
 
 ### Image-property follow-up (2026-11-28)
 
-Independent owned `Image`/`CByteBuffer` values, provider-backed storage, bounded
+Independent owned `CImage`/`CByteBuffer` values, provider-backed storage, bounded
 bulk encodings, strided import and ordinary editing are implemented. Historical
 CFrame codecs, specialized preview UI and named palette integration remain
 unverified; no SDL dependency is imposed.
@@ -187,7 +187,7 @@ tests passed; other qualification remains open.
 and source-index mutation; load failure rolls back its count. Legacy raw native
 references and catalog shutdown retain explicit caller preconditions. Ordinary
 applications and filesystem discovery now use canonical name registration and
-lookup; internal `Name`/legacy alias storage remains transitional. Duktape
+lookup; internal `CName`/legacy alias storage remains transitional. Duktape
 `retain_global_callable` roots the actual closure, releases the last native
 handle's root on the owning thread, and rejects invocation after engine expiry.
 The JavaScript class-declaration fixture uses the generated native derivative and

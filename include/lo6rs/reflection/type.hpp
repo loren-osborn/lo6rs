@@ -14,8 +14,8 @@
 
 namespace lo6rs {
 namespace serialization {
-struct Format;
-struct Context;
+struct CFormat;
+struct CContext;
 } // namespace serialization
 class CClassInfo;
 class CProperty;
@@ -48,7 +48,7 @@ struct CNumericBounds {
 };
 class CType;
 struct CBitfieldMember {
-    Name name;
+    CName name;
     std::size_t offset, width;
     std::shared_ptr<const CType> type;
 };
@@ -66,7 +66,7 @@ public:
     virtual std::optional<CNumericBounds> numericBounds() const noexcept {
         return std::nullopt;
     }
-    virtual std::vector<Name> choices() const {
+    virtual std::vector<CName> choices() const {
         return {};
     }
     virtual std::span<const CBitfieldMember> bitfieldMembers() const noexcept {
@@ -163,12 +163,12 @@ public:
         return false;
     }
     virtual memory::any copyReference(const memory::any&, bool) const = 0;
-    virtual memory::any readDefault(std::istream&, const serialization::Format&,
-                                     const serialization::Context&) const = 0;
-    virtual void writeValue(std::ostream&, const memory::any&, const serialization::Format&,
-                             const serialization::Context&) const = 0;
-    virtual memory::any readValue(std::istream&, const void*, const serialization::Format&,
-                                   const serialization::Context&) const = 0;
+    virtual memory::any readDefault(std::istream&, const serialization::CFormat&,
+                                     const serialization::CContext&) const = 0;
+    virtual void writeValue(std::ostream&, const memory::any&, const serialization::CFormat&,
+                             const serialization::CContext&) const = 0;
+    virtual memory::any readValue(std::istream&, const void*, const serialization::CFormat&,
+                                   const serialization::CContext&) const = 0;
     virtual const void* dereference(const void*) const {
         throw std::logic_error("not dereferenceable");
     }
@@ -252,10 +252,10 @@ public:
     virtual void restoreNativeValue(void* destination, const void* source) const {
         restoreValue(destination, copyValue(source));
     }
-    virtual void write(std::ostream&, const void*, const serialization::Format&,
-                       const serialization::Context&) const = 0;
-    virtual void read(std::istream&, void*, const serialization::Format&,
-                      const serialization::Context&) const = 0;
+    virtual void write(std::ostream&, const void*, const serialization::CFormat&,
+                       const serialization::CContext&) const = 0;
+    virtual void read(std::istream&, void*, const serialization::CFormat&,
+                      const serialization::CContext&) const = 0;
 };
 namespace detail {
 /// Validate the common layout preconditions before accepting an owned value type.

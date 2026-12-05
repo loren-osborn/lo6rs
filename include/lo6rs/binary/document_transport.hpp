@@ -14,7 +14,7 @@ inline constexpr std::uint32_t dynamic_vocabulary_flag = 1u << 8;
 inline constexpr std::uint32_t address_identity_flag = 1u << 12;
 inline constexpr std::uint32_t legacy_resource_flag = 1u << 13;
 inline constexpr std::uint32_t direct_object_flag = 1u << 25;
-inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, const Context& c,
+inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, const CContext& c,
                            bool has_dynamic_vocabulary) {
     const bool graph = mode == DocumentMode::GRAPH;
     // Stable bit assignments within revision 1. Evolution policy is reader-local.
@@ -52,7 +52,7 @@ struct CDocumentTransport {
         if (m_configuration.magic.empty()) {
             detail::literal(out, sections[2]);
             if (!out)
-                throw Error("configured binary document write failed");
+                throw CError("configured binary document write failed");
             return;
         }
         memory::Vector<std::uint64_t> offsets(sections.size());
@@ -60,7 +60,7 @@ struct CDocumentTransport {
         for (auto slot : m_layout.slots) {
             offsets[slot] = total;
             if (total > max_bytes || sections[slot].size() > max_bytes - total)
-                throw Error("configured binary document byte budget exceeded");
+                throw CError("configured binary document byte budget exceeded");
             total += sections[slot].size();
         }
         CStreamBinaryHeader header{m_configuration.magic, m_configuration.revision, flags, std::move(offsets), total};
@@ -72,12 +72,12 @@ struct CDocumentTransport {
         std::ostream header_out(&header_limit);
         m_header.write(header_out, header);
         if (!header_out || header_remaining)
-            throw Error("binary header extent mismatch");
+            throw CError("binary header extent mismatch");
         detail::literal(out, std::move(header_buffer).str());
         for (auto slot : m_layout.slots)
             detail::literal(out, sections[slot]);
         if (!out)
-            throw Error("configured binary document write failed");
+            throw CError("configured binary document write failed");
     }
     struct CParsedSections {
         CStreamBinaryHeader header;
@@ -90,30 +90,30 @@ struct CDocumentTransport {
         const bool inspect = !mode;
         const bool allow_empty_objects = inspect || mode == DocumentMode::FOREST;
         if (m_configuration.magic.empty())
-            throw Error("bare binary has no inspectable document header");
+            throw CError("bare binary has no inspectable document header");
         if (max_bytes < header_size())
-            throw Error("binary header byte limit exceeded");
+            throw CError("binary header byte limit exceeded");
         detail::CLimitedInput header_limit(in.rdbuf(), header_size());
         std::istream header_in(&header_limit);
         auto header = m_header.read(header_in, m_configuration.extra_sections.size());
         if (!header_in || header_limit.remaining() || header.magic != m_configuration.magic ||
             header.revision != m_configuration.revision)
-            throw Error("invalid binary header, magic or revision");
+            throw CError("invalid binary header, magic or revision");
         if (header.offsets.size() != 3 + m_configuration.extra_sections.size())
-            throw Error("binary header offset inventory mismatch");
+            throw CError("binary header offset inventory mismatch");
         const auto flags = header.flags;
         if ((flags & graph_flag) && (flags & direct_object_flag))
-            throw Error("invalid binary document mode");
+            throw CError("invalid binary document mode");
         // Inspection has no native graph/identity/schema context. All other
         // representation bits are still checked against the compiled profile.
         constexpr auto inspect_bits = graph_flag | direct_object_flag | dynamic_vocabulary_flag |
                                       address_identity_flag | legacy_resource_flag;
         if ((flags ^ expected_flags) & ~(inspect ? inspect_bits : 0u))
-            throw Error("binary document configuration or mode mismatch");
+            throw CError("binary document configuration or mode mismatch");
         const auto& offsets = header.offsets;
         const auto total = header.total;
         if (total > max_bytes || total < header_size())
-            throw Error("binary document size limit exceeded");
+            throw CError("binary document size limit exceeded");
         // A present zero-length auxiliary section differs from a disabled slot.
         memory::Vector<std::optional<std::size_t>> sizes(offsets.size());
         std::uint64_t cursor = header_size();
@@ -123,13 +123,13 @@ struct CDocumentTransport {
             if (offsets[i] != cursor || end < cursor || end > total ||
                 (end == cursor && i < 3 &&
                  !(allow_empty_objects && i == 2 && !(flags & graph_flag))))
-                throw Error("invalid binary section offsets");
+                throw CError("invalid binary section offsets");
             sizes[i] = static_cast<std::size_t>(end - cursor);
             cursor = end;
         }
         for (std::size_t i = 0; i < offsets.size(); ++i)
             if (!sizes[i] && offsets[i])
-                throw Error("unexpected binary section offset");
+                throw CError("unexpected binary section offset");
         memory::Vector<std::string> sections(offsets.size());
         for (auto i : m_layout.slots) {
             auto size = *sizes[i];
@@ -138,7 +138,7 @@ struct CDocumentTransport {
                 while (size) {
                     auto chunk = std::min(size, scratch.size());
                     if (!in.read(scratch.data(), static_cast<std::streamsize>(chunk)))
-                        throw Error("truncated binary object section");
+                        throw CError("truncated binary object section");
                     size -= chunk;
                 }
             } else

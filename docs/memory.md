@@ -108,7 +108,7 @@ struct Actor : lo6rs::CObject {
 };
 LO6RS_BEGIN_CLASS(Actor, "Actor")
     LO6RS_PROPERTY(scores, "Scores",
-        lo6rs::sequence_type<int, lo6rs::memory::Allocator<int>>(
+        lo6rs::sequence_type<int, lo6rs::memory::CAllocator<int>>(
             lo6rs::integer_type<int>()));
 LO6RS_END_CLASS()
 
@@ -207,27 +207,27 @@ size or production overhead guarantee.
 
 | API in `lo6rs::memory` | Use |
 |---|---|
-| `Allocator<T>` | Stateless standard-conforming allocator, including rebinding by `std::allocator_traits`. All instances are interchangeable because the linked provider never changes. |
-| `String` | `std::basic_string<char, std::char_traits<char>, Allocator<char>>`; stateless provider-backed character storage, normal copy/move semantics. |
+| `CAllocator<T>` | Stateless standard-conforming allocator, including rebinding by `std::allocator_traits`. All instances are interchangeable because the linked provider never changes. |
+| `String` | `std::basic_string<char, std::char_traits<char>, CAllocator<char>>`; stateless provider-backed character storage, normal copy/move semantics. |
 | `resource()` | Borrow the program-lifetime `std::pmr::memory_resource*` forwarding to the linked provider. No global PMR default change. |
 | `Vector<T>`, `Map<K,V,...>`, `Set<T,...>`, `UnorderedMap<K,V,...>`, `UnorderedSet<T,...>` | Ordinary STL containers using this allocator. These are type aliases, not custom collection implementations. |
 | `make_shared<T>(args...)` | Uses `std::allocate_shared` to allocate object and control block through the provider. Returns normal `std::shared_ptr<T>`. |
 | `share(std::unique_ptr<T>)` | Transfer a default-deleter unique pointer into a normal shared pointer with an allocator-aware control block. Existing object's original deletion behavior is preserved; allocation failure destroys the transferred object. |
 | `make_unique<T>(args...)`, `UniquePtr<T>` | Exact-type ownership, with a deleter that calls the destructor and passes the exact original byte count/alignment to the provider. Constructor failure releases storage. Do not convert this deleter to a polymorphic base or to `std::default_delete`. |
-| `Allocated` | Class-specific scalar allocation/deallocation forwarding for types that require the ordinary `std::unique_ptr<T>` deletion contract. Inherited by `CObject`, class metadata and opaque generic data. It is not a polymorphic ownership base in its own right. |
+| `CAllocated` | Class-specific scalar allocation/deallocation forwarding for types that require the ordinary `std::unique_ptr<T>` deletion contract. Inherited by `CObject`, class metadata and opaque generic data. It is not a polymorphic ownership base in its own right. |
 
-`Allocator<T>` validates multiplication before allocating `n * sizeof(T)`
+`CAllocator<T>` validates multiplication before allocating `n * sizeof(T)`
 bytes; oversized requests throw `std::bad_array_new_length`. Rebinding for
 node-based containers, over-aligned types, zero-size requests, throwing
 constructors, weak ownership, and provider allocation failures are tested.
-Do not manually `delete` storage returned by `Allocator<T>::allocate` or
+Do not manually `delete` storage returned by `CAllocator<T>::allocate` or
 `memory::allocate`; use the matching deallocator, with objects destroyed as
 appropriate. Conversely, do not pass arbitrary external pointers to the
 provider.
 
 Existing reflected `std::vector<T>` members remain valid. To use a
 provider-aware vector, declare `memory::Vector<T>` and use
-`sequence_type<T, memory::Allocator<T>>(element_descriptor)`, as in the example.
+`sequence_type<T, memory::CAllocator<T>>(element_descriptor)`, as in the example.
 This is a distinct native type from `std::vector<T>`; reflection checks that
 actual type. The vector codec and sequence descriptor accept default-constructible,
 always-equal allocator types, and preserve the same file representation. Stateful
@@ -246,7 +246,7 @@ Avoid explicitly bypassing class allocation with `::new` and then deleting
 through the class's default delete. Placement construction into caller-owned
 storage is supported; destroy it without deallocating caller-owned storage.
 
-An important detail is that over-aligned scalar allocation through `Allocated`
+An important detail is that over-aligned scalar allocation through `CAllocated`
 reserves an aligned size prefix. This lets the unsized aligned delete (including
 a throwing constructor's cleanup) supply the exact original bytes/alignment to
 the provider. Thus the provider may see a larger allocation and a different
@@ -263,7 +263,7 @@ use `memory::make_shared<T>` when you want its allocation routed explicitly.
 A resource loader still returns the original `std::unique_ptr<T>` type. For
 non-reflected payloads, the loader controls allocation and matching deletion;
 LO6RS does not silently change their deleters. An application may choose the
-`Allocated` mixin for a non-reflected payload that uses scalar new/delete, or
+`CAllocated` mixin for a non-reflected payload that uses scalar new/delete, or
 its own paired allocator. Retaining an index still does not load a payload.
 
 ## Type-erased values
@@ -290,7 +290,7 @@ The following coverage describes the current implementation, not aspirations.
 | Path | Current handling |
 |---|---|
 | Class/type descriptors, class registry, lifetime tokens, native reflected scalar factory objects | Provider-backed class allocation, allocator-aware collections and shared allocation |
-| Catalog/list entries and name hash tables, purge scratch structures, retained setter guards | Provider-aware storage including the owned `Name` strings and lookup keys; native payload loader retains its ownership contract |
+| Catalog/list entries and name hash tables, purge scratch structures, retained setter guards | Provider-aware storage including the owned `CName` strings and lookup keys; native payload loader retains its ownership contract |
 | Graph identity maps, nodes, worklists, context maps, serializer staging and layout maps | Provider-aware collections; graph and editor-created shared control blocks use `share` |
 | Editor registry, navigation and history, metadata snapshot nodes/maps, scripting session storage | Provider-aware principal ownership and working containers |
 | Localization key sets and translation maps | Provider-aware containers, source text, optional context and stored translations; public translated `std::string` results, `CTranslationEntry` translation strings and some provenance/file temporaries remain native C++. |
@@ -298,7 +298,7 @@ The following coverage describes the current implementation, not aspirations.
 | Preserved opaque fields and layout | Provider-backed token spellings, keys, original class names, schema/order strings, preserved headers, whitespace and child/property containers. Native format callbacks and rendered string results can still use ordinary strings. |
 | Duktape adapter and Duktape heap | Provider-aware C++ state and explicit Duktape allocation/reallocation/free callbacks for each heap. Callbacks use an aligned size prefix, copy on reallocation, and translate allocation failure to a null result without throwing across the C ABI. |
 | Ordinary `std::string`, `memory::any` (standard or Boost backend), `std::function`, standard streams, standard exceptions and filesystem internals | Their own allocation behavior. Some do not accept an allocator at all. |
-| Remaining ordinary STL containers in public results, native fields, callbacks and parts of library storage | Standard allocator unless explicitly using `memory::Allocator`; no transparent injection of allocator template arguments |
+| Remaining ordinary STL containers in public results, native fields, callbacks and parts of library storage | Standard allocator unless explicitly using `memory::CAllocator`; no transparent injection of allocator template arguments |
 | Qt/ncurses/ImGui and arbitrary third-party libraries | SDK- or application-specific mechanisms; no universal SDK heap interception is claimed. |
 
 The application can use both a linked custom LO6RS provider and its own
@@ -401,7 +401,7 @@ int main() {
     a.title.assign(256, 't');
     a.body.assign(256, 'b');
     std::stringstream bytes;
-    auto& format = lo6rs::serialization::format<lo6rs::serialization::Text>();
+    auto& format = lo6rs::serialization::format<lo6rs::serialization::CText>();
     lo6rs::serialization::write_object(bytes, a, format);
     lo6rs::serialization::read_object_strict(bytes, b, format);
     return a.title == b.title && a.body == b.body ? 0 : 1;
@@ -411,8 +411,8 @@ int main() {
 Both allocator-aware string types have the same built-in Text, Binary and
 Wire encoding as `std::string`, including length limits, embedded nulls,
 and escaping. Built-in readers fill the managed storage directly. Custom
-formats use their existing `Codec<std::string,F>` (including explicit
-specializations) with a native-string temporary on read and write; specialize `Codec` for your managed string
+formats use their existing `CCodec<std::string,F>` (including explicit
+specializations) with a native-string temporary on read and write; specialize `CCodec` for your managed string
 if a custom format needs another representation or wants to avoid that
 allocation. Direct codec reads of `std::pmr::string` and reflection-created
 PMR string snapshots choose LO6RS's resource explicitly. Assigning a decoded
@@ -427,7 +427,7 @@ allocator in a destination PMR string is not propagated by assignment.
 Use `memory::String` when all copies should unconditionally use the linked
 provider and no runtime resource choice is necessary. The standard PMR vector
 specialization is supported by `sequence_type<T, std::pmr::polymorphic_allocator<T>>`
-and the normal `Codec` dispatch. A decoded vector or reflected snapshot is
+and the normal `CCodec` dispatch. A decoded vector or reflected snapshot is
 created with the provider; descriptor reads stage into the destination's
 allocator before swapping, and editor composition uses the provider for its
 working vector. Nested allocator-aware elements inherit their container's
@@ -455,7 +455,7 @@ provider as well. `translate()` still returns an ordinary `std::string`, and
 the serialized key/translation representation is unchanged. See
 [localization.md](localization.md) for the accessor migration note.
 
-Reflection `Name::programmatic` and `Name::human` now own `memory::String`
+Reflection `CName::programmatic` and `CName::human` now own `memory::String`
 values, constructed from string views; resource/class catalog lookup keys
 use the same allocator. Preserved `CGenericValue::spelling`, `CGenericProperty`
 keys and header spellings, `CGenericData` schema/order/class-name/format text,

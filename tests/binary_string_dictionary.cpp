@@ -14,7 +14,7 @@ void check(bool condition, const char* message) {
 template <class Action> void rejects(Action action, const char* message) {
     try {
         action();
-    } catch (const Error&) {
+    } catch (const CError&) {
         return;
     }
     throw std::runtime_error(message);
@@ -29,7 +29,7 @@ void append_little_endian(std::string& bytes, std::size_t value, unsigned width)
 }
 void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, unsigned count_width,
                 unsigned offset_width) {
-    Context limits;
+    CContext limits;
     StringDictionary writer(offsets, index);
     const std::string binary("a\0b", 3);
     check(writer.intern_string("", limits) == 0, "empty string ID");

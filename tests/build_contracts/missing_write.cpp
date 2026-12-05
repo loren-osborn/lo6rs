@@ -1,8 +1,8 @@
 #include <lo6rs/reflection.hpp>
 struct Incomplete {};
 namespace lo6rs::serialization {
-template <class F> struct Codec<Incomplete, F> {
-    static Incomplete read(std::istream&, const Context&) {
+template <class F> struct CCodec<Incomplete, F> {
+    static Incomplete read(std::istream&, const CContext&) {
         return {};
     }
 };

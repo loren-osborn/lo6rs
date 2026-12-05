@@ -5,7 +5,7 @@
 #include <lo6rs/editor/command_model.hpp>
 
 namespace lo6rs::editor {
-class CStreamBackend : public Backend {
+class CStreamBackend : public CBackend {
     std::istream& m_in;
     std::ostream& m_out;
 
@@ -18,7 +18,7 @@ public:
                                                std::string_view current) override {
         return prompt_text(p.name().human, current);
     }
-    void present(Session& s) override {
+    void present(CSession& s) override {
         CCommandModel model(s, this);
         for (std::string line;;) {
             for (auto& row : model.rows())

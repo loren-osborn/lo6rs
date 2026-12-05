@@ -9,7 +9,7 @@ namespace lo6rs {
 /** Native object base. Copy construction establishes a distinct identity;
  * assignment preserves the destination identity and shared ownership block.
  */
-class CObject : public std::enable_shared_from_this<CObject>, public memory::Allocated {
+class CObject : public std::enable_shared_from_this<CObject>, public memory::CAllocated {
     friend class CObjectView;
     friend class serialization::detail::CUnknownPopulationBuilder;
     mutable std::shared_ptr<int> m_pLife;
@@ -101,7 +101,7 @@ public:
     }
     void editGenericProperty(std::string_view key, serialization::CGenericValue value) {
         if (m_pGeneric && m_pGeneric->stream_provenance)
-            throw serialization::Error(
+            throw serialization::CError(
                 "opaque dictionary-backed fields cannot be edited as raw bytes");
         if (m_pGeneric)
             for (auto& p : m_pGeneric->properties)

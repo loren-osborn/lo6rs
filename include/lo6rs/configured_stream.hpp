@@ -28,38 +28,38 @@ struct CStreamConfiguration {
                     table_graph_envelope(),
                     {}};
         }
-        throw Error("invalid stream grammar");
+        throw CError("invalid stream grammar");
     }
 };
 /// Reusable validated stream profile; every operation owns its synchronous value session.
 class CCompiledStreamFormat {
     CStreamConfiguration m_configuration;
     CCompiledStreamValues m_values;
-    const Format* m_pGrammar;
+    const CFormat* m_pGrammar;
     bool m_opaqueCompatible{};
-    static const Format& select(StreamGrammar grammar) {
+    static const CFormat& select(StreamGrammar grammar) {
         switch (grammar) {
         case StreamGrammar::TEXT:
-            return format<Text>();
+            return format<CText>();
         case StreamGrammar::WIRE:
-            return format<Wire>();
+            return format<CWire>();
         }
-        throw Error("invalid stream grammar");
+        throw CError("invalid stream grammar");
     }
     // Each call owns the value services and its own copy of caller options.
     // The bound Context must never outlive the session it refers to.
     struct Operation {
         StreamValueSession session;
-        Context context;
+        CContext context;
 
-        static Context bind(const CCompiledStreamFormat& format, const Context& options,
+        static CContext bind(const CCompiledStreamFormat& format, const CContext& options,
                             const StreamValueSession& session) {
             if (options.has_representation_services())
-                throw Error("nested configured stream session");
+                throw CError("nested configured stream session");
             // Never reinterpret opaque values under unqualified encodings.
             if (!format.m_opaqueCompatible && options.requests_unknown_recovery())
-                throw Error("configured stream opaque recovery is not supported yet");
-            Context context = options;
+                throw CError("configured stream opaque recovery is not supported yet");
+            CContext context = options;
             context.stream_values = &session;
             context.stream_collections = format.m_configuration.collections.get();
             context.stream_graph_envelope = format.m_configuration.graph_envelope.get();
@@ -67,7 +67,7 @@ class CCompiledStreamFormat {
                 format.m_configuration.text_syntax ? &*format.m_configuration.text_syntax : nullptr;
             return context;
         }
-        Operation(const CCompiledStreamFormat& format, const Context& options)
+        Operation(const CCompiledStreamFormat& format, const CContext& options)
             : session(format.m_values, {},
                       format.m_opaqueCompatible ? StreamOpaquePolicy::PRESERVE_COMPATIBLE
                                                 : StreamOpaquePolicy::REJECT),
@@ -87,14 +87,14 @@ public:
         detail::check_format(*m_pGrammar);
         if (m_configuration.text_syntax) {
             if (m_configuration.grammar != StreamGrammar::TEXT)
-                throw Error("text syntax requires the Text grammar");
+                throw CError("text syntax requires the Text grammar");
             m_configuration.text_syntax->validate();
             if (!m_configuration.collections)
                 m_configuration.collections = text_collection();
         }
         if (m_configuration.graph_envelope) {
             if (m_pGrammar->inline_graph)
-                throw Error("graph envelope conflicts with inline discovery grammar");
+                throw CError("graph envelope conflicts with inline discovery grammar");
             require_stream_representation(m_configuration.graph_envelope->representation(),
                                           StreamDocumentKind::BINARY);
         }
@@ -102,7 +102,7 @@ public:
             if (m_configuration.grammar == StreamGrammar::TEXT &&
                 m_configuration.collections != text_collection() &&
                 m_configuration.collections != text_collection(TextCollectionLayout::COMPACT))
-                throw Error("collection framing is not compatible with the text discovery grammar");
+                throw CError("collection framing is not compatible with the text discovery grammar");
             const auto kind = m_configuration.grammar == StreamGrammar::TEXT
                                   ? StreamDocumentKind::TEXT
                                   : StreamDocumentKind::BINARY;
@@ -112,12 +112,12 @@ public:
         }
         for (std::size_t i = 0; i < 5; ++i)
             if (!m_values.dependencies(static_cast<StreamStringRole>(i)).empty())
-                throw Error("legacy stream grammar has no custom section services");
+                throw CError("legacy stream grammar has no custom section services");
         // Structural roles are still owned by the existing grammar. Do not
         // advertise overrides that would only affect some of their occurrences.
         for (std::size_t i = 1; i < m_configuration.values.roles.size(); ++i)
             if (m_configuration.values.roles[i])
-                throw Error("structural string roles require the composed Binary grammar");
+                throw CError("structural string roles require the composed Binary grammar");
         // Only a proven native encoding may share opaque Text provenance.
         m_opaqueCompatible =
             m_configuration.grammar == StreamGrammar::TEXT &&
@@ -129,60 +129,60 @@ public:
     const CStreamConfiguration& configuration() const noexcept {
         return m_configuration;
     }
-    void write_graph(std::ostream& out, const CObject& root, const Context& c = {}) const {
+    void write_graph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         Operation operation(*this, c);
         serialization::write_graph(out, root, *m_pGrammar, operation.context);
     }
-    void write_graph(std::ostream& out, const CObjectGraph& root, const Context& c = {}) const {
+    void write_graph(std::ostream& out, const CObjectGraph& root, const CContext& c = {}) const {
         Operation operation(*this, c);
         serialization::write_graph(out, root, *m_pGrammar, operation.context);
     }
-    CObjectGraph read_graph_strict(std::istream& in, const Context& c = {}) const {
+    CObjectGraph read_graph_strict(std::istream& in, const CContext& c = {}) const {
         Operation operation(*this, c);
         return serialization::read_graph_strict(in, *m_pGrammar, operation.context);
     }
     template <class... Bases>
-    CObjectGraph read_graph_permissive(std::istream& in, const Context& c = {}) const {
+    CObjectGraph read_graph_permissive(std::istream& in, const CContext& c = {}) const {
         Operation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_graph(in, *m_pGrammar, operation.context);
     }
-    void write_tree(std::ostream& out, const CObject& root, const Context& c = {}) const {
+    void write_tree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         Operation operation(*this, c);
         serialization::write_tree(out, root, *m_pGrammar, operation.context);
     }
     std::shared_ptr<CObject>
-    read_tree_strict(std::istream& in, const Context& c = {},
+    read_tree_strict(std::istream& in, const CContext& c = {},
                      const CClassInfo& expected = CObject::staticClassInfo()) const {
         Operation operation(*this, c);
         return serialization::read_tree_strict(in, *m_pGrammar, operation.context, expected);
     }
     template <class... Bases>
     std::shared_ptr<CObject>
-    read_tree_permissive(std::istream& in, const Context& c = {},
+    read_tree_permissive(std::istream& in, const CContext& c = {},
                          const CClassInfo& expected = CObject::staticClassInfo()) const {
         Operation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree(in, *m_pGrammar, operation.context, expected);
     }
     std::string encode_tree_section(std::span<const CObject* const> roots,
-                                    const Context& c = {}) const {
+                                    const CContext& c = {}) const {
         Operation operation(*this, c);
         return serialization::encode_tree_section(roots, *m_pGrammar, operation.context);
     }
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section_strict(std::istream& in, std::size_t size, const Context& c = {},
+    read_tree_section_strict(std::istream& in, std::size_t size, const CContext& c = {},
                              const CClassInfo& expected = CObject::staticClassInfo()) const {
         Operation operation(*this, detail::strict_read_options(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.context, expected);
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section_permissive(std::istream& in, std::size_t size, const Context& c = {},
+    read_tree_section_permissive(std::istream& in, std::size_t size, const CContext& c = {},
                                  const CClassInfo& expected = CObject::staticClassInfo()) const {
         Operation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.context, expected);
     }
 
-    std::string encode_object(const CObject& object, const Context& c = {}) const {
+    std::string encode_object(const CObject& object, const CContext& c = {}) const {
         Operation operation(*this, c);
         const auto& options = operation.context;
         std::stringbuf buffer;
@@ -191,36 +191,36 @@ public:
         std::ostream out(&bounded);
         serialization::write_object(out, object, *m_pGrammar, options);
         if (!out)
-            throw Error("object write failed or byte budget exceeded");
+            throw CError("object write failed or byte budget exceeded");
         return std::move(buffer).str();
     }
 
 private:
     void read_object_bounded(std::istream& in, std::size_t size, CObject& object,
-                             const Context& c) const {
+                             const CContext& c) const {
         if (size > c.max_graph_bytes)
-            throw Error("object byte limit exceeded");
+            throw CError("object byte limit exceeded");
         Operation operation(*this, c);
         const auto& options = operation.context;
         detail::CLimitedInput limited(in.rdbuf(), size);
         std::istream bounded(&limited);
         detail::read_object_checked(bounded, object, *m_pGrammar, options, [&] {
             if (limited.remaining())
-                throw Error("direct object extent mismatch");
+                throw CError("direct object extent mismatch");
         });
     }
 
 public:
     void read_object_strict(std::istream& in, std::size_t size, CObject& object,
-                            const Context& c = {}) const {
+                            const CContext& c = {}) const {
         if (object.classInfo().recoveryOnly() ||
             (object.genericData() && object.genericData()->unknown_class_name))
-            throw Error("strict reconstruction requires an authoritative object class");
+            throw CError("strict reconstruction requires an authoritative object class");
         read_object_bounded(in, size, object, detail::strict_read_options(c));
     }
     template <class... Bases>
     void read_object_permissive(std::istream& in, std::size_t size, CObject& object,
-                                const Context& c = {}) const {
+                                const CContext& c = {}) const {
         read_object_bounded(in, size, object, detail::permissive_read_options<Bases...>(c));
     }
 };
@@ -264,26 +264,26 @@ public:
         return std::visit(
             [](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; }, m_plan);
     }
-    void write_graph(std::ostream& out, const CObject& root, const Context& c = {}) const {
+    void write_graph(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         std::visit([&](const auto& p) { p.write_graph(out, root, c); }, m_plan);
     }
-    void write_graph(std::ostream& out, const CObjectGraph& graph, const Context& c = {}) const {
+    void write_graph(std::ostream& out, const CObjectGraph& graph, const CContext& c = {}) const {
         std::visit([&](const auto& p) { p.write_graph(out, graph, c); }, m_plan);
     }
-    CObjectGraph read_graph_strict(std::istream& in, const Context& c = {}) const {
+    CObjectGraph read_graph_strict(std::istream& in, const CContext& c = {}) const {
         return std::visit([&](const auto& p) { return p.read_graph_strict(in, c); }, m_plan);
     }
-    void write_tree(std::ostream& out, const CObject& root, const Context& c = {}) const {
+    void write_tree(std::ostream& out, const CObject& root, const CContext& c = {}) const {
         std::visit([&](const auto& p) { p.write_tree(out, root, c); }, m_plan);
     }
     std::shared_ptr<CObject>
-    read_tree_strict(std::istream& in, const Context& c = {},
+    read_tree_strict(std::istream& in, const CContext& c = {},
                      const CClassInfo& expected = CObject::staticClassInfo()) const {
         return std::visit([&](const auto& p) { return p.read_tree_strict(in, c, expected); },
                           m_plan);
     }
     template <class... Bases>
-    CObjectGraph read_graph_permissive(std::istream& in, const Context& c = {}) const {
+    CObjectGraph read_graph_permissive(std::istream& in, const CContext& c = {}) const {
         if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
             return p->template read_graph_permissive<Bases...>(in, c);
         return std::get<CCompiledBinaryFormat>(m_plan).read_graph(
@@ -291,7 +291,7 @@ public:
     }
     template <class... Bases>
     std::shared_ptr<CObject>
-    read_tree_permissive(std::istream& in, const Context& c = {},
+    read_tree_permissive(std::istream& in, const CContext& c = {},
                          const CClassInfo& expected = CObject::staticClassInfo()) const {
         if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
             return p->template read_tree_permissive<Bases...>(in, c, expected);
@@ -299,11 +299,11 @@ public:
             in, detail::permissive_read_options<Bases...>(c), expected);
     }
     std::string encode_tree_section(std::span<const CObject* const> roots,
-                                    const Context& c = {}) const {
+                                    const CContext& c = {}) const {
         return std::visit([&](const auto& p) { return p.encode_tree_section(roots, c); }, m_plan);
     }
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section_strict(std::istream& in, std::size_t size, const Context& c = {},
+    read_tree_section_strict(std::istream& in, std::size_t size, const CContext& c = {},
                              const CClassInfo& expected = CObject::staticClassInfo()) const {
         return std::visit(
             [&](const auto& p) { return p.read_tree_section_strict(in, size, c, expected); },
@@ -311,7 +311,7 @@ public:
     }
     template <class... Bases>
     memory::Vector<std::shared_ptr<CObject>>
-    read_tree_section_permissive(std::istream& in, std::size_t size, const Context& c = {},
+    read_tree_section_permissive(std::istream& in, std::size_t size, const CContext& c = {},
                                  const CClassInfo& expected = CObject::staticClassInfo()) const {
         if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
             return p->template read_tree_section_permissive<Bases...>(in, size, c, expected);
@@ -319,16 +319,16 @@ public:
             in, size, detail::permissive_read_options<Bases...>(c), expected);
     }
 
-    std::string encode_object(const CObject& object, const Context& c = {}) const {
+    std::string encode_object(const CObject& object, const CContext& c = {}) const {
         return std::visit([&](const auto& p) { return p.encode_object(object, c); }, m_plan);
     }
     void read_object_strict(std::istream& in, std::size_t size, CObject& object,
-                            const Context& c = {}) const {
+                            const CContext& c = {}) const {
         std::visit([&](const auto& p) { p.read_object_strict(in, size, object, c); }, m_plan);
     }
     template <class... Bases>
     void read_object_permissive(std::istream& in, std::size_t size, CObject& object,
-                                const Context& c = {}) const {
+                                const CContext& c = {}) const {
         if (auto p = std::get_if<CCompiledStreamFormat>(&m_plan))
             return p->template read_object_permissive<Bases...>(in, size, object, c);
         std::get<CCompiledBinaryFormat>(m_plan).read_object(

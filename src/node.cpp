@@ -17,7 +17,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
     std::uint64_t next_retained = 1;
     bool active = true;
 
-    Impl(napi_env e, napi_value r, napi_value eval, Session* s)
+    Impl(napi_env e, napi_value r, napi_value eval, CSession* s)
         : env(e), bridge(s), realm(e), evaluator(e) {
         if (type(r) != napi_object || type(eval) != napi_function)
             throw std::invalid_argument("expected realm object and evaluator function");
@@ -207,7 +207,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
         Operation op;
     };
     static void finalize(napi_env, void* p, void*) noexcept {
-        memory::Deleter<Callback>{}(static_cast<Callback*>(p));
+        memory::CDeleter<Callback>{}(static_cast<Callback*>(p));
     }
     static napi_value dispatch(napi_env env, napi_callback_info info) noexcept {
         try {
@@ -262,7 +262,7 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
             [&](std::size_t i) { return unpack(a.at(i), a.at(i + 1)); });
         if (auto* value = std::get_if<Value>(&result))
             return pack(*value);
-        const auto& d = std::get<Description>(result);
+        const auto& d = std::get<CDescription>(result);
         auto payload = array(2), fields = array(d.properties.size()),
              methods = array(d.methods.size());
         std::uint32_t i = 0;
@@ -305,13 +305,13 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
             return e->unpack_pair(e->helper("__lo6rs_call_retained", {e->num(id), e->pack(args)}));
         }
     };
-    Session::Callable retain(std::string_view name) {
+    CSession::Callable retain(std::string_view name) {
         if (next_retained > std::numeric_limits<std::uint32_t>::max())
             throw std::overflow_error("retained callable identity exhausted");
         auto handle = memory::make_shared<Retained>();
         handle->engine = weak_from_this();
         handle->owner = owner;
-        Session::Callable result = [handle](const Array& args) { return handle->invoke(args); };
+        CSession::Callable result = [handle](const Array& args) { return handle->invoke(args); };
         auto id = static_cast<std::uint32_t>(next_retained++);
         (void)helper("__lo6rs_capture", {str(name), num(id)});
         handle->id = id;
@@ -322,7 +322,7 @@ CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator)
     : m_pImpl(memory::make_shared<Impl>(env, realm, evaluator, nullptr)) {
     m_pImpl->initialize();
 }
-CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator, Session& session)
+CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator, CSession& session)
     : m_pImpl(memory::make_shared<Impl>(env, realm, evaluator, &session)) {
     m_pImpl->initialize();
 }
@@ -373,13 +373,13 @@ bool CNodeEngine::has_global_callable(std::string_view name) {
     return std::get<bool>(
         m_pImpl->primitive(m_pImpl->helper("__lo6rs_has_callable", {m_pImpl->str(name)})));
 }
-Session::Callable CNodeEngine::retain_global_callable(std::string_view name) {
+CSession::Callable CNodeEngine::retain_global_callable(std::string_view name) {
     m_pImpl->require_active();
     validate_name(name);
     Scope scope(m_pImpl->env);
     return m_pImpl->retain(name);
 }
-void CNodeEngine::bind_host_callable(std::string name, Session::Callable fn) {
+void CNodeEngine::bind_host_callable(std::string name, CSession::Callable fn) {
     m_pImpl->require_active();
     m_pImpl->bridge.bind_host_callable(std::move(name), std::move(fn));
 }

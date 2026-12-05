@@ -56,7 +56,7 @@ void test_dynamic_properties() {
                         !restored.genericData() && wall_types().count(gate) == count + 2 &&
                         !wall_types().resident(gate),
                     "dynamic property persistence or retention");
-            editor::Session edit;
+            editor::CSession edit;
             edit.select(restored);
             edit.add_dynamic("Priority", "priority", 2);
             edit.edit("Priority", 7);
@@ -89,7 +89,7 @@ void test_packed_status() {
     c->energy = 20;
     c->id = game.next_id++;
     game.creatures.push_back(c);
-    editor::Session edit;
+    editor::CSession edit;
     edit.select(*c);
     edit.edit_bitfield_text("status", "behavior", "\"Rest\"");
     edit.edit_bitfield_text("status", "modifier", "2");

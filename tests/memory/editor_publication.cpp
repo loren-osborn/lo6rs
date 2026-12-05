@@ -30,7 +30,7 @@ static void publication_sweep(bool duplicate) {
         auto before = probe::outstanding();
         {
             Node original;
-            editor::Session session;
+            editor::CSession session;
             session.select(original);
             session.bind("original", original);
             session.edit("value", 4);
@@ -68,7 +68,7 @@ static void publication_sweep(bool duplicate) {
 }
 static void publication_validation() {
     Node original;
-    editor::Session session;
+    editor::CSession session;
     session.select(original);
     session.bind("original", original);
     for (const std::string& id : {std::string{}, std::string{"original"}}) {
@@ -87,7 +87,7 @@ static void publication_validation() {
         }
     }
     // An expired identity may be reused, including when no object is selected.
-    editor::Session fresh;
+    editor::CSession fresh;
     {
         Node dying;
         fresh.bind("reused", dying);

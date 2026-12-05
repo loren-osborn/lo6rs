@@ -36,7 +36,7 @@ bool reflected_serialization_roundtrip() {
         try {
             read_object_strict(malformed, loaded, *f);
             return false;
-        } catch (const Error&) {
+        } catch (const CError&) {
             if (loaded.child.value != 7)
                 return false;
         }

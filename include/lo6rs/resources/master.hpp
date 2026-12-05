@@ -65,8 +65,8 @@ template <class... Lists> class CMasterResourceList : public CListBase {
 
 public:
     explicit CMasterResourceList(Lists&... lists)
-        : CMasterResourceList(Name{"lo6rs.resources", "Resource Lists"}, lists...) {}
-    explicit CMasterResourceList(Name name, Lists&... lists) : CListBase(std::move(name)) {
+        : CMasterResourceList(CName{"lo6rs.resources", "Resource Lists"}, lists...) {}
+    explicit CMasterResourceList(CName name, Lists&... lists) : CListBase(std::move(name)) {
         std::array<CResourceList*, sizeof...(Lists)> all{&lists...};
         for (std::size_t i = 0; i < all.size(); ++i) {
             for (std::size_t j = 0; j < i; ++j)
@@ -88,7 +88,7 @@ public:
             out.push_back(static_cast<std::int32_t>(i));
         return out;
     }
-    const Name& item_name(std::int32_t i) const override {
+    const CName& item_name(std::int32_t i) const override {
         check(i);
         return m_order[i]->name();
     }
@@ -134,5 +134,5 @@ public:
         return n;
     }
 };
-template <class... L> CMasterResourceList(Name, L&...) -> CMasterResourceList<L...>;
+template <class... L> CMasterResourceList(CName, L&...) -> CMasterResourceList<L...>;
 } // namespace lo6rs::resources

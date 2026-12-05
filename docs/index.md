@@ -83,7 +83,7 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `memory.hpp` | Link-time allocation provider declarations, default macro, standard allocator, managed string, PMR resource and ownership adapters |
 | `bitfield.hpp` | Named packed fields over integral native storage |
 | `reflection/`, `reflection.hpp` | [Native reflection contracts and implementation map](architecture.md#reflection-implementation-map): `CObject`, `CClassInfo`, `CType`, `CProperty`, `CMethod`, descriptors and declaration macros; umbrella include |
-| `formats/`, `formats.hpp` | [Native format infrastructure](stream-formats.md#native-format-infrastructure): `Codec`, `Context`, format policies, I/O and registry |
+| `formats/`, `formats.hpp` | [Native format infrastructure](stream-formats.md#native-format-infrastructure): `CCodec`, `CContext`, format policies, I/O and registry |
 | `serialization/`, `serialization.hpp` | [Reflected value and object serialization, recovery and transactions](serialization.md#reflected-serialization-implementation-map); umbrella include |
 | `stream/`, `stream_components.hpp` | [Reusable codec families, framing and session services](stream-formats.md#component-source-locations); umbrella include |
 | `configured_stream.hpp` | Common compiled document profiles |

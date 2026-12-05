@@ -2,12 +2,12 @@
 
 This provisional public API implements the dictionary-based Binary document
 format through the ordinary reflected codecs and tree/graph traversal. It is
-not a new native type serialization system. `format<Binary>()` still selects
+not a new native type serialization system. `format<CBinary>()` still selects
 its existing packed representation, preserving existing files, low-level
-`Codec<T, Binary>` byte contracts and compile-time format tuples. Use
+`CCodec<T, CBinary>` byte contracts and compile-time format tuples. Use
 `default_binary_format()` for the Binary-specific interface or
 `default_stream_binary()` for the common document facade. Both choose the
-framed dictionary profile; neither redirects `format<Binary>()`.
+framed dictionary profile; neither redirects `format<CBinary>()`.
 
 Read this guide when changing the Binary physical representation, schema
 compatibility policy or recovery behavior. For the shared component interfaces,
@@ -315,7 +315,7 @@ acceptance scenario also reconstructs the checkpoint and level through the
 candidate codec and compares deterministic continuation with the packed
 control. No evolutionary feature was added for this work.
 
-Before replacing `format<Binary>()` as the default throughout LO6RS, complete
+Before replacing `format<CBinary>()` as the default throughout LO6RS, complete
 opaque recovery and stable dictionary provenance, actual historical format
 qualification, opaque provenance for consumer-defined dictionary/section components, allocation
 and performance audits, and complete regression/fuzz/sanitizer qualification.

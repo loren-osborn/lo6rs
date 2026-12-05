@@ -167,7 +167,7 @@ int main(int argc, char** argv) try {
         require(it != game->creatures.end() &&
                     dynamic_cast<const CRuntimeDefinedClass*>(&(*it)->classInfo()),
                 "expected runtime creature ID");
-        editor::Session editor;
+        editor::CSession editor;
         editor.select(**it);
         editor.edit("threshold", number(argv[5], 0, 100));
         save(argv[3], *game, false);
@@ -185,8 +185,8 @@ int main(int argc, char** argv) try {
                argc == 4) {
         const bool importing = command == "import-legacy-level";
         const fs::path legacy_path = importing ? argv[2] : argv[3];
-        const auto& legacy_format = legacy_path.extension() == ".bin"    ? format<Binary>()
-                                    : legacy_path.extension() == ".wire" ? format<Wire>()
+        const auto& legacy_format = legacy_path.extension() == ".bin"    ? format<CBinary>()
+                                    : legacy_path.extension() == ".wire" ? format<CWire>()
                                                                          : format<CLegacyText>();
         if (importing) {
             std::ifstream in(argv[2], std::ios::binary);
@@ -230,7 +230,7 @@ int main(int argc, char** argv) try {
                                                  "ambient_food", "prey_reward",  "mutation_rate"};
         require(std::find(std::begin(settings), std::end(settings), property) != std::end(settings),
                 "unknown or unsupported setting");
-        editor::Session editor;
+        editor::CSession editor;
         editor.select(*level);
         editor.edit(std::string(property), number(argv[5], 0, max_population));
         validate(*level);
@@ -260,7 +260,7 @@ int main(int argc, char** argv) try {
     } else if (command == "canonical" && argc == 3) {
         auto game = load<Game>(argv[2], false);
         validate(*game);
-        std::cout << encode(*game, format<Text>(), false, true);
+        std::cout << encode(*game, format<CText>(), false, true);
     } else if (command == "play" && (argc == 3 || argc == 4)) {
         LanguageSelection language(argc == 4 ? argv[3] : nullptr);
         auto game = load<Game>(argv[2], false);

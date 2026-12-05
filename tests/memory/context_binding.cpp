@@ -17,7 +17,7 @@ using namespace lo6rs::serialization;
             throw std::runtime_error(#__VA_ARGS__);                                                \
     } while (false)
 
-static_assert(std::is_aggregate_v<Context>);
+static_assert(std::is_aggregate_v<CContext>);
 struct Node : CObject {
     const CClassInfo& classInfo() const override {
         return CObject::staticClassInfo();
@@ -33,7 +33,7 @@ template <class Object> void binding_failure_sweep(Object& target) {
     for (std::size_t n = 0; n < 32 && !succeeded; ++n) {
         const auto before = probe::outstanding();
         {
-            Context c;
+            CContext c;
             c.bind("existing", existing);
             c.bind("observer", std::as_const(observer));
             auto check_existing = [&] {
@@ -79,13 +79,13 @@ template <class Object> void binding_failure_sweep(Object& target) {
 
 static void invalid_bindings() {
     Node a, b;
-    Context c;
+    CContext c;
     c.bind("a", a);
     auto reject = [&](std::string id, auto& obj) {
         bool rejected = false;
         try {
             c.bind(std::move(id), obj);
-        } catch (const Error&) {
+        } catch (const CError&) {
             rejected = true;
         }
         CHECK(rejected);

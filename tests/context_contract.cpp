@@ -24,12 +24,12 @@ LO6RS_PROPERTY(child, "Child", shared_object_type<ContextNode>());
 LO6RS_PROFILE("short", "Short", {CSerializedField{"value", "V"}});
 LO6RS_END_CLASS()
 
-static_assert(std::is_aggregate_v<Context>);
+static_assert(std::is_aggregate_v<CContext>);
 
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const Error&) {
+    } catch (const CError&) {
         return;
     }
     throw std::runtime_error("expected serialization error");
@@ -37,7 +37,7 @@ template <class Action> void rejects(Action action) {
 
 static void copy_and_location() {
     ContextNode a, b;
-    Context c;
+    CContext c;
     c.max_depth = 3;
     c.bind("a", a);
     c.bind("b", std::as_const(b));
@@ -78,45 +78,45 @@ struct InvalidEnvelope : CStreamGraphEnvelopeAccess {
     StreamGraphBodyMode body_mode() const noexcept override {
         return static_cast<StreamGraphBodyMode>(99);
     }
-    void write(std::ostream&, std::span<const CInlineGraphRecord>, const Format&,
-               const Context&) const override {
+    void write(std::ostream&, std::span<const CInlineGraphRecord>, const CFormat&,
+               const CContext&) const override {
         throw std::logic_error("unexpected envelope write");
     }
-    memory::Vector<CInlineGraphRecord> read(std::istream&, const Format&,
-                                           const Context&) const override {
+    memory::Vector<CInlineGraphRecord> read(std::istream&, const CFormat&,
+                                           const CContext&) const override {
         throw std::logic_error("unexpected envelope read");
     }
 };
 
 static void graph_plans() {
-    Context c;
-    auto text = graph_plan(format<Text>(), c);
+    CContext c;
+    auto text = graph_plan(format<CText>(), c);
     CHECK(text.inline_definitions() && text.staged_bodies() && !text.budgets_explicit_table_ids());
-    for (auto f : {&format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<CBinary>(), &format<CWire>()}) {
         auto plan = graph_plan(*f, c);
         CHECK(plan.envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.staged_bodies());
         CHECK(plan.identity == ObjectIdentityEncoding::SEQUENTIAL);
     }
     c.object_identity = ObjectIdentityEncoding::ADDRESS32;
-    CHECK(graph_plan(format<Binary>(), c).identity == ObjectIdentityEncoding::ADDRESS32);
+    CHECK(graph_plan(format<CBinary>(), c).identity == ObjectIdentityEncoding::ADDRESS32);
     auto table = table_graph_envelope();
     c.stream_graph_envelope = table.get();
-    auto streamed = graph_plan(format<Wire>(), c);
+    auto streamed = graph_plan(format<CWire>(), c);
     CHECK(streamed.component_envelope() && !streamed.staged_bodies());
     CHECK(streamed.envelope == GraphEnvelope::COMPONENT_STREAMED);
     CHECK(!streamed.budgets_explicit_table_ids());
     auto records = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
     c.stream_graph_envelope = records.get();
-    auto staged = graph_plan(format<Binary>(), c);
+    auto staged = graph_plan(format<CBinary>(), c);
     CHECK(staged.envelope == GraphEnvelope::COMPONENT_RECORDS && staged.staged_bodies());
     CHECK(staged.budgets_explicit_table_ids());
-    rejects([&] { (void)graph_plan(format<Text>(), c); });
+    rejects([&] { (void)graph_plan(format<CText>(), c); });
     InvalidEnvelope bad;
     c.stream_graph_envelope = &bad;
-    rejects([&] { (void)graph_plan(format<Wire>(), c); });
+    rejects([&] { (void)graph_plan(format<CWire>(), c); });
     c.stream_graph_envelope = nullptr;
     c.object_identity = ObjectIdentityEncoding::FORMAT_DEFINED;
-    rejects([&] { (void)graph_plan(format<Binary>(), c); });
+    rejects([&] { (void)graph_plan(format<CBinary>(), c); });
 }
 
 // A component's mode is a representation capability, not a per-node policy.
@@ -129,18 +129,18 @@ struct CountingEnvelope : CStreamGraphEnvelopeAccess {
         ++mode_queries;
         return implementation.body_mode();
     }
-    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
-               const Context& c) const override {
+    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
+               const CContext& c) const override {
         implementation.write(out, records, f, c);
     }
-    memory::Vector<CInlineGraphRecord> read(std::istream& in, const Format& f,
-                                           const Context& c) const override {
+    memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
+                                           const CContext& c) const override {
         return implementation.read(in, f, c);
     }
-    void finish_body(std::istream& in, const Format& f, const Context& c) const override {
+    void finish_body(std::istream& in, const CFormat& f, const CContext& c) const override {
         implementation.finish_body(in, f, c);
     }
-    void finish(std::istream& in, const Format& f, const Context& c) const override {
+    void finish(std::istream& in, const CFormat& f, const CContext& c) const override {
         implementation.finish(in, f, c);
     }
 };
@@ -152,15 +152,15 @@ static void component_mode_once() {
          {table_graph_envelope(),
           framed_graph_envelope(network_index32(), length_framed_field(varuint_index()))}) {
         CountingEnvelope counted(*component);
-        Context c;
+        CContext c;
         c.stream_graph_envelope = &counted;
         std::stringstream out;
-        write_graph(out, root, format<Binary>(), c);
+        write_graph(out, root, format<CBinary>(), c);
         CHECK(counted.mode_queries == 1);
-        auto graph = read_graph(out, format<Binary>(), c);
+        auto graph = read_graph(out, format<CBinary>(), c);
         CHECK(counted.mode_queries == 2 && graph.size() == 2);
         std::ostringstream again;
-        write_graph(again, graph, format<Binary>(), c);
+        write_graph(again, graph, format<CBinary>(), c);
         CHECK(counted.mode_queries == 3 && again.str() == out.str());
     }
 }
@@ -168,10 +168,10 @@ static void component_mode_once() {
 static void document_isolation() {
     ContextNode root;
     root.child = std::make_shared<ContextNode>();
-    Context options;
+    CContext options;
     options.format_state = 42;
     options.max_depth = 16;
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::stringstream bytes;
         write_graph(bytes, root, *f, options);
         auto graph = read_graph(bytes, *f, options);
@@ -186,20 +186,20 @@ static void document_isolation() {
         CHECK(!options.defer_unknown_population && options.max_depth == 16);
         CHECK(memory::any_cast<int>(options.format_state) == 42);
     }
-    auto check_reentry = [&](const Context& active) {
+    auto check_reentry = [&](const CContext& active) {
         std::istringstream in("unread");
         std::ostringstream out;
-        rejects([&] { (void)read_graph(in, format<Binary>(), active); });
-        rejects([&] { write_graph(out, root, format<Binary>(), active); });
-        rejects([&] { (void)read_tree(in, format<Binary>(), active); });
-        rejects([&] { write_tree(out, root, format<Binary>(), active); });
+        rejects([&] { (void)read_graph(in, format<CBinary>(), active); });
+        rejects([&] { write_graph(out, root, format<CBinary>(), active); });
+        rejects([&] { (void)read_tree(in, format<CBinary>(), active); });
+        rejects([&] { write_tree(out, root, format<CBinary>(), active); });
         CHECK(in.tellg() == 0 && out.str().empty());
     };
     auto active = options;
     active.bind("root", root);
     check_reentry(active);
     active = options;
-    active.read_object_edge = [](std::istream&, CObjectReadEdge, const Context&) {
+    active.read_object_edge = [](std::istream&, CObjectReadEdge, const CContext&) {
         return std::shared_ptr<CObject>{};
     };
     check_reentry(active);
@@ -208,8 +208,8 @@ static void document_isolation() {
     active.stream_graph_envelope = &bad;
     std::istringstream input("unread");
     std::ostringstream output;
-    rejects([&] { (void)read_graph(input, format<Binary>(), active); });
-    rejects([&] { write_graph(output, root, format<Binary>(), active); });
+    rejects([&] { (void)read_graph(input, format<CBinary>(), active); });
+    rejects([&] { write_graph(output, root, format<CBinary>(), active); });
     CHECK(input.tellg() == 0 && output.str().empty());
     rejects([&] { default_stream_binary().write_graph(output, root, active); });
     rejects([&] { default_stream_wire().write_graph(output, root, active); });
@@ -226,7 +226,7 @@ static void compiled_document_reentry() {
     f.write_tree(tree, root);
     const CObject* roots[]{&root};
     const auto forest = f.encode_tree_section(roots);
-    Context c;
+    CContext c;
     c.bind("1", root);
     auto check = [&](const std::string& bytes, auto read) {
         std::istringstream in(bytes);

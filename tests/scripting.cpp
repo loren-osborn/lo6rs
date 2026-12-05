@@ -65,15 +65,15 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Other, "Other")
 LO6RS_END_CLASS()
 
-template <class T> void numeric_roundtrip(Session& s, TypedType<T> descriptor, T native) {
-    const std::vector<Parameter> parameters{{descriptor, Passing::VALUE, "number", {}}};
+template <class T> void numeric_roundtrip(CSession& s, TypedType<T> descriptor, T native) {
+    const std::vector<CParameter> parameters{{descriptor, Passing::VALUE, "number", {}}};
     auto echo = [](const Array& args) -> Value { return args.at(0); };
     CHECK(memory::any_cast<T>(s.invoke_callable(echo, *descriptor, parameters, {native})) ==
           native);
     CHECK(memory::any_cast<T>(s.decode_value(*descriptor, static_cast<double>(native))) == native);
 }
 
-static void check_numeric_contract(Session& s) {
+static void check_numeric_contract(CSession& s) {
     numeric_roundtrip(s, integer_type<signed char>(), static_cast<signed char>(-7));
     numeric_roundtrip(s, integer_type<unsigned char>(), static_cast<unsigned char>(7));
     numeric_roundtrip(s, integer_type<char>(), static_cast<char>(7));
@@ -95,14 +95,14 @@ static void check_numeric_contract(Session& s) {
     THROWS(s.decode_value(*float_type<double>(), std::numeric_limits<double>::quiet_NaN()));
     THROWS(s.decode_value(*float_type<float>(), std::numeric_limits<double>::max()));
     auto wide = integer_type<unsigned long long>();
-    const std::vector<Parameter> signature{{wide, Passing::VALUE, "number", {}}};
+    const std::vector<CParameter> signature{{wide, Passing::VALUE, "number", {}}};
     THROWS(s.invoke_callable([](const Array& a) { return a.at(0); }, *wide, signature,
                              {9007199254740992ULL}));
 }
 
 int main() {
     try {
-        Session s;
+        CSession s;
         check_numeric_contract(s);
         Actor a;
         Hero b;
@@ -112,7 +112,7 @@ int main() {
         auto to = s.bind(o);
         CHECK(s.bind(a) == ta);
         // Copying a session copies its registry, not a reference to the original.
-        Session copied = s;
+        CSession copied = s;
         Actor extra;
         const auto new_token = copied.bind(extra);
         CHECK(std::get<double>(copied.get(new_token, "health")) == 75);

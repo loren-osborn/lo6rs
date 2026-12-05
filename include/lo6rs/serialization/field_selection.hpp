@@ -6,7 +6,7 @@
 #include <lo6rs/detail/checked_continuation.hpp>
 
 namespace lo6rs::serialization {
-inline void Context::select(const CClassInfo& cls, std::string name) {
+inline void CContext::select(const CClassInfo& cls, std::string name) {
     (void)cls.profile(name);
     profiles[&cls] = std::move(name);
 }
@@ -26,7 +26,7 @@ struct CBoundField {
         return adapter ? *adapter->type : property->type();
     }
 };
-inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const Context& c) {
+inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const CContext& c) {
     auto result = cls.parent() ? fields(*cls.parent(), c) : memory::Vector<CBoundField>{};
     if (auto i = c.profiles.find(&cls); i != c.profiles.end()) {
         for (auto& f : cls.profile(i->second).fields) {
@@ -41,7 +41,7 @@ inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const Context& 
     for (std::size_t i = 0; i < result.size(); ++i)
         for (std::size_t j = 0; j < i; ++j)
             if (result[i].name == result[j].name)
-                throw Error("conflicting serialized field names");
+                throw CError("conflicting serialized field names");
     return result;
 }
 /// Field names in profile order, including inherited fields.
@@ -59,7 +59,7 @@ inline bool declared_property_name(const CClassInfo& cls, std::string_view name)
     return false;
 }
 // Avoid copying potentially large graph identity maps for ordinary formats.
-inline std::optional<Context> field_context(const Format& f, const Context& c,
+inline std::optional<CContext> field_context(const CFormat& f, const CContext& c,
                                             const CClassInfo& owner, const CBoundField& field) {
     if (!f.sequence_item_prefix_write && !f.sequence_item_prefix_read &&
         !f.sequence_begin_context_write && !f.sequence_begin_context_read &&

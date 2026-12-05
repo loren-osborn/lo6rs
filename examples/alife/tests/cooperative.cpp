@@ -15,7 +15,7 @@ void test_cooperative_colony() {
         require(donor && recipient, "cooperative class lost");
         {
             std::cerr << "cooperative acceptance: editor operations\n";
-            editor::Session edit;
+            editor::CSession edit;
             edit.select(*donor);
             edit.erase_map_entry("allies", recipient->id);
             require(donor->allies.empty() && edit.undo() &&
@@ -47,7 +47,7 @@ void test_cooperative_colony() {
         reject();
         donor->allies.erase(external->id);
         std::cerr << "cooperative acceptance: small colony round trips and replay\n";
-        for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
             std::istringstream in(encode(*game, *f, false));
             auto resumed = decode<Game>(in, *f, false);
             validate(*resumed);
@@ -60,8 +60,8 @@ void test_cooperative_colony() {
             advance(*resumed, 4);
             auto direct = cooperative_demo();
             advance(*direct, 5);
-            require(encode(*resumed, format<Binary>(), false, true) ==
-                        encode(*direct, format<Binary>(), false, true),
+            require(encode(*resumed, format<CBinary>(), false, true) ==
+                        encode(*direct, format<CBinary>(), false, true),
                     "cooperative replay diverged");
         }
         std::cerr << "cooperative acceptance: reproduction and cleanup\n";
@@ -110,28 +110,28 @@ void test_cooperative_colony() {
         }
         game->tracked = game->creatures.front();
         validate(*game);
-        auto rejected_text = [&](const Context& limits, std::string_view message) {
+        auto rejected_text = [&](const CContext& limits, std::string_view message) {
             std::ostringstream output;
             bool rejected = false;
             try {
-                write_graph(output, *game, format<Text>(), limits);
-            } catch (const serialization::Error& error) {
+                write_graph(output, *game, format<CText>(), limits);
+            } catch (const serialization::CError& error) {
                 rejected = std::string_view(error.what()).find(message) != std::string_view::npos;
             }
             require(rejected && output.str().empty(),
                     "bounded Text graph did not reject atomically");
         };
         std::cerr << "cooperative acceptance: dense colony validation and text limits\n";
-        std::vector<const Format*> codecs{&format<Binary>(), &format<Wire>()};
+        std::vector<const CFormat*> codecs{&format<CBinary>(), &format<CWire>()};
         if (population == max_population) {
             // Even with a sufficient depth allowance, the actual application
             // byte budget is insufficient for this highly indented Text graph.
             rejected_text(context(), "write failed");
         } else {
             auto shallow = context();
-            shallow.max_depth = Context{}.max_depth;
+            shallow.max_depth = CContext{}.max_depth;
             rejected_text(shallow, "depth limit");
-            codecs.insert(codecs.begin(), &format<Text>());
+            codecs.insert(codecs.begin(), &format<CText>());
         }
         std::cerr << "cooperative acceptance: dense colony save\n";
         std::vector<std::string> initial;
@@ -142,7 +142,7 @@ void test_cooperative_colony() {
         }
         std::cerr << "cooperative acceptance: dense colony simulation\n";
         advance(*game, 2);
-        const auto expected = encode(*game, format<Binary>(), false, true);
+        const auto expected = encode(*game, format<CBinary>(), false, true);
         std::cerr << "cooperative acceptance: dense colony restore and replay\n";
         for (std::size_t i = 0; i < codecs.size(); ++i) {
             std::istringstream input(initial[i]);
@@ -159,7 +159,7 @@ void test_cooperative_colony() {
                             "dense colony edge has wrong identity");
             }
             advance(*restored, 2);
-            require(encode(*restored, format<Binary>(), false, true) == expected,
+            require(encode(*restored, format<CBinary>(), false, true) == expected,
                     "dense colony replay diverged");
             std::weak_ptr<Creature> observer = restored->creatures.front();
             restored.reset();

@@ -51,8 +51,8 @@ namespace {
 constexpr unsigned tree_mode = 64u;
 constexpr unsigned forest_mode = 128u;
 constexpr unsigned binary_recovery_mode = 16u | 32u;
-Context bounded() {
-    Context c;
+CContext bounded() {
+    CContext c;
     c.max_string = 4096;
     c.max_collection = 128;
     c.max_depth = 16;

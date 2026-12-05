@@ -32,9 +32,9 @@ LO6RS_PROPERTY(value, "Value", integer_type<int>(0, 10));
 LO6RS_PROPERTY(values, "Values", sequence_type<int>(integer_type<int>(0, 10)));
 LO6RS_METHOD(sum, "Sum", integer_type<int>(), integer_type<int>());
 LO6RS_END_CLASS()
-struct Prompt : Backend {
+struct Prompt : CBackend {
     std::string current;
-    void present(Session&) override {}
+    void present(CSession&) override {}
     std::optional<std::string> prompt(const CProperty&, std::string_view text) override {
         current = text;
         return "@6";
@@ -44,7 +44,7 @@ int main() {
     try {
         Sample s;
         Prompt backend;
-        Session session(&backend);
+        CSession session(&backend);
         session.select(s);
 #ifndef LO6RS_EDITOR_BINARY_ONLY
         CHECK(session.text("value") == "@2");
@@ -68,12 +68,12 @@ int main() {
         std::stringstream file;
         write_object(file, s, format<Alternate>());
         Sample copy;
-        Context preserve;
+        CContext preserve;
         preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         read_object(file, copy, format<Alternate>(), preserve);
         CHECK(copy.value == 6 && copy.values == s.values &&
               copy.genericProperties().front().value.render() == "@9");
-        Session alternate(&backend, nullptr, &format<OtherReadable>());
+        CSession alternate(&backend, nullptr, &format<OtherReadable>());
         alternate.select(s);
         CHECK(alternate.text("value") == "#6");
         alternate.edit_text("value", "#9");
@@ -82,7 +82,7 @@ int main() {
         // Opaque fields remain editable using their originating format.
         alternate.edit_generic_text("Future", "@8");
         CHECK(s.genericProperties().front().value.render() == "@8");
-        scripting::Session script(&format<OtherReadable>());
+        scripting::CSession script(&format<OtherReadable>());
         auto token = script.bind(s);
         CHECK(script.generic_get(token, "Future") == "@8");
         script.generic_set(token, "Future", "@6");
@@ -102,24 +102,24 @@ int main() {
         THROWS(session.edit_text("value", "4"));
         session.edit("value", 4);
         CHECK(s.value == 4);
-        scripting::Session script;
+        scripting::CSession script;
         auto token = script.bind(s);
         CHECK(std::get<double>(script.get(token, "value")) == 4);
         THROWS(script.generic_add(token, "Future", "5"));
         CHECK(!s.genericData());
         CEditorRegistry registry;
         registry.type(integer_type<int>(0, 10),
-                      [](Session& editor, Backend&, const CProperty& field) {
+                      [](CSession& editor, CBackend&, const CProperty& field) {
                           editor.edit(field.name().programmatic, 7);
                           return true;
                       });
-        Session specialized(&backend, &registry);
+        CSession specialized(&backend, &registry);
         specialized.select(s);
         CHECK(specialized.edit_interactively("value") && s.value == 7);
         THROWS(session.edit_interactively("value"));
 #endif
-        THROWS(Session(&backend, nullptr, &format<Binary>()));
-        THROWS(Session(&backend, nullptr, &format<Text>()));
+        THROWS(CSession(&backend, nullptr, &format<CBinary>()));
+        THROWS(CSession(&backend, nullptr, &format<CText>()));
         std::cout << "editor formats PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

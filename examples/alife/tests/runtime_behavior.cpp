@@ -31,7 +31,7 @@ void test_runtime_behavior() {
                 lo6rs::memory::any_cast<std::string>(
                     grazer.property("threshold").metadata("units").value) == "energy",
             "runtime metadata missing");
-    editor::Session editor;
+    editor::CSession editor;
     editor.select(*a);
     editor.edit("threshold", 50);
     require(!a->permits_movement(), "runtime edit did not affect virtual behavior");

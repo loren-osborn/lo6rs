@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 void custom_values(TestEngine& js) {
-    Session session;
+    CSession session;
     session.register_value_conversion<Point>(
         [](const Point& p) -> Value { return Array{double(p.x), double(p.y)}; },
         [](const Value& v) {
@@ -49,7 +49,7 @@ void custom_values(TestEngine& js) {
     THROWS(js.evaluate("lo6rsGeneric.keys(dying)"));
     custom.evaluate("function add(a,b){return a+b;} function vector(a){return [a,a+1];} function "
                     "fail(){throw new Error('test');} function identity(a){return a;}");
-    std::vector<Parameter> signature{
+    std::vector<CParameter> signature{
         {integer_type<int>(0, 10), Passing::VALUE, "a", {}},
         {integer_type<int>(0, 10), Passing::VALUE, "b", lo6rs::memory::any(3)}};
     CHECK(lo6rs::memory::any_cast<int>(

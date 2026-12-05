@@ -52,8 +52,8 @@ public:
         auto index = *static_cast<const Index*>(p);
         return index.is_null() ? nullptr : &m_pAccessor().at(index);
     }
-    void write(std::ostream& s, const void* p, const serialization::Format& f,
-               const serialization::Context& c) const override {
+    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+               const serialization::CContext& c) const override {
         validate(p);
         auto index = *static_cast<const Index*>(p);
         std::string name;
@@ -61,16 +61,16 @@ public:
             auto& n = m_pAccessor().item_name(index.value());
             name = f.human_readable ? n.human : n.programmatic;
         }
-        if (f.type == typeid(serialization::Binary) && c.binary_document)
+        if (f.type == typeid(serialization::CBinary) && c.binary_document)
             c.binary_document->write_string(s, name, c,
                                             serialization::BinaryStringRole::RESOURCE_NAME);
         else
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           f, s, name, c);
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
-        auto name = f.type == typeid(serialization::Binary) && c.binary_document
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
+        auto name = f.type == typeid(serialization::CBinary) && c.binary_document
                         ? c.binary_document->read_string(
                               s, c, serialization::BinaryStringRole::RESOURCE_NAME)
                         : serialization::read_dispatch<std::string>(

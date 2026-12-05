@@ -9,10 +9,10 @@ namespace lo6rs::serialization::detail {
 /// Inspect only structurally known collection children, not opaque custom values.
 /// The caller owns pointer/embedded-object grammar and recursively handles the child.
 template <class Visit>
-void scan_collection_children(std::istream& in, const CType& type, const Format& f,
-                              const Context& c, Visit&& visit) {
+void scan_collection_children(std::istream& in, const CType& type, const CFormat& f,
+                              const CContext& c, Visit&& visit) {
     if (type.kind() == TypeKind::ASSOCIATIVE) {
-        auto capture = [&](const Context& child) {
+        auto capture = [&](const CContext& child) {
             auto opaque = child;
             opaque.max_string = c.max_graph_bytes;
             return f.read_generic(in, opaque);
@@ -46,12 +46,12 @@ void scan_collection_children(std::istream& in, const CType& type, const Format&
 
 /// Visit the structurally described dynamic entries without decoding native values.
 template <class Visit>
-void scan_dynamic_references(const CGenericValue& value, const Format& f, const Context& c,
+void scan_dynamic_references(const CGenericValue& value, const CFormat& f, const CContext& c,
                              Visit&& visit) {
     std::istringstream body(value.render());
     auto opaque = c;
     opaque.max_string = c.max_graph_bytes;
-    read_dynamic_entries(body, f, c, [&](auto&, auto&, const CType& type, const Context& item) {
+    read_dynamic_entries(body, f, c, [&](auto&, auto&, const CType& type, const CContext& item) {
         auto captured = f.read_generic(body, opaque);
         std::istringstream member(captured.render());
         visit(member, type, item);

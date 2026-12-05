@@ -15,7 +15,7 @@ using namespace lo6rs::serialization;
     } while (false)
 using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
 struct OwnedValues : CObject {
-    Image image;
+    CImage image;
     CByteBuffer bytes;
     CString label;
     std::pmr::map<int, int> values{memory::resource()};
@@ -29,7 +29,7 @@ LO6RS_PROPERTY(values, "Values",
                (map_type<int, int, std::less<int>, PairAllocator>(integer_type<int>(),
                                                                   integer_type<int>())));
 LO6RS_END_CLASS()
-std::string encode(const OwnedValues& obj, const Format& fmt) {
+std::string encode(const OwnedValues& obj, const CFormat& fmt) {
     std::ostringstream out;
     write_object(out, obj, fmt);
     return out.str();
@@ -39,7 +39,7 @@ int main() {
     try {
         std::cerr << "owned value failure: fixture setup\n";
         OwnedValues source;
-        source.image = Image{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
+        source.image = CImage{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{1, 2, 3, 255, 4, 5, 6, 128}}};
         source.bytes.bytes.assign(256, 42);
         source.label = CString(std::string(180, 'a'));
         source.values = {{1, 2}, {3, 4}, {5, 6}};

@@ -270,9 +270,9 @@ int main() {
         }
         std::istringstream malformed("{\"Enabled\" = true; \"Mode\" = \"Active\";}");
         THROWS(
-            packed->read(malformed, &obj.packed, serialization::format<serialization::Text>(), {}));
+            packed->read(malformed, &obj.packed, serialization::format<serialization::CText>(), {}));
         CHECK(obj.packed == initial);
-        auto& text = serialization::format<serialization::Text>();
+        auto& text = serialization::format<serialization::CText>();
         std::istringstream reordered(
             "{\"Level\" = 85; \"Bias\" = -3; \"Mode\" = \"Active\"; \"Enabled\" = true;}");
         CHECK(memory::any_cast<std::uint16_t>(packed->readDefault(reordered, text, {})) ==
@@ -282,9 +282,9 @@ int main() {
         CHECK(obj.packed == initial);
         std::istringstream invalid_binary(std::string("\x00\x80", 2));
         THROWS(packed->read(invalid_binary, &obj.packed,
-                            serialization::format<serialization::Binary>(), {}));
+                            serialization::format<serialization::CBinary>(), {}));
         CHECK(obj.packed == initial);
-        editor::Session edit;
+        editor::CSession edit;
         edit.select(obj);
         edit.insert_default("ratings", 1);
         CHECK(obj.ratings == std::vector<int>({3, 7}));
@@ -300,7 +300,7 @@ int main() {
         CHECK(obj.packed == changed);
         edit.reset("packed");
         CHECK(obj.packed == initial);
-        scripting::Session script;
+        scripting::CSession script;
         auto token = script.bind(obj);
         CHECK(std::get<double>(script.invoke(token, "heal", {})) == 42);
         CHECK(std::get<std::string>(script.get_bitfield(token, "packed", "mode")) == "active");

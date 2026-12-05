@@ -15,9 +15,9 @@ const BehaviorDefinition* behavior_definition(std::string_view name, bool human)
     return nullptr;
 }
 BehaviorHost::Declarations::CallableResolver
-BehaviorHost::native_resolver(const std::shared_ptr<scripting::Session>& session) {
+BehaviorHost::native_resolver(const std::shared_ptr<scripting::CSession>& session) {
     using namespace scripting;
-    return [weak = std::weak_ptr(session)](std::string_view name) -> Session::Callable {
+    return [weak = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
         require(name == "hunt" || name == "graze", "unknown behavior callable");
         return [weak, hunter = name == "hunt"](const Array& args) -> Value {
             auto active = weak.lock();
@@ -30,7 +30,7 @@ BehaviorHost::native_resolver(const std::shared_ptr<scripting::Session>& session
     };
 }
 BehaviorHost::Declarations::CallableResolver
-BehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::Session>& session) {
+BehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::CSession>& session) {
     if (!javascript)
         return native_resolver(session);
 #ifdef LO6RS_ALIFE_JS
@@ -41,14 +41,14 @@ BehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::Session
 }
 void allow_behavior_types(scripting::CClassDeclarations& declarations) {
     using namespace scripting;
-    declarations.allow_type<int>("energy", [](Session& session, const std::optional<Value>& value) {
+    declarations.allow_type<int>("energy", [](CSession& session, const std::optional<Value>& value) {
         auto type = integer_type<int>(0, 100);
         return value
                    ? integer_type<int>(
                          0, 100, lo6rs::memory::any_cast<int>(session.decode_value(*type, *value)))
                    : type;
     });
-    declarations.allow_type<bool>("flag", [](Session& session, const std::optional<Value>& value) {
+    declarations.allow_type<bool>("flag", [](CSession& session, const std::optional<Value>& value) {
         return value ? boolean_type(lo6rs::memory::any_cast<bool>(
                            session.decode_value(*boolean_type(), *value)))
                      : boolean_type();

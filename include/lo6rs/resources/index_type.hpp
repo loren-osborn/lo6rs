@@ -53,17 +53,17 @@ public:
         validate(&memory::any_cast<const Ref&>(a));
         restoreValue(p, a);
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         assignValue(p, readDefault(s, f, c));
     }
-    memory::any readDefault(std::istream& s, const serialization::Format& f,
-                             const serialization::Context& c) const override {
+    memory::any readDefault(std::istream& s, const serialization::CFormat& f,
+                             const serialization::CContext& c) const override {
         return serialization::read_dispatch<Ref>(
             static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
     }
-    memory::any readValue(std::istream& s, const void*, const serialization::Format& f,
-                           const serialization::Context& c) const override {
+    memory::any readValue(std::istream& s, const void*, const serialization::CFormat& f,
+                           const serialization::CContext& c) const override {
         return readDefault(s, f, c);
     }
 };

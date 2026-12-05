@@ -25,7 +25,7 @@ bool narrow_tree_contract() {
     root.child = std::make_shared<ConsumerTree>();
     root.child->value = 8;
     other.value = 9;
-    const auto& f = format<Binary>();
+    const auto& f = format<CBinary>();
     const lo6rs::CObject* roots[] = {&root, &other};
     auto bytes = encode_tree_section(roots, f);
     std::istringstream in(bytes + "!");
@@ -40,7 +40,7 @@ bool narrow_tree_contract() {
     try {
         (void)encode_tree_section(aliased, f);
         return false;
-    } catch (const Error&) {
+    } catch (const CError&) {
         return true;
     }
 }

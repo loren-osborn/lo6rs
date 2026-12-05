@@ -50,7 +50,7 @@ std::optional<std::string> NcursesBackend::prompt_text(std::string_view label,
         return std::nullopt;
     return std::string(buffer.data());
 }
-void NcursesBackend::present(Session& s) {
+void NcursesBackend::present(CSession& s) {
     auto window = initscr();
     if (!window)
         throw std::runtime_error("cannot initialize terminal");

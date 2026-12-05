@@ -9,35 +9,35 @@
 namespace lo6rs::serialization::detail {
 class CGenericParser {
     std::istream& m_in;
-    const Context& m_context;
+    const CContext& m_context;
     std::size_t m_bytes{}, m_nodes{};
     char take() {
         if (m_bytes >= m_context.max_string)
-            throw Error("opaque value byte limit exceeded");
+            throw CError("opaque value byte limit exceeded");
         ++m_bytes;
         return get(m_in);
     }
     CGenericValue node(CGenericValue::Kind kind) {
         if (m_nodes >= m_context.max_collection)
-            throw Error("opaque value node limit exceeded");
+            throw CError("opaque value node limit exceeded");
         ++m_nodes;
         return {kind, {}, {}};
     }
     CGenericValue group(CGenericValue::Kind kind, char close, std::size_t depth) {
         if (depth >= m_context.max_depth)
-            throw Error("opaque value depth limit exceeded");
+            throw CError("opaque value depth limit exceeded");
         auto result = node(kind);
         while (true) {
             int ch = m_in.peek();
             if (ch == EOF)
-                throw Error("truncated opaque value");
+                throw CError("truncated opaque value");
             if (ch == close) {
                 if (close != ';')
                     take();
                 return result;
             }
             if (ch == '}' || ch == ']' || ch == ')')
-                throw Error("mismatched opaque delimiter");
+                throw CError("mismatched opaque delimiter");
             if (ch == '{' || ch == '[' || ch == '(') {
                 take();
                 result.children.push_back(group(ch == '{'   ? CGenericValue::Kind::object
@@ -72,12 +72,12 @@ class CGenericParser {
     }
 
 public:
-    CGenericParser(std::istream& in, const Context& context) : m_in(in), m_context(context) {}
+    CGenericParser(std::istream& in, const CContext& context) : m_in(in), m_context(context) {}
     CGenericValue parse() {
         m_in >> std::ws;
         auto v = group(CGenericValue::Kind::value, ';', 0);
         if (v.children.empty())
-            throw Error("empty opaque value");
+            throw CError("empty opaque value");
         return v;
     }
 };
@@ -171,7 +171,7 @@ inline std::string_view next_evidence_token(std::string_view& text) {
             if (ch == '\\' && end < text.size())
                 ++end;
         }
-        throw Error("unterminated candidate evidence string");
+        throw CError("unterminated candidate evidence string");
     }
     if (!evidence_delimiter(text.front()))
         while (end < text.size() && !evidence_space(text[end]) && !evidence_delimiter(text[end]) &&
@@ -182,7 +182,7 @@ inline std::string_view next_evidence_token(std::string_view& text) {
     return token;
 }
 inline bool text_candidate_equivalent(const CRuntimeValue&, std::string_view original,
-                                      std::string_view witness, const Context& c) {
+                                      std::string_view witness, const CContext& c) {
     for (;;) {
         auto a = next_evidence_token(original), b = next_evidence_token(witness);
         if (a.empty() || b.empty())

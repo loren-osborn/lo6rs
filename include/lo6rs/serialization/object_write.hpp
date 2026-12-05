@@ -7,13 +7,13 @@
 
 namespace lo6rs::serialization {
 /// Emit an object body; reference identities and outer framing belong to its caller.
-inline void write_object(std::ostream& s, const CObject& o, const Format& f,
-                         const Context& c = {}) {
+inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
+                         const CContext& c = {}) {
     detail::check_format(f);
     if (!c.max_depth)
-        throw Error("object depth limit exceeded");
+        throw CError("object depth limit exceeded");
     auto fields = detail::fields(o.classInfo(), c);
-    auto* binary = f.type == typeid(Binary) ? c.binary_document : nullptr;
+    auto* binary = f.type == typeid(CBinary) ? c.binary_document : nullptr;
     if (binary)
         binary->register_object(o.classInfo(), c);
     detail::check_dynamic_schema(o.classInfo(), fields);
@@ -22,51 +22,51 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     const auto* generic = o.genericData();
     const bool binary_opaque = binary && generic && binary->accepts_opaque(*generic);
     if (generic && generic->stream_provenance && !binary_opaque)
-        throw Error("incompatible opaque stream provenance");
+        throw CError("incompatible opaque stream provenance");
     const auto* binary_order = binary ? binary->write_order(o, c) : nullptr;
     if (binary_opaque && !binary_order && !generic->properties.empty())
-        throw Error("opaque binary fields require their retained class layout");
+        throw CError("opaque binary fields require their retained class layout");
     if (generic && (!generic->properties.empty() || generic->unknown_class_name)) {
         if (!binary_opaque && c.stream_values && !c.stream_values->preserves_opaque_values())
-            throw Error("opaque values require their original stream components");
+            throw CError("opaque values require their original stream components");
         if (c.require_original_graph_for_opaque)
-            throw Error("opaque graph fields require the original ObjectGraph identity order");
+            throw CError("opaque graph fields require the original ObjectGraph identity order");
         if (!binary_opaque) {
             if (!f.write_generic || generic->format != f.id)
-                throw Error("opaque properties require their original named-field format");
+                throw CError("opaque properties require their original named-field format");
             require_opaque_context(*generic, f, c);
         }
         memory::UnorderedSet<std::string_view> keys;
         for (auto& p : generic->properties) {
             if (dynamic_property_schema() && p.key == dynamic_section_name)
-                throw Error("opaque field uses reserved dynamic section name");
+                throw CError("opaque field uses reserved dynamic section name");
             for (auto& entry : o.dynamicProperties())
                 if (entry.key == p.key)
-                    throw Error("opaque field collides with dynamic property");
+                    throw CError("opaque field collides with dynamic property");
             if (p.key.empty())
-                throw Error("empty generic property name");
+                throw CError("empty generic property name");
             if (!keys.insert(p.key).second)
-                throw Error("duplicate generic property: " + std::string(p.key));
+                throw CError("duplicate generic property: " + std::string(p.key));
             for (auto& field : fields)
                 if (field.name == p.key)
-                    throw Error("generic property collides with declared schema");
+                    throw CError("generic property collides with declared schema");
             if (detail::declared_property_name(o.classInfo(), p.key))
-                throw Error("generic property collides with declared property");
+                throw CError("generic property collides with declared property");
         }
     }
     auto schema = detail::field_schema(fields);
     if (generic && generic->unknown_class_name && generic->schema != schema)
-        throw Error("unknown object cannot change its original schema");
+        throw CError("unknown object cannot change its original schema");
     // Validate the exact number of emitted fields before touching the stream.
     // Unknown placeholders intentionally omit declared fields absent from the
     // original document; ordinary objects always emit their selected schema.
     std::size_t field_count = 0;
     auto count_field = [&](std::string_view name) {
         if (field_count >= c.max_collection)
-            throw Error("object field limit exceeded");
+            throw CError("object field limit exceeded");
         ++field_count;
         if (f.next_field && name.size() > c.max_string)
-            throw Error("field name limit exceeded");
+            throw CError("field name limit exceeded");
     };
     for (auto& field : fields)
         if (!generic || !generic->unknown_class_name ||
@@ -96,7 +96,7 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
             f.field_layout->field(s, name, prefix, spelling, c);
         } else if (opaque && f.write_preserved_header && !spelling.empty())
             f.write_preserved_header(s, name, spelling, c);
-        else if (f.type == typeid(Text) && c.stream_text_syntax)
+        else if (f.type == typeid(CText) && c.stream_text_syntax)
             detail::text_object_field(s, name, c);
         else
             f.field_write(s, name);
@@ -104,7 +104,7 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     auto end_field = [&] {
         if (layout)
             f.field_layout->field_end(s);
-        else if (f.type == typeid(Text) && c.stream_text_syntax)
+        else if (f.type == typeid(CText) && c.stream_text_syntax)
             detail::put(s, detail::text_syntax(c).separator);
         else
             f.field_end_write(s);
@@ -139,7 +139,7 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         if (binary_opaque) {
             if (p.value.kind != CGenericValue::Kind::fragment || !p.value.children.empty() ||
                 p.promoted)
-                throw Error("invalid opaque binary field representation");
+                throw CError("invalid opaque binary field representation");
             binary->write_payload(s, c, [&](std::ostream& target) {
                 detail::literal(target, std::string_view(p.value.spelling));
             });
@@ -149,7 +149,7 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     };
     if (layout)
         f.field_layout->begin(s);
-    else if (f.type == typeid(Text) && c.stream_text_syntax)
+    else if (f.type == typeid(CText) && c.stream_text_syntax)
         detail::text_object_begin(s, c);
     else
         f.begin_write(s);
@@ -178,11 +178,11 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
                         break;
                     }
             if (!found)
-                throw Error("missing retained binary field: " + name);
+                throw CError("missing retained binary field: " + name);
         }
         if (std::find(emitted.begin(), emitted.end(), false) != emitted.end() ||
             std::find(opaque_emitted.begin(), opaque_emitted.end(), false) != opaque_emitted.end())
-            throw Error("cannot change retained binary class layout");
+            throw CError("cannot change retained binary class layout");
     } else if (generic && generic->format == f.id && generic->schema == schema) {
         for (auto& name : generic->order) {
             for (std::size_t i = 0; i < fields.size(); ++i)
@@ -216,11 +216,11 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
     }
     if (layout)
         f.field_layout->end(s, layout->closing, c);
-    else if (f.type == typeid(Text) && c.stream_text_syntax)
+    else if (f.type == typeid(CText) && c.stream_text_syntax)
         detail::text_object_end(s, c);
     else
         f.end_write(s);
     if (!s)
-        throw Error("write failed");
+        throw CError("write failed");
 }
 } // namespace lo6rs::serialization

@@ -81,7 +81,7 @@ int main() {
                 CHECK(copy.index() == 1 && copy.calls == 1 && loads == 0);
             }
             {
-                editor::Session edit;
+                editor::CSession edit;
                 edit.select(c);
                 CHECK(edit.list_choices("model").size() == 2);
                 edit.choose_list_item("model", 0);
@@ -102,14 +102,14 @@ int main() {
         }
         {
             Character c;
-            editor::Session edit(editor::HistoryRetention::DISCARD);
+            editor::CSession edit(editor::HistoryRetention::DISCARD);
             edit.select(c);
             edit.choose_list_item("model", 1);
             CHECK(m.count(0) == 0 && m.count(1) == 1 && !edit.undo());
-            edit.transaction([&](editor::Session& e) { e.choose_list_item("model", 0); });
+            edit.transaction([&](editor::CSession& e) { e.choose_list_item("model", 0); });
             CHECK(m.count(0) == 1 && m.count(1) == 0 && !edit.redo());
             bool reached_abort = false;
-            THROWS(edit.transaction([&](editor::Session& e) {
+            THROWS(edit.transaction([&](editor::CSession& e) {
                 e.choose_list_item("model", 1);
                 // The rollback snapshot temporarily retains the old asset.
                 CHECK(m.count(0) > 0 && m.count(1) > 0);

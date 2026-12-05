@@ -34,7 +34,7 @@ namespace stream_detail {
 inline std::uint64_t integer_max(CStreamIntegerShape shape) {
     if (shape.signedness != StreamSignedness::SIGNED_VALUE &&
         shape.signedness != StreamSignedness::UNSIGNED_VALUE)
-        throw Error("invalid stream integer signedness");
+        throw CError("invalid stream integer signedness");
     switch (shape.bytes) {
     case 1:
         return UINT8_MAX;
@@ -45,7 +45,7 @@ inline std::uint64_t integer_max(CStreamIntegerShape shape) {
     case 8:
         return UINT64_MAX;
     default:
-        throw Error("invalid stream integer width");
+        throw CError("invalid stream integer width");
     }
 }
 template <class F> class IntegerCodec final : public CStreamIntegerCodec {
@@ -64,24 +64,24 @@ template <class F> class IntegerCodec final : public CStreamIntegerCodec {
 
 public:
     StreamRepresentation representation() const noexcept override {
-        return std::same_as<F, Text> ? StreamRepresentation::TEXT_COMPATIBLE
+        return std::same_as<F, CText> ? StreamRepresentation::TEXT_COMPATIBLE
                                      : StreamRepresentation::BINARY_ONLY;
     }
     StreamTokenBoundary boundary() const noexcept override {
-        return std::same_as<F, Text> ? StreamTokenBoundary::GRAMMAR_SEPARATOR
+        return std::same_as<F, CText> ? StreamTokenBoundary::GRAMMAR_SEPARATOR
                                      : StreamTokenBoundary::SELF_DELIMITING;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        if constexpr (std::same_as<F, Text>)
+        if constexpr (std::same_as<F, CText>)
             return {StreamBoundaryKind::GRAMMAR_SEPARATOR};
-        else if constexpr (std::same_as<F, Binary>)
+        else if constexpr (std::same_as<F, CBinary>)
             return {StreamBoundaryKind::SCHEMA_EXTENT};
         else
             return {StreamBoundaryKind::INTRINSIC};
     }
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
         if (bits > integer_max(shape))
-            throw Error("stream integer width exceeded");
+            throw CError("stream integer width exceeded");
         switch (shape.bytes) {
         case 1:
             put<std::uint8_t>(out, bits, shape.signedness);
@@ -109,12 +109,12 @@ public:
         case 8:
             return get<std::uint64_t>(in, shape.signedness);
         }
-        throw Error("invalid stream integer width");
+        throw CError("invalid stream integer width");
     }
 };
 } // namespace stream_detail
 inline std::shared_ptr<const CStreamIntegerCodec> decimal_integer() {
-    static const auto v = std::make_shared<stream_detail::IntegerCodec<Text>>();
+    static const auto v = std::make_shared<stream_detail::IntegerCodec<CText>>();
     return v;
 }
 namespace stream_detail {
@@ -142,11 +142,11 @@ inline std::shared_ptr<const CStreamIntegerCodec> delimited_decimal_integer() {
     return v;
 }
 inline std::shared_ptr<const CStreamIntegerCodec> little_endian_integer() {
-    static const auto v = std::make_shared<stream_detail::IntegerCodec<Binary>>();
+    static const auto v = std::make_shared<stream_detail::IntegerCodec<CBinary>>();
     return v;
 }
 inline std::shared_ptr<const CStreamIntegerCodec> zigzag_integer() {
-    static const auto v = std::make_shared<stream_detail::IntegerCodec<Wire>>();
+    static const auto v = std::make_shared<stream_detail::IntegerCodec<CWire>>();
     return v;
 }
 } // namespace lo6rs::serialization

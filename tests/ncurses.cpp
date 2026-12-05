@@ -11,7 +11,7 @@ int main() {
     try {
         Sample s;
         lo6rs::editor::NcursesBackend backend;
-        lo6rs::editor::Session session(&backend);
+        lo6rs::editor::CSession session(&backend);
         session.select(s);
         session.present();
         std::cout << "NCURSES_VALUE=" << s.value << '\n';

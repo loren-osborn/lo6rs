@@ -9,15 +9,15 @@ void rejection_cases() {
     CHECK(read_tree(custom_known, custom, preserve));
     std::istringstream custom_in(missing);
     THROWS(read_tree(custom_in, custom, preserve));
-    Context denied;
+    CContext denied;
     denied.allow_graph_class = [](const CClassInfo& c) {
         return &c != &Other::staticClassInfo();
     };
     THROWS(read(expected, denied));
-    Context small;
+    CContext small;
     small.max_collection = 2;
     THROWS(read(expected, small));
-    Context shallow;
+    CContext shallow;
     shallow.max_depth = 2;
     THROWS(read(expected, shallow));
     THROWS(read(expected.substr(0, expected.size() - 3)));

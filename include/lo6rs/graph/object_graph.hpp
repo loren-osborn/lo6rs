@@ -19,7 +19,7 @@ class CObjectGraph {
     std::shared_ptr<const COpaqueStreamProvenance> m_pStreamProvenance;
     memory::Vector<std::shared_ptr<const CUnknownClass>> m_unknownClasses;
     memory::Vector<std::shared_ptr<const CUnknownPropertySet>> m_unknownPropertySets;
-    void finalize_unknown_definitions(const Format& f, const Context& c) {
+    void finalize_unknown_definitions(const CFormat& f, const CContext& c) {
         detail::CUnknownPopulationBuilder::finalize(m_nodes, f, c, m_unknownClasses,
                                                    m_unknownPropertySets);
     }

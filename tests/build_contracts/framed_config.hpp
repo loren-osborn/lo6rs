@@ -2,7 +2,7 @@
 namespace lo6rs::serialization {
 // Consumer test format: tagged records and sequences, length-framed leaf
 // payloads. The payload itself need not identify its type. Not a core format.
-struct Framed : Binary {
+struct Framed : CBinary {
     static constexpr std::string_view id = "framed", label = "Test framed binary";
     static constexpr bool generic_reference_scan = true;
     static constexpr unsigned char object = 0xf1, field = 0xf2, end = 0xf3, sequence = 0xf4,
@@ -10,11 +10,11 @@ struct Framed : Binary {
     static void tag(std::ostream& out, unsigned char value) {
         out.put(static_cast<char>(value));
         if (!out)
-            throw Error("framed write failed");
+            throw CError("framed write failed");
     }
     static void expect(std::istream& in, unsigned char value) {
         if (in.get() != value)
-            throw Error("unexpected framed tag");
+            throw CError("unexpected framed tag");
     }
     static void begin_write(std::ostream& out) {
         tag(out, object);
@@ -24,7 +24,7 @@ struct Framed : Binary {
     }
     static void field_write(std::ostream& out, std::string_view name) {
         tag(out, field);
-        Binary::string_write(out, name);
+        CBinary::string_write(out, name);
     }
     static void begin_read(std::istream& in) {
         expect(in, object);
@@ -32,56 +32,56 @@ struct Framed : Binary {
     static void end_read(std::istream& in) {
         expect(in, end);
     }
-    static std::optional<std::string> next_field(std::istream& in, const Context& c) {
+    static std::optional<std::string> next_field(std::istream& in, const CContext& c) {
         if (in.peek() == end)
             return std::nullopt;
         expect(in, field);
-        auto key = Binary::string_read(in, c.max_string);
+        auto key = CBinary::string_read(in, c.max_string);
         if (key.empty())
-            throw Error("empty framed key");
+            throw CError("empty framed key");
         return key;
     }
     static void field_read(std::istream& in, std::string_view name) {
-        auto key = next_field(in, Context{});
+        auto key = next_field(in, CContext{});
         if (!key || *key != name)
-            throw Error("unexpected framed field");
+            throw CError("unexpected framed field");
     }
     static void sequence_begin_write(std::ostream& out, std::size_t n) {
         tag(out, sequence);
-        Binary::sequence_begin_write(out, n);
+        CBinary::sequence_begin_write(out, n);
     }
     static std::size_t sequence_begin_read(std::istream& in) {
         expect(in, sequence);
-        return Binary::sequence_begin_read(in);
+        return CBinary::sequence_begin_read(in);
     }
     template <class T> static void scalar_write(std::ostream& out, T value) {
         tag(out, leaf);
-        Binary::sequence_begin_write(out, sizeof(T));
-        Binary::scalar_write(out, value);
+        CBinary::sequence_begin_write(out, sizeof(T));
+        CBinary::scalar_write(out, value);
     }
     template <class T> static T scalar_read(std::istream& in) {
         expect(in, leaf);
-        if (Binary::sequence_begin_read(in) != sizeof(T))
-            throw Error("incorrect framed scalar size");
-        return Binary::scalar_read<T>(in);
+        if (CBinary::sequence_begin_read(in) != sizeof(T))
+            throw CError("incorrect framed scalar size");
+        return CBinary::scalar_read<T>(in);
     }
     static void string_write(std::ostream& out, std::string_view value) {
         tag(out, leaf);
-        Binary::string_write(out, value);
+        CBinary::string_write(out, value);
     }
     static std::string string_read(std::istream& in, std::size_t max) {
         expect(in, leaf);
-        return Binary::string_read(in, max);
+        return CBinary::string_read(in, max);
     }
-    static CGenericValue read_generic(std::istream& in, const Context& c) {
+    static CGenericValue read_generic(std::istream& in, const CContext& c) {
         CGenericValue result;
         result.kind = CGenericValue::Kind::fragment;
         auto take = [&]() -> unsigned char {
             if (result.spelling.size() >= c.max_string)
-                throw Error("framed opaque byte limit");
+                throw CError("framed opaque byte limit");
             auto ch = in.get();
             if (ch == EOF)
-                throw Error("truncated framed value");
+                throw CError("truncated framed value");
             result.spelling.push_back(static_cast<char>(ch));
             return static_cast<unsigned char>(ch);
         };
@@ -93,13 +93,13 @@ struct Framed : Binary {
         };
         auto payload = [&](std::size_t n) {
             if (n > c.max_string - result.spelling.size())
-                throw Error("framed opaque byte limit");
+                throw CError("framed opaque byte limit");
             while (n--)
                 take();
         };
         auto capture = [&](auto&& self, std::size_t depth) -> void {
             if (depth >= c.max_depth)
-                throw Error("framed opaque depth limit");
+                throw CError("framed opaque depth limit");
             switch (take()) {
             case leaf:
                 payload(length());
@@ -107,7 +107,7 @@ struct Framed : Binary {
             case sequence: {
                 auto n = length();
                 if (n > c.max_collection)
-                    throw Error("framed sequence limit");
+                    throw CError("framed sequence limit");
                 while (n--)
                     self(self, depth + 1);
                 break;
@@ -116,10 +116,10 @@ struct Framed : Binary {
                 std::size_t n = 0;
                 while (in.peek() != end) {
                     if (n++ >= c.max_collection || take() != field)
-                        throw Error("invalid framed object");
+                        throw CError("invalid framed object");
                     auto size = length();
                     if (!size)
-                        throw Error("empty framed key");
+                        throw CError("empty framed key");
                     payload(size);
                     self(self, depth + 1);
                 }
@@ -127,7 +127,7 @@ struct Framed : Binary {
                 break;
             }
             default:
-                throw Error("unknown framed tag");
+                throw CError("unknown framed tag");
             }
         };
         capture(capture, 0);
@@ -139,18 +139,18 @@ struct Framed : Binary {
     // This fixture's scalar/collection payloads are fixed-width or length
     // framed and byte round-tripping is its explicit losslessness contract.
     static bool candidate_value_equivalent(const CRuntimeValue&, std::string_view source,
-                                           std::string_view witness, const Context&) {
+                                           std::string_view witness, const CContext&) {
         return source == witness;
     }
-    static void write_generic(std::ostream& out, const CGenericValue& value, const Context& c) {
+    static void write_generic(std::ostream& out, const CGenericValue& value, const CContext& c) {
         auto bytes = value.render();
         std::istringstream check(bytes);
         (void)read_generic(check, c);
         if (check.peek() != EOF)
-            throw Error("trailing framed opaque bytes");
+            throw CError("trailing framed opaque bytes");
         out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
         if (!out)
-            throw Error("framed opaque write failed");
+            throw CError("framed opaque write failed");
     }
 };
 // The same framing can preserve opaque values without promising candidate
@@ -164,22 +164,22 @@ struct FramedOpaqueOnly : Framed {
 struct FramedCompleteOnly : Framed {
     static constexpr std::string_view id = "framed-complete", label = "Complete-only framed binary";
     static bool candidate_value_equivalent(const CRuntimeValue&, std::string_view, std::string_view,
-                                           const Context&) = delete;
+                                           const CContext&) = delete;
 };
 // Consumer-defined physical table and identity domain, using the same
 // framed field grammar for ordinary core reconstruction and recovery.
 struct StagedFramed : Framed {
     static constexpr std::string_view id = "staged-framed", label = "Staged framed recovery";
-    static std::string graph_allocate_identity(const CObject&, std::size_t, const Context&);
-    static void graph_reference_write(std::ostream&, std::string_view, const Context&);
-    static std::string graph_reference_read(std::istream&, const Context&);
+    static std::string graph_allocate_identity(const CObject&, std::size_t, const CContext&);
+    static void graph_reference_write(std::ostream&, std::string_view, const CContext&);
+    static std::string graph_reference_read(std::istream&, const CContext&);
     static void graph_envelope_write(std::ostream&, std::span<const CInlineGraphRecord>,
-                                     const Context&);
-    static memory::Vector<CInlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
-    static std::string opaque_context_key(const Context&);
+                                     const CContext&);
+    static memory::Vector<CInlineGraphRecord> graph_envelope_read(std::istream&, const CContext&);
+    static std::string opaque_context_key(const CContext&);
     static bool candidate_value_equivalent(const CRuntimeValue&, std::string_view, std::string_view,
-                                           const Context&);
+                                           const CContext&);
 };
 using ConfiguredFormats =
-    std::tuple<Text, Binary, Wire, Framed, FramedOpaqueOnly, FramedCompleteOnly, StagedFramed>;
+    std::tuple<CText, CBinary, CWire, Framed, FramedOpaqueOnly, FramedCompleteOnly, StagedFramed>;
 } // namespace lo6rs::serialization

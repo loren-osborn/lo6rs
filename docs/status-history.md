@@ -52,7 +52,7 @@ is supported by the facade; altered punctuation or value encodings fail closed.
 The facade supports bounded direct-object and multi-root tree-section I/O,
 including pre-commit extent validation and shared forest dictionaries.
 The legacy entry points retain their bytes; dictionary Binary remains explicitly
-selected rather than silently replacing `format<Binary>()`. Arbitrary tokenizer,
+selected rather than silently replacing `format<CBinary>()`. Arbitrary tokenizer,
 schema-provider components and verified Velocity compatibility remain
 outstanding. Fixed-extent binary header components and empty auxiliary sections
 are supported. Default dictionary Binary now preserves opaque fields of known
@@ -66,7 +66,7 @@ passed 28 tests with seven optional scripting skips and zero failures; see
 
 ## Implemented default serialization revision
 
-The [merge-friendly format revision](text-format-revision.md) now has count-free indented `Text` (with `MergeText` as a source alias), named polymorphic tree I/O, first-encounter typed inline graph framing with fresh write-time address-derived IDs for normal saves, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands using the independently selectable `CLegacyText` codec; normal ALife editor and scripting defaults select `Text`. The global default now selects the revised grammar; migration regression is covered by the integrated suite; initial named-field owning-tree class recovery/re-export with consistent native bases or trusted hints is implemented; owning-tree population inference/promotion, class-wide base discovery in capable named-field trees, and embedded population aggregation in selected ordinary reflected fields are implemented; instance-level inferred-property reflection and transactional direct-object population aggregation implemented. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.
+The [merge-friendly format revision](text-format-revision.md) now has count-free indented `CText` (with `MergeText` as a source alias), named polymorphic tree I/O, first-encounter typed inline graph framing with fresh write-time address-derived IDs for normal saves, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands using the independently selectable `CLegacyText` codec; normal ALife editor and scripting defaults select `CText`. The global default now selects the revised grammar; migration regression is covered by the integrated suite; initial named-field owning-tree class recovery/re-export with consistent native bases or trusted hints is implemented; owning-tree population inference/promotion, class-wide base discovery in capable named-field trees, and embedded population aggregation in selected ordinary reflected fields are implemented; instance-level inferred-property reflection and transactional direct-object population aggregation implemented. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.
 
 ## Native object scope
 
@@ -107,7 +107,7 @@ automatically migrated.
 
 ## Integrated application and correctness checkpoint
 
-The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy residency, native custom value composition, shared and weak identity, specialized editing and unknown-field/class preservation together. It is an integrated command-line example, not a complete real game/editor. The name publication boundaries now reject invalidated names in both domains without changing the public `Name` fields. Failed graph reconstruction attempts all captured property restorations even if a native setter throws and reports rollback failure with the original exception nested. Native side effects and arbitrary failing owning-edge restorations remain outside a guaranteed transaction.
+The [file-backed scene tool](scene-tool.md) exercises directory discovery, lazy residency, native custom value composition, shared and weak identity, specialized editing and unknown-field/class preservation together. It is an integrated command-line example, not a complete real game/editor. The name publication boundaries now reject invalidated names in both domains without changing the public `CName` fields. Failed graph reconstruction attempts all captured property restorations even if a native setter throws and reports rollback failure with the original exception nested. Native side effects and arbitrary failing owning-edge restorations remain outside a guaranteed transaction.
 
 ## Late-bound class checkpoint
 
@@ -278,7 +278,7 @@ non-editable/read-only restrictions, and reuse grouped transactional edits.
 ALife uses a composite position editor, displays creature ID/age read-only,
 exercises dynamic prototype retirement and extracts separate executable and
 level localization keys, and persists custom native cell positions in separate
-bookmark documents. One-argument `Name` supplies deterministic labels;
+bookmark documents. One-argument `CName` supplies deterministic labels;
 explicit labels and existing file schemas are unchanged.
 
 The engine-neutral bridge now supports synchronous typed callable invocation.

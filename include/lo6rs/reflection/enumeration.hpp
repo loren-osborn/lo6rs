@@ -8,9 +8,9 @@ namespace lo6rs {
 template <class T>
 concept EnumerationStorage = std::is_enum_v<T> || (std::integral<T> && !std::same_as<T, bool>);
 template <EnumerationStorage T> class CEnumeratedType final : public CNativeType<T> {
-    std::vector<std::pair<T, Name>> m_choices;
+    std::vector<std::pair<T, CName>> m_choices;
     T m_default{};
-    const Name& name_of(T v) const {
+    const CName& name_of(T v) const {
         for (auto& [x, n] : m_choices)
             if (x == v)
                 return n;
@@ -18,7 +18,7 @@ template <EnumerationStorage T> class CEnumeratedType final : public CNativeType
     }
 
 public:
-    explicit CEnumeratedType(std::vector<std::pair<T, Name>> values, std::optional<T> initial = {})
+    explicit CEnumeratedType(std::vector<std::pair<T, CName>> values, std::optional<T> initial = {})
         : m_choices(std::move(values)) {
         if (m_choices.empty())
             throw std::invalid_argument("empty enumeration");
@@ -39,8 +39,8 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::ENUMERATION;
     }
-    std::vector<Name> choices() const override {
-        std::vector<Name> n;
+    std::vector<CName> choices() const override {
+        std::vector<CName> n;
         for (auto& [v, name] : m_choices)
             n.push_back(name);
         return n;
@@ -61,11 +61,11 @@ public:
     void validate(const void* p) const override {
         (void)name_of(*static_cast<const T*>(p));
     }
-    void write(std::ostream& s, const void* p, const serialization::Format& f,
-               const serialization::Context& c) const override {
+    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+               const serialization::CContext& c) const override {
         if (f.human_readable || f.named_enumerations) {
             auto& n = name_of(*static_cast<const T*>(p));
-            if (f.type == typeid(serialization::Binary) && c.binary_document)
+            if (f.type == typeid(serialization::CBinary) && c.binary_document)
                 c.binary_document->write_string(s, n.programmatic, c,
                                                 serialization::BinaryStringRole::ENUM_NAME);
             else
@@ -75,14 +75,14 @@ public:
         } else
             CNativeType<T>::write(s, p, f, c);
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         if (!f.human_readable && !f.named_enumerations) {
             CNativeType<T>::read(s, p, f, c);
             return;
         }
         auto n =
-            f.type == typeid(serialization::Binary) && c.binary_document
+            f.type == typeid(serialization::CBinary) && c.binary_document
                 ? c.binary_document->read_string(s, c, serialization::BinaryStringRole::ENUM_NAME)
                 : serialization::read_dispatch<std::string>(
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
@@ -91,12 +91,12 @@ public:
                 *static_cast<T*>(p) = v;
                 return;
             }
-        throw serialization::Error("unknown enum choice");
+        throw serialization::CError("unknown enum choice");
     }
 };
 template <EnumerationStorage T> using CEnumType = CEnumeratedType<T>;
 template <EnumerationStorage T>
-TypedType<T> enum_type(std::vector<std::pair<T, Name>> values,
+TypedType<T> enum_type(std::vector<std::pair<T, CName>> values,
                        std::type_identity_t<std::optional<T>> initial = {}) {
     return make_type<CEnumeratedType<T>>(std::move(values), initial);
 }

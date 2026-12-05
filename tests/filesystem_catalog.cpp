@@ -38,11 +38,11 @@ int main() {
         file("skip.txt", 5);
         file("sub/b.res", 2);
         int loads = 0;
-        auto name = [](const std::filesystem::path& relative) -> std::optional<Name> {
+        auto name = [](const std::filesystem::path& relative) -> std::optional<CName> {
             if (relative.extension() != ".res")
                 return {};
             auto text = relative.generic_string();
-            return Name{text, text};
+            return CName{text, text};
         };
         auto load = [&](const std::filesystem::path& path) {
             ++loads;
@@ -89,18 +89,18 @@ int main() {
               std::vector<std::int32_t>{canonical_id});
         CHECK(canonical.extent() == 3 && !canonical.resident(canonical_id) && loads == 2);
         DynamicResourceList<int, Tag> duplicate({"duplicates", "Duplicates"});
-        auto collision = [](const std::filesystem::path&) -> std::optional<Name> {
-            return Name{"same", "Same"};
+        auto collision = [](const std::filesystem::path&) -> std::optional<CName> {
+            return CName{"same", "Same"};
         };
         THROWS(discover_directory(duplicate, root, collision, load, true));
         CHECK(duplicate.size() == 0 && loads == 2);
-        auto human_collision = [](const std::filesystem::path& path) -> std::optional<Name> {
-            return Name{path.generic_string(), "Same"};
+        auto human_collision = [](const std::filesystem::path& path) -> std::optional<CName> {
+            return CName{path.generic_string(), "Same"};
         };
         THROWS(discover_directory(duplicate, root, human_collision, load, true));
         CHECK(duplicate.size() == 0);
-        auto invalid = [](const std::filesystem::path&) -> std::optional<Name> {
-            Name n{"valid", "Valid"};
+        auto invalid = [](const std::filesystem::path&) -> std::optional<CName> {
+            CName n{"valid", "Valid"};
             n.human.clear();
             return n;
         };
@@ -124,9 +124,9 @@ int main() {
         using namespace lo6rs::localization;
         DynamicResourceList<CLocalizedString, Tag> strings({"localized", "Localized"});
         auto text_root = root / "sub";
-        auto name_text = [](const std::filesystem::path& path) -> std::optional<Name> {
+        auto name_text = [](const std::filesystem::path& path) -> std::optional<CName> {
             auto key = path.generic_string();
-            return Name{key, key};
+            return CName{key, key};
         };
         discover_directory(strings, text_root, name_text, [&](const std::filesystem::path& path) {
             CResourceOrigin origin("sub/" + path.filename().generic_string());

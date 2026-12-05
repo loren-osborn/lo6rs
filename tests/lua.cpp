@@ -41,8 +41,8 @@ LO6RS_METHOD(gain, "Gain", integer_type<int>(), integer_type<int>(0, 10));
 LO6RS_END_CLASS()
 int main() {
     try {
-        Session session;
-        Session::Callable retained;
+        CSession session;
+        CSession::Callable retained;
         Actor a, b;
         a.target = &b;
         {

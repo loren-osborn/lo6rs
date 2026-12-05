@@ -6,6 +6,6 @@ bool stream_component_roundtrip() {
     auto codec = framed_string(escaped_terminator_field(';', '\\'));
     std::stringstream bytes;
     const std::string value("a;\\b\0", 5);
-    codec->write(bytes, value, Context{}, {});
-    return codec->read(bytes, Context{}, {}) == value && bytes.rdbuf()->sgetc() == EOF;
+    codec->write(bytes, value, CContext{}, {});
+    return codec->read(bytes, CContext{}, {}) == value && bytes.rdbuf()->sgetc() == EOF;
 }

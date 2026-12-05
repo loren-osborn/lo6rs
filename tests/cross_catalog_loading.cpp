@@ -134,7 +134,7 @@ int main() {
         THROWS(logged_root.preload(0));
         CHECK(destroyed == std::vector<int>({3}));
         CHECK(!logged_root.resident(0) && logged_mid.resident(0) && logged_leaf.resident(0));
-        CMasterResourceList logged_all(Name{"logged.master", "Logged Master"}, logged_root,
+        CMasterResourceList logged_all(CName{"logged.master", "Logged Master"}, logged_root,
                                       logged_mid, logged_leaf);
         CHECK(logged_all.purge() == 2);
         CHECK(destroyed == std::vector<int>({3, 2, 1}));

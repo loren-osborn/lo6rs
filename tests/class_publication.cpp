@@ -43,7 +43,7 @@ template <class Action> void rejects_mutation(Action action) {
 }
 
 static void check_publication(std::string_view mode) {
-    auto pending = std::make_unique<CClassInfo>(Name{"PublicationRuntime", "Publication Runtime"},
+    auto pending = std::make_unique<CClassInfo>(CName{"PublicationRuntime", "Publication Runtime"},
                                                 &Base::staticClassInfo());
     auto* alias = pending.get();
     // The compatibility profile is legal before publication.
@@ -65,11 +65,11 @@ static void check_publication(std::string_view mode) {
     rejects_mutation(
         [&] { alias->markRuntimeExtensible("get", RuntimeOverride::FALLBACK_ALLOWED); });
     rejects_mutation(
-        [&] { alias->addProperty(Name{"newValue"}, &Base::value, integer_type<int>()); });
+        [&] { alias->addProperty(CName{"newValue"}, &Base::value, integer_type<int>()); });
     rejects_mutation(
-        [&] { alias->addMethod(Name{"newMethod"}, &Base::get, integer_type<int>()); });
+        [&] { alias->addMethod(CName{"newMethod"}, &Base::get, integer_type<int>()); });
     rejects_mutation([&] {
-        alias->addManagedProperty(Name{"managedValue"}, &Base::value, integer_type<int>(),
+        alias->addManagedProperty(CName{"managedValue"}, &Base::value, integer_type<int>(),
                                     [](Base& b, const int& v) { b.value = v; });
     });
     CHECK(cls.profiles().size() == 1 && &cls.profile("original") == profile);
@@ -82,7 +82,7 @@ static void check_publication(std::string_view mode) {
 // A manually assembled native descriptor must not publish a mismatched
 // instance merely because it was given a valid native default constructor.
 static void check_native_factory() {
-    static CClassInfo incorrect(Name{"IncorrectFactory", "Incorrect Factory"},
+    static CClassInfo incorrect(CName{"IncorrectFactory", "Incorrect Factory"},
                                 &Base::staticClassInfo());
     incorrect.setFactory<Base>();
     lo6rs::detail::register_class(incorrect);

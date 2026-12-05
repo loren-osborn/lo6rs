@@ -10,7 +10,7 @@ namespace lo6rs::resources {
 /// Retaining list contract. Identity, reference count, and payload residency are distinct.
 class CResourceList : public CListBase {
 public:
-    explicit CResourceList(Name n) : CListBase(std::move(n)) {}
+    explicit CResourceList(CName n) : CListBase(std::move(n)) {}
     virtual ~CResourceList() = default;
     CResourceList(const CResourceList&) = delete;
     CResourceList& operator=(const CResourceList&) = delete;
@@ -19,7 +19,7 @@ public:
     std::size_t size() const noexcept override = 0;
     virtual std::size_t extent() const noexcept = 0;
     bool valid_id(std::int32_t) const noexcept override = 0;
-    const Name& item_name(std::int32_t) const override = 0;
+    const CName& item_name(std::int32_t) const override = 0;
     std::int32_t find_id(std::string_view, bool human = false) const override = 0;
     virtual const std::vector<std::int32_t>& ordered_ids() const = 0;
     std::vector<std::int32_t> ids() const override {

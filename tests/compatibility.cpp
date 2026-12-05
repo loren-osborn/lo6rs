@@ -45,7 +45,7 @@ LO6RS_PROFILE("old", "Old Character",
                    "Hit Points", integer_type<int>(0, 100),
                    [](const Character& c) {
                        if (std::trunc(c.health) != c.health)
-                           throw serialization::Error("lossy health");
+                           throw serialization::CError("lossy health");
                        return static_cast<int>(c.health);
                    },
                    [](Character& c, int v) {
@@ -61,7 +61,7 @@ int main() {
         src.max = 90;
         src.pos.x = 3;
         src.pos.y = 4;
-        serialization::Context old;
+        serialization::CContext old;
         old.select(src.classInfo(), "old");
         old.select(src.pos.classInfo(), "old");
         for (auto f : serialization::formats()) {
@@ -96,19 +96,19 @@ int main() {
         std::istringstream invalid(
             "{\"Health\" = 20; \"Maximum\" = 40; \"Location\" = {\"X\" = 1; \"Y\" = oops;};}");
         THROWS(
-            serialization::read_object(invalid, dst, serialization::format<serialization::Text>()));
+            serialization::read_object(invalid, dst, serialization::format<serialization::CText>()));
         CHECK(dst.health == 60 && dst.max == 50 && dst.pos.x == 11);
-        serialization::Context bad;
+        serialization::CContext bad;
         bad.select(Character::staticClassInfo(), "invalid");
         std::stringstream invalid_setter;
         serialization::write_object(invalid_setter, src,
-                                    serialization::format<serialization::Text>(), bad);
+                                    serialization::format<serialization::CText>(), bad);
         THROWS(serialization::read_object(invalid_setter, dst,
-                                          serialization::format<serialization::Text>(), bad));
+                                          serialization::format<serialization::CText>(), bad));
         CHECK(dst.max == 50 && dst.health == 60);
         src.health = 42.5f;
         std::stringstream ss;
-        THROWS(serialization::write_object(ss, src, serialization::format<serialization::Text>(),
+        THROWS(serialization::write_object(ss, src, serialization::format<serialization::CText>(),
                                            old));
         std::cout << "compatibility: PASS\n";
     } catch (const std::exception& e) {

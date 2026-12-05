@@ -15,7 +15,7 @@ void test_experiment() {
         require(living_types().count(grazer) == grazer_count + 3 &&
                     living_types().count(scout) == scout_count + 4,
                 "unexpected initial retention");
-        const auto expected = encode(*experiment, format<Binary>(), false, true);
+        const auto expected = encode(*experiment, format<CBinary>(), false, true);
         experiment->worlds.emplace("aliased", experiment->worlds.at("control"));
         bool aliased = false;
         try {
@@ -31,12 +31,12 @@ void test_experiment() {
         } catch (const std::exception&) {
             rejected_count = true;
         }
-        require(rejected_count && encode(*experiment, format<Binary>(), false, true) == expected,
+        require(rejected_count && encode(*experiment, format<CBinary>(), false, true) == expected,
                 "invalid continuation changed source");
         // Editor snapshots must retain every nested resource, even while the
         // archived entry is absent. Undo restores the exact copy, not a live alias.
         {
-            editor::Session edit;
+            editor::CSession edit;
             edit.select(*experiment);
             edit.erase_map_entry("archive", std::string("original"));
             require(experiment->archive.empty(), "archive erase failed");
@@ -49,7 +49,7 @@ void test_experiment() {
             ArchiveAliasProbe probe;
             probe.experiment = experiment;
             probe.alias = &experiment->archive.at("original");
-            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
                 std::ostringstream rejected;
                 bool caught = false;
                 auto options = context();
@@ -59,23 +59,23 @@ void test_experiment() {
                 };
                 try {
                     write_graph(rejected, probe, *f, options);
-                } catch (const serialization::Error&) {
+                } catch (const serialization::CError&) {
                     caught = true;
                 }
                 require(caught && rejected.str().empty(),
                         "embedded archive alias accepted by " + std::string(f->id));
             }
         }
-        require(encode(*experiment, format<Binary>(), false, true) == expected,
+        require(encode(*experiment, format<CBinary>(), false, true) == expected,
                 "archive edit/undo changed experiment");
-        for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
             const auto bytes = encode(*experiment, *f, false);
             std::istringstream input(bytes);
             auto restored = decode<EvolutionExperiment>(input, *f, false);
             validate_experiment(*restored);
             require(restored->selected.lock() == restored->worlds.at("selected"),
                     "wrong selected world");
-            require(encode(*restored, format<Binary>(), false, true) == expected,
+            require(encode(*restored, format<CBinary>(), false, true) == expected,
                     "multi-world reconstruction diverged");
             advance_experiment(*restored, 1);
             auto child = [&](const char* name) -> const GeneticCreature& {
@@ -94,13 +94,13 @@ void test_experiment() {
                         control_world.creatures.front()->energy + child("control").energy,
                     "selected genotype did not change metabolic cost");
             advance_experiment(*restored, 10);
-            const auto continued = encode(*restored, format<Binary>(), false, true);
-            std::istringstream control_input(encode(*experiment, format<Binary>(), false));
-            auto control = decode<EvolutionExperiment>(control_input, format<Binary>(), false);
+            const auto continued = encode(*restored, format<CBinary>(), false, true);
+            std::istringstream control_input(encode(*experiment, format<CBinary>(), false));
+            auto control = decode<EvolutionExperiment>(control_input, format<CBinary>(), false);
             advance_experiment(*control, 11);
-            require(encode(*control, format<Binary>(), false, true) == continued,
+            require(encode(*control, format<CBinary>(), false, true) == continued,
                     "multi-world replay diverged");
-            require(encode(*experiment, format<Binary>(), false, true) == expected,
+            require(encode(*experiment, format<CBinary>(), false, true) == expected,
                     "multi-world replay mutated source");
             std::cout << f->id << " three-world checkpoint: " << bytes.size() << " bytes\n";
             std::weak_ptr<Game> selected = restored->selected;

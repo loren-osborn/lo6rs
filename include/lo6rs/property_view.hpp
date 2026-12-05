@@ -13,7 +13,7 @@ class CReflectedPropertyView {
     CObjectView m_object;
     const CClassInfo* m_pCls;
     const CProperty* m_pNative;
-    Name m_name;
+    CName m_name;
     TypePtr m_pInferredType;
     bool m_dynamic = false;
     memory::String m_dynamicTag;
@@ -54,7 +54,7 @@ class CReflectedPropertyView {
     friend CReflectedPropertyView reflected_property(CObjectView, std::string_view);
 
 public:
-    const Name& name() const noexcept {
+    const CName& name() const noexcept {
         return m_name;
     }
     bool inferred() const noexcept {
@@ -94,7 +94,7 @@ public:
     memory::any boxed() const {
         return type().copyValue(address());
     }
-    void assign(const memory::any& value, const serialization::Context& context = {}) const {
+    void assign(const memory::any& value, const serialization::CContext& context = {}) const {
         auto& o = m_object.get();
         if (m_pNative) {
             (void)object();

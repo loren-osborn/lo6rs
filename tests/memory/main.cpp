@@ -29,14 +29,14 @@ struct alignas(128) Item final : CObject {
 };
 LO6RS_BEGIN_CLASS(Item, "Item") LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_PROPERTY(numbers, "Numbers",
-               sequence_type<int, memory::Allocator<int>>(integer_type<int>(0, 10)));
+               sequence_type<int, memory::CAllocator<int>>(integer_type<int>(0, 10)));
 LO6RS_END_CLASS()
-struct alignas(128) Throwing : memory::Allocated {
+struct alignas(128) Throwing : memory::CAllocated {
     Throwing() {
         throw 1;
     }
 };
-struct OrdinaryThrowing : memory::Allocated {
+struct OrdinaryThrowing : memory::CAllocated {
     OrdinaryThrowing() {
         throw 1;
     }
@@ -65,7 +65,7 @@ int main(int argc, char** argv) {
                 memory::Vector<Aligned> v;
                 v.resize(9);
                 CHECK(reinterpret_cast<std::uintptr_t>(v.data()) % alignof(Aligned) == 0);
-                std::list<int, memory::Allocator<int>> l{1, 2, 3};
+                std::list<int, memory::CAllocator<int>> l{1, 2, 3};
                 auto copy = l;
                 CHECK(copy == l);
                 memory::UnorderedMap<int, int> map;
@@ -88,7 +88,7 @@ int main(int argc, char** argv) {
             weak.reset();
             CHECK(probe::outstanding() == baseline);
         } else if (test == "overflow") {
-            memory::Allocator<Aligned> a;
+            memory::CAllocator<Aligned> a;
             auto count = probe::count();
             bool threw = false;
             try {
@@ -187,7 +187,7 @@ int main(int argc, char** argv) {
             }
         } else if (test == "reflected_sequence") {
             Item obj;
-            editor::Session session;
+            editor::CSession session;
             session.select(obj);
             session.edit("numbers", memory::Vector<int>{4, 5});
             CHECK(obj.numbers.size() == 2 && obj.numbers[0] == 4);
@@ -287,7 +287,7 @@ int main(int argc, char** argv) {
         } else if (test == "editor_failure") {
             std::cerr << "editor failure: undo and redo rollback\n";
             Item item;
-            editor::Session session;
+            editor::CSession session;
             session.select(item);
             session.edit("value", 9);
             CHECK(session.undo() && item.value == 7);
@@ -310,7 +310,7 @@ int main(int argc, char** argv) {
                 const auto baseline = probe::outstanding();
                 {
                     Item transient;
-                    editor::Session edit(editor::HistoryRetention::DISCARD);
+                    editor::CSession edit(editor::HistoryRetention::DISCARD);
                     edit.select(transient);
                     const auto before = probe::outstanding();
                     edit.edit("value", 10);
@@ -318,7 +318,7 @@ int main(int argc, char** argv) {
                     std::cerr << "editor failure: grouped edit allocation " << n << '\n';
                     probe::fail_after(n);
                     try {
-                        edit.transaction([](editor::Session& e) {
+                        edit.transaction([](editor::CSession& e) {
                             e.edit("value", 11);
                             e.edit("value", 12);
                         });
@@ -339,7 +339,7 @@ int main(int argc, char** argv) {
             CHECK(completed && failures > 0);
         } else if (test == "zero") {
             auto baseline = probe::outstanding();
-            memory::Allocator<int> a;
+            memory::CAllocator<int> a;
             auto p = a.allocate(0);
             a.deallocate(p, 0);
             CHECK(probe::outstanding() == baseline);

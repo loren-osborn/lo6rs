@@ -7,7 +7,7 @@ namespace alife {
 void test_evolving_trails() {
     auto world = evolving_trail_demo();
     auto& first = dynamic_cast<EvolvingTrailCreature&>(*world->creatures.front());
-    const auto original = encode(*world, format<Binary>(), false);
+    const auto original = encode(*world, format<CBinary>(), false);
     const int p = cell(*world->level, first.x, first.y);
     const int q = p == 0 ? 1 : p - 1;
     world->trails.pixels.bytes[q] = 120;
@@ -59,12 +59,12 @@ void test_evolving_trails() {
     }
     auto direct = evolving_trail_demo();
     alife::advance(*direct, 120);
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(original);
-        auto restored = decode<TrailGame>(input, format<Binary>(), false);
+        auto restored = decode<TrailGame>(input, format<CBinary>(), false);
         auto& individual = dynamic_cast<EvolvingTrailCreature&>(*restored->creatures.front());
         auto saved = individual.trail_response;
-        editor::Session edit;
+        editor::CSession edit;
         edit.select(individual);
         edit.edit("trail_response", saved == 3 ? -3 : 3);
         require(edit.undo() && individual.trail_response == saved, "trait edit undo failed");
@@ -79,8 +79,8 @@ void test_evolving_trails() {
         std::istringstream checkpoint(encode(*restored, *f, false));
         auto resumed = decode<TrailGame>(checkpoint, *f, false);
         alife::advance(*resumed, 60);
-        require(encode(*resumed, format<Binary>(), false, true) ==
-                    encode(*direct, format<Binary>(), false, true),
+        require(encode(*resumed, format<CBinary>(), false, true) ==
+                    encode(*direct, format<CBinary>(), false, true),
                 "evolving trail replay diverged");
     }
     const auto grazers = std::count_if(direct->creatures.begin(), direct->creatures.end(),

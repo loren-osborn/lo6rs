@@ -1,8 +1,8 @@
 #include <lo6rs/reflection.hpp>
 struct Incomplete {};
 namespace lo6rs::serialization {
-template <class F> struct Codec<Incomplete, F> {
-    static void write(std::ostream&, const Incomplete&, const Context&) {};
+template <class F> struct CCodec<Incomplete, F> {
+    static void write(std::ostream&, const Incomplete&, const CContext&) {};
 };
 } // namespace lo6rs::serialization
 struct Wrong : lo6rs::CObject {

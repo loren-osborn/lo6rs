@@ -6,7 +6,7 @@
 namespace alife {
 // Integer convolution with edge renormalization; no floating point feedback
 // in the field evolution. The palette is visual, not a concentration scale.
-void diffuse_image(Image& image, const DiffusionKernel& kernel, int decay, const Level& level) {
+void diffuse_image(CImage& image, const DiffusionKernel& kernel, int decay, const Level& level) {
     auto& bytes = image.pixels.bytes;
     auto next = bytes;
     for (int y = 0; y < level.height; ++y)

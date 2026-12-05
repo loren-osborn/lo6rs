@@ -44,7 +44,7 @@ public:
     }
     void write(std::ostream& out, std::size_t n) const override {
         if (n > UINT32_MAX)
-            throw Error("stream index exceeds 32 bits");
+            throw CError("stream index exceeds 32 bits");
         auto v = static_cast<std::uint32_t>(n);
         switch (m_mode) {
         case IndexMode::FIXED32:
@@ -81,7 +81,7 @@ public:
             return v;
         }
         }
-        throw Error("invalid stream index codec");
+        throw CError("invalid stream index codec");
     }
 };
 } // namespace stream_detail

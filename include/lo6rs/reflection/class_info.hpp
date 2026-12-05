@@ -42,7 +42,7 @@ inline void register_class(CClassInfo&, bool internal = false);
  * Build before publication; inherited descriptors remain owned by their
  * declaring classes. Factories and metadata are executable-local bindings.
  */
-class CClassInfo : public memory::Allocated {
+class CClassInfo : public memory::CAllocated {
     friend void detail::register_class(CClassInfo&, bool);
     friend const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo>,
                                                     RuntimeClassFactory);
@@ -60,7 +60,7 @@ class CClassInfo : public memory::Allocated {
         if (m_published)
             throw std::logic_error("class definition already published");
     }
-    Name m_name;
+    CName m_name;
     const CClassInfo* m_pParent;
     memory::Vector<CProperty> m_properties;
     memory::Vector<CCompatibilityProfile> m_profiles;
@@ -73,7 +73,7 @@ class CClassInfo : public memory::Allocated {
 
 protected:
     template <class T>
-    void addRuntimeProperty(Name name, TypedType<T> type,
+    void addRuntimeProperty(CName name, TypedType<T> type,
                               PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(
@@ -96,7 +96,7 @@ protected:
     }
 
 public:
-    CClassInfo(Name name, const CClassInfo* parent) : m_name(std::move(name)), m_pParent(parent) {
+    CClassInfo(CName name, const CClassInfo* parent) : m_name(std::move(name)), m_pParent(parent) {
         m_name.validate();
     }
     // Descriptor identity is its address. The registry, inherited layouts and
@@ -134,7 +134,7 @@ public:
         throw std::invalid_argument(std::string(m_name.programmatic) + "::" + std::string(property) +
                                     " metadata: no declared property");
     }
-    const Name& name() const noexcept {
+    const CName& name() const noexcept {
         return m_name;
     }
     template <class C> void setFactory() {
@@ -251,7 +251,7 @@ public:
         markRuntimeExtensible(name, required ? RuntimeOverride::REQUIRED
                                                : RuntimeOverride::FALLBACK_ALLOWED);
     }
-    template <class Fn, class... D> void addMethod(Name n, Fn fn, D... d) {
+    template <class Fn, class... D> void addMethod(CName n, Fn fn, D... d) {
         requireUnpublished();
         for (auto& m : m_methods)
             if (m.name().programmatic == n.programmatic)
@@ -267,8 +267,8 @@ public:
                 return p;
         throw std::out_of_range("unknown compatibility profile");
     }
-    void addProfile(Name name, std::vector<CSerializedField> fields,
-                     std::optional<Name> serialized_class_name = {}) {
+    void addProfile(CName name, std::vector<CSerializedField> fields,
+                     std::optional<CName> serialized_class_name = {}) {
         requireUnpublished();
         name.validate();
         if (serialized_class_name)
@@ -292,7 +292,7 @@ public:
         m_profiles.push_back({std::move(name), std::move(fields), std::move(serialized_class_name)});
     }
     template <class C, class T>
-    void addProperty(Name n, T C::* member, TypedType<T> type,
+    void addProperty(CName n, T C::* member, TypedType<T> type,
                       PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(
@@ -314,7 +314,7 @@ public:
         m_properties.emplace_back(std::move(n), member, std::move(type), presentation);
     }
     template <class C, class T, class Setter>
-    void addManagedProperty(Name n, T C::* member, TypedType<T> type, Setter setter,
+    void addManagedProperty(CName n, T C::* member, TypedType<T> type, Setter setter,
                               PropertyPresentation presentation = PropertyPresentation::NORMAL) {
         requireUnpublished();
         static_assert(

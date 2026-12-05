@@ -14,8 +14,8 @@ struct CCommandResult {
 };
 /// Shared terminal command vocabulary; does not own its session or backend.
 class CCommandModel {
-    Session& m_session;
-    Backend* m_pBackend;
+    CSession& m_session;
+    CBackend* m_pBackend;
     static std::size_t index_token(std::string_view token) {
         std::size_t index{};
         auto r = std::from_chars(token.data(), token.data() + token.size(), index);
@@ -37,7 +37,7 @@ class CCommandModel {
     }
 
 public:
-    explicit CCommandModel(Session& s, Backend* backend = nullptr)
+    explicit CCommandModel(CSession& s, CBackend* backend = nullptr)
         : m_session(s), m_pBackend(backend) {}
     std::vector<std::string> rows() const {
         std::vector<std::string> lines{std::string(m_session.inspect().classInfo().name().human)};

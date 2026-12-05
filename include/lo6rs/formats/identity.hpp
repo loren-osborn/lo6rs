@@ -16,7 +16,7 @@ inline std::uint32_t address_identity(std::string_view id) {
     auto parsed = std::from_chars(id.data(), id.data() + id.size(), n);
     if (parsed.ec != std::errc{} || parsed.ptr != id.data() + id.size() || !n ||
         std::to_string(n) != id)
-        throw Error("invalid 32-bit object identity");
+        throw CError("invalid 32-bit object identity");
     return n;
 }
 } // namespace lo6rs::serialization::detail

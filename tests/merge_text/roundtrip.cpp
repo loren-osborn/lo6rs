@@ -30,7 +30,7 @@ void roundtrip() {
     std::ostringstream again;
     write_tree(again, *copy, f);
     CHECK(again.str() == expected);
-    for (auto codec : {&format<Binary>(), &format<Wire>()}) {
+    for (auto codec : {&format<CBinary>(), &format<CWire>()}) {
         std::stringstream bytes;
         write_tree(bytes, root, *codec);
         auto restored = std::dynamic_pointer_cast<Root>(read_tree(bytes, *codec));

@@ -11,24 +11,24 @@ namespace lo6rs::serialization {
 template <class T, class F>
     requires std::derived_from<T, CObject> && std::default_initializable<T> &&
              std::copy_constructible<T> && std::is_copy_assignable_v<T>
-struct Codec<T, F> {
-    static void write(std::ostream& s, const T& v, const Context& c) {
+struct CCodec<T, F> {
+    static void write(std::ostream& s, const T& v, const CContext& c) {
         if (typeid(v) != typeid(T))
-            throw Error("inline object type mismatch");
+            throw CError("inline object type mismatch");
         if (c.max_depth < 2)
-            throw Error("object depth limit exceeded");
+            throw CError("object depth limit exceeded");
         auto child = c;
         --child.max_depth;
         if (child.write_object_edge) {
             if (child.write_object_edge(s, {&v, ObjectEdgeKind::EMBEDDED, &T::staticClassInfo},
                                         child))
-                throw Error("embedded value cannot be represented by an object identity");
+                throw CError("embedded value cannot be represented by an object identity");
         } else
             write_object(s, v, format<F>(), child);
     }
-    static T read(std::istream& s, const Context& c) {
+    static T read(std::istream& s, const CContext& c) {
         if (c.max_depth < 2)
-            throw Error("object depth limit exceeded");
+            throw CError("object depth limit exceeded");
         auto child = c;
         --child.max_depth;
         T v;
@@ -41,16 +41,16 @@ struct Codec<T, F> {
 };
 // Explicit loading entry points; the original Context-based API remains
 // available for compatibility, including ignore/delegate policies.
-inline void read_object_strict(std::istream& s, CObject& object, const Format& f,
-                               const Context& options = {}) {
+inline void read_object_strict(std::istream& s, CObject& object, const CFormat& f,
+                               const CContext& options = {}) {
     if (object.classInfo().recoveryOnly() ||
         (object.genericData() && object.genericData()->unknown_class_name))
-        throw Error("strict reconstruction requires an authoritative object class");
+        throw CError("strict reconstruction requires an authoritative object class");
     read_object(s, object, f, detail::strict_read_options(options));
 }
 template <class... Bases>
-void read_object_permissive(std::istream& s, CObject& object, const Format& f,
-                            const Context& options = {}) {
+void read_object_permissive(std::istream& s, CObject& object, const CFormat& f,
+                            const CContext& options = {}) {
     read_object(s, object, f, detail::permissive_read_options<Bases...>(options));
 }
 } // namespace lo6rs::serialization

@@ -3,7 +3,7 @@
 
 namespace alife {
 lo6rs::scripting::CClassDeclarations::CallableResolver
-javascript_behavior_resolver(const std::shared_ptr<lo6rs::scripting::Session>& session) {
+javascript_behavior_resolver(const std::shared_ptr<lo6rs::scripting::CSession>& session) {
     using namespace lo6rs::scripting;
     auto engine = make_javascript_engine(*session);
 #ifdef LO6RS_ALIFE_LUA
@@ -19,7 +19,7 @@ javascript_behavior_resolver(const std::shared_ptr<lo6rs::scripting::Session>& s
 #endif
     // The resolver owns the adapter for the command's duration. Published class
     // implementations use weak handles, not an engine owned by the registry.
-    return [engine](std::string_view name) -> Session::Callable {
+    return [engine](std::string_view name) -> CSession::Callable {
         return engine->retain_global_callable(name);
     };
 }

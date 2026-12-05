@@ -8,10 +8,10 @@
 
 namespace lo6rs::serialization::binary_detail {
 inline std::size_t read_dictionary_count(std::istream& in, const CStreamIndexCodec& index,
-                                         const Context& c) {
+                                         const CContext& c) {
     auto n = index.read(in);
     if (n > c.max_collection)
-        throw Error("binary dictionary collection limit exceeded");
+        throw CError("binary dictionary collection limit exceeded");
     return n;
 }
 inline std::string bytes_read(std::istream& in, std::size_t n, std::size_t limit) {
@@ -19,6 +19,6 @@ inline std::string bytes_read(std::istream& in, std::size_t n, std::size_t limit
 }
 inline void require_end(std::istream& in) {
     if (!in || in.rdbuf()->sgetc() != EOF)
-        throw Error("trailing or invalid binary section data");
+        throw CError("trailing or invalid binary section data");
 }
 } // namespace lo6rs::serialization::binary_detail

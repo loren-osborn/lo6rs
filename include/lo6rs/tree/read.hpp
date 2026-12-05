@@ -9,7 +9,7 @@
 namespace lo6rs::serialization {
 /// Reconstruct one owning tree; repeated identities and borrowed links are not representable.
 inline std::shared_ptr<CObject>
-read_tree(std::istream& s, const Format& f, const Context& options = {},
+read_tree(std::istream& s, const CFormat& f, const CContext& options = {},
           const CClassInfo& expected = CObject::staticClassInfo()) {
     detail::check_tree_read(s, f, options);
     detail::CTreeReadSession session(f);
@@ -28,7 +28,7 @@ read_tree(std::istream& s, const Format& f, const Context& options = {},
         std::istringstream replay(std::move(*captured));
         root = session.read_root(replay, expected, c);
         if (replay.rdbuf()->sgetc() != EOF)
-            throw Error("trailing captured tree data");
+            throw CError("trailing captured tree data");
     } else
         root = session.read_root(in, expected, c);
     session.finalize(c);
@@ -38,12 +38,12 @@ read_tree(std::istream& s, const Format& f, const Context& options = {},
 // past the section. An empty section is a valid empty forest. A caller can
 // enforce its own exact root count/types before publishing the result.
 inline memory::Vector<std::shared_ptr<CObject>>
-read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
-                  const Context& options = {},
+read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
+                  const CContext& options = {},
                   const CClassInfo& expected = CObject::staticClassInfo()) {
     detail::check_tree_read(s, f, options);
     if (byte_count > options.max_graph_bytes)
-        throw Error("tree section byte limit exceeded");
+        throw CError("tree section byte limit exceeded");
     detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);
     const bool discover = detail::tree_discovery_supported(f, options);
@@ -60,7 +60,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
         if (f.tree_section_separator_read)
             f.tree_section_separator_read(in);
         if (in.bad() || in.fail() || (in.eof() && bounded.remaining()))
-            throw Error("truncated tree section or invalid separator");
+            throw CError("truncated tree section or invalid separator");
         if (!bounded.remaining())
             break;
         auto before = bounded.remaining();
@@ -69,7 +69,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
         else
             roots.push_back(session.read_root(in, expected, c));
         if (bounded.remaining() >= before)
-            throw Error("tree section reader made no progress");
+            throw CError("tree section reader made no progress");
     }
     if (discovery) {
         discovery->finish(session.unknown_bases());
@@ -79,33 +79,33 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
             std::istringstream replay(std::move(bytes));
             roots.push_back(session.read_root(replay, expected, c));
             if (replay.rdbuf()->sgetc() != EOF)
-                throw Error("trailing captured tree data");
+                throw CError("trailing captured tree data");
         }
     }
     session.finalize(c);
     return roots;
 }
 inline std::shared_ptr<CObject>
-read_tree_strict(std::istream& s, const Format& f, const Context& options = {},
+read_tree_strict(std::istream& s, const CFormat& f, const CContext& options = {},
                  const CClassInfo& expected = CObject::staticClassInfo()) {
     return read_tree(s, f, detail::strict_read_options(options), expected);
 }
 template <class... Bases>
 std::shared_ptr<CObject>
-read_tree_permissive(std::istream& s, const Format& f, const Context& options = {},
+read_tree_permissive(std::istream& s, const CFormat& f, const CContext& options = {},
                      const CClassInfo& expected = CObject::staticClassInfo()) {
     return read_tree(s, f, detail::permissive_read_options<Bases...>(options), expected);
 }
 inline memory::Vector<std::shared_ptr<CObject>>
-read_tree_section_strict(std::istream& s, std::size_t size, const Format& f,
-                         const Context& options = {},
+read_tree_section_strict(std::istream& s, std::size_t size, const CFormat& f,
+                         const CContext& options = {},
                          const CClassInfo& expected = CObject::staticClassInfo()) {
     return read_tree_section(s, size, f, detail::strict_read_options(options), expected);
 }
 template <class... Bases>
 memory::Vector<std::shared_ptr<CObject>>
-read_tree_section_permissive(std::istream& s, std::size_t size, const Format& f,
-                             const Context& options = {},
+read_tree_section_permissive(std::istream& s, std::size_t size, const CFormat& f,
+                             const CContext& options = {},
                              const CClassInfo& expected = CObject::staticClassInfo()) {
     return read_tree_section(s, size, f, detail::permissive_read_options<Bases...>(options),
                              expected);

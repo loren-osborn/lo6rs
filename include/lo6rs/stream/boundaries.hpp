@@ -14,9 +14,9 @@ enum class StreamRepresentation { TEXT_COMPATIBLE, BINARY_ONLY };
 enum class StreamDocumentKind { TEXT, BINARY };
 inline void require_stream_representation(StreamRepresentation r, StreamDocumentKind kind) {
     if (r != StreamRepresentation::TEXT_COMPATIBLE && r != StreamRepresentation::BINARY_ONLY)
-        throw Error("invalid stream representation capability");
+        throw CError("invalid stream representation capability");
     if (kind == StreamDocumentKind::TEXT && r != StreamRepresentation::TEXT_COMPATIBLE)
-        throw Error("binary-only component at textual stream boundary");
+        throw CError("binary-only component at textual stream boundary");
 }
 // A boundary describes the exposed encoding, not its semantic type. A known
 // element count is not a byte extent; schema_extent requires type/context.
@@ -41,7 +41,7 @@ inline void validate_stream_boundary(CStreamBoundary b) {
     switch (b.kind) {
     case StreamBoundaryKind::FIXED_BYTES:
         if (!b.fixed_bytes || !*b.fixed_bytes)
-            throw Error("missing or zero fixed stream extent");
+            throw CError("missing or zero fixed stream extent");
         return;
     case StreamBoundaryKind::SCHEMA_EXTENT:
     case StreamBoundaryKind::BYTE_LENGTH_PREFIX:
@@ -53,10 +53,10 @@ inline void validate_stream_boundary(CStreamBoundary b) {
     case StreamBoundaryKind::ELEMENT_COUNT:
     case StreamBoundaryKind::DELEGATED:
         if (b.fixed_bytes)
-            throw Error("unexpected fixed stream extent");
+            throw CError("unexpected fixed stream extent");
         return;
     }
-    throw Error("invalid stream boundary kind");
+    throw CError("invalid stream boundary kind");
 }
 // A grammar separator is an explicit service, not a consequence of text bytes.
 // This checks local composition only, not arbitrary consumer grammar ambiguity.
@@ -68,18 +68,18 @@ inline void require_stream_boundary(CStreamBoundary b, StreamBoundaryContext sco
     if (scope != StreamBoundaryContext::CONSECUTIVE_VALUES &&
         scope != StreamBoundaryContext::GRAMMAR_SEPARATED &&
         scope != StreamBoundaryContext::PAYLOAD_FRAME)
-        throw Error("invalid stream boundary context");
+        throw CError("invalid stream boundary context");
     if (b.kind == StreamBoundaryKind::DELEGATED && scope != StreamBoundaryContext::PAYLOAD_FRAME)
-        throw Error("stream value has no independent boundary");
+        throw CError("stream value has no independent boundary");
     if (b.kind == StreamBoundaryKind::REMAINING_EXTENT)
-        throw Error("stream value requires an explicitly bounded remaining extent");
+        throw CError("stream value requires an explicitly bounded remaining extent");
     if (b.kind == StreamBoundaryKind::GRAMMAR_SEPARATOR &&
         scope != StreamBoundaryContext::GRAMMAR_SEPARATED)
-        throw Error("stream value requires a grammar separator");
+        throw CError("stream value requires a grammar separator");
 }
 inline void require_stream_index_boundary(CStreamBoundary b) {
     require_stream_boundary(b, StreamBoundaryContext::CONSECUTIVE_VALUES);
     if (b.kind == StreamBoundaryKind::SCHEMA_EXTENT || b.kind == StreamBoundaryKind::ELEMENT_COUNT)
-        throw Error("stream index requires an independent scalar extent");
+        throw CError("stream index requires an independent scalar extent");
 }
 } // namespace lo6rs::serialization

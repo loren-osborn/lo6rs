@@ -37,7 +37,7 @@ lists of already delivered functionality.
 
 ## Choose a persistence strategy
 
-Ordinary `format<Text>()` is the count-free readable encoding, with `MergeText`
+Ordinary `format<CText>()` is the count-free readable encoding, with `MergeText`
 as a source alias. Trees reject repeated objects; graphs preserve aliases and
 cycles. The normal graph writer emits definitions on first encounter; the
 current reader can also accept forward references. Ordinary tree reads and graph
@@ -48,7 +48,7 @@ The compiled default profiles (`default_stream_text()`,
 `default_stream_binary()`, `default_stream_wire()`) share a document interface.
 The dictionary Binary profile supports known-class opaque field recovery in
 ordinary direct objects, trees, bounded forests and graphs, with retained
-provenance and supported framing. `format<Binary>()` still uses the original
+provenance and supported framing. `format<CBinary>()` still uses the original
 packed encoding. Altered encodings must explicitly establish safe opaque
 recovery; a successful ordinary strict read is not evidence of that capability.
 See [Binary recovery](configured-binary.md#recovery-contract-and-remaining-work).

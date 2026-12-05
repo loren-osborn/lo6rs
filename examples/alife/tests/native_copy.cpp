@@ -37,7 +37,7 @@ void test_native_object_copy() {
         source->creature_target = prey;
         source->food_target = food;
         {
-            editor::Session editor;
+            editor::CSession editor;
             editor.select(*source);
             editor.edit_bitfield_text("status", "behavior", "\"Rest\"");
             editor.add_generic_text("Future field", "42");
@@ -73,7 +73,7 @@ void test_native_object_copy() {
         require(living_types().count(grazer) == g + 3 && destination_view.alive(),
                 "self assignment failed");
         {
-            editor::Session editor;
+            editor::CSession editor;
             editor.select(*source);
             editor.edit_generic_text("Future field", "99");
         }

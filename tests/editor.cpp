@@ -30,12 +30,12 @@ struct Fragile {
     }
 };
 namespace lo6rs::serialization {
-template <class F> struct Codec<Fragile, F> {
-    static void write(std::ostream& s, const Fragile& v, const Context& c) {
-        Codec<int, F>::write(s, v.value, c);
+template <class F> struct CCodec<Fragile, F> {
+    static void write(std::ostream& s, const Fragile& v, const CContext& c) {
+        CCodec<int, F>::write(s, v.value, c);
     }
-    static Fragile read(std::istream& s, const Context& c) {
-        return Fragile{Codec<int, F>::read(s, c)};
+    static Fragile read(std::istream& s, const CContext& c) {
+        return Fragile{CCodec<int, F>::read(s, c)};
     }
 };
 } // namespace lo6rs::serialization
@@ -61,9 +61,9 @@ LO6RS_PROPERTY(other, "Other", object_pointer_type<Node>());
 LO6RS_PROPERTY(scores, "Scores", array_type<int, 2>(integer_type<int>(0, 10)));
 LO6RS_METHOD(increment, "Increment", integer_type<int>(), integer_type<int>());
 LO6RS_END_CLASS()
-struct TestBackend : Backend {
+struct TestBackend : CBackend {
     std::vector<std::string> names;
-    void present(Session& s) override {
+    void present(CSession& s) override {
         for (auto& p : s.fields())
             names.emplace_back(p.name.human);
         s.edit("health", memory::any(90));
@@ -74,7 +74,7 @@ int main() {
         Node a, b;
         a.other = &b;
         b.other = &a;
-        Session s;
+        CSession s;
         s.select(a);
         s.bind("a", a);
         s.bind("b", b);
@@ -127,7 +127,7 @@ int main() {
         THROWS(s.selected());
         THROWS(s.undo());
         FragileNode fragile;
-        Session fs;
+        CSession fs;
         fs.select(fragile);
         THROWS(fs.edit("data", Fragile{13}));
         CHECK(fragile.data.value == 1);

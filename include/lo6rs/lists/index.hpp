@@ -24,12 +24,12 @@ public:
 namespace serialization {
 // A bare index codec is for explicitly positional data. A list-item descriptor
 // overrides it with stable named identity, including when nested in collections.
-template <class Tag, class F> struct Codec<CListIndex<Tag>, F> {
-    static void write(std::ostream& s, const CListIndex<Tag>& v, const Context& c) {
-        Codec<std::int32_t, F>::write(s, v.value(), c);
+template <class Tag, class F> struct CCodec<CListIndex<Tag>, F> {
+    static void write(std::ostream& s, const CListIndex<Tag>& v, const CContext& c) {
+        CCodec<std::int32_t, F>::write(s, v.value(), c);
     }
-    static CListIndex<Tag> read(std::istream& s, const Context& c) {
-        return CListIndex<Tag>{Codec<std::int32_t, F>::read(s, c)};
+    static CListIndex<Tag> read(std::istream& s, const CContext& c) {
+        return CListIndex<Tag>{CCodec<std::int32_t, F>::read(s, c)};
     }
 };
 } // namespace serialization

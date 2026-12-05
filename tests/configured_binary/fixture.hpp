@@ -15,7 +15,7 @@ using namespace lo6rs::serialization;
         bool caught = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const Error&) {                                                                   \
+        } catch (const CError&) {                                                                   \
             caught = true;                                                                         \
         }                                                                                          \
         CHECK(caught);                                                                             \
@@ -48,20 +48,20 @@ public:
     }
 };
 inline std::string graph_bytes(const CCompiledBinaryFormat& f, const CObject& root,
-                               const Context& c = {}) {
+                               const CContext& c = {}) {
     std::ostringstream out;
     f.write_graph(out, root, c);
     return out.str();
 }
 inline CObjectGraph load_graph(const CCompiledBinaryFormat& f, const std::string& bytes,
-                              const Context& c = {}) {
+                              const CContext& c = {}) {
     std::istringstream in(bytes);
     auto g = f.read_graph(in, c);
     CHECK(in.rdbuf()->sgetc() == EOF);
     return g;
 }
 inline CBinaryDocumentInfo inspect(const CCompiledBinaryFormat& f, const std::string& bytes,
-                                  const Context& c = {}) {
+                                  const CContext& c = {}) {
     std::istringstream in(bytes);
     auto info = f.inspect(in, c);
     CHECK(in.rdbuf()->sgetc() == EOF);

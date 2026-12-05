@@ -22,9 +22,9 @@ struct Register {
 template <template <class> class T> struct RegisterFormats {
     explicit RegisterFormats(std::string name) {
         using namespace lo6rs::serialization;
-        Register(name + ".text", &T<Text>::run);
-        Register(name + ".binary", &T<Binary>::run);
-        Register(name + ".wire", &T<Wire>::run);
+        Register(name + ".text", &T<CText>::run);
+        Register(name + ".binary", &T<CBinary>::run);
+        Register(name + ".wire", &T<CWire>::run);
     }
 };
 inline int run(int argc, char** argv) {

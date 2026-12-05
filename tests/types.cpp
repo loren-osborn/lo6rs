@@ -23,24 +23,24 @@ struct Point {
     bool operator==(const Point&) const = default;
 };
 namespace lo6rs::serialization {
-template <class F> struct Codec<Point, F> {
-    static void write(std::ostream& s, const Point& p, const Context& c) {
+template <class F> struct CCodec<Point, F> {
+    static void write(std::ostream& s, const Point& p, const CContext& c) {
         F::begin_write(s);
         F::field_write(s, "X");
-        Codec<int, F>::write(s, p.x, c);
+        CCodec<int, F>::write(s, p.x, c);
         F::field_end_write(s);
         F::field_write(s, "Y");
-        Codec<int, F>::write(s, p.y, c);
+        CCodec<int, F>::write(s, p.y, c);
         F::field_end_write(s);
         F::end_write(s);
     }
-    static Point read(std::istream& s, const Context& c) {
+    static Point read(std::istream& s, const CContext& c) {
         F::begin_read(s);
         F::field_read(s, "X");
-        auto x = Codec<int, F>::read(s, c);
+        auto x = CCodec<int, F>::read(s, c);
         F::field_end_read(s);
         F::field_read(s, "Y");
-        auto y = Codec<int, F>::read(s, c);
+        auto y = CCodec<int, F>::read(s, c);
         F::field_end_read(s);
         F::end_read(s);
         return {x, y};
@@ -110,7 +110,7 @@ int main() {
         THROWS(mood.set(a, static_cast<Mood>(2)));
         CHECK(a.mood == Mood::alert);
         for (auto f : serialization::formats()) {
-            serialization::Context write;
+            serialization::CContext write;
             write.bind("actor", a);
             write.bind("sword", w);
             std::stringstream ss;
@@ -119,7 +119,7 @@ int main() {
             Actor dst;
             Sword dw;
             dst.point = {};
-            serialization::Context read;
+            serialization::CContext read;
             read.bind("actor", dst);
             read.bind("sword", dw);
             serialization::read_object(ss, dst, *f, read);
@@ -135,7 +135,7 @@ int main() {
             std::stringstream invalid;
             serialization::write_object(invalid, a, *f, write);
             Actor wrong;
-            serialization::Context wrong_ctx;
+            serialization::CContext wrong_ctx;
             wrong_ctx.bind("sword", wrong);
             THROWS(serialization::read_object(invalid, wrong, *f, wrong_ctx));
             CHECK(wrong.weapon == nullptr);

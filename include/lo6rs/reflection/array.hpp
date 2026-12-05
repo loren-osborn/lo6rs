@@ -91,12 +91,12 @@ public:
         for (auto& x : *static_cast<const std::array<T, N>*>(p))
             m_pElement->validate(&x);
     }
-    void write(std::ostream& s, const void* p, const serialization::Format& f,
-               const serialization::Context& c) const override {
+    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+               const serialization::CContext& c) const override {
         auto child = c.sequence_element();
         validate(p);
         if (N > c.max_collection)
-            throw serialization::Error("collection limit exceeded");
+            throw serialization::CError("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, N, c);
         std::size_t index = 0;
         for (auto& x : *static_cast<const std::array<T, N>*>(p)) {
@@ -106,17 +106,17 @@ public:
         }
         serialization::detail::sequence_end(s, f, c);
     }
-    Storage native_read_default(std::istream& s, const serialization::Format& f,
-                                const serialization::Context& c) const {
+    Storage native_read_default(std::istream& s, const serialization::CFormat& f,
+                                const serialization::CContext& c) const {
         auto child = c.sequence_element();
         if (N > c.max_collection)
-            throw serialization::Error("array size mismatch");
+            throw serialization::CError("array size mismatch");
         auto sequence = serialization::detail::sequence_reader(s, f, N, c);
         std::vector<memory::any> values;
         values.reserve(N);
         for (std::size_t i = 0; i < N; ++i) {
             if (!sequence.next())
-                throw serialization::Error("array size mismatch");
+                throw serialization::CError("array size mismatch");
             sequence.begin_item();
             values.push_back(m_pElement->readDefault(s, f, child));
             sequence.item();
@@ -124,8 +124,8 @@ public:
         sequence.finish();
         return native_compose(values);
     }
-    memory::any readDefault(std::istream& s, const serialization::Format& f,
-                             const serialization::Context& c) const override {
+    memory::any readDefault(std::istream& s, const serialization::CFormat& f,
+                             const serialization::CContext& c) const override {
         if constexpr (std::is_copy_constructible_v<T>)
             return native_read_default(s, f, c);
         else {
@@ -133,8 +133,8 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
-    memory::any readValue(std::istream& s, const void*, const serialization::Format& f,
-                           const serialization::Context& c) const override {
+    memory::any readValue(std::istream& s, const void*, const serialization::CFormat& f,
+                           const serialization::CContext& c) const override {
         return readDefault(s, f, c);
     }
     void restoreValue(void* p, const memory::any& value) const override {
@@ -154,8 +154,8 @@ public:
             throw;
         }
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         auto value = readDefault(s, f, c);
         assignValue(p, value);
     }

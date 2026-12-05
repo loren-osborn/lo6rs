@@ -43,18 +43,18 @@ void test_local_contracts() {
                 ordinary_context.allow_graph_class(Game::staticClassInfo()) &&
                 !ordinary_context.allow_graph_class(ArchiveAliasProbe::staticClassInfo()),
             "document identity, limits or class authorization changed");
-    require(formats().front() == &format<Text>(), "revised text must be ALife's primary format");
-    require(format<Text>().inline_graph && format<Text>().tree_class_read &&
-                format<Text>().sequence_has_item &&
-                std::count(formats().begin(), formats().end(), &format<Text>()) == 1 &&
+    require(formats().front() == &format<CText>(), "revised text must be ALife's primary format");
+    require(format<CText>().inline_graph && format<CText>().tree_class_read &&
+                format<CText>().sequence_has_item &&
+                std::count(formats().begin(), formats().end(), &format<CText>()) == 1 &&
                 formats().back() == &format<CLegacyText>(),
             "ALife must select revised Text once and retain explicit legacy migration");
     {
         Bookmark bookmark;
-        editor::Session session;
+        editor::CSession session;
         session.select(bookmark);
         session.add_generic_text("Future bookmark field", "42");
-        require(bookmark.genericData()->format == format<Text>().id,
+        require(bookmark.genericData()->format == format<CText>().id,
                 "editor created opaque data in a different format from normal saves");
         require(session.undo() && !bookmark.genericData(), "generic field undo failed");
     }
@@ -70,7 +70,7 @@ void test_local_contracts() {
             bool rejected = false;
             try {
                 (void)encode(bookmark, *f, true);
-            } catch (const Error&) {
+            } catch (const CError&) {
                 rejected = true;
             }
             require(rejected, "invalid bookmark coordinate written");
@@ -86,7 +86,7 @@ void test_local_contracts() {
         food->y = 4;
         food->nutrition = 17;
         level.terrain.push_back(food);
-        auto bytes = encode(level, format<Text>(), true);
+        auto bytes = encode(level, format<CText>(), true);
         const std::string known = "\"Food patch\"";
         const auto offset = bytes.find(known);
         require(offset != std::string::npos, "missing native terrain class header");
@@ -94,8 +94,8 @@ void test_local_contracts() {
         bool rejected = false;
         try {
             std::istringstream strict(bytes);
-            (void)read_tree_strict(strict, format<Text>(), context(), Level::staticClassInfo());
-        } catch (const Error&) {
+            (void)read_tree_strict(strict, format<CText>(), context(), Level::staticClassInfo());
+        } catch (const CError&) {
             rejected = true;
         }
         require(rejected, "strict level load accepted missing terrain");
@@ -106,7 +106,7 @@ void test_local_contracts() {
         recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
         std::istringstream input(bytes);
         auto restored = std::dynamic_pointer_cast<Level>(read_tree_permissive<Terrain>(
-            input, format<Text>(), recovery, Level::staticClassInfo()));
+            input, format<CText>(), recovery, Level::staticClassInfo()));
         require(restored && restored->terrain.size() == 1, "missing terrain recovery failed");
         auto unknown = restored->terrain.front();
         require(unknown && unknown->x == 3 && unknown->y == 4 && unknown->genericData() &&
@@ -116,7 +116,7 @@ void test_local_contracts() {
                     unknown->genericProperties().front().key == "Nutrition",
                 "terrain recovery evidence lost");
         std::ostringstream output;
-        write_tree(output, *restored, format<Text>(), recovery);
+        write_tree(output, *restored, format<CText>(), recovery);
         require(output.str() == bytes, "recovered terrain changed original bytes");
     }
     {
@@ -170,14 +170,14 @@ void test_local_contracts() {
         require(c.movement_enabled() && c.behavior() == Behavior::normal && c.modifier() == 0 &&
                     c.drive() == 2,
                 "semantic status defaults mismatch");
-        scripting::Session script;
+        scripting::CSession script;
         auto token = script.bind(c);
         require(std::get<double>(script.invoke(token, "heal", {})) == 30,
                 "parameter default failed");
         auto& heal = c.classInfo().method("heal");
         require(lo6rs::memory::any_cast<int>(heal.parameters()[0].type->defaultValue()) == 5,
                 "independent type default failed");
-        editor::Session edit;
+        editor::CSession edit;
         edit.select(c);
         edit.reset("energy");
         require(c.energy == 20, "energy reset failed");

@@ -14,7 +14,7 @@ int main() {
     try {
         Sample s;
         editor::NcursesBackend backend;
-        editor::Session session(&backend);
+        editor::CSession session(&backend);
         session.select(s);
         session.present();
         if (s.rows != Matrix({{1, 7}, {5, 3, 4}, {9, 10}}))

@@ -296,7 +296,7 @@ claimed.
 
 ## PMR completion checkpoint before renaming
 
-Two focused provider-ownership regressions for `Name` and opaque token spelling failed against `ea0e1fe`, and the PMR-vector reflection/codec regression initially failed to compile because the descriptor required an always-equal allocator. Provider-backed names, opaque metadata and standard PMR vectors now work, with the original provider signatures and serialized representations unchanged. All 34 targeted PMR cases passed with GCC and Clang ASan/UBSan; eight additional affected GCC integration executables (metadata, catalogs, unknown fields/classes, editor, static enums, filesystem catalogs and graphs) also passed. This is a targeted checkpoint, not a new full regression count; the previous full matched 314-test results are recorded above. Remaining ordinary allocation boundaries are documented in `memory.md`.
+Two focused provider-ownership regressions for `CName` and opaque token spelling failed against `ea0e1fe`, and the PMR-vector reflection/codec regression initially failed to compile because the descriptor required an always-equal allocator. Provider-backed names, opaque metadata and standard PMR vectors now work, with the original provider signatures and serialized representations unchanged. All 34 targeted PMR cases passed with GCC and Clang ASan/UBSan; eight additional affected GCC integration executables (metadata, catalogs, unknown fields/classes, editor, static enums, filesystem catalogs and graphs) also passed. This is a targeted checkpoint, not a new full regression count; the previous full matched 314-test results are recorded above. Remaining ordinary allocation boundaries are documented in `memory.md`.
 
 ## Renaming to LO6RS
 
@@ -848,7 +848,7 @@ contracts migrate, this slice isolates the old grammar under the opt-in
 `CLegacyText` tag. A second red build failed because `CLegacyText` was not
 declared. The green test verifies its distinct descriptor, counted vector bytes
 and round-trip, truncated input and rejection of a count-free sample. Existing
-`Text` is temporarily a compatibility wrapper; the lexical framing capability
+`CText` is temporarily a compatibility wrapper; the lexical framing capability
 checks compare against the legacy implementation, not that wrapper.
 
 ALife selects the explicit legacy codec for migration and the revised codec for
@@ -874,9 +874,9 @@ Total selected CTest entries: 10/10. No warnings appeared in these build logs.
 
 ## Revised Text becomes the ordinary default (2026-11-27)
 
-Starting from `560ff27`, the regression requiring default `Text` to provide
+Starting from `560ff27`, the regression requiring default `CText` to provide
 count-free sequences, class-aware tree I/O, inline graph framing and named enum
-persistence failed before implementation, then passed. `Text` now names the
+persistence failed before implementation, then passed. `CText` now names the
 revised codec (`text`); `MergeText` is a source alias, not a distinct tag.
 The default tuple is Text/Binary/Wire; explicitly configured LegacyText keeps
 its counted grammar and legacy layout contract. No automatic format detection.
@@ -1195,7 +1195,7 @@ The pre-map committed recovery baseline was **155/155** (61.08 s).
 ## Owned images and bounded byte buffers (2026-11-28)
 
 Starting from `de0b181`. Red: dedicated image test failed to compile before
-`Image`/`CByteBuffer` descriptors existed. Green: padded multi-byte rows,
+`CImage`/`CByteBuffer` descriptors existed. Green: padded multi-byte rows,
 indexed palette bounds, RGB565/RGB/RGBA, exact Binary blob bytes, malformed
 hex, every truncated prefix, byte budgets, tree/graph roundtrip and editor
 replacement/undo. The first expanded run exposed a test-harness mistake:
@@ -1571,7 +1571,7 @@ registration and application migration, and ALife retained behavior handles.
 TDD: the catalog fixture failed compilation for the missing `borrow` API;
 the Duktape fixture failed compilation for missing `retain_global_callable`;
 the filesystem fixture failed compilation converting `optional<string>` to
-`optional<Name>`. All three subsequently passed. The integrated Duktape test
+`optional<CName>`. All three subsequently passed. The integrated Duktape test
 uses the automatically generated native bridge, verifies rebinding/removal of
 globals, actual closure state, finalizer evidence for last-handle root removal,
 engine expiry and strict tree reconstruction in all normal formats.
@@ -1765,7 +1765,7 @@ The optional configuration initially passed both new scenarios before the
 core editor correction.
 
 The acquired dynamic preference exposed a native-only assumption in
-`editor::Session::reset`: the focused dynamic-property suite exited 139
+`editor::CSession::reset`: the focused dynamic-property suite exited 139
 (segmentation fault) at the new reset regression before the fix. Commit
 `916605d` routes reset through the ordinary transactional property view;
 registered type defaults, undo/redo, missing-property rejection and const
@@ -2350,7 +2350,7 @@ full-history bundle to preserve the owner's local commit.
 Starting from the owner's supplied bundle at `5bb15d6` (the real macOS
 formatting commit, preserved unchanged), fix two developer-tool issues reported
 in the owner's terminal log. Doxygen 1.18.0 completed XML extraction, but the
-converter rejected a repeated member ID in `Codec<T, F>`. Two constrained
+converter rejected a repeated member ID in `CCodec<T, F>`. Two constrained
 partial specializations in `formats/value_codecs.hpp` provide the likely
 explanation; the raw XML was not supplied. Preserve every reported member and
 enum occurrence, with unique page-local anchors and deterministic first-match

@@ -12,7 +12,7 @@ struct CGenericStructure {};
 struct CDynamicStructure {};
 /// A change owns snapshots but only borrows the target object. The target kind
 /// determines the snapshot type; structural changes use whole-bag snapshots.
-struct Change {
+struct CChange {
     CObjectView object;
     std::variant<const CProperty*, std::string, CGenericStructure, CDynamicStructure> target;
     memory::any before, after;
@@ -35,7 +35,7 @@ inline void assign_transaction(const CProperty& p, CObject& o, const memory::any
         throw;
     }
 }
-inline memory::any Change::snapshot() const {
+inline memory::any CChange::snapshot() const {
     auto& o = object.get();
     if (auto p = std::get_if<const CProperty*>(&target))
         return ::lo6rs::detail::copy_property_value(**p, o);
@@ -48,7 +48,7 @@ inline memory::any Change::snapshot() const {
             return field;
     throw std::out_of_range("unknown generic property");
 }
-inline void Change::apply(const memory::any& value, const memory::any& current) const {
+inline void CChange::apply(const memory::any& value, const memory::any& current) const {
     auto& o = object.get();
     if (auto p = std::get_if<const CProperty*>(&target))
         assign_transaction(**p, o, value, current);

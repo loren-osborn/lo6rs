@@ -27,14 +27,14 @@ public:
         memory::UnorderedMap<std::string, std::size_t> names;
         for (std::size_t i = 0; i < m_sections.size(); ++i)
             if (m_sections[i].name.empty() || !names.emplace(m_sections[i].name, i).second)
-                throw Error("empty or duplicate stream section name");
+                throw CError("empty or duplicate stream section name");
         memory::Vector<memory::Vector<std::size_t>> dependencies(m_sections.size());
         for (std::size_t i = 0; i < m_sections.size(); ++i) {
             memory::UnorderedSet<std::size_t> seen;
             for (const auto& name : m_sections[i].read_dependencies) {
                 auto found = names.find(name);
                 if (found == names.end() || !seen.insert(found->second).second)
-                    throw Error("missing or duplicate stream section dependency");
+                    throw CError("missing or duplicate stream section dependency");
                 dependencies[i].push_back(found->second);
             }
         }
@@ -51,7 +51,7 @@ public:
                 progress = true;
             }
             if (!progress)
-                throw Error("cyclic stream section dependencies");
+                throw CError("cyclic stream section dependencies");
         }
         m_finalize.assign(m_read.rbegin(), m_read.rend());
     }
@@ -68,7 +68,7 @@ public:
 class CStreamStringPool {
 public:
     virtual ~CStreamStringPool() = default;
-    virtual std::size_t intern_string(std::string_view, const Context&) = 0;
+    virtual std::size_t intern_string(std::string_view, const CContext&) = 0;
     virtual std::string_view lookup_string(std::size_t) const = 0;
 };
 enum class StreamDirection { READ, WRITE };
@@ -77,8 +77,8 @@ struct CStreamStringServices;
 class CStreamSectionState {
 public:
     virtual ~CStreamSectionState() = default;
-    virtual void write(std::ostream&, const Context&, const CStreamStringServices&) = 0;
-    virtual void read(std::istream&, const Context&, const CStreamStringServices&) = 0;
+    virtual void write(std::ostream&, const CContext&, const CStreamStringServices&) = 0;
+    virtual void read(std::istream&, const CContext&, const CStreamStringServices&) = 0;
 };
 /// Immutable section configuration and factory for document-local state.
 class CStreamSectionComponent {
@@ -86,7 +86,7 @@ public:
     virtual ~CStreamSectionComponent() = default;
     virtual CStreamSectionSpec specification() const = 0;
     virtual StreamRepresentation representation() const noexcept = 0;
-    virtual std::unique_ptr<CStreamSectionState> create(StreamDirection, const Context&) const = 0;
+    virtual std::unique_ptr<CStreamSectionState> create(StreamDirection, const CContext&) const = 0;
 };
 class CStreamSectionStates {
     memory::Map<std::string, std::unique_ptr<CStreamSectionState>, std::less<>> m_states;
@@ -94,12 +94,12 @@ class CStreamSectionStates {
 public:
     void add(std::string name, std::unique_ptr<CStreamSectionState> state) {
         if (!state || !m_states.emplace(std::move(name), std::move(state)).second)
-            throw Error("invalid stream section state");
+            throw CError("invalid stream section state");
     }
     CStreamSectionState& at(std::string_view name) const {
         auto i = m_states.find(name);
         if (i == m_states.end())
-            throw Error("missing stream section state");
+            throw CError("missing stream section state");
         return *i->second;
     }
 };
@@ -110,7 +110,7 @@ struct CStreamStringServices {
     const CStreamSectionStates* sections = nullptr;
     CStreamSectionState& section(std::string_view name) const {
         if (!sections)
-            throw Error("missing stream section services");
+            throw CError("missing stream section services");
         return sections->at(name);
     }
 };

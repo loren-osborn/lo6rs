@@ -52,11 +52,11 @@ Array declaration(std::string name, std::string parent, double initial, std::str
         Array{Value(Array{std::string("decide"), function})}};
 }
 struct Host {
-    std::shared_ptr<Session> session = std::make_shared<Session>();
+    std::shared_ptr<CSession> session = std::make_shared<CSession>();
     CClassDeclarations declarations;
     Host()
         : declarations(session,
-                       [weak = std::weak_ptr(session)](std::string_view name) -> Session::Callable {
+                       [weak = std::weak_ptr(session)](std::string_view name) -> CSession::Callable {
                            if (name != "hunt" && name != "graze")
                                throw std::invalid_argument("unknown callable");
                            return [weak, hunt = name == "hunt"](const Array& args) -> Value {
@@ -74,7 +74,7 @@ struct Host {
             return std::make_unique<Bridge>(info);
         });
         declarations.allow_type<int>(
-            "bounded", [](Session& s, const std::optional<Value>& initial) {
+            "bounded", [](CSession& s, const std::optional<Value>& initial) {
                 auto type = integer_type<int>(0, 100);
                 return initial ? integer_type<int>(
                                      0, 100, memory::any_cast<int>(s.decode_value(*type, *initial)))
@@ -89,7 +89,7 @@ struct Host {
             });
     }
 };
-const Format* formats_to_test[] = {&format<Text>(), &format<Binary>(), &format<Wire>()};
+const CFormat* formats_to_test[] = {&format<CText>(), &format<CBinary>(), &format<CWire>()};
 void produce(Host& host, const std::filesystem::path& dir) {
     auto& declarations = host.declarations;
     auto& session = host.session;
@@ -162,9 +162,9 @@ void produce(Host& host, const std::filesystem::path& dir) {
 void consume(Host& host, const std::filesystem::path& dir) {
     CHECK(std::none_of(class_registry().begin(), class_registry().end(),
                        [](auto cls) { return cls->name().programmatic == "Hunter"; }));
-    Context context;
+    CContext context;
     int loads = 0;
-    context.load_graph_class = [&](std::string_view name, const Format&) {
+    context.load_graph_class = [&](std::string_view name, const CFormat&) {
         CHECK(name == "Hunter");
         ++loads;
         host.declarations.define(declaration("Hunter", "Actor", 10, "hunt"));
@@ -176,7 +176,7 @@ void consume(Host& host, const std::filesystem::path& dir) {
         if (i == 0) {
             std::istringstream strict(bytes);
             rejects([&] { read_graph(strict, *formats_to_test[i]); });
-            Context recovery;
+            CContext recovery;
             recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
             recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
             std::istringstream unresolved(bytes);

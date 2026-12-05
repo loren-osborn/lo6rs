@@ -28,7 +28,7 @@ int main() {
 #if defined(REJECT_MISSING_CUSTOM_FACTORY) || defined(REJECT_NONRECOVERABLE_TARGET)
     std::istringstream input;
     (void)serialization::read_tree_permissive<Base>(input,
-                                                    serialization::format<serialization::Text>());
+                                                    serialization::format<serialization::CText>());
 #endif
     return Holder::staticClassInfo().properties().size() != 1;
 }

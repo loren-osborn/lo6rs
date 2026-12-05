@@ -28,11 +28,11 @@ LO6RS_END_CLASS()
 struct Controlled : CObject {
     int value = 1;
     bool block = false;
-    Session* reenter = nullptr;
+    CSession* reenter = nullptr;
     LO6RS_DECLARE_CLASS(Controlled, CObject);
 };
 LO6RS_BEGIN_CLASS(Controlled, "Controlled")
-builder->addManagedProperty(Name{"value", "Value"}, &Controlled::value, integer_type<int>(0, 10),
+builder->addManagedProperty(CName{"value", "Value"}, &Controlled::value, integer_type<int>(0, 10),
                               [](Controlled& owner, const int& next) {
                                   if (next != owner.value && owner.block)
                                       throw std::runtime_error("blocked");
@@ -45,13 +45,13 @@ LO6RS_END_CLASS()
 // group, including mixed native and opaque changes and repeated targets.
 static void without_history() {
     Node a, b;
-    Session edit(HistoryRetention::DISCARD);
+    CSession edit(HistoryRetention::DISCARD);
     edit.select(a);
     edit.edit("x", 2);
     CHECK(a.x == 2 && !edit.undo() && !edit.redo());
     THROWS(edit.edit("x", 11));
     CHECK(a.x == 2);
-    edit.transaction([&](Session& e) {
+    edit.transaction([&](CSession& e) {
         e.edit("x", 3);
         e.edit("x", 4);
         e.select(b);
@@ -60,7 +60,7 @@ static void without_history() {
     CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
     CHECK(!edit.undo() && !edit.redo());
     bool reached_failure = false;
-    THROWS(edit.transaction([&](Session& e) {
+    THROWS(edit.transaction([&](CSession& e) {
         e.select(a);
         e.edit("x", 5);
         e.edit("x", 6);
@@ -74,15 +74,15 @@ static void without_history() {
     CHECK(reached_failure);
     CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
     CHECK(!b.genericData() && !edit.undo() && !edit.redo());
-    edit.transaction([&](Session& e) {
+    edit.transaction([&](CSession& e) {
         e.add_generic_text("Future", "42");
         e.edit_generic_text("Future", "99");
     });
     CHECK(b.genericProperties().front().value.render() == "99");
     edit.erase_generic("Future");
     CHECK(b.genericProperties().empty());
-    THROWS(edit.transaction([&](Session& e) { e.undo(); }));
-    THROWS(edit.transaction([&](Session& e) { e.clear_history(); }));
+    THROWS(edit.transaction([&](CSession& e) { e.undo(); }));
+    THROWS(edit.transaction([&](CSession& e) { e.clear_history(); }));
     CHECK(!edit.undo() && !edit.redo());
     Controlled controlled;
     edit.select(controlled);
@@ -97,11 +97,11 @@ int main() {
     try {
         without_history();
         Node a, b;
-        Session s;
+        CSession s;
         s.select(a);
         s.edit("x", 2);
         CHECK(s.undo() && a.x == 1);
-        THROWS(s.transaction([&](Session& e) {
+        THROWS(s.transaction([&](CSession& e) {
             e.edit("x", 3);
             e.select(b);
             e.insert_element("values", 1, 5);
@@ -109,7 +109,7 @@ int main() {
         }));
         CHECK(a.x == 1 && b.x == 1 && b.values == std::vector<int>({2, 3}));
         CHECK(s.redo() && a.x == 2);
-        s.transaction([&](Session& e) {
+        s.transaction([&](CSession& e) {
             e.select(a);
             e.edit("x", 4);
             e.edit("x", 5);
@@ -123,22 +123,22 @@ int main() {
         CHECK(s.undo() && a.x == 1);
         CHECK(!s.undo());
         CHECK(s.redo() && a.x == 2);
-        s.transaction([](Session&) {});
+        s.transaction([](CSession&) {});
         CHECK(s.redo() && a.x == 5);
-        THROWS(s.transaction([&](Session& e) {
+        THROWS(s.transaction([&](CSession& e) {
             e.select(a);
             e.edit("x", 9);
-            e.transaction([](Session&) {});
+            e.transaction([](CSession&) {});
         }));
         CHECK(a.x == 5);
-        THROWS(s.transaction([&](Session& e) {
+        THROWS(s.transaction([&](CSession& e) {
             e.select(a);
             e.edit("x", 8);
             e.undo();
         }));
         CHECK(a.x == 5);
         auto dying = std::make_unique<Node>();
-        s.transaction([&](Session& e) {
+        s.transaction([&](CSession& e) {
             e.select(a);
             e.edit("x", 7);
             e.select(*dying);
@@ -149,13 +149,13 @@ int main() {
         CHECK(a.x == 7);
         // Generic values and native fields participate in the same history entry.
         Node g;
-        serialization::Context c;
+        serialization::CContext c;
         c.unknown_fields = serialization::UnknownFieldPolicy::PRESERVE;
         std::istringstream in(R"({"X"=1;"Values"=[2;3;];"Future"=42;})");
-        serialization::read_object(in, g, serialization::format<serialization::Text>(), c);
-        Session other;
+        serialization::read_object(in, g, serialization::format<serialization::CText>(), c);
+        CSession other;
         other.select(g);
-        other.transaction([](Session& e) {
+        other.transaction([](CSession& e) {
             e.edit("x", 9);
             e.edit_generic_text("Future", "99");
         });
@@ -165,8 +165,8 @@ int main() {
         // A failing history replay must restore actual pre-replay values, not
         // necessarily the recorded values (native code may have changed them).
         Controlled first, second;
-        Session replay;
-        replay.transaction([&](Session& e) {
+        CSession replay;
+        replay.transaction([&](CSession& e) {
             e.select(first);
             e.edit("value", 5);
             e.select(second);

@@ -120,10 +120,10 @@ static void associative_replacement() {
         CHECK(rejected && target.size() == 1 && target.at(8).index() == 1);
         CHECK(c.count(0) == 2 && c.count(1) == 1);
         std::stringstream bytes;
-        type->write(bytes, &source, serialization::format<serialization::Binary>(), {});
+        type->write(bytes, &source, serialization::format<serialization::CBinary>(), {});
         rejected = false;
         try {
-            type->read(bytes, &target, serialization::format<serialization::Binary>(), {});
+            type->read(bytes, &target, serialization::format<serialization::CBinary>(), {});
         } catch (const std::bad_alloc&) {
             rejected = true;
         }
@@ -179,7 +179,7 @@ int main() {
                 CHECK(c.count(0) == 4 && c.count(1) == 4 && loads == 0);
             }
             {
-                editor::Session s;
+                editor::CSession s;
                 s.select(a);
                 s.edit_text("refs", R"(["B";"B";])");
                 CHECK(a.refs[0].index() == 1 && a.refs[1].index() == 1);

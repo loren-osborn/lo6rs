@@ -27,14 +27,14 @@ LO6RS_END_CLASS()
 struct DictionaryState {
     std::vector<std::string> names;
 };
-static DictionaryState& dictionary(const Context& c) {
+static DictionaryState& dictionary(const CContext& c) {
     auto state = lo6rs::memory::any_cast<std::shared_ptr<DictionaryState>>(&c.format_state);
     if (!state || !*state)
-        throw Error("missing document dictionary");
+        throw CError("missing document dictionary");
     return **state;
 }
 void DictionaryGraph::resource_name_write(std::ostream& s, const CListBase& list,
-                                          std::string_view name, const Context& c) {
+                                          std::string_view name, const CContext& c) {
     CHECK(&list == active_catalog);
     if (name.empty()) {
         detail::put(s, 0);
@@ -42,20 +42,20 @@ void DictionaryGraph::resource_name_write(std::ostream& s, const CListBase& list
     }
     auto it = std::find(dictionary(c).names.begin(), dictionary(c).names.end(), name);
     if (it == dictionary(c).names.end())
-        throw Error("name missing from dictionary");
+        throw CError("name missing from dictionary");
     detail::put(s, static_cast<char>(it - dictionary(c).names.begin() + 1));
 }
 std::string DictionaryGraph::resource_name_read(std::istream& s, const CListBase& list,
-                                                const Context& c) {
+                                                const CContext& c) {
     CHECK(&list == active_catalog);
     auto slot = static_cast<unsigned char>(detail::get(s));
     if (slot > dictionary(c).names.size())
-        throw Error("unknown resource slot");
+        throw CError("unknown resource slot");
     return slot ? dictionary(c).names[slot - 1] : std::string{};
 }
 void DictionaryGraph::graph_envelope_write(std::ostream& s,
                                            std::span<const CInlineGraphRecord> records,
-                                           const Context& c) {
+                                           const CContext& c) {
     detail::put(s, 'D');
     detail::put(s, static_cast<char>(dictionary(c).names.size()));
     for (auto& name : dictionary(c).names) {
@@ -65,41 +65,41 @@ void DictionaryGraph::graph_envelope_write(std::ostream& s,
     detail::put(s, static_cast<char>(records.size()));
     for (auto& record : records) {
         if (record.reference.name != "ResourceNode")
-            throw Error("invalid class");
+            throw CError("invalid class");
         detail::put(s, static_cast<char>(record.body.size()));
         detail::literal(s, record.body);
     }
     (void)c;
 }
 memory::Vector<CInlineGraphRecord> DictionaryGraph::graph_envelope_read(std::istream& s,
-                                                                       const Context& c) {
+                                                                       const CContext& c) {
     if (detail::get(s) != 'D')
-        throw Error("invalid dictionary header");
+        throw CError("invalid dictionary header");
     const auto count = static_cast<unsigned char>(detail::get(s));
     if (count > c.max_collection)
-        throw Error("dictionary count limit");
+        throw CError("dictionary count limit");
     dictionary(c).names.clear();
     for (unsigned i = 0; i < count; ++i) {
         auto len = static_cast<unsigned char>(detail::get(s));
         if (!len || len > c.max_string)
-            throw Error("invalid dictionary name length");
+            throw CError("invalid dictionary name length");
         std::string name(len, '\0');
         if (!s.read(name.data(), len))
-            throw Error("truncated dictionary");
+            throw CError("truncated dictionary");
         if (std::find(dictionary(c).names.begin(), dictionary(c).names.end(), name) !=
             dictionary(c).names.end())
-            throw Error("duplicate dictionary name");
+            throw CError("duplicate dictionary name");
         dictionary(c).names.push_back(std::move(name));
     }
     const auto n = static_cast<unsigned char>(detail::get(s));
     if (!n || n > c.max_collection)
-        throw Error("record count limit");
+        throw CError("record count limit");
     memory::Vector<CInlineGraphRecord> records;
     for (unsigned i = 0; i < n; ++i) {
         const auto len = static_cast<unsigned char>(detail::get(s));
         std::string body(len, '\0');
         if (!s.read(body.data(), len))
-            throw Error("truncated body");
+            throw CError("truncated body");
         records.push_back({{"ResourceNode", std::to_string(i + 1)}, std::move(body)});
     }
     return records;
@@ -115,7 +115,7 @@ void dictionary_test() {
         return std::make_unique<int>(1);
     };
     auto state = std::make_shared<DictionaryState>(DictionaryState{{"B", "A"}});
-    Context c;
+    CContext c;
     c.format_state = state;
     {
         AssetCatalog catalog({"asset", "Asset"});

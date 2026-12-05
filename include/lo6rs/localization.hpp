@@ -33,25 +33,25 @@ public:
 };
 } // namespace lo6rs::localization
 namespace lo6rs::serialization {
-template <class F> struct Codec<localization::CLocalizedString, F> {
+template <class F> struct CCodec<localization::CLocalizedString, F> {
     static void write(std::ostream& out, const localization::CLocalizedString& value,
-                      const Context& c) {
+                      const CContext& c) {
         F::begin_write(out);
         F::field_write(out, "Source");
-        Codec<memory::String, F>::write(out, value.source(), c);
+        CCodec<memory::String, F>::write(out, value.source(), c);
         F::field_end_write(out);
         F::field_write(out, "Context");
-        Codec<std::optional<memory::String>, F>::write(out, value.context(), c);
+        CCodec<std::optional<memory::String>, F>::write(out, value.context(), c);
         F::field_end_write(out);
         F::end_write(out);
     }
-    static localization::CLocalizedString read(std::istream& in, const Context& c) {
+    static localization::CLocalizedString read(std::istream& in, const CContext& c) {
         F::begin_read(in);
         F::field_read(in, "Source");
-        auto source = Codec<memory::String, F>::read(in, c);
+        auto source = CCodec<memory::String, F>::read(in, c);
         F::field_end_read(in);
         F::field_read(in, "Context");
-        auto context = Codec<std::optional<memory::String>, F>::read(in, c);
+        auto context = CCodec<std::optional<memory::String>, F>::read(in, c);
         F::field_end_read(in);
         F::end_read(in);
         return localization::CLocalizedString(source, context);
@@ -65,25 +65,25 @@ struct CTranslationEntry {
 };
 } // namespace lo6rs::localization
 namespace lo6rs::serialization {
-template <class F> struct Codec<localization::CTranslationEntry, F> {
+template <class F> struct CCodec<localization::CTranslationEntry, F> {
     static void write(std::ostream& out, const localization::CTranslationEntry& entry,
-                      const Context& c) {
+                      const CContext& c) {
         F::begin_write(out);
         F::field_write(out, "Key");
-        Codec<localization::CLocalizedString, F>::write(out, entry.key, c);
+        CCodec<localization::CLocalizedString, F>::write(out, entry.key, c);
         F::field_end_write(out);
         F::field_write(out, "Translation");
-        Codec<std::string, F>::write(out, entry.translated, c);
+        CCodec<std::string, F>::write(out, entry.translated, c);
         F::field_end_write(out);
         F::end_write(out);
     }
-    static localization::CTranslationEntry read(std::istream& in, const Context& c) {
+    static localization::CTranslationEntry read(std::istream& in, const CContext& c) {
         F::begin_read(in);
         F::field_read(in, "Key");
-        auto key = Codec<localization::CLocalizedString, F>::read(in, c);
+        auto key = CCodec<localization::CLocalizedString, F>::read(in, c);
         F::field_end_read(in);
         F::field_read(in, "Translation");
-        auto value = Codec<std::string, F>::read(in, c);
+        auto value = CCodec<std::string, F>::read(in, c);
         F::field_end_read(in);
         F::end_read(in);
         return {std::move(key), std::move(value)};
@@ -134,32 +134,32 @@ public:
     }
     // Use numbered files and an explicit manifest, avoiding unsafe or overly
     // long filenames supplied by resource paths. Keys and origins are sorted.
-    std::map<std::string, std::string> source_files(const serialization::Context& c = {}) const {
+    std::map<std::string, std::string> source_files(const serialization::CContext& c = {}) const {
         using namespace serialization;
         std::map<std::string, std::string> out;
         auto encode = [&](const auto& keys) {
             std::ostringstream s;
             std::vector<CLocalizedString> v(keys.begin(), keys.end());
-            Codec<std::vector<CLocalizedString>, Text>::write(s, v, c);
+            CCodec<std::vector<CLocalizedString>, CText>::write(s, v, c);
             return s.str();
         };
         out.emplace("executable.l10n", encode(m_executable));
         std::ostringstream manifest;
-        Text::begin_write(manifest);
+        CText::begin_write(manifest);
         std::size_t i = 0;
         for (auto& [origin, keys] : m_resources) {
             auto filename = "resource-" + std::to_string(i++) + ".l10n";
             out.emplace(filename, encode(keys));
-            Text::field_write(manifest, filename);
-            Codec<std::string, Text>::write(manifest, origin, c);
-            Text::field_end_write(manifest);
+            CText::field_write(manifest, filename);
+            CCodec<std::string, CText>::write(manifest, origin, c);
+            CText::field_end_write(manifest);
         }
-        Text::end_write(manifest);
+        CText::end_write(manifest);
         out.emplace("manifest.l10n", manifest.str());
         return out;
     }
     void write_files(const std::filesystem::path& directory,
-                     const serialization::Context& c = {}) const {
+                     const serialization::CContext& c = {}) const {
         auto files = source_files(c);
         std::filesystem::create_directories(directory);
         for (auto& [name, contents] : files) {
@@ -167,7 +167,7 @@ public:
             file.write(contents.data(), static_cast<std::streamsize>(contents.size()));
             file.close();
             if (!file)
-                throw serialization::Error("cannot write localization source: " + name);
+                throw serialization::CError("cannot write localization source: " + name);
         }
     }
 };
@@ -209,8 +209,8 @@ public:
     std::size_t size() const noexcept {
         return m_translations.size();
     }
-    void write(std::ostream& out, const serialization::Format& f,
-               const serialization::Context& c = {}) const {
+    void write(std::ostream& out, const serialization::CFormat& f,
+               const serialization::CContext& c = {}) const {
         using namespace serialization;
         std::vector<CTranslationEntry> entries;
         entries.reserve(size());
@@ -218,8 +218,8 @@ public:
             entries.push_back({key, std::string(value)});
         write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, entries, c);
     }
-    void read(std::istream& in, const serialization::Format& f,
-              const serialization::Context& c = {}) {
+    void read(std::istream& in, const serialization::CFormat& f,
+              const serialization::CContext& c = {}) {
         using namespace serialization;
         detail::CSuppressExtraction suppress;
         auto entries = read_dispatch<std::vector<CTranslationEntry>>(

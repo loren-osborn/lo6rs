@@ -22,12 +22,12 @@ struct Point {
     bool operator==(const Point&) const = default;
 };
 namespace lo6rs::serialization {
-template <class F> struct Codec<Point, F> {
-    static void write(std::ostream& out, const Point& p, const Context& c) {
-        Codec<std::array<int, 2>, F>::write(out, {p.x, p.y}, c);
+template <class F> struct CCodec<Point, F> {
+    static void write(std::ostream& out, const Point& p, const CContext& c) {
+        CCodec<std::array<int, 2>, F>::write(out, {p.x, p.y}, c);
     }
-    static Point read(std::istream& in, const Context& c) {
-        auto p = Codec<std::array<int, 2>, F>::read(in, c);
+    static Point read(std::istream& in, const CContext& c) {
+        auto p = CCodec<std::array<int, 2>, F>::read(in, c);
         return {p[0], p[1]};
     }
 };
@@ -81,7 +81,7 @@ static Value encode(const Point& p) {
 }
 int main() {
     try {
-        Session s;
+        CSession s;
         Sample sample;
         auto token = s.bind(sample);
         auto ro = s.bind(std::as_const(sample));
@@ -109,7 +109,7 @@ int main() {
         THROWS(s.invoke(ro, "damage", {1.0}));
         CHECK(sample.health == 7);
         CHECK(decode(s.invoke(ro, "echo", {Value(Array{1.0, 2.0})})) == Point{1, 2});
-        Session other;
+        CSession other;
         auto other_token = other.bind(sample);
         THROWS(other.get(other_token, "position"));
         Record record;
@@ -136,18 +136,18 @@ int main() {
         CHECK(s.generic_get(r, "Future field") == "[1; 2;]");
         s.generic_set(r, "Future field", "42");
         std::stringstream file;
-        serialization::write_object(file, record, serialization::format<serialization::Text>());
+        serialization::write_object(file, record, serialization::format<serialization::CText>());
         Record restored;
-        serialization::Context context;
+        serialization::CContext context;
         context.unknown_fields = serialization::UnknownFieldPolicy::PRESERVE;
-        serialization::read_object(file, restored, serialization::format<serialization::Text>(),
+        serialization::read_object(file, restored, serialization::format<serialization::CText>(),
                                    context);
         auto restored_token = s.bind(restored);
         CHECK(s.generic_get(restored_token, "Future field") == "42");
         s.generic_erase(r, "Future field");
         CHECK(!record.genericData());
         CHECK(s.generic_get(restored_token, "Future field") == "42");
-        THROWS(Session(&serialization::format<serialization::Binary>()));
+        THROWS(CSession(&serialization::format<serialization::CBinary>()));
         auto dying = std::make_unique<Record>();
         auto dead = s.bind(std::as_const(*dying));
         dying.reset();

@@ -15,7 +15,7 @@ using namespace lo6rs::serialization;
         bool caught = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const Error&) {                                                                   \
+        } catch (const CError&) {                                                                   \
             caught = true;                                                                         \
         }                                                                                          \
         CHECK(caught);                                                                             \

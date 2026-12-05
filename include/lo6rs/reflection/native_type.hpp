@@ -92,8 +92,8 @@ public:
         else
             throw std::logic_error("type has no boxed value");
     }
-    memory::any readDefault(std::istream& s, const serialization::Format& f,
-                             const serialization::Context& c) const override {
+    memory::any readDefault(std::istream& s, const serialization::CFormat& f,
+                             const serialization::CContext& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
             T next(memory::resource());
             read(s, &next, f, c);
@@ -105,16 +105,16 @@ public:
         } else
             throw std::logic_error("type has no default value");
     }
-    void writeValue(std::ostream& s, const memory::any& a, const serialization::Format& f,
-                     const serialization::Context& c) const override {
+    void writeValue(std::ostream& s, const memory::any& a, const serialization::CFormat& f,
+                     const serialization::CContext& c) const override {
         if constexpr (std::is_copy_constructible_v<T>)
             write(s, &memory::any_cast<const T&>(a), f, c);
         else
             throw std::logic_error("type has no copyable value");
     }
     memory::any readValue(std::istream& s, const void* current_value,
-                           const serialization::Format& f,
-                           const serialization::Context& c) const override {
+                           const serialization::CFormat& f,
+                           const serialization::CContext& c) const override {
         if constexpr (memory::is_pmr_value<T>) {
             T next(*static_cast<const T*>(current_value), memory::resource());
             read(s, &next, f, c);
@@ -223,17 +223,17 @@ public:
         } else
             CType::assignNativeValue(p, source);
     }
-    void write(std::ostream& s, const void* p, const serialization::Format& f,
-               const serialization::Context& c) const override {
+    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+               const serialization::CContext& c) const override {
         if constexpr (serialization::FullySerializable<T>) {
             validate(p);
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           f, s, *static_cast<const T*>(p), c);
         } else
-            throw serialization::Error("type has no serialization contract");
+            throw serialization::CError("type has no serialization contract");
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         if constexpr (serialization::FullySerializable<T> && std::is_move_assignable_v<T>) {
             auto v = serialization::read_dispatch<T>(
                 static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
@@ -245,7 +245,7 @@ public:
             } else
                 *static_cast<T*>(p) = std::move(v);
         } else
-            throw serialization::Error("type has no deserialization contract");
+            throw serialization::CError("type has no deserialization contract");
     }
 };
 template <> class CNativeType<void> final : public CType {
@@ -267,14 +267,14 @@ public:
         return r.kind() == TypeKind::VOID_TYPE;
     }
     void validate(const void*) const override {}
-    memory::any readDefault(std::istream&, const serialization::Format&,
-                             const serialization::Context&) const override {
+    memory::any readDefault(std::istream&, const serialization::CFormat&,
+                             const serialization::CContext&) const override {
         throw std::logic_error("void cannot be read");
     }
-    void writeValue(std::ostream&, const memory::any&, const serialization::Format&,
-                     const serialization::Context&) const override {}
-    memory::any readValue(std::istream&, const void*, const serialization::Format&,
-                           const serialization::Context&) const override {
+    void writeValue(std::ostream&, const memory::any&, const serialization::CFormat&,
+                     const serialization::CContext&) const override {}
+    memory::any readValue(std::istream&, const void*, const serialization::CFormat&,
+                           const serialization::CContext&) const override {
         throw std::logic_error("void cannot be read");
     }
     memory::any copyReference(const memory::any&, bool) const override {
@@ -289,13 +289,13 @@ public:
     void restoreValue(void*, const memory::any&) const override {
         throw std::logic_error("void is not assignable");
     }
-    void write(std::ostream&, const void*, const serialization::Format&,
-               const serialization::Context&) const override {
-        throw serialization::Error("void cannot be serialized");
+    void write(std::ostream&, const void*, const serialization::CFormat&,
+               const serialization::CContext&) const override {
+        throw serialization::CError("void cannot be serialized");
     }
-    void read(std::istream&, void*, const serialization::Format&,
-              const serialization::Context&) const override {
-        throw serialization::Error("void cannot be deserialized");
+    void read(std::istream&, void*, const serialization::CFormat&,
+              const serialization::CContext&) const override {
+        throw serialization::CError("void cannot be deserialized");
     }
 };
 template <class T> using TypedType = std::shared_ptr<const CNativeType<T>>;

@@ -218,4 +218,4 @@ separate global list. The existing runtime `enum_type(vector)` API remains usefu
 for application-defined vocabularies. See `tests/static_enum.cpp` and the
 negative build tests for invalid declarations.
 
-`Name` values retain their public mutable strings for application-side construction. The constructor and publication boundaries (class, property, method, profile, enumeration, list and catalog registration) reject either empty naming domain, including invalidated or moved-from inputs. Published registry names are exposed as const values.
+`CName` values retain their public mutable strings for application-side construction. The constructor and publication boundaries (class, property, method, profile, enumeration, list and catalog registration) reject either empty naming domain, including invalidated or moved-from inputs. Published registry names are exposed as const values.

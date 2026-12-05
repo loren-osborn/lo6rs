@@ -26,7 +26,7 @@ struct RollbackNode : CObject {
 LO6RS_DEFINE_UNKNOWN_OBJECT(RollbackNode, UnknownRollbackNode, "Unknown Rollback Node")
 LO6RS_BEGIN_CLASS(RollbackNode, "Rollback Node")
 LO6RS_PROPERTY(next, "Next", shared_object_type<RollbackNode>());
-builder->addManagedProperty(Name{"marker", "Marker"}, &RollbackNode::marker, integer_type<int>(),
+builder->addManagedProperty(CName{"marker", "Marker"}, &RollbackNode::marker, integer_type<int>(),
                               [](RollbackNode& node, const int& value) {
                                   if (RollbackNode::block_restore && node.marker == 1 &&
                                       value == 0) {
@@ -69,7 +69,7 @@ int main() try {
         try {
             std::istringstream in(bytes);
             (void)read_graph(in, format<CLegacyText>());
-        } catch (const Error& e) {
+        } catch (const CError& e) {
             rejected = true;
             if (fail_restore) {
                 CHECK(std::string_view(e.what()).find("graph rollback failed") !=
@@ -77,7 +77,7 @@ int main() try {
                 bool nested = false;
                 try {
                     std::rethrow_if_nested(e);
-                } catch (const Error&) {
+                } catch (const CError&) {
                     nested = true;
                 }
                 CHECK(nested);

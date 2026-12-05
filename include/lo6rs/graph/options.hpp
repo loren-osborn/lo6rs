@@ -40,18 +40,18 @@ struct CGraphOperationPlan {
     }
 };
 
-inline CGraphOperationPlan graph_plan(const Format& f, const Context& options) {
+inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options) {
     check_format(f);
     graph_context(options);
     if (options.object_identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
         !f.graph_allocate_identity)
-        throw Error("format does not allocate custom graph identities");
+        throw CError("format does not allocate custom graph identities");
     CGraphOperationPlan plan{GraphEnvelope::POSITIONAL_TABLE,
                             f.graph_allocate_identity ? ObjectIdentityEncoding::FORMAT_DEFINED
                                                       : options.object_identity};
     if (options.stream_graph_envelope) {
         if (f.inline_graph || f.graph_envelope_write || f.graph_envelope_read)
-            throw Error("conflicting graph envelope components");
+            throw CError("conflicting graph envelope components");
         switch (options.stream_graph_envelope->body_mode()) {
         case StreamGraphBodyMode::STAGED:
             plan.envelope = GraphEnvelope::COMPONENT_RECORDS;
@@ -60,14 +60,14 @@ inline CGraphOperationPlan graph_plan(const Format& f, const Context& options) {
             plan.envelope = GraphEnvelope::COMPONENT_STREAMED;
             break;
         default:
-            throw Error("invalid graph envelope body mode");
+            throw CError("invalid graph envelope body mode");
         }
     } else if (f.inline_graph)
         plan.envelope = GraphEnvelope::INLINE_DEFINITIONS;
     else if (f.graph_envelope_read || f.graph_envelope_write)
         plan.envelope = GraphEnvelope::FORMAT_RECORDS;
     else if (f.sequence_has_item)
-        throw Error("count-free format needs a compatible graph envelope");
+        throw CError("count-free format needs a compatible graph envelope");
     return plan;
 }
 } // namespace lo6rs::serialization::detail

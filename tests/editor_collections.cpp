@@ -30,7 +30,7 @@ LO6RS_END_CLASS()
 int main() {
     try {
         Grid g;
-        editor::Session s;
+        editor::CSession s;
         s.select(g);
         editor::CCommandModel commands(s);
         s.insert_path("rows", {1}, 1, 8);

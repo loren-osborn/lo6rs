@@ -108,8 +108,8 @@ void replace_all(std::string& text, std::string_view from, std::string_view to) 
         text.replace(pos, from.size(), to);
 }
 const CClassInfo& define_runtime(std::string_view name, const CClassInfo& base) {
-    auto cls = std::make_unique<CRuntimeDefinedClass>(Name{name, name}, &base);
-    cls->addRuntimeProperty(Name{"extra", "Extra"}, integer_type<int>(0, 100, 7));
+    auto cls = std::make_unique<CRuntimeDefinedClass>(CName{name, name}, &base);
+    cls->addRuntimeProperty(CName{"extra", "Extra"}, integer_type<int>(0, 100, 7));
     cls->implement_method(
         "score_n", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
             CHECK(self.readOnly());
@@ -124,7 +124,7 @@ void recovery(const CClassInfo& runtime_info) {
     source.plain = std::make_shared<Plain>();
     source.behavior = std::dynamic_pointer_cast<Behavior>(memory::share(runtime_info.create()));
     source.behavior->value = 12;
-    Context c;
+    CContext c;
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
     c.unknown_fields = UnknownFieldPolicy::PRESERVE;
     c.allow_graph_class = [](const CClassInfo& info) {
@@ -134,7 +134,7 @@ void recovery(const CClassInfo& runtime_info) {
         return (name == "Missing plain" && &base == &Plain::staticClassInfo()) ||
                (name == "Missing behavior" && &base == &Behavior::staticClassInfo());
     };
-    for (const auto* f : {&format<Text>(), &format<CLegacyText>()}) {
+    for (const auto* f : {&format<CText>(), &format<CLegacyText>()}) {
         std::ostringstream output;
         write_graph(output, source, *f);
         auto text = output.str();
@@ -166,7 +166,7 @@ void recovery(const CClassInfo& runtime_info) {
         CHECK(denied.str().empty());
         std::istringstream denied_input(text);
         rejects([&] { read_graph(denied_input, *f, reject); });
-        editor::Session session;
+        editor::CSession session;
         session.select(*holder.behavior);
         auto& duplicate = dynamic_cast<Behavior&>(session.duplicate("copy"));
         CHECK(duplicate.value == 12 && duplicate.genericData()->unknown_class ==
@@ -176,17 +176,17 @@ void recovery(const CClassInfo& runtime_info) {
         CHECK(class_registry().size() == count);
     }
     std::ostringstream tree;
-    write_tree(tree, source, format<Text>());
+    write_tree(tree, source, format<CText>());
     auto text = tree.str();
     replace_all(text, "\"Plain\" {", "\"Missing plain\" {");
     replace_all(text, "\"RuntimeBehavior\" {", "\"Missing behavior\" {");
     std::istringstream input(text);
-    auto root = read_tree(input, format<Text>(), c);
+    auto root = read_tree(input, format<CText>(), c);
     auto& holder = dynamic_cast<Holder&>(*root);
     CHECK(holder.behavior && holder.behavior->score() == 12);
     rejects([&] { holder.behavior->score(1); });
     std::ostringstream roundtrip;
-    write_tree(roundtrip, holder, format<Text>(), c);
+    write_tree(roundtrip, holder, format<CText>(), c);
     CHECK(roundtrip.str() == text);
 }
 int main() {
@@ -205,7 +205,7 @@ int main() {
         rejects([] { Final::lo6rs_make_unknown(); });
         rejects([] { Unsupported::lo6rs_make_unknown(); });
         rejects([] { Incomplete::lo6rs_make_unknown(); });
-        auto missing = std::make_unique<CRuntimeDefinedClass>(Name{"Missing", "Missing"},
+        auto missing = std::make_unique<CRuntimeDefinedClass>(CName{"Missing", "Missing"},
                                                               &Behavior::staticClassInfo());
         rejects([&] { register_runtime_class(std::move(missing)); });
         const auto& info = define_runtime("RuntimeBehavior", Behavior::staticClassInfo());
@@ -225,7 +225,7 @@ int main() {
         auto u = Derived::lo6rs_make_unknown();
         CHECK(dynamic_cast<Derived&>(*u).bonus() == 2);
         rejects([&] { dynamic_cast<Behavior&>(*u).score(3); });
-        auto p = std::make_unique<CRuntimeDefinedClass>(Name{"RuntimePlain", "Runtime plain"},
+        auto p = std::make_unique<CRuntimeDefinedClass>(CName{"RuntimePlain", "Runtime plain"},
                                                         &Plain::staticClassInfo());
         const auto* pinfo = &register_runtime_class(std::move(p));
         CHECK(dynamic_cast<Plain*>(pinfo->create().get()));
@@ -233,12 +233,12 @@ int main() {
              {&Final::staticClassInfo(), &Unsupported::staticClassInfo(),
               &Incomplete::staticClassInfo(), &CUnknownObject::staticClassInfo()}) {
             auto forbidden = std::make_unique<CRuntimeDefinedClass>(
-                Name{"RuntimeForbidden", "Runtime forbidden"}, base);
+                CName{"RuntimeForbidden", "Runtime forbidden"}, base);
             rejects([&] { register_runtime_class(std::move(forbidden)); });
         }
         CHECK(CUnknownObject::staticClassInfo().recoveryOnly());
         rejects([] { CUnknownObject::staticClassInfo().create(); });
-        editor::Session session;
+        editor::CSession session;
         rejects([&] { session.create("lo6rs::CUnknownObject", "forbidden"); });
         std::cout << "generated bridges PASS\n";
     } catch (const std::exception& e) {

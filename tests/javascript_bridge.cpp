@@ -34,7 +34,7 @@ int main() try {
     for (auto name : {"lo6rsProperties", "lo6rsGeneric", "lo6rsBitfield", "lo6rsHost"})
         rejects([&] { validate_binding_name(name); });
 
-    Session session;
+    CSession session;
     JavaScriptBridge bridge(&session), other(&session);
     CHECK(&bridge.session == &session && &other.session == &session);
     CListToken a{nullptr, 1}, b{nullptr, 2};

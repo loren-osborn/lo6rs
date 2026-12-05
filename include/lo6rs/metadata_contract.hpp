@@ -12,15 +12,15 @@
 
 namespace lo6rs {
 /// Programmatic identifier and canonical human-readable spelling; neither is translated.
-struct Name {
+struct CName {
     memory::String programmatic, human;
-    bool operator==(const Name&) const = default;
-    Name(std::string_view p, std::string_view h) : programmatic(p), human(h) {
+    bool operator==(const CName&) const = default;
+    CName(std::string_view p, std::string_view h) : programmatic(p), human(h) {
         validate();
     }
     // Deterministic ASCII camel-case label; explicit two-name declarations
     // remain unchanged, including acronyms and historical spellings.
-    Name(std::string_view p) : programmatic(p) {
+    CName(std::string_view p) : programmatic(p) {
         for (std::size_t i = 0; i < p.size(); ++i) {
             char c = p[i];
             if (i && c >= 'A' && c <= 'Z')
@@ -44,7 +44,7 @@ inline bool metadata_applies(MetadataTarget declared, MetadataTarget target) noe
     return declared == MetadataTarget::BOTH || declared == target;
 }
 struct CMetadataDefinition {
-    Name name;
+    CName name;
     MetadataTarget target;
     TypePtr type;
     bool required = false;

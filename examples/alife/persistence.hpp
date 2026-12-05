@@ -9,9 +9,9 @@
 #include <fstream>
 
 namespace alife {
-Context context(bool canonical = false, bool legacy_level = false);
-const Format& file_format(const fs::path& path);
-std::string encode(const CObject& object, const Format& f, bool level, bool canonical = false,
+CContext context(bool canonical = false, bool legacy_level = false);
+const CFormat& file_format(const fs::path& path);
+std::string encode(const CObject& object, const CFormat& f, bool level, bool canonical = false,
                    bool legacy_level = false);
 void write_new(const fs::path& path, std::string_view bytes);
 void save(const fs::path& path, const CObject& object, bool level, bool legacy_level = false);
@@ -19,7 +19,7 @@ std::shared_ptr<Level> clone_level(const Level& level);
 void discover(const fs::path& directory);
 
 template <class T>
-std::shared_ptr<T> decode(std::istream& in, const Format& f, bool level,
+std::shared_ptr<T> decode(std::istream& in, const CFormat& f, bool level,
                           bool legacy_level = false) {
     std::shared_ptr<T> root;
     if (level && !legacy_level && f.tree_class_read) {

@@ -47,21 +47,21 @@ static std::string sequence(std::initializer_list<std::string> values) {
         bytes += value;
     return bytes;
 }
-static std::uint8_t& version(const Context& c) {
+static std::uint8_t& version(const CContext& c) {
     auto state = memory::any_cast<std::shared_ptr<std::uint8_t>>(&c.format_state);
     if (!state || !*state)
-        throw Error("missing staged schema context");
+        throw CError("missing staged schema context");
     return **state;
 }
 static std::uint8_t slot(std::string_view id) {
     if (id.empty())
         return 0;
     if (!id.starts_with("slot/"))
-        throw Error("invalid slot id");
+        throw CError("invalid slot id");
     unsigned n = 0;
     auto parsed = std::from_chars(id.data() + 5, id.data() + id.size(), n);
     if (parsed.ec != std::errc{} || parsed.ptr != id.data() + id.size() || !n || n > 255)
-        throw Error("invalid slot");
+        throw CError("invalid slot");
     return static_cast<std::uint8_t>(n);
 }
 static std::string logical_slot(std::uint8_t n) {
@@ -71,7 +71,7 @@ static std::string logical_slot(std::uint8_t n) {
 // deliberately lossy prefix so complete decoding cannot serve as the proof.
 class AlternateStringCandidate final : public CNativeType<std::string> {
 public:
-    memory::any readDefault(std::istream& in, const Format& f, const Context& c) const override {
+    memory::any readDefault(std::istream& in, const CFormat& f, const CContext& c) const override {
         auto value = memory::any_cast<std::string>(CNativeType<std::string>::readDefault(in, f, c));
         if (!value.empty() && (value.front() == '~' || value.front() == '!'))
             value.erase(0, 1);
@@ -79,7 +79,7 @@ public:
     }
 };
 bool StagedFramed::candidate_value_equivalent(const CRuntimeValue& value, std::string_view source,
-                                              std::string_view witness, const Context& c) {
+                                              std::string_view witness, const CContext& c) {
     if (dynamic_cast<const AlternateStringCandidate*>(&value.type()) && version(c) != 3)
         return false;
     if (source == witness)
@@ -91,7 +91,7 @@ bool StagedFramed::candidate_value_equivalent(const CRuntimeValue& value, std::s
 }
 static void candidate_contract_test() {
     auto candidate = make_type<AlternateStringCandidate>();
-    Context c;
+    CContext c;
     c.unknown_fields = UnknownFieldPolicy::PRESERVE;
     c.promote_unknown_properties = true;
     unsigned calls = 0;
@@ -99,7 +99,7 @@ static void candidate_contract_test() {
         ++calls;
         return memory::Vector<TypePtr>{candidate};
     };
-    auto test = [&](const Format& f, const Context& options, const std::string& input,
+    auto test = [&](const CFormat& f, const CContext& options, const std::string& input,
                     bool promoted) {
         Sample target;
         auto bytes = object(field("Value", blob(le32(7))) + field("Extra", blob(input)));
@@ -131,48 +131,48 @@ static void candidate_contract_test() {
     test(format<StagedFramed>(), c, "value", false);
 }
 std::string StagedFramed::graph_allocate_identity(const CObject&, std::size_t index,
-                                                  const Context&) {
+                                                  const CContext&) {
     if (index > 124)
-        throw Error("slot limit");
+        throw CError("slot limit");
     return logical_slot(static_cast<std::uint8_t>(7 + 2 * index));
 }
 void StagedFramed::graph_reference_write(std::ostream& s, std::string_view identity,
-                                         const Context&) {
+                                         const CContext&) {
     scalar_write<std::uint8_t>(s, slot(identity));
 }
-std::string StagedFramed::graph_reference_read(std::istream& s, const Context&) {
+std::string StagedFramed::graph_reference_read(std::istream& s, const CContext&) {
     return logical_slot(scalar_read<std::uint8_t>(s));
 }
-std::string StagedFramed::opaque_context_key(const Context& c) {
+std::string StagedFramed::opaque_context_key(const CContext& c) {
     return std::string(1, static_cast<char>(version(c)));
 }
 void StagedFramed::graph_envelope_write(std::ostream& s, std::span<const CInlineGraphRecord> records,
-                                        const Context& c) {
+                                        const CContext& c) {
     if (records.empty() || records.size() > 255)
-        throw Error("record count");
+        throw CError("record count");
     detail::put(s, 'Q');
     detail::put(s, static_cast<char>(version(c)));
     detail::put(s, static_cast<char>(records.size()));
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        Binary::string_write(s, i->body);
+        CBinary::string_write(s, i->body);
     for (auto i = records.rbegin(); i != records.rend(); ++i) {
-        Binary::string_write(s, i->reference.name);
+        CBinary::string_write(s, i->reference.name);
         detail::put(s, static_cast<char>(slot(i->reference.identity)));
     }
 }
 memory::Vector<CInlineGraphRecord> StagedFramed::graph_envelope_read(std::istream& s,
-                                                                    const Context& c) {
+                                                                    const CContext& c) {
     if (detail::get(s) != 'Q')
-        throw Error("bad staged header");
+        throw CError("bad staged header");
     version(c) = static_cast<std::uint8_t>(detail::get(s));
     auto count = static_cast<std::uint8_t>(detail::get(s));
     if (!count || count > c.max_collection)
-        throw Error("record count");
+        throw CError("record count");
     memory::Vector<CInlineGraphRecord> records(count);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        i->body = Binary::string_read(s, c.max_graph_bytes);
+        i->body = CBinary::string_read(s, c.max_graph_bytes);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        i->reference = {Binary::string_read(s, c.max_string),
+        i->reference = {CBinary::string_read(s, c.max_string),
                         logical_slot(static_cast<std::uint8_t>(detail::get(s)))};
     return records;
 }
@@ -192,7 +192,7 @@ static void staged_recovery_test() {
                        sized(body(1, "abc")) + sized(root) + sized("Sample") + '\x0d' +
                        sized("Missing") + '\x0b' + sized("Missing") + '\x09' + sized("World") +
                        '\x07';
-    Context c;
+    CContext c;
     auto schema = std::make_shared<std::uint8_t>(std::uint8_t{0});
     c.format_state = schema;
     c.unknown_fields = UnknownFieldPolicy::PRESERVE;
@@ -202,7 +202,7 @@ static void staged_recovery_test() {
         return p.name == "Opaque" ? memory::Vector<TypePtr>{string_type()}
                                   : memory::Vector<TypePtr>{};
     };
-    auto load = [&](const std::string& input, const Context& options) {
+    auto load = [&](const std::string& input, const CContext& options) {
         std::istringstream in(input);
         return read_graph(in, f, options);
     };
@@ -215,7 +215,7 @@ static void staged_recovery_test() {
     CHECK(dynamic_cast<Sample&>(graph.at(3)).value == 15);
     CHECK(world.genericProperties()[0].value.render() == ref(13));
     CHECK(world.broad->genericProperties()[0].promoted->get<std::string>() == "abc");
-    auto output = [&](const Context& options) {
+    auto output = [&](const CContext& options) {
         std::ostringstream out;
         write_graph(out, graph, f, options);
         return out.str();
@@ -226,7 +226,7 @@ static void staged_recovery_test() {
     auto rejects = [](auto action) {
         try {
             action();
-        } catch (const Error&) {
+        } catch (const CError&) {
             return;
         }
         throw std::runtime_error("expected rejection");
@@ -241,7 +241,7 @@ static void staged_recovery_test() {
     rejects([&] { property.assign(std::string("changed"), c); });
     CHECK(memory::any_cast<std::string>(property.boxed()) == "abc");
     *schema = 3;
-    editor::Session session;
+    editor::CSession session;
     session.select(*world.broad);
     session.format_state() = schema;
     session.edit_promoted("Opaque", std::string("new"));
@@ -249,7 +249,7 @@ static void staged_recovery_test() {
     CHECK(session.undo() && output(c) == bytes);
     CHECK(session.redo() && memory::any_cast<std::string>(property.boxed()) == "new");
     CHECK(session.undo() && output(c) == bytes);
-    Context absent = c;
+    CContext absent = c;
     absent.format_state.reset();
     rejects([&] { (void)output(absent); });
     // A malformed slot, truncation and strict policy still fail.
@@ -276,17 +276,17 @@ int main() {
                        object(field("Value", blob(le32(4))) + field("Opaque", blob(opaque1))),
                        object(field("Value", blob(le32(9))) + field("Opaque", blob(opaque2))),
                        object(field("Value", blob(le32(7))) + field("Opaque", blob("native")))})));
-        Context c;
+        CContext c;
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
         c.unknown_fields = UnknownFieldPolicy::PRESERVE;
         auto integer = integer_type<int>();
         auto string = string_type();
         c.unknown_property_candidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
-                                            const Format&) {
+                                            const CFormat&) {
             return memory::Vector<TypePtr>{integer, string};
         };
-        auto load = [&](const std::string& input, const Context& options,
-                        const Format& codec = format<Framed>()) {
+        auto load = [&](const std::string& input, const CContext& options,
+                        const CFormat& codec = format<Framed>()) {
             std::istringstream stream(input);
             return read_graph(stream, codec, options);
         };
@@ -314,7 +314,7 @@ int main() {
         std::ostringstream original;
         write_graph(original, typed, format<Framed>(), promoting);
         CHECK(original.str() == bytes);
-        editor::Session session;
+        editor::CSession session;
         session.select(typed.at(1));
         const std::string new_value{"\0\xf3new", 5};
         session.edit_promoted("Opaque", new_value);
@@ -333,15 +333,15 @@ int main() {
         CHECK(undone.str() == bytes);
         CHECK(session.redo());
         CHECK(typed.at(1).genericProperties()[0].promoted->get<std::string>() == new_value);
-        auto rejects = [&](const std::string& input, const Context& options) {
+        auto rejects = [&](const std::string& input, const CContext& options) {
             try {
                 (void)load(input, options);
-            } catch (const Error&) {
+            } catch (const CError&) {
                 return;
             }
             throw std::runtime_error("expected framed rejection");
         };
-        rejects(bytes, Context{});
+        rejects(bytes, CContext{});
         rejects(bytes.substr(0, bytes.size() - 1), c);
         auto poisoned = bytes;
         auto at = poisoned.find(blob(opaque1));
@@ -354,8 +354,8 @@ int main() {
         std::ostringstream unsupported;
         bool rejected = false;
         try {
-            write_graph(unsupported, graph, format<Binary>(), c);
-        } catch (const Error&) {
+            write_graph(unsupported, graph, format<CBinary>(), c);
+        } catch (const CError&) {
             rejected = true;
         }
         CHECK(rejected && unsupported.str().empty());
@@ -365,13 +365,13 @@ int main() {
         CHECK(!format<FramedOpaqueOnly>().complete_generic_value);
         auto opaque = c;
         opaque.unknown_property_candidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
-                                                const Format&) -> memory::Vector<TypePtr> {
+                                                const CFormat&) -> memory::Vector<TypePtr> {
             throw std::runtime_error("unexpected inference callback");
         };
         rejected = false;
         try {
             (void)load(bytes, opaque, format<FramedOpaqueOnly>());
-        } catch (const Error& error) {
+        } catch (const CError& error) {
             rejected =
                 std::string_view(error.what()).find("inconsistent unknown class population") !=
                 std::string_view::npos;

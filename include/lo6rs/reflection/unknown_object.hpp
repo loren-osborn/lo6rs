@@ -9,7 +9,7 @@ class CUnknownObject final : public CObject {
 public:
     static const CClassInfo& staticClassInfo() {
         static const auto info = [] {
-            auto p = std::make_unique<CClassInfo>(Name{"lo6rs::CUnknownObject", "Unknown Object"},
+            auto p = std::make_unique<CClassInfo>(CName{"lo6rs::CUnknownObject", "Unknown Object"},
                                                   &CObject::staticClassInfo());
             p->setFactory<CUnknownObject>();
             p->markRecoveryOnly();
@@ -45,10 +45,10 @@ template <class Base> void require_unknown_factory() {
             if (std::none_of(factories.begin(), factories.end(), [&](const auto& entry) {
                     return &entry.first() == &descriptor && entry.second == maker;
                 }))
-                throw serialization::Error("unregistered unknown-object factory: " +
+                throw serialization::CError("unregistered unknown-object factory: " +
                                            std::string(descriptor.name().programmatic));
         } else if (!descriptor.generatedUnknownFactory()) {
-            throw serialization::Error("unregistered unknown-object factory: " +
+            throw serialization::CError("unregistered unknown-object factory: " +
                                        std::string(descriptor.name().programmatic));
         }
     }
@@ -61,7 +61,7 @@ inline std::unique_ptr<CObject> make_unknown(const CClassInfo& base) {
             return factory();
     if (auto factory = base.generatedUnknownFactory())
         return factory();
-    throw serialization::Error("no compatible unknown-object factory: " +
+    throw serialization::CError("no compatible unknown-object factory: " +
                                std::string(base.name().programmatic));
 }
 } // namespace detail

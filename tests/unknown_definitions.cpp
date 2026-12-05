@@ -40,7 +40,7 @@ int main() {
 })";
         auto input = bytes;
         input.replace(input.find("\\t"), 2, "\t");
-        Context c;
+        CContext c;
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
         c.unknown_fields = UnknownFieldPolicy::PRESERVE;
         const auto registry_size = class_registry().size();
@@ -50,11 +50,11 @@ int main() {
         auto string = string_type();
         auto collection = sequence_type<int>(integer);
         c.unknown_property_candidates = [&](const CUnknownPropertySet& population,
-                                            const CUnknownProperty&, const Format& format) {
+                                            const CUnknownProperty&, const CFormat& format) {
             CHECK(population.instance_count > 0 && format.id == "legacy-text");
             return memory::Vector<TypePtr>{integer, floating, boolean, string, collection};
         };
-        auto read_with = [](const std::string& text, const Context& options) {
+        auto read_with = [](const std::string& text, const CContext& options) {
             std::istringstream stream(text);
             return read_graph(stream, format<CLegacyText>(), options);
         };
@@ -121,7 +121,7 @@ int main() {
         auto typed_copy = dynamic_cast<CUnknownObject&>(typed.at(0));
         auto assigned = dynamic_cast<CUnknownObject&>(typed.at(1));
         assigned = typed_copy;
-        editor::Session typed_session(nullptr, nullptr, &format<CLegacyText>());
+        editor::CSession typed_session(nullptr, nullptr, &format<CLegacyText>());
         typed_session.select(typed_copy);
         auto fields = typed_session.fields();
         CHECK(fields.size() == 2);
@@ -158,7 +158,7 @@ int main() {
         typed_session.edit_element("Nested", 1, 7);
         CHECK(typed_copy.genericProperties()[1].promoted->get<std::vector<int>>()[1] == 7);
         CHECK(typed_session.undo());
-        scripting::Session script;
+        scripting::CSession script;
         auto token = script.bind(typed_copy);
         CHECK(script.describe(token).properties.size() == 2);
         CHECK(std::get<double>(script.get(token, "Extra")) == 12.0);
@@ -226,7 +226,7 @@ int main() {
         auto survivor = graph.shared_at(0);
         auto copied = dynamic_cast<CUnknownObject&>(*survivor);
         CHECK(copied.genericData()->unknown_definitions == definition);
-        editor::Session session(nullptr, nullptr, &format<CLegacyText>());
+        editor::CSession session(nullptr, nullptr, &format<CLegacyText>());
         session.select(copied);
         session.edit_generic_text("Extra", "42");
         CHECK(copied.genericProperties()[0].value.render() == "42");
@@ -243,7 +243,7 @@ int main() {
         bool rejected = false;
         try {
             (void)read(malformed);
-        } catch (const Error&) {
+        } catch (const CError&) {
             rejected = true;
         }
         CHECK(rejected && class_registry().size() == registry_size);
@@ -271,7 +271,7 @@ int main() {
         auto ranked = c;
         auto bounded = integer_type<int>(0, 4);
         ranked.unknown_property_candidates = [&](const CUnknownPropertySet&,
-                                                 const CUnknownProperty&, const Format&) {
+                                                 const CUnknownProperty&, const CFormat&) {
             return memory::Vector<TypePtr>{bounded, floating, integer};
         };
         CHECK(read_with(known_only, ranked)
@@ -295,7 +295,7 @@ int main() {
         auto check_direct = [&](std::string_view sample, TypePtr expected) {
             Sample target;
             std::istringstream stream("{\"Value\" = 0;\"Extra\" = " + std::string(sample) + ";}");
-            read_object(stream, target, format<Text>(), precise);
+            read_object(stream, target, format<CText>(), precise);
             auto data = target.genericData();
             CHECK(data && data->unknown_definitions->find("Extra")->suggested_type == expected);
             CHECK(static_cast<bool>(data->properties[0].promoted) == static_cast<bool>(expected));
@@ -323,7 +323,7 @@ int main() {
         limited.max_string = 16;
         Sample limited_target;
         std::istringstream short_source(R"({"Value" = 0;"Extra" = 1e20;})");
-        read_object(short_source, limited_target, format<Text>(), limited);
+        read_object(short_source, limited_target, format<CText>(), limited);
         CHECK(!limited_target.genericData()->unknown_definitions->find("Extra")->suggested_type);
         CHECK(!limited_target.genericProperties()[0].promoted);
         CHECK(limited_target.genericProperties()[0].value.render() == "1e20");
@@ -334,7 +334,7 @@ int main() {
         };
         Sample quoted_target;
         std::istringstream quoted_source(R"({"Value" = 0;"Extra" = "\x41\x09";})");
-        read_object(quoted_source, quoted_target, format<Text>(), quoted);
+        read_object(quoted_source, quoted_target, format<CText>(), quoted);
         CHECK(quoted_target.genericProperties()[0].promoted->get<std::string>() == "A\t");
         CHECK(quoted_target.genericProperties()[0].value.render() == R"("\x41\x09")");
         auto narrow_list = sequence_type<float>(single);
@@ -343,19 +343,19 @@ int main() {
             return memory::Vector<TypePtr>{narrow_list, wide_list};
         };
         std::istringstream nested(R"("Sample" {"Value" = 0;"Extra" = [ 1.25; 16777217; ];})");
-        auto precise_tree = read_tree(nested, format<Text>(), precise);
+        auto precise_tree = read_tree(nested, format<CText>(), precise);
         CHECK(precise_tree->genericData()->unknown_definitions->find("Extra")->suggested_type ==
               wide_list);
         CHECK(precise_tree->genericProperties()[0].promoted->get<std::vector<double>>()[1] ==
               16777217.0);
         precise.promote_unknown_properties = false;
         std::istringstream lossy(R"("Sample" {"Value" = 0;"Extra" = [1.25; 0.1;];})");
-        auto opaque_tree = read_tree(lossy, format<Text>(), precise);
+        auto opaque_tree = read_tree(lossy, format<CText>(), precise);
         CHECK(!opaque_tree->genericData()->unknown_definitions->find("Extra")->suggested_type);
         CHECK(!opaque_tree->genericProperties()[0].promoted);
         auto invalid = c;
         invalid.unknown_property_candidates = [&](const CUnknownPropertySet&,
-                                                  const CUnknownProperty&, const Format&) {
+                                                  const CUnknownProperty&, const CFormat&) {
             return memory::Vector<TypePtr>{integer, shared_object_type<CObject>()};
         };
         rejected = false;
@@ -367,7 +367,7 @@ int main() {
         CHECK(rejected);
         invalid.unknown_property_candidates =
             [](const CUnknownPropertySet&, const CUnknownProperty&,
-               const Format&) -> memory::Vector<TypePtr> { throw std::bad_alloc(); };
+               const CFormat&) -> memory::Vector<TypePtr> { throw std::bad_alloc(); };
         rejected = false;
         try {
             (void)read_with(known_only, invalid);

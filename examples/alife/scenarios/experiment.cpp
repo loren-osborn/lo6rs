@@ -10,12 +10,12 @@ namespace alife {
 std::shared_ptr<EvolutionExperiment> experiment_demo() {
     auto experiment = memory::make_shared<EvolutionExperiment>();
     auto seed = genome_demo();
-    const auto checkpoint = encode(*seed, format<Binary>(), false);
+    const auto checkpoint = encode(*seed, format<CBinary>(), false);
     const auto& founder = dynamic_cast<const GeneticCreature&>(*seed->creatures.front());
     experiment->archive.emplace("original", founder.genome);
     for (const auto& name : {"control", "mutation", "selected"}) {
         std::istringstream input(checkpoint);
-        auto world = decode<Game>(input, format<Binary>(), false);
+        auto world = decode<Game>(input, format<CBinary>(), false);
         world->level->mutation_rate = std::string_view(name) == "mutation" ? 100 : 0;
         if (std::string_view(name) == "selected") {
             auto& genetic = dynamic_cast<GeneticCreature&>(*world->creatures.front());

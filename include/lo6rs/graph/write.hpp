@@ -7,10 +7,10 @@
 #include <lo6rs/formats/graph_table.hpp>
 
 namespace lo6rs::serialization {
-inline void write_graph_impl(std::ostream& s, const CObject& root, const Format& f,
-                             const Context& options, const CObjectGraph* original) {
+inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat& f,
+                             const CContext& options, const CObjectGraph* original) {
     const auto plan = detail::graph_plan(f, options);
-    Context c = options;
+    CContext c = options;
     c.object_identity = plan.identity;
     c.require_original_graph_for_opaque = !original;
     if (plan.inline_definitions()) {
@@ -22,10 +22,10 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     memory::UnorderedSet<std::string> used_ids;
     auto validate_identity = [&](std::string id) {
         if (traversal.node_count() >= c.max_collection)
-            throw Error("graph node limit exceeded");
+            throw CError("graph node limit exceeded");
         if (plan.budgets_explicit_table_ids() &&
             (id.empty() || id.size() > c.max_string || !used_ids.insert(id).second))
-            throw Error("invalid or duplicate graph identity");
+            throw CError("invalid or duplicate graph identity");
         return id;
     };
     c.discover_object = [&](const CObject& o) {
@@ -42,7 +42,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         if (original->identity_encoding() != c.object_identity ||
             (c.object_identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
              original->identity_format() != f.id))
-            throw Error("original graph requires its identity encoding");
+            throw CError("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original->size(); ++i) {
             auto id = original->identity(i);
             if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
@@ -51,7 +51,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         }
     }
     c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
-                              const Context& child) -> std::optional<std::string> {
+                              const CContext& child) -> std::optional<std::string> {
         if (edge.kind != ObjectEdgeKind::EMBEDDED)
             return edge.object ? c.discover_object(*edge.object) : std::string{};
         const auto& value = *edge.object;
@@ -67,41 +67,41 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     for (std::size_t i = 0; i < traversal.node_count(); ++i) {
         const auto* node = &traversal.node(i);
         if (!traversal.begin_definition(*node, c.max_collection))
-            throw Error("duplicate staged graph definition");
+            throw CError("duplicate staged graph definition");
         auto id = traversal.identity(i);
         auto& cls = node->classInfo();
         const auto* evidence = node->genericData();
         if (!(evidence && evidence->unknown_class_name) &&
             (!cls.constructible() || (c.allow_graph_class && !c.allow_graph_class(cls))))
-            throw Error("nonconstructible or rejected graph class");
+            throw CError("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
         std::string name(f.human_readable ? names.human : names.programmatic);
         if (auto data = node->genericData();
             data && (!data->properties.empty() || data->unknown_class_name)) {
             if (!original)
-                throw Error("opaque graph fields require the original ObjectGraph identity order");
+                throw CError("opaque graph fields require the original ObjectGraph identity order");
             if (data->unknown_class_name) {
                 if (c.unknown_classes != UnknownClassPolicy::PRESERVE)
-                    throw Error("unresolved class requires original graph preservation");
+                    throw CError("unresolved class requires original graph preservation");
                 if (f.graph_parameters_write || f.graph_body_write)
-                    throw Error(
+                    throw CError(
                         "unknown class requires ordinary graph construction and body framing");
                 if (data->format != f.id)
-                    throw Error("unknown object requires original format");
+                    throw CError("unknown object requires original format");
                 name = *data->unknown_class_name;
                 auto& base =
                     data->unknown_base ? *data->unknown_base : (cls.parent() ? *cls.parent() : cls);
                 if (!detail::allow_unknown_class(name, base, c))
-                    throw Error("rejected unknown class");
+                    throw CError("rejected unknown class");
             }
         } else if (detail::graph_class(name, f, c) != &cls)
-            throw Error("ambiguous or unregistered graph class");
+            throw CError("ambiguous or unregistered graph class");
         if (name.size() > remaining || name.size() > c.max_string)
-            throw Error("graph class name limit exceeded");
+            throw CError("graph class name limit exceeded");
         remaining -= name.size();
         if (plan.budgets_explicit_table_ids()) {
             if (id.size() > remaining)
-                throw Error("graph identity byte limit exceeded");
+                throw CError("graph identity byte limit exceeded");
             remaining -= id.size();
         }
         std::stringbuf buffer;
@@ -116,11 +116,11 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         else
             write_object(payload, *node, f, c);
         if (!payload)
-            throw Error("graph body write failed or byte budget exceeded");
+            throw CError("graph body write failed or byte budget exceeded");
         records.push_back({{std::move(name), std::move(id)}, buffer.str()});
     }
     if (!s)
-        throw Error("graph output stream is invalid");
+        throw CError("graph output stream is invalid");
     remaining = c.max_graph_bytes;
     detail::CLimitedOutput bounded(s.rdbuf(), remaining);
     std::ostream out(&bounded);
@@ -131,18 +131,18 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
     else
         detail::write_graph_table(out, records, f, c);
     if (!out)
-        throw Error("graph write failed or byte budget exceeded");
+        throw CError("graph write failed or byte budget exceeded");
 }
 /// Serialize reachable objects and assign document-local identities.
-inline void write_graph(std::ostream& s, const CObject& root, const Format& f,
-                        const Context& options = {}) {
+inline void write_graph(std::ostream& s, const CObject& root, const CFormat& f,
+                        const CContext& options = {}) {
     write_graph_impl(s, root, f, options, nullptr);
 }
 // Explicit original-document export: keep the source identity context for
 // opaque values and nodes reachable only through those values. For normal
 // saves, use the root overload to allocate fresh traversal identities.
-inline void write_graph(std::ostream& s, const CObjectGraph& graph, const Format& f,
-                        const Context& options = {}) {
+inline void write_graph(std::ostream& s, const CObjectGraph& graph, const CFormat& f,
+                        const CContext& options = {}) {
     write_graph_impl(s, graph.root(), f, options, &graph);
 }
 } // namespace lo6rs::serialization

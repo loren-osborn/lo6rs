@@ -26,7 +26,7 @@ class CUnknownPopulationBuilder {
     }
     using PopulationNodes = memory::Vector<CObject*>;
     using PopulationSeen = memory::UnorderedSet<const CObject*>;
-    static void collect_value(const CType& type, void* address, const Context& c, std::size_t depth,
+    static void collect_value(const CType& type, void* address, const CContext& c, std::size_t depth,
                               PopulationNodes& nodes, PopulationSeen& seen) {
         if (!contains_inline(type, depth))
             return;
@@ -50,7 +50,7 @@ class CUnknownPopulationBuilder {
             collect_value(*type.elementType(), type.elementAddress(address, i), c, depth - 1,
                           nodes, seen);
     }
-    static void collect_fields(CObject& object, const Context& c, std::size_t depth,
+    static void collect_fields(CObject& object, const CContext& c, std::size_t depth,
                                PopulationNodes& nodes, PopulationSeen& seen) {
         if (!depth)
             return;
@@ -126,7 +126,7 @@ class CUnknownPopulationBuilder {
             auto& population = populations[index];
             auto& definitions = *population.definitions;
             if (definitions.native_class != native || definitions.format != data->format)
-                throw Error("inconsistent unknown class population: " +
+                throw CError("inconsistent unknown class population: " +
                             std::string(definitions.class_name));
             for (auto& property : data->properties) {
                 auto [it, fresh] =
@@ -152,7 +152,7 @@ class CUnknownPopulationBuilder {
                     ++populations[it->second].definitions->instance_count;
         return populations;
     }
-    static void attach_metadata(Populations& populations, const Format& f, const Context& c,
+    static void attach_metadata(Populations& populations, const CFormat& f, const CContext& c,
                                 const memory::Vector<memory::String>& required_class,
                                 ClassDefinitions& m_unknownClasses) {
         // A format may have captured its descriptor metadata separately from
@@ -176,11 +176,11 @@ class CUnknownPopulationBuilder {
         }
     }
     static void prove_property(CUnknownPropertySet& definitions, CUnknownProperty& property,
-                               const memory::Vector<CGenericProperty*>& samples, const Format& f,
-                               const Context& c, const Context& probe) {
+                               const memory::Vector<CGenericProperty*>& samples, const CFormat& f,
+                               const CContext& c, const CContext& probe) {
         auto candidates = c.unknown_property_candidates(definitions, property, f);
         if (candidates.size() > c.max_collection)
-            throw Error("unknown property candidate limit exceeded");
+            throw CError("unknown property candidate limit exceeded");
         for (auto& type : candidates)
             if (!type || !value_candidate(*type, c.max_depth))
                 throw std::invalid_argument("invalid unknown property type candidate");
@@ -209,7 +209,7 @@ class CUnknownPopulationBuilder {
             break;
         }
     }
-    static void infer_properties(Populations& populations, const Format& f, const Context& c) {
+    static void infer_properties(Populations& populations, const CFormat& f, const CContext& c) {
         // Probe values without graph identities, resolvers or definition loaders.
         auto probe = detail::value_probe_context(c);
         for (auto& population : populations) {
@@ -231,7 +231,7 @@ class CUnknownPopulationBuilder {
 public:
     template <class Roots>
     static void
-    finalize(const Roots& owned, const Format& f, const Context& c,
+    finalize(const Roots& owned, const CFormat& f, const CContext& c,
              memory::Vector<std::shared_ptr<const CUnknownClass>>& m_unknownClasses,
              memory::Vector<std::shared_ptr<const CUnknownPropertySet>>& m_unknownPropertySets) {
         if (c.unknown_classes != UnknownClassPolicy::PRESERVE &&

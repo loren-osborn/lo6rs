@@ -184,7 +184,7 @@ LO6RS_PROFILE("legacy_save", "Legacy save",
               {CSerializedField::adapt<alife::Game, alife::Baseline>(
                    "Original level", object_type<alife::Baseline>(),
                    [](const alife::Game&) -> alife::Baseline {
-                       throw serialization::Error("legacy save writing unsupported");
+                       throw serialization::CError("legacy save writing unsupported");
                    },
                    [](alife::Game& game, const alife::Baseline& old) {
                        game.baseline = *alife::materialize(old);
@@ -213,7 +213,7 @@ LO6RS_PROPERTY(policy, "Trail policy",
 LO6RS_PROPERTY(label, "Label", cstring_type(64, true));
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(alife::ReproductiveGame, "Reproductive ecology")
-LO6RS_PROPERTY(mating_fields, "Mating fields", array_type<Image, 2>(image_type()));
+LO6RS_PROPERTY(mating_fields, "Mating fields", array_type<CImage, 2>(image_type()));
 LO6RS_PROPERTY(transition_per_million, "Strategy mutation per million",
                integer_type<int>(0, 1000000, 10));
 LO6RS_PRESENTED_PROPERTY(clonal_births, "Clonal births", PropertyPresentation::NON_EDITABLE,

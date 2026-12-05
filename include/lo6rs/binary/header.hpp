@@ -36,7 +36,7 @@ class DefaultHeader final : public CStreamBinaryHeaderCodec {
 public:
     std::size_t extent(std::size_t extra) const override {
         if (extra > (std::numeric_limits<std::size_t>::max() - 48) / 8)
-            throw Error("binary header size overflow");
+            throw CError("binary header size overflow");
         return 44 + (extra ? 4 + 8 * extra : 0);
     }
     StreamRepresentation representation() const noexcept override {
@@ -65,7 +65,7 @@ public:
         h.total = detail::fixed_read<std::uint64_t>(in);
         if (extra) {
             if (detail::fixed_read<std::uint32_t>(in) != extra)
-                throw Error("custom stream section count mismatch");
+                throw CError("custom stream section count mismatch");
             for (std::size_t i = 0; i < extra; ++i)
                 h.offsets.push_back(detail::fixed_read<std::uint64_t>(in));
         }

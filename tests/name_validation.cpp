@@ -34,7 +34,7 @@ int main() try {
     CClassInfo info({"test", "Test"}, nullptr);
     auto load = [] { return std::make_unique<int>(3); };
     for (bool human : {false, true}) {
-        Name bad{"bad", "Bad"};
+        CName bad{"bad", "Bad"};
         (human ? bad.human : bad.programmatic).clear();
         rejects([&] { catalog.append(bad, load); });
         rejects([&] { ordinary.insert(bad, 1); });
@@ -48,7 +48,7 @@ int main() try {
         CHECK(catalog.size() == 0 && ordinary.size() == 0);
         CHECK(info.profiles().empty() && info.ownMethods().empty());
     }
-    Name valid{"valid", "Valid"};
+    CName valid{"valid", "Valid"};
     CHECK(catalog.append(valid, load) == 0);
     valid.programmatic.clear();
     CHECK(catalog.item_name(0).programmatic == "valid");

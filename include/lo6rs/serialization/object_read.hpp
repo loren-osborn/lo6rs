@@ -10,25 +10,25 @@
 namespace lo6rs::serialization {
 namespace detail {
 // Optional outer extent validation runs before native values are committed.
-inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
-                                const Context& options, const std::function<void()>& check_end,
+inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
+                                const CContext& options, const std::function<void()>& check_end,
                                 const std::function<void()>& finalize = {}) {
     detail::check_format(f);
     // The outer transaction aggregates final native locations only after all
     // nested temporary values have been assigned. Graph/tree readers defer
     // this step until their complete population is available.
-    std::optional<Context> deferred;
+    std::optional<CContext> deferred;
     if (!options.defer_unknown_population &&
         (options.requests_unknown_recovery() ||
          (o.genericData() && o.genericData()->unknown_class_name))) {
         deferred = options;
         deferred->defer_unknown_population = true;
     }
-    const Context& c = deferred ? *deferred : options;
+    const CContext& c = deferred ? *deferred : options;
     if (!c.max_depth)
-        throw Error("object depth limit exceeded");
+        throw CError("object depth limit exceeded");
     auto fields = detail::fields(o.classInfo(), c);
-    auto* binary = f.type == typeid(Binary) ? c.binary_document : nullptr;
+    auto* binary = f.type == typeid(CBinary) ? c.binary_document : nullptr;
     const auto* binary_order = binary ? binary->read_order(o.classInfo(), c) : nullptr;
     detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
@@ -50,7 +50,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             detail::reflected_body(
                 [&](const auto& next) { f.field_payload_read(source, field_options, next); }, read);
             if (source.bad() || source.fail())
-                throw Error("field payload read failed");
+                throw CError("field payload read failed");
         } else
             read();
     };
@@ -59,13 +59,13 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
     auto unknown_base = o.genericData() ? o.genericData()->unknown_base : nullptr;
     if (!f.next_field && (fields.size() > c.max_collection ||
                           (dynamic_property_schema() && fields.size() == c.max_collection)))
-        throw Error("object field limit exceeded");
+        throw CError("object field limit exceeded");
     auto field_policy = unknown_class ? UnknownFieldPolicy::PRESERVE : c.unknown_fields;
     if (unknown_class && !f.next_field)
-        throw Error("unknown object requires a named-field format");
+        throw CError("unknown object requires a named-field format");
     std::unique_ptr<CGenericData> generic;
     memory::Vector<CGenericProperty> unknown;
-    const bool configured_text = f.type == typeid(Text) && c.stream_text_syntax;
+    const bool configured_text = f.type == typeid(CText) && c.stream_text_syntax;
     if (configured_text)
         detail::expect(s, detail::text_syntax(c).object_open);
     else
@@ -104,16 +104,16 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             }
             if (layout) {
                 if (header->spelling.size() > layout_budget)
-                    throw Error("field layout byte limit exceeded");
+                    throw CError("field layout byte limit exceeded");
                 layout_budget -= header->spelling.size();
                 layout->fields.emplace(memory::String(header->key),
                                        CFieldLayout{std::move(prefix), header->spelling});
             }
             auto* key = &header->key;
             if (order.size() >= c.max_collection)
-                throw Error("object field limit exceeded");
+                throw CError("object field limit exceeded");
             if (!keys.emplace(*key, true).second)
-                throw Error("duplicate serialized field: " + *key);
+                throw CError("duplicate serialized field: " + *key);
             order.emplace_back(*key);
             auto i = std::find_if(fields.begin(), fields.end(),
                                   [&](auto& field) { return field.name == *key; });
@@ -124,10 +124,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                 dynamic = detail::read_dynamic_section(s, f, c);
             } else {
                 if (*key == dynamic_section_name && field_policy != UnknownFieldPolicy::PRESERVE)
-                    throw Error("dynamic property section requires enabled title mode or explicit "
+                    throw CError("dynamic property section requires enabled title mode or explicit "
                                 "opaque preservation");
                 if (field_policy == UnknownFieldPolicy::REJECT)
-                    throw Error("unknown serialized field: " + *key);
+                    throw CError("unknown serialized field: " + *key);
                 auto value = f.read_generic(s, c);
                 if (field_policy != UnknownFieldPolicy::IGNORE)
                     unknown.push_back({*key, std::move(value), std::move(header->spelling)});
@@ -139,7 +139,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
         }
         for (std::size_t i = 0; i < fields.size(); ++i)
             if (!seen[i] && !unknown_class)
-                throw Error("missing serialized field: " + std::string(fields[i].name));
+                throw CError("missing serialized field: " + std::string(fields[i].name));
         if (!unknown.empty() || unknown_class) {
             generic = std::make_unique<CGenericData>();
             generic->format = f.id;
@@ -168,7 +168,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                     if (field_policy == UnknownFieldPolicy::PRESERVE) {
                         auto provenance = binary->opaque_provenance();
                         if (!provenance)
-                            throw Error("binary opaque recovery is unavailable");
+                            throw CError("binary opaque recovery is unavailable");
                         if (!generic) {
                             generic = std::make_unique<CGenericData>();
                             generic->format = binary->opaque_format_id();
@@ -223,10 +223,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             }
             if (policy == UnknownFieldPolicy::PRESERVE) {
                 if (declared_property_name(o.classInfo(), p.key))
-                    throw Error("generic property collides with declared property");
+                    throw CError("generic property collides with declared property");
                 generic->properties.push_back(std::move(p));
             } else if (policy != UnknownFieldPolicy::IGNORE)
-                throw Error("unhandled unknown property: " + std::string(p.key));
+                throw CError("unhandled unknown property: " + std::string(p.key));
         }
         for (auto p : o.classInfo().properties())
             p->type().validate(p->address(o));
@@ -250,7 +250,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             o.replaceGenericData(std::move(previous));
             o.replaceDynamicData(std::move(previous_dynamic));
         } catch (...) {
-            throw Error("rollback failed: native assignment threw");
+            throw CError("rollback failed: native assignment threw");
         }
         throw;
     }
@@ -258,7 +258,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
 } // namespace detail
 /// Parse and validate a body before publishing native values. Roll back registered
 /// state on failure; arbitrary external side effects of user callbacks are not reversible.
-inline void read_object(std::istream& s, CObject& o, const Format& f, const Context& options = {}) {
+inline void read_object(std::istream& s, CObject& o, const CFormat& f, const CContext& options = {}) {
     detail::read_object_checked(s, o, f, options, {});
 }
 } // namespace lo6rs::serialization

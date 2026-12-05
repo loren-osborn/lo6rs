@@ -48,15 +48,15 @@ int main() {
     using namespace lo6rs;
     using namespace lo6rs::serialization;
     auto builder = std::make_unique<CRuntimeDefinedClass>(
-        Name{"hunter", "Hunter"}, &CObject::staticClassInfo());
-    builder->addRuntimeProperty(Name{"aggression", "Aggression"},
+        CName{"hunter", "Hunter"}, &CObject::staticClassInfo());
+    builder->addRuntimeProperty(CName{"aggression", "Aggression"},
                                   integer_type<int>(1, 9, 4));
     const auto* cls = builder.get();
     register_runtime_class(std::move(builder));
     auto original = cls->create();
     const auto& prop = cls->property("aggression");
     assert(prop.isRuntime() && prop.get<int>(*original) == 4);
-    editor::Session edit;
+    editor::CSession edit;
     edit.select(*original);
     edit.edit("aggression", 7);
     assert(prop.get<int>(*original) == 7);
@@ -66,8 +66,8 @@ int main() {
     prop.set(copy, 6);
     assert(prop.get<int>(*original) == 4);
     std::stringstream stream;
-    write_graph(stream, copy, format<Text>());
-    auto graph = read_graph_strict(stream, format<Text>());
+    write_graph(stream, copy, format<CText>());
+    auto graph = read_graph_strict(stream, format<CText>());
     assert(prop.get<int>(graph.root()) == 6);
 }
 ```
@@ -310,8 +310,8 @@ LO6RS_END_CLASS()
 
 int main() {
     auto cls = std::make_unique<CRuntimeDefinedClass>(
-        Name{"hunter", "Hunter"}, &Behavior::staticClassInfo());
-    cls->addRuntimeProperty(Name{"factor", "Factor"}, integer_type<int>(1, 10, 3));
+        CName{"hunter", "Hunter"}, &Behavior::staticClassInfo());
+    cls->addRuntimeProperty(CName{"factor", "Factor"}, integer_type<int>(1, 10, 3));
     cls->implement_method("decide", [](CObjectView self, const std::vector<lo6rs::memory::any>& args) {
         const auto& obj = self.read();
         return lo6rs::memory::any(obj.classInfo().property("factor").get<int>(obj) *
@@ -388,22 +388,22 @@ using namespace lo6rs::serialization;
 
 const CClassInfo& define_weighted_behavior() {
     auto info = std::make_unique<CClassInfo>(
-        Name{"weightedBehavior", "Weighted Behavior"},
+        CName{"weightedBehavior", "Weighted Behavior"},
         &Behavior::staticClassInfo());
-    info->addProperty(Name{"weight", "Weight"}, &Bridge::weight,
+    info->addProperty(CName{"weight", "Weight"}, &Bridge::weight,
                        integer_type<int>(1, 9, 4));
     return register_runtime_class(std::move(info), [](const CClassInfo& cls) {
         return std::make_unique<Bridge>(cls);
     });
 }
 
-Context options;
-options.load_graph_class = [](std::string_view name, const Format& codec) {
+CContext options;
+options.load_graph_class = [](std::string_view name, const CFormat& codec) {
     if (name == (codec.human_readable ? "Weighted Behavior" : "weightedBehavior"))
         define_weighted_behavior();
     // Decline any other name, without registering anything.
 };
-auto graph = read_graph_strict(input, format<Text>(), options);
+auto graph = read_graph_strict(input, format<CText>(), options);
 ```
 
 ### Registration contract
@@ -440,9 +440,9 @@ auto graph = read_graph_strict(input, format<Text>(), options);
 ### Loading contract
 
 1. The reader stages class names, identities and bodies according to the format (the declared object-body count applies to counted graph envelopes, not ordinary inline Text).
-2. If `Context::load_graph_class` is set, it requests each distinct unresolved
+2. If `CContext::load_graph_class` is set, it requests each distinct unresolved
    serialized name at most once per read. Already-known names do not invoke the
-   callback. The callback receives the selected `Format`, allowing it to distinguish
+   callback. The callback receives the selected `CFormat`, allowing it to distinguish
    human-readable from programmatic names. It can register classes, including
    required parent classes, or decline. It must not assume the input is trusted.
 3. The reader resolves the staged classes again and checks constructibility and
@@ -460,7 +460,7 @@ auto graph = read_graph_strict(input, format<Text>(), options);
 
 The existing inline `read_object` API still requires a destination instance.
 Late-bound class definitions in a graph are not embedded in its serialized data.
-Compatibility profiles still use the preselected `Context::profiles` mapping;
+Compatibility profiles still use the preselected `CContext::profiles` mapping;
 there is not yet a separate profile-selection protocol for a newly loaded class.
 
 ## Test-driven acceptance

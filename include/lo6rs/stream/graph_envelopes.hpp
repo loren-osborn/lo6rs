@@ -24,18 +24,18 @@ public:
     StreamGraphBodyMode body_mode() const noexcept override {
         return StreamGraphBodyMode::STREAMED;
     }
-    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
-               const Context& c) const override {
+    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
+               const CContext& c) const override {
         detail::write_graph_table(out, records, f, c);
     }
-    memory::Vector<CInlineGraphRecord> read(std::istream& in, const Format& f,
-                                           const Context& c) const override {
+    memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
+                                           const CContext& c) const override {
         return detail::read_graph_table(in, f, c);
     }
-    void finish_body(std::istream& in, const Format& f, const Context&) const override {
+    void finish_body(std::istream& in, const CFormat& f, const CContext&) const override {
         f.sequence_item_read(in);
     }
-    void finish(std::istream& in, const Format& f, const Context&) const override {
+    void finish(std::istream& in, const CFormat& f, const CContext&) const override {
         detail::finish_graph_table(in, f);
     }
 };
@@ -48,7 +48,7 @@ public:
                         std::shared_ptr<const CStreamFieldCodec> body)
         : m_pCount(std::move(count)), m_pBody(std::move(body)) {
         if (!m_pCount)
-            throw Error("missing graph record count codec");
+            throw CError("missing graph record count codec");
         require_stream_index_boundary(m_pCount->boundary_contract());
         require_payload_frame(m_pBody);
     }
@@ -57,10 +57,10 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
-               const Context& c) const override {
+    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
+               const CContext& c) const override {
         if (records.empty() || records.size() > c.max_collection)
-            throw Error("invalid graph record count");
+            throw CError("invalid graph record count");
         m_pCount->write(out, records.size());
         for (const auto& record : records) {
             if (c.binary_document)
@@ -73,11 +73,11 @@ public:
             });
         }
     }
-    memory::Vector<CInlineGraphRecord> read(std::istream& in, const Format& f,
-                                           const Context& c) const override {
+    memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
+                                           const CContext& c) const override {
         const auto n = m_pCount->read(in);
         if (!n || n > c.max_collection)
-            throw Error("invalid graph record count");
+            throw CError("invalid graph record count");
         memory::Vector<CInlineGraphRecord> records;
         auto remaining = c.max_graph_bytes;
         for (std::size_t i = 0; i < n; ++i) {
@@ -87,7 +87,7 @@ public:
             record.reference.identity = detail::graph_identity_read(in, f, c);
             for (auto size : {record.reference.name.size(), record.reference.identity.size()}) {
                 if (size > remaining)
-                    throw Error("graph envelope staging limit exceeded");
+                    throw CError("graph envelope staging limit exceeded");
                 remaining -= size;
             }
             auto limit = c;
@@ -95,7 +95,7 @@ public:
             read_framed_value(*m_pBody, in, limit, [&](std::istream& payload) {
                 for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
                     if (!remaining)
-                        throw Error("graph envelope staging limit exceeded");
+                        throw CError("graph envelope staging limit exceeded");
                     --remaining;
                     record.body.push_back(static_cast<char>(b));
                 }

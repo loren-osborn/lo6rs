@@ -37,7 +37,7 @@ public:
     }
     /// Publish a staged entry, preserving the old directory if allocation or sorting fails.
     template <class Before>
-    void publish(const Name& name, std::int32_t id, Publication publication, Before before) {
+    void publish(const CName& name, std::int32_t id, Publication publication, Before before) {
         bool alias_inserted = false, canonical_inserted = false;
         try {
             alias_inserted = m_programmatic.emplace(name.programmatic, id).second;
@@ -59,7 +59,7 @@ public:
         }
     }
     /// Retire live metadata without losing the canonical name's reserved slot.
-    void retire(const Name& name, std::int32_t id) {
+    void retire(const CName& name, std::int32_t id) {
         m_programmatic.erase(name.programmatic);
         m_order.erase(std::find(m_order.begin(), m_order.end(), id));
     }

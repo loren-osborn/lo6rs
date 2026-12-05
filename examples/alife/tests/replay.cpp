@@ -43,7 +43,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
         const auto index = levels().find_canonical_id(filenames[0]);
         LevelRef ref(index);
         metadata::Snapshot snapshot;
-        editor::Session inspector;
+        editor::CSession inspector;
         snapshot.attach(inspector);
         require(inspector.readOnly() && &inspector.inspect() == &snapshot.root(),
                 "metadata is not read-only");
@@ -86,7 +86,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             require(levels().count(index) == 1 && !levels().resident(index),
                     "associative resource retention leaked");
             const auto& original = *reference->data;
-            auto initial = encode(original, format<Text>(), true);
+            auto initial = encode(original, format<CText>(), true);
             require(levels().resident(index), "dereference did not load");
             if (std::string_view(name) == filenames[0]) {
                 // Mixed-format acceptance: independent reflected level and
@@ -94,17 +94,17 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 Bookmark bookmark;
                 bookmark.position = {7, 12};
                 const CObject* roots[] = {&original, &bookmark};
-                auto section = encode_tree_section(roots, format<Text>(), context());
+                auto section = encode_tree_section(roots, format<CText>(), context());
                 const std::string tail("\0\xff", 2);
                 std::istringstream stream(section + tail, std::ios::binary);
                 auto restored =
-                    read_tree_section_strict(stream, section.size(), format<Text>(), context());
+                    read_tree_section_strict(stream, section.size(), format<CText>(), context());
                 require(restored.size() == 2, "bounded ALife metadata root count");
                 auto level = std::dynamic_pointer_cast<Level>(restored[0]);
                 auto saved_bookmark = std::dynamic_pointer_cast<Bookmark>(restored[1]);
                 require(level && saved_bookmark, "bounded ALife metadata root classes");
                 validate(*level);
-                require(encode(*level, format<Text>(), true) == initial &&
+                require(encode(*level, format<CText>(), true) == initial &&
                             saved_bookmark->position.x == 7 && saved_bookmark->position.y == 12 &&
                             std::string(std::istreambuf_iterator<char>(stream), {}) == tail,
                         "bounded ALife metadata or following payload changed");
@@ -118,8 +118,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 bool rejected_missing = false;
                 try {
                     std::istringstream strict(missing);
-                    (void)read_tree(strict, format<Text>(), context());
-                } catch (const Error&) {
+                    (void)read_tree(strict, format<CText>(), context());
+                } catch (const CError&) {
                     rejected_missing = true;
                 }
                 require(rejected_missing, "normal level load accepted an unknown terrain class");
@@ -131,7 +131,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
                 recovery.unknown_property_candidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
-                       const Format&) -> memory::Vector<TypePtr> {
+                       const CFormat&) -> memory::Vector<TypePtr> {
                     if (property.name == "Current HP")
                         return {integer_type<int>(1, 100)};
                     return {};
@@ -139,7 +139,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 recovery.promote_unknown_properties = true;
                 std::istringstream missing_input(missing);
                 auto recovered_level = std::dynamic_pointer_cast<Level>(
-                    read_tree(missing_input, format<Text>(), recovery));
+                    read_tree(missing_input, format<CText>(), recovery));
                 require(recovered_level &&
                             recovered_level->terrain.size() == original.terrain.size(),
                         "recovered level lost terrain");
@@ -164,7 +164,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                             field->promoted->get<int>() ==
                                 dynamic_cast<const Wall&>(*original.terrain.front()).hp,
                         "unknown terrain HP promotion failed");
-                editor::Session recovered_editor;
+                editor::CSession recovered_editor;
                 recovered_editor.select(*placeholder);
                 const auto before_hp = field->promoted->get<int>();
                 auto reflected_hp = reflected_property(CObjectView(*placeholder), "Current HP");
@@ -180,15 +180,15 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                             lo6rs::memory::any_cast<int>(reflected_hp.boxed()) == before_hp,
                         "ordinary inferred terrain undo failed");
                 std::ostringstream recovered_text;
-                write_tree(recovered_text, *recovered_level, format<Text>(), recovery);
+                write_tree(recovered_text, *recovered_level, format<CText>(), recovery);
                 require(recovered_text.str() == missing, "unknown terrain re-export changed bytes");
                 auto repaired = recovered_text.str();
                 repaired.replace(wall_header, std::string_view("\"Future wall\"").size(),
                                  "\"Wall\"");
                 std::istringstream repaired_input(repaired);
                 auto restored_level = std::dynamic_pointer_cast<Level>(
-                    read_tree(repaired_input, format<Text>(), context()));
-                require(restored_level && encode(*restored_level, format<Text>(), true) == initial,
+                    read_tree(repaired_input, format<CText>(), context()));
+                require(restored_level && encode(*restored_level, format<CText>(), true) == initial,
                         "authoritative terrain reconstruction failed");
                 validate(*restored_level);
                 // Move the actual level dimensions out of its reflected body
@@ -199,7 +199,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 asset_source.width = original.width + 1;
                 asset_source.height = original.height + 1;
                 validate(asset_source);
-                auto asset_initial = encode(asset_source, format<Text>(), true);
+                auto asset_initial = encode(asset_source, format<CText>(), true);
                 const CObject* asset_roots[] = {&asset_source, &bookmark};
                 auto asset_context = context();
                 asset_context.select(LevelSettings::staticClassInfo(), "asset-header");
@@ -213,7 +213,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto asset_bookmark = std::dynamic_pointer_cast<Bookmark>(decoded_asset[1]);
                 require(asset_level && asset_bookmark, "asset header root classes");
                 validate(*asset_level);
-                require(encode(*asset_level, format<Text>(), true) == asset_initial &&
+                require(encode(*asset_level, format<CText>(), true) == asset_initial &&
                             asset_bookmark->position.x == 7 && asset_bookmark->position.y == 12 &&
                             std::string(std::istreambuf_iterator<char>(asset_stream), {}) == tail,
                         "asset header dimensions, reflected body or tail changed");
@@ -223,7 +223,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 // The one-byte dimensions follow the ordinary Binary class name.
                 auto invalid_asset = asset;
                 std::istringstream class_header(asset);
-                (void)Codec<std::string, Binary>::read(class_header, asset_context);
+                (void)CCodec<std::string, CBinary>::read(class_header, asset_context);
                 const auto width_offset = static_cast<std::size_t>(class_header.tellg());
                 require(width_offset < asset.size() &&
                             static_cast<unsigned char>(asset[width_offset]) == asset_source.width,
@@ -234,7 +234,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     std::istringstream invalid(invalid_asset);
                     (void)read_tree_section_strict(invalid, invalid_asset.size(), asset_format,
                                                    asset_context);
-                } catch (const Error&) {
+                } catch (const CError&) {
                     rejected = true;
                 }
                 require(rejected, "invalid asset dimensions accepted");
@@ -257,7 +257,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     std::istringstream invalid(invalid_asset);
                     (void)read_tree_section_strict(invalid, invalid_asset.size(), asset_format,
                                                    asset_context);
-                } catch (const Error&) {
+                } catch (const CError&) {
                     rejected = true;
                 }
                 require(rejected, "inconsistent asset preview accepted");
@@ -291,9 +291,9 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                                 copy->boundary == preview.boundary &&
                                 copy->color == preview.color && copy->label == preview.label,
                             "terrain preview round trip changed values");
-                    editor::Session image_editor;
+                    editor::CSession image_editor;
                     image_editor.select(*copy);
-                    image_editor.edit("image", Image{});
+                    image_editor.edit("image", CImage{});
                     require(copy->image.width == 0 && image_editor.undo() &&
                                 copy->image == preview.image,
                             "terrain image replacement/undo failed");
@@ -304,29 +304,29 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 }
             }
             // Round-trip each baseline through every configured illustrative codec.
-            for (auto f : {&format<CLegacyText>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto f : {&format<CLegacyText>(), &format<CBinary>(), &format<CWire>()}) {
                 auto legacy_bytes = encode(baseline_from(original), *f, true, false, true);
                 std::istringstream legacy_stream(legacy_bytes, std::ios::binary);
                 auto migrated = decode<Baseline>(legacy_stream, *f, true, true);
-                require(encode(*materialize(*migrated), format<Text>(), true) == initial,
+                require(encode(*materialize(*migrated), format<CText>(), true) == initial,
                         "legacy profile changed level data");
             }
-            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
                 auto bytes = encode(original, *f, true);
                 std::istringstream in(bytes, std::ios::binary);
                 auto copy = decode<Level>(in, *f, true);
                 validate(*copy);
-                require(encode(*copy, format<Text>(), true) == initial &&
+                require(encode(*copy, format<CText>(), true) == initial &&
                             copy->terrain.front() != original.terrain.front() &&
                             encode(*copy, *f, true) == bytes,
                         "level round trip differs or aliases original");
-                editor::Session editor;
+                editor::CSession editor;
                 editor.select(*copy);
                 auto previous = copy->mutation_rate;
                 editor.edit("mutation_rate", previous + 1);
                 require(copy->mutation_rate == previous + 1, "reflection edit failed");
                 editor.undo();
-                require(encode(*copy, format<Text>(), true) == initial, "undo failed");
+                require(encode(*copy, format<CText>(), true) == initial, "undo failed");
                 editor.redo();
                 require(copy->mutation_rate == previous + 1, "redo failed");
             }
@@ -334,7 +334,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             if (std::string_view(name) == filenames[0]) {
                 // Baseline is an inline Level, the running Level is owned.
                 // Recovery must aggregate both instances of the same class.
-                auto future = encode(*game, format<Text>(), false, true);
+                auto future = encode(*game, format<CText>(), false, true);
                 const auto title = std::string_view("\"Title\" = ");
                 auto first = future.find(title);
                 auto second = future.find(title, first + title.size());
@@ -352,13 +352,13 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 recovery.promote_unknown_properties = true;
                 recovery.unknown_property_candidates =
                     [](const CUnknownPropertySet&, const CUnknownProperty& property,
-                       const Format&) -> memory::Vector<TypePtr> {
+                       const CFormat&) -> memory::Vector<TypePtr> {
                     if (property.name == "Future rating")
                         return {integer_type<int>(), float_type<double>()};
                     return {};
                 };
                 std::istringstream future_input(future);
-                auto graph = read_graph(future_input, format<Text>(), recovery);
+                auto graph = read_graph(future_input, format<CText>(), recovery);
                 auto& restored_game = dynamic_cast<Game&>(graph.at(0));
                 auto* baseline = restored_game.baseline.genericData();
                 auto* running = restored_game.level->genericData();
@@ -379,18 +379,18 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     "baseline lease was purged");
             // A weak reference to a live object must resolve to the exact
             // shared object from the population, not a duplicate allocation.
-            auto before = encode(*game, format<Text>(), false);
+            auto before = encode(*game, format<CText>(), false);
             std::istringstream initial_stream(before);
-            auto initial_copy = decode<Game>(initial_stream, format<Text>(), false);
+            auto initial_copy = decode<Game>(initial_stream, format<CText>(), false);
             validate(*initial_copy);
             require(initial_copy->tracked.lock() == initial_copy->creatures.front(),
                     "weak identity lost");
             require(initial_copy->landmark == initial_copy->level->terrain.front(),
                     "DAG identity lost");
-            require(encode(initial_copy->baseline, format<Text>(), true) == initial,
+            require(encode(initial_copy->baseline, format<CText>(), true) == initial,
                     "original tree not embedded");
             auto wall = std::dynamic_pointer_cast<Wall>(initial_copy->landmark);
-            editor::Session alias_editor;
+            editor::CSession alias_editor;
             alias_editor.select(*wall);
             alias_editor.edit("hp", 99);
             require(static_cast<Wall&>(*initial_copy->level->terrain.front()).hp == 99,
@@ -411,7 +411,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             // decoding an intermediate Binary copy three times. The CLI tests
             // consume these exact checked bytes in fresh processes.
             std::vector<std::shared_ptr<Game>> standalone_replays;
-            for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
                 auto bytes = encode(*game, *f, false);
                 std::istringstream in(bytes, std::ios::binary);
                 auto resumed = decode<Game>(in, *f, false);
@@ -421,8 +421,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
                 check_target_aliases(*game, *resumed);
                 if (checkpoints) {
-                    const char* extension = f == &format<Text>()     ? ".save"
-                                            : f == &format<Binary>() ? ".bin"
+                    const char* extension = f == &format<CText>()     ? ".save"
+                                            : f == &format<CBinary>() ? ".bin"
                                                                      : ".wire";
                     write_new(*checkpoints / "saves" /
                                   (fs::path(name).stem().string() + "-400" + extension),
@@ -436,14 +436,14 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 save(*checkpoints / (fs::path(name).stem().string() + "-direct.bin"), *game, false);
             check_ecology();
             if (!checkpoints) {
-                const auto expected = encode(*game, format<Binary>(), false, true);
+                const auto expected = encode(*game, format<CBinary>(), false, true);
                 for (auto& resumed : standalone_replays) {
                     advance(*resumed, 100);
-                    require(encode(*resumed, format<Binary>(), false, true) == expected,
+                    require(encode(*resumed, format<CBinary>(), false, true) == expected,
                             "resumed simulation diverged");
                 }
             }
-            require(encode(original, format<Text>(), true) == initial, "simulation changed level");
+            require(encode(original, format<CText>(), true) == initial, "simulation changed level");
             display(*game->level, game.get());
         }
         require(levels().count(index) == 0 && levels().purge() == 1 && !levels().resident(index),

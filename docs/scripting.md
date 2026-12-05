@@ -25,7 +25,7 @@ For implementation boundaries, see the [contributor source map](development/sour
 
 ## Architecture and build
 
-`lo6rs::scripting::Session` provides engine-independent value conversion,
+`lo6rs::scripting::CSession` provides engine-independent value conversion,
 reflected method calls, lifetime-checked object tokens, and generic property
 operations. Its `Value` variant represents null, boolean, number, string,
 object token, list token and recursive array. An adapter translates its
@@ -35,7 +35,7 @@ property semantics or serialization grammar.
 The optional `CDuktapeEngine` adapter embeds Duktape and builds JavaScript
 wrappers for explicitly bound native objects. Enable it with
 `-DLO6RS_WITH_DUKTAPE=ON`; normal builds do not need an engine. Run the demo
-with `--script` to exercise native fields and methods. The optional `CNodeEngine` uses the same `Session` via Node-API, without
+with `--script` to exercise native fields and methods. The optional `CNodeEngine` uses the same `CSession` via Node-API, without
 linking Duktape. Both share the JavaScript wrapper protocol and native operation dispatch.
 The JavaScript-specific bridge is private to these source-built adapters; it
 does not add an SDK dependency to the header-only core.
@@ -51,7 +51,7 @@ individual skip reasons. Set the required `LO6RS_WITH_*` flags to ON and use
 targets). See [build options](build.md#options-and-optional-adapters).
 
 ```cpp
-lo6rs::scripting::Session session;
+lo6rs::scripting::CSession session;
 // Register any application-specific conversions before exposing objects.
 lo6rs::scripting::CDuktapeEngine js(session); // optional adapter
 js.bind("hero", hero);                       // mutable native object
@@ -158,7 +158,7 @@ view. Invalid syntax, trailing input, empty/duplicate keys, and collisions with
 native/schema names fail before changing the property. The existing opaque
 codec determines how to parse and preserve values. Fresh objects use a
 configured readable codec supporting opaque fields (Text preferred); a host
-can explicitly select one through `Session(&serialization::format<MyFormat>())`.
+can explicitly select one through `CSession(&serialization::format<MyFormat>())`.
 Binary-only builds retain ordinary scripting support but cannot create generic
 fields without a suitable configured codec. The shared serialization helpers
 are also used by the editor, which separately provides undo/redo. Script edits
@@ -196,20 +196,20 @@ Method parameter names and independent defaults are registered in the core
 reflection layer. Trailing optional arguments may be omitted; an explicitly
 passed null/undefined is a value, not omission. See [semantic types](semantic-types.md).
 Packed values are detached arrays in declaration order, with named field access
-through engine-neutral `Session::get_bitfield` and `set_bitfield`. Both optional
+through engine-neutral `CSession::get_bitfield` and `set_bitfield`. Both optional
 adapters expose `lo6rsBitfield.get(object, property, member)` and
 `lo6rsBitfield.set(object, property, member, value)`. The adapter never computes
 bit masks or validates enum codes itself. Read-only bindings still apply.
 
 ## Native-to-script calls (engine-neutral)
 
-`Session::Callable` is a synchronous function from an `Array` of bridge values
+`CSession::Callable` is a synchronous function from an `Array` of bridge values
 to a bridge `Value`. `invoke_callable` converts validated boxed native arguments
-using their `Parameter` descriptors, fills omitted trailing defaults, invokes
+using their `CParameter` descriptors, fills omitted trailing defaults, invokes
 the supplied callable, then converts and validates its return value:
 
 ```cpp
-std::vector<Parameter> parameters{
+std::vector<CParameter> parameters{
     {integer_type<int>(0, 100), Passing::VALUE, "energy", {}},
     {integer_type<int>(0, 10), Passing::VALUE, "bias", lo6rs::memory::any(2)}
 };
@@ -274,7 +274,7 @@ The engine-independent `RuntimeMethod` and `dispatch_runtime_method` APIs in
 [runtime classes](runtime-classes.md#runtime-method-dispatch) let an explicitly
 opted-in native virtual method select its implementation from an authoritative
 runtime class. A host callback can adapt that signature using the existing
-`Session::invoke_callable`, passing the current instance as a bound token and
+`CSession::invoke_callable`, passing the current instance as a bound token and
 its validated parameters to `CDuktapeEngine::call_global`. The engine is not
 part of the runtime class descriptor's core type system.
 
@@ -301,7 +301,7 @@ describes the separate, engine-neutral class declaration interface.
 
 Include `<lo6rs/script_class_declarations.hpp>` explicitly to use
 `scripting::CClassDeclarations`. This is a dependency-free interface over the
-existing `Session`, `Value` and `Array` bridge algebra, and is not a JavaScript
+existing `CSession`, `Value` and `Array` bridge algebra, and is not a JavaScript
 parser or an engine-specific schema API. A native test double can use it without
 linking any engine. A consumer can expose it to any script adapter.
 
@@ -313,7 +313,7 @@ order rather than pre-evaluating later fields. Consumers must not mutate the
 input declaration from callbacks during definition. Rejection does not publish
 a partial definition; arbitrary callback side effects are not transactional.
 
-The host owns a `std::shared_ptr<Session>`, supplies a callable resolver, and
+The host owns a `std::shared_ptr<CSession>`, supplies a callable resolver, and
 explicitly authorizes native bases and exposes semantic type factories. For
 example, assuming `NativeDecision` is a published native base with a generated
 extensible `decide` method:
@@ -326,7 +326,7 @@ using namespace lo6rs::scripting;
 // ClassDeclarations::CallableResolver, returning a checked Session::Callable.
 CClassDeclarations definitions(session, resolve);
 definitions.allow_base(NativeDecision::staticClassInfo());
-definitions.allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
+definitions.allow_type<int>("threshold", [](CSession& s, const std::optional<Value>& initial) {
     auto type = integer_type<int>(0, 100);
     return initial ? integer_type<int>(0, 100,
                         lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial))) : type;
@@ -335,7 +335,7 @@ definitions.allow_type<int>("threshold", [](Session& s, const std::optional<Valu
 
 The consumer-defined type factory receives the optional explicit default as a
 script value and returns a semantic descriptor, or rejects the declaration.
-Use `Session::decode_value` for the ordinary conversion and validation contract.
+Use `CSession::decode_value` for the ordinary conversion and validation contract.
 Custom types can use existing registered conversions; no new built-in semantic
 vocabulary is imposed. A factory must honor or reject an explicit default; it
 must not silently discard it. Native bridge selection uses the exact published
@@ -368,7 +368,7 @@ external side effects of consumer callbacks are not rolled back.
 The adapter now provides a generic `bind_host_callable(name, callable)` API,
 exposed as `lo6rsHost.call(name, ...args)`. It has no special knowledge of class
 registration. Each Duktape, Node or Lua adapter owns its own registry even if
-several adapters borrow the same `Session`. A registered host callable is
+several adapters borrow the same `CSession`. A registered host callable is
 invoked in place, so mutable captured state persists across calls. Duplicate
 names and empty callables are rejected; an unregistered name produces an
 error rather than running a default handler. The JavaScript adapters also
@@ -405,14 +405,14 @@ lo6rsHost.call('defineClass', [
 ### Persistent callables and generated dispatch
 
 The optional adapter's `retain_global_callable(name)` returns an engine-neutral
-`Session::Callable` which roots the **current function object**, including its
+`CSession::Callable` which roots the **current function object**, including its
 closure, independently of subsequent global rebinding. Copies share a root;
 the last handle removes the root on the owning thread. The handle does not own
 the engine. Invocation after engine destruction or from another thread throws.
 For example, a trusted class resolver can capture a weak engine reference:
 
 ```cpp
-[weak = std::weak_ptr(engine)](std::string_view name) -> scripting::Session::Callable {
+[weak = std::weak_ptr(engine)](std::string_view name) -> scripting::CSession::Callable {
     auto active = weak.lock();
     if (!active) throw std::runtime_error("script engine expired");
     return active->retain_global_callable(name);
@@ -436,7 +436,7 @@ general reentrancy, arbitrary object-literal marshaling, sandboxing, class
 redefinition and unloading remain open. Closure state is not serialized.
 
 No scripts or callable identifiers are automatically executed from a data file.
-A trusted application may use its existing `Context::load_graph_class` callback
+A trusted application may use its existing `CContext::load_graph_class` callback
 to load a separate definition source by serialized class name. The resulting
 registered class participates in ordinary graph reconstruction and persistence;
 when the definition is withheld, capable formats may recover an inferred class
@@ -481,7 +481,7 @@ A native addon host supplies an exclusive fresh realm object and a function
 that evaluates source text in that realm, for example the `node:vm` context
 and evaluator in `tests/node_runner.js` or `examples/alife/node_cli.js`. The C++
 constructor is `CNodeEngine(napi_env, napi_value realm, napi_value evaluator)`
-for an owned Session, or the same arguments followed by `Session&` for a
+for an owned Session, or the same arguments followed by `CSession&` for a
 borrowed Session. Both realm and evaluator must originate in that `napi_env`;
 construct, use and destroy the adapter on the owning Node thread before its
 environment shuts down. A borrowed session must outlive the adapter. Each
@@ -524,7 +524,7 @@ The probe itself is not a production adapter.
 `-DLO6RS_WITH_LUA=ON` enables the source-built `lo6rs_lua` target. It uses
 matching public Lua 5.4 headers and library through CMake FindLua. No Lua SDK
 or implementation is required by `lo6rs::core`. Like the other adapters, it
-borrows an engine-neutral `Session` or owns a private one. `CLuaEngine` has
+borrows an engine-neutral `CSession` or owns a private one. `CLuaEngine` has
 `bind`, `bind_list_item`, `evaluate`, `call_global`, `has_global_callable`,
 `retain_global_callable` and `bind_host_callable`. Lua chunks return a value
 explicitly; no return means null. This is trusted, synchronous execution on
@@ -533,7 +533,7 @@ the owning thread, not a sandbox or a coroutine/multithread API.
 Example (with a previously reflected `Actor` and live `actor` instance):
 
 ```cpp
-lo6rs::scripting::Session session;
+lo6rs::scripting::CSession session;
 lo6rs::scripting::CLuaEngine lua(session);
 lua.bind("actor", actor);
 lua.evaluate("function behavior(self) return self.energy >= 25 end");

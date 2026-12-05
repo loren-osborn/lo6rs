@@ -10,17 +10,17 @@ class CMethod {
     friend class CClassInfo;
     bool m_runtimeExtensible = false;
     bool m_runtimeImplementationRequired = false;
-    Name m_name;
+    CName m_name;
     TypePtr m_pResult;
     Passing m_resultPassing;
-    std::vector<Parameter> m_params;
+    std::vector<CParameter> m_params;
     bool m_isConst;
     std::function<memory::any(const CObject&, std::span<const memory::any>,
-                              const std::vector<Parameter>&)>
+                              const std::vector<CParameter>&)>
         m_invoke;
     template <class C, class R, bool Const, class... A, class Fn, std::size_t... I>
     static memory::any call(Fn fn, const CObject& obj, std::span<const memory::any> args,
-                            const TypePtr& result, const std::vector<Parameter>& params,
+                            const TypePtr& result, const std::vector<CParameter>& params,
                             std::index_sequence<I...>) {
         using Receiver = std::conditional_t<Const, const C, C>;
         auto& receiver = dynamic_cast<const C&>(obj);
@@ -50,8 +50,8 @@ class CMethod {
         }
     }
     template <class C, class R, bool Const, class... A, class Fn>
-    static CMethod build_parameters(Name n, Fn fn, TypedType<detail::storage_t<R>> r,
-                                    std::vector<Parameter> params) {
+    static CMethod build_parameters(CName n, Fn fn, TypedType<detail::storage_t<R>> r,
+                                    std::vector<CParameter> params) {
         static_assert(std::derived_from<C, CObject>);
         if (!r)
             throw std::invalid_argument("null method return type descriptor");
@@ -74,7 +74,7 @@ class CMethod {
                 throw std::invalid_argument("required parameter after optional parameter");
         }
         auto invoke = [fn, r](const CObject& obj, std::span<const memory::any> args,
-                              const std::vector<Parameter>& params) {
+                              const std::vector<CParameter>& params) {
             return call<C, R, Const, A...>(fn, obj, args, r, params,
                                            std::index_sequence_for<A...>{});
         };
@@ -82,19 +82,19 @@ class CMethod {
                 std::move(params), Const,        std::move(invoke)};
     }
     template <class C, class R, bool Const, class... A, class Fn>
-    static CMethod build(Name n, Fn fn, TypedType<detail::storage_t<R>> r,
+    static CMethod build(CName n, Fn fn, TypedType<detail::storage_t<R>> r,
                          TypedType<detail::storage_t<A>>... a) {
         std::size_t i = 0;
-        std::vector<Parameter> params{
+        std::vector<CParameter> params{
             {a, detail::passing<A>, memory::String("arg" + std::to_string(i++)), std::nullopt}...};
         (void)i;
         return build_parameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
                                                    std::move(params));
     }
     template <class C, class R, bool Const, class... A, class Fn>
-    static CMethod build_named(Name n, Fn fn, TypedType<detail::storage_t<R>> r,
+    static CMethod build_named(CName n, Fn fn, TypedType<detail::storage_t<R>> r,
                                CNamedParameter<detail::storage_t<A>>... a) {
-        std::vector<Parameter> params{{std::move(a.type), detail::passing<A>,
+        std::vector<CParameter> params{{std::move(a.type), detail::passing<A>,
                                        std::move(a.internal_name), std::move(a.defaultValue)}...};
         return build_parameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
                                                    std::move(params));
@@ -104,7 +104,7 @@ class CMethod {
             throw std::invalid_argument("wrong method argument count");
         return m_invoke(obj, args, m_params);
     }
-    CMethod(Name n, TypePtr r, Passing rp, std::vector<Parameter> p, bool c, decltype(m_invoke) fn)
+    CMethod(CName n, TypePtr r, Passing rp, std::vector<CParameter> p, bool c, decltype(m_invoke) fn)
         : m_name(std::move(n)), m_pResult(std::move(r)), m_resultPassing(rp), m_params(std::move(p)),
           m_isConst(c), m_invoke(std::move(fn)) {
         m_name.validate();
@@ -112,32 +112,32 @@ class CMethod {
 
 public:
     template <class C, class R, class... A>
-    static CMethod create(Name n, R (C::*fn)(A...),
+    static CMethod create(CName n, R (C::*fn)(A...),
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
                           std::type_identity_t<TypedType<detail::storage_t<A>>>... a) {
         return build<C, R, false, A...>(std::move(n), fn, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
-    static CMethod create(Name n, R (C::*fn)(A...) const,
+    static CMethod create(CName n, R (C::*fn)(A...) const,
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
                           std::type_identity_t<TypedType<detail::storage_t<A>>>... a) {
         return build<C, R, true, A...>(std::move(n), fn, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
         requires(sizeof...(A) > 0)
-    static CMethod create(Name n, R (C::*fn)(A...),
+    static CMethod create(CName n, R (C::*fn)(A...),
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
                           std::type_identity_t<CNamedParameter<detail::storage_t<A>>>... a) {
         return build_named<C, R, false, A...>(std::move(n), fn, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
         requires(sizeof...(A) > 0)
-    static CMethod create(Name n, R (C::*fn)(A...) const,
+    static CMethod create(CName n, R (C::*fn)(A...) const,
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
                           std::type_identity_t<CNamedParameter<detail::storage_t<A>>>... a) {
         return build_named<C, R, true, A...>(std::move(n), fn, std::move(r), std::move(a)...);
     }
-    const Name& name() const noexcept {
+    const CName& name() const noexcept {
         return m_name;
     }
     const CType& return_type() const noexcept {

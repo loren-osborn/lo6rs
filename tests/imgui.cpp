@@ -18,7 +18,7 @@ int main() {
     int w, h;
     io.Fonts->GetTexDataAsRGBA32(&pixels, &w, &h);
     Sample s;
-    lo6rs::editor::Session session;
+    lo6rs::editor::CSession session;
     session.select(s);
     lo6rs::editor::ImGuiBackend backend;
     for (int i = 0; i < 2; ++i) {

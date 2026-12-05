@@ -63,7 +63,7 @@ void test_reproduction() {
     require(first.cooldown == 4 && dynamic_cast<ReproductiveCreature&>(*b).cooldown == 4 &&
                 child->age == 0,
             "cooldown or newborn phase invalid");
-    const auto canonical = encode(*world, format<Binary>(), false, true);
+    const auto canonical = encode(*world, format<CBinary>(), false, true);
     {
         // Exercise both the unchanged default and a differently framed document
         // against embedded genomes, named resources, raster arrays and weak aliases.
@@ -82,7 +82,7 @@ void test_reproduction() {
             require(restored && input.rdbuf()->sgetc() == EOF, "configured binary root mismatch");
             validate(*restored);
             validate_companions(*restored);
-            require(encode(*restored, format<Binary>(), false, true) == canonical,
+            require(encode(*restored, format<CBinary>(), false, true) == canonical,
                     "configured binary reproductive checkpoint changed");
             const auto& offspring =
                 dynamic_cast<const ReproductiveCreature&>(*restored->creatures.back());
@@ -90,21 +90,21 @@ void test_reproduction() {
                         offspring.parents[1].lock() == restored->creatures[1],
                     "configured binary parent alias lost");
             std::istringstream control_input(canonical);
-            auto control_graph = read_graph_strict(control_input, format<Binary>(), context(true));
+            auto control_graph = read_graph_strict(control_input, format<CBinary>(), context(true));
             auto control = std::dynamic_pointer_cast<ReproductiveGame>(control_graph.shared_root());
             require(control != nullptr, "configured binary replay control root mismatch");
             alife::advance(*restored, 40);
             alife::advance(*control, 40);
-            require(encode(*restored, format<Binary>(), false, true) ==
-                        encode(*control, format<Binary>(), false, true),
+            require(encode(*restored, format<CBinary>(), false, true) ==
+                        encode(*control, format<CBinary>(), false, true),
                     "configured binary replay diverged");
             std::ostringstream level_bytes;
             composed.write_tree(level_bytes, *world->level, context());
             std::istringstream level_input(level_bytes.str());
             auto restored_level = std::dynamic_pointer_cast<Level>(
                 composed.read_tree(level_input, context(), Level::staticClassInfo()));
-            require(restored_level && encode(*restored_level, format<Text>(), true) ==
-                                          encode(*world->level, format<Text>(), true),
+            require(restored_level && encode(*restored_level, format<CText>(), true) ==
+                                          encode(*world->level, format<CText>(), true),
                     "configured binary level changed");
             std::cout << "Configured binary reproductive checkpoint (revision "
                       << composed.configuration().revision << "): " << bytes.str().size()
@@ -118,7 +118,7 @@ void test_reproduction() {
         std::istringstream input(bytes.str());
         auto graph = profile->read_graph_strict(input, context(true));
         auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.shared_root());
-        require(restored && encode(*restored, format<Binary>(), false, true) == canonical,
+        require(restored && encode(*restored, format<CBinary>(), false, true) == canonical,
                 "default stream profile reproductive checkpoint changed");
         validate(*restored);
         validate_companions(*restored);
@@ -128,7 +128,7 @@ void test_reproduction() {
                     offspring.parents[1].lock() == restored->creatures[1],
                 "default stream profile parent alias lost");
     }
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream in(encode(*world, *f, false));
         auto restored = decode<ReproductiveGame>(in, *f, false);
         validate(*restored);
@@ -136,7 +136,7 @@ void test_reproduction() {
         require(offspring.parents[0].lock() == restored->creatures[0] &&
                     offspring.parents[1].lock() == restored->creatures[1],
                 "parent aliases did not reconstruct");
-        editor::Session edit;
+        editor::CSession edit;
         edit.select(offspring);
         edit.edit_path("mating_emission", {0}, 2);
         require(offspring.mating_emission[0] == 2 && edit.undo() &&
@@ -155,7 +155,7 @@ void test_reproduction() {
         edit.edit_path("mating_fields", {0}, image);
         require(restored->mating_fields[0] == image && edit.undo(),
                 "mating image edit/undo failed");
-        require(encode(*restored, format<Binary>(), false, true) == canonical,
+        require(encode(*restored, format<CBinary>(), false, true) == canonical,
                 "reproductive checkpoint changed");
     }
     {
@@ -164,7 +164,7 @@ void test_reproduction() {
         auto external = create(false, &ReproductiveCreature::staticClassInfo());
         external->id = a->id;
         child->parents[0] = external;
-        for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
             bool rejected = false;
             try {
                 std::istringstream in(encode(*world, *f, false));
@@ -260,12 +260,12 @@ void test_reproduction() {
                     "founder brood mating types, energy or parent strategy invalid");
             validate(*g);
             if (seed == 1) {
-                const auto brood_canonical = encode(*g, format<Binary>(), false, true);
-                for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+                const auto brood_canonical = encode(*g, format<CBinary>(), false, true);
+                for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
                     std::istringstream in(encode(*g, *f, false));
                     auto restored = decode<FounderBroodGame>(in, *f, false);
                     validate(*restored);
-                    require(encode(*restored, format<Binary>(), false, true) == brood_canonical,
+                    require(encode(*restored, format<CBinary>(), false, true) == brood_canonical,
                             "founder brood persistence diverged");
                 }
             }
@@ -293,13 +293,13 @@ void test_reproduction() {
     auto direct = reproductive_demo(2);
     auto resumed = reproductive_demo(2);
     alife::advance(*direct, 120);
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         alife::advance(*resumed, 40);
         std::istringstream in(encode(*resumed, *f, false));
         resumed = decode<ReproductiveGame>(in, *f, false);
     }
-    require(encode(*direct, format<Binary>(), false, true) ==
-                encode(*resumed, format<Binary>(), false, true),
+    require(encode(*direct, format<CBinary>(), false, true) ==
+                encode(*resumed, format<CBinary>(), false, true),
             "reproductive replay diverged");
     require(direct->clonal_births > 0 && direct->sexual_births > 0,
             "facultative ecology failed to exercise both reproductive strategies");

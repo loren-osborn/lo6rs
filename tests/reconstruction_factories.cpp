@@ -29,7 +29,7 @@ LO6RS_END_CLASS()
 
 static void check_null_factory(bool graph) {
     KnownRecovery original;
-    const auto& f = format<Text>();
+    const auto& f = format<CText>();
     std::ostringstream out;
     if (graph)
         write_graph(out, original, f);
@@ -40,7 +40,7 @@ static void check_null_factory(bool graph) {
     if (position == std::string::npos)
         throw std::runtime_error("missing expected class label");
     bytes.replace(position, std::string_view("Known Recovery").size(), "Missing Recovery");
-    Context c;
+    CContext c;
     c.unknown_root_base = &RecoveryBase::staticClassInfo();
     std::istringstream in(bytes);
     try {
@@ -48,7 +48,7 @@ static void check_null_factory(bool graph) {
             (void)read_graph_permissive<RecoveryBase>(in, f, c);
         else
             (void)read_tree_permissive<RecoveryBase>(in, f, c);
-    } catch (const Error&) {
+    } catch (const CError&) {
         return;
     }
     throw std::runtime_error("null recovery factory was accepted");

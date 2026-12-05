@@ -49,7 +49,7 @@ inline void default_deallocate(void* p, std::size_t, std::size_t alignment) noex
 }
 
 namespace detail {
-class ProviderResource final : public std::pmr::memory_resource {
+class CProviderResource final : public std::pmr::memory_resource {
     void* do_allocate(std::size_t bytes, std::size_t alignment) override {
         return memory::allocate(bytes, alignment);
     }
@@ -65,16 +65,16 @@ class ProviderResource final : public std::pmr::memory_resource {
 // a destructor. PMR clients may allocate before main and deallocate during
 // static teardown. Never change the application's process-wide PMR default.
 inline std::pmr::memory_resource* resource() noexcept {
-    alignas(detail::ProviderResource) static std::byte storage[sizeof(detail::ProviderResource)];
-    static auto* const instance = ::new (static_cast<void*>(storage)) detail::ProviderResource;
+    alignas(detail::CProviderResource) static std::byte storage[sizeof(detail::CProviderResource)];
+    static auto* const instance = ::new (static_cast<void*>(storage)) detail::CProviderResource;
     return instance;
 }
 
-template <class T> struct Allocator {
+template <class T> struct CAllocator {
     using value_type = T;
     using is_always_equal = std::true_type;
-    constexpr Allocator() noexcept = default;
-    template <class U> constexpr Allocator(const Allocator<U>&) noexcept {}
+    constexpr CAllocator() noexcept = default;
+    template <class U> constexpr CAllocator(const CAllocator<U>&) noexcept {}
     [[nodiscard]] T* allocate(std::size_t n,
                               std::source_location site = std::source_location::current()) {
         if (n > std::numeric_limits<std::size_t>::max() / sizeof(T))
@@ -84,11 +84,11 @@ template <class T> struct Allocator {
     void deallocate(T* p, std::size_t n) noexcept {
         memory::deallocate(p, n * sizeof(T), alignof(T));
     }
-    template <class U> constexpr bool operator==(const Allocator<U>&) const noexcept {
+    template <class U> constexpr bool operator==(const CAllocator<U>&) const noexcept {
         return true;
     }
 };
-using String = std::basic_string<char, std::char_traits<char>, Allocator<char>>;
+using String = std::basic_string<char, std::char_traits<char>, CAllocator<char>>;
 // std::hash for a basic_string with an arbitrary allocator is not required
 // by the standard. Hash the view rather than rely on a library extension.
 struct CStringHash {
@@ -105,16 +105,16 @@ template <class K, class V, class C>
 inline constexpr bool is_pmr_value<std::pmr::map<K, V, C>> = true;
 template <class K, class V, class H, class E>
 inline constexpr bool is_pmr_value<std::pmr::unordered_map<K, V, H, E>> = true;
-template <class T> using Vector = std::vector<T, Allocator<T>>;
+template <class T> using Vector = std::vector<T, CAllocator<T>>;
 template <class K, class V, class Compare = std::less<K>>
-using Map = std::map<K, V, Compare, Allocator<std::pair<const K, V>>>;
-template <class K, class Compare = std::less<K>> using Set = std::set<K, Compare, Allocator<K>>;
+using Map = std::map<K, V, Compare, CAllocator<std::pair<const K, V>>>;
+template <class K, class Compare = std::less<K>> using Set = std::set<K, Compare, CAllocator<K>>;
 template <class K, class V, class Hash = std::hash<K>, class Equal = std::equal_to<K>>
-using UnorderedMap = std::unordered_map<K, V, Hash, Equal, Allocator<std::pair<const K, V>>>;
+using UnorderedMap = std::unordered_map<K, V, Hash, Equal, CAllocator<std::pair<const K, V>>>;
 template <class K, class Hash = std::hash<K>, class Equal = std::equal_to<K>>
-using UnorderedSet = std::unordered_set<K, Hash, Equal, Allocator<K>>;
+using UnorderedSet = std::unordered_set<K, Hash, Equal, CAllocator<K>>;
 template <class T, class... A> auto make_shared(A&&... a) {
-    return std::allocate_shared<T>(Allocator<T>{}, std::forward<A>(a)...);
+    return std::allocate_shared<T>(CAllocator<T>{}, std::forward<A>(a)...);
 }
 // Preserve the native object's default deletion contract while allocating its
 // new shared control block through the provider. On allocation failure the
@@ -122,10 +122,10 @@ template <class T, class... A> auto make_shared(A&&... a) {
 template <class T> std::shared_ptr<T> share(std::unique_ptr<T> p) {
     if (!p)
         return {};
-    return std::shared_ptr<T>(p.release(), std::default_delete<T>{}, Allocator<T>{});
+    return std::shared_ptr<T>(p.release(), std::default_delete<T>{}, CAllocator<T>{});
 }
 
-template <class T> struct Deleter {
+template <class T> struct CDeleter {
     void operator()(T* p) const noexcept {
         if (p) {
             std::destroy_at(p);
@@ -133,7 +133,7 @@ template <class T> struct Deleter {
         }
     }
 };
-template <class T> using UniquePtr = std::unique_ptr<T, Deleter<T>>;
+template <class T> using UniquePtr = std::unique_ptr<T, CDeleter<T>>;
 // For exact-type internal ownership, not polymorphic deletion through a base.
 template <class T, class... A> UniquePtr<T> make_unique(A&&... a) {
     auto p = static_cast<T*>(memory::allocate(sizeof(T), alignof(T)));
@@ -149,7 +149,7 @@ template <class T, class... A> UniquePtr<T> make_unique(A&&... a) {
 // Ordinary sized deletion supplies the size, including after constructor failure.
 // Over-aligned constructor failure instead requires unsized aligned delete;
 // retain the allocation size in a prefix so the provider receives a matched pair.
-struct Allocated {
+struct CAllocated {
     static void* operator new(std::size_t n) {
         return memory::allocate(n, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
     }

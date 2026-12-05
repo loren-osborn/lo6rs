@@ -10,11 +10,11 @@ namespace lo6rs {
 struct CSerializedField {
     std::string property, human;
     TypePtr type;
-    std::function<void(std::ostream&, const CObject&, const serialization::Format&,
-                       const serialization::Context&)>
+    std::function<void(std::ostream&, const CObject&, const serialization::CFormat&,
+                       const serialization::CContext&)>
         custom_write;
-    std::function<std::function<void()>(std::istream&, CObject&, const serialization::Format&,
-                                        const serialization::Context&)>
+    std::function<std::function<void()>(std::istream&, CObject&, const serialization::CFormat&,
+                                        const serialization::CContext&)>
         custom_stage;
     CSerializedField(std::string p, std::string h) : property(std::move(p)), human(std::move(h)) {}
     template <class C, class T, class Get, class Set>
@@ -30,14 +30,14 @@ struct CSerializedField {
         CSerializedField field{"", std::move(human)};
         field.type = type;
         field.custom_write = [type, getter](std::ostream& s, const CObject& o,
-                                            const serialization::Format& f,
-                                            const serialization::Context& c) {
+                                            const serialization::CFormat& f,
+                                            const serialization::CContext& c) {
             T v = std::invoke(getter, dynamic_cast<const C&>(o));
             type->write(s, &v, f, c);
         };
         field.custom_stage = [type,
-                              setter](std::istream& s, CObject& o, const serialization::Format& f,
-                                      const serialization::Context& c) -> std::function<void()> {
+                              setter](std::istream& s, CObject& o, const serialization::CFormat& f,
+                                      const serialization::CContext& c) -> std::function<void()> {
             T v{};
             type->read(s, &v, f, c);
             auto* target = &dynamic_cast<C&>(o);
@@ -47,9 +47,9 @@ struct CSerializedField {
     }
 };
 struct CCompatibilityProfile {
-    Name name;
+    CName name;
     std::vector<CSerializedField> fields;
-    std::optional<Name> serialized_class_name;
+    std::optional<CName> serialized_class_name;
 };
 using RuntimeClassFactory = std::function<std::unique_ptr<CObject>(const CClassInfo&)>;
 } // namespace lo6rs

@@ -30,25 +30,25 @@ void collection_boundaries() {
     THROWS(CCompiledStreamFormat(
         text)); // retained text discovery grammar cannot scan custom collection markers
     // Raw and descriptor-directed collection paths use the same contract.
-    Context c;
+    CContext c;
     c.stream_collections = marked.get();
     using Nested = std::vector<std::vector<std::uint8_t>>;
     Nested v{{}, {static_cast<std::uint8_t>(']'), static_cast<std::uint8_t>('+')}, {0}};
     std::stringstream values;
-    Codec<Nested, Binary>::write(values, v, c);
-    CHECK(Codec<Nested, Binary>::read(values, c) == v);
+    CCodec<Nested, CBinary>::write(values, v, c);
+    CHECK(CCodec<Nested, CBinary>::read(values, c) == v);
     auto encoded = values.str();
     for (std::size_t n = 0; n < encoded.size(); ++n) {
         std::istringstream truncated(encoded.substr(0, n));
-        THROWS((Codec<Nested, Binary>::read(truncated, c)));
+        THROWS((CCodec<Nested, CBinary>::read(truncated, c)));
     }
     std::istringstream bad("[?");
-    THROWS((Codec<Nested, Binary>::read(bad, c)));
+    THROWS((CCodec<Nested, CBinary>::read(bad, c)));
     c.max_collection = 2;
     std::istringstream too_many(encoded);
-    THROWS((Codec<Nested, Binary>::read(too_many, c)));
+    THROWS((CCodec<Nested, CBinary>::read(too_many, c)));
     std::istringstream wrong_size("[+a]");
-    THROWS((Codec<std::array<std::uint8_t, 2>, Binary>::read(wrong_size, c)));
+    THROWS((CCodec<std::array<std::uint8_t, 2>, CBinary>::read(wrong_size, c)));
     std::istringstream extra("[+a+b]");
-    THROWS((Codec<std::optional<std::uint8_t>, Binary>::read(extra, c)));
+    THROWS((CCodec<std::optional<std::uint8_t>, CBinary>::read(extra, c)));
 }

@@ -8,37 +8,37 @@
 namespace lo6rs::serialization {
 // Common opaque-field operations for editors and scripting. The originating
 // codec, not a guessed native type, determines the representation.
-inline const Format& generic_format(std::string_view id) {
+inline const CFormat& generic_format(std::string_view id) {
     for (auto f : formats())
         if (f->id == id && f->read_generic && f->write_generic)
             return *f;
-    throw Error("generic fields unavailable for format");
+    throw CError("generic fields unavailable for format");
 }
 // Stateful independent formats must explicitly identify the physical context
 // on which opaque data depends. A constant key is valid if the format proves
 // its opaque bytes are independent of its state.
-inline std::optional<memory::String> opaque_context_key(const Format& f, const Context& c) {
+inline std::optional<memory::String> opaque_context_key(const CFormat& f, const CContext& c) {
     if (!f.opaque_context_key) {
         if (c.format_state.has_value())
-            throw Error("stateful format has no opaque context identity");
+            throw CError("stateful format has no opaque context identity");
         return std::nullopt;
     }
     auto key = f.opaque_context_key(c);
     if (key.size() > c.max_string || key.size() > c.max_graph_bytes)
-        throw Error("opaque context identity limit exceeded");
+        throw CError("opaque context identity limit exceeded");
     return memory::String(key);
 }
-inline void require_opaque_context(const CGenericData& data, const Format& f, const Context& c) {
+inline void require_opaque_context(const CGenericData& data, const CFormat& f, const CContext& c) {
     if (data.format != f.id || data.opaque_context != opaque_context_key(f, c))
-        throw Error("opaque data requires its originating format and physical context");
+        throw CError("opaque data requires its originating format and physical context");
 }
-inline CGenericValue parse_generic_value(std::string_view value, const Format& f,
-                                        const Context& c = {}) {
+inline CGenericValue parse_generic_value(std::string_view value, const CFormat& f,
+                                        const CContext& c = {}) {
     detail::check_format(f);
     if (!f.read_generic || !f.write_generic)
-        throw Error("generic fields unavailable for format");
+        throw CError("generic fields unavailable for format");
     if (value.size() > c.max_string)
-        throw Error("opaque value byte limit exceeded");
+        throw CError("opaque value byte limit exceeded");
     std::ostringstream framed;
     framed << value;
     f.field_end_write(framed);
@@ -47,13 +47,13 @@ inline CGenericValue parse_generic_value(std::string_view value, const Format& f
     f.field_end_read(in);
     in >> std::ws;
     if (in.peek() != EOF)
-        throw Error("trailing generic value input");
+        throw CError("trailing generic value input");
     return next;
 }
 namespace detail {
 // Value-only probing must not expose graph identities or invoke class loaders.
-inline Context value_probe_context(const Context& c) {
-    Context probe;
+inline CContext value_probe_context(const CContext& c) {
+    CContext probe;
     probe.max_string = c.max_string;
     probe.max_collection = c.max_collection;
     probe.max_depth = c.max_depth;
@@ -64,14 +64,14 @@ inline Context value_probe_context(const Context& c) {
     return probe;
 }
 inline memory::any decode_generic_candidate(const CType& type, const CGenericValue& sample,
-                                            const Format& f, const Context& probe) {
+                                            const CFormat& f, const CContext& probe) {
     if (!f.complete_generic_value)
-        throw Error("format cannot decode opaque values independently");
+        throw CError("format cannot decode opaque values independently");
     std::istringstream in(sample.render());
     auto value = type.readDefault(in, f, probe);
     type.validateBoxed(value);
     if (!f.complete_generic_value(in))
-        throw Error("incomplete candidate decoding");
+        throw CError("incomplete candidate decoding");
     return value;
 }
 /// Bound newly encoded evidence independently of retained opaque input.
@@ -84,14 +84,14 @@ protected:
     int_type overflow(int_type ch) override {
         if (!traits_type::eq_int_type(ch, traits_type::eof())) {
             if (m_bytes.size() == m_limit)
-                throw Error("encoded evidence byte limit exceeded");
+                throw CError("encoded evidence byte limit exceeded");
             m_bytes.push_back(traits_type::to_char_type(ch));
         }
         return traits_type::not_eof(ch);
     }
     std::streamsize xsputn(const char* p, std::streamsize n) override {
         if (n < 0 || static_cast<std::size_t>(n) > m_limit - m_bytes.size())
-            throw Error("encoded evidence byte limit exceeded");
+            throw CError("encoded evidence byte limit exceeded");
         m_bytes.append(p, static_cast<std::size_t>(n));
         return n;
     }
@@ -104,21 +104,21 @@ public:
 };
 enum class EvidenceSpelling { ORDINARY, EXACT_NUMERIC };
 /// Produce a complete value representation or throw, never a partial proof.
-inline memory::String encode_value_evidence(const CRuntimeValue& value, const Format& f,
-                                            const Context& probe, EvidenceSpelling spelling) {
+inline memory::String encode_value_evidence(const CRuntimeValue& value, const CFormat& f,
+                                            const CContext& probe, EvidenceSpelling spelling) {
     EvidenceOutput buffer(std::min(probe.max_string, probe.max_graph_bytes));
     std::ostream out(&buffer);
     out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
     if (spelling == EvidenceSpelling::EXACT_NUMERIC &&
-        (f.type == typeid(Text) || f.type == typeid(CLegacyText)))
+        (f.type == typeid(CText) || f.type == typeid(CLegacyText)))
         out.iword(exact_numeric_evidence_slot()) = 1;
     value.type().write(out, value.address(), f, probe);
     if (!out)
-        throw Error("value evidence write failed");
+        throw CError("value evidence write failed");
     return std::move(buffer).take();
 }
 inline bool candidate_matches(const CRuntimeValue& value, const CGenericValue& sample,
-                              const Format& f, const Context& probe) {
+                              const CFormat& f, const CContext& probe) {
     auto witness = encode_value_evidence(value, f, probe, EvidenceSpelling::EXACT_NUMERIC);
     auto original = sample.render();
     return f.candidate_value_equivalent &&
@@ -130,8 +130,8 @@ inline bool candidate_matches(const CRuntimeValue& value, const CGenericValue& s
  * Decode the actual emitted representation so lossy codecs cannot leave stale
  * typed state. Neither the typed value nor opaque bytes are published on failure.
  */
-inline CGenericProperty edited_promoted_property(const CGenericProperty& field, const Format& f,
-                                                const memory::any& value, const Context& c = {}) {
+inline CGenericProperty edited_promoted_property(const CGenericProperty& field, const CFormat& f,
+                                                const memory::any& value, const CContext& c = {}) {
     detail::check_format(f);
     if (!field.promoted || !f.complete_generic_value || !f.read_generic || !f.write_generic)
         throw std::invalid_argument("property has no promoted value for this format");

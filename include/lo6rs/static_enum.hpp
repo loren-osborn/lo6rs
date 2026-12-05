@@ -8,10 +8,10 @@ namespace lo6rs {
 template <class E, std::size_t N>
 TypedType<E> enum_type(const CStaticEnumLabels<E, N>& labels,
                        std::type_identity_t<std::optional<E>> initial = {}) {
-    std::vector<std::pair<E, Name>> values;
+    std::vector<std::pair<E, CName>> values;
     values.reserve(N);
     for (auto& e : labels)
-        values.emplace_back(e.value, Name{std::string(e.programmatic), std::string(e.human)});
+        values.emplace_back(e.value, CName{std::string(e.programmatic), std::string(e.human)});
     return enum_type<E>(std::move(values), initial);
 }
 } // namespace lo6rs

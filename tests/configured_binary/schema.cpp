@@ -7,7 +7,7 @@ void graph_and_schema() {
     b.number = -8;
     a.words.push_back("last");
     const auto& f = default_binary_format();
-    Context counted;
+    CContext counted;
     counted.select(Entry::staticClassInfo(), "counted");
     Entry::getter_calls = 0;
     auto bytes = graph_bytes(f, a, counted);
@@ -28,7 +28,7 @@ void graph_and_schema() {
     auto g = load_graph(f, bytes);
     check_graph(g, a, b);
     CHECK(graph_bytes(f, g.root()) == bytes);
-    Context reordered;
+    CContext reordered;
     reordered.select(Entry::staticClassInfo(), "reordered");
     auto reordered_graph = load_graph(f, bytes, reordered);
     check_graph(reordered_graph, a, b);
@@ -36,7 +36,7 @@ void graph_and_schema() {
     exact_config.evolution = BinarySchemaEvolution::EXACT;
     CCompiledBinaryFormat exact(exact_config);
     THROWS(load_graph(exact, bytes, reordered));
-    Context old;
+    CContext old;
     old.select(Entry::staticClassInfo(), "old");
     auto old_bytes = graph_bytes(f, a, old);
     auto new_graph = load_graph(f, old_bytes);
@@ -49,7 +49,7 @@ void graph_and_schema() {
     old.unknown_fields = UnknownFieldPolicy::IGNORE;
     auto ignored = load_graph(f, bytes, old);
     CHECK(dynamic_cast<Entry&>(ignored.root()).words == Entry{}.words);
-    Context wrong;
+    CContext wrong;
     wrong.select(Entry::staticClassInfo(), "wrong");
     THROWS(load_graph(f, bytes, wrong));
     // Multiple documents on a non-seekable stream, no session state leaking.
@@ -57,7 +57,7 @@ void graph_and_schema() {
     std::istream stream(&buf);
     check_graph(g = f.read_graph(stream), a, b);
     CHECK(f.read_graph(stream).size() == 2 && stream.rdbuf()->sgetc() == EOF);
-    Context addresses;
+    CContext addresses;
     addresses.object_identity = ObjectIdentityEncoding::ADDRESS32;
     auto address_bytes = graph_bytes(f, a, addresses);
     auto addressed = load_graph(f, address_bytes, addresses);
@@ -78,7 +78,7 @@ void independent_field_boundaries() {
     auto bytes = graph_bytes(f, a);
     auto g = load_graph(f, bytes);
     check_graph(g, a, b);
-    Context old;
+    CContext old;
     old.select(Entry::staticClassInfo(), "old");
     THROWS(load_graph(f, bytes, old));
     old.unknown_fields = UnknownFieldPolicy::IGNORE;

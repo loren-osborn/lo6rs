@@ -73,7 +73,7 @@ discover_virtual_files(List& list, std::shared_ptr<const CVirtualFilesystem> fil
     std::sort(files.begin(), files.end());
     files.erase(std::unique(files.begin(), files.end()), files.end());
     struct Pending {
-        Name name;
+        CName name;
         std::string path;
     };
     memory::Vector<Pending> pending;
@@ -91,11 +91,11 @@ discover_virtual_files(List& list, std::shared_ptr<const CVirtualFilesystem> fil
         if (!mapped)
             continue;
         auto name = [&] {
-            if constexpr (std::same_as<std::remove_cvref_t<decltype(*mapped)>, Name>)
+            if constexpr (std::same_as<std::remove_cvref_t<decltype(*mapped)>, CName>)
                 return std::move(*mapped);
             else {
                 std::string_view canonical(*mapped);
-                return Name{canonical, canonical};
+                return CName{canonical, canonical};
             }
         }();
         name.validate();

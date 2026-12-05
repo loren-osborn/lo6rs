@@ -20,17 +20,17 @@ struct Node final : CObject {
 };
 inline const CClassInfo& Node::staticClassInfo() {
     static const auto info = []() {
-        auto p = std::make_unique<CClassInfo>(Name{"lo6rs::metadata::Node", "Metadata Node"},
+        auto p = std::make_unique<CClassInfo>(CName{"lo6rs::metadata::Node", "Metadata Node"},
                                               &CObject::staticClassInfo());
-        p->addProperty(Name{"programmatic", "Programmatic Name"}, &Node::programmatic,
+        p->addProperty(CName{"programmatic", "Programmatic Name"}, &Node::programmatic,
                         string_type());
-        p->addProperty(Name{"human", "Human-readable Name"}, &Node::human, string_type());
-        p->addProperty(Name{"kind", "Kind"}, &Node::kind, string_type());
-        p->addProperty(Name{"details", "Details"}, &Node::details,
+        p->addProperty(CName{"human", "Human-readable Name"}, &Node::human, string_type());
+        p->addProperty(CName{"kind", "Kind"}, &Node::kind, string_type());
+        p->addProperty(CName{"details", "Details"}, &Node::details,
                         sequence_type<std::string>(string_type()));
-        p->addProperty(Name{"children", "Children"}, &Node::children,
+        p->addProperty(CName{"children", "Children"}, &Node::children,
                         sequence_type<const Node*>(object_pointer_type<const Node>(false)));
-        p->addProperty(Name{"references", "References"}, &Node::references,
+        p->addProperty(CName{"references", "References"}, &Node::references,
                         sequence_type<const Node*>(object_pointer_type<const Node>(false)));
         lo6rs::detail::register_native_class(*p, true);
         return p;
@@ -55,7 +55,7 @@ class Snapshot {
             parent->children.push_back(&r);
         return r;
     }
-    Node& make(const Name& n, std::string k, Node& parent) {
+    Node& make(const CName& n, std::string k, Node& parent) {
         return make(std::string(n.programmatic), std::string(n.human), std::move(k), &parent);
     }
     static std::string kind_name(TypeKind k) {
@@ -296,7 +296,7 @@ public:
     const Node& root() const {
         return *m_nodes.front();
     }
-    void attach(editor::Session& session, std::string prefix = "metadata") const {
+    void attach(editor::CSession& session, std::string prefix = "metadata") const {
         for (std::size_t i = 0; i < m_nodes.size(); ++i)
             session.bind(prefix + "/" + std::to_string(i), std::as_const(*m_nodes[i]));
         session.select(root());

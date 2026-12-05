@@ -5,14 +5,14 @@
 #include <lo6rs/editor/detail/session_declaration.hpp>
 
 namespace lo6rs::editor {
-inline memory::any Session::invoke(std::string_view n, const std::vector<memory::any>& args) {
+inline memory::any CSession::invoke(std::string_view n, const std::vector<memory::any>& args) {
     m_history.require_no_group();
     auto& o = inspect();
     auto& m = o.classInfo().method(n);
     return readOnly() ? m.invoke(o, args) : m.invoke(selected(), args);
 }
 
-inline std::string Session::invoke_text(std::string_view n, std::istream& input) {
+inline std::string CSession::invoke_text(std::string_view n, std::istream& input) {
     auto& m = inspect().classInfo().method(n);
     std::vector<memory::any> args;
     auto c = context();

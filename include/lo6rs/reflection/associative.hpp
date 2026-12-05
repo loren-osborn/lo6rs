@@ -119,16 +119,16 @@ public:
         M next(memory::any_cast<const M&>(value), target.get_allocator());
         target.swap(next);
     }
-    void write(std::ostream& s, const void* p, const serialization::Format& f,
-               const serialization::Context& c) const override {
+    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+               const serialization::CContext& c) const override {
         validate(p);
         serialization::detail::write_associative(
             s, *static_cast<const M*>(p), f, c,
             [&](const K& key, const auto& child) { m_pKey->write(s, &key, f, child); },
             [&](const V& value, const auto& child) { m_pMapped->write(s, &value, f, child); });
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         auto& target = *static_cast<M*>(p);
         M next(target.get_allocator());
         serialization::detail::read_associative(

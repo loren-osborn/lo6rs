@@ -38,10 +38,10 @@ template <class M> auto sorted_entries(const M& values) {
 // A map is a collection of exactly-two-element collections. The same
 // framing functions are used by raw and descriptor-directed codecs.
 template <class M, class KeyWriter, class ValueWriter>
-void write_associative(std::ostream& out, const M& values, const Format& f, const Context& c,
+void write_associative(std::ostream& out, const M& values, const CFormat& f, const CContext& c,
                        KeyWriter key, ValueWriter value) {
     if (values.size() > c.max_collection || (!values.empty() && c.max_collection < 2))
-        throw Error("associative collection limit exceeded");
+        throw CError("associative collection limit exceeded");
     auto entry = c.sequence_element();
     auto item = entry.sequence_element();
     sequence_begin(out, f, values.size(), c);
@@ -61,7 +61,7 @@ void write_associative(std::ostream& out, const M& values, const Format& f, cons
     sequence_end(out, f, c);
 }
 template <class KeyReader, class ValueReader, class Insert>
-void read_associative(std::istream& in, const Format& f, const Context& c, KeyReader key,
+void read_associative(std::istream& in, const CFormat& f, const CContext& c, KeyReader key,
                       ValueReader value, Insert insert) {
     auto entry = c.sequence_element();
     auto item = entry.sequence_element();
@@ -69,21 +69,21 @@ void read_associative(std::istream& in, const Format& f, const Context& c, KeyRe
     while (outer.next()) {
         outer.begin_item();
         if (c.max_collection < 2)
-            throw Error("associative entry limit exceeded");
+            throw CError("associative entry limit exceeded");
         auto pair = sequence_reader(in, f, 2, entry);
         if (!pair.next())
-            throw Error("missing associative key");
+            throw CError("missing associative key");
         pair.begin_item();
         auto k = key(item);
         pair.item();
         if (!pair.next())
-            throw Error("missing associative value");
+            throw CError("missing associative value");
         pair.begin_item();
         auto v = value(item);
         pair.item();
         pair.finish();
         if (!insert(std::move(k), std::move(v)))
-            throw Error("duplicate associative key");
+            throw CError("duplicate associative key");
         outer.item();
     }
     outer.finish();
@@ -91,17 +91,17 @@ void read_associative(std::istream& in, const Format& f, const Context& c, KeyRe
 template <class M, class F> struct CAssociativeCodec {
     using K = typename M::key_type;
     using V = typename M::mapped_type;
-    static void write(std::ostream& s, const M& v, const Context& c) {
+    static void write(std::ostream& s, const M& v, const CContext& c) {
         write_associative(
             s, v, format<F>(), c,
-            [&](const K& key, const Context& child) { Codec<K, F>::write(s, key, child); },
-            [&](const V& value, const Context& child) { Codec<V, F>::write(s, value, child); });
+            [&](const K& key, const CContext& child) { CCodec<K, F>::write(s, key, child); },
+            [&](const V& value, const CContext& child) { CCodec<V, F>::write(s, value, child); });
     }
-    static M read(std::istream& s, const Context& c) {
+    static M read(std::istream& s, const CContext& c) {
         auto result = make_associative<M>();
         read_associative(
-            s, format<F>(), c, [&](const Context& child) { return Codec<K, F>::read(s, child); },
-            [&](const Context& child) { return Codec<V, F>::read(s, child); },
+            s, format<F>(), c, [&](const CContext& child) { return CCodec<K, F>::read(s, child); },
+            [&](const CContext& child) { return CCodec<V, F>::read(s, child); },
             [&](K key, V value) {
                 return result.emplace(std::move(key), std::move(value)).second;
             });
@@ -113,12 +113,12 @@ template <class K, class V, class C, class A, class F>
     requires detail::AssociativeKey<K> && detail::AssociativeAllocator<A, K, V> &&
              (std::same_as<C, std::less<K>> || std::same_as<C, std::less<>>) &&
              SerializableIn<K, F> && SerializableIn<V, F>
-struct Codec<std::map<K, V, C, A>, F> : detail::CAssociativeCodec<std::map<K, V, C, A>, F> {};
+struct CCodec<std::map<K, V, C, A>, F> : detail::CAssociativeCodec<std::map<K, V, C, A>, F> {};
 template <class K, class V, class H, class E, class A, class F>
     requires detail::AssociativeKey<K> && detail::AssociativeAllocator<A, K, V> &&
              std::is_empty_v<H> && std::default_initializable<H> &&
              (std::same_as<E, std::equal_to<K>> || std::same_as<E, std::equal_to<>>) &&
              SerializableIn<K, F> && SerializableIn<V, F>
-struct Codec<std::unordered_map<K, V, H, E, A>, F>
+struct CCodec<std::unordered_map<K, V, H, E, A>, F>
     : detail::CAssociativeCodec<std::unordered_map<K, V, H, E, A>, F> {};
 } // namespace lo6rs::serialization

@@ -63,7 +63,7 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         Derived d;
         Other o;
         const Actor c;
-        editor::Session s;
+        editor::CSession s;
         s.bind("a", a);
         s.bind("d", d);
         s.bind("o", o);

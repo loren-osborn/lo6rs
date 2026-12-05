@@ -6,12 +6,12 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
-    void write(std::ostream& out, std::string_view value, const Context&,
+    void write(std::ostream& out, std::string_view value, const CContext&,
                const CStreamStringServices&) const override {
         std::string reversed(value.rbegin(), value.rend());
-        quoted_string()->write(out, reversed, Context{}, {});
+        quoted_string()->write(out, reversed, CContext{}, {});
     }
-    std::string read(std::istream& in, const Context& c,
+    std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         auto value = quoted_string()->read(in, c, {});
         std::reverse(value.begin(), value.end());
@@ -26,7 +26,7 @@ void format_cases() {
         auto config = CStreamConfiguration::native(grammar);
         CCompiledStreamFormat f(config);
         std::ostringstream expected;
-        write_graph(expected, a, grammar == StreamGrammar::TEXT ? format<Text>() : format<Wire>());
+        write_graph(expected, a, grammar == StreamGrammar::TEXT ? format<CText>() : format<CWire>());
         std::stringstream actual;
         f.write_graph(actual, a);
         CHECK(actual.str() == expected.str());

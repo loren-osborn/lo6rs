@@ -60,7 +60,7 @@ struct CDynamicProperty {
     memory::String key, tag;
     CRuntimeValue value;
 };
-class CDynamicPropertyBag : public memory::Allocated {
+class CDynamicPropertyBag : public memory::CAllocated {
     memory::Vector<CDynamicProperty> m_entries;
     friend class serialization::detail::CUnknownPopulationBuilder;
     auto locate(std::string_view key) {

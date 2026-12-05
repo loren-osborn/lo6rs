@@ -21,7 +21,7 @@ public:
     std::size_t append(Key key, std::size_t limit) {
         auto id = m_ids.size();
         if (id >= limit || !m_ids.emplace(std::move(key), id).second)
-            throw Error("duplicate or excessive stream dictionary entry");
+            throw CError("duplicate or excessive stream dictionary entry");
         return id;
     }
 };

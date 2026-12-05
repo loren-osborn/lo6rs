@@ -43,7 +43,7 @@ LO6RS_END_CLASS()
 int main() {
     try {
         Owner owner;
-        editor::Session session;
+        editor::CSession session;
         session.select(owner);
         session.follow("direct");
         CHECK(&session.inspect() == &owner.direct);

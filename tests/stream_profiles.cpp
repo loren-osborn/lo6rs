@@ -13,7 +13,7 @@ using namespace lo6rs::serialization;
         bool caught = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const Error&) {                                                                   \
+        } catch (const CError&) {                                                                   \
             caught = true;                                                                         \
         }                                                                                          \
         CHECK(caught);                                                                             \
@@ -50,7 +50,7 @@ static void defaults() {
         if (f == &default_stream_binary())
             default_binary_format().write_graph(old, a);
         else
-            write_graph(old, a, f == &default_stream_text() ? format<Text>() : format<Wire>());
+            write_graph(old, a, f == &default_stream_text() ? format<CText>() : format<CWire>());
         CHECK(out.str() == old.str());
         ProfileNode tree;
         std::stringstream bytes;
@@ -61,7 +61,7 @@ static void defaults() {
     CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
     std::stringstream out, old;
     packed.write_graph(out, a);
-    write_graph(old, a, format<Binary>());
+    write_graph(old, a, format<CBinary>());
     CHECK(out.str() == old.str());
 }
 // The public bounded API must not seek even when Binary dictionaries are present.
@@ -109,7 +109,7 @@ static void forest_sections() {
         a.link = &b;
         THROWS(f->encode_tree_section(roots));
         a.link = nullptr;
-        Context limited;
+        CContext limited;
         limited.max_graph_bytes = bytes.size() - 1;
         std::istringstream too_large(bytes);
         THROWS(f->read_tree_section_strict(too_large, bytes.size(), limited));
@@ -152,9 +152,9 @@ static void direct_objects() {
         if (f != &default_stream_binary()) {
             std::ostringstream legacy;
             write_object(legacy, a,
-                         f == &default_stream_text()   ? format<Text>()
-                         : f == &default_stream_wire() ? format<Wire>()
-                                                       : format<Binary>());
+                         f == &default_stream_text()   ? format<CText>()
+                         : f == &default_stream_wire() ? format<CWire>()
+                                                       : format<CBinary>());
             CHECK(legacy.str() == bytes);
         } else {
             std::istringstream wrong(bytes);
@@ -215,7 +215,7 @@ static void text_layout_and_recovery() {
     auto label = missing.find("ProfileNode");
     CHECK(label != std::string::npos);
     missing.replace(label, std::string("ProfileNode").size(), "FutureNode");
-    Context recovery;
+    CContext recovery;
     recovery.unknown_root_base = &ProfileNode::staticClassInfo();
     std::istringstream absent(missing);
     auto unknown_graph = compact.read_graph_permissive<ProfileNode>(absent, recovery);
@@ -301,11 +301,11 @@ static void graph_envelopes() {
             std::istringstream truncated(bytes.substr(0, n));
             THROWS(custom.read_graph_strict(truncated));
         }
-        Context limited;
+        CContext limited;
         limited.max_collection = 1;
         std::istringstream too_many(bytes);
         THROWS(custom.read_graph_strict(too_many, limited));
-        Context address;
+        CContext address;
         address.object_identity = ObjectIdentityEncoding::ADDRESS32;
         std::stringstream ids;
         custom.write_graph(ids, a, address);

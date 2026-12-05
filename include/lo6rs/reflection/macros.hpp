@@ -42,27 +42,27 @@ public:                                                                         
     }                                                                                              \
     const ::lo6rs::CClassInfo& CLASS::staticClassInfo() {                                        \
         static const auto info = [] { \
-            auto builder=std::make_unique<::lo6rs::CClassInfo>(::lo6rs::Name{PROGRAMMATIC,HUMAN}, &lo6rs_parent::staticClassInfo());
+            auto builder=std::make_unique<::lo6rs::CClassInfo>(::lo6rs::CName{PROGRAMMATIC,HUMAN}, &lo6rs_parent::staticClassInfo());
 /// Register a property with an explicit PropertyPresentation policy, not native constness.
 #define LO6RS_PRESENTED_PROPERTY(MEMBER, HUMAN, PRESENTATION, ...)                                 \
-    builder->addProperty(::lo6rs::Name{#MEMBER, HUMAN}, &lo6rs_self::MEMBER, (__VA_ARGS__),       \
+    builder->addProperty(::lo6rs::CName{#MEMBER, HUMAN}, &lo6rs_self::MEMBER, (__VA_ARGS__),       \
                           (PRESENTATION))
 /// Register a native pointer-to-member and a semantic descriptor of its exact type.
 /// The descriptor controls reflected operations, not direct C++ assignment.
 #define LO6RS_PROPERTY(MEMBER, HUMAN, ...)                                                         \
-    builder->addProperty(::lo6rs::Name{#MEMBER, HUMAN}, &lo6rs_self::MEMBER, (__VA_ARGS__))
+    builder->addProperty(::lo6rs::CName{#MEMBER, HUMAN}, &lo6rs_self::MEMBER, (__VA_ARGS__))
 /// Register a native method with its result descriptor and optional named parameters.
 /// Use LO6RS_METHOD_NAMED to disambiguate an overloaded native method pointer.
 #define LO6RS_METHOD(MEMBER, HUMAN, ...)                                                           \
-    builder->addMethod(::lo6rs::Name{#MEMBER, HUMAN}, &lo6rs_self::MEMBER, __VA_ARGS__)
+    builder->addMethod(::lo6rs::CName{#MEMBER, HUMAN}, &lo6rs_self::MEMBER, __VA_ARGS__)
 #define LO6RS_METHOD_NAMED(PROGRAMMATIC, HUMAN, POINTER, ...)                                      \
-    builder->addMethod(::lo6rs::Name{PROGRAMMATIC, HUMAN}, (POINTER), __VA_ARGS__)
+    builder->addMethod(::lo6rs::CName{PROGRAMMATIC, HUMAN}, (POINTER), __VA_ARGS__)
 /// Register an explicit historical field profile; it does not replace the native schema.
 #define LO6RS_PROFILE(PROGRAMMATIC, HUMAN, ...)                                                    \
-    builder->addProfile(::lo6rs::Name{PROGRAMMATIC, HUMAN}, __VA_ARGS__)
+    builder->addProfile(::lo6rs::CName{PROGRAMMATIC, HUMAN}, __VA_ARGS__)
 #define LO6RS_PROFILE_NAMED(PROGRAMMATIC, HUMAN, CLASS_PROGRAMMATIC, CLASS_HUMAN, ...)             \
-    builder->addProfile(::lo6rs::Name{PROGRAMMATIC, HUMAN}, __VA_ARGS__,                          \
-                         ::lo6rs::Name{CLASS_PROGRAMMATIC, CLASS_HUMAN})
+    builder->addProfile(::lo6rs::CName{PROGRAMMATIC, HUMAN}, __VA_ARGS__,                          \
+                         ::lo6rs::CName{CLASS_PROGRAMMATIC, CLASS_HUMAN})
 #define LO6RS_CLASS_METADATA(KEY, ...) builder->addMetadata((KEY), (__VA_ARGS__))
 #define LO6RS_PROPERTY_METADATA(MEMBER, KEY, ...)                                                  \
     builder->addPropertyMetadata(#MEMBER, (KEY), (__VA_ARGS__))
@@ -78,7 +78,7 @@ public:                                                                         
                                      FALLBACK, ...)                                                \
     static_assert(::lo6rs::detail::CGeneratedSignature<RESULT(lo6rs_self::*) PARAMS QUAL>::value,   \
                   "generated methods require non-noexcept const or nonconst value signatures");    \
-    builder->addMethod(::lo6rs::Name{KEY, HUMAN},                                                 \
+    builder->addMethod(::lo6rs::CName{KEY, HUMAN},                                                 \
                         static_cast<RESULT(lo6rs_self::*) PARAMS QUAL>(&lo6rs_self::METHOD),       \
                         __VA_ARGS__);                                                              \
     builder->markRuntimeExtensible(                                                              \

@@ -31,8 +31,8 @@ loading, start with [serialization](serialization.md).
 ## Explicit loading APIs
 
 Use the strict or permissive entry point for the desired operation. For example,
-`read_tree_strict(in, format<Text>())` or
-`read_tree_permissive<Creature, Terrain>(in, format<Text>())`. The latter
+`read_tree_strict(in, format<CText>())` or
+`read_tree_permissive<Creature, Terrain>(in, format<CText>())`. The latter
 establishes the explicitly named recovery factory contracts before reading.
 Ordinary reflected pointers do not impose these factory dependencies. The
 Context-based APIs below are retained during migration; the underlying
@@ -87,7 +87,7 @@ objects. Direct `read_object` now aggregates its root and ordinary embedded popu
 Required consumer metadata missing from inferred definitions is reported as a
 list of programmatic keys on each unresolved class and unknown property. Known
 class/property contracts remain valid and are not reinterpreted. Optional keys
-are not reported. The read-scoped `Context::capture_unknown_metadata` hook can supply and validate consumer-parsed metadata evidence; absent or invalid required keys remain diagnostics. No default or authoritative value is invented. See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
+are not reported. The read-scoped `CContext::capture_unknown_metadata` hook can supply and validate consumer-parsed metadata evidence; absent or invalid required keys remain diagnostics. No default or authoritative value is invented. See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
 
 ## Recovery pipeline and failure boundaries
 
@@ -119,10 +119,10 @@ For native snapshot responsibilities, see [serialization](serialization.md#refle
 
 ## Optional population-based type suggestions
 
-A trusted consumer can set `Context::unknown_property_candidates` to a callback
+A trusted consumer can set `CContext::unknown_property_candidates` to a callback
 returning a provider-backed `memory::Vector<TypePtr>` in preference order. It
 receives the entire class population, one property descriptor, and the actual
-originating `Format`. Only a format providing both `complete_generic_value`
+originating `CFormat`. Only a format providing both `complete_generic_value`
 and `candidate_value_equivalent` participates. A candidate must successfully
 decode **every present sample** through its normal `CType::readDefault`, pass
 boxed validation and the format's complete-value check, then construct a
@@ -164,7 +164,7 @@ This is provisional representation evidence only. Observed values cannot
 determine semantic bounds, defaults, enumerator vocabulary, intent, or original
 native precision. Binary bytes may match multiple equally valid codecs; ranking
 is still supplied by the consumer, not resolved by the proof. Promotion is
-separately opt-in through `Context::promote_unknown_properties = true`.
+separately opt-in through `CContext::promote_unknown_properties = true`.
 Unmodified original bytes remain authoritative for recovery.
 
 The callback, custom candidate codecs and equivalence proof are trusted host code. They must not
@@ -177,7 +177,7 @@ unsupported candidates and candidate lists exceeding `max_collection`.
 Candidates without an owned-value contract cannot be proved and are skipped.
 The witness is bounded by the smaller of `max_string` and `max_graph_bytes`;
 a witness exceeding that budget is a conservative nonmatch. Ordinary codec or
-proof `Error`, `std::invalid_argument` and `std::out_of_range` indicate a
+proof `CError`, `std::invalid_argument` and `std::out_of_range` indicate a
 nonmatch; candidate-list callback exceptions, native lifetime failures,
 allocation failures and unexpected exceptions propagate. Promotion retains the
 same native values that were proved, publishing only after all samples match. This is not a sandbox for arbitrary custom
@@ -199,12 +199,12 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 int main() {
     using namespace lo6rs;
     using namespace lo6rs::serialization;
-    Context c;
+    CContext c;
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
     auto integer = integer_type<int>();
     auto floating = float_type<double>();
     c.unknown_property_candidates = [=](const CUnknownPropertySet&,
-                                        const CUnknownProperty&, const Format&) {
+                                        const CUnknownProperty&, const CFormat&) {
         return memory::Vector<TypePtr>{integer, floating};
     };
     std::istringstream in(R"("Missing" 0x00000001 {
@@ -213,7 +213,7 @@ int main() {
             "Weight" = 2.5;
         };
     })");
-    auto graph = read_graph_permissive<CObject>(in, format<Text>(), c);
+    auto graph = read_graph_permissive<CObject>(in, format<CText>(), c);
     assert(graph.unknown_classes().size() == 1);
     auto definition = graph.unknown_classes().front();
     assert(definition->definitions->instance_count == 2);
@@ -223,7 +223,7 @@ int main() {
     assert(graph.at(0).genericData()->unknown_class == definition);
     assert(graph.at(0).genericProperties().front().value.render() == "0012 ");
     std::ostringstream out;
-    write_graph(out, graph, format<Text>(), c);
+    write_graph(out, graph, format<CText>(), c);
     assert(out.str().find("0012 ") != std::string::npos);
 }
 ```
@@ -284,7 +284,7 @@ before the read. After the graph has been read:
 
 ```cpp
 assert(graph.at(0).genericProperties().front().promoted->get<double>() == 12);
-editor::Session session;
+editor::CSession session;
 session.select(graph.at(0));
 session.edit_promoted("Weight", 4.5);
 assert(graph.at(0).genericProperties().front().promoted->get<double>() == 4.5);
@@ -348,8 +348,8 @@ if (field.inferred() && field.type().nativeType() == typeid(double)) {
 }
 ```
 
-`editor::Session::fields`, `text`, `edit`, `edit_text` and collection path
-operations and engine-neutral `scripting::Session::describe/get/set` use
+`editor::CSession::fields`, `text`, `edit`, `edit_text` and collection path
+operations and engine-neutral `scripting::CSession::describe/get/set` use
 this typed view. Editor history retains the whole opaque/typed field so undo
 restores original bytes. Raw edits remove the promoted interpretation;
 ordinary lookup then fails until a typed value is restored (e.g. by undo).
@@ -395,7 +395,7 @@ sandbox for trusted consumer codecs.
 
 Captured descriptor metadata is independent of opaque instance fields. A
 consumer may supply read-scoped metadata evidence through
-`Context::capture_unknown_metadata`; valid entries satisfy required-key
+`CContext::capture_unknown_metadata`; valid entries satisfy required-key
 checks, while raw invalid/unknown/duplicate entries remain provisional evidence.
 See [metadata contract](metadata-contract.md#metadata-evidence-from-an-independent-format).
 

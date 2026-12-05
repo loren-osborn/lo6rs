@@ -5,7 +5,7 @@
 #include <lo6rs/editor/detail/session_declaration.hpp>
 
 namespace lo6rs::editor {
-inline bool Session::try_specialized_editor(std::string_view name, Backend& backend) {
+inline bool CSession::try_specialized_editor(std::string_view name, CBackend& backend) {
     auto p = reflected(name);
     (void)selected();
     if (auto native = p.native_property()) {
@@ -15,7 +15,7 @@ inline bool Session::try_specialized_editor(std::string_view name, Backend& back
     return false; // a provisional field has no native CProperty
 }
 
-inline bool Session::edit_interactively(std::string_view name, Backend& backend) {
+inline bool CSession::edit_interactively(std::string_view name, CBackend& backend) {
     if (try_specialized_editor(name, backend))
         return true;
     auto p = reflected(name);
@@ -28,23 +28,23 @@ inline bool Session::edit_interactively(std::string_view name, Backend& backend)
     return true;
 }
 
-inline bool Session::edit_interactively(std::string_view name) {
+inline bool CSession::edit_interactively(std::string_view name) {
     if (!m_pBackend)
         throw std::logic_error("no editor backend");
     return edit_interactively(name, *m_pBackend);
 }
 
-inline void Session::present() {
+inline void CSession::present() {
     if (!m_pBackend)
         throw std::logic_error("no editor backend");
     m_pBackend->present(*this);
 }
 
-inline void Session::present(Backend& backend) {
+inline void CSession::present(CBackend& backend) {
     backend.present(*this);
 }
 
-inline std::vector<Field> Session::fields() const {
+inline std::vector<Field> CSession::fields() const {
     std::vector<Field> v;
     for (auto& p : reflected_properties(m_selected))
         if (p.presentation() != PropertyPresentation::HIDDEN)
@@ -53,16 +53,16 @@ inline std::vector<Field> Session::fields() const {
     return v;
 }
 
-inline bool Session::editable(std::string_view name) const {
+inline bool CSession::editable(std::string_view name) const {
     return !readOnly() && reflected(name).presentation() == PropertyPresentation::NORMAL;
 }
 
-inline std::vector<CEditorRegistry::Composite> Session::composites() const {
+inline std::vector<CEditorRegistry::Composite> CSession::composites() const {
     return m_pEditors ? m_pEditors->composites(inspect().classInfo())
                     : std::vector<CEditorRegistry::Composite>{};
 }
 
-inline std::vector<std::string> Session::composite_text(std::string_view name) const {
+inline std::vector<std::string> CSession::composite_text(std::string_view name) const {
     std::vector<std::string> result;
     for (auto p : composite_named(name).components) {
         std::ostringstream out;
@@ -72,7 +72,7 @@ inline std::vector<std::string> Session::composite_text(std::string_view name) c
     return result;
 }
 
-inline void Session::edit_composite(std::string_view name, const std::vector<memory::any>& values,
+inline void CSession::edit_composite(std::string_view name, const std::vector<memory::any>& values,
                                     const std::function<void()>& validate) {
     auto c = composite_named(name);
     (void)selected();
@@ -80,7 +80,7 @@ inline void Session::edit_composite(std::string_view name, const std::vector<mem
         throw std::invalid_argument("wrong composite component count");
     for (std::size_t i = 0; i < values.size(); ++i)
         c.components[i]->type().validateBoxed(values[i]);
-    transaction([&](Session&) {
+    transaction([&](CSession&) {
         for (std::size_t i = 0; i < values.size(); ++i)
             commit(*c.components[i], values[i], true);
         if (validate)
@@ -88,7 +88,7 @@ inline void Session::edit_composite(std::string_view name, const std::vector<mem
     });
 }
 
-inline void Session::edit_composite_text(std::string_view name, std::istream& input,
+inline void CSession::edit_composite_text(std::string_view name, std::istream& input,
                                          const std::function<void()>& validate) {
     auto c = composite_named(name);
     (void)selected();
@@ -100,7 +100,7 @@ inline void Session::edit_composite_text(std::string_view name, std::istream& in
     edit_composite(name, values, validate);
 }
 
-inline bool Session::edit_composite_interactively(std::string_view name, Backend& backend) {
+inline bool CSession::edit_composite_interactively(std::string_view name, CBackend& backend) {
     auto c = composite_named(name);
     (void)selected();
     if (c.control) {

@@ -26,13 +26,13 @@ inline bool value_candidate(const CType& type, std::size_t remaining) {
 }
 inline std::shared_ptr<const CRuntimeValue> decode_candidate(const TypePtr& type,
                                                             const CGenericValue& sample,
-                                                            const Format& f, const Context& probe) {
+                                                            const CFormat& f, const CContext& probe) {
     if (!type->supportsOwnedValue())
         return {};
     memory::any decoded;
     try {
         decoded = detail::decode_generic_candidate(*type, sample, f, probe);
-    } catch (const Error&) {
+    } catch (const CError&) {
         return {};
     } catch (const std::invalid_argument&) {
         return {};
@@ -45,7 +45,7 @@ inline std::shared_ptr<const CRuntimeValue> decode_candidate(const TypePtr& type
     try {
         if (detail::candidate_matches(*value, sample, f, probe))
             return value;
-    } catch (const Error&) {
+    } catch (const CError&) {
     } catch (const std::invalid_argument&) {
     } catch (const std::out_of_range&) {
     }

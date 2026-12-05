@@ -12,7 +12,7 @@ using namespace lo6rs::serialization;
         bool caught = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const Error&) {                                                                   \
+        } catch (const CError&) {                                                                   \
             caught = true;                                                                         \
         }                                                                                          \
         CHECK(caught);                                                                             \
@@ -55,7 +55,7 @@ int main() {
         root->raw = root.get();
         child->parent = root;
         child->raw = root.get();
-        Context c;
+        CContext c;
         c.object_identity = ObjectIdentityEncoding::ADDRESS32;
         for (auto f : formats()) {
             std::stringstream s;
@@ -162,24 +162,24 @@ int main() {
         std::istringstream invalid_input(invalid_ref);
         THROWS(read_graph(invalid_input, format<CLegacyText>(), preserve));
         // The packed binary reference itself is a four-byte unsigned token, not a string.
-        Context bound = c;
+        CContext bound = c;
         bound.bind("305419896", *root);
         std::stringstream direct;
-        Codec<Node*, Binary>::write(direct, root.get(), bound);
+        CCodec<Node*, CBinary>::write(direct, root.get(), bound);
         CHECK(direct.str() == std::string("\x78\x56\x34\x12", 4));
-        CHECK(Codec<Node*, Binary>::read(direct, bound) == root.get());
+        CHECK(CCodec<Node*, CBinary>::read(direct, bound) == root.get());
         std::stringstream null;
-        Codec<Node*, Binary>::write(null, nullptr, bound);
+        CCodec<Node*, CBinary>::write(null, nullptr, bound);
         CHECK(null.str() == std::string(4, '\0') &&
-              Codec<Node*, Binary>::read(null, bound) == nullptr);
+              CCodec<Node*, CBinary>::read(null, bound) == nullptr);
         for (auto bad : {"0", "01", "4294967296", "-1", "x"}) {
-            Context invalid = c;
+            CContext invalid = c;
             invalid.bind(bad, *root);
             std::stringstream out;
-            THROWS(Codec<Node*, Binary>::write(out, root.get(), invalid));
+            THROWS(CCodec<Node*, CBinary>::write(out, root.get(), invalid));
         }
         std::stringstream missing(std::string("\x01\0\0\0", 4));
-        THROWS(Codec<Node*, Binary>::read(missing, bound));
+        THROWS(CCodec<Node*, CBinary>::read(missing, bound));
         std::cout << "address identity PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

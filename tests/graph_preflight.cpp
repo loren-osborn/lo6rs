@@ -44,11 +44,11 @@ enum class Input {
 static Input input = Input::valid;
 const CInlineGraphFraming& InlinePreflight::inline_graph_codec() {
     static const CInlineGraphFraming codec{
-        Text::inline_graph_codec().write_reference, Text::inline_graph_codec().read_reference,
-        Text::inline_graph_codec().definition_separator,
-        [](std::istream& in, const Context&) -> memory::Vector<CInlineGraphRecord> {
+        CText::inline_graph_codec().write_reference, CText::inline_graph_codec().read_reference,
+        CText::inline_graph_codec().definition_separator,
+        [](std::istream& in, const CContext&) -> memory::Vector<CInlineGraphRecord> {
             if (in.get() != 'x')
-                throw Error("missing synthetic document");
+                throw CError("missing synthetic document");
             if (input == Input::failed_stream)
                 in.setstate(std::ios::failbit);
             memory::Vector<CInlineGraphRecord> records{{{"Preflight Node", "1"}, "{}"}};
@@ -69,7 +69,7 @@ const CInlineGraphFraming& InlinePreflight::inline_graph_codec() {
 
 static void run(Input mode) {
     input = mode;
-    Context c;
+    CContext c;
     if (mode == Input::valid)
         c.max_graph_bytes = 17;
     if (mode == Input::name_limit || mode == Input::unknown_name_limit)
@@ -85,14 +85,14 @@ static void run(Input mode) {
         ++authorized;
         return true;
     };
-    c.load_graph_class = [&](std::string_view, const Format&) { ++loaded; };
+    c.load_graph_class = [&](std::string_view, const CFormat&) { ++loaded; };
     PreflightNode::constructed = 0;
     std::istringstream in("x!");
     bool rejected = false;
     try {
         auto graph = read_graph(in, format<InlinePreflight>(), c);
         CHECK(graph.size() == 1 && graph.identity(0) == "1");
-    } catch (const Error&) {
+    } catch (const CError&) {
         rejected = true;
     }
     CHECK(rejected == (mode != Input::valid));
@@ -109,22 +109,22 @@ int main(int argc, char** argv) try {
     if (argc == 1) {
         PreflightNode node;
         std::ostringstream out;
-        write_graph(out, node, format<Text>());
-        Context c;
+        write_graph(out, node, format<CText>());
+        CContext c;
         c.max_string = std::string_view("Preflight Node").size();
         c.max_graph_bytes = out.str().size();
         std::istringstream in(out.str());
-        auto graph = read_graph(in, format<Text>(), c);
+        auto graph = read_graph(in, format<CText>(), c);
         CHECK(graph.size() == 1 && graph.identity(0) == "1");
         LongNamedNode root;
         root.child = std::make_shared<LongNamedNode>();
         std::ostringstream nested;
-        write_graph(nested, root, format<Text>());
+        write_graph(nested, root, format<CText>());
         c.max_string =
             std::string_view("Very long class name used to expose duplicate staging charge").size();
         c.max_graph_bytes = nested.str().size();
         std::istringstream replay(nested.str());
-        auto nested_graph = read_graph(replay, format<Text>(), c);
+        auto nested_graph = read_graph(replay, format<CText>(), c);
         CHECK(nested_graph.size() == 2);
         CHECK(dynamic_cast<const LongNamedNode&>(nested_graph.root()).child.get() ==
               &nested_graph.at(1));

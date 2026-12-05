@@ -64,7 +64,7 @@ void test_prototype_and_level() {
         require(copy && copy != wall.get() && copy->wall_type.index() == gate &&
                     copy->hp == wall->hp,
                 "legacy model conversion changed values or ownership");
-        Context profile;
+        CContext profile;
         profile.select(LevelSettings::staticClassInfo(), "asset-header");
         std::stringstream bytes;
         write_tree(bytes, level, format<AssetHeaderBinary>(), profile);
@@ -76,7 +76,7 @@ void test_prototype_and_level() {
         bool rejected = false;
         try {
             (void)write_tree(bytes, level, format<AssetHeaderBinary>());
-        } catch (const Error&) {
+        } catch (const CError&) {
             rejected = true;
         }
         require(rejected, "asset format accepted missing header profile");
@@ -117,7 +117,7 @@ void test_bookmark_codec() {
         bool rejected = false;
         try {
             write();
-        } catch (const Error&) {
+        } catch (const CError&) {
             rejected = true;
         }
         require(rejected, "bookmark codec accepted invalid coordinate");

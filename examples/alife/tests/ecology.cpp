@@ -10,7 +10,7 @@ void test_ecology() {
     auto& red = dynamic_cast<EcologicalCreature&>(*game->creatures[0]);
     auto& blue = dynamic_cast<EcologicalCreature&>(*game->creatures[1]);
     auto& predator = dynamic_cast<EcologicalCreature&>(*game->creatures[2]);
-    const auto initial = encode(*game, format<Binary>(), false, true);
+    const auto initial = encode(*game, format<CBinary>(), false, true);
     require(zone.contains({2, 2}) && zone.contains({1, 1}) && !zone.contains({8, 8}) &&
                 !zone.contains({0, 0}),
             "concave polygon or boundary classification failed");
@@ -24,7 +24,7 @@ void test_ecology() {
     require(fertility(*game->level)[cell(*game->level, 2, 2)] == 15,
             "overlapping fertility regions not added");
     game->level->terrain.pop_back();
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream tree(encode(game->baseline, *f, true));
         auto original_level = decode<Level>(tree, *f, true);
         validate(*original_level);
@@ -43,10 +43,10 @@ void test_ecology() {
                     h.senses == predator.senses && region.vertices == zone.vertices &&
                     region.bonus == zone.bonus,
                 "ecological property round trip failed");
-        require(encode(*world, format<Binary>(), false, true) == initial,
+        require(encode(*world, format<CBinary>(), false, true) == initial,
                 "ecology reconstruction changed canonical state");
         {
-            editor::Session edit;
+            editor::CSession edit;
             edit.select(region);
             edit.edit_path("vertices", {0, 0}, 0);
             require(region.vertices[0].x == 0 && edit.undo() && region.vertices == zone.vertices,
@@ -61,7 +61,7 @@ void test_ecology() {
                     "invalid polygon coordinate accepted");
         }
         {
-            editor::Session edit;
+            editor::CSession edit;
             edit.select(h);
             edit.edit_bitfield("senses", "color", false);
             choose_targets(h, *world, *world->level);
@@ -79,7 +79,7 @@ void test_ecology() {
                     "color component undo failed");
         }
         {
-            editor::Session edit;
+            editor::CSession edit;
             edit.select(a);
             edit.edit("waypoint", std::optional<CPoint2<int>>{CPoint2<int>{4, 4}});
             require(a.waypoint == CPoint2<int>{4, 4} && edit.undo() && a.waypoint == red.waypoint,
@@ -165,11 +165,11 @@ void test_ecology() {
         auto resumed = decode<Game>(next, *f, false);
         advance(*breeding, 20);
         advance(*resumed, 20);
-        require(encode(*breeding, format<Binary>(), false, true) ==
-                    encode(*resumed, format<Binary>(), false, true),
+        require(encode(*breeding, format<CBinary>(), false, true) ==
+                    encode(*resumed, format<CBinary>(), false, true),
                 "ecological replay diverged");
     }
-    require(encode(*game, format<Binary>(), false, true) == initial,
+    require(encode(*game, format<CBinary>(), false, true) == initial,
             "ecology branch mutated original");
     std::cout << "ALife ecology properties PASS\n";
 }

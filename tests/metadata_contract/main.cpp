@@ -63,10 +63,10 @@ int main() {
         CHECK(!memory::any_cast<bool>(native.metadata("enabled").value));
         CHECK(memory::any_cast<bool>(native.property("value").metadata("enabled").value));
         CHECK(UnknownNative::staticClassInfo().findMetadata("version") == nullptr);
-        auto descriptor = std::make_unique<CClassInfo>(Name{"runtime", "Runtime"}, &native);
+        auto descriptor = std::make_unique<CClassInfo>(CName{"runtime", "Runtime"}, &native);
         descriptor->addMetadata("version", 3);
         descriptor->addMetadata("note", std::string{});
-        descriptor->addProperty(Name{"extra"}, &Bridge::extra, integer_type<int>());
+        descriptor->addProperty(CName{"extra"}, &Bridge::extra, integer_type<int>());
         descriptor->addPropertyMetadata("extra", "priority", 6);
         auto* const pending_runtime = descriptor.get();
         const auto* runtime_ptr = &register_runtime_class(
@@ -82,7 +82,7 @@ int main() {
         CHECK(dynamic_cast<Bridge&>(*instance).extra == 17);
         auto count = class_registry().size();
         for (int i = 0; i < 10; ++i) {
-            auto invalid = std::make_unique<CClassInfo>(Name{"invalid", "Invalid"}, &native);
+            auto invalid = std::make_unique<CClassInfo>(CName{"invalid", "Invalid"}, &native);
             if (i == 1)
                 invalid->addMetadata("version", 0);
             if (i == 2)
@@ -98,7 +98,7 @@ int main() {
             if (i == 5)
                 invalid->addMetadata("tag", Tag{0});
             if (i >= 6)
-                invalid->addProperty(Name{"extra"}, &Bridge::extra, integer_type<int>());
+                invalid->addProperty(CName{"extra"}, &Bridge::extra, integer_type<int>());
             if (i == 7)
                 invalid->addPropertyMetadata("extra", "priority", 11);
             if (i == 8) {
@@ -145,11 +145,11 @@ int main() {
                                   {{"x"}, MetadataTarget::PROPERTY, integer_type<int>(), false}};
         });
         rejects([] { CMetadataSchema schema{{{"x"}, MetadataTarget::BOTH, {}, true}}; });
-        CClassInfo pending(Name{"pending"}, &native);
+        CClassInfo pending(CName{"pending"}, &native);
         pending.addMetadata("version", 2);
         rejects([&] { pending.addMetadata("version", 3); });
         rejects([&] { pending.addPropertyMetadata("value", "priority", 1); });
-        pending.addProperty(Name{"extra"}, &Bridge::extra, integer_type<int>());
+        pending.addProperty(CName{"extra"}, &Bridge::extra, integer_type<int>());
         pending.addPropertyMetadata("extra", "priority", 1);
         rejects([&] { pending.addPropertyMetadata("extra", "priority", 2); });
         CHECK(runtime.findMetadata("tag") == nullptr);
@@ -163,7 +163,7 @@ int main() {
         // Inferred classes and properties cannot provide metadata that the
         // missing authoritative definition would have supplied.
         using namespace lo6rs::serialization;
-        Context recovery;
+        CContext recovery;
         recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
         recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream future(R"({
@@ -188,7 +188,7 @@ int main() {
 "Native" { "Value" = 3; "Future" = 9; }
 )";
         std::istringstream tree_input(forest);
-        auto trees = read_tree_section(tree_input, forest.size(), format<Text>(), recovery);
+        auto trees = read_tree_section(tree_input, forest.size(), format<CText>(), recovery);
         CHECK(trees.size() == 3);
         auto tree_missing = trees[0]->genericData()->unknown_class;
         CHECK(tree_missing && tree_missing == trees[1]->genericData()->unknown_class);
@@ -204,7 +204,7 @@ int main() {
         // value bytes; no metadata placement is imposed on the object grammar.
         auto external = recovery;
         external.capture_unknown_metadata = [](const CUnknownPropertySet& set,
-                                               const CUnknownProperty* property, const Format&) {
+                                               const CUnknownProperty* property, const CFormat&) {
             memory::Vector<CSerializedMetadata> values;
             if (!property && set.class_name == "Missing") {
                 values.push_back({"version", "3"});
@@ -221,7 +221,7 @@ int main() {
         };
         std::istringstream external_tree(forest);
         auto external_trees =
-            read_tree_section(external_tree, forest.size(), format<Text>(), external);
+            read_tree_section(external_tree, forest.size(), format<CText>(), external);
         auto inferred = external_trees[0]->genericData()->unknown_class;
         CHECK(inferred == external_trees[1]->genericData()->unknown_class);
         CHECK(inferred->missing_required_metadata.empty());
@@ -283,14 +283,14 @@ int main() {
             }
             throw std::logic_error("expected read rejection");
         };
-        read_rejects([&] { read_object(changed, destination, format<Text>(), rejected); });
+        read_rejects([&] { read_object(changed, destination, format<CText>(), rejected); });
         CHECK(destination.value == 7 && !destination.genericData());
         rejected.capture_unknown_metadata = [](auto&, auto*, auto&) {
             return memory::Vector<CSerializedMetadata>{{"priority", memory::String(100, '1')}};
         };
         rejected.max_graph_bytes = 32;
         std::istringstream oversized(R"({"Value" = 2; "Future" = 10;})");
-        read_rejects([&] { read_object(oversized, destination, format<Text>(), rejected); });
+        read_rejects([&] { read_object(oversized, destination, format<CText>(), rejected); });
         CHECK(destination.value == 7 && !destination.genericData());
         CHECK(class_registry().size() == count);
         CHECK(provider_calls() == 1);

@@ -68,7 +68,7 @@ Three concepts are intentionally independent:
 
 Native C++ constructors and class factories retain their existing initialization
 semantics. `CProperty::reset(object)`, `CType::resetValue(initialized_storage)`,
-`editor::Session::reset(property)` and `insert_default(collection, index)` are
+`editor::CSession::reset(property)` and `insert_default(collection, index)` are
 explicit uses of type defaults. The editor records reset and insertion in the
 ordinary undo history. Intentional dynamic properties reset to their registered
 type default with the same undo/redo contract; inferred unknown properties do
@@ -87,7 +87,7 @@ complete live native object; it is a diagnostic, not a persistent offset or ABI
 contract. It is calculated from the actual addresses, including inherited
 members, rather than assuming C++ `offsetof` is valid on polymorphic classes.
 
-Each `Parameter` has `type`, `passing`, `internal_name` and an optional boxed
+Each `CParameter` has `type`, `passing`, `internal_name` and an optional boxed
 `defaultValue`; it has no human-readable name or storage offset. Register
 actual parameter names explicitly using `parameter`:
 
@@ -139,7 +139,7 @@ zero). `enum_type<int>` can describe the same semantics without a C++ enum.
 `choices()`, `enumValue(internal_name)` and `enumName(boxed_value)` expose the
 vocabulary. Human-readable serialization uses human-readable choice names; Binary and Wire now use programmatic choice names for semantic enumerations. Scripts use internal names. Invalid codes and names are rejected. This preserves named choice identity even when the native code changes. Consumer formats can explicitly choose a historical numeric encoding or supply a stable external mapping. Raw C++ enum codecs without a semantic descriptor have no named vocabulary and retain their integral representation.
 
-A choice may use `{"seekingFood"}` instead of `{"seekingFood", "Seeking Food"}`. The one-argument `Name` constructor uppercases an initial ASCII lowercase letter and inserts spaces before subsequent ASCII capitals; digits and non-ASCII bytes are unchanged. Explicit labels remain authoritative, e.g. `{"maxHP", "Maximum HP"}`. Generated labels participate in the same duplicate checks and persistence semantics.
+A choice may use `{"seekingFood"}` instead of `{"seekingFood", "Seeking Food"}`. The one-argument `CName` constructor uppercases an initial ASCII lowercase letter and inserts spaces before subsequent ASCII capitals; digits and non-ASCII bytes are unchanged. Explicit labels remain authoritative, e.g. `{"maxHP", "Maximum HP"}`. Generated labels participate in the same duplicate checks and persistence semantics.
 
 ## Packed fields
 
@@ -200,7 +200,7 @@ missing or invalid fields are rejected. Binary and Wire encode semantic fields i
 
 Register the native packed member with `LO6RS_PROPERTY` as usual. Existing
 serialized-value editors can display/edit the entire structured value. For a
-field-specific UI use `editor::Session::bitfield_value`, `edit_bitfield` or
+field-specific UI use `editor::CSession::bitfield_value`, `edit_bitfield` or
 `edit_bitfield_text`; the packed property is the transaction unit, so undo/redo
 restores the whole prior value. No specific GUI backend is required. Automatic
 checkbox/dropdown widgets in every graphical backend are not yet implemented.
@@ -221,7 +221,7 @@ See [ALife](../examples/alife/README.md) for a live packed status property,
 [optional scripting](scripting.md) for the engine boundary, and
 `tests/semantic_defaults.cpp` for positive and negative contracts. These APIs
 are provisional. Arbitrary noncopyable reflected member construction is outside the current
-required scope. Context-dependent reference defaults and rich specialized UI widgets remain open. Authoritative runtime-defined classes support ordinary typed defaults and trusted script-defined layouts; context-dependent runtime construction and persistence of engine-owned closure state remain separate work. Enumeration labels may omit the human-readable name; `Name{"seekingFood"}` derives `Seeking Food` deterministically. Explicit labels override this behavior.
+required scope. Context-dependent reference defaults and rich specialized UI widgets remain open. Authoritative runtime-defined classes support ordinary typed defaults and trusted script-defined layouts; context-dependent runtime construction and persistence of engine-owned closure state remain separate work. Enumeration labels may omit the human-readable name; `CName{"seekingFood"}` derives `Seeking Food` deterministically. Explicit labels override this behavior.
 
 ## Associative collections
 
@@ -244,7 +244,7 @@ map node-reuse strategy. A native `CObject` with such members must likewise
 implement its own copy assignment by staging replacement collections (see
 ALife's `Genome`); an implicit container assignment is not portable.
 `CType::entries`, `composeEntries`, `mapSet`, `mapErase` and
-`mapRename` return snapshots or staged values. `editor::Session` provides
+`mapRename` return snapshots or staged values. `editor::CSession` provides
 `set_map_entry`, `erase_map_entry` and `rename_map_key` with normal undo/redo.
 Script values use arrays of `[key, value]` pairs, including nonstring keys.
 Mapped values participate in graph traversal, native-base discovery, embedded
@@ -255,13 +255,13 @@ widgets are not yet implemented. No default encoding for preexisting types chang
 ## Image and byte-buffer values
 
 `<lo6rs/image.hpp>` provides `CByteBuffer` (owned provider-backed bytes) and
-`Image` (dimensions, named pixel format, packed pixel bytes and optional inline
+`CImage` (dimensions, named pixel format, packed pixel bytes and optional inline
 RGBA palette). `byte_buffer_type()` and `image_type()` are normal copyable
 semantic descriptors; typed replacement participates in ordinary editor undo.
 
 ```cpp
 const std::array<std::uint8_t, 8> rows{1, 2, 3, 0, 4, 5, 6, 0};
-auto image = lo6rs::Image::from_rows(1, 2, lo6rs::PixelFormat::RGB8, rows, 4);
+auto image = lo6rs::CImage::from_rows(1, 2, lo6rs::PixelFormat::RGB8, rows, 4);
 // image.pixels.bytes == {1, 2, 3, 4, 5, 6}; padding is not persistent.
 ```
 
@@ -273,7 +273,7 @@ color space is unspecified. A named palette resource can be modeled separately
 in the consumer class. Empty dimensions must both be zero. No native texture,
 renderer or SDK handle is part of persistent data.
 
-`Context::max_blob_bytes` (default 16 MiB) bounds bulk values and the combined
+`CContext::max_blob_bytes` (default 16 MiB) bounds bulk values and the combined
 image pixels/palette, independently of ordinary sequence counts. Hex fallback
 also respects `max_string` (two characters per byte). Reads check dimensional
 arithmetic and byte limits before allocating and validate exact payload size,

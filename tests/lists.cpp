@@ -84,7 +84,7 @@ int main() {
         THROWS(list.insert({"rock", "Duplicate"}, "x"));
         e.alternatives = {next, rock};
         std::stringstream ss;
-        serialization::write_object(ss, e, serialization::format<serialization::Text>());
+        serialization::write_object(ss, e, serialization::format<serialization::CText>());
         CHECK(ss.str().find("New") != std::string::npos);
         CHECK(list.item_name(rock.value()).human == "Rock");
         std::cout << "lists: PASS\n";

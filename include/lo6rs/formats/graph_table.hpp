@@ -6,24 +6,24 @@
 #include <lo6rs/formats/registry.hpp>
 
 namespace lo6rs::serialization::detail {
-inline void graph_string(std::ostream& s, const std::string& str, const Format& f,
-                         const Context& c) {
+inline void graph_string(std::ostream& s, const std::string& str, const CFormat& f,
+                         const CContext& c) {
     write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, s, str, c);
 }
-inline std::string graph_string(std::istream& s, const Format& f, const Context& c) {
+inline std::string graph_string(std::istream& s, const CFormat& f, const CContext& c) {
     return read_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f, s, c);
 }
 inline std::string graph_id(std::size_t i) {
     return std::to_string(i + 1);
 }
-inline void graph_identity_write(std::ostream& s, const std::string& id, const Format& f,
-                                 const Context& c) {
+inline void graph_identity_write(std::ostream& s, const std::string& id, const CFormat& f,
+                                 const CContext& c) {
     if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
         write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, s, address_identity(id), c);
     else
         graph_string(s, id, f, c);
 }
-inline std::string graph_identity_read(std::istream& s, const Format& f, const Context& c) {
+inline std::string graph_identity_read(std::istream& s, const CFormat& f, const CContext& c) {
     if (c.read_graph_reference)
         return c.read_graph_reference(s, c);
     if (f.graph_reference_read)
@@ -37,12 +37,12 @@ inline std::string graph_identity_read(std::istream& s, const Format& f, const C
 // The positional table envelope is shared by the legacy and composed
 // profiles. Bodies are consumed by the reflected engine, not guessed here.
 inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRecord> records,
-                              const Format& f, const Context& c) {
+                              const CFormat& f, const CContext& c) {
     f.begin_write(out);
     f.field_write(out, "Classes");
     table_count_write(out, f, records.size(), c);
     for (const auto& record : records) {
-        if (f.type == typeid(Binary) && c.binary_document)
+        if (f.type == typeid(CBinary) && c.binary_document)
             c.binary_document->write_class(out, record.reference.name, c);
         else
             graph_string(out, record.reference.name, f, c);
@@ -72,16 +72,16 @@ inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRec
 }
 /// Read record headers only, leaving the stream at the first reflected body.
 /// The caller consumes every body and its item delimiter, then finishes the table.
-inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, const Format& f,
-                                                          const Context& c) {
+inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, const CFormat& f,
+                                                          const CContext& c) {
     f.begin_read(in);
     f.field_read(in, "Classes");
     const auto n = table_count_read(in, f, c);
     if (!n || n > c.max_collection)
-        throw Error("invalid graph node count");
+        throw CError("invalid graph node count");
     memory::Vector<CInlineGraphRecord> records(n);
     for (auto& record : records) {
-        record.reference.name = f.type == typeid(Binary) && c.binary_document
+        record.reference.name = f.type == typeid(CBinary) && c.binary_document
                                     ? c.binary_document->read_class(in, c)
                                     : graph_string(in, f, c);
         f.sequence_item_read(in);
@@ -91,7 +91,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
     if (c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
         f.field_read(in, "Identities");
         if (table_count_read(in, f, c) != n)
-            throw Error("graph identity count mismatch");
+            throw CError("graph identity count mismatch");
         for (auto& record : records) {
             record.reference.identity = graph_identity_read(in, f, c);
             f.sequence_item_read(in);
@@ -103,10 +103,10 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
             records[i].reference.identity = graph_id(i);
     f.field_read(in, "Objects");
     if (table_count_read(in, f, c) != n)
-        throw Error("graph body count mismatch");
+        throw CError("graph body count mismatch");
     return records;
 }
-inline void finish_graph_table(std::istream& in, const Format& f) {
+inline void finish_graph_table(std::istream& in, const CFormat& f) {
     f.sequence_end_read(in);
     f.field_end_read(in);
     f.end_read(in);

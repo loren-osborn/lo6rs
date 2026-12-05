@@ -17,21 +17,21 @@ struct CRgba8 {
 namespace lo6rs::serialization {
 template <Coordinate T, class F>
     requires SerializableIn<T, F>
-struct Codec<CPoint2<T>, F> {
-    static void write(std::ostream& s, const CPoint2<T>& v, const Context& c) {
-        Codec<std::array<T, 2>, F>::write(s, {v.x, v.y}, c);
+struct CCodec<CPoint2<T>, F> {
+    static void write(std::ostream& s, const CPoint2<T>& v, const CContext& c) {
+        CCodec<std::array<T, 2>, F>::write(s, {v.x, v.y}, c);
     }
-    static CPoint2<T> read(std::istream& s, const Context& c) {
-        auto v = Codec<std::array<T, 2>, F>::read(s, c);
+    static CPoint2<T> read(std::istream& s, const CContext& c) {
+        auto v = CCodec<std::array<T, 2>, F>::read(s, c);
         return {v[0], v[1]};
     }
 };
-template <class F> struct Codec<CRgba8, F> {
-    static void write(std::ostream& s, const CRgba8& v, const Context& c) {
-        Codec<std::array<std::uint8_t, 4>, F>::write(s, {v.r, v.g, v.b, v.a}, c);
+template <class F> struct CCodec<CRgba8, F> {
+    static void write(std::ostream& s, const CRgba8& v, const CContext& c) {
+        CCodec<std::array<std::uint8_t, 4>, F>::write(s, {v.r, v.g, v.b, v.a}, c);
     }
-    static CRgba8 read(std::istream& s, const Context& c) {
-        auto v = Codec<std::array<std::uint8_t, 4>, F>::read(s, c);
+    static CRgba8 read(std::istream& s, const CContext& c) {
+        auto v = CCodec<std::array<std::uint8_t, 4>, F>::read(s, c);
         return {v[0], v[1], v[2], v[3]};
     }
 };
@@ -102,21 +102,21 @@ public:
     memory::any compose(const std::vector<memory::any>& values) const override {
         return pack(m_array.native_compose(values));
     }
-    void write(std::ostream& out, const void* p, const serialization::Format& f,
-               const serialization::Context& c) const override {
+    void write(std::ostream& out, const void* p, const serialization::CFormat& f,
+               const serialization::CContext& c) const override {
         auto values = unpack(*static_cast<const D*>(p));
         m_array.write(out, &values, f, c);
     }
-    memory::any readDefault(std::istream& in, const serialization::Format& f,
-                             const serialization::Context& c) const override {
+    memory::any readDefault(std::istream& in, const serialization::CFormat& f,
+                             const serialization::CContext& c) const override {
         return pack(m_array.native_read_default(in, f, c));
     }
-    memory::any readValue(std::istream& in, const void*, const serialization::Format& f,
-                           const serialization::Context& c) const override {
+    memory::any readValue(std::istream& in, const void*, const serialization::CFormat& f,
+                           const serialization::CContext& c) const override {
         return readDefault(in, f, c);
     }
-    void read(std::istream& in, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& in, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         auto value = readDefault(in, f, c);
         this->assignValue(p, value);
     }

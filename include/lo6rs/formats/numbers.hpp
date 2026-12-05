@@ -20,11 +20,11 @@ inline std::string token(std::istream& s) {
             c == ']' || c == ',')
             break;
         if (v.size() == 128)
-            throw Error("numeric token too long");
+            throw CError("numeric token too long");
         v.push_back(get(s));
     }
     if (v.empty())
-        throw Error("missing numeric token");
+        throw CError("missing numeric token");
     return v;
 }
 // Only inference witnesses use exact binary-float expansions. Ordinary Text
@@ -35,7 +35,7 @@ inline int exact_numeric_evidence_slot() {
 }
 template <std::floating_point T> void exact_float_write(std::ostream& s, T value) {
     if (!std::isfinite(value) || std::numeric_limits<T>::radix != 2)
-        throw Error("no exact binary floating evidence");
+        throw CError("no exact binary floating evidence");
     int exponent = 0;
     (void)std::frexp(value, &exponent);
     // A binary floating value is an integer times a power of two. This
@@ -47,7 +47,7 @@ template <std::floating_point T> void exact_float_write(std::ostream& s, T value
     auto r = std::to_chars(buffer.data(), buffer.data() + buffer.size(), value,
                            std::chars_format::fixed, precision);
     if (r.ec != std::errc{})
-        throw Error("exact numeric conversion failed");
+        throw CError("exact numeric conversion failed");
     if (precision) {
         while (r.ptr[-1] == '0')
             --r.ptr;
@@ -66,7 +66,7 @@ template <class T> void number_write(std::ostream& s, T value) {
     char b[128];
     auto r = std::to_chars(b, b + sizeof b, value);
     if (r.ec != std::errc{})
-        throw Error("numeric conversion failed");
+        throw CError("numeric conversion failed");
     literal(s, {b, static_cast<std::size_t>(r.ptr - b)});
 }
 template <class T> T number_read(std::istream& s) {
@@ -74,7 +74,7 @@ template <class T> T number_read(std::istream& s) {
     T t{};
     auto r = std::from_chars(v.data(), v.data() + v.size(), t);
     if (r.ec != std::errc{} || r.ptr != v.data() + v.size())
-        throw Error("invalid numeric value");
+        throw CError("invalid numeric value");
     return t;
 }
 template <std::unsigned_integral U> void fixed_write(std::ostream& s, U u) {
@@ -104,14 +104,14 @@ template <std::unsigned_integral U> U var_read(std::istream& s) {
         auto b = static_cast<unsigned char>(get(s));
         auto chunk = static_cast<U>(b & 127);
         if (chunk > (std::numeric_limits<U>::max() >> shift))
-            throw Error("varint overflow");
+            throw CError("varint overflow");
         v = static_cast<U>(v | (chunk << shift));
         if (!(b & 128)) {
             if (shift && !chunk)
-                throw Error("noncanonical varint");
+                throw CError("noncanonical varint");
             return v;
         }
     }
-    throw Error("varint overflow");
+    throw CError("varint overflow");
 }
 } // namespace lo6rs::serialization::detail

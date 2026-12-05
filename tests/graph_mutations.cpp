@@ -31,7 +31,7 @@ int main() {
         a.values = std::vector<int>{1, 2, 3};
         b.label = "semi;\"\\\n";
         b.number = 7;
-        Context options;
+        CContext options;
         options.max_collection = 32;
         options.max_depth = 16;
         options.max_string = 512;

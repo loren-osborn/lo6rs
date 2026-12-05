@@ -71,7 +71,7 @@ int main() {
         std::ostringstream out;
         write_graph(out, *root, f);
         CHECK(out.str() == expected);
-        auto read = [&](std::string text, Context c = {}) {
+        auto read = [&](std::string text, CContext c = {}) {
             std::istringstream in(std::move(text));
             return read_graph(in, f, c);
         };
@@ -116,7 +116,7 @@ int main() {
         auto unknown = expected;
         replace_all(unknown, "Graph future", "Missing future");
         THROWS(read(unknown));
-        Context preserve;
+        CContext preserve;
         preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
         preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         preserve.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
@@ -143,7 +143,7 @@ int main() {
         CHECK(removed.expired());
         surviving->child = std::make_shared<Node>();
         surviving->alias = surviving->child;
-        Context addressed;
+        CContext addressed;
         addressed.object_identity = ObjectIdentityEncoding::ADDRESS32;
         std::ostringstream address_output;
         write_graph(address_output, *surviving, f, addressed);
@@ -185,7 +185,7 @@ int main() {
         std::ostringstream opaque_output;
         write_graph(opaque_output, opaque_graph, f, preserve);
         CHECK(opaque_output.str() == opaque);
-        Context limited;
+        CContext limited;
         limited.max_graph_bytes = 32;
         THROWS(read(expected, limited));
         std::ostringstream too_large;

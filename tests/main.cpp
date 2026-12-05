@@ -77,7 +77,7 @@ void serialization_tests() {
     src.name = "A \"guard\"\n";
     for (auto* f : serialization::formats()) {
         std::stringstream ss;
-        serialization::Context ctx;
+        serialization::CContext ctx;
         serialization::write_object(ss, src, *f, ctx);
         Derived dst;
         dst.health = 1;
@@ -85,23 +85,23 @@ void serialization_tests() {
         serialization::read_object(ss, dst, *f, ctx);
         CHECK(dst.health == 42);
         CHECK(dst.name == src.name);
-        if (f == &serialization::format<serialization::Text>()) {
+        if (f == &serialization::format<serialization::CText>()) {
             CHECK(ss.str().find("Current Health") != std::string::npos);
             CHECK(ss.str().find("Display Name") != std::string::npos);
             CHECK(ss.str().find("\"health\"") == std::string::npos);
         }
     }
-    serialization::Context legacy;
+    serialization::CContext legacy;
     legacy.select(Base::staticClassInfo(), "legacy");
     std::stringstream ss;
-    serialization::write_object(ss, src, serialization::format<serialization::Text>(), legacy);
+    serialization::write_object(ss, src, serialization::format<serialization::CText>(), legacy);
     CHECK(ss.str().find("Hit Points") != std::string::npos);
     CHECK(ss.str().find("Current Health") == std::string::npos);
     Derived dst;
-    serialization::read_object(ss, dst, serialization::format<serialization::Text>(), legacy);
+    serialization::read_object(ss, dst, serialization::format<serialization::CText>(), legacy);
     CHECK(dst.health == 42);
     std::istringstream bad("{ \"Current Health\" = 999; \"Display Name\" = \"x\"; }");
-    THROWS(serialization::read_object(bad, dst, serialization::format<serialization::Text>(), {}));
+    THROWS(serialization::read_object(bad, dst, serialization::format<serialization::CText>(), {}));
     CHECK(dst.health == 42);
     THROWS(legacy.select(Base::staticClassInfo(), "missing"));
 }

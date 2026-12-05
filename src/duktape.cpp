@@ -50,7 +50,7 @@ struct CDuktapeEngine::Impl {
         static thread_local memory::UnorderedMap<duk_context*, Impl*> map;
         return map;
     }
-    explicit Impl(Session* external = nullptr) : bridge(external) {
+    explicit Impl(CSession* external = nullptr) : bridge(external) {
         ctx = duk_create_heap(&heap_allocate, &heap_reallocate, &heap_free, nullptr, nullptr);
         if (!ctx)
             throw std::bad_alloc();
@@ -193,7 +193,7 @@ struct CDuktapeEngine::Impl {
                 i.push_value(c, *value);
                 return;
             }
-            const auto& d = std::get<Description>(result);
+            const auto& d = std::get<CDescription>(result);
             auto a = duk_push_array(c);
             push_string(c, "description");
             duk_put_prop_index(c, a, 0);
@@ -257,7 +257,7 @@ struct CDuktapeEngine::Impl {
         duk_get_prop_index(ctx, pair, 1);
         return readValue(ctx, pair + 1);
     }
-    Session::Callable retain_global_callable(std::string_view name) {
+    CSession::Callable retain_global_callable(std::string_view name) {
         detail::validate_name(name);
         if (std::this_thread::get_id() != lifetime->owner)
             throw std::logic_error("retained callable created on another thread");
@@ -268,7 +268,7 @@ struct CDuktapeEngine::Impl {
         handle->owner = lifetime->owner;
         const auto id = static_cast<std::uint32_t>(next_retained++);
         // Allocate the native callable before rooting the engine function.
-        Session::Callable callable = [handle](const Array& args) { return handle->invoke(args); };
+        CSession::Callable callable = [handle](const Array& args) { return handle->invoke(args); };
         StackRestore restore{ctx, duk_get_top(ctx)};
         duk_get_global_string(ctx, "__lo6rs_capture");
         push_string(ctx, name);
@@ -306,7 +306,7 @@ struct CDuktapeEngine::Impl {
     }
 };
 CDuktapeEngine::CDuktapeEngine() : m_pImpl(memory::make_unique<Impl>()) {}
-CDuktapeEngine::CDuktapeEngine(Session& session) : m_pImpl(memory::make_unique<Impl>(&session)) {}
+CDuktapeEngine::CDuktapeEngine(CSession& session) : m_pImpl(memory::make_unique<Impl>(&session)) {}
 CDuktapeEngine::~CDuktapeEngine() = default;
 void CDuktapeEngine::bind(std::string_view name, CObject& o) {
     m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
@@ -329,10 +329,10 @@ Value CDuktapeEngine::call_global(std::string_view name, const Array& args) {
 bool CDuktapeEngine::has_global_callable(std::string_view name) {
     return m_pImpl->has_global_callable(name);
 }
-Session::Callable CDuktapeEngine::retain_global_callable(std::string_view name) {
+CSession::Callable CDuktapeEngine::retain_global_callable(std::string_view name) {
     return m_pImpl->retain_global_callable(name);
 }
-void CDuktapeEngine::bind_host_callable(std::string name, Session::Callable callable) {
+void CDuktapeEngine::bind_host_callable(std::string name, CSession::Callable callable) {
     m_pImpl->bridge.bind_host_callable(std::move(name), std::move(callable));
 }
 } // namespace lo6rs::scripting

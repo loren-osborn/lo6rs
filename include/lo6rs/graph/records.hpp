@@ -10,8 +10,8 @@ namespace lo6rs::serialization::detail {
 /// Table envelopes budget decoded headers and bodies together. Inline envelopes
 /// budget each separately because child headers are already present in their
 /// parent's staged body. Physical input has its own bound in either case.
-inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, const Format& f,
-                                                            const Context& c,
+inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, const CFormat& f,
+                                                            const CContext& c,
                                                             const CGraphOperationPlan& plan) {
     auto records = [&]() -> memory::Vector<CInlineGraphRecord> {
         switch (plan.envelope) {
@@ -25,27 +25,27 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
         case GraphEnvelope::POSITIONAL_TABLE:
             return read_graph_table(in, f, c);
         }
-        throw Error("invalid graph envelope plan");
+        throw CError("invalid graph envelope plan");
     }();
     const bool staged_records = plan.staged_bodies();
     if (records.empty() || records.size() > c.max_collection)
-        throw Error("invalid graph node count");
+        throw CError("invalid graph node count");
     auto remaining = c.max_graph_bytes;
     auto inline_headers = c.max_graph_bytes;
     auto charge = [](std::size_t& budget, std::size_t size) {
         if (size > budget)
-            throw Error("graph envelope staging limit exceeded");
+            throw CError("graph envelope staging limit exceeded");
         budget -= size;
     };
     for (const auto& record : records) {
         if (!staged_records && !record.body.empty())
-            throw Error("streamed graph envelope supplied a staged body");
+            throw CError("streamed graph envelope supplied a staged body");
         if (record.reference.name.empty() || record.reference.name.size() > c.max_string ||
             record.reference.identity.empty() ||
             (!plan.inline_definitions() &&
              (staged_records || c.object_identity != ObjectIdentityEncoding::SEQUENTIAL) &&
              record.reference.identity.size() > c.max_string))
-            throw Error("invalid graph envelope name or identity");
+            throw CError("invalid graph envelope name or identity");
         if (!staged_records)
             continue;
         auto& header_budget = plan.inline_definitions() ? inline_headers : remaining;
@@ -54,7 +54,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, c
         charge(remaining, record.body.size());
     }
     if (!in)
-        throw Error("graph envelope read failed or byte budget exceeded");
+        throw CError("graph envelope read failed or byte budget exceeded");
     return records;
 }
 } // namespace lo6rs::serialization::detail

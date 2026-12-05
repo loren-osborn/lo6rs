@@ -11,12 +11,12 @@ namespace lo6rs::editor {
 /// Resolves overrides by property before type, backend-specific before common.
 class CEditorRegistry {
 public:
-    using Editor = std::function<bool(Session&, Backend&, const CProperty&)>;
+    using Editor = std::function<bool(CSession&, CBackend&, const CProperty&)>;
     using CompositeControl =
-        std::function<std::optional<std::vector<memory::any>>(const Session&, Backend&)>;
+        std::function<std::optional<std::vector<memory::any>>(const CSession&, CBackend&)>;
     struct Composite {
         const CClassInfo* owner;
-        Name name;
+        CName name;
         std::vector<const CProperty*> components;
         CompositeControl control;
     };
@@ -42,7 +42,7 @@ private:
 public:
     // Register a logical control over explicitly named native properties.
     // Hidden components are permitted; non-editable components never are.
-    void composite(const CClassInfo& cls, Name name, std::vector<std::string> components,
+    void composite(const CClassInfo& cls, CName name, std::vector<std::string> components,
                    CompositeControl control = {}) {
         name.validate();
         if (components.empty())
@@ -75,7 +75,7 @@ public:
         add(&p, {}, std::nullopt, std::move(e));
     }
     template <class UI>
-        requires std::derived_from<UI, Backend>
+        requires std::derived_from<UI, CBackend>
     void property_for(const CProperty& p, Editor e) {
         add(&p, {}, typeid(UI), std::move(e));
     }
@@ -83,11 +83,11 @@ public:
         add(nullptr, std::move(t), std::nullopt, std::move(e));
     }
     template <class UI>
-        requires std::derived_from<UI, Backend>
+        requires std::derived_from<UI, CBackend>
     void type_for(TypePtr t, Editor e) {
         add(nullptr, std::move(t), typeid(UI), std::move(e));
     }
-    bool resolve(Session& s, Backend& b, const CProperty& p) const {
+    bool resolve(CSession& s, CBackend& b, const CProperty& p) const {
         // Snapshot matching callbacks before dispatch. Decline must not mutate
         // the object; handled includes a deliberate cancellation.
         std::array<Editor, 4> candidates;

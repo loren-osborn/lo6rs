@@ -396,7 +396,7 @@ logical class and prototype. Mating types are symmetric. Both parents contribute
 a quarter of their energy; a clonal parent contributes half. Offspring act next
 turn. All other ALife scenarios retain their earlier reproduction behavior.
 
-Two additional mutable indexed `Image` values, stored as a reflected fixed array,
+Two additional mutable indexed `CImage` values, stored as a reflected fixed array,
 represent mating-type signals. Ready sexual/facultative grazers emit one signal
 and follow the other according to two diploid loci (emission and response, each
 allele 0–3); expression is the rounded-up mean. Hunters can follow either channel.
@@ -468,7 +468,7 @@ provided; extinction remains possible.
 ## Mutable pheromone fields and acquired preferences (opt-in)
 
 `trail-demo` starts the ecological world with a derived `TrailGame` save root.
-The indexed8 `Image` contains one concentration byte per cell and an inline
+The indexed8 `CImage` contains one concentration byte per cell and an inline
 256-entry RGBA palette. It is persistent simulation state, not a renderer
 cache. Each turn diffuses the old field through a bounded, reflected 3×3
 integer kernel (renormalized at the edges), subtracts decay, then lets surviving
@@ -620,7 +620,7 @@ coordinates (X rightward, Y downward). Enter a command and press Return.
 | `quit` | Exit without implicitly saving. |
 
 The object inspector enumerates native instance properties using
-`editor::Session`. Use the programmatic field name printed by the inspector:
+`editor::CSession`. Use the programmatic field name printed by the inspector:
 
 ```text
 edit 0 0 terrain
@@ -790,7 +790,7 @@ these declarations are shared by the command-line executable and the optional
 scripting hosts. Source-file organization does not change the stored schema or
 command syntax.
 
-ALife's normal files now use the library's `Text` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it. The configured `CLegacyText` codec is used explicitly for legacy operations; normal editor and scripting operations select `Text`.
+ALife's normal files now use the library's `CText` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it. The configured `CLegacyText` codec is used explicitly for legacy operations; normal editor and scripting operations select `CText`.
 
 - **Baseline** (`samples/levels/*.level`): a reflected `Level` with a heterogeneous `vector<shared_ptr<Terrain>>`, serialized by `write_tree` / `read_tree`. Each actual terrain class supplies its own meaningful properties. There are no graph IDs, counts, artificial kind discriminators or living creatures. Named prototype references remain separate from object identity.
 - **Checkpoint** (`samples/saves/*-400.save`): a reflected `Game` owns an inline
@@ -815,7 +815,7 @@ ALife's normal files now use the library's `Text` format and self-describing pol
   Movement and energy updates are ordinary C++; reflection is not used for
   every operation in the simulation kernel.
 
-The human-readable `Text` codec writes class-named, count-free nested trees and inline graph definitions. In graph mode the first encounter of an independently addressable object emits its class, `0x` plus eight hexadecimal digits and its body. Later encounters emit just the class/address pair. The embedded original `Level` value has its own class header but no separate graph identity. The three parallel graph tables are no longer present in normal text saves. Binary and Wire retain their compact counted graph envelopes and now write semantic enum names.
+The human-readable `CText` codec writes class-named, count-free nested trees and inline graph definitions. In graph mode the first encounter of an independently addressable object emits its class, `0x` plus eight hexadecimal digits and its body. Later encounters emit just the class/address pair. The embedded original `Level` value has its own class header but no separate graph identity. The three parallel graph tables are no longer present in normal text saves. Binary and Wire retain their compact counted graph envelopes and now write semantic enum names.
 
 Normal saves use `ObjectIdentityEncoding::ADDRESS32`: current native addresses on a 32-bit host (subject to nonzero/collision handling), folded address-derived tokens on wider hosts. IDs are document-local opaque read-time lookup keys, never dereferenced memory addresses. ALife retains no input identity history; even a zero-generation resume may change all tokens. `canonical` uses fresh sequential IDs for deterministic semantic comparisons. Only tree `.level` files are intended for ordinary text merging. The explicit `recover` command preserves the original graph identity context because opaque values can contain references to those IDs.
 
@@ -886,9 +886,9 @@ cmp examples/alife/samples/levels/maze.level build/alife-data/maze-current.level
 ```
 
 The migration-only `TerrainSpec` has a reflected `legacy` profile that changes field order and
-maps `X`/`Y`/`Parameter` to `Column`/`Row`/`Strength`. The native values and
+maps `X`/`Y`/`CParameter` to `Column`/`Row`/`Strength`. The native values and
 resource names are unchanged. The application selects the profile through
-`Context::select`; it does not implement a separate parser. Text, Binary and
+`CContext::select`; it does not implement a separate parser. Text, Binary and
 Wire are all tested. Use `.legacy` (Text) outside level discovery; positional
 Binary/Wire schemas require the correct explicit profile, not autodetection.
 This is a synthetic compatibility case, not a historical Velocity format.
@@ -1083,7 +1083,7 @@ not contain spaces. The bookmark is a coordinate, not a persistent object ID
 or a level identity: if the world changes, it selects whatever is at that cell.
 
 `CellPosition` is an ordinary two-integer native value, not a CObject or
-resource. A custom `Codec<CellPosition,F>` uses the active codec's fixed-size
+resource. A custom `CCodec<CellPosition,F>` uses the active codec's fixed-size
 array representation and rejects out-of-range coordinates during reads and
 writes. `Bookmark` reflects the entire value as a single property. The live
 editor also checks that the coordinate is inside the current level. The

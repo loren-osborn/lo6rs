@@ -40,7 +40,7 @@ int main() {
     try {
         Sample a, b;
         a.peer = &b;
-        editor::Session s;
+        editor::CSession s;
         s.bind("a", a);
         s.bind("b", std::as_const(b));
         s.select(a);
@@ -65,7 +65,7 @@ int main() {
         Ref retained(base);
         list.preload(child);
         metadata::Snapshot snapshot;
-        editor::Session m;
+        editor::CSession m;
         snapshot.attach(m);
         CHECK(m.readOnly());
         CHECK(&m.inspect() == &snapshot.root());

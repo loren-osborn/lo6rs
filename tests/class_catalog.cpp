@@ -54,7 +54,7 @@ int main() {
             return std::make_unique<int>(r.index());
         });
         other.seal();
-        CMasterResourceList master(Name{"master", "Master Catalog"}, other, list);
+        CMasterResourceList master(CName{"master", "Master Catalog"}, other, list);
         CHECK(master.order()[0] == &list && master.order()[1] == &other);
         CHECK(master.find_id("lo6rs.classes") == 0 && master.find_id("Other", true) == 1);
         CHECK(master.ids() == std::vector<std::int32_t>({0, 1}));

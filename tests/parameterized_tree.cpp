@@ -12,7 +12,7 @@ using namespace lo6rs::serialization;
         bool caught = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const Error&) {                                                                   \
+        } catch (const CError&) {                                                                   \
             caught = true;                                                                         \
         }                                                                                          \
         CHECK(caught);                                                                             \
@@ -60,48 +60,48 @@ struct WrongRuntimeBridge : CObject {
 static bool wrong_runtime_bridge = false;
 static int factory_calls = 0;
 void ParameterizedTree::tree_parameters_write(std::ostream& out, const CObject& object,
-                                              const Context& c) {
+                                              const CContext& c) {
     if (auto sized = dynamic_cast<const Sized*>(&object)) {
         if (!sized->width || sized->width > c.max_collection)
-            throw Error("invalid construction width");
-        Codec<std::uint32_t, Binary>::write(out, sized->width, c);
+            throw CError("invalid construction width");
+        CCodec<std::uint32_t, CBinary>::write(out, sized->width, c);
     }
 }
 std::unique_ptr<CObject>
-ParameterizedTree::tree_construct_read(std::istream& in, const CClassInfo& cls, const Context& c) {
+ParameterizedTree::tree_construct_read(std::istream& in, const CClassInfo& cls, const CContext& c) {
     ++factory_calls;
     if (wrong_runtime_bridge && cls.name().programmatic == "ParameterizedRuntime")
         return std::make_unique<WrongRuntimeBridge>(cls);
     if (&cls != &Sized::staticClassInfo())
         return cls.create();
-    auto width = Codec<std::uint32_t, Binary>::read(in, c);
+    auto width = CCodec<std::uint32_t, CBinary>::read(in, c);
     if (width == 99)
         return {};
     if (width == 98)
         return std::make_unique<Holder>();
     if (!width || width > c.max_collection)
-        throw Error("invalid construction width");
+        throw CError("invalid construction width");
     return std::make_unique<Sized>(width);
 }
 void ParameterizedTree::tree_embedded_parameters_read(std::istream& in, CObject& object,
-                                                      const Context& c) {
+                                                      const CContext& c) {
     if (auto sized = dynamic_cast<Sized*>(&object)) {
         if (c.field.name != "Embedded" || !c.field.property)
-            throw Error("missing embedded field context");
-        auto width = Codec<std::uint32_t, Binary>::read(in, c);
+            throw CError("missing embedded field context");
+        auto width = CCodec<std::uint32_t, CBinary>::read(in, c);
         if (!width || width > c.max_collection)
-            throw Error("invalid embedded width");
+            throw CError("invalid embedded width");
         sized->width = width;
     }
 }
 // Synthetic body framing: width bytes before reflected fields and a trailer.
 static int body_mode = 0;
-void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, const Context& c,
+void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, const CContext& c,
                                       const std::function<void()>& reflected) {
     auto sized = dynamic_cast<const Sized*>(&object);
     if (sized) {
         if (sized->pixels.size() != sized->width || sized->width > c.max_collection)
-            throw Error("invalid pixel payload");
+            throw CError("invalid pixel payload");
         out.write(sized->pixels.data(), sized->pixels.size());
     }
     if (body_mode == 1)
@@ -119,21 +119,21 @@ void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, 
     if (body_mode == 3) {
         try {
             reflected();
-        } catch (const Error&) {
+        } catch (const CError&) {
         }
     }
     if (sized)
         out.put('!');
 }
-void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const Context& c,
+void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const CContext& c,
                                      const std::function<void()>& reflected) {
     auto sized = dynamic_cast<Sized*>(&object);
     if (sized) {
         if (sized->width > c.max_collection)
-            throw Error("invalid pixel payload");
+            throw CError("invalid pixel payload");
         sized->pixels.resize(sized->width);
         if (!in.read(sized->pixels.data(), sized->pixels.size()))
-            throw Error("truncated pixels");
+            throw CError("truncated pixels");
     }
     if (body_mode == 1)
         return;
@@ -150,11 +150,11 @@ void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const Co
     if (body_mode == 3) {
         try {
             reflected();
-        } catch (const Error&) {
+        } catch (const CError&) {
         }
     }
     if (sized && in.get() != '!')
-        throw Error("invalid body trailer");
+        throw CError("invalid body trailer");
 }
 static void specialized_body_tests() {
     const auto& f = format<SpecializedTree>();
@@ -165,7 +165,7 @@ static void specialized_body_tests() {
     std::ostringstream out;
     write_tree(out, source, f);
     CHECK(out.str() == expected);
-    auto read = [&](const std::string& bytes, Context c = {}) {
+    auto read = [&](const std::string& bytes, CContext c = {}) {
         std::istringstream in(bytes);
         return read_tree(in, f, c);
     };
@@ -180,7 +180,7 @@ static void specialized_body_tests() {
     bad.back() = '?';
     THROWS(read(bad));
     CHECK(Sized::live == live);
-    Context limited;
+    CContext limited;
     limited.max_graph_bytes = expected.size() - 1;
     THROWS(read(expected, limited));
     std::ostringstream bounded;
@@ -227,7 +227,7 @@ int main() {
         std::ostringstream out;
         write_tree(out, source, f);
         CHECK(out.str() == expected);
-        auto read = [&](std::string bytes, Context c = {},
+        auto read = [&](std::string bytes, CContext c = {},
                         const CClassInfo& base = CObject::staticClassInfo()) {
             std::istringstream in(std::move(bytes));
             return read_tree(in, f, c, base);
@@ -257,19 +257,19 @@ int main() {
         }
         CHECK(invalid_value);
         CHECK(Sized::live == 1);
-        Context denied;
+        CContext denied;
         denied.allow_graph_class = [](const CClassInfo&) { return false; };
         auto before = factory_calls;
         THROWS(read(expected, denied));
         THROWS(read(expected, {}, Holder::staticClassInfo()));
         CHECK(factory_calls == before);
-        Context limited;
+        CContext limited;
         limited.max_collection = 3;
         THROWS(read(expected, limited));
         std::ostringstream no_partial;
         THROWS(write_tree(no_partial, source, f, limited));
         CHECK(no_partial.str().empty());
-        Context byte_limited;
+        CContext byte_limited;
         byte_limited.max_graph_bytes = expected.size() - 1;
         THROWS(read(expected, byte_limited));
         CHECK(Sized::live == 1);
@@ -277,8 +277,8 @@ int main() {
         THROWS(write_tree(over_budget, source, f, byte_limited));
         CHECK(over_budget.str().empty());
         std::stringstream regular;
-        write_tree(regular, source, format<Binary>());
-        auto ordinary = std::dynamic_pointer_cast<Sized>(read_tree(regular, format<Binary>()));
+        write_tree(regular, source, format<CBinary>());
+        auto ordinary = std::dynamic_pointer_cast<Sized>(read_tree(regular, format<CBinary>()));
         CHECK(ordinary && ordinary->width == 1 && ordinary->value == 7);
         Holder holder;
         holder.embedded.width = 6;
@@ -306,8 +306,8 @@ int main() {
         // A consumer factory must not evade authoritative runtime layout
         // validation just by returning the advertised class descriptor.
         auto definition = std::make_unique<CRuntimeDefinedClass>(
-            Name{"ParameterizedRuntime", "Parameterized runtime"}, &CObject::staticClassInfo());
-        definition->addRuntimeProperty(Name{"value", "Value"}, integer_type<int>());
+            CName{"ParameterizedRuntime", "Parameterized runtime"}, &CObject::staticClassInfo());
+        definition->addRuntimeProperty(CName{"value", "Value"}, integer_type<int>());
         const auto* descriptor = definition.get();
         register_runtime_class(std::move(definition), [](const CClassInfo& cls) {
             return std::make_unique<CRuntimeDefinedObject>(cls);

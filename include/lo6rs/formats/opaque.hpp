@@ -84,7 +84,7 @@ struct COpaqueStreamProvenance {
 };
 /// Retained recovery evidence for one native object; not a replacement native schema.
 /// Document-local provenance may constrain which profile or identity context can re-export it.
-struct CGenericData : memory::Allocated {
+struct CGenericData : memory::CAllocated {
     memory::String format;
     std::optional<memory::String> unknown_class_name;
     memory::Vector<CGenericProperty> properties;
@@ -101,5 +101,5 @@ struct CGenericData : memory::Allocated {
     std::shared_ptr<const CUnknownPropertySet> unknown_definitions;
     std::shared_ptr<const CUnknownClass> unknown_class;
 };
-struct Format;
+struct CFormat;
 } // namespace lo6rs::serialization

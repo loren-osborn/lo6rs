@@ -8,15 +8,15 @@ struct RuntimeDecision : CRuntimeDefined<NativeDecision> {
     }
 };
 struct RuntimeScriptHost {
-    Session session;
+    CSession session;
     TestEngine engine{session};
 };
 static std::unique_ptr<CObject>
 define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const char* class_name,
                        std::string function_name, int threshold) {
-    auto definition = std::make_unique<CRuntimeDefinedClass>(Name{class_name, class_name},
+    auto definition = std::make_unique<CRuntimeDefinedClass>(CName{class_name, class_name},
                                                              &NativeDecision::staticClassInfo());
-    definition->addRuntimeProperty(Name{"threshold", "Threshold"},
+    definition->addRuntimeProperty(CName{"threshold", "Threshold"},
                                      integer_type<int>(0, 100, threshold));
     definition->implement_method(
         "decide",
@@ -72,23 +72,23 @@ void runtime_script_dispatch() {
 // A complete class declaration originating in JavaScript. The host exposes
 // only the engine-neutral declaration API and selected native capabilities.
 void script_class_declarations() {
-    auto session = std::make_shared<Session>();
+    auto session = std::make_shared<CSession>();
     auto engine = std::make_shared<TestEngine>(*session);
     auto declarations = std::make_shared<CClassDeclarations>(
-        session, [weak = std::weak_ptr(engine)](std::string_view name) -> Session::Callable {
+        session, [weak = std::weak_ptr(engine)](std::string_view name) -> CSession::Callable {
             auto active = weak.lock();
             if (!active)
                 throw std::invalid_argument("unavailable script engine");
             return active->retain_global_callable(name);
         });
     declarations->allow_base(NativeDecision::staticClassInfo());
-    declarations->allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
+    declarations->allow_type<int>("threshold", [](CSession& s, const std::optional<Value>& initial) {
         auto type = integer_type<int>(0, 100);
         return initial ? integer_type<int>(
                              0, 100, lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial)))
                        : type;
     });
-    declarations->allow_type<bool>("boolean", [](Session& s, const std::optional<Value>& initial) {
+    declarations->allow_type<bool>("boolean", [](CSession& s, const std::optional<Value>& initial) {
         return initial ? boolean_type(lo6rs::memory::any_cast<bool>(
                              s.decode_value(*boolean_type(), *initial)))
                        : boolean_type();

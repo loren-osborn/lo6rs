@@ -12,7 +12,7 @@ void check(bool condition, const char* message) {
 template <class Action> void rejects(Action action, const char* message) {
     try {
         action();
-    } catch (const Error&) {
+    } catch (const CError&) {
         return;
     }
     throw std::runtime_error(message);
@@ -41,7 +41,7 @@ class TestFrame final : public CStreamFieldCodec {
         case Invocation::suppress_failure:
             try {
                 next(stream);
-            } catch (const Error&) {
+            } catch (const CError&) {
             }
             break;
         }
@@ -55,19 +55,19 @@ public:
     StreamFieldSkipping skipping() const noexcept override {
         return StreamFieldSkipping::SUPPORTED;
     }
-    void write(std::ostream& out, const Context& c,
+    void write(std::ostream& out, const CContext& c,
                const std::function<void(std::ostream&)>& next) const override {
         length_framed_field(varuint_index())->write(out, c, [&](auto& payload) {
             invoke(payload, next);
         });
     }
-    void read(std::istream& in, const Context& c,
+    void read(std::istream& in, const CContext& c,
               const std::function<void(std::istream&)>& next) const override {
         length_framed_field(varuint_index())->read(in, c, [&](auto& payload) {
             invoke(payload, next);
         });
     }
-    void skip(std::istream& in, const Context& c) const override {
+    void skip(std::istream& in, const CContext& c) const override {
         length_framed_field(varuint_index())->skip(in, c);
     }
 };
@@ -80,12 +80,12 @@ CSerializedField failing_field() {
     auto f = CSerializedField::adapt<FieldRecord, int>(
         "Value", integer_type<int>(), [](const FieldRecord& r) { return r.value; },
         [](FieldRecord& r, int value) { r.value = value; });
-    f.custom_write = [](std::ostream&, const CObject&, const Format&, const Context&) {
-        throw Error("deliberate property writer failure");
+    f.custom_write = [](std::ostream&, const CObject&, const CFormat&, const CContext&) {
+        throw CError("deliberate property writer failure");
     };
-    f.custom_stage = [](std::istream&, CObject&, const Format&,
-                        const Context&) -> std::function<void()> {
-        throw Error("deliberate property reader failure");
+    f.custom_stage = [](std::istream&, CObject&, const CFormat&,
+                        const CContext&) -> std::function<void()> {
+        throw CError("deliberate property reader failure");
     };
     return f;
 }
@@ -132,7 +132,7 @@ int main() {
             check(destination.value == -1, "failed Binary read published a value");
         }
         auto bad = profile(Invocation::suppress_failure);
-        Context failing;
+        CContext failing;
         failing.select(FieldRecord::staticClassInfo(), "failing");
         rejects([&] { bad.encode_object(source, failing); }, "suppressed Binary write accepted");
         std::istringstream empty(std::string(1, '\0'));

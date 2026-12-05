@@ -11,7 +11,7 @@ namespace lo6rs {
 /// Owns values at stable slots; deleting a value never recycles its index.
 template <class T, class Tag = T> class CList final : public CListBase {
     struct Entry {
-        Name name;
+        CName name;
         T value;
     };
     memory::Vector<memory::UniquePtr<Entry>> m_entries;
@@ -26,7 +26,7 @@ template <class T, class Tag = T> class CList final : public CListBase {
 
 public:
     using index_type = CListIndex<Tag>;
-    explicit CList(Name n, TypedType<T> element = value_type<T>(), bool generic_edits = true)
+    explicit CList(CName n, TypedType<T> element = value_type<T>(), bool generic_edits = true)
         : CListBase(std::move(n)), m_pElement(std::move(element)), m_genericEdits(generic_edits) {
         if (!m_pElement)
             throw std::invalid_argument("null list element descriptor");
@@ -48,7 +48,7 @@ public:
     bool valid(index_type i) const noexcept {
         return valid_id(i.value());
     }
-    const Name& item_name(std::int32_t i) const override {
+    const CName& item_name(std::int32_t i) const override {
         return entry(i).name;
     }
     const void* item_address(std::int32_t i) const override {
@@ -75,7 +75,7 @@ public:
     index_type find(std::string_view n) const {
         return index_type{find_id(n)};
     }
-    index_type insert(Name n, T value) {
+    index_type insert(CName n, T value) {
         n.validate();
         for (const auto& existing : m_entries)
             if (existing &&
@@ -92,7 +92,7 @@ public:
     bool editable() const noexcept override {
         return m_genericEdits && std::is_copy_constructible_v<T> && std::is_copy_assignable_v<T>;
     }
-    std::int32_t insert_value(Name n, const memory::any& v) override {
+    std::int32_t insert_value(CName n, const memory::any& v) override {
         if (!editable())
             throw std::logic_error("read-only list");
         if constexpr (std::is_copy_constructible_v<T>)

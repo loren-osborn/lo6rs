@@ -75,7 +75,7 @@ LO6RS_BEGIN_CLASS(Derived, "Derived") LO6RS_END_CLASS() int main() {
         Node stack;
         THROWS(strong->objectValue(&stack));
         THROWS(weak->objectValue(&stack));
-        editor::Session session;
+        editor::CSession session;
         session.bind("root", *root);
         session.bind("child", *child);
         session.select(*child);
@@ -93,7 +93,7 @@ LO6RS_BEGIN_CLASS(Derived, "Derived") LO6RS_END_CLASS() int main() {
         std::weak_ptr<Node> lifetime = member;
         holder->children = {member};
         holder->parent = member;
-        editor::Session list_editor;
+        editor::CSession list_editor;
         list_editor.select(*holder);
         list_editor.follow("parent");
         CHECK(member.use_count() == 2);

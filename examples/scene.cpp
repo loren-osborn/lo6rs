@@ -40,12 +40,12 @@ struct Scene : CObject {
 } // namespace scene
 
 namespace lo6rs::serialization {
-template <class F> struct Codec<scene::Point, F> {
-    static void write(std::ostream& out, const scene::Point& point, const Context& context) {
-        Codec<std::array<int, 2>, F>::write(out, {point.x, point.y}, context);
+template <class F> struct CCodec<scene::Point, F> {
+    static void write(std::ostream& out, const scene::Point& point, const CContext& context) {
+        CCodec<std::array<int, 2>, F>::write(out, {point.x, point.y}, context);
     }
-    static scene::Point read(std::istream& in, const Context& context) {
-        auto coordinates = Codec<std::array<int, 2>, F>::read(in, context);
+    static scene::Point read(std::istream& in, const CContext& context) {
+        auto coordinates = CCodec<std::array<int, 2>, F>::read(in, context);
         return {coordinates[0], coordinates[1]};
     }
 };
@@ -86,8 +86,8 @@ void discover(const std::filesystem::path& directory) {
         });
     assets().seal();
 }
-Context scene_context() {
-    Context context;
+CContext scene_context() {
+    CContext context;
     context.unknown_fields = UnknownFieldPolicy::PRESERVE;
     context.unknown_classes = UnknownClassPolicy::PRESERVE;
     context.allow_graph_class = [](const CClassInfo& type) {
@@ -107,30 +107,30 @@ int coordinate(std::string_view text) {
 }
 // Command-specific backend and property override. The edit itself goes through
 // the same session and undo machinery as a GUI editor.
-struct MoveBackend : editor::Backend {
+struct MoveBackend : editor::CBackend {
     Point destination;
     explicit MoveBackend(Point p) : destination(p) {}
-    void present(editor::Session&) override {}
+    void present(editor::CSession&) override {}
 };
 void move_actor(Actor& actor, Point destination) {
     MoveBackend backend(destination);
     editor::CEditorRegistry registry;
     registry.property_for<MoveBackend>(
         Actor::staticClassInfo().property("position"),
-        [](editor::Session& session, editor::Backend& ui, const CProperty& property) {
+        [](editor::CSession& session, editor::CBackend& ui, const CProperty& property) {
             session.edit(property.name().programmatic, static_cast<MoveBackend&>(ui).destination);
             return true;
         });
-    editor::Session session(&backend, &registry);
+    editor::CSession session(&backend, &registry);
     session.select(actor);
     if (!session.edit_interactively("position"))
         throw std::logic_error("move declined");
 }
-void save(const std::filesystem::path& path, const auto& graph, const Context& context) {
+void save(const std::filesystem::path& path, const auto& graph, const CContext& context) {
     // Serialize before opening the destination, so a codec failure cannot
     // truncate it. I/O failure is still not an atomic filesystem replacement.
     std::ostringstream staged;
-    write_graph(staged, graph, format<Text>(), context);
+    write_graph(staged, graph, format<CText>(), context);
     std::ofstream out(path, std::ios::binary | std::ios::trunc);
     out << staged.str();
     out.close();
@@ -178,10 +178,10 @@ int main(int argc, char** argv) try {
         save(argv[3], document, context);
     } else {
         std::ifstream in(argv[3], std::ios::binary);
-        auto graph = read_graph(in, format<Text>(), context);
+        auto graph = read_graph(in, format<CText>(), context);
         in >> std::ws;
         if (in.peek() != EOF)
-            throw Error("trailing scene data");
+            throw CError("trailing scene data");
         auto& document = dynamic_cast<Scene&>(graph.root());
         if (command == "inspect")
             report(document);

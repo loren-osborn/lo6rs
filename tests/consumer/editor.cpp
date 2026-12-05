@@ -15,10 +15,10 @@ LO6RS_END_CLASS()
 
 bool narrow_editor_contract() {
     EditedActor actor;
-    editor::Session edit;
+    editor::CSession edit;
     edit.bind("actor", actor);
     edit.select(actor);
-    edit.transaction([](editor::Session& session) {
+    edit.transaction([](editor::CSession& session) {
         session.edit("value", 4);
         session.insert_element("items", 1, 7);
     });

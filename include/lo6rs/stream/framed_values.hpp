@@ -23,16 +23,16 @@ public:
     CStreamBoundary boundary_contract() const noexcept override {
         return m_pFrame->boundary_contract();
     }
-    void write(std::ostream& out, std::string_view v, const Context& c,
+    void write(std::ostream& out, std::string_view v, const CContext& c,
                const CStreamStringServices&) const override {
         auto limit = c;
         limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
         if (v.size() > limit.max_graph_bytes)
-            throw Error("stream string limit exceeded");
+            throw CError("stream string limit exceeded");
         write_framed_value(*m_pFrame, out, limit,
                            [&](std::ostream& payload) { detail::literal(payload, v); });
     }
-    std::string read(std::istream& in, const Context& c,
+    std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         auto limit = c;
         limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
@@ -40,7 +40,7 @@ public:
         read_framed_value(*m_pFrame, in, limit, [&](std::istream& payload) {
             for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
                 if (v.size() >= limit.max_graph_bytes)
-                    throw Error("stream string limit exceeded");
+                    throw CError("stream string limit exceeded");
                 v.push_back(static_cast<char>(b));
             }
         });
@@ -51,8 +51,8 @@ class FramedInteger final : public CStreamIntegerCodec {
     std::shared_ptr<const CStreamIntegerCodec> m_pInner;
     std::shared_ptr<const CStreamFieldCodec> m_pFrame;
     std::size_t m_maximum;
-    Context context() const {
-        Context c;
+    CContext context() const {
+        CContext c;
         c.max_graph_bytes = m_maximum;
         return c;
     }
@@ -63,10 +63,10 @@ public:
         : m_pInner(std::move(inner)), m_pFrame(std::move(frame)), m_maximum(maximum) {
         require_payload_frame(m_pFrame);
         if (!m_pInner || !m_maximum)
-            throw Error("invalid framed integer configuration");
+            throw CError("invalid framed integer configuration");
         validate_stream_boundary(m_pInner->boundary_contract());
         if (m_pInner->boundary_contract().kind == StreamBoundaryKind::DELEGATED)
-            throw Error("missing inner integer boundary");
+            throw CError("missing inner integer boundary");
     }
     StreamRepresentation representation() const noexcept override {
         return m_pInner->representation() == StreamRepresentation::TEXT_COMPATIBLE &&

@@ -7,7 +7,7 @@ int main() {
     auto factory = &split::Base::lo6rs_make_unknown;
     if (!factory)
         return 2;
-    Context c;
+    CContext c;
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
     std::istringstream s(
         R"({"Classes"=[2;"Split Holder";"Future Split";];"Objects"=[2;{"Target"="2";};{"Data"=42;};];})");
@@ -17,7 +17,7 @@ int main() {
         root.target->genericProperties().size() != 1)
         return 1;
     auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
-        lo6rs::Name{"RuntimeSplit", "Runtime Split"}, &split::Base::staticClassInfo());
+        lo6rs::CName{"RuntimeSplit", "Runtime Split"}, &split::Base::staticClassInfo());
     definition->implement_method(
         "action",
         [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any {
@@ -38,7 +38,7 @@ int main() {
             &unknown->classInfo() != native)
             return 5;
         auto child = std::make_unique<lo6rs::CRuntimeDefinedClass>(
-            lo6rs::Name{std::string(native->name().programmatic) + "Runtime",
+            lo6rs::CName{std::string(native->name().programmatic) + "Runtime",
                         std::string(native->name().human) + " Runtime"},
             native);
         child->implement_method(
@@ -60,8 +60,8 @@ int main() {
     }
     // A native descriptor must not replace an inherited runtime extension
     // with an ordinary reflected method of the same key.
-    lo6rs::CClassInfo shadow(lo6rs::Name{"Shadow", "Shadow"}, &split::Base::staticClassInfo());
-    shadow.addMethod(lo6rs::Name{"baseline", "Shadow baseline"}, &split::Derived::baseline,
+    lo6rs::CClassInfo shadow(lo6rs::CName{"Shadow", "Shadow"}, &split::Base::staticClassInfo());
+    shadow.addMethod(lo6rs::CName{"baseline", "Shadow baseline"}, &split::Derived::baseline,
                       lo6rs::integer_type<int>());
     bool rejected = false;
     try {
@@ -73,29 +73,29 @@ int main() {
         return 8;
     const std::string tree = R"("Split Holder" { "Target" = "Future Split" { "Data" = 42; }; })";
     std::istringstream t(tree);
-    auto restored = read_tree_permissive<split::Base>(t, format<Text>());
+    auto restored = read_tree_permissive<split::Base>(t, format<CText>());
     auto& target = *dynamic_cast<split::Holder&>(*restored).target;
     if (target.action() != -1 || target.genericProperties().size() != 1)
         return 2;
     std::istringstream forest(tree);
-    if (read_tree_section_permissive<split::Base>(forest, tree.size(), format<Text>()).size() != 1)
+    if (read_tree_section_permissive<split::Base>(forest, tree.size(), format<CText>()).size() != 1)
         return 3;
     std::istringstream fields(R"({"Extra"=7;})");
     auto known = split::Base::lo6rs_make_unknown();
-    read_object_permissive<split::Base>(fields, *known, format<Text>());
+    read_object_permissive<split::Base>(fields, *known, format<CText>());
     if (known->genericProperties().size() != 1)
         return 4;
     std::istringstream strict(tree);
     try {
-        (void)read_tree_strict(strict, format<Text>());
+        (void)read_tree_strict(strict, format<CText>());
         return 5;
-    } catch (const Error&) {
+    } catch (const CError&) {
     }
     std::istringstream existing("!");
     try {
-        read_object_strict(existing, target, format<Text>());
+        read_object_strict(existing, target, format<CText>());
         return 6;
-    } catch (const Error&) {
+    } catch (const CError&) {
         if (existing.peek() != '!')
             return 7;
     }

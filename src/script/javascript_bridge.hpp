@@ -27,18 +27,18 @@ inline void validate_binding_name(std::string_view name) {
         throw std::invalid_argument("reserved global");
 }
 enum class Operation { describe, get, set, invoke, generic, bitfield, host_call };
-using OperationResult = std::variant<Value, Description>;
+using OperationResult = std::variant<Value, CDescription>;
 
 /// State scoped to one adapter/realm. Session may be borrowed; list wrapper
 /// identities and host operations are local to this bridge, not the Session.
 class JavaScriptBridge {
-    Session owned_session_;
+    CSession owned_session_;
     memory::Vector<CListToken> m_lists;
     HostCallables host_callables_;
 
 public:
-    Session& session;
-    explicit JavaScriptBridge(Session* external) : session(external ? *external : owned_session_) {}
+    CSession& session;
+    explicit JavaScriptBridge(CSession* external) : session(external ? *external : owned_session_) {}
     JavaScriptBridge(const JavaScriptBridge&) = delete;
     JavaScriptBridge& operator=(const JavaScriptBridge&) = delete;
     std::size_t list_id(CListToken t) {
@@ -51,7 +51,7 @@ public:
     CListToken list_token(std::size_t id) const {
         return m_lists.at(id);
     }
-    void bind_host_callable(std::string name, Session::Callable callable) {
+    void bind_host_callable(std::string name, CSession::Callable callable) {
         validate_name(name);
         host_callables_.bind(std::move(name), std::move(callable));
     }

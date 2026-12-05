@@ -13,7 +13,7 @@ template <class Operation> void reject(Operation&& operation) {
     bool rejected = false;
     try {
         operation();
-    } catch (const Error&) {
+    } catch (const CError&) {
         rejected = true;
     }
     CHECK(rejected);
@@ -30,8 +30,8 @@ LO6RS_PROPERTY(child, "Child", shared_object_type<Node>());
 LO6RS_PROPERTY(other, "Other", shared_object_type<Node>());
 LO6RS_END_CLASS()
 
-static Context document_context() {
-    Context c;
+static CContext document_context() {
+    CContext c;
     c.format_state = std::make_shared<std::uint32_t>(0);
     return c;
 }

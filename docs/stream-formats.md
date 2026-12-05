@@ -4,9 +4,9 @@ LO6RS separates reflected traversal, semantic values, representation
 components, per-document state and physical layout. The common component
 families cover value and index encodings, payload framing, property
 collections, dictionaries, section dependencies, graph envelopes and document
-profiles. The native `Format`/`ConfiguredFormats` contracts and the existing
-Text grammar are also supported. No `format<Text>()`, `format<Binary>()` or
-`format<Wire>()` call is redirected by compiling a document profile.
+profiles. The native `CFormat`/`ConfiguredFormats` contracts and the existing
+Text grammar are also supported. No `format<CText>()`, `format<CBinary>()` or
+`format<CWire>()` call is redirected by compiling a document profile.
 
 Read this guide when selecting a document profile, defining a new encoding,
 or combining existing codecs. For Binary's physical layout and schema rules,
@@ -32,8 +32,8 @@ see [Composed Binary](configured-binary.md).
 for new tree and graph I/O. Their factories are ordinary public
 `CDocumentConfiguration` values compiled into immutable `CCompiledDocumentFormat`
 plans. `CDocumentConfiguration::packed()` selects the historical positional
-Binary bytes. The legacy `Format` APIs remain unchanged; in particular
-`format<Binary>()` does not silently start writing the dictionary format.
+Binary bytes. The legacy `CFormat` APIs remain unchanged; in particular
+`format<CBinary>()` does not silently start writing the dictionary format.
 The facade also provides bounded direct-object and multi-root tree-section
 I/O. Use the Binary-specific `inspect` API for dictionary inspection.
 
@@ -111,7 +111,7 @@ int main() {
     default_stream_binary().write_graph(replay, recovered);
     assert(replay.str() == original);
     // A later profile adds a field not present in the ordinary profile.
-    Context future;
+    CContext future;
     future.select(Actor::staticClassInfo(), "future");
     const auto& binary = default_stream_binary();
     auto future_body = binary.encode_object(actor, future);
@@ -201,7 +201,7 @@ serializers. Choose the lowest level that supplies the required behavior.
 
 | Requirement | Entry point | Contract |
 |---|---|---|
-| Use existing native codecs, or implement a native custom format | `Codec<T,F>`, `format<F>()`, `ConfiguredFormats` | Both codec directions must be available for reflected native types; the structural format hooks describe traversal framing. |
+| Use existing native codecs, or implement a native custom format | `CCodec<T,F>`, `format<F>()`, `ConfiguredFormats` | Both codec directions must be available for reflected native types; the structural format hooks describe traversal framing. |
 | Change value encodings, field boundaries, collection framing or table/section representation | Component factories in `stream_components.hpp`, `CStreamConfiguration` or `CBinaryConfiguration` | Compile a profile; validate representation, boundaries and dependencies before document operations. |
 | Use a single document interface for the configured Text, Binary and Wire profiles | `CDocumentConfiguration`, `CCompiledDocumentFormat` | The facade delegates to the selected compiled stream or Binary implementation; it does not define another grammar. |
 
@@ -275,8 +275,8 @@ for the focused headers that own composed Binary document responsibilities.
 
 ## Native format infrastructure
 
-The static native format policies (`Text`, `CLegacyText`, `Binary`, `Wire`)
-and `Codec<T, F>` remain supported alongside the configurable stream
+The static native format policies (`CText`, `CLegacyText`, `CBinary`, `CWire`)
+and `CCodec<T, F>` remain supported alongside the configurable stream
 components. Include `<lo6rs/formats.hpp>` for the complete native interface,
 or a focused header in `include/lo6rs/formats/` for independent use.
 
@@ -372,7 +372,7 @@ int main() {
     const auto text = framed_string(frame);
     const auto number = framed_integer(decimal_integer(), frame);
     const CStreamIntegerShape shape{4, StreamSignedness::UNSIGNED_VALUE};
-    Context context;
+    CContext context;
     std::stringstream stream;
     const std::string value("a;\\b\0", 5);
     text->write(stream, value, context, {});
@@ -386,7 +386,7 @@ int main() {
     std::istringstream malformed("bad\\q;");
     bool rejected = false;
     try { frame->skip(malformed, context); }
-    catch (const Error&) { rejected = true; }
+    catch (const CError&) { rejected = true; }
     assert(rejected);
 }
 ```
@@ -394,7 +394,7 @@ int main() {
 `CCompiledStreamValues` resolves semantic string roles and checks capability
 and built-in dictionary availability once. `StreamValueSession` borrows the
 compiled plan and its document services synchronously; it must not outlive
-them. The existing built-in `Codec` dispatch passes native integral bits and
+them. The existing built-in `CCodec` dispatch passes native integral bits and
 semantic strings through this session. Bool, floating-point and remaining
 structural grammar codecs still use their existing format-specific paths.
 Low-level calls without a session retain their old behavior.
@@ -630,7 +630,7 @@ qualification boundaries.
   component tests; existing packed Binary graph/tree compatibility remains
   covered. Configured Text rejects replacement collection framing until its
   discovery parser has migrated. No promotion of the new Binary to the
-  legacy `format<Binary>()` entry point.
+  legacy `format<CBinary>()` entry point.
 - Full regression, optional engine configurations, other platforms and
   performance qualification remain outstanding; clang-format was unavailable.
 - Focused Clang AddressSanitizer/UndefinedBehaviorSanitizer with leak

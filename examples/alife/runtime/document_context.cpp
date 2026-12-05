@@ -7,8 +7,8 @@
 #include "model/bookmark.hpp"
 
 namespace alife {
-Context context(bool canonical, bool legacy_level) {
-    Context c;
+CContext context(bool canonical, bool legacy_level) {
+    CContext c;
     if (legacy_level)
         c.select(TerrainSpec::staticClassInfo(), "legacy");
     c.max_collection = 8192;
@@ -20,7 +20,7 @@ Context context(bool canonical, bool legacy_level) {
     c.object_identity =
         canonical ? ObjectIdentityEncoding::SEQUENTIAL : ObjectIdentityEncoding::ADDRESS32;
     if (behavior_host)
-        c.load_graph_class = [](std::string_view name, const Format& f) {
+        c.load_graph_class = [](std::string_view name, const CFormat& f) {
             if (auto definition = behavior_definition(name, f.human_readable))
                 behavior_host->ensure(*definition);
         };

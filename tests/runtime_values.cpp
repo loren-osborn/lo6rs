@@ -209,11 +209,11 @@ static int run() {
         // Warm the lazy descriptors before checking the population rollback.
         (void)CUnknownObject::staticClassInfo();
         auto candidate = memory::make_shared<FailingCandidate>();
-        Context c;
+        CContext c;
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
         c.promote_unknown_properties = true;
         c.unknown_property_candidates = [&](const CUnknownPropertySet&, const CUnknownProperty&,
-                                            const Format&) {
+                                            const CFormat&) {
             return memory::Vector<TypePtr>{candidate};
         };
         const std::string bytes = R"({"Classes" = [2;"Missing";"Missing";];

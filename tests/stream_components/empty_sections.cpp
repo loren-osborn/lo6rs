@@ -2,8 +2,8 @@
 
 class EmptySectionState final : public CStreamSectionState {
 public:
-    void write(std::ostream&, const Context&, const CStreamStringServices&) override {}
-    void read(std::istream&, const Context&, const CStreamStringServices&) override {}
+    void write(std::ostream&, const CContext&, const CStreamStringServices&) override {}
+    void read(std::istream&, const CContext&, const CStreamStringServices&) override {}
 };
 class EmptySection final : public CStreamSectionComponent {
 public:
@@ -13,7 +13,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    std::unique_ptr<CStreamSectionState> create(StreamDirection, const Context&) const override {
+    std::unique_ptr<CStreamSectionState> create(StreamDirection, const CContext&) const override {
         return std::make_unique<EmptySectionState>();
     }
 };

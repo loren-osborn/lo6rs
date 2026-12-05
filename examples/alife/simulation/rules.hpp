@@ -14,7 +14,7 @@ template <class T> int distance(int x, int y, const T& target) {
 }
 void choose_targets(Creature& creature, const Game& game, const Level& level);
 int target_bias(const Creature& creature, int x, int y);
-void diffuse_image(Image& image, const DiffusionKernel& kernel, int decay, const Level& level);
+void diffuse_image(CImage& image, const DiffusionKernel& kernel, int decay, const Level& level);
 void diffuse(TrailGame& game, const Level& level);
 int trail_bias(const TrailGame& game, const Creature& creature, int from, int to);
 void record_trails(TrailGame& game, const Level& level);

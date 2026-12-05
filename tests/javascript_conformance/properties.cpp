@@ -5,11 +5,11 @@ void promoted_fields() {
     // field, including read-only views and native method-name collisions.
     Marker source;
     std::ostringstream encoded;
-    serialization::write_tree(encoded, source, serialization::format<serialization::Text>());
+    serialization::write_tree(encoded, source, serialization::format<serialization::CText>());
     auto text = encoded.str();
     auto close = text.rfind('}');
     text.insert(close, "\"Future rating\" = 12;\n");
-    serialization::Context recovery;
+    serialization::CContext recovery;
     recovery.unknown_fields = serialization::UnknownFieldPolicy::PRESERVE;
     recovery.promote_unknown_properties = true;
     recovery.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
@@ -17,7 +17,7 @@ void promoted_fields() {
     };
     std::istringstream recovered_input(text);
     auto recovered = serialization::read_tree(
-        recovered_input, serialization::format<serialization::Text>(), recovery);
+        recovered_input, serialization::format<serialization::CText>(), recovery);
     TestEngine recovery_js;
     recovery_js.bind("recovered", *recovered);
     recovery_js.bind("observer", std::as_const(*recovered));
@@ -35,12 +35,12 @@ void promoted_fields() {
     Actor actor_source;
     std::ostringstream actor_encoded;
     serialization::write_tree(actor_encoded, actor_source,
-                              serialization::format<serialization::Text>());
+                              serialization::format<serialization::CText>());
     auto actor_text = actor_encoded.str();
     actor_text.insert(actor_text.rfind('}'), "\"damage\" = 12;\n");
     std::istringstream actor_input(actor_text);
     auto actor_recovered = serialization::read_tree(
-        actor_input, serialization::format<serialization::Text>(), recovery);
+        actor_input, serialization::format<serialization::CText>(), recovery);
     recovery_js.bind("futureActor", *actor_recovered);
     CHECK(std::get<double>(recovery_js.evaluate("futureActor.damage(5)")) == 70);
     CHECK(std::get<double>(recovery_js.evaluate("lo6rsProperties.get(futureActor,'damage')")) ==

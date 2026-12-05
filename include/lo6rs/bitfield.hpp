@@ -28,7 +28,7 @@ class CBitfieldField {
 public:
     template <class T>
         requires(std::integral<T> || std::is_enum_v<T>)
-    CBitfieldField(Name name, std::size_t offset, std::size_t width, TypedType<T> type)
+    CBitfieldField(CName name, std::size_t offset, std::size_t width, TypedType<T> type)
         : m_member{std::move(name), offset, width, type} {
         using I = typename detail::CBitfieldInteger<T>::type;
         constexpr auto bits = std::numeric_limits<I>::digits + std::is_signed_v<I>;
@@ -86,7 +86,7 @@ class CBitfieldType final : public CNativeType<U> {
     std::vector<CBitfieldMember> m_members;
     std::uint64_t m_used{};
     U m_default{};
-    bool semantic_encoding(const serialization::Format& f) const {
+    bool semantic_encoding(const serialization::CFormat& f) const {
         return f.human_readable ||
                (f.named_enumerations &&
                 std::any_of(m_members.begin(), m_members.end(), [](const CBitfieldMember& m) {
@@ -168,8 +168,8 @@ public:
         validate(&v);
         return v;
     }
-    void write(std::ostream& s, const void* p, const serialization::Format& f,
-               const serialization::Context& c) const override {
+    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+               const serialization::CContext& c) const override {
         if (!semantic_encoding(f)) {
             CNativeType<U>::write(s, p, f, c);
             return;
@@ -178,7 +178,7 @@ public:
         auto value = static_cast<std::uint64_t>(*static_cast<const U*>(p));
         auto child = c.nested();
         if (m_fields.size() > c.max_collection)
-            throw serialization::Error("bitfield field limit exceeded");
+            throw serialization::CError("bitfield field limit exceeded");
         f.begin_write(s);
         for (auto& field : m_fields) {
             auto& m = field.m_member;
@@ -188,8 +188,8 @@ public:
         }
         f.end_write(s);
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         if (!semantic_encoding(f)) {
             CNativeType<U>::read(s, p, f, c);
             return;
@@ -197,7 +197,7 @@ public:
         auto child = c.nested();
         U next = m_default;
         if (m_fields.size() > c.max_collection)
-            throw serialization::Error("bitfield field limit exceeded");
+            throw serialization::CError("bitfield field limit exceeded");
         f.begin_read(s);
         if (f.next_field) {
             std::vector<bool> seen(m_fields.size());
@@ -207,14 +207,14 @@ public:
                        m_fields[i].m_member.name.human != std::string_view(*name))
                     ++i;
                 if (i == m_fields.size() || seen[i])
-                    throw serialization::Error("unknown or duplicate bitfield field");
+                    throw serialization::CError("unknown or duplicate bitfield field");
                 seen[i] = true;
                 auto& field = m_fields[i];
                 next = put(next, field, field.m_member.type->readDefault(s, f, child));
                 f.field_end_read(s);
             }
             if (std::find(seen.begin(), seen.end(), false) != seen.end())
-                throw serialization::Error("missing bitfield field");
+                throw serialization::CError("missing bitfield field");
         } else
             for (auto& field : m_fields) {
                 f.field_read(s, field.m_member.name.human);

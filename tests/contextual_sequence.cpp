@@ -12,7 +12,7 @@ using namespace lo6rs::serialization;
         bool caught = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const Error&) {                                                                   \
+        } catch (const CError&) {                                                                   \
             caught = true;                                                                         \
         }                                                                                          \
         CHECK(caught);                                                                             \
@@ -123,7 +123,7 @@ int main() {
             std::istringstream truncated(expected.substr(0, i));
             THROWS(read_tree(truncated, f));
         }
-        Context legacy;
+        CContext legacy;
         legacy.select(Item::staticClassInfo(), "old");
         Item item;
         std::stringstream historical;
@@ -138,7 +138,7 @@ int main() {
         CHECK(target.first == std::vector<int>{99});
         read_object(historical, target, f, legacy);
         CHECK(target.first == std::vector<int>{8});
-        Context limited;
+        CContext limited;
         limited.max_collection = 1;
         std::istringstream too_many(expected);
         THROWS(read_tree(too_many, f, limited));
@@ -146,9 +146,9 @@ int main() {
         THROWS(write_tree(no_partial, source, f, limited));
         CHECK(no_partial.str().empty());
         std::stringstream raw;
-        Codec<std::vector<int>, ContextualSequence>::write(raw, {7}, {});
+        CCodec<std::vector<int>, ContextualSequence>::write(raw, {7}, {});
         CHECK(raw.str() == std::string("\1\0\0\0U\0\0\7\0\0\0", 11));
-        CHECK((Codec<std::vector<int>, ContextualSequence>::read(raw, {}) == std::vector<int>{7}));
+        CHECK((CCodec<std::vector<int>, ContextualSequence>::read(raw, {}) == std::vector<int>{7}));
         std::stringstream graph;
         write_graph(graph, source, f);
         auto restored = read_graph(graph, f);
@@ -224,10 +224,10 @@ int main() {
         read_object(counted_alias, count_target, counted, legacy);
         CHECK(count_target.first == std::vector<int>{8});
         std::stringstream raw_count;
-        Codec<std::vector<int>, ContextualCount>::write(raw_count, {7}, {});
+        CCodec<std::vector<int>, ContextualCount>::write(raw_count, {7}, {});
         CHECK(raw_count.str() == std::string("U\0\1\0\0\0\7\0\0\0", 10));
         CHECK(
-            (Codec<std::vector<int>, ContextualCount>::read(raw_count, {}) == std::vector<int>{7}));
+            (CCodec<std::vector<int>, ContextualCount>::read(raw_count, {}) == std::vector<int>{7}));
         std::stringstream counted_graph;
         write_graph(counted_graph, source, counted);
         auto counted_restored = read_graph(counted_graph, counted);
@@ -259,7 +259,7 @@ int main() {
         std::ostringstream header_out;
         write_tree(header_out, headers, implied);
         CHECK(header_out.str() == expected);
-        auto read_header = [&](std::string bytes, Context options = {}) {
+        auto read_header = [&](std::string bytes, CContext options = {}) {
             std::istringstream input(std::move(bytes));
             return std::dynamic_pointer_cast<HeaderRecord>(read_tree(input, implied, options));
         };
@@ -284,7 +284,7 @@ int main() {
         malformed.replace(derived_offset + 5, 11, "HeaderRecord");
         malformed[derived_offset + 1] = char(12);
         THROWS(read_header(malformed));
-        Context denied;
+        CContext denied;
         denied.allow_graph_class = [](const CClassInfo& cls) {
             return &cls != &Item::staticClassInfo();
         };

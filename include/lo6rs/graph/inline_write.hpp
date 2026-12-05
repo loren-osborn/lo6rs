@@ -10,35 +10,35 @@
 #include <lo6rs/detail/unknown_class_policy.hpp>
 
 namespace lo6rs::serialization::detail {
-inline std::string inline_class_name(const CObject& object, const Format& f, const Context& c,
+inline std::string inline_class_name(const CObject& object, const CFormat& f, const CContext& c,
                                      bool original) {
     const auto& cls = object.classInfo();
     if (auto data = object.genericData(); data && data->unknown_class_name) {
         if (!original || c.unknown_classes != UnknownClassPolicy::PRESERVE)
-            throw Error("unresolved class requires original graph preservation");
+            throw CError("unresolved class requires original graph preservation");
         auto& base = data->unknown_base ? *data->unknown_base : cls;
         if (!allow_unknown_class(*data->unknown_class_name, base, c))
-            throw Error("rejected unknown graph class");
+            throw CError("rejected unknown graph class");
         return std::string(*data->unknown_class_name);
     }
     if (cls.recoveryOnly() || (c.allow_graph_class && !c.allow_graph_class(cls)))
-        throw Error("rejected graph class");
+        throw CError("rejected graph class");
     const auto& names = graph_class_name(cls, c);
     auto name = f.human_readable ? names.human : names.programmatic;
     if (graph_class(name, f, c) != &cls)
-        throw Error("ambiguous or unregistered graph class");
+        throw CError("ambiguous or unregistered graph class");
     return std::string(name);
 }
-inline void write_inline_graph(std::ostream& s, const CObject& root, const Format& f, Context c,
+inline void write_inline_graph(std::ostream& s, const CObject& root, const CFormat& f, CContext c,
                                const CObjectGraph* original) {
     if (!f.tree_class_write || !f.tree_class_read)
-        throw Error("inline graph requires embedded class framing");
+        throw CError("inline graph requires embedded class framing");
     CAddressIdentity32 allocator;
     CObjectWriteTraversal traversal(TraversalTopology::GRAPH);
     memory::UnorderedMap<std::string, const CObject*> by_id;
     if (original) {
         if (original->identity_encoding() != c.object_identity)
-            throw Error("original graph requires its identity encoding");
+            throw CError("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original->size(); ++i) {
             const auto& node = original->at(i);
             const auto& id = original->identity(i);
@@ -61,7 +61,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
         });
     };
     c.discover_object = identity;
-    auto write_node = [&](std::ostream& out, const CObject* object, const Context& child,
+    auto write_node = [&](std::ostream& out, const CObject* object, const CContext& child,
                           bool root_node, std::string_view opaque_spelling = {},
                           bool has_separator = false) {
         if (!object) {
@@ -79,14 +79,14 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
             return;
         if (!object->classInfo().constructible() &&
             !(object->genericData() && object->genericData()->unknown_class_name))
-            throw Error("nonconstructible graph class");
+            throw CError("nonconstructible graph class");
         auto body_context = root_node ? child : child.nested();
         if (!has_separator)
             f.inline_graph->definition_separator(out);
         write_object(out, *object, f, body_context);
     };
     c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
-                              const Context& child) -> std::optional<std::string> {
+                              const CContext& child) -> std::optional<std::string> {
         if (edge.kind == ObjectEdgeKind::EMBEDDED) {
             const auto& value = *edge.object;
             traversal.remember_embedded(value, EmbeddedEncounter::REJECT_REPEAT);
@@ -99,15 +99,15 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
     };
     c.write_opaque_graph_reference = [&](std::ostream& out, const CInlineGraphReference& ref,
                                          std::string_view spelling, bool has_separator,
-                                         const Context& child) {
+                                         const CContext& child) {
         auto it = by_id.find(ref.identity);
         if (!original || it == by_id.end() ||
             inline_class_name(*it->second, f, child, true) != ref.name)
-            throw Error("unresolved opaque graph reference");
+            throw CError("unresolved opaque graph reference");
         write_node(out, it->second, child, false, spelling, has_separator);
     };
     if (!s)
-        throw Error("graph output stream is invalid");
+        throw CError("graph output stream is invalid");
     auto remaining = c.max_graph_bytes;
     std::stringbuf buffer;
     CLimitedOutput bounded(&buffer, remaining);
@@ -116,7 +116,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
     if (f.tree_finish_write)
         f.tree_finish_write(out);
     if (!out)
-        throw Error("graph write failed or byte budget exceeded");
+        throw CError("graph write failed or byte budget exceeded");
     literal(s, buffer.str());
 }
 } // namespace lo6rs::serialization::detail

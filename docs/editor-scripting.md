@@ -27,7 +27,7 @@ transaction manager. For engine-neutral scripting, see [scripting.md](scripting.
 
 ## Editor session
 
-`lo6rs::editor::Session` operates on real native objects through their reflected
+`lo6rs::editor::CSession` operates on real native objects through their reflected
 class, property and type descriptors. It can:
 
 - Bind objects to identities and select or inspect live objects.
@@ -41,7 +41,7 @@ implemented. See [grouping reflected edits](#grouping-reflected-edits) for the
 transaction boundary.
 
 ```cpp
-lo6rs::editor::Session session;
+lo6rs::editor::CSession session;
 session.bind("guard", guard);
 session.select(guard);
 session.edit("health", lo6rs::memory::any(90));
@@ -53,12 +53,12 @@ session.present(ui);
 ### Readable codecs and backend selection
 
 `edit_text` uses the session's configured readable codec to decode a complete
-value before validation and assignment. The default is `Text` when configured,
+value before validation and assignment. The default is `CText` when configured,
 otherwise the first configured human-readable format. Select another configured
 readable format through the third constructor argument:
 
 ```cpp
-editor::Session session(&backend, &registry, &serialization::format<MyReadable>());
+editor::CSession session(&backend, &registry, &serialization::format<MyReadable>());
 ```
 
 Property display, text edits, nested collection edits and method arguments and
@@ -72,7 +72,7 @@ opaque values. Existing opaque fields use their originating codec and context.
 The terminal command grammar is independent of the value codec. See
 [explicit generic property membership](#explicit-generic-property-membership).
 
-Inject a borrowed `Backend` in the constructor or call `present(backend)`.
+Inject a borrowed `CBackend` in the constructor or call `present(backend)`.
 No UI toolkit is required by the editor core. The stream and ncurses backends
 share `CCommandModel`, including `set`, `follow`, `select`, `create`, `duplicate`,
 `call`, `back`, `undo`, `redo`, `list` and `quit`. See the
@@ -151,25 +151,25 @@ CObjects; actual registry descriptors are not mutable through them.
 A callback receives the session, actual property and backend. It may decline
 when application context (for example a world viewport) is unavailable. The
 registry matches semantic type equality, not just native C++ representation.
-Overrides need not be defined inside native types. Use `Session::edit` or
+Overrides need not be defined inside native types. Use `CSession::edit` or
 `edit_text` for validation, retention and undo. `tests/editor_overrides.cpp`
 covers each precedence tier and fallback.
 
 ### Registering an application editor
 
-The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `CEditorRegistry` and the backend are borrowed by the session and must remain alive while used. `Session::application_context()` provides an application-managed `lo6rs::memory::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
+The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `CEditorRegistry` and the backend are borrowed by the session and must remain alive while used. `CSession::application_context()` provides an application-managed `lo6rs::memory::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
 
 For a minimal backend-independent override, assuming a reflected `actor` with a `health` property:
 
 ```cpp
 lo6rs::editor::CEditorRegistry registry;
 registry.property(actor.classInfo().property("health"),
-    [](lo6rs::editor::Session& edit, lo6rs::editor::Backend&,
+    [](lo6rs::editor::CSession& edit, lo6rs::editor::CBackend&,
        const lo6rs::CProperty& property) {
         edit.edit(property.name().programmatic, 100);
         return true;
     });
-lo6rs::editor::Session session(&backend, &registry);
+lo6rs::editor::CSession session(&backend, &registry);
 session.select(actor);
 session.edit_interactively("health", backend);
 ```
@@ -195,7 +195,7 @@ The provider-failure sweep is in `tests/memory/editor_publication.cpp`.
 
 ## Navigating contained and smart-owned objects
 
-`Session::follow` and `follow_path` can inspect inline reflected objects and
+`CSession::follow` and `follow_path` can inspect inline reflected objects and
 `shared_ptr` / `weak_ptr` targets even if they have not been given a separate
 application binding. For example, `session.follow("position")` selects an inline
 reflected object, and `session.follow_path("children", {0})` selects the first
@@ -239,14 +239,14 @@ rejected without modifying the property. See `tests/editor_collections.cpp`.
 
 ## Grouping reflected edits
 
-`Session::transaction` groups ordinary reflected edits (including nested collection
+`CSession::transaction` groups ordinary reflected edits (including nested collection
 changes and existing generic fields) on multiple selected live objects into one
 transaction. With the default retained-history policy it also creates one
 undo/redo entry. Repeated edits to the same property are replayed in reverse
 order for undo and forward order for redo. For example:
 
 ```cpp
-session.transaction([&](lo6rs::editor::Session& edit) {
+session.transaction([&](lo6rs::editor::CSession& edit) {
     edit.select(guard);
     edit.edit("health", 80);
     edit.select(other_guard);
@@ -289,10 +289,10 @@ inspector or runtime editing tool that does not need later undo/redo, construct
 it with `HistoryRetention::DISCARD`:
 
 ```cpp
-lo6rs::editor::Session inspector(lo6rs::editor::HistoryRetention::DISCARD);
+lo6rs::editor::CSession inspector(lo6rs::editor::HistoryRetention::DISCARD);
 inspector.select(guard);
 inspector.edit("health", 80);
-inspector.transaction([&](lo6rs::editor::Session& edit) {
+inspector.transaction([&](lo6rs::editor::CSession& edit) {
     edit.edit("health", 70);
     edit.select(other_guard);
     edit.edit("health", 60);
@@ -319,11 +319,11 @@ See `tests/editor_transactions.cpp`, `tests/dynamic_properties.cpp`,
 
 ## Explicit generic property membership
 
-In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `Session::add_generic_text(key, value)` and `Session::erase_generic(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object uses the session’s selected readable format if it supports generic values, while preserved objects keep their existing opaque format. With no readable format or generic-value support, this operation is rejected. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
+In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `CSession::add_generic_text(key, value)` and `CSession::erase_generic(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object uses the session’s selected readable format if it supports generic values, while preserved objects keep their existing opaque format. With no readable format or generic-value support, this operation is rejected. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
 
 With retained history enabled, membership operations retain a copy of the generic-data structure in undo history, so ordering, schema, unknown-class identity and header spellings are restored. They participate in existing grouped transactions alongside ordinary property edits. As with other editor history, application-native changes outside the session are not independent transactional operations. Adding/removing opaque fields is explicit and never guesses, rewrites or follows embedded references. A graph with opaque identity tokens must continue using the original graph context. See `tests/unknown.cpp` and `tests/unknown_classes.cpp`.
 
-`tests/build_contracts/editor_formats.cpp` runs in separate binaries with different application-wide format configurations: two readable alternatives with distinct scalar prefixes and no `Text`, and a binary-only configuration. The tests cover default/explicit selection, rejection of invalid formats, the interactive fallback, nested edit/insert and undo/redo, reflected method text invocation, opaque field editing/round-trip, and typed/specialized editing without a readable format.
+`tests/build_contracts/editor_formats.cpp` runs in separate binaries with different application-wide format configurations: two readable alternatives with distinct scalar prefixes and no `CText`, and a binary-only configuration. The tests cover default/explicit selection, rejection of invalid formats, the interactive fallback, nested edit/insert and undo/redo, reflected method text invocation, opaque field editing/round-trip, and typed/specialized editing without a readable format.
 
 
 ## Property presentation and composite controls
@@ -345,7 +345,7 @@ managed-resource declaration. Both preserve existing checked resource setter
 behavior. Direct builder APIs accept an optional final presentation argument.
 `CProperty::presentation()` and metadata snapshots expose this policy. Normal
 fields are visible and editable; non-editable fields are visible but reject
-ordinary edits; hidden fields do not appear in `Session::fields()` and reject
+ordinary edits; hidden fields do not appear in `CSession::fields()` and reject
 ordinary name-based access. Non-editable references can be followed as
 read-only views. All three remain part of normal persistence and native/script
 reflection. These are not access-control or security restrictions.
@@ -357,7 +357,7 @@ serialized names or representation. Register it before presenting the object:
 editor::CEditorRegistry registry;
 registry.composite(Creature::staticClassInfo(), {"position", "Position"},
                    {"x", "y"});
-editor::Session session(nullptr, &registry);
+editor::CSession session(nullptr, &registry);
 session.select(creature);
 session.edit_composite("position", {5, 7});
 session.undo(); // restores both coordinates
@@ -370,10 +370,10 @@ registry and static class metadata must outlive the session. Base-class
 registrations apply to derived classes; use distinct control names within each
 inheritance family. The original five-tier single-property resolver is unchanged.
 
-`Session::composites()` and `composite_text(name)` provide discovery and display.
+`CSession::composites()` and `composite_text(name)` provide discovery and display.
 `edit-composite NAME` uses common backend prompts by default; cancelling any
 prompt changes nothing. An optional fourth registration argument is a
-`CompositeControl`, a callable receiving `const Session&` and `Backend&` and
+`CompositeControl`, a callable receiving `const CSession&` and `CBackend&` and
 returning `std::optional<std::vector<lo6rs::memory::any>>`. Return `std::nullopt` to cancel,
 or one boxed value per component to propose a change. The callback must not
 mutate the object or change selection. This supports custom controls without

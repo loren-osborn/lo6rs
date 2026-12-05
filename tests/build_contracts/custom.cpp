@@ -1,19 +1,19 @@
 #include "custom.hpp"
 namespace lo6rs::serialization {
 #define DEFINE_CODEC(F)                                                                            \
-    void Codec<Custom, F>::write(std::ostream& s, const Custom& v, const Context& c) {             \
-        Codec<int, F>::write(s, v.value, c);                                                       \
+    void CCodec<Custom, F>::write(std::ostream& s, const Custom& v, const CContext& c) {             \
+        CCodec<int, F>::write(s, v.value, c);                                                       \
     }                                                                                              \
-    Custom Codec<Custom, F>::read(std::istream& s, const Context& c) {                             \
-        return {Codec<int, F>::read(s, c)};                                                        \
+    Custom CCodec<Custom, F>::read(std::istream& s, const CContext& c) {                             \
+        return {CCodec<int, F>::read(s, c)};                                                        \
     }
-DEFINE_CODEC(Text)
-DEFINE_CODEC(Binary)
+DEFINE_CODEC(CText)
+DEFINE_CODEC(CBinary)
 #ifndef LO6RS_MISSING_WIRE_DEFINITION
-DEFINE_CODEC(Wire)
+DEFINE_CODEC(CWire)
 #else
-void Codec<Custom, Wire>::write(std::ostream& s, const Custom& v, const Context& c) {
-    Codec<int, Wire>::write(s, v.value, c);
+void CCodec<Custom, CWire>::write(std::ostream& s, const Custom& v, const CContext& c) {
+    CCodec<int, CWire>::write(s, v.value, c);
 }
 #endif
 #ifdef LO6RS_EXTRA_CODEC

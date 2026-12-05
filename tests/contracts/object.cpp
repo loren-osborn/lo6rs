@@ -35,16 +35,16 @@ LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Derived, "Contract Derived") LO6RS_PROPERTY(extra, "Extra", integer_type<int>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(Other, "Contract Other")
-LO6RS_END_CLASS() template <class F> std::string save(const CObject& o, const Context& c = {}) {
+LO6RS_END_CLASS() template <class F> std::string save(const CObject& o, const CContext& c = {}) {
     std::ostringstream out;
     write_object(out, o, format<F>(), c);
     return out.str();
 }
-template <class F> void load(std::string bytes, CObject& o, const Context& c = {}) {
+template <class F> void load(std::string bytes, CObject& o, const CContext& c = {}) {
     std::istringstream in(bytes);
     read_object(in, o, format<F>(), c);
 }
-template <class F> CObjectGraph graph(const CObject& n, const Context& c = {}) {
+template <class F> CObjectGraph graph(const CObject& n, const CContext& c = {}) {
     std::stringstream s;
     write_graph(s, n, format<F>(), c);
     return read_graph(s, format<F>(), c);
@@ -115,7 +115,7 @@ FORMAT_CASE(address_identity_preserves_mixed_ownership) {
     a.child = std::make_shared<Node>();
     a.next = a.child.get();
     a.weak = a.child;
-    Context c;
+    CContext c;
     c.object_identity = ObjectIdentityEncoding::ADDRESS32;
     auto g = graph<F>(a, c);
     auto& r = dynamic_cast<Node&>(g.root());
@@ -125,10 +125,10 @@ FORMAT_CASE(external_reference_wrong_class_rejected_without_mutation) {
     Node a, b, target;
     a.next = &target;
     a.value = 9;
-    Context w;
+    CContext w;
     w.bind("target", target);
     Other other;
-    Context r;
+    CContext r;
     r.bind("target", other);
     REJECTS(load<F>(save<F>(a, w), b, r));
     CHECK(b.value == 3 && b.next == nullptr);
@@ -137,7 +137,7 @@ FORMAT_CASE(external_reference_missing_rejected_without_mutation) {
     Node a, b, target;
     a.next = &target;
     a.value = 9;
-    Context w;
+    CContext w;
     w.bind("target", target);
     REJECTS(load<F>(save<F>(a, w), b));
     CHECK(b.value == 3 && b.next == nullptr);
@@ -155,17 +155,17 @@ FORMAT_CASE(sequential_stream_preserves_record_boundary) {
 }
 CASE(duplicate_external_identity_rejected) {
     Node a, b;
-    Context c;
+    CContext c;
     c.bind("one", a);
-    REJECTS_AS(Error, c.bind("one", b));
-    REJECTS_AS(Error, c.bind("two", a));
+    REJECTS_AS(CError, c.bind("one", b));
+    REJECTS_AS(CError, c.bind("two", a));
     CHECK(c.objects.at("one") == &a);
 }
 CASE(duplicate_identity_across_const_and_mutable_rejected) {
     Node a, b;
-    Context c;
+    CContext c;
     c.bind("one", std::as_const(a));
-    REJECTS_AS(Error, c.bind("one", b));
+    REJECTS_AS(CError, c.bind("one", b));
     CHECK(c.const_objects.at("one") == &a);
 }
 CASE(reflected_type_checks_do_not_mutate_native_object) {
@@ -194,7 +194,7 @@ CASE(reflected_method_rejects_invalid_arguments_before_call) {
 }
 CASE(editor_invalid_edit_does_not_discard_redo) {
     Node a;
-    editor::Session e;
+    editor::CSession e;
     e.select(a);
     e.edit("value", 7);
     CHECK(e.undo());
@@ -203,7 +203,7 @@ CASE(editor_invalid_edit_does_not_discard_redo) {
 }
 CASE(editor_new_edit_replaces_redo_branch) {
     Node a;
-    editor::Session e;
+    editor::CSession e;
     e.select(a);
     e.edit("value", 7);
     CHECK(e.undo());
@@ -212,21 +212,21 @@ CASE(editor_new_edit_replaces_redo_branch) {
 }
 CASE(editor_text_trailing_input_rejected) {
     Node a;
-    editor::Session e;
+    editor::CSession e;
     e.select(a);
     REJECTS(e.edit_text("value", "5 6"));
     CHECK(a.value == 3 && !e.undo());
 }
 CASE(editor_failed_nested_edit_is_atomic) {
     Node a;
-    editor::Session e;
+    editor::CSession e;
     e.select(a);
     REJECTS(e.edit_path("values", {1}, 11));
     CHECK(a.values == std::vector<int>({1, 2}) && !e.undo());
 }
 CASE(editor_insert_at_end_and_undo) {
     Node a;
-    editor::Session e;
+    editor::CSession e;
     e.select(a);
     e.insert_element("values", 2, 9);
     CHECK(a.values == std::vector<int>({1, 2, 9}));
@@ -234,7 +234,7 @@ CASE(editor_insert_at_end_and_undo) {
 }
 CASE(editor_invalid_erase_keeps_history) {
     Node a;
-    editor::Session e;
+    editor::CSession e;
     e.select(a);
     e.edit("value", 4);
     REJECTS(e.erase_element("values", 2));
@@ -242,7 +242,7 @@ CASE(editor_invalid_erase_keeps_history) {
 }
 CASE(editor_readonly_cannot_add_generic_field) {
     Node a;
-    editor::Session e;
+    editor::CSession e;
     e.select(std::as_const(a));
     REJECTS(e.add_generic_text("Future", "1"));
     CHECK(a.genericProperties().empty());
@@ -251,7 +251,7 @@ CASE(editor_group_failure_releases_new_shared_owner) {
     Node a;
     auto b = std::make_shared<Node>();
     std::weak_ptr<Node> weak = b;
-    editor::Session e;
+    editor::CSession e;
     e.select(a);
     REJECTS(e.transaction([&](auto& s) {
         s.edit("child", b);
@@ -262,14 +262,14 @@ CASE(editor_group_failure_releases_new_shared_owner) {
 }
 CASE(editor_duplicate_independent_value_collection) {
     Node a;
-    editor::Session e;
+    editor::CSession e;
     e.select(a);
     auto& b = dynamic_cast<Node&>(e.duplicate("copy"));
     e.edit_path("values", {0}, 9);
     CHECK(b.values[0] == 9 && a.values[0] == 1);
 }
 CASE(editor_expired_selection_reports_failure) {
-    editor::Session e;
+    editor::CSession e;
     auto a = std::make_unique<Node>();
     e.select(*a);
     a.reset();
@@ -278,16 +278,16 @@ CASE(editor_expired_selection_reports_failure) {
 }
 CASE(named_fields_can_be_reordered) {
     Node a;
-    load<Text>(R"({"Weak"="";"Child"="";"Next"="";"Values"=[];"Label"="reordered";"Value"=9;})", a);
+    load<CText>(R"({"Weak"="";"Child"="";"Next"="";"Values"=[];"Label"="reordered";"Value"=9;})", a);
     CHECK(a.value == 9 && a.label == "reordered" && a.values.empty());
 }
 CASE(unknown_property_with_known_programmatic_name_rejected) {
     Node a;
-    Context c;
+    CContext c;
     c.unknown_fields = UnknownFieldPolicy::PRESERVE;
-    auto bytes = save<Text>(a);
+    auto bytes = save<CText>(a);
     bytes.insert(bytes.find('}'), "\"value\" = 9;\n");
-    REJECTS(load<Text>(bytes, a, c));
+    REJECTS(load<CText>(bytes, a, c));
     CHECK(a.genericProperties().empty() && a.value == 3);
 }
 int main(int argc, char** argv) {

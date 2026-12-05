@@ -30,7 +30,7 @@ template <class Operation> void rejects(Operation&& operation) {
     bool rejected = false;
     try {
         operation();
-    } catch (const Error&) {
+    } catch (const CError&) {
         rejected = true;
     }
     CHECK(rejected);
@@ -73,19 +73,19 @@ void check_encounter_state() {
     CHECK(tree.node_count() == 0 && allocated == 1);
 }
 
-void rejects_tree(const TraversalNode& root, const Format& f) {
+void rejects_tree(const TraversalNode& root, const CFormat& f) {
     std::ostringstream out;
     out << "prefix";
     bool rejected = false;
     try {
         write_tree(out, root, f);
-    } catch (const Error&) {
+    } catch (const CError&) {
         rejected = true;
     }
     CHECK(rejected && out.str() == "prefix");
 }
 
-void check_topologies(const Format& f) {
+void check_topologies(const CFormat& f) {
     TraversalNode root;
     auto a = std::make_shared<TraversalNode>();
     auto b = std::make_shared<TraversalNode>();
@@ -136,7 +136,7 @@ void check_topologies(const Format& f) {
     bool rejected = false;
     try {
         (void)encode_tree_section(roots, f);
-    } catch (const Error&) {
+    } catch (const CError&) {
         rejected = true;
     }
     CHECK(rejected); // identity tracking spans all roots
@@ -159,10 +159,10 @@ LO6RS_END_CLASS()
 template <class F> void check_direct_bindings() {
     auto target = std::make_shared<TraversalNode>();
     TraversalNode stack;
-    Context context;
+    CContext context;
     context.bind("shared", *target);
     context.bind("stack", stack);
-    Context readonly;
+    CContext readonly;
     readonly.bind("const", std::as_const(*target));
     auto token = [&](std::string_view id) {
         std::stringstream bytes;
@@ -170,25 +170,25 @@ template <class F> void check_direct_bindings() {
         return bytes;
     };
     auto raw = token("stack");
-    CHECK((Codec<TraversalNode*, F>::read(raw, context) == &stack));
+    CHECK((CCodec<TraversalNode*, F>::read(raw, context) == &stack));
     auto shared = token("shared");
-    CHECK((Codec<std::shared_ptr<TraversalNode>, F>::read(shared, context) == target));
+    CHECK((CCodec<std::shared_ptr<TraversalNode>, F>::read(shared, context) == target));
     auto weak = token("shared");
-    CHECK((Codec<std::weak_ptr<TraversalNode>, F>::read(weak, context).lock() == target));
+    CHECK((CCodec<std::weak_ptr<TraversalNode>, F>::read(weak, context).lock() == target));
     auto const_raw = token("const");
-    CHECK((Codec<const TraversalNode*, F>::read(const_raw, readonly) == target.get()));
+    CHECK((CCodec<const TraversalNode*, F>::read(const_raw, readonly) == target.get()));
     auto const_shared = token("const");
-    CHECK((Codec<std::shared_ptr<const TraversalNode>, F>::read(const_shared, readonly) == target));
+    CHECK((CCodec<std::shared_ptr<const TraversalNode>, F>::read(const_shared, readonly) == target));
     auto wrong_const = token("const");
-    rejects([&] { (void)Codec<TraversalNode*, F>::read(wrong_const, readonly); });
+    rejects([&] { (void)CCodec<TraversalNode*, F>::read(wrong_const, readonly); });
     auto wrong_owner = token("stack");
-    rejects([&] { (void)Codec<std::shared_ptr<TraversalNode>, F>::read(wrong_owner, context); });
+    rejects([&] { (void)CCodec<std::shared_ptr<TraversalNode>, F>::read(wrong_owner, context); });
     auto wrong_weak = token("stack");
-    rejects([&] { (void)Codec<std::weak_ptr<TraversalNode>, F>::read(wrong_weak, context); });
+    rejects([&] { (void)CCodec<std::weak_ptr<TraversalNode>, F>::read(wrong_weak, context); });
     auto missing = token("missing");
-    rejects([&] { (void)Codec<TraversalNode*, F>::read(missing, context); });
+    rejects([&] { (void)CCodec<TraversalNode*, F>::read(missing, context); });
 }
-void check_nonowning_first(const Format& f) {
+void check_nonowning_first(const CFormat& f) {
     auto target = std::make_shared<TraversalNode>();
     for (auto first : {ObjectEdgeKind::BORROWED, ObjectEdgeKind::WEAK}) {
         NonOwningFirst root;
@@ -228,9 +228,9 @@ void check_nonowning_first(const Format& f) {
 int main() {
     try {
         check_encounter_state();
-        check_direct_bindings<Text>();
-        check_direct_bindings<Binary>();
-        check_direct_bindings<Wire>();
+        check_direct_bindings<CText>();
+        check_direct_bindings<CBinary>();
+        check_direct_bindings<CWire>();
         for (auto f : formats()) {
             check_topologies(*f);
             check_nonowning_first(*f);

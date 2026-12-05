@@ -2,7 +2,7 @@
 
 void recover_known_tree_fields() {
     const auto& f = default_binary_format();
-    Context future;
+    CContext future;
     future.select(Entry::staticClassInfo(), "future");
     TreeRoot root;
     root.embedded.future = "original hidden text";
@@ -14,7 +14,7 @@ void recover_known_tree_fields() {
     auto original_info = inspect(f, original_bytes);
     std::istringstream strict(original_bytes);
     THROWS(f.read_tree_strict(strict));
-    Context preserve;
+    CContext preserve;
     preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
     auto recovered = std::dynamic_pointer_cast<TreeRoot>(f.read_tree(original, preserve));
     CHECK(recovered && recovered->embedded.genericProperties().size() == 1);
@@ -22,7 +22,7 @@ void recover_known_tree_fields() {
     CHECK(child.genericProperties().size() == 1);
     CHECK(recovered->embedded.genericProperties()[0].key == "Future Value");
     THROWS(recovered->embedded.editGenericProperty("Future Value",
-                                                     parse_generic_value("42", format<Text>())));
+                                                     parse_generic_value("42", format<CText>())));
     std::istringstream facade_input(original_bytes);
     auto facade_tree = default_stream_binary().read_tree_permissive<Entry, TreeRoot>(facade_input);
     std::ostringstream facade_output;
@@ -74,11 +74,11 @@ void recover_known_graph_fields() {
     a.future_link = memory::make_shared<Entry>();
     a.future_link->name = "opaque-only target";
     for (auto identity : {ObjectIdentityEncoding::SEQUENTIAL, ObjectIdentityEncoding::ADDRESS32}) {
-        Context future;
+        CContext future;
         future.select(Entry::staticClassInfo(), "future-graph");
         future.object_identity = identity;
         auto bytes = graph_bytes(f, a, future);
-        Context preserve;
+        CContext preserve;
         preserve.object_identity = identity;
         preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream facade_input(bytes);

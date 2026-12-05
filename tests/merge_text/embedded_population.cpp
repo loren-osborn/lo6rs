@@ -1,6 +1,6 @@
 #include "fixture.hpp"
 
-void embedded_population(const std::string& known_forest, const Context& known_recovery,
+void embedded_population(const std::string& known_forest, const CContext& known_recovery,
                          const TypePtr& floating) {
     const auto& f = format<MergeText>();
     const auto& legacy = format<CLegacyText>();
@@ -100,7 +100,7 @@ void embedded_population(const std::string& known_forest, const Context& known_r
     CHECK(shared_definitions->instance_count == 7);
     CHECK(shared_definitions->find("Extra")->observed_instances == 4);
     auto original_value = inline_root.single.genericProperties().front();
-    editor::Session inline_editor;
+    editor::CSession inline_editor;
     inline_editor.select(inline_root.single);
     inline_editor.edit_promoted("Extra", 3.5);
     CHECK(inline_root.single.genericProperties().front().promoted->get<double>() == 3.5);

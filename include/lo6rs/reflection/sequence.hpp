@@ -70,13 +70,13 @@ public:
         for (auto& x : *static_cast<const std::vector<T, A>*>(p))
             m_pElement->validate(&x);
     }
-    void write(std::ostream& s, const void* p, const serialization::Format& f,
-               const serialization::Context& c) const override {
+    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+               const serialization::CContext& c) const override {
         auto child = c.sequence_element();
         validate(p);
         auto& v = *static_cast<const std::vector<T, A>*>(p);
         if (v.size() > c.max_collection)
-            throw serialization::Error("collection limit exceeded");
+            throw serialization::CError("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, v.size(), c);
         std::size_t index = 0;
         for (auto& x : v) {
@@ -86,8 +86,8 @@ public:
         }
         serialization::detail::sequence_end(s, f, c);
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         auto child = c.sequence_element();
         auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection, c);
         auto& target = *static_cast<std::vector<T, A>*>(p);

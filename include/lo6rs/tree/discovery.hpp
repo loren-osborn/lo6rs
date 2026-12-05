@@ -9,7 +9,7 @@
 #include <lo6rs/detail/recovery_scan.hpp>
 
 namespace lo6rs::serialization::detail {
-inline bool tree_discovery_supported(const Format& f, const Context& c) {
+inline bool tree_discovery_supported(const CFormat& f, const CContext& c) {
     // This capability describes generic field/item delimitation. Contextual
     // headers/prefixes require their own discovery contract and are not guessed.
     return c.unknown_classes == UnknownClassPolicy::PRESERVE && f.generic_reference_scan &&
@@ -24,7 +24,7 @@ class CTreeDiscovery {
         CGenericValue value;
         bool scanned = false;
     };
-    struct Record : memory::Allocated {
+    struct Record : memory::CAllocated {
         std::string name;
         std::size_t depth;
         const CClassInfo* known;
@@ -38,8 +38,8 @@ class CTreeDiscovery {
         bool hinted = false;
         memory::Vector<std::size_t> members;
     };
-    const Format& m_format;
-    const Context& m_context;
+    const CFormat& m_format;
+    const CContext& m_context;
     memory::Vector<std::unique_ptr<Record>> m_records;
     memory::Vector<std::size_t> m_work;
     memory::UnorderedMap<std::string, Population> m_groups;
@@ -52,9 +52,9 @@ class CTreeDiscovery {
             m_work.push_back(index);
     }
     void capture_record(std::istream& in, std::string name, const CClassInfo& expected,
-                        const Context& c, bool root, bool embedded) {
+                        const CContext& c, bool root, bool embedded) {
         if (name.empty() || !c.max_depth || m_records.size() >= c.max_collection)
-            throw Error("invalid tree class or object limit exceeded during discovery");
+            throw CError("invalid tree class or object limit exceeded during discovery");
         auto cls = graph_class(name, m_format, c);
         if (!cls && c.load_graph_class && !m_groups.contains(name)) {
             c.load_graph_class(name, m_format);
@@ -62,9 +62,9 @@ class CTreeDiscovery {
         }
         if (cls) {
             if (m_groups.contains(name) || !cls->isA(expected) || (embedded && cls != &expected))
-                throw Error("incompatible tree class during discovery: " + name);
+                throw CError("incompatible tree class during discovery: " + name);
         } else if (embedded) {
-            throw Error("incompatible embedded tree class");
+            throw CError("incompatible embedded tree class");
         }
         auto record = std::make_unique<Record>(std::move(name), c.max_depth, cls);
         auto index = m_records.size();
@@ -86,17 +86,17 @@ class CTreeDiscovery {
         memory::UnorderedSet<std::string> keys;
         while (auto key = m_format.next_field(in, c)) {
             if (record->fields.size() >= c.max_collection || !keys.insert(*key).second)
-                throw Error("duplicate tree field or field limit exceeded during discovery");
+                throw CError("duplicate tree field or field limit exceeded during discovery");
             record->fields.push_back({std::move(*key), m_format.read_generic(in, opaque)});
             m_format.field_end_read(in);
         }
         m_format.end_read(in);
         if (in.bad() || in.fail())
-            throw Error("invalid tree body during discovery");
+            throw CError("invalid tree body during discovery");
         m_records.push_back(std::move(record));
         m_work.push_back(index);
     }
-    void scan_value(std::istream& in, const CType& type, const Context& c) {
+    void scan_value(std::istream& in, const CType& type, const CContext& c) {
         if (type.classAccessor() &&
             (type.kind() == TypeKind::OBJECT || type.kind() == TypeKind::POINTER)) {
             auto name = m_format.tree_class_read(in, c);
@@ -107,12 +107,12 @@ class CTreeDiscovery {
         } else {
             scan_collection_children(in, type, m_format, c,
                                      [&](std::istream& body, const CType& child,
-                                         const Context& scope) { scan_value(body, child, scope); });
+                                         const CContext& scope) { scan_value(body, child, scope); });
         }
     }
 
 public:
-    CTreeDiscovery(const Format& f, const Context& c) : m_format(f), m_context(c) {}
+    CTreeDiscovery(const CFormat& f, const CContext& c) : m_format(f), m_context(c) {}
     std::string capture_root(std::istream& in, const CClassInfo& expected) {
         TreeCaptureInput capture(in.rdbuf());
         std::istream stream(&capture);
@@ -143,7 +143,7 @@ public:
                         field.scanned = true;
                         scan_dynamic_references(
                             field.value, m_format, c,
-                            [&](std::istream& body, const CType& type, const Context& item) {
+                            [&](std::istream& body, const CType& type, const CContext& item) {
                                 scan_value(body, type, item);
                             });
                         field.value = {};

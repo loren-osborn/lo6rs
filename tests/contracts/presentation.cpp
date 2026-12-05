@@ -31,7 +31,7 @@ FORMAT_CASE(language_pack_duplicate_file_does_not_replace_active_entries) {
     pack.add(old, "retained");
     CLocalizedString key("new", "context");
     std::stringstream in;
-    Codec<std::vector<CTranslationEntry>, F>::write(in, {{key, "a"}, {key, "b"}}, {});
+    CCodec<std::vector<CTranslationEntry>, F>::write(in, {{key, "a"}, {key, "b"}}, {});
     REJECTS(pack.read(in, format<F>()));
     CHECK(pack.size() == 1 && pack.translate(old) == "retained" && pack.translate(key) == "new");
 }
@@ -48,12 +48,12 @@ FORMAT_CASE(language_pack_read_replaces_instead_of_merging) {
 FORMAT_CASE(localized_keys_distinguish_absent_and_empty_context) {
     CLocalizedString a("open"), b("open", "");
     std::stringstream s;
-    Codec<CLocalizedString, F>::write(s, a, {});
-    if constexpr (std::same_as<F, Text>)
+    CCodec<CLocalizedString, F>::write(s, a, {});
+    if constexpr (std::same_as<F, CText>)
         s << ' ';
-    Codec<CLocalizedString, F>::write(s, b, {});
-    auto x = Codec<CLocalizedString, F>::read(s, {});
-    auto y = Codec<CLocalizedString, F>::read(s, {});
+    CCodec<CLocalizedString, F>::write(s, b, {});
+    auto x = CCodec<CLocalizedString, F>::read(s, {});
+    auto y = CCodec<CLocalizedString, F>::read(s, {});
     CHECK(x == a && y == b && x != y);
 }
 CASE(empty_translation_is_not_a_missing_translation) {
@@ -87,21 +87,21 @@ CASE(language_switch_does_not_change_key) {
 }
 CASE(script_rejects_nan_without_native_mutation) {
     Model m;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "fraction", std::numeric_limits<double>::quiet_NaN()));
     CHECK(m.fraction == 0.5f);
 }
 CASE(script_rejects_infinity_without_native_mutation) {
     Model m;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "wide", std::numeric_limits<double>::infinity()));
     CHECK(m.wide == 1);
 }
 CASE(script_accepts_largest_safe_integer) {
     Model m;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     s.set(t, "wide", 9007199254740991.0);
     CHECK(m.wide == INT64_C(9007199254740991) &&
@@ -109,7 +109,7 @@ CASE(script_accepts_largest_safe_integer) {
 }
 CASE(script_rejects_unsafe_integer_input) {
     Model m;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "wide", 9007199254740992.0));
     CHECK(m.wide == 1);
@@ -117,48 +117,48 @@ CASE(script_rejects_unsafe_integer_input) {
 CASE(script_rejects_unsafe_native_integer_output) {
     Model m;
     m.wide = INT64_MAX;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.get(t, "wide"));
     CHECK(m.wide == INT64_MAX);
 }
 CASE(script_rejects_negative_unsigned) {
     Model m;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "unsigned_value", -1.0));
     CHECK(m.unsigned_value == 2);
 }
 CASE(script_rejects_float_overflow) {
     Model m;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "fraction", std::numeric_limits<double>::max()));
     CHECK(m.fraction == 0.5f);
 }
 CASE(script_does_not_coerce_boolean_from_number) {
     Model m;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "enabled", 0.0));
     CHECK(m.enabled);
 }
 CASE(script_nested_invalid_element_does_not_partially_update) {
     Model m;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.set(t, "values", scripting::Array{2.0, std::monostate{}, 11.0}));
     CHECK(m.values == std::vector<std::optional<int>>({1, std::nullopt}));
 }
 CASE(script_wrong_argument_count_has_no_native_side_effect) {
     Model m;
-    scripting::Session s;
+    scripting::CSession s;
     auto t = s.bind(m);
     REJECTS(s.invoke(t, "take", {1.0, 2.0}));
     CHECK(m.wide == 1);
 }
 CASE(script_expired_token_never_rebinds_to_replacement) {
-    scripting::Session s;
+    scripting::CSession s;
     auto m = std::make_unique<Model>();
     auto old = s.bind(*m);
     m.reset();

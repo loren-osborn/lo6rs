@@ -31,7 +31,7 @@ struct StackRestore {
     ~StackRestore() { lua_settop(state, top); }
 };
 struct Probe : std::enable_shared_from_this<Probe> {
-    std::shared_ptr<Session> session = std::make_shared<Session>();
+    std::shared_ptr<CSession> session = std::make_shared<CSession>();
     lua_State* state = luaL_newstate();
     std::unique_ptr<CClassDeclarations> declarations;
     Probe() { if (!state) throw std::bad_alloc(); luaL_openlibs(state); }
@@ -103,7 +103,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
         int ref = LUA_NOREF;
         ~Root() { if (auto p = owner.lock()) luaL_unref(p->state, LUA_REGISTRYINDEX, ref); }
     };
-    Session::Callable retain(std::string_view name) {
+    CSession::Callable retain(std::string_view name) {
         StackRestore restore(state);
         lua_getglobal(state, std::string(name).c_str());
         if (!lua_isfunction(state, -1)) throw std::invalid_argument("expected Lua function");
@@ -153,7 +153,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
             return p->retain(n);
         });
         declarations->allow_base(LuaDecision::staticClassInfo());
-        declarations->allow_type<int>("bounded", [](Session& s, const std::optional<Value>& v) {
+        declarations->allow_type<int>("bounded", [](CSession& s, const std::optional<Value>& v) {
             auto type = integer_type<int>(0, 100);
             return v ? integer_type<int>(0, 100, lo6rs::memory::any_cast<int>(s.decode_value(*type, *v))) : type;
         });

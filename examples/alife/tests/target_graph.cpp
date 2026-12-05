@@ -31,7 +31,7 @@ void test_target_graph() {
     require(a->food_target.lock() == food, "existing food intention replaced by nearer food");
     require(target_bias(*a, 3, 2) > target_bias(*a, 2, 2), "food/threat steering ignored");
     require(target_bias(*h, 2, 2) > target_bias(*h, 1, 2), "pursuit steering ignored");
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         auto bytes = encode(game, *f, false);
         std::istringstream in(bytes, std::ios::binary);
         auto copy = decode<Game>(in, *f, false);
@@ -46,7 +46,7 @@ void test_target_graph() {
         require(x->food_target.lock()->nutrition == 17 && y->food_target.lock()->nutrition == 17,
                 "shared food mutation invisible through alias");
         // Use the actual LO6RS editor to select another existing object.
-        editor::Session session;
+        editor::CSession session;
         session.bind("a", *x);
         session.bind("b", *y);
         session.bind("h", *predator);

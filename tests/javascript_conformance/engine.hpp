@@ -35,11 +35,11 @@ class TestEngine : public CNodeEngine {
         return r;
     }
     explicit TestEngine(Realm r) : CNodeEngine(test_env, r.global, r.evaluator) {}
-    TestEngine(Realm r, Session& s) : CNodeEngine(test_env, r.global, r.evaluator, s) {}
+    TestEngine(Realm r, CSession& s) : CNodeEngine(test_env, r.global, r.evaluator, s) {}
 
 public:
     TestEngine() : TestEngine(fresh()) {}
-    explicit TestEngine(Session& s) : TestEngine(fresh(), s) {}
+    explicit TestEngine(CSession& s) : TestEngine(fresh(), s) {}
 };
 #else
 using TestEngine = CDuktapeEngine;

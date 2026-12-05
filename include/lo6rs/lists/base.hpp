@@ -19,10 +19,10 @@ inline const auto& list_registry() {
 }
 /// A registered, type-erased view of a named list; its IDs belong to that list.
 class CListBase {
-    Name m_name;
+    CName m_name;
 
 protected:
-    explicit CListBase(Name n) : m_name(std::move(n)) {
+    explicit CListBase(CName n) : m_name(std::move(n)) {
         m_name.validate();
         for (auto p : list_registry())
             if (p->name().programmatic == m_name.programmatic || p->name().human == m_name.human)
@@ -37,13 +37,13 @@ public:
         auto& v = detail::lists();
         v.erase(std::remove(v.begin(), v.end(), this), v.end());
     }
-    const Name& name() const noexcept {
+    const CName& name() const noexcept {
         return m_name;
     }
     virtual std::size_t size() const noexcept = 0;
     virtual std::vector<std::int32_t> ids() const = 0;
     virtual bool valid_id(std::int32_t) const noexcept = 0;
-    virtual const Name& item_name(std::int32_t) const = 0;
+    virtual const CName& item_name(std::int32_t) const = 0;
     virtual const void* item_address(std::int32_t) const = 0;
     virtual const CType& elementType() const noexcept = 0;
     virtual std::int32_t find_id(std::string_view, bool human = false) const = 0;
@@ -53,7 +53,7 @@ public:
     memory::any copy_item(std::int32_t id) const {
         return elementType().copyValue(item_address(id));
     }
-    virtual std::int32_t insert_value(Name, const memory::any&) {
+    virtual std::int32_t insert_value(CName, const memory::any&) {
         throw std::logic_error("read-only list");
     }
     virtual void assign_item(std::int32_t, const memory::any&) {

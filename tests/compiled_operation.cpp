@@ -35,18 +35,18 @@ struct CountingEnvelope final : CStreamGraphEnvelopeCodec {
         ++queries;
         return mode;
     }
-    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
-               const Context& c) const override {
+    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
+               const CContext& c) const override {
         inner->write(out, records, f, c);
     }
-    memory::Vector<CInlineGraphRecord> read(std::istream& in, const Format& f,
-                                           const Context& c) const override {
+    memory::Vector<CInlineGraphRecord> read(std::istream& in, const CFormat& f,
+                                           const CContext& c) const override {
         return inner->read(in, f, c);
     }
-    void finish_body(std::istream& in, const Format& f, const Context& c) const override {
+    void finish_body(std::istream& in, const CFormat& f, const CContext& c) const override {
         inner->finish_body(in, f, c);
     }
-    void finish(std::istream& in, const Format& f, const Context& c) const override {
+    void finish(std::istream& in, const CFormat& f, const CContext& c) const override {
         inner->finish(in, f, c);
     }
 };
@@ -54,7 +54,7 @@ struct CountingEnvelope final : CStreamGraphEnvelopeCodec {
 template <class Action> void rejects(Action action) {
     try {
         action();
-    } catch (const Error&) {
+    } catch (const CError&) {
         return;
     }
     throw std::runtime_error("expected serialization error");
@@ -66,7 +66,7 @@ static void invalid_plan_before_transport() {
     std::ostringstream out;
     f.write_graph(out, root);
     std::istringstream in(out.str() + "next document");
-    Context bad;
+    CContext bad;
     bad.object_identity = ObjectIdentityEncoding::FORMAT_DEFINED;
     rejects([&] { (void)f.read_graph_strict(in, bad); });
     CHECK(in.tellg() == 0);
@@ -86,7 +86,7 @@ static void component_plan_once() {
     config.graph_envelope = envelope;
     CCompiledBinaryFormat f(config);
     auto before = envelope->queries;
-    Context caller;
+    CContext caller;
     caller.format_state = 123;
     std::ostringstream out;
     f.write_graph(out, root, caller);

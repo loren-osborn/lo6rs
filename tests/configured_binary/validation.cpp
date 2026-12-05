@@ -27,7 +27,7 @@ void tree_and_errors() {
     auto packed = CCompiledBinaryFormat(CBinaryConfiguration::packed());
     std::ostringstream packed_out, old_out;
     packed.write_tree(packed_out, tree);
-    write_tree(old_out, tree, format<Binary>());
+    write_tree(old_out, tree, format<CBinary>());
     CHECK(packed_out.str() == old_out.str());
     Entry a;
     auto graph = graph_bytes(f, a);
@@ -58,7 +58,7 @@ void tree_and_errors() {
     bad.push_back('x');
     patch64(bad, 36, bad.size());
     THROWS(load_graph(f, bad));
-    Context low;
+    CContext low;
     low.max_graph_bytes = graph.size() - 1;
     THROWS(load_graph(f, graph, low));
     THROWS(f.write_graph(rejected, a, low));

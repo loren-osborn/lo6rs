@@ -23,7 +23,7 @@ struct Game : CObject {
 enum class TrailPolicy { follow, avoid, ignore };
 using DiffusionKernel = std::array<std::array<int, 3>, 3>;
 struct TrailGame : Game {
-    Image trails;
+    CImage trails;
     CByteBuffer history; // peak concentration, last 256 generations
     DiffusionKernel kernel{{{0, 1, 0}, {1, 4, 1}, {0, 1, 0}}};
     int decay = 2, deposit = 48;
@@ -33,7 +33,7 @@ struct TrailGame : Game {
     LO6RS_DECLARE_CLASS(TrailGame, Game);
 };
 struct ReproductiveGame : TrailGame {
-    std::array<Image, 2> mating_fields;
+    std::array<CImage, 2> mating_fields;
     int transition_per_million = 10;
     int clonal_births = 0, sexual_births = 0, strategy_mutations = 0;
     LO6RS_DECLARE_CLASS(ReproductiveGame, TrailGame);

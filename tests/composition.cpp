@@ -34,7 +34,7 @@ LO6RS_END_CLASS()
 int main() {
     try {
         Values v;
-        editor::Session e;
+        editor::CSession e;
         e.select(v);
         e.insert_element("data", 1, std::optional<int>{3});
         CHECK(v.data == std::vector<std::optional<int>>({1, 3, 2}));
@@ -54,7 +54,7 @@ int main() {
         CHECK(v.data[1] == 2);
         THROWS(e.edit_path("data", {0, 0}, memory::any(12)));
         CHECK(v.data[0] == 3);
-        scripting::Session s;
+        scripting::CSession s;
         auto id = s.bind(v);
         using scripting::Array;
         using scripting::Value;

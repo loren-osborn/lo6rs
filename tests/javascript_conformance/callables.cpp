@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 void retained_callable_lifetime() {
-    Session::Callable retained;
+    CSession::Callable retained;
     {
         TestEngine engine;
         engine.evaluate(

@@ -32,8 +32,8 @@ void test_genome_branches() {
             require(living_types().count(scout) == retained + 1,
                     "genome self-assignment leaked retention");
         }
-        const auto initial = encode(*game, format<Binary>(), false, true);
-        for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+        const auto initial = encode(*game, format<CBinary>(), false, true);
+        for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
             std::istringstream in(encode(*game, *f, false));
             auto branch = decode<Game>(in, *f, false);
             auto founder = std::dynamic_pointer_cast<GeneticCreature>(branch->creatures.front());
@@ -42,7 +42,7 @@ void test_genome_branches() {
                         founder->genome.preferences.at("affinity").front().index() == scout,
                     "nested genome values lost");
             {
-                editor::Session edit;
+                editor::CSession edit;
                 edit.select(*founder);
                 edit.follow("genome");
                 edit.set_map_entry("loci", std::string("thrift"), Alleles{1, 1});
@@ -72,9 +72,9 @@ void test_genome_branches() {
             child->genome.loci.at("thrift")[0] = 1;
             require(founder->genome.loci.at("thrift") == Alleles{0, 0},
                     "child aliases parent genome");
-            require(encode(*game, format<Binary>(), false, true) == initial,
+            require(encode(*game, format<CBinary>(), false, true) == initial,
                     "branch mutation changed original world");
-            for (auto next_format : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto next_format : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
                 std::istringstream next(encode(*branch, *next_format, false));
                 auto restored = decode<Game>(next, *next_format, false);
                 auto restored_child =
@@ -82,11 +82,11 @@ void test_genome_branches() {
                 require(restored_child && restored_child->genome.loci.at("thrift") == Alleles{1, 0},
                         "edited genotype failed cross-format reconstruction");
                 advance(*restored, 4);
-                std::istringstream control_input(encode(*branch, format<Binary>(), false));
-                auto control = decode<Game>(control_input, format<Binary>(), false);
+                std::istringstream control_input(encode(*branch, format<CBinary>(), false));
+                auto control = decode<Game>(control_input, format<CBinary>(), false);
                 advance(*control, 4);
-                require(encode(*restored, format<Binary>(), false, true) ==
-                            encode(*control, format<Binary>(), false, true),
+                require(encode(*restored, format<CBinary>(), false, true) ==
+                            encode(*control, format<CBinary>(), false, true),
                         "genome replay diverged");
             }
         }

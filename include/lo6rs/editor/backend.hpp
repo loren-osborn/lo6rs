@@ -10,12 +10,12 @@ namespace lo6rs {
 class CProperty;
 class CReflectedPropertyView;
 namespace editor {
-class Session;
+class CSession;
 /// UI interface; a Session never owns its backend.
-class Backend {
+class CBackend {
 public:
-    virtual ~Backend() = default;
-    virtual void present(Session&) = 0;
+    virtual ~CBackend() = default;
+    virtual void present(CSession&) = 0;
     // A UI-independent editor may use the backend's common text prompt.
     // Returning no value means cancel or unavailable; an immediate-mode UI
     // can instead provide its normal inline serialized-value control.

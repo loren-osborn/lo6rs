@@ -7,10 +7,10 @@
 namespace lo6rs::scripting::detail {
 /// A registry belongs to an engine instance, even when it borrows a Session.
 class HostCallables {
-    memory::UnorderedMap<std::string, Session::Callable> callables_;
+    memory::UnorderedMap<std::string, CSession::Callable> callables_;
 
 public:
-    void bind(std::string name, Session::Callable callable) {
+    void bind(std::string name, CSession::Callable callable) {
         if (!callable || !callables_.emplace(std::move(name), std::move(callable)).second)
             throw std::invalid_argument("empty or duplicate host callable");
     }

@@ -19,7 +19,7 @@ void checked_continuation(Hook&& hook, Next&& next) {
     const std::function<void(Args...)> once = [&](Args... args) {
         if (invoked) {
             repeated = true;
-            throw Error("repeated serialization continuation");
+            throw CError("repeated serialization continuation");
         }
         invoked = true;
         next(std::forward<Args>(args)...);
@@ -27,6 +27,6 @@ void checked_continuation(Hook&& hook, Next&& next) {
     };
     hook(once);
     if (!completed || repeated)
-        throw Error("serialization continuation must complete exactly once");
+        throw CError("serialization continuation must complete exactly once");
 }
 } // namespace lo6rs::serialization::detail

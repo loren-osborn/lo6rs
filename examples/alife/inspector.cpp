@@ -13,7 +13,7 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
     editor::CEditorRegistry registry;
     registry.composite(Terrain::staticClassInfo(), {"position", "Position"}, {"x", "y"});
     registry.composite(Creature::staticClassInfo(), {"position", "Position"}, {"x", "y"});
-    editor::Session session(nullptr, &registry);
+    editor::CSession session(nullptr, &registry);
     // Convenient session labels, distinct from saved address32 tokens.
     for (auto& c : game.creatures)
         session.bind("creature-" + std::to_string(c->id), *c);
@@ -26,7 +26,7 @@ void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream&
     }
     session.select(object);
     auto prototype = [&](const CObject& value) {
-        editor::Session readonly;
+        editor::CSession readonly;
         readonly.select(value);
         for (const auto& field : readonly.fields())
             out << "  " << field.name.programmatic << " = "

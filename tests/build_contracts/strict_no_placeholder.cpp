@@ -41,9 +41,9 @@ int main() {
             return 1;
     }
     // Authoritative runtime classes must work without an unknown factory.
-    auto definition = std::make_unique<CRuntimeDefinedClass>(Name{"RuntimeBase", "Runtime Base"},
+    auto definition = std::make_unique<CRuntimeDefinedClass>(CName{"RuntimeBase", "Runtime Base"},
                                                              &Base::staticClassInfo());
-    definition->addRuntimeProperty(Name{"value", "Value"}, integer_type<int>());
+    definition->addRuntimeProperty(CName{"value", "Value"}, integer_type<int>());
     const auto* runtime =
         &register_runtime_class(std::move(definition), [](const CClassInfo& info) {
             return std::make_unique<CRuntimeDefined<Base>>(info);
@@ -61,7 +61,7 @@ int main() {
     auto rejects = [](auto action, std::string_view message) {
         try {
             action();
-        } catch (const Error& e) {
+        } catch (const CError& e) {
             if (std::string_view(e.what()).find(message) != std::string_view::npos)
                 return true;
             std::cerr << "Unexpected rejection: " << e.what() << "\n";
@@ -69,39 +69,39 @@ int main() {
         return false;
     };
     std::istringstream unknown(R"("Holder" { "Value" = "Missing Base" {}; })");
-    if (!rejects([&] { read_tree_strict(unknown, format<Text>()); }, "unknown"))
+    if (!rejects([&] { read_tree_strict(unknown, format<CText>()); }, "unknown"))
         return 3;
     source.value = std::make_shared<Base>();
     std::ostringstream known_graph;
-    write_graph(known_graph, source, format<Text>());
+    write_graph(known_graph, source, format<CText>());
     auto missing_graph = known_graph.str();
     const auto name = missing_graph.find("\"Base\"");
     if (name == std::string::npos)
         return 8;
     missing_graph.replace(name, 6, "\"Missing Base\"");
     std::istringstream unknown_graph(missing_graph);
-    if (!rejects([&] { read_graph_strict(unknown_graph, format<Text>()); }, "unknown"))
+    if (!rejects([&] { read_graph_strict(unknown_graph, format<CText>()); }, "unknown"))
         return 5;
     std::istringstream unknown_field(R"({"Extra"=42;})");
     Base base;
-    if (!rejects([&] { read_object_strict(unknown_field, base, format<Text>()); }, "unknown"))
+    if (!rejects([&] { read_object_strict(unknown_field, base, format<CText>()); }, "unknown"))
         return 6;
     std::istringstream section(R"("Holder" { "Value" = "Missing Base" {}; })");
-    if (!rejects([&] { read_tree_section_strict(section, section.str().size(), format<Text>()); },
+    if (!rejects([&] { read_tree_section_strict(section, section.str().size(), format<CText>()); },
                  "unknown"))
         return 7;
-    Context conflict;
+    CContext conflict;
     conflict.unknown_classes = UnknownClassPolicy::PRESERVE;
     std::istringstream untouched("!");
-    if (!rejects([&] { read_tree_strict(untouched, format<Text>(), conflict); }, "strict") ||
+    if (!rejects([&] { read_tree_strict(untouched, format<CText>(), conflict); }, "strict") ||
         untouched.peek() != '!')
         return 4;
     // Dynamic inference of a strict-only target fails safely, without a link dependency.
-    Context recovery;
+    CContext recovery;
     std::istringstream missing(R"("Missing Native" {})");
     if (!rejects(
             [&] {
-                (void)read_tree_permissive<>(missing, format<Text>(), recovery,
+                (void)read_tree_permissive<>(missing, format<CText>(), recovery,
                                              NativeOnly::staticClassInfo());
             },
             "factory"))
@@ -110,7 +110,7 @@ int main() {
     // before it has received its unresolved logical name and opaque fields.
     CUnknownObject unresolved;
     std::istringstream unresolved_input("{}");
-    if (!rejects([&] { read_object_strict(unresolved_input, unresolved, format<Text>()); },
+    if (!rejects([&] { read_object_strict(unresolved_input, unresolved, format<CText>()); },
                  "authoritative") ||
         unresolved_input.peek() != '{') {
         std::cerr << "strict reader accepted a recovery-only descriptor\n";

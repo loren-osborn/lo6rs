@@ -7,13 +7,13 @@
 
 namespace lo6rs::scripting {
 /// Session-scoped bindings, conversions and opaque-field context; no engine ownership.
-class Session {
+class CSession {
     detail::CObjectBindings m_bindings;
     detail::CValueConversions m_conversions;
-    const serialization::Format* m_pGenericDefault{};
+    const serialization::CFormat* m_pGenericDefault{};
     memory::any m_formatState;
-    serialization::Context format_context() const {
-        serialization::Context c;
+    serialization::CContext format_context() const {
+        serialization::CContext c;
         c.format_state = m_formatState;
         return c;
     }
@@ -25,14 +25,14 @@ class Session {
     }
 
 public:
-    explicit Session(const serialization::Format* generic_default = nullptr) {
+    explicit CSession(const serialization::CFormat* generic_default = nullptr) {
         for (auto f : serialization::formats())
             if (f->human_readable && f->read_generic && f->write_generic) {
                 if (generic_default == f) {
                     m_pGenericDefault = f;
                     return;
                 }
-                if (!m_pGenericDefault || f == &serialization::format<serialization::Text>())
+                if (!m_pGenericDefault || f == &serialization::format<serialization::CText>())
                     m_pGenericDefault = f;
             }
         if (generic_default)
@@ -49,7 +49,7 @@ public:
     // session must remain alive for the call; no engine handle is retained here.
     using Callable = std::function<Value(const Array&)>;
     memory::any invoke_callable(const Callable& callable, const CType& result,
-                                const std::vector<Parameter>& parameters,
+                                const std::vector<CParameter>& parameters,
                                 const std::vector<memory::any>& arguments) const {
         if (!callable || arguments.size() > parameters.size())
             throw std::invalid_argument("invalid script callable or argument count");
@@ -139,8 +139,8 @@ public:
         auto& o = m_bindings.view(t).get();
         serialization::replace_generic_snapshot(o, serialization::with_generic_erased(o, key));
     }
-    Description describe(CObjectToken t) const {
-        Description d;
+    CDescription describe(CObjectToken t) const {
+        CDescription d;
         auto& cls = m_bindings.object(t).classInfo();
         for (auto& p : reflected_properties(m_bindings.view(t)))
             d.properties.push_back(p.name());

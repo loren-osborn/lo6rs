@@ -6,21 +6,21 @@
 
 namespace lo6rs::serialization::detail {
 inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
-                                          const CUnknownProperty* property, const Format& f,
-                                          const Context& c, std::size_t& remaining) {
+                                          const CUnknownProperty* property, const CFormat& f,
+                                          const CContext& c, std::size_t& remaining) {
     RecoveredMetadata result;
     if (!c.capture_unknown_metadata)
         return result;
     auto values = c.capture_unknown_metadata(definition, property, f);
     if (values.size() > c.max_collection)
-        throw Error("metadata entry limit exceeded");
+        throw CError("metadata entry limit exceeded");
     memory::UnorderedMap<std::string_view, std::size_t> counts;
     for (auto& value : values) {
         if (value.key.size() > c.max_string || value.key.size() > remaining)
-            throw Error("metadata key limit exceeded");
+            throw CError("metadata key limit exceeded");
         remaining -= value.key.size();
         if (value.bytes.size() > c.max_string || value.bytes.size() > remaining)
-            throw Error("metadata value byte limit exceeded");
+            throw CError("metadata value byte limit exceeded");
         remaining -= value.bytes.size();
         ++counts[value.key];
     }
@@ -49,7 +49,7 @@ inline RecoveredMetadata recover_metadata(const CUnknownPropertySet& definition,
                 entry.validated =
                     CMetadataValue{value.key, type->type->copyBoxed(interpreted), type->type};
                 entry.status = RecoveredMetadataStatus::VALID;
-            } catch (const Error&) {
+            } catch (const CError&) {
                 entry.status = RecoveredMetadataStatus::INVALID_VALUE;
             } catch (const std::invalid_argument&) {
                 entry.status = RecoveredMetadataStatus::INVALID_VALUE;

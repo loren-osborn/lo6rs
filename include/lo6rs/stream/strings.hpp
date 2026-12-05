@@ -27,9 +27,9 @@ public:
     virtual memory::Vector<std::string> section_dependencies() const {
         return {};
     }
-    virtual void write(std::ostream&, std::string_view, const Context&,
+    virtual void write(std::ostream&, std::string_view, const CContext&,
                        const CStreamStringServices&) const = 0;
-    virtual std::string read(std::istream&, const Context&, const CStreamStringServices&) const = 0;
+    virtual std::string read(std::istream&, const CContext&, const CStreamStringServices&) const = 0;
 };
 namespace stream_detail {
 class QuotedString final : public CStreamStringCodec {
@@ -40,11 +40,11 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
-    void write(std::ostream& out, std::string_view value, const Context&,
+    void write(std::ostream& out, std::string_view value, const CContext&,
                const CStreamStringServices&) const override {
         detail::quoted_write(out, value);
     }
-    std::string read(std::istream& in, const Context& c,
+    std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         return detail::quoted_read(in, c.max_string);
     }
@@ -57,14 +57,14 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    void write(std::ostream& out, std::string_view value, const Context&,
+    void write(std::ostream& out, std::string_view value, const CContext&,
                const CStreamStringServices&) const override {
         if (value.find('\0') != std::string_view::npos)
-            throw Error("embedded NUL in terminated string");
+            throw CError("embedded NUL in terminated string");
         detail::literal(out, value);
         detail::put(out, 0);
     }
-    std::string read(std::istream& in, const Context& c,
+    std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         std::string result;
         for (;;) {
@@ -72,7 +72,7 @@ public:
             if (!ch)
                 return result;
             if (result.size() >= c.max_string)
-                throw Error("stream string limit exceeded");
+                throw CError("stream string limit exceeded");
             result.push_back(ch);
         }
     }
@@ -84,7 +84,7 @@ public:
     explicit LengthString(std::shared_ptr<const CStreamIndexCodec> length)
         : m_pLength(std::move(length)) {
         if (!m_pLength)
-            throw Error("missing string length codec");
+            throw CError("missing string length codec");
         require_stream_index_boundary(m_pLength->boundary_contract());
     }
     CStreamBoundary boundary_contract() const noexcept override {
@@ -93,12 +93,12 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    void write(std::ostream& out, std::string_view value, const Context&,
+    void write(std::ostream& out, std::string_view value, const CContext&,
                const CStreamStringServices&) const override {
         m_pLength->write(out, value.size());
         detail::literal(out, value);
     }
-    std::string read(std::istream& in, const Context& c,
+    std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices&) const override {
         return detail::sized_string_read(in, m_pLength->read(in), c.max_string, std::string{});
     }
@@ -113,16 +113,16 @@ public:
     StreamPoolRequirement pool_requirement() const noexcept override {
         return StreamPoolRequirement::STRING_POOL;
     }
-    void write(std::ostream& out, std::string_view value, const Context& c,
+    void write(std::ostream& out, std::string_view value, const CContext& c,
                const CStreamStringServices& s) const override {
         if (!s.pool || !s.indices)
-            throw Error("missing stream string pool service");
+            throw CError("missing stream string pool service");
         s.indices->write(out, s.pool->intern_string(value, c));
     }
-    std::string read(std::istream& in, const Context&,
+    std::string read(std::istream& in, const CContext&,
                      const CStreamStringServices& s) const override {
         if (!s.pool || !s.indices)
-            throw Error("missing stream string pool service");
+            throw CError("missing stream string pool service");
         return std::string(s.pool->lookup_string(s.indices->read(in)));
     }
 };
@@ -132,7 +132,7 @@ class HexString final : public CStreamStringCodec {
 public:
     explicit HexString(std::shared_ptr<const CStreamStringCodec> inner) : m_pInner(std::move(inner)) {
         if (!m_pInner)
-            throw Error("missing inner stream string codec");
+            throw CError("missing inner stream string codec");
     }
     CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
@@ -146,7 +146,7 @@ public:
     memory::Vector<std::string> section_dependencies() const override {
         return m_pInner->section_dependencies();
     }
-    void write(std::ostream& out, std::string_view value, const Context& c,
+    void write(std::ostream& out, std::string_view value, const CContext& c,
                const CStreamStringServices& s) const override {
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes / 2;
@@ -154,7 +154,7 @@ public:
         std::ostream raw(&bounded);
         m_pInner->write(raw, value, c, s);
         if (!raw)
-            throw Error("hex adapter payload limit exceeded");
+            throw CError("hex adapter payload limit exceeded");
         detail::put(out, '"');
         constexpr char digits[] = "0123456789abcdef";
         for (unsigned char b : buffer.view()) {
@@ -163,11 +163,11 @@ public:
         }
         detail::put(out, '"');
     }
-    std::string read(std::istream& in, const Context& c,
+    std::string read(std::istream& in, const CContext& c,
                      const CStreamStringServices& s) const override {
         auto hex = detail::quoted_read(in, c.max_graph_bytes);
         if (hex.size() % 2)
-            throw Error("odd hex adapter payload");
+            throw CError("odd hex adapter payload");
         auto digit = [](char b) -> unsigned {
             if (b >= '0' && b <= '9')
                 return b - '0';
@@ -175,7 +175,7 @@ public:
                 return b - 'a' + 10;
             if (b >= 'A' && b <= 'F')
                 return b - 'A' + 10;
-            throw Error("invalid hex adapter digit");
+            throw CError("invalid hex adapter digit");
         };
         std::string bytes;
         bytes.reserve(hex.size() / 2);
@@ -184,7 +184,7 @@ public:
         std::istringstream raw(std::move(bytes));
         auto value = m_pInner->read(raw, c, s);
         if (raw.bad() || raw.fail() || raw.rdbuf()->sgetc() != EOF)
-            throw Error("trailing or invalid hex adapter data");
+            throw CError("trailing or invalid hex adapter data");
         return value;
     }
 };

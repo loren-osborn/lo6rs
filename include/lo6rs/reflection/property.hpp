@@ -26,14 +26,14 @@ protected:
 class CProperty {
     friend class CClassInfo;
     MetadataValues m_metadata;
-    Name m_name;
+    CName m_name;
     TypePtr m_pType;
     PropertyPresentation m_presentation;
     std::function<void*(CObject&)> m_mutable;
     std::function<const void*(const CObject&)> m_constAddress;
     std::function<void(CObject&, const memory::any&)> m_setter;
     bool m_runtime = false;
-    CProperty(Name name, TypePtr type, PropertyPresentation presentation)
+    CProperty(CName name, TypePtr type, PropertyPresentation presentation)
         : m_name(std::move(name)), m_pType(std::move(type)), m_presentation(presentation),
           m_runtime(true) {
         m_name.validate();
@@ -49,7 +49,7 @@ class CProperty {
 public:
     template <class C, class T>
         requires std::derived_from<C, CObject> && (!std::is_const_v<T>)
-    CProperty(Name name, T C::* member, TypedType<T> type,
+    CProperty(CName name, T C::* member, TypedType<T> type,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : m_name(std::move(name)), m_pType(std::move(type)), m_presentation(presentation),
           m_mutable([member](CObject& obj) -> void* {
@@ -67,7 +67,7 @@ public:
             throw std::invalid_argument("invalid property presentation");
     }
     template <class C, class T, class Setter>
-    CProperty(Name name, T C::* member, TypedType<T> type, Setter setter,
+    CProperty(CName name, T C::* member, TypedType<T> type, Setter setter,
               PropertyPresentation presentation = PropertyPresentation::NORMAL)
         : CProperty(std::move(name), member, std::move(type), presentation) {
         m_setter = [setter = std::move(setter)](CObject& obj, const memory::any& value) {
@@ -98,7 +98,7 @@ public:
     PropertyPresentation presentation() const noexcept {
         return m_presentation;
     }
-    const Name& name() const noexcept {
+    const CName& name() const noexcept {
         return m_name;
     }
     const CType& type() const noexcept {

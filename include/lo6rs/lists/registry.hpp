@@ -17,7 +17,7 @@ template <class T, class Source> class RegistryList final : public CListBase {
     }
 
 public:
-    explicit RegistryList(Name n) : CListBase(std::move(n)) {}
+    explicit RegistryList(CName n) : CListBase(std::move(n)) {}
     std::size_t size() const noexcept override {
         return entries().size();
     }
@@ -32,7 +32,7 @@ public:
             out.push_back(static_cast<std::int32_t>(i));
         return out;
     }
-    const Name& item_name(std::int32_t id) const override {
+    const CName& item_name(std::int32_t id) const override {
         if (!valid_id(id))
             throw std::out_of_range("registry index");
         return entries()[static_cast<std::size_t>(id)]->name();

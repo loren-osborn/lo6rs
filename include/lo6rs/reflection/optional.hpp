@@ -70,13 +70,13 @@ public:
         if (v)
             m_pElement->validate(&*v);
     }
-    void write(std::ostream& s, const void* p, const serialization::Format& f,
-               const serialization::Context& c) const override {
+    void write(std::ostream& s, const void* p, const serialization::CFormat& f,
+               const serialization::CContext& c) const override {
         auto child = c.sequence_element();
         auto& v = *static_cast<const Value*>(p);
         validate(p);
         if (v && !c.max_collection)
-            throw serialization::Error("collection limit exceeded");
+            throw serialization::CError("collection limit exceeded");
         serialization::detail::sequence_begin(s, f, v ? 1 : 0, c);
         if (v) {
             serialization::detail::sequence_item_begin(s, f, c, 0);
@@ -85,8 +85,8 @@ public:
         }
         serialization::detail::sequence_end(s, f, c);
     }
-    memory::any readDefault(std::istream& s, const serialization::Format& f,
-                             const serialization::Context& c) const override {
+    memory::any readDefault(std::istream& s, const serialization::CFormat& f,
+                             const serialization::CContext& c) const override {
         auto child = c.sequence_element();
         auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection ? 1 : 0, c);
         Value next;
@@ -99,8 +99,8 @@ public:
         validate(&next);
         return next;
     }
-    memory::any readValue(std::istream& s, const void*, const serialization::Format& f,
-                           const serialization::Context& c) const override {
+    memory::any readValue(std::istream& s, const void*, const serialization::CFormat& f,
+                           const serialization::CContext& c) const override {
         return readDefault(s, f, c);
     }
     void restoreValue(void* p, const memory::any& a) const override {
@@ -120,8 +120,8 @@ public:
         validate(&memory::any_cast<const Value&>(a));
         restoreValue(p, a);
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         auto next = readDefault(s, f, c);
         assignValue(p, next);
     }

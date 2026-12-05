@@ -12,7 +12,7 @@ class CLuaEngine {
 
 public:
     CLuaEngine();
-    explicit CLuaEngine(Session& session);
+    explicit CLuaEngine(CSession& session);
     ~CLuaEngine();
     CLuaEngine(const CLuaEngine&) = delete;
     CLuaEngine& operator=(const CLuaEngine&) = delete;
@@ -26,7 +26,7 @@ public:
     bool has_global_callable(std::string_view name);
     /// Retain the current function and closure, rather than looking up its name each call.
     /// Invoke on the owning thread; invocation after engine destruction rejects.
-    Session::Callable retain_global_callable(std::string_view name);
-    void bind_host_callable(std::string name, Session::Callable callable);
+    CSession::Callable retain_global_callable(std::string_view name);
+    void bind_host_callable(std::string name, CSession::Callable callable);
 };
 } // namespace lo6rs::scripting

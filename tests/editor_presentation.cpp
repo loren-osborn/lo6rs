@@ -34,10 +34,10 @@ LO6RS_END_CLASS()
 struct Child : Sample {
     LO6RS_DECLARE_CLASS(Child, Sample);
 };
-LO6RS_BEGIN_CLASS(Child, "Child") LO6RS_END_CLASS() struct TestBackend : Backend {
+LO6RS_BEGIN_CLASS(Child, "Child") LO6RS_END_CLASS() struct TestBackend : CBackend {
     std::vector<std::optional<std::string>> inputs;
     std::size_t count = 0;
-    void present(Session&) override {}
+    void present(CSession&) override {}
     std::optional<std::string> prompt(const CProperty&, std::string_view) override {
         return inputs.at(count++);
     }
@@ -56,13 +56,13 @@ int main() try {
     bool cancel = true;
     registry.composite(
         cls, {"custom"}, {"x", "y"},
-        [&](const Session& session, Backend&) -> std::optional<std::vector<memory::any>> {
+        [&](const CSession& session, CBackend&) -> std::optional<std::vector<memory::any>> {
             CHECK(session.composite_text("custom").size() == 2);
             if (cancel)
                 return std::nullopt;
             return std::vector<memory::any>{3, 4};
         });
-    Session s(nullptr, &registry);
+    CSession s(nullptr, &registry);
     s.select(sample);
     CHECK(s.fields().size() == 3 && !s.editable("id") && s.editable("normal"));
     THROWS(s.text("x"));
@@ -112,7 +112,7 @@ int main() try {
     CHECK(child.x == 9 && child.y == 10);
     cls.property("id").set(sample, 42);
     cls.property("x").set(sample, 7);
-    scripting::Session script;
+    scripting::CSession script;
     auto t = script.bind(sample);
     script.set(t, "x", 8.0);
     for (auto f : serialization::formats()) {
@@ -125,7 +125,7 @@ int main() try {
     auto e = enum_type<int>({{0, {"seekingFood"}}, {1, {"maxHP", "Maximum HP"}}}, 1);
     CHECK(e->choices()[0].human == "Seeking Food" && e->choices()[1].human == "Maximum HP");
     THROWS(enum_type<int>({{0, {"idle"}}, {1, {"other", "Idle"}}}));
-    THROWS(Name(""));
+    THROWS(CName(""));
     for (auto f : serialization::formats()) {
         std::stringstream bytes;
         int n = 0;
@@ -134,7 +134,7 @@ int main() try {
         e->read(bytes, &n, *f, {});
         CHECK(n == 0);
     }
-    std::vector<Parameter> signature{
+    std::vector<CParameter> signature{
         {integer_type<int>(0, 10), Passing::VALUE, "a", {}},
         {integer_type<int>(0, 10), Passing::VALUE, "b", memory::any(3)}};
     int called = 0;

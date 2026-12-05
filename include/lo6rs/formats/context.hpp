@@ -26,7 +26,7 @@ struct CTextSyntax {
         if ((!native_pairs && !exchanged_pairs) || (assignment != '=' && assignment != ':') ||
             (separator != ';' && separator != ',') || indentation.size() > 32 ||
             indentation.find_first_not_of(" \t") != std::string::npos)
-            throw Error("invalid text syntax");
+            throw CError("invalid text syntax");
     }
 };
 /// Native relationship presented by an object codec, independent of topology.
@@ -43,13 +43,13 @@ struct CObjectWriteEdge {
 struct CObjectReadEdge {
     ObjectEdgeKind kind;
     const CClassInfo& (*declared_class)();
-    const Format& (*codec_format)();
-    std::string (*read_identity)(std::istream&, const Context&);
+    const CFormat& (*codec_format)();
+    std::string (*read_identity)(std::istream&, const CContext&);
 };
 /// Per-operation limits, borrowed services, schema selections and identity mappings.
 /// Nested copies inherit policies and consume one depth level; graph/tree engines
 /// install traversal callbacks only for the duration of their operations.
-struct Context {
+struct CContext {
     std::size_t max_string = 1u << 20;
     std::size_t max_collection = 1u << 20;
     std::size_t max_depth = 128;
@@ -72,18 +72,18 @@ struct Context {
     bool require_original_graph_for_opaque = false;
     // Trusted application hook for a missing serialized class name on graph or tree read.
     // Register definitions explicitly; the reader repeats ordinary lookup afterward.
-    std::function<void(std::string_view, const Format&)> load_graph_class;
+    std::function<void(std::string_view, const CFormat&)> load_graph_class;
     // Optional trusted policy, highest-priority candidate first. Only formats
     // with complete-value and equivalence capabilities participate; no default guesses.
     std::function<memory::Vector<std::shared_ptr<const CType>>(
-        const CUnknownPropertySet&, const CUnknownProperty&, const Format&)>
+        const CUnknownPropertySet&, const CUnknownProperty&, const CFormat&)>
         unknown_property_candidates;
     bool promote_unknown_properties = false;
     // A trusted, read-scoped consumer supplies original metadata values from
     // its own physical schema/metadata placement, once per inferred definition.
     // Null property denotes the unresolved class itself.
     std::function<memory::Vector<CSerializedMetadata>(const CUnknownPropertySet&,
-                                                     const CUnknownProperty*, const Format&)>
+                                                     const CUnknownProperty*, const CFormat&)>
         capture_unknown_metadata;
     // Internal read transaction: defer population finalization to the outer
     // direct object, tree or graph reader, not temporary embedded values.
@@ -91,17 +91,17 @@ struct Context {
     // Internal synchronous write traversal. Nullopt means the representation
     // wrote the entire edge; an engaged value is an identity for the native
     // reference codec to encode (empty string denotes null).
-    std::function<std::optional<std::string>(std::ostream&, CObjectWriteEdge, const Context&)>
+    std::function<std::optional<std::string>(std::ostream&, CObjectWriteEdge, const CContext&)>
         write_object_edge;
     // Internal document reconstruction: return the existing shared ownership
     // block, irrespective of whether the destination observes or retains it.
-    std::function<std::shared_ptr<CObject>(std::istream&, CObjectReadEdge, const Context&)>
+    std::function<std::shared_ptr<CObject>(std::istream&, CObjectReadEdge, const CContext&)>
         read_object_edge;
-    std::function<void(std::istream&, CObject&, const Context&)> read_object_value;
+    std::function<void(std::istream&, CObject&, const CContext&)> read_object_value;
     // Physical inline identity decoding also serves the opaque reference scanner.
-    std::function<std::string(std::istream&, const Context&)> read_graph_reference;
+    std::function<std::string(std::istream&, const CContext&)> read_graph_reference;
     std::function<void(std::ostream&, const CInlineGraphReference&, std::string_view, bool,
-                       const Context&)>
+                       const CContext&)>
         write_opaque_graph_reference;
     CSerializationFieldContext field{};
     // Per bulk value budget, independent of ordinary sequence limits.
@@ -145,21 +145,21 @@ struct Context {
                stream_text_syntax;
     }
     /// Enter a reflected field without consuming a structural depth level.
-    Context at_field(CSerializationFieldContext location) const {
+    CContext at_field(CSerializationFieldContext location) const {
         auto child = *this;
         child.field = location;
         return child;
     }
     /// Copy the policies for a nested value; throw Error when depth is exhausted.
-    Context nested() const {
+    CContext nested() const {
         if (max_depth < 2)
-            throw Error("serialization depth limit exceeded");
+            throw CError("serialization depth limit exceeded");
         auto child = *this;
         --child.max_depth;
         return child;
     }
     /// Enter a nested sequence element, retaining the field identity and incrementing depth.
-    Context sequence_element() const {
+    CContext sequence_element() const {
         auto child = nested();
         ++child.field.sequence_depth;
         return child;
@@ -180,7 +180,7 @@ private:
     void bind_identity(std::string id, Object& obj, Map& identities) {
         if (id.empty() || objects.contains(id) || const_objects.contains(id) ||
             object_ids.contains(&obj))
-            throw Error("duplicate or empty object identity");
+            throw CError("duplicate or empty object identity");
         auto position = identities.emplace(id, &obj).first;
         try {
             object_ids.emplace(&obj, std::move(id));

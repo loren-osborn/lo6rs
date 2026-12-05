@@ -6,7 +6,7 @@ class ExtraDictionaryState final : public CStreamSectionState {
     memory::Vector<std::string> m_entries;
 
 public:
-    std::size_t intern(std::string_view value, const Context& c) {
+    std::size_t intern(std::string_view value, const CContext& c) {
         if (auto id = m_ids.find(std::string(value)))
             return *id;
         auto id = m_ids.append(std::string(value), c.max_collection);
@@ -15,26 +15,26 @@ public:
     }
     const std::string& lookup(std::size_t id) const {
         if (id >= m_entries.size())
-            throw Error("invalid extra dictionary index");
+            throw CError("invalid extra dictionary index");
         return m_entries[id];
     }
-    void write(std::ostream& out, const Context& c, const CStreamStringServices&) override {
+    void write(std::ostream& out, const CContext& c, const CStreamStringServices&) override {
         auto count = network_index32();
         auto codec = length_prefixed_string(count);
         count->write(out, m_entries.size());
         for (const auto& entry : m_entries)
             codec->write(out, entry, c, {});
     }
-    void read(std::istream& in, const Context& c, const CStreamStringServices&) override {
+    void read(std::istream& in, const CContext& c, const CStreamStringServices&) override {
         auto count = network_index32();
         auto codec = length_prefixed_string(count);
         auto n = count->read(in);
         if (n > c.max_collection)
-            throw Error("extra dictionary limit");
+            throw CError("extra dictionary limit");
         for (std::size_t i = 0; i < n; ++i) {
             auto value = codec->read(in, c, {});
             if (m_ids.find(value))
-                throw Error("duplicate extra dictionary value");
+                throw CError("duplicate extra dictionary value");
             (void)intern(value, c);
         }
     }
@@ -52,7 +52,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    std::unique_ptr<CStreamSectionState> create(StreamDirection, const Context&) const override {
+    std::unique_ptr<CStreamSectionState> create(StreamDirection, const CContext&) const override {
         return std::make_unique<ExtraDictionaryState>();
     }
 };
@@ -60,7 +60,7 @@ class ExtraDictionaryCodec final : public CStreamStringCodec {
     static ExtraDictionaryState& state(const CStreamStringServices& s) {
         auto* result = dynamic_cast<ExtraDictionaryState*>(&s.section("extra"));
         if (!result)
-            throw Error("wrong extra dictionary state type");
+            throw CError("wrong extra dictionary state type");
         return *result;
     }
 
@@ -71,11 +71,11 @@ public:
     memory::Vector<std::string> section_dependencies() const override {
         return {"extra"};
     }
-    void write(std::ostream& out, std::string_view value, const Context& c,
+    void write(std::ostream& out, std::string_view value, const CContext& c,
                const CStreamStringServices& s) const override {
         network_index32()->write(out, state(s).intern(value, c));
     }
-    std::string read(std::istream& in, const Context&,
+    std::string read(std::istream& in, const CContext&,
                      const CStreamStringServices& s) const override {
         return state(s).lookup(network_index32()->read(in));
     }

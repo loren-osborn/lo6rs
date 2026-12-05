@@ -6,14 +6,14 @@
 
 namespace lo6rs::serialization::detail {
 /// Reject nested or externally bound traversal state before starting a new document.
-inline void graph_context(const Context& c) {
+inline void graph_context(const CContext& c) {
     if (c.has_identity_bindings() || c.has_traversal_services())
-        throw Error("graph requires an independent identity context");
+        throw CError("graph requires an independent identity context");
 }
 /// The outer read owns population finalization. Copy caller state, never install
 /// callbacks on the supplied options. Traversal services borrow local owners.
-inline Context document_read_context(const Context& options) {
-    Context c = options;
+inline CContext document_read_context(const CContext& options) {
+    CContext c = options;
     c.defer_unknown_population = true;
     return c;
 }

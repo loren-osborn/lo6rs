@@ -43,24 +43,24 @@ using ModelIndex = lo6rs::resources::CResourceIndex<models, true>;
 // Value types do not need to derive from CObject. This codec composes the
 // configured format's scalar operations and works for each built-in format.
 namespace lo6rs::serialization {
-template <class F> struct Codec<demo::Point, F> {
-    static void write(std::ostream& out, const demo::Point& p, const Context& c) {
+template <class F> struct CCodec<demo::Point, F> {
+    static void write(std::ostream& out, const demo::Point& p, const CContext& c) {
         F::begin_write(out);
         F::field_write(out, "X");
-        Codec<float, F>::write(out, p.x, c);
+        CCodec<float, F>::write(out, p.x, c);
         F::field_end_write(out);
         F::field_write(out, "Y");
-        Codec<float, F>::write(out, p.y, c);
+        CCodec<float, F>::write(out, p.y, c);
         F::field_end_write(out);
         F::end_write(out);
     }
-    static demo::Point read(std::istream& in, const Context& c) {
+    static demo::Point read(std::istream& in, const CContext& c) {
         F::begin_read(in);
         F::field_read(in, "X");
-        auto x = Codec<float, F>::read(in, c);
+        auto x = CCodec<float, F>::read(in, c);
         F::field_end_read(in);
         F::field_read(in, "Y");
-        auto y = Codec<float, F>::read(in, c);
+        auto y = CCodec<float, F>::read(in, c);
         F::field_end_read(in);
         F::end_read(in);
         return {x, y};
@@ -127,19 +127,19 @@ int main(int argc, char** argv) {
             if (demo::models().resident(soldier) || demo::textures().resident(texture) ||
                 demo::models().count(soldier) != 2)
                 return 1;
-            serialization::Context context;
+            serialization::CContext context;
             context.bind("hero", hero);
             context.bind("guard", guard);
             auto legacy = context;
             legacy.select(demo::Actor::staticClassInfo(), "legacy");
             if (argc > 1 && std::string_view(argv[1]) == "--legacy") {
                 serialization::write_object(std::cout, hero,
-                                            serialization::format<serialization::Text>(), legacy);
+                                            serialization::format<serialization::CText>(), legacy);
                 return 0;
             }
             if (argc > 1 && std::string_view(argv[1]) == "--editor") {
                 std::string_view backend_name = argc > 2 ? argv[2] : "stream";
-                editor::Session session;
+                editor::CSession session;
                 session.bind("hero", hero);
                 session.bind("guard", guard);
                 session.select(hero);
@@ -187,7 +187,7 @@ int main(int argc, char** argv) {
                 std::stringstream data;
                 serialization::write_object(data, hero, *format, context);
                 demo::Hero copy;
-                serialization::Context reader;
+                serialization::CContext reader;
                 reader.bind("guard", guard);
                 serialization::read_object(data, copy, *format, reader);
                 if (copy.health != hero.health || copy.model.index() != hero.model.index() ||

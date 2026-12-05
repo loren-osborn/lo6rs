@@ -26,7 +26,7 @@ public:
 
 private:
     struct Entry {
-        Name name;
+        CName name;
         std::uint32_t count{};
         std::unique_ptr<T> object;
         Loader load;
@@ -175,7 +175,7 @@ private:
     }
 
 public:
-    explicit BasicResourceList(Name n, Edges edges = {}, Order order = {})
+    explicit BasicResourceList(CName n, Edges edges = {}, Order order = {})
         : CResourceList(std::move(n)), m_comparator(std::move(order)), m_edges(std::move(edges)) {
         if constexpr (same_list_policy<Tag> != SameList::PROHIBITED && !Permanent) {
             if (!m_edges) {
@@ -238,7 +238,7 @@ public:
     bool deleted(std::int32_t i) const {
         return slot(i).count == deleted_refcount;
     }
-    const Name& item_name(std::int32_t i) const override {
+    const CName& item_name(std::int32_t i) const override {
         return live(i).name;
     }
     std::int32_t find_id(std::string_view s, bool human = false) const override {
@@ -271,11 +271,11 @@ public:
     }
     // Single-name registration does not apply Name's camel-case transformation.
     std::int32_t append_named(std::string_view name, Loader load) {
-        return append(Name{name, name}, std::move(load));
+        return append(CName{name, name}, std::move(load));
     }
     /// Register a lazy loader, or restore a tombstone with the same canonical name.
     /// A failed registration leaves live names and reserved slots unchanged.
-    std::int32_t append(Name n, Loader load) {
+    std::int32_t append(CName n, Loader load) {
         n.validate();
         check_mutation();
         if (m_sealed && !Dynamic)

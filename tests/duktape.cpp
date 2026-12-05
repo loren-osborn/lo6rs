@@ -27,7 +27,7 @@ static void node_realm_lifetime() {
     node_check(napi_call_function(test_env, global, realm_factory, 0, nullptr, &pair));
     node_check(napi_get_element(test_env, pair, 0, &realm));
     node_check(napi_get_element(test_env, pair, 1, &evaluator));
-    Session::Callable saved;
+    CSession::Callable saved;
     {
         CNodeEngine engine(test_env, realm, evaluator);
         THROWS(CNodeEngine(test_env, realm, evaluator));

@@ -12,7 +12,7 @@ using namespace lo6rs::serialization;
         bool caught = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const Error&) {                                                                   \
+        } catch (const CError&) {                                                                   \
             caught = true;                                                                         \
         }                                                                                          \
         CHECK(caught);                                                                             \
@@ -55,24 +55,24 @@ int main() {
     "Offset" = -9;
 }
 )";
-        auto& text = format<Text>();
+        auto& text = format<CText>();
         auto section = encode_tree_section(roots, text);
         CHECK(section == expected);
         // Synthetic mixed asset envelope: little-endian byte length, two
         // reflected roots, then raw binary bytes. No seek or read-ahead.
         const std::string pixels("\x00\xff\x20\x0a", 4);
         std::ostringstream mixed;
-        Codec<std::uint32_t, Binary>::write(mixed, static_cast<std::uint32_t>(section.size()), {});
+        CCodec<std::uint32_t, CBinary>::write(mixed, static_cast<std::uint32_t>(section.size()), {});
         mixed << section << pixels;
         Nonseekable buffer(mixed.str());
         std::istream in(&buffer);
-        const auto n = Codec<std::uint32_t, Binary>::read(in, {});
+        const auto n = CCodec<std::uint32_t, CBinary>::read(in, {});
         auto copies = read_tree_section(in, n, text);
         CHECK(copies.size() == 2);
         CHECK(dynamic_cast<SequenceInfo&>(*copies[0]).frame->offset == 7);
         CHECK(dynamic_cast<FrameInfo&>(*copies[1]).offset == -9);
         CHECK(std::string(std::istreambuf_iterator<char>(in), {}) == pixels);
-        for (auto f : {&format<Binary>(), &format<Wire>()}) {
+        for (auto f : {&format<CBinary>(), &format<CWire>()}) {
             std::ostringstream singles;
             for (auto root : roots)
                 write_tree(singles, *root, *f);
@@ -89,7 +89,7 @@ int main() {
         }
         // Exact byte boundary: trailing whitespace is text framing, other
         // trailing bytes must be a complete root or a failure.
-        auto read = [&](std::string bytes, std::size_t size, Context c = {}) {
+        auto read = [&](std::string bytes, std::size_t size, CContext c = {}) {
             std::istringstream s(std::move(bytes));
             return read_tree_section(s, size, text, c);
         };
@@ -105,7 +105,7 @@ int main() {
         CHECK(truncated.peek() == '}');
         THROWS(read(expected + "x", expected.size() + 1));
         THROWS(read(expected + "\"\"", expected.size() + 2));
-        Context limited;
+        CContext limited;
         limited.max_collection = 2; // three actual objects across two roots
         THROWS(read(expected, expected.size(), limited));
         THROWS(encode_tree_section(roots, text, limited));

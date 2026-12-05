@@ -13,7 +13,7 @@ LO6RS_END_CLASS()
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
     Sample s;
-    lo6rs::editor::Session session;
+    lo6rs::editor::CSession session;
     session.select(s);
     lo6rs::editor::QtBackend backend;
     bool edited = false;

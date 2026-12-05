@@ -14,27 +14,27 @@ namespace lo6rs::serialization {
 // They do not represent aliases, cycles or non-null borrowed references.
 // A section is an ordered forest: one traversal budget and identity set
 // across its roots. The enclosing format owns the length prefix, if any.
-inline std::string encode_tree_section(std::span<const CObject* const> roots, const Format& f,
-                                       const Context& options = {}) {
+inline std::string encode_tree_section(std::span<const CObject* const> roots, const CFormat& f,
+                                       const CContext& options = {}) {
     detail::check_format(f);
     detail::graph_context(options);
     if (!detail::tree_headers(f))
-        throw Error("format does not support self-describing trees");
-    Context c = options;
+        throw CError("format does not support self-describing trees");
+    CContext c = options;
     detail::CObjectWriteTraversal traversal(detail::TraversalTopology::TREE);
     detail::TreeUnknownBases unknown_bases;
-    auto write_node = [&](std::ostream& out, const CObject* object, const Context& child,
+    auto write_node = [&](std::ostream& out, const CObject* object, const CContext& child,
                           const CClassInfo* declared) {
         if (!object) {
             detail::tree_header_write(out, f, {}, declared, child);
             return;
         }
         if (!child.max_depth)
-            throw Error("tree object limit exceeded");
+            throw CError("tree object limit exceeded");
         traversal.begin_definition(*object, child.max_collection);
         const auto& cls = object->classInfo();
         if (auto data = object->genericData(); data && data->graph_identity_context)
-            throw Error("graph opaque data requires original graph identity context");
+            throw CError("graph opaque data requires original graph identity context");
         if (auto data = object->genericData(); data && data->unknown_class_name) {
             auto& name = *data->unknown_class_name;
             auto base = data->unknown_base;
@@ -42,7 +42,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
                 !detail::recoverable_tree_class(f) || data->format != f.id || !base ||
                 !cls.isA(*base) || (declared && !base->isA(*declared)) ||
                 !detail::allow_unknown_class(name, *base, child))
-                throw Error("unresolved tree class cannot be written: " + std::string(name));
+                throw CError("unresolved tree class cannot be written: " + std::string(name));
             detail::remember_tree_unknown_base(unknown_bases, name, *base);
             detail::tree_header_write(out, f, name, declared, child);
             detail::write_tree_body(out, *object, f, child);
@@ -52,17 +52,17 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         auto name = f.human_readable ? names.human : names.programmatic;
         if (cls.recoveryOnly() || name.empty() || detail::graph_class(name, f, child) != &cls ||
             (child.allow_graph_class && !child.allow_graph_class(cls)))
-            throw Error("unregistered or rejected tree class");
+            throw CError("unregistered or rejected tree class");
         detail::tree_header_write(out, f, name, declared, child);
         if (f.tree_parameters_write)
             f.tree_parameters_write(out, *object, child);
         detail::write_tree_body(out, *object, f, child);
     };
     c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
-                              const Context& child) -> std::optional<std::string> {
+                              const CContext& child) -> std::optional<std::string> {
         if (edge.object &&
             (edge.kind == ObjectEdgeKind::BORROWED || edge.kind == ObjectEdgeKind::WEAK))
-            throw Error("tree cannot represent a non-owning object reference");
+            throw CError("tree cannot represent a non-owning object reference");
         if (edge.kind == ObjectEdgeKind::SHARED)
             write_node(out, edge.object, child.nested(), &edge.declared_class());
         else
@@ -77,20 +77,20 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     std::ostream out(&bounded);
     for (auto root : roots) {
         if (!root)
-            throw Error("null tree root");
+            throw CError("null tree root");
         auto before = remaining;
         write_node(out, root, c, nullptr);
         if (f.tree_finish_write)
             f.tree_finish_write(out);
         if (remaining >= before)
-            throw Error("tree section writer made no progress");
+            throw CError("tree section writer made no progress");
     }
     if (!out)
-        throw Error("tree write failed or byte budget exceeded");
+        throw CError("tree write failed or byte budget exceeded");
     return std::move(buffer).str();
 }
-inline void write_tree(std::ostream& s, const CObject& root, const Format& f,
-                       const Context& options = {}) {
+inline void write_tree(std::ostream& s, const CObject& root, const CFormat& f,
+                       const CContext& options = {}) {
     const CObject* roots[] = {&root};
     detail::literal(s, encode_tree_section(roots, f, options));
 }

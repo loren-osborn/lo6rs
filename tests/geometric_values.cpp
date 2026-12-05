@@ -111,7 +111,7 @@ int main() {
             THROWS(required->read(in, &unchanged, *f, {}));
             CHECK(unchanged == CString("ok"));
         }
-        editor::Session ed;
+        editor::CSession ed;
         ed.select(s);
         ed.edit_element("origin", 1, 42);
         CHECK(s.origin == CPoint2<int>{-3, 42} && ed.undo() && s.origin == CPoint2<int>{-3, 4});
@@ -123,7 +123,7 @@ int main() {
         CHECK(s.label == CString("new") && ed.undo() && s.label == CString("polygon"));
         THROWS(ed.edit_element("origin", 0, 101));
         CHECK(s.origin == CPoint2<int>{-3, 4});
-        scripting::Session js;
+        scripting::CSession js;
         auto token = js.bind(s);
         js.set(token, "origin", scripting::Array{7.0, 8.0});
         CHECK(s.origin == CPoint2<int>{7, 8});

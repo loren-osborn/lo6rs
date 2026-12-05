@@ -34,38 +34,38 @@ struct CLegacyText {
     }
     static void field_read(std::istream& s, std::string_view n) {
         if (detail::quoted_read(s, 4096) != n)
-            throw Error("unexpected field (expected " + std::string(n) + ")");
+            throw CError("unexpected field (expected " + std::string(n) + ")");
         detail::expect(s, '=');
     }
     static void field_end_read(std::istream& s) {
         detail::expect(s, ';');
     }
-    static std::optional<std::string> next_field(std::istream& s, const Context& c) {
+    static std::optional<std::string> next_field(std::istream& s, const CContext& c) {
         s >> std::ws;
         if (s.peek() == '}')
             return std::nullopt;
         auto key = detail::quoted_read(s, c.max_string);
         if (key.empty())
-            throw Error("empty field name");
+            throw CError("empty field name");
         detail::expect(s, '=');
         return key;
     }
     // Preserve the lexical key and separator of an opaque field, excluding
     // outer indentation. This consumes only the header, never the value.
-    static std::optional<CFieldHeader> next_field_header(std::istream& s, const Context& c) {
+    static std::optional<CFieldHeader> next_field_header(std::istream& s, const CContext& c) {
         s >> std::ws;
         if (s.peek() == '}')
             return std::nullopt;
         CFieldHeader result;
         auto take = [&] {
             if (result.spelling.size() >= c.max_graph_bytes)
-                throw Error("field header byte limit exceeded");
+                throw CError("field header byte limit exceeded");
             auto ch = detail::get(s);
             result.spelling += ch;
             return ch;
         };
         if (take() != '"')
-            throw Error("expected quoted field name");
+            throw CError("expected quoted field name");
         for (;;) {
             auto ch = take();
             if (ch == '"')
@@ -78,7 +78,7 @@ struct CLegacyText {
             result.key = detail::quoted_read(key, c.max_string);
         }
         if (result.key.empty())
-            throw Error("empty field name");
+            throw CError("empty field name");
         auto whitespace = [&] {
             while (s.peek() != EOF && std::use_facet<std::ctype<char>>(s.getloc())
                                           .is(std::ctype_base::space, static_cast<char>(s.peek())))
@@ -86,21 +86,21 @@ struct CLegacyText {
         };
         whitespace();
         if (take() != '=')
-            throw Error("unexpected field separator");
+            throw CError("unexpected field separator");
         whitespace();
         return result;
     }
     static void validate_preserved_header(std::string_view key, std::string_view spelling,
-                                          const Context& c) {
+                                          const CContext& c) {
         // Re-parse before emitting so arbitrary GenericData cannot inject a
         // field or change the identity encoded in the preserved header.
         std::istringstream check{std::string(spelling)};
         auto header = next_field_header(check, c);
         if (!header || header->key != key || header->spelling != spelling || check.peek() != EOF)
-            throw Error("invalid preserved field header");
+            throw CError("invalid preserved field header");
     }
     static void write_preserved_header(std::ostream& s, std::string_view key,
-                                       std::string_view spelling, const Context& c) {
+                                       std::string_view spelling, const CContext& c) {
         validate_preserved_header(key, spelling, c);
         detail::literal(s, "  ");
         detail::literal(s, spelling);
@@ -110,25 +110,25 @@ struct CLegacyText {
         auto& facet = std::use_facet<std::ctype<char>>(s.getloc());
         while (s.peek() != EOF && facet.is(std::ctype_base::space, static_cast<char>(s.peek()))) {
             if (result.size() >= budget)
-                throw Error("field layout byte limit exceeded");
+                throw CError("field layout byte limit exceeded");
             result += detail::get(s);
         }
         return result;
     }
-    static void write_layout_space(std::ostream& s, std::string_view space, const Context& c) {
+    static void write_layout_space(std::ostream& s, std::string_view space, const CContext& c) {
         if (space.size() > c.max_graph_bytes)
-            throw Error("field layout byte limit exceeded");
+            throw CError("field layout byte limit exceeded");
         auto& facet = std::use_facet<std::ctype<char>>(s.getloc());
         for (char ch : space)
             if (!facet.is(std::ctype_base::space, ch))
-                throw Error("invalid preserved field spacing");
+                throw CError("invalid preserved field spacing");
         detail::literal(s, space);
     }
     static const CNamedFieldLayoutCodec& layout_codec() {
         static const CNamedFieldLayoutCodec codec{
             &read_layout_space, [](std::ostream& s) { detail::put(s, '{'); },
             [](std::ostream& s, std::string_view key, std::string_view prefix,
-               std::string_view spelling, const Context& c) {
+               std::string_view spelling, const CContext& c) {
                 write_layout_space(s, prefix, c);
                 if (spelling.empty()) {
                     detail::quoted_write(s, key);
@@ -139,13 +139,13 @@ struct CLegacyText {
                 }
             },
             [](std::ostream& s) { detail::put(s, ';'); },
-            [](std::ostream& s, std::string_view closing, const Context& c) {
+            [](std::ostream& s, std::string_view closing, const CContext& c) {
                 write_layout_space(s, closing, c);
                 end_write(s);
             }};
         return codec;
     }
-    static CGenericValue read_generic(std::istream& s, const Context& c) {
+    static CGenericValue read_generic(std::istream& s, const CContext& c) {
         return detail::CGenericParser(s, c).parse();
     }
     static bool complete_generic_value(std::istream& s) {
@@ -155,15 +155,15 @@ struct CLegacyText {
             s >> std::ws;
         return !s.bad() && s.rdbuf()->sgetc() == EOF;
     }
-    static void write_generic(std::ostream& s, const CGenericValue& value, const Context& c) {
+    static void write_generic(std::ostream& s, const CGenericValue& value, const CContext& c) {
         auto text = value.render();
         if (text.size() > c.max_string)
-            throw Error("opaque value byte limit exceeded");
+            throw CError("opaque value byte limit exceeded");
         std::istringstream check(text + ";");
         (void)read_generic(check, c);
         field_end_read(check);
         if (check.peek() != EOF)
-            throw Error("invalid opaque value");
+            throw CError("invalid opaque value");
         detail::literal(s, text);
     }
     template <class T> static void scalar_write(std::ostream& s, T v) {
@@ -179,7 +179,7 @@ struct CLegacyText {
                 return true;
             if (v == "false")
                 return false;
-            throw Error("invalid boolean");
+            throw CError("invalid boolean");
         } else
             return detail::number_read<T>(s);
     }

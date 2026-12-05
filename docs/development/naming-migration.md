@@ -528,6 +528,30 @@ Some legacy spellings mapped to different names according to whether they repres
 | `validate_runtime_definition` | `validateRuntimeDefinition` |
 | `validate_runtime_instance` | `validateRuntimeInstance` |
 
+## Central type families
+
+| Previous | Current |
+| --- | --- |
+| `Allocated` | `CAllocated` |
+| `Allocator` | `CAllocator` |
+| `Backend` | `CBackend` |
+| `Binary` | `CBinary` |
+| `Change` | `CChange` |
+| `Codec` | `CCodec` |
+| `Context` | `CContext` |
+| `Deleter` | `CDeleter` |
+| `Description` | `CDescription` |
+| `Error` | `CError` |
+| `Format` | `CFormat` |
+| `History` | `CHistory` |
+| `Image` | `CImage` |
+| `Name` | `CName` |
+| `Parameter` | `CParameter` |
+| `ProviderResource` | `CProviderResource` |
+| `Session` | `CSession` |
+| `Text` | `CText` |
+| `Wire` | `CWire` |
+
 ## Qualification and remaining work
 
 The targeted core GCC regression set passes after both library-type and
@@ -545,3 +569,5 @@ The next tranche migrated the listed reflection/serialization method families an
 At migration completion, rename this guide to `docs/development/naming-conventions.md`, update every inbound link, and revise it into a permanent conventions/reference page rather than an ongoing migration status report. Retain useful old-to-new API mappings as historical compatibility guidance. Do not mark the migration complete before the source, documentation and qualification gates are satisfied.
 
 The scope-sensitive tranche also passed the same ten rebuilt core tests, including generated bridge and unknown-class handling. The lexical string-literal check covered 187 changed C++ files without changed explicit string literals.
+
+The central type-family tranche passed eleven rebuilt GCC regression tests; the demo compiled and the optional Node implementation passed a GCC syntax check using actual Node-API headers.

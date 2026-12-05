@@ -10,19 +10,19 @@
 #include <lo6rs/bitfield.hpp>
 
 namespace lo6rs::serialization::binary_detail {
-inline std::string class_name(const CClassInfo& cls, const Context& c) {
+inline std::string class_name(const CClassInfo& cls, const CContext& c) {
     return std::string(detail::graph_class_name(cls, c).programmatic);
 }
-inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f, const Context& c,
+inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f, const CContext& c,
                                  std::size_t depth) {
     if (!depth)
-        throw Error("binary type description depth exceeded");
+        throw CError("binary type description depth exceeded");
     if (f.describe_type)
         if (auto custom = f.describe_type(t))
             return std::move(*custom);
     auto nested = [&](const CType* p) {
         if (!p)
-            throw Error("incomplete binary type descriptor");
+            throw CError("incomplete binary type descriptor");
         return describe(*p, f, c, depth - 1);
     };
     auto child = [&](std::string tag, const CType* p) {
@@ -33,7 +33,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     case TypeKind::ARRAY: {
         auto extent = t.fixedExtent();
         if (!extent)
-            throw Error("array requires an explicit binary extent");
+            throw CError("array requires an explicit binary extent");
         return {"array", {std::to_string(*extent)}, {nested(t.elementType())}};
     }
     case TypeKind::SEQUENCE:
@@ -73,7 +73,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
                 kind = "weak";
                 break;
             default:
-                throw Error("unclassified object reference type");
+                throw CError("unclassified object reference type");
             }
             return {"object-reference",
                     {class_name(*cls, c), kind, t.nullable() ? "nullable" : "nonnull",
@@ -81,7 +81,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
                     {}};
         }
         // A native pointer has no standard persistent representation.
-        throw Error("native pointer requires a consumer binary type description");
+        throw CError("native pointer requires a consumer binary type description");
     }
     case TypeKind::OBJECT:
         if (auto cls = t.referencedClass())
@@ -98,7 +98,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
             return {"bytes", {}, {}};
         break;
     case TypeKind::IMAGE:
-        if (n == typeid(Image))
+        if (n == typeid(CImage))
             return {"image-v1", {}, {}};
         break;
     default:
@@ -132,7 +132,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
           integer.template operator()<unsigned long long>()})
         if (v)
             return std::move(*v);
-    throw Error("no stable binary description for property type; configure describe_type");
+    throw CError("no stable binary description for property type; configure describe_type");
 }
 
 } // namespace lo6rs::serialization::binary_detail

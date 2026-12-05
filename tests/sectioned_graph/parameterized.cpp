@@ -2,22 +2,22 @@
 
 static int factory_calls = 0;
 static int body_mode = 0;
-void ParameterizedGraph::graph_parameters_write(std::ostream& s, const CObject& o, const Context&) {
+void ParameterizedGraph::graph_parameters_write(std::ostream& s, const CObject& o, const CContext&) {
     detail::put(s, static_cast<char>(dynamic_cast<const SectionNode&>(o).width));
 }
 std::unique_ptr<CObject>
-ParameterizedGraph::graph_construct_read(std::istream& s, const CClassInfo& cls, const Context&) {
+ParameterizedGraph::graph_construct_read(std::istream& s, const CClassInfo& cls, const CContext&) {
     ++factory_calls;
     auto width = static_cast<std::uint8_t>(detail::get(s));
     if (&cls != &SectionNode::staticClassInfo() || !width)
-        throw Error("invalid width or class");
+        throw CError("invalid width or class");
     if (width == 99)
         return {};
     if (width == 98)
         return std::make_unique<SectionNode>(std::uint8_t{0}); // invalid preview below
     return std::make_unique<SectionNode>(width);
 }
-void ParameterizedGraph::graph_body_write(std::ostream& s, const CObject& o, const Context&,
+void ParameterizedGraph::graph_body_write(std::ostream& s, const CObject& o, const CContext&,
                                           const std::function<void()>& next) {
     detail::put(s, static_cast<char>(dynamic_cast<const SectionNode&>(o).width ^ 0x55));
     if (body_mode != 1)
@@ -25,28 +25,28 @@ void ParameterizedGraph::graph_body_write(std::ostream& s, const CObject& o, con
     if (body_mode == 2) {
         try {
             next();
-        } catch (const Error&) {
+        } catch (const CError&) {
         }
     }
     detail::put(s, 'T');
 }
-void ParameterizedGraph::graph_body_read(std::istream& s, CObject& o, const Context&,
+void ParameterizedGraph::graph_body_read(std::istream& s, CObject& o, const CContext&,
                                          const std::function<void()>& next) {
     if (static_cast<std::uint8_t>(detail::get(s)) != (dynamic_cast<SectionNode&>(o).width ^ 0x55))
-        throw Error("invalid preview");
+        throw CError("invalid preview");
     if (body_mode != 1)
         next();
     if (body_mode == 2) {
         try {
             next();
-        } catch (const Error&) {
+        } catch (const CError&) {
         }
     }
     if (detail::get(s) != 'T')
-        throw Error("invalid trailer");
+        throw CError("invalid trailer");
 }
 static int field_mode = 0;
-static char field_tag(const Context& c) {
+static char field_tag(const CContext& c) {
     CHECK(c.field.owner == &SectionNode::staticClassInfo() && c.field.property && c.field.type);
     if (c.field.name == "Value")
         return 'V';
@@ -54,9 +54,9 @@ static char field_tag(const Context& c) {
         return 'N';
     if (c.field.name == "Alias")
         return 'A';
-    throw Error("invalid field tag");
+    throw CError("invalid field tag");
 }
-void ParameterizedGraph::field_payload_write(std::ostream& s, const Context& c,
+void ParameterizedGraph::field_payload_write(std::ostream& s, const CContext& c,
                                              const std::function<void()>& next) {
     auto tag = field_tag(c);
     detail::put(s, tag);
@@ -65,26 +65,26 @@ void ParameterizedGraph::field_payload_write(std::ostream& s, const Context& c,
     if (field_mode == 2) {
         try {
             next();
-        } catch (const Error&) {
+        } catch (const CError&) {
         }
     }
     detail::put(s, static_cast<char>(tag + 32));
 }
-void ParameterizedGraph::field_payload_read(std::istream& s, const Context& c,
+void ParameterizedGraph::field_payload_read(std::istream& s, const CContext& c,
                                             const std::function<void()>& next) {
     auto tag = field_tag(c);
     if (detail::get(s) != tag)
-        throw Error("invalid field prefix");
+        throw CError("invalid field prefix");
     if (field_mode != 1)
         next();
     if (field_mode == 2) {
         try {
             next();
-        } catch (const Error&) {
+        } catch (const CError&) {
         }
     }
     if (detail::get(s) != tag + 32)
-        throw Error("invalid field suffix");
+        throw CError("invalid field suffix");
 }
 void parameterized_test() {
     const auto& f = format<ParameterizedGraph>();
@@ -171,7 +171,7 @@ void parameterized_test() {
         THROWS(read_object(in, destination, f));
         CHECK(destination.value == 42 && !destination.next && !destination.alias);
     }
-    Context denied;
+    CContext denied;
     denied.allow_graph_class = [](const CClassInfo&) { return false; };
     factory_calls = 0;
     std::istringstream in(expected);

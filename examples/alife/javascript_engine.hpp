@@ -16,7 +16,7 @@ using JavaScriptEngine = lo6rs::scripting::CNodeEngine;
 extern thread_local napi_env command_env;
 extern thread_local napi_value realm_factory;
 inline std::shared_ptr<JavaScriptEngine>
-make_javascript_engine(lo6rs::scripting::Session& session) {
+make_javascript_engine(lo6rs::scripting::CSession& session) {
     auto check = [](napi_status status) {
         if (status != napi_ok)
             throw std::runtime_error("Node realm factory failed");
@@ -35,7 +35,7 @@ using JavaScriptEngine = lo6rs::scripting::CLuaEngine;
 using JavaScriptEngine = lo6rs::scripting::CDuktapeEngine;
 #endif
 inline std::shared_ptr<JavaScriptEngine>
-make_javascript_engine(lo6rs::scripting::Session& session) {
+make_javascript_engine(lo6rs::scripting::CSession& session) {
     return std::make_shared<JavaScriptEngine>(session);
 }
 #endif

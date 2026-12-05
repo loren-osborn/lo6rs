@@ -78,7 +78,7 @@ int main() {
             std::ostringstream again;
             write_object(again, b, *f);
             CHECK(bytes.str() == again.str());
-            Context limit;
+            CContext limit;
             limit.max_collection = 1;
             std::ostringstream bad;
             THROWS(type->write(bad, &h.ordered, *f, limit));
@@ -98,10 +98,10 @@ int main() {
              {R"([["a";1;];["a";2;];])", R"([["a";11;];])", R"([["a";];])", R"([["a";1;2;];])"}) {
             std::istringstream in(bad);
             auto before = h.ordered;
-            THROWS(type->read(in, &h.ordered, format<Text>(), {}));
+            THROWS(type->read(in, &h.ordered, format<CText>(), {}));
             CHECK(h.ordered == before);
         }
-        editor::Session ed;
+        editor::CSession ed;
         ed.select(h);
         ed.set_map_entry("ordered", std::string("a"), 8);
         CHECK(h.ordered.at("a") == 8 && ed.undo() && h.ordered.at("a") == 1);
@@ -120,7 +120,7 @@ int main() {
         CHECK(h.ordered.at("a") == 1);
         ed.select(std::as_const(h));
         THROWS(ed.erase_map_entry("ordered", std::string("a")));
-        scripting::Session script;
+        scripting::CSession script;
         auto token = script.bind(h);
         // Explicitly wrap the inner vector in Value: a single nested Array in
         // braces can select the vector copy constructor instead on Clang.
@@ -152,7 +152,7 @@ int main() {
         h.broad = std::make_shared<Leaf>();
         static_cast<Leaf&>(*h.broad).n = 4;
         std::ostringstream tree_bytes;
-        write_tree(tree_bytes, h, format<Text>());
+        write_tree(tree_bytes, h, format<CText>());
         auto unknown = tree_bytes.str();
         std::size_t replacements = 0;
         for (auto at = unknown.find("\"Leaf\""); at != std::string::npos;
@@ -161,11 +161,11 @@ int main() {
             ++replacements;
         }
         CHECK(replacements == 2);
-        Context recover;
+        CContext recover;
         recover.unknown_classes = UnknownClassPolicy::PRESERVE;
         recover.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown_in(unknown);
-        auto recovered = read_tree(unknown_in, format<Text>(), recover);
+        auto recovered = read_tree(unknown_in, format<CText>(), recover);
         auto& recovered_holder = dynamic_cast<Holder&>(*recovered);
         CHECK(recovered_holder.children.at("one")->genericData()->unknown_class_name ==
               "Missing Leaf");
@@ -176,13 +176,13 @@ int main() {
         // when the first encounter is through a broad property.
         h.broad = h.children.at("one");
         std::ostringstream graph_out;
-        write_graph(graph_out, h, format<Text>());
+        write_graph(graph_out, h, format<CText>());
         auto graph_unknown = graph_out.str();
         for (auto at = graph_unknown.find("\"Leaf\""); at != std::string::npos;
              at = graph_unknown.find("\"Leaf\"", at + 14))
             graph_unknown.replace(at, 6, "\"Missing Leaf\"");
         std::istringstream graph_in(graph_unknown);
-        auto recovered_graph = read_graph(graph_in, format<Text>(), recover);
+        auto recovered_graph = read_graph(graph_in, format<CText>(), recover);
         auto& g = dynamic_cast<Holder&>(recovered_graph.root());
         CHECK(g.broad == g.children.at("one") && dynamic_cast<Leaf*>(g.broad.get()));
         h.broad.reset();
@@ -190,7 +190,7 @@ int main() {
         h.embedded[1].n = 3;
         h.embedded[2].n = 4;
         std::ostringstream embedded_out;
-        write_tree(embedded_out, h, format<Text>());
+        write_tree(embedded_out, h, format<CText>());
         auto embedded_bytes = embedded_out.str();
         for (auto [native, extra] : {std::pair{3, "8"}, std::pair{4, "2.5"}}) {
             auto needle = "\"N\" = " + std::to_string(native) + ";";
@@ -203,7 +203,7 @@ int main() {
         };
         recover.promote_unknown_properties = true;
         std::istringstream embedded_in(embedded_bytes);
-        auto embedded = read_tree(embedded_in, format<Text>(), recover);
+        auto embedded = read_tree(embedded_in, format<CText>(), recover);
         auto& values = dynamic_cast<Holder&>(*embedded).embedded;
         auto first = values.at(1).genericData();
         auto second = values.at(2).genericData();
@@ -227,9 +227,9 @@ int main() {
         pmr_type->assignValue(&pmr, pmr_next);
         CHECK(pmr.get_allocator().resource() == &local && pmr.at(7) == 6);
         std::stringstream pmr_bytes;
-        pmr_type->write(pmr_bytes, &pmr, format<Binary>(), {});
+        pmr_type->write(pmr_bytes, &pmr, format<CBinary>(), {});
         PmrMap pmr_copy(&local);
-        pmr_type->read(pmr_bytes, &pmr_copy, format<Binary>(), {});
+        pmr_type->read(pmr_bytes, &pmr_copy, format<CBinary>(), {});
         CHECK(pmr_copy == pmr && pmr_copy.get_allocator().resource() == &local);
         using PmrHash = std::pmr::unordered_map<int, int>;
         auto hash_type =
@@ -238,8 +238,8 @@ int main() {
         PmrHash pmr_hash(&local);
         pmr_hash.emplace(9, 3);
         std::stringstream hash_bytes;
-        hash_type->write(hash_bytes, &pmr_hash, format<Wire>(), {});
-        auto hash_box = hash_type->readDefault(hash_bytes, format<Wire>(), {});
+        hash_type->write(hash_bytes, &pmr_hash, format<CWire>(), {});
+        auto hash_box = hash_type->readDefault(hash_bytes, format<CWire>(), {});
         CHECK(memory::any_cast<const PmrHash&>(hash_box) == pmr_hash);
         CHECK(memory::any_cast<const PmrHash&>(hash_box).get_allocator().resource() ==
               memory::resource());

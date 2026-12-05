@@ -106,7 +106,7 @@ void check_format_extensions() {
     auto rejects = [](auto action) {
         try {
             action();
-        } catch (const Error&) {
+        } catch (const CError&) {
             return;
         }
         throw std::runtime_error("invalid consumer encoding accepted");
@@ -144,7 +144,7 @@ void check_format_extensions() {
             rejects([&] { read_object(truncated, untouched, *codec); });
             require(untouched.number == 7);
         }
-        Context limited;
+        CContext limited;
         limited.max_string = 1;
         std::istringstream oversized(bytes);
         rejects([&] { read_object(oversized, decoded, *codec, limited); });

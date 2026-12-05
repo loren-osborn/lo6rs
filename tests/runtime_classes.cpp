@@ -68,8 +68,8 @@ LO6RS_END_CLASS()
 
 std::unique_ptr<CClassInfo> definition(const std::string& id) {
     auto cls =
-        std::make_unique<CClassInfo>(Name{id, "Behavior " + id}, &Behavior::staticClassInfo());
-    cls->addProperty(Name{"weight", "Weight"}, &Bridge::weight, integer_type<int>(1, 9, 4));
+        std::make_unique<CClassInfo>(CName{id, "Behavior " + id}, &Behavior::staticClassInfo());
+    cls->addProperty(CName{"weight", "Weight"}, &Bridge::weight, integer_type<int>(1, 9, 4));
     return cls;
 }
 const CClassInfo& define(const std::string& id) {
@@ -87,22 +87,22 @@ std::string bytes(const fs::path& path) {
     CHECK(in);
     return {std::istreambuf_iterator<char>(in), {}};
 }
-CObjectGraph load(const std::string& data, const Format& f, const Context& c = {}) {
+CObjectGraph load(const std::string& data, const CFormat& f, const CContext& c = {}) {
     std::istringstream in(data, std::ios::binary);
     return read_graph(in, f, c);
 }
 struct Case {
-    const Format& format;
+    const CFormat& format;
     ObjectIdentityEncoding identity;
     std::string id;
 };
 std::vector<Case> cases() {
-    return {{format<Text>(), ObjectIdentityEncoding::SEQUENTIAL, "futureText"},
-            {format<Binary>(), ObjectIdentityEncoding::SEQUENTIAL, "futureBinary"},
-            {format<Wire>(), ObjectIdentityEncoding::SEQUENTIAL, "futureWire"},
-            {format<Text>(), ObjectIdentityEncoding::ADDRESS32, "futureText32"},
-            {format<Binary>(), ObjectIdentityEncoding::ADDRESS32, "futureBinary32"},
-            {format<Wire>(), ObjectIdentityEncoding::ADDRESS32, "futureWire32"}};
+    return {{format<CText>(), ObjectIdentityEncoding::SEQUENTIAL, "futureText"},
+            {format<CBinary>(), ObjectIdentityEncoding::SEQUENTIAL, "futureBinary"},
+            {format<CWire>(), ObjectIdentityEncoding::SEQUENTIAL, "futureWire"},
+            {format<CText>(), ObjectIdentityEncoding::ADDRESS32, "futureText32"},
+            {format<CBinary>(), ObjectIdentityEncoding::ADDRESS32, "futureBinary32"},
+            {format<CWire>(), ObjectIdentityEncoding::ADDRESS32, "futureWire32"}};
 }
 void produce(const fs::path& dir) {
     for (auto& test : cases()) {
@@ -118,7 +118,7 @@ void produce(const fs::path& dir) {
         world.objects = {a, b, a};
         world.alias = a;
         world.weak = b;
-        Context c;
+        CContext c;
         c.object_identity = test.identity;
         std::ofstream out(dir / test.id, std::ios::binary);
         write_graph(out, world, test.format, c);
@@ -133,17 +133,17 @@ void literal_fixture() {
   "Objects" = [1;{"Rank" = 2;"Weight" = 5;};];
 })";
     CHECK(!registered("futureLiteral"));
-    Context c;
+    CContext c;
     c.unknown_root_base = &Behavior::staticClassInfo();
     int requests = 0;
-    c.load_graph_class = [&](std::string_view name, const Format& codec) {
+    c.load_graph_class = [&](std::string_view name, const CFormat& codec) {
         CHECK(name == "Behavior futureLiteral" && &codec == &f);
         ++requests;
         throw std::runtime_error("definition load failed");
     };
     auto malformed = data;
     malformed.replace(malformed.find("[1;{"), 3, "[2;");
-    rejects<Error>([&] { load(malformed, f, c); }, "body count mismatch");
+    rejects<CError>([&] { load(malformed, f, c); }, "body count mismatch");
     CHECK(requests == 0 && !registered("futureLiteral"));
     rejects<std::runtime_error>([&] { load(data, f, c); }, "definition load failed");
     CHECK(requests == 1 && !registered("futureLiteral"));
@@ -151,7 +151,7 @@ void literal_fixture() {
     // A definition-loader exception is not silently turned into a placeholder.
     rejects<std::runtime_error>([&] { load(data, f, c); }, "definition load failed");
     CHECK(requests == 2 && !registered("futureLiteral"));
-    c.load_graph_class = [&](std::string_view name, const Format&) {
+    c.load_graph_class = [&](std::string_view name, const CFormat&) {
         CHECK(name == "Behavior futureLiteral");
         ++requests;
         define("futureLiteral");
@@ -177,13 +177,13 @@ void related_definitions() {
 })";
     CHECK(!registered("futureParent") && !registered("futureDerived"));
     std::vector<std::string> requests;
-    Context c;
-    c.load_graph_class = [&](std::string_view name, const Format&) {
+    CContext c;
+    c.load_graph_class = [&](std::string_view name, const CFormat&) {
         requests.emplace_back(name);
         if (name == "Future Derived") {
             const auto* parent = &define("futureParent");
             auto info =
-                std::make_unique<CClassInfo>(Name{"futureDerived", "Future Derived"}, parent);
+                std::make_unique<CClassInfo>(CName{"futureDerived", "Future Derived"}, parent);
             register_runtime_class(std::move(info), [](const CClassInfo& cls) {
                 return std::make_unique<Bridge>(cls);
             });
@@ -205,19 +205,19 @@ void consume(const fs::path& dir) {
         CHECK(!registered(test.id));
         rejects<std::out_of_range>([&] { list.find_id(test.id); }, "unknown class name");
         auto data = bytes(dir / test.id);
-        Context c;
+        CContext c;
         c.object_identity = test.identity;
-        rejects<Error>([&] { load(data, test.format, c); }, "unknown graph class");
+        rejects<CError>([&] { load(data, test.format, c); }, "unknown graph class");
         CHECK(!registered(test.id));
         int requests = 0;
-        c.load_graph_class = [&](std::string_view name, const Format& f) {
+        c.load_graph_class = [&](std::string_view name, const CFormat& f) {
             ++requests;
             CHECK(&f == &test.format);
             CHECK(name == (f.human_readable ? "Behavior " + test.id : test.id));
             CHECK(!registered(test.id));
             // A resolver may decline a name. No factory is run and existing fallback applies.
         };
-        rejects<Error>([&] { load(data, test.format, c); }, "unknown graph class");
+        rejects<CError>([&] { load(data, test.format, c); }, "unknown graph class");
         CHECK(requests == 1 && !registered(test.id));
         requests = 0;
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
@@ -229,12 +229,12 @@ void consume(const fs::path& dir) {
             CHECK(world.alias->genericProperties().size() == 1);
             CHECK(!registered(test.id));
         } else {
-            rejects<Error>([&] { load(data, test.format, c); }, "unknown graph class");
+            rejects<CError>([&] { load(data, test.format, c); }, "unknown graph class");
             CHECK(requests == 1 && !registered(test.id));
         }
         c.unknown_classes = UnknownClassPolicy::REJECT;
         requests = 0;
-        c.load_graph_class = [&](std::string_view, const Format&) {
+        c.load_graph_class = [&](std::string_view, const CFormat&) {
             ++requests;
             define(test.id);
         };
@@ -244,7 +244,7 @@ void consume(const fs::path& dir) {
             c.allow_graph_class = [&](const CClassInfo& cls) {
                 return std::string_view(cls.name().programmatic) != test.id;
             };
-            rejects<Error>([&] { load(data, test.format, c); }, "rejected graph class");
+            rejects<CError>([&] { load(data, test.format, c); }, "rejected graph class");
             CHECK(requests == 1 && registered(test.id) && Bridge::constructions == before);
             c.allow_graph_class = {};
         }
@@ -265,7 +265,7 @@ void consume(const fs::path& dir) {
         std::ostringstream round;
         write_graph(round, graph, test.format, c);
         CHECK(round.str() == data && requests == 1);
-        editor::Session edit;
+        editor::CSession edit;
         edit.select(*world.alias);
         edit.edit("weight", 8);
         CHECK(world.alias->score() == 24 && edit.undo() && world.alias->score() == 21);
@@ -285,14 +285,14 @@ void consume(const fs::path& dir) {
     rejects<std::invalid_argument>([] { register_runtime_class(definition("noFactory"), {}); },
                                    "factory");
     auto unregistered = definition("parent");
-    auto child = std::make_unique<CClassInfo>(Name{"orphan", "Orphan"}, unregistered.get());
+    auto child = std::make_unique<CClassInfo>(CName{"orphan", "Orphan"}, unregistered.get());
     rejects<std::invalid_argument>(
         [&] {
             register_runtime_class(std::move(child),
                                    [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });
         },
         "registered parent");
-    auto duplicate = std::make_unique<CClassInfo>(Name{"different", "Behavior futureText"},
+    auto duplicate = std::make_unique<CClassInfo>(CName{"different", "Behavior futureText"},
                                                   &Behavior::staticClassInfo());
     rejects<std::invalid_argument>(
         [&] {
@@ -304,7 +304,7 @@ void consume(const fs::path& dir) {
     auto parent_index = list.find_id("futureText");
     const auto* parent = &list.get(parent_index);
     auto child_definition =
-        std::make_unique<CClassInfo>(Name{"futureChild", "Future Child"}, parent);
+        std::make_unique<CClassInfo>(CName{"futureChild", "Future Child"}, parent);
     const auto* child_info =
         &register_runtime_class(std::move(child_definition),
                                 [](const CClassInfo& c) { return std::make_unique<Bridge>(c); });

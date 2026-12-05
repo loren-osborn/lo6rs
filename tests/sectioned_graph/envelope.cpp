@@ -8,74 +8,74 @@ LO6RS_END_CLASS()
 LO6RS_DEFINE_UNKNOWN_OBJECT(SectionNode, UnknownSectionNode, "Unknown Section Node")
 static bool duplicate_ids = false;
 std::string SectionedGraph::graph_allocate_identity(const CObject&, std::size_t index,
-                                                    const Context&) {
+                                                    const CContext&) {
     if (index >= 254)
-        throw Error("slot limit");
+        throw CError("slot limit");
     return "record/" + std::to_string(duplicate_ids ? 1 : index + 1);
 }
 void SectionedGraph::graph_reference_write(std::ostream& s, std::string_view identity,
-                                           const Context&) {
+                                           const CContext&) {
     if (identity.empty()) {
         detail::put(s, 0);
         return;
     }
     if (!identity.starts_with("record/"))
-        throw Error("invalid record identity");
+        throw CError("invalid record identity");
     unsigned n{};
     auto suffix = identity.substr(7);
     auto parsed = std::from_chars(suffix.data(), suffix.data() + suffix.size(), n);
     if (parsed.ec != std::errc{} || parsed.ptr != suffix.data() + suffix.size() || !n || n > 254)
-        throw Error("invalid record slot");
+        throw CError("invalid record slot");
     detail::put(s, static_cast<char>(n));
 }
-std::string SectionedGraph::graph_reference_read(std::istream& s, const Context&) {
+std::string SectionedGraph::graph_reference_read(std::istream& s, const CContext&) {
     unsigned n = static_cast<unsigned char>(detail::get(s));
     return n ? "record/" + std::to_string(n) : std::string{};
 }
 void SectionedGraph::graph_envelope_write(std::ostream& s,
                                           std::span<const CInlineGraphRecord> records,
-                                          const Context& c) {
+                                          const CContext& c) {
     if (records.empty() || records.size() > 254)
-        throw Error("invalid record count");
+        throw CError("invalid record count");
     detail::put(s, 'S');
     detail::put(s, static_cast<char>(records.size()));
     for (auto i = records.rbegin(); i != records.rend(); ++i) {
         if (i->body.size() > 254)
-            throw Error("body limit");
+            throw CError("body limit");
         detail::put(s, static_cast<char>(i->body.size()));
         detail::literal(s, i->body);
     }
     for (auto i = records.rbegin(); i != records.rend(); ++i) {
         if (i->reference.name != "SectionNode")
-            throw Error("unknown class tag");
+            throw CError("unknown class tag");
         detail::put(s, static_cast<char>(0xa7));
         graph_reference_write(s, i->reference.identity, c);
     }
     detail::put(s, 'E');
 }
 memory::Vector<CInlineGraphRecord> SectionedGraph::graph_envelope_read(std::istream& s,
-                                                                      const Context& c) {
+                                                                      const CContext& c) {
     if (detail::get(s) != 'S')
-        throw Error("missing envelope");
+        throw CError("missing envelope");
     auto n = static_cast<unsigned char>(detail::get(s));
     if (!n || n > c.max_collection)
-        throw Error("record count limit");
+        throw CError("record count limit");
     memory::Vector<CInlineGraphRecord> result(n);
     for (auto i = result.rbegin(); i != result.rend(); ++i) {
         auto len = static_cast<unsigned char>(detail::get(s));
         if (len > c.max_graph_bytes)
-            throw Error("body limit");
+            throw CError("body limit");
         i->body.resize(len);
         if (!s.read(i->body.data(), len))
-            throw Error("truncated body");
+            throw CError("truncated body");
     }
     for (auto i = result.rbegin(); i != result.rend(); ++i) {
         if (static_cast<unsigned char>(detail::get(s)) != 0xa7)
-            throw Error("invalid class tag");
+            throw CError("invalid class tag");
         i->reference = {"SectionNode", graph_reference_read(s, c)};
     }
     if (detail::get(s) != 'E')
-        throw Error("missing envelope end");
+        throw CError("missing envelope end");
     return result;
 }
 
@@ -117,7 +117,7 @@ void sectioned_test() {
         CHECK(graph.identity_encoding() == ObjectIdentityEncoding::FORMAT_DEFINED);
         CHECK(graph.identity_format() == f.id);
         std::ostringstream wrong_format;
-        THROWS(write_graph(wrong_format, graph, format<Binary>()));
+        THROWS(write_graph(wrong_format, graph, format<CBinary>()));
         CHECK(graph.identity(0) == "record/1" && graph.identity(1) == "record/2");
         auto& a = dynamic_cast<SectionNode&>(graph.root());
         CHECK(a.value == 11 && a.next->value == 22 && a.alias == a.next.get());
@@ -143,18 +143,18 @@ void sectioned_test() {
         CHECK(SectionNode::live == 0);
     }
     for (auto limit : {std::size_t(0), std::size_t(1)}) {
-        Context limited;
+        CContext limited;
         limited.max_collection = limit;
         std::istringstream in(expected);
         THROWS(read_graph(in, f, limited));
         CHECK(SectionNode::live == 0);
     }
-    Context limited;
+    CContext limited;
     limited.max_graph_bytes = expected.size() - 1;
     std::istringstream oversized(expected);
     THROWS(read_graph(oversized, f, limited));
     CHECK(SectionNode::live == 0);
-    Context denied;
+    CContext denied;
     denied.allow_graph_class = [](const CClassInfo&) { return false; };
     std::istringstream unauthorized(expected);
     THROWS(read_graph(unauthorized, f, denied));

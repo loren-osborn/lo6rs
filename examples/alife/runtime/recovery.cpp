@@ -13,7 +13,7 @@ namespace alife {
 // original ObjectGraph so opaque fields retain their original identity context.
 void recover_game(const fs::path& input, const fs::path& output) {
     require(!behavior_host, "recovery requires definitions to be withheld");
-    require(&file_format(input) == &format<Text>() && &file_format(output) == &format<Text>(),
+    require(&file_format(input) == &format<CText>() && &file_format(output) == &format<CText>(),
             "recovery requires Text input and output");
     std::ifstream in(input, std::ios::binary);
     require(bool(in), "cannot open recovery input");
@@ -25,11 +25,11 @@ void recover_game(const fs::path& input, const fs::path& output) {
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
     c.unknown_fields = UnknownFieldPolicy::PRESERVE;
     c.unknown_property_candidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
-                                       const Format&) -> memory::Vector<TypePtr> {
+                                       const CFormat&) -> memory::Vector<TypePtr> {
         return {boolean_type(), integer_type<int>(), string_type()};
     };
     c.promote_unknown_properties = true;
-    auto graph = read_graph_permissive<Creature>(in, format<Text>(), c);
+    auto graph = read_graph_permissive<Creature>(in, format<CText>(), c);
     in >> std::ws;
     require(in.peek() == EOF, "trailing file data");
     auto* game = dynamic_cast<Game*>(&graph.root());
@@ -53,7 +53,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
     }
     std::ostringstream out(std::ios::binary);
     c.object_identity = graph.identity_encoding();
-    write_graph(out, graph, format<Text>(), c);
+    write_graph(out, graph, format<CText>(), c);
     write_new(output, out.str());
 }
 // Controlled, playable example: two resting grazers form a mutual aid network.

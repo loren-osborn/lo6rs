@@ -24,7 +24,7 @@ struct CObjectRef {
     bool readOnly{};
 };
 /// A named invocation parameter; an absent default makes the argument required.
-struct Parameter {
+struct CParameter {
     TypePtr type;
     Passing passing;
     memory::String internal_name;

@@ -100,12 +100,12 @@ inline std::string missing_document() {
     return missing;
 }
 inline const std::string unknown_root = "\"Missing\" {\n    \"Value\" = 4;\n}\n";
-inline std::shared_ptr<CObject> read(std::string text, Context c = {}) {
+inline std::shared_ptr<CObject> read(std::string text, CContext c = {}) {
     std::istringstream s(std::move(text));
     return read_tree(s, format<MergeText>(), c);
 }
-inline Context preserve_classes() {
-    Context c;
+inline CContext preserve_classes() {
+    CContext c;
     c.unknown_classes = UnknownClassPolicy::PRESERVE;
     return c;
 }
@@ -115,6 +115,6 @@ void independent_edits();
 void unknown_classes();
 void narrowing();
 void population();
-void embedded_population(const std::string& known_forest, const Context& known_recovery,
+void embedded_population(const std::string& known_forest, const CContext& known_recovery,
                          const TypePtr& floating);
 void rejection_cases();

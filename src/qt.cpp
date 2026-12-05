@@ -32,7 +32,7 @@ std::optional<std::string> QtBackend::prompt_text(std::string_view label,
         return std::nullopt;
     return result.toStdString();
 }
-void QtBackend::present(Session& s) {
+void QtBackend::present(CSession& s) {
     if (!qobject_cast<QApplication*>(QCoreApplication::instance()))
         throw std::logic_error("Qt backend needs QApplication");
     CCommandModel model(s, this);

@@ -10,9 +10,9 @@ namespace lo6rs::serialization {
 /// Paired and dependent extension hooks are checked at compile time.
 /// Inherited Text preservation hooks are enabled only for compatible grammars.
 /// @tparam F Static native format policy with the required framing operations.
-template <class F> const Format& format() {
-    static const Format descriptor = [] {
-        Format result{typeid(F),
+template <class F> const CFormat& format() {
+    static const CFormat descriptor = [] {
+        CFormat result{typeid(F),
                       F::id,
                       F::label,
                       F::human_readable,
@@ -69,11 +69,11 @@ template <class F> const Format& format() {
                        &F::next_field_header == &Base::next_field_header;
             };
             if constexpr ((&F::layout_codec != &CLegacyText::layout_codec &&
-                           &F::layout_codec != &Text::layout_codec) ||
+                           &F::layout_codec != &CText::layout_codec) ||
                           (&F::layout_codec == &CLegacyText::layout_codec &&
                            same_layout_grammar.template operator()<CLegacyText>()) ||
-                          (&F::layout_codec == &Text::layout_codec &&
-                           same_layout_grammar.template operator()<Text>()))
+                          (&F::layout_codec == &CText::layout_codec &&
+                           same_layout_grammar.template operator()<CText>()))
                 result.field_layout = &F::layout_codec();
         }
         if constexpr (requires {
@@ -91,55 +91,55 @@ template <class F> const Format& format() {
             result.sequence_has_item = &F::sequence_has_item;
         if constexpr (requires { &F::sequence_item_begin_write; })
             result.sequence_item_begin_write = &F::sequence_item_begin_write;
-        if constexpr (requires(std::ostream& s, const Context& c, std::size_t i) {
+        if constexpr (requires(std::ostream& s, const CContext& c, std::size_t i) {
                           F::sequence_item_prefix_write(s, c, i);
                       })
-            result.sequence_item_prefix_write = [](std::ostream& s, const Context& c,
+            result.sequence_item_prefix_write = [](std::ostream& s, const CContext& c,
                                                    std::size_t i) {
                 F::sequence_item_prefix_write(s, c, i);
             };
-        if constexpr (requires(std::istream& s, const Context& c, std::size_t i) {
+        if constexpr (requires(std::istream& s, const CContext& c, std::size_t i) {
                           F::sequence_item_prefix_read(s, c, i);
                       })
-            result.sequence_item_prefix_read = [](std::istream& s, const Context& c,
+            result.sequence_item_prefix_read = [](std::istream& s, const CContext& c,
                                                   std::size_t i) {
                 F::sequence_item_prefix_read(s, c, i);
             };
         constexpr bool contextual_begin_write =
-            requires(std::ostream& s, std::size_t n, const Context& c) {
+            requires(std::ostream& s, std::size_t n, const CContext& c) {
                 F::sequence_begin_context_write(s, n, c);
             };
-        constexpr bool contextual_begin_read = requires(std::istream& s, const Context& c) {
+        constexpr bool contextual_begin_read = requires(std::istream& s, const CContext& c) {
             { F::sequence_begin_context_read(s, c) } -> std::convertible_to<std::size_t>;
         };
         static_assert(contextual_begin_write == contextual_begin_read,
                       "contextual sequence opening requires paired read/write hooks");
         if constexpr (contextual_begin_write && contextual_begin_read) {
             result.sequence_begin_context_write = [](std::ostream& s, std::size_t n,
-                                                     const Context& c) {
+                                                     const CContext& c) {
                 F::sequence_begin_context_write(s, n, c);
             };
             result.sequence_begin_context_read = [](std::istream& s,
-                                                    const Context& c) -> std::size_t {
+                                                    const CContext& c) -> std::size_t {
                 return F::sequence_begin_context_read(s, c);
             };
         }
         constexpr bool contextual_class_write =
             requires(std::ostream& s, std::string_view name, const CClassInfo* base,
-                     const Context& c) { F::tree_class_context_write(s, name, base, c); };
+                     const CContext& c) { F::tree_class_context_write(s, name, base, c); };
         constexpr bool contextual_class_read =
-            requires(std::istream& s, const CClassInfo* base, const Context& c) {
+            requires(std::istream& s, const CClassInfo* base, const CContext& c) {
                 { F::tree_class_context_read(s, base, c) } -> std::convertible_to<std::string>;
             };
         static_assert(contextual_class_write == contextual_class_read,
                       "contextual tree class headers require paired read/write hooks");
         if constexpr (contextual_class_write && contextual_class_read) {
             result.tree_class_context_write = [](std::ostream& s, std::string_view name,
-                                                 const CClassInfo* base, const Context& c) {
+                                                 const CClassInfo* base, const CContext& c) {
                 F::tree_class_context_write(s, name, base, c);
             };
             result.tree_class_context_read = [](std::istream& s, const CClassInfo* base,
-                                                const Context& c) -> std::string {
+                                                const CContext& c) -> std::string {
                 return F::tree_class_context_read(s, base, c);
             };
         }
@@ -169,11 +169,11 @@ template <class F> const Format& format() {
         } else if constexpr (requires { F::self_describing_tree; }) {
             if constexpr (F::self_describing_tree) {
                 result.tree_class_write = [](std::ostream& out, std::string_view name,
-                                             const Context& c) {
-                    Codec<std::string, F>::write(out, std::string(name), c);
+                                             const CContext& c) {
+                    CCodec<std::string, F>::write(out, std::string(name), c);
                 };
-                result.tree_class_read = [](std::istream& in, const Context& c) {
-                    return Codec<std::string, F>::read(in, c);
+                result.tree_class_read = [](std::istream& in, const CContext& c) {
+                    return CCodec<std::string, F>::read(in, c);
                 };
             }
         }
@@ -239,7 +239,7 @@ template <class F> const Format& format() {
             result.opaque_context_key = &F::opaque_context_key;
         if constexpr (requires { &F::candidate_value_equivalent; })
             result.candidate_value_equivalent = &F::candidate_value_equivalent;
-        else if constexpr (std::same_as<F, Text> || std::same_as<F, CLegacyText>)
+        else if constexpr (std::same_as<F, CText> || std::same_as<F, CLegacyText>)
             result.candidate_value_equivalent = &detail::text_candidate_equivalent;
         return result;
     }();

@@ -5,7 +5,7 @@
 #include <lo6rs/reflection.hpp>
 
 namespace lo6rs::serialization::detail {
-inline const Name& graph_class_name(const CClassInfo& cls, const Context& c) {
+inline const CName& graph_class_name(const CClassInfo& cls, const CContext& c) {
     if (auto i = c.profiles.find(&cls); i != c.profiles.end()) {
         auto& p = cls.profile(i->second);
         if (p.serialized_class_name)
@@ -13,13 +13,13 @@ inline const Name& graph_class_name(const CClassInfo& cls, const Context& c) {
     }
     return cls.name();
 }
-inline const CClassInfo* graph_class(std::string_view name, const Format& f, const Context& c) {
+inline const CClassInfo* graph_class(std::string_view name, const CFormat& f, const CContext& c) {
     const CClassInfo* result = nullptr;
     for (auto p : class_registry()) {
         auto& n = graph_class_name(*p, c);
         if ((f.human_readable ? n.human : n.programmatic) == name) {
             if (result)
-                throw Error("ambiguous serialized class name");
+                throw CError("ambiguous serialized class name");
             result = p;
         }
     }

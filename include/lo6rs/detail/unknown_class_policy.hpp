@@ -12,12 +12,12 @@ inline bool narrow_unknown_base(const CClassInfo*& base, bool hinted, const CCla
     if (base && base->isA(expected))
         return false;
     if (hinted || (base && !expected.isA(*base)))
-        throw Error(std::string(error) + std::string(name));
+        throw CError(std::string(error) + std::string(name));
     base = &expected;
     return true;
 }
 /// A known-class allowlist must explicitly authorize unknown classes as well.
-inline bool allow_unknown_class(std::string_view name, const CClassInfo& base, const Context& c) {
+inline bool allow_unknown_class(std::string_view name, const CClassInfo& base, const CContext& c) {
     return (!c.allow_graph_class || c.allow_unknown_graph_class) &&
            (!c.allow_unknown_graph_class || c.allow_unknown_graph_class(name, base));
 }

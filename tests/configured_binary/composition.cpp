@@ -8,7 +8,7 @@ void composition() {
     b.number = INT32_MAX;
     auto packed = CCompiledBinaryFormat(CBinaryConfiguration::packed());
     std::ostringstream old;
-    write_graph(old, a, format<Binary>());
+    write_graph(old, a, format<CBinary>());
     CHECK(old.str() == graph_bytes(packed, a));
     auto legacy = load_graph(packed, old.str());
     check_graph(legacy, a, b);
@@ -28,7 +28,7 @@ void composition() {
         auto g = load_graph(f, bytes);
         check_graph(g, a, b);
         CHECK(inspect(f, bytes).section_offsets[binary_detail::slot(order.front())] == 44);
-        Context old_schema;
+        CContext old_schema;
         old_schema.select(Entry::staticClassInfo(), "old");
         old_schema.unknown_fields = UnknownFieldPolicy::IGNORE;
         THROWS(load_graph(f, bytes, old_schema)); // cannot skip unknown positional payload

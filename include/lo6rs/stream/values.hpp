@@ -15,7 +15,7 @@ struct CStreamValueConfiguration {
     void bind_string(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec) {
         auto i = static_cast<std::size_t>(role);
         if (i >= roles.size())
-            throw Error("invalid stream string role");
+            throw CError("invalid stream string role");
         roles[i] = std::move(codec);
     }
     static CStreamValueConfiguration text() {
@@ -42,9 +42,9 @@ public:
                          StreamPoolAvailability pool_available)
         : m_integers(c.integers) {
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
-            throw Error("invalid stream document kind");
+            throw CError("invalid stream document kind");
         if (!m_integers || !c.strings)
-            throw Error("missing stream value binding");
+            throw CError("missing stream value binding");
         require_stream_representation(m_integers->representation(), kind);
         const auto boundary_context = kind == StreamDocumentKind::TEXT
                                           ? StreamBoundaryContext::GRAMMAR_SEPARATED
@@ -56,7 +56,7 @@ public:
             auto string_boundary = m_strings[i]->boundary_contract();
             require_stream_boundary(string_boundary, boundary_context);
             if (string_boundary.kind == StreamBoundaryKind::SCHEMA_EXTENT)
-                throw Error("stream string requires an extent not supplied by its semantic API");
+                throw CError("stream string requires an extent not supplied by its semantic API");
             m_dependencies[i] = m_strings[i]->section_dependencies();
             switch (m_strings[i]->pool_requirement()) {
             case StreamPoolRequirement::NONE:
@@ -65,19 +65,19 @@ public:
                 m_needsPool = true;
                 break;
             default:
-                throw Error("invalid stream string pool requirement");
+                throw CError("invalid stream string pool requirement");
             }
         }
         if (pool_available != StreamPoolAvailability::ABSENT &&
             pool_available != StreamPoolAvailability::AVAILABLE)
-            throw Error("invalid stream pool availability");
+            throw CError("invalid stream pool availability");
         if (m_needsPool && pool_available != StreamPoolAvailability::AVAILABLE)
-            throw Error("string codec requires missing dictionary");
+            throw CError("string codec requires missing dictionary");
     }
     const CStreamStringCodec& string(StreamStringRole role) const {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_strings.size())
-            throw Error("invalid stream string role");
+            throw CError("invalid stream string role");
         return *m_strings[i];
     }
     const CStreamIntegerCodec& integer() const noexcept {
@@ -89,7 +89,7 @@ public:
     const auto& dependencies(StreamStringRole role) const {
         auto i = static_cast<std::size_t>(role);
         if (i >= m_dependencies.size())
-            throw Error("invalid stream string role");
+            throw CError("invalid stream string role");
         return m_dependencies[i];
     }
 };
@@ -105,7 +105,7 @@ public:
                        StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
         : m_values(values), m_services(services), m_opaque(opaque) {
         if (values.needs_pool() && (!services.pool || !services.indices))
-            throw Error("missing stream session dictionary services");
+            throw CError("missing stream session dictionary services");
     }
     const CStreamStringServices& services() const noexcept {
         return m_services;
@@ -116,31 +116,31 @@ public:
     void write_integer(std::ostream& out, std::uint64_t bits,
                        CStreamIntegerShape shape) const override {
         if (bits > stream_detail::integer_max(shape))
-            throw Error("stream integer width exceeded");
+            throw CError("stream integer width exceeded");
         m_values.integer().write(out, bits, shape);
         if (!out)
-            throw Error("stream integer write failed");
+            throw CError("stream integer write failed");
     }
     std::uint64_t read_integer(std::istream& in, CStreamIntegerShape shape) const override {
         auto max = stream_detail::integer_max(shape);
         auto bits = m_values.integer().read(in, shape);
         if (bits > max || !in)
-            throw Error("invalid stream integer");
+            throw CError("invalid stream integer");
         return bits;
     }
-    void write_string(std::ostream& out, std::string_view value, const Context& c,
+    void write_string(std::ostream& out, std::string_view value, const CContext& c,
                       StreamStringRole role = StreamStringRole::VALUE) const override {
         if (value.size() > c.max_string)
-            throw Error("stream string limit exceeded");
+            throw CError("stream string limit exceeded");
         m_values.string(role).write(out, value, c, m_services);
         if (!out)
-            throw Error("stream string write failed");
+            throw CError("stream string write failed");
     }
-    std::string read_string(std::istream& in, const Context& c,
+    std::string read_string(std::istream& in, const CContext& c,
                             StreamStringRole role = StreamStringRole::VALUE) const override {
         auto value = m_values.string(role).read(in, c, m_services);
         if (value.size() > c.max_string || in.bad() || in.fail())
-            throw Error("invalid or excessive stream string");
+            throw CError("invalid or excessive stream string");
         return value;
     }
 };

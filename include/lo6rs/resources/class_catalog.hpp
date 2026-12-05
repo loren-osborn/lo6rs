@@ -63,7 +63,7 @@ public:
     bool valid_id(std::int32_t i) const noexcept override {
         return i >= 0 && static_cast<std::size_t>(i) < size();
     }
-    const Name& item_name(std::int32_t i) const override {
+    const CName& item_name(std::int32_t i) const override {
         check(i);
         return class_registry()[i]->name();
     }

@@ -85,9 +85,9 @@ int main() {
             if (model.count(clown) != 1 || model.resident(clown) || image.resident(0))
                 return 1;
             std::stringstream stream;
-            write_graph(stream, level, format<Text>());
+            write_graph(stream, level, format<CText>());
             std::cout << stream.str();
-            auto graph = read_graph(stream, format<Text>());
+            auto graph = read_graph(stream, format<CText>());
             auto& restored = dynamic_cast<Level&>(graph.root());
             if (restored.characters.size() != 2 ||
                 restored.characters[0] != restored.characters[1] || model.resident(clown))

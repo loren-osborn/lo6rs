@@ -42,15 +42,15 @@ int main() {
     door.locked = true; // ordinary native C++ access
 
     std::stringstream stream;
-    write_tree(stream, door, format<Text>());
+    write_tree(stream, door, format<CText>());
     std::cout << stream.str();
 
     // The stream identifies the class; LO6RS constructs the instance.
-    auto restored = read_tree_strict(stream, format<Text>(), {}, Door::staticClassInfo());
+    auto restored = read_tree_strict(stream, format<CText>(), {}, Door::staticClassInfo());
     auto& copy = dynamic_cast<Door&>(*restored);
     if (copy.strength != 40 || !copy.locked) return 1;
 
-    lo6rs::editor::Session editor;
+    lo6rs::editor::CSession editor;
     editor.select(copy);
     editor.edit("strength", 75);
     if (copy.strength != 75) return 2;
@@ -122,13 +122,13 @@ int main() {
     using namespace lo6rs::serialization;
     Actor original;
     std::stringstream bytes;
-    write_object(bytes, original, format<Text>());
+    write_object(bytes, original, format<CText>());
     Actor restored;
     restored.health = 0;
-    read_object_strict(bytes, restored, format<Text>());
+    read_object_strict(bytes, restored, format<CText>());
     if (restored.health != 75) return 1;
 
-    lo6rs::editor::Session session;
+    lo6rs::editor::CSession session;
     session.select(restored);
     session.edit("health", 90);
     if (restored.health != 90) return 2;
@@ -143,7 +143,7 @@ int main() {
     // The generated native runtime bridge uses the explicit fallback
     // when no runtime override is installed.
     auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
-        lo6rs::Name{"hero", "Hero"}, &Actor::staticClassInfo());
+        lo6rs::CName{"hero", "Hero"}, &Actor::staticClassInfo());
     const auto* hero = definition.get();
     lo6rs::register_runtime_class(std::move(definition));
     auto instance = hero->create();

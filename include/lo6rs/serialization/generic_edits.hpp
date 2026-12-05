@@ -14,8 +14,8 @@ inline GenericSnapshot generic_snapshot(const CObject& object) {
     return std::nullopt;
 }
 inline GenericSnapshot with_generic_added(const CObject& object, std::string_view key,
-                                          std::string_view value, const Format* initial_format,
-                                          const Context& c = {}) {
+                                          std::string_view value, const CFormat* initial_format,
+                                          const CContext& c = {}) {
     if (key.empty() || key.size() > c.max_string)
         throw std::invalid_argument("invalid generic property name");
     if (detail::declared_property_name(object.classInfo(), key))
@@ -28,7 +28,7 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
     auto after = generic_snapshot(object);
     if (!after) {
         if (!initial_format || !initial_format->human_readable)
-            throw Error("no configured human-readable generic format");
+            throw CError("no configured human-readable generic format");
         detail::check_format(*initial_format);
         after.emplace();
         after->format = initial_format->id;

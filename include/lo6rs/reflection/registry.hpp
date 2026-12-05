@@ -75,7 +75,7 @@ inline const memory::Vector<const CClassInfo*>& class_registry() {
 }
 inline const CClassInfo& CObject::staticClassInfo() {
     static const auto info = [] {
-        auto p = std::make_unique<CClassInfo>(Name{"lo6rs::CObject", "Object"}, nullptr);
+        auto p = std::make_unique<CClassInfo>(CName{"lo6rs::CObject", "Object"}, nullptr);
         detail::register_native_class(*p, true);
         return p;
     }();

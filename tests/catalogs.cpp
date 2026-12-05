@@ -28,13 +28,13 @@ struct CycleTag {
     static constexpr auto same_list = SameList::CYCLIC;
 };
 struct Reverse {
-    bool operator()(const Name& a, const Name& b) const {
+    bool operator()(const CName& a, const CName& b) const {
         return a.human > b.human;
     }
 };
 struct ThrowingOrder {
     bool* fail;
-    bool operator()(const Name& a, const Name& b) const {
+    bool operator()(const CName& a, const CName& b) const {
         if (*fail)
             throw std::runtime_error("ordering failed");
         return a.human < b.human;

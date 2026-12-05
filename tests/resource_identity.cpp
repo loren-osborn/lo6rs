@@ -39,21 +39,21 @@ LO6RS_END_CLASS()
 template <class F> void check_canonical_codec(int index) {
     Ref ref(index);
     std::ostringstream bytes, expected, legacy;
-    Codec<Ref, F>::write(bytes, ref, {});
-    Codec<std::string, F>::write(expected, "Original", {});
+    CCodec<Ref, F>::write(bytes, ref, {});
+    CCodec<std::string, F>::write(expected, "Original", {});
     CHECK(bytes.str() == expected.str());
-    Codec<std::string, F>::write(legacy, F::human_readable ? "Original" : "original", {});
+    CCodec<std::string, F>::write(legacy, F::human_readable ? "Original" : "original", {});
     std::istringstream input(legacy.str());
     if constexpr (!F::human_readable) {
-        THROWS((Codec<Ref, F>::read(input, {})));
+        THROWS((CCodec<Ref, F>::read(input, {})));
         input.clear();
         input.seekg(0);
     }
-    Context migration;
+    CContext migration;
     migration.legacy_resource_name_domain = true;
-    CHECK((Codec<Ref, F>::read(input, migration)).index() == index);
+    CHECK((CCodec<Ref, F>::read(input, migration)).index() == index);
     std::ostringstream old_output;
-    Codec<Ref, F>::write(old_output, ref, migration);
+    CCodec<Ref, F>::write(old_output, ref, migration);
     CHECK(old_output.str() == legacy.str());
 }
 int main() {
@@ -72,9 +72,9 @@ int main() {
             Model model;
             model.set(old);
             CHECK(original.count(old) == 1);
-            check_canonical_codec<Text>(old);
-            check_canonical_codec<Binary>(old);
-            check_canonical_codec<Wire>(old);
+            check_canonical_codec<CText>(old);
+            check_canonical_codec<CBinary>(old);
+            check_canonical_codec<CWire>(old);
             for (auto f : formats()) {
                 std::stringstream s;
                 write_object(s, model, *f);
@@ -86,7 +86,7 @@ int main() {
                   original.item_name(old).programmatic == "original");
             THROWS(original.erase(old));
             {
-                editor::Session edit;
+                editor::CSession edit;
                 edit.select(model);
                 edit.choose_list_item("resource", renamed);
                 THROWS(original.erase(old)); // undo retains the former value

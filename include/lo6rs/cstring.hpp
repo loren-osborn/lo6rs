@@ -27,12 +27,12 @@ public:
 } // namespace lo6rs
 
 namespace lo6rs::serialization {
-template <class F> struct Codec<CString, F> {
-    static void write(std::ostream& s, const CString& value, const Context& c) {
-        Codec<std::optional<memory::String>, F>::write(s, value.value(), c);
+template <class F> struct CCodec<CString, F> {
+    static void write(std::ostream& s, const CString& value, const CContext& c) {
+        CCodec<std::optional<memory::String>, F>::write(s, value.value(), c);
     }
-    static CString read(std::istream& s, const Context& c) {
-        auto value = Codec<std::optional<memory::String>, F>::read(s, c);
+    static CString read(std::istream& s, const CContext& c) {
+        auto value = CCodec<std::optional<memory::String>, F>::read(s, c);
         return value ? CString(*value) : CString{};
     }
 };
@@ -67,8 +67,8 @@ public:
         auto next = memory::any_cast<const CString&>(a);
         *static_cast<CString*>(p) = std::move(next);
     }
-    void read(std::istream& s, void* p, const serialization::Format& f,
-              const serialization::Context& c) const override {
+    void read(std::istream& s, void* p, const serialization::CFormat& f,
+              const serialization::CContext& c) const override {
         auto limited = c;
         limited.max_string = std::min(c.max_string, m_maxBytes);
         CNativeType<CString>::read(s, p, f, limited);

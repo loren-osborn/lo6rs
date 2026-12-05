@@ -14,7 +14,7 @@ void population() {
     inferred.promote_unknown_properties = true;
     auto text_type = string_type();
     inferred.unknown_property_candidates = [=](const CUnknownPropertySet&, const CUnknownProperty&,
-                                               const Format&) {
+                                               const CFormat&) {
         return memory::Vector<TypePtr>{text_type};
     };
     std::istringstream population_input(forest);
@@ -32,7 +32,7 @@ void population() {
     CHECK(first->properties.empty());
     const CObject* population_views[] = {population[0].get(), population[1].get()};
     CHECK(encode_tree_section(population_views, f, inferred) == forest);
-    editor::Session session;
+    editor::CSession session;
     session.select(*nested);
     session.edit_promoted("Label", std::string("changed"));
     CHECK(nested->genericProperties()[0].promoted->get<std::string>() == "changed");
@@ -40,7 +40,7 @@ void population() {
     CHECK(encode_tree_section(population_views, f, inferred) == forest);
     auto rejected = inferred;
     rejected.unknown_property_candidates = [](const CUnknownPropertySet&, const CUnknownProperty&,
-                                              const Format&) {
+                                              const CFormat&) {
         return memory::Vector<TypePtr>{nullptr};
     };
     std::istringstream rejected_population(forest);
@@ -55,7 +55,7 @@ void population() {
     auto integer = integer_type<int>();
     auto floating = float_type<double>();
     known_recovery.unknown_property_candidates = [=](const CUnknownPropertySet&,
-                                                     const CUnknownProperty&, const Format&) {
+                                                     const CUnknownProperty&, const CFormat&) {
         return memory::Vector<TypePtr>{integer, floating};
     };
     std::istringstream known_input(known_forest);

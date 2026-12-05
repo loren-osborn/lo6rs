@@ -31,7 +31,7 @@ struct Sample : CObject {
 LO6RS_BEGIN_CLASS(Sample, "Sample") LO6RS_PROPERTY(a, "A", integer_type<int>());
 LO6RS_PROPERTY(b, "B", integer_type<int>());
 LO6RS_END_CLASS()
-static void read(std::string_view text, Sample& x, Context c = {}) {
+static void read(std::string_view text, Sample& x, CContext c = {}) {
     std::istringstream in{std::string(text)};
     read_object(in, x, format<CLegacyText>(), c);
 }
@@ -42,11 +42,11 @@ int main() {
         Sample x;
         THROWS(read(text, x));
         CHECK(x.a == 1 && x.b == 2 && x.genericProperties().empty());
-        Context ignore;
+        CContext ignore;
         ignore.unknown_fields = UnknownFieldPolicy::IGNORE;
         read(text, x, ignore);
         CHECK(x.a == 4 && x.b == 5 && x.genericProperties().empty());
-        Context preserve;
+        CContext preserve;
         preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         read(text, x, preserve);
         CHECK(x.genericProperties().size() == 1);
@@ -65,9 +65,9 @@ int main() {
         write_object(again, round, format<CLegacyText>());
         CHECK(out.str() == again.str());
         std::stringstream binary;
-        THROWS(write_object(binary, x, format<Binary>()));
+        THROWS(write_object(binary, x, format<CBinary>()));
         CHECK(binary.str().empty());
-        Context delegate;
+        CContext delegate;
         delegate.unknown_fields = UnknownFieldPolicy::DELEGATE;
         delegate.unknown_fallback = UnknownFieldPolicy::PRESERVE;
         read(R"({"A" = 7; "B" = 8; "Magic" = 9; "Other" = "value";})", x, delegate);
@@ -81,7 +81,7 @@ int main() {
         auto limited = preserve;
         limited.max_depth = 2;
         THROWS(read(R"({"A" = 1; "B" = 2; "Other" = [[[4]]];})", x, limited));
-        editor::Session session(nullptr, nullptr, &format<CLegacyText>());
+        editor::CSession session(nullptr, nullptr, &format<CLegacyText>());
         session.select(x);
         CHECK(session.generic_fields().size() == 1);
         session.edit_generic_text("Other", "[1; 10;]");
@@ -116,7 +116,7 @@ int main() {
         std::stringstream edited_layout;
         write_object(edited_layout, spaced, format<CLegacyText>());
         CHECK(edited_layout.str() == changed_layout);
-        editor::Session layout_editor(nullptr, nullptr, &format<CLegacyText>());
+        editor::CSession layout_editor(nullptr, nullptr, &format<CLegacyText>());
         layout_editor.select(spaced);
         layout_editor.erase_generic("Extra");
         layout_editor.undo();
@@ -144,7 +144,7 @@ int main() {
         CHECK(x.genericProperties().empty());
         // Generic field membership can be changed explicitly, including on a fresh object.
         Sample fresh;
-        editor::Session membership(nullptr, nullptr, &format<CLegacyText>());
+        editor::CSession membership(nullptr, nullptr, &format<CLegacyText>());
         membership.select(fresh);
         editor::CCommandModel commands(membership);
         CHECK(commands.execute("add-generic \"Future field\" [1; 2;]").message.empty());
@@ -169,7 +169,7 @@ int main() {
               reopened.genericProperties()[0].key == "Future field" &&
               reopened.genericProperties()[0].value == fresh.genericProperties()[0].value);
         CHECK(membership.redo() && fresh.genericProperties().empty());
-        membership.transaction([](editor::Session& e) {
+        membership.transaction([](editor::CSession& e) {
             e.add_generic_text("First", "1");
             e.add_generic_text("Second", "2");
             e.edit_generic_text("First", "3");
@@ -179,7 +179,7 @@ int main() {
               fresh.genericProperties()[0].value.render() == "3");
         CHECK(membership.undo() && !fresh.genericData());
         CHECK(membership.redo() && fresh.genericProperties().size() == 1);
-        THROWS(membership.transaction([](editor::Session& e) {
+        THROWS(membership.transaction([](editor::CSession& e) {
             e.erase_generic("First");
             e.add_generic_text("a", "5");
         }));

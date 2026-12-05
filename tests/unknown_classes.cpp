@@ -75,10 +75,10 @@ int main() {
         auto i = text.find("Known Behavior");
         CHECK(i != std::string::npos);
         text.replace(i, 14, "Future Behavior");
-        Context strict;
+        CContext strict;
         std::istringstream bad(text);
         THROWS(read_graph(bad, format<CLegacyText>(), strict));
-        Context preserve;
+        CContext preserve;
         preserve.unknown_classes = UnknownClassPolicy::PRESERVE;
         std::istringstream input(text);
         auto graph = read_graph_permissive<Behavior>(input, format<CLegacyText>(), preserve);
@@ -92,14 +92,14 @@ int main() {
         write_graph(round, graph, format<CLegacyText>(), preserve);
         CHECK(round.str() == text);
         std::stringstream binary;
-        THROWS(write_graph(binary, graph, format<Binary>(), preserve));
+        THROWS(write_graph(binary, graph, format<CBinary>(), preserve));
         THROWS(write_graph(binary, graph.root(), format<CLegacyText>(), preserve));
-        Context only_unknown = preserve;
+        CContext only_unknown = preserve;
         only_unknown.allow_unknown_graph_class = [](std::string_view, auto&) { return false; };
         std::stringstream denied_output;
         THROWS(write_graph(denied_output, graph, format<CLegacyText>(), only_unknown));
         CHECK(denied_output.str().empty());
-        Context specific = preserve;
+        CContext specific = preserve;
         specific.allow_unknown_graph_class = [](std::string_view name, const CClassInfo& base) {
             return name == "Future Behavior" && &base == &Behavior::staticClassInfo();
         };
@@ -108,7 +108,7 @@ int main() {
         std::stringstream accepted_out;
         write_graph(accepted_out, accepted_graph, format<CLegacyText>(), specific);
         CHECK(accepted_out.str() == text);
-        Context denied = preserve;
+        CContext denied = preserve;
         denied.allow_graph_class = [](auto&) { return true; };
         std::istringstream untrusted(text);
         THROWS(read_graph(untrusted, format<CLegacyText>(), denied));
@@ -123,7 +123,7 @@ int main() {
         std::stringstream rr;
         write_graph(rr, rg, format<CLegacyText>(), preserve);
         CHECK(rr.str() == roottext);
-        editor::Session edit(nullptr, nullptr, &format<CLegacyText>());
+        editor::CSession edit(nullptr, nullptr, &format<CLegacyText>());
         edit.select(*p);
         edit.erase_generic("Label");
         CHECK(p->genericProperties().empty() &&
@@ -150,24 +150,24 @@ int main() {
     "Alias" = "";
 }
 )";
-        auto read_nested = [&](const Context& c, std::string_view bytes) {
+        auto read_nested = [&](const CContext& c, std::string_view bytes) {
             std::istringstream in{std::string(bytes)};
-            return read_tree(in, format<Text>(), c);
+            return read_tree(in, format<CText>(), c);
         };
-        auto write_nested = [&](const CObject& obj, const Context& c) {
+        auto write_nested = [&](const CObject& obj, const CContext& c) {
             std::ostringstream out;
-            write_tree(out, obj, format<Text>(), c);
+            write_tree(out, obj, format<CText>(), c);
             return out.str();
         };
         THROWS(read_nested(strict, tree_text));
-        Context tree_policy;
+        CContext tree_policy;
         tree_policy.unknown_classes = UnknownClassPolicy::PRESERVE;
         tree_policy.unknown_property_candidates = [](const auto&, const auto&, const auto&) {
             return memory::Vector<TypePtr>{integer_type<int>(), float_type<double>()};
         };
         tree_policy.promote_unknown_properties = true;
         int calls = 0;
-        tree_policy.load_graph_class = [&](auto name, const Format&) {
+        tree_policy.load_graph_class = [&](auto name, const CFormat&) {
             CHECK(name == "Missing");
             ++calls;
         };
@@ -189,7 +189,7 @@ int main() {
         auto next = read_nested(tree_policy, tree_text);
         CHECK(dynamic_cast<World&>(*next).behaviors[0]->genericData()->unknown_class !=
               data->unknown_class);
-        Context tree_denied = tree_policy;
+        CContext tree_denied = tree_policy;
         tree_denied.allow_graph_class = [](auto&) { return true; };
         THROWS(read_nested(tree_denied, tree_text));
         tree_denied.allow_unknown_graph_class = [](auto, auto&) { return false; };
@@ -201,10 +201,10 @@ int main() {
         CHECK(write_nested(*read_nested(tree_denied, tree_text), tree_denied) == tree_text);
         std::istringstream tree_root(R"("Missing" { "Rank" = 5; })");
         auto recovered_root =
-            read_tree(tree_root, format<Text>(), tree_policy, Behavior::staticClassInfo());
+            read_tree(tree_root, format<CText>(), tree_policy, Behavior::staticClassInfo());
         CHECK(dynamic_cast<UnknownBehavior&>(*recovered_root).rank == 5);
         std::ostringstream cross;
-        THROWS(write_tree(cross, *tree, format<Binary>(), tree_policy));
+        THROWS(write_tree(cross, *tree, format<CBinary>(), tree_policy));
         CHECK(cross.str().empty());
         for (std::size_t prefix_length = 0; prefix_length <= tree_text.find_last_of('}');
              ++prefix_length)
@@ -219,7 +219,7 @@ int main() {
 }
 )";
         CHECK(dynamic_cast<MixedWorld&>(*read_nested(tree_policy, mixed)).narrow->rank == 8);
-        Context hint = tree_policy;
+        CContext hint = tree_policy;
         hint.unknown_base_for = [](auto) { return &Behavior::staticClassInfo(); };
         auto mixed_owner = read_nested(hint, mixed);
         auto& mixed_world = dynamic_cast<MixedWorld&>(*mixed_owner);
@@ -238,23 +238,23 @@ int main() {
 }
 )";
         std::istringstream bounded(forest + "tail");
-        auto roots = read_tree_section(bounded, forest.size(), format<Text>(), tree_policy,
+        auto roots = read_tree_section(bounded, forest.size(), format<CText>(), tree_policy,
                                        Behavior::staticClassInfo());
         CHECK(roots.size() == 2 &&
               roots[0]->genericData()->unknown_class == roots[1]->genericData()->unknown_class);
         CHECK(roots[0]->genericData()->unknown_definitions->instance_count == 2);
         CHECK(std::string(std::istreambuf_iterator<char>(bounded), {}) == "tail");
         const CObject* root_ptrs[] = {roots[0].get(), roots[1].get()};
-        CHECK(encode_tree_section(root_ptrs, format<Text>(), tree_policy) == forest);
+        CHECK(encode_tree_section(root_ptrs, format<CText>(), tree_policy) == forest);
         auto malformed = tree_text;
         malformed.replace(malformed.find("\"Rank\" = 7"), 10, "\"Rank\" = invalid");
         THROWS(read_nested(tree_policy, malformed));
         std::istringstream graph_input(R"("Missing" 0x00000001 { "Weight" = 1; })");
-        auto opaque_graph = read_graph(graph_input, format<Text>(), tree_policy);
+        auto opaque_graph = read_graph(graph_input, format<CText>(), tree_policy);
         THROWS(write_nested(opaque_graph.root(), tree_policy));
         // Known classes with opaque fields have the same population support,
         // but graph-origin fields must not escape their identity context.
-        Context field_policy;
+        CContext field_policy;
         field_policy.unknown_fields = UnknownFieldPolicy::PRESERVE;
         field_policy.unknown_property_candidates = tree_policy.unknown_property_candidates;
         const std::string known_tree = R"("Known Behavior" {
@@ -271,12 +271,12 @@ int main() {
         std::istringstream known_graph(R"("Known Behavior" 0x00000001 {
             "Rank" = 7; "Label" = "future"; "Extra" = 0012;
         })");
-        auto field_graph = read_graph(known_graph, format<Text>(), field_policy);
+        auto field_graph = read_graph(known_graph, format<CText>(), field_policy);
         THROWS(write_nested(field_graph.root(), field_policy));
         std::ostringstream positional;
-        Codec<std::string, Binary>::write(positional, "Missing", tree_policy);
+        CCodec<std::string, CBinary>::write(positional, "Missing", tree_policy);
         std::istringstream positional_input(positional.str());
-        THROWS(read_tree(positional_input, format<Binary>(), tree_policy));
+        THROWS(read_tree(positional_input, format<CBinary>(), tree_policy));
         std::cout << "unknown class preservation PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

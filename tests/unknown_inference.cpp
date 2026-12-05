@@ -12,7 +12,7 @@ using namespace lo6rs::serialization;
         bool caught = false;                                                                       \
         try {                                                                                      \
             (void)(__VA_ARGS__);                                                                   \
-        } catch (const Error&) {                                                                   \
+        } catch (const CError&) {                                                                   \
             caught = true;                                                                         \
         }                                                                                          \
         CHECK(caught);                                                                             \
@@ -83,7 +83,7 @@ int main() {
             bytes.replace(name, 12, "Future Unknown");
             name = bytes.find("Future Known", name + 14);
         }
-        Context c;
+        CContext c;
         c.unknown_classes = UnknownClassPolicy::PRESERVE;
         std::istringstream in(bytes);
         auto graph = read_graph(in, format<CLegacyText>(), c);

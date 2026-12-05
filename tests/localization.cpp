@@ -74,7 +74,7 @@ int main() {
         }
         std::stringstream malformed(
             "[ {\"Source\" = \"x\"; \"Context\" = []; \"Translation\" = \"y\";};");
-        THROWS(pack.read(malformed, format<Text>()));
+        THROWS(pack.read(malformed, format<CText>()));
         CHECK(pack.translate(verb) == "Jouer");
         {
             CResourceOrigin origin("menus/loaded.menu");
@@ -83,12 +83,12 @@ int main() {
                 R"({"Label" = {"Source" = "New Game"; "Context" = true;};})"); // invalid context
                                                                                // must not yield a
                                                                                // new key
-            THROWS(read_object(input, m, format<Text>()));
+            THROWS(read_object(input, m, format<CText>()));
             std::stringstream data;
             Menu source;
             source.label = CLocalizedString("Resume", "menu");
-            write_object(data, source, format<Text>());
-            read_object(data, m, format<Text>());
+            write_object(data, source, format<CText>());
+            read_object(data, m, format<CText>());
             CHECK(catalog.resource("menus/loaded.menu").contains(m.label));
         }
         auto files = catalog.source_files();

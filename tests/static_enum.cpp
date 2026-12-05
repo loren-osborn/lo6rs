@@ -40,7 +40,7 @@ int main() {
         CHECK(type == enum_type(labels));
         CHECK(type->choices()[0].programmatic == "patrol" && type->choices()[1].human == "Idle");
         Actor a;
-        editor::Session edit;
+        editor::CSession edit;
         edit.select(a);
         edit.edit_text("mode", "\"On Patrol\"");
         CHECK(a.mode == Mode::patrol && edit.undo() && a.mode == Mode::idle);

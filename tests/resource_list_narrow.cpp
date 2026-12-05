@@ -41,7 +41,7 @@ int main() try {
     reject([&] { (void)values.find("one"); });
     check(values.find_id("Two", true) == two.value());
     auto descriptor = list_item_type(&ordinary, false);
-    serialization::Context context;
+    serialization::CContext context;
     for (auto f : serialization::formats()) {
         std::stringstream bytes;
         descriptor->write(bytes, &two, *f, context);
@@ -59,8 +59,8 @@ int main() try {
     {
         Ref ref(id);
         std::stringstream bytes;
-        serialization::Codec<Ref, serialization::Text>::write(bytes, ref, context);
-        auto decoded = serialization::Codec<Ref, serialization::Text>::read(bytes, context);
+        serialization::CCodec<Ref, serialization::CText>::write(bytes, ref, context);
+        auto decoded = serialization::CCodec<Ref, serialization::CText>::read(bytes, context);
         check(decoded.index() == id && assets.count(id) == 2 && loads == 0);
         auto borrow = ref.borrow();
         check(*borrow == 7 && loads == 1 && assets.purge() == 0);

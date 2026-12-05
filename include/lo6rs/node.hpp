@@ -16,7 +16,7 @@ class CNodeEngine {
 
 public:
     CNodeEngine(napi_env env, napi_value realm, napi_value evaluator);
-    CNodeEngine(napi_env env, napi_value realm, napi_value evaluator, Session& session);
+    CNodeEngine(napi_env env, napi_value realm, napi_value evaluator, CSession& session);
     ~CNodeEngine();
     CNodeEngine(const CNodeEngine&) = delete;
     CNodeEngine& operator=(const CNodeEngine&) = delete;
@@ -28,7 +28,7 @@ public:
     bool has_global_callable(std::string_view name);
     /// Retain the current function and closure, rather than looking up its name each call.
     /// Invoke on the owning thread; invocation after engine destruction rejects.
-    Session::Callable retain_global_callable(std::string_view name);
-    void bind_host_callable(std::string name, Session::Callable callable);
+    CSession::Callable retain_global_callable(std::string_view name);
+    void bind_host_callable(std::string name, CSession::Callable callable);
 };
 } // namespace lo6rs::scripting

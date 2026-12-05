@@ -9,11 +9,11 @@ public:
     CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::REMAINING_EXTENT};
     }
-    void write(std::ostream& out, std::string_view v, const Context&,
+    void write(std::ostream& out, std::string_view v, const CContext&,
                const CStreamStringServices&) const override {
         out << v;
     }
-    std::string read(std::istream& in, const Context&, const CStreamStringServices&) const override {
+    std::string read(std::istream& in, const CContext&, const CStreamStringServices&) const override {
         return {std::istreambuf_iterator<char>(in), {}};
     }
 };
@@ -25,11 +25,11 @@ public:
     StreamFieldSkipping skipping() const noexcept override {
         return StreamFieldSkipping::SUPPORTED;
     }
-    void write(std::ostream&, const Context&,
+    void write(std::ostream&, const CContext&,
                const std::function<void(std::ostream&)>&) const override {}
-    void read(std::istream&, const Context&,
+    void read(std::istream&, const CContext&,
               const std::function<void(std::istream&)>&) const override {}
-    void skip(std::istream&, const Context&) const override {}
+    void skip(std::istream&, const CContext&) const override {}
 };
 class UnboundedIndex final : public CStreamIndexCodec {
 public:
@@ -60,7 +60,7 @@ void boundaries() {
     CHECK(positional_field()->boundary_contract().kind == StreamBoundaryKind::DELEGATED);
     CHECK(length_framed_field(network_index32())->boundary_contract().kind ==
           StreamBoundaryKind::BYTE_LENGTH_PREFIX);
-    Context c;
+    CContext c;
     auto config = CStreamValueConfiguration::packed();
     config.strings = std::make_shared<UnboundedString>();
     THROWS(

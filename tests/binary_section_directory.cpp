@@ -31,7 +31,7 @@ void reject_before_payload(const CCompiledBinaryFormat& format, const std::strin
     bool rejected = false;
     try {
         (void)format.inspect(in);
-    } catch (const Error&) {
+    } catch (const CError&) {
         rejected = true;
     }
     if (!rejected)

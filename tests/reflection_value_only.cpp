@@ -33,7 +33,7 @@ int main() try {
         check(value.get<int>() == 5);
     }
     for (auto format : serialization::formats()) {
-        serialization::Context context;
+        serialization::CContext context;
         std::stringstream bytes;
         type->write(bytes, value.address(), *format, context);
         CRuntimeValue decoded(type, type->readDefault(bytes, *format, context));

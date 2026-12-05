@@ -2,9 +2,9 @@
 #include <lo6rs/editor.hpp>
 namespace lo6rs::editor {
 // Requires a QApplication owned by the host. present() opens a modal inspector.
-class QtBackend final : public Backend {
+class QtBackend final : public CBackend {
 public:
-    void present(Session&) override;
+    void present(CSession&) override;
     std::optional<std::string> prompt(const CProperty&, std::string_view) override;
     std::optional<std::string> prompt_inferred(const CReflectedPropertyView&,
                                                std::string_view) override;

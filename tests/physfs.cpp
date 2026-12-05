@@ -20,11 +20,11 @@ using namespace lo6rs::resources;
 struct Tag {
     using dependencies = Dependencies<>;
 };
-struct Session {
-    explicit Session(const char* executable) {
+struct CSession {
+    explicit CSession(const char* executable) {
         CHECK(PHYSFS_init(executable));
     }
-    ~Session() {
+    ~CSession() {
         if (PHYSFS_isInit())
             (void)PHYSFS_deinit();
     }
@@ -34,7 +34,7 @@ int main(int argc, char** argv) {
         CHECK(argc == 2);
         auto fs = std::make_shared<PhysFSFilesystem>();
         THROWS(fs->open_read("assets/a.res"));
-        Session session(argv[0]);
+        CSession session(argv[0]);
         const auto root = std::filesystem::path(argv[1]);
         const auto base = root / "000-base.zip", patch = root / "020-patch.zip";
         THROWS(mount_physfs_packs({base, base}));

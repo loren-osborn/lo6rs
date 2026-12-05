@@ -9,7 +9,7 @@
 #include <type_traits>
 
 namespace lo6rs::serialization {
-struct Binary {
+struct CBinary {
     static constexpr std::string_view id = "binary", label = "Packed Binary";
     static constexpr bool human_readable = false;
     // Semantic enumeration names, not native ordinal values, are persistent.
@@ -40,7 +40,7 @@ struct Binary {
         if constexpr (std::same_as<T, bool>) {
             auto b = detail::get(s);
             if (b != 0 && b != 1)
-                throw Error("invalid boolean");
+                throw CError("invalid boolean");
             return b != 0;
         } else if constexpr (std::integral<T>)
             return std::bit_cast<T>(detail::fixed_read<std::make_unsigned_t<T>>(s));
@@ -51,7 +51,7 @@ struct Binary {
     }
     static void sequence_begin_write(std::ostream& s, std::size_t n) {
         if (n > UINT32_MAX)
-            throw Error("sequence too large");
+            throw CError("sequence too large");
         scalar_write(s, static_cast<std::uint32_t>(n));
     }
     static std::size_t sequence_begin_read(std::istream& s) {
@@ -72,7 +72,7 @@ struct Binary {
         return string_read_into(s, max, std::string{});
     }
 };
-struct Wire : Binary {
+struct CWire : CBinary {
     static constexpr std::string_view id = "wire", label = "Network Wire";
     template <class T> static void scalar_write(std::ostream& s, T v) {
         if constexpr (std::integral<T> && !std::same_as<T, bool>) {
@@ -83,7 +83,7 @@ struct Wire : Binary {
                                    static_cast<U>(v < 0 ? std::numeric_limits<U>::max() : 0));
             detail::var_write(s, u);
         } else
-            Binary::scalar_write(s, v);
+            CBinary::scalar_write(s, v);
     }
     template <class T> static T scalar_read(std::istream& s) {
         if constexpr (std::integral<T> && !std::same_as<T, bool>) {
@@ -94,11 +94,11 @@ struct Wire : Binary {
                                    static_cast<U>(u & 1 ? std::numeric_limits<U>::max() : 0));
             return std::bit_cast<T>(u);
         } else
-            return Binary::scalar_read<T>(s);
+            return CBinary::scalar_read<T>(s);
     }
     static void sequence_begin_write(std::ostream& s, std::size_t n) {
         if (n > UINT32_MAX)
-            throw Error("sequence too large");
+            throw CError("sequence too large");
         scalar_write(s, static_cast<std::uint32_t>(n));
     }
     static std::size_t sequence_begin_read(std::istream& s) {

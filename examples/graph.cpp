@@ -33,14 +33,14 @@ int main(int argc, char** argv) {
         b.weight = 7;
         a.neighbours = {&b, &b};
         b.neighbours = {&a};
-        serialization::Context context;
+        serialization::CContext context;
         // Limit factory use when loading externally supplied data. Only these two
         // classes are valid for this example's graph.
         context.allow_graph_class = [](const CClassInfo& c) {
             return &c == &demo::Node::staticClassInfo() ||
                    &c == &demo::WeightedNode::staticClassInfo();
         };
-        auto& format = serialization::format<serialization::Text>();
+        auto& format = serialization::format<serialization::CText>();
         std::stringstream file;
         serialization::write_graph(file, a, format, context);
         std::cout << file.str();
@@ -50,7 +50,7 @@ int main(int argc, char** argv) {
         if (graph.size() != 2 || root.neighbours[1] != &target || target.neighbours[0] != &root ||
             target.weight != 7)
             throw std::runtime_error("graph identity lost");
-        editor::Session editor;
+        editor::CSession editor;
         editor.bind("root", root);
         editor.bind("target", target);
         editor.select(root);

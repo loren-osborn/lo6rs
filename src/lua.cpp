@@ -12,8 +12,8 @@ constexpr std::size_t max_array = 65536;
 constexpr unsigned max_depth = 32;
 } // namespace
 struct CLuaEngine::Impl {
-    Session owned;
-    Session& session;
+    CSession owned;
+    CSession& session;
     lua_State* state{};
     std::thread::id thread = std::this_thread::get_id();
     detail::HostCallables host_callables;
@@ -26,7 +26,7 @@ struct CLuaEngine::Impl {
         Impl* owner;
         CListToken token;
     };
-    explicit Impl(Session* borrowed) : session(borrowed ? *borrowed : owned) {
+    explicit Impl(CSession* borrowed) : session(borrowed ? *borrowed : owned) {
         state = luaL_newstate();
         if (!state)
             throw std::bad_alloc();
@@ -270,7 +270,7 @@ struct CLuaEngine::Impl {
     };
 };
 CLuaEngine::CLuaEngine() : m_pImpl(memory::make_shared<Impl>(nullptr)) {}
-CLuaEngine::CLuaEngine(Session& session) : m_pImpl(memory::make_shared<Impl>(&session)) {}
+CLuaEngine::CLuaEngine(CSession& session) : m_pImpl(memory::make_shared<Impl>(&session)) {}
 CLuaEngine::~CLuaEngine() = default;
 void CLuaEngine::bind(std::string_view name, CObject& object) {
     m_pImpl->on_thread();
@@ -315,7 +315,7 @@ bool CLuaEngine::has_global_callable(std::string_view name) {
     get_global(m_pImpl->state, global_name(name));
     return lua_isfunction(m_pImpl->state, -1);
 }
-Session::Callable CLuaEngine::retain_global_callable(std::string_view name) {
+CSession::Callable CLuaEngine::retain_global_callable(std::string_view name) {
     m_pImpl->on_thread();
     StackRestore restore(m_pImpl->state);
     m_pImpl->get_callable(name);
@@ -332,7 +332,7 @@ Session::Callable CLuaEngine::retain_global_callable(std::string_view name) {
         return p->invoke(args);
     };
 }
-void CLuaEngine::bind_host_callable(std::string name, Session::Callable callable) {
+void CLuaEngine::bind_host_callable(std::string name, CSession::Callable callable) {
     m_pImpl->on_thread();
     (void)global_name(name);
     m_pImpl->host_callables.bind(std::move(name), std::move(callable));

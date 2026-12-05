@@ -56,7 +56,7 @@ LO6RS_END_CLASS()
 #undef DEFINE_EACH_METHOD_FOR_LO6RS
 std::unique_ptr<CRuntimeDefinedClass>
 definition(const char* name, const CClassInfo& parent = Behavior::staticClassInfo()) {
-    return std::make_unique<CRuntimeDefinedClass>(Name{name, name}, &parent);
+    return std::make_unique<CRuntimeDefinedClass>(CName{name, name}, &parent);
 }
 const CClassInfo* publish(std::unique_ptr<CRuntimeDefinedClass> cls) {
     return &register_runtime_class(std::move(cls));
@@ -73,7 +73,7 @@ static int run() {
         rejects([&] { publish(definition("MissingScore")); });
         CHECK(class_registry().size() == registered);
         auto a = definition("HunterDispatch");
-        a->addRuntimeProperty(Name{"factor", "Factor"}, integer_type<int>(1, 5, 3));
+        a->addRuntimeProperty(CName{"factor", "Factor"}, integer_type<int>(1, 5, 3));
         a->implement_method(
             "score", [calls](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 ++*calls;
@@ -98,7 +98,7 @@ static int run() {
         const auto& hunter = *publish(std::move(a));
         rejects([&] { builder->implement_method("score", noop); });
         auto shadow = definition("ShadowDispatch", hunter);
-        shadow->addMethod(Name{"score", "Shadow score"}, &Behavior::ordinary, integer_type<int>());
+        shadow->addMethod(CName{"score", "Shadow score"}, &Behavior::ordinary, integer_type<int>());
         const auto prior = class_registry().size();
         rejects([&] { publish(std::move(shadow)); });
         CHECK(class_registry().size() == prior);
@@ -176,7 +176,7 @@ static int run() {
             CHECK(std::string_view(e.what()) == "callback failure");
         }
         std::cerr << "runtime dispatch: script bindings and expiration\n";
-        auto session = std::make_shared<scripting::Session>();
+        auto session = std::make_shared<scripting::CSession>();
         auto scripted = definition("EngineNeutralDispatch");
         scripted->implement_method(
             "score",
@@ -205,17 +205,17 @@ static int run() {
         rejects([&] { dispatch_runtime_method(expired, "score", {4}); });
         std::cerr << "runtime dispatch: method contracts and metadata snapshot\n";
         auto malformed =
-            CClassInfo(Name{"Unpublished", "Unpublished"}, &Behavior::staticClassInfo());
-        malformed.addMethod(Name{"reference", "Reference"}, &Behavior::reference,
+            CClassInfo(CName{"Unpublished", "Unpublished"}, &Behavior::staticClassInfo());
+        malformed.addMethod(CName{"reference", "Reference"}, &Behavior::reference,
                              integer_type<int>());
         rejects([&] { malformed.markRuntimeExtensible("reference"); });
-        malformed.addMethod(Name{"reference_argument", "Reference argument"},
+        malformed.addMethod(CName{"reference_argument", "Reference argument"},
                              &Behavior::reference_argument, void_type(), integer_type<int>());
         rejects([&] { malformed.markRuntimeExtensible("reference_argument"); });
         rejects([&] { malformed.markRuntimeExtensible("missing"); });
         // Direct C++ registration uses the same strongly typed policies as
         // the macro registration pass, including validation before mutation.
-        malformed.addMethod(Name{"typed", "Typed"}, &Behavior::ordinary, integer_type<int>());
+        malformed.addMethod(CName{"typed", "Typed"}, &Behavior::ordinary, integer_type<int>());
         malformed.markRuntimeExtensible("typed", RuntimeOverride::REQUIRED);
         CHECK(malformed.method("typed").is_runtime_extensible());
         CHECK(malformed.method("typed").requires_runtime_implementation());
@@ -229,7 +229,7 @@ static int run() {
         rejects([&] { unpublished->implement_method("score", noop); });
         rejects([&] { builder->markRuntimeExtensible("score"); });
         rejects([&] {
-            builder->addMethod(Name{"late", "Late"}, &Behavior::ordinary, integer_type<int>());
+            builder->addMethod(CName{"late", "Late"}, &Behavior::ordinary, integer_type<int>());
         });
         metadata::Snapshot snapshot;
         bool found = false;

@@ -33,7 +33,7 @@ inline bool direct_opaque_shape(const CBinaryTypeLayout& type, std::size_t depth
             type.tag == "string" || type.tag == "cstring" || type.tag == "named-enum" ||
             type.tag == "resource-name" || type.tag == "bytes" || type.tag == "image-v1");
 }
-inline bool supports_recovery(const CBinaryConfiguration& f, const Context& c) {
+inline bool supports_recovery(const CBinaryConfiguration& f, const CContext& c) {
     const auto d = CBinaryConfiguration::dictionary();
     return f.magic == d.magic && f.revision == d.revision && f.sections == d.sections &&
            f.strings == d.strings && !f.class_names && !f.schema_strings && !f.enum_names &&

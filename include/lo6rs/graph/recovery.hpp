@@ -15,10 +15,10 @@ namespace lo6rs::serialization::detail {
 // Formats opt in if their generic reader can delimit sequence items as well
 // as named fields. Truly opaque fields are never guessed to be references.
 using ReferenceConstraint = std::function<void(std::string_view, const CClassInfo&)>;
-inline void scan_reference_value(std::istream&, const CType&, const Format&, const Context&,
+inline void scan_reference_value(std::istream&, const CType&, const CFormat&, const CContext&,
                                  const ReferenceConstraint&);
-inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const Format& f,
-                                  const Context& c, const ReferenceConstraint& visit) {
+inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const CFormat& f,
+                                  const CContext& c, const ReferenceConstraint& visit) {
     auto schema = fields(cls, c);
     auto opaque_context = c;
     opaque_context.max_string = c.max_graph_bytes;
@@ -26,7 +26,7 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
     std::size_t n = 0;
     while (auto key = f.next_field(in, c)) {
         if (n++ >= c.max_collection)
-            throw Error("object field limit exceeded");
+            throw CError("object field limit exceeded");
         auto value = f.read_generic(in, opaque_context);
         f.field_end_read(in);
         auto field = std::find_if(schema.begin(), schema.end(),
@@ -34,7 +34,7 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
         if (field == schema.end()) {
             if (*key == dynamic_section_name && dynamic_property_schema())
                 scan_dynamic_references(
-                    value, f, c, [&](std::istream& body, const CType& type, const Context& item) {
+                    value, f, c, [&](std::istream& body, const CType& type, const CContext& item) {
                         scan_reference_value(body, type, f, item, visit);
                     });
             continue;
@@ -46,8 +46,8 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
     }
     f.end_read(in);
 }
-inline void scan_reference_value(std::istream& in, const CType& type, const Format& f,
-                                 const Context& c, const ReferenceConstraint& visit) {
+inline void scan_reference_value(std::istream& in, const CType& type, const CFormat& f,
+                                 const CContext& c, const ReferenceConstraint& visit) {
     if (type.kind() == TypeKind::POINTER && type.classAccessor()) {
         auto id = graph_identity_read(in, f, c);
         if (!id.empty())
@@ -56,12 +56,12 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
         if (f.inline_graph) {
             if (!f.tree_class_read ||
                 graph_class(f.tree_class_read(in, c), f, c) != type.referencedClass())
-                throw Error("incompatible embedded graph class");
+                throw CError("incompatible embedded graph class");
         }
         scan_reference_fields(in, *type.referencedClass(), f, c.nested(), visit);
     } else {
         scan_collection_children(in, type, f, c,
-                                 [&](std::istream& body, const CType& child, const Context& scope) {
+                                 [&](std::istream& body, const CType& child, const CContext& scope) {
                                      scan_reference_value(body, child, f, scope, visit);
                                  });
     }
@@ -69,7 +69,7 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
 inline memory::Vector<const CClassInfo*>
 infer_unknown_bases(const memory::Vector<std::string>& names,
                     const memory::Vector<std::string>& bodies, const CObjectGraph& graph,
-                    const memory::Vector<bool>& known, const Format& f, const Context& c,
+                    const memory::Vector<bool>& known, const CFormat& f, const CContext& c,
                     const GraphIndices& indices) {
     auto n = names.size();
     memory::Vector<const CClassInfo*> bases(n), scanned(n);
@@ -121,7 +121,7 @@ infer_unknown_bases(const memory::Vector<std::string>& names,
         auto i = graph_index(id, indices);
         if (known[i]) {
             if (!bases[i]->isA(expected))
-                throw Error("incompatible known object base constraint: " + names[i]);
+                throw CError("incompatible known object base constraint: " + names[i]);
             return;
         }
         narrow(populations[group_for[i]], expected, names[i]);

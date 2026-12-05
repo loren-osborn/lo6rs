@@ -12,9 +12,9 @@ enum class HistoryRetention { RETAIN, DISCARD };
 
 namespace lo6rs::editor::internal {
 /// Records and replays reflected changes independently of selection and UI.
-class History {
-    static_assert(std::is_nothrow_move_constructible_v<Change>);
-    using Batch = memory::Vector<Change>;
+class CHistory {
+    static_assert(std::is_nothrow_move_constructible_v<CChange>);
+    using Batch = memory::Vector<CChange>;
     memory::Vector<Batch> m_undo, m_redo;
     Batch m_pending;
     HistoryRetention m_retention = HistoryRetention::RETAIN;
@@ -67,11 +67,11 @@ class History {
     }
 
 public:
-    explicit History(HistoryRetention retention = HistoryRetention::RETAIN)
+    explicit CHistory(HistoryRetention retention = HistoryRetention::RETAIN)
         : m_retention(retention) {}
 
     /// Reserve storage for rollback or retained history before mutating.
-    void record(Change change) {
+    void record(CChange change) {
         CMutationScope scope(m_applying);
         if (m_grouping) {
             m_pending.reserve(m_pending.size() + 1);

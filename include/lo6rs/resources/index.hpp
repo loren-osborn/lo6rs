@@ -64,7 +64,7 @@ public:
     explicit operator bool() const noexcept {
         return m_index != null_resource_index;
     }
-    const Name& name() const {
+    const CName& name() const {
         return Accessor().item_name(m_index);
     }
     decltype(auto) get() const {

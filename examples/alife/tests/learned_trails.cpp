@@ -11,8 +11,8 @@ void test_learned_trails() {
     founder.addDynamicProperty("Trail response", "trail-response", 0);
     founder.status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
     founder.energy = 40; // fertile stationary founder can reproduce
-    const auto original = encode(*game, format<Binary>(), false, true);
-    for (auto f : {&format<Text>(), &format<Binary>(), &format<Wire>()}) {
+    const auto original = encode(*game, format<CBinary>(), false, true);
+    for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(encode(*game, *f, false));
         auto branch = decode<TrailGame>(input, *f, false);
         auto& learner = *branch->creatures.front();
@@ -23,7 +23,7 @@ void test_learned_trails() {
         const int q = p + 1;
         branch->trails.pixels.bytes[q] = 80;
         {
-            editor::Session edit;
+            editor::CSession edit;
             edit.select(learner);
             edit.edit("Trail response", -2);
             require(trail_bias(*branch, learner, p, q) == -80, "learned avoidance ignored");
@@ -52,11 +52,11 @@ void test_learned_trails() {
         auto resumed = decode<TrailGame>(checkpoint, *f, false);
         alife::advance(*branch, 10);
         alife::advance(*resumed, 10);
-        require(encode(*branch, format<Binary>(), false, true) ==
-                    encode(*resumed, format<Binary>(), false, true),
+        require(encode(*branch, format<CBinary>(), false, true) ==
+                    encode(*resumed, format<CBinary>(), false, true),
                 "learned behavior replay diverged");
     }
-    require(encode(*game, format<Binary>(), false, true) == original,
+    require(encode(*game, format<CBinary>(), false, true) == original,
             "learning changed founder checkpoint");
     std::cout << "ALife dynamic learned trails PASS\n";
 }

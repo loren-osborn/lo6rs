@@ -72,7 +72,7 @@ void test_embedded_alias() {
     Inline separate;
     for (auto f : formats()) {
         for (bool alias_first : {false, true}) {
-            Context c;
+            CContext c;
             if (alias_first)
                 c.select(EmbeddedAlias::staticClassInfo(), "alias_first");
             root.alias = &separate;
@@ -117,7 +117,7 @@ int main() {
             std::stringstream again;
             write_graph(again, r, *f);
             CHECK(again.str() == bytes);
-            Context legacy;
+            CContext legacy;
             legacy.select(Special::staticClassInfo(), "legacy");
             std::stringstream old;
             write_graph(old, root, *f, legacy);
@@ -128,7 +128,7 @@ int main() {
             auto old_graph = read_graph(old, *f, legacy);
             CHECK(dynamic_cast<Special&>(*dynamic_cast<Node&>(old_graph.root()).next).label ==
                   "special");
-            Context bytes_limit;
+            CContext bytes_limit;
             bytes_limit.max_graph_bytes = bytes.size() / 2;
             std::stringstream limited_out;
             THROWS(write_graph(limited_out, root, *f, bytes_limit));
@@ -139,7 +139,7 @@ int main() {
             write_graph(concat, root, *f);
             CHECK(read_graph(concat, *f).size() == 2);
             CHECK(read_graph(concat, *f).size() == 2);
-            Context limit;
+            CContext limit;
             limit.max_collection = 1;
             std::stringstream out;
             THROWS(write_graph(out, root, *f, limit));
@@ -147,7 +147,7 @@ int main() {
             THROWS(read_graph(in, *f, limit));
             std::stringstream truncated(bytes.substr(0, bytes.size() / 2));
             THROWS(read_graph(truncated, *f));
-            Context policy;
+            CContext policy;
             policy.allow_graph_class = [](const CClassInfo& cls) {
                 return &cls != &Special::staticClassInfo();
             };
@@ -182,7 +182,7 @@ int main() {
         CHECK(position != std::string::npos);
         opaque.replace(position, std::string("\"Reference\" = \"2\"").size(),
                        "\"Reference\" = \"\"");
-        Context preserve;
+        CContext preserve;
         preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream unknown(opaque);
         auto original = read_graph(unknown, format<CLegacyText>(), preserve);

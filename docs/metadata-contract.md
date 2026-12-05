@@ -87,7 +87,7 @@ The opt-in `metadata::Snapshot` projection includes `metadata attribute` childre
 
 ### Metadata evidence from an independent format
 
-`Context::capture_unknown_metadata` is an optional trusted, read-scoped
+`CContext::capture_unknown_metadata` is an optional trusted, read-scoped
 callback invoked once per inferred class/property definition after the
 population is collected. It receives the class-qualified property set, a
 nullable property pointer (null for an unresolved class), and the originating

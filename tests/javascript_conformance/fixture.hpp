@@ -31,12 +31,12 @@ struct Point {
     int x{}, y{};
 };
 namespace lo6rs::serialization {
-template <class F> struct Codec<Point, F> {
-    static void write(std::ostream& out, const Point& p, const Context& c) {
-        Codec<std::array<int, 2>, F>::write(out, {p.x, p.y}, c);
+template <class F> struct CCodec<Point, F> {
+    static void write(std::ostream& out, const Point& p, const CContext& c) {
+        CCodec<std::array<int, 2>, F>::write(out, {p.x, p.y}, c);
     }
-    static Point read(std::istream& in, const Context& c) {
-        auto p = Codec<std::array<int, 2>, F>::read(in, c);
+    static Point read(std::istream& in, const CContext& c) {
+        auto p = CCodec<std::array<int, 2>, F>::read(in, c);
         return {p[0], p[1]};
     }
 };
@@ -52,9 +52,9 @@ struct NativeDecision : CObject {
     LO6RS_DECLARE_CLASS(NativeDecision, CObject);
 };
 struct ScriptDecision final : NativeDecision {
-    Session& session;
+    CSession& session;
     TestEngine& engine;
-    ScriptDecision(Session& s, TestEngine& e) : session(s), engine(e) {}
+    ScriptDecision(CSession& s, TestEngine& e) : session(s), engine(e) {}
     int decide(int energy) const override {
         return lo6rs::memory::any_cast<int>(session.invoke_callable(
             [&](const Array& args) { return engine.call_global("decision", args); },
