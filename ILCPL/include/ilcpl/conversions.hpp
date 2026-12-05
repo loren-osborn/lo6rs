@@ -238,11 +238,15 @@ template <class T> ConversionResult<T> parse(std::string_view text, ConversionPo
 /// Boolean conversion follows a two-member symbolic domain; no truthiness.
 template <class T> [[nodiscard]] ConversionResult<T> convert(const BoundaryValue& value, ConversionPolicy policy = {}) {
     static_assert((std::is_arithmetic_v<T> && std::is_same_v<T, std::remove_cv_t<T>>) ||
-                  std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t>);
+                  std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
+                  std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>);
     using namespace conversion_detail;
     if (!valid_policy(policy))
         return failure<T>(ConversionError::invalid_policy);
-    if constexpr (std::is_same_v<T, std::string_view>) {
+    if constexpr (std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>) {
+        if (const auto* handle = std::get_if<T>(&value); handle && *handle)
+            return success(*handle, ConversionRank::preferred);
+    } else if constexpr (std::is_same_v<T, std::string_view>) {
         if (const auto* s = std::get_if<std::pmr::string>(&value))
             return success(std::string_view(*s), ConversionRank::preferred);
     } else if constexpr (std::is_same_v<T, std::nullptr_t>) {

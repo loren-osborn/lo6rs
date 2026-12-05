@@ -2,6 +2,7 @@
 
 #include <ilcpl/type_identity.hpp>
 #include <ilcpl/object_handles.hpp>
+#include <ilcpl/callable_handle.hpp>
 
 #include <cstdint>
 #include <memory_resource>
@@ -65,8 +66,8 @@ struct EnumerationValue {
     std::variant<std::int64_t, std::uint64_t> value;
 };
 
-/// Initial direct boundary values and native object handles. Callable handles are later
-/// milestones; omitted arguments and undefined remain separate decisions.
-using BoundaryValue = std::variant<Null, bool, Number, std::pmr::string, EnumerationValue, ObjectHandle>;
+/// Direct boundary values and retained native object/callable handles. Omitted
+/// arguments and undefined remain separate decisions.
+using BoundaryValue = std::variant<Null, bool, Number, std::pmr::string, EnumerationValue, ObjectHandle, CallableHandle>;
 
 } // namespace ilcpl

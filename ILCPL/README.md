@@ -102,6 +102,12 @@ construction. See the [native objects contract](docs/native-objects.md).
 `CClass` groups named member overloads, property accessors and constructors
 behind an introspectable native interface. See the [class contract](docs/native-classes.md).
 
+## Reverse calls and callbacks
+
+`CallableHandle`, `CallableDirectory` and `ScriptFunction` provide retained
+callables, named lookup and checked native-to-script calls. See the
+[callable and error contract](docs/callables.md).
+
 ## Design and development
 
 - [Design contract](docs/design-contract.md): agreed requirements and boundaries.

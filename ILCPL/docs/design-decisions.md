@@ -28,11 +28,11 @@ is required. Proposed policies are not silently promoted to requirements.
 | 18 | Value/reference semantics | Preserve native semantics internally; advanced smart-pointer and move-only transfer deferred until required. |
 | 19 | Mutable primitive references | Wrapper/storage approach agreed in principle; detailed binding behavior deferred. |
 | 20 | Proxy reflection | Agreed; native representation opaque, exposed structure visible, read-only class information, automatic lifetime management. Reserved name collisions and reflection conventions remain. |
-| 21 | Callable identity | Named and retained call semantics to be refined when implementing reverse calls; optimize lookup without changing caller intent. |
+| 21 | Callable identity | C4 implements named directory lookup on every call and retained callable identities; actual engine lookup and rooting remain C6. |
 | 22 | First-class callables | Agreed; distinguish callable wrappers from raw native function pointers. |
 | 23 | Returns | Agreed; same general conversion policies as arguments; no return-type overload selection. |
 | 24 | Fallback | Agreed in principle; base implementation for non-pure virtuals, reject incomplete pure-virtual implementations. LO6RS owns runtime-class policy. |
-| 25 | Errors | Structured native errors and script exceptions agreed; decide failure behavior for signatures without an error return channel before reverse invocation. |
+| 25 | Errors | C4/C5 use explicit typed results and engine-neutral error categories. Fixed native signatures require an explicit failure policy (permitted native exception, application fallback, or termination); no fabricated default. Engine exception translation remains C6. |
 | 26 | Execution | Single-threaded, synchronous; reentrancy as supported. Threading and async deferred. |
 | 27 | Roadmap | Agreed with independent ILCPL separation; see the [roadmap](roadmap.md). |
 | 28 | Enums and bitfields | Actual positioned native values only; no second ordinal. Refine sparse values, flag combinations and packed composition iteratively. |

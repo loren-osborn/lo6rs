@@ -21,7 +21,8 @@ struct CFunctionSignature {
 };
 
 enum class InvocationError { none, wrong_arity, argument_conversion, native_exception,
-                             no_viable_overload, ambiguous_overload, invalid_receiver, handle_exhausted, unknown_member, read_only_member };
+                             no_viable_overload, ambiguous_overload, invalid_receiver, handle_exhausted, unknown_member, read_only_member, invalid_callable, script_exception,
+                             return_conversion, missing_result, unexpected_result };
 
 /// A smaller score is preferable for one argument. Never sum scores over arguments.
 struct ArgumentScore {
@@ -44,6 +45,7 @@ struct InvocationResult {
     InvocationError error = InvocationError::none;
     std::optional<std::size_t> argument_index;
     ConversionError conversion_error = ConversionError::none;
+    std::optional<std::pmr::string> message = {};
     [[nodiscard]] explicit operator bool() const noexcept { return error == InvocationError::none; }
 };
 
@@ -51,10 +53,13 @@ namespace function_detail {
 
 template <class T>
 inline constexpr bool direct_type = (std::is_arithmetic_v<T> && std::is_same_v<T, std::remove_cv_t<T>>) ||
-    std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t>;
+    std::is_same_v<T, std::string_view> || std::is_same_v<T, std::nullptr_t> ||
+    std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>;
 
 template <class T> BoundaryValue to_boundary(T value, std::pmr::memory_resource* resource) {
-    if constexpr (std::is_same_v<T, std::string_view>) {
+    if constexpr (std::is_same_v<T, ObjectHandle> || std::is_same_v<T, CallableHandle>) {
+        return value;
+    } else if constexpr (std::is_same_v<T, std::string_view>) {
         return std::pmr::string(value, resource);
     } else if constexpr (std::is_same_v<T, std::nullptr_t>) {
         return Null{};
