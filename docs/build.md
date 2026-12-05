@@ -26,8 +26,12 @@ The core is a header-only C++20 library with no third-party dependencies when us
 
 ### Type-erased value backend
 
-The Boost backend is a temporary workaround for the Microsoft STL `std::any`
-defect tracked in [issue #6590](https://github.com/microsoft/STL/issues/6590).
+The Boost backend is a temporary workaround for an MSVC defect exposed by
+`std::any`, tracked in [issue #6590](https://github.com/microsoft/STL/issues/6590).
+Upstream investigation points to the compiler. Do not remove the workaround
+merely because a corrected compiler has been released: the corrected toolset
+must be available in the GitHub Actions runner environment used by CI, and the
+standard backend must pass the native diagnostic and regression suite there.
 The affected runtime-value tests pass in both MSVC CI configurations. The
 intended core dependency policy remains third-party-library-free; see the [dependency overview](../README.md#dependencies).
 

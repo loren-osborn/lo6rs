@@ -73,15 +73,18 @@ installation. See the [ILCPL roadmap](ILCPL/docs/roadmap.md).
 
 ### Temporary MSVC exception
 
-A defect in the Microsoft C++ standard library's `std::any` implementation
+An MSVC defect exposed by the standard library's `std::any` implementation
 ([Microsoft STL issue #6590](https://github.com/microsoft/STL/issues/6590))
-causes failures in our MSVC tests. As a temporary workaround, CMake selects
+causes failures in our MSVC tests. Upstream investigation points to the compiler. As a temporary workaround, CMake selects
 Boost.Any (`boost::any`, Boost 1.83 or later) by default for MSVC builds, behind
 LO6RS's `lo6rs::memory::any` compatibility interface. Only headers and their
 transitive prerequisites are needed; no compiled Boost library is linked.
 Other compiler builds continue to use `std::any` by default, without Boost.
 The workaround passes the affected LO6RS runtime-value tests in MSVC Debug
-and Release CI and is not intended to become a permanent dependency. See the
+and Release CI and is not intended to become a permanent dependency. Retain
+it until a fixed compiler is released, available in the GitHub Actions runner
+environment used by CI, and verified by the native diagnostic and regression
+suite with the standard backend. See the
 [type-erased value backend](docs/build.md#type-erased-value-backend) for
 installation and backend selection.
 
