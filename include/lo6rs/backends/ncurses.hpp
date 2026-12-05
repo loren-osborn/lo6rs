@@ -2,7 +2,7 @@
 #include <lo6rs/editor.hpp>
 namespace lo6rs::editor {
 class NcursesBackend final : public Backend {
-    void* active_window_{};
+    void* m_pActiveWindow{};
 
 public:
     // Owns the terminal session for the duration of present().

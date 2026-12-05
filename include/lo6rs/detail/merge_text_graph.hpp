@@ -82,10 +82,10 @@ inline void merge_reference_write(std::ostream& out, const CInlineGraphReference
 class CMergeGraphScanner {
     std::istream& in_;
     const Context& c_;
-    memory::Vector<CInlineGraphRecord> records_;
-    memory::UnorderedMap<std::string, std::string> names_;
-    memory::UnorderedMap<std::string, std::size_t> definitions_;
-    bool reading_;
+    memory::Vector<CInlineGraphRecord> m_records;
+    memory::UnorderedMap<std::string, std::string> m_names;
+    memory::UnorderedMap<std::string, std::size_t> m_definitions;
+    bool m_reading;
     std::string quoted_spelling() {
         std::string raw;
         auto take = [&] {
@@ -108,25 +108,25 @@ class CMergeGraphScanner {
     void note(const CInlineGraphReference& ref) {
         if (ref.name.empty() || ref.identity.empty())
             throw Error("invalid graph reference");
-        auto [it, inserted] = names_.emplace(ref.identity, ref.name);
+        auto [it, inserted] = m_names.emplace(ref.identity, ref.name);
         if (!inserted && it->second != ref.name)
             throw Error("conflicting class labels for graph identity");
-        if (names_.size() > c_.max_collection)
+        if (m_names.size() > c_.max_collection)
             throw Error("graph identity limit exceeded");
     }
     void definition(const CInlineGraphReference& ref, std::size_t depth) {
         note(ref);
-        if (records_.size() >= c_.max_collection || definitions_.contains(ref.identity))
+        if (m_records.size() >= c_.max_collection || m_definitions.contains(ref.identity))
             throw Error("duplicate graph definition or node limit exceeded");
-        auto index = records_.size();
-        definitions_.emplace(ref.identity, index);
-        records_.push_back({ref, {}});
+        auto index = m_records.size();
+        m_definitions.emplace(ref.identity, index);
+        m_records.push_back({ref, {}});
         std::ostringstream body;
         if (get(in_) != text_syntax(c_).object_open)
             throw Error("expected graph object body");
         put(body, text_syntax(c_).object_open);
         walk(body, text_syntax(c_).object_close, depth);
-        records_[index].body = body.str();
+        m_records[index].body = body.str();
     }
     void quoted(std::ostream& out, std::size_t depth) {
         auto raw = quoted_spelling();
@@ -150,7 +150,7 @@ class CMergeGraphScanner {
         std::istringstream name_stream(raw);
         CInlineGraphReference ref{quoted_read(name_stream, c_.max_string), std::move(id)};
         auto after = merge_space_read(in_, c_.max_graph_bytes);
-        if (reading_) {
+        if (m_reading) {
             note(ref);
             literal(out, raw);
             // Keep the original whitespace preceding a definition in opaque
@@ -192,15 +192,15 @@ class CMergeGraphScanner {
 
 public:
     CMergeGraphScanner(std::istream& in, const Context& c, bool reading)
-        : in_(in), c_(c), reading_(reading) {}
+        : in_(in), c_(c), m_reading(reading) {}
     memory::Vector<CInlineGraphRecord> document() {
         auto root = merge_reference_read(in_, c_);
         in_ >> std::ws;
         definition(root, 0);
-        for (auto& [id, name] : names_)
-            if (!definitions_.contains(id))
+        for (auto& [id, name] : m_names)
+            if (!m_definitions.contains(id))
                 throw Error("unresolved typed graph reference: " + id);
-        return std::move(records_);
+        return std::move(m_records);
     }
     void opaque(std::ostream& out) {
         walk(out, 0, 0);

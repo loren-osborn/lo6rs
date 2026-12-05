@@ -9,55 +9,55 @@ namespace lo6rs {
 /// This is not a member of the reflected CObject and has no member offset.
 /// Exposed addresses are borrowed until assignment, move or destruction.
 class CRuntimeValue {
-    TypePtr type_;
-    void* storage_ = nullptr;
+    TypePtr m_pType;
+    void* m_pStorage = nullptr;
 
     static void check(const TypePtr& type) {
         if (!detail::valid_owned_value_layout(type))
             throw std::invalid_argument("unsupported runtime value type");
     }
     template <class Construct> void initialize_with(Construct construct) {
-        storage_ = memory::allocate(type_->size(), type_->alignment());
+        m_pStorage = memory::allocate(m_pType->size(), m_pType->alignment());
         try {
-            construct(storage_);
+            construct(m_pStorage);
         } catch (...) {
-            memory::deallocate(storage_, type_->size(), type_->alignment());
-            storage_ = nullptr;
+            memory::deallocate(m_pStorage, m_pType->size(), m_pType->alignment());
+            m_pStorage = nullptr;
             throw;
         }
     }
     void initialize(const memory::any& value) {
-        initialize_with([&](void* p) { type_->construct_owned_value(p, value); });
+        initialize_with([&](void* p) { m_pType->constructOwnedValue(p, value); });
     }
     void clear() noexcept {
-        if (storage_) {
-            type_->destroy_owned_value(storage_);
-            memory::deallocate(storage_, type_->size(), type_->alignment());
+        if (m_pStorage) {
+            m_pType->destroyOwnedValue(m_pStorage);
+            memory::deallocate(m_pStorage, m_pType->size(), m_pType->alignment());
         }
     }
 
 public:
-    explicit CRuntimeValue(TypePtr type) : type_(std::move(type)) {
-        check(type_);
-        initialize_with([&](void* p) { type_->construct_default_owned_value(p); });
+    explicit CRuntimeValue(TypePtr type) : m_pType(std::move(type)) {
+        check(m_pType);
+        initialize_with([&](void* p) { m_pType->constructDefaultOwnedValue(p); });
     }
-    CRuntimeValue(TypePtr type, const memory::any& value) : type_(std::move(type)) {
-        check(type_);
+    CRuntimeValue(TypePtr type, const memory::any& value) : m_pType(std::move(type)) {
+        check(m_pType);
         initialize(value);
     }
-    CRuntimeValue(const CRuntimeValue& other) : type_(other.type_) {
+    CRuntimeValue(const CRuntimeValue& other) : m_pType(other.m_pType) {
         if (other)
             initialize_with(
-                [&](void* p) { type_->copy_construct_owned_value(p, other.address()); });
+                [&](void* p) { m_pType->copyConstructOwnedValue(p, other.address()); });
     }
     CRuntimeValue(CRuntimeValue&& other) noexcept
-        : type_(std::move(other.type_)), storage_(std::exchange(other.storage_, nullptr)) {}
+        : m_pType(std::move(other.m_pType)), m_pStorage(std::exchange(other.m_pStorage, nullptr)) {}
     ~CRuntimeValue() {
         clear();
     }
     void swap(CRuntimeValue& other) noexcept {
-        type_.swap(other.type_);
-        std::swap(storage_, other.storage_);
+        m_pType.swap(other.m_pType);
+        std::swap(m_pStorage, other.m_pStorage);
     }
     CRuntimeValue& operator=(const CRuntimeValue& other) {
         if (this != &other) {
@@ -74,22 +74,22 @@ public:
         return *this;
     }
     explicit operator bool() const noexcept {
-        return storage_ != nullptr;
+        return m_pStorage != nullptr;
     }
     const CType& type() const {
-        if (!storage_)
+        if (!m_pStorage)
             throw std::logic_error("empty runtime value");
-        return *type_;
+        return *m_pType;
     }
     TypePtr descriptor() const noexcept {
-        return type_;
+        return m_pType;
     }
     const void* address() const {
         (void)type();
-        return storage_;
+        return m_pStorage;
     }
     memory::any boxed() const {
-        return type().copy_value(address());
+        return type().copyValue(address());
     }
     template <class T> const T& get() const {
         if (type().native_type() != typeid(T))
@@ -98,12 +98,12 @@ public:
     }
     void assign(const memory::any& value) {
         (void)type();
-        CRuntimeValue next(type_, value);
+        CRuntimeValue next(m_pType, value);
         swap(next);
     }
     void reset() {
         (void)type();
-        CRuntimeValue next(type_);
+        CRuntimeValue next(m_pType);
         swap(next);
     }
 };

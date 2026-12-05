@@ -19,13 +19,13 @@ inline const auto& list_registry() {
 }
 /// A registered, type-erased view of a named list; its IDs belong to that list.
 class CListBase {
-    Name name_;
+    Name m_name;
 
 protected:
-    explicit CListBase(Name n) : name_(std::move(n)) {
-        name_.validate();
+    explicit CListBase(Name n) : m_name(std::move(n)) {
+        m_name.validate();
         for (auto p : list_registry())
-            if (p->name().programmatic == name_.programmatic || p->name().human == name_.human)
+            if (p->name().programmatic == m_name.programmatic || p->name().human == m_name.human)
                 throw std::invalid_argument("duplicate list name");
         detail::lists().push_back(this);
     }
@@ -38,7 +38,7 @@ public:
         v.erase(std::remove(v.begin(), v.end(), this), v.end());
     }
     const Name& name() const noexcept {
-        return name_;
+        return m_name;
     }
     virtual std::size_t size() const noexcept = 0;
     virtual std::vector<std::int32_t> ids() const = 0;
@@ -51,7 +51,7 @@ public:
         return false;
     }
     memory::any copy_item(std::int32_t id) const {
-        return element_type().copy_value(item_address(id));
+        return element_type().copyValue(item_address(id));
     }
     virtual std::int32_t insert_value(Name, const memory::any&) {
         throw std::logic_error("read-only list");

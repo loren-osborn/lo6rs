@@ -102,8 +102,8 @@ struct CopyCounted {
 class CustomCopyDescriptor final : public CNativeType<CopyCounted> {
 public:
     mutable int constructions = 0;
-    void construct_owned_value(void* p, const memory::any& value) const override {
-        CNativeType<CopyCounted>::construct_owned_value(p, value);
+    void constructOwnedValue(void* p, const memory::any& value) const override {
+        CNativeType<CopyCounted>::constructOwnedValue(p, value);
         ++constructions;
     }
 };
@@ -112,14 +112,14 @@ public:
 class FailingCandidate final : public CNativeType<int> {
 public:
     mutable int constructed = 0, destroyed = 0;
-    void construct_owned_value(void* p, const memory::any& value) const override {
+    void constructOwnedValue(void* p, const memory::any& value) const override {
         if (constructed == 1)
             throw std::bad_alloc();
-        CNativeType<int>::construct_owned_value(p, value);
+        CNativeType<int>::constructOwnedValue(p, value);
         ++constructed;
     }
-    void destroy_owned_value(void* p) const noexcept override {
-        CNativeType<int>::destroy_owned_value(p);
+    void destroyOwnedValue(void* p) const noexcept override {
+        CNativeType<int>::destroyOwnedValue(p);
         ++destroyed;
     }
 };

@@ -49,8 +49,8 @@ int main() {
     try {
         Root r;
         CHECK(!dynamic_property_schema());
-        THROWS(r.add_dynamic_property("Label", "string", std::string("disabled")));
-        CHECK(r.dynamic_properties().empty());
+        THROWS(r.addDynamicProperty("Label", "string", std::string("disabled")));
+        CHECK(r.dynamicProperties().empty());
         {
             std::ostringstream normal;
             write_object(normal, r, format<Text>());
@@ -64,8 +64,8 @@ int main() {
             preserving.unknown_fields = UnknownFieldPolicy::PRESERVE;
             std::istringstream captured(bytes);
             read_object(captured, r, format<Text>(), preserving);
-            CHECK(r.generic_data() && r.generic_properties().size() == 1);
-            r.replace_generic_data(nullptr);
+            CHECK(r.genericData() && r.genericProperties().size() == 1);
+            r.replaceGenericData(nullptr);
         }
         configure_dynamic_properties({{"string", string_type()},
                                       {"int", integer_type<int>(0, 10)},
@@ -73,58 +73,58 @@ int main() {
                                       {"embedded", object_type<Leaf>()},
                                       {"root", shared_object_type<Root>()}});
         THROWS(configure_dynamic_properties({{"string", string_type()}}));
-        r.add_dynamic_property("Label", "string", std::string("hello"));
-        r.add_dynamic_property("Count", "int", 3);
-        THROWS(r.add_dynamic_property("Child", "string", std::string("collision")));
-        THROWS(r.add_dynamic_property("child", "string", std::string("collision")));
-        THROWS(r.add_dynamic_property("Label", "string", std::string("duplicate")));
-        THROWS(r.add_dynamic_property("Bad", "int", 11));
-        THROWS(r.add_dynamic_property("Bad", "missing", 1));
-        CHECK(r.dynamic_properties().size() == 2);
+        r.addDynamicProperty("Label", "string", std::string("hello"));
+        r.addDynamicProperty("Count", "int", 3);
+        THROWS(r.addDynamicProperty("Child", "string", std::string("collision")));
+        THROWS(r.addDynamicProperty("child", "string", std::string("collision")));
+        THROWS(r.addDynamicProperty("Label", "string", std::string("duplicate")));
+        THROWS(r.addDynamicProperty("Bad", "int", 11));
+        THROWS(r.addDynamicProperty("Bad", "missing", 1));
+        CHECK(r.dynamicProperties().size() == 2);
         Root copy = r;
-        copy.set_dynamic_property("Label", std::string("copy"));
-        CHECK(r.dynamic_property("Label").value.get<std::string>() == "hello");
-        CHECK(copy.dynamic_property("Label").value.get<std::string>() == "copy");
+        copy.setDynamicProperty("Label", std::string("copy"));
+        CHECK(r.dynamicProperty("Label").value.get<std::string>() == "hello");
+        CHECK(copy.dynamicProperty("Label").value.get<std::string>() == "copy");
         Leaf l;
-        l.add_dynamic_property("Label", "int", 2);
-        CHECK(l.dynamic_property("Label").value.get<int>() == 2);
+        l.addDynamicProperty("Label", "int", 2);
+        CHECK(l.dynamicProperty("Label").value.get<int>() == 2);
         auto view = reflected_property(CObjectView(r), "Label");
         CHECK(view.dynamic() && !view.inferred() && !view.native_property());
         view.assign(std::string("view"));
-        CHECK(r.dynamic_property("Label").value.get<std::string>() == "view");
+        CHECK(r.dynamicProperty("Label").value.get<std::string>() == "view");
         editor::Session ed;
         ed.select(r);
         ed.edit("Label", std::string("edit"));
-        CHECK(r.dynamic_property("Label").value.get<std::string>() == "edit" && ed.undo());
-        CHECK(r.dynamic_property("Label").value.get<std::string>() == "view");
+        CHECK(r.dynamicProperty("Label").value.get<std::string>() == "edit" && ed.undo());
+        CHECK(r.dynamicProperty("Label").value.get<std::string>() == "view");
         ed.add_dynamic("Extra", "int", 7);
         ed.rename_dynamic("Extra", "Renamed");
-        CHECK(r.dynamic_property("Renamed").value.get<int>() == 7 && ed.undo());
-        CHECK(r.dynamic_property("Extra").value.get<int>() == 7);
+        CHECK(r.dynamicProperty("Renamed").value.get<int>() == 7 && ed.undo());
+        CHECK(r.dynamicProperty("Extra").value.get<int>() == 7);
         ed.erase_dynamic("Extra");
-        THROWS(r.dynamic_property("Extra"));
-        CHECK(ed.undo() && r.dynamic_property("Extra").value.get<int>() == 7);
+        THROWS(r.dynamicProperty("Extra"));
+        CHECK(ed.undo() && r.dynamicProperty("Extra").value.get<int>() == 7);
         THROWS(ed.rename_dynamic("Extra", "Label"));
         THROWS(ed.edit("Count", 99));
         scripting::Session js;
         auto token = js.bind(r);
         js.set(token, "Count", 5.0);
-        CHECK(r.dynamic_property("Count").value.get<int>() == 5);
+        CHECK(r.dynamicProperty("Count").value.get<int>() == 5);
         // Dynamic fields have authoritative type defaults, even though they
         // have no native CProperty. Reset uses ordinary undo/redo semantics.
         ed.reset("Count");
-        CHECK(r.dynamic_property("Count").value.get<int>() == 0);
-        CHECK(ed.undo() && r.dynamic_property("Count").value.get<int>() == 5);
-        CHECK(ed.redo() && r.dynamic_property("Count").value.get<int>() == 0);
-        CHECK(ed.undo() && r.dynamic_property("Count").value.get<int>() == 5);
+        CHECK(r.dynamicProperty("Count").value.get<int>() == 0);
+        CHECK(ed.undo() && r.dynamicProperty("Count").value.get<int>() == 5);
+        CHECK(ed.redo() && r.dynamicProperty("Count").value.get<int>() == 0);
+        CHECK(ed.undo() && r.dynamicProperty("Count").value.get<int>() == 5);
         THROWS(ed.reset("Missing"));
         {
             editor::Session read_only;
             read_only.select(std::as_const(r));
             THROWS(read_only.reset("Count"));
-            CHECK(r.dynamic_property("Count").value.get<int>() == 5);
+            CHECK(r.dynamicProperty("Count").value.get<int>() == 5);
         }
-        CHECK(!r.generic_data());
+        CHECK(!r.genericData());
         {
             editor::Session transient(editor::HistoryRetention::DISCARD);
             transient.select(r);
@@ -137,14 +137,14 @@ int main() {
                 e.edit("Count", 99);
             }));
             CHECK(reached_failure);
-            CHECK(r.dynamic_property("Extra").value.get<int>() == 7);
-            CHECK(r.dynamic_property("Count").value.get<int>() == 5);
-            CHECK(r.dynamic_property("Label").value.get<std::string>() == "view");
+            CHECK(r.dynamicProperty("Extra").value.get<int>() == 7);
+            CHECK(r.dynamicProperty("Count").value.get<int>() == 5);
+            CHECK(r.dynamicProperty("Label").value.get<std::string>() == "view");
             transient.transaction([&](editor::Session& e) {
                 e.add_dynamic("Temporary", "int", 3);
                 e.edit("Temporary", 4);
             });
-            CHECK(r.dynamic_property("Temporary").value.get<int>() == 4);
+            CHECK(r.dynamicProperty("Temporary").value.get<int>() == 4);
             transient.erase_dynamic("Temporary");
             CHECK(!transient.undo() && !transient.redo());
         }
@@ -152,28 +152,28 @@ int main() {
             editor::Session duplicate;
             duplicate.select(r);
             auto& cloned = duplicate.duplicate("clone");
-            CHECK(cloned.dynamic_property("Count").value.get<int>() == 5);
-            cloned.set_dynamic_property("Count", 6);
-            CHECK(r.dynamic_property("Count").value.get<int>() == 5);
+            CHECK(cloned.dynamicProperty("Count").value.get<int>() == 5);
+            cloned.setDynamicProperty("Count", 6);
+            CHECK(r.dynamicProperty("Count").value.get<int>() == 5);
         }
         auto stale = reflected_property(CObjectView(r), "Extra");
-        r.rename_dynamic_property("Extra", "Renamed");
+        r.renameDynamicProperty("Extra", "Renamed");
         THROWS(stale.boxed());
-        r.rename_dynamic_property("Renamed", "Extra");
+        r.renameDynamicProperty("Renamed", "Extra");
         auto read_only = reflected_property(CObjectView(static_cast<const Root&>(r)), "Count");
         THROWS(read_only.assign(2));
         THROWS(with_generic_added(r, "Count", "9", &format<Text>()));
         r.child = std::make_shared<Leaf>();
         r.child->n = 7;
-        r.add_dynamic_property("Object", "leaf", r.child);
+        r.addDynamicProperty("Object", "leaf", r.child);
         for (auto f : formats()) {
             std::stringstream out;
             write_graph(out, r, *f);
             auto graph = read_graph(out, *f);
             auto& root = dynamic_cast<Root&>(graph.root());
-            CHECK(root.dynamic_property("Object").value.get<std::shared_ptr<Leaf>>() == root.child);
-            CHECK(root.dynamic_property("Count").value.get<int>() == 5);
-            CHECK(!root.generic_data());
+            CHECK(root.dynamicProperty("Object").value.get<std::shared_ptr<Leaf>>() == root.child);
+            CHECK(root.dynamicProperty("Count").value.get<int>() == 5);
+            CHECK(!root.genericData());
             std::ostringstream denied;
             THROWS(write_tree(denied, r, *f));
         }
@@ -184,8 +184,8 @@ int main() {
             write_tree(out, r, *f);
             auto tree = read_tree(out, *f);
             auto& root = dynamic_cast<Root&>(*tree);
-            CHECK(root.dynamic_property("Object").value.get<std::shared_ptr<Leaf>>()->n == 7);
-            CHECK(root.dynamic_property("Label").value.get<std::string>() == "view");
+            CHECK(root.dynamicProperty("Object").value.get<std::shared_ptr<Leaf>>()->n == 7);
+            CHECK(root.dynamicProperty("Label").value.get<std::string>() == "view");
         }
         // The dynamic object's narrower declared type participates in population-wide
         // discovery even when a different instance of the same unknown class is broad.
@@ -202,11 +202,11 @@ int main() {
         auto recovered = read_tree(unknown, format<Text>(), recover);
         auto& unknown_root = dynamic_cast<Root&>(*recovered);
         CHECK(dynamic_cast<Leaf*>(unknown_root.broad.get()));
-        CHECK(unknown_root.dynamic_property("Object")
+        CHECK(unknown_root.dynamicProperty("Object")
                   .value.get<std::shared_ptr<Leaf>>()
-                  ->generic_data());
+                  ->genericData());
         r.broad.reset();
-        r.erase_dynamic_property("Object");
+        r.eraseDynamicProperty("Object");
         std::ostringstream direct;
         write_object(direct, r, format<Text>());
         auto bad = direct.str();
@@ -216,10 +216,10 @@ int main() {
         Root unchanged = r;
         std::istringstream malformed(bad);
         THROWS(read_object(malformed, unchanged, format<Text>(), recover));
-        CHECK(unchanged.dynamic_property("Count").value.get<int>() == 5);
-        CHECK(unchanged.dynamic_property("Label").value.get<std::string>() == "view");
+        CHECK(unchanged.dynamicProperty("Count").value.get<int>() == 5);
+        CHECK(unchanged.dynamicProperty("Label").value.get<std::string>() == "view");
         // Both ordinary graph and tree code must collect final embedded dynamic values.
-        r.add_dynamic_property("Embedded", "embedded", Leaf{});
+        r.addDynamicProperty("Embedded", "embedded", Leaf{});
         for (bool graph : {false, true}) {
             std::ostringstream encoded;
             if (graph)
@@ -235,24 +235,24 @@ int main() {
             std::istringstream input(embedded_bytes);
             if (graph) {
                 auto loaded = read_graph(input, format<Text>(), recover);
-                const auto& embedded = loaded.root().dynamic_property("Embedded").value.get<Leaf>();
-                CHECK(embedded.generic_data() && embedded.generic_data()->unknown_definitions);
+                const auto& embedded = loaded.root().dynamicProperty("Embedded").value.get<Leaf>();
+                CHECK(embedded.genericData() && embedded.genericData()->unknown_definitions);
             } else {
                 auto loaded = read_tree(input, format<Text>(), recover);
-                const auto& embedded = loaded->dynamic_property("Embedded").value.get<Leaf>();
-                CHECK(embedded.generic_data() && embedded.generic_data()->unknown_definitions);
+                const auto& embedded = loaded->dynamicProperty("Embedded").value.get<Leaf>();
+                CHECK(embedded.genericData() && embedded.genericData()->unknown_definitions);
             }
         }
         // A failed graph read must not leak an installed dynamic owning cycle.
         {
             auto a = std::make_shared<Root>();
             auto b = std::make_shared<Root>();
-            a->add_dynamic_property("Next", "root", b);
-            b->add_dynamic_property("Next", "root", a);
+            a->addDynamicProperty("Next", "root", b);
+            b->addDynamicProperty("Next", "root", a);
             std::ostringstream out;
             write_graph(out, *a, format<Text>());
-            a->erase_dynamic_property("Next");
-            b->erase_dynamic_property("Next");
+            a->eraseDynamicProperty("Next");
+            b->eraseDynamicProperty("Next");
             a.reset();
             b.reset();
             auto prior = Root::live;

@@ -63,21 +63,21 @@ int main() {
         auto new_packed = bitfield_type<unsigned>({{{"mode", "Mode"}, 2, 6, revised}});
         for (auto f : serialization::formats()) {
             std::stringstream encoded;
-            type->write_value(encoded, Mode::attack, *f, {});
+            type->writeValue(encoded, Mode::attack, *f, {});
             CHECK(encoded.str().find(f->human_readable ? "Attack" : "attack") != std::string::npos);
-            CHECK(memory::any_cast<RevisedMode>(revised->read_default(encoded, *f, {})) ==
+            CHECK(memory::any_cast<RevisedMode>(revised->readDefault(encoded, *f, {})) ==
                   RevisedMode::attack);
             std::stringstream packed;
             auto old_value =
-                old_packed->bitfield_set(old_packed->default_value(), "mode", Mode::attack);
-            old_packed->write_value(packed, old_value, *f, {});
-            auto new_value = new_packed->read_default(packed, *f, {});
-            CHECK(memory::any_cast<RevisedMode>(new_packed->bitfield_get(new_value, "mode")) ==
+                old_packed->bitfieldSet(old_packed->defaultValue(), "mode", Mode::attack);
+            old_packed->writeValue(packed, old_value, *f, {});
+            auto new_value = new_packed->readDefault(packed, *f, {});
+            CHECK(memory::any_cast<RevisedMode>(new_packed->bitfieldGet(new_value, "mode")) ==
                   RevisedMode::attack);
             std::stringstream invalid;
             serialization::write_dispatch(static_cast<serialization::ConfiguredFormats*>(nullptr),
                                           *f, invalid, std::string("unknown"), {});
-            THROWS(revised->read_default(invalid, *f, {}));
+            THROWS(revised->readDefault(invalid, *f, {}));
         }
         THROWS(edit.edit("mode", static_cast<Mode>(0)));
         CHECK(a.mode == Mode::attack);

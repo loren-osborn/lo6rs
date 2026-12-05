@@ -22,11 +22,11 @@ public:
     std::vector<const void*> expected_sources;
     mutable std::size_t copies = 0;
     mutable bool original_sources = true;
-    memory::any copy_value(const void* source) const override {
+    memory::any copyValue(const void* source) const override {
         original_sources = original_sources && copies < expected_sources.size() &&
                            source == expected_sources[copies];
         ++copies;
-        return CNativeType<int>::copy_value(source);
+        return CNativeType<int>::copyValue(source);
     }
 };
 struct Shape : CObject {
@@ -47,8 +47,8 @@ LO6RS_END_CLASS()
 int main() {
     try {
         auto point = point_type(integer_type<int>(-100, 100, 5));
-        CHECK(memory::any_cast<CPoint2<int>>(point->default_value()) == CPoint2<int>{5, 5});
-        CHECK(point->element_type()->numeric_bounds()->maximum == 100);
+        CHECK(memory::any_cast<CPoint2<int>>(point->defaultValue()) == CPoint2<int>{5, 5});
+        CHECK(point->element_type()->numericBounds()->maximum == 100);
         CHECK(memory::any_cast<CPoint2<int>>(point->compose({-1, 2})) == CPoint2<int>{-1, 2});
         THROWS(point->compose({1, 101}));
         THROWS(point->compose({1}));
@@ -64,18 +64,18 @@ int main() {
         CHECK(observed->copies == 2 && observed->original_sources);
         THROWS(observed_point->elements(memory::any(42)));
         auto color = rgba8_type();
-        CHECK(memory::any_cast<CRgba8>(color->default_value()) == CRgba8{0, 0, 0, 255});
+        CHECK(memory::any_cast<CRgba8>(color->defaultValue()) == CRgba8{0, 0, 0, 255});
         auto text = cstring_type(12, true);
         auto required = cstring_type(2, false);
         CHECK(text->nullable() && !required->nullable());
-        CHECK(memory::any_cast<CString>(text->default_value()).c_str() == nullptr);
+        CHECK(memory::any_cast<CString>(text->defaultValue()).c_str() == nullptr);
         CHECK(
-            std::string_view(memory::any_cast<CString>(required->default_value()).c_str()).empty());
+            std::string_view(memory::any_cast<CString>(required->defaultValue()).c_str()).empty());
         CHECK(CString{} != CString(""));
         CHECK(CString(static_cast<const char*>(nullptr)) == CString{});
         THROWS(CString(std::string_view("a\0b", 3)));
-        THROWS(required->validate_boxed(CString{}));
-        THROWS(required->validate_boxed(CString("abc")));
+        THROWS(required->validateBoxed(CString{}));
+        THROWS(required->validateBoxed(CString("abc")));
         Shape s;
         s.origin = {-3, 4};
         s.direction = {-0.5, 0.25};

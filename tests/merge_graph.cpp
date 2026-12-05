@@ -128,7 +128,7 @@ int main() {
         CHECK(dynamic_cast<UnknownNode*>(recovered_root.child.get()) &&
               recovered_root.child == recovered_root.alias);
         CHECK(recovered.unknown_classes().size() == 1);
-        CHECK(recovered_root.child->generic_properties().front().promoted);
+        CHECK(recovered_root.child->genericProperties().front().promoted);
         std::ostringstream exported;
         write_graph(exported, recovered, f, preserve);
         CHECK(exported.str() == unknown);

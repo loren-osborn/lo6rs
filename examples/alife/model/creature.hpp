@@ -20,7 +20,7 @@ struct Creature : CObject {
     std::weak_ptr<Creature> creature_target;
     std::weak_ptr<Food> food_target;
     std::uint16_t status =
-        lo6rs::memory::any_cast<std::uint16_t>(creature_status_type()->default_value());
+        lo6rs::memory::any_cast<std::uint16_t>(creature_status_type()->defaultValue());
     Creature() = default;
     Creature(const Creature&) = default;
     Creature& operator=(const Creature& other) {
@@ -85,7 +85,7 @@ struct EcologicalCreature : Creature {
     // membership before detaching the ObjectGraph, and clears it before removal.
     Creature* companion = nullptr;
     std::uint8_t senses =
-        lo6rs::memory::any_cast<std::uint8_t>(ecology_senses_type()->default_value());
+        lo6rs::memory::any_cast<std::uint8_t>(ecology_senses_type()->defaultValue());
     bool senses_enabled(unsigned bit) const {
         return (senses >> bit) & 1;
     }

@@ -11,7 +11,7 @@ namespace lo6rs {
 // persistent reference identities; clients must not retain addresses across
 // registration or removal of another list.
 template <class T, class Source> class RegistryList final : public CListBase {
-    TypedType<const T*> element_ = value_type<const T*>();
+    TypedType<const T*> m_pElement = value_type<const T*>();
     const auto& entries() const {
         return Source::entries();
     }
@@ -43,7 +43,7 @@ public:
         return &entries()[static_cast<std::size_t>(id)];
     }
     const CType& element_type() const noexcept override {
-        return *element_;
+        return *m_pElement;
     }
     std::int32_t find_id(std::string_view n, bool human = false) const override {
         for (auto id : ids()) {

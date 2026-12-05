@@ -40,36 +40,36 @@ class CTreeDiscovery {
     };
     const Format& f_;
     const Context& c_;
-    memory::Vector<std::unique_ptr<Record>> records_;
-    memory::Vector<std::size_t> work_;
-    memory::UnorderedMap<std::string, Population> groups_;
+    memory::Vector<std::unique_ptr<Record>> m_records;
+    memory::Vector<std::size_t> m_work;
+    memory::UnorderedMap<std::string, Population> m_groups;
 
     void narrow(Population& group, const CClassInfo& expected, std::string_view name) {
         if (!narrow_unknown_base(group.base, group.hinted, expected,
                                  "incompatible unknown tree class base constraints: ", name))
             return;
         for (auto index : group.members)
-            work_.push_back(index);
+            m_work.push_back(index);
     }
     void capture_record(std::istream& in, std::string name, const CClassInfo& expected,
                         const Context& c, bool root, bool embedded) {
-        if (name.empty() || !c.max_depth || records_.size() >= c.max_collection)
+        if (name.empty() || !c.max_depth || m_records.size() >= c.max_collection)
             throw Error("invalid tree class or object limit exceeded during discovery");
         auto cls = graph_class(name, f_, c);
-        if (!cls && c.load_graph_class && !groups_.contains(name)) {
+        if (!cls && c.load_graph_class && !m_groups.contains(name)) {
             c.load_graph_class(name, f_);
             cls = graph_class(name, f_, c);
         }
         if (cls) {
-            if (groups_.contains(name) || !cls->is_a(expected) || (embedded && cls != &expected))
+            if (m_groups.contains(name) || !cls->is_a(expected) || (embedded && cls != &expected))
                 throw Error("incompatible tree class during discovery: " + name);
         } else if (embedded) {
             throw Error("incompatible embedded tree class");
         }
         auto record = std::make_unique<Record>(std::move(name), c.max_depth, cls);
-        auto index = records_.size();
+        auto index = m_records.size();
         if (!cls) {
-            auto [it, fresh] = groups_.try_emplace(record->name);
+            auto [it, fresh] = m_groups.try_emplace(record->name);
             auto& group = it->second;
             if (fresh && c.unknown_base_for) {
                 group.base = c.unknown_base_for(record->name);
@@ -93,16 +93,16 @@ class CTreeDiscovery {
         f_.end_read(in);
         if (in.bad() || in.fail())
             throw Error("invalid tree body during discovery");
-        records_.push_back(std::move(record));
-        work_.push_back(index);
+        m_records.push_back(std::move(record));
+        m_work.push_back(index);
     }
     void scan_value(std::istream& in, const CType& type, const Context& c) {
-        if (type.class_accessor() &&
+        if (type.classAccessor() &&
             (type.kind() == TypeKind::OBJECT || type.kind() == TypeKind::POINTER)) {
             auto name = f_.tree_class_read(in, c);
             if (name.empty() && type.kind() == TypeKind::POINTER)
                 return;
-            capture_record(in, std::move(name), *type.referenced_class(), c.nested(), false,
+            capture_record(in, std::move(name), *type.referencedClass(), c.nested(), false,
                            type.kind() == TypeKind::OBJECT);
         } else {
             scan_collection_children(in, type, f_, c,
@@ -124,9 +124,9 @@ public:
         // Narrowing only moves down a finite native inheritance hierarchy.
         // A newly exposed field is scanned once per occurrence; previous
         // constraints remain valid and no opaque field is guessed to be an object.
-        for (std::size_t next = 0; next < work_.size(); ++next) {
-            auto& record = *records_[work_[next]];
-            auto base = record.known ? record.known : groups_.at(record.name).base;
+        for (std::size_t next = 0; next < m_work.size(); ++next) {
+            auto& record = *m_records[m_work[next]];
+            auto base = record.known ? record.known : m_groups.at(record.name).base;
             if (record.scanned == base)
                 continue;
             record.scanned = base;
@@ -157,7 +157,7 @@ public:
                 field.value = {};
             }
         }
-        for (auto& [name, group] : groups_)
+        for (auto& [name, group] : m_groups)
             bases.emplace(name, group.base);
     }
 };

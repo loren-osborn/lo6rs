@@ -19,17 +19,17 @@ struct CEnumLabel {
 template <class E, std::size_t N>
     requires std::is_enum_v<E>
 class CStaticEnumLabels {
-    std::array<CEnumLabel<E>, N> entries_;
+    std::array<CEnumLabel<E>, N> m_entries;
 
 public:
-    consteval explicit CStaticEnumLabels(std::array<CEnumLabel<E>, N> entries) : entries_(entries) {
+    consteval explicit CStaticEnumLabels(std::array<CEnumLabel<E>, N> entries) : m_entries(entries) {
         static_assert(N != 0, "empty static enum labels");
         for (std::size_t i = 0; i < N; ++i) {
-            const auto& a = entries_[i];
+            const auto& a = m_entries[i];
             if (a.programmatic.empty() || a.human.empty())
                 throw "empty static enum name";
             for (std::size_t j = 0; j < i; ++j) {
-                const auto& b = entries_[j];
+                const auto& b = m_entries[j];
                 if (a.value == b.value || a.programmatic == b.programmatic || a.human == b.human)
                     throw "duplicate static enum label";
             }
@@ -39,22 +39,22 @@ public:
         return N;
     }
     constexpr const auto& entries() const noexcept {
-        return entries_;
+        return m_entries;
     }
     constexpr auto begin() const noexcept {
-        return entries_.begin();
+        return m_entries.begin();
     }
     constexpr auto end() const noexcept {
-        return entries_.end();
+        return m_entries.end();
     }
     constexpr std::optional<E> find(std::string_view name, bool human = false) const noexcept {
-        for (auto& e : entries_)
+        for (auto& e : m_entries)
             if ((human ? e.human : e.programmatic) == name)
                 return e.value;
         return std::nullopt;
     }
     constexpr std::optional<std::string_view> name(E value, bool human = false) const noexcept {
-        for (auto& e : entries_)
+        for (auto& e : m_entries)
             if (e.value == value)
                 return human ? e.human : e.programmatic;
         return std::nullopt;

@@ -15,60 +15,60 @@ namespace detail {
 /// the closing boundary and rejects extra items.
 class CSequenceReader {
     std::istream& in_;
-    std::size_t count_, limit_, consumed_{};
+    std::size_t count_, m_limit, m_consumed{};
     bool (*has_item_)(std::istream&);
-    void (*item_)(std::istream&);
-    void (*end_)(std::istream&);
+    void (*m_item)(std::istream&);
+    void (*m_end)(std::istream&);
     const Context* context_{};
     void (*prefix_)(std::istream&, const Context&, std::size_t){};
     const CStreamCollectionAccess* collection_{};
-    bool probe_{};
+    bool m_probe{};
 
 public:
     CSequenceReader(std::istream& in, std::size_t limit, std::size_t count,
                    bool (*has_item)(std::istream&), void (*item)(std::istream&),
                    void (*end)(std::istream&), const Context* context = nullptr,
                    void (*prefix)(std::istream&, const Context&, std::size_t) = nullptr)
-        : in_(in), count_(count), limit_(limit), has_item_(has_item), item_(item), end_(end),
+        : in_(in), count_(count), m_limit(limit), has_item_(has_item), m_item(item), m_end(end),
           context_(context), prefix_(prefix) {
-        if (!has_item_ && count_ > limit_)
+        if (!has_item_ && count_ > m_limit)
             throw Error("collection limit exceeded");
     }
     CSequenceReader(std::istream& in, std::size_t limit, const Context& context)
-        : in_(in), count_(0), limit_(limit), has_item_(nullptr), item_(nullptr), end_(nullptr),
+        : in_(in), count_(0), m_limit(limit), has_item_(nullptr), m_item(nullptr), m_end(nullptr),
           context_(&context), collection_(context.stream_collections) {
         auto count = collection_->begin_read(in, context);
-        probe_ = !count;
+        m_probe = !count;
         count_ = count.value_or(0);
-        if (!probe_ && count_ > limit_)
+        if (!m_probe && count_ > m_limit)
             throw Error("collection limit exceeded");
     }
     std::size_t reserve_hint() const {
-        return (collection_ ? probe_ : has_item_ != nullptr) ? 0 : count_;
+        return (collection_ ? m_probe : has_item_ != nullptr) ? 0 : count_;
     }
     bool next() {
         const bool more =
-            collection_ ? (probe_ ? collection_->has_item(in_, *context_) : consumed_ < count_)
-                        : (has_item_ ? has_item_(in_) : consumed_ < count_);
+            collection_ ? (m_probe ? collection_->has_item(in_, *context_) : m_consumed < count_)
+                        : (has_item_ ? has_item_(in_) : m_consumed < count_);
         if (!more)
             return false;
-        if (consumed_ >= limit_)
+        if (m_consumed >= m_limit)
             throw Error("collection limit exceeded");
         return true;
     }
     // Kept separate from next(): next() also probes for excess items in finish().
     void begin_item() {
         if (collection_)
-            collection_->item_begin_read(in_, *context_, consumed_);
+            collection_->item_begin_read(in_, *context_, m_consumed);
         else if (prefix_)
-            prefix_(in_, *context_, consumed_);
+            prefix_(in_, *context_, m_consumed);
     }
     void item() {
         if (collection_)
             collection_->item_end_read(in_, *context_);
         else
-            item_(in_);
-        ++consumed_;
+            m_item(in_);
+        ++m_consumed;
     }
     void finish() {
         if (next())
@@ -76,7 +76,7 @@ public:
         if (collection_)
             collection_->end_read(in_, *context_);
         else
-            end_(in_);
+            m_end(in_);
     }
 };
 template <class F> void sequence_begin(std::ostream& out, std::size_t count, const Context& c) {

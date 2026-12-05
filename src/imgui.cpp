@@ -4,20 +4,20 @@ namespace lo6rs::editor {
 void ImGuiBackend::present(Session& s) {
     if (!ImGui::GetCurrentContext())
         throw std::logic_error("ImGui backend needs a host context");
-    if (!open_)
+    if (!m_open)
         return;
-    if (selection_ != &s.inspect()) {
-        selection_ = &s.inspect();
-        fields_.clear();
+    if (m_pSelection != &s.inspect()) {
+        m_pSelection = &s.inspect();
+        m_fields.clear();
         active_.clear();
     }
     CCommandModel model(s, this);
     auto run = [&](std::string_view cmd) {
         auto result = model.execute(cmd);
-        status_ = std::move(result.message);
-        open_ = result.keep_open;
+        m_status = std::move(result.message);
+        m_open = result.keep_open;
     };
-    if (ImGui::Begin("LO6RS Object Graph", &open_)) {
+    if (ImGui::Begin("LO6RS Object Graph", &m_open)) {
         ImGui::TextUnformatted(s.inspect().class_info().name().human.c_str());
         std::string next_active;
         for (auto& f : s.fields()) {
@@ -29,7 +29,7 @@ void ImGuiBackend::present(Session& s) {
                 ImGui::PopID();
                 continue;
             }
-            auto& buffer = fields_[std::string(f.name.programmatic)];
+            auto& buffer = m_fields[std::string(f.name.programmatic)];
             bool available = true;
             try {
                 if (std::string_view(active_) != f.name.programmatic) {
@@ -51,9 +51,9 @@ void ImGuiBackend::present(Session& s) {
                             (s.editable(f.name.programmatic) ? 0 : ImGuiInputTextFlags_ReadOnly))) {
                     try {
                         s.edit_text(f.name.programmatic, buffer.data());
-                        status_.clear();
+                        m_status.clear();
                     } catch (const std::exception& e) {
-                        status_ = e.what();
+                        m_status = e.what();
                     }
                 }
                 if (ImGui::IsItemActive())
@@ -74,12 +74,12 @@ void ImGuiBackend::present(Session& s) {
         ImGui::SameLine();
         if (ImGui::Button("Redo"))
             run("redo");
-        if (ImGui::InputText("Command", command_.data(), command_.size(),
+        if (ImGui::InputText("Command", m_command.data(), m_command.size(),
                              ImGuiInputTextFlags_EnterReturnsTrue)) {
-            run(command_.data());
-            command_.fill(0);
+            run(m_command.data());
+            m_command.fill(0);
         }
-        ImGui::TextUnformatted(status_.c_str());
+        ImGui::TextUnformatted(m_status.c_str());
     }
     ImGui::End();
 }

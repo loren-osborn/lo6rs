@@ -8,7 +8,7 @@ void test_learned_trails() {
     configure_dynamic_properties({{"trail-response", integer_type<int>(-2, 2)}});
     auto game = trail_demo();
     auto& founder = *game->creatures.front();
-    founder.add_dynamic_property("Trail response", "trail-response", 0);
+    founder.addDynamicProperty("Trail response", "trail-response", 0);
     founder.status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
     founder.energy = 40; // fertile stationary founder can reproduce
     const auto original = encode(*game, format<Binary>(), false, true);
@@ -16,8 +16,8 @@ void test_learned_trails() {
         std::istringstream input(encode(*game, *f, false));
         auto branch = decode<TrailGame>(input, *f, false);
         auto& learner = *branch->creatures.front();
-        require(!learner.generic_data() &&
-                    learner.dynamic_property("Trail response").value.get<int>() == 0,
+        require(!learner.genericData() &&
+                    learner.dynamicProperty("Trail response").value.get<int>() == 0,
                 "dynamic learned trait reconstructed as unknown data");
         const int p = cell(*branch->level, learner.x, learner.y);
         const int q = p + 1;
@@ -39,14 +39,14 @@ void test_learned_trails() {
             } catch (const std::exception&) {
                 rejected = true;
             }
-            require(rejected && learner.dynamic_property("Trail response").value.get<int>() == 0,
+            require(rejected && learner.dynamicProperty("Trail response").value.get<int>() == 0,
                     "invalid learned response accepted");
         }
         alife::advance(*branch, 1);
-        require(learner.dynamic_property("Trail response").value.get<int>() == 1,
+        require(learner.dynamicProperty("Trail response").value.get<int>() == 1,
                 "fertile habitat did not teach the creature");
         require(branch->creatures.size() > game->creatures.size() &&
-                    branch->creatures.back()->dynamic_properties().empty(),
+                    branch->creatures.back()->dynamicProperties().empty(),
                 "acquired preference unexpectedly inherited");
         std::istringstream checkpoint(encode(*branch, *f, false));
         auto resumed = decode<TrailGame>(checkpoint, *f, false);

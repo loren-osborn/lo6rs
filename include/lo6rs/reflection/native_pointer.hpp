@@ -10,33 +10,33 @@ namespace lo6rs {
 template <class T>
     requires((std::is_object_v<T> || std::is_void_v<T>) && !std::is_volatile_v<T>)
 class CNativePointerType final : public CNativeType<T*> {
-    TypedType<std::remove_const_t<T>> element_;
-    bool nullable_;
+    TypedType<std::remove_const_t<T>> m_pElement;
+    bool m_nullable;
 
 public:
     CNativePointerType(TypedType<std::remove_const_t<T>> e, bool nullable)
-        : element_(std::move(e)), nullable_(nullable) {
-        if (!element_)
+        : m_pElement(std::move(e)), m_nullable(nullable) {
+        if (!m_pElement)
             throw std::invalid_argument("null pointee descriptor");
     }
     TypeKind kind() const noexcept override {
         return TypeKind::POINTER;
     }
     const CType* element_type() const noexcept override {
-        return element_.get();
+        return m_pElement.get();
     }
     bool nullable() const noexcept override {
-        return nullable_;
+        return m_nullable;
     }
-    bool pointee_const() const noexcept override {
+    bool pointeeConst() const noexcept override {
         return std::is_const_v<T>;
     }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CNativePointerType*>(&r);
-        return p && p->nullable_ == nullable_ && element_->equals(*p->element_);
+        return p && p->m_nullable == m_nullable && m_pElement->equals(*p->m_pElement);
     }
     void validate(const void* p) const override {
-        if (!nullable_ && !*static_cast<T* const*>(p))
+        if (!m_nullable && !*static_cast<T* const*>(p))
             throw std::invalid_argument("null native pointer");
     }
     const void* dereference(const void* p) const override {

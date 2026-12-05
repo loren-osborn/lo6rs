@@ -13,7 +13,7 @@ namespace lo6rs::serialization::detail {
 inline std::string inline_class_name(const CObject& object, const Format& f, const Context& c,
                                      bool original) {
     const auto& cls = object.class_info();
-    if (auto data = object.generic_data(); data && data->unknown_class_name) {
+    if (auto data = object.genericData(); data && data->unknown_class_name) {
         if (!original || c.unknown_classes != UnknownClassPolicy::PRESERVE)
             throw Error("unresolved class requires original graph preservation");
         auto& base = data->unknown_base ? *data->unknown_base : cls;
@@ -78,7 +78,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
         if (!traversal.begin_definition(*object, child.max_collection))
             return;
         if (!object->class_info().constructible() &&
-            !(object->generic_data() && object->generic_data()->unknown_class_name))
+            !(object->genericData() && object->genericData()->unknown_class_name))
             throw Error("nonconstructible graph class");
         auto body_context = root_node ? child : child.nested();
         if (!has_separator)

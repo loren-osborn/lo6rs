@@ -68,8 +68,8 @@ inline memory::any decode_generic_candidate(const CType& type, const CGenericVal
     if (!f.complete_generic_value)
         throw Error("format cannot decode opaque values independently");
     std::istringstream in(sample.render());
-    auto value = type.read_default(in, f, probe);
-    type.validate_boxed(value);
+    auto value = type.readDefault(in, f, probe);
+    type.validateBoxed(value);
     if (!f.complete_generic_value(in))
         throw Error("incomplete candidate decoding");
     return value;
@@ -77,29 +77,29 @@ inline memory::any decode_generic_candidate(const CType& type, const CGenericVal
 /// Bound newly encoded evidence independently of retained opaque input.
 /// Both inference witnesses and typed edits use the linked allocation provider.
 class EvidenceOutput final : public std::streambuf {
-    memory::String bytes_;
-    std::size_t limit_;
+    memory::String m_bytes;
+    std::size_t m_limit;
 
 protected:
     int_type overflow(int_type ch) override {
         if (!traits_type::eq_int_type(ch, traits_type::eof())) {
-            if (bytes_.size() == limit_)
+            if (m_bytes.size() == m_limit)
                 throw Error("encoded evidence byte limit exceeded");
-            bytes_.push_back(traits_type::to_char_type(ch));
+            m_bytes.push_back(traits_type::to_char_type(ch));
         }
         return traits_type::not_eof(ch);
     }
     std::streamsize xsputn(const char* p, std::streamsize n) override {
-        if (n < 0 || static_cast<std::size_t>(n) > limit_ - bytes_.size())
+        if (n < 0 || static_cast<std::size_t>(n) > m_limit - m_bytes.size())
             throw Error("encoded evidence byte limit exceeded");
-        bytes_.append(p, static_cast<std::size_t>(n));
+        m_bytes.append(p, static_cast<std::size_t>(n));
         return n;
     }
 
 public:
-    explicit EvidenceOutput(std::size_t limit) : limit_(limit) {}
+    explicit EvidenceOutput(std::size_t limit) : m_limit(limit) {}
     memory::String take() && {
-        return std::move(bytes_);
+        return std::move(m_bytes);
     }
 };
 enum class EvidenceSpelling { ORDINARY, EXACT_NUMERIC };

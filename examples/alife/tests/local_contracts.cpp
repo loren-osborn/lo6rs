@@ -54,9 +54,9 @@ void test_local_contracts() {
         editor::Session session;
         session.select(bookmark);
         session.add_generic_text("Future bookmark field", "42");
-        require(bookmark.generic_data()->format == format<Text>().id,
+        require(bookmark.genericData()->format == format<Text>().id,
                 "editor created opaque data in a different format from normal saves");
-        require(session.undo() && !bookmark.generic_data(), "generic field undo failed");
+        require(session.undo() && !bookmark.genericData(), "generic field undo failed");
     }
     {
         Bookmark bookmark;
@@ -109,11 +109,11 @@ void test_local_contracts() {
             input, format<Text>(), recovery, Level::static_class_info()));
         require(restored && restored->terrain.size() == 1, "missing terrain recovery failed");
         auto unknown = restored->terrain.front();
-        require(unknown && unknown->x == 3 && unknown->y == 4 && unknown->generic_data() &&
-                    unknown->generic_data()->unknown_class &&
-                    unknown->generic_data()->unknown_class->name() == "Unavailable terrain" &&
-                    unknown->generic_properties().size() == 1 &&
-                    unknown->generic_properties().front().key == "Nutrition",
+        require(unknown && unknown->x == 3 && unknown->y == 4 && unknown->genericData() &&
+                    unknown->genericData()->unknown_class &&
+                    unknown->genericData()->unknown_class->name() == "Unavailable terrain" &&
+                    unknown->genericProperties().size() == 1 &&
+                    unknown->genericProperties().front().key == "Nutrition",
                 "terrain recovery evidence lost");
         std::ostringstream output;
         write_tree(output, *restored, format<Text>(), recovery);
@@ -175,7 +175,7 @@ void test_local_contracts() {
         require(std::get<double>(script.invoke(token, "heal", {})) == 30,
                 "parameter default failed");
         auto& heal = c.class_info().method("heal");
-        require(lo6rs::memory::any_cast<int>(heal.parameters()[0].type->default_value()) == 5,
+        require(lo6rs::memory::any_cast<int>(heal.parameters()[0].type->defaultValue()) == 5,
                 "independent type default failed");
         editor::Session edit;
         edit.select(c);

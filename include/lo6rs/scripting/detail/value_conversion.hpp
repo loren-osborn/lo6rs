@@ -18,7 +18,7 @@ class CValueConversions {
         std::function<Value(const memory::any&)> to_script;
         std::function<memory::any(const CType&, const Value&)> from_script;
     };
-    memory::UnorderedMap<std::type_index, Conversion> conversions_;
+    memory::UnorderedMap<std::type_index, Conversion> m_conversions;
 
 public:
     // Converters are session-local, apply only to otherwise unsupported value
@@ -38,7 +38,7 @@ public:
                 type.validate(&result);
                 return memory::any(std::move(result));
             }};
-        if (!conversions_.emplace(typeid(T), std::move(conversion)).second)
+        if (!m_conversions.emplace(typeid(T), std::move(conversion)).second)
             throw std::invalid_argument("duplicate native value converter");
     }
 
@@ -56,7 +56,7 @@ public:
                 entries.emplace_back(native(*t.key_type(), (*pair)[0], bindings),
                                      native(*t.mapped_type(), (*pair)[1], bindings));
             }
-            return t.compose_entries(entries);
+            return t.composeEntries(entries);
         }
 
         if (t.kind() == TypeKind::ARRAY || t.kind() == TypeKind::SEQUENCE) {
@@ -75,12 +75,12 @@ public:
         }
         if (t.kind() == TypeKind::BITFIELD) {
             auto a = std::get_if<Array>(&value);
-            auto fields = t.bitfield_members();
+            auto fields = t.bitfieldMembers();
             if (!a || a->size() != fields.size())
                 throw std::invalid_argument("expected bitfield component array");
-            auto result = t.default_value();
+            auto result = t.defaultValue();
             for (std::size_t i = 0; i < fields.size(); ++i)
-                result = t.bitfield_set(result, fields[i].name.programmatic,
+                result = t.bitfieldSet(result, fields[i].name.programmatic,
                                         native(*fields[i].type, (*a)[i], bindings));
             return result;
         }
@@ -88,25 +88,25 @@ public:
             auto p = std::get_if<std::string>(&value);
             if (!p)
                 throw std::invalid_argument("expected enumeration name");
-            return t.enum_value(*p);
+            return t.enumValue(*p);
         }
         if (t.kind() == TypeKind::POINTER) {
-            if (!t.class_accessor())
+            if (!t.classAccessor())
                 throw std::invalid_argument("native pointer is not scriptable");
             if (std::holds_alternative<std::monostate>(value))
-                return t.object_value(nullptr);
+                return t.objectValue(nullptr);
             auto p = std::get_if<CObjectToken>(&value);
             if (!p)
                 throw std::invalid_argument("expected object token");
-            return t.object_value(&bindings.object(*p), bindings.view(*p).read_only());
+            return t.objectValue(&bindings.object(*p), bindings.view(*p).read_only());
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
             if (std::holds_alternative<std::monostate>(value))
-                return t.list_value(-1);
+                return t.listValue(-1);
             auto p = std::get_if<CListToken>(&value);
-            if (!p || p->list != t.target_list())
+            if (!p || p->list != t.targetList())
                 throw std::invalid_argument("incompatible list reference");
-            return t.list_value(p->index);
+            return t.listValue(p->index);
         }
         if (t.native_type() == typeid(bool)) {
             auto p = std::get_if<bool>(&value);
@@ -130,7 +130,7 @@ public:
         if (v)
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))
-            if (auto i = conversions_.find(t.native_type()); i != conversions_.end())
+            if (auto i = m_conversions.find(t.native_type()); i != m_conversions.end())
                 return i->second.from_script(t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
     }
@@ -158,22 +158,22 @@ public:
         }
         if (t.kind() == TypeKind::BITFIELD) {
             Array result;
-            for (auto& field : t.bitfield_members())
+            for (auto& field : t.bitfieldMembers())
                 result.push_back(
-                    script(*field.type, t.bitfield_get(a, field.name.programmatic), bindings));
+                    script(*field.type, t.bitfieldGet(a, field.name.programmatic), bindings));
             return result;
         }
         if (t.kind() == TypeKind::ENUMERATION)
-            return t.enum_name(a);
+            return t.enumName(a);
         if (t.kind() == TypeKind::POINTER) {
-            if (!t.class_accessor())
+            if (!t.classAccessor())
                 throw std::invalid_argument("native pointer is not scriptable");
-            auto o = t.object_from_value(a);
-            return o ? Value(bindings.find(o, t.pointee_const())) : Value(std::monostate{});
+            auto o = t.objectFromValue(a);
+            return o ? Value(bindings.find(o, t.pointeeConst())) : Value(std::monostate{});
         }
         if (t.kind() == TypeKind::LIST_ITEM) {
-            auto id = t.list_index(a);
-            return id < 0 ? Value(std::monostate{}) : Value(CListToken{t.target_list(), id});
+            auto id = t.listIndex(a);
+            return id < 0 ? Value(std::monostate{}) : Value(CListToken{t.targetList(), id});
         }
         if (t.native_type() == typeid(bool))
             return memory::any_cast<bool>(a);
@@ -188,7 +188,7 @@ public:
         if (v)
             return std::move(*v);
         if (allows_custom_conversion(t.kind()))
-            if (auto i = conversions_.find(t.native_type()); i != conversions_.end())
+            if (auto i = m_conversions.find(t.native_type()); i != m_conversions.end())
                 return i->second.to_script(a);
         throw std::invalid_argument("type has no JavaScript conversion");
     }

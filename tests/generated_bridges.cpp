@@ -149,11 +149,11 @@ void recovery(const CClassInfo& runtime_info) {
         auto graph = read_graph(input, *f, c);
         auto& holder = dynamic_cast<Holder&>(graph.root());
         CHECK(holder.plain && holder.behavior && holder.behavior->value == 12);
-        CHECK(holder.behavior->generic_data()->unknown_class_name == "Missing behavior");
-        CHECK(holder.plain->generic_data()->unknown_class_name == "Missing plain");
-        CHECK(holder.plain->generic_data()->unknown_class !=
-              holder.behavior->generic_data()->unknown_class);
-        CHECK(holder.behavior->generic_properties().size() == 1);
+        CHECK(holder.behavior->genericData()->unknown_class_name == "Missing behavior");
+        CHECK(holder.plain->genericData()->unknown_class_name == "Missing plain");
+        CHECK(holder.plain->genericData()->unknown_class !=
+              holder.behavior->genericData()->unknown_class);
+        CHECK(holder.behavior->genericProperties().size() == 1);
         rejects([&] { holder.behavior->score(1); });
         CHECK(holder.behavior->score() == 12);
         std::ostringstream roundtrip;
@@ -169,10 +169,10 @@ void recovery(const CClassInfo& runtime_info) {
         editor::Session session;
         session.select(*holder.behavior);
         auto& duplicate = dynamic_cast<Behavior&>(session.duplicate("copy"));
-        CHECK(duplicate.value == 12 && duplicate.generic_data()->unknown_class ==
-                                           holder.behavior->generic_data()->unknown_class);
+        CHECK(duplicate.value == 12 && duplicate.genericData()->unknown_class ==
+                                           holder.behavior->genericData()->unknown_class);
         rejects([&] { duplicate.score(1); });
-        CHECK(duplicate.generic_properties().size() == 1);
+        CHECK(duplicate.genericProperties().size() == 1);
         CHECK(class_registry().size() == count);
     }
     std::ostringstream tree;

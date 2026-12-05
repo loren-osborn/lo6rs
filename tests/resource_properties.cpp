@@ -69,7 +69,7 @@ int main() {
             Character c;
             CHECK(m.count(0) == 1 && loads == 0);
             auto& p = c.class_info().property("model");
-            CHECK(p.type().target_list() == &m);
+            CHECK(p.type().targetList() == &m);
             p.set(c, Ref(1));
             CHECK(c.index() == 1 && c.calls == 1 && m.count(0) == 0 && m.count(1) == 1 &&
                   loads == 0);

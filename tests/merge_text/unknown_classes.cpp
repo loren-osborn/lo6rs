@@ -12,10 +12,10 @@ void unknown_classes() {
     CHECK(recovered && recovered->children.size() == 3);
     auto unknown = std::dynamic_pointer_cast<UnknownLeaf>(recovered->children[1]);
     CHECK(unknown && unknown->value == 2);
-    CHECK(unknown->generic_data()->unknown_class_name == "Missing" &&
-          unknown->generic_data()->unknown_base == &Leaf::static_class_info());
-    CHECK(unknown->generic_properties().size() == 1 &&
-          unknown->generic_properties()[0].key == "Label");
+    CHECK(unknown->genericData()->unknown_class_name == "Missing" &&
+          unknown->genericData()->unknown_base == &Leaf::static_class_info());
+    CHECK(unknown->genericProperties().size() == 1 &&
+          unknown->genericProperties()[0].key == "Label");
     std::ostringstream recovered_out;
     write_tree(recovered_out, *recovered, f, preserve);
     CHECK(recovered_out.str() == missing);
@@ -85,9 +85,9 @@ void narrowing() {
     CHECK(iterative_root && dynamic_cast<UnknownLeaf&>(*iterative_root->broad_leaf).value == 9);
     auto& branch = dynamic_cast<UnknownBranch&>(*iterative_root->broad_branch);
     CHECK(dynamic_cast<UnknownLeaf&>(*branch.link).value == 8);
-    CHECK(branch.link->generic_data()->unknown_class ==
-          iterative_root->broad_leaf->generic_data()->unknown_class);
-    CHECK(branch.link->generic_data()->unknown_definitions->instance_count == 2);
+    CHECK(branch.link->genericData()->unknown_class ==
+          iterative_root->broad_leaf->genericData()->unknown_class);
+    CHECK(branch.link->genericData()->unknown_definitions->instance_count == 2);
     CHECK(dynamic_cast<UnknownBranch*>(iterative_root->narrow_branch.get()));
     CHECK(std::string(std::istreambuf_iterator<char>(iterative_stream), {}) == "TAIL");
     CHECK(loads.size() == 2 && loads.at("Future Leaf") == 1 && loads.at("Future Branch") == 1);
@@ -101,7 +101,7 @@ void narrowing() {
     auto leaf_end = opaque.find(";", opaque.find("Value"));
     opaque.insert(leaf_end + 1, "\n        \"Opaque\" = \"Future opaque\" {\"Value\" = 7;};");
     auto opaque_root = std::dynamic_pointer_cast<NarrowRoot>(read(opaque, narrowing));
-    CHECK(opaque_root->broad_leaf->generic_properties().size() == 1);
+    CHECK(opaque_root->broad_leaf->genericProperties().size() == 1);
     CHECK(!loads.contains("Future opaque"));
     auto conflict = iterative;
     auto leaf_at = conflict.find("Future Leaf", conflict.find("Link"));

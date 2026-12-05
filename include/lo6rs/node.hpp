@@ -12,7 +12,7 @@ namespace lo6rs::scripting {
 /// The session (if supplied) must outlive the adapter. Trusted scripts only.
 class CNodeEngine {
     struct Impl;
-    std::shared_ptr<Impl> impl_;
+    std::shared_ptr<Impl> m_pImpl;
 
 public:
     CNodeEngine(napi_env env, napi_value realm, napi_value evaluator);

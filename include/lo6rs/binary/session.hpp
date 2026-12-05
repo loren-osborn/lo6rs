@@ -11,17 +11,17 @@ enum class SchemaReadMode { INSPECT_ONLY, RECONCILE_NATIVE };
 /// Coordinates one read or write; owns dictionaries and borrows immutable codecs.
 class Session final : public CBinaryDocumentSession {
     const CBinaryConfiguration& f_;
-    const CSectionLayout& layout_;
-    StreamDirection direction_;
+    const CSectionLayout& m_layout;
+    StreamDirection m_direction;
     const CStreamIndexCodec& index_;
     const CStreamIndexCodec& collection_;
     const CStreamFieldCodec& framing_;
-    CStreamSectionStates extra_states_;
-    StringDictionary strings_;
-    StreamValueSession values_;
-    CClassDictionary classes_;
-    std::shared_ptr<const RecoveryProvenance> recovery_;
-    bool captured_opaque_ = false;
+    CStreamSectionStates m_extraStates;
+    StringDictionary m_strings;
+    StreamValueSession m_values;
+    CClassDictionary m_classes;
+    std::shared_ptr<const RecoveryProvenance> m_pRecovery;
+    bool m_capturedOpaque = false;
 
     void put_index(std::ostream& s, std::size_t n) const {
         index_.write(s, n);
@@ -30,7 +30,7 @@ class Session final : public CBinaryDocumentSession {
         return index_.read(s);
     }
     const RecoveryProvenance* writing_recovery() const noexcept {
-        return direction_ == StreamDirection::WRITE ? recovery_.get() : nullptr;
+        return m_direction == StreamDirection::WRITE ? m_pRecovery.get() : nullptr;
     }
 
 public:
@@ -38,13 +38,13 @@ public:
             const CSectionLayout& layout, const CStreamIndexCodec& index,
             const CStreamIndexCodec& collection, const CStreamFieldCodec& framing,
             StreamDirection direction, const Context& limits)
-        : f_(f), layout_(layout), direction_(direction), index_(index), collection_(collection),
-          framing_(framing), strings_(f.string_offsets, index),
-          values_(plan,
-                  {f.uses_string_dictionary() ? &strings_ : nullptr, &index_, &extra_states_}),
-          classes_(f, index, framing, values_, limits) {
+        : f_(f), m_layout(layout), m_direction(direction), index_(index), collection_(collection),
+          framing_(framing), m_strings(f.string_offsets, index),
+          m_values(plan,
+                  {f.uses_string_dictionary() ? &m_strings : nullptr, &index_, &m_extraStates}),
+          m_classes(f, index, framing, m_values, limits) {
         for (std::size_t i = 0; i < f.extra_sections.size(); ++i)
-            extra_states_.add(layout.extra_names[i],
+            m_extraStates.add(layout.extra_names[i],
                               f.extra_sections[i]->create(direction, limits));
     }
     std::string encode_extra(std::string_view name, const Context& c) {
@@ -52,18 +52,18 @@ public:
         auto remaining = c.max_graph_bytes;
         detail::CLimitedOutput limited(&buffer, remaining);
         std::ostream out(&limited);
-        extra_states_.at(name).write(out, c, values_.services());
+        m_extraStates.at(name).write(out, c, m_values.services());
         if (!out)
             throw Error("invalid custom stream section");
         return std::move(buffer).str();
     }
     void decode_extra(std::string_view name, const std::string& bytes, const Context& c) {
         std::istringstream in(bytes);
-        extra_states_.at(name).read(in, c, values_.services());
+        m_extraStates.at(name).read(in, c, m_values.services());
         require_end(in);
     }
     const StreamValueSession& values() const noexcept {
-        return values_;
+        return m_values;
     }
     BinaryIntegerEncoding integer_encoding() const noexcept override {
         return f_.integers;
@@ -97,64 +97,64 @@ public:
     }
     void write_string(std::ostream& out, std::string_view value, const Context& c,
                       BinaryStringRole role = BinaryStringRole::VALUE) override {
-        values_.write_string(out, value, c, role);
+        m_values.write_string(out, value, c, role);
     }
     std::string read_string(std::istream& in, const Context& c,
                             BinaryStringRole role = BinaryStringRole::VALUE) override {
-        return values_.read_string(in, c, role);
+        return m_values.read_string(in, c, role);
     }
     void write_class(std::ostream& out, std::string_view name, const Context& c) override {
-        classes_.write_class(out, name, c, writing_recovery());
+        m_classes.write_class(out, name, c, writing_recovery());
     }
     std::string read_class(std::istream& in, const Context& c) override {
-        return classes_.read_class(in, c);
+        return m_classes.read_class(in, c);
     }
     void register_object(const CClassInfo& cls, const Context& c) override {
-        classes_.register_object(cls, c, writing_recovery());
+        m_classes.register_object(cls, c, writing_recovery());
     }
     const memory::Vector<std::string>* read_order(const CClassInfo& cls,
                                                   const Context& c) override {
-        return classes_.read_order(cls, c, recovery_.get(), direction_);
+        return m_classes.read_order(cls, c, m_pRecovery.get(), m_direction);
     }
     void prepare_recovery(const Context& c, RecoveryDocumentKind kind) {
         if (!supports_recovery(f_, c))
             throw Error(
                 "configured binary recovery requires the default framed dictionary profile");
         auto state = memory::make_shared<RecoveryProvenance>();
-        state->strings = strings_.snapshot();
-        state->classes = classes_.classes();
+        state->strings = m_strings.snapshot();
+        state->classes = m_classes.classes();
         state->legacy_resource_names = c.legacy_resource_name_domain;
         state->kind = kind;
-        recovery_ = std::move(state);
+        m_pRecovery = std::move(state);
     }
     void seed_recovery(std::shared_ptr<const COpaqueStreamProvenance> state, const Context& c,
                        RecoveryDocumentKind kind) {
         if (!state)
             return;
-        recovery_ = std::dynamic_pointer_cast<const RecoveryProvenance>(std::move(state));
-        if (!recovery_ || !supports_recovery(f_, c) || recovery_->kind != kind ||
-            recovery_->legacy_resource_names != c.legacy_resource_name_domain)
+        m_pRecovery = std::dynamic_pointer_cast<const RecoveryProvenance>(std::move(state));
+        if (!m_pRecovery || !supports_recovery(f_, c) || m_pRecovery->kind != kind ||
+            m_pRecovery->legacy_resource_names != c.legacy_resource_name_domain)
             throw Error("incompatible binary recovery provenance");
-        for (const auto& str : recovery_->strings)
-            (void)strings_.intern_string(str, c);
-        classes_.seed(*recovery_, c);
+        for (const auto& str : m_pRecovery->strings)
+            (void)m_strings.intern_string(str, c);
+        m_classes.seed(*m_pRecovery, c);
     }
     std::shared_ptr<const COpaqueStreamProvenance> opaque_provenance() const override {
-        return recovery_;
+        return m_pRecovery;
     }
     std::string_view opaque_format_id() const noexcept override {
         return "LO6B:1";
     }
     std::shared_ptr<const COpaqueStreamProvenance> captured_provenance() const noexcept {
-        return captured_opaque_ ? recovery_ : nullptr;
+        return m_capturedOpaque ? m_pRecovery : nullptr;
     }
     bool accepts_opaque(const CGenericData& data) const noexcept override {
-        return writing_recovery() && data.stream_provenance == recovery_ &&
+        return writing_recovery() && data.stream_provenance == m_pRecovery &&
                data.format == opaque_format_id() && !data.unknown_class_name &&
-               data.graph_identity_context == (recovery_->kind == RecoveryDocumentKind::GRAPH);
+               data.graph_identity_context == (m_pRecovery->kind == RecoveryDocumentKind::GRAPH);
     }
     CGenericValue capture_opaque(std::istream& in, const Context& c) override {
-        if (!recovery_ || writing_recovery())
+        if (!m_pRecovery || writing_recovery())
             throw Error("binary opaque capture unavailable");
         CGenericValue value;
         value.kind = CGenericValue::Kind::fragment;
@@ -165,24 +165,24 @@ public:
                 value.spelling.push_back(static_cast<char>(ch));
             }
         });
-        captured_opaque_ = true;
+        m_capturedOpaque = true;
         return value;
     }
     const memory::Vector<std::string>* write_order(const CObject& object,
                                                    const Context& c) override {
         if (!writing_recovery())
             return nullptr;
-        if (!classes_.retained(class_name(object.class_info(), c), *recovery_))
+        if (!m_classes.retained(class_name(object.class_info(), c), *m_pRecovery))
             return nullptr;
         return read_order(object.class_info(), c);
     }
     void attach_root_provenance(CObject& root) const {
-        if (!captured_opaque_ || root.generic_data())
+        if (!m_capturedOpaque || root.genericData())
             return;
         auto data = std::make_unique<CGenericData>();
         data->format = opaque_format_id();
-        data->stream_provenance = recovery_;
-        root.replace_generic_data(std::move(data));
+        data->stream_provenance = m_pRecovery;
+        root.replaceGenericData(std::move(data));
     }
     void write_payload(std::ostream& out, const Context& c,
                        const std::function<void(std::ostream&)>& value) override {
@@ -205,19 +205,19 @@ public:
         sections[2] = std::move(objects);
         if (f_.magic.empty())
             return sections;
-        for (auto i : layout_.plan.finalization_order()) {
-            auto slot = layout_.slots[i];
+        for (auto i : m_layout.plan.finalization_order()) {
+            auto slot = m_layout.slots[i];
             switch (slot) {
             case 2:
                 break; // staged by the single traversal
             case 1:
-                sections[1] = classes_.encode_classes(c);
+                sections[1] = m_classes.encode_classes(c);
                 break;
             case 0:
-                sections[0] = strings_.encode_strings(c);
+                sections[0] = m_strings.encode_strings(c);
                 break;
             default:
-                sections[slot] = encode_extra(layout_.extra_names[slot - 3], c);
+                sections[slot] = encode_extra(m_layout.extra_names[slot - 3], c);
                 break;
             }
         }
@@ -226,30 +226,30 @@ public:
     /// Populate section services in dependency order before object reconstruction.
     void decode_sections(const memory::Vector<std::string>& sections, const Context& c,
                          bool dynamic_enabled, SchemaReadMode mode) {
-        for (auto i : layout_.plan.read_order()) {
-            auto slot = layout_.slots[i];
+        for (auto i : m_layout.plan.read_order()) {
+            auto slot = m_layout.slots[i];
             switch (slot) {
             case 0:
-                strings_.decode_strings(sections[0], c);
+                m_strings.decode_strings(sections[0], c);
                 break;
             case 1:
-                classes_.decode_classes(sections[1], c, dynamic_enabled);
+                m_classes.decode_classes(sections[1], c, dynamic_enabled);
                 if (mode == SchemaReadMode::RECONCILE_NATIVE)
-                    classes_.validate_dynamic_types(c);
+                    m_classes.validate_dynamic_types(c);
                 break;
             case 2:
                 break; // reconstruction after schema preparation
             default:
-                decode_extra(layout_.extra_names[slot - 3], sections[slot], c);
+                decode_extra(m_layout.extra_names[slot - 3], sections[slot], c);
                 break;
             }
         }
     }
     CBinaryDocumentInfo info() const {
         CBinaryDocumentInfo result;
-        result.strings = strings_.snapshot();
-        result.classes = classes_.classes();
-        result.dynamic_types = classes_.dynamic_types();
+        result.strings = m_strings.snapshot();
+        result.classes = m_classes.classes();
+        result.dynamic_types = m_classes.dynamic_types();
         return result;
     }
 };

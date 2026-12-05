@@ -37,8 +37,8 @@ auto probability = integer_type<int>(0, 100, 50);
 auto visible = boolean_type(true);
 auto label = value_type(std::string("Untitled"));
 auto scale = float_type<double>(0.0, 10.0, 1.0);
-int value = lo6rs::memory::any_cast<int>(opacity->default_value()); // 100
-opacity->reset_value(&value); // already-constructed native storage only
+int value = lo6rs::memory::any_cast<int>(opacity->defaultValue()); // 100
+opacity->resetValue(&value); // already-constructed native storage only
 ```
 
 Defaults participate in semantic descriptor equality, so `opacity` and
@@ -49,7 +49,7 @@ bound to zero. For ordinary copyable value types, native value initialization is
 the fallback; `value_type(initial)` explicitly configures a plain value descriptor
 for a copyable, equality-comparable type. The supplied `T` must have its usual
 paired serialization codecs to be used as a serialized property. A custom
-semantic descriptor may override `default_value()` and include the default in
+semantic descriptor may override `defaultValue()` and include the default in
 `equals()`. Fixed arrays compose element defaults; sequences are initially empty,
 optionals disengaged, and nullable pointers and indices null. Enumeration defaults
 are described below. Non-nullable references, noncopyable values and other types
@@ -67,14 +67,14 @@ Three concepts are intentionally independent:
 | Function parameter default | `heal` with no amount supplied uses 10 |
 
 Native C++ constructors and class factories retain their existing initialization
-semantics. `CProperty::reset(object)`, `CType::reset_value(initialized_storage)`,
+semantics. `CProperty::reset(object)`, `CType::resetValue(initialized_storage)`,
 `editor::Session::reset(property)` and `insert_default(collection, index)` are
 explicit uses of type defaults. The editor records reset and insertion in the
 ordinary undo history. Intentional dynamic properties reset to their registered
 type default with the same undo/redo contract; inferred unknown properties do
 not have authoritative defaults. Managed properties still use their registered setter.
 This is not raw-memory construction, universal noncopyable-value support, or
-an implicit reset of omitted serialized fields. `read_default(stream, ...)` is the
+an implicit reset of omitted serialized fields. `readDefault(stream, ...)` is the
 existing parser for a value without a current snapshot; it does not mean "return
 the semantic default". Missing fields still follow the selected serialization
 schema/compatibility profile.
@@ -88,7 +88,7 @@ contract. It is calculated from the actual addresses, including inherited
 members, rather than assuming C++ `offsetof` is valid on polymorphic classes.
 
 Each `Parameter` has `type`, `passing`, `internal_name` and an optional boxed
-`default_value`; it has no human-readable name or storage offset. Register
+`defaultValue`; it has no human-readable name or storage offset. Register
 actual parameter names explicitly using `parameter`:
 
 ```cpp
@@ -136,7 +136,7 @@ Names and codes must be unique, and the configured default must be a legal
 choice. If omitted, the first declared choice is the default (not necessarily
 zero). `enum_type<int>` can describe the same semantics without a C++ enum.
 `enum_type(static_labels, chosen_default)` also supports compile-time labels.
-`choices()`, `enum_value(internal_name)` and `enum_name(boxed_value)` expose the
+`choices()`, `enumValue(internal_name)` and `enumName(boxed_value)` expose the
 vocabulary. Human-readable serialization uses human-readable choice names; Binary and Wire now use programmatic choice names for semantic enumerations. Scripts use internal names. Invalid codes and names are rejected. This preserves named choice identity even when the native code changes. Consumer formats can explicitly choose a historical numeric encoding or supply a stable external mapping. Raw C++ enum codecs without a semantic descriptor have no named vocabulary and retain their integral representation.
 
 A choice may use `{"seekingFood"}` instead of `{"seekingFood", "Seeking Food"}`. The one-argument `Name` constructor uppercases an initial ASCII lowercase letter and inserts spaces before subsequent ASCII capitals; digits and non-ASCII bytes are unchanged. Explicit labels remain authoritative, e.g. `{"maxHP", "Maximum HP"}`. Generated labels participate in the same duplicate checks and persistence semantics.
@@ -156,9 +156,9 @@ auto status = bitfield_type<std::uint16_t>({
     {{"bias", "Bias"}, 4, 4, integer_type<int>(-8, 7, -3)},
     {{"energy", "Energy"}, 8, 7, integer_type<unsigned>(0, 127, 85)}
 });
-auto packed = status->default_value();
-packed = status->bitfield_set(packed, "bias", -8);
-int bias = lo6rs::memory::any_cast<int>(status->bitfield_get(packed, "bias"));
+auto packed = status->defaultValue();
+packed = status->bitfieldSet(packed, "bias", -8);
+int bias = lo6rs::memory::any_cast<int>(status->bitfieldGet(packed, "bias"));
 ```
 
 `CBitfieldType<U>` validates a declaration, composes its default from its
@@ -176,8 +176,8 @@ lost. There is no dependence on compiler-defined C++ bitfield layout.
 The complete packed value is validated before editing, and the candidate is
 validated before assignment. Adjacent fields remain unchanged. To recover a
 native value corrupted outside reflection, reset the entire value rather than
-attempting individual edits on an invalid value. `bitfield_members()` and
-`bitfield_member(name)` expose field metadata; no address is exposed. Metadata
+attempting individual edits on an invalid value. `bitfieldMembers()` and
+`bitfieldMember(name)` expose field metadata; no address is exposed. Metadata
 snapshots report member names, widths, offsets and associated types without
 constructing arbitrary application defaults.
 
@@ -243,8 +243,8 @@ copy-constructible but deliberately nonassignable mapped values, such as
 map node-reuse strategy. A native `CObject` with such members must likewise
 implement its own copy assignment by staging replacement collections (see
 ALife's `Genome`); an implicit container assignment is not portable.
-`CType::entries`, `compose_entries`, `map_set`, `map_erase` and
-`map_rename` return snapshots or staged values. `editor::Session` provides
+`CType::entries`, `composeEntries`, `mapSet`, `mapErase` and
+`mapRename` return snapshots or staged values. `editor::Session` provides
 `set_map_entry`, `erase_map_entry` and `rename_map_key` with normal undo/redo.
 Script values use arrays of `[key, value]` pairs, including nonstring keys.
 Mapped values participate in graph traversal, native-base discovery, embedded
@@ -326,9 +326,9 @@ An entry has a name, explicit stable type tag and an owned typed `CRuntimeValue`
 there is no implicit inference, class mutation, or missing-definition warning.
 Two objects may use the same entry name with different registered types.
 Native names (programmatic and human), recovered names, duplicates and the
-reserved section name may not be shadowed. `add_dynamic_property`,
-`set_dynamic_property`, `erase_dynamic_property`, `rename_dynamic_property` and
-`dynamic_properties()` provide explicit access. Retyping is erase/add, not an
+reserved section name may not be shadowed. `addDynamicProperty`,
+`setDynamicProperty`, `eraseDynamicProperty`, `renameDynamicProperty` and
+`dynamicProperties()` provide explicit access. Retyping is erase/add, not an
 implicit coercion. Configure once at title startup; simultaneous different title
 vocabularies and reconfiguration are not supported by this implementation.
 

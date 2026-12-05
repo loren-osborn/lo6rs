@@ -14,7 +14,7 @@ int main() {
     auto graph = read_graph_permissive<split::Base>(s, format<CLegacyText>(), c);
     auto& root = dynamic_cast<split::Holder&>(graph.root());
     if (!root.target || root.target->action() != -1 ||
-        root.target->generic_properties().size() != 1)
+        root.target->genericProperties().size() != 1)
         return 1;
     auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
         lo6rs::Name{"RuntimeSplit", "Runtime Split"}, &split::Base::static_class_info());
@@ -75,7 +75,7 @@ int main() {
     std::istringstream t(tree);
     auto restored = read_tree_permissive<split::Base>(t, format<Text>());
     auto& target = *dynamic_cast<split::Holder&>(*restored).target;
-    if (target.action() != -1 || target.generic_properties().size() != 1)
+    if (target.action() != -1 || target.genericProperties().size() != 1)
         return 2;
     std::istringstream forest(tree);
     if (read_tree_section_permissive<split::Base>(forest, tree.size(), format<Text>()).size() != 1)
@@ -83,7 +83,7 @@ int main() {
     std::istringstream fields(R"({"Extra"=7;})");
     auto known = split::Base::lo6rs_make_unknown();
     read_object_permissive<split::Base>(fields, *known, format<Text>());
-    if (known->generic_properties().size() != 1)
+    if (known->genericProperties().size() != 1)
         return 4;
     std::istringstream strict(tree);
     try {

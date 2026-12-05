@@ -14,21 +14,21 @@ struct CDynamicPropertyType {
 };
 /// A one-time title vocabulary, separate from inferred unknown properties.
 class CDynamicPropertySchema {
-    memory::Vector<CDynamicPropertyType> types_;
+    memory::Vector<CDynamicPropertyType> m_types;
 
 public:
     CDynamicPropertySchema(std::initializer_list<CDynamicPropertyType> types) {
         for (const auto& type : types) {
             if (type.tag.empty() || !detail::valid_owned_value_layout(type.type) || find(type.tag))
                 throw std::invalid_argument("invalid or duplicate dynamic type tag");
-            types_.push_back(type);
+            m_types.push_back(type);
         }
     }
     std::span<const CDynamicPropertyType> types() const noexcept {
-        return types_;
+        return m_types;
     }
     const CDynamicPropertyType* find(std::string_view tag) const noexcept {
-        for (auto& entry : types_)
+        for (auto& entry : m_types)
             if (entry.tag == tag)
                 return &entry;
         return nullptr;
@@ -61,22 +61,22 @@ struct CDynamicProperty {
     CRuntimeValue value;
 };
 class CDynamicPropertyBag : public memory::Allocated {
-    memory::Vector<CDynamicProperty> entries_;
+    memory::Vector<CDynamicProperty> m_entries;
     friend class serialization::detail::CUnknownPopulationBuilder;
     auto locate(std::string_view key) {
-        return std::find_if(entries_.begin(), entries_.end(),
+        return std::find_if(m_entries.begin(), m_entries.end(),
                             [&](const auto& p) { return p.key == key; });
     }
 
 public:
     const auto& entries() const noexcept {
-        return entries_;
+        return m_entries;
     }
     bool empty() const noexcept {
-        return entries_.empty();
+        return m_entries.empty();
     }
     const CDynamicProperty& at(std::string_view key) const {
-        for (const auto& entry : entries_)
+        for (const auto& entry : m_entries)
             if (entry.key == key)
                 return entry;
         throw std::out_of_range("unknown dynamic property: " + std::string(key));
@@ -85,31 +85,31 @@ public:
         auto schema = dynamic_property_schema();
         if (!schema)
             throw std::logic_error("dynamic property mode disabled");
-        if (key.empty() || key == dynamic_section_name || locate(key) != entries_.end())
+        if (key.empty() || key == dynamic_section_name || locate(key) != m_entries.end())
             throw std::invalid_argument("empty, reserved or duplicate dynamic property name");
         auto& type = schema->require(tag);
-        entries_.push_back({memory::String(key), type.tag, CRuntimeValue(type.type, value)});
+        m_entries.push_back({memory::String(key), type.tag, CRuntimeValue(type.type, value)});
     }
     void set(std::string_view key, const memory::any& value) {
         auto p = locate(key);
-        if (p == entries_.end())
+        if (p == m_entries.end())
             throw std::out_of_range("unknown dynamic property");
         p->value.assign(value);
     }
     void erase(std::string_view key) {
         auto p = locate(key);
-        if (p == entries_.end())
+        if (p == m_entries.end())
             throw std::out_of_range("unknown dynamic property");
-        entries_.erase(p);
+        m_entries.erase(p);
     }
     void rename(std::string_view key, std::string_view replacement) {
         auto p = locate(key);
-        if (p == entries_.end())
+        if (p == m_entries.end())
             throw std::out_of_range("unknown dynamic property");
         if (key == replacement)
             return;
         if (replacement.empty() || replacement == dynamic_section_name ||
-            locate(replacement) != entries_.end())
+            locate(replacement) != m_entries.end())
             throw std::invalid_argument("empty, reserved or duplicate dynamic property name");
         p->key = memory::String(replacement);
     }

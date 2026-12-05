@@ -19,7 +19,7 @@ using namespace lo6rs::serialization;
     } while (false)
 struct Sample : CObject {
     int a = 1, b = 2;
-    bool handle_unknown_property(std::string_view key, const CGenericValue& value) override {
+    bool handleUnknownProperty(std::string_view key, const CGenericValue& value) override {
         if (key == "Magic") {
             b = std::stoi(value.render());
             return true;
@@ -41,16 +41,16 @@ int main() {
             R"({"A" = 4; "Extra" = [2; {"nested" = "semi; } ] \"";}; 3;]; "B" = 5;})";
         Sample x;
         THROWS(read(text, x));
-        CHECK(x.a == 1 && x.b == 2 && x.generic_properties().empty());
+        CHECK(x.a == 1 && x.b == 2 && x.genericProperties().empty());
         Context ignore;
         ignore.unknown_fields = UnknownFieldPolicy::IGNORE;
         read(text, x, ignore);
-        CHECK(x.a == 4 && x.b == 5 && x.generic_properties().empty());
+        CHECK(x.a == 4 && x.b == 5 && x.genericProperties().empty());
         Context preserve;
         preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         read(text, x, preserve);
-        CHECK(x.generic_properties().size() == 1);
-        auto& item = x.generic_properties().front();
+        CHECK(x.genericProperties().size() == 1);
+        auto& item = x.genericProperties().front();
         CHECK(item.key == "Extra" && item.value.children.size() == 1 &&
               item.value.children[0].kind == CGenericValue::Kind::sequence);
         CHECK(item.value.render().find("nested") != std::string::npos);
@@ -60,7 +60,7 @@ int main() {
         CHECK(out.str().find("\"Extra\"") < out.str().find("\"B\""));
         Sample round;
         read(out.str(), round, preserve);
-        CHECK(round.generic_properties().front().value.render() == old);
+        CHECK(round.genericProperties().front().value.render() == old);
         std::stringstream again;
         write_object(again, round, format<CLegacyText>());
         CHECK(out.str() == again.str());
@@ -71,11 +71,11 @@ int main() {
         delegate.unknown_fields = UnknownFieldPolicy::DELEGATE;
         delegate.unknown_fallback = UnknownFieldPolicy::PRESERVE;
         read(R"({"A" = 7; "B" = 8; "Magic" = 9; "Other" = "value";})", x, delegate);
-        CHECK(x.a == 7 && x.b == 9 && x.generic_properties().size() == 1 &&
-              x.generic_properties()[0].key == "Other");
-        auto saved = x.generic_properties()[0].value.render();
+        CHECK(x.a == 7 && x.b == 9 && x.genericProperties().size() == 1 &&
+              x.genericProperties()[0].key == "Other");
+        auto saved = x.genericProperties()[0].value.render();
         THROWS(read(R"({"A" = 0; "B" = 0; "Other" = [1; "unterminated;})", x, preserve));
-        CHECK(x.a == 7 && x.b == 9 && x.generic_properties()[0].value.render() == saved);
+        CHECK(x.a == 7 && x.b == 9 && x.genericProperties()[0].value.render() == saved);
         THROWS(read(R"({"A" = 1; "B" = 2; "Other" = 3; "Other" = 4;})", x, preserve));
         THROWS(read(R"({"A" = 1; "Other" = 3;})", x, preserve));
         auto limited = preserve;
@@ -85,16 +85,16 @@ int main() {
         session.select(x);
         CHECK(session.generic_fields().size() == 1);
         session.edit_generic_text("Other", "[1; 10;]");
-        CHECK(x.generic_properties()[0].value.render() == "[1; 10;]");
+        CHECK(x.genericProperties()[0].value.render() == "[1; 10;]");
         THROWS(session.edit_generic_text("Other", "3; injection"));
-        CHECK(x.generic_properties()[0].value.render() == "[1; 10;]");
-        CHECK(session.undo() && x.generic_properties()[0].value.render() == saved);
-        CHECK(session.redo() && x.generic_properties()[0].value.render() == "[1; 10;]");
+        CHECK(x.genericProperties()[0].value.render() == "[1; 10;]");
+        CHECK(session.undo() && x.genericProperties()[0].value.render() == saved);
+        CHECK(session.redo() && x.genericProperties()[0].value.render() == "[1; 10;]");
         auto& duplicate = dynamic_cast<Sample&>(session.duplicate("duplicate"));
-        CHECK(duplicate.generic_properties().size() == 1 &&
-              duplicate.generic_properties()[0].value.render() == "[1; 10;]");
+        CHECK(duplicate.genericProperties().size() == 1 &&
+              duplicate.genericProperties()[0].value.render() == "[1; 10;]");
         session.edit_generic_text("Other", "42");
-        CHECK(x.generic_properties()[0].value.render() == "[1; 10;]");
+        CHECK(x.genericProperties()[0].value.render() == "[1; 10;]");
         session.select(x);
         const std::string lexical = R"({"A"=4; "Ex\x74ra"  =	 [2;  1; 3;] 	; "B"=5;})";
         Sample lex;
@@ -123,33 +123,33 @@ int main() {
         std::stringstream restored_layout;
         write_object(restored_layout, spaced, format<CLegacyText>());
         CHECK(restored_layout.str() == changed_layout);
-        auto bad_spacing = std::make_unique<CGenericData>(*spaced.generic_data());
+        auto bad_spacing = std::make_unique<CGenericData>(*spaced.genericData());
         bad_spacing->layout->fields.at("Extra").prefix = "; injected";
-        spaced.replace_generic_data(std::move(bad_spacing));
+        spaced.replaceGenericData(std::move(bad_spacing));
         std::stringstream injected_layout;
         THROWS(write_object(injected_layout, spaced, format<CLegacyText>()));
         auto layout_limit = preserve;
         layout_limit.max_graph_bytes = 16;
         Sample limited_layout;
         THROWS(read(layout, limited_layout, layout_limit));
-        CHECK(limited_layout.a == 1 && limited_layout.generic_properties().empty());
-        auto poisoned = std::make_unique<CGenericData>(*lex.generic_data());
+        CHECK(limited_layout.a == 1 && limited_layout.genericProperties().empty());
+        auto poisoned = std::make_unique<CGenericData>(*lex.genericData());
         poisoned->properties[0].header_spelling = "\"Other\" = ";
-        lex.replace_generic_data(std::move(poisoned));
+        lex.replaceGenericData(std::move(poisoned));
         std::stringstream bad_header;
         THROWS(write_object(bad_header, lex, format<CLegacyText>()));
         Sample copy = x;
-        CHECK(copy.generic_properties()[0].value.render() == "[1; 10;]");
+        CHECK(copy.genericProperties()[0].value.render() == "[1; 10;]");
         read(R"({"A" = 1; "B" = 2;})", x, preserve);
-        CHECK(x.generic_properties().empty());
+        CHECK(x.genericProperties().empty());
         // Generic field membership can be changed explicitly, including on a fresh object.
         Sample fresh;
         editor::Session membership(nullptr, nullptr, &format<CLegacyText>());
         membership.select(fresh);
         editor::CCommandModel commands(membership);
         CHECK(commands.execute("add-generic \"Future field\" [1; 2;]").message.empty());
-        CHECK(fresh.generic_properties().size() == 1 &&
-              fresh.generic_properties()[0].key == "Future field");
+        CHECK(fresh.genericProperties().size() == 1 &&
+              fresh.genericProperties()[0].key == "Future field");
         CHECK(commands.execute("add-generic A 7").message.starts_with("Error:"));
         CHECK(commands.execute("add-generic a 7").message.starts_with("Error:"));
         CHECK(commands.execute("add-generic \"Future field\" 7").message.starts_with("Error:"));
@@ -157,34 +157,34 @@ int main() {
         CHECK(commands.execute("erase-generic \"Future field\" trailing")
                   .message.starts_with("Error:"));
         CHECK(commands.execute("erase-generic \"Future field\"").message.empty());
-        CHECK(fresh.generic_properties().empty());
-        CHECK(membership.undo() && fresh.generic_properties().size() == 1);
-        CHECK(membership.undo() && !fresh.generic_data());
-        CHECK(membership.redo() && fresh.generic_properties()[0].value.render() == "[1; 2;]");
+        CHECK(fresh.genericProperties().empty());
+        CHECK(membership.undo() && fresh.genericProperties().size() == 1);
+        CHECK(membership.undo() && !fresh.genericData());
+        CHECK(membership.redo() && fresh.genericProperties()[0].value.render() == "[1; 2;]");
         std::stringstream new_field;
         write_object(new_field, fresh, format<CLegacyText>());
         Sample reopened;
         read(new_field.str(), reopened, preserve);
-        CHECK(reopened.generic_properties().size() == 1 &&
-              reopened.generic_properties()[0].key == "Future field" &&
-              reopened.generic_properties()[0].value == fresh.generic_properties()[0].value);
-        CHECK(membership.redo() && fresh.generic_properties().empty());
+        CHECK(reopened.genericProperties().size() == 1 &&
+              reopened.genericProperties()[0].key == "Future field" &&
+              reopened.genericProperties()[0].value == fresh.genericProperties()[0].value);
+        CHECK(membership.redo() && fresh.genericProperties().empty());
         membership.transaction([](editor::Session& e) {
             e.add_generic_text("First", "1");
             e.add_generic_text("Second", "2");
             e.edit_generic_text("First", "3");
             e.erase_generic("Second");
         });
-        CHECK(fresh.generic_properties().size() == 1 &&
-              fresh.generic_properties()[0].value.render() == "3");
-        CHECK(membership.undo() && !fresh.generic_data());
-        CHECK(membership.redo() && fresh.generic_properties().size() == 1);
+        CHECK(fresh.genericProperties().size() == 1 &&
+              fresh.genericProperties()[0].value.render() == "3");
+        CHECK(membership.undo() && !fresh.genericData());
+        CHECK(membership.redo() && fresh.genericProperties().size() == 1);
         THROWS(membership.transaction([](editor::Session& e) {
             e.erase_generic("First");
             e.add_generic_text("a", "5");
         }));
-        CHECK(fresh.generic_properties().size() == 1 &&
-              fresh.generic_properties()[0].key == "First");
+        CHECK(fresh.genericProperties().size() == 1 &&
+              fresh.genericProperties()[0].key == "First");
         membership.select(std::as_const(fresh));
         CHECK(commands.execute("add-generic X 1").message.starts_with("Error:"));
         std::cout << "unknown fields PASS\n";

@@ -9,20 +9,20 @@ namespace lo6rs::serialization::detail {
 // Session-local opaque tokens: fold address bits, then linearly probe on
 // collision. Zero is reserved for null, including after unsigned wraparound.
 class CAddressIdentity32 {
-    memory::UnorderedSet<std::uint32_t> used_;
+    memory::UnorderedSet<std::uint32_t> m_used;
 
 public:
     void reserve(std::uint32_t id) {
-        if (!id || !used_.insert(id).second)
+        if (!id || !m_used.insert(id).second)
             throw Error("duplicate or zero graph identity");
     }
     std::uint32_t assign(std::uint64_t address) {
-        if (used_.size() >= UINT32_MAX)
+        if (m_used.size() >= UINT32_MAX)
             throw Error("32-bit object identity space exhausted");
         auto id = static_cast<std::uint32_t>(address) ^ static_cast<std::uint32_t>(address >> 32);
         if (!id)
             id = 1;
-        while (!used_.insert(id).second)
+        while (!m_used.insert(id).second)
             if (++id == 0)
                 id = 1;
         return id;

@@ -44,7 +44,7 @@ void custom_values(TestEngine& js) {
           "42");
     CHECK(std::get<bool>(custom.evaluate(
         "lo6rsGeneric.erase(marker,'Future field'); lo6rsGeneric.keys(marker).length===0")));
-    CHECK(!marker.generic_data());
+    CHECK(!marker.genericData());
     THROWS(custom.bind("lo6rsGeneric", marker));
     THROWS(js.evaluate("lo6rsGeneric.keys(dying)"));
     custom.evaluate("function add(a,b){return a+b;} function vector(a){return [a,a+1];} function "

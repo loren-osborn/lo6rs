@@ -8,12 +8,12 @@ namespace lo6rs {
 /// Native method signature plus checked argument conversion and invocation.
 class CMethod {
     friend class CClassInfo;
-    bool runtime_extensible_ = false;
-    bool runtime_implementation_required_ = false;
-    Name name_;
+    bool m_runtimeExtensible = false;
+    bool m_runtimeImplementationRequired = false;
+    Name m_name;
     TypePtr result_;
-    Passing result_passing_;
-    std::vector<Parameter> params_;
+    Passing m_resultPassing;
+    std::vector<Parameter> m_params;
     bool const_;
     std::function<memory::any(const CObject&, std::span<const memory::any>,
                               const std::vector<Parameter>&)>
@@ -27,7 +27,7 @@ class CMethod {
         (void)args;
         (void)params;
         auto holders = std::tuple<detail::CArgumentHolder<A>...>{detail::CArgumentHolder<A>(
-            I < args.size() ? args[I] : *params[I].default_value, *params[I].type)...};
+            I < args.size() ? args[I] : *params[I].defaultValue, *params[I].type)...};
         auto run = [&](auto&... h) -> decltype(auto) {
             if constexpr (Const)
                 return std::invoke(fn, static_cast<Receiver&>(receiver), h.get()...);
@@ -63,12 +63,12 @@ class CMethod {
             for (std::size_t j = 0; j < i; ++j)
                 if (params[j].internal_name == p.internal_name)
                     throw std::invalid_argument("duplicate parameter name");
-            if (p.default_value) {
+            if (p.defaultValue) {
                 if (p.passing == Passing::MUTABLE_REFERENCE)
                     throw std::invalid_argument("default cannot supply a mutable reference");
-                p.type->validate_boxed(*p.default_value);
+                p.type->validateBoxed(*p.defaultValue);
                 // Keep allocator-aware defaults in descriptor-controlled storage.
-                p.default_value = p.type->copy_boxed(*p.default_value);
+                p.defaultValue = p.type->copyBoxed(*p.defaultValue);
                 optional = true;
             } else if (optional)
                 throw std::invalid_argument("required parameter after optional parameter");
@@ -95,19 +95,19 @@ class CMethod {
     static CMethod build_named(Name n, Fn fn, TypedType<detail::storage_t<R>> r,
                                CNamedParameter<detail::storage_t<A>>... a) {
         std::vector<Parameter> params{{std::move(a.type), detail::passing<A>,
-                                       std::move(a.internal_name), std::move(a.default_value)}...};
+                                       std::move(a.internal_name), std::move(a.defaultValue)}...};
         return build_parameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
                                                    std::move(params));
     }
     memory::any invoke_defaults(const CObject& obj, const std::vector<memory::any>& args) const {
-        if (args.size() < required_parameters() || args.size() > params_.size())
+        if (args.size() < required_parameters() || args.size() > m_params.size())
             throw std::invalid_argument("wrong method argument count");
-        return invoke_(obj, args, params_);
+        return invoke_(obj, args, m_params);
     }
     CMethod(Name n, TypePtr r, Passing rp, std::vector<Parameter> p, bool c, decltype(invoke_) fn)
-        : name_(std::move(n)), result_(std::move(r)), result_passing_(rp), params_(std::move(p)),
+        : m_name(std::move(n)), result_(std::move(r)), m_resultPassing(rp), m_params(std::move(p)),
           const_(c), invoke_(std::move(fn)) {
-        name_.validate();
+        m_name.validate();
     }
 
 public:
@@ -138,30 +138,30 @@ public:
         return build_named<C, R, true, A...>(std::move(n), fn, std::move(r), std::move(a)...);
     }
     const Name& name() const noexcept {
-        return name_;
+        return m_name;
     }
     const CType& return_type() const noexcept {
         return *result_;
     }
     Passing return_passing() const noexcept {
-        return result_passing_;
+        return m_resultPassing;
     }
     const auto& parameters() const noexcept {
-        return params_;
+        return m_params;
     }
     bool is_const() const noexcept {
         return const_;
     }
     bool is_runtime_extensible() const noexcept {
-        return runtime_extensible_;
+        return m_runtimeExtensible;
     }
     bool requires_runtime_implementation() const noexcept {
-        return runtime_implementation_required_;
+        return m_runtimeImplementationRequired;
     }
     std::size_t required_parameters() const noexcept {
         std::size_t n = 0;
-        for (auto& p : params_)
-            if (!p.default_value)
+        for (auto& p : m_params)
+            if (!p.defaultValue)
                 ++n;
         return n;
     }

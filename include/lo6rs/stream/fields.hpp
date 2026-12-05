@@ -84,9 +84,9 @@ inline void skip_payload(std::istream& in, std::size_t n) {
     }
 }
 class LengthField final : public CStreamFieldCodec {
-    std::shared_ptr<const CStreamIndexCodec> length_;
+    std::shared_ptr<const CStreamIndexCodec> m_pLength;
     std::size_t size(std::istream& in, const Context& c) const {
-        auto n = length_->read(in);
+        auto n = m_pLength->read(in);
         if (n > c.max_graph_bytes)
             throw Error("stream field byte limit exceeded");
         return n;
@@ -94,16 +94,16 @@ class LengthField final : public CStreamFieldCodec {
 
 public:
     explicit LengthField(std::shared_ptr<const CStreamIndexCodec> length)
-        : length_(std::move(length)) {
-        if (!length_)
+        : m_pLength(std::move(length)) {
+        if (!m_pLength)
             throw Error("missing field length codec");
-        require_stream_index_boundary(length_->boundary_contract());
+        require_stream_index_boundary(m_pLength->boundary_contract());
     }
     CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
     }
     StreamRepresentation representation() const noexcept override {
-        return length_->representation();
+        return m_pLength->representation();
     }
     StreamFieldSkipping skipping() const noexcept override {
         return StreamFieldSkipping::SUPPORTED;
@@ -111,7 +111,7 @@ public:
     void write(std::ostream& out, const Context& c,
                const std::function<void(std::ostream&)>& value) const override {
         auto bytes = stage_payload(c, value);
-        length_->write(out, bytes.size());
+        m_pLength->write(out, bytes.size());
         detail::literal(out, bytes);
     }
     void read(std::istream& in, const Context& c,
@@ -123,21 +123,21 @@ public:
     }
 };
 class FixedField final : public CStreamFieldCodec {
-    std::size_t bytes_;
+    std::size_t m_bytes;
     void check(const Context& c) const {
-        if (bytes_ > c.max_graph_bytes)
+        if (m_bytes > c.max_graph_bytes)
             throw Error("fixed stream payload exceeds byte limit");
     }
 
 public:
-    explicit FixedField(std::size_t bytes) : bytes_(bytes) {
+    explicit FixedField(std::size_t bytes) : m_bytes(bytes) {
         validate_stream_boundary(boundary_contract());
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return {StreamBoundaryKind::FIXED_BYTES, bytes_};
+        return {StreamBoundaryKind::FIXED_BYTES, m_bytes};
     }
     StreamFieldSkipping skipping() const noexcept override {
         return StreamFieldSkipping::SUPPORTED;
@@ -146,34 +146,34 @@ public:
                const std::function<void(std::ostream&)>& value) const override {
         check(c);
         auto limit = c;
-        limit.max_graph_bytes = bytes_;
+        limit.max_graph_bytes = m_bytes;
         auto bytes = stage_payload(limit, value);
-        if (bytes.size() != bytes_)
+        if (bytes.size() != m_bytes)
             throw Error("fixed stream payload extent mismatch");
         detail::literal(out, bytes);
     }
     void read(std::istream& in, const Context& c,
               const std::function<void(std::istream&)>& value) const override {
         check(c);
-        read_payload(in, bytes_, value);
+        read_payload(in, m_bytes, value);
     }
     void skip(std::istream& in, const Context& c) const override {
         check(c);
-        skip_payload(in, bytes_);
+        skip_payload(in, m_bytes);
     }
 };
 class TerminatorField final : public CStreamFieldCodec {
-    char end_;
-    std::optional<char> escape_;
+    char m_end;
+    std::optional<char> m_escape;
     template <class Consume> void scan(std::istream& in, const Context& c, Consume consume) const {
         std::size_t decoded = 0;
         for (;;) {
             char b = detail::get(in);
-            if (b == end_)
+            if (b == m_end)
                 return;
-            if (escape_ && b == *escape_) {
+            if (m_escape && b == *m_escape) {
                 b = detail::get(in);
-                if (b != end_ && b != *escape_)
+                if (b != m_end && b != *m_escape)
                     throw Error("invalid stream payload escape");
             }
             if (decoded >= c.max_graph_bytes)
@@ -184,8 +184,8 @@ class TerminatorField final : public CStreamFieldCodec {
     }
 
 public:
-    TerminatorField(char end, std::optional<char> escape) : end_(end), escape_(escape) {
-        if (escape_ && *escape_ == end_)
+    TerminatorField(char end, std::optional<char> escape) : m_end(end), m_escape(escape) {
+        if (m_escape && *m_escape == m_end)
             throw Error("stream escape equals terminator");
     }
     StreamRepresentation representation() const noexcept override {
@@ -200,14 +200,14 @@ public:
     void write(std::ostream& out, const Context& c,
                const std::function<void(std::ostream&)>& value) const override {
         auto bytes = stage_payload(c, value);
-        if (!escape_ && bytes.find(end_) != std::string::npos)
+        if (!m_escape && bytes.find(m_end) != std::string::npos)
             throw Error("terminator occurs in unescaped stream payload");
         for (char b : bytes) {
-            if (escape_ && (b == *escape_ || b == end_))
-                detail::put(out, *escape_);
+            if (m_escape && (b == *m_escape || b == m_end))
+                detail::put(out, *m_escape);
             detail::put(out, b);
         }
-        detail::put(out, end_);
+        detail::put(out, m_end);
     }
     void read(std::istream& in, const Context& c,
               const std::function<void(std::istream&)>& value) const override {

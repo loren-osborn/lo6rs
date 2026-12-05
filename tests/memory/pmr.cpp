@@ -262,9 +262,9 @@ int main(int argc, char** argv) {
                 bool failed = false;
                 try {
                     if (with_current)
-                        (void)t->read_value(in, &current, format<Text>(), {});
+                        (void)t->readValue(in, &current, format<Text>(), {});
                     else
-                        (void)t->read_default(in, format<Text>(), {});
+                        (void)t->readDefault(in, format<Text>(), {});
                 } catch (const std::out_of_range&) {
                     failed = true;
                 }
@@ -304,7 +304,7 @@ int main(int argc, char** argv) {
                 c.unknown_fields = UnknownFieldPolicy::PRESERVE;
                 TextObject o;
                 read_object(in, o, format<CLegacyText>(), c);
-                auto& g = *o.generic_data();
+                auto& g = *o.genericData();
                 CHECK(probe::owns(g.properties[0].key.data()) &&
                       probe::owns(g.properties[0].header_spelling.data()) &&
                       probe::owns(g.order.back().data()));

@@ -15,7 +15,7 @@ struct CCommandResult {
 /// Shared terminal command vocabulary; does not own its session or backend.
 class CCommandModel {
     Session& session_;
-    Backend* backend_;
+    Backend* m_pBackend;
     static std::size_t index_token(std::string_view token) {
         std::size_t index{};
         auto r = std::from_chars(token.data(), token.data() + token.size(), index);
@@ -38,7 +38,7 @@ class CCommandModel {
 
 public:
     explicit CCommandModel(Session& s, Backend* backend = nullptr)
-        : session_(s), backend_(backend) {}
+        : session_(s), m_pBackend(backend) {}
     std::vector<std::string> rows() const {
         std::vector<std::string> lines{std::string(session_.inspect().class_info().name().human)};
         for (auto& f : session_.fields()) {
@@ -107,9 +107,9 @@ public:
                 return {false, {}};
             if (op == "edit-composite") {
                 cmd >> n;
-                if (!backend_)
+                if (!m_pBackend)
                     throw std::logic_error("no interactive editor backend");
-                session_.edit_composite_interactively(n, *backend_);
+                session_.edit_composite_interactively(n, *m_pBackend);
             } else if (op == "set-composite") {
                 cmd >> n;
                 session_.edit_composite_text(n, cmd);
@@ -158,9 +158,9 @@ public:
                 }
             } else if (op == "edit") {
                 read_field_name();
-                if (!backend_)
+                if (!m_pBackend)
                     throw std::logic_error("no interactive editor backend");
-                session_.edit_interactively(n, *backend_);
+                session_.edit_interactively(n, *m_pBackend);
             } else if (op == "follow") {
                 cmd >> n;
                 std::vector<std::size_t> path;

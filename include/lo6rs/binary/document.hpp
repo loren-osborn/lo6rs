@@ -15,15 +15,15 @@ namespace lo6rs::serialization {
 class CCompiledBinaryFormat {
     using DocumentMode = binary_detail::DocumentMode;
     CBinaryConfiguration f_;
-    CCompiledStreamValues values_;
-    binary_detail::CSectionLayout layout_;
+    CCompiledStreamValues m_values;
+    binary_detail::CSectionLayout m_layout;
     std::shared_ptr<const CStreamIndexCodec> index_, collection_;
     std::shared_ptr<const CStreamFieldCodec> framing_;
-    std::shared_ptr<const CStreamCollectionCodec> property_collections_;
+    std::shared_ptr<const CStreamCollectionCodec> m_pPropertyCollections;
     std::shared_ptr<const CStreamBinaryHeaderCodec> header_;
-    std::size_t header_size_{};
+    std::size_t m_headerSize{};
     binary_detail::CDocumentTransport transport() const noexcept {
-        return {f_, layout_, *header_, header_size_};
+        return {f_, m_layout, *header_, m_headerSize};
     }
     // Own the format services and the Context which borrows them in one scope.
     // Member order destroys the Context before the session. Neither may move:
@@ -37,7 +37,7 @@ class CCompiledBinaryFormat {
         template <class Options>
         Operation(const CCompiledBinaryFormat& format, StreamDirection direction, Options&& options,
                   DocumentMode mode, std::shared_ptr<const COpaqueStreamProvenance> provenance = {})
-            : session(format.f_, format.values_, format.layout_, *format.index_,
+            : session(format.f_, format.m_values, format.m_layout, *format.index_,
                       *format.collection_, *format.framing_, direction, options),
               context(std::forward<Options>(options)) {
             // Recovery seeding sees the original options, not bound services.
@@ -45,7 +45,7 @@ class CCompiledBinaryFormat {
                 session.seed_recovery(std::move(provenance), context, recovery_kind(mode));
             context.binary_document = &session;
             context.stream_values = &session.values();
-            context.stream_collections = format.property_collections_.get();
+            context.stream_collections = format.m_pPropertyCollections.get();
             context.stream_graph_envelope = format.f_.graph_envelope.get();
         }
         Operation(const Operation&) = delete;
@@ -75,7 +75,7 @@ class CCompiledBinaryFormat {
         throw Error("invalid document mode");
     }
     static std::shared_ptr<const COpaqueStreamProvenance> root_provenance(const CObject& root) {
-        return root.generic_data() ? root.generic_data()->stream_provenance : nullptr;
+        return root.genericData() ? root.genericData()->stream_provenance : nullptr;
     }
     static std::shared_ptr<const COpaqueStreamProvenance>
     forest_provenance(std::span<const CObject* const> roots) {
@@ -133,7 +133,7 @@ class CCompiledBinaryFormat {
         std::copy_n(offsets.begin(), 3, info.section_offsets.begin());
         if (inspect)
             for (std::size_t i = 3; i < offsets.size(); ++i)
-                info.extra_section_offsets.emplace(layout_.extra_names[i - 3], offsets[i]);
+                info.extra_section_offsets.emplace(m_layout.extra_names[i - 3], offsets[i]);
         info.size = parsed.header.total;
         return {std::move(parsed.sections[2]), std::move(info)};
     }
@@ -142,10 +142,10 @@ public:
     /// Validate component boundaries, dependencies and the selected physical layout.
     explicit CCompiledBinaryFormat(CBinaryConfiguration f)
         : f_(std::move(f)),
-          values_(binary_detail::value_configuration(f_), StreamDocumentKind::BINARY,
+          m_values(binary_detail::value_configuration(f_), StreamDocumentKind::BINARY,
                   f_.uses_string_dictionary() ? StreamPoolAvailability::AVAILABLE
                                               : StreamPoolAvailability::ABSENT),
-          layout_(binary_detail::section_layout(f_, values_)),
+          m_layout(binary_detail::section_layout(f_, m_values)),
           index_(f_.index_component ? f_.index_component
                                     : binary_detail::index_component(f_.indices)),
           collection_(f_.count_component ? f_.count_component
@@ -153,22 +153,22 @@ public:
           framing_(f_.field_component                             ? f_.field_component
                    : f_.framing == BinaryFieldFraming::POSITIONAL ? positional_field()
                                                                   : length_framed_field(index_)),
-          property_collections_(f_.collection_component ? f_.collection_component
+          m_pPropertyCollections(f_.collection_component ? f_.collection_component
                                                         : counted_collection(collection_)),
           header_(f_.header_component ? f_.header_component : default_binary_header()) {
         binary_detail::validate(f_);
         require_stream_representation(header_->representation(), StreamDocumentKind::BINARY);
         if (!f_.magic.empty()) {
-            header_size_ = header_->extent(f_.extra_sections.size());
-            if (!header_size_)
+            m_headerSize = header_->extent(f_.extra_sections.size());
+            if (!m_headerSize)
                 throw Error("sectioned binary header requires a nonzero extent");
         }
         require_stream_representation(index_->representation(), StreamDocumentKind::BINARY);
         require_stream_representation(collection_->representation(), StreamDocumentKind::BINARY);
         require_stream_representation(framing_->representation(), StreamDocumentKind::BINARY);
-        require_stream_representation(property_collections_->representation(),
+        require_stream_representation(m_pPropertyCollections->representation(),
                                       StreamDocumentKind::BINARY);
-        require_stream_boundary(property_collections_->boundary_contract(),
+        require_stream_boundary(m_pPropertyCollections->boundary_contract(),
                                 StreamBoundaryContext::CONSECUTIVE_VALUES);
         require_stream_index_boundary(index_->boundary_contract());
         require_stream_index_boundary(collection_->boundary_contract());
@@ -180,7 +180,7 @@ public:
         if (framing_->skipping() == StreamFieldSkipping::SUPPORTED &&
             framing_->boundary_contract().kind == StreamBoundaryKind::DELEGATED)
             throw Error("delegated field cannot advertise independent skipping");
-        if (f_.extra_sections.empty() && values_.needs_pool() != f_.uses_string_dictionary())
+        if (f_.extra_sections.empty() && m_values.needs_pool() != f_.uses_string_dictionary())
             throw Error("binary string section does not match component dependencies");
         if (f_.graph_envelope)
             require_stream_representation(f_.graph_envelope->representation(),
@@ -201,7 +201,7 @@ public:
             [&](auto& body, auto& options) {
                 serialization::write_graph(body, graph, format<Binary>(), options);
             },
-            graph.stream_provenance_);
+            graph.m_pStreamProvenance);
     }
     /// Reconstruct an owning graph with the supplied unknown-field policy.
     /// Preserved opaque graph identities are retained by the returned graph.
@@ -220,7 +220,7 @@ public:
         std::istringstream body(std::move(document.objects));
         auto result = detail::read_graph_with_plan(body, format<Binary>(), c, plan);
         binary_detail::require_end(body);
-        result.stream_provenance_ = session.captured_provenance();
+        result.m_pStreamProvenance = session.captured_provenance();
         return result;
     }
     CObjectGraph read_graph_strict(std::istream& in, const Context& options = {}) const {
@@ -233,7 +233,7 @@ public:
             [&](auto& body, auto& options) {
                 serialization::write_tree(body, root, format<Binary>(), options);
             },
-            root.generic_data() ? root.generic_data()->stream_provenance : nullptr);
+            root.genericData() ? root.genericData()->stream_provenance : nullptr);
     }
     std::shared_ptr<CObject>
     read_tree(std::istream& in, const Context& options = {},
@@ -326,7 +326,7 @@ public:
         if (size > options.max_graph_bytes)
             throw Error("object byte limit exceeded");
         if (object.class_info().recovery_only() ||
-            (object.generic_data() && object.generic_data()->unknown_class_name))
+            (object.genericData() && object.genericData()->unknown_class_name))
             throw Error(
                 "configured binary direct reconstruction requires an authoritative object class");
         Context prepared = options;
@@ -366,7 +366,7 @@ public:
     /// Consumes one sectioned document; bare packed documents have no header to inspect.
     CBinaryDocumentInfo inspect(std::istream& in, const Context& c = {}) const {
         fresh(c);
-        binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
+        binary_detail::Session session(f_, m_values, m_layout, *index_, *collection_, *framing_,
                                        StreamDirection::READ, c);
         return parse_document(in, session, c, std::nullopt).info;
     }

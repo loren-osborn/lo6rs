@@ -28,15 +28,15 @@ private:
         std::optional<std::type_index> backend;
         Editor editor;
     };
-    memory::Vector<Entry> entries_;
-    memory::Vector<Composite> composites_;
+    memory::Vector<Entry> m_entries;
+    memory::Vector<Composite> m_composites;
     void add(const CProperty* p, TypePtr type, std::optional<std::type_index> ui, Editor editor) {
         if ((!p && !type) || !editor)
             throw std::invalid_argument("invalid editor registration");
-        for (auto& e : entries_)
+        for (auto& e : m_entries)
             if (e.property == p && e.backend == ui && (p || (e.type && e.type->equals(*type))))
                 throw std::invalid_argument("duplicate editor override");
-        entries_.push_back({p, std::move(type), ui, std::move(editor)});
+        m_entries.push_back({p, std::move(type), ui, std::move(editor)});
     }
 
 public:
@@ -50,7 +50,7 @@ public:
         for (auto p : cls.properties())
             if (p->name().programmatic == name.programmatic)
                 throw std::invalid_argument("composite name collides with property");
-        for (auto& c : composites_)
+        for (auto& c : m_composites)
             if ((cls.is_a(*c.owner) || c.owner->is_a(cls)) &&
                 c.name.programmatic == name.programmatic)
                 throw std::invalid_argument("duplicate composite editor");
@@ -62,11 +62,11 @@ public:
                 throw std::invalid_argument("invalid composite component");
             c.components.push_back(&p);
         }
-        composites_.push_back(std::move(c));
+        m_composites.push_back(std::move(c));
     }
     std::vector<Composite> composites(const CClassInfo& cls) const {
         std::vector<Composite> result;
-        for (auto& c : composites_)
+        for (auto& c : m_composites)
             if (cls.is_a(*c.owner))
                 result.push_back(c);
         return result;
@@ -91,7 +91,7 @@ public:
         // Snapshot matching callbacks before dispatch. Decline must not mutate
         // the object; handled includes a deliberate cancellation.
         std::array<Editor, 4> candidates;
-        for (auto& e : entries_) {
+        for (auto& e : m_entries) {
             if (e.backend && *e.backend != typeid(b))
                 continue;
             if (e.property) {

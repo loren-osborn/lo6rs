@@ -29,88 +29,88 @@ class CObjectWriteTraversal {
         const CObject* object;
         std::string identity;
     };
-    const TraversalTopology topology_;
-    memory::UnorderedMap<const CObject*, Entry> entries_;
+    const TraversalTopology m_topology;
+    memory::UnorderedMap<const CObject*, Entry> m_entries;
     // Only independently addressable graph nodes occupy this ordered vector.
     // Tree and embedded encounters need no serialized identity storage.
-    memory::Vector<CGraphNode> nodes_;
-    std::size_t definitions_ = 0;
+    memory::Vector<CGraphNode> m_nodes;
+    std::size_t m_definitions = 0;
 
 public:
-    explicit CObjectWriteTraversal(TraversalTopology topology) : topology_(topology) {}
+    explicit CObjectWriteTraversal(TraversalTopology topology) : m_topology(topology) {}
 
     /// Install an independently addressable node, without yet emitting its body.
     /// This also establishes the discovery order for a staged graph envelope.
     void retain_identity(const CObject& object, std::string identity) {
-        if (topology_ != TraversalTopology::GRAPH)
+        if (m_topology != TraversalTopology::GRAPH)
             throw Error("tree does not allocate graph identities");
-        auto [it, fresh] = entries_.emplace(&object, Entry{State::discovered, nodes_.size()});
+        auto [it, fresh] = m_entries.emplace(&object, Entry{State::discovered, m_nodes.size()});
         if (!fresh)
             throw Error("duplicate retained graph identity");
         try {
-            nodes_.push_back({&object, std::move(identity)});
+            m_nodes.push_back({&object, std::move(identity)});
         } catch (...) {
-            entries_.erase(it);
+            m_entries.erase(it);
             throw;
         }
     }
     void require_addressable(const CObject& object) const {
-        if (auto it = entries_.find(&object);
-            it != entries_.end() && it->second.state == State::embedded)
+        if (auto it = m_entries.find(&object);
+            it != m_entries.end() && it->second.state == State::embedded)
             throw Error("graph cannot reference an embedded value object");
     }
     /// Allocate the physical identity on the first encounter only.
     template <class Allocate> std::string discover(const CObject& object, Allocate&& allocate) {
-        if (topology_ != TraversalTopology::GRAPH)
+        if (m_topology != TraversalTopology::GRAPH)
             throw Error("tree does not allocate graph identities");
-        if (auto it = entries_.find(&object); it != entries_.end()) {
+        if (auto it = m_entries.find(&object); it != m_entries.end()) {
             if (it->second.state == State::embedded)
                 throw Error("graph cannot reference an embedded value object");
-            return nodes_[it->second.graph_index].identity;
+            return m_nodes[it->second.graph_index].identity;
         }
         auto identity = allocate();
         retain_identity(object, identity);
         return identity;
     }
     std::size_t node_count() const noexcept {
-        return nodes_.size();
+        return m_nodes.size();
     }
     const CObject& node(std::size_t index) const {
-        return *nodes_.at(index).object;
+        return *m_nodes.at(index).object;
     }
     // Return a copy: discovering another node during a body write can grow
     // the graph vector and invalidate references to its strings.
     std::string identity(std::size_t index) const {
-        return nodes_.at(index).identity;
+        return m_nodes.at(index).identity;
     }
     /// True for the first definition. Repeated graph nodes are references;
     /// repeated tree nodes are errors. The limit counts actual definitions.
     bool begin_definition(const CObject& object, std::size_t limit) {
-        auto it = entries_.find(&object);
-        if (it != entries_.end()) {
+        auto it = m_entries.find(&object);
+        if (it != m_entries.end()) {
             if (it->second.state == State::embedded)
                 throw Error("graph cannot reference an embedded value object");
             if (it->second.state == State::defined) {
-                if (topology_ == TraversalTopology::TREE)
+                if (m_topology == TraversalTopology::TREE)
                     throw Error("tree cannot represent repeated object identity");
                 return false;
             }
-        } else if (topology_ == TraversalTopology::GRAPH)
+        } else if (m_topology == TraversalTopology::GRAPH)
             throw Error("graph definition requires a discovered identity");
-        if (definitions_ >= limit)
-            throw Error(topology_ == TraversalTopology::TREE ? "tree object limit exceeded"
+        if (m_definitions >= limit)
+            throw Error(m_topology == TraversalTopology::TREE ? "tree object limit exceeded"
                                                              : "graph node limit exceeded");
-        if (it == entries_.end())
-            it = entries_.try_emplace(&object).first;
+        if (it == m_entries.end())
+            it = m_entries.try_emplace(&object).first;
         it->second.state = State::defined;
-        ++definitions_;
+        ++m_definitions;
         return true;
     }
     /// Embedded graph values and independently addressable nodes must never alias.
     void remember_embedded(const CObject& object, EmbeddedEncounter repeated) {
-        if (topology_ != TraversalTopology::GRAPH)
+        if (m_topology != TraversalTopology::GRAPH)
             throw Error("tree embedded values must claim ordinary definitions");
-        auto [it, fresh] = entries_.try_emplace(&object, Entry{State::embedded});
+        auto [it, fresh] = m_entries.try_emplace(&object, Entry{State::embedded});
         if (!fresh &&
             (it->second.state != State::embedded || repeated == EmbeddedEncounter::REJECT_REPEAT))
             throw Error("graph cannot alias an embedded value object");

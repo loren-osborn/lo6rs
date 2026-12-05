@@ -44,7 +44,7 @@ struct Codec<T, F> {
 inline void read_object_strict(std::istream& s, CObject& object, const Format& f,
                                const Context& options = {}) {
     if (object.class_info().recovery_only() ||
-        (object.generic_data() && object.generic_data()->unknown_class_name))
+        (object.genericData() && object.genericData()->unknown_class_name))
         throw Error("strict reconstruction requires an authoritative object class");
     read_object(s, object, f, detail::strict_read_options(options));
 }
@@ -62,23 +62,23 @@ template <class T>
  */
 class CObjectType final : public CNativeType<T> {
 public:
-    void visit_resource_references(const void* p,
+    void visitResourceReferences(const void* p,
                                    const ResourceReferenceVisitor& visit) const override {
         visit_owned_resource_references(*static_cast<const T*>(p), visit);
     }
     TypeKind kind() const noexcept override {
         return TypeKind::OBJECT;
     }
-    const CObject* object_target(const void* p) const override {
+    const CObject* objectTarget(const void* p) const override {
         return static_cast<const T*>(p);
     }
-    bool can_follow_unbound_object() const noexcept override {
+    bool canFollowUnboundObject() const noexcept override {
         return true;
     }
-    ClassAccessor class_accessor() const noexcept override {
+    ClassAccessor classAccessor() const noexcept override {
         return &T::static_class_info;
     }
-    const CObject* object_reference_from_value(const memory::any& a, bool constant) const override {
+    const CObject* objectReferenceFromValue(const memory::any& a, bool constant) const override {
         if (constant)
             return &memory::any_cast<std::reference_wrapper<const T>>(a).get();
         return &memory::any_cast<std::reference_wrapper<T>>(a).get();

@@ -11,14 +11,14 @@ class CRuntimeDefinedClass final : public CClassInfo {
         const CMethod* signature;
         RuntimeMethod implementation;
     };
-    memory::Vector<MethodBinding> implementations_;
+    memory::Vector<MethodBinding> m_implementations;
 
     const RuntimeMethod* find_implementation(const CMethod& signature) const noexcept {
         for (const CClassInfo* cls = this; cls; cls = cls->parent()) {
             auto* runtime = dynamic_cast<const CRuntimeDefinedClass*>(cls);
             if (!runtime)
                 break;
-            for (const auto& binding : runtime->implementations_)
+            for (const auto& binding : runtime->m_implementations)
                 if (binding.signature == &signature)
                     return &binding.implementation;
         }
@@ -70,10 +70,10 @@ public:
         const auto& signature = parent()->method(name);
         if (!signature.is_runtime_extensible() || &method(name) != &signature)
             throw std::invalid_argument("method is not runtime extensible");
-        for (const auto& binding : implementations_)
+        for (const auto& binding : m_implementations)
             if (binding.signature == &signature)
                 throw std::invalid_argument("duplicate runtime method implementation");
-        implementations_.push_back({&signature, std::move(implementation)});
+        m_implementations.push_back({&signature, std::move(implementation)});
     }
 };
 
@@ -99,9 +99,9 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
     std::vector<memory::any> values;
     values.reserve(params.size());
     for (std::size_t i = 0; i < params.size(); ++i) {
-        const auto& value = i < arguments.size() ? arguments[i] : *params[i].default_value;
-        params[i].type->validate_boxed(value);
-        values.push_back(params[i].type->copy_boxed(value));
+        const auto& value = i < arguments.size() ? arguments[i] : *params[i].defaultValue;
+        params[i].type->validateBoxed(value);
+        values.push_back(params[i].type->copyBoxed(value));
     }
     auto result = (*implementation)(signature.is_const() ? CObjectView(object) : receiver, values);
     if (signature.return_type().kind() == TypeKind::VOID_TYPE) {
@@ -109,7 +109,7 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
             throw std::invalid_argument("void runtime method returned a value");
         return {};
     }
-    signature.return_type().validate_boxed(result);
+    signature.return_type().validateBoxed(result);
     return result;
 }
 
@@ -123,8 +123,8 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
         const CProperty* property;
         CRuntimeValue value;
     };
-    const CRuntimeDefinedClass* descriptor_;
-    memory::Vector<Slot> slots_;
+    const CRuntimeDefinedClass* m_pDescriptor;
+    memory::Vector<Slot> m_slots;
 
     static const CRuntimeDefinedClass& check_definition(const CClassInfo& info) {
         auto* runtime = dynamic_cast<const CRuntimeDefinedClass*>(&info);
@@ -138,7 +138,7 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
         return *runtime;
     }
     const Slot& slot(const CProperty& property) const {
-        for (const auto& value : slots_)
+        for (const auto& value : m_slots)
             if (value.property == &property)
                 return value;
         throw std::invalid_argument("runtime property does not belong to object layout");
@@ -153,28 +153,28 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
     }
 
 public:
-    explicit CRuntimeDefined(const CClassInfo& info) : descriptor_(&check_definition(info)) {
-        auto layout = descriptor_->properties();
-        slots_.reserve(static_cast<std::size_t>(
+    explicit CRuntimeDefined(const CClassInfo& info) : m_pDescriptor(&check_definition(info)) {
+        auto layout = m_pDescriptor->properties();
+        m_slots.reserve(static_cast<std::size_t>(
             std::count_if(layout.begin(), layout.end(), [](auto p) { return p->is_runtime(); })));
         for (auto p : layout)
             if (p->is_runtime())
-                slots_.push_back({p, CRuntimeValue(p->type_descriptor())});
+                m_slots.push_back({p, CRuntimeValue(p->type_descriptor())});
     }
     CRuntimeDefined(const CRuntimeDefined& other)
-        : Base(other), descriptor_(other.descriptor_), slots_(other.slots_) {}
+        : Base(other), m_pDescriptor(other.m_pDescriptor), m_slots(other.m_slots) {}
     CRuntimeDefined& operator=(const CRuntimeDefined& other) {
         if (this != &other) {
-            if (descriptor_ != other.descriptor_)
+            if (m_pDescriptor != other.m_pDescriptor)
                 throw std::invalid_argument("cannot assign different runtime class layouts");
-            auto next = other.slots_;
+            auto next = other.m_slots;
             Base::operator=(other);
-            slots_.swap(next);
+            m_slots.swap(next);
         }
         return *this;
     }
     const CClassInfo& class_info() const final {
-        return *descriptor_;
+        return *m_pDescriptor;
     }
 };
 using CRuntimeDefinedObject = CRuntimeDefined<CObject>;

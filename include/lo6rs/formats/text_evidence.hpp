@@ -10,17 +10,17 @@ namespace lo6rs::serialization::detail {
 class CGenericParser {
     std::istream& in_;
     const Context& context_;
-    std::size_t bytes_{}, nodes_{};
+    std::size_t m_bytes{}, m_nodes{};
     char take() {
-        if (bytes_ >= context_.max_string)
+        if (m_bytes >= context_.max_string)
             throw Error("opaque value byte limit exceeded");
-        ++bytes_;
+        ++m_bytes;
         return get(in_);
     }
     CGenericValue node(CGenericValue::Kind kind) {
-        if (nodes_ >= context_.max_collection)
+        if (m_nodes >= context_.max_collection)
             throw Error("opaque value node limit exceeded");
-        ++nodes_;
+        ++m_nodes;
         return {kind, {}, {}};
     }
     CGenericValue group(CGenericValue::Kind kind, char close, std::size_t depth) {

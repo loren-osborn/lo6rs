@@ -41,16 +41,16 @@ public:
 };
 class FramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {
     std::shared_ptr<const CStreamIndexCodec> count_;
-    std::shared_ptr<const CStreamFieldCodec> body_;
+    std::shared_ptr<const CStreamFieldCodec> m_pBody;
 
 public:
     FramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count,
                         std::shared_ptr<const CStreamFieldCodec> body)
-        : count_(std::move(count)), body_(std::move(body)) {
+        : count_(std::move(count)), m_pBody(std::move(body)) {
         if (!count_)
             throw Error("missing graph record count codec");
         require_stream_index_boundary(count_->boundary_contract());
-        require_payload_frame(body_);
+        require_payload_frame(m_pBody);
     }
     // Class and identity representations come from the enclosing profile,
     // and record bodies may contain arbitrary bytes.
@@ -68,7 +68,7 @@ public:
             else
                 detail::graph_string(out, record.reference.name, f, c);
             detail::graph_identity_write(out, record.reference.identity, f, c);
-            write_framed_value(*body_, out, c, [&](std::ostream& payload) {
+            write_framed_value(*m_pBody, out, c, [&](std::ostream& payload) {
                 detail::literal(payload, record.body);
             });
         }
@@ -92,7 +92,7 @@ public:
             }
             auto limit = c;
             limit.max_graph_bytes = remaining;
-            read_framed_value(*body_, in, limit, [&](std::istream& payload) {
+            read_framed_value(*m_pBody, in, limit, [&](std::istream& payload) {
                 for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
                     if (!remaining)
                         throw Error("graph envelope staging limit exceeded");

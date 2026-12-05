@@ -46,15 +46,15 @@ class ObservedValueType final : public CNativeType<CountedValue> {
 public:
     mutable int assignments = 0;
     mutable int constructions = 0;
-    memory::any default_value() const override {
+    memory::any defaultValue() const override {
         return CountedValue(73);
     }
-    void assign_value(void* p, const memory::any& value) const override {
-        CNativeType<CountedValue>::assign_value(p, value);
+    void assignValue(void* p, const memory::any& value) const override {
+        CNativeType<CountedValue>::assignValue(p, value);
         ++assignments;
     }
-    void construct_owned_value(void* p, const memory::any& value) const override {
-        CNativeType<CountedValue>::construct_owned_value(p, value);
+    void constructOwnedValue(void* p, const memory::any& value) const override {
+        CNativeType<CountedValue>::constructOwnedValue(p, value);
         ++constructions;
     }
 };
@@ -62,7 +62,7 @@ struct Sample final : CObject {
     CountedValue counted;
     int energy = 20;
     std::vector<int> ratings{3};
-    std::uint16_t packed = memory::any_cast<std::uint16_t>(packed_type()->default_value());
+    std::uint16_t packed = memory::any_cast<std::uint16_t>(packed_type()->defaultValue());
     int heal(int amount) {
         energy += amount;
         return energy;
@@ -98,28 +98,28 @@ int main() {
         auto pmr = memory::resource();
         std::pmr::string label(100, 'x');
         auto pmr_type = value_type(label);
-        auto pmr_default = pmr_type->default_value();
+        auto pmr_default = pmr_type->defaultValue();
         CHECK(memory::any_cast<const std::pmr::string&>(pmr_default).get_allocator().resource() ==
               pmr);
         CHECK(memory::any_cast<const std::pmr::string&>(pmr_default) == label);
-        CHECK(memory::any_cast<int>(percent->default_value()) == 100);
+        CHECK(memory::any_cast<int>(percent->defaultValue()) == 100);
         CHECK(percent == integer_type<int>(0, 100, 100));
         CHECK(percent != integer_type<int>(0, 100, 50));
-        CHECK(memory::any_cast<int>(integer_type<int>(5, 10)->default_value()) == 5);
-        CHECK(memory::any_cast<int>(integer_type<int>(-10, -5)->default_value()) == -5);
+        CHECK(memory::any_cast<int>(integer_type<int>(5, 10)->defaultValue()) == 5);
+        CHECK(memory::any_cast<int>(integer_type<int>(-10, -5)->defaultValue()) == -5);
         THROWS(integer_type<int>(1, 10, 0));
         THROWS(float_type<double>(0, 1, 2));
-        CHECK(memory::any_cast<double>(float_type<double>(0, 1, 1)->default_value()) == 1);
-        CHECK(memory::any_cast<bool>(boolean_type(true)->default_value()));
-        CHECK(memory::any_cast<std::string>(value_type(std::string("Untitled"))->default_value()) ==
+        CHECK(memory::any_cast<double>(float_type<double>(0, 1, 1)->defaultValue()) == 1);
+        CHECK(memory::any_cast<bool>(boolean_type(true)->defaultValue()));
+        CHECK(memory::any_cast<std::string>(value_type(std::string("Untitled"))->defaultValue()) ==
               "Untitled");
-        CHECK(memory::any_cast<std::array<int, 2>>(array_type<int, 2>(percent)->default_value()) ==
+        CHECK(memory::any_cast<std::array<int, 2>>(array_type<int, 2>(percent)->defaultValue()) ==
               std::array<int, 2>{100, 100});
-        CHECK(!memory::any_cast<std::optional<int>>(optional_type<int>(percent)->default_value()));
-        CHECK(memory::any_cast<Mode>(mode_type()->default_value()) == Mode::active);
+        CHECK(!memory::any_cast<std::optional<int>>(optional_type<int>(percent)->defaultValue()));
+        CHECK(memory::any_cast<Mode>(mode_type()->defaultValue()) == Mode::active);
         auto plain = enum_type<int>({{3, {"three", "Three"}}, {9, {"nine", "Nine"}}}, 9);
-        CHECK(memory::any_cast<int>(plain->default_value()) == 9);
-        THROWS(plain->enum_value("missing"));
+        CHECK(memory::any_cast<int>(plain->defaultValue()) == 9);
+        THROWS(plain->enumValue("missing"));
         THROWS(enum_type<Mode>({{Mode::idle, {"idle", "Idle"}}}, Mode::sleeping));
         Sample obj;
         auto counted = value_type<CountedValue>();
@@ -159,16 +159,16 @@ int main() {
         std::array<CountedValue, 2> destination{CountedValue(1), CountedValue(2)};
         memory::any replacement = std::array<CountedValue, 2>{CountedValue(3), CountedValue(4)};
         CountedValue::copies = 0;
-        counted_array->restore_value(&destination, replacement);
+        counted_array->restoreValue(&destination, replacement);
         CHECK(destination[0].number == 3 && destination[1].number == 4);
         CHECK(CountedValue::copies == 0);
         CountedValue::copies = 0;
-        counted_array->assign_value(&destination, replacement);
+        counted_array->assignValue(&destination, replacement);
         CHECK(CountedValue::copies == 2); // Only the rollback snapshot is copied.
-        THROWS(counted_array->assign_value(&destination, 17));
+        THROWS(counted_array->assignValue(&destination, 17));
         CHECK(destination[0].number == 3 && destination[1].number == 4);
         auto custom_array = array_type<CountedValue, 2>(observed);
-        custom_array->assign_value(&destination, replacement);
+        custom_array->assignValue(&destination, replacement);
         CHECK(observed->assignments == 3);
         auto explicit_default = value_type(CountedValue(81));
         CountedValue::copies = 0;
@@ -184,8 +184,8 @@ int main() {
         CHECK(obj.energy == 20);
         auto& heal = obj.class_info().method("heal");
         CHECK(heal.parameters()[0].internal_name == "amount" && heal.required_parameters() == 0);
-        CHECK(memory::any_cast<int>(heal.parameters()[0].type->default_value()) == 5);
-        CHECK(memory::any_cast<int>(*heal.parameters()[0].default_value) == 10);
+        CHECK(memory::any_cast<int>(heal.parameters()[0].type->defaultValue()) == 5);
+        CHECK(memory::any_cast<int>(*heal.parameters()[0].defaultValue) == 10);
         CHECK(memory::any_cast<int>(heal.invoke(obj, {})) == 30);
         CHECK(memory::any_cast<int>(heal.invoke(obj, {2})) == 32);
         THROWS(heal.invoke(obj, {0}));
@@ -215,16 +215,16 @@ int main() {
         CHECK(packed == packed_type());
         CHECK(packed->size() == 2);
         CHECK(initial == 0x55d7);
-        CHECK(memory::any_cast<int>(packed->bitfield_get(initial, "bias")) == -3);
-        CHECK(memory::any_cast<Mode>(packed->bitfield_get(initial, "mode")) == Mode::active);
-        auto changed = memory::any_cast<std::uint16_t>(packed->bitfield_set(initial, "bias", -8));
+        CHECK(memory::any_cast<int>(packed->bitfieldGet(initial, "bias")) == -3);
+        CHECK(memory::any_cast<Mode>(packed->bitfieldGet(initial, "mode")) == Mode::active);
+        auto changed = memory::any_cast<std::uint16_t>(packed->bitfieldSet(initial, "bias", -8));
         CHECK((changed & 0xff0f) == (initial & 0xff0f));
-        CHECK(memory::any_cast<int>(packed->bitfield_get(changed, "bias")) == -8);
-        THROWS(packed->bitfield_set(initial, "bias", -9));
-        THROWS(packed->bitfield_set(initial, "level", 128u));
-        THROWS(packed->bitfield_set(initial, "mode", static_cast<Mode>(2)));
-        THROWS(packed->bitfield_get(initial, "missing"));
-        THROWS(packed->validate_boxed(std::uint16_t(initial | 0x8000)));
+        CHECK(memory::any_cast<int>(packed->bitfieldGet(changed, "bias")) == -8);
+        THROWS(packed->bitfieldSet(initial, "bias", -9));
+        THROWS(packed->bitfieldSet(initial, "level", 128u));
+        THROWS(packed->bitfieldSet(initial, "mode", static_cast<Mode>(2)));
+        THROWS(packed->bitfieldGet(initial, "missing"));
+        THROWS(packed->validateBoxed(std::uint16_t(initial | 0x8000)));
         THROWS(bitfield_type<std::uint8_t>(
             {{{"a", "A"}, 0, 1, boolean_type()}, {{"b", "B"}, 0, 1, boolean_type()}}));
         THROWS(bitfield_type<std::uint8_t>({{{"a", "A"}, 8, 1, boolean_type()}}));
@@ -238,21 +238,21 @@ int main() {
         auto narrower = bitfield_type<std::uint8_t>(
             {{{"signed", "Signed"}, 0, 4, integer_type<int>(-100, 100)},
              {{"unsigned", "Unsigned"}, 4, 4, integer_type<unsigned>(0, 100)}});
-        THROWS(narrower->bitfield_set(std::uint8_t{0}, "signed", 8));
-        THROWS(narrower->bitfield_set(std::uint8_t{0}, "signed", -9));
-        THROWS(narrower->bitfield_set(std::uint8_t{0}, "unsigned", 16u));
+        THROWS(narrower->bitfieldSet(std::uint8_t{0}, "signed", 8));
+        THROWS(narrower->bitfieldSet(std::uint8_t{0}, "signed", -9));
+        THROWS(narrower->bitfieldSet(std::uint8_t{0}, "unsigned", 16u));
         CHECK(memory::any_cast<std::uint8_t>(
-                  narrower->bitfield_set(std::uint8_t{0}, "unsigned", 15u)) == 0xf0);
+                  narrower->bitfieldSet(std::uint8_t{0}, "unsigned", 15u)) == 0xf0);
         auto wide = bitfield_type<std::uint64_t>(
             {{{"signed", "Signed"}, 0, 64, integer_type<std::int64_t>()}});
-        auto min = wide->bitfield_set(std::uint64_t{0}, "signed",
+        auto min = wide->bitfieldSet(std::uint64_t{0}, "signed",
                                       std::numeric_limits<std::int64_t>::min());
-        CHECK(memory::any_cast<std::int64_t>(wide->bitfield_get(min, "signed")) ==
+        CHECK(memory::any_cast<std::int64_t>(wide->bitfieldGet(min, "signed")) ==
               std::numeric_limits<std::int64_t>::min());
         auto uwide = bitfield_type<std::uint64_t>(
             {{{"unsigned", "Unsigned"}, 0, 64, integer_type<std::uint64_t>()}});
         CHECK(memory::any_cast<std::uint64_t>(
-                  uwide->bitfield_get(std::uint64_t{UINT64_MAX}, "unsigned")) == UINT64_MAX);
+                  uwide->bitfieldGet(std::uint64_t{UINT64_MAX}, "unsigned")) == UINT64_MAX);
         for (auto f : serialization::formats()) {
             std::stringstream ss;
             serialization::write_object(ss, obj, *f, {});
@@ -261,12 +261,12 @@ int main() {
             serialization::read_object(ss, restored, *f, {});
             CHECK(restored.packed == initial && restored.energy == obj.energy);
             std::stringstream field;
-            packed->write_value(field, initial, *f, {});
+            packed->writeValue(field, initial, *f, {});
             if (f->human_readable)
                 CHECK(field.str().find("\"Mode\" = \"Active\"") != std::string::npos);
             if (f->id == "binary")
                 CHECK(field.str().find("active") != std::string::npos);
-            CHECK(memory::any_cast<std::uint16_t>(packed->read_default(field, *f, {})) == initial);
+            CHECK(memory::any_cast<std::uint16_t>(packed->readDefault(field, *f, {})) == initial);
         }
         std::istringstream malformed("{\"Enabled\" = true; \"Mode\" = \"Active\";}");
         THROWS(
@@ -275,7 +275,7 @@ int main() {
         auto& text = serialization::format<serialization::Text>();
         std::istringstream reordered(
             "{\"Level\" = 85; \"Bias\" = -3; \"Mode\" = \"Active\"; \"Enabled\" = true;}");
-        CHECK(memory::any_cast<std::uint16_t>(packed->read_default(reordered, text, {})) ==
+        CHECK(memory::any_cast<std::uint16_t>(packed->readDefault(reordered, text, {})) ==
               initial);
         std::istringstream duplicate("{\"Enabled\" = true; \"Enabled\" = true;}");
         THROWS(packed->read(duplicate, &obj.packed, text, {}));
@@ -305,14 +305,14 @@ int main() {
         CHECK(std::get<double>(script.invoke(token, "heal", {})) == 42);
         CHECK(std::get<std::string>(script.get_bitfield(token, "packed", "mode")) == "active");
         script.set_bitfield(token, "packed", "mode", std::string("sleeping"));
-        CHECK(memory::any_cast<Mode>(packed->bitfield_get(obj.packed, "mode")) == Mode::sleeping);
+        CHECK(memory::any_cast<Mode>(packed->bitfieldGet(obj.packed, "mode")) == Mode::sleeping);
         THROWS(script.set_bitfield(token, "packed", "mode", std::string("missing")));
         THROWS(script.set(token, "packed", scripting::Array{true}));
         auto values = std::get<scripting::Array>(script.get(token, "packed"));
         CHECK(values.size() == 4);
         values[0] = false;
         script.set(token, "packed", values);
-        CHECK(!memory::any_cast<bool>(packed->bitfield_get(obj.packed, "enabled")));
+        CHECK(!memory::any_cast<bool>(packed->bitfieldGet(obj.packed, "enabled")));
         auto ro = script.bind(std::as_const(obj));
         THROWS(script.set_bitfield(ro, "packed", "enabled", true));
         metadata::Snapshot metadata;

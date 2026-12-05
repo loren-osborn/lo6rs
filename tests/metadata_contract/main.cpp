@@ -179,7 +179,7 @@ int main() {
         CHECK(missing.missing_required_metadata.front() == "version");
         CHECK(missing.definitions->find("Future")->missing_required_metadata.size() == 1);
         CHECK(missing.definitions->find("Future")->missing_required_metadata.front() == "priority");
-        auto known = recovered.at(2).generic_data();
+        auto known = recovered.at(2).genericData();
         CHECK(!known->unknown_class);
         CHECK(known->unknown_definitions->find("Future")->missing_required_metadata.front() ==
               "priority");
@@ -190,14 +190,14 @@ int main() {
         std::istringstream tree_input(forest);
         auto trees = read_tree_section(tree_input, forest.size(), format<Text>(), recovery);
         CHECK(trees.size() == 3);
-        auto tree_missing = trees[0]->generic_data()->unknown_class;
-        CHECK(tree_missing && tree_missing == trees[1]->generic_data()->unknown_class);
+        auto tree_missing = trees[0]->genericData()->unknown_class;
+        CHECK(tree_missing && tree_missing == trees[1]->genericData()->unknown_class);
         CHECK(tree_missing->definitions->instance_count == 2);
         CHECK(tree_missing->missing_required_metadata == missing.missing_required_metadata);
         CHECK(tree_missing->definitions->find("Future")->missing_required_metadata ==
               missing.definitions->find("Future")->missing_required_metadata);
         CHECK(trees[2]
-                  ->generic_data()
+                  ->genericData()
                   ->unknown_definitions->find("Future")
                   ->missing_required_metadata.front() == "priority");
         // A consumer's independently parsed descriptor section supplies original
@@ -222,8 +222,8 @@ int main() {
         std::istringstream external_tree(forest);
         auto external_trees =
             read_tree_section(external_tree, forest.size(), format<Text>(), external);
-        auto inferred = external_trees[0]->generic_data()->unknown_class;
-        CHECK(inferred == external_trees[1]->generic_data()->unknown_class);
+        auto inferred = external_trees[0]->genericData()->unknown_class;
+        CHECK(inferred == external_trees[1]->genericData()->unknown_class);
         CHECK(inferred->missing_required_metadata.empty());
         CHECK(memory::any_cast<int>(inferred->find_metadata("version")->value) == 3);
         CHECK(memory::any_cast<std::string>(inferred->find_metadata("note")->value).empty());
@@ -238,7 +238,7 @@ int main() {
         CHECK(field->missing_required_metadata.empty());
         CHECK(memory::any_cast<int>(field->find_metadata("priority")->value) == 4);
         CHECK(!memory::any_cast<bool>(field->find_metadata("visible")->value));
-        auto invalid = external_trees[2]->generic_data()->unknown_definitions->find("Future");
+        auto invalid = external_trees[2]->genericData()->unknown_definitions->find("Future");
         CHECK(invalid->missing_required_metadata.size() == 1 &&
               !invalid->find_metadata("priority"));
         CHECK(invalid->metadata[0].status == RecoveredMetadataStatus::INVALID_VALUE);
@@ -284,14 +284,14 @@ int main() {
             throw std::logic_error("expected read rejection");
         };
         read_rejects([&] { read_object(changed, destination, format<Text>(), rejected); });
-        CHECK(destination.value == 7 && !destination.generic_data());
+        CHECK(destination.value == 7 && !destination.genericData());
         rejected.capture_unknown_metadata = [](auto&, auto*, auto&) {
             return memory::Vector<CSerializedMetadata>{{"priority", memory::String(100, '1')}};
         };
         rejected.max_graph_bytes = 32;
         std::istringstream oversized(R"({"Value" = 2; "Future" = 10;})");
         read_rejects([&] { read_object(oversized, destination, format<Text>(), rejected); });
-        CHECK(destination.value == 7 && !destination.generic_data());
+        CHECK(destination.value == 7 && !destination.genericData());
         CHECK(class_registry().size() == count);
         CHECK(provider_calls() == 1);
     } catch (const std::exception& e) {

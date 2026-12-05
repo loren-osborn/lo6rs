@@ -7,7 +7,7 @@ namespace lo6rs::scripting {
 /// Optional adapter for trusted application scripts. The core has no engine dependency.
 class CDuktapeEngine {
     struct Impl;
-    memory::UniquePtr<Impl> impl_;
+    memory::UniquePtr<Impl> m_pImpl;
 
 public:
     CDuktapeEngine();

@@ -21,14 +21,14 @@ Session::select_readable(const serialization::Format* requested) {
 }
 
 inline const serialization::Format& Session::readable_format() const {
-    if (!readable_)
+    if (!m_pReadable)
         throw serialization::Error("no configured human-readable editor format");
-    return *readable_;
+    return *m_pReadable;
 }
 
 inline serialization::Context Session::context() const {
     serialization::Context c;
-    c.format_state = format_state_;
+    c.format_state = m_formatState;
     for (auto& [id, v] : objects_)
         if (v.alive()) {
             if (v.read_only())
@@ -47,7 +47,7 @@ inline const CProperty& Session::property(std::string_view n) const {
 }
 
 inline CReflectedPropertyView Session::reflected(std::string_view name) const {
-    auto p = reflected_property(selected_, name);
+    auto p = reflected_property(m_selected, name);
     if (p.presentation() == PropertyPresentation::HIDDEN)
         throw std::invalid_argument("hidden property");
     return p;

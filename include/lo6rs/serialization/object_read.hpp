@@ -20,7 +20,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
     std::optional<Context> deferred;
     if (!options.defer_unknown_population &&
         (options.requests_unknown_recovery() ||
-         (o.generic_data() && o.generic_data()->unknown_class_name))) {
+         (o.genericData() && o.genericData()->unknown_class_name))) {
         deferred = options;
         deferred->defer_unknown_population = true;
     }
@@ -42,7 +42,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                 staged.push_back(field.adapter->custom_stage(source, o, f, field_options));
             else {
                 auto p = field.property;
-                auto v = p->type().read_value(source, p->address(o), f, field_options);
+                auto v = p->type().readValue(source, p->address(o), f, field_options);
                 staged.push_back([p, &o, v = std::move(v)] { p->assign(o, v); });
             }
         };
@@ -55,8 +55,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             read();
     };
     auto unknown_class =
-        o.generic_data() ? o.generic_data()->unknown_class_name : std::optional<memory::String>{};
-    auto unknown_base = o.generic_data() ? o.generic_data()->unknown_base : nullptr;
+        o.genericData() ? o.genericData()->unknown_class_name : std::optional<memory::String>{};
+    auto unknown_base = o.genericData() ? o.genericData()->unknown_base : nullptr;
     if (!f.next_field && (fields.size() > c.max_collection ||
                           (dynamic_property_schema() && fields.size() == c.max_collection)))
         throw Error("object field limit exceeded");
@@ -209,15 +209,15 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
     memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
     for (auto p : o.class_info().properties())
         snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*p, o));
-    auto previous = o.generic_data() ? std::make_unique<CGenericData>(*o.generic_data()) : nullptr;
-    auto previous_dynamic = o.copy_dynamic_data();
+    auto previous = o.genericData() ? std::make_unique<CGenericData>(*o.genericData()) : nullptr;
+    auto previous_dynamic = o.copyDynamicData();
     try {
         for (auto& apply : staged)
             apply();
         for (auto& p : unknown) {
             auto policy = field_policy;
             if (policy == UnknownFieldPolicy::DELEGATE) {
-                if (o.handle_unknown_property(p.key, p.value))
+                if (o.handleUnknownProperty(p.key, p.value))
                     continue;
                 policy = c.unknown_fallback;
             }
@@ -232,8 +232,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             p->type().validate(p->address(o));
         if (generic && generic->properties.empty() && !generic->unknown_class_name)
             generic.reset();
-        o.replace_generic_data(std::move(generic));
-        o.set_dynamic_properties(std::move(dynamic));
+        o.replaceGenericData(std::move(generic));
+        o.setDynamicProperties(std::move(dynamic));
         if (deferred) {
             CObject* roots[] = {&o};
             auto root_span = std::span(roots);
@@ -247,8 +247,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
         try {
             for (const auto& snapshot : snapshots)
                 snapshot.restore(o);
-            o.replace_generic_data(std::move(previous));
-            o.replace_dynamic_data(std::move(previous_dynamic));
+            o.replaceGenericData(std::move(previous));
+            o.replaceDynamicData(std::move(previous_dynamic));
         } catch (...) {
             throw Error("rollback failed: native assignment threw");
         }

@@ -26,9 +26,9 @@ void test_registered_model() {
     require(animal && animal->permits_movement() && &animal->class_info() == &derived,
             "native class factory or inherited method missing");
     require(animal->status == lo6rs::memory::any_cast<std::uint16_t>(
-                                  creature_status_type()->default_value()) &&
+                                  creature_status_type()->defaultValue()) &&
                 animal->senses ==
-                    lo6rs::memory::any_cast<std::uint8_t>(ecology_senses_type()->default_value()),
+                    lo6rs::memory::any_cast<std::uint8_t>(ecology_senses_type()->defaultValue()),
             "native defaults diverged from semantic descriptors");
     auto unknown = ReproductiveCreature::lo6rs_make_unknown();
     auto* unresolved = dynamic_cast<ReproductiveCreature*>(unknown.get());

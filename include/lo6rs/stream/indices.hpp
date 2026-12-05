@@ -22,16 +22,16 @@ public:
 namespace stream_detail {
 enum class IndexMode { FIXED32, VARIABLE, NETWORK32, DECIMAL };
 class IndexCodec final : public CStreamIndexCodec {
-    IndexMode mode_;
+    IndexMode m_mode;
 
 public:
-    explicit IndexCodec(IndexMode mode) : mode_(mode) {}
+    explicit IndexCodec(IndexMode mode) : m_mode(mode) {}
     StreamRepresentation representation() const noexcept override {
-        return mode_ == IndexMode::DECIMAL ? StreamRepresentation::TEXT_COMPATIBLE
+        return m_mode == IndexMode::DECIMAL ? StreamRepresentation::TEXT_COMPATIBLE
                                            : StreamRepresentation::BINARY_ONLY;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        switch (mode_) {
+        switch (m_mode) {
         case IndexMode::FIXED32:
         case IndexMode::NETWORK32:
             return {StreamBoundaryKind::FIXED_BYTES, 4};
@@ -46,7 +46,7 @@ public:
         if (n > UINT32_MAX)
             throw Error("stream index exceeds 32 bits");
         auto v = static_cast<std::uint32_t>(n);
-        switch (mode_) {
+        switch (m_mode) {
         case IndexMode::FIXED32:
             detail::fixed_write(out, v);
             break;
@@ -64,7 +64,7 @@ public:
         }
     }
     std::size_t read(std::istream& in) const override {
-        switch (mode_) {
+        switch (m_mode) {
         case IndexMode::FIXED32:
             return detail::fixed_read<std::uint32_t>(in);
         case IndexMode::VARIABLE:

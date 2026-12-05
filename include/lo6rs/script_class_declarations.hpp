@@ -17,9 +17,9 @@ private:
     using PropertyFactory =
         std::function<void(CRuntimeDefinedClass&, Name, Session&, const std::optional<Value>&)>;
     std::weak_ptr<Session> session_;
-    CallableResolver resolve_;
-    memory::UnorderedMap<const CClassInfo*, RuntimeClassFactory> bases_;
-    memory::UnorderedMap<std::string, PropertyFactory> types_;
+    CallableResolver m_resolve;
+    memory::UnorderedMap<const CClassInfo*, RuntimeClassFactory> m_bases;
+    memory::UnorderedMap<std::string, PropertyFactory> m_types;
 
     static const Array& array(const Value& value) {
         auto result = std::get_if<Array>(&value);
@@ -84,8 +84,8 @@ private:
 
 public:
     CClassDeclarations(const std::shared_ptr<Session>& session, CallableResolver resolver)
-        : session_(session), resolve_(std::move(resolver)) {
-        if (!session || !resolve_)
+        : session_(session), m_resolve(std::move(resolver)) {
+        if (!session || !m_resolve)
             throw std::invalid_argument(
                 "class declarations require a session and callable resolver");
     }
@@ -93,7 +93,7 @@ public:
         if (!base.is_published() || base.recovery_only() ||
             dynamic_cast<const CRuntimeDefinedClass*>(&base) || !factory)
             throw std::invalid_argument("expected published native base and bridge factory");
-        if (!bases_.emplace(&base, std::move(factory)).second)
+        if (!m_bases.emplace(&base, std::move(factory)).second)
             throw std::invalid_argument("duplicate declaration base");
     }
     void allow_base(const CClassInfo& base) {
@@ -112,7 +112,7 @@ public:
                     std::function<TypedType<T>(Session&, const std::optional<Value>&)> factory) {
         if (key.empty() || key.find('\0') != std::string::npos || !factory)
             throw std::invalid_argument("invalid declaration type factory");
-        if (!types_
+        if (!m_types
                  .emplace(std::move(key),
                           [factory = std::move(factory)](CRuntimeDefinedClass& cls, Name name,
                                                          Session& session,
@@ -143,8 +143,8 @@ private:
             const auto& initial = array(property.initial);
             if (initial.size() > 1)
                 throw std::invalid_argument("expected zero or one property default");
-            auto type = types_.find(name(property.type));
-            if (type == types_.end())
+            auto type = m_types.find(name(property.type));
+            if (type == m_types.end())
                 throw std::invalid_argument("property type not exposed");
             type->second(cls, Name{key, name(property.human)}, session,
                          initial.empty() ? std::nullopt : std::optional<Value>(initial.front()));
@@ -161,7 +161,7 @@ private:
             const auto& signature = base.method(key);
             if (!signature.is_runtime_extensible())
                 throw std::invalid_argument("method is not runtime extensible");
-            auto callable = resolve_(name(method.callable));
+            auto callable = m_resolve(name(method.callable));
             if (!callable)
                 throw std::invalid_argument("empty resolved callable");
             cls.implement_method(
@@ -189,8 +189,8 @@ private:
         auto native = &base;
         while (dynamic_cast<const CRuntimeDefinedClass*>(native))
             native = native->parent();
-        auto factory = bases_.find(native);
-        if (factory == bases_.end())
+        auto factory = m_bases.find(native);
+        if (factory == m_bases.end())
             throw std::invalid_argument("native declaration base not exposed");
         auto bridge = factory->second;
         auto cls = std::make_unique<CRuntimeDefinedClass>(

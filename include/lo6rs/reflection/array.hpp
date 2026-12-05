@@ -6,12 +6,12 @@
 
 namespace lo6rs {
 template <class T, std::size_t N> class CArrayType final : public CNativeType<std::array<T, N>> {
-    TypedType<T> element_;
+    TypedType<T> m_pElement;
     using Storage = std::array<T, N>;
 
 public:
-    explicit CArrayType(TypedType<T> e) : element_(std::move(e)) {
-        if (!element_)
+    explicit CArrayType(TypedType<T> e) : m_pElement(std::move(e)) {
+        if (!m_pElement)
             throw std::invalid_argument("null element type");
     }
     TypeKind kind() const noexcept override {
@@ -22,10 +22,10 @@ public:
         std::vector<memory::any> values;
         values.reserve(N);
         for (std::size_t i = 0; i < N; ++i)
-            values.push_back(element_->default_value());
+            values.push_back(m_pElement->defaultValue());
         return native_compose(values);
     }
-    memory::any default_value() const override {
+    memory::any defaultValue() const override {
         if constexpr (std::is_copy_constructible_v<T>)
             return native_default_value();
         else {
@@ -33,25 +33,25 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
-    void visit_resource_references(const void* p,
+    void visitResourceReferences(const void* p,
                                    const ResourceReferenceVisitor& visit) const override {
-        for (std::size_t i = 0; i < element_count(p); ++i)
-            element_->visit_resource_references(element_address(p, i), visit);
+        for (std::size_t i = 0; i < elementCount(p); ++i)
+            m_pElement->visitResourceReferences(elementAddress(p, i), visit);
     }
     const CType* element_type() const noexcept override {
-        return element_.get();
+        return m_pElement.get();
     }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CArrayType*>(&r);
-        return p && element_->equals(*p->element_);
+        return p && m_pElement->equals(*p->m_pElement);
     }
     std::vector<memory::any> elements(const memory::any& a) const override {
         auto& v = memory::any_cast<const Storage&>(a);
         std::vector<memory::any> result;
-        auto n = element_count(&v);
+        auto n = elementCount(&v);
         result.reserve(n);
         for (std::size_t i = 0; i < n; ++i)
-            result.push_back(element_->copy_value(element_address(&v, i)));
+            result.push_back(m_pElement->copyValue(elementAddress(&v, i)));
         return result;
     }
     Storage native_compose(const std::vector<memory::any>& values) const {
@@ -75,21 +75,21 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
-    std::optional<std::size_t> fixed_extent() const noexcept override {
+    std::optional<std::size_t> fixedExtent() const noexcept override {
         return N;
     }
-    std::size_t element_count(const void*) const override {
+    std::size_t elementCount(const void*) const override {
         return N;
     }
-    const void* element_address(const void* p, std::size_t i) const override {
+    const void* elementAddress(const void* p, std::size_t i) const override {
         return &static_cast<const std::array<T, N>*>(p)->at(i);
     }
-    void* element_address(void* p, std::size_t i) const override {
+    void* elementAddress(void* p, std::size_t i) const override {
         return &static_cast<std::array<T, N>*>(p)->at(i);
     }
     void validate(const void* p) const override {
         for (auto& x : *static_cast<const std::array<T, N>*>(p))
-            element_->validate(&x);
+            m_pElement->validate(&x);
     }
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
@@ -101,7 +101,7 @@ public:
         std::size_t index = 0;
         for (auto& x : *static_cast<const std::array<T, N>*>(p)) {
             serialization::detail::sequence_item_begin(s, f, c, index++);
-            element_->write(s, &x, f, child);
+            m_pElement->write(s, &x, f, child);
             serialization::detail::sequence_item_end(s, f, c);
         }
         serialization::detail::sequence_end(s, f, c);
@@ -118,13 +118,13 @@ public:
             if (!sequence.next())
                 throw serialization::Error("array size mismatch");
             sequence.begin_item();
-            values.push_back(element_->read_default(s, f, child));
+            values.push_back(m_pElement->readDefault(s, f, child));
             sequence.item();
         }
         sequence.finish();
         return native_compose(values);
     }
-    memory::any read_default(std::istream& s, const serialization::Format& f,
+    memory::any readDefault(std::istream& s, const serialization::Format& f,
                              const serialization::Context& c) const override {
         if constexpr (std::is_copy_constructible_v<T>)
             return native_read_default(s, f, c);
@@ -133,31 +133,31 @@ public:
             throw std::logic_error("array elements cannot be copied");
         }
     }
-    memory::any read_value(std::istream& s, const void*, const serialization::Format& f,
+    memory::any readValue(std::istream& s, const void*, const serialization::Format& f,
                            const serialization::Context& c) const override {
-        return read_default(s, f, c);
+        return readDefault(s, f, c);
     }
-    void restore_value(void* p, const memory::any& value) const override {
+    void restoreValue(void* p, const memory::any& value) const override {
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
         for (std::size_t i = 0; i < N; ++i)
-            element_->restore_native_value(element_address(p, i), &next[i]);
+            m_pElement->restoreNativeValue(elementAddress(p, i), &next[i]);
     }
-    void assign_value(void* p, const memory::any& value) const override {
+    void assignValue(void* p, const memory::any& value) const override {
         auto& next = memory::any_cast<const std::array<T, N>&>(value);
         validate(&next);
-        auto before = this->copy_value(p);
+        auto before = this->copyValue(p);
         try {
             for (std::size_t i = 0; i < N; ++i)
-                element_->assign_native_value(element_address(p, i), &next[i]);
+                m_pElement->assignNativeValue(elementAddress(p, i), &next[i]);
         } catch (...) {
-            restore_value(p, before);
+            restoreValue(p, before);
             throw;
         }
     }
     void read(std::istream& s, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
-        auto value = read_default(s, f, c);
-        assign_value(p, value);
+        auto value = readDefault(s, f, c);
+        assignValue(p, value);
     }
 };
 template <class T, std::size_t N> TypedType<std::array<T, N>> array_type(TypedType<T> e) {

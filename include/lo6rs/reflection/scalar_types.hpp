@@ -9,30 +9,30 @@ namespace lo6rs {
 template <std::integral T>
     requires(!std::same_as<T, bool>)
 class CIntegerType final : public CNativeType<T> {
-    T min_, max_, default_;
+    T min_, max_, m_default;
 
 public:
     CIntegerType(T min, T max, std::optional<T> initial = {})
-        : min_(min), max_(max), default_(initial.value_or(min > 0   ? min
+        : min_(min), max_(max), m_default(initial.value_or(min > 0   ? min
                                                           : max < 0 ? max
                                                                     : T{})) {
         if (max < min)
             throw std::invalid_argument("inverted bounds");
-        validate(&default_);
+        validate(&m_default);
     }
-    memory::any default_value() const override {
-        return default_;
+    memory::any defaultValue() const override {
+        return m_default;
     }
-    void construct_default_owned_value(void* p) const override {
-        this->construct_native_copy(p, default_);
+    void constructDefaultOwnedValue(void* p) const override {
+        this->construct_native_copy(p, m_default);
     }
-    bool supports_direct_native_assignment() const noexcept override {
+    bool supportsDirectNativeAssignment() const noexcept override {
         return this->native_assignment_possible;
     }
     TypeKind kind() const noexcept override {
         return TypeKind::INTEGER;
     }
-    std::optional<CNumericBounds> numeric_bounds() const noexcept override {
+    std::optional<CNumericBounds> numericBounds() const noexcept override {
         return CNumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};
     }
     T minimum() const noexcept {
@@ -43,7 +43,7 @@ public:
     }
     bool equals(const CType& rhs) const noexcept override {
         auto p = dynamic_cast<const CIntegerType*>(&rhs);
-        return p && p->min_ == min_ && p->max_ == max_ && p->default_ == default_;
+        return p && p->min_ == min_ && p->max_ == max_ && p->m_default == m_default;
     }
     void validate(const void* value) const override {
         const T v = *static_cast<const T*>(value);
@@ -62,30 +62,30 @@ inline TypedType<std::string> string_type() {
     return make_type<CNativeType<std::string>>();
 }
 template <std::floating_point T> class CFloatType final : public CNativeType<T> {
-    T min_, max_, default_;
+    T min_, max_, m_default;
 
 public:
     CFloatType(T min, T max, std::optional<T> initial = {})
-        : min_(min), max_(max), default_(initial.value_or(min > 0   ? min
+        : min_(min), max_(max), m_default(initial.value_or(min > 0   ? min
                                                           : max < 0 ? max
                                                                     : T{})) {
         if (!(min <= max))
             throw std::invalid_argument("invalid floating bounds");
-        validate(&default_);
+        validate(&m_default);
     }
-    memory::any default_value() const override {
-        return default_;
+    memory::any defaultValue() const override {
+        return m_default;
     }
-    void construct_default_owned_value(void* p) const override {
-        this->construct_native_copy(p, default_);
+    void constructDefaultOwnedValue(void* p) const override {
+        this->construct_native_copy(p, m_default);
     }
-    bool supports_direct_native_assignment() const noexcept override {
+    bool supportsDirectNativeAssignment() const noexcept override {
         return this->native_assignment_possible;
     }
     TypeKind kind() const noexcept override {
         return TypeKind::FLOATING;
     }
-    std::optional<CNumericBounds> numeric_bounds() const noexcept override {
+    std::optional<CNumericBounds> numericBounds() const noexcept override {
         return CNumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};
     }
     T minimum() const noexcept {
@@ -96,7 +96,7 @@ public:
     }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CFloatType*>(&r);
-        return p && p->min_ == min_ && p->max_ == max_ && p->default_ == default_;
+        return p && p->min_ == min_ && p->max_ == max_ && p->m_default == m_default;
     }
     void validate(const void* v) const override {
         auto x = *static_cast<const T*>(v);
@@ -116,7 +116,7 @@ inline TypedType<void> void_type() {
 template <class T>
     requires std::copy_constructible<T> && std::equality_comparable<T>
 class CDefaultValueType final : public CNativeType<T> {
-    T default_;
+    T m_default;
     static T store(T value) {
         if constexpr (memory::is_pmr_value<T>)
             return T(value, memory::resource());
@@ -125,17 +125,17 @@ class CDefaultValueType final : public CNativeType<T> {
     }
 
 public:
-    explicit CDefaultValueType(T value) : default_(store(std::move(value))) {}
-    memory::any default_value() const override {
-        return this->copy_value(&default_);
+    explicit CDefaultValueType(T value) : m_default(store(std::move(value))) {}
+    memory::any defaultValue() const override {
+        return this->copyValue(&m_default);
     }
-    void construct_default_owned_value(void* p) const override {
+    void constructDefaultOwnedValue(void* p) const override {
         if constexpr (std::is_same_v<T, memory::any>)
-            CType::construct_default_owned_value(p);
+            CType::constructDefaultOwnedValue(p);
         else
-            this->construct_native_copy(p, default_);
+            this->construct_native_copy(p, m_default);
     }
-    bool supports_direct_native_assignment() const noexcept override {
+    bool supportsDirectNativeAssignment() const noexcept override {
         return this->native_assignment_possible;
     }
     bool equals(const CType& other) const noexcept override {
@@ -143,7 +143,7 @@ public:
         if (!p)
             return false;
         try {
-            return p->default_ == default_;
+            return p->m_default == m_default;
         } catch (...) {
             return false;
         }

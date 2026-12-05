@@ -75,14 +75,14 @@ application; use the application's existing providers instead when integrating.
 
 ## Custom type descriptors
 
-`CType` has five optional lifecycle operations: `supports_owned_value`,
-`construct_owned_value(void*, const memory::any&)`,
-`construct_default_owned_value(void*)`,
-`copy_construct_owned_value(void*, const void*)` and `destroy_owned_value(void*)`.
+`CType` has five optional lifecycle operations: `supportsOwnedValue`,
+`constructOwnedValue(void*, const memory::any&)`,
+`constructDefaultOwnedValue(void*)`,
+`copyConstructOwnedValue(void*, const void*)` and `destroyOwnedValue(void*)`.
 The base opts out. `CNativeType<T>` implements the contract for copyable,
 nothrow-destructible native values, including provider-aware PMR copies.
-Default construction falls back to `default_value()` followed by
-`construct_owned_value()` for custom descriptors. The copy operation defaults
+Default construction falls back to `defaultValue()` followed by
+`constructOwnedValue()` for custom descriptors. The copy operation defaults
 to the existing boxed snapshot and construction
 hooks, including for subclasses of `CNativeType<T>`; custom descriptors may
 override it to copy directly if their semantics permit. The plain-native

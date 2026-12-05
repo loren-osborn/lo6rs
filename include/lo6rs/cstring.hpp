@@ -5,7 +5,7 @@ namespace lo6rs {
 // Owned native C-string value: disengaged is null, engaged empty is "".
 // The pointer is borrowed, read-only, and invalidated by mutation/destruction.
 class CString {
-    std::optional<memory::String> value_;
+    std::optional<memory::String> m_value;
 
 public:
     CString() = default;
@@ -14,13 +14,13 @@ public:
     explicit CString(std::string_view value) {
         if (value.find('\0') != std::string_view::npos)
             throw std::invalid_argument("embedded NUL in C string");
-        value_.emplace(value);
+        m_value.emplace(value);
     }
     const char* c_str() const noexcept {
-        return value_ ? value_->c_str() : nullptr;
+        return m_value ? m_value->c_str() : nullptr;
     }
     const std::optional<memory::String>& value() const noexcept {
-        return value_;
+        return m_value;
     }
     bool operator==(const CString&) const = default;
 };
@@ -40,37 +40,37 @@ template <class F> struct Codec<CString, F> {
 
 namespace lo6rs {
 class CStringType final : public CNativeType<CString> {
-    std::size_t max_bytes_;
-    bool nullable_;
+    std::size_t m_maxBytes;
+    bool m_nullable;
 
 public:
     CStringType(std::size_t max_bytes, bool nullable)
-        : max_bytes_(max_bytes), nullable_(nullable) {}
+        : m_maxBytes(max_bytes), m_nullable(nullable) {}
     bool nullable() const noexcept override {
-        return nullable_;
+        return m_nullable;
     }
     bool equals(const CType& other) const noexcept override {
         auto p = dynamic_cast<const CStringType*>(&other);
-        return p && p->max_bytes_ == max_bytes_ && p->nullable_ == nullable_;
+        return p && p->m_maxBytes == m_maxBytes && p->m_nullable == m_nullable;
     }
-    memory::any default_value() const override {
-        return nullable_ ? CString{} : CString("");
+    memory::any defaultValue() const override {
+        return m_nullable ? CString{} : CString("");
     }
     void validate(const void* p) const override {
         auto& value = static_cast<const CString*>(p)->value();
-        if (!value && !nullable_)
+        if (!value && !m_nullable)
             throw std::invalid_argument("null C string not allowed");
-        if (value && value->size() > max_bytes_)
+        if (value && value->size() > m_maxBytes)
             throw std::length_error("C string byte limit exceeded");
     }
-    void restore_value(void* p, const memory::any& a) const override {
+    void restoreValue(void* p, const memory::any& a) const override {
         auto next = memory::any_cast<const CString&>(a);
         *static_cast<CString*>(p) = std::move(next);
     }
     void read(std::istream& s, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
         auto limited = c;
-        limited.max_string = std::min(c.max_string, max_bytes_);
+        limited.max_string = std::min(c.max_string, m_maxBytes);
         CNativeType<CString>::read(s, p, f, limited);
     }
 };

@@ -16,12 +16,12 @@ struct CClassListTag {
 };
 class ClassResourceList final : public CResourceList {
     using Hash = memory::UnorderedMap<memory::String, std::int32_t, CStringHash, std::equal_to<>>;
-    mutable Hash programmatic_, human_;
-    mutable std::vector<std::int32_t> ordered_;
+    mutable Hash m_programmatic, m_human;
+    mutable std::vector<std::int32_t> m_ordered;
     memory::Vector<std::uint32_t> counts_;
-    TypedType<const CClassInfo*> element_ = value_type<const CClassInfo*>();
+    TypedType<const CClassInfo*> m_pElement = value_type<const CClassInfo*>();
     void refresh() const {
-        if (ordered_.size() == size())
+        if (m_ordered.size() == size())
             return;
         if (size() > static_cast<std::size_t>(INT32_MAX))
             throw std::overflow_error("class registry too large");
@@ -35,9 +35,9 @@ class ClassResourceList final : public CResourceList {
             h.emplace(n.human, id);
             order.push_back(id);
         }
-        programmatic_.swap(p);
-        human_.swap(h);
-        ordered_.swap(order);
+        m_programmatic.swap(p);
+        m_human.swap(h);
+        m_ordered.swap(order);
     }
     void check(std::int32_t i) const {
         if (!valid_id(i))
@@ -72,11 +72,11 @@ public:
         return &class_registry()[i];
     }
     const CType& element_type() const noexcept override {
-        return *element_;
+        return *m_pElement;
     }
     std::int32_t find_id(std::string_view key, bool human = false) const override {
         refresh();
-        auto& h = human ? human_ : programmatic_;
+        auto& h = human ? m_human : m_programmatic;
         auto i = h.find(key);
         if (i == h.end())
             throw std::out_of_range("unknown class name");
@@ -84,7 +84,7 @@ public:
     }
     const std::vector<std::int32_t>& ordered_ids() const override {
         refresh();
-        return ordered_;
+        return m_ordered;
     }
     std::uint32_t count(std::int32_t i) const override {
         check(i);

@@ -8,7 +8,7 @@ namespace lo6rs::serialization::detail {
 // Candidate decoders are trusted, opt-in and must be value-only. Reject
 // descriptors that expose reference/resource semantics before probing.
 inline bool value_candidate(const CType& type, std::size_t remaining) {
-    if (!remaining || type.class_accessor())
+    if (!remaining || type.classAccessor())
         return false;
     switch (type.kind()) {
     case TypeKind::POINTER:
@@ -27,7 +27,7 @@ inline bool value_candidate(const CType& type, std::size_t remaining) {
 inline std::shared_ptr<const CRuntimeValue> decode_candidate(const TypePtr& type,
                                                             const CGenericValue& sample,
                                                             const Format& f, const Context& probe) {
-    if (!type->supports_owned_value())
+    if (!type->supportsOwnedValue())
         return {};
     memory::any decoded;
     try {

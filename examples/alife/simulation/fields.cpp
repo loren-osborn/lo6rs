@@ -37,7 +37,7 @@ int trail_bias(const TrailGame& game, const Creature& creature, int from, int to
     const int bias = (int(bytes[to]) - int(bytes[from])) * gain / 16;
     // Acquired preferences are intentional instance properties in the
     // opt-in dynamic title mode, not part of the class or the inherited genome.
-    for (const auto& entry : creature.dynamic_properties())
+    for (const auto& entry : creature.dynamicProperties())
         if (entry.key == "Trail response" && entry.tag == "trail-response")
             return bias * entry.value.get<int>();
     if (auto evolving = dynamic_cast<const EvolvingTrailCreature*>(&creature))

@@ -127,7 +127,7 @@ struct CDuktapeEngine::Impl {
             v);
         duk_put_prop_index(c, a, 1);
     }
-    Value read_value(duk_context* c, int i, std::size_t depth = 0) {
+    Value readValue(duk_context* c, int i, std::size_t depth = 0) {
         if (depth >= 64 || !duk_check_stack(c, 8))
             throw std::invalid_argument("array nesting limit");
         auto tag = get_string(c, i);
@@ -158,7 +158,7 @@ struct CDuktapeEngine::Impl {
                     throw std::invalid_argument("invalid array item");
                 duk_get_prop_index(c, pair, 0);
                 duk_get_prop_index(c, pair, 1);
-                values.push_back(read_value(c, pair + 1, depth + 1));
+                values.push_back(readValue(c, pair + 1, depth + 1));
             }
             return values;
         }
@@ -188,7 +188,7 @@ struct CDuktapeEngine::Impl {
                 op, static_cast<std::size_t>(n),
                 [&](std::size_t j) { return CObjectToken{get_id(c, static_cast<int>(j))}; },
                 [&](std::size_t j) { return get_string(c, static_cast<int>(j)); },
-                [&](std::size_t j) { return i.read_value(c, static_cast<int>(j)); });
+                [&](std::size_t j) { return i.readValue(c, static_cast<int>(j)); });
             if (auto* value = std::get_if<Value>(&result)) {
                 i.push_value(c, *value);
                 return;
@@ -255,7 +255,7 @@ struct CDuktapeEngine::Impl {
             throw std::invalid_argument("invalid callable result");
         duk_get_prop_index(ctx, pair, 0);
         duk_get_prop_index(ctx, pair, 1);
-        return read_value(ctx, pair + 1);
+        return readValue(ctx, pair + 1);
     }
     Session::Callable retain_global_callable(std::string_view name) {
         detail::validate_name(name);
@@ -305,34 +305,34 @@ struct CDuktapeEngine::Impl {
         duk_put_global_string(ctx, std::string(name).c_str());
     }
 };
-CDuktapeEngine::CDuktapeEngine() : impl_(memory::make_unique<Impl>()) {}
-CDuktapeEngine::CDuktapeEngine(Session& session) : impl_(memory::make_unique<Impl>(&session)) {}
+CDuktapeEngine::CDuktapeEngine() : m_pImpl(memory::make_unique<Impl>()) {}
+CDuktapeEngine::CDuktapeEngine(Session& session) : m_pImpl(memory::make_unique<Impl>(&session)) {}
 CDuktapeEngine::~CDuktapeEngine() = default;
 void CDuktapeEngine::bind(std::string_view name, CObject& o) {
-    impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
+    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
 }
 void CDuktapeEngine::bind(std::string_view name, const CObject& o) {
-    impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
+    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
 }
 void CDuktapeEngine::bind_list_item(std::string_view name, const CListBase& list,
                                    std::int32_t index) {
     if (!list.valid_id(index))
         throw std::invalid_argument("invalid list item");
-    impl_->bind_global(name, "__lo6rs_list", impl_->bridge.list_id({&list, index}));
+    m_pImpl->bind_global(name, "__lo6rs_list", m_pImpl->bridge.list_id({&list, index}));
 }
 Value CDuktapeEngine::evaluate(std::string_view source) {
-    return impl_->evaluate(source);
+    return m_pImpl->evaluate(source);
 }
 Value CDuktapeEngine::call_global(std::string_view name, const Array& args) {
-    return impl_->call_global(name, args);
+    return m_pImpl->call_global(name, args);
 }
 bool CDuktapeEngine::has_global_callable(std::string_view name) {
-    return impl_->has_global_callable(name);
+    return m_pImpl->has_global_callable(name);
 }
 Session::Callable CDuktapeEngine::retain_global_callable(std::string_view name) {
-    return impl_->retain_global_callable(name);
+    return m_pImpl->retain_global_callable(name);
 }
 void CDuktapeEngine::bind_host_callable(std::string name, Session::Callable callable) {
-    impl_->bridge.bind_host_callable(std::move(name), std::move(callable));
+    m_pImpl->bridge.bind_host_callable(std::move(name), std::move(callable));
 }
 } // namespace lo6rs::scripting

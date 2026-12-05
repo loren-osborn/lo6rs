@@ -145,7 +145,7 @@ void report(const Scene& scene) {
             throw std::runtime_error("null actor in scene");
         std::cout << actor->label << " position=" << actor->position.x << ',' << actor->position.y
                   << " waypoints=" << actor->waypoints.size() << " focused=" << (actor == focus)
-                  << " generic=" << actor->generic_properties().size();
+                  << " generic=" << actor->genericProperties().size();
         if (actor->asset) {
             std::cout << " asset=" << actor->asset.name().programmatic
                       << " resident-before=" << assets().resident(actor->asset.index())

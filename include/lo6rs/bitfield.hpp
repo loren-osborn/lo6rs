@@ -21,18 +21,18 @@ class CBitfieldField {
     template <std::unsigned_integral U>
         requires(!std::same_as<U, bool> && sizeof(U) <= 8)
     friend class CBitfieldType;
-    CBitfieldMember member_;
-    std::function<std::uint64_t(const memory::any&)> encode_;
-    std::function<memory::any(std::uint64_t)> decode_;
+    CBitfieldMember m_member;
+    std::function<std::uint64_t(const memory::any&)> m_encode;
+    std::function<memory::any(std::uint64_t)> m_decode;
 
 public:
     template <class T>
         requires(std::integral<T> || std::is_enum_v<T>)
     CBitfieldField(Name name, std::size_t offset, std::size_t width, TypedType<T> type)
-        : member_{std::move(name), offset, width, type} {
+        : m_member{std::move(name), offset, width, type} {
         using I = typename detail::CBitfieldInteger<T>::type;
         constexpr auto bits = std::numeric_limits<I>::digits + std::is_signed_v<I>;
-        member_.name.validate();
+        m_member.name.validate();
         if (!type || width == 0 || width > bits || width > 64 || offset >= 64 ||
             width > 64 - offset)
             throw std::invalid_argument("invalid bitfield width or offset");
@@ -43,9 +43,9 @@ public:
             if (type->kind() != TypeKind::INTEGER && type->kind() != TypeKind::ENUMERATION)
                 throw std::invalid_argument("integer bitfield requires integer or enum descriptor");
         }
-        encode_ = [type, width](const memory::any& boxed) {
+        m_encode = [type, width](const memory::any& boxed) {
             const auto mask = detail::bitfield_mask(width);
-            type->validate_boxed(boxed);
+            type->validateBoxed(boxed);
             auto v = static_cast<I>(memory::any_cast<const T&>(boxed));
             if constexpr (std::is_signed_v<I>) {
                 if (width < 64) {
@@ -57,7 +57,7 @@ public:
                 throw std::out_of_range("unsigned bitfield value does not fit");
             return static_cast<std::uint64_t>(v) & mask;
         };
-        decode_ = [type, width](std::uint64_t raw) -> memory::any {
+        m_decode = [type, width](std::uint64_t raw) -> memory::any {
             const auto mask = detail::bitfield_mask(width);
             raw &= mask;
             I v{};
@@ -73,74 +73,74 @@ public:
             return result;
         };
         // Reject declarations whose default or any enumerator cannot fit.
-        (void)encode_(type->default_value());
+        (void)m_encode(type->defaultValue());
         for (auto& choice : type->choices())
-            (void)encode_(type->enum_value(choice.programmatic));
+            (void)m_encode(type->enumValue(choice.programmatic));
     }
 };
 
 template <std::unsigned_integral U>
     requires(!std::same_as<U, bool> && sizeof(U) <= 8)
 class CBitfieldType final : public CNativeType<U> {
-    std::vector<CBitfieldField> fields_;
-    std::vector<CBitfieldMember> members_;
-    std::uint64_t used_{};
-    U default_{};
+    std::vector<CBitfieldField> m_fields;
+    std::vector<CBitfieldMember> m_members;
+    std::uint64_t m_used{};
+    U m_default{};
     bool semantic_encoding(const serialization::Format& f) const {
         return f.human_readable ||
                (f.named_enumerations &&
-                std::any_of(members_.begin(), members_.end(), [](const CBitfieldMember& m) {
+                std::any_of(m_members.begin(), m_members.end(), [](const CBitfieldMember& m) {
                     return m.type->kind() == TypeKind::ENUMERATION;
                 }));
     }
     const CBitfieldField& field(std::string_view name) const {
-        for (auto& f : fields_)
-            if (f.member_.name.programmatic == name)
+        for (auto& f : m_fields)
+            if (f.m_member.name.programmatic == name)
                 return f;
         throw std::out_of_range("unknown bitfield member");
     }
     static std::uint64_t mask(const CBitfieldField& f) {
-        return detail::bitfield_mask(f.member_.width) << f.member_.offset;
+        return detail::bitfield_mask(f.m_member.width) << f.m_member.offset;
     }
     static U put(U value, const CBitfieldField& f, const memory::any& next) {
         return static_cast<U>((static_cast<std::uint64_t>(value) & ~mask(f)) |
-                              (f.encode_(next) << f.member_.offset));
+                              (f.m_encode(next) << f.m_member.offset));
     }
 
 public:
-    explicit CBitfieldType(std::vector<CBitfieldField> fields) : fields_(std::move(fields)) {
-        if (fields_.empty())
+    explicit CBitfieldType(std::vector<CBitfieldField> fields) : m_fields(std::move(fields)) {
+        if (m_fields.empty())
             throw std::invalid_argument("empty bitfield");
-        for (auto& f : fields_) {
-            auto& m = f.member_;
-            if (m.offset + m.width > std::numeric_limits<U>::digits || (used_ & mask(f)))
+        for (auto& f : m_fields) {
+            auto& m = f.m_member;
+            if (m.offset + m.width > std::numeric_limits<U>::digits || (m_used & mask(f)))
                 throw std::invalid_argument("overlapping or out-of-range bitfield member");
-            for (auto& previous : members_)
+            for (auto& previous : m_members)
                 if (previous.name.programmatic == m.name.programmatic ||
                     previous.name.human == m.name.human)
                     throw std::invalid_argument("duplicate bitfield member name");
-            used_ |= mask(f);
-            default_ = put(default_, f, m.type->default_value());
-            members_.push_back(m);
+            m_used |= mask(f);
+            m_default = put(m_default, f, m.type->defaultValue());
+            m_members.push_back(m);
         }
-        validate(&default_);
+        validate(&m_default);
     }
     TypeKind kind() const noexcept override {
         return TypeKind::BITFIELD;
     }
-    std::span<const CBitfieldMember> bitfield_members() const noexcept override {
-        return members_;
+    std::span<const CBitfieldMember> bitfieldMembers() const noexcept override {
+        return m_members;
     }
-    memory::any default_value() const override {
-        return default_;
+    memory::any defaultValue() const override {
+        return m_default;
     }
     bool equals(const CType& other) const noexcept override {
         auto p = dynamic_cast<const CBitfieldType*>(&other);
-        if (!p || members_.size() != p->members_.size())
+        if (!p || m_members.size() != p->m_members.size())
             return false;
-        for (std::size_t i = 0; i < members_.size(); ++i) {
-            auto& a = members_[i];
-            auto& b = p->members_[i];
+        for (std::size_t i = 0; i < m_members.size(); ++i) {
+            auto& a = m_members[i];
+            auto& b = p->m_members[i];
             if (a.name != b.name || a.offset != b.offset || a.width != b.width ||
                 !a.type->equals(*b.type))
                 return false;
@@ -149,18 +149,18 @@ public:
     }
     void validate(const void* p) const override {
         auto value = static_cast<std::uint64_t>(*static_cast<const U*>(p));
-        if (value & ~used_)
+        if (value & ~m_used)
             throw std::out_of_range("nonzero reserved bitfield bits");
-        for (auto& f : fields_)
-            (void)f.decode_(value >> f.member_.offset);
+        for (auto& f : m_fields)
+            (void)f.m_decode(value >> f.m_member.offset);
     }
-    memory::any bitfield_get(const memory::any& value, std::string_view name) const override {
+    memory::any bitfieldGet(const memory::any& value, std::string_view name) const override {
         auto v = memory::any_cast<U>(value);
         validate(&v);
         auto& f = field(name);
-        return f.decode_(static_cast<std::uint64_t>(v) >> f.member_.offset);
+        return f.m_decode(static_cast<std::uint64_t>(v) >> f.m_member.offset);
     }
-    memory::any bitfield_set(const memory::any& value, std::string_view name,
+    memory::any bitfieldSet(const memory::any& value, std::string_view name,
                              const memory::any& next) const override {
         auto v = memory::any_cast<U>(value);
         validate(&v);
@@ -177,13 +177,13 @@ public:
         validate(p);
         auto value = static_cast<std::uint64_t>(*static_cast<const U*>(p));
         auto child = c.nested();
-        if (fields_.size() > c.max_collection)
+        if (m_fields.size() > c.max_collection)
             throw serialization::Error("bitfield field limit exceeded");
         f.begin_write(s);
-        for (auto& field : fields_) {
-            auto& m = field.member_;
+        for (auto& field : m_fields) {
+            auto& m = field.m_member;
             f.field_write(s, m.name.human);
-            m.type->write_value(s, field.decode_(value >> m.offset), f, child);
+            m.type->writeValue(s, field.m_decode(value >> m.offset), f, child);
             f.field_end_write(s);
         }
         f.end_write(s);
@@ -195,30 +195,30 @@ public:
             return;
         }
         auto child = c.nested();
-        U next = default_;
-        if (fields_.size() > c.max_collection)
+        U next = m_default;
+        if (m_fields.size() > c.max_collection)
             throw serialization::Error("bitfield field limit exceeded");
         f.begin_read(s);
         if (f.next_field) {
-            std::vector<bool> seen(fields_.size());
+            std::vector<bool> seen(m_fields.size());
             while (auto name = f.next_field(s, child)) {
                 std::size_t i = 0;
-                while (i < fields_.size() &&
-                       fields_[i].member_.name.human != std::string_view(*name))
+                while (i < m_fields.size() &&
+                       m_fields[i].m_member.name.human != std::string_view(*name))
                     ++i;
-                if (i == fields_.size() || seen[i])
+                if (i == m_fields.size() || seen[i])
                     throw serialization::Error("unknown or duplicate bitfield field");
                 seen[i] = true;
-                auto& field = fields_[i];
-                next = put(next, field, field.member_.type->read_default(s, f, child));
+                auto& field = m_fields[i];
+                next = put(next, field, field.m_member.type->readDefault(s, f, child));
                 f.field_end_read(s);
             }
             if (std::find(seen.begin(), seen.end(), false) != seen.end())
                 throw serialization::Error("missing bitfield field");
         } else
-            for (auto& field : fields_) {
-                f.field_read(s, field.member_.name.human);
-                next = put(next, field, field.member_.type->read_default(s, f, child));
+            for (auto& field : m_fields) {
+                f.field_read(s, field.m_member.name.human);
+                next = put(next, field, field.m_member.type->readDefault(s, f, child));
                 f.field_end_read(s);
             }
         f.end_read(s);

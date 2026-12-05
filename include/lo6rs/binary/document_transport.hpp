@@ -40,7 +40,7 @@ inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, con
 /// Borrowed compiled section layout; does not own native object reconstruction.
 struct CDocumentTransport {
     const CBinaryConfiguration& f_;
-    const CSectionLayout& layout_;
+    const CSectionLayout& m_layout;
     const CStreamBinaryHeaderCodec& header_;
     std::size_t extent;
     std::size_t header_size() const noexcept {
@@ -57,7 +57,7 @@ struct CDocumentTransport {
         }
         memory::Vector<std::uint64_t> offsets(sections.size());
         std::uint64_t total = header_size();
-        for (auto slot : layout_.slots) {
+        for (auto slot : m_layout.slots) {
             offsets[slot] = total;
             if (total > max_bytes || sections[slot].size() > max_bytes - total)
                 throw Error("configured binary document byte budget exceeded");
@@ -74,7 +74,7 @@ struct CDocumentTransport {
         if (!header_out || header_remaining)
             throw Error("binary header extent mismatch");
         detail::literal(out, std::move(header_buffer).str());
-        for (auto slot : layout_.slots)
+        for (auto slot : m_layout.slots)
             detail::literal(out, sections[slot]);
         if (!out)
             throw Error("configured binary document write failed");
@@ -117,9 +117,9 @@ struct CDocumentTransport {
         // A present zero-length auxiliary section differs from a disabled slot.
         memory::Vector<std::optional<std::size_t>> sizes(offsets.size());
         std::uint64_t cursor = header_size();
-        for (std::size_t j = 0; j < layout_.slots.size(); ++j) {
-            auto i = layout_.slots[j];
-            auto end = j + 1 == layout_.slots.size() ? total : offsets[layout_.slots[j + 1]];
+        for (std::size_t j = 0; j < m_layout.slots.size(); ++j) {
+            auto i = m_layout.slots[j];
+            auto end = j + 1 == m_layout.slots.size() ? total : offsets[m_layout.slots[j + 1]];
             if (offsets[i] != cursor || end < cursor || end > total ||
                 (end == cursor && i < 3 &&
                  !(allow_empty_objects && i == 2 && !(flags & graph_flag))))
@@ -131,7 +131,7 @@ struct CDocumentTransport {
             if (!sizes[i] && offsets[i])
                 throw Error("unexpected binary section offset");
         memory::Vector<std::string> sections(offsets.size());
-        for (auto i : layout_.slots) {
+        for (auto i : m_layout.slots) {
             auto size = *sizes[i];
             if (inspect && i == 2) {
                 std::array<char, 4096> scratch{};

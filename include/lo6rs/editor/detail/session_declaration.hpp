@@ -22,16 +22,16 @@ struct Field {
 /// Optional retained history owns value snapshots, not object targets. The backend and registry
 /// are borrowed and must outlive their use. This is a single-threaded API.
 class Session {
-    CObjectView selected_;
-    memory::Vector<CObjectView> navigation_;
+    CObjectView m_selected;
+    memory::Vector<CObjectView> m_navigation;
     memory::UnorderedMap<std::string, CObjectView> objects_;
-    memory::Vector<std::shared_ptr<CObject>> owned_;
-    internal::History history_;
-    Backend* backend_{};
-    CEditorRegistry* editors_{};
-    const serialization::Format* readable_{};
-    memory::any application_context_;
-    memory::any format_state_;
+    memory::Vector<std::shared_ptr<CObject>> m_owned;
+    internal::History m_history;
+    Backend* m_pBackend{};
+    CEditorRegistry* m_pEditors{};
+    const serialization::Format* m_pReadable{};
+    memory::any m_applicationContext;
+    memory::any m_formatState;
     using GenericSnapshot = serialization::GenericSnapshot;
     /// Select a configured human-readable codec; prefer Text by default.
     static const serialization::Format* select_readable(const serialization::Format* requested);
@@ -61,38 +61,38 @@ public:
     explicit Session(Backend* backend = nullptr, CEditorRegistry* editors = nullptr,
                      const serialization::Format* readable = nullptr,
                      HistoryRetention retention = HistoryRetention::RETAIN)
-        : history_(retention), backend_(backend), editors_(editors),
-          readable_(select_readable(readable)) {}
+        : m_history(retention), m_pBackend(backend), m_pEditors(editors),
+          m_pReadable(select_readable(readable)) {}
     /// Edit without retaining successful snapshots, if requested. Failed edits
     /// and transactions retain the same rollback guarantees in either mode.
     explicit Session(HistoryRetention retention) : Session(nullptr, nullptr, nullptr, retention) {}
     /// Group reflected edits; roll them back on failure. Untracked native
     /// changes and arbitrary method side effects are outside this contract.
     template <class Edit> void transaction(Edit&& edit) {
-        history_.transaction([&] { std::invoke(std::forward<Edit>(edit), *this); });
+        m_history.transaction([&] { std::invoke(std::forward<Edit>(edit), *this); });
     }
     memory::any& application_context() noexcept {
-        return application_context_;
+        return m_applicationContext;
     }
     const memory::any& application_context() const noexcept {
-        return application_context_;
+        return m_applicationContext;
     }
     // Consumer-supplied shared document codec state, not editor UI context.
     memory::any& format_state() noexcept {
-        return format_state_;
+        return m_formatState;
     }
     const memory::any& format_state() const noexcept {
-        return format_state_;
+        return m_formatState;
     }
     /// Release all owning history snapshots. Not permitted during an edit.
     void clear_history() {
-        history_.clear_history();
+        m_history.clear_history();
     }
     bool undo() {
-        return history_.undo();
+        return m_history.undo();
     }
     bool redo() {
-        return history_.redo();
+        return m_history.redo();
     }
 
     // Native, dynamic and retained opaque property edits.

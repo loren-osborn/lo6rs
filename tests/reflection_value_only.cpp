@@ -36,7 +36,7 @@ int main() try {
         serialization::Context context;
         std::stringstream bytes;
         type->write(bytes, value.address(), *format, context);
-        CRuntimeValue decoded(type, type->read_default(bytes, *format, context));
+        CRuntimeValue decoded(type, type->readDefault(bytes, *format, context));
         check(decoded.get<int>() == 5);
     }
     CRuntimeValue array(array_type<int, 2>(type));

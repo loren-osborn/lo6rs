@@ -9,48 +9,48 @@ namespace lo6rs {
 template <class T, class Tag> class CListItemType final : public CNativeType<CListIndex<Tag>> {
     using Index = CListIndex<Tag>;
     using List = CList<T, Tag>;
-    List& (*accessor_)();
-    bool nullable_;
+    List& (*m_pAccessor)();
+    bool m_nullable;
 
 public:
-    CListItemType(List& (*accessor)(), bool nullable) : accessor_(accessor), nullable_(nullable) {
-        if (!accessor_)
+    CListItemType(List& (*accessor)(), bool nullable) : m_pAccessor(accessor), m_nullable(nullable) {
+        if (!m_pAccessor)
             throw std::invalid_argument("null list accessor");
     }
     TypeKind kind() const noexcept override {
         return TypeKind::LIST_ITEM;
     }
     bool nullable() const noexcept override {
-        return nullable_;
+        return m_nullable;
     }
-    const CListBase* target_list() const override {
-        return &accessor_();
+    const CListBase* targetList() const override {
+        return &m_pAccessor();
     }
-    std::int32_t list_index(const memory::any& a) const override {
+    std::int32_t listIndex(const memory::any& a) const override {
         auto v = memory::any_cast<Index>(a);
         validate(&v);
         return v.value();
     }
-    memory::any list_value(std::int32_t id) const override {
+    memory::any listValue(std::int32_t id) const override {
         Index v{id};
         validate(&v);
         return v;
     }
     bool equals(const CType& rhs) const noexcept override {
         auto p = dynamic_cast<const CListItemType*>(&rhs);
-        return p && p->accessor_ == accessor_ && p->nullable_ == nullable_;
+        return p && p->m_pAccessor == m_pAccessor && p->m_nullable == m_nullable;
     }
     void validate(const void* p) const override {
         auto index = *static_cast<const Index*>(p);
-        if (index.is_null() && nullable_)
+        if (index.is_null() && m_nullable)
             return;
-        if (!accessor_().valid(index))
+        if (!m_pAccessor().valid(index))
             throw std::out_of_range("invalid list reference");
     }
     const void* dereference(const void* p) const override {
         validate(p);
         auto index = *static_cast<const Index*>(p);
-        return index.is_null() ? nullptr : &accessor_().at(index);
+        return index.is_null() ? nullptr : &m_pAccessor().at(index);
     }
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
@@ -58,7 +58,7 @@ public:
         auto index = *static_cast<const Index*>(p);
         std::string name;
         if (!index.is_null()) {
-            auto& n = accessor_().item_name(index.value());
+            auto& n = m_pAccessor().item_name(index.value());
             name = f.human_readable ? n.human : n.programmatic;
         }
         if (f.type == typeid(serialization::Binary) && c.binary_document)
@@ -77,7 +77,7 @@ public:
                               static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
         Index index;
         if (!name.empty())
-            index = Index{accessor_().find_id(name, f.human_readable)};
+            index = Index{m_pAccessor().find_id(name, f.human_readable)};
         validate(&index);
         *static_cast<Index*>(p) = index;
     }

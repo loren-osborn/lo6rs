@@ -40,11 +40,11 @@ struct TreeRoot : CObject {
     LO6RS_DECLARE_CLASS(TreeRoot, CObject);
 };
 class Nonseekable : public std::streambuf {
-    std::string bytes_;
+    std::string m_bytes;
 
 public:
-    explicit Nonseekable(std::string bytes) : bytes_(std::move(bytes)) {
-        setg(bytes_.data(), bytes_.data(), bytes_.data() + bytes_.size());
+    explicit Nonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
+        setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
     }
 };
 inline std::string graph_bytes(const CCompiledBinaryFormat& f, const CObject& root,
@@ -85,4 +85,4 @@ void independent_header();
 void recover_known_tree_fields();
 void recover_known_graph_fields();
 void recover_bounded_objects_and_forests();
-void dynamic_properties();
+void dynamicProperties();

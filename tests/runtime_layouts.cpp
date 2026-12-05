@@ -307,7 +307,7 @@ void consume(const fs::path& dir) {
             CHECK(dynamic_cast<UnknownBehavior*>(fallback.objects[0].get()));
             CHECK(fallback.objects[0]->score() == -1);
             CHECK(fallback.objects[0]
-                      ->generic_data()
+                      ->genericData()
                       ->unknown_class->missing_required_metadata.size() == 1);
             std::ostringstream preserved;
             write_graph(preserved, opaque, *test_formats[i], recovery);
@@ -324,7 +324,7 @@ void consume(const fs::path& dir) {
         CHECK(x.class_info().property("peer").get<std::shared_ptr<Behavior>>(x) ==
               world.objects[1]);
         CHECK(y.class_info().property("food").get<int>(y) == 9);
-        CHECK(!x.generic_data() && !y.generic_data() && loads == 2 &&
+        CHECK(!x.genericData() && !y.genericData() && loads == 2 &&
               graph.unknown_classes().empty());
         std::ostringstream out;
         write_graph(out, graph, *test_formats[i], c);

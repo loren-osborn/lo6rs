@@ -38,8 +38,8 @@ void recover_game(const fs::path& input, const fs::path& output) {
     require(!graph.unknown_classes().empty(), "no unresolved behavior classes");
     for (std::size_t i = 0; i < graph.size(); ++i) {
         const auto& object = graph.at(i);
-        if (auto data = object.generic_data(); data && data->unknown_class_name)
-            require(object.generic_data() && object.generic_data()->unknown_class_name,
+        if (auto data = object.genericData(); data && data->unknown_class_name)
+            require(object.genericData() && object.genericData()->unknown_class_name,
                     "unexpected directly serialized placeholder");
     }
     for (const auto& set : graph.unknown_property_sets())

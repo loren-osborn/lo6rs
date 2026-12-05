@@ -8,7 +8,7 @@ namespace lo6rs::scripting {
 /// a borrowed Session must outlive the engine.
 class CLuaEngine {
     struct Impl;
-    std::shared_ptr<Impl> impl_;
+    std::shared_ptr<Impl> m_pImpl;
 
 public:
     CLuaEngine();

@@ -7,7 +7,7 @@
 namespace lo6rs::serialization::detail {
 inline void write_dynamic_section(std::ostream& out, const CObject& object, const Format& f,
                                   const Context& c) {
-    auto entries = object.dynamic_properties();
+    auto entries = object.dynamicProperties();
     if (entries.size() > c.max_collection || (!entries.empty() && c.max_collection < 3))
         throw Error("dynamic property collection limit exceeded");
     memory::Vector<const CDynamicProperty*> sorted;
@@ -80,7 +80,7 @@ inline CDynamicPropertyBag read_dynamic_section(std::istream& in, const Format& 
     CDynamicPropertyBag bag;
     read_dynamic_entries(in, f, c,
                          [&](auto& key, auto& tag, const CType& type, const Context& item) {
-                             bag.add(key, tag, type.read_default(in, f, item));
+                             bag.add(key, tag, type.readDefault(in, f, item));
                          });
     return bag;
 }

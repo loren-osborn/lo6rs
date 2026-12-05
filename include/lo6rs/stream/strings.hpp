@@ -78,14 +78,14 @@ public:
     }
 };
 class LengthString final : public CStreamStringCodec {
-    std::shared_ptr<const CStreamIndexCodec> length_;
+    std::shared_ptr<const CStreamIndexCodec> m_pLength;
 
 public:
     explicit LengthString(std::shared_ptr<const CStreamIndexCodec> length)
-        : length_(std::move(length)) {
-        if (!length_)
+        : m_pLength(std::move(length)) {
+        if (!m_pLength)
             throw Error("missing string length codec");
-        require_stream_index_boundary(length_->boundary_contract());
+        require_stream_index_boundary(m_pLength->boundary_contract());
     }
     CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
@@ -95,12 +95,12 @@ public:
     }
     void write(std::ostream& out, std::string_view value, const Context&,
                const CStreamStringServices&) const override {
-        length_->write(out, value.size());
+        m_pLength->write(out, value.size());
         detail::literal(out, value);
     }
     std::string read(std::istream& in, const Context& c,
                      const CStreamStringServices&) const override {
-        return detail::sized_string_read(in, length_->read(in), c.max_string, std::string{});
+        return detail::sized_string_read(in, m_pLength->read(in), c.max_string, std::string{});
     }
 };
 class PooledString final : public CStreamStringCodec {

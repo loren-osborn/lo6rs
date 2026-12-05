@@ -18,20 +18,20 @@ struct CStreamSectionSpec {
 /// Validated section order. Declaration order determines physical placement;
 /// dependency order determines reading, and reverse order determines finalization.
 class CStreamSectionPlan {
-    memory::Vector<CStreamSectionSpec> sections_;
-    memory::Vector<std::size_t> read_, finalize_;
+    memory::Vector<CStreamSectionSpec> m_sections;
+    memory::Vector<std::size_t> read_, m_finalize;
 
 public:
     explicit CStreamSectionPlan(memory::Vector<CStreamSectionSpec> sections)
-        : sections_(std::move(sections)) {
+        : m_sections(std::move(sections)) {
         memory::UnorderedMap<std::string, std::size_t> names;
-        for (std::size_t i = 0; i < sections_.size(); ++i)
-            if (sections_[i].name.empty() || !names.emplace(sections_[i].name, i).second)
+        for (std::size_t i = 0; i < m_sections.size(); ++i)
+            if (m_sections[i].name.empty() || !names.emplace(m_sections[i].name, i).second)
                 throw Error("empty or duplicate stream section name");
-        memory::Vector<memory::Vector<std::size_t>> dependencies(sections_.size());
-        for (std::size_t i = 0; i < sections_.size(); ++i) {
+        memory::Vector<memory::Vector<std::size_t>> dependencies(m_sections.size());
+        for (std::size_t i = 0; i < m_sections.size(); ++i) {
             memory::UnorderedSet<std::size_t> seen;
-            for (const auto& name : sections_[i].read_dependencies) {
+            for (const auto& name : m_sections[i].read_dependencies) {
                 auto found = names.find(name);
                 if (found == names.end() || !seen.insert(found->second).second)
                     throw Error("missing or duplicate stream section dependency");
@@ -39,10 +39,10 @@ public:
             }
         }
         // Stable topological ordering, without recursive stack growth.
-        memory::Vector<bool> complete(sections_.size());
-        while (read_.size() < sections_.size()) {
+        memory::Vector<bool> complete(m_sections.size());
+        while (read_.size() < m_sections.size()) {
             bool progress = false;
-            for (std::size_t i = 0; i < sections_.size(); ++i) {
+            for (std::size_t i = 0; i < m_sections.size(); ++i) {
                 if (complete[i] || !std::all_of(dependencies[i].begin(), dependencies[i].end(),
                                                 [&](std::size_t d) { return complete[d]; }))
                     continue;
@@ -53,16 +53,16 @@ public:
             if (!progress)
                 throw Error("cyclic stream section dependencies");
         }
-        finalize_.assign(read_.rbegin(), read_.rend());
+        m_finalize.assign(read_.rbegin(), read_.rend());
     }
     const auto& sections() const noexcept {
-        return sections_;
+        return m_sections;
     }
     const auto& read_order() const noexcept {
         return read_;
     }
     const auto& finalization_order() const noexcept {
-        return finalize_;
+        return m_finalize;
     }
 };
 class CStreamStringPool {
@@ -89,16 +89,16 @@ public:
     virtual std::unique_ptr<CStreamSectionState> create(StreamDirection, const Context&) const = 0;
 };
 class CStreamSectionStates {
-    memory::Map<std::string, std::unique_ptr<CStreamSectionState>, std::less<>> states_;
+    memory::Map<std::string, std::unique_ptr<CStreamSectionState>, std::less<>> m_states;
 
 public:
     void add(std::string name, std::unique_ptr<CStreamSectionState> state) {
-        if (!state || !states_.emplace(std::move(name), std::move(state)).second)
+        if (!state || !m_states.emplace(std::move(name), std::move(state)).second)
             throw Error("invalid stream section state");
     }
     CStreamSectionState& at(std::string_view name) const {
-        auto i = states_.find(name);
-        if (i == states_.end())
+        auto i = m_states.find(name);
+        if (i == m_states.end())
             throw Error("missing stream section state");
         return *i->second;
     }

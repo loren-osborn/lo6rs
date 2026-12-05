@@ -25,7 +25,7 @@ template <class T> inline constexpr bool is_any_in_place<std::in_place_type_t<T>
 
 // Temporary compatibility backend. Boost.Any owns and copies the payload.
 class any {
-    boost::any value_;
+    boost::any m_value;
 
     template <class T> friend T* any_cast(any*) noexcept;
     template <class T> friend const T* any_cast(const any*) noexcept;
@@ -36,10 +36,10 @@ class any {
         // transfer it, using a copy if the type does not support moves.
         T temporary(std::forward<Args>(args)...);
         if constexpr (std::is_move_constructible_v<T>)
-            value_ = std::move(temporary);
+            m_value = std::move(temporary);
         else
-            value_ = std::as_const(temporary);
-        return *boost::any_cast<T>(&value_);
+            m_value = std::as_const(temporary);
+        return *boost::any_cast<T>(&m_value);
     }
 
 public:
@@ -52,7 +52,7 @@ public:
     template <class T, class U = std::decay_t<T>>
         requires(!std::is_same_v<U, any> && !detail::is_any_in_place<U> &&
                  std::is_copy_constructible_v<U> && std::is_constructible_v<U, T>)
-    any(T&& value) : value_(std::forward<T>(value)) {}
+    any(T&& value) : m_value(std::forward<T>(value)) {}
 
     template <class T, class... Args, class U = std::decay_t<T>>
         requires(std::is_copy_constructible_v<U> && std::is_constructible_v<U, Args...>)
@@ -89,16 +89,16 @@ public:
     }
 
     void reset() noexcept {
-        value_.clear();
+        m_value.clear();
     }
     void swap(any& other) noexcept {
-        value_.swap(other.value_);
+        m_value.swap(other.m_value);
     }
     bool has_value() const noexcept {
-        return !value_.empty();
+        return !m_value.empty();
     }
     const std::type_info& type() const noexcept {
-        return value_.type();
+        return m_value.type();
     }
 };
 
@@ -114,7 +114,7 @@ template <class T> T* any_cast(any* value) noexcept {
     if constexpr (!std::is_copy_constructible_v<U> || !std::is_same_v<std::decay_t<T>, U>)
         return nullptr;
     else
-        return value ? boost::any_cast<U>(&value->value_) : nullptr;
+        return value ? boost::any_cast<U>(&value->m_value) : nullptr;
 }
 template <class T> const T* any_cast(const any* value) noexcept {
     static_assert(std::is_object_v<T>);
@@ -124,7 +124,7 @@ template <class T> const T* any_cast(const any* value) noexcept {
     if constexpr (!std::is_copy_constructible_v<U> || !std::is_same_v<std::decay_t<T>, U>)
         return nullptr;
     else
-        return value ? boost::any_cast<U>(&value->value_) : nullptr;
+        return value ? boost::any_cast<U>(&value->m_value) : nullptr;
 }
 
 template <class T> T any_cast(any& value) {

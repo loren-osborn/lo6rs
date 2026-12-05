@@ -15,10 +15,10 @@ namespace lo6rs::editor::internal {
 class History {
     static_assert(std::is_nothrow_move_constructible_v<Change>);
     using Batch = memory::Vector<Change>;
-    memory::Vector<Batch> undo_, redo_;
-    Batch pending_;
-    HistoryRetention retention_ = HistoryRetention::RETAIN;
-    bool grouping_ = false, applying_ = false;
+    memory::Vector<Batch> m_undo, m_redo;
+    Batch m_pending;
+    HistoryRetention m_retention = HistoryRetention::RETAIN;
+    bool m_grouping = false, applying_ = false;
     enum class Replay { undo, redo };
     struct CMutationScope {
         bool& flag;
@@ -68,86 +68,86 @@ class History {
 
 public:
     explicit History(HistoryRetention retention = HistoryRetention::RETAIN)
-        : retention_(retention) {}
+        : m_retention(retention) {}
 
     /// Reserve storage for rollback or retained history before mutating.
     void record(Change change) {
         CMutationScope scope(applying_);
-        if (grouping_) {
-            pending_.reserve(pending_.size() + 1);
+        if (m_grouping) {
+            m_pending.reserve(m_pending.size() + 1);
             change.apply(change.after, change.before);
-            pending_.push_back(std::move(change));
-        } else if (retention_ == HistoryRetention::RETAIN) {
+            m_pending.push_back(std::move(change));
+        } else if (m_retention == HistoryRetention::RETAIN) {
             Batch batch;
             batch.reserve(1);
-            undo_.reserve(undo_.size() + 1);
+            m_undo.reserve(m_undo.size() + 1);
             change.apply(change.after, change.before);
             batch.push_back(std::move(change));
-            undo_.push_back(std::move(batch));
-            redo_.clear();
+            m_undo.push_back(std::move(batch));
+            m_redo.clear();
         } else
             change.apply(change.after, change.before);
     }
     void require_no_group() const {
         if (applying_)
             throw std::logic_error("reentrant editor mutation");
-        if (grouping_)
+        if (m_grouping)
             throw std::logic_error("operation not supported inside editor transaction");
     }
     // Only reflected edits are transactional. User callbacks must not make
     // untracked native changes; selecting other live objects is permitted.
     template <class Edit> void transaction(Edit&& edit) {
         require_no_group();
-        if (retention_ == HistoryRetention::RETAIN)
-            undo_.reserve(undo_.size() + 1);
-        grouping_ = true;
+        if (m_retention == HistoryRetention::RETAIN)
+            m_undo.reserve(m_undo.size() + 1);
+        m_grouping = true;
         try {
             std::invoke(std::forward<Edit>(edit));
         } catch (...) {
-            grouping_ = false;
+            m_grouping = false;
             try {
                 CMutationScope scope(applying_);
-                apply_batch(pending_, Replay::undo);
+                apply_batch(m_pending, Replay::undo);
             } catch (...) {
-                pending_.clear();
+                m_pending.clear();
                 throw std::runtime_error("editor transaction rollback failed");
             }
-            pending_.clear();
+            m_pending.clear();
             throw;
         }
-        grouping_ = false;
-        if (!pending_.empty() && retention_ == HistoryRetention::RETAIN) {
-            undo_.push_back(std::move(pending_));
-            redo_.clear();
+        m_grouping = false;
+        if (!m_pending.empty() && m_retention == HistoryRetention::RETAIN) {
+            m_undo.push_back(std::move(m_pending));
+            m_redo.clear();
         }
-        pending_.clear();
+        m_pending.clear();
     }
     // History snapshots are owning values (including retaining resource indices).
     void clear_history() {
         require_no_group();
-        undo_.clear();
-        redo_.clear();
+        m_undo.clear();
+        m_redo.clear();
     }
     bool undo() {
         require_no_group();
         CMutationScope scope(applying_);
-        if (undo_.empty())
+        if (m_undo.empty())
             return false;
-        redo_.reserve(redo_.size() + 1);
-        apply_batch(undo_.back(), Replay::undo);
-        redo_.push_back(std::move(undo_.back()));
-        undo_.pop_back();
+        m_redo.reserve(m_redo.size() + 1);
+        apply_batch(m_undo.back(), Replay::undo);
+        m_redo.push_back(std::move(m_undo.back()));
+        m_undo.pop_back();
         return true;
     }
     bool redo() {
         require_no_group();
         CMutationScope scope(applying_);
-        if (redo_.empty())
+        if (m_redo.empty())
             return false;
-        undo_.reserve(undo_.size() + 1);
-        apply_batch(redo_.back(), Replay::redo);
-        undo_.push_back(std::move(redo_.back()));
-        redo_.pop_back();
+        m_undo.reserve(m_undo.size() + 1);
+        apply_batch(m_redo.back(), Replay::redo);
+        m_undo.push_back(std::move(m_redo.back()));
+        m_redo.pop_back();
         return true;
     }
 };

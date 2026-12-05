@@ -9,7 +9,7 @@ namespace lo6rs::serialization {
 /// A detached snapshot, suitable for staging edits and undo without modifying the object.
 using GenericSnapshot = std::optional<CGenericData>;
 inline GenericSnapshot generic_snapshot(const CObject& object) {
-    if (auto data = object.generic_data())
+    if (auto data = object.genericData())
         return *data;
     return std::nullopt;
 }
@@ -22,7 +22,7 @@ inline GenericSnapshot with_generic_added(const CObject& object, std::string_vie
         throw std::invalid_argument("generic property collides with declared property");
     if (dynamic_property_schema() && key == dynamic_section_name)
         throw std::invalid_argument("reserved dynamic property section");
-    for (auto& p : object.dynamic_properties())
+    for (auto& p : object.dynamicProperties())
         if (p.key == key)
             throw std::invalid_argument("generic property collides with dynamic property");
     auto after = generic_snapshot(object);
@@ -65,6 +65,6 @@ inline GenericSnapshot with_generic_erased(const CObject& object, std::string_vi
     return after;
 }
 inline void replace_generic_snapshot(CObject& object, const GenericSnapshot& data) {
-    object.replace_generic_data(data ? std::make_unique<CGenericData>(*data) : nullptr);
+    object.replaceGenericData(data ? std::make_unique<CGenericData>(*data) : nullptr);
 }
 } // namespace lo6rs::serialization

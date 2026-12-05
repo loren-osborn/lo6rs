@@ -7,30 +7,30 @@
 namespace lo6rs {
 /// Non-retaining view; read/get reject expired identity and get rejects const views.
 class CObjectView {
-    const CObject* ptr_{};
-    std::weak_ptr<int> life_;
-    bool read_only_{};
+    const CObject* m_pPtr{};
+    std::weak_ptr<int> m_pLife;
+    bool m_readOnly{};
 
 public:
     CObjectView() = default;
-    explicit CObjectView(CObject& obj) : ptr_(&obj), life_(obj.lifetime()) {}
-    explicit CObjectView(const CObject& obj) : ptr_(&obj), life_(obj.lifetime()), read_only_(true) {}
+    explicit CObjectView(CObject& obj) : m_pPtr(&obj), m_pLife(obj.lifetime()) {}
+    explicit CObjectView(const CObject& obj) : m_pPtr(&obj), m_pLife(obj.lifetime()), m_readOnly(true) {}
     bool alive() const noexcept {
-        return ptr_ && !life_.expired();
+        return m_pPtr && !m_pLife.expired();
     }
     const CObject* identity() const noexcept {
-        return ptr_;
+        return m_pPtr;
     }
     bool read_only() const noexcept {
-        return read_only_;
+        return m_readOnly;
     }
     const CObject& read() const {
         if (!alive())
             throw std::runtime_error("object no longer alive");
-        return *ptr_;
+        return *m_pPtr;
     }
     CObject& get() const {
-        if (read_only_)
+        if (m_readOnly)
             throw std::invalid_argument("read-only object");
         return const_cast<CObject&>(read());
     }

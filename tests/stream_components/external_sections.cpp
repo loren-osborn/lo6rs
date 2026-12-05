@@ -2,27 +2,27 @@
 
 // Independently implemented dictionary section and a codec referencing it.
 class ExtraDictionaryState final : public CStreamSectionState {
-    CStreamDictionary<std::string> ids_;
-    memory::Vector<std::string> entries_;
+    CStreamDictionary<std::string> m_ids;
+    memory::Vector<std::string> m_entries;
 
 public:
     std::size_t intern(std::string_view value, const Context& c) {
-        if (auto id = ids_.find(std::string(value)))
+        if (auto id = m_ids.find(std::string(value)))
             return *id;
-        auto id = ids_.append(std::string(value), c.max_collection);
-        entries_.emplace_back(value);
+        auto id = m_ids.append(std::string(value), c.max_collection);
+        m_entries.emplace_back(value);
         return id;
     }
     const std::string& lookup(std::size_t id) const {
-        if (id >= entries_.size())
+        if (id >= m_entries.size())
             throw Error("invalid extra dictionary index");
-        return entries_[id];
+        return m_entries[id];
     }
     void write(std::ostream& out, const Context& c, const CStreamStringServices&) override {
         auto count = network_index32();
         auto codec = length_prefixed_string(count);
-        count->write(out, entries_.size());
-        for (const auto& entry : entries_)
+        count->write(out, m_entries.size());
+        for (const auto& entry : m_entries)
             codec->write(out, entry, c, {});
     }
     void read(std::istream& in, const Context& c, const CStreamStringServices&) override {
@@ -33,21 +33,21 @@ public:
             throw Error("extra dictionary limit");
         for (std::size_t i = 0; i < n; ++i) {
             auto value = codec->read(in, c, {});
-            if (ids_.find(value))
+            if (m_ids.find(value))
                 throw Error("duplicate extra dictionary value");
             (void)intern(value, c);
         }
     }
 };
 class ExtraDictionary final : public CStreamSectionComponent {
-    std::string name_;
-    memory::Vector<std::string> dependencies_;
+    std::string m_name;
+    memory::Vector<std::string> m_dependencies;
 
 public:
     explicit ExtraDictionary(std::string name = "extra", memory::Vector<std::string> deps = {})
-        : name_(std::move(name)), dependencies_(std::move(deps)) {}
+        : m_name(std::move(name)), m_dependencies(std::move(deps)) {}
     CStreamSectionSpec specification() const override {
-        return {name_, dependencies_};
+        return {m_name, m_dependencies};
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;

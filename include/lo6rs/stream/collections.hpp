@@ -53,15 +53,15 @@ public:
 // self-delimiting binary element starts with the closing byte. Only probe
 // between elements; never scan payload bytes for markers.
 class MarkedCollection final : public CStreamCollectionCodec {
-    char begin_, item_, end_;
+    char begin_, m_item, m_end;
     static void expect_byte(std::istream& in, char expected) {
         if (detail::get(in) != expected)
             throw Error("invalid collection marker");
     }
 
 public:
-    MarkedCollection(char begin, char item, char end) : begin_(begin), item_(item), end_(end) {
-        if (item_ == end_)
+    MarkedCollection(char begin, char item, char end) : begin_(begin), m_item(item), m_end(end) {
+        if (m_item == m_end)
             throw Error("ambiguous collection item and end markers");
     }
     StreamRepresentation representation() const noexcept override {
@@ -76,11 +76,11 @@ public:
         detail::put(out, begin_);
     }
     void item_begin_write(std::ostream& out, const Context&, std::size_t) const override {
-        detail::put(out, item_);
+        detail::put(out, m_item);
     }
     void item_end_write(std::ostream&, const Context&) const override {}
     void end_write(std::ostream& out, const Context&) const override {
-        detail::put(out, end_);
+        detail::put(out, m_end);
     }
     std::optional<std::size_t> begin_read(std::istream& in, const Context&) const override {
         expect_byte(in, begin_);
@@ -88,18 +88,18 @@ public:
     }
     bool has_item(std::istream& in, const Context&) const override {
         auto b = in.rdbuf()->sgetc();
-        if (b == std::char_traits<char>::to_int_type(item_))
+        if (b == std::char_traits<char>::to_int_type(m_item))
             return true;
-        if (b == std::char_traits<char>::to_int_type(end_))
+        if (b == std::char_traits<char>::to_int_type(m_end))
             return false;
         throw Error("invalid or truncated collection marker");
     }
     void item_begin_read(std::istream& in, const Context&, std::size_t) const override {
-        expect_byte(in, item_);
+        expect_byte(in, m_item);
     }
     void item_end_read(std::istream&, const Context&) const override {}
     void end_read(std::istream& in, const Context&) const override {
-        expect_byte(in, end_);
+        expect_byte(in, m_end);
     }
 };
 } // namespace stream_detail
@@ -116,10 +116,10 @@ inline std::shared_ptr<const CStreamCollectionCodec> marked_collection(char begi
 enum class TextCollectionLayout { INDENTED, COMPACT };
 namespace stream_detail {
 class TextCollection final : public CStreamCollectionCodec {
-    TextCollectionLayout layout_;
+    TextCollectionLayout m_layout;
 
 public:
-    explicit TextCollection(TextCollectionLayout layout) : layout_(layout) {
+    explicit TextCollection(TextCollectionLayout layout) : m_layout(layout) {
         if (layout != TextCollectionLayout::INDENTED && layout != TextCollectionLayout::COMPACT)
             throw Error("invalid text collection layout");
     }
@@ -138,7 +138,7 @@ public:
     }
     void item_begin_write(std::ostream& out, const Context& c, std::size_t) const override {
         out.iword(Text::empty_slot()) = 0;
-        if (layout_ == TextCollectionLayout::INDENTED)
+        if (m_layout == TextCollectionLayout::INDENTED)
             detail::text_line(out, c);
     }
     void item_end_write(std::ostream& out, const Context& c) const override {
@@ -147,7 +147,7 @@ public:
     }
     void end_write(std::ostream& out, const Context& c) const override {
         --out.iword(Text::depth_slot());
-        if (layout_ == TextCollectionLayout::INDENTED && !out.iword(Text::empty_slot()))
+        if (m_layout == TextCollectionLayout::INDENTED && !out.iword(Text::empty_slot()))
             detail::text_line(out, c);
         detail::put(out, detail::text_syntax(c).collection_close);
         out.iword(Text::empty_slot()) = 0;

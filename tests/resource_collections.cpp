@@ -64,12 +64,12 @@ static void associative_replacement() {
         source["source"].emplace_back(0);
         target["old"].emplace_back(1);
         auto type = value_type<NestedRefs>();
-        auto snapshot = type->copy_value(&source);
-        type->restore_value(&target, snapshot);
+        auto snapshot = type->copyValue(&source);
+        type->restoreValue(&target, snapshot);
         CHECK(target.size() == 1 && target.at("source").front().index() == 0);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
-        auto self = type->copy_value(&target);
-        type->assign_value(&target, self);
+        auto self = type->copyValue(&target);
+        type->assignValue(&target, self);
         CHECK(c.count(0) == 4 && c.count(1) == 0);
     }
     CHECK(c.count(0) == 0 && c.count(1) == 0);
@@ -78,13 +78,13 @@ static void associative_replacement() {
         source.emplace("new", Ref(0));
         target.emplace("old", Ref(1));
         auto type = unordered_map_type<std::string, Ref>(string_type(), resource_index_type<Ref>());
-        auto snapshot = type->copy_value(&source);
-        type->assign_value(&target, snapshot);
+        auto snapshot = type->copyValue(&source);
+        type->assignValue(&target, snapshot);
         CHECK(target.size() == 1 && target.at("new").index() == 0);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
         // Exercise the instantiated base path as well as the descriptor override.
         const auto& native = dynamic_cast<const CNativeType<NamedRefs>&>(*type);
-        native.CNativeType<NamedRefs>::restore_value(&target, snapshot);
+        native.CNativeType<NamedRefs>::restoreValue(&target, snapshot);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
     }
     CHECK(c.count(0) == 0 && c.count(1) == 0);
@@ -95,8 +95,8 @@ static void associative_replacement() {
         source.emplace(7, Ref(0));
         target.emplace(8, Ref(1));
         auto type = value_type<PmrNamedRefs>();
-        auto snapshot = type->copy_value(&source);
-        type->restore_value(&target, snapshot);
+        auto snapshot = type->copyValue(&source);
+        type->restoreValue(&target, snapshot);
         CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
         for (auto f : serialization::formats()) {
@@ -106,14 +106,14 @@ static void associative_replacement() {
             CHECK(target.get_allocator().resource() == &second && target.at(7).index() == 0);
             CHECK(c.count(0) == 3 && c.count(1) == 0);
         }
-        THROWS(type->restore_value(&target, memory::any(42)));
+        THROWS(type->restoreValue(&target, memory::any(42)));
         CHECK(target.at(7).index() == 0 && c.count(0) == 3);
         target.clear();
         target.emplace(8, Ref(1));
         second.fail = true;
         bool rejected = false;
         try {
-            type->restore_value(&target, snapshot);
+            type->restoreValue(&target, snapshot);
         } catch (const std::bad_alloc&) {
             rejected = true;
         }
@@ -130,7 +130,7 @@ static void associative_replacement() {
         CHECK(rejected && target.size() == 1 && target.at(8).index() == 1);
         CHECK(c.count(0) == 2 && c.count(1) == 1);
         second.fail = false;
-        type->restore_value(&target, snapshot);
+        type->restoreValue(&target, snapshot);
         CHECK(target.at(7).index() == 0 && c.count(0) == 3 && c.count(1) == 0);
     }
     CHECK(c.count(0) == 0 && c.count(1) == 0);

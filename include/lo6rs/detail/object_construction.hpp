@@ -32,7 +32,7 @@ inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
     data->format = f.id;
     data->unknown_class_name = name;
     data->unknown_base = &base;
-    object->replace_generic_data(std::move(data));
+    object->replaceGenericData(std::move(data));
     return memory::share(std::move(object));
 }
 } // namespace lo6rs::serialization::detail

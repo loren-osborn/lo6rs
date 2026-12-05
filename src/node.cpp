@@ -319,68 +319,68 @@ struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
     }
 };
 CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator)
-    : impl_(memory::make_shared<Impl>(env, realm, evaluator, nullptr)) {
-    impl_->initialize();
+    : m_pImpl(memory::make_shared<Impl>(env, realm, evaluator, nullptr)) {
+    m_pImpl->initialize();
 }
 CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator, Session& session)
-    : impl_(memory::make_shared<Impl>(env, realm, evaluator, &session)) {
-    impl_->initialize();
+    : m_pImpl(memory::make_shared<Impl>(env, realm, evaluator, &session)) {
+    m_pImpl->initialize();
 }
 CNodeEngine::~CNodeEngine() {
     // The host can retain the realm after this adapter dies. Clear native
     // function roots even in that case, and invalidate native callbacks.
     try {
-        impl_->require_active();
-        Scope scope(impl_->env);
-        (void)impl_->helper("__lo6rs_clear_retained", {});
+        m_pImpl->require_active();
+        Scope scope(m_pImpl->env);
+        (void)m_pImpl->helper("__lo6rs_clear_retained", {});
     } catch (...) {
         // Teardown cannot propagate a script exception.
     }
-    impl_->active = false;
+    m_pImpl->active = false;
 }
 void CNodeEngine::bind(std::string_view name, CObject& o) {
-    impl_->require_active();
-    Scope scope(impl_->env);
-    impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
+    m_pImpl->require_active();
+    Scope scope(m_pImpl->env);
+    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
 }
 void CNodeEngine::bind(std::string_view name, const CObject& o) {
-    impl_->require_active();
-    Scope scope(impl_->env);
-    impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
+    m_pImpl->require_active();
+    Scope scope(m_pImpl->env);
+    m_pImpl->bind_global(name, "__lo6rs_wrap", m_pImpl->bridge.session.bind(o).id);
 }
 void CNodeEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
-    impl_->require_active();
-    Scope scope(impl_->env);
+    m_pImpl->require_active();
+    Scope scope(m_pImpl->env);
     if (!list.valid_id(index))
         throw std::invalid_argument("invalid list item");
-    impl_->bind_global(name, "__lo6rs_list", impl_->bridge.list_id({&list, index}));
+    m_pImpl->bind_global(name, "__lo6rs_list", m_pImpl->bridge.list_id({&list, index}));
 }
 Value CNodeEngine::evaluate(std::string_view source) {
-    impl_->require_active();
-    Scope scope(impl_->env);
-    return impl_->primitive(impl_->call(impl_->evaluator.get(), {impl_->str(source)}));
+    m_pImpl->require_active();
+    Scope scope(m_pImpl->env);
+    return m_pImpl->primitive(m_pImpl->call(m_pImpl->evaluator.get(), {m_pImpl->str(source)}));
 }
 Value CNodeEngine::call_global(std::string_view name, const Array& args) {
-    impl_->require_active();
+    m_pImpl->require_active();
     validate_name(name);
-    Scope scope(impl_->env);
-    return impl_->unpack_pair(impl_->helper("__lo6rs_call", {impl_->str(name), impl_->pack(args)}));
+    Scope scope(m_pImpl->env);
+    return m_pImpl->unpack_pair(m_pImpl->helper("__lo6rs_call", {m_pImpl->str(name), m_pImpl->pack(args)}));
 }
 bool CNodeEngine::has_global_callable(std::string_view name) {
-    impl_->require_active();
+    m_pImpl->require_active();
     validate_name(name);
-    Scope scope(impl_->env);
+    Scope scope(m_pImpl->env);
     return std::get<bool>(
-        impl_->primitive(impl_->helper("__lo6rs_has_callable", {impl_->str(name)})));
+        m_pImpl->primitive(m_pImpl->helper("__lo6rs_has_callable", {m_pImpl->str(name)})));
 }
 Session::Callable CNodeEngine::retain_global_callable(std::string_view name) {
-    impl_->require_active();
+    m_pImpl->require_active();
     validate_name(name);
-    Scope scope(impl_->env);
-    return impl_->retain(name);
+    Scope scope(m_pImpl->env);
+    return m_pImpl->retain(name);
 }
 void CNodeEngine::bind_host_callable(std::string name, Session::Callable fn) {
-    impl_->require_active();
-    impl_->bridge.bind_host_callable(std::move(name), std::move(fn));
+    m_pImpl->require_active();
+    m_pImpl->bridge.bind_host_callable(std::move(name), std::move(fn));
 }
 } // namespace lo6rs::scripting

@@ -64,8 +64,8 @@ void test_native_object_copy() {
                 value->id == 7 && value->x == 3 && value->y == 4 && value->energy == 34 &&
                     value->age == 8 && value->thrift == 1 && value->status == source->status &&
                     value->living_type.index() == grazer && value->creature_target.lock() == prey &&
-                    value->food_target.lock() == food && value->generic_properties().size() == 1 &&
-                    value->generic_properties().front().value.render() == "42",
+                    value->food_target.lock() == food && value->genericProperties().size() == 1 &&
+                    value->genericProperties().front().value.render() == "42",
                 "native copy lost state");
         }
         const auto& same = *destination;
@@ -79,8 +79,8 @@ void test_native_object_copy() {
         }
         source->energy = 12;
         require(copy->energy == 34 && destination->energy == 34 &&
-                    copy->generic_properties().front().value.render() == "42" &&
-                    destination->generic_properties().front().value.render() == "42",
+                    copy->genericProperties().front().value.render() == "42" &&
+                    destination->genericProperties().front().value.render() == "42",
                 "copied state was not independent");
         source.reset();
         require(!source_view.alive() && copy_view.alive() && destination_view.alive() &&
@@ -88,7 +88,7 @@ void test_native_object_copy() {
                 "source destruction affected copies");
         Creature empty;
         *destination = empty;
-        require(!destination->living_type && destination->generic_properties().empty() &&
+        require(!destination->living_type && destination->genericProperties().empty() &&
                     destination->creature_target.expired() && destination->food_target.expired() &&
                     destination_view.alive() && living_types().count(grazer) == g + 1,
                 "default assignment failed");

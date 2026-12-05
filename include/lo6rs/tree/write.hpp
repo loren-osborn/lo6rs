@@ -33,9 +33,9 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             throw Error("tree object limit exceeded");
         traversal.begin_definition(*object, child.max_collection);
         const auto& cls = object->class_info();
-        if (auto data = object->generic_data(); data && data->graph_identity_context)
+        if (auto data = object->genericData(); data && data->graph_identity_context)
             throw Error("graph opaque data requires original graph identity context");
-        if (auto data = object->generic_data(); data && data->unknown_class_name) {
+        if (auto data = object->genericData(); data && data->unknown_class_name) {
             auto& name = *data->unknown_class_name;
             auto base = data->unknown_base;
             if (child.unknown_classes != UnknownClassPolicy::PRESERVE ||

@@ -6,7 +6,7 @@
 
 namespace lo6rs::editor {
 inline memory::any Session::invoke(std::string_view n, const std::vector<memory::any>& args) {
-    history_.require_no_group();
+    m_history.require_no_group();
     auto& o = inspect();
     auto& m = o.class_info().method(n);
     return read_only() ? m.invoke(o, args) : m.invoke(selected(), args);
@@ -21,7 +21,7 @@ inline std::string Session::invoke_text(std::string_view n, std::istream& input)
         if (p.passing == Passing::MUTABLE_REFERENCE)
             throw std::invalid_argument(
                 "text method editor cannot supply native mutable reference");
-        args.push_back(p.type->read_default(input, f, c));
+        args.push_back(p.type->readDefault(input, f, c));
     }
     input >> std::ws;
     if (input.peek() != EOF)
@@ -29,9 +29,9 @@ inline std::string Session::invoke_text(std::string_view n, std::istream& input)
     auto result = invoke(n, args);
     if (m.return_passing() != Passing::VALUE)
         result =
-            m.return_type().copy_reference(result, m.return_passing() == Passing::CONST_REFERENCE);
+            m.return_type().copyReference(result, m.return_passing() == Passing::CONST_REFERENCE);
     std::ostringstream out;
-    m.return_type().write_value(out, result, f, c);
+    m.return_type().writeValue(out, result, f, c);
     return out.str();
 }
 } // namespace lo6rs::editor

@@ -18,8 +18,8 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         binary->register_object(o.class_info(), c);
     detail::check_dynamic_schema(o.class_info(), fields);
     const bool dynamic_section =
-        dynamic_property_schema() && (!f.next_field || !o.dynamic_properties().empty());
-    const auto* generic = o.generic_data();
+        dynamic_property_schema() && (!f.next_field || !o.dynamicProperties().empty());
+    const auto* generic = o.genericData();
     const bool binary_opaque = binary && generic && binary->accepts_opaque(*generic);
     if (generic && generic->stream_provenance && !binary_opaque)
         throw Error("incompatible opaque stream provenance");
@@ -40,7 +40,7 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         for (auto& p : generic->properties) {
             if (dynamic_property_schema() && p.key == dynamic_section_name)
                 throw Error("opaque field uses reserved dynamic section name");
-            for (auto& entry : o.dynamic_properties())
+            for (auto& entry : o.dynamicProperties())
                 if (entry.key == p.key)
                     throw Error("opaque field collides with dynamic property");
             if (p.key.empty())

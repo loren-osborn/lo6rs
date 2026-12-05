@@ -89,7 +89,7 @@ int main() {
         auto graph = read_graph(in, format<CLegacyText>(), c);
         auto& out = dynamic_cast<World&>(graph.root());
         auto p = std::dynamic_pointer_cast<UnknownBehavior>(out.broad);
-        CHECK(p && p->rank == 7 && p->generic_properties().size() == 1);
+        CHECK(p && p->rank == 7 && p->genericProperties().size() == 1);
         CHECK(*out.narrow[0] == p && *out.narrow[1] == p);
         auto p2 = std::dynamic_pointer_cast<UnknownBehavior>(out.second);
         CHECK(p2 && p2->rank == 9 && p->peer.lock() == p2);
@@ -123,7 +123,7 @@ int main() {
         auto& population_world = dynamic_cast<World&>(population_graph.root());
         auto second = std::dynamic_pointer_cast<UnknownBehavior>(population_world.second);
         CHECK(second && second->rank == 9 && second != population_world.broad);
-        CHECK(second->generic_properties().size() == 1);
+        CHECK(second->genericProperties().size() == 1);
         std::ostringstream population_out;
         write_graph(population_out, population_graph, format<CLegacyText>(), c);
         CHECK(population_out.str() == population);

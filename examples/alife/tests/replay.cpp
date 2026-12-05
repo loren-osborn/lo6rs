@@ -68,7 +68,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(levels().count(index) == 2 && !levels().resident(index),
                         "associative retention loaded a level");
                 std::size_t visited = 0;
-                named_type->visit_resource_references(&named, [&](const CListBase& list, int id) {
+                named_type->visitResourceReferences(&named, [&](const CListBase& list, int id) {
                     require(&list == &levels() && id == index, "wrong associative resource edge");
                     ++visited;
                 });
@@ -147,9 +147,9 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                     std::dynamic_pointer_cast<Terrain>(recovered_level->terrain.front());
                 require(placeholder && placeholder->x == original.terrain.front()->x &&
                             placeholder->y == original.terrain.front()->y &&
-                            placeholder->generic_properties().size() == 2,
+                            placeholder->genericProperties().size() == 2,
                         "unknown terrain lost position or opaque properties");
-                auto* evidence = placeholder->generic_data();
+                auto* evidence = placeholder->genericData();
                 require(evidence && evidence->unknown_class && evidence->unknown_definitions &&
                             evidence->unknown_class->name() == "Future wall" &&
                             evidence->unknown_definitions->instance_count == 1 &&
@@ -360,8 +360,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 std::istringstream future_input(future);
                 auto graph = read_graph(future_input, format<Text>(), recovery);
                 auto& restored_game = dynamic_cast<Game&>(graph.at(0));
-                auto* baseline = restored_game.baseline.generic_data();
-                auto* running = restored_game.level->generic_data();
+                auto* baseline = restored_game.baseline.genericData();
+                auto* running = restored_game.level->genericData();
                 require(baseline && running && baseline->unknown_definitions &&
                             baseline->unknown_definitions == running->unknown_definitions &&
                             baseline->unknown_definitions->instance_count == 2,

@@ -41,8 +41,8 @@ namespace detail {
 inline const auto* const node_registration = &Node::static_class_info();
 }
 class Snapshot {
-    memory::Vector<std::unique_ptr<Node>> nodes_;
-    memory::UnorderedMap<const CClassInfo*, Node*> classes_;
+    memory::Vector<std::unique_ptr<Node>> m_nodes;
+    memory::UnorderedMap<const CClassInfo*, Node*> m_classes;
     memory::UnorderedMap<const CListBase*, Node*> lists_;
     Node& make(std::string p, std::string h, std::string k, Node* parent = nullptr) {
         auto n = std::make_unique<Node>();
@@ -50,7 +50,7 @@ class Snapshot {
         n->human = std::move(h);
         n->kind = std::move(k);
         auto& r = *n;
-        nodes_.push_back(std::move(n));
+        m_nodes.push_back(std::move(n));
         if (parent)
             parent->children.push_back(&r);
         return r;
@@ -100,16 +100,16 @@ class Snapshot {
         n.details = {"native size: " + std::to_string(t.size()),
                      "alignment: " + std::to_string(t.alignment()),
                      "nullable: " + std::string(t.nullable() ? "yes" : "no"),
-                     "pointee const: " + std::string(t.pointee_const() ? "yes" : "no")};
-        if (auto b = t.numeric_bounds()) {
+                     "pointee const: " + std::string(t.pointeeConst() ? "yes" : "no")};
+        if (auto b = t.numericBounds()) {
             n.details.push_back("minimum: " + std::to_string(b->minimum));
             n.details.push_back("maximum: " + std::to_string(b->maximum));
         }
         for (auto& choice : t.choices())
             make(choice, "choice", n);
-        if (auto cls = t.referenced_class(); cls && classes_.contains(cls))
-            n.references.push_back(classes_.at(cls));
-        if (auto list = t.target_list(); list && lists_.contains(list))
+        if (auto cls = t.referencedClass(); cls && m_classes.contains(cls))
+            n.references.push_back(m_classes.at(cls));
+        if (auto list = t.targetList(); list && lists_.contains(list))
             n.references.push_back(lists_.at(list));
         if (auto e = t.element_type())
             type(*e, n);
@@ -121,7 +121,7 @@ class Snapshot {
             auto& child = make("mapped", "Mapped value", "associative value", &n);
             type(*value, child);
         }
-        for (auto& field : t.bitfield_members()) {
+        for (auto& field : t.bitfieldMembers()) {
             auto& child = make(field.name, "bitfield member", n);
             child.details = {"bit offset: " + std::to_string(field.offset),
                              "bit width: " + std::to_string(field.width)};
@@ -133,7 +133,7 @@ class Snapshot {
         for (const auto& value : values) {
             const auto* definition = metadata_schema().find(value.key, target);
             auto& n = make(definition->name, "metadata attribute", parent);
-            n.attribute = CMetadataValue{value.key, value.type->copy_boxed(value.value), value.type};
+            n.attribute = CMetadataValue{value.key, value.type->copyBoxed(value.value), value.type};
             type(*value.type, n);
         }
     }
@@ -166,7 +166,7 @@ class Snapshot {
             node.details.push_back("source bytes: " + std::to_string(entry.source.bytes.size()));
             if (auto& value = entry.validated) {
                 node.attribute =
-                    CMetadataValue{value->key, value->type->copy_boxed(value->value), value->type};
+                    CMetadataValue{value->key, value->type->copyBoxed(value->value), value->type};
                 type(*value->type, node);
             }
         }
@@ -179,10 +179,10 @@ public:
         auto& lists = make("lists", "Lists", "registry", &root);
         auto& formats = make("formats", "Serialization Formats", "registry", &root);
         for (auto cls : class_registry())
-            classes_.emplace(cls, &make(cls->name(), "class", classes));
+            m_classes.emplace(cls, &make(cls->name(), "class", classes));
         // Resolve lazily constructed list accessors before taking the registry snapshot.
         auto prepare = [&](auto&& self, const CType& t) -> void {
-            (void)t.target_list();
+            (void)t.targetList();
             if (auto e = t.element_type())
                 self(self, *e);
         };
@@ -204,10 +204,10 @@ public:
         for (auto list : registered_lists)
             lists_.emplace(list, &make(list->name(), "list", lists));
         for (auto cls : class_registry()) {
-            auto& n = *classes_.at(cls);
+            auto& n = *m_classes.at(cls);
             n.details.push_back(cls->constructible() ? "constructible" : "not constructible");
             if (auto p = cls->parent())
-                n.references.push_back(classes_.at(p));
+                n.references.push_back(m_classes.at(p));
             attributes(cls->metadata_values(), MetadataTarget::CLASS_DEFINITION, n);
             for (auto& prop : cls->own_properties()) {
                 auto& p = make(prop.name(), "property", n);
@@ -232,7 +232,7 @@ public:
                 for (auto& arg : method.parameters()) {
                     auto name = std::string(arg.internal_name);
                     auto& a = make(name, name, "parameter", &m);
-                    a.details.push_back(arg.default_value ? "optional" : "required");
+                    a.details.push_back(arg.defaultValue ? "optional" : "required");
                     type(*arg.type, a);
                 }
             }
@@ -268,12 +268,12 @@ public:
     // Add the read-scoped evidence for one recovered population, without
     // publishing it into the authoritative registry snapshot.
     explicit Snapshot(const CObject& recovered) : Snapshot() {
-        auto data = recovered.generic_data();
+        auto data = recovered.genericData();
         if (!data || !data->unknown_definitions)
             return;
         auto& set = *data->unknown_definitions;
         auto name = std::string(set.class_name);
-        auto& node = make(name, name, "recovered definition", nodes_.front().get());
+        auto& node = make(name, name, "recovered definition", m_nodes.front().get());
         node.details = {"format: " + std::string(set.format),
                         "instances: " + std::to_string(set.instance_count)};
         if (auto cls = data->unknown_class) {
@@ -294,11 +294,11 @@ public:
         }
     }
     const Node& root() const {
-        return *nodes_.front();
+        return *m_nodes.front();
     }
     void attach(editor::Session& session, std::string prefix = "metadata") const {
-        for (std::size_t i = 0; i < nodes_.size(); ++i)
-            session.bind(prefix + "/" + std::to_string(i), std::as_const(*nodes_[i]));
+        for (std::size_t i = 0; i < m_nodes.size(); ++i)
+            session.bind(prefix + "/" + std::to_string(i), std::as_const(*m_nodes[i]));
         session.select(root());
     }
 };

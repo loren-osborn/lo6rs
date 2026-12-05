@@ -56,8 +56,8 @@ template <class... Lists> class CMasterResourceList : public CListBase {
                   "duplicate resource list tag");
     static constexpr auto sorted = catalog_detail::sort_tags(Tags{});
     static_assert(sorted.second == sizeof...(Lists), "cyclic resource list dependency");
-    std::array<CResourceList*, sizeof...(Lists)> order_;
-    TypedType<CResourceList*> element_ = value_type<CResourceList*>();
+    std::array<CResourceList*, sizeof...(Lists)> m_order;
+    TypedType<CResourceList*> m_pElement = value_type<CResourceList*>();
     void check(std::int32_t i) const {
         if (!valid_id(i))
             throw std::out_of_range("invalid master catalog index");
@@ -72,11 +72,11 @@ public:
             for (std::size_t j = 0; j < i; ++j)
                 if (all[i]->tag_type() == all[j]->tag_type())
                     throw std::invalid_argument("duplicate resource list tag");
-            order_[i] = all[sorted.first[i]];
+            m_order[i] = all[sorted.first[i]];
         }
     }
     std::size_t size() const noexcept override {
-        return order_.size();
+        return m_order.size();
     }
     bool valid_id(std::int32_t i) const noexcept override {
         return i >= 0 && static_cast<std::size_t>(i) < size();
@@ -90,14 +90,14 @@ public:
     }
     const Name& item_name(std::int32_t i) const override {
         check(i);
-        return order_[i]->name();
+        return m_order[i]->name();
     }
     const void* item_address(std::int32_t i) const override {
         check(i);
-        return &order_[i];
+        return &m_order[i];
     }
     const CType& element_type() const noexcept override {
-        return *element_;
+        return *m_pElement;
     }
     std::int32_t find_id(std::string_view n, bool human = false) const override {
         for (auto i : ids()) {
@@ -108,22 +108,22 @@ public:
         throw std::out_of_range("unknown master catalog entry");
     }
     const auto& order() const noexcept {
-        return order_;
+        return m_order;
     }
     auto begin() const noexcept {
-        return order_.begin();
+        return m_order.begin();
     }
     auto end() const noexcept {
-        return order_.end();
+        return m_order.end();
     }
     auto rbegin() const noexcept {
-        return order_.rbegin();
+        return m_order.rbegin();
     }
     auto rend() const noexcept {
-        return order_.rend();
+        return m_order.rend();
     }
     void preload_all() {
-        for (auto list : order_)
+        for (auto list : m_order)
             for (auto id : list->ordered_ids())
                 list->preload(id);
     }

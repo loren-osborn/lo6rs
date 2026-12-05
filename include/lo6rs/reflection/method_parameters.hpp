@@ -28,12 +28,12 @@ struct Parameter {
     TypePtr type;
     Passing passing;
     memory::String internal_name;
-    std::optional<memory::any> default_value;
+    std::optional<memory::any> defaultValue;
 };
 template <class T> struct CNamedParameter {
     TypedType<T> type;
     memory::String internal_name;
-    std::optional<memory::any> default_value;
+    std::optional<memory::any> defaultValue;
 };
 template <class T> CNamedParameter<T> parameter(std::string_view name, TypedType<T> type) {
     return {std::move(type), memory::String(name), std::nullopt};
@@ -53,16 +53,16 @@ constexpr Passing passing =
 template <class T> using storage_t = std::remove_cvref_t<T>;
 template <class A> class CArgumentHolder {
     using T = storage_t<A>;
-    std::conditional_t<std::is_abstract_v<T>, std::nullptr_t, std::optional<T>> own_{};
-    const T* ptr_{};
-    T* mutable_ptr_{};
+    std::conditional_t<std::is_abstract_v<T>, std::nullptr_t, std::optional<T>> m_own{};
+    const T* m_pPtr{};
+    T* m_pMutablePtr{};
 
 public:
     CArgumentHolder(const memory::any& a, const CType& type) {
         static_assert(!std::is_rvalue_reference_v<A>, "rvalue reference methods are not supported");
         if constexpr (passing<A> == Passing::MUTABLE_REFERENCE) {
             if (auto p = memory::any_cast<std::reference_wrapper<T>>(&a))
-                mutable_ptr_ = &p->get();
+                m_pMutablePtr = &p->get();
             else if constexpr (std::derived_from<T, CObject>) {
                 auto r = memory::any_cast<CObjectRef>(&a);
                 if (!r || r->read_only || !r->object)
@@ -70,25 +70,25 @@ public:
                 auto object = dynamic_cast<const T*>(r->object);
                 if (!object)
                     throw std::invalid_argument("incompatible object reference");
-                mutable_ptr_ = const_cast<T*>(object);
+                m_pMutablePtr = const_cast<T*>(object);
             } else
                 throw std::invalid_argument("mutable argument requires a native reference");
-            ptr_ = mutable_ptr_;
+            m_pPtr = m_pMutablePtr;
         } else {
             if (auto p = memory::any_cast<T>(&a))
-                ptr_ = p;
+                m_pPtr = p;
             else if (auto reference = memory::any_cast<std::reference_wrapper<T>>(&a))
-                ptr_ = &reference->get();
+                m_pPtr = &reference->get();
             else if (auto constant_reference =
                          memory::any_cast<std::reference_wrapper<const T>>(&a))
-                ptr_ = &constant_reference->get();
+                m_pPtr = &constant_reference->get();
             else if constexpr (passing<A> == Passing::CONST_REFERENCE &&
                                std::derived_from<T, CObject>) {
                 auto r = memory::any_cast<CObjectRef>(&a);
                 if (!r || !r->object)
                     throw std::invalid_argument("object reference required");
-                ptr_ = dynamic_cast<const T*>(r->object);
-                if (!ptr_)
+                m_pPtr = dynamic_cast<const T*>(r->object);
+                if (!m_pPtr)
                     throw std::invalid_argument("incompatible object reference");
             } else if constexpr (std::is_pointer_v<T> &&
                                  std::derived_from<std::remove_cv_t<std::remove_pointer_t<T>>,
@@ -99,25 +99,25 @@ public:
                     auto object = dynamic_cast<T>(const_cast<CObject*>(r->object));
                     if (r->object && !object)
                         throw std::invalid_argument("incompatible object argument");
-                    own_.emplace(object);
+                    m_own.emplace(object);
                 } else
                     throw std::invalid_argument("argument native type mismatch");
             } else
                 throw std::invalid_argument("argument native type mismatch");
         }
         if constexpr (!(std::is_lvalue_reference_v<A> && std::derived_from<T, CObject>))
-            type.validate(ptr_ ? ptr_ : &*own_);
+            type.validate(m_pPtr ? m_pPtr : &*m_own);
     }
     decltype(auto) get() {
         if constexpr (passing<A> == Passing::MUTABLE_REFERENCE)
-            return *mutable_ptr_;
+            return *m_pMutablePtr;
         else if constexpr (passing<A> == Passing::CONST_REFERENCE) {
             if constexpr (std::is_abstract_v<T>)
-                return static_cast<const T&>(*ptr_);
+                return static_cast<const T&>(*m_pPtr);
             else
-                return static_cast<const T&>(ptr_ ? *ptr_ : *own_);
+                return static_cast<const T&>(m_pPtr ? *m_pPtr : *m_own);
         } else
-            return T(ptr_ ? *ptr_ : *own_);
+            return T(m_pPtr ? *m_pPtr : *m_own);
     }
 };
 } // namespace detail

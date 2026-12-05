@@ -13,7 +13,7 @@ inline std::pair<const CType*, const void*> locate_value(const CType& root_type,
         auto element = type->element_type();
         if (!element)
             throw std::invalid_argument("not a collection");
-        value = type->element_address(value, i);
+        value = type->elementAddress(value, i);
         type = element;
     }
     return {type, value};

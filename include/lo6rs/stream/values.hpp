@@ -32,37 +32,37 @@ enum class StreamPoolAvailability { ABSENT, AVAILABLE };
 enum class StreamOpaquePolicy { REJECT, PRESERVE_COMPATIBLE };
 /// Immutable validated bindings. Per-document dictionary state is not stored here.
 class CCompiledStreamValues {
-    std::array<std::shared_ptr<const CStreamStringCodec>, 5> strings_;
-    std::shared_ptr<const CStreamIntegerCodec> integers_;
-    bool needs_pool_ = false;
-    std::array<memory::Vector<std::string>, 5> dependencies_;
+    std::array<std::shared_ptr<const CStreamStringCodec>, 5> m_strings;
+    std::shared_ptr<const CStreamIntegerCodec> m_integers;
+    bool m_needsPool = false;
+    std::array<memory::Vector<std::string>, 5> m_dependencies;
 
 public:
     CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
                          StreamPoolAvailability pool_available)
-        : integers_(c.integers) {
+        : m_integers(c.integers) {
         if (kind != StreamDocumentKind::TEXT && kind != StreamDocumentKind::BINARY)
             throw Error("invalid stream document kind");
-        if (!integers_ || !c.strings)
+        if (!m_integers || !c.strings)
             throw Error("missing stream value binding");
-        require_stream_representation(integers_->representation(), kind);
+        require_stream_representation(m_integers->representation(), kind);
         const auto boundary_context = kind == StreamDocumentKind::TEXT
                                           ? StreamBoundaryContext::GRAMMAR_SEPARATED
                                           : StreamBoundaryContext::CONSECUTIVE_VALUES;
-        require_stream_boundary(integers_->boundary_contract(), boundary_context);
-        for (std::size_t i = 0; i < strings_.size(); ++i) {
-            strings_[i] = c.roles[i] ? c.roles[i] : c.strings;
-            require_stream_representation(strings_[i]->representation(), kind);
-            auto string_boundary = strings_[i]->boundary_contract();
+        require_stream_boundary(m_integers->boundary_contract(), boundary_context);
+        for (std::size_t i = 0; i < m_strings.size(); ++i) {
+            m_strings[i] = c.roles[i] ? c.roles[i] : c.strings;
+            require_stream_representation(m_strings[i]->representation(), kind);
+            auto string_boundary = m_strings[i]->boundary_contract();
             require_stream_boundary(string_boundary, boundary_context);
             if (string_boundary.kind == StreamBoundaryKind::SCHEMA_EXTENT)
                 throw Error("stream string requires an extent not supplied by its semantic API");
-            dependencies_[i] = strings_[i]->section_dependencies();
-            switch (strings_[i]->pool_requirement()) {
+            m_dependencies[i] = m_strings[i]->section_dependencies();
+            switch (m_strings[i]->pool_requirement()) {
             case StreamPoolRequirement::NONE:
                 break;
             case StreamPoolRequirement::STRING_POOL:
-                needs_pool_ = true;
+                m_needsPool = true;
                 break;
             default:
                 throw Error("invalid stream string pool requirement");
@@ -71,59 +71,59 @@ public:
         if (pool_available != StreamPoolAvailability::ABSENT &&
             pool_available != StreamPoolAvailability::AVAILABLE)
             throw Error("invalid stream pool availability");
-        if (needs_pool_ && pool_available != StreamPoolAvailability::AVAILABLE)
+        if (m_needsPool && pool_available != StreamPoolAvailability::AVAILABLE)
             throw Error("string codec requires missing dictionary");
     }
     const CStreamStringCodec& string(StreamStringRole role) const {
         auto i = static_cast<std::size_t>(role);
-        if (i >= strings_.size())
+        if (i >= m_strings.size())
             throw Error("invalid stream string role");
-        return *strings_[i];
+        return *m_strings[i];
     }
     const CStreamIntegerCodec& integer() const noexcept {
-        return *integers_;
+        return *m_integers;
     }
     bool needs_pool() const noexcept {
-        return needs_pool_;
+        return m_needsPool;
     }
     const auto& dependencies(StreamStringRole role) const {
         auto i = static_cast<std::size_t>(role);
-        if (i >= dependencies_.size())
+        if (i >= m_dependencies.size())
             throw Error("invalid stream string role");
-        return dependencies_[i];
+        return m_dependencies[i];
     }
 };
 /// Document-local dispatch over a borrowed compiled plan and borrowed services.
 /// The plan and service owners must outlive this session.
 class StreamValueSession final : public CStreamValueAccess {
-    const CCompiledStreamValues& values_;
-    CStreamStringServices services_;
-    StreamOpaquePolicy opaque_;
+    const CCompiledStreamValues& m_values;
+    CStreamStringServices m_services;
+    StreamOpaquePolicy m_opaque;
 
 public:
     StreamValueSession(const CCompiledStreamValues& values, CStreamStringServices services = {},
                        StreamOpaquePolicy opaque = StreamOpaquePolicy::REJECT)
-        : values_(values), services_(services), opaque_(opaque) {
+        : m_values(values), m_services(services), m_opaque(opaque) {
         if (values.needs_pool() && (!services.pool || !services.indices))
             throw Error("missing stream session dictionary services");
     }
     const CStreamStringServices& services() const noexcept {
-        return services_;
+        return m_services;
     }
     bool preserves_opaque_values() const noexcept override {
-        return opaque_ == StreamOpaquePolicy::PRESERVE_COMPATIBLE;
+        return m_opaque == StreamOpaquePolicy::PRESERVE_COMPATIBLE;
     }
     void write_integer(std::ostream& out, std::uint64_t bits,
                        CStreamIntegerShape shape) const override {
         if (bits > stream_detail::integer_max(shape))
             throw Error("stream integer width exceeded");
-        values_.integer().write(out, bits, shape);
+        m_values.integer().write(out, bits, shape);
         if (!out)
             throw Error("stream integer write failed");
     }
     std::uint64_t read_integer(std::istream& in, CStreamIntegerShape shape) const override {
         auto max = stream_detail::integer_max(shape);
-        auto bits = values_.integer().read(in, shape);
+        auto bits = m_values.integer().read(in, shape);
         if (bits > max || !in)
             throw Error("invalid stream integer");
         return bits;
@@ -132,13 +132,13 @@ public:
                       StreamStringRole role = StreamStringRole::VALUE) const override {
         if (value.size() > c.max_string)
             throw Error("stream string limit exceeded");
-        values_.string(role).write(out, value, c, services_);
+        m_values.string(role).write(out, value, c, m_services);
         if (!out)
             throw Error("stream string write failed");
     }
     std::string read_string(std::istream& in, const Context& c,
                             StreamStringRole role = StreamStringRole::VALUE) const override {
-        auto value = values_.string(role).read(in, c, services_);
+        auto value = m_values.string(role).read(in, c, m_services);
         if (value.size() > c.max_string || in.bad() || in.fail())
             throw Error("invalid or excessive stream string");
         return value;

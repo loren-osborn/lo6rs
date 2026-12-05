@@ -22,12 +22,12 @@ inline void register_class(CClassInfo& info, bool internal) {
     // Even internal-only reflection requires an explicit provider. Internal
     // machinery has no application-defined metadata obligations.
     (void)metadata_schema();
-    validate_metadata(info.metadata_, MetadataTarget::CLASS_DEFINITION, info.name().programmatic,
+    validate_metadata(info.m_metadata, MetadataTarget::CLASS_DEFINITION, info.name().programmatic,
                       !internal);
     info.validate_property_metadata(!internal);
     info.validate_runtime_definition();
     registry().push_back(&info);
-    info.published_ = true;
+    info.m_published = true;
 }
 inline void register_native_class(CClassInfo& info, bool internal = false) {
     try {
@@ -51,7 +51,7 @@ inline const CClassInfo& register_runtime_class(std::unique_ptr<CClassInfo> info
         std::find(registry.begin(), registry.end(), info->parent()) == registry.end())
         throw std::invalid_argument("runtime class requires a registered parent");
     auto* descriptor = info.get();
-    info->factory_ = [descriptor, factory = std::move(factory)] {
+    info->m_factory = [descriptor, factory = std::move(factory)] {
         return factory(*descriptor); // CClassInfo::create validates the result.
     };
     // Acquire ownership before publishing the non-owning registry pointer.

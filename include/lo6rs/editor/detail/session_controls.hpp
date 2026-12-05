@@ -10,7 +10,7 @@ inline bool Session::try_specialized_editor(std::string_view name, Backend& back
     (void)selected();
     if (auto native = p.native_property()) {
         require_editable(*native);
-        return editors_ && editors_->resolve(*this, backend, *native);
+        return m_pEditors && m_pEditors->resolve(*this, backend, *native);
     }
     return false; // a provisional field has no native CProperty
 }
@@ -29,15 +29,15 @@ inline bool Session::edit_interactively(std::string_view name, Backend& backend)
 }
 
 inline bool Session::edit_interactively(std::string_view name) {
-    if (!backend_)
+    if (!m_pBackend)
         throw std::logic_error("no editor backend");
-    return edit_interactively(name, *backend_);
+    return edit_interactively(name, *m_pBackend);
 }
 
 inline void Session::present() {
-    if (!backend_)
+    if (!m_pBackend)
         throw std::logic_error("no editor backend");
-    backend_->present(*this);
+    m_pBackend->present(*this);
 }
 
 inline void Session::present(Backend& backend) {
@@ -46,7 +46,7 @@ inline void Session::present(Backend& backend) {
 
 inline std::vector<Field> Session::fields() const {
     std::vector<Field> v;
-    for (auto& p : reflected_properties(selected_))
+    for (auto& p : reflected_properties(m_selected))
         if (p.presentation() != PropertyPresentation::HIDDEN)
             v.push_back({p.name(), &p.type(), p.boxed(), p.presentation(), p.inferred(),
                          p.type_descriptor(), p.dynamic()});
@@ -58,7 +58,7 @@ inline bool Session::editable(std::string_view name) const {
 }
 
 inline std::vector<CEditorRegistry::Composite> Session::composites() const {
-    return editors_ ? editors_->composites(inspect().class_info())
+    return m_pEditors ? m_pEditors->composites(inspect().class_info())
                     : std::vector<CEditorRegistry::Composite>{};
 }
 
@@ -79,7 +79,7 @@ inline void Session::edit_composite(std::string_view name, const std::vector<mem
     if (values.size() != c.components.size())
         throw std::invalid_argument("wrong composite component count");
     for (std::size_t i = 0; i < values.size(); ++i)
-        c.components[i]->type().validate_boxed(values[i]);
+        c.components[i]->type().validateBoxed(values[i]);
     transaction([&](Session&) {
         for (std::size_t i = 0; i < values.size(); ++i)
             commit(*c.components[i], values[i], true);
@@ -95,7 +95,7 @@ inline void Session::edit_composite_text(std::string_view name, std::istream& in
     std::vector<memory::any> values;
     for (auto p : c.components)
         values.push_back(
-            p->type().read_value(input, p->address(inspect()), readable_format(), context()));
+            p->type().readValue(input, p->address(inspect()), readable_format(), context()));
     require_end(input);
     edit_composite(name, values, validate);
 }
@@ -119,7 +119,7 @@ inline bool Session::edit_composite_interactively(std::string_view name, Backend
             return false;
         std::istringstream in(*input);
         values.push_back(
-            p->type().read_value(in, p->address(inspect()), readable_format(), context()));
+            p->type().readValue(in, p->address(inspect()), readable_format(), context()));
         require_end(in);
     }
     edit_composite(name, values);

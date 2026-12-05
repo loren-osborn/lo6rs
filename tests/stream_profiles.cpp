@@ -127,7 +127,7 @@ static void forest_sections() {
     std::istringstream in(text);
     auto recovered =
         default_stream_text().read_tree_section_permissive<ProfileNode>(in, text.size());
-    CHECK(recovered.size() == 2 && recovered[0]->generic_properties().size() == 1);
+    CHECK(recovered.size() == 2 && recovered[0]->genericProperties().size() == 1);
 }
 static void direct_objects() {
     ProfileNode a;
@@ -176,7 +176,7 @@ static void direct_objects() {
     ProfileNode target;
     std::istringstream in(text);
     default_stream_text().read_object_permissive<ProfileNode>(in, text.size(), target);
-    CHECK(target.label == a.label && target.generic_properties().size() == 1);
+    CHECK(target.label == a.label && target.genericProperties().size() == 1);
 }
 static void text_layout_and_recovery() {
     ProfileNode a, b;
@@ -201,12 +201,12 @@ static void text_layout_and_recovery() {
     THROWS(compact.read_graph_strict(unknown));
     std::istringstream recover(bytes);
     auto preserved = compact.read_graph_permissive<ProfileNode>(recover);
-    CHECK(preserved.root().generic_properties().size() == 1);
+    CHECK(preserved.root().genericProperties().size() == 1);
     std::stringstream saved;
     compact.write_graph(saved, preserved);
     auto again = default_stream_text().read_graph_permissive<ProfileNode>(saved);
-    CHECK(again.root().generic_properties().size() == 1 &&
-          again.root().generic_properties()[0] == preserved.root().generic_properties()[0]);
+    CHECK(again.root().genericProperties().size() == 1 &&
+          again.root().genericProperties()[0] == preserved.root().genericProperties()[0]);
     // A missing root class can also be reconstructed under an explicit base.
     ProfileNode leaf;
     std::stringstream known;
@@ -220,7 +220,7 @@ static void text_layout_and_recovery() {
     std::istringstream absent(missing);
     auto unknown_graph = compact.read_graph_permissive<ProfileNode>(absent, recovery);
     CHECK(dynamic_cast<ProfileNode*>(&unknown_graph.root()) &&
-          unknown_graph.root().generic_data()->unknown_class_name == "FutureNode");
+          unknown_graph.root().genericData()->unknown_class_name == "FutureNode");
     recovery.unknown_classes = UnknownClassPolicy::PRESERVE;
     std::stringstream reexport;
     compact.write_graph(reexport, unknown_graph, recovery);

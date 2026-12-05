@@ -48,17 +48,17 @@ inline void scan_reference_fields(std::istream& in, const CClassInfo& cls, const
 }
 inline void scan_reference_value(std::istream& in, const CType& type, const Format& f,
                                  const Context& c, const ReferenceConstraint& visit) {
-    if (type.kind() == TypeKind::POINTER && type.class_accessor()) {
+    if (type.kind() == TypeKind::POINTER && type.classAccessor()) {
         auto id = graph_identity_read(in, f, c);
         if (!id.empty())
-            visit(id, *type.referenced_class());
-    } else if (type.kind() == TypeKind::OBJECT && type.class_accessor()) {
+            visit(id, *type.referencedClass());
+    } else if (type.kind() == TypeKind::OBJECT && type.classAccessor()) {
         if (f.inline_graph) {
             if (!f.tree_class_read ||
-                graph_class(f.tree_class_read(in, c), f, c) != type.referenced_class())
+                graph_class(f.tree_class_read(in, c), f, c) != type.referencedClass())
                 throw Error("incompatible embedded graph class");
         }
-        scan_reference_fields(in, *type.referenced_class(), f, c.nested(), visit);
+        scan_reference_fields(in, *type.referencedClass(), f, c.nested(), visit);
     } else {
         scan_collection_children(in, type, f, c,
                                  [&](std::istream& body, const CType& child, const Context& scope) {

@@ -30,7 +30,7 @@ std::optional<std::string> NcursesBackend::prompt_inferred(const CReflectedPrope
 }
 std::optional<std::string> NcursesBackend::prompt_text(std::string_view label,
                                                        std::string_view current) {
-    auto* window = static_cast<WINDOW*>(active_window_);
+    auto* window = static_cast<WINDOW*>(m_pActiveWindow);
     if (!window)
         return std::nullopt;
     werase(window);
@@ -54,14 +54,14 @@ void NcursesBackend::present(Session& s) {
     auto window = initscr();
     if (!window)
         throw std::runtime_error("cannot initialize terminal");
-    active_window_ = window;
+    m_pActiveWindow = window;
     struct End {
         void*& window;
         ~End() {
             window = nullptr;
             endwin();
         }
-    } end{active_window_};
+    } end{m_pActiveWindow};
     CCommandModel model(s, this);
     std::string status;
     std::size_t offset = 0;

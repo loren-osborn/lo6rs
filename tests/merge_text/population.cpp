@@ -19,9 +19,9 @@ void population() {
     };
     std::istringstream population_input(forest);
     auto population = read_tree_section(population_input, forest.size(), f, inferred);
-    auto* first = population[0]->generic_data();
+    auto* first = population[0]->genericData();
     auto nested = std::dynamic_pointer_cast<Root>(population[1])->children[1];
-    auto* second = nested->generic_data();
+    auto* second = nested->genericData();
     CHECK(first && second && first->unknown_class && first->unknown_definitions);
     CHECK(first->unknown_class == second->unknown_class);
     CHECK(first->unknown_definitions == second->unknown_definitions);
@@ -35,7 +35,7 @@ void population() {
     editor::Session session;
     session.select(*nested);
     session.edit_promoted("Label", std::string("changed"));
-    CHECK(nested->generic_properties()[0].promoted->get<std::string>() == "changed");
+    CHECK(nested->genericProperties()[0].promoted->get<std::string>() == "changed");
     CHECK(session.undo());
     CHECK(encode_tree_section(population_views, f, inferred) == forest);
     auto rejected = inferred;
@@ -60,8 +60,8 @@ void population() {
     };
     std::istringstream known_input(known_forest);
     auto known_roots = read_tree_section(known_input, known_forest.size(), f, known_recovery);
-    auto* known_first = known_roots[0]->generic_data();
-    auto* known_second = known_roots[1]->generic_data();
+    auto* known_first = known_roots[0]->genericData();
+    auto* known_second = known_roots[1]->genericData();
     CHECK(known_first && known_second && !known_first->unknown_class);
     CHECK(known_first->unknown_definitions == known_second->unknown_definitions);
     CHECK(known_first->unknown_definitions->instance_count == 3);
@@ -69,7 +69,7 @@ void population() {
     CHECK(extra && extra->observed_instances == 2 && extra->suggested_type == floating);
     CHECK(known_first->properties.front().promoted->get<double>() == 12);
     CHECK(known_second->properties.front().promoted->get<double>() == 2.5);
-    CHECK(!known_roots[2]->generic_data());
+    CHECK(!known_roots[2]->genericData());
     const CObject* known_views[] = {known_roots[0].get(), known_roots[1].get(),
                                     known_roots[2].get()};
     CHECK(encode_tree_section(known_views, f, known_recovery) == known_forest);
@@ -78,11 +78,11 @@ void population() {
     suggestion_only.promote_unknown_properties = false;
     std::istringstream suggested_input(known_forest);
     auto suggested = read_tree_section(suggested_input, known_forest.size(), f, suggestion_only);
-    CHECK(suggested[0]->generic_data()->unknown_definitions->find("Extra")->suggested_type ==
+    CHECK(suggested[0]->genericData()->unknown_definitions->find("Extra")->suggested_type ==
           floating);
-    CHECK(!suggested[0]->generic_properties().front().promoted);
+    CHECK(!suggested[0]->genericProperties().front().promoted);
     auto single = read(missing, inferred);
     auto single_child = std::dynamic_pointer_cast<Root>(single)->children[1];
-    CHECK(single_child->generic_data()->unknown_class->name() == "Missing");
-    CHECK(single_child->generic_properties().front().promoted->get<std::string>() == "a");
+    CHECK(single_child->genericData()->unknown_class->name() == "Missing");
+    CHECK(single_child->genericProperties().front().promoted->get<std::string>() == "a");
 }

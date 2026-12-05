@@ -42,8 +42,8 @@ inline memory::any Change::snapshot() const {
     if (std::holds_alternative<CGenericStructure>(target))
         return serialization::generic_snapshot(o);
     if (std::holds_alternative<CDynamicStructure>(target))
-        return o.dynamic_snapshot();
-    for (auto& field : o.generic_properties())
+        return o.dynamicSnapshot();
+    for (auto& field : o.genericProperties())
         if (field.key == std::string_view(std::get<std::string>(target)))
             return field;
     throw std::out_of_range("unknown generic property");
@@ -56,8 +56,8 @@ inline void Change::apply(const memory::any& value, const memory::any& current) 
         serialization::replace_generic_snapshot(
             o, memory::any_cast<const serialization::GenericSnapshot&>(value));
     else if (std::holds_alternative<CDynamicStructure>(target))
-        o.set_dynamic_properties(memory::any_cast<const CDynamicPropertyBag&>(value));
+        o.setDynamicProperties(memory::any_cast<const CDynamicPropertyBag&>(value));
     else
-        o.replace_generic_property(memory::any_cast<const serialization::CGenericProperty&>(value));
+        o.replaceGenericProperty(memory::any_cast<const serialization::CGenericProperty&>(value));
 }
 } // namespace lo6rs::editor::internal

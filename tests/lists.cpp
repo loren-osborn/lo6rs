@@ -59,7 +59,7 @@ int main() {
         auto& p = e.class_info().property("model");
         CHECK(p.type().kind() == TypeKind::LIST_ITEM);
         CHECK(p.type().nullable());
-        CHECK(p.type().target_list() == &list);
+        CHECK(p.type().targetList() == &list);
         CHECK(p.type().dereference(&e.model) == &list.at(rock));
         for (auto f : serialization::formats()) {
             std::stringstream ss;

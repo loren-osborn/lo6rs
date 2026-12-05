@@ -4,16 +4,16 @@ namespace lo6rs::editor {
 // Requires a host-owned ImGui context and active frame. Call present() once per
 // frame. The host owns platform events, rendering, and frame synchronization.
 class ImGuiBackend final : public Backend {
-    memory::UnorderedMap<std::string, std::array<char, 4096>> fields_;
-    std::array<char, 4096> command_{};
-    std::string active_, status_;
-    const CObject* selection_{};
-    bool open_ = true;
+    memory::UnorderedMap<std::string, std::array<char, 4096>> m_fields;
+    std::array<char, 4096> m_command{};
+    std::string active_, m_status;
+    const CObject* m_pSelection{};
+    bool m_open = true;
 
 public:
     void present(Session&) override;
     bool open() const noexcept {
-        return open_;
+        return m_open;
     }
 };
 } // namespace lo6rs::editor

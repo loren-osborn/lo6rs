@@ -245,7 +245,7 @@ CASE(editor_readonly_cannot_add_generic_field) {
     editor::Session e;
     e.select(std::as_const(a));
     REJECTS(e.add_generic_text("Future", "1"));
-    CHECK(a.generic_properties().empty());
+    CHECK(a.genericProperties().empty());
 }
 CASE(editor_group_failure_releases_new_shared_owner) {
     Node a;
@@ -288,7 +288,7 @@ CASE(unknown_property_with_known_programmatic_name_rejected) {
     auto bytes = save<Text>(a);
     bytes.insert(bytes.find('}'), "\"value\" = 9;\n");
     REJECTS(load<Text>(bytes, a, c));
-    CHECK(a.generic_properties().empty() && a.value == 3);
+    CHECK(a.genericProperties().empty() && a.value == 3);
 }
 int main(int argc, char** argv) {
     return contracts::run(argc, argv);

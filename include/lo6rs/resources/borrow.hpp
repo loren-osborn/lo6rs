@@ -11,40 +11,40 @@ namespace lo6rs::resources {
 /// The catalog remains the sole payload owner and must outlive the borrow.
 template <class List> class CResourceBorrow {
     using Payload = typename List::payload_type;
-    List* list_ = nullptr;
+    List* m_pList = nullptr;
     std::int32_t index_ = null_resource_index;
-    Payload* payload_ = nullptr;
+    Payload* m_pPayload = nullptr;
 
 public:
     explicit CResourceBorrow(List& list, std::int32_t index) {
         list.retain(index);
         try {
-            payload_ = std::addressof(list.get(index));
+            m_pPayload = std::addressof(list.get(index));
         } catch (...) {
             list.release(index);
             throw;
         }
-        list_ = &list;
+        m_pList = &list;
         index_ = index;
     }
     CResourceBorrow(const CResourceBorrow&) = delete;
     CResourceBorrow& operator=(const CResourceBorrow&) = delete;
     CResourceBorrow(CResourceBorrow&& other) noexcept
-        : list_(std::exchange(other.list_, nullptr)),
+        : m_pList(std::exchange(other.m_pList, nullptr)),
           index_(std::exchange(other.index_, null_resource_index)),
-          payload_(std::exchange(other.payload_, nullptr)) {}
+          m_pPayload(std::exchange(other.m_pPayload, nullptr)) {}
     CResourceBorrow& operator=(CResourceBorrow&&) = delete;
     ~CResourceBorrow() {
-        if (list_)
-            list_->release(index_);
+        if (m_pList)
+            m_pList->release(index_);
     }
     explicit operator bool() const noexcept {
-        return payload_ != nullptr;
+        return m_pPayload != nullptr;
     }
     Payload& get() const& {
-        if (!payload_)
+        if (!m_pPayload)
             throw std::logic_error("empty resource borrow");
-        return *payload_;
+        return *m_pPayload;
     }
     Payload& get() const&& = delete;
     Payload& operator*() const& {

@@ -8,7 +8,7 @@ namespace lo6rs::detail {
 /// Capture the actual native value, including owning resource or object handles.
 /// The descriptor and source object are borrowed only for the copy operation.
 inline memory::any copy_property_value(const CProperty& property, CObject& object) {
-    return property.type().copy_value(property.address(object));
+    return property.type().copyValue(property.address(object));
 }
 
 /// A saved value borrows its stable descriptor, not an object. The transaction

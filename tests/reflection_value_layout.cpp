@@ -18,19 +18,19 @@ template <class Action> void rejects(Action action, const char* message) {
 }
 class InvalidLayout final : public CNativeType<int> {
     std::size_t size_, alignment_;
-    bool owned_;
+    bool m_owned;
 
 public:
     InvalidLayout(std::size_t size, std::size_t alignment, bool owned)
-        : size_(size), alignment_(alignment), owned_(owned) {}
+        : size_(size), alignment_(alignment), m_owned(owned) {}
     std::size_t size() const noexcept override {
         return size_;
     }
     std::size_t alignment() const noexcept override {
         return alignment_;
     }
-    bool supports_owned_value() const noexcept override {
-        return owned_;
+    bool supportsOwnedValue() const noexcept override {
+        return m_owned;
     }
 };
 void exercise(const TypedType<int>& type) {

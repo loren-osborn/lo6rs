@@ -51,7 +51,7 @@ struct CMetadataDefinition {
 };
 /// Definition-level metadata vocabulary; validates names, types and target domains.
 class CMetadataSchema {
-    memory::Vector<CMetadataDefinition> definitions_;
+    memory::Vector<CMetadataDefinition> m_definitions;
 
 public:
     CMetadataSchema() = default;
@@ -63,21 +63,21 @@ public:
                                      definition.target != MetadataTarget::BOTH))
                 throw std::invalid_argument("invalid metadata definition: " +
                                             std::string(definition.name.programmatic));
-            for (const auto& existing : definitions_)
+            for (const auto& existing : m_definitions)
                 if ((metadata_applies(existing.target, definition.target) ||
                      metadata_applies(definition.target, existing.target)) &&
                     (existing.name.programmatic == definition.name.programmatic ||
                      existing.name.human == definition.name.human))
                     throw std::invalid_argument("duplicate metadata definition: " +
                                                 std::string(definition.name.programmatic));
-            definitions_.push_back(definition);
+            m_definitions.push_back(definition);
         }
     }
     const auto& definitions() const noexcept {
-        return definitions_;
+        return m_definitions;
     }
     const CMetadataDefinition* find(std::string_view key, MetadataTarget target) const noexcept {
-        for (const auto& definition : definitions_)
+        for (const auto& definition : m_definitions)
             if (metadata_applies(definition.target, target) && definition.name.programmatic == key)
                 return &definition;
         return nullptr;

@@ -31,7 +31,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     auto n = t.native_type();
     switch (t.kind()) {
     case TypeKind::ARRAY: {
-        auto extent = t.fixed_extent();
+        auto extent = t.fixedExtent();
         if (!extent)
             throw Error("array requires an explicit binary extent");
         return {"array", {std::to_string(*extent)}, {nested(t.element_type())}};
@@ -51,7 +51,7 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
     }
     case TypeKind::BITFIELD: {
         CBinaryTypeLayout result{"bitfield", {std::to_string(t.size() * 8)}, {}};
-        for (auto& m : t.bitfield_members()) {
+        for (auto& m : t.bitfieldMembers()) {
             result.children.push_back({"member",
                                        {std::string(m.name.programmatic), std::to_string(m.offset),
                                         std::to_string(m.width)},
@@ -60,9 +60,9 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
         return result;
     }
     case TypeKind::POINTER: {
-        if (auto cls = t.referenced_class()) {
+        if (auto cls = t.referencedClass()) {
             std::string kind;
-            switch (t.object_reference_kind()) {
+            switch (t.objectReferenceKind()) {
             case ObjectReferenceKind::BORROWED:
                 kind = "borrowed";
                 break;
@@ -77,18 +77,18 @@ inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f,
             }
             return {"object-reference",
                     {class_name(*cls, c), kind, t.nullable() ? "nullable" : "nonnull",
-                     t.pointee_const() ? "const" : "mutable"},
+                     t.pointeeConst() ? "const" : "mutable"},
                     {}};
         }
         // A native pointer has no standard persistent representation.
         throw Error("native pointer requires a consumer binary type description");
     }
     case TypeKind::OBJECT:
-        if (auto cls = t.referenced_class())
+        if (auto cls = t.referencedClass())
             return {"object", {class_name(*cls, c)}, {}};
         break;
     case TypeKind::LIST_ITEM:
-        if (auto list = t.target_list())
+        if (auto list = t.targetList())
             return {"resource-name",
                     {std::string(list->name().programmatic), t.nullable() ? "nullable" : "nonnull"},
                     {}};

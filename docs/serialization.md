@@ -548,7 +548,7 @@ with unfamiliar data:
 | `reject` (default) | Reject unknown serialized fields. |
 | `ignore` | Consume an unfamiliar field without retaining it. |
 | `preserve` | Keep the unknown field as opaque evidence for later re-export. |
-| `delegate` | Call `CObject::handle_unknown_property(key, CGenericValue)`; if it returns false, apply `unknown_fallback`. |
+| `delegate` | Call `CObject::handleUnknownProperty(key, CGenericValue)`; if it returns false, apply `unknown_fallback`. |
 
 These policies depend on the format's capabilities. Named-field codecs can
 capture generic values; packed positional Binary/Wire cannot invent a way to
@@ -557,12 +557,12 @@ has its own bounded opaque field recovery using retained document mappings.
 
 `CGenericData` is allocated on demand. It retains the unknown properties, the
 originating format, and source order, separately from intentional title-wide
-dynamic properties. `generic_properties()` exposes a read-only structured
+dynamic properties. `genericProperties()` exposes a read-only structured
 view (`memory::Vector<CGenericProperty>`). Opaque field names, spellings, layout
 and order use the linked allocation provider. Generic names cannot shadow
 declared properties, even when a selected historical profile omits them.
 
-For named-field formats, `edit_generic_property` and the generic editor support
+For named-field formats, `editGenericProperty` and the generic editor support
 explicit edits. The token tree keeps original quoted/fragment spellings and
 balanced nesting but does not infer arbitrary native type identities. A
 failing parse leaves prior generic data intact. External side effects of a

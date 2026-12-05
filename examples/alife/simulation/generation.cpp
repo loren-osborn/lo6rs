@@ -119,13 +119,13 @@ void step(Game& game, const Level& level, const Grid& terrain) {
         if (trails) {
             // Learning is local to this living creature. Newborns deliberately
             // do not inherit acquired preferences (their dynamic bag is empty).
-            for (const auto& entry : c->dynamic_properties()) {
+            for (const auto& entry : c->dynamicProperties()) {
                 if (entry.key != "Trail response" || entry.tag != "trail-response")
                     continue;
                 int previous = entry.value.get<int>();
                 int learned = std::clamp(previous + (effect > 0) - (effect < 0), -2, 2);
                 if (learned != previous)
-                    c->set_dynamic_property("Trail response", learned);
+                    c->setDynamicProperty("Trail response", learned);
                 break; // the bag may have been replaced
             }
         }

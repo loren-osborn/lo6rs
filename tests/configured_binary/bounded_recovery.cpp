@@ -14,7 +14,7 @@ void recover_bounded_objects_and_forests() {
     std::istream input(&source);
     f.read_object_permissive<Entry>(input, bytes.size(), target);
     CHECK(input.peek() == 't');
-    CHECK(target.name == a.name && target.generic_properties().size() == 1);
+    CHECK(target.name == a.name && target.genericProperties().size() == 1);
     CHECK(f.encode_object(target) == bytes);
     // Failed loads must preserve both native and retained opaque data.
     for (std::size_t n = 0; n < bytes.size(); ++n) {
@@ -72,7 +72,7 @@ void recover_bounded_objects_and_forests() {
     auto embedded = f.encode_object(parent, future);
     std::istringstream embedded_input(embedded);
     f.read_object_permissive<Entry, TreeRoot>(embedded_input, embedded.size(), restored_parent);
-    CHECK(restored_parent.generic_data() && restored_parent.generic_data()->stream_provenance);
+    CHECK(restored_parent.genericData() && restored_parent.genericData()->stream_provenance);
     CHECK(f.encode_object(restored_parent) == embedded);
 
     Base ordinary;
@@ -84,9 +84,9 @@ void recover_bounded_objects_and_forests() {
     CHECK(forest_input.peek() == 't' && recovered.size() == 3);
     const CObject* replay[] = {recovered[0].get(), recovered[1].get(), recovered[2].get()};
     CHECK(f.encode_tree_section(replay) == forest);
-    CHECK(recovered[0]->generic_data() && recovered[0]->generic_data()->stream_provenance);
-    CHECK(recovered[0]->generic_data()->stream_provenance ==
-          recovered[2]->generic_data()->stream_provenance);
+    CHECK(recovered[0]->genericData() && recovered[0]->genericData()->stream_provenance);
+    CHECK(recovered[0]->genericData()->stream_provenance ==
+          recovered[2]->genericData()->stream_provenance);
     dynamic_cast<Entry&>(*recovered[2]).name = "new forest value";
     auto forest_edited = f.encode_tree_section(replay);
     std::istringstream forest_read(forest_edited);

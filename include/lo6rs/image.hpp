@@ -237,7 +237,7 @@ public:
         return TypeKind::BLOB;
     }
     // Copy before replacing storage, preserving the old value on allocation failure.
-    void restore_value(void* p, const memory::any& value) const override {
+    void restoreValue(void* p, const memory::any& value) const override {
         auto next = memory::any_cast<const CByteBuffer&>(value);
         *static_cast<CByteBuffer*>(p) = std::move(next);
     }
@@ -250,7 +250,7 @@ public:
     void validate(const void* p) const override {
         static_cast<const Image*>(p)->validate();
     }
-    void restore_value(void* p, const memory::any& value) const override {
+    void restoreValue(void* p, const memory::any& value) const override {
         auto next = memory::any_cast<const Image&>(value);
         *static_cast<Image*>(p) = std::move(next);
     }

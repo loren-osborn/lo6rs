@@ -8,16 +8,16 @@
 namespace lo6rs {
 /// A non-retaining positional identity, distinguished by its tag.
 template <class Tag> class CListIndex {
-    std::int32_t value_ = -1;
+    std::int32_t m_value = -1;
 
 public:
     constexpr CListIndex() = default;
-    explicit constexpr CListIndex(std::int32_t v) : value_(v) {}
+    explicit constexpr CListIndex(std::int32_t v) : m_value(v) {}
     constexpr std::int32_t value() const noexcept {
-        return value_;
+        return m_value;
     }
     constexpr bool is_null() const noexcept {
-        return value_ == -1;
+        return m_value == -1;
     }
     constexpr bool operator==(const CListIndex&) const noexcept = default;
 };

@@ -9,19 +9,19 @@
 namespace lo6rs::serialization {
 namespace stream_detail {
 class FramedString final : public CStreamStringCodec {
-    std::shared_ptr<const CStreamFieldCodec> frame_;
+    std::shared_ptr<const CStreamFieldCodec> m_pFrame;
 
 public:
     explicit FramedString(std::shared_ptr<const CStreamFieldCodec> frame)
-        : frame_(std::move(frame)) {
-        require_payload_frame(frame_);
+        : m_pFrame(std::move(frame)) {
+        require_payload_frame(m_pFrame);
     }
     // Arbitrary string bytes are not guaranteed to be text, even with a textual prefix.
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return frame_->boundary_contract();
+        return m_pFrame->boundary_contract();
     }
     void write(std::ostream& out, std::string_view v, const Context& c,
                const CStreamStringServices&) const override {
@@ -29,7 +29,7 @@ public:
         limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
         if (v.size() > limit.max_graph_bytes)
             throw Error("stream string limit exceeded");
-        write_framed_value(*frame_, out, limit,
+        write_framed_value(*m_pFrame, out, limit,
                            [&](std::ostream& payload) { detail::literal(payload, v); });
     }
     std::string read(std::istream& in, const Context& c,
@@ -37,7 +37,7 @@ public:
         auto limit = c;
         limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
         std::string v;
-        read_framed_value(*frame_, in, limit, [&](std::istream& payload) {
+        read_framed_value(*m_pFrame, in, limit, [&](std::istream& payload) {
             for (auto b = payload.rdbuf()->sbumpc(); b != EOF; b = payload.rdbuf()->sbumpc()) {
                 if (v.size() >= limit.max_graph_bytes)
                     throw Error("stream string limit exceeded");
@@ -49,20 +49,20 @@ public:
 };
 class FramedInteger final : public CStreamIntegerCodec {
     std::shared_ptr<const CStreamIntegerCodec> inner_;
-    std::shared_ptr<const CStreamFieldCodec> frame_;
-    std::size_t maximum_;
+    std::shared_ptr<const CStreamFieldCodec> m_pFrame;
+    std::size_t m_maximum;
     Context context() const {
         Context c;
-        c.max_graph_bytes = maximum_;
+        c.max_graph_bytes = m_maximum;
         return c;
     }
 
 public:
     FramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner,
                   std::shared_ptr<const CStreamFieldCodec> frame, std::size_t maximum)
-        : inner_(std::move(inner)), frame_(std::move(frame)), maximum_(maximum) {
-        require_payload_frame(frame_);
-        if (!inner_ || !maximum_)
+        : inner_(std::move(inner)), m_pFrame(std::move(frame)), m_maximum(maximum) {
+        require_payload_frame(m_pFrame);
+        if (!inner_ || !m_maximum)
             throw Error("invalid framed integer configuration");
         validate_stream_boundary(inner_->boundary_contract());
         if (inner_->boundary_contract().kind == StreamBoundaryKind::DELEGATED)
@@ -70,20 +70,20 @@ public:
     }
     StreamRepresentation representation() const noexcept override {
         return inner_->representation() == StreamRepresentation::TEXT_COMPATIBLE &&
-                       frame_->representation() == StreamRepresentation::TEXT_COMPATIBLE
+                       m_pFrame->representation() == StreamRepresentation::TEXT_COMPATIBLE
                    ? StreamRepresentation::TEXT_COMPATIBLE
                    : StreamRepresentation::BINARY_ONLY;
     }
     CStreamBoundary boundary_contract() const noexcept override {
-        return frame_->boundary_contract();
+        return m_pFrame->boundary_contract();
     }
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
-        write_framed_value(*frame_, out, context(),
+        write_framed_value(*m_pFrame, out, context(),
                            [&](std::ostream& payload) { inner_->write(payload, bits, shape); });
     }
     std::uint64_t read(std::istream& in, CStreamIntegerShape shape) const override {
         std::uint64_t result = 0;
-        read_framed_value(*frame_, in, context(),
+        read_framed_value(*m_pFrame, in, context(),
                           [&](std::istream& payload) { result = inner_->read(payload, shape); });
         return result;
     }

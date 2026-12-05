@@ -73,14 +73,14 @@ static void without_history() {
     }));
     CHECK(reached_failure);
     CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
-    CHECK(!b.generic_data() && !edit.undo() && !edit.redo());
+    CHECK(!b.genericData() && !edit.undo() && !edit.redo());
     edit.transaction([&](Session& e) {
         e.add_generic_text("Future", "42");
         e.edit_generic_text("Future", "99");
     });
-    CHECK(b.generic_properties().front().value.render() == "99");
+    CHECK(b.genericProperties().front().value.render() == "99");
     edit.erase_generic("Future");
-    CHECK(b.generic_properties().empty());
+    CHECK(b.genericProperties().empty());
     THROWS(edit.transaction([&](Session& e) { e.undo(); }));
     THROWS(edit.transaction([&](Session& e) { e.clear_history(); }));
     CHECK(!edit.undo() && !edit.redo());
@@ -159,9 +159,9 @@ int main() {
             e.edit("x", 9);
             e.edit_generic_text("Future", "99");
         });
-        CHECK(g.x == 9 && g.generic_properties()[0].value.render() == "99");
-        CHECK(other.undo() && g.x == 1 && g.generic_properties()[0].value.render() == "42");
-        CHECK(other.redo() && g.x == 9 && g.generic_properties()[0].value.render() == "99");
+        CHECK(g.x == 9 && g.genericProperties()[0].value.render() == "99");
+        CHECK(other.undo() && g.x == 1 && g.genericProperties()[0].value.render() == "42");
+        CHECK(other.redo() && g.x == 9 && g.genericProperties()[0].value.render() == "99");
         // A failing history replay must restore actual pre-replay values, not
         // necessarily the recorded values (native code may have changed them).
         Controlled first, second;

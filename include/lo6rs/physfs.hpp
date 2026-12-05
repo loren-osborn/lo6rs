@@ -38,18 +38,18 @@ using List = std::unique_ptr<char*, FreeList>;
 // read is an I/O error, not EOF. Seeking is deliberately not supported.
 class InputBuffer final : public std::streambuf {
     File file_;
-    std::array<char, 8192> buffer_{};
+    std::array<char, 8192> m_buffer{};
 
 protected:
     int_type underflow() override {
         if (gptr() && gptr() < egptr())
             return traits_type::to_int_type(*gptr());
-        auto count = PHYSFS_readBytes(file_.get(), buffer_.data(), buffer_.size());
+        auto count = PHYSFS_readBytes(file_.get(), m_buffer.data(), m_buffer.size());
         if (count < 0)
             throw failure("read virtual file");
         if (!count)
             return traits_type::eof();
-        setg(buffer_.data(), buffer_.data(), buffer_.data() + count);
+        setg(m_buffer.data(), m_buffer.data(), m_buffer.data() + count);
         return traits_type::to_int_type(*gptr());
     }
 
@@ -57,11 +57,11 @@ public:
     explicit InputBuffer(File file) : file_(std::move(file)) {}
 };
 class Input final : public std::istream {
-    InputBuffer buffer_;
+    InputBuffer m_buffer;
 
 public:
-    explicit Input(File file) : std::istream(nullptr), buffer_(std::move(file)) {
-        rdbuf(&buffer_);
+    explicit Input(File file) : std::istream(nullptr), m_buffer(std::move(file)) {
+        rdbuf(&m_buffer);
         exceptions(std::ios::badbit);
     }
 };

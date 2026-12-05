@@ -269,59 +269,59 @@ struct CLuaEngine::Impl {
         }
     };
 };
-CLuaEngine::CLuaEngine() : impl_(memory::make_shared<Impl>(nullptr)) {}
-CLuaEngine::CLuaEngine(Session& session) : impl_(memory::make_shared<Impl>(&session)) {}
+CLuaEngine::CLuaEngine() : m_pImpl(memory::make_shared<Impl>(nullptr)) {}
+CLuaEngine::CLuaEngine(Session& session) : m_pImpl(memory::make_shared<Impl>(&session)) {}
 CLuaEngine::~CLuaEngine() = default;
 void CLuaEngine::bind(std::string_view name, CObject& object) {
-    impl_->on_thread();
-    StackRestore restore(impl_->state);
+    m_pImpl->on_thread();
+    StackRestore restore(m_pImpl->state);
     auto key = binding_name(name);
-    impl_->push(impl_->state, impl_->session.bind(object));
-    set_global(impl_->state, key);
+    m_pImpl->push(m_pImpl->state, m_pImpl->session.bind(object));
+    set_global(m_pImpl->state, key);
 }
 void CLuaEngine::bind(std::string_view name, const CObject& object) {
-    impl_->on_thread();
-    StackRestore restore(impl_->state);
+    m_pImpl->on_thread();
+    StackRestore restore(m_pImpl->state);
     auto key = binding_name(name);
-    impl_->push(impl_->state, impl_->session.bind(object));
-    set_global(impl_->state, key);
+    m_pImpl->push(m_pImpl->state, m_pImpl->session.bind(object));
+    set_global(m_pImpl->state, key);
 }
 void CLuaEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
     if (!list.valid_id(index))
         throw std::invalid_argument("invalid list item");
-    impl_->on_thread();
-    StackRestore restore(impl_->state);
+    m_pImpl->on_thread();
+    StackRestore restore(m_pImpl->state);
     auto key = binding_name(name);
-    impl_->push(impl_->state, CListToken{&list, index});
-    set_global(impl_->state, key);
+    m_pImpl->push(m_pImpl->state, CListToken{&list, index});
+    set_global(m_pImpl->state, key);
 }
 Value CLuaEngine::evaluate(std::string_view source) {
-    impl_->on_thread();
-    auto* s = impl_->state;
+    m_pImpl->on_thread();
+    auto* s = m_pImpl->state;
     StackRestore restore(s);
     check(s, luaL_loadbufferx(s, source.data(), source.size(), "lo6rs script", "t"));
     check(s, lua_pcall(s, 0, 1, 0));
-    return impl_->read(s, -1);
+    return m_pImpl->read(s, -1);
 }
 Value CLuaEngine::call_global(std::string_view name, const Array& args) {
-    impl_->on_thread();
-    StackRestore restore(impl_->state);
-    impl_->get_callable(name);
-    return impl_->invoke(args);
+    m_pImpl->on_thread();
+    StackRestore restore(m_pImpl->state);
+    m_pImpl->get_callable(name);
+    return m_pImpl->invoke(args);
 }
 bool CLuaEngine::has_global_callable(std::string_view name) {
-    impl_->on_thread();
-    StackRestore restore(impl_->state);
-    get_global(impl_->state, global_name(name));
-    return lua_isfunction(impl_->state, -1);
+    m_pImpl->on_thread();
+    StackRestore restore(m_pImpl->state);
+    get_global(m_pImpl->state, global_name(name));
+    return lua_isfunction(m_pImpl->state, -1);
 }
 Session::Callable CLuaEngine::retain_global_callable(std::string_view name) {
-    impl_->on_thread();
-    StackRestore restore(impl_->state);
-    impl_->get_callable(name);
+    m_pImpl->on_thread();
+    StackRestore restore(m_pImpl->state);
+    m_pImpl->get_callable(name);
     auto root = memory::make_shared<Impl::Root>();
-    root->owner = impl_;
-    root->ref = luaL_ref(impl_->state, LUA_REGISTRYINDEX);
+    root->owner = m_pImpl;
+    root->ref = luaL_ref(m_pImpl->state, LUA_REGISTRYINDEX);
     return [root](const Array& args) -> Value {
         auto p = root->owner.lock();
         if (!p)
@@ -333,8 +333,8 @@ Session::Callable CLuaEngine::retain_global_callable(std::string_view name) {
     };
 }
 void CLuaEngine::bind_host_callable(std::string name, Session::Callable callable) {
-    impl_->on_thread();
+    m_pImpl->on_thread();
     (void)global_name(name);
-    impl_->host_callables.bind(std::move(name), std::move(callable));
+    m_pImpl->host_callables.bind(std::move(name), std::move(callable));
 }
 } // namespace lo6rs::scripting

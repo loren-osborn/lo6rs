@@ -34,8 +34,8 @@ void test_dynamic_properties() {
     {
         Bookmark bookmark;
         bookmark.position = {7, 12};
-        bookmark.add_dynamic_property("Suggested wall", "wall", WallRef(gate));
-        bookmark.add_dynamic_property("Label", "label", std::string("North"));
+        bookmark.addDynamicProperty("Suggested wall", "wall", WallRef(gate));
+        bookmark.addDynamicProperty("Label", "label", std::string("North"));
         require(wall_types().count(gate) == count + 1 && !wall_types().resident(gate),
                 "dynamic property must retain without loading");
         std::size_t edges = 0;
@@ -50,29 +50,29 @@ void test_dynamic_properties() {
             Bookmark restored;
             read_object(out, restored, *f, context());
             require(restored.position.x == 7 && restored.position.y == 12 &&
-                        restored.dynamic_property("Suggested wall").value.get<WallRef>().index() ==
+                        restored.dynamicProperty("Suggested wall").value.get<WallRef>().index() ==
                             gate &&
-                        restored.dynamic_property("Label").value.get<std::string>() == "North" &&
-                        !restored.generic_data() && wall_types().count(gate) == count + 2 &&
+                        restored.dynamicProperty("Label").value.get<std::string>() == "North" &&
+                        !restored.genericData() && wall_types().count(gate) == count + 2 &&
                         !wall_types().resident(gate),
                     "dynamic property persistence or retention");
             editor::Session edit;
             edit.select(restored);
             edit.add_dynamic("Priority", "priority", 2);
             edit.edit("Priority", 7);
-            require(restored.dynamic_property("Priority").value.get<int>() == 7 && edit.undo() &&
-                        restored.dynamic_property("Priority").value.get<int>() == 2,
+            require(restored.dynamicProperty("Priority").value.get<int>() == 7 && edit.undo() &&
+                        restored.dynamicProperty("Priority").value.get<int>() == 2,
                     "ordinary dynamic editor undo");
             edit.erase_dynamic("Suggested wall");
             require(edit.undo() &&
-                        restored.dynamic_property("Suggested wall").value.get<WallRef>().index() ==
+                        restored.dynamicProperty("Suggested wall").value.get<WallRef>().index() ==
                             gate,
                     "dynamic erase/undo");
         }
         require(wall_types().count(gate) == count + 1, "dynamic editor retention leaked");
         Bookmark copy = bookmark;
         require(wall_types().count(gate) == count + 2, "dynamic copy retention");
-        copy.erase_dynamic_property("Suggested wall");
+        copy.eraseDynamicProperty("Suggested wall");
         require(wall_types().count(gate) == count + 1, "dynamic erase retention");
     }
     require(wall_types().count(gate) == count && !wall_types().resident(gate),

@@ -11,7 +11,7 @@ void opaque_layout() {
     layout_recovery.unknown_fields = UnknownFieldPolicy::PRESERVE;
     auto layout_leaf = std::dynamic_pointer_cast<Leaf>(read(unusual, layout_recovery));
     CHECK(layout_leaf && layout_leaf->value == 1);
-    CHECK(layout_leaf->generic_properties().size() == 1);
+    CHECK(layout_leaf->genericProperties().size() == 1);
     std::ostringstream unusual_out;
     write_tree(unusual_out, *layout_leaf, f, layout_recovery);
     CHECK(unusual_out.str() == unusual);
@@ -31,9 +31,9 @@ void opaque_layout() {
     std::ostringstream undo_layout;
     write_tree(undo_layout, *layout_leaf, f, layout_recovery);
     CHECK(undo_layout.str() == unusual);
-    auto injected = std::make_unique<CGenericData>(*layout_leaf->generic_data());
+    auto injected = std::make_unique<CGenericData>(*layout_leaf->genericData());
     injected->layout->fields.at("Ex\"tra").prefix = "bad";
-    layout_leaf->replace_generic_data(std::move(injected));
+    layout_leaf->replaceGenericData(std::move(injected));
     std::ostringstream invalid_layout;
     THROWS(write_tree(invalid_layout, *layout_leaf, f, layout_recovery));
 }

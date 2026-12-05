@@ -162,8 +162,8 @@ int main() try {
     broken[1].internal_name = "a";
     THROWS(script.invoke_callable(callback, *integer_type<int>(), broken, {4}));
     broken = signature;
-    broken[0].default_value = 1;
-    broken[1].default_value.reset();
+    broken[0].defaultValue = 1;
+    broken[1].defaultValue.reset();
     THROWS(script.invoke_callable(callback, *integer_type<int>(), broken, {4}));
     std::cout << "presentation and composites PASS\n";
 } catch (const std::exception& e) {

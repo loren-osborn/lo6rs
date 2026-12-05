@@ -11,16 +11,16 @@ namespace lo6rs::serialization {
 /// append rejects duplicate keys and an exhausted caller-supplied limit.
 template <class Key, class Hash = std::hash<Key>, class Equal = std::equal_to<Key>>
 class CStreamDictionary {
-    memory::UnorderedMap<Key, std::size_t, Hash, Equal> ids_;
+    memory::UnorderedMap<Key, std::size_t, Hash, Equal> m_ids;
 
 public:
     template <class Lookup> std::optional<std::size_t> find(const Lookup& key) const {
-        auto i = ids_.find(key);
-        return i == ids_.end() ? std::nullopt : std::optional<std::size_t>(i->second);
+        auto i = m_ids.find(key);
+        return i == m_ids.end() ? std::nullopt : std::optional<std::size_t>(i->second);
     }
     std::size_t append(Key key, std::size_t limit) {
-        auto id = ids_.size();
-        if (id >= limit || !ids_.emplace(std::move(key), id).second)
+        auto id = m_ids.size();
+        if (id >= limit || !m_ids.emplace(std::move(key), id).second)
             throw Error("duplicate or excessive stream dictionary entry");
         return id;
     }

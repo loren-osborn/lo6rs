@@ -61,26 +61,26 @@ class CType {
 public:
     // Only physically contained owning resource-index values, not arbitrary
     // object pointers, participate in automatic catalog edge discovery.
-    virtual void visit_resource_references(const void*, const ResourceReferenceVisitor&) const {}
+    virtual void visitResourceReferences(const void*, const ResourceReferenceVisitor&) const {}
     virtual ~CType() = default;
-    virtual std::optional<CNumericBounds> numeric_bounds() const noexcept {
+    virtual std::optional<CNumericBounds> numericBounds() const noexcept {
         return std::nullopt;
     }
     virtual std::vector<Name> choices() const {
         return {};
     }
-    virtual std::span<const CBitfieldMember> bitfield_members() const noexcept {
+    virtual std::span<const CBitfieldMember> bitfieldMembers() const noexcept {
         return {};
     }
-    virtual memory::any bitfield_get(const memory::any&, std::string_view) const {
+    virtual memory::any bitfieldGet(const memory::any&, std::string_view) const {
         throw std::logic_error("not a bitfield");
     }
-    virtual memory::any bitfield_set(const memory::any&, std::string_view,
+    virtual memory::any bitfieldSet(const memory::any&, std::string_view,
                                      const memory::any&) const {
         throw std::logic_error("not a bitfield");
     }
-    const CBitfieldMember& bitfield_member(std::string_view name) const {
-        for (auto& member : bitfield_members())
+    const CBitfieldMember& bitfieldMember(std::string_view name) const {
+        for (auto& member : bitfieldMembers())
             if (member.name.programmatic == name)
                 return member;
         throw std::out_of_range("unknown bitfield member");
@@ -88,10 +88,10 @@ public:
     virtual TypeKind kind() const noexcept {
         return TypeKind::VALUE;
     }
-    virtual ObjectReferenceKind object_reference_kind() const noexcept {
+    virtual ObjectReferenceKind objectReferenceKind() const noexcept {
         return ObjectReferenceKind::NONE;
     }
-    virtual std::optional<std::size_t> fixed_extent() const noexcept {
+    virtual std::optional<std::size_t> fixedExtent() const noexcept {
         return std::nullopt;
     }
     virtual const CType* element_type() const noexcept {
@@ -103,71 +103,71 @@ public:
     virtual const CType* mapped_type() const noexcept {
         return nullptr;
     }
-    virtual bool ordered_keys() const noexcept {
+    virtual bool orderedKeys() const noexcept {
         return false;
     }
     virtual AssociativeEntries entries(const memory::any&) const {
         throw std::logic_error("not an associative collection");
     }
-    virtual memory::any compose_entries(const AssociativeEntries&) const {
+    virtual memory::any composeEntries(const AssociativeEntries&) const {
         throw std::logic_error("not an associative collection");
     }
-    virtual memory::any map_set(const memory::any&, const memory::any&, const memory::any&) const {
+    virtual memory::any mapSet(const memory::any&, const memory::any&, const memory::any&) const {
         throw std::logic_error("not an associative collection");
     }
-    virtual memory::any map_erase(const memory::any&, const memory::any&) const {
+    virtual memory::any mapErase(const memory::any&, const memory::any&) const {
         throw std::logic_error("not an associative collection");
     }
-    virtual memory::any map_rename(const memory::any&, const memory::any&,
+    virtual memory::any mapRename(const memory::any&, const memory::any&,
                                    const memory::any&) const {
         throw std::logic_error("not an associative collection");
     }
     // Visit only mutable mapped storage, never immutable native keys.
-    virtual void visit_mapped_values(void*, const std::function<void(void*)>&) const {
+    virtual void visitMappedValues(void*, const std::function<void(void*)>&) const {
         throw std::logic_error("not an associative collection");
     }
-    virtual ClassAccessor class_accessor() const noexcept {
+    virtual ClassAccessor classAccessor() const noexcept {
         return nullptr;
     }
-    const CClassInfo* referenced_class() const {
-        auto f = class_accessor();
+    const CClassInfo* referencedClass() const {
+        auto f = classAccessor();
         return f ? &f() : nullptr;
     }
-    virtual const CListBase* target_list() const {
+    virtual const CListBase* targetList() const {
         return nullptr;
     }
-    virtual std::int32_t list_index(const memory::any&) const {
+    virtual std::int32_t listIndex(const memory::any&) const {
         throw std::logic_error("not a list item type");
     }
-    virtual memory::any list_value(std::int32_t) const {
+    virtual memory::any listValue(std::int32_t) const {
         throw std::logic_error("not a list item type");
     }
-    virtual const CObject* object_target(const void*) const {
+    virtual const CObject* objectTarget(const void*) const {
         return nullptr;
     }
     // Inline objects and smart pointers can be inspected without a separate
     // application binding. Raw pointers need a known live identity.
-    virtual bool can_follow_unbound_object() const noexcept {
+    virtual bool canFollowUnboundObject() const noexcept {
         return false;
     }
-    virtual const CObject* object_from_value(const memory::any&) const {
+    virtual const CObject* objectFromValue(const memory::any&) const {
         throw std::logic_error("not an object pointer type");
     }
-    virtual memory::any object_value(const CObject*, bool = false) const {
+    virtual memory::any objectValue(const CObject*, bool = false) const {
         throw std::logic_error("not an object pointer type");
     }
-    virtual const CObject* object_reference_from_value(const memory::any&, bool) const {
+    virtual const CObject* objectReferenceFromValue(const memory::any&, bool) const {
         throw std::logic_error("not an object reference type");
     }
-    virtual bool pointee_const() const noexcept {
+    virtual bool pointeeConst() const noexcept {
         return false;
     }
-    virtual memory::any copy_reference(const memory::any&, bool) const = 0;
-    virtual memory::any read_default(std::istream&, const serialization::Format&,
+    virtual memory::any copyReference(const memory::any&, bool) const = 0;
+    virtual memory::any readDefault(std::istream&, const serialization::Format&,
                                      const serialization::Context&) const = 0;
-    virtual void write_value(std::ostream&, const memory::any&, const serialization::Format&,
+    virtual void writeValue(std::ostream&, const memory::any&, const serialization::Format&,
                              const serialization::Context&) const = 0;
-    virtual memory::any read_value(std::istream&, const void*, const serialization::Format&,
+    virtual memory::any readValue(std::istream&, const void*, const serialization::Format&,
                                    const serialization::Context&) const = 0;
     virtual const void* dereference(const void*) const {
         throw std::logic_error("not dereferenceable");
@@ -184,19 +184,19 @@ public:
     virtual memory::any compose(const std::vector<memory::any>&) const {
         throw std::logic_error("not a collection");
     }
-    virtual std::string enum_name(const memory::any&) const {
+    virtual std::string enumName(const memory::any&) const {
         throw std::logic_error("not an enumeration");
     }
-    virtual memory::any enum_value(std::string_view) const {
+    virtual memory::any enumValue(std::string_view) const {
         throw std::logic_error("not an enumeration");
     }
-    virtual std::size_t element_count(const void*) const {
+    virtual std::size_t elementCount(const void*) const {
         throw std::logic_error("not a collection");
     }
-    virtual const void* element_address(const void*, std::size_t) const {
+    virtual const void* elementAddress(const void*, std::size_t) const {
         throw std::logic_error("not a collection");
     }
-    virtual void* element_address(void*, std::size_t) const {
+    virtual void* elementAddress(void*, std::size_t) const {
         throw std::logic_error("not a collection");
     }
     virtual std::type_index native_type() const noexcept = 0;
@@ -204,53 +204,53 @@ public:
     virtual std::size_t alignment() const noexcept = 0;
     virtual bool equals(const CType&) const noexcept = 0;
     virtual void validate(const void*) const = 0;
-    virtual memory::any copy_value(const void*) const = 0;
+    virtual memory::any copyValue(const void*) const = 0;
     // A semantic default is distinct from an unvalidated deserialization scratch value.
-    virtual memory::any default_value() const {
+    virtual memory::any defaultValue() const {
         throw std::logic_error("type has no context-independent default");
     }
-    virtual void validate_boxed(const memory::any&) const {
+    virtual void validateBoxed(const memory::any&) const {
         throw std::logic_error("type has no boxed validation");
     }
-    void reset_value(void* initialized_storage) const {
-        assign_value(initialized_storage, default_value());
+    void resetValue(void* initialized_storage) const {
+        assignValue(initialized_storage, defaultValue());
     }
     // Type-directed copying of a boxed value lets stateful standard PMR
     // types retain provider-backed snapshots, rather than memory::any's default copy.
-    virtual memory::any copy_boxed(const memory::any& value) const {
+    virtual memory::any copyBoxed(const memory::any& value) const {
         return value;
     }
     // Optional lifetime contract for independently allocated runtime values.
     // Construction either starts one lifetime or throws without starting one.
-    virtual bool supports_owned_value() const noexcept {
+    virtual bool supportsOwnedValue() const noexcept {
         return false;
     }
-    virtual void construct_owned_value(void*, const memory::any&) const {
+    virtual void constructOwnedValue(void*, const memory::any&) const {
         throw std::logic_error("type does not support owned values");
     }
     // Construct the semantic default; custom descriptors retain their boxed hooks.
-    virtual void construct_default_owned_value(void* destination) const {
-        construct_owned_value(destination, default_value());
+    virtual void constructDefaultOwnedValue(void* destination) const {
+        constructOwnedValue(destination, defaultValue());
     }
     // Copy from initialized native storage into a new, independent lifetime.
     // The default preserves existing custom boxed-copy and construction hooks.
-    virtual void copy_construct_owned_value(void* destination, const void* source) const {
-        construct_owned_value(destination, copy_value(source));
+    virtual void copyConstructOwnedValue(void* destination, const void* source) const {
+        constructOwnedValue(destination, copyValue(source));
     }
-    virtual void destroy_owned_value(void*) const noexcept {
+    virtual void destroyOwnedValue(void*) const noexcept {
         std::terminate();
     }
-    virtual void assign_value(void*, const memory::any&) const = 0;
-    virtual void restore_value(void*, const memory::any&) const = 0;
+    virtual void assignValue(void*, const memory::any&) const = 0;
+    virtual void restoreValue(void*, const memory::any&) const = 0;
     // Native assignment is optional. The default retains descriptor snapshot hooks.
-    virtual bool supports_direct_native_assignment() const noexcept {
+    virtual bool supportsDirectNativeAssignment() const noexcept {
         return false;
     }
-    virtual void assign_native_value(void* destination, const void* source) const {
-        assign_value(destination, copy_value(source));
+    virtual void assignNativeValue(void* destination, const void* source) const {
+        assignValue(destination, copyValue(source));
     }
-    virtual void restore_native_value(void* destination, const void* source) const {
-        restore_value(destination, copy_value(source));
+    virtual void restoreNativeValue(void* destination, const void* source) const {
+        restoreValue(destination, copyValue(source));
     }
     virtual void write(std::ostream&, const void*, const serialization::Format&,
                        const serialization::Context&) const = 0;
@@ -261,7 +261,7 @@ namespace detail {
 /// Validate the common layout preconditions before accepting an owned value type.
 /// The descriptor remains responsible for accurately describing and constructing storage.
 inline bool valid_owned_value_layout(const TypePtr& type) noexcept {
-    if (!type || !type->supports_owned_value() || !type->size())
+    if (!type || !type->supportsOwnedValue() || !type->size())
         return false;
     const auto alignment = type->alignment();
     return alignment && !(alignment & (alignment - 1));

@@ -12,13 +12,13 @@ inline CObject& Session::publish_owned(std::string id, std::shared_ptr<CObject> 
     // The identity is the last potentially allocating publication step.
     // Prepare the lifetime token and both vector capacities before binding.
     CObjectView view(*object);
-    owned_.reserve(owned_.size() + 1);
-    if (selected_.alive())
-        navigation_.reserve(navigation_.size() + 1);
+    m_owned.reserve(m_owned.size() + 1);
+    if (m_selected.alive())
+        m_navigation.reserve(m_navigation.size() + 1);
     bind_view(std::move(id), view);
-    owned_.push_back(std::move(object));
+    m_owned.push_back(std::move(object));
     select_view(view);
-    return *owned_.back();
+    return *m_owned.back();
 }
 
 inline void Session::bind_view(std::string id, CObjectView view) {
@@ -51,7 +51,7 @@ inline std::vector<std::string> Session::object_names() const {
 }
 
 inline CObject& Session::create(std::string_view class_name, std::string id) {
-    history_.require_no_group();
+    m_history.require_no_group();
     for (auto cls : class_registry())
         if (cls->name().programmatic == class_name)
             return publish_owned(std::move(id), memory::share(cls->create()));
@@ -59,19 +59,19 @@ inline CObject& Session::create(std::string_view class_name, std::string id) {
 }
 
 inline CObject& Session::duplicate(std::string id) {
-    history_.require_no_group();
+    m_history.require_no_group();
     auto& source = inspect();
-    const auto* recovered = source.generic_data();
+    const auto* recovered = source.genericData();
     auto obj = memory::share(recovered && recovered->unknown_class_name && recovered->unknown_base
                                  ? ::lo6rs::detail::make_unknown(*recovered->unknown_base)
                                  : source.class_info().create());
     for (auto p : source.class_info().properties()) {
-        auto v = p->type().copy_value(p->address(source));
+        auto v = p->type().copyValue(p->address(source));
         p->assign(*obj, v);
     }
-    if (auto data = source.generic_data())
-        obj->replace_generic_data(std::make_unique<serialization::CGenericData>(*data));
-    obj->set_dynamic_properties(source.dynamic_snapshot());
+    if (auto data = source.genericData())
+        obj->replaceGenericData(std::make_unique<serialization::CGenericData>(*data));
+    obj->setDynamicProperties(source.dynamicSnapshot());
     return publish_owned(std::move(id), std::move(obj));
 }
 
@@ -79,7 +79,7 @@ inline std::vector<std::pair<std::int32_t, Name>> Session::list_choices(std::str
     auto& t = property(n).type();
     if (t.kind() != TypeKind::LIST_ITEM)
         throw std::invalid_argument("not a list reference");
-    auto list = t.target_list();
+    auto list = t.targetList();
     std::vector<std::pair<std::int32_t, Name>> result;
     for (auto id : list->ids())
         result.emplace_back(id, list->item_name(id));
@@ -88,17 +88,17 @@ inline std::vector<std::pair<std::int32_t, Name>> Session::list_choices(std::str
 
 inline void Session::choose_list_item(std::string_view n, std::int32_t id) {
     auto& p = property(n);
-    commit(p, p.type().list_value(id));
+    commit(p, p.type().listValue(id));
 }
 
 inline std::vector<std::string> Session::object_choices(std::string_view n) const {
     auto& t = property(n).type();
-    if (t.kind() != TypeKind::POINTER || !t.class_accessor())
+    if (t.kind() != TypeKind::POINTER || !t.classAccessor())
         throw std::invalid_argument("not an object reference");
     std::vector<std::string> result;
     for (auto& [id, v] : objects_)
-        if (v.alive() && (!v.read_only() || t.pointee_const()) &&
-            v.read().class_info().is_a(*t.referenced_class()))
+        if (v.alive() && (!v.read_only() || t.pointeeConst()) &&
+            v.read().class_info().is_a(*t.referencedClass()))
             result.push_back(id);
     std::sort(result.begin(), result.end());
     return result;
@@ -107,18 +107,18 @@ inline std::vector<std::string> Session::object_choices(std::string_view n) cons
 inline void Session::choose_object(std::string_view n, std::optional<std::string_view> id) {
     auto& p = property(n);
     if (!id) {
-        commit(p, p.type().object_value(nullptr));
+        commit(p, p.type().objectValue(nullptr));
         return;
     }
     auto& v = objects_.at(std::string(*id));
-    commit(p, p.type().object_value(&v.read(), v.read_only()));
+    commit(p, p.type().objectValue(&v.read(), v.read_only()));
 }
 
 inline void Session::select_view(CObjectView view) {
     (void)view.read();
-    if (selected_.alive())
-        navigation_.push_back(selected_);
-    selected_ = view;
+    if (m_selected.alive())
+        m_navigation.push_back(m_selected);
+    m_selected = view;
 }
 
 inline void Session::select(CObject& o) {
@@ -134,23 +134,23 @@ inline void Session::select(std::string_view id) {
 }
 
 inline CObject& Session::selected() const {
-    return selected_.get();
+    return m_selected.get();
 }
 
 inline const CObject& Session::inspect() const {
-    return selected_.read();
+    return m_selected.read();
 }
 
 inline bool Session::read_only() const noexcept {
-    return selected_.read_only();
+    return m_selected.read_only();
 }
 
 inline bool Session::back() {
-    while (!navigation_.empty()) {
-        auto v = navigation_.back();
-        navigation_.pop_back();
+    while (!m_navigation.empty()) {
+        auto v = m_navigation.back();
+        m_navigation.pop_back();
         if (v.alive()) {
-            selected_ = v;
+            m_selected = v;
             return true;
         }
     }
@@ -160,21 +160,21 @@ inline bool Session::back() {
 inline void Session::follow_path(std::string_view n, std::span<const std::size_t> path) {
     auto& p = property(n);
     auto [type, value] = internal::locate_value(p.type(), p.address(inspect()), path);
-    auto target = type->object_target(value);
+    auto target = type->objectTarget(value);
     if (!target)
         throw std::invalid_argument("no object reference");
     for (auto& [id, v] : objects_)
         if (v.alive() && v.identity() == target) {
             if (read_only() || p.presentation() != PropertyPresentation::NORMAL ||
-                type->pointee_const() || v.read_only())
+                type->pointeeConst() || v.read_only())
                 select(v.read());
             else
                 select_view(v);
             return;
         }
-    if (type->can_follow_unbound_object()) {
+    if (type->canFollowUnboundObject()) {
         if (read_only() || p.presentation() != PropertyPresentation::NORMAL ||
-            type->pointee_const())
+            type->pointeeConst())
             select(*target);
         else
             select(*const_cast<CObject*>(target));

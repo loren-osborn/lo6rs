@@ -123,7 +123,7 @@ int main() {
         THROWS(s.generic_add(r, "Health", "3"));
         THROWS(s.generic_add(r, "", "3"));
         THROWS(s.generic_add(r, "Injected", "3; injected"));
-        CHECK(!record.generic_data());
+        CHECK(!record.genericData());
         s.generic_add(r, "Future field", "[1; 2;]");
         CHECK(s.generic_keys(rr) == std::vector<std::string>{"Future field"});
         CHECK(s.generic_get(rr, "Future field") == "[1; 2;]");
@@ -145,7 +145,7 @@ int main() {
         auto restored_token = s.bind(restored);
         CHECK(s.generic_get(restored_token, "Future field") == "42");
         s.generic_erase(r, "Future field");
-        CHECK(!record.generic_data());
+        CHECK(!record.genericData());
         CHECK(s.generic_get(restored_token, "Future field") == "42");
         THROWS(Session(&serialization::format<serialization::Binary>()));
         auto dying = std::make_unique<Record>();

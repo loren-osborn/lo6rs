@@ -55,13 +55,13 @@ int main() {
         h.hashed = {{"z", 2}, {"a", 1}};
         auto type = map_type<std::string, int>(string_type(), integer_type<int>(0, 10));
         CHECK(type->kind() == TypeKind::ASSOCIATIVE);
-        CHECK(type->ordered_keys() && type->key_type()->native_type() == typeid(std::string));
+        CHECK(type->orderedKeys() && type->key_type()->native_type() == typeid(std::string));
         CHECK(type->mapped_type()->native_type() == typeid(int));
         auto entries = type->entries(h.ordered);
         CHECK(entries.size() == 2 && memory::any_cast<std::string>(entries[0].first) == "a");
-        CHECK(memory::any_cast<Scores>(type->compose_entries(entries)) == h.ordered);
+        CHECK(memory::any_cast<Scores>(type->composeEntries(entries)) == h.ordered);
         entries.push_back(entries.front());
-        THROWS(type->compose_entries(entries));
+        THROWS(type->composeEntries(entries));
         auto* property = Holder::static_class_info().properties()[0];
         CHECK(property->type().equals(*type));
         for (auto f : formats()) {
@@ -167,11 +167,11 @@ int main() {
         std::istringstream unknown_in(unknown);
         auto recovered = read_tree(unknown_in, format<Text>(), recover);
         auto& recovered_holder = dynamic_cast<Holder&>(*recovered);
-        CHECK(recovered_holder.children.at("one")->generic_data()->unknown_class_name ==
+        CHECK(recovered_holder.children.at("one")->genericData()->unknown_class_name ==
               "Missing Leaf");
         CHECK(dynamic_cast<Leaf*>(recovered_holder.broad.get()));
-        CHECK(recovered_holder.broad->generic_data()->unknown_class ==
-              recovered_holder.children.at("one")->generic_data()->unknown_class);
+        CHECK(recovered_holder.broad->genericData()->unknown_class ==
+              recovered_holder.children.at("one")->genericData()->unknown_class);
         // Graph scanning must find the same constraint in map values, even
         // when the first encounter is through a broad property.
         h.broad = h.children.at("one");
@@ -205,8 +205,8 @@ int main() {
         std::istringstream embedded_in(embedded_bytes);
         auto embedded = read_tree(embedded_in, format<Text>(), recover);
         auto& values = dynamic_cast<Holder&>(*embedded).embedded;
-        auto first = values.at(1).generic_data();
-        auto second = values.at(2).generic_data();
+        auto first = values.at(1).genericData();
+        auto second = values.at(2).genericData();
         CHECK(first && second && first->unknown_definitions &&
               first->unknown_definitions == second->unknown_definitions);
         CHECK(first->unknown_definitions->instance_count == 2);
@@ -220,11 +220,11 @@ int main() {
         std::pmr::monotonic_buffer_resource local;
         PmrMap pmr(&local);
         pmr.emplace(8, 9);
-        auto pmr_box = pmr_type->copy_value(&pmr);
+        auto pmr_box = pmr_type->copyValue(&pmr);
         CHECK(memory::any_cast<const PmrMap&>(pmr_box).get_allocator().resource() ==
               memory::resource());
-        auto pmr_next = pmr_type->map_set(pmr_box, 7, 6);
-        pmr_type->assign_value(&pmr, pmr_next);
+        auto pmr_next = pmr_type->mapSet(pmr_box, 7, 6);
+        pmr_type->assignValue(&pmr, pmr_next);
         CHECK(pmr.get_allocator().resource() == &local && pmr.at(7) == 6);
         std::stringstream pmr_bytes;
         pmr_type->write(pmr_bytes, &pmr, format<Binary>(), {});
@@ -239,7 +239,7 @@ int main() {
         pmr_hash.emplace(9, 3);
         std::stringstream hash_bytes;
         hash_type->write(hash_bytes, &pmr_hash, format<Wire>(), {});
-        auto hash_box = hash_type->read_default(hash_bytes, format<Wire>(), {});
+        auto hash_box = hash_type->readDefault(hash_bytes, format<Wire>(), {});
         CHECK(memory::any_cast<const PmrHash&>(hash_box) == pmr_hash);
         CHECK(memory::any_cast<const PmrHash&>(hash_box).get_allocator().resource() ==
               memory::resource());

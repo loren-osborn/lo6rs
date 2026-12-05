@@ -70,13 +70,13 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
             throw Error("duplicate staged graph definition");
         auto id = traversal.identity(i);
         auto& cls = node->class_info();
-        const auto* evidence = node->generic_data();
+        const auto* evidence = node->genericData();
         if (!(evidence && evidence->unknown_class_name) &&
             (!cls.constructible() || (c.allow_graph_class && !c.allow_graph_class(cls))))
             throw Error("nonconstructible or rejected graph class");
         auto& names = detail::graph_class_name(cls, c);
         std::string name(f.human_readable ? names.human : names.programmatic);
-        if (auto data = node->generic_data();
+        if (auto data = node->genericData();
             data && (!data->properties.empty() || data->unknown_class_name)) {
             if (!original)
                 throw Error("opaque graph fields require the original ObjectGraph identity order");

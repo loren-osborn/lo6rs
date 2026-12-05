@@ -54,11 +54,11 @@ struct NarrowRoot : CObject {
     LO6RS_DECLARE_CLASS(NarrowRoot, CObject);
 };
 class Nonseekable : public std::streambuf {
-    std::string bytes_;
+    std::string m_bytes;
 
 public:
-    explicit Nonseekable(std::string bytes) : bytes_(std::move(bytes)) {
-        setg(bytes_.data(), bytes_.data(), bytes_.data() + bytes_.size());
+    explicit Nonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
+        setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
     }
 };
 

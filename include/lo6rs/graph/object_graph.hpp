@@ -10,44 +10,44 @@ class CGraphReadSession;
 }
 /// Owns one shared reference to each reconstructed node. Raw pointer fields remain borrowed.
 class CObjectGraph {
-    memory::Vector<std::shared_ptr<CObject>> nodes_;
-    memory::Vector<std::string> identities_;
-    ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::SEQUENTIAL;
-    memory::String identity_format_;
+    memory::Vector<std::shared_ptr<CObject>> m_nodes;
+    memory::Vector<std::string> m_identities;
+    ObjectIdentityEncoding m_encoding = ObjectIdentityEncoding::SEQUENTIAL;
+    memory::String m_identityFormat;
     friend class detail::CGraphReadSession;
     friend class CCompiledBinaryFormat;
-    std::shared_ptr<const COpaqueStreamProvenance> stream_provenance_;
-    memory::Vector<std::shared_ptr<const CUnknownClass>> unknown_classes_;
-    memory::Vector<std::shared_ptr<const CUnknownPropertySet>> unknown_property_sets_;
+    std::shared_ptr<const COpaqueStreamProvenance> m_pStreamProvenance;
+    memory::Vector<std::shared_ptr<const CUnknownClass>> m_unknownClasses;
+    memory::Vector<std::shared_ptr<const CUnknownPropertySet>> m_unknownPropertySets;
     void finalize_unknown_definitions(const Format& f, const Context& c) {
-        detail::CUnknownPopulationBuilder::finalize(nodes_, f, c, unknown_classes_,
-                                                   unknown_property_sets_);
+        detail::CUnknownPopulationBuilder::finalize(m_nodes, f, c, m_unknownClasses,
+                                                   m_unknownPropertySets);
     }
 
 public:
     const auto& unknown_classes() const noexcept {
-        return unknown_classes_;
+        return m_unknownClasses;
     }
     const auto& unknown_property_sets() const noexcept {
-        return unknown_property_sets_;
+        return m_unknownPropertySets;
     }
     std::size_t size() const noexcept {
-        return nodes_.size();
+        return m_nodes.size();
     }
     const std::string& identity(std::size_t i) const {
-        return identities_.at(i);
+        return m_identities.at(i);
     }
     ObjectIdentityEncoding identity_encoding() const noexcept {
-        return encoding_;
+        return m_encoding;
     }
     std::string_view identity_format() const noexcept {
-        return identity_format_;
+        return m_identityFormat;
     }
     CObject& at(std::size_t i) {
-        return *nodes_.at(i);
+        return *m_nodes.at(i);
     }
     const CObject& at(std::size_t i) const {
-        return *nodes_.at(i);
+        return *m_nodes.at(i);
     }
     CObject& root() {
         return at(0);
@@ -56,10 +56,10 @@ public:
         return at(0);
     }
     std::shared_ptr<CObject> shared_at(std::size_t i) {
-        return nodes_.at(i);
+        return m_nodes.at(i);
     }
     std::shared_ptr<const CObject> shared_at(std::size_t i) const {
-        return nodes_.at(i);
+        return m_nodes.at(i);
     }
     std::shared_ptr<CObject> shared_root() {
         return shared_at(0);

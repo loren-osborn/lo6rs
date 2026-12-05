@@ -17,11 +17,11 @@ void recover_known_tree_fields() {
     Context preserve;
     preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
     auto recovered = std::dynamic_pointer_cast<TreeRoot>(f.read_tree(original, preserve));
-    CHECK(recovered && recovered->embedded.generic_properties().size() == 1);
+    CHECK(recovered && recovered->embedded.genericProperties().size() == 1);
     auto& child = dynamic_cast<Entry&>(*recovered->child);
-    CHECK(child.generic_properties().size() == 1);
-    CHECK(recovered->embedded.generic_properties()[0].key == "Future Value");
-    THROWS(recovered->embedded.edit_generic_property("Future Value",
+    CHECK(child.genericProperties().size() == 1);
+    CHECK(recovered->embedded.genericProperties()[0].key == "Future Value");
+    THROWS(recovered->embedded.editGenericProperty("Future Value",
                                                      parse_generic_value("42", format<Text>())));
     std::istringstream facade_input(original_bytes);
     auto facade_tree = default_stream_binary().read_tree_permissive<Entry, TreeRoot>(facade_input);
@@ -83,9 +83,9 @@ void recover_known_graph_fields() {
         preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         std::istringstream facade_input(bytes);
         auto graph = default_stream_binary().read_graph_permissive<Entry>(facade_input, preserve);
-        CHECK(graph.size() == 2 && graph.root().generic_properties().size() == 1);
+        CHECK(graph.size() == 2 && graph.root().genericProperties().size() == 1);
         CHECK(dynamic_cast<Entry&>(graph.at(1)).name == "opaque-only target");
-        CHECK(graph.root().generic_data()->graph_identity_context);
+        CHECK(graph.root().genericData()->graph_identity_context);
         std::ostringstream invalid;
         THROWS(f.write_graph(invalid, graph.root(), preserve));
         CHECK(invalid.str().empty());

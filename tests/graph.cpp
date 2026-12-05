@@ -187,7 +187,7 @@ int main() {
         std::istringstream unknown(opaque);
         auto original = read_graph(unknown, format<CLegacyText>(), preserve);
         auto& restored = dynamic_cast<Envelope&>(original.root());
-        CHECK(!restored.reference && restored.nested.generic_properties().size() == 1 &&
+        CHECK(!restored.reference && restored.nested.genericProperties().size() == 1 &&
               original.size() == 2);
         std::ostringstream incomplete;
         THROWS(write_graph(incomplete, restored, format<CLegacyText>(), preserve));
@@ -196,7 +196,7 @@ int main() {
         write_graph(complete, original, format<CLegacyText>(), preserve);
         auto reconstructed = read_graph(complete, format<CLegacyText>(), preserve);
         CHECK(reconstructed.size() == 2 && dynamic_cast<Envelope&>(reconstructed.root())
-                                                   .nested.generic_properties()[0]
+                                                   .nested.genericProperties()[0]
                                                    .value.render() == "\"2\"");
         std::cout << "graph: PASS\n";
     } catch (const std::exception& e) {

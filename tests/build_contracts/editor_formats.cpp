@@ -61,9 +61,9 @@ int main() {
         CHECK(session.redo());
         CHECK(commands.execute("call sum @3").message == "@9");
         CHECK(commands.execute("add-generic Future @5").message.empty());
-        CHECK(s.generic_data()->format == "alternate");
+        CHECK(s.genericData()->format == "alternate");
         CHECK(commands.execute("set-generic Future @9").message.empty());
-        CHECK(s.generic_properties().front().value.render() == "@9");
+        CHECK(s.genericProperties().front().value.render() == "@9");
         CHECK(commands.execute("set-generic Future @3; injected").message.starts_with("Error:"));
         std::stringstream file;
         write_object(file, s, format<Alternate>());
@@ -72,7 +72,7 @@ int main() {
         preserve.unknown_fields = UnknownFieldPolicy::PRESERVE;
         read_object(file, copy, format<Alternate>(), preserve);
         CHECK(copy.value == 6 && copy.values == s.values &&
-              copy.generic_properties().front().value.render() == "@9");
+              copy.genericProperties().front().value.render() == "@9");
         Session alternate(&backend, nullptr, &format<OtherReadable>());
         alternate.select(s);
         CHECK(alternate.text("value") == "#6");
@@ -81,19 +81,19 @@ int main() {
         THROWS(alternate.edit_text("value", "@9"));
         // Opaque fields remain editable using their originating format.
         alternate.edit_generic_text("Future", "@8");
-        CHECK(s.generic_properties().front().value.render() == "@8");
+        CHECK(s.genericProperties().front().value.render() == "@8");
         scripting::Session script(&format<OtherReadable>());
         auto token = script.bind(s);
         CHECK(script.generic_get(token, "Future") == "@8");
         script.generic_set(token, "Future", "@6");
-        CHECK(s.generic_properties().front().value.render() == "@6");
+        CHECK(s.genericProperties().front().value.render() == "@6");
         script.generic_add(token, "Another", "@7");
-        CHECK(s.generic_data()->format == "alternate");
+        CHECK(s.genericData()->format == "alternate");
         script.generic_erase(token, "Another");
         Sample fresh;
         auto fresh_token = script.bind(fresh);
         script.generic_add(fresh_token, "Future", "#9");
-        CHECK(fresh.generic_data()->format == format<OtherReadable>().id);
+        CHECK(fresh.genericData()->format == format<OtherReadable>().id);
         CHECK(script.generic_get(fresh_token, "Future") == "#9");
         THROWS(script.generic_set(token, "Future", "@3; injected"));
         CHECK(script.generic_get(token, "Future") == "@6");
@@ -106,7 +106,7 @@ int main() {
         auto token = script.bind(s);
         CHECK(std::get<double>(script.get(token, "value")) == 4);
         THROWS(script.generic_add(token, "Future", "5"));
-        CHECK(!s.generic_data());
+        CHECK(!s.genericData());
         CEditorRegistry registry;
         registry.type(integer_type<int>(0, 10),
                       [](Session& editor, Backend&, const CProperty& field) {

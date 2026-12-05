@@ -68,8 +68,8 @@ population denominator without acquiring a `CGenericData` allocation. Property
 names are exact logical serialized keys returned by the codec. Absent values
 are not samples. Order is first encounter in the allocated population and within the fields.
 
-For each object, `generic_data()->unknown_class` and `unknown_definitions`
-provide access to the shared evidence. `generic_properties()` remains the
+For each object, `genericData()->unknown_class` and `unknown_definitions`
+provide access to the shared evidence. `genericProperties()` remains the
 instance's independent preserved values. The descriptor owns no instances;
 copying an object copies the opaque values but shares the read snapshot and
 any immutable promoted value handles. Edits replace only the edited instance
@@ -124,7 +124,7 @@ returning a provider-backed `memory::Vector<TypePtr>` in preference order. It
 receives the entire class population, one property descriptor, and the actual
 originating `Format`. Only a format providing both `complete_generic_value`
 and `candidate_value_equivalent` participates. A candidate must successfully
-decode **every present sample** through its normal `CType::read_default`, pass
+decode **every present sample** through its normal `CType::readDefault`, pass
 boxed validation and the format's complete-value check, then construct a
 native value and establish equivalence with the observed sample. The first
 matching candidate is stored as `suggested_type`. No candidates or no matches
@@ -220,8 +220,8 @@ int main() {
     auto property = definition->definitions->find("Weight");
     assert(property && property->observed_instances == 2);
     assert(property->suggested_type == floating);
-    assert(graph.at(0).generic_data()->unknown_class == definition);
-    assert(graph.at(0).generic_properties().front().value.render() == "0012 ");
+    assert(graph.at(0).genericData()->unknown_class == definition);
+    assert(graph.at(0).genericProperties().front().value.render() == "0012 ");
     std::ostringstream out;
     write_graph(out, graph, format<Text>(), c);
     assert(out.str().find("0012 ") != std::string::npos);
@@ -283,13 +283,13 @@ Extend the program above by setting `c.promote_unknown_properties = true`
 before the read. After the graph has been read:
 
 ```cpp
-assert(graph.at(0).generic_properties().front().promoted->get<double>() == 12);
+assert(graph.at(0).genericProperties().front().promoted->get<double>() == 12);
 editor::Session session;
 session.select(graph.at(0));
 session.edit_promoted("Weight", 4.5);
-assert(graph.at(0).generic_properties().front().promoted->get<double>() == 4.5);
+assert(graph.at(0).genericProperties().front().promoted->get<double>() == 4.5);
 assert(session.undo());
-assert(graph.at(0).generic_properties().front().value.render() == "0012 ");
+assert(graph.at(0).genericProperties().front().value.render() == "0012 ");
 assert(session.redo());
 ```
 
@@ -315,7 +315,7 @@ and do not change after edits. Reread to infer a new population.
 
 `serialization::edited_promoted_property` is the lower-level staging helper;
 the caller must supply the originating configured format. Its returned full
-field snapshot can be committed through `CObject::replace_generic_property`.
+field snapshot can be committed through `CObject::replaceGenericProperty`.
 These are trusted APIs, not a mechanism for supplying arbitrary unchecked
 native addresses. Candidate and edit codecs use a restricted value-only
 context without graph resolution. `CRuntimeValue::address()` is read-only;

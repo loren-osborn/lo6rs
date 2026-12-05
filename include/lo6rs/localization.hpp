@@ -97,38 +97,38 @@ inline thread_local std::optional<std::string> origin;
 inline thread_local bool suppress_collection = false;
 } // namespace detail
 class CResourceOrigin {
-    std::optional<std::string> previous_;
+    std::optional<std::string> m_previous;
 
 public:
     explicit CResourceOrigin(std::string name) {
         if (name.empty())
             throw std::invalid_argument("empty resource origin");
-        previous_ = std::move(detail::origin);
+        m_previous = std::move(detail::origin);
         detail::origin = std::move(name);
     }
     ~CResourceOrigin() {
-        detail::origin = std::move(previous_);
+        detail::origin = std::move(m_previous);
     }
     CResourceOrigin(const CResourceOrigin&) = delete;
     CResourceOrigin& operator=(const CResourceOrigin&) = delete;
 };
 class CExtractionCatalog {
-    memory::Set<CLocalizedString> executable_;
-    memory::Map<std::string, memory::Set<CLocalizedString>, std::less<>> resources_;
+    memory::Set<CLocalizedString> m_executable;
+    memory::Map<std::string, memory::Set<CLocalizedString>, std::less<>> m_resources;
 
 public:
     void record(const CLocalizedString& text, const std::optional<std::string>& origin = {}) {
         if (origin)
-            resources_[*origin].insert(text);
+            m_resources[*origin].insert(text);
         else
-            executable_.insert(text);
+            m_executable.insert(text);
     }
     const auto& executable() const noexcept {
-        return executable_;
+        return m_executable;
     }
     const memory::Set<CLocalizedString>& resource(std::string_view name) const {
-        auto i = resources_.find(name);
-        if (i == resources_.end())
+        auto i = m_resources.find(name);
+        if (i == m_resources.end())
             throw std::out_of_range("unknown localization origin");
         return i->second;
     }
@@ -143,11 +143,11 @@ public:
             Codec<std::vector<CLocalizedString>, Text>::write(s, v, c);
             return s.str();
         };
-        out.emplace("executable.l10n", encode(executable_));
+        out.emplace("executable.l10n", encode(m_executable));
         std::ostringstream manifest;
         Text::begin_write(manifest);
         std::size_t i = 0;
-        for (auto& [origin, keys] : resources_) {
+        for (auto& [origin, keys] : m_resources) {
             auto filename = "resource-" + std::to_string(i++) + ".l10n";
             out.emplace(filename, encode(keys));
             Text::field_write(manifest, filename);
@@ -195,26 +195,26 @@ struct CSuppressExtraction {
 };
 } // namespace detail
 class CLanguagePack {
-    memory::Map<CLocalizedString, memory::String> translations_;
+    memory::Map<CLocalizedString, memory::String> m_translations;
 
 public:
     void add(CLocalizedString key, std::string translated) {
-        if (!translations_.emplace(std::move(key), memory::String(translated)).second)
+        if (!m_translations.emplace(std::move(key), memory::String(translated)).second)
             throw std::invalid_argument("duplicate translation key");
     }
     std::string translate(const CLocalizedString& key) const {
-        auto i = translations_.find(key);
-        return std::string(i == translations_.end() ? key.source() : i->second);
+        auto i = m_translations.find(key);
+        return std::string(i == m_translations.end() ? key.source() : i->second);
     }
     std::size_t size() const noexcept {
-        return translations_.size();
+        return m_translations.size();
     }
     void write(std::ostream& out, const serialization::Format& f,
                const serialization::Context& c = {}) const {
         using namespace serialization;
         std::vector<CTranslationEntry> entries;
         entries.reserve(size());
-        for (auto& [key, value] : translations_)
+        for (auto& [key, value] : m_translations)
             entries.push_back({key, std::string(value)});
         write_dispatch(static_cast<ConfiguredFormats*>(nullptr), f, out, entries, c);
     }
@@ -227,7 +227,7 @@ public:
         CLanguagePack next;
         for (auto& entry : entries)
             next.add(std::move(entry.key), std::move(entry.translated));
-        translations_.swap(next.translations_);
+        m_translations.swap(next.m_translations);
     }
 };
 // Non-owning startup-selected pack; caller keeps it alive until deselection.

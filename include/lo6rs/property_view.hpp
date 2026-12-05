@@ -11,51 +11,51 @@ namespace lo6rs {
 /// The underlying object is borrowed; views detect expiry and changed definitions.
 class CReflectedPropertyView {
     CObjectView object_;
-    const CClassInfo* cls_;
+    const CClassInfo* m_pCls;
     const CProperty* native_;
-    Name name_;
-    TypePtr inferred_type_;
+    Name m_name;
+    TypePtr m_pInferredType;
     bool dynamic_ = false;
-    memory::String dynamic_tag_;
-    std::shared_ptr<const CUnknownPropertySet> population_;
+    memory::String m_dynamicTag;
+    std::shared_ptr<const CUnknownPropertySet> m_pPopulation;
 
     const CObject& object() const {
         auto& o = object_.read();
-        if (&o.class_info() != cls_)
+        if (&o.class_info() != m_pCls)
             throw std::runtime_error("reflected property class changed");
         return o;
     }
     const serialization::CGenericProperty& inferred_field() const {
         auto& o = object();
-        auto data = o.generic_data();
-        if (data && data->unknown_definitions == population_)
+        auto data = o.genericData();
+        if (data && data->unknown_definitions == m_pPopulation)
             for (auto& field : data->properties)
-                if (field.key == name_.programmatic && field.promoted &&
-                    field.promoted->descriptor() == inferred_type_)
+                if (field.key == m_name.programmatic && field.promoted &&
+                    field.promoted->descriptor() == m_pInferredType)
                     return field;
         throw std::out_of_range("promoted property no longer available");
     }
     const CDynamicProperty& dynamic_entry() const {
-        auto& p = object().dynamic_property(name_.programmatic);
-        if (p.tag != dynamic_tag_ || p.value.descriptor() != inferred_type_)
+        auto& p = object().dynamicProperty(m_name.programmatic);
+        if (p.tag != m_dynamicTag || p.value.descriptor() != m_pInferredType)
             throw std::out_of_range("dynamic property definition changed");
         return p;
     }
     CReflectedPropertyView(CObjectView o, const CDynamicProperty& p)
-        : object_(o), cls_(&o.read().class_info()), native_(nullptr), name_(p.key, p.key),
-          inferred_type_(p.value.descriptor()), dynamic_(true), dynamic_tag_(p.tag) {}
+        : object_(o), m_pCls(&o.read().class_info()), native_(nullptr), m_name(p.key, p.key),
+          m_pInferredType(p.value.descriptor()), dynamic_(true), m_dynamicTag(p.tag) {}
     CReflectedPropertyView(CObjectView o, const CProperty& p)
-        : object_(o), cls_(&o.read().class_info()), native_(&p), name_(p.name()) {}
+        : object_(o), m_pCls(&o.read().class_info()), native_(&p), m_name(p.name()) {}
     CReflectedPropertyView(CObjectView o, const serialization::CGenericProperty& p)
-        : object_(o), cls_(&o.read().class_info()), native_(nullptr), name_(p.key, p.key),
-          inferred_type_(p.promoted->descriptor()),
-          population_(o.read().generic_data()->unknown_definitions) {}
+        : object_(o), m_pCls(&o.read().class_info()), native_(nullptr), m_name(p.key, p.key),
+          m_pInferredType(p.promoted->descriptor()),
+          m_pPopulation(o.read().genericData()->unknown_definitions) {}
     friend std::vector<CReflectedPropertyView> reflected_properties(CObjectView);
     friend CReflectedPropertyView reflected_property(CObjectView, std::string_view);
 
 public:
     const Name& name() const noexcept {
-        return name_;
+        return m_name;
     }
     bool inferred() const noexcept {
         return native_ == nullptr && !dynamic_;
@@ -67,7 +67,7 @@ public:
         return native_;
     }
     const CUnknownProperty* inferred_definition() const noexcept {
-        return population_ ? population_->find(name_.programmatic) : nullptr;
+        return m_pPopulation ? m_pPopulation->find(m_name.programmatic) : nullptr;
     }
     const CType& type() const {
         (void)object();
@@ -77,7 +77,7 @@ public:
     }
     TypePtr type_descriptor() const {
         (void)type();
-        return native_ ? native_->type_descriptor() : inferred_type_;
+        return native_ ? native_->type_descriptor() : m_pInferredType;
     }
     PropertyPresentation presentation() const noexcept {
         return native_ ? native_->presentation() : PropertyPresentation::NORMAL;
@@ -92,7 +92,7 @@ public:
                           : inferred_field().promoted->address();
     }
     memory::any boxed() const {
-        return type().copy_value(address());
+        return type().copyValue(address());
     }
     void assign(const memory::any& value, const serialization::Context& context = {}) const {
         auto& o = object_.get();
@@ -101,13 +101,13 @@ public:
             native_->assign(o, value);
         } else if (dynamic_) {
             (void)dynamic_entry();
-            o.set_dynamic_property(name_.programmatic, value);
+            o.setDynamicProperty(m_name.programmatic, value);
         } else {
             auto& field = inferred_field();
-            auto& format = serialization::generic_format(o.generic_data()->format);
-            serialization::require_opaque_context(*o.generic_data(), format, context);
+            auto& format = serialization::generic_format(o.genericData()->format);
+            serialization::require_opaque_context(*o.genericData(), format, context);
             auto next = serialization::edited_promoted_property(field, format, value, context);
-            o.replace_generic_property(std::move(next));
+            o.replaceGenericProperty(std::move(next));
         }
     }
 };
@@ -120,9 +120,9 @@ inline std::vector<CReflectedPropertyView> reflected_properties(CObjectView view
     std::vector<CReflectedPropertyView> result;
     for (auto p : native)
         result.push_back(CReflectedPropertyView(view, *p));
-    for (auto& entry : o.dynamic_properties())
+    for (auto& entry : o.dynamicProperties())
         result.push_back(CReflectedPropertyView(view, entry));
-    for (auto& field : o.generic_properties())
+    for (auto& field : o.genericProperties())
         if (field.promoted && std::none_of(native.begin(), native.end(), [&](auto p) {
                 return p->name().programmatic == field.key || p->name().human == field.key;
             }))
@@ -135,10 +135,10 @@ inline CReflectedPropertyView reflected_property(CObjectView view, std::string_v
     for (auto p : native)
         if (p->name().programmatic == name)
             return CReflectedPropertyView(view, *p);
-    for (auto& entry : o.dynamic_properties())
+    for (auto& entry : o.dynamicProperties())
         if (entry.key == name)
             return CReflectedPropertyView(view, entry);
-    for (auto& field : o.generic_properties())
+    for (auto& field : o.genericProperties())
         if (field.key == name && field.promoted &&
             std::none_of(native.begin(), native.end(),
                          [&](auto p) { return p->name().human == name; }))

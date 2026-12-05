@@ -158,7 +158,7 @@ void literal_fixture() {
     };
     auto graph = load(data, f, c);
     CHECK(requests == 3 && dynamic_cast<Behavior&>(graph.root()).score() == 10);
-    CHECK(!graph.root().generic_data());
+    CHECK(!graph.root().genericData());
     auto invalid = data;
     invalid.replace(invalid.find("= 5"), 3, "= 0");
     rejects<std::out_of_range>([&] { load(invalid, f, c); }, "integer outside semantic range");
@@ -226,7 +226,7 @@ void consume(const fs::path& dir) {
             auto& world = dynamic_cast<World&>(opaque.root());
             CHECK(requests == 1 && world.alias->score() == -1);
             CHECK(world.alias == world.objects[0] && world.objects[0] == world.objects[2]);
-            CHECK(world.alias->generic_properties().size() == 1);
+            CHECK(world.alias->genericProperties().size() == 1);
             CHECK(!registered(test.id));
         } else {
             rejects<Error>([&] { load(data, test.format, c); }, "unknown graph class");
@@ -261,7 +261,7 @@ void consume(const fs::path& dir) {
         CHECK(world.alias->score() == 21 && world.objects[1]->score() == 12);
         CHECK(&world.alias->class_info() == &list.get(index));
         CHECK(world.alias->class_info().is_a(Behavior::static_class_info()));
-        CHECK(!world.alias->generic_data());
+        CHECK(!world.alias->genericData());
         std::ostringstream round;
         write_graph(round, graph, test.format, c);
         CHECK(round.str() == data && requests == 1);

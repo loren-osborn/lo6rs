@@ -71,8 +71,8 @@ static std::string logical_slot(std::uint8_t n) {
 // deliberately lossy prefix so complete decoding cannot serve as the proof.
 class AlternateStringCandidate final : public CNativeType<std::string> {
 public:
-    memory::any read_default(std::istream& in, const Format& f, const Context& c) const override {
-        auto value = memory::any_cast<std::string>(CNativeType<std::string>::read_default(in, f, c));
+    memory::any readDefault(std::istream& in, const Format& f, const Context& c) const override {
+        auto value = memory::any_cast<std::string>(CNativeType<std::string>::readDefault(in, f, c));
         if (!value.empty() && (value.front() == '~' || value.front() == '!'))
             value.erase(0, 1);
         return value;
@@ -105,10 +105,10 @@ static void candidate_contract_test() {
         auto bytes = object(field("Value", blob(le32(7))) + field("Extra", blob(input)));
         std::istringstream in(bytes);
         read_object(in, target, f, options);
-        const auto& property = target.generic_properties()[0];
+        const auto& property = target.genericProperties()[0];
         CHECK(static_cast<bool>(property.promoted) == promoted);
         CHECK(static_cast<bool>(
-                  target.generic_data()->unknown_definitions->find("Extra")->suggested_type) ==
+                  target.genericData()->unknown_definitions->find("Extra")->suggested_type) ==
               promoted);
         CHECK(property.value.render() == blob(input));
         if (promoted)
@@ -213,8 +213,8 @@ static void staged_recovery_test() {
     CHECK(graph.unknown_classes().size() == 1);
     CHECK(graph.unknown_classes()[0]->definitions->instance_count == 2);
     CHECK(dynamic_cast<Sample&>(graph.at(3)).value == 15);
-    CHECK(world.generic_properties()[0].value.render() == ref(13));
-    CHECK(world.broad->generic_properties()[0].promoted->get<std::string>() == "abc");
+    CHECK(world.genericProperties()[0].value.render() == ref(13));
+    CHECK(world.broad->genericProperties()[0].promoted->get<std::string>() == "abc");
     auto output = [&](const Context& options) {
         std::ostringstream out;
         write_graph(out, graph, f, options);
@@ -295,22 +295,22 @@ int main() {
         CHECK(dynamic_cast<UnknownSample&>(*world.broad).value == 4);
         CHECK(dynamic_cast<UnknownSample&>(*world.narrow).value == 9);
         CHECK(graph.unknown_classes().size() == 1);
-        auto a = world.broad->generic_data(), b = world.narrow->generic_data();
+        auto a = world.broad->genericData(), b = world.narrow->genericData();
         CHECK(a->unknown_class == b->unknown_class);
         CHECK(&a->unknown_class->native_base() == &Sample::static_class_info());
         CHECK(a->unknown_definitions->find("Opaque")->observed_instances == 2);
         CHECK(a->unknown_definitions->find("Opaque")->suggested_type == string);
         CHECK(a->properties[0].value.render() == blob(opaque1));
         CHECK(b->properties[0].value.render() == blob(opaque2));
-        CHECK(graph.at(3).generic_data()->unknown_definitions != a->unknown_definitions);
+        CHECK(graph.at(3).genericData()->unknown_definitions != a->unknown_definitions);
         std::ostringstream out;
         write_graph(out, graph, format<Framed>(), c);
         CHECK(out.str() == bytes);
         auto promoting = c;
         promoting.promote_unknown_properties = true;
         auto typed = load(bytes, promoting);
-        CHECK(typed.at(1).generic_properties()[0].promoted->get<std::string>() == opaque1);
-        CHECK(typed.at(2).generic_properties()[0].promoted->get<std::string>() == opaque2);
+        CHECK(typed.at(1).genericProperties()[0].promoted->get<std::string>() == opaque1);
+        CHECK(typed.at(2).genericProperties()[0].promoted->get<std::string>() == opaque2);
         std::ostringstream original;
         write_graph(original, typed, format<Framed>(), promoting);
         CHECK(original.str() == bytes);
@@ -318,21 +318,21 @@ int main() {
         session.select(typed.at(1));
         const std::string new_value{"\0\xf3new", 5};
         session.edit_promoted("Opaque", new_value);
-        CHECK(typed.at(1).generic_properties()[0].promoted->get<std::string>() == new_value);
+        CHECK(typed.at(1).genericProperties()[0].promoted->get<std::string>() == new_value);
         auto expected = bytes;
         expected.replace(expected.find(blob(opaque1)), blob(opaque1).size(), blob(new_value));
         std::ostringstream edited;
         write_graph(edited, typed, format<Framed>(), promoting);
         CHECK(edited.str() == expected);
         auto reconstructed = load(edited.str(), promoting);
-        CHECK(reconstructed.at(1).generic_properties()[0].promoted->get<std::string>() ==
+        CHECK(reconstructed.at(1).genericProperties()[0].promoted->get<std::string>() ==
               new_value);
         CHECK(session.undo());
         std::ostringstream undone;
         write_graph(undone, typed, format<Framed>(), promoting);
         CHECK(undone.str() == bytes);
         CHECK(session.redo());
-        CHECK(typed.at(1).generic_properties()[0].promoted->get<std::string>() == new_value);
+        CHECK(typed.at(1).genericProperties()[0].promoted->get<std::string>() == new_value);
         auto rejects = [&](const std::string& input, const Context& options) {
             try {
                 (void)load(input, options);

@@ -14,11 +14,11 @@ LO6RS_BEGIN_CLASS(Record, "Record")
 LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_END_CLASS()
 class Nonseekable : public std::streambuf {
-    std::string bytes_;
+    std::string m_bytes;
 
 public:
-    explicit Nonseekable(std::string bytes) : bytes_(std::move(bytes)) {
-        setg(bytes_.data(), bytes_.data(), bytes_.data() + bytes_.size());
+    explicit Nonseekable(std::string bytes) : m_bytes(std::move(bytes)) {
+        setg(m_bytes.data(), m_bytes.data(), m_bytes.data() + m_bytes.size());
     }
 };
 void patch_offset(std::string& bytes, std::size_t pos, std::uint64_t value) {

@@ -117,7 +117,7 @@ int main() {
     auto future_body = binary.encode_object(actor, future);
     std::istringstream future_input(future_body);
     binary.read_object_permissive<Actor>(future_input, future_body.size(), destination);
-    assert(destination.generic_properties().size() == 1);
+    assert(destination.genericProperties().size() == 1);
     assert(binary.encode_object(destination) == future_body);
     destination.name = "Edited Scout";
     auto changed_body = binary.encode_object(destination);
@@ -322,7 +322,7 @@ of `StreamRepresentation` and the semantic type.
 | `intrinsic` | Encoding supplies its own completion rule | varuint, dictionary reference with validated index service |
 | `grammar_separator` | Caller must supply the separator | decimal integer token |
 | `remaining_extent` | Caller must establish a bounded remaining region | custom payload codec inside an explicit frame |
-| `element_count` | Number of items, not number of bytes | counted collection |
+| `elementCount` | Number of items, not number of bytes | counted collection |
 | `delegated` | Wrapper contributes no independent extent | positional field |
 
 The compiler checks contracts against the enclosing grammar. Consecutive

@@ -8,10 +8,10 @@ namespace lo6rs {
 template <class T>
 concept EnumerationStorage = std::is_enum_v<T> || (std::integral<T> && !std::same_as<T, bool>);
 template <EnumerationStorage T> class CEnumeratedType final : public CNativeType<T> {
-    std::vector<std::pair<T, Name>> choices_;
-    T default_{};
+    std::vector<std::pair<T, Name>> m_choices;
+    T m_default{};
     const Name& name_of(T v) const {
-        for (auto& [x, n] : choices_)
+        for (auto& [x, n] : m_choices)
             if (x == v)
                 return n;
         throw std::out_of_range("invalid enum value");
@@ -19,44 +19,44 @@ template <EnumerationStorage T> class CEnumeratedType final : public CNativeType
 
 public:
     explicit CEnumeratedType(std::vector<std::pair<T, Name>> values, std::optional<T> initial = {})
-        : choices_(std::move(values)) {
-        if (choices_.empty())
+        : m_choices(std::move(values)) {
+        if (m_choices.empty())
             throw std::invalid_argument("empty enumeration");
-        default_ = initial.value_or(choices_.front().first);
-        for (const auto& choice : choices_)
+        m_default = initial.value_or(m_choices.front().first);
+        for (const auto& choice : m_choices)
             choice.second.validate();
-        for (std::size_t i = 0; i < choices_.size(); ++i)
+        for (std::size_t i = 0; i < m_choices.size(); ++i)
             for (std::size_t j = 0; j < i; ++j)
-                if (choices_[i].first == choices_[j].first ||
-                    choices_[i].second.programmatic == choices_[j].second.programmatic ||
-                    choices_[i].second.human == choices_[j].second.human)
+                if (m_choices[i].first == m_choices[j].first ||
+                    m_choices[i].second.programmatic == m_choices[j].second.programmatic ||
+                    m_choices[i].second.human == m_choices[j].second.human)
                     throw std::invalid_argument("duplicate enum choice");
-        validate(&default_);
+        validate(&m_default);
     }
-    memory::any default_value() const override {
-        return default_;
+    memory::any defaultValue() const override {
+        return m_default;
     }
     TypeKind kind() const noexcept override {
         return TypeKind::ENUMERATION;
     }
     std::vector<Name> choices() const override {
         std::vector<Name> n;
-        for (auto& [v, name] : choices_)
+        for (auto& [v, name] : m_choices)
             n.push_back(name);
         return n;
     }
-    std::string enum_name(const memory::any& a) const override {
+    std::string enumName(const memory::any& a) const override {
         return std::string(name_of(memory::any_cast<T>(a)).programmatic);
     }
-    memory::any enum_value(std::string_view n) const override {
-        for (auto& [v, name] : choices_)
+    memory::any enumValue(std::string_view n) const override {
+        for (auto& [v, name] : m_choices)
             if (name.programmatic == n)
                 return v;
         throw std::out_of_range("unknown enumeration name");
     }
     bool equals(const CType& r) const noexcept override {
         auto p = dynamic_cast<const CEnumeratedType*>(&r);
-        return p && p->choices_ == choices_ && p->default_ == default_;
+        return p && p->m_choices == m_choices && p->m_default == m_default;
     }
     void validate(const void* p) const override {
         (void)name_of(*static_cast<const T*>(p));
@@ -86,7 +86,7 @@ public:
                 ? c.binary_document->read_string(s, c, serialization::BinaryStringRole::ENUM_NAME)
                 : serialization::read_dispatch<std::string>(
                       static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
-        for (auto& [v, name] : choices_)
+        for (auto& [v, name] : m_choices)
             if (std::string_view(n) == (f.human_readable ? name.human : name.programmatic)) {
                 *static_cast<T*>(p) = v;
                 return;

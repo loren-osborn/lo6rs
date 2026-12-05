@@ -92,8 +92,8 @@ int main() {
         w.owner = &a;
         auto& p = a.class_info().property("weapon");
         CHECK(p.type().kind() == TypeKind::POINTER);
-        CHECK(p.type().class_accessor() == &Weapon::static_class_info);
-        CHECK(p.type().referenced_class()->is_a(Weapon::static_class_info()));
+        CHECK(p.type().classAccessor() == &Weapon::static_class_info);
+        CHECK(p.type().referencedClass()->is_a(Weapon::static_class_info()));
         auto& ratings = a.class_info().property("ratings");
         CHECK(ratings.type().kind() == TypeKind::ARRAY);
         CHECK(ratings.type().element_type()->equals(*integer_type<int>(0, 10)));
@@ -151,7 +151,7 @@ int main() {
         auto ptype = native_pointer_type<int>(canonical);
         auto cptype = native_pointer_type<const int>(canonical);
         CHECK(ptype->kind() == TypeKind::POINTER && ptype->element_type() == canonical.get());
-        CHECK(!ptype->pointee_const() && cptype->pointee_const());
+        CHECK(!ptype->pointeeConst() && cptype->pointeeConst());
         CHECK(!ptype->equals(*cptype));
         int v = 4;
         int* ptr = &v;

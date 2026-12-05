@@ -43,9 +43,9 @@ namespace lo6rs::detail {
 template <class D, class T, T D::*... Members> class CComponentsType final : public CNativeType<D> {
     static constexpr std::size_t count = sizeof...(Members);
     static constexpr std::array<T D::*, count> members{Members...};
-    TypedType<T> component_;
-    CArrayType<T, count> array_;
-    std::optional<D> default_;
+    TypedType<T> m_pComponent;
+    CArrayType<T, count> m_array;
+    std::optional<D> m_default;
     static std::array<T, count> unpack(const D& value) {
         return {value.*Members...};
     }
@@ -58,67 +58,67 @@ template <class D, class T, T D::*... Members> class CComponentsType final : pub
 
 public:
     CComponentsType(TypedType<T> component, std::optional<D> initial = {})
-        : component_(std::move(component)), array_(component_), default_(std::move(initial)) {
-        if (default_)
-            validate(&*default_);
+        : m_pComponent(std::move(component)), m_array(m_pComponent), m_default(std::move(initial)) {
+        if (m_default)
+            validate(&*m_default);
     }
     TypeKind kind() const noexcept override {
         return TypeKind::ARRAY;
     }
     const CType* element_type() const noexcept override {
-        return component_.get();
+        return m_pComponent.get();
     }
     bool equals(const CType& rhs) const noexcept override {
         auto p = dynamic_cast<const CComponentsType*>(&rhs);
-        return p && component_->equals(*p->component_) && default_ == p->default_;
+        return p && m_pComponent->equals(*p->m_pComponent) && m_default == p->m_default;
     }
-    memory::any default_value() const override {
-        return default_ ? memory::any(*default_) : memory::any(pack(array_.native_default_value()));
+    memory::any defaultValue() const override {
+        return m_default ? memory::any(*m_default) : memory::any(pack(m_array.native_default_value()));
     }
-    std::optional<std::size_t> fixed_extent() const noexcept override {
+    std::optional<std::size_t> fixedExtent() const noexcept override {
         return count;
     }
-    std::size_t element_count(const void*) const override {
+    std::size_t elementCount(const void*) const override {
         return count;
     }
-    const void* element_address(const void* p, std::size_t i) const override {
+    const void* elementAddress(const void* p, std::size_t i) const override {
         return &(static_cast<const D*>(p)->*members.at(i));
     }
-    void* element_address(void* p, std::size_t i) const override {
+    void* elementAddress(void* p, std::size_t i) const override {
         return &(static_cast<D*>(p)->*members.at(i));
     }
     void validate(const void* p) const override {
         for (auto member : members)
-            component_->validate(&(static_cast<const D*>(p)->*member));
+            m_pComponent->validate(&(static_cast<const D*>(p)->*member));
     }
     std::vector<memory::any> elements(const memory::any& value) const override {
         const auto& native = memory::any_cast<const D&>(value);
         std::vector<memory::any> result;
         result.reserve(count);
         for (auto member : members)
-            result.push_back(component_->copy_value(&(native.*member)));
+            result.push_back(m_pComponent->copyValue(&(native.*member)));
         return result;
     }
     memory::any compose(const std::vector<memory::any>& values) const override {
-        return pack(array_.native_compose(values));
+        return pack(m_array.native_compose(values));
     }
     void write(std::ostream& out, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
         auto values = unpack(*static_cast<const D*>(p));
-        array_.write(out, &values, f, c);
+        m_array.write(out, &values, f, c);
     }
-    memory::any read_default(std::istream& in, const serialization::Format& f,
+    memory::any readDefault(std::istream& in, const serialization::Format& f,
                              const serialization::Context& c) const override {
-        return pack(array_.native_read_default(in, f, c));
+        return pack(m_array.native_read_default(in, f, c));
     }
-    memory::any read_value(std::istream& in, const void*, const serialization::Format& f,
+    memory::any readValue(std::istream& in, const void*, const serialization::Format& f,
                            const serialization::Context& c) const override {
-        return read_default(in, f, c);
+        return readDefault(in, f, c);
     }
     void read(std::istream& in, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
-        auto value = read_default(in, f, c);
-        this->assign_value(p, value);
+        auto value = readDefault(in, f, c);
+        this->assignValue(p, value);
     }
 };
 } // namespace lo6rs::detail
