@@ -67,11 +67,11 @@ void test_reproduction() {
     {
         // Exercise both the unchanged default and a differently framed document
         // against embedded genomes, named resources, raster arrays and weak aliases.
-        auto config = BinaryConfiguration::dictionary();
+        auto config = CBinaryConfiguration::dictionary();
         config.revision = 2;
         config.collection_component = marked_collection('[', '+', ']');
         config.field_component = escaped_terminator_field(';', '\\');
-        const CompiledBinaryFormat alternative(config);
+        const CCompiledBinaryFormat alternative(config);
         for (const auto* profile : {&default_binary_format(), &alternative}) {
             const auto& composed = *profile;
             std::ostringstream bytes;

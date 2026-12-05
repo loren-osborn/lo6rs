@@ -75,7 +75,7 @@ static int run() {
         auto a = definition("HunterDispatch");
         a->add_runtime_property(Name{"factor", "Factor"}, integer_type<int>(1, 5, 3));
         a->implement_method(
-            "score", [calls](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
+            "score", [calls](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 ++*calls;
                 CHECK(self.read_only());
                 rejects([&] { self.get(); });
@@ -84,12 +84,12 @@ static int run() {
                        memory::any_cast<int>(args.at(1));
             });
         a->implement_method(
-            "adjust", [](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
+            "adjust", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 self.read().class_info().property("rank").set(self.get(),
                                                               memory::any_cast<int>(args.at(0)));
                 return {};
             });
-        auto noop = [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 0; };
+        auto noop = [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 0; };
         rejects([&] { a->implement_method("score", noop); });
         rejects([&] { a->implement_method("adjust", {}); });
         rejects([&] { a->implement_method("ordinary", noop); });
@@ -104,13 +104,13 @@ static int run() {
         CHECK(class_registry().size() == prior);
         auto b = definition("GrazerDispatch");
         b->implement_method(
-            "score", [](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
+            "score", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
                 return dynamic_cast<const Behavior&>(self.read()).rank +
                        memory::any_cast<int>(args.at(0)) - memory::any_cast<int>(args.at(1));
             });
         b->implement_method(
             "resting_score",
-            [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 15; });
+            [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 15; });
         const auto& grazer = *publish(std::move(b));
         std::cerr << "runtime dispatch: native and reflected invocation\n";
         auto x = hunter.create(), y = grazer.create();
@@ -120,18 +120,18 @@ static int run() {
         CHECK(hx.score(4) == 14 && gy.score(4) == 4);
         CHECK(hx.resting_score() == 2 && gy.resting_score() == 15);
         CHECK(memory::any_cast<int>(hunter.method("score").invoke(hx, {4})) == 14);
-        CHECK(memory::any_cast<int>(dispatch_runtime_method(ObjectView(hx), "score", {4})) == 14);
+        CHECK(memory::any_cast<int>(dispatch_runtime_method(CObjectView(hx), "score", {4})) == 14);
         auto before = *calls;
         rejects([&] { hx.score(11); });
-        rejects([&] { dispatch_runtime_method(ObjectView(hx), "score", {}); });
-        rejects([&] { dispatch_runtime_method(ObjectView(hx), "score", {1, 2, 3}); });
-        rejects([&] { dispatch_runtime_method(ObjectView(hx), "score", {1.0}); });
+        rejects([&] { dispatch_runtime_method(CObjectView(hx), "score", {}); });
+        rejects([&] { dispatch_runtime_method(CObjectView(hx), "score", {1, 2, 3}); });
+        rejects([&] { dispatch_runtime_method(CObjectView(hx), "score", {1.0}); });
         CHECK(*calls == before);
         hx.adjust(7);
         CHECK(hx.rank == 7);
-        rejects([&] { dispatch_runtime_method(ObjectView(std::as_const(hx)), "adjust", {3}); });
+        rejects([&] { dispatch_runtime_method(CObjectView(std::as_const(hx)), "adjust", {3}); });
         rejects([&] { gy.adjust(3); });
-        rejects([&] { dispatch_runtime_method(ObjectView(hx), "ordinary", {}); });
+        rejects([&] { dispatch_runtime_method(CObjectView(hx), "ordinary", {}); });
         CHECK(hx.rank == 7 && gy.rank == 2);
         std::cerr << "runtime dispatch: inherited and invalid implementations\n";
         auto child = definition("ChildDispatch", hunter);
@@ -143,7 +143,7 @@ static int run() {
         CHECK(!inherited_runtime.has_runtime_implementation("resting_score"));
         auto override = definition("OverrideDispatch", inherited);
         override->implement_method(
-            "score", [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 42; });
+            "score", [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 42; });
         auto& derived = *publish(std::move(override));
         auto q = derived.create();
         CHECK(dynamic_cast<Behavior&>(*q).score(4) == 42);
@@ -152,7 +152,7 @@ static int run() {
         auto bad = definition("BadReturn");
         bad->implement_method(
             "score",
-            [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 101; });
+            [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 101; });
         bad->implement_method("adjust", noop);
         auto v = publish(std::move(bad))->create();
         rejects([&] { dynamic_cast<Behavior&>(*v).score(1); });
@@ -160,12 +160,12 @@ static int run() {
         auto wrong = definition("WrongReturn");
         wrong->implement_method(
             "score",
-            [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 1.0; });
+            [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 1.0; });
         auto w = publish(std::move(wrong))->create();
         rejects([&] { dynamic_cast<Behavior&>(*w).score(1); });
         auto throwing = definition("ThrowingDispatch");
         throwing->implement_method("score",
-                                   [](ObjectView, const std::vector<memory::any>&) -> memory::any {
+                                   [](CObjectView, const std::vector<memory::any>&) -> memory::any {
                                        throw std::runtime_error("callback failure");
                                    });
         auto t = publish(std::move(throwing))->create();
@@ -180,7 +180,7 @@ static int run() {
         auto scripted = definition("EngineNeutralDispatch");
         scripted->implement_method(
             "score",
-            [weak = std::weak_ptr(session)](ObjectView self,
+            [weak = std::weak_ptr(session)](CObjectView self,
                                             const std::vector<memory::any>& args) -> memory::any {
                 auto engine = weak.lock();
                 if (!engine)
@@ -200,7 +200,7 @@ static int run() {
         CHECK(std::get<double>(session->invoke(token, "score", {4.0})) == 8);
         session.reset();
         rejects([&] { dynamic_cast<Behavior&>(*s).score(4); });
-        ObjectView expired(*s);
+        CObjectView expired(*s);
         s.reset();
         rejects([&] { dispatch_runtime_method(expired, "score", {4}); });
         std::cerr << "runtime dispatch: method contracts and metadata snapshot\n";

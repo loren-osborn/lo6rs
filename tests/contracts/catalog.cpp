@@ -10,8 +10,8 @@ static Catalog* active = nullptr;
 static Catalog& catalog() {
     return *active;
 }
-using Ref = ResourceIndex<catalog, true>;
-using Required = ResourceIndex<catalog>;
+using Ref = CResourceIndex<catalog, true>;
+using Required = CResourceIndex<catalog>;
 struct Fixture {
     int loads = 0;
     Catalog list{{"resources", "Resources"}};

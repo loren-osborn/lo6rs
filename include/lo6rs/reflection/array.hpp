@@ -5,7 +5,7 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class T, std::size_t N> class CArrayType final : public NativeType<std::array<T, N>> {
+template <class T, std::size_t N> class CArrayType final : public CNativeType<std::array<T, N>> {
     TypedType<T> element_;
     using Storage = std::array<T, N>;
 

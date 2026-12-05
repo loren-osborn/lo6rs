@@ -24,8 +24,8 @@ LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_PROPERTY(child, "Child", shared_object_type<OperationNode>());
 LO6RS_END_CLASS()
 
-struct CountingEnvelope final : StreamGraphEnvelopeCodec {
-    std::shared_ptr<const StreamGraphEnvelopeCodec> inner = table_graph_envelope();
+struct CountingEnvelope final : CStreamGraphEnvelopeCodec {
+    std::shared_ptr<const CStreamGraphEnvelopeCodec> inner = table_graph_envelope();
     mutable int queries = 0;
     StreamGraphBodyMode mode = StreamGraphBodyMode::streamed;
     StreamRepresentation representation() const noexcept override {
@@ -35,11 +35,11 @@ struct CountingEnvelope final : StreamGraphEnvelopeCodec {
         ++queries;
         return mode;
     }
-    void write(std::ostream& out, std::span<const InlineGraphRecord> records, const Format& f,
+    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
                const Context& c) const override {
         inner->write(out, records, f, c);
     }
-    memory::Vector<InlineGraphRecord> read(std::istream& in, const Format& f,
+    memory::Vector<CInlineGraphRecord> read(std::istream& in, const Format& f,
                                            const Context& c) const override {
         return inner->read(in, f, c);
     }
@@ -81,10 +81,10 @@ static void component_plan_once() {
     OperationNode root;
     root.child = std::make_shared<OperationNode>();
     auto envelope = std::make_shared<CountingEnvelope>();
-    auto config = BinaryConfiguration::dictionary();
+    auto config = CBinaryConfiguration::dictionary();
     config.revision = 2;
     config.graph_envelope = envelope;
-    CompiledBinaryFormat f(config);
+    CCompiledBinaryFormat f(config);
     auto before = envelope->queries;
     Context caller;
     caller.format_state = 123;

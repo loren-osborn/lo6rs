@@ -13,7 +13,7 @@ namespace detail {
 /// an item, regardless of whether the format counts or probes for termination.
 /// Call begin_item() and item() around each decoded value; finish() checks
 /// the closing boundary and rejects extra items.
-class SequenceReader {
+class CSequenceReader {
     std::istream& in_;
     std::size_t count_, limit_, consumed_{};
     bool (*has_item_)(std::istream&);
@@ -21,11 +21,11 @@ class SequenceReader {
     void (*end_)(std::istream&);
     const Context* context_{};
     void (*prefix_)(std::istream&, const Context&, std::size_t){};
-    const StreamCollectionAccess* collection_{};
+    const CStreamCollectionAccess* collection_{};
     bool probe_{};
 
 public:
-    SequenceReader(std::istream& in, std::size_t limit, std::size_t count,
+    CSequenceReader(std::istream& in, std::size_t limit, std::size_t count,
                    bool (*has_item)(std::istream&), void (*item)(std::istream&),
                    void (*end)(std::istream&), const Context* context = nullptr,
                    void (*prefix)(std::istream&, const Context&, std::size_t) = nullptr)
@@ -34,7 +34,7 @@ public:
         if (!has_item_ && count_ > limit_)
             throw Error("collection limit exceeded");
     }
-    SequenceReader(std::istream& in, std::size_t limit, const Context& context)
+    CSequenceReader(std::istream& in, std::size_t limit, const Context& context)
         : in_(in), count_(0), limit_(limit), has_item_(nullptr), item_(nullptr), end_(nullptr),
           context_(&context), collection_(context.stream_collections) {
         auto count = collection_->begin_read(in, context);
@@ -104,7 +104,7 @@ template <class F> std::size_t sequence_count(std::istream& in, const Context& c
         return F::sequence_begin_read(in);
 }
 template <class F>
-SequenceReader sequence_reader(std::istream& in, std::size_t limit, const Context& c) {
+CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const Context& c) {
     if (c.stream_collections)
         return {in, limit, c};
     bool (*has_item)(std::istream&) = nullptr;
@@ -146,7 +146,7 @@ template <class F> void sequence_end(std::ostream& out, const Context& c) {
 }
 } // namespace detail
 namespace detail {
-inline SequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit,
+inline CSequenceReader sequence_reader(std::istream& in, const Format& f, std::size_t limit,
                                       const Context& c) {
     if (c.stream_collections)
         return {in, limit, c};

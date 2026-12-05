@@ -88,7 +88,7 @@ int main() {
         Leaf l;
         l.add_dynamic_property("Label", "int", 2);
         CHECK(l.dynamic_property("Label").value.get<int>() == 2);
-        auto view = reflected_property(ObjectView(r), "Label");
+        auto view = reflected_property(CObjectView(r), "Label");
         CHECK(view.dynamic() && !view.inferred() && !view.native_property());
         view.assign(std::string("view"));
         CHECK(r.dynamic_property("Label").value.get<std::string>() == "view");
@@ -156,11 +156,11 @@ int main() {
             cloned.set_dynamic_property("Count", 6);
             CHECK(r.dynamic_property("Count").value.get<int>() == 5);
         }
-        auto stale = reflected_property(ObjectView(r), "Extra");
+        auto stale = reflected_property(CObjectView(r), "Extra");
         r.rename_dynamic_property("Extra", "Renamed");
         THROWS(stale.boxed());
         r.rename_dynamic_property("Renamed", "Extra");
-        auto read_only = reflected_property(ObjectView(static_cast<const Root&>(r)), "Count");
+        auto read_only = reflected_property(CObjectView(static_cast<const Root&>(r)), "Count");
         THROWS(read_only.assign(2));
         THROWS(with_generic_added(r, "Count", "9", &format<Text>()));
         r.child = std::make_shared<Leaf>();

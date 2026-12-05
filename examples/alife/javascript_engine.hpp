@@ -10,7 +10,7 @@
 
 namespace alife {
 #ifdef LO6RS_ALIFE_NODE
-using JavaScriptEngine = lo6rs::scripting::NodeEngine;
+using JavaScriptEngine = lo6rs::scripting::CNodeEngine;
 // Each Node CLI process executes exactly one ALife command. The launcher
 // supplies a fresh realm for every adapter; no engine is stored globally.
 extern thread_local napi_env command_env;
@@ -30,9 +30,9 @@ make_javascript_engine(lo6rs::scripting::Session& session) {
 }
 #else
 #ifdef LO6RS_ALIFE_LUA
-using JavaScriptEngine = lo6rs::scripting::LuaEngine;
+using JavaScriptEngine = lo6rs::scripting::CLuaEngine;
 #else
-using JavaScriptEngine = lo6rs::scripting::DuktapeEngine;
+using JavaScriptEngine = lo6rs::scripting::CDuktapeEngine;
 #endif
 inline std::shared_ptr<JavaScriptEngine>
 make_javascript_engine(lo6rs::scripting::Session& session) {

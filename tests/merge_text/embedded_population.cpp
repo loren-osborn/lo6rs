@@ -3,7 +3,7 @@
 void embedded_population(const std::string& known_forest, const Context& known_recovery,
                          const TypePtr& floating) {
     const auto& f = format<MergeText>();
-    const auto& legacy = format<LegacyText>();
+    const auto& legacy = format<CLegacyText>();
     // Embedded values move through staged native assignments; population
     // evidence must be attached to their final locations, not scratch values.
     EmbeddedRoot embedded;

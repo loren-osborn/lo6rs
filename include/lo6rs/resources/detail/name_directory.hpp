@@ -8,8 +8,8 @@
 
 namespace lo6rs::resources::catalog_detail {
 /// The human name owns the persistent slot; the programmatic name is a live alias.
-class NameDirectory {
-    using Hash = memory::UnorderedMap<memory::String, std::int32_t, StringHash, std::equal_to<>>;
+class CNameDirectory {
+    using Hash = memory::UnorderedMap<memory::String, std::int32_t, CStringHash, std::equal_to<>>;
     Hash programmatic_, human_;
     std::vector<std::int32_t> order_;
 

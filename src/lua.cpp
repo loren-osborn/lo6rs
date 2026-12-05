@@ -11,7 +11,7 @@ constexpr auto list_type = "lo6rs.list";
 constexpr std::size_t max_array = 65536;
 constexpr unsigned max_depth = 32;
 } // namespace
-struct LuaEngine::Impl {
+struct CLuaEngine::Impl {
     Session owned;
     Session& session;
     lua_State* state{};
@@ -20,11 +20,11 @@ struct LuaEngine::Impl {
     char null_marker{};
     struct ObjectBox {
         Impl* owner;
-        ObjectToken token;
+        CObjectToken token;
     };
     struct ListBox {
         Impl* owner;
-        ListToken token;
+        CListToken token;
     };
     explicit Impl(Session* borrowed) : session(borrowed ? *borrowed : owned) {
         state = luaL_newstate();
@@ -84,9 +84,9 @@ struct LuaEngine::Impl {
             lua_pushnumber(s, *n);
         else if (auto text = std::get_if<std::string>(&v))
             lua_pushlstring(s, text->data(), text->size());
-        else if (auto t = std::get_if<ObjectToken>(&v))
+        else if (auto t = std::get_if<CObjectToken>(&v))
             push_token<ObjectBox>(s, object_type, *t);
-        else if (auto l = std::get_if<ListToken>(&v))
+        else if (auto l = std::get_if<CListToken>(&v))
             push_token<ListBox>(s, list_type, *l);
         else {
             const auto& array = std::get<Array>(v);
@@ -172,17 +172,17 @@ struct LuaEngine::Impl {
             return host_callables.invoke(read_string(s, 2), [&] { return arguments(s, 3); });
         if (op == "equal") {
             auto a = read(s, 2), b = read(s, 3);
-            if (auto t = std::get_if<ObjectToken>(&a)) {
-                auto q = std::get_if<ObjectToken>(&b);
+            if (auto t = std::get_if<CObjectToken>(&a)) {
+                auto q = std::get_if<CObjectToken>(&b);
                 return q && *q == *t;
             }
-            if (auto t = std::get_if<ListToken>(&a)) {
-                auto q = std::get_if<ListToken>(&b);
+            if (auto t = std::get_if<CListToken>(&a)) {
+                auto q = std::get_if<CListToken>(&b);
                 return q && *q == *t;
             }
             return false;
         }
-        auto t = std::get<ObjectToken>(read(s, 2));
+        auto t = std::get<CObjectToken>(read(s, 2));
         if (op == "genericKeys") {
             Array keys;
             for (auto& key : session.generic_keys(t))
@@ -269,33 +269,33 @@ struct LuaEngine::Impl {
         }
     };
 };
-LuaEngine::LuaEngine() : impl_(memory::make_shared<Impl>(nullptr)) {}
-LuaEngine::LuaEngine(Session& session) : impl_(memory::make_shared<Impl>(&session)) {}
-LuaEngine::~LuaEngine() = default;
-void LuaEngine::bind(std::string_view name, CObject& object) {
+CLuaEngine::CLuaEngine() : impl_(memory::make_shared<Impl>(nullptr)) {}
+CLuaEngine::CLuaEngine(Session& session) : impl_(memory::make_shared<Impl>(&session)) {}
+CLuaEngine::~CLuaEngine() = default;
+void CLuaEngine::bind(std::string_view name, CObject& object) {
     impl_->on_thread();
     StackRestore restore(impl_->state);
     auto key = binding_name(name);
     impl_->push(impl_->state, impl_->session.bind(object));
     set_global(impl_->state, key);
 }
-void LuaEngine::bind(std::string_view name, const CObject& object) {
+void CLuaEngine::bind(std::string_view name, const CObject& object) {
     impl_->on_thread();
     StackRestore restore(impl_->state);
     auto key = binding_name(name);
     impl_->push(impl_->state, impl_->session.bind(object));
     set_global(impl_->state, key);
 }
-void LuaEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
+void CLuaEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
     if (!list.valid_id(index))
         throw std::invalid_argument("invalid list item");
     impl_->on_thread();
     StackRestore restore(impl_->state);
     auto key = binding_name(name);
-    impl_->push(impl_->state, ListToken{&list, index});
+    impl_->push(impl_->state, CListToken{&list, index});
     set_global(impl_->state, key);
 }
-Value LuaEngine::evaluate(std::string_view source) {
+Value CLuaEngine::evaluate(std::string_view source) {
     impl_->on_thread();
     auto* s = impl_->state;
     StackRestore restore(s);
@@ -303,19 +303,19 @@ Value LuaEngine::evaluate(std::string_view source) {
     check(s, lua_pcall(s, 0, 1, 0));
     return impl_->read(s, -1);
 }
-Value LuaEngine::call_global(std::string_view name, const Array& args) {
+Value CLuaEngine::call_global(std::string_view name, const Array& args) {
     impl_->on_thread();
     StackRestore restore(impl_->state);
     impl_->get_callable(name);
     return impl_->invoke(args);
 }
-bool LuaEngine::has_global_callable(std::string_view name) {
+bool CLuaEngine::has_global_callable(std::string_view name) {
     impl_->on_thread();
     StackRestore restore(impl_->state);
     get_global(impl_->state, global_name(name));
     return lua_isfunction(impl_->state, -1);
 }
-Session::Callable LuaEngine::retain_global_callable(std::string_view name) {
+Session::Callable CLuaEngine::retain_global_callable(std::string_view name) {
     impl_->on_thread();
     StackRestore restore(impl_->state);
     impl_->get_callable(name);
@@ -332,7 +332,7 @@ Session::Callable LuaEngine::retain_global_callable(std::string_view name) {
         return p->invoke(args);
     };
 }
-void LuaEngine::bind_host_callable(std::string name, Session::Callable callable) {
+void CLuaEngine::bind_host_callable(std::string name, Session::Callable callable) {
     impl_->on_thread();
     (void)global_name(name);
     impl_->host_callables.bind(std::move(name), std::move(callable));

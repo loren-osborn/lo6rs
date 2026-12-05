@@ -7,9 +7,9 @@
 #include <algorithm>
 
 namespace lo6rs::serialization {
-class StreamIndexCodec;
+class CStreamIndexCodec;
 /// Section identity and dependencies required before reading or finalization.
-struct StreamSectionSpec {
+struct CStreamSectionSpec {
     std::string name;
     memory::Vector<std::string> read_dependencies;
 };
@@ -17,12 +17,12 @@ struct StreamSectionSpec {
 // reverse order finalizes discovery producers before their dependencies.
 /// Validated section order. Declaration order determines physical placement;
 /// dependency order determines reading, and reverse order determines finalization.
-class StreamSectionPlan {
-    memory::Vector<StreamSectionSpec> sections_;
+class CStreamSectionPlan {
+    memory::Vector<CStreamSectionSpec> sections_;
     memory::Vector<std::size_t> read_, finalize_;
 
 public:
-    explicit StreamSectionPlan(memory::Vector<StreamSectionSpec> sections)
+    explicit CStreamSectionPlan(memory::Vector<CStreamSectionSpec> sections)
         : sections_(std::move(sections)) {
         memory::UnorderedMap<std::string, std::size_t> names;
         for (std::size_t i = 0; i < sections_.size(); ++i)
@@ -65,38 +65,38 @@ public:
         return finalize_;
     }
 };
-class StreamStringPool {
+class CStreamStringPool {
 public:
-    virtual ~StreamStringPool() = default;
+    virtual ~CStreamStringPool() = default;
     virtual std::size_t intern_string(std::string_view, const Context&) = 0;
     virtual std::string_view lookup_string(std::size_t) const = 0;
 };
 enum class StreamDirection { read, write };
-struct StreamStringServices;
+struct CStreamStringServices;
 /// Mutable state owned by one document session, never shared across documents.
-class StreamSectionState {
+class CStreamSectionState {
 public:
-    virtual ~StreamSectionState() = default;
-    virtual void write(std::ostream&, const Context&, const StreamStringServices&) = 0;
-    virtual void read(std::istream&, const Context&, const StreamStringServices&) = 0;
+    virtual ~CStreamSectionState() = default;
+    virtual void write(std::ostream&, const Context&, const CStreamStringServices&) = 0;
+    virtual void read(std::istream&, const Context&, const CStreamStringServices&) = 0;
 };
 /// Immutable section configuration and factory for document-local state.
-class StreamSectionComponent {
+class CStreamSectionComponent {
 public:
-    virtual ~StreamSectionComponent() = default;
-    virtual StreamSectionSpec specification() const = 0;
+    virtual ~CStreamSectionComponent() = default;
+    virtual CStreamSectionSpec specification() const = 0;
     virtual StreamRepresentation representation() const noexcept = 0;
-    virtual std::unique_ptr<StreamSectionState> create(StreamDirection, const Context&) const = 0;
+    virtual std::unique_ptr<CStreamSectionState> create(StreamDirection, const Context&) const = 0;
 };
-class StreamSectionStates {
-    memory::Map<std::string, std::unique_ptr<StreamSectionState>, std::less<>> states_;
+class CStreamSectionStates {
+    memory::Map<std::string, std::unique_ptr<CStreamSectionState>, std::less<>> states_;
 
 public:
-    void add(std::string name, std::unique_ptr<StreamSectionState> state) {
+    void add(std::string name, std::unique_ptr<CStreamSectionState> state) {
         if (!state || !states_.emplace(std::move(name), std::move(state)).second)
             throw Error("invalid stream section state");
     }
-    StreamSectionState& at(std::string_view name) const {
+    CStreamSectionState& at(std::string_view name) const {
         auto i = states_.find(name);
         if (i == states_.end())
             throw Error("missing stream section state");
@@ -104,11 +104,11 @@ public:
     }
 };
 /// Borrowed services; their owners must outlive the string operations using them.
-struct StreamStringServices {
-    StreamStringPool* pool = nullptr;
-    const StreamIndexCodec* indices = nullptr;
-    const StreamSectionStates* sections = nullptr;
-    StreamSectionState& section(std::string_view name) const {
+struct CStreamStringServices {
+    CStreamStringPool* pool = nullptr;
+    const CStreamIndexCodec* indices = nullptr;
+    const CStreamSectionStates* sections = nullptr;
+    CStreamSectionState& section(std::string_view name) const {
         if (!sections)
             throw Error("missing stream section services");
         return sections->at(name);

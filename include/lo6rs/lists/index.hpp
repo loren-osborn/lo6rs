@@ -7,29 +7,29 @@
 
 namespace lo6rs {
 /// A non-retaining positional identity, distinguished by its tag.
-template <class Tag> class ListIndex {
+template <class Tag> class CListIndex {
     std::int32_t value_ = -1;
 
 public:
-    constexpr ListIndex() = default;
-    explicit constexpr ListIndex(std::int32_t v) : value_(v) {}
+    constexpr CListIndex() = default;
+    explicit constexpr CListIndex(std::int32_t v) : value_(v) {}
     constexpr std::int32_t value() const noexcept {
         return value_;
     }
     constexpr bool is_null() const noexcept {
         return value_ == -1;
     }
-    constexpr bool operator==(const ListIndex&) const noexcept = default;
+    constexpr bool operator==(const CListIndex&) const noexcept = default;
 };
 namespace serialization {
 // A bare index codec is for explicitly positional data. A list-item descriptor
 // overrides it with stable named identity, including when nested in collections.
-template <class Tag, class F> struct Codec<ListIndex<Tag>, F> {
-    static void write(std::ostream& s, const ListIndex<Tag>& v, const Context& c) {
+template <class Tag, class F> struct Codec<CListIndex<Tag>, F> {
+    static void write(std::ostream& s, const CListIndex<Tag>& v, const Context& c) {
         Codec<std::int32_t, F>::write(s, v.value(), c);
     }
-    static ListIndex<Tag> read(std::istream& s, const Context& c) {
-        return ListIndex<Tag>{Codec<std::int32_t, F>::read(s, c)};
+    static CListIndex<Tag> read(std::istream& s, const Context& c) {
+        return CListIndex<Tag>{Codec<std::int32_t, F>::read(s, c)};
     }
 };
 } // namespace serialization

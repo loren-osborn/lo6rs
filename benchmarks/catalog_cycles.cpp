@@ -12,7 +12,7 @@ struct Tag {
 struct Payload;
 using Catalog = StaticResourceList<Payload, Tag>;
 Catalog& catalog();
-using Ref = ResourceIndex<catalog, true, Tag>;
+using Ref = CResourceIndex<catalog, true, Tag>;
 struct Payload {
     Ref next;
     explicit Payload(std::int32_t i) : next(i) {}

@@ -6,8 +6,8 @@
 
 namespace lo6rs {
 /// A persistent ordinary list reference, written by name rather than local index.
-template <class T, class Tag> class CListItemType final : public NativeType<ListIndex<Tag>> {
-    using Index = ListIndex<Tag>;
+template <class T, class Tag> class CListItemType final : public CNativeType<CListIndex<Tag>> {
+    using Index = CListIndex<Tag>;
     using List = CList<T, Tag>;
     List& (*accessor_)();
     bool nullable_;
@@ -83,7 +83,7 @@ public:
     }
 };
 template <class T, class Tag>
-TypedType<ListIndex<Tag>> list_item_type(CList<T, Tag>& (*accessor)(), bool nullable = true) {
+TypedType<CListIndex<Tag>> list_item_type(CList<T, Tag>& (*accessor)(), bool nullable = true) {
     return make_type<CListItemType<T, Tag>>(accessor, nullable);
 }
 } // namespace lo6rs

@@ -1,23 +1,23 @@
 #include "fixture.hpp"
 
 // Shared boundary contracts and reusable payload framing, independent of CType.
-class UnboundedString final : public StreamStringCodec {
+class UnboundedString final : public CStreamStringCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::text_compatible;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::remaining_extent};
     }
     void write(std::ostream& out, std::string_view v, const Context&,
-               const StreamStringServices&) const override {
+               const CStreamStringServices&) const override {
         out << v;
     }
-    std::string read(std::istream& in, const Context&, const StreamStringServices&) const override {
+    std::string read(std::istream& in, const Context&, const CStreamStringServices&) const override {
         return {std::istreambuf_iterator<char>(in), {}};
     }
 };
-class MissingContinuation final : public StreamFieldCodec {
+class MissingContinuation final : public CStreamFieldCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
@@ -31,12 +31,12 @@ public:
               const std::function<void(std::istream&)>&) const override {}
     void skip(std::istream&, const Context&) const override {}
 };
-class UnboundedIndex final : public StreamIndexCodec {
+class UnboundedIndex final : public CStreamIndexCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::text_compatible;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::schema_extent};
     }
     void write(std::ostream& out, std::size_t n) const override {
@@ -61,18 +61,18 @@ void boundaries() {
     CHECK(length_framed_field(network_index32())->boundary_contract().kind ==
           StreamBoundaryKind::byte_length_prefix);
     Context c;
-    auto config = StreamValueConfiguration::packed();
+    auto config = CStreamValueConfiguration::packed();
     config.strings = std::make_shared<UnboundedString>();
     THROWS(
-        CompiledStreamValues(config, StreamDocumentKind::binary, StreamPoolAvailability::absent));
-    config = StreamValueConfiguration::text();
+        CCompiledStreamValues(config, StreamDocumentKind::binary, StreamPoolAvailability::absent));
+    config = CStreamValueConfiguration::text();
     config.strings = std::make_shared<UnboundedString>();
-    THROWS(CompiledStreamValues(config, StreamDocumentKind::text, StreamPoolAvailability::absent));
+    THROWS(CCompiledStreamValues(config, StreamDocumentKind::text, StreamPoolAvailability::absent));
     // The same frame can delimit a raw string, integer, or arbitrary payload.
     auto frame = escaped_terminator_field(';', '\\');
     auto strings = framed_string(frame);
     auto integers = framed_integer(decimal_integer(), frame);
-    auto shape = StreamIntegerShape{4, StreamSignedness::signed_value};
+    auto shape = CStreamIntegerShape{4, StreamSignedness::signed_value};
     std::stringstream stream;
     const std::string original("a;\\b\0", 5);
     strings->write(stream, original, c, {});
@@ -142,12 +142,12 @@ void boundaries() {
     prefixed->write(len, alphabet, c, {});
     CHECK(prefixed->read(len, c, {}) == alphabet);
     // A custom framing strategy is exercised by the actual reflected traversal.
-    config = StreamValueConfiguration::packed();
+    config = CStreamValueConfiguration::packed();
     config.strings = strings;
     config.integers = integers;
-    auto bin = BinaryConfiguration::packed();
+    auto bin = CBinaryConfiguration::packed();
     bin.value_components = config;
-    CompiledBinaryFormat custom(bin);
+    CCompiledBinaryFormat custom(bin);
     Record a, b;
     a.next = &b;
     b.next = &a;

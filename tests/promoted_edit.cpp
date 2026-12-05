@@ -21,17 +21,17 @@ template <class Action> void rejects(Action action, const char* message) {
 
 // Even if a codec writes a complete-looking token, a reported stream failure
 // must not be accepted as a successful typed edit.
-class FailedStringWriter final : public NativeType<std::string> {
+class FailedStringWriter final : public CNativeType<std::string> {
 public:
     void write(std::ostream& out, const void* value, const Format& f,
                const Context& c) const override {
-        NativeType<std::string>::write(out, value, f, c);
+        CNativeType<std::string>::write(out, value, f, c);
         out.setstate(std::ios::failbit);
     }
 };
-GenericProperty original(const TypePtr& type, const Format& f) {
-    GenericProperty field("Extra", parse_generic_value("\"old\"", f));
-    field.promoted = memory::make_shared<RuntimeValue>(type, memory::any(std::string("old")));
+CGenericProperty original(const TypePtr& type, const Format& f) {
+    CGenericProperty field("Extra", parse_generic_value("\"old\"", f));
+    field.promoted = memory::make_shared<CRuntimeValue>(type, memory::any(std::string("old")));
     return field;
 }
 void exercise(const Format& f) {

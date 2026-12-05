@@ -73,7 +73,7 @@ inline std::string native_path(const std::filesystem::path& path) {
 
 // Borrows the application-managed global PhysicsFS search path. Keep PhysicsFS
 // initialized until all streams have closed and deferred catalog loaders cease.
-class PhysFSFilesystem final : public VirtualFilesystem {
+class PhysFSFilesystem final : public CVirtualFilesystem {
     static void collect(std::string_view directory, std::string_view relative, bool recursive,
                         std::vector<std::string>& files) {
         using namespace virtual_filesystem_detail;

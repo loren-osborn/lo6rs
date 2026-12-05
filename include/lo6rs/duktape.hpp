@@ -5,17 +5,17 @@
 #include <lo6rs/scripting.hpp>
 namespace lo6rs::scripting {
 /// Optional adapter for trusted application scripts. The core has no engine dependency.
-class DuktapeEngine {
+class CDuktapeEngine {
     struct Impl;
     memory::UniquePtr<Impl> impl_;
 
 public:
-    DuktapeEngine();
+    CDuktapeEngine();
     // The borrowed engine-neutral session must outlive this engine.
-    explicit DuktapeEngine(Session& session);
-    ~DuktapeEngine();
-    DuktapeEngine(const DuktapeEngine&) = delete;
-    DuktapeEngine& operator=(const DuktapeEngine&) = delete;
+    explicit CDuktapeEngine(Session& session);
+    ~CDuktapeEngine();
+    CDuktapeEngine(const CDuktapeEngine&) = delete;
+    CDuktapeEngine& operator=(const CDuktapeEngine&) = delete;
     void bind(std::string_view global, CObject& object);
     void bind(std::string_view global, const CObject& object);
     void bind_list_item(std::string_view global, const CListBase& list, std::int32_t index);

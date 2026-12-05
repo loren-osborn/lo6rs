@@ -17,12 +17,12 @@ inline void check_mutation() {
     if (active_loader)
         throw std::logic_error("resource catalog mutation during loading");
 }
-struct PurgingScope {
-    PurgingScope() {
+struct CPurgingScope {
+    CPurgingScope() {
         check_mutation();
         active_purge = true;
     }
-    ~PurgingScope() {
+    ~CPurgingScope() {
         active_purge = false;
     }
 };
@@ -36,11 +36,11 @@ inline std::uint32_t decrement_count(std::uint32_t count) {
         throw std::logic_error("resource reference underflow or deleted entry");
     return count - 1;
 }
-struct LoadingScope {
+struct CLoadingScope {
     const CResourceList* previous;
-    explicit LoadingScope(const CResourceList* list)
+    explicit CLoadingScope(const CResourceList* list)
         : previous(std::exchange(active_loader, list)) {}
-    ~LoadingScope() {
+    ~CLoadingScope() {
         active_loader = previous;
     }
 };

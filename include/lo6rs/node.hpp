@@ -10,16 +10,16 @@ namespace lo6rs::scripting {
 /// to env. The evaluator accepts source text and evaluates it in that realm.
 /// Construct, use and destroy on the Node thread, before env is torn down.
 /// The session (if supplied) must outlive the adapter. Trusted scripts only.
-class NodeEngine {
+class CNodeEngine {
     struct Impl;
     std::shared_ptr<Impl> impl_;
 
 public:
-    NodeEngine(napi_env env, napi_value realm, napi_value evaluator);
-    NodeEngine(napi_env env, napi_value realm, napi_value evaluator, Session& session);
-    ~NodeEngine();
-    NodeEngine(const NodeEngine&) = delete;
-    NodeEngine& operator=(const NodeEngine&) = delete;
+    CNodeEngine(napi_env env, napi_value realm, napi_value evaluator);
+    CNodeEngine(napi_env env, napi_value realm, napi_value evaluator, Session& session);
+    ~CNodeEngine();
+    CNodeEngine(const CNodeEngine&) = delete;
+    CNodeEngine& operator=(const CNodeEngine&) = delete;
     void bind(std::string_view global, CObject& object);
     void bind(std::string_view global, const CObject& object);
     void bind_list_item(std::string_view global, const CListBase& list, std::int32_t index);

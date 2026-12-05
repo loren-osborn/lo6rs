@@ -13,7 +13,7 @@ namespace lo6rs::serialization::binary_detail {
 inline std::string class_name(const CClassInfo& cls, const Context& c) {
     return std::string(detail::graph_class_name(cls, c).programmatic);
 }
-inline BinaryTypeLayout describe(const CType& t, const BinaryConfiguration& f, const Context& c,
+inline CBinaryTypeLayout describe(const CType& t, const CBinaryConfiguration& f, const Context& c,
                                  std::size_t depth) {
     if (!depth)
         throw Error("binary type description depth exceeded");
@@ -26,7 +26,7 @@ inline BinaryTypeLayout describe(const CType& t, const BinaryConfiguration& f, c
         return describe(*p, f, c, depth - 1);
     };
     auto child = [&](std::string tag, const CType* p) {
-        return BinaryTypeLayout{std::move(tag), {}, {nested(p)}};
+        return CBinaryTypeLayout{std::move(tag), {}, {nested(p)}};
     };
     auto n = t.native_type();
     switch (t.kind()) {
@@ -43,14 +43,14 @@ inline BinaryTypeLayout describe(const CType& t, const BinaryConfiguration& f, c
     case TypeKind::associative:
         return {"map", {}, {nested(t.key_type()), nested(t.mapped_type())}};
     case TypeKind::enumeration: {
-        BinaryTypeLayout result{"named-enum", {}, {}};
+        CBinaryTypeLayout result{"named-enum", {}, {}};
         for (auto& name : t.choices())
             result.settings.emplace_back(name.programmatic);
         std::sort(result.settings.begin(), result.settings.end());
         return result;
     }
     case TypeKind::bitfield: {
-        BinaryTypeLayout result{"bitfield", {std::to_string(t.size() * 8)}, {}};
+        CBinaryTypeLayout result{"bitfield", {std::to_string(t.size() * 8)}, {}};
         for (auto& m : t.bitfield_members()) {
             result.children.push_back({"member",
                                        {std::string(m.name.programmatic), std::to_string(m.offset),
@@ -94,7 +94,7 @@ inline BinaryTypeLayout describe(const CType& t, const BinaryConfiguration& f, c
                     {}};
         break;
     case TypeKind::blob:
-        if (n == typeid(ByteBuffer))
+        if (n == typeid(CByteBuffer))
             return {"bytes", {}, {}};
         break;
     case TypeKind::image:
@@ -115,10 +115,10 @@ inline BinaryTypeLayout describe(const CType& t, const BinaryConfiguration& f, c
     if (n == typeid(double))
         return {"float", {"ieee754", "64"}, {}};
     // Identify physical signedness and width without writing native RTTI names.
-    auto integer = [&]<class T>() -> std::optional<BinaryTypeLayout> {
+    auto integer = [&]<class T>() -> std::optional<CBinaryTypeLayout> {
         if (n != typeid(T))
             return std::nullopt;
-        return BinaryTypeLayout{
+        return CBinaryTypeLayout{
             "integer",
             {std::is_signed_v<T> ? "signed" : "unsigned", std::to_string(sizeof(T) * 8)},
             {}};

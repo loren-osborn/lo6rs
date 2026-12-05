@@ -10,7 +10,7 @@ namespace alife {
 // A deliberately small reflected object inspector. Session owns undo/redo;
 // application validation rejects edits that violate world-wide invariants.
 void inspect_object(Game& game, CObject& object, std::istream& in, std::ostream& out) {
-    editor::EditorRegistry registry;
+    editor::CEditorRegistry registry;
     registry.composite(Terrain::static_class_info(), {"position", "Position"}, {"x", "y"});
     registry.composite(Creature::static_class_info(), {"position", "Position"}, {"x", "y"});
     editor::Session session(nullptr, &registry);

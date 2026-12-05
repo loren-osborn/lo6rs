@@ -104,7 +104,7 @@ header when implementing or extending a particular responsibility.
 | Header | Responsibility |
 |---|---|
 | `type.hpp` | `CType`, type capabilities, erased values and storage contract |
-| `native_type.hpp` | `NativeType<T>`, native boxing, allocation-aware snapshots, codec dispatch and weak interning |
+| `native_type.hpp` | `CNativeType<T>`, native boxing, allocation-aware snapshots, codec dispatch and weak interning |
 | `scalar_types.hpp` | Integer, floating-point, Boolean, string and explicit defaults |
 | `array.hpp`, `sequence.hpp`, `associative.hpp`, `optional.hpp` | Collection and optional descriptor families |
 | `enumeration.hpp` | Named choices over native enum or integral storage |
@@ -121,8 +121,8 @@ header when implementing or extending a particular responsibility.
 | `macros.hpp` | Native declarations, class registration and generated engine-neutral bridges |
 | `../runtime_value.hpp` (relative to the reflection directory) | Independently owned native value storage |
 
-Semantic `CType` and `RuntimeValue` need neither a configured codec inventory
-nor native class registration. `NativeType<T>` and its concrete codec-backed
+Semantic `CType` and `CRuntimeValue` need neither a configured codec inventory
+nor native class registration. `CNativeType<T>` and its concrete codec-backed
 subclasses select the application's configured formats, but independent scalar
 and collection values do not register classes. When using only these narrower
 value headers, the allocation provider is still required for provider-backed
@@ -142,7 +142,7 @@ factories, offsets and invocation bindings; self-reflection is separate work.
 
 The existing hierarchy is deliberately described here, not the proposed future
 C++ type-expression model. `CType` is a type-erased semantic descriptor for
-native storage; `NativeType<T>` implements common native lifetime and codec
+native storage; `CNativeType<T>` implements common native lifetime and codec
 operations. Specialized descriptors add constraints or structure. `TypePtr`
 and `TypedType<T>` are shared-pointer aliases, not additional base classes.
 The interfaces distinguish native storage, boxed values, structural inspection,
@@ -158,15 +158,15 @@ Implemented factories in `reflection.hpp` / `serialization.hpp` / `lists.hpp` in
 
 Inline reflected objects use the exact native class representation. Indirect object access accepts compatible derived classes via C++ RTTI and checked conversions. The pointer's native storage and the pointed-to object are not conflated. The [implemented polymorphic tree/graph revision](text-format-revision.md) lets LO6RS reconstruct indirect derived objects inline, without replacing actual class layouts with application-level discriminator records. A by-value native member still cannot hold an arbitrary larger derived class; tree ownership/storage selection must respect C++ representation. Mutable reference method parameters require an addressable native value; const references and return references have separate passing metadata. This implementation does not model every possible C++ pointer/reference/cv/array expression or every form of inheritance. For non-object native pointers, `native_pointer_type<T>(pointee_descriptor, nullable)` composes the pointee type, including nested pointers and const pointees. These descriptors do not invent persistent identity or automatically expose raw pointers to JavaScript; a serializable property requires an explicit paired codec. A complete general C++ type algebra is deliberately not claimed.
 
-Type checking at registration is compile time; validation of dynamic values, object compatibility and list membership occurs at reflected boundaries. Native assignment can bypass range checks and notifications. Published class definitions are immutable; their builder operations reject mutation, and class descriptors cannot be copied or moved. Semantic type descriptors are shared as `const CType` values; custom descriptor implementations must uphold immutability themselves. Standard descriptor factories weakly intern immutable equivalent descriptors per native type. Equivalent simultaneously live descriptors share identity; when all owners release a descriptor it may be recreated later. Custom descriptors may use `canonical_type<T>` if `equals` is pure, symmetric and includes all semantic parameters. `lo6rs::memory::any` is used for copyable values, snapshots and invocation. CObject identity is observed using a weak lifetime token in `ObjectView`; copy construction creates a distinct identity, and copy assignment preserves the destination token and shared ownership control block. Purpose-built concrete CObjects normally support default construction, copy construction and copy assignment, not necessarily equality comparison. For resource-bearing members, use the checked resource setter in an explicit assignment operator; for collections of nonassignable resource indices, construct a replacement collection and swap. See the [ALife native copy conventions](../examples/alife/README.md#native-object-copy-conventions). A raw native pointer still requires valid lifetime management by its owner.
+Type checking at registration is compile time; validation of dynamic values, object compatibility and list membership occurs at reflected boundaries. Native assignment can bypass range checks and notifications. Published class definitions are immutable; their builder operations reject mutation, and class descriptors cannot be copied or moved. Semantic type descriptors are shared as `const CType` values; custom descriptor implementations must uphold immutability themselves. Standard descriptor factories weakly intern immutable equivalent descriptors per native type. Equivalent simultaneously live descriptors share identity; when all owners release a descriptor it may be recreated later. Custom descriptors may use `canonical_type<T>` if `equals` is pure, symmetric and includes all semantic parameters. `lo6rs::memory::any` is used for copyable values, snapshots and invocation. CObject identity is observed using a weak lifetime token in `CObjectView`; copy construction creates a distinct identity, and copy assignment preserves the destination token and shared ownership control block. Purpose-built concrete CObjects normally support default construction, copy construction and copy assignment, not necessarily equality comparison. For resource-bearing members, use the checked resource setter in an explicit assignment operator; for collections of nonassignable resource indices, construct a replacement collection and swap. See the [ALife native copy conventions](../examples/alife/README.md#native-object-copy-conventions). A raw native pointer still requires valid lifetime management by its owner.
 
 ## Lists
 
-`CList<T, Tag>` owns named entries. Slots are stable and are not reused after removal. `ListIndex<Tag>` is a distinct, compact signed index type with `-1` as null. `CListBase` provides runtime enumeration, names and IDs. Entries have programmatic and human names; duplicate identities are rejected. The native list accessor supplies actual storage for `list_item_type`. Different lists can share element types; distinct tags offer compile-time discrimination, while actual list identity and membership still require runtime checks.
+`CList<T, Tag>` owns named entries. Slots are stable and are not reused after removal. `CListIndex<Tag>` is a distinct, compact signed index type with `-1` as null. `CListBase` provides runtime enumeration, names and IDs. Entries have programmatic and human names; duplicate identities are rejected. The native list accessor supplies actual storage for `list_item_type`. Different lists can share element types; distinct tags offer compile-time discrimination, while actual list identity and membership still require runtime checks.
 
 `class_list()` and `list_list()` expose read-only list views over the registries. `class_registry()` and `list_registry()` provide direct enumeration. Ordinary lists also expose type-erased copy, insert, assign and erase operations, with an `editable()` capability. Registry and resource-catalog lists are read-only through that generic interface. `metadata::Snapshot` (opt-in header `lo6rs/metadata.hpp`) builds ordinary reflected read-only inspection nodes from class, property, type, method, profile, format and list metadata, with retain counts and residency for resource catalog entries. It is a point-in-time projection, not the mutable live metadata itself. List registration must not expose a destroyed list; keep a list alive for the lifetime of its references.
 
-For current demand-loaded resources use `StaticResourceList` or `DynamicResourceList` with `ResourceIndex` (see [catalogs.md](catalogs.md)). Do not use `CList` as an ordinary owning collection by default: ordinary `std::vector` membership is positional, not a permanent named identity. The earlier eager-lease resource API has been removed; see the [migration notes](catalogs.md#migration-from-the-eager-lease-api).
+For current demand-loaded resources use `StaticResourceList` or `DynamicResourceList` with `CResourceIndex` (see [catalogs.md](catalogs.md)). Do not use `CList` as an ordinary owning collection by default: ordinary `std::vector` membership is positional, not a permanent named identity. The earlier eager-lease resource API has been removed; see the [migration notes](catalogs.md#migration-from-the-eager-lease-api).
 
 ## Design boundaries
 
@@ -186,7 +186,7 @@ See [serialization](serialization.md) and the [governing specification §7](desi
 
 ## Resource-list and collection distinction
 
-The registered `CResourceList` interface supports static and dynamic catalogs and the permanently resident class registry. `MasterResourceList` is a separate read-only, dependency-ordered registered list. Per-instance `std::vector<T>` collections do not acquire resource catalog identity, sorting, or tombstone constraints. See the current [catalog guide](catalogs.md) for policy templates and `ResourceIndex`. Shared and weak object pointers preserve a single native control block; they do not share ownership of exclusive resource payloads. Reflected custom types can override editors by property/type and backend without changing their codecs.
+The registered `CResourceList` interface supports static and dynamic catalogs and the permanently resident class registry. `CMasterResourceList` is a separate read-only, dependency-ordered registered list. Per-instance `std::vector<T>` collections do not acquire resource catalog identity, sorting, or tombstone constraints. See the current [catalog guide](catalogs.md) for policy templates and `CResourceIndex`. Shared and weak object pointers preserve a single native control block; they do not share ownership of exclusive resource payloads. Reflected custom types can override editors by property/type and backend without changing their codecs.
 
 ## Compile-time enum label lists
 
@@ -195,7 +195,7 @@ For enums whose labels are known at compile time, include
 
 ```cpp
 enum class AnimationState { idle, walking };
-inline constexpr lo6rs::StaticEnumLabels animation_labels(std::array{
+inline constexpr lo6rs::CStaticEnumLabels animation_labels(std::array{
     LO6RS_ENUM_LABEL(AnimationState, idle, "Idle"),
     LO6RS_ENUM_LABEL(AnimationState, walking, "Walking")
 });
@@ -206,7 +206,7 @@ Register the corresponding member using `LO6RS_PROPERTY(state, "Animation State"
 lo6rs::enum_type(animation_labels))`. The `consteval` constructor rejects empty
 lists, empty names, duplicate enum values, and duplicate names in either naming
 domain. Declaration order is retained, including for non-contiguous enum values.
-The macro captures the unqualified enumerator name; `EnumLabel` is also available
+The macro captures the unqualified enumerator name; `CEnumLabel` is also available
 for an explicitly supplied programmatic name. `find` and `name` can be used
 during constant evaluation and return `std::optional`
 for absent entries. Labels should refer to static-lifetime strings. Reflection

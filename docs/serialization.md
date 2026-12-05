@@ -2,7 +2,7 @@
 
 > **Current API guide.** See [status](status.md) for limitations and [development direction](roadmap.md) for future requirements.
 
-> **Intentional incompatible revision:** `Text` now selects the count-free, indented grammar formerly called `MergeText`. The latter is a source alias, not a separately configured format. Configure `LegacyText` (`legacy-text`) explicitly to load the old counted grammar; there is no automatic detection. Binary/Wire retain counted graph envelopes and semantic named enumeration encoding. See [merge-friendly serialization](text-format-revision.md) for migration and verification status.
+> **Intentional incompatible revision:** `Text` now selects the count-free, indented grammar formerly called `MergeText`. The latter is a source alias, not a separately configured format. Configure `CLegacyText` (`legacy-text`) explicitly to load the old counted grammar; there is no automatic detection. Binary/Wire retain counted graph envelopes and semantic named enumeration encoding. See [merge-friendly serialization](text-format-revision.md) for migration and verification status.
 
 This guide explains how to serialize native objects, select format and class
 profiles, reconstruct trees and graphs, retain unknown data, and implement
@@ -50,7 +50,7 @@ First choose what the reader must reconstruct. The format is a separate choice.
 |---|---|---|
 | `write_object` / `read_object_strict` | You already have the destination instance; the stream contains reflected fields. | The caller owns the instance. |
 | `write_tree` / `read_tree_strict` | The document describes a root and an owning hierarchy, with no aliases or cycles. | The returned shared pointer owns the root and its owning descendants. |
-| `write_graph` / `read_graph_strict` | Multiple fields can point to one object, or the graph can contain cycles. | Keep the returned `ObjectGraph` alive for the reconstructed population, especially raw and weak-only targets. |
+| `write_graph` / `read_graph_strict` | Multiple fields can point to one object, or the graph can contain cycles. | Keep the returned `CObjectGraph` alive for the reconstructed population, especially raw and weak-only targets. |
 | Bounded object or tree section | Several records or differently formatted payloads share an enclosing stream. | The supplied destination or returned owning roots retain their values; a section read is bounded by its declared length. |
 
 Use the strict entry points for normal loading. Choose permissive recovery
@@ -67,7 +67,7 @@ For format selection, use these names deliberately:
 | `format<Binary>()` | Existing packed native Binary representation. |
 | `format<Wire>()` | Existing compact native Wire representation, not a synchronization protocol. |
 | `default_stream_text()` / `default_stream_binary()` / `default_stream_wire()` | Compiled document profiles; notably the Binary profile has string and schema dictionaries and independent field framing. |
-| `format<LegacyText>()` | Explicit migration path for the previous counted grammar. |
+| `format<CLegacyText>()` | Explicit migration path for the previous counted grammar. |
 
 These are not authenticated Velocity formats. No automatic detection of a
 historical grammar is implied. For an executable introduction use the
@@ -118,14 +118,14 @@ or active Context beyond the synchronous invocation. See the
 
 Use `default_stream_text()`, `default_stream_binary()` and `default_stream_wire()`
 from `<lo6rs/configured_stream.hpp>` for a common tree/graph API. These are
-compiled from public `DocumentConfiguration` factories. For profile composition,
+compiled from public `CDocumentConfiguration` factories. For profile composition,
 Text syntax, graph envelopes and recovery limitations see [stream formats](stream-formats.md). The default framed
 dictionary Binary profile also supports opaque known-class direct-object, tree,
 forest and graph recovery with retained dictionary mappings; see [Binary recovery](configured-binary.md#recovery-contract-and-remaining-work).
 
 ## Configurable Binary document candidate
 
-The [`CompiledBinaryFormat`](configured-binary.md) composes string,
+The [`CCompiledBinaryFormat`](configured-binary.md) composes string,
 class-schema and object sections, representation strategies and schema
 providers using the ordinary reflected Binary codecs. `default_binary_format()`
 selects the dictionary-based default document profile. The existing
@@ -138,7 +138,7 @@ contracts, framing adapters and counted/count-free property collections.
 
 With the default format configuration, use `write_tree(stream, root, format<Text>())` and `read_tree_strict(stream, format<Text>())` for heterogeneous owning trees. These also work with Binary and Wire. The class registry and optional trusted definition loader resolve the actual object class. Repeated identities and cycles are rejected by the tree topology. The existing root-owned tree API additionally rejects non-null raw and weak references: it has no independent owner for such children. See [object lifetime after reconstruction](#object-lifetime-after-reconstruction). Explicit recovery of unknown owning tree classes is available for ordinary named-field formats; see below.
 
-`write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `ObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text/`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
+`write_graph` and `read_graph` with `Text` emit and reconstruct first-encounter inline class/hex-ID definitions and typed references. The same `CObjectGraph` and class inference machinery is used. Tree documents are the merge target. Normal root-only graph writes derive new tokens using the selected encoding, with no retained read-time history. The owning graph overload explicitly re-exports the original identity context for opaque references. Exact whole-file whitespace is not promised. See `tests/merge_text/`, `tests/merge_graph.cpp` and ALife for examples. The `Format` contract adds optional count-free sequence iteration, class headers and inline graph framing; a consumer need not implement these capabilities to support ordinary counted object I/O.
 
 ### Definition order and identity presence
 
@@ -169,7 +169,7 @@ for the design and evidence. Existing formats and reader behavior are unchanged.
 Strict class resolution is the default. For a capable named-field tree format
 such as Text, `read_tree_permissive<Bases...>` permits
 reconstructing an unresolved root or owning child with the registered native
-placeholder factory for the expected base. The same `GenericData` as in graph
+placeholder factory for the expected base. The same `CGenericData` as in graph
 recovery retains the serialized class name, original format, known native
 properties, opaque unknown fields and field order. Missing base properties
 retain their defaults; unknown fields are preserved even when the ordinary
@@ -373,8 +373,8 @@ use that handle as a borrowed address, strong owner or weak observer. The
 embedded-value codec uses `Context::read_object_value` instead: an embedded
 object has its own storage and is never allocated as an independent node.
 
-The graph reader resolves IDs against the owning `ObjectGraph` population.
-The tree reader's `TreeReadSession` owns its counters, inferred base map and
+The graph reader resolves IDs against the owning `CObjectGraph` population.
+The tree reader's `CTreeReadSession` owns its counters, inferred base map and
 recovery population and reconstructs inline owning definitions. Both use
 `detail/object_construction.hpp` for checked construction parameters and
 unknown placeholders. No pointer codec chooses between tree and graph.
@@ -408,7 +408,7 @@ Paths are relative to `include/lo6rs/graph/`.
 |---|---|
 | `object_graph.hpp` | Owning reconstructed nodes, identities and retained recovery definitions. |
 | `identity.hpp` | Allocate 32-bit identity tokens and look up logical identities. |
-| `options.hpp` | Validate and normalize the envelope, body scheduling and identity policy in `GraphOperationPlan`. |
+| `options.hpp` | Validate and normalize the envelope, body scheduling and identity policy in `CGraphOperationPlan`. |
 | `records.hpp` | Obtain physical records and validate their names, identities and staging limits. |
 | `recovery.hpp` | Scan typed reference constraints and infer one native base per unresolved class. |
 | `inline_write.hpp` | Emit first-encounter definitions and original opaque references. |
@@ -455,7 +455,7 @@ Exact byte fixtures, malformed input and numerical boundary tests are in `tests/
 
 ## Automatic graph serialization
 
-Include `lo6rs/graph.hpp` (also in the umbrella header). `write_graph(stream, root, format, context)` traverses the **serialized** references encountered in codec writes, including pointers inside collections and compatibility adapters. By default it assigns local IDs in first-discovery order (`1` is the root), preserving shared references, cycles and actual registered derived classes. Counted graph formats stage the class table; ordinary Text stages inline records; consumer envelopes may stage records in a different physical order. Reconstruction resolves and authorizes classes, creates objects with applicable native or format-specific factories, binds identities, then reads the bodies. The returned movable `ObjectGraph` holds one shared owner per reconstructed node. `root()`, `at(i)` and `size()` expose the result; `shared_root()` and `shared_at(i)` expose the existing shared control blocks. Raw pointers remain borrowed; reflected shared and weak pointers use ordinary C++ ownership semantics and preserve identity. Strong shared-pointer cycles in application objects must be broken by the application; the resource cycle collector does not collect arbitrary CObjects. A normal root-only write discovers reachable objects and assigns fresh traversal tokens. The explicit original-ObjectGraph export retains input bindings; counted formats also retain all original nodes and their identity order. Inline formats traverse reachable nodes, including opaque references. Borrowed references require their target to remain alive; native destructors must not assume other graph nodes survive destruction.
+Include `lo6rs/graph.hpp` (also in the umbrella header). `write_graph(stream, root, format, context)` traverses the **serialized** references encountered in codec writes, including pointers inside collections and compatibility adapters. By default it assigns local IDs in first-discovery order (`1` is the root), preserving shared references, cycles and actual registered derived classes. Counted graph formats stage the class table; ordinary Text stages inline records; consumer envelopes may stage records in a different physical order. Reconstruction resolves and authorizes classes, creates objects with applicable native or format-specific factories, binds identities, then reads the bodies. The returned movable `CObjectGraph` holds one shared owner per reconstructed node. `root()`, `at(i)` and `size()` expose the result; `shared_root()` and `shared_at(i)` expose the existing shared control blocks. Raw pointers remain borrowed; reflected shared and weak pointers use ordinary C++ ownership semantics and preserve identity. Strong shared-pointer cycles in application objects must be broken by the application; the resource cycle collector does not collect arbitrary CObjects. A normal root-only write discovers reachable objects and assigns fresh traversal tokens. The explicit original-ObjectGraph export retains input bindings; counted formats also retain all original nodes and their identity order. Inline formats traverse reachable nodes, including opaque references. Borrowed references require their target to remain alive; native destructors must not assume other graph nodes survive destruction.
 
 ```cpp
 std::stringstream bytes;
@@ -479,7 +479,7 @@ raw nor weak properties need a special graph construction algorithm.
 | `std::weak_ptr<T>` | A weak reference to the existing control block. |
 | Embedded `T` | Its own native storage, not a separate graph node. |
 
-Keep the returned `ObjectGraph` alive whenever you rely on its ownership.
+Keep the returned `CObjectGraph` alive whenever you rely on its ownership.
 A node reachable only through raw or weak pointers is legal in the current
 graph API: the returned graph owns it. If the graph is destroyed, weak
 observers expire and raw addresses can dangle unless some other strong owner
@@ -530,9 +530,9 @@ write_graph(bytes, root, format<Binary>(), options);
 auto restored = read_graph_strict(bytes, format<Binary>(), options);
 ```
 
-The writer uses the canonical `CObject` address, folds the high and low 32-bit halves with XOR, and assigns a nonzero unused token by probing upward on collisions (wrapping past zero). On a 32-bit platform the candidate is the native address. Repeated references reuse the same token. These are opaque identities, not addresses to dereference, and zero denotes null. `Binary` encodes a token in four little-endian bytes, `LegacyText` uses unsigned decimal numbers, and `Wire` uses unsigned varints. Default Text graph references use typed eight-digit hexadecimal tokens. The counted graph envelope includes a matching `Identities` sequence between `Classes` and `Objects`; the reader validates count, nonzero values and uniqueness before binding all known nodes. Unknown-class inference and typed placeholders use the same ID map. The caller must select the same mode on read and write; the format is not automatically detected. This is an illustrative encoding, not verified historical Velocity grammar.
+The writer uses the canonical `CObject` address, folds the high and low 32-bit halves with XOR, and assigns a nonzero unused token by probing upward on collisions (wrapping past zero). On a 32-bit platform the candidate is the native address. Repeated references reuse the same token. These are opaque identities, not addresses to dereference, and zero denotes null. `Binary` encodes a token in four little-endian bytes, `CLegacyText` uses unsigned decimal numbers, and `Wire` uses unsigned varints. Default Text graph references use typed eight-digit hexadecimal tokens. The counted graph envelope includes a matching `Identities` sequence between `Classes` and `Objects`; the reader validates count, nonzero values and uniqueness before binding all known nodes. Unknown-class inference and typed placeholders use the same ID map. The caller must select the same mode on read and write; the format is not automatically detected. This is an illustrative encoding, not verified historical Velocity grammar.
 
-`ObjectGraph::identity(i)` exposes the original token as a canonical decimal string and `identity_encoding()` identifies the mode. The normal root overload generates tokens from the selected write-time encoding, regardless of the IDs in a previous input. Writing the original `ObjectGraph` explicitly requests preservation of the input identity context (important for opaque fields), and allocates unused tokens for newly discovered objects. A different encoding is rejected by that overload. This is a recovery/archive operation, not ordinary graph persistence. In individual object operations, `Context::bind` takes the canonical decimal token as a string; address mode rejects zero, overflow and malformed non-null token strings on write. No actual pointer is reconstructed from an address token. Address-derived IDs disclose bits of process addresses and are not deterministic across independent runs. Prefer the default sequential mode for reproducible files, untrusted recipients and ordinary networking.
+`CObjectGraph::identity(i)` exposes the original token as a canonical decimal string and `identity_encoding()` identifies the mode. The normal root overload generates tokens from the selected write-time encoding, regardless of the IDs in a previous input. Writing the original `CObjectGraph` explicitly requests preservation of the input identity context (important for opaque fields), and allocates unused tokens for newly discovered objects. A different encoding is rejected by that overload. This is a recovery/archive operation, not ordinary graph persistence. In individual object operations, `Context::bind` takes the canonical decimal token as a string; address mode rejects zero, overflow and malformed non-null token strings on write. No actual pointer is reconstructed from an address token. Address-derived IDs disclose bits of process addresses and are not deterministic across independent runs. Prefer the default sequential mode for reproducible files, untrusted recipients and ordinary networking.
 
 Resource references continue to serialize by the format's canonical name, regardless of object identity encoding. Reordering discovery across executions changes local indices but not the meaning of a saved resource name. Missing names fail resolution without loading the payload. A file-local name table may be implemented by another format; raw process-local indices are not persistent resource identities. Negotiated network mappings remain deferred. See `tests/address_identity.cpp` and `tests/resource_identity.cpp`.
 
@@ -548,17 +548,17 @@ with unfamiliar data:
 | `reject` (default) | Reject unknown serialized fields. |
 | `ignore` | Consume an unfamiliar field without retaining it. |
 | `preserve` | Keep the unknown field as opaque evidence for later re-export. |
-| `delegate` | Call `CObject::handle_unknown_property(key, GenericValue)`; if it returns false, apply `unknown_fallback`. |
+| `delegate` | Call `CObject::handle_unknown_property(key, CGenericValue)`; if it returns false, apply `unknown_fallback`. |
 
 These policies depend on the format's capabilities. Named-field codecs can
 capture generic values; packed positional Binary/Wire cannot invent a way to
 skip or recover an unknown field. The [composed dictionary Binary profile](configured-binary.md#recovery-contract-and-remaining-work)
 has its own bounded opaque field recovery using retained document mappings.
 
-`GenericData` is allocated on demand. It retains the unknown properties, the
+`CGenericData` is allocated on demand. It retains the unknown properties, the
 originating format, and source order, separately from intentional title-wide
 dynamic properties. `generic_properties()` exposes a read-only structured
-view (`memory::Vector<GenericProperty>`). Opaque field names, spellings, layout
+view (`memory::Vector<CGenericProperty>`). Opaque field names, spellings, layout
 and order use the linked allocation provider. Generic names cannot shadow
 declared properties, even when a selected historical profile omits them.
 
@@ -577,7 +577,7 @@ writer revalidates the header against its logical key, preventing injection
 through manually created generic metadata. The original opaque value spelling,
 including trailing whitespace, is retained.
 
-Both formats also provide the optional `NamedFieldLayoutCodec` capability:
+Both formats also provide the optional `CNamedFieldLayoutCodec` capability:
 
 - Capture whitespace before each field and before the closing brace, including
   indentation and CRLF, and the original known-field headers.
@@ -609,9 +609,9 @@ Use `write_graph(stream, original_graph, format, context)` for graphs containing
 
 The graph reader now collects immutable class-qualified definitions for retained
 opaque values; a class's observed instance population includes instances with
-absent fields. `ObjectGraph::unknown_classes()` and `unknown_property_sets()`
+absent fields. `CObjectGraph::unknown_classes()` and `unknown_property_sets()`
 expose the read-scoped evidence and missing required metadata keys, and instances
-share these descriptors through `GenericData`. An optional ranked
+share these descriptors through `CGenericData`. An optional ranked
 `Context::unknown_property_candidates` policy tests all present values using the
 originating format's `CType` decoder, complete-value capability and explicit
 `candidate_value_equivalent` proof. Text and LegacyText use exact decimal
@@ -877,9 +877,9 @@ are not authenticated NuVelocity grammars or an image property implementation.
 ### Independent staged graph envelopes
 
 A configured format can replace the default graph envelope by declaring paired
-`graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>, const Context&)`
+`graph_envelope_write(std::ostream&, std::span<const CInlineGraphRecord>, const Context&)`
 and `graph_envelope_read(std::istream&, const Context&)`. The latter returns a
-`memory::Vector<InlineGraphRecord>` in logical root-first order. Each record
+`memory::Vector<CInlineGraphRecord>` in logical root-first order. Each record
 contains a serialized class name, a nonempty logical identity and an ordinary
 encoded reflected body. Physical order, section markers, class tags and
 length/offset tables are entirely the consumer's responsibility. No default
@@ -959,7 +959,7 @@ limits, not an aggregate memory budget or a guarantee of all-or-nothing I/O.
 
 `allow_unknown_graph_class` applies on its own as well as alongside
 `allow_graph_class`, in both graph directions. A reconstructed unknown object
-retains the inferred native base descriptor in its `GenericData` (an in-process
+retains the inferred native base descriptor in its `CGenericData` (an in-process
 metadata pointer, not a serialized address), so authorization receives the
 same base on subsequent writes, rather than the placeholder's concrete class.
 The known-class allowlist applies to authoritative classes; recovery instead uses the unresolved logical name and inferred native base, not an internal implementation descriptor.
@@ -985,13 +985,13 @@ The reader verifies the entire known-class table (existence, constructibility an
 
 ### Layout and nested opaque graph regressions
 
-`tests/unknown.cpp` checks irregular CRLF/tab indentation, escaped field names, value spelling, closing whitespace, editing known values without disturbing opaque layout, membership undo, invalid layout injection and layout read limits. `tests/graph.cpp` includes a known graph class containing an inline object whose opaque reference is the only reference to another record. Root-only writing must fail before emitting the graph; exporting the original `ObjectGraph` must preserve the otherwise unreachable record.
+`tests/unknown.cpp` checks irregular CRLF/tab indentation, escaped field names, value spelling, closing whitespace, editing known values without disturbing opaque layout, membership undo, invalid layout injection and layout read limits. `tests/graph.cpp` includes a known graph class containing an inline object whose opaque reference is the only reference to another record. Root-only writing must fail before emitting the graph; exporting the original `CObjectGraph` must preserve the otherwise unreachable record.
 
 On failed graph reconstruction, restoration is attempted for every captured native property in reverse order, even if one restoration throws. This permits independent owning references to be released despite an unrelated failing setter. If any restoration fails, `read_graph` throws `serialization::Error` with the original reconstruction exception nested; otherwise the original exception propagates unchanged. This is best-effort cleanup, not a guarantee against leaks if the failing setter itself prevents an owning edge from being removed, or if application side effects escape the reconstructed graph.
 
 ### Bulk bytes and images
 
-`Codec<ByteBuffer,F>` uses a length-prefixed raw byte block in built-in Binary
+`Codec<CByteBuffer,F>` uses a length-prefixed raw byte block in built-in Binary
 and Wire (their ordinary `uint32_t` count encoding), or a lowercase hex string
 in Text, LegacyText and generic custom-format fallback. The reader also accepts
 uppercase hex. Hex must be even-length and contain only hex digits. Independent

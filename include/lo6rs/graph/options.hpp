@@ -17,7 +17,7 @@ enum class GraphEnvelope {
 
 /// The small normalized plan used by both graph readers and writers. Existing
 /// Format hooks and compiled stream components supply the physical codecs.
-struct GraphOperationPlan {
+struct CGraphOperationPlan {
     GraphEnvelope envelope;
     ObjectIdentityEncoding identity;
 
@@ -40,13 +40,13 @@ struct GraphOperationPlan {
     }
 };
 
-inline GraphOperationPlan graph_plan(const Format& f, const Context& options) {
+inline CGraphOperationPlan graph_plan(const Format& f, const Context& options) {
     check_format(f);
     graph_context(options);
     if (options.object_identity == ObjectIdentityEncoding::format_defined &&
         !f.graph_allocate_identity)
         throw Error("format does not allocate custom graph identities");
-    GraphOperationPlan plan{GraphEnvelope::positional_table,
+    CGraphOperationPlan plan{GraphEnvelope::positional_table,
                             f.graph_allocate_identity ? ObjectIdentityEncoding::format_defined
                                                       : options.object_identity};
     if (options.stream_graph_envelope) {

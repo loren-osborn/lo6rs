@@ -11,7 +11,7 @@ void ImGuiBackend::present(Session& s) {
         fields_.clear();
         active_.clear();
     }
-    CommandModel model(s, this);
+    CCommandModel model(s, this);
     auto run = [&](std::string_view cmd) {
         auto result = model.execute(cmd);
         status_ = std::move(result.message);

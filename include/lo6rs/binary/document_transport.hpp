@@ -14,7 +14,7 @@ inline constexpr std::uint32_t dynamic_vocabulary_flag = 1u << 8;
 inline constexpr std::uint32_t address_identity_flag = 1u << 12;
 inline constexpr std::uint32_t legacy_resource_flag = 1u << 13;
 inline constexpr std::uint32_t direct_object_flag = 1u << 25;
-inline std::uint32_t flags(const BinaryConfiguration& f, DocumentMode mode, const Context& c,
+inline std::uint32_t flags(const CBinaryConfiguration& f, DocumentMode mode, const Context& c,
                            bool has_dynamic_vocabulary) {
     const bool graph = mode == DocumentMode::graph;
     // Stable bit assignments within revision 1. Evolution policy is reader-local.
@@ -38,10 +38,10 @@ inline std::uint32_t flags(const BinaryConfiguration& f, DocumentMode mode, cons
            (mode == DocumentMode::direct_object ? direct_object_flag : 0u);
 }
 /// Borrowed compiled section layout; does not own native object reconstruction.
-struct DocumentTransport {
-    const BinaryConfiguration& f_;
-    const SectionLayout& layout_;
-    const StreamBinaryHeaderCodec& header_;
+struct CDocumentTransport {
+    const CBinaryConfiguration& f_;
+    const CSectionLayout& layout_;
+    const CStreamBinaryHeaderCodec& header_;
     std::size_t extent;
     std::size_t header_size() const noexcept {
         return extent;
@@ -63,7 +63,7 @@ struct DocumentTransport {
                 throw Error("configured binary document byte budget exceeded");
             total += sections[slot].size();
         }
-        StreamBinaryHeader header{f_.magic, f_.revision, flags, std::move(offsets), total};
+        CStreamBinaryHeader header{f_.magic, f_.revision, flags, std::move(offsets), total};
         // Stage and check the header before touching the destination, just like
         // the object payload. The component cannot overrun its declared extent.
         std::stringbuf header_buffer;
@@ -79,13 +79,13 @@ struct DocumentTransport {
         if (!out)
             throw Error("configured binary document write failed");
     }
-    struct ParsedSections {
-        StreamBinaryHeader header;
+    struct CParsedSections {
+        CStreamBinaryHeader header;
         memory::Vector<std::string> sections;
     };
     /// Validate the entire directory before consuming any section payload.
     /// Inspection discards the object section without constructing native objects.
-    ParsedSections read(std::istream& in, std::size_t max_bytes, std::optional<DocumentMode> mode,
+    CParsedSections read(std::istream& in, std::size_t max_bytes, std::optional<DocumentMode> mode,
                         std::uint32_t expected_flags) const {
         const bool inspect = !mode;
         const bool allow_empty_objects = inspect || mode == DocumentMode::forest;

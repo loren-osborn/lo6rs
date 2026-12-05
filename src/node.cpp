@@ -9,7 +9,7 @@ using namespace detail::node_api;
 using detail::Operation;
 using detail::validate_name;
 
-struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
+struct CNodeEngine::Impl : std::enable_shared_from_this<Impl> {
     napi_env env;
     const std::thread::id owner = std::this_thread::get_id();
     detail::JavaScriptBridge bridge;
@@ -122,9 +122,9 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
                     return pair("number", num(x));
                 else if constexpr (std::same_as<T, std::string>)
                     return pair("string", str(x));
-                else if constexpr (std::same_as<T, ObjectToken>)
+                else if constexpr (std::same_as<T, CObjectToken>)
                     return pair("object", num(static_cast<double>(x.id)));
-                else if constexpr (std::same_as<T, ListToken>)
+                else if constexpr (std::same_as<T, CListToken>)
                     return pair("list", num(static_cast<double>(bridge.list_id(x))));
                 else {
                     if (x.size() > 65536)
@@ -169,7 +169,7 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
         if (t == "string")
             return string(v);
         if (t == "object")
-            return ObjectToken{id(v)};
+            return CObjectToken{id(v)};
         if (t == "list")
             return bridge.list_token(id(v));
         if (t == "array") {
@@ -257,7 +257,7 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
     }
     napi_value operation(Operation op, const std::vector<napi_value>& a) {
         auto result = bridge.operation(
-            op, a.size(), [&](std::size_t i) { return ObjectToken{id(a.at(i))}; },
+            op, a.size(), [&](std::size_t i) { return CObjectToken{id(a.at(i))}; },
             [&](std::size_t i) { return string(a.at(i)); },
             [&](std::size_t i) { return unpack(a.at(i), a.at(i + 1)); });
         if (auto* value = std::get_if<Value>(&result))
@@ -318,15 +318,15 @@ struct NodeEngine::Impl : std::enable_shared_from_this<Impl> {
         return result;
     }
 };
-NodeEngine::NodeEngine(napi_env env, napi_value realm, napi_value evaluator)
+CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator)
     : impl_(memory::make_shared<Impl>(env, realm, evaluator, nullptr)) {
     impl_->initialize();
 }
-NodeEngine::NodeEngine(napi_env env, napi_value realm, napi_value evaluator, Session& session)
+CNodeEngine::CNodeEngine(napi_env env, napi_value realm, napi_value evaluator, Session& session)
     : impl_(memory::make_shared<Impl>(env, realm, evaluator, &session)) {
     impl_->initialize();
 }
-NodeEngine::~NodeEngine() {
+CNodeEngine::~CNodeEngine() {
     // The host can retain the realm after this adapter dies. Clear native
     // function roots even in that case, and invalidate native callbacks.
     try {
@@ -338,48 +338,48 @@ NodeEngine::~NodeEngine() {
     }
     impl_->active = false;
 }
-void NodeEngine::bind(std::string_view name, CObject& o) {
+void CNodeEngine::bind(std::string_view name, CObject& o) {
     impl_->require_active();
     Scope scope(impl_->env);
     impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
 }
-void NodeEngine::bind(std::string_view name, const CObject& o) {
+void CNodeEngine::bind(std::string_view name, const CObject& o) {
     impl_->require_active();
     Scope scope(impl_->env);
     impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
 }
-void NodeEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
+void CNodeEngine::bind_list_item(std::string_view name, const CListBase& list, std::int32_t index) {
     impl_->require_active();
     Scope scope(impl_->env);
     if (!list.valid_id(index))
         throw std::invalid_argument("invalid list item");
     impl_->bind_global(name, "__lo6rs_list", impl_->bridge.list_id({&list, index}));
 }
-Value NodeEngine::evaluate(std::string_view source) {
+Value CNodeEngine::evaluate(std::string_view source) {
     impl_->require_active();
     Scope scope(impl_->env);
     return impl_->primitive(impl_->call(impl_->evaluator.get(), {impl_->str(source)}));
 }
-Value NodeEngine::call_global(std::string_view name, const Array& args) {
+Value CNodeEngine::call_global(std::string_view name, const Array& args) {
     impl_->require_active();
     validate_name(name);
     Scope scope(impl_->env);
     return impl_->unpack_pair(impl_->helper("__lo6rs_call", {impl_->str(name), impl_->pack(args)}));
 }
-bool NodeEngine::has_global_callable(std::string_view name) {
+bool CNodeEngine::has_global_callable(std::string_view name) {
     impl_->require_active();
     validate_name(name);
     Scope scope(impl_->env);
     return std::get<bool>(
         impl_->primitive(impl_->helper("__lo6rs_has_callable", {impl_->str(name)})));
 }
-Session::Callable NodeEngine::retain_global_callable(std::string_view name) {
+Session::Callable CNodeEngine::retain_global_callable(std::string_view name) {
     impl_->require_active();
     validate_name(name);
     Scope scope(impl_->env);
     return impl_->retain(name);
 }
-void NodeEngine::bind_host_callable(std::string name, Session::Callable fn) {
+void CNodeEngine::bind_host_callable(std::string name, Session::Callable fn) {
     impl_->require_active();
     impl_->bridge.bind_host_callable(std::move(name), std::move(fn));
 }

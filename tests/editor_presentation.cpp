@@ -44,7 +44,7 @@ LO6RS_BEGIN_CLASS(Child, "Child") LO6RS_END_CLASS() struct TestBackend : Backend
 };
 int main() try {
     Sample sample;
-    EditorRegistry registry;
+    CEditorRegistry registry;
     auto& cls = sample.class_info();
     registry.composite(cls, {"position"}, {"x", "y"});
     THROWS(registry.composite(cls, {"position"}, {"x"}));
@@ -86,7 +86,7 @@ int main() try {
     THROWS(s.edit_composite("position", {1}));
     std::istringstream extra("1 2 3");
     THROWS(s.edit_composite_text("position", extra));
-    CommandModel commands(s);
+    CCommandModel commands(s);
     CHECK(commands.execute("set-composite position 2 3").message.empty());
     CHECK(sample.x == 2 && sample.y == 3);
     CHECK(!commands.execute("set x 9").message.empty());

@@ -12,11 +12,11 @@ void dynamic_properties() {
     auto g = load_graph(f, bytes);
     CHECK(g.root().dynamic_property("Learned").value.get<int>() == 12);
     CHECK(g.root().dynamic_property("Label").value.get<std::string>() == "repeat");
-    auto cfg = BinaryConfiguration::dictionary();
-    cfg.describe_type = [](const CType& t) -> std::optional<BinaryTypeLayout> {
+    auto cfg = CBinaryConfiguration::dictionary();
+    cfg.describe_type = [](const CType& t) -> std::optional<CBinaryTypeLayout> {
         if (t.native_type() == typeid(int))
-            return BinaryTypeLayout{"incompatible-custom-int", {}, {}};
+            return CBinaryTypeLayout{"incompatible-custom-int", {}, {}};
         return std::nullopt;
     };
-    THROWS(load_graph(CompiledBinaryFormat(cfg), bytes));
+    THROWS(load_graph(CCompiledBinaryFormat(cfg), bytes));
 }

@@ -9,19 +9,19 @@
 namespace lo6rs::serialization {
 /// Immutable encoding of nonnegative indices and counts.
 /// A codec must supply an independent scalar boundary and reject out-of-range values.
-class StreamIndexCodec {
+class CStreamIndexCodec {
 public:
-    virtual ~StreamIndexCodec() = default;
+    virtual ~CStreamIndexCodec() = default;
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual void write(std::ostream&, std::size_t) const = 0;
     virtual std::size_t read(std::istream&) const = 0;
-    virtual StreamBoundary boundary_contract() const noexcept {
+    virtual CStreamBoundary boundary_contract() const noexcept {
         return {};
     }
 };
 namespace stream_detail {
 enum class IndexMode { fixed32, variable, network32, decimal };
-class IndexCodec final : public StreamIndexCodec {
+class IndexCodec final : public CStreamIndexCodec {
     IndexMode mode_;
 
 public:
@@ -30,7 +30,7 @@ public:
         return mode_ == IndexMode::decimal ? StreamRepresentation::text_compatible
                                            : StreamRepresentation::binary_only;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         switch (mode_) {
         case IndexMode::fixed32:
         case IndexMode::network32:
@@ -86,22 +86,22 @@ public:
 };
 } // namespace stream_detail
 inline auto little_endian_index32() {
-    static const std::shared_ptr<const StreamIndexCodec> v =
+    static const std::shared_ptr<const CStreamIndexCodec> v =
         std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::fixed32);
     return v;
 }
 inline auto varuint_index() {
-    static const std::shared_ptr<const StreamIndexCodec> v =
+    static const std::shared_ptr<const CStreamIndexCodec> v =
         std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::variable);
     return v;
 }
 inline auto network_index32() {
-    static const std::shared_ptr<const StreamIndexCodec> v =
+    static const std::shared_ptr<const CStreamIndexCodec> v =
         std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::network32);
     return v;
 }
 inline auto decimal_index() {
-    static const std::shared_ptr<const StreamIndexCodec> v =
+    static const std::shared_ptr<const CStreamIndexCodec> v =
         std::make_shared<stream_detail::IndexCodec>(stream_detail::IndexMode::decimal);
     return v;
 }

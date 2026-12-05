@@ -7,7 +7,7 @@
 
 namespace lo6rs::serialization {
 /// A detached snapshot, suitable for staging edits and undo without modifying the object.
-using GenericSnapshot = std::optional<GenericData>;
+using GenericSnapshot = std::optional<CGenericData>;
 inline GenericSnapshot generic_snapshot(const CObject& object) {
     if (auto data = object.generic_data())
         return *data;
@@ -65,6 +65,6 @@ inline GenericSnapshot with_generic_erased(const CObject& object, std::string_vi
     return after;
 }
 inline void replace_generic_snapshot(CObject& object, const GenericSnapshot& data) {
-    object.replace_generic_data(data ? std::make_unique<GenericData>(*data) : nullptr);
+    object.replace_generic_data(data ? std::make_unique<CGenericData>(*data) : nullptr);
 }
 } // namespace lo6rs::serialization

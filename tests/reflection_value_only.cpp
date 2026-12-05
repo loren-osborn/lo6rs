@@ -23,7 +23,7 @@ void check(bool value) {
 } // namespace
 int main() try {
     auto type = integer_type<int>(1, 5, 3);
-    RuntimeValue value(type);
+    CRuntimeValue value(type);
     check(value.get<int>() == 3);
     value.assign(5);
     try {
@@ -36,13 +36,13 @@ int main() try {
         serialization::Context context;
         std::stringstream bytes;
         type->write(bytes, value.address(), *format, context);
-        RuntimeValue decoded(type, type->read_default(bytes, *format, context));
+        CRuntimeValue decoded(type, type->read_default(bytes, *format, context));
         check(decoded.get<int>() == 5);
     }
-    RuntimeValue array(array_type<int, 2>(type));
+    CRuntimeValue array(array_type<int, 2>(type));
     check(array.get<std::array<int, 2>>() == std::array<int, 2>{3, 3});
-    RuntimeValue point(point_type(type));
-    check(point.get<Point2<int>>() == Point2<int>{3, 3});
+    CRuntimeValue point(point_type(type));
+    check(point.get<CPoint2<int>>() == CPoint2<int>{3, 3});
     std::cout << "independent value storage passed\n";
 } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

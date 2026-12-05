@@ -1,14 +1,14 @@
 #include "fixture.hpp"
 
 void sections() {
-    StreamSectionPlan plan(
+    CStreamSectionPlan plan(
         {{"objects", {"classes", "strings"}}, {"strings", {}}, {"classes", {"strings"}}});
     CHECK(plan.read_order() == (memory::Vector<std::size_t>{1, 2, 0}));
     CHECK(plan.finalization_order() == (memory::Vector<std::size_t>{0, 2, 1}));
-    THROWS(StreamSectionPlan({{"a", {"missing"}}}));
-    THROWS(StreamSectionPlan({{"a", {"b"}}, {"b", {"a"}}}));
-    THROWS(StreamSectionPlan({{"a", {}}, {"a", {}}}));
-    StreamDictionary<int> entries;
+    THROWS(CStreamSectionPlan({{"a", {"missing"}}}));
+    THROWS(CStreamSectionPlan({{"a", {"b"}}, {"b", {"a"}}}));
+    THROWS(CStreamSectionPlan({{"a", {}}, {"a", {}}}));
+    CStreamDictionary<int> entries;
     CHECK(entries.append(7, 2) == 0 && entries.append(3, 2) == 1);
     CHECK(entries.find(7) == 0 && !entries.find(4));
     THROWS(entries.append(9, 2));
@@ -27,13 +27,13 @@ void primitive_validation() {
         CHECK(bytes.str() == std::string(1, static_cast<char>(value)));
         CHECK(lo6rs::serialization::detail::fixed_read<std::uint8_t>(bytes) == value);
     }
-    auto text = StreamValueConfiguration::text();
+    auto text = CStreamValueConfiguration::text();
     text.strings = length_prefixed_string(network_index32());
-    THROWS(CompiledStreamValues(text, StreamDocumentKind::text, StreamPoolAvailability::absent));
+    THROWS(CCompiledStreamValues(text, StreamDocumentKind::text, StreamPoolAvailability::absent));
     text.strings = dictionary_string();
-    THROWS(CompiledStreamValues(text, StreamDocumentKind::text, StreamPoolAvailability::absent));
+    THROWS(CCompiledStreamValues(text, StreamDocumentKind::text, StreamPoolAvailability::absent));
     text.strings = hex_text_string(length_prefixed_string(network_index32()));
-    CompiledStreamValues compiled(text, StreamDocumentKind::text, StreamPoolAvailability::absent);
+    CCompiledStreamValues compiled(text, StreamDocumentKind::text, StreamPoolAvailability::absent);
     StreamValueSession session(compiled);
     Context c;
     std::stringstream out;

@@ -8,12 +8,12 @@
 namespace lo6rs::editor {
 // Shared semantic commands. A terminal backend can expose the command model;
 // graphical backends may also perform typed edits using their own widgets.
-struct CommandResult {
+struct CCommandResult {
     bool keep_open = true;
     std::string message;
 };
 /// Shared terminal command vocabulary; does not own its session or backend.
-class CommandModel {
+class CCommandModel {
     Session& session_;
     Backend* backend_;
     static std::size_t index_token(std::string_view token) {
@@ -37,7 +37,7 @@ class CommandModel {
     }
 
 public:
-    explicit CommandModel(Session& s, Backend* backend = nullptr)
+    explicit CCommandModel(Session& s, Backend* backend = nullptr)
         : session_(s), backend_(backend) {}
     std::vector<std::string> rows() const {
         std::vector<std::string> lines{std::string(session_.inspect().class_info().name().human)};
@@ -91,7 +91,7 @@ public:
         "PATH INDEX VALUE | erase-at NAME PATH INDEX | edit NAME | follow NAME [INDEX ...] | "
         "select ID | create CLASS ID | duplicate ID | call NAME ARGS | back | undo | redo | list | "
         "quit";
-    CommandResult execute(std::string_view line) {
+    CCommandResult execute(std::string_view line) {
         try {
             std::istringstream cmd{std::string(line)};
             std::string op, n;

@@ -42,15 +42,15 @@ void test_native_object_copy() {
             editor.edit_bitfield_text("status", "behavior", "\"Rest\"");
             editor.add_generic_text("Future field", "42");
         }
-        ObjectView source_view(*source);
+        CObjectView source_view(*source);
         auto copy = memory::make_shared<Creature>(*source);
-        ObjectView copy_view(*copy);
+        CObjectView copy_view(*copy);
         require(copy.get() != source.get() && copy->shared_from_this().get() == copy.get() &&
                     living_types().count(grazer) == g + 2,
                 "copy identity or retention failed");
         auto destination = memory::make_shared<Creature>();
         destination->set_type(hunter);
-        ObjectView destination_view(*destination);
+        CObjectView destination_view(*destination);
         std::weak_ptr<Creature> observer = destination;
         *destination = *source;
         require(living_types().count(grazer) == g + 3 && living_types().count(hunter) == h,
@@ -101,7 +101,7 @@ void test_native_object_copy() {
         source.hp = 1;
         Wall copy(source), destination;
         destination.set_type(stone);
-        ObjectView view(destination);
+        CObjectView view(destination);
         destination = source;
         require(view.alive() && copy.wall_type.index() == brittle &&
                     destination.wall_type.index() == brittle && destination.x == 2 &&

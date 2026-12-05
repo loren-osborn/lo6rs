@@ -29,13 +29,13 @@ struct Format {
     void (*sequence_item_read)(std::istream&);
     void (*sequence_end_read)(std::istream&);
     std::optional<std::string> (*next_field)(std::istream&, const Context&){};
-    GenericValue (*read_generic)(std::istream&, const Context&){};
-    void (*write_generic)(std::ostream&, const GenericValue&, const Context&){};
-    std::optional<FieldHeader> (*next_field_header)(std::istream&, const Context&){};
+    CGenericValue (*read_generic)(std::istream&, const Context&){};
+    void (*write_generic)(std::ostream&, const CGenericValue&, const Context&){};
+    std::optional<CFieldHeader> (*next_field_header)(std::istream&, const Context&){};
     void (*write_preserved_header)(std::ostream&, std::string_view, std::string_view,
                                    const Context&){};
     bool generic_reference_scan{};
-    const NamedFieldLayoutCodec* field_layout{};
+    const CNamedFieldLayoutCodec* field_layout{};
     // The candidate decoder receives the captured value alone. The format
     // decides whether any unconsumed bytes are acceptable (e.g. whitespace).
     bool (*complete_generic_value)(std::istream&){};
@@ -45,7 +45,7 @@ struct Format {
     std::string (*tree_class_read)(std::istream&, const Context&){};
     void (*tree_finish_write)(std::ostream&){};
     bool named_enumerations{};
-    const InlineGraphFraming* inline_graph{};
+    const CInlineGraphFraming* inline_graph{};
     // Optional prefix before each collection element, after ordinary item
     // opening/indentation and before the element codec. Graph tables are not
     // property collections and do not use these hooks.
@@ -76,9 +76,9 @@ struct Format {
     void (*tree_body_read)(std::istream&, CObject&, const Context&, const std::function<void()>&){};
     // Independent staged graph envelopes exchange bounded root-first records.
     // The consumer determines physical order and class/identity representation.
-    void (*graph_envelope_write)(std::ostream&, std::span<const InlineGraphRecord>,
+    void (*graph_envelope_write)(std::ostream&, std::span<const CInlineGraphRecord>,
                                  const Context&){};
-    memory::Vector<InlineGraphRecord> (*graph_envelope_read)(std::istream&, const Context&){};
+    memory::Vector<CInlineGraphRecord> (*graph_envelope_read)(std::istream&, const Context&){};
     std::string (*graph_allocate_identity)(const CObject&, std::size_t, const Context&){};
     void (*graph_reference_write)(std::ostream&, std::string_view, const Context&){};
     std::string (*graph_reference_read)(std::istream&, const Context&){};
@@ -100,7 +100,7 @@ struct Format {
     // Trusted proof of equivalence between a complete captured value and the
     // staged candidate. A format may use the witness encoding or inspect the
     // native value directly. Without this opt-in, inference is unavailable.
-    bool (*candidate_value_equivalent)(const RuntimeValue&, std::string_view, std::string_view,
+    bool (*candidate_value_equivalent)(const CRuntimeValue&, std::string_view, std::string_view,
                                        const Context&){};
 };
 } // namespace lo6rs::serialization

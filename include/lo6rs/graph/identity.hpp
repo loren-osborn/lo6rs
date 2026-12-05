@@ -8,7 +8,7 @@
 namespace lo6rs::serialization::detail {
 // Session-local opaque tokens: fold address bits, then linearly probe on
 // collision. Zero is reserved for null, including after unsigned wraparound.
-class AddressIdentity32 {
+class CAddressIdentity32 {
     memory::UnorderedSet<std::uint32_t> used_;
 
 public:

@@ -62,7 +62,7 @@ template <> struct Codec<std::string, SpecializedString> {
     }
 };
 } // namespace lo6rs::serialization
-struct LimitedString : NativeType<std::pmr::string> {
+struct LimitedString : CNativeType<std::pmr::string> {
     void validate(const void* p) const override {
         if (static_cast<const std::pmr::string*>(p)->size() > 20)
             throw std::out_of_range("string too long");
@@ -303,7 +303,7 @@ int main(int argc, char** argv) {
                 Context c;
                 c.unknown_fields = UnknownFieldPolicy::preserve;
                 TextObject o;
-                read_object(in, o, format<LegacyText>(), c);
+                read_object(in, o, format<CLegacyText>(), c);
                 auto& g = *o.generic_data();
                 CHECK(probe::owns(g.properties[0].key.data()) &&
                       probe::owns(g.properties[0].header_spelling.data()) &&
@@ -312,14 +312,14 @@ int main(int argc, char** argv) {
                 CHECK(probe::owns(layout.prefix.data()) && probe::owns(layout.header.data()) &&
                       probe::owns(g.layout->closing.data()));
                 std::stringstream out;
-                write_object(out, o, format<LegacyText>());
+                write_object(out, o, format<CLegacyText>());
                 CHECK(out.str() == document);
-                editor::Session e(nullptr, nullptr, &format<LegacyText>());
+                editor::Session e(nullptr, nullptr, &format<CLegacyText>());
                 e.select(o);
                 e.erase_generic(key);
                 CHECK(e.undo());
                 std::stringstream restored;
-                write_object(restored, o, format<LegacyText>());
+                write_object(restored, o, format<CLegacyText>());
                 CHECK(restored.str() == document);
             }
             CHECK(probe::outstanding() == before);
@@ -393,18 +393,18 @@ int main(int argc, char** argv) {
             auto before = probe::outstanding();
             {
                 auto s = sample();
-                localization::LocalizedString key(s, s);
+                localization::CLocalizedString key(s, s);
                 CHECK(probe::owns(key.source().data()) && probe::owns(key.context()->data()));
                 auto copy = key;
                 CHECK(copy == key && probe::owns(copy.source().data()) &&
                       probe::owns(copy.context()->data()));
-                localization::LanguagePack pack;
+                localization::CLanguagePack pack;
                 pack.add(key, s);
                 CHECK(pack.translate(key) == s);
                 for (auto f : formats()) {
                     std::stringstream out;
                     pack.write(out, *f);
-                    localization::LanguagePack next;
+                    localization::CLanguagePack next;
                     next.read(out, *f);
                     CHECK(next.translate(key) == s);
                 }

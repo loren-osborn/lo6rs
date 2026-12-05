@@ -21,7 +21,7 @@ template <class Action> void rejects(Action action, const char* message) {
 enum class Invocation { once, omitted, repeated, suppress_repetition, suppress_failure };
 // Deliberately broken consumer component. A private payload stream means its
 // failure need not be reflected in the surrounding document's stream state.
-class TestFrame final : public StreamFieldCodec {
+class TestFrame final : public CStreamFieldCodec {
     Invocation invocation_;
     template <class Stream, class Callback>
     void invoke(Stream& stream, const Callback& next) const {
@@ -95,15 +95,15 @@ LO6RS_PROPERTY(value, "Value", integer_type<int>());
 LO6RS_PROFILE("failing", "Failing", {failing_field()});
 LO6RS_END_CLASS()
 
-static CompiledBinaryFormat profile(Invocation invocation) {
-    auto config = BinaryConfiguration::packed();
+static CCompiledBinaryFormat profile(Invocation invocation) {
+    auto config = CBinaryConfiguration::packed();
     config.field_component = std::make_shared<TestFrame>(invocation);
-    return CompiledBinaryFormat(std::move(config));
+    return CCompiledBinaryFormat(std::move(config));
 }
 
 int main() {
     try {
-        const StreamIntegerShape shape{4, StreamSignedness::unsigned_value};
+        const CStreamIntegerShape shape{4, StreamSignedness::unsigned_value};
         const auto valid_frame = std::make_shared<TestFrame>(Invocation::once);
         auto valid = framed_integer(little_endian_integer(), valid_frame);
         std::stringstream bytes;

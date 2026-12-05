@@ -13,7 +13,7 @@ inline bool allows_custom_conversion(TypeKind kind) {
     return kind == TypeKind::value || kind == TypeKind::blob || kind == TypeKind::image;
 }
 
-class ValueConversions {
+class CValueConversions {
     struct Conversion {
         std::function<Value(const memory::any&)> to_script;
         std::function<memory::any(const CType&, const Value&)> from_script;
@@ -42,7 +42,7 @@ public:
             throw std::invalid_argument("duplicate native value converter");
     }
 
-    memory::any native(const CType& t, const Value& value, const ObjectBindings& bindings) const {
+    memory::any native(const CType& t, const Value& value, const CObjectBindings& bindings) const {
         if (t.kind() == TypeKind::associative) {
             auto array = std::get_if<Array>(&value);
             if (!array)
@@ -95,7 +95,7 @@ public:
                 throw std::invalid_argument("native pointer is not scriptable");
             if (std::holds_alternative<std::monostate>(value))
                 return t.object_value(nullptr);
-            auto p = std::get_if<ObjectToken>(&value);
+            auto p = std::get_if<CObjectToken>(&value);
             if (!p)
                 throw std::invalid_argument("expected object token");
             return t.object_value(&bindings.object(*p), bindings.view(*p).read_only());
@@ -103,7 +103,7 @@ public:
         if (t.kind() == TypeKind::list_item) {
             if (std::holds_alternative<std::monostate>(value))
                 return t.list_value(-1);
-            auto p = std::get_if<ListToken>(&value);
+            auto p = std::get_if<CListToken>(&value);
             if (!p || p->list != t.target_list())
                 throw std::invalid_argument("incompatible list reference");
             return t.list_value(p->index);
@@ -134,7 +134,7 @@ public:
                 return i->second.from_script(t, value);
         throw std::invalid_argument("type has no JavaScript conversion");
     }
-    Value script(const CType& t, const memory::any& a, const ObjectBindings& bindings) const {
+    Value script(const CType& t, const memory::any& a, const CObjectBindings& bindings) const {
         if (t.kind() == TypeKind::associative) {
             Array result;
             for (auto& [key, value] : t.entries(a))
@@ -173,7 +173,7 @@ public:
         }
         if (t.kind() == TypeKind::list_item) {
             auto id = t.list_index(a);
-            return id < 0 ? Value(std::monostate{}) : Value(ListToken{t.target_list(), id});
+            return id < 0 ? Value(std::monostate{}) : Value(CListToken{t.target_list(), id});
         }
         if (t.native_type() == typeid(bool))
             return memory::any_cast<bool>(a);

@@ -25,7 +25,7 @@ Catalog& catalog() {
     static Catalog c({"catalog", "Catalog"});
     return c;
 }
-using Ref = ResourceIndex<catalog, true>;
+using Ref = CResourceIndex<catalog, true>;
 using NestedRefs = std::map<std::string, std::vector<Ref>>;
 using NamedRefs = std::unordered_map<std::string, Ref>;
 using PmrNamedRefs = std::pmr::unordered_map<int, Ref>;
@@ -33,11 +33,11 @@ static_assert(std::is_copy_constructible_v<Ref> && !std::is_copy_assignable_v<Re
               !std::is_move_assignable_v<Ref>);
 // The standard container assignment declarations can appear viable even
 // though their implementation requires an unavailable element assignment.
-static_assert(!lo6rs::detail::SafeCopyAssignment<NestedRefs>::value);
-static_assert(!lo6rs::detail::SafeCopyAssignment<NamedRefs>::value);
-static_assert(!lo6rs::detail::SafeCopyAssignment<PmrNamedRefs>::value);
-static_assert(!lo6rs::detail::SafeCopyAssignment<std::optional<NestedRefs>>::value);
-static_assert(lo6rs::detail::SafeCopyAssignment<std::map<int, int>>::value);
+static_assert(!lo6rs::detail::CSafeCopyAssignment<NestedRefs>::value);
+static_assert(!lo6rs::detail::CSafeCopyAssignment<NamedRefs>::value);
+static_assert(!lo6rs::detail::CSafeCopyAssignment<PmrNamedRefs>::value);
+static_assert(!lo6rs::detail::CSafeCopyAssignment<std::optional<NestedRefs>>::value);
+static_assert(lo6rs::detail::CSafeCopyAssignment<std::map<int, int>>::value);
 
 class FailingResource final : public std::pmr::memory_resource {
 public:
@@ -83,8 +83,8 @@ static void associative_replacement() {
         CHECK(target.size() == 1 && target.at("new").index() == 0);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
         // Exercise the instantiated base path as well as the descriptor override.
-        const auto& native = dynamic_cast<const NativeType<NamedRefs>&>(*type);
-        native.NativeType<NamedRefs>::restore_value(&target, snapshot);
+        const auto& native = dynamic_cast<const CNativeType<NamedRefs>&>(*type);
+        native.CNativeType<NamedRefs>::restore_value(&target, snapshot);
         CHECK(c.count(0) == 3 && c.count(1) == 0);
     }
     CHECK(c.count(0) == 0 && c.count(1) == 0);

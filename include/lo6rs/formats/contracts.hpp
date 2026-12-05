@@ -10,12 +10,12 @@ class CListBase;
 class CType;
 class CProperty;
 class CObject;
-class RuntimeValue;
+class CRuntimeValue;
 } // namespace lo6rs
 namespace lo6rs::serialization {
-class ObjectGraph;
+class CObjectGraph;
 namespace detail {
-class UnknownPopulationBuilder;
+class CUnknownPopulationBuilder;
 }
 /// Invalid representation, malformed data, or violated serialization contract.
 struct Error : std::runtime_error {

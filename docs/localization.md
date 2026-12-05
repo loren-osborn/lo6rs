@@ -14,7 +14,7 @@ active language.
 
 ## Source keys and language selection
 
-`lo6rs::localization::LocalizedString` stores a source string and optional context using `memory::String` (the standard string template with the link-selected allocator). The constructor accepts `std::string_view` and optional `std::string_view` and copies their contents. `source()` and `context()` return `const memory::String&` and `const std::optional<memory::String>&` respectively. This is a source-level change from the earlier `std::string` accessors: use `auto`, string views, or explicitly construct an owning `std::string` when required. Absent and empty context remain distinct. Language packs also store translations using the provider; `translate()` still returns `std::string` and file encodings are unchanged. See [memory management](memory.md#pmr-interoperability-and-strings). It is an ordinary copyable native value with paired `Codec<LocalizedString,F>` for every configured format. A reflected member may use `value_type<LocalizedString>()`; the generic editor can edit the serialized source/context. Canonical class/property names and serialized values are never translated.
+`lo6rs::localization::CLocalizedString` stores a source string and optional context using `memory::String` (the standard string template with the link-selected allocator). The constructor accepts `std::string_view` and optional `std::string_view` and copies their contents. `source()` and `context()` return `const memory::String&` and `const std::optional<memory::String>&` respectively. This is a source-level change from the earlier `std::string` accessors: use `auto`, string views, or explicitly construct an owning `std::string` when required. Absent and empty context remain distinct. Language packs also store translations using the provider; `translate()` still returns `std::string` and file encodings are unchanged. See [memory management](memory.md#pmr-interoperability-and-strings). It is an ordinary copyable native value with paired `Codec<CLocalizedString,F>` for every configured format. A reflected member may use `value_type<CLocalizedString>()`; the generic editor can edit the serialized source/context. Canonical class/property names and serialized values are never translated.
 
 Save the following as `language.cpp`. It uses no scripting or UI adapter.
 
@@ -30,9 +30,9 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 
 int main() {
     using namespace lo6rs::localization;
-    LocalizedString play{"Play", "menu button"};
-    LocalizedString action{"Play", "action verb"};
-    LanguagePack french;
+    CLocalizedString play{"Play", "menu button"};
+    CLocalizedString action{"Play", "action verb"};
+    CLanguagePack french;
     french.add(play, "Jouer");
     select_language(&french);
     assert(translate(play) == "Jouer");
@@ -52,7 +52,7 @@ int main() {
 Compile with `c++ -std=c++20 -Iinclude language.cpp -o language` and run
 `./language`. CTest compiles and runs this exact example.
 
-The exact key is `(source, optional context)`; absent and empty context differ. The language pack is a map with source-text fallback, rejecting duplicate keys. `LanguagePack::write` and `read` use any configured serialization format. The pack encodes a sequence of `Key`/`Translation` records, with keys containing `Source` and `Context`. A failed read leaves the previous pack intact. A selected pack is a borrowed pointer: the application retains its lifetime until deselection. This startup selection is single-threaded. The actual language selection policy (configuration file, OS locale, CLI, etc.) is an application decision.
+The exact key is `(source, optional context)`; absent and empty context differ. The language pack is a map with source-text fallback, rejecting duplicate keys. `CLanguagePack::write` and `read` use any configured serialization format. The pack encodes a sequence of `Key`/`Translation` records, with keys containing `Source` and `Context`. A failed read leaves the previous pack intact. A selected pack is a borrowed pointer: the application retains its lifetime until deselection. This startup selection is single-threaded. The actual language selection policy (configuration file, OS locale, CLI, etc.) is an application decision.
 
 ## Editor-build extraction
 
@@ -60,7 +60,7 @@ Configure `-DLO6RS_COLLECT_LOCALIZATION=ON` consistently across the application 
 
 ```cpp
 {
-    ResourceOrigin source{"levels/castle.map"};
+    CResourceOrigin source{"levels/castle.map"};
     // Load/deserialize the resource. LocalizedString constructions are collected.
 }
 extraction_catalog().write_files("translations/source");
@@ -72,11 +72,11 @@ See `tests/localization.cpp` and the compiled `examples/catalog.cpp`. No gettext
 
 ### File-backed resource extraction
 
-`discover_directory` from `<lo6rs/filesystem_catalog.hpp>` supplies an absolute file path to the application's deferred decoder. For a localized resource loader, establish `ResourceOrigin` using an application-wide stable file identifier before constructing or deserializing its values. For example, capture the application's asset root and scope the relative path:
+`discover_directory` from `<lo6rs/filesystem_catalog.hpp>` supplies an absolute file path to the application's deferred decoder. For a localized resource loader, establish `CResourceOrigin` using an application-wide stable file identifier before constructing or deserializing its values. For example, capture the application's asset root and scope the relative path:
 
 ```cpp
 [asset_root](const std::filesystem::path& path) {
-    lo6rs::localization::ResourceOrigin origin(
+    lo6rs::localization::CResourceOrigin origin(
         path.lexically_relative(asset_root).generic_string());
     return decode_resource(path);
 }

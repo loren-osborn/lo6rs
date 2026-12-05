@@ -33,7 +33,7 @@ std::string SectionedGraph::graph_reference_read(std::istream& s, const Context&
     return n ? "record/" + std::to_string(n) : std::string{};
 }
 void SectionedGraph::graph_envelope_write(std::ostream& s,
-                                          std::span<const InlineGraphRecord> records,
+                                          std::span<const CInlineGraphRecord> records,
                                           const Context& c) {
     if (records.empty() || records.size() > 254)
         throw Error("invalid record count");
@@ -53,14 +53,14 @@ void SectionedGraph::graph_envelope_write(std::ostream& s,
     }
     detail::put(s, 'E');
 }
-memory::Vector<InlineGraphRecord> SectionedGraph::graph_envelope_read(std::istream& s,
+memory::Vector<CInlineGraphRecord> SectionedGraph::graph_envelope_read(std::istream& s,
                                                                       const Context& c) {
     if (detail::get(s) != 'S')
         throw Error("missing envelope");
     auto n = static_cast<unsigned char>(detail::get(s));
     if (!n || n > c.max_collection)
         throw Error("record count limit");
-    memory::Vector<InlineGraphRecord> result(n);
+    memory::Vector<CInlineGraphRecord> result(n);
     for (auto i = result.rbegin(); i != result.rend(); ++i) {
         auto len = static_cast<unsigned char>(detail::get(s));
         if (len > c.max_graph_bytes)

@@ -110,7 +110,7 @@ static void traversal_failure_sweep() {
     for (std::size_t n = 0; n < 32 && !succeeded; ++n) {
         const auto before = probe::outstanding();
         {
-            ObjectWriteTraversal graph(TraversalTopology::graph);
+            CObjectWriteTraversal graph(TraversalTopology::graph);
             graph.retain_identity(existing, "existing");
             CHECK(graph.begin_definition(existing, 2));
             probe::fail_after(n);

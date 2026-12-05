@@ -1,8 +1,8 @@
 #include <lo6rs/reflection.hpp>
 
 namespace lo6rs {
-const MetadataSchema& application_metadata_schema() {
-    static const MetadataSchema schema{
+const CMetadataSchema& application_metadata_schema() {
+    static const CMetadataSchema schema{
         {{"behavior_family", "Behavior family"},
          MetadataTarget::class_definition,
          string_type(),

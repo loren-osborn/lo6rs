@@ -9,25 +9,25 @@ void collection_boundaries() {
     Record a, b;
     a.next = &b;
     b.next = &a;
-    auto bin = BinaryConfiguration::dictionary();
+    auto bin = CBinaryConfiguration::dictionary();
     bin.revision = 2;
     bin.collection_component = marked;
     bin.field_component = escaped_terminator_field(';', '\\');
-    CompiledBinaryFormat custom(bin);
+    CCompiledBinaryFormat custom(bin);
     std::stringstream document;
     custom.write_graph(document, a);
     auto graph = custom.read_graph_strict(document);
     check(dynamic_cast<Record&>(graph.root()));
-    auto wire = StreamConfiguration::native(StreamGrammar::wire);
+    auto wire = CStreamConfiguration::native(StreamGrammar::wire);
     wire.collections = marked;
-    CompiledStreamFormat custom_wire(wire);
+    CCompiledStreamFormat custom_wire(wire);
     std::stringstream bytes;
     custom_wire.write_graph(bytes, a);
     auto w = custom_wire.read_graph_strict(bytes);
     check(dynamic_cast<Record&>(w.root()));
-    auto text = StreamConfiguration::native(StreamGrammar::text);
+    auto text = CStreamConfiguration::native(StreamGrammar::text);
     text.collections = marked;
-    THROWS(CompiledStreamFormat(
+    THROWS(CCompiledStreamFormat(
         text)); // retained text discovery grammar cannot scan custom collection markers
     // Raw and descriptor-directed collection paths use the same contract.
     Context c;

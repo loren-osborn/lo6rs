@@ -10,13 +10,13 @@ enum class PropertyPresentation { normal, non_editable, hidden };
 namespace detail {
 // Only authoritative runtime bridges implement this storage contract. A slot
 // is identified by its published property descriptor, not its name or offset.
-class RuntimePropertyAccess {
+class CRuntimePropertyAccess {
     friend class ::lo6rs::CProperty;
     virtual void* runtime_address(const CProperty&) = 0;
     virtual const void* runtime_address(const CProperty&) const = 0;
 
 protected:
-    virtual ~RuntimePropertyAccess() = default;
+    virtual ~CRuntimePropertyAccess() = default;
 };
 } // namespace detail
 /** Reflected member or authoritative runtime slot.
@@ -89,10 +89,10 @@ public:
     const MetadataValues& metadata_values() const noexcept {
         return metadata_;
     }
-    const MetadataValue* find_metadata(std::string_view key) const noexcept {
+    const CMetadataValue* find_metadata(std::string_view key) const noexcept {
         return find_metadata_value(metadata_, key);
     }
-    const MetadataValue& metadata(std::string_view key) const {
+    const CMetadataValue& metadata(std::string_view key) const {
         return require_metadata_value(metadata_, key);
     }
     PropertyPresentation presentation() const noexcept {
@@ -113,7 +113,7 @@ public:
     void* address(CObject& obj) const {
         if (!runtime_)
             return mutable_(obj);
-        auto* storage = dynamic_cast<detail::RuntimePropertyAccess*>(&obj);
+        auto* storage = dynamic_cast<detail::CRuntimePropertyAccess*>(&obj);
         if (!storage)
             throw std::invalid_argument("object has no runtime property storage");
         return storage->runtime_address(*this);
@@ -121,7 +121,7 @@ public:
     const void* address(const CObject& obj) const {
         if (!runtime_)
             return const_(obj);
-        auto* storage = dynamic_cast<const detail::RuntimePropertyAccess*>(&obj);
+        auto* storage = dynamic_cast<const detail::CRuntimePropertyAccess*>(&obj);
         if (!storage)
             throw std::invalid_argument("object has no runtime property storage");
         return storage->runtime_address(*this);

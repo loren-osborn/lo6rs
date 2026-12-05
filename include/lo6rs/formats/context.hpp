@@ -9,7 +9,7 @@ namespace lo6rs::serialization {
 // A small configurable textual token vocabulary. Both enclosure pairs are
 // reserved by the lexer; the grammar assigns their semantic roles. Numeric
 // tokens already terminate at either closing delimiter or separator.
-struct TextSyntax {
+struct CTextSyntax {
     char object_open = '{', object_close = '}';
     char collection_open = '[', collection_close = ']';
     char assignment = '=', separator = ';';
@@ -31,7 +31,7 @@ struct TextSyntax {
 };
 /// Native relationship presented by an object codec, independent of topology.
 enum class ObjectEdgeKind { borrowed, shared, weak, embedded };
-struct ObjectWriteEdge {
+struct CObjectWriteEdge {
     const CObject* object;
     ObjectEdgeKind kind;
     // Lazy so graph and direct-object codecs need not resolve a class merely
@@ -40,7 +40,7 @@ struct ObjectWriteEdge {
 };
 /// A native pointer codec supplies its relationship and identity decoder. The
 /// document representation chooses whether to decode a definition or a reference.
-struct ObjectReadEdge {
+struct CObjectReadEdge {
     ObjectEdgeKind kind;
     const CClassInfo& (*declared_class)();
     const Format& (*codec_format)();
@@ -82,7 +82,7 @@ struct Context {
     // A trusted, read-scoped consumer supplies original metadata values from
     // its own physical schema/metadata placement, once per inferred definition.
     // Null property denotes the unresolved class itself.
-    std::function<memory::Vector<SerializedMetadata>(const CUnknownPropertySet&,
+    std::function<memory::Vector<CSerializedMetadata>(const CUnknownPropertySet&,
                                                      const CUnknownProperty*, const Format&)>
         capture_unknown_metadata;
     // Internal read transaction: defer population finalization to the outer
@@ -91,19 +91,19 @@ struct Context {
     // Internal synchronous write traversal. Nullopt means the representation
     // wrote the entire edge; an engaged value is an identity for the native
     // reference codec to encode (empty string denotes null).
-    std::function<std::optional<std::string>(std::ostream&, ObjectWriteEdge, const Context&)>
+    std::function<std::optional<std::string>(std::ostream&, CObjectWriteEdge, const Context&)>
         write_object_edge;
     // Internal document reconstruction: return the existing shared ownership
     // block, irrespective of whether the destination observes or retains it.
-    std::function<std::shared_ptr<CObject>(std::istream&, ObjectReadEdge, const Context&)>
+    std::function<std::shared_ptr<CObject>(std::istream&, CObjectReadEdge, const Context&)>
         read_object_edge;
     std::function<void(std::istream&, CObject&, const Context&)> read_object_value;
     // Physical inline identity decoding also serves the opaque reference scanner.
     std::function<std::string(std::istream&, const Context&)> read_graph_reference;
-    std::function<void(std::ostream&, const InlineGraphReference&, std::string_view, bool,
+    std::function<void(std::ostream&, const CInlineGraphReference&, std::string_view, bool,
                        const Context&)>
         write_opaque_graph_reference;
-    SerializationFieldContext field{};
+    CSerializationFieldContext field{};
     // Per bulk value budget, independent of ordinary sequence limits.
     std::size_t max_blob_bytes = 16u << 20;
     // Optional consumer-owned document state. Use a shared handle for state
@@ -113,12 +113,12 @@ struct Context {
     // enum naming domains are unaffected. Never guess the old domain.
     bool legacy_resource_name_domain = false;
     // Borrowed for the duration of a configured binary document operation.
-    BinaryDocumentSession* binary_document = nullptr;
-    const StreamValueAccess* stream_values = nullptr; // synchronous borrowed document session
-    const StreamCollectionAccess* stream_collections = nullptr; // synchronous property grammar
-    const StreamGraphEnvelopeAccess* stream_graph_envelope =
+    CBinaryDocumentSession* binary_document = nullptr;
+    const CStreamValueAccess* stream_values = nullptr; // synchronous borrowed document session
+    const CStreamCollectionAccess* stream_collections = nullptr; // synchronous property grammar
+    const CStreamGraphEnvelopeAccess* stream_graph_envelope =
         nullptr;                                    // synchronous document grammar
-    const TextSyntax* stream_text_syntax = nullptr; // synchronous lexical vocabulary
+    const CTextSyntax* stream_text_syntax = nullptr; // synchronous lexical vocabulary
 
     /// Does the caller request class/field recovery (as opposed to ignoring fields)?
     bool requests_unknown_recovery() const noexcept {
@@ -145,7 +145,7 @@ struct Context {
                stream_text_syntax;
     }
     /// Enter a reflected field without consuming a structural depth level.
-    Context at_field(SerializationFieldContext location) const {
+    Context at_field(CSerializationFieldContext location) const {
         auto child = *this;
         child.field = location;
         return child;

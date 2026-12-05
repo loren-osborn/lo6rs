@@ -25,7 +25,7 @@ Models& models() {
     static Models m({"models", "Models"});
     return m;
 }
-using Ref = ResourceIndex<models>;
+using Ref = CResourceIndex<models>;
 class Character : public CObject {
     Ref model;
     void on_model_changing(const Ref& r, int old, int next) {

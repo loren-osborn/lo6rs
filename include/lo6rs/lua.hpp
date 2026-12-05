@@ -6,16 +6,16 @@
 namespace lo6rs::scripting {
 /// Experimental Lua 5.4 adapter for trusted scripts. Owning thread only;
 /// a borrowed Session must outlive the engine.
-class LuaEngine {
+class CLuaEngine {
     struct Impl;
     std::shared_ptr<Impl> impl_;
 
 public:
-    LuaEngine();
-    explicit LuaEngine(Session& session);
-    ~LuaEngine();
-    LuaEngine(const LuaEngine&) = delete;
-    LuaEngine& operator=(const LuaEngine&) = delete;
+    CLuaEngine();
+    explicit CLuaEngine(Session& session);
+    ~CLuaEngine();
+    CLuaEngine(const CLuaEngine&) = delete;
+    CLuaEngine& operator=(const CLuaEngine&) = delete;
     void bind(std::string_view global, CObject& object);
     void bind(std::string_view global, const CObject& object);
     void bind_list_item(std::string_view global, const CListBase& list, std::int32_t index);

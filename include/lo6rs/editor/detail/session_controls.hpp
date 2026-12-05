@@ -57,9 +57,9 @@ inline bool Session::editable(std::string_view name) const {
     return !read_only() && reflected(name).presentation() == PropertyPresentation::normal;
 }
 
-inline std::vector<EditorRegistry::Composite> Session::composites() const {
+inline std::vector<CEditorRegistry::Composite> Session::composites() const {
     return editors_ ? editors_->composites(inspect().class_info())
-                    : std::vector<EditorRegistry::Composite>{};
+                    : std::vector<CEditorRegistry::Composite>{};
 }
 
 inline std::vector<std::string> Session::composite_text(std::string_view name) const {

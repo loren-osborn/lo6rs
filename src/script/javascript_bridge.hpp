@@ -33,7 +33,7 @@ using OperationResult = std::variant<Value, Description>;
 /// identities and host operations are local to this bridge, not the Session.
 class JavaScriptBridge {
     Session owned_session_;
-    memory::Vector<ListToken> lists_;
+    memory::Vector<CListToken> lists_;
     HostCallables host_callables_;
 
 public:
@@ -41,14 +41,14 @@ public:
     explicit JavaScriptBridge(Session* external) : session(external ? *external : owned_session_) {}
     JavaScriptBridge(const JavaScriptBridge&) = delete;
     JavaScriptBridge& operator=(const JavaScriptBridge&) = delete;
-    std::size_t list_id(ListToken t) {
+    std::size_t list_id(CListToken t) {
         auto i = std::find(lists_.begin(), lists_.end(), t);
         if (i != lists_.end())
             return static_cast<std::size_t>(i - lists_.begin());
         lists_.push_back(t);
         return lists_.size() - 1;
     }
-    ListToken list_token(std::size_t id) const {
+    CListToken list_token(std::size_t id) const {
         return lists_.at(id);
     }
     void bind_host_callable(std::string name, Session::Callable callable) {

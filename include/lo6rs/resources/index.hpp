@@ -7,14 +7,14 @@
 #include <exception>
 
 namespace lo6rs::resources {
-struct SetResourceResult {
+struct CSetResourceResult {
     std::int32_t index;
     bool success;
     std::exception_ptr error;
 };
 /// A counted index; construction and copying retain but do not load a payload.
 /// Assignment is deliberately mediated by the owner-aware setter.
-template <auto Accessor, bool Nullable = false, class OwnerTag = void> class ResourceIndex {
+template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CResourceIndex {
     using List = std::remove_reference_t<decltype(Accessor())>;
     static_assert(dependency_allowed<OwnerTag, typename List::tag>,
                   "undeclared resource list dependency");
@@ -36,7 +36,7 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class Res
         }
     }
     static auto& active_setters() {
-        static thread_local memory::Vector<const ResourceIndex*> active_indices;
+        static thread_local memory::Vector<const CResourceIndex*> active_indices;
         return active_indices;
     }
 
@@ -44,20 +44,20 @@ public:
     static constexpr bool nullable = Nullable;
     static constexpr auto accessor = Accessor;
     using tag = typename List::tag;
-    ResourceIndex() : ResourceIndex(Nullable ? null_resource_index : 0) {}
-    explicit ResourceIndex(std::int32_t i) {
+    CResourceIndex() : CResourceIndex(Nullable ? null_resource_index : 0) {}
+    explicit CResourceIndex(std::int32_t i) {
         retain(i);
         index_ = i;
     }
-    ResourceIndex(const ResourceIndex& other) : ResourceIndex(other.index_) {}
-    ResourceIndex(ResourceIndex&& other) noexcept
+    CResourceIndex(const CResourceIndex& other) : CResourceIndex(other.index_) {}
+    CResourceIndex(CResourceIndex&& other) noexcept
         : index_(std::exchange(other.index_, null_resource_index)) {}
-    ~ResourceIndex() {
+    ~CResourceIndex() {
         release();
     }
-    ResourceIndex& operator=(const ResourceIndex&) = delete;
-    ResourceIndex& operator=(ResourceIndex&&) = delete;
-    ResourceIndex& operator=(std::int32_t) = delete;
+    CResourceIndex& operator=(const CResourceIndex&) = delete;
+    CResourceIndex& operator=(CResourceIndex&&) = delete;
+    CResourceIndex& operator=(std::int32_t) = delete;
     std::int32_t index() const noexcept {
         return index_;
     }
@@ -70,8 +70,8 @@ public:
     decltype(auto) get() const {
         return Accessor().get(index_);
     }
-    [[nodiscard]] ResourceBorrow<List> borrow() const {
-        return ResourceBorrow<List>(Accessor(), index_);
+    [[nodiscard]] CResourceBorrow<List> borrow() const {
+        return CResourceBorrow<List>(Accessor(), index_);
     }
     decltype(auto) operator*() const {
         return get();
@@ -82,7 +82,7 @@ public:
     /// Retain the new index before invoking the callback; keep the old index on failure.
     /// The callback may reject by throwing; its own external side effects are not rolled back.
     template <class Callback>
-    SetResourceResult try_set(std::int32_t next, Callback&& callback) noexcept {
+    CSetResourceResult try_set(std::int32_t next, Callback&& callback) noexcept {
         auto old = index_;
         auto& active_ = active_setters();
         bool retained = false, entered = false;
@@ -125,11 +125,11 @@ public:
     }
     template <auto A, bool N, class O, class Callback>
         requires(A == Accessor)
-    SetResourceResult try_set(const ResourceIndex<A, N, O>& next, Callback&& callback) noexcept {
+    CSetResourceResult try_set(const CResourceIndex<A, N, O>& next, Callback&& callback) noexcept {
         return try_set(next.index(), std::forward<Callback>(callback));
     }
 };
-inline std::int32_t require_resource_change(SetResourceResult result) {
+inline std::int32_t require_resource_change(CSetResourceResult result) {
     if (!result.success)
         std::rethrow_exception(result.error);
     return result.index;

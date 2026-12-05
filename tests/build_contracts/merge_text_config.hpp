@@ -11,5 +11,5 @@ struct CustomTreeBody : Text {
         next();
     }
 };
-using ConfiguredFormats = std::tuple<Text, Binary, Wire, LegacyText, CustomTreeBody>;
+using ConfiguredFormats = std::tuple<Text, Binary, Wire, CLegacyText, CustomTreeBody>;
 } // namespace lo6rs::serialization

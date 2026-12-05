@@ -46,14 +46,14 @@ int main() try {
         b->next = a;
         a->marker = b->marker = 1;
         std::ostringstream out;
-        write_graph(out, *a, format<LegacyText>());
+        write_graph(out, *a, format<CLegacyText>());
         bytes = out.str();
         b->next.reset();
     }
     CHECK(RollbackNode::living == 0);
     {
         std::istringstream in(bytes);
-        auto graph = read_graph(in, format<LegacyText>());
+        auto graph = read_graph(in, format<CLegacyText>());
         auto& a = dynamic_cast<RollbackNode&>(graph.root());
         CHECK(a.next->next.get() == &a && a.marker == 1 && a.next->marker == 1);
         a.next->next.reset();
@@ -68,7 +68,7 @@ int main() try {
         bool rejected = false;
         try {
             std::istringstream in(bytes);
-            (void)read_graph(in, format<LegacyText>());
+            (void)read_graph(in, format<CLegacyText>());
         } catch (const Error& e) {
             rejected = true;
             if (fail_restore) {

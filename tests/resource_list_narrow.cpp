@@ -15,7 +15,7 @@ Catalog& catalog() {
     static Catalog list({"narrow", "Narrow"});
     return list;
 }
-using Ref = ResourceIndex<catalog, true>;
+using Ref = CResourceIndex<catalog, true>;
 CList<int>& ordinary() {
     static CList<int> list({"ordinary", "Ordinary"});
     return list;

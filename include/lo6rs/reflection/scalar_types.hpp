@@ -8,7 +8,7 @@
 namespace lo6rs {
 template <std::integral T>
     requires(!std::same_as<T, bool>)
-class CIntegerType final : public NativeType<T> {
+class CIntegerType final : public CNativeType<T> {
     T min_, max_, default_;
 
 public:
@@ -32,8 +32,8 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::integer;
     }
-    std::optional<NumericBounds> numeric_bounds() const noexcept override {
-        return NumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};
+    std::optional<CNumericBounds> numeric_bounds() const noexcept override {
+        return CNumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};
     }
     T minimum() const noexcept {
         return min_;
@@ -59,9 +59,9 @@ TypedType<T> integer_type(T min = std::numeric_limits<T>::lowest(),
     return make_type<CIntegerType<T>>(min, max, initial);
 }
 inline TypedType<std::string> string_type() {
-    return make_type<NativeType<std::string>>();
+    return make_type<CNativeType<std::string>>();
 }
-template <std::floating_point T> class CFloatType final : public NativeType<T> {
+template <std::floating_point T> class CFloatType final : public CNativeType<T> {
     T min_, max_, default_;
 
 public:
@@ -85,8 +85,8 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::floating;
     }
-    std::optional<NumericBounds> numeric_bounds() const noexcept override {
-        return NumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};
+    std::optional<CNumericBounds> numeric_bounds() const noexcept override {
+        return CNumericBounds{static_cast<long double>(min_), static_cast<long double>(max_)};
     }
     T minimum() const noexcept {
         return min_;
@@ -115,7 +115,7 @@ inline TypedType<void> void_type() {
 }
 template <class T>
     requires std::copy_constructible<T> && std::equality_comparable<T>
-class CDefaultValueType final : public NativeType<T> {
+class CDefaultValueType final : public CNativeType<T> {
     T default_;
     static T store(T value) {
         if constexpr (memory::is_pmr_value<T>)

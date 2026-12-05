@@ -25,7 +25,7 @@ void patch_offset(std::string& bytes, std::size_t pos, std::uint64_t value) {
     for (unsigned i = 0; i < 8; ++i)
         bytes.at(pos + i) = static_cast<char>(value >> (8 * i));
 }
-void reject_before_payload(const CompiledBinaryFormat& format, const std::string& bytes) {
+void reject_before_payload(const CCompiledBinaryFormat& format, const std::string& bytes) {
     Nonseekable buffer(bytes + "tail");
     std::istream in(&buffer);
     bool rejected = false;
@@ -45,9 +45,9 @@ void reject_before_payload(const CompiledBinaryFormat& format, const std::string
 int main() {
     try {
         Record record;
-        auto config = BinaryConfiguration::packed();
+        auto config = CBinaryConfiguration::packed();
         config.magic = "SECT";
-        CompiledBinaryFormat external(config);
+        CCompiledBinaryFormat external(config);
         auto bytes = external.encode_object(record);
         // The strings slot is disabled. A nonzero offset is invalid, even
         // if it points to the beginning of an otherwise valid object body.

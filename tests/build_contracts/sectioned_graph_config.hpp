@@ -8,9 +8,9 @@ struct SectionedGraph : Binary {
     static std::string graph_allocate_identity(const CObject&, std::size_t, const Context&);
     static void graph_reference_write(std::ostream&, std::string_view, const Context&);
     static std::string graph_reference_read(std::istream&, const Context&);
-    static void graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>,
+    static void graph_envelope_write(std::ostream&, std::span<const CInlineGraphRecord>,
                                      const Context&);
-    static memory::Vector<InlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
+    static memory::Vector<CInlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
 };
 struct ParameterizedGraph : SectionedGraph {
     static constexpr std::string_view id = "parameterized-graph";
@@ -31,9 +31,9 @@ struct DictionaryGraph : Binary {
     static void resource_name_write(std::ostream&, const CListBase&, std::string_view,
                                     const Context&);
     static std::string resource_name_read(std::istream&, const CListBase&, const Context&);
-    static void graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>,
+    static void graph_envelope_write(std::ostream&, std::span<const CInlineGraphRecord>,
                                      const Context&);
-    static memory::Vector<InlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
+    static memory::Vector<CInlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
 };
 using ConfiguredFormats =
     std::tuple<Text, Binary, Wire, SectionedGraph, ParameterizedGraph, DictionaryGraph>;

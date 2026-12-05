@@ -24,7 +24,7 @@ namespace lo6rs::editor {
 std::optional<std::string> NcursesBackend::prompt(const CProperty& p, std::string_view current) {
     return prompt_text(p.name().human, current);
 }
-std::optional<std::string> NcursesBackend::prompt_inferred(const ReflectedPropertyView& property,
+std::optional<std::string> NcursesBackend::prompt_inferred(const CReflectedPropertyView& property,
                                                            std::string_view current) {
     return prompt_text(property.name().human, current);
 }
@@ -62,7 +62,7 @@ void NcursesBackend::present(Session& s) {
             endwin();
         }
     } end{active_window_};
-    CommandModel model(s, this);
+    CCommandModel model(s, this);
     std::string status;
     std::size_t offset = 0;
     for (;;) {

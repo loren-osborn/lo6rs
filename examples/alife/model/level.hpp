@@ -57,5 +57,5 @@ struct LevelTag {
 };
 using Levels = StaticResourceList<LevelAsset, LevelTag>;
 Levels& levels();
-using LevelRef = ResourceIndex<levels, true>;
+using LevelRef = CResourceIndex<levels, true>;
 } // namespace alife

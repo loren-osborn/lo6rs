@@ -60,7 +60,7 @@ template <class T>
 /** Native inline object descriptor. Unlike a pointer descriptor, it requires
  * an exact native class and traverses the embedded object for retained resources.
  */
-class CObjectType final : public NativeType<T> {
+class CObjectType final : public CNativeType<T> {
 public:
     void visit_resource_references(const void* p,
                                    const ResourceReferenceVisitor& visit) const override {

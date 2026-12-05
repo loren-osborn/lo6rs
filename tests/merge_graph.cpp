@@ -136,7 +136,7 @@ int main() {
         // the IDs from the document that originally created the objects.
         auto surviving = std::dynamic_pointer_cast<Node>(graph.shared_root());
         std::weak_ptr<Node> removed = surviving->child;
-        graph = ObjectGraph{};
+        graph = CObjectGraph{};
         surviving->child.reset();
         surviving->alias.reset();
         surviving->raw = nullptr;
@@ -148,7 +148,7 @@ int main() {
         std::ostringstream address_output;
         write_graph(address_output, *surviving, f, addressed);
         auto address_graph = read(address_output.str(), addressed);
-        serialization::detail::AddressIdentity32 expected_addresses;
+        serialization::detail::CAddressIdentity32 expected_addresses;
         CHECK(address_graph.identity(0) ==
               std::to_string(expected_addresses.assign(
                   reinterpret_cast<std::uintptr_t>(static_cast<const CObject*>(surviving.get())))));
@@ -163,7 +163,7 @@ int main() {
         std::ostringstream resaved;
         write_graph(resaved, address_graph.root(), f, addressed);
         auto fresh = read(resaved.str(), addressed);
-        serialization::detail::AddressIdentity32 fresh_addresses;
+        serialization::detail::CAddressIdentity32 fresh_addresses;
         CHECK(fresh.identity(0) == std::to_string(fresh_addresses.assign(
                                        reinterpret_cast<std::uintptr_t>(&address_graph.root()))));
         CHECK(fresh.identity(1) ==

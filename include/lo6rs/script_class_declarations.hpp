@@ -9,7 +9,7 @@ namespace lo6rs::scripting {
 /// Trusted host policy for authoritative declarations. The data vocabulary is
 /// scripting::Value, not an engine-specific object or handle. The host explicitly
 /// exposes native bridge factories, semantic type factories and callable lookup.
-class ClassDeclarations {
+class CClassDeclarations {
 public:
     using CallableResolver = std::function<Session::Callable(std::string_view)>;
 
@@ -42,25 +42,25 @@ private:
     // The wire vocabulary stays positional. Interpret positions here only;
     // the definition builder works with named, borrowed fields. Validate each
     // semantic value at the same stage as before, not in an eager parser.
-    struct ClassRecord {
+    struct CClassRecord {
         const Value &programmatic, &human, &parent, &properties, &metadata, &methods;
     };
-    struct PropertyRecord {
+    struct CPropertyRecord {
         const Value &programmatic, &human, &type, &initial, &metadata;
     };
-    struct MethodRecord {
+    struct CMethodRecord {
         const Value &method, &callable;
     };
-    static ClassRecord class_record(const Array& fields) {
+    static CClassRecord class_record(const Array& fields) {
         if (fields.size() != 6)
             throw std::invalid_argument("invalid class declaration length");
         return {fields[0], fields[1], fields[2], fields[3], fields[4], fields[5]};
     }
-    static PropertyRecord property_record(const Value& entry) {
+    static CPropertyRecord property_record(const Value& entry) {
         const auto& fields = record(entry, 5);
         return {fields[0], fields[1], fields[2], fields[3], fields[4]};
     }
-    static MethodRecord method_record(const Value& entry) {
+    static CMethodRecord method_record(const Value& entry) {
         const auto& fields = record(entry, 2);
         return {fields[0], fields[1]};
     }
@@ -83,7 +83,7 @@ private:
     }
 
 public:
-    ClassDeclarations(const std::shared_ptr<Session>& session, CallableResolver resolver)
+    CClassDeclarations(const std::shared_ptr<Session>& session, CallableResolver resolver)
         : session_(session), resolve_(std::move(resolver)) {
         if (!session || !resolve_)
             throw std::invalid_argument(
@@ -167,7 +167,7 @@ private:
             cls.implement_method(
                 key,
                 [weak = session_, key, callable = std::move(callable)](
-                    ObjectView receiver, const std::vector<memory::any>& args) -> memory::any {
+                    CObjectView receiver, const std::vector<memory::any>& args) -> memory::any {
                     auto active = weak.lock();
                     if (!active)
                         throw std::runtime_error("runtime script session expired");

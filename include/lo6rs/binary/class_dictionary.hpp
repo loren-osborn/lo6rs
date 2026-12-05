@@ -12,14 +12,14 @@
 
 namespace lo6rs::serialization::binary_detail {
 /// Document-local class dictionary. Stored schemas are evidence, not native factories.
-class ClassDictionary {
-    const BinaryConfiguration& f_;
-    const StreamIndexCodec& index_;
-    const StreamFieldCodec& framing_;
+class CClassDictionary {
+    const CBinaryConfiguration& f_;
+    const CStreamIndexCodec& index_;
+    const CStreamFieldCodec& framing_;
     const StreamValueSession& values_;
-    memory::Vector<BinaryClassLayout> classes_;
-    memory::Vector<BinaryPropertyLayout> dynamic_types_;
-    StreamDictionary<std::string> class_ids_;
+    memory::Vector<CBinaryClassLayout> classes_;
+    memory::Vector<CBinaryPropertyLayout> dynamic_types_;
+    CStreamDictionary<std::string> class_ids_;
     memory::UnorderedMap<const CClassInfo*, std::size_t> registered_;
     memory::UnorderedMap<const CClassInfo*, memory::Vector<std::string>> plans_;
     std::stringbuf class_buffer_;
@@ -40,7 +40,7 @@ class ClassDictionary {
     std::string read_string(std::istream& in, const Context& c, BinaryStringRole role) {
         return values_.read_string(in, c, role);
     }
-    void shape_write(std::ostream& out, const BinaryTypeLayout& t, const Context& c,
+    void shape_write(std::ostream& out, const CBinaryTypeLayout& t, const Context& c,
                      std::size_t depth) {
         if (!depth || t.tag.empty() || t.settings.size() > c.max_collection ||
             t.children.size() > c.max_collection)
@@ -53,10 +53,10 @@ class ClassDictionary {
         for (auto& child : t.children)
             shape_write(out, child, c, depth - 1);
     }
-    BinaryTypeLayout shape_read(std::istream& in, const Context& c, std::size_t depth) {
+    CBinaryTypeLayout shape_read(std::istream& in, const Context& c, std::size_t depth) {
         if (!depth)
             throw Error("binary type description depth exceeded");
-        BinaryTypeLayout t{read_string(in, c, BinaryStringRole::schema), {}, {}};
+        CBinaryTypeLayout t{read_string(in, c, BinaryStringRole::schema), {}, {}};
         if (t.tag.empty())
             throw Error("empty binary type tag");
         auto n = read_dictionary_count(in, index_, c);
@@ -67,12 +67,12 @@ class ClassDictionary {
             t.children.push_back(shape_read(in, c, depth - 1));
         return t;
     }
-    memory::Vector<BinaryPropertyLayout> own_fields(const CClassInfo& cls, const Context& c) {
+    memory::Vector<CBinaryPropertyLayout> own_fields(const CClassInfo& cls, const Context& c) {
         auto selected = detail::fields(cls, c);
         auto inherited = cls.parent() ? detail::fields(*cls.parent(), c).size() : 0;
         if (selected.size() > c.max_collection)
             throw Error("binary property count exceeded");
-        memory::Vector<BinaryPropertyLayout> result;
+        memory::Vector<CBinaryPropertyLayout> result;
         for (std::size_t i = inherited; i < selected.size(); ++i) {
             auto& field = selected[i];
             auto& type = field.type();
@@ -80,7 +80,7 @@ class ClassDictionary {
         }
         return result;
     }
-    void emit_class(const BinaryClassLayout& entry, const Context& c) {
+    void emit_class(const CBinaryClassLayout& entry, const Context& c) {
         write_string(class_out_, entry.name, c, BinaryStringRole::class_name);
         put_index(class_out_, entry.parent ? *entry.parent + 1 : 0);
         put_index(class_out_, entry.properties.size());
@@ -132,7 +132,7 @@ class ClassDictionary {
             throw Error("unknown binary class: " + std::string(name));
         return *p;
     }
-    void flatten_impl(std::size_t id, memory::Vector<const BinaryPropertyLayout*>& fields,
+    void flatten_impl(std::size_t id, memory::Vector<const CBinaryPropertyLayout*>& fields,
                       memory::UnorderedSet<std::string_view>& names, const Context& c,
                       std::size_t depth) const {
         if (!depth)
@@ -148,15 +148,15 @@ class ClassDictionary {
             fields.push_back(&p);
         }
     }
-    void flatten(std::size_t id, memory::Vector<const BinaryPropertyLayout*>& fields,
+    void flatten(std::size_t id, memory::Vector<const CBinaryPropertyLayout*>& fields,
                  const Context& c, std::size_t depth) const {
         memory::UnorderedSet<std::string_view> names;
         flatten_impl(id, fields, names, c, depth);
     }
 
 public:
-    ClassDictionary(const BinaryConfiguration& f, const StreamIndexCodec& index,
-                    const StreamFieldCodec& framing, const StreamValueSession& values,
+    CClassDictionary(const CBinaryConfiguration& f, const CStreamIndexCodec& index,
+                    const CStreamFieldCodec& framing, const StreamValueSession& values,
                     const Context& limits)
         : f_(f), index_(index), framing_(framing), values_(values),
           class_remaining_(limits.max_graph_bytes), class_limit_(&class_buffer_, class_remaining_),
@@ -219,7 +219,7 @@ public:
         }
         if (parent || current)
             throw Error("binary class inheritance mismatch");
-        memory::Vector<const BinaryPropertyLayout*> stored;
+        memory::Vector<const CBinaryPropertyLayout*> stored;
         flatten(id, stored, c, c.max_depth);
         auto native = detail::fields(cls, c);
         memory::Vector<std::string> order;
@@ -260,7 +260,7 @@ public:
         put_index(out, classes_.size());
         detail::literal(out, std::move(class_buffer_).str());
         auto schema = dynamic_property_schema();
-        auto types = schema ? schema->types() : std::span<const DynamicPropertyType>{};
+        auto types = schema ? schema->types() : std::span<const CDynamicPropertyType>{};
         if (types.size() > c.max_collection)
             throw Error("binary dynamic type count exceeded");
         put_index(out, types.size());
@@ -281,7 +281,7 @@ public:
             if (name.empty() || parent > i)
                 throw Error("invalid binary class definition");
             (void)class_ids_.append(name, c.max_collection);
-            BinaryClassLayout cls{std::move(name),
+            CBinaryClassLayout cls{std::move(name),
                                   parent ? std::optional<std::size_t>(parent - 1) : std::nullopt,
                                   {}};
             auto size = read_dictionary_count(in, index_, c);
@@ -292,7 +292,7 @@ public:
                 cls.properties.push_back({std::move(field), shape_read(in, c, c.max_depth)});
             }
             classes_.push_back(std::move(cls));
-            memory::Vector<const BinaryPropertyLayout*> flattened;
+            memory::Vector<const CBinaryPropertyLayout*> flattened;
             flatten(i, flattened, c, c.max_depth);
         }
         auto types = read_dictionary_count(in, index_, c);
@@ -337,7 +337,7 @@ public:
             classes_.push_back(cls);
             if (cls.properties.size() > c.max_collection)
                 throw Error("retained binary field count exceeded");
-            memory::Vector<const BinaryPropertyLayout*> fields;
+            memory::Vector<const CBinaryPropertyLayout*> fields;
             flatten(classes_.size() - 1, fields, c, c.max_depth);
             emit_class(classes_.back(), c);
         }

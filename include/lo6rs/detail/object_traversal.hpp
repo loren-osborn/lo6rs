@@ -19,13 +19,13 @@ enum class EmbeddedEncounter { reject_repeat, allow_repeat };
  * A definition is claimed before traversing its fields, so recursive encounters
  * are treated in exactly the same way as later aliases.
  */
-class ObjectWriteTraversal {
+class CObjectWriteTraversal {
     enum class State { discovered, defined, embedded };
     struct Entry {
         State state = State::discovered;
         std::size_t graph_index = 0;
     };
-    struct GraphNode {
+    struct CGraphNode {
         const CObject* object;
         std::string identity;
     };
@@ -33,11 +33,11 @@ class ObjectWriteTraversal {
     memory::UnorderedMap<const CObject*, Entry> entries_;
     // Only independently addressable graph nodes occupy this ordered vector.
     // Tree and embedded encounters need no serialized identity storage.
-    memory::Vector<GraphNode> nodes_;
+    memory::Vector<CGraphNode> nodes_;
     std::size_t definitions_ = 0;
 
 public:
-    explicit ObjectWriteTraversal(TraversalTopology topology) : topology_(topology) {}
+    explicit CObjectWriteTraversal(TraversalTopology topology) : topology_(topology) {}
 
     /// Install an independently addressable node, without yet emitting its body.
     /// This also establishes the discovery order for a staged graph envelope.

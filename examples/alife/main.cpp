@@ -187,7 +187,7 @@ int main(int argc, char** argv) try {
         const fs::path legacy_path = importing ? argv[2] : argv[3];
         const auto& legacy_format = legacy_path.extension() == ".bin"    ? format<Binary>()
                                     : legacy_path.extension() == ".wire" ? format<Wire>()
-                                                                         : format<LegacyText>();
+                                                                         : format<CLegacyText>();
         if (importing) {
             std::ifstream in(argv[2], std::ios::binary);
             require(bool(in), "cannot open legacy level");
@@ -201,14 +201,14 @@ int main(int argc, char** argv) try {
     } else if (command == "migrate-legacy-level" && argc == 4) {
         std::ifstream in(argv[2], std::ios::binary);
         require(bool(in), "cannot open legacy level");
-        auto old = decode<Baseline>(in, format<LegacyText>(), true);
+        auto old = decode<Baseline>(in, format<CLegacyText>(), true);
         save(argv[3], *materialize(*old), true);
     } else if (command == "migrate-legacy-save" && argc == 4) {
         std::ifstream in(argv[2], std::ios::binary);
         require(bool(in), "cannot open legacy save");
         auto c = context();
         c.select(Game::static_class_info(), "legacy_save");
-        auto graph = read_graph_strict(in, format<LegacyText>(), c);
+        auto graph = read_graph_strict(in, format<CLegacyText>(), c);
         in >> std::ws;
         require(in.peek() == EOF, "trailing legacy data");
         auto* game = dynamic_cast<Game*>(&graph.root());

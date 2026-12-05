@@ -21,7 +21,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
     if (!detail::tree_headers(f))
         throw Error("format does not support self-describing trees");
     Context c = options;
-    detail::ObjectWriteTraversal traversal(detail::TraversalTopology::tree);
+    detail::CObjectWriteTraversal traversal(detail::TraversalTopology::tree);
     detail::TreeUnknownBases unknown_bases;
     auto write_node = [&](std::ostream& out, const CObject* object, const Context& child,
                           const CClassInfo* declared) {
@@ -58,7 +58,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
             f.tree_parameters_write(out, *object, child);
         detail::write_tree_body(out, *object, f, child);
     };
-    c.write_object_edge = [&](std::ostream& out, ObjectWriteEdge edge,
+    c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const Context& child) -> std::optional<std::string> {
         if (edge.object &&
             (edge.kind == ObjectEdgeKind::borrowed || edge.kind == ObjectEdgeKind::weak))

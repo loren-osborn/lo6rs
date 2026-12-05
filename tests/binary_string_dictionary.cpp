@@ -27,7 +27,7 @@ void append_little_endian(std::string& bytes, std::size_t value, unsigned width)
         value >>= 8;
     }
 }
-void check_pool(BinaryOffsetEncoding offsets, const StreamIndexCodec& index, unsigned count_width,
+void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, unsigned count_width,
                 unsigned offset_width) {
     Context limits;
     StringDictionary writer(offsets, index);

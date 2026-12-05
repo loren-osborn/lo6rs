@@ -5,7 +5,7 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class M> class CAssociativeType final : public NativeType<M> {
+template <class M> class CAssociativeType final : public CNativeType<M> {
     using K = typename M::key_type;
     using V = typename M::mapped_type;
     TypedType<K> key_;

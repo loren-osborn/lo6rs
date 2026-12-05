@@ -33,7 +33,7 @@ struct StackRestore {
 struct Probe : std::enable_shared_from_this<Probe> {
     std::shared_ptr<Session> session = std::make_shared<Session>();
     lua_State* state = luaL_newstate();
-    std::unique_ptr<ClassDeclarations> declarations;
+    std::unique_ptr<CClassDeclarations> declarations;
     Probe() { if (!state) throw std::bad_alloc(); luaL_openlibs(state); }
     ~Probe() { lua_close(state); }
     static std::string string(lua_State* s, int i) {
@@ -77,10 +77,10 @@ struct Probe : std::enable_shared_from_this<Probe> {
         else if (auto b = std::get_if<bool>(&v)) lua_pushboolean(s, *b);
         else if (auto n = std::get_if<double>(&v)) lua_pushnumber(s, *n);
         else if (auto text = std::get_if<std::string>(&v)) lua_pushlstring(s, text->data(), text->size());
-        else if (auto t = std::get_if<ObjectToken>(&v)) lua_pushinteger(s, static_cast<lua_Integer>(t->id));
+        else if (auto t = std::get_if<CObjectToken>(&v)) lua_pushinteger(s, static_cast<lua_Integer>(t->id));
         else throw std::invalid_argument("unsupported probe argument");
     }
-    static ObjectToken token(lua_State* s) {
+    static CObjectToken token(lua_State* s) {
         int valid{};
         auto n = lua_tointegerx(s, 1, &valid);
         if (!valid || n < 0) throw std::invalid_argument("invalid probe object token");
@@ -147,7 +147,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
         lua_setglobal(state, name);
     }
     void initialize() {
-        declarations = std::make_unique<ClassDeclarations>(session, [weak = weak_from_this()](std::string_view n) {
+        declarations = std::make_unique<CClassDeclarations>(session, [weak = weak_from_this()](std::string_view n) {
             auto p = weak.lock();
             if (!p) throw std::runtime_error("Lua probe expired");
             return p->retain(n);

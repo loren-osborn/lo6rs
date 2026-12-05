@@ -5,25 +5,25 @@
 #include <lo6rs/editor/command_model.hpp>
 
 namespace lo6rs::editor {
-class StreamBackend : public Backend {
+class CStreamBackend : public Backend {
     std::istream& in_;
     std::ostream& out_;
 
 public:
-    StreamBackend(std::istream& in, std::ostream& out) : in_(in), out_(out) {}
+    CStreamBackend(std::istream& in, std::ostream& out) : in_(in), out_(out) {}
     std::optional<std::string> prompt(const CProperty& p, std::string_view current) override {
         return prompt_text(p.name().human, current);
     }
-    std::optional<std::string> prompt_inferred(const ReflectedPropertyView& p,
+    std::optional<std::string> prompt_inferred(const CReflectedPropertyView& p,
                                                std::string_view current) override {
         return prompt_text(p.name().human, current);
     }
     void present(Session& s) override {
-        CommandModel model(s, this);
+        CCommandModel model(s, this);
         for (std::string line;;) {
             for (auto& row : model.rows())
                 out_ << row << '\n';
-            out_ << CommandModel::help << '\n';
+            out_ << CCommandModel::help << '\n';
             if (!std::getline(in_, line))
                 return;
             auto result = model.execute(line);

@@ -78,9 +78,9 @@ struct CooperativeCreature : Creature {
 inline constexpr unsigned color_bit = 0, waypoint_bit = 1, companion_bit = 2;
 TypedType<std::uint8_t> ecology_senses_type();
 struct EcologicalCreature : Creature {
-    Rgba8 color;
-    Rgba8 preferred_color;
-    std::optional<Point2<int>> waypoint;
+    CRgba8 color;
+    CRgba8 preferred_color;
+    std::optional<CPoint2<int>> waypoint;
     // Borrowed alias, deliberately not a weak_ptr: the owning Game validates
     // membership before detaching the ObjectGraph, and clears it before removal.
     Creature* companion = nullptr;

@@ -20,14 +20,14 @@ class History {
     HistoryRetention retention_ = HistoryRetention::retain;
     bool grouping_ = false, applying_ = false;
     enum class Replay { undo, redo };
-    struct MutationScope {
+    struct CMutationScope {
         bool& flag;
-        explicit MutationScope(bool& active) : flag(active) {
+        explicit CMutationScope(bool& active) : flag(active) {
             if (flag)
                 throw std::logic_error("reentrant editor mutation");
             flag = true;
         }
-        ~MutationScope() {
+        ~CMutationScope() {
             flag = false;
         }
     };
@@ -72,7 +72,7 @@ public:
 
     /// Reserve storage for rollback or retained history before mutating.
     void record(Change change) {
-        MutationScope scope(applying_);
+        CMutationScope scope(applying_);
         if (grouping_) {
             pending_.reserve(pending_.size() + 1);
             change.apply(change.after, change.before);
@@ -106,7 +106,7 @@ public:
         } catch (...) {
             grouping_ = false;
             try {
-                MutationScope scope(applying_);
+                CMutationScope scope(applying_);
                 apply_batch(pending_, Replay::undo);
             } catch (...) {
                 pending_.clear();
@@ -130,7 +130,7 @@ public:
     }
     bool undo() {
         require_no_group();
-        MutationScope scope(applying_);
+        CMutationScope scope(applying_);
         if (undo_.empty())
             return false;
         redo_.reserve(redo_.size() + 1);
@@ -141,7 +141,7 @@ public:
     }
     bool redo() {
         require_no_group();
-        MutationScope scope(applying_);
+        CMutationScope scope(applying_);
         if (redo_.empty())
             return false;
         undo_.reserve(undo_.size() + 1);

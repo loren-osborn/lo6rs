@@ -90,7 +90,7 @@ application whitelist; names in input files are not executable. ALife's own
 linked metadata provider declares optional `behavior_family` class metadata
 and `units` property metadata. The declarations exercise typed metadata,
 semantic defaults, ordinary reflection, editor undo/reset and native virtual
-dispatch via the engine-neutral `ClassDeclarations` interface.
+dispatch via the engine-neutral `CClassDeclarations` interface.
 
 For actual JavaScript behavior, configure a separate build with
 `-DLO6RS_WITH_DUKTAPE=ON` (Duktape headers/library or the existing explicit
@@ -475,7 +475,7 @@ integer kernel (renormalized at the edges), subtracts decay, then lets surviving
 grazers and newborns deposit a saturating concentration. A floating-point
 sensitivity is quantized to sixteenths for movement scoring; the actual diffusion
 uses integer arithmetic. Hunters follow trails, while grazers have a named
-follow/avoid/ignore policy. The `ByteBuffer` history records the last 256
+follow/avoid/ignore policy. The `CByteBuffer` history records the last 256
 peak concentrations. A nullable `CString` label distinguishes absent and empty.
 Existing `Game` save layouts and ordinary simulation behavior are unchanged.
 
@@ -764,7 +764,7 @@ retaining indices with the owner tag enforcing that dependency.
 | `scout` | No | 1 | 35 | 75 |
 | `hunter` | Yes | 1 | 45 | 85 |
 
-`Wall` owns a `WallRef` (`ResourceIndex`) plus position and current HP. Every wall
+`Wall` owns a `WallRef` (`CResourceIndex`) plus position and current HP. Every wall
 of the same type resolves to the same prototype; damage changes the instance,
 not the prototype or another wall. A `Creature` similarly owns a `LivingRef` and
 its independent ID, position, energy, age and thrift. Living behaviors use the
@@ -790,7 +790,7 @@ these declarations are shared by the command-line executable and the optional
 scripting hosts. Source-file organization does not change the stored schema or
 command syntax.
 
-ALife's normal files now use the library's `Text` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it. The configured `LegacyText` codec is used explicitly for legacy operations; normal editor and scripting operations select `Text`.
+ALife's normal files now use the library's `Text` format and self-describing polymorphic persistence, as described in the [format revision](../../docs/text-format-revision.md). The old Maze level/save pair is isolated under [legacy migration fixtures](../../tests/fixtures/alife-legacy/README.md); normal loading does not auto-detect or import it. The configured `CLegacyText` codec is used explicitly for legacy operations; normal editor and scripting operations select `Text`.
 
 - **Baseline** (`samples/levels/*.level`): a reflected `Level` with a heterogeneous `vector<shared_ptr<Terrain>>`, serialized by `write_tree` / `read_tree`. Each actual terrain class supplies its own meaningful properties. There are no graph IDs, counts, artificial kind discriminators or living creatures. Named prototype references remain separate from object identity.
 - **Checkpoint** (`samples/saves/*-400.save`): a reflected `Game` owns an inline
@@ -902,7 +902,7 @@ mkdir -p build/alife-data
 ./build/lo6rs_alife play examples/alife/samples/saves/maze-400.save build/alife-data/spanish.l10n
 ```
 
-The generated pack is a separate LO6RS `LanguagePack` file. It translates the
+The generated pack is a separate LO6RS `CLanguagePack` file. It translates the
 three level titles and running/paused status, with context-sensitive keys and
 source-text fallback. Commands, diagnostic field names, metric labels, resource
 names, and serialization remain unchanged. This is partial localization, not a
@@ -1059,7 +1059,7 @@ files still contain every underlying field.
 ```
 
 This explicitly collects the two simulation-status executable keys and each
-level title with its own origin, using `localization::ExtractionCatalog`. The
+level title with its own origin, using `localization::CExtractionCatalog`. The
 new output directory contains `executable.l10n`, `manifest.l10n` and numbered
 `resource-N.l10n` files. These are source-key files, not translated language
 packs. Existing directories are rejected. As with other demo writes, a failed

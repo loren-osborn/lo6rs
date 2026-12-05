@@ -7,7 +7,7 @@
 #include <sstream>
 
 namespace lo6rs::serialization::detail {
-class GenericParser {
+class CGenericParser {
     std::istream& in_;
     const Context& context_;
     std::size_t bytes_{}, nodes_{};
@@ -17,13 +17,13 @@ class GenericParser {
         ++bytes_;
         return get(in_);
     }
-    GenericValue node(GenericValue::Kind kind) {
+    CGenericValue node(CGenericValue::Kind kind) {
         if (nodes_ >= context_.max_collection)
             throw Error("opaque value node limit exceeded");
         ++nodes_;
         return {kind, {}, {}};
     }
-    GenericValue group(GenericValue::Kind kind, char close, std::size_t depth) {
+    CGenericValue group(CGenericValue::Kind kind, char close, std::size_t depth) {
         if (depth >= context_.max_depth)
             throw Error("opaque value depth limit exceeded");
         auto result = node(kind);
@@ -40,15 +40,15 @@ class GenericParser {
                 throw Error("mismatched opaque delimiter");
             if (ch == '{' || ch == '[' || ch == '(') {
                 take();
-                result.children.push_back(group(ch == '{'   ? GenericValue::Kind::object
-                                                : ch == '[' ? GenericValue::Kind::sequence
-                                                            : GenericValue::Kind::group,
+                result.children.push_back(group(ch == '{'   ? CGenericValue::Kind::object
+                                                : ch == '[' ? CGenericValue::Kind::sequence
+                                                            : CGenericValue::Kind::group,
                                                 ch == '{'   ? '}'
                                                 : ch == '[' ? ']'
                                                             : ')',
                                                 depth + 1));
             } else if (ch == '"') {
-                auto q = node(GenericValue::Kind::quoted);
+                auto q = node(CGenericValue::Kind::quoted);
                 q.spelling += take();
                 for (;;) {
                     auto c = take();
@@ -60,7 +60,7 @@ class GenericParser {
                 }
                 result.children.push_back(std::move(q));
             } else {
-                auto text = node(GenericValue::Kind::fragment);
+                auto text = node(CGenericValue::Kind::fragment);
                 do {
                     text.spelling += take();
                     ch = in_.peek();
@@ -72,10 +72,10 @@ class GenericParser {
     }
 
 public:
-    GenericParser(std::istream& in, const Context& context) : in_(in), context_(context) {}
-    GenericValue parse() {
+    CGenericParser(std::istream& in, const Context& context) : in_(in), context_(context) {}
+    CGenericValue parse() {
         in_ >> std::ws;
-        auto v = group(GenericValue::Kind::value, ';', 0);
+        auto v = group(CGenericValue::Kind::value, ';', 0);
         if (v.children.empty())
             throw Error("empty opaque value");
         return v;
@@ -84,14 +84,14 @@ public:
 // Compare the *values* of decimal tokens without parsing them as floats.
 // Normalize sign, significant digits and base-ten exponent. Negative zero
 // is kept distinct because a floating candidate can preserve that evidence.
-struct DecimalEvidence {
+struct CDecimalEvidence {
     bool negative{};
     memory::String digits;
     std::int64_t exponent{};
-    bool operator==(const DecimalEvidence&) const = default;
+    bool operator==(const CDecimalEvidence&) const = default;
 };
-inline std::optional<DecimalEvidence> decimal_evidence(std::string_view token) {
-    DecimalEvidence result;
+inline std::optional<CDecimalEvidence> decimal_evidence(std::string_view token) {
+    CDecimalEvidence result;
     if (token.empty())
         return std::nullopt;
     if (token.front() == '-' || token.front() == '+') {
@@ -181,7 +181,7 @@ inline std::string_view next_evidence_token(std::string_view& text) {
     text.remove_prefix(end);
     return token;
 }
-inline bool text_candidate_equivalent(const RuntimeValue&, std::string_view original,
+inline bool text_candidate_equivalent(const CRuntimeValue&, std::string_view original,
                                       std::string_view witness, const Context& c) {
     for (;;) {
         auto a = next_evidence_token(original), b = next_evidence_token(witness);

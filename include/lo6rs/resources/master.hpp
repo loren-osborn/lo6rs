@@ -12,11 +12,11 @@ template <class... All, class... D>
 consteval bool known_dependencies(Dependencies<All...>, Dependencies<D...>) {
     return (contains_dependency<D>(Dependencies<All...>{}) && ...);
 }
-template <class... T> struct UniqueTags;
-template <> struct UniqueTags<> : std::true_type {};
+template <class... T> struct CUniqueTags;
+template <> struct CUniqueTags<> : std::true_type {};
 template <class T, class... U>
-struct UniqueTags<T, U...>
-    : std::bool_constant<(!(std::same_as<T, U> || ...)) && UniqueTags<U...>::value> {};
+struct CUniqueTags<T, U...>
+    : std::bool_constant<(!(std::same_as<T, U> || ...)) && CUniqueTags<U...>::value> {};
 template <class From, class... All> consteval auto row(Dependencies<All...>) {
     return std::array<bool, sizeof...(All)>{
         contains_dependency<All>(typename From::dependencies{})...};
@@ -50,9 +50,9 @@ template <class... Tags> consteval auto sort_tags(Dependencies<Tags...> all) {
 }
 } // namespace catalog_detail
 /// Enumerates prerequisite catalogs first and purges them in reverse order.
-template <class... Lists> class MasterResourceList : public CListBase {
+template <class... Lists> class CMasterResourceList : public CListBase {
     using Tags = Dependencies<typename Lists::tag...>;
-    static_assert(catalog_detail::UniqueTags<typename Lists::tag...>::value,
+    static_assert(catalog_detail::CUniqueTags<typename Lists::tag...>::value,
                   "duplicate resource list tag");
     static constexpr auto sorted = catalog_detail::sort_tags(Tags{});
     static_assert(sorted.second == sizeof...(Lists), "cyclic resource list dependency");
@@ -64,9 +64,9 @@ template <class... Lists> class MasterResourceList : public CListBase {
     }
 
 public:
-    explicit MasterResourceList(Lists&... lists)
-        : MasterResourceList(Name{"lo6rs.resources", "Resource Lists"}, lists...) {}
-    explicit MasterResourceList(Name name, Lists&... lists) : CListBase(std::move(name)) {
+    explicit CMasterResourceList(Lists&... lists)
+        : CMasterResourceList(Name{"lo6rs.resources", "Resource Lists"}, lists...) {}
+    explicit CMasterResourceList(Name name, Lists&... lists) : CListBase(std::move(name)) {
         std::array<CResourceList*, sizeof...(Lists)> all{&lists...};
         for (std::size_t i = 0; i < all.size(); ++i) {
             for (std::size_t j = 0; j < i; ++j)
@@ -134,5 +134,5 @@ public:
         return n;
     }
 };
-template <class... L> MasterResourceList(Name, L&...) -> MasterResourceList<L...>;
+template <class... L> CMasterResourceList(Name, L&...) -> CMasterResourceList<L...>;
 } // namespace lo6rs::resources

@@ -18,10 +18,10 @@ inline bool tree_discovery_supported(const Format& f, const Context& c) {
 }
 /// Captures a population without native factories, then resolves class-wide base constraints.
 /// The Format and options must outlive this discovery pass.
-class TreeDiscovery {
+class CTreeDiscovery {
     struct Field {
         std::string key;
-        GenericValue value;
+        CGenericValue value;
         bool scanned = false;
     };
     struct Record : memory::Allocated {
@@ -112,7 +112,7 @@ class TreeDiscovery {
     }
 
 public:
-    TreeDiscovery(const Format& f, const Context& c) : f_(f), c_(c) {}
+    CTreeDiscovery(const Format& f, const Context& c) : f_(f), c_(c) {}
     std::string capture_root(std::istream& in, const CClassInfo& expected) {
         TreeCaptureInput capture(in.rdbuf());
         std::istream stream(&capture);

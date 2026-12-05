@@ -88,7 +88,7 @@ void read_associative(std::istream& in, const Format& f, const Context& c, KeyRe
     }
     outer.finish();
 }
-template <class M, class F> struct AssociativeCodec {
+template <class M, class F> struct CAssociativeCodec {
     using K = typename M::key_type;
     using V = typename M::mapped_type;
     static void write(std::ostream& s, const M& v, const Context& c) {
@@ -113,12 +113,12 @@ template <class K, class V, class C, class A, class F>
     requires detail::AssociativeKey<K> && detail::AssociativeAllocator<A, K, V> &&
              (std::same_as<C, std::less<K>> || std::same_as<C, std::less<>>) &&
              SerializableIn<K, F> && SerializableIn<V, F>
-struct Codec<std::map<K, V, C, A>, F> : detail::AssociativeCodec<std::map<K, V, C, A>, F> {};
+struct Codec<std::map<K, V, C, A>, F> : detail::CAssociativeCodec<std::map<K, V, C, A>, F> {};
 template <class K, class V, class H, class E, class A, class F>
     requires detail::AssociativeKey<K> && detail::AssociativeAllocator<A, K, V> &&
              std::is_empty_v<H> && std::default_initializable<H> &&
              (std::same_as<E, std::equal_to<K>> || std::same_as<E, std::equal_to<>>) &&
              SerializableIn<K, F> && SerializableIn<V, F>
 struct Codec<std::unordered_map<K, V, H, E, A>, F>
-    : detail::AssociativeCodec<std::unordered_map<K, V, H, E, A>, F> {};
+    : detail::CAssociativeCodec<std::unordered_map<K, V, H, E, A>, F> {};
 } // namespace lo6rs::serialization

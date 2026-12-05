@@ -28,11 +28,11 @@ inline std::optional<memory::String> opaque_context_key(const Format& f, const C
         throw Error("opaque context identity limit exceeded");
     return memory::String(key);
 }
-inline void require_opaque_context(const GenericData& data, const Format& f, const Context& c) {
+inline void require_opaque_context(const CGenericData& data, const Format& f, const Context& c) {
     if (data.format != f.id || data.opaque_context != opaque_context_key(f, c))
         throw Error("opaque data requires its originating format and physical context");
 }
-inline GenericValue parse_generic_value(std::string_view value, const Format& f,
+inline CGenericValue parse_generic_value(std::string_view value, const Format& f,
                                         const Context& c = {}) {
     detail::check_format(f);
     if (!f.read_generic || !f.write_generic)
@@ -63,7 +63,7 @@ inline Context value_probe_context(const Context& c) {
     probe.format_state = c.format_state;
     return probe;
 }
-inline memory::any decode_generic_candidate(const CType& type, const GenericValue& sample,
+inline memory::any decode_generic_candidate(const CType& type, const CGenericValue& sample,
                                             const Format& f, const Context& probe) {
     if (!f.complete_generic_value)
         throw Error("format cannot decode opaque values independently");
@@ -104,20 +104,20 @@ public:
 };
 enum class EvidenceSpelling { ordinary, exact_numeric };
 /// Produce a complete value representation or throw, never a partial proof.
-inline memory::String encode_value_evidence(const RuntimeValue& value, const Format& f,
+inline memory::String encode_value_evidence(const CRuntimeValue& value, const Format& f,
                                             const Context& probe, EvidenceSpelling spelling) {
     EvidenceOutput buffer(std::min(probe.max_string, probe.max_graph_bytes));
     std::ostream out(&buffer);
     out.exceptions(std::ios::badbit); // propagate allocation failures and bound errors
     if (spelling == EvidenceSpelling::exact_numeric &&
-        (f.type == typeid(Text) || f.type == typeid(LegacyText)))
+        (f.type == typeid(Text) || f.type == typeid(CLegacyText)))
         out.iword(exact_numeric_evidence_slot()) = 1;
     value.type().write(out, value.address(), f, probe);
     if (!out)
         throw Error("value evidence write failed");
     return std::move(buffer).take();
 }
-inline bool candidate_matches(const RuntimeValue& value, const GenericValue& sample,
+inline bool candidate_matches(const CRuntimeValue& value, const CGenericValue& sample,
                               const Format& f, const Context& probe) {
     auto witness = encode_value_evidence(value, f, probe, EvidenceSpelling::exact_numeric);
     auto original = sample.render();
@@ -130,20 +130,20 @@ inline bool candidate_matches(const RuntimeValue& value, const GenericValue& sam
  * Decode the actual emitted representation so lossy codecs cannot leave stale
  * typed state. Neither the typed value nor opaque bytes are published on failure.
  */
-inline GenericProperty edited_promoted_property(const GenericProperty& field, const Format& f,
+inline CGenericProperty edited_promoted_property(const CGenericProperty& field, const Format& f,
                                                 const memory::any& value, const Context& c = {}) {
     detail::check_format(f);
     if (!field.promoted || !f.complete_generic_value || !f.read_generic || !f.write_generic)
         throw std::invalid_argument("property has no promoted value for this format");
     auto probe = detail::value_probe_context(c);
     auto type = field.promoted->descriptor();
-    RuntimeValue requested(type, value);
+    CRuntimeValue requested(type, value);
     auto encoded =
         detail::encode_value_evidence(requested, f, probe, detail::EvidenceSpelling::ordinary);
     auto captured = parse_generic_value(encoded, f, probe);
     auto decoded = detail::decode_generic_candidate(*type, captured, f, probe);
     auto next = field;
-    next.promoted = memory::make_shared<RuntimeValue>(type, decoded);
+    next.promoted = memory::make_shared<CRuntimeValue>(type, decoded);
     next.value = std::move(captured);
     return next;
 }

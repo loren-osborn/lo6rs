@@ -22,7 +22,7 @@ BehaviorHost::native_resolver(const std::shared_ptr<scripting::Session>& session
         return [weak, hunter = name == "hunt"](const Array& args) -> Value {
             auto active = weak.lock();
             require(bool(active), "expired behavior session");
-            auto self = std::get<ObjectToken>(args.at(0));
+            auto self = std::get<CObjectToken>(args.at(0));
             const auto energy = std::get<double>(active->get(self, "energy"));
             const auto threshold = std::get<double>(active->get(self, "threshold"));
             return energy >= threshold && (!hunter || std::get<bool>(active->get(self, "patient")));
@@ -39,7 +39,7 @@ BehaviorHost::resolver(bool javascript, const std::shared_ptr<scripting::Session
     throw std::invalid_argument("JavaScript behavior adapter not built");
 #endif
 }
-void allow_behavior_types(scripting::ClassDeclarations& declarations) {
+void allow_behavior_types(scripting::CClassDeclarations& declarations) {
     using namespace scripting;
     declarations.allow_type<int>("energy", [](Session& session, const std::optional<Value>& value) {
         auto type = integer_type<int>(0, 100);

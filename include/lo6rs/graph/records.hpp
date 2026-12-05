@@ -10,10 +10,10 @@ namespace lo6rs::serialization::detail {
 /// Table envelopes budget decoded headers and bodies together. Inline envelopes
 /// budget each separately because child headers are already present in their
 /// parent's staged body. Physical input has its own bound in either case.
-inline memory::Vector<InlineGraphRecord> read_graph_records(std::istream& in, const Format& f,
+inline memory::Vector<CInlineGraphRecord> read_graph_records(std::istream& in, const Format& f,
                                                             const Context& c,
-                                                            const GraphOperationPlan& plan) {
-    auto records = [&]() -> memory::Vector<InlineGraphRecord> {
+                                                            const CGraphOperationPlan& plan) {
+    auto records = [&]() -> memory::Vector<CInlineGraphRecord> {
         switch (plan.envelope) {
         case GraphEnvelope::inline_definitions:
             return f.inline_graph->read_document(in, c);

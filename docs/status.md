@@ -87,7 +87,7 @@ ordinary native access remains ordinary C++. Copyable snapshots underpin
 editing and rollback. Noncopyable resource payloads are supported; arbitrary
 noncopyable reflected values are outside the current ordinary value contract.
 
-Application ownership matters: an `ObjectGraph` retains reconstructed nodes,
+Application ownership matters: an `CObjectGraph` retains reconstructed nodes,
 resource catalogs own their loaded payloads, and an editing/scripting session
 usually borrows objects. The resource collector is not a garbage collector for
 arbitrary `shared_ptr` cycles. See [object lifetime](serialization.md#object-lifetime-after-reconstruction)

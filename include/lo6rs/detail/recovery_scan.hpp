@@ -17,7 +17,7 @@ void scan_collection_children(std::istream& in, const CType& type, const Format&
             opaque.max_string = c.max_graph_bytes;
             return f.read_generic(in, opaque);
         };
-        read_associative(in, f, c, capture, capture, [&](GenericValue, GenericValue value) {
+        read_associative(in, f, c, capture, capture, [&](CGenericValue, CGenericValue value) {
             std::istringstream body(value.render());
             visit(body, *type.mapped_type(), c.sequence_element().sequence_element());
             return true;
@@ -46,7 +46,7 @@ void scan_collection_children(std::istream& in, const CType& type, const Format&
 
 /// Visit the structurally described dynamic entries without decoding native values.
 template <class Visit>
-void scan_dynamic_references(const GenericValue& value, const Format& f, const Context& c,
+void scan_dynamic_references(const CGenericValue& value, const Format& f, const Context& c,
                              Visit&& visit) {
     std::istringstream body(value.render());
     auto opaque = c;

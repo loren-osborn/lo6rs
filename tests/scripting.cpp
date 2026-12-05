@@ -128,10 +128,10 @@ int main() {
         CHECK(std::get<double>(s.invoke(ta, "damage", {5.0})) == 75);
         s.invoke(ta, "target_actor", {tb});
         CHECK(a.target == &b);
-        CHECK(std::get<ObjectToken>(s.invoke(ta, "get_target", {})) == tb);
+        CHECK(std::get<CObjectToken>(s.invoke(ta, "get_target", {})) == tb);
         THROWS(s.invoke(ta, "target_actor", {to}));
         s.set(ta, "target", tb);
-        CHECK(std::get<ObjectToken>(s.get(ta, "target")) == tb);
+        CHECK(std::get<CObjectToken>(s.get(ta, "target")) == tb);
         s.set(ta, "target", std::monostate{});
         CHECK(a.target == nullptr);
         auto dying = std::make_unique<Actor>();
@@ -142,14 +142,14 @@ int main() {
         CHECK(s.describe(ta).properties.size() == 3);
         CHECK(s.describe(ta).methods.size() == 6);
         s.set(ta, "target", tb);
-        auto readonly = std::get<ObjectToken>(s.invoke(ta, "const_target", {}));
+        auto readonly = std::get<CObjectToken>(s.invoke(ta, "const_target", {}));
         CHECK(readonly != tb);
         CHECK(std::get<double>(s.get(readonly, "health")) == 75);
         THROWS(s.set(readonly, "health", 10.0));
         THROWS(s.invoke(readonly, "damage", {5.0}));
         THROWS(s.set(ta, "target", readonly));
         CHECK(std::get<double>(s.invoke(ta, "see", {readonly})) == 75);
-        CHECK(std::get<ObjectToken>(s.invoke(tb, "self", {})) == tb);
+        CHECK(std::get<CObjectToken>(s.invoke(tb, "self", {})) == tb);
         std::cout << "scripting: PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

@@ -99,27 +99,27 @@ struct CopyCounted {
     }
     CopyCounted& operator=(const CopyCounted&) = default;
 };
-class CustomCopyDescriptor final : public NativeType<CopyCounted> {
+class CustomCopyDescriptor final : public CNativeType<CopyCounted> {
 public:
     mutable int constructions = 0;
     void construct_owned_value(void* p, const memory::any& value) const override {
-        NativeType<CopyCounted>::construct_owned_value(p, value);
+        CNativeType<CopyCounted>::construct_owned_value(p, value);
         ++constructions;
     }
 };
 // Fail only on the second native construction, after a previous sample has
 // already been staged. This must not leak either slot on graph-read failure.
-class FailingCandidate final : public NativeType<int> {
+class FailingCandidate final : public CNativeType<int> {
 public:
     mutable int constructed = 0, destroyed = 0;
     void construct_owned_value(void* p, const memory::any& value) const override {
         if (constructed == 1)
             throw std::bad_alloc();
-        NativeType<int>::construct_owned_value(p, value);
+        CNativeType<int>::construct_owned_value(p, value);
         ++constructed;
     }
     void destroy_owned_value(void* p) const noexcept override {
-        NativeType<int>::destroy_owned_value(p);
+        CNativeType<int>::destroy_owned_value(p);
         ++destroyed;
     }
 };
@@ -127,7 +127,7 @@ static int run() {
     try {
         std::cerr << "runtime values: integer lifetime and assignment\n";
         auto integer = integer_type<int>(1, 100, 7);
-        RuntimeValue value(integer);
+        CRuntimeValue value(integer);
         CHECK(value.get<int>() == 7 && probe::owns(value.address()));
         auto copy = value;
         CHECK(copy.address() != value.address());
@@ -149,30 +149,30 @@ static int run() {
         rejects<std::logic_error>([&] { (void)copy.type(); });
         copy = moved;
         CHECK(copy.get<int>() == 7);
-        rejects<std::invalid_argument>([] { RuntimeValue bad(TypePtr{}); });
-        rejects<std::invalid_argument>([] { RuntimeValue bad(void_type()); });
+        rejects<std::invalid_argument>([] { CRuntimeValue bad(TypePtr{}); });
+        rejects<std::invalid_argument>([] { CRuntimeValue bad(void_type()); });
         std::cerr << "runtime values: explicit construction without a default\n";
-        auto no_default = make_type<NativeType<NoDefault>>();
-        rejects<std::logic_error>([&] { RuntimeValue bad(no_default); });
-        RuntimeValue explicit_value(no_default, NoDefault(18));
+        auto no_default = make_type<CNativeType<NoDefault>>();
+        rejects<std::logic_error>([&] { CRuntimeValue bad(no_default); });
+        CRuntimeValue explicit_value(no_default, NoDefault(18));
         CHECK(explicit_value.get<NoDefault>().number == 18);
-        auto counted = make_type<NativeType<CopyCounted>>();
-        RuntimeValue original(counted, CopyCounted(24));
+        auto counted = make_type<CNativeType<CopyCounted>>();
+        CRuntimeValue original(counted, CopyCounted(24));
         CopyCounted::copies = 0;
-        RuntimeValue duplicate(original);
+        CRuntimeValue duplicate(original);
         CHECK(CopyCounted::copies == 1 && duplicate.get<CopyCounted>().number == 24);
         CHECK(duplicate.address() != original.address());
         CopyCounted::copies = 0;
         duplicate = original;
         CHECK(CopyCounted::copies == 1 && duplicate.get<CopyCounted>().number == 24);
         auto custom = memory::make_shared<CustomCopyDescriptor>();
-        RuntimeValue custom_original(custom, CopyCounted(42));
-        RuntimeValue custom_copy(custom_original);
+        CRuntimeValue custom_original(custom, CopyCounted(42));
+        CRuntimeValue custom_copy(custom_original);
         CHECK(custom->constructions == 2 && custom_copy.get<CopyCounted>().number == 42);
         std::cerr << "runtime values: allocator-aware string copies\n";
-        auto text = make_type<NativeType<std::pmr::string>>();
+        auto text = make_type<CNativeType<std::pmr::string>>();
         std::pmr::string source(300, 'x');
-        RuntimeValue pmr(text, memory::any(source));
+        CRuntimeValue pmr(text, memory::any(source));
         CHECK(pmr.get<std::pmr::string>().get_allocator().resource() == memory::resource());
         CHECK(probe::owns(pmr.get<std::pmr::string>().data()));
         auto pmr_copy = pmr;
@@ -180,13 +180,13 @@ static int run() {
         CHECK(pmr_copy.get<std::pmr::string>() == source);
         CHECK(pmr_copy.get<std::pmr::string>().data() != pmr.get<std::pmr::string>().data());
         std::cerr << "runtime values: over-aligned storage and throwing copies\n";
-        auto tracked = make_type<NativeType<Tracked>>();
+        auto tracked = make_type<CNativeType<Tracked>>();
         before = probe::outstanding();
         {
-            RuntimeValue a(tracked);
+            CRuntimeValue a(tracked);
             CHECK(Tracked::live == 1);
             CHECK(reinterpret_cast<std::uintptr_t>(a.address()) % alignof(Tracked) == 0);
-            RuntimeValue b(a);
+            CRuntimeValue b(a);
             CHECK(Tracked::live == 2);
             // Explicit boxed assignment and independent owned copies both preserve the old value.
             Tracked sample;
@@ -221,7 +221,7 @@ static int run() {
         before = probe::outstanding();
         rejects<std::bad_alloc>([&] {
             std::istringstream input(bytes);
-            (void)read_graph(input, format<LegacyText>(), c);
+            (void)read_graph(input, format<CLegacyText>(), c);
         });
         std::cerr << "runtime values: rollback constructed=" << candidate->constructed
                   << " destroyed=" << candidate->destroyed << '\n';

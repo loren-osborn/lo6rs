@@ -9,7 +9,7 @@
 
 namespace lo6rs::editor {
 /// Resolves overrides by property before type, backend-specific before common.
-class EditorRegistry {
+class CEditorRegistry {
 public:
     using Editor = std::function<bool(Session&, Backend&, const CProperty&)>;
     using CompositeControl =

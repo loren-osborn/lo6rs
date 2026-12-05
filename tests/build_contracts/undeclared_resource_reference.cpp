@@ -11,5 +11,5 @@ StaticResourceList<int, A>& catalog() {
     return v;
 }
 int main() {
-    ResourceIndex<catalog, true, B> invalid;
+    CResourceIndex<catalog, true, B> invalid;
 }

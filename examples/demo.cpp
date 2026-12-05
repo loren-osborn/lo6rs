@@ -27,7 +27,7 @@ Textures& textures() {
 struct ModelTag {
     using dependencies = lo6rs::resources::Dependencies<TextureTag>;
 };
-using TextureRef = lo6rs::resources::ResourceIndex<textures, false, ModelTag>;
+using TextureRef = lo6rs::resources::CResourceIndex<textures, false, ModelTag>;
 struct Model {
     std::string mesh;
     TextureRef texture;
@@ -38,7 +38,7 @@ Models& models() {
     static Models list({"models", "Models"});
     return list;
 }
-using ModelIndex = lo6rs::resources::ResourceIndex<models, true>;
+using ModelIndex = lo6rs::resources::CResourceIndex<models, true>;
 } // namespace demo
 // Value types do not need to derive from CObject. This codec composes the
 // configured format's scalar operations and works for each built-in format.
@@ -117,7 +117,7 @@ int main(int argc, char** argv) {
         });
         demo::textures().seal();
         demo::models().seal();
-        resources::MasterResourceList master(demo::models(), demo::textures());
+        resources::CMasterResourceList master(demo::models(), demo::textures());
         {
             demo::Hero hero;
             demo::Actor guard;
@@ -144,7 +144,7 @@ int main(int argc, char** argv) {
                 session.bind("guard", guard);
                 session.select(hero);
                 if (backend_name == "stream") {
-                    editor::StreamBackend backend(std::cin, std::cout);
+                    editor::CStreamBackend backend(std::cin, std::cout);
                     session.present(backend);
                 }
 #ifdef LO6RS_DEMO_NCURSES
@@ -167,7 +167,7 @@ int main(int argc, char** argv) {
             }
 #ifdef LO6RS_DEMO_DUKTAPE
             if (argc > 1 && std::string_view(argv[1]) == "--script") {
-                scripting::DuktapeEngine js;
+                scripting::CDuktapeEngine js;
                 js.bind("hero", hero);
                 js.bind("guard", guard);
                 js.bind_list_item("soldier", demo::models(), soldier);

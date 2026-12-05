@@ -89,14 +89,14 @@ Use `<lo6rs/lo6rs.hpp>` for the common core or the narrow header for the capabil
 | `binary/`, `configured_binary.hpp` | [Dictionary Binary implementation](configured-binary.md#implementation-map); composed profile and header codec |
 | `graph/`, `tree/`, `graph.hpp`, `tree.hpp` | [Graph and tree reconstruction](serialization.md#graph-and-tree-implementation-map), explicit strict/permissive loading and bounded forests |
 | `runtime_class.hpp` | `CRuntimeDefinedClass`, `CRuntimeDefined<Base>`, `CRuntimeDefinedObject`, ordinary runtime property layouts |
-| `runtime_value.hpp` | `RuntimeValue`, descriptor-directed native storage and lifetime |
+| `runtime_value.hpp` | `CRuntimeValue`, descriptor-directed native storage and lifetime |
 | `unknown_definitions.hpp` | `CUnknownClass`, `CUnknownPropertySet`, `CUnknownProperty` recovery evidence |
 | `lists/`, `lists.hpp`, `static_enum.hpp` | [Ordinary list and registry implementations](catalogs.md#ordinary-lists-and-registry-views), compile-time enum labels |
 | `resources/`, `catalogs.hpp` | [Resource catalog implementation map](catalogs.md#resource-catalogs): stable identities, loading, retention, cycle collection, and managed setters |
 | `filesystem_catalog.hpp` | Opt-in directory discovery helper |
 | `virtual_filesystem.hpp` | SDK-independent virtual discovery and lazy stream loaders |
 | `physfs.hpp` | Optional PhysicsFS archive overlay adapter |
-| `localization.hpp` | `LocalizedString`, `LanguagePack`, extraction catalog, `ResourceOrigin` |
+| `localization.hpp` | `CLocalizedString`, `CLanguagePack`, extraction catalog, `CResourceOrigin` |
 | `editor/`, `editor.hpp` | [Native editing implementation map](editor-scripting.md#editor-implementation-map): sessions, history, overrides, backend contracts and stream commands |
 | `metadata_contract.hpp` | Consumer schema, metadata values, mandatory provider declaration and explicit empty macro |
 | `metadata.hpp` | Opt-in read-only reflected metadata snapshot |

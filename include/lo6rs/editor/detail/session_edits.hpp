@@ -12,7 +12,7 @@ inline void Session::commit(const CProperty& p, memory::any next, bool composite
     history_.record({selected_, &p, std::move(before), std::move(next)});
 }
 
-inline void Session::edit_value(const ReflectedPropertyView& p, memory::any next) {
+inline void Session::edit_value(const CReflectedPropertyView& p, memory::any next) {
     if (auto native = p.native_property())
         commit(*native, std::move(next));
     else if (p.dynamic()) {
@@ -26,12 +26,12 @@ inline void Session::edit_value(const ReflectedPropertyView& p, memory::any next
 
 inline void Session::commit_generic_structure(GenericSnapshot before, GenericSnapshot after) {
     (void)selected();
-    history_.record({selected_, internal::GenericStructure{}, std::move(before), std::move(after)});
+    history_.record({selected_, internal::CGenericStructure{}, std::move(before), std::move(after)});
 }
 
-inline void Session::commit_dynamic_structure(DynamicPropertyBag before, DynamicPropertyBag after) {
+inline void Session::commit_dynamic_structure(CDynamicPropertyBag before, CDynamicPropertyBag after) {
     (void)selected();
-    history_.record({selected_, internal::DynamicStructure{}, std::move(before), std::move(after)});
+    history_.record({selected_, internal::CDynamicStructure{}, std::move(before), std::move(after)});
 }
 
 inline const auto& Session::generic_fields() const {

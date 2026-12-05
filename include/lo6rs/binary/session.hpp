@@ -9,17 +9,17 @@
 namespace lo6rs::serialization::binary_detail {
 enum class SchemaReadMode { inspect_only, reconcile_native };
 /// Coordinates one read or write; owns dictionaries and borrows immutable codecs.
-class Session final : public BinaryDocumentSession {
-    const BinaryConfiguration& f_;
-    const SectionLayout& layout_;
+class Session final : public CBinaryDocumentSession {
+    const CBinaryConfiguration& f_;
+    const CSectionLayout& layout_;
     StreamDirection direction_;
-    const StreamIndexCodec& index_;
-    const StreamIndexCodec& collection_;
-    const StreamFieldCodec& framing_;
-    StreamSectionStates extra_states_;
+    const CStreamIndexCodec& index_;
+    const CStreamIndexCodec& collection_;
+    const CStreamFieldCodec& framing_;
+    CStreamSectionStates extra_states_;
     StringDictionary strings_;
     StreamValueSession values_;
-    ClassDictionary classes_;
+    CClassDictionary classes_;
     std::shared_ptr<const RecoveryProvenance> recovery_;
     bool captured_opaque_ = false;
 
@@ -34,9 +34,9 @@ class Session final : public BinaryDocumentSession {
     }
 
 public:
-    Session(const BinaryConfiguration& f, const CompiledStreamValues& plan,
-            const SectionLayout& layout, const StreamIndexCodec& index,
-            const StreamIndexCodec& collection, const StreamFieldCodec& framing,
+    Session(const CBinaryConfiguration& f, const CCompiledStreamValues& plan,
+            const CSectionLayout& layout, const CStreamIndexCodec& index,
+            const CStreamIndexCodec& collection, const CStreamFieldCodec& framing,
             StreamDirection direction, const Context& limits)
         : f_(f), layout_(layout), direction_(direction), index_(index), collection_(collection),
           framing_(framing), strings_(f.string_offsets, index),
@@ -127,7 +127,7 @@ public:
         state->kind = kind;
         recovery_ = std::move(state);
     }
-    void seed_recovery(std::shared_ptr<const OpaqueStreamProvenance> state, const Context& c,
+    void seed_recovery(std::shared_ptr<const COpaqueStreamProvenance> state, const Context& c,
                        RecoveryDocumentKind kind) {
         if (!state)
             return;
@@ -139,25 +139,25 @@ public:
             (void)strings_.intern_string(str, c);
         classes_.seed(*recovery_, c);
     }
-    std::shared_ptr<const OpaqueStreamProvenance> opaque_provenance() const override {
+    std::shared_ptr<const COpaqueStreamProvenance> opaque_provenance() const override {
         return recovery_;
     }
     std::string_view opaque_format_id() const noexcept override {
         return "LO6B:1";
     }
-    std::shared_ptr<const OpaqueStreamProvenance> captured_provenance() const noexcept {
+    std::shared_ptr<const COpaqueStreamProvenance> captured_provenance() const noexcept {
         return captured_opaque_ ? recovery_ : nullptr;
     }
-    bool accepts_opaque(const GenericData& data) const noexcept override {
+    bool accepts_opaque(const CGenericData& data) const noexcept override {
         return writing_recovery() && data.stream_provenance == recovery_ &&
                data.format == opaque_format_id() && !data.unknown_class_name &&
                data.graph_identity_context == (recovery_->kind == RecoveryDocumentKind::graph);
     }
-    GenericValue capture_opaque(std::istream& in, const Context& c) override {
+    CGenericValue capture_opaque(std::istream& in, const Context& c) override {
         if (!recovery_ || writing_recovery())
             throw Error("binary opaque capture unavailable");
-        GenericValue value;
-        value.kind = GenericValue::Kind::fragment;
+        CGenericValue value;
+        value.kind = CGenericValue::Kind::fragment;
         read_payload(in, c, [&](std::istream& source) {
             for (auto ch = source.rdbuf()->sbumpc(); ch != EOF; ch = source.rdbuf()->sbumpc()) {
                 if (value.spelling.size() >= c.max_graph_bytes)
@@ -179,7 +179,7 @@ public:
     void attach_root_provenance(CObject& root) const {
         if (!captured_opaque_ || root.generic_data())
             return;
-        auto data = std::make_unique<GenericData>();
+        auto data = std::make_unique<CGenericData>();
         data->format = opaque_format_id();
         data->stream_provenance = recovery_;
         root.replace_generic_data(std::move(data));
@@ -245,8 +245,8 @@ public:
             }
         }
     }
-    BinaryDocumentInfo info() const {
-        BinaryDocumentInfo result;
+    CBinaryDocumentInfo info() const {
+        CBinaryDocumentInfo result;
         result.strings = strings_.snapshot();
         result.classes = classes_.classes();
         result.dynamic_types = classes_.dynamic_types();

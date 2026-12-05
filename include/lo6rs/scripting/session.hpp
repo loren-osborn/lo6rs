@@ -8,8 +8,8 @@
 namespace lo6rs::scripting {
 /// Session-scoped bindings, conversions and opaque-field context; no engine ownership.
 class Session {
-    detail::ObjectBindings bindings_;
-    detail::ValueConversions conversions_;
+    detail::CObjectBindings bindings_;
+    detail::CValueConversions conversions_;
     const serialization::Format* generic_default_{};
     memory::any format_state_;
     serialization::Context format_context() const {
@@ -91,14 +91,14 @@ public:
         type.validate_boxed(result);
         return result;
     }
-    ObjectToken bind_receiver(ObjectView receiver) {
+    CObjectToken bind_receiver(CObjectView receiver) {
         return bindings_.bind(std::move(receiver));
     }
-    ObjectToken bind(CObject& o) {
-        return bindings_.bind(ObjectView(o));
+    CObjectToken bind(CObject& o) {
+        return bindings_.bind(CObjectView(o));
     }
-    ObjectToken bind(const CObject& o) {
-        return bindings_.bind(ObjectView(o));
+    CObjectToken bind(const CObject& o) {
+        return bindings_.bind(CObjectView(o));
     }
     /// Register paired converters for otherwise unsupported native value types.
     template <class T>
@@ -107,19 +107,19 @@ public:
                                    std::function<T(const Value&)> from_script) {
         conversions_.register_value_conversion<T>(std::move(to_script), std::move(from_script));
     }
-    std::vector<std::string> generic_keys(ObjectToken t) const {
+    std::vector<std::string> generic_keys(CObjectToken t) const {
         std::vector<std::string> keys;
         for (auto& p : bindings_.object(t).generic_properties())
             keys.emplace_back(p.key);
         return keys;
     }
-    std::string generic_get(ObjectToken t, std::string_view key) const {
+    std::string generic_get(CObjectToken t, std::string_view key) const {
         for (auto& p : bindings_.object(t).generic_properties())
             if (p.key == key)
                 return p.value.render();
         throw std::out_of_range("unknown generic property");
     }
-    void generic_set(ObjectToken t, std::string_view key, std::string_view value) const {
+    void generic_set(CObjectToken t, std::string_view key, std::string_view value) const {
         auto& o = bindings_.view(t).get();
         if (!o.generic_data())
             throw std::out_of_range("unknown generic property");
@@ -129,17 +129,17 @@ public:
         auto next = serialization::parse_generic_value(value, format, c);
         o.edit_generic_property(key, std::move(next));
     }
-    void generic_add(ObjectToken t, std::string_view key, std::string_view value) const {
+    void generic_add(CObjectToken t, std::string_view key, std::string_view value) const {
         auto& o = bindings_.view(t).get();
         serialization::replace_generic_snapshot(
             o,
             serialization::with_generic_added(o, key, value, generic_default_, format_context()));
     }
-    void generic_erase(ObjectToken t, std::string_view key) const {
+    void generic_erase(CObjectToken t, std::string_view key) const {
         auto& o = bindings_.view(t).get();
         serialization::replace_generic_snapshot(o, serialization::with_generic_erased(o, key));
     }
-    Description describe(ObjectToken t) const {
+    Description describe(CObjectToken t) const {
         Description d;
         auto& cls = bindings_.object(t).class_info();
         for (auto& p : reflected_properties(bindings_.view(t)))
@@ -148,22 +148,22 @@ public:
             d.methods.push_back(m->name());
         return d;
     }
-    Value get(ObjectToken t, std::string_view n) const {
+    Value get(CObjectToken t, std::string_view n) const {
         auto p = reflected_property(bindings_.view(t), n);
         return script(p.type(), p.boxed());
     }
-    void set(ObjectToken t, std::string_view n, const Value& v) const {
+    void set(CObjectToken t, std::string_view n, const Value& v) const {
         (void)bindings_.view(t).get();
         auto p = reflected_property(bindings_.view(t), n);
         p.assign(native(p.type(), v), format_context());
     }
-    Value get_bitfield(ObjectToken token, std::string_view property,
+    Value get_bitfield(CObjectToken token, std::string_view property,
                        std::string_view member) const {
         auto p = reflected_property(bindings_.view(token), property);
         auto& field = p.type().bitfield_member(member);
         return script(*field.type, p.type().bitfield_get(p.boxed(), member));
     }
-    void set_bitfield(ObjectToken token, std::string_view property, std::string_view member,
+    void set_bitfield(CObjectToken token, std::string_view property, std::string_view member,
                       const Value& next) const {
         (void)bindings_.view(token).get();
         auto p = reflected_property(bindings_.view(token), property);
@@ -171,7 +171,7 @@ public:
         p.assign(p.type().bitfield_set(p.boxed(), member, native(*field.type, next)),
                  format_context());
     }
-    Value invoke(ObjectToken t, std::string_view n, const std::vector<Value>& args) const {
+    Value invoke(CObjectToken t, std::string_view n, const std::vector<Value>& args) const {
         auto& o = bindings_.object(t);
         auto& m = o.class_info().method(n);
         if (args.size() < m.required_parameters() || args.size() > m.parameters().size())
@@ -180,11 +180,11 @@ public:
         for (std::size_t i = 0; i < args.size(); ++i) {
             auto& p = m.parameters()[i];
             if (p.passing != Passing::value && p.type->kind() == TypeKind::object) {
-                auto token = std::get_if<ObjectToken>(&args[i]);
+                auto token = std::get_if<CObjectToken>(&args[i]);
                 if (!token)
                     throw std::invalid_argument("expected object reference");
                 a.emplace_back(
-                    ObjectRef{&bindings_.object(*token), bindings_.view(*token).read_only()});
+                    CObjectRef{&bindings_.object(*token), bindings_.view(*token).read_only()});
             } else {
                 if (p.passing == Passing::mutable_reference)
                     throw std::invalid_argument(

@@ -8,7 +8,7 @@
 
 namespace lo6rs::serialization {
 inline void write_graph_impl(std::ostream& s, const CObject& root, const Format& f,
-                             const Context& options, const ObjectGraph* original) {
+                             const Context& options, const CObjectGraph* original) {
     const auto plan = detail::graph_plan(f, options);
     Context c = options;
     c.object_identity = plan.identity;
@@ -17,8 +17,8 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         detail::write_inline_graph(s, root, f, std::move(c), original);
         return;
     }
-    detail::ObjectWriteTraversal traversal(detail::TraversalTopology::graph);
-    detail::AddressIdentity32 address_ids;
+    detail::CObjectWriteTraversal traversal(detail::TraversalTopology::graph);
+    detail::CAddressIdentity32 address_ids;
     memory::UnorderedSet<std::string> used_ids;
     auto validate_identity = [&](std::string id) {
         if (traversal.node_count() >= c.max_collection)
@@ -50,7 +50,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
             traversal.retain_identity(original->at(i), validate_identity(std::move(id)));
         }
     }
-    c.write_object_edge = [&](std::ostream& out, ObjectWriteEdge edge,
+    c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const Context& child) -> std::optional<std::string> {
         if (edge.kind != ObjectEdgeKind::embedded)
             return edge.object ? c.discover_object(*edge.object) : std::string{};
@@ -62,7 +62,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const Format&
         return std::nullopt;
     };
     c.discover_object(root);
-    memory::Vector<InlineGraphRecord> records;
+    memory::Vector<CInlineGraphRecord> records;
     auto remaining = c.max_graph_bytes;
     for (std::size_t i = 0; i < traversal.node_count(); ++i) {
         const auto* node = &traversal.node(i);
@@ -141,7 +141,7 @@ inline void write_graph(std::ostream& s, const CObject& root, const Format& f,
 // Explicit original-document export: keep the source identity context for
 // opaque values and nodes reachable only through those values. For normal
 // saves, use the root overload to allocate fresh traversal identities.
-inline void write_graph(std::ostream& s, const ObjectGraph& graph, const Format& f,
+inline void write_graph(std::ostream& s, const CObjectGraph& graph, const Format& f,
                         const Context& options = {}) {
     write_graph_impl(s, graph.root(), f, options, &graph);
 }

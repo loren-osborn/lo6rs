@@ -17,7 +17,7 @@ template <class Hook, class Reflected> void reflected_body(Hook&& hook, Reflecte
 }
 
 /// A selected native property or custom migration field; descriptors outlive the operation.
-struct BoundField {
+struct CBoundField {
     const CProperty* property;
     const CSerializedField* adapter;
     std::string_view name;
@@ -26,8 +26,8 @@ struct BoundField {
         return adapter ? *adapter->type : property->type();
     }
 };
-inline memory::Vector<BoundField> fields(const CClassInfo& cls, const Context& c) {
-    auto result = cls.parent() ? fields(*cls.parent(), c) : memory::Vector<BoundField>{};
+inline memory::Vector<CBoundField> fields(const CClassInfo& cls, const Context& c) {
+    auto result = cls.parent() ? fields(*cls.parent(), c) : memory::Vector<CBoundField>{};
     if (auto i = c.profiles.find(&cls); i != c.profiles.end()) {
         for (auto& f : cls.profile(i->second).fields) {
             if (f.custom_write)
@@ -45,7 +45,7 @@ inline memory::Vector<BoundField> fields(const CClassInfo& cls, const Context& c
     return result;
 }
 /// Field names in profile order, including inherited fields.
-inline memory::Vector<memory::String> field_schema(const memory::Vector<BoundField>& fields) {
+inline memory::Vector<memory::String> field_schema(const memory::Vector<CBoundField>& fields) {
     memory::Vector<memory::String> result;
     for (const auto& field : fields)
         result.emplace_back(field.name);
@@ -60,7 +60,7 @@ inline bool declared_property_name(const CClassInfo& cls, std::string_view name)
 }
 // Avoid copying potentially large graph identity maps for ordinary formats.
 inline std::optional<Context> field_context(const Format& f, const Context& c,
-                                            const CClassInfo& owner, const BoundField& field) {
+                                            const CClassInfo& owner, const CBoundField& field) {
     if (!f.sequence_item_prefix_write && !f.sequence_item_prefix_read &&
         !f.sequence_begin_context_write && !f.sequence_begin_context_read &&
         !f.tree_class_context_write && !f.tree_class_context_read && !f.tree_parameters_write &&

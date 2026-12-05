@@ -239,7 +239,7 @@ of bucket order. Duplicate keys and invalid descriptors/values fail before
 assignment. Reflected replacement constructs a new container with the
 existing destination allocator, then swaps it into place. This supports
 copy-constructible but deliberately nonassignable mapped values, such as
-`ResourceIndex` and vectors of indices, without relying on a standard library's
+`CResourceIndex` and vectors of indices, without relying on a standard library's
 map node-reuse strategy. A native `CObject` with such members must likewise
 implement its own copy assignment by staging replacement collections (see
 ALife's `Genome`); an implicit container assignment is not portable.
@@ -254,7 +254,7 @@ widgets are not yet implemented. No default encoding for preexisting types chang
 
 ## Image and byte-buffer values
 
-`<lo6rs/image.hpp>` provides `ByteBuffer` (owned provider-backed bytes) and
+`<lo6rs/image.hpp>` provides `CByteBuffer` (owned provider-backed bytes) and
 `Image` (dimensions, named pixel format, packed pixel bytes and optional inline
 RGBA palette). `byte_buffer_type()` and `image_type()` are normal copyable
 semantic descriptors; typed replacement participates in ordinary editor undo.
@@ -293,13 +293,13 @@ retains the rollback snapshot and semantic validation.
 
 ## Geometry and owned C strings
 
-`Point2<T>` and `point_type<T>(component)` expose two real native components
+`CPoint2<T>` and `point_type<T>(component)` expose two real native components
 through the fixed-array contract, including component validation, scripting and
 editing. Component enumeration snapshots the actual native members, without
 first boxing a temporary array. Geometry descriptors also reuse the typed array
 composition, default and read helpers without boxing the intermediate array.
 `polygon_type` is an ordinary ordered sequence of points; it does not
-impose a winding or topology policy. `Rgba8` / `rgba8_type()` represent four
+impose a winding or topology policy. `CRgba8` / `rgba8_type()` represent four
 8-bit channels, with opaque alpha as the semantic default. These are reusable
 semantic values, not a claim about historical Velocity struct layouts.
 
@@ -322,7 +322,7 @@ by independently allocated runtime values and authoritative runtime properties.
 Custom descriptors remain responsible for accurately reporting native layout
 and constructing a valid lifetime.
 
-An entry has a name, explicit stable type tag and an owned typed `RuntimeValue`;
+An entry has a name, explicit stable type tag and an owned typed `CRuntimeValue`;
 there is no implicit inference, class mutation, or missing-definition warning.
 Two objects may use the same entry name with different registered types.
 Native names (programmatic and human), recovered names, duplicates and the
@@ -334,7 +334,7 @@ vocabularies and reconfiguration are not supported by this implementation.
 
 Dynamic entries participate in `reflected_properties`, `reflected_property`,
 ordinary typed editing, scripting, graph discovery, tree reconstruction and
-resource retention. `ReflectedPropertyView::dynamic()` distinguishes them from
+resource retention. `CReflectedPropertyView::dynamic()` distinguishes them from
 promoted recovery fields; view addresses are borrowed until mutation. Editor
 `add_dynamic`, `erase_dynamic` and `rename_dynamic` are undoable; the undo record
 retains value snapshots (and thus any owning references). There is no separate

@@ -8,7 +8,7 @@
 namespace lo6rs::serialization::detail {
 /// Builds shared immutable recovery definitions from final native storage.
 /// Its access to private object state is limited to recovery population discovery.
-class UnknownPopulationBuilder {
+class CUnknownPopulationBuilder {
     // Native inline values may have been moved or copied by staged setters.
     // Walk final reflected storage, never pointers to temporary codec values.
     static bool contains_inline(const CType& type, std::size_t depth) {
@@ -82,8 +82,8 @@ class UnknownPopulationBuilder {
         std::shared_ptr<CUnknownPropertySet> definitions;
         std::shared_ptr<const CUnknownClass> unknown;
         memory::UnorderedMap<std::string_view, std::size_t> fields;
-        memory::Vector<GenericData*> members;
-        memory::Vector<memory::Vector<GenericProperty*>> samples;
+        memory::Vector<CGenericData*> members;
+        memory::Vector<memory::Vector<CGenericProperty*>> samples;
     };
     using Populations = memory::Vector<Population>;
     using ClassDefinitions = memory::Vector<std::shared_ptr<const CUnknownClass>>;
@@ -176,7 +176,7 @@ class UnknownPopulationBuilder {
         }
     }
     static void prove_property(CUnknownPropertySet& definitions, CUnknownProperty& property,
-                               const memory::Vector<GenericProperty*>& samples, const Format& f,
+                               const memory::Vector<CGenericProperty*>& samples, const Format& f,
                                const Context& c, const Context& probe) {
         auto candidates = c.unknown_property_candidates(definitions, property, f);
         if (candidates.size() > c.max_collection)
@@ -185,7 +185,7 @@ class UnknownPopulationBuilder {
             if (!type || !value_candidate(*type, c.max_depth))
                 throw std::invalid_argument("invalid unknown property type candidate");
         for (auto& type : candidates) {
-            memory::Vector<std::shared_ptr<const RuntimeValue>> staged;
+            memory::Vector<std::shared_ptr<const CRuntimeValue>> staged;
             if (c.promote_unknown_properties)
                 staged.reserve(samples.size());
             bool matches = true;

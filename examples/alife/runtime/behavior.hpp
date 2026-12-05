@@ -20,9 +20,9 @@ inline constexpr BehaviorDefinition behavior_definitions[] = {
     {"ALifePatientHunter", "Patient hunter", "hunt", 30, true}};
 const BehaviorDefinition* behavior_definition(std::string_view name, bool human);
 // Both hosts use the same bounded energy and flag default conversion.
-void allow_behavior_types(scripting::ClassDeclarations& declarations);
+void allow_behavior_types(scripting::CClassDeclarations& declarations);
 class BehaviorHost {
-    using Declarations = scripting::ClassDeclarations;
+    using Declarations = scripting::CClassDeclarations;
     std::shared_ptr<scripting::Session> session_ = std::make_shared<scripting::Session>();
     Declarations declarations_;
     static Declarations::CallableResolver

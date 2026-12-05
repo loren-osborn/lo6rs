@@ -15,11 +15,11 @@ inline void finalize_tree_population(const TreePopulation& nodes, const Format& 
                                      const Context& c) {
     memory::Vector<std::shared_ptr<const CUnknownClass>> classes;
     memory::Vector<std::shared_ptr<const CUnknownPropertySet>> properties;
-    UnknownPopulationBuilder::finalize(nodes, f, c, classes, properties);
+    CUnknownPopulationBuilder::finalize(nodes, f, c, classes, properties);
 }
 /// A document-local reader. Context callbacks borrow this session; it must
 /// outlive all nested reads and the final population recovery pass.
-class TreeReadSession {
+class CTreeReadSession {
     const Format& f_;
     std::size_t count_ = 0;
     TreeUnknownBases unknown_bases_;
@@ -77,7 +77,7 @@ class TreeReadSession {
             nodes_.push_back(object);
         return object;
     }
-    std::shared_ptr<CObject> read_edge(std::istream& in, ObjectReadEdge edge,
+    std::shared_ptr<CObject> read_edge(std::istream& in, CObjectReadEdge edge,
                                        const Context& child) {
         if (edge.kind == ObjectEdgeKind::shared)
             return read_node(in, edge.declared_class(), child.nested(), false);
@@ -104,9 +104,9 @@ class TreeReadSession {
     }
 
 public:
-    explicit TreeReadSession(const Format& f) : f_(f) {}
-    TreeReadSession(const TreeReadSession&) = delete;
-    TreeReadSession& operator=(const TreeReadSession&) = delete;
+    explicit CTreeReadSession(const Format& f) : f_(f) {}
+    CTreeReadSession(const CTreeReadSession&) = delete;
+    CTreeReadSession& operator=(const CTreeReadSession&) = delete;
 
     TreeUnknownBases& unknown_bases() noexcept {
         return unknown_bases_;
@@ -114,7 +114,7 @@ public:
     void install(Context& c, bool discovered = false) {
         discovered_ = discovered;
         recover_ = c.requests_unknown_recovery();
-        c.read_object_edge = [this](std::istream& in, ObjectReadEdge edge, const Context& child) {
+        c.read_object_edge = [this](std::istream& in, CObjectReadEdge edge, const Context& child) {
             return read_edge(in, edge, child);
         };
         c.read_object_value = [this](std::istream& in, CObject& object, const Context& child) {

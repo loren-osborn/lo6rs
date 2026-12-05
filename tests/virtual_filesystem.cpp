@@ -21,7 +21,7 @@ using namespace lo6rs::resources;
 struct Tag {
     using dependencies = Dependencies<>;
 };
-class MemoryFilesystem final : public VirtualFilesystem {
+class MemoryFilesystem final : public CVirtualFilesystem {
 public:
     std::vector<std::string> files{"z.res", "a.res", "sub/b.res", "a.res", "ignore.txt"};
     std::map<std::string, std::string> contents{
@@ -89,7 +89,7 @@ int main() {
         THROWS(discover_virtual_files(sealed, fs, "assets", map, load));
         CHECK(sealed.size() == 0);
         THROWS(discover_virtual_files(other, fs, "../assets", map, load));
-        THROWS(discover_virtual_files(other, std::shared_ptr<const VirtualFilesystem>{}, "assets",
+        THROWS(discover_virtual_files(other, std::shared_ptr<const CVirtualFilesystem>{}, "assets",
                                       map, load));
         auto decoder = [state = std::make_unique<int>(40)](std::string_view,
                                                            std::istream&) mutable {

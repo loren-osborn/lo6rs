@@ -7,7 +7,7 @@
 
 namespace lo6rs::serialization {
 // Explicit old counted grammar for consumers that need to import legacy data.
-struct LegacyText {
+struct CLegacyText {
     static constexpr std::string_view id = "legacy-text", label = "Legacy counted text";
     static constexpr bool human_readable = true;
     // Generic values can be read at both named-field and sequence-item boundaries.
@@ -52,11 +52,11 @@ struct LegacyText {
     }
     // Preserve the lexical key and separator of an opaque field, excluding
     // outer indentation. This consumes only the header, never the value.
-    static std::optional<FieldHeader> next_field_header(std::istream& s, const Context& c) {
+    static std::optional<CFieldHeader> next_field_header(std::istream& s, const Context& c) {
         s >> std::ws;
         if (s.peek() == '}')
             return std::nullopt;
-        FieldHeader result;
+        CFieldHeader result;
         auto take = [&] {
             if (result.spelling.size() >= c.max_graph_bytes)
                 throw Error("field header byte limit exceeded");
@@ -124,8 +124,8 @@ struct LegacyText {
                 throw Error("invalid preserved field spacing");
         detail::literal(s, space);
     }
-    static const NamedFieldLayoutCodec& layout_codec() {
-        static const NamedFieldLayoutCodec codec{
+    static const CNamedFieldLayoutCodec& layout_codec() {
+        static const CNamedFieldLayoutCodec codec{
             &read_layout_space, [](std::ostream& s) { detail::put(s, '{'); },
             [](std::ostream& s, std::string_view key, std::string_view prefix,
                std::string_view spelling, const Context& c) {
@@ -145,8 +145,8 @@ struct LegacyText {
             }};
         return codec;
     }
-    static GenericValue read_generic(std::istream& s, const Context& c) {
-        return detail::GenericParser(s, c).parse();
+    static CGenericValue read_generic(std::istream& s, const Context& c) {
+        return detail::CGenericParser(s, c).parse();
     }
     static bool complete_generic_value(std::istream& s) {
         if (s.fail())
@@ -155,7 +155,7 @@ struct LegacyText {
             s >> std::ws;
         return !s.bad() && s.rdbuf()->sgetc() == EOF;
     }
-    static void write_generic(std::ostream& s, const GenericValue& value, const Context& c) {
+    static void write_generic(std::ostream& s, const CGenericValue& value, const Context& c) {
         auto text = value.render();
         if (text.size() > c.max_string)
             throw Error("opaque value byte limit exceeded");

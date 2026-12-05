@@ -47,7 +47,7 @@ void test_local_contracts() {
     require(format<Text>().inline_graph && format<Text>().tree_class_read &&
                 format<Text>().sequence_has_item &&
                 std::count(formats().begin(), formats().end(), &format<Text>()) == 1 &&
-                formats().back() == &format<LegacyText>(),
+                formats().back() == &format<CLegacyText>(),
             "ALife must select revised Text once and retain explicit legacy migration");
     {
         Bookmark bookmark;

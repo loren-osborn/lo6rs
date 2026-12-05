@@ -111,7 +111,7 @@ const CClassInfo& define_runtime(std::string_view name, const CClassInfo& base) 
     auto cls = std::make_unique<CRuntimeDefinedClass>(Name{name, name}, &base);
     cls->add_runtime_property(Name{"extra", "Extra"}, integer_type<int>(0, 100, 7));
     cls->implement_method(
-        "score_n", [](ObjectView self, const std::vector<memory::any>& args) -> memory::any {
+        "score_n", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
             CHECK(self.read_only());
             return self.read().class_info().property("extra").get<int>(self.read()) +
                    memory::any_cast<int>(args.at(0));
@@ -134,7 +134,7 @@ void recovery(const CClassInfo& runtime_info) {
         return (name == "Missing plain" && &base == &Plain::static_class_info()) ||
                (name == "Missing behavior" && &base == &Behavior::static_class_info());
     };
-    for (const auto* f : {&format<Text>(), &format<LegacyText>()}) {
+    for (const auto* f : {&format<Text>(), &format<CLegacyText>()}) {
         std::ostringstream output;
         write_graph(output, source, *f);
         auto text = output.str();

@@ -14,8 +14,8 @@ struct Node final : CObject {
     std::vector<std::string> details;
     std::vector<const Node*> children, references;
     // Snapshot-only typed payload; not an instance serialization field.
-    std::optional<MetadataValue> attribute;
-    std::optional<SerializedMetadata> raw_metadata;
+    std::optional<CMetadataValue> attribute;
+    std::optional<CSerializedMetadata> raw_metadata;
     LO6RS_DECLARE_CLASS(Node, CObject);
 };
 inline const CClassInfo& Node::static_class_info() {
@@ -133,7 +133,7 @@ class Snapshot {
         for (const auto& value : values) {
             const auto* definition = metadata_schema().find(value.key, target);
             auto& n = make(definition->name, "metadata attribute", parent);
-            n.attribute = MetadataValue{value.key, value.type->copy_boxed(value.value), value.type};
+            n.attribute = CMetadataValue{value.key, value.type->copy_boxed(value.value), value.type};
             type(*value.type, n);
         }
     }
@@ -166,7 +166,7 @@ class Snapshot {
             node.details.push_back("source bytes: " + std::to_string(entry.source.bytes.size()));
             if (auto& value = entry.validated) {
                 node.attribute =
-                    MetadataValue{value->key, value->type->copy_boxed(value->value), value->type};
+                    CMetadataValue{value->key, value->type->copy_boxed(value->value), value->type};
                 type(*value->type, node);
             }
         }

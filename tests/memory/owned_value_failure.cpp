@@ -16,7 +16,7 @@ using namespace lo6rs::serialization;
 using PairAllocator = std::pmr::polymorphic_allocator<std::pair<const int, int>>;
 struct OwnedValues : CObject {
     Image image;
-    ByteBuffer bytes;
+    CByteBuffer bytes;
     CString label;
     std::pmr::map<int, int> values{memory::resource()};
     LO6RS_DECLARE_CLASS(OwnedValues, CObject);

@@ -51,7 +51,7 @@ LO6RS_END_CLASS()
 struct Bridge : CRuntimeDefined<Behavior> {
     using CRuntimeDefined<Behavior>::CRuntimeDefined;
     int score() const override {
-        return memory::any_cast<int>(dispatch_runtime_method(ObjectView(*this), "score"));
+        return memory::any_cast<int>(dispatch_runtime_method(CObjectView(*this), "score"));
     }
 };
 struct WrongBridge : Behavior {
@@ -102,7 +102,7 @@ std::unique_ptr<CRuntimeDefinedClass> definition(bool hunter) {
     }
     cls->implement_method("score",
                           [property = hunter ? "aggression" : "caution"](
-                              ObjectView self, const std::vector<memory::any>&) -> memory::any {
+                              CObjectView self, const std::vector<memory::any>&) -> memory::any {
                               const auto& object = self.read();
                               return dynamic_cast<const Behavior&>(object).rank *
                                      object.class_info().property(property).get<int>(object);
@@ -143,7 +143,7 @@ void check_defaults(const CClassInfo& hunter, const CClassInfo& grazer) {
     rejects([&] { x = copy; });
     probe::cancel_failure();
     CHECK(x.score() == 14 && copy.score() == 16 && probe::outstanding() == before);
-    auto view = ObjectView(x);
+    auto view = CObjectView(x);
     x = copy;
     CHECK(view.alive() && &view.read() == &x && x.score() == 16);
     p.set(copy, 6);
@@ -224,7 +224,7 @@ void invalid_definitions() {
                                                        &Behavior::static_class_info());
     fake->add_metadata("version", 1);
     fake->implement_method(
-        "score", [](ObjectView, const std::vector<memory::any>&) -> memory::any { return 0; });
+        "score", [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 0; });
     const auto* nonbridge = fake.get();
     register_runtime_class(std::move(fake),
                            [](const CClassInfo& c) { return std::make_unique<WrongBridge>(c); });

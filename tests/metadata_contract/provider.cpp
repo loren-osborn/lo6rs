@@ -4,9 +4,9 @@ namespace {
 constinit int calls = 0;
 }
 namespace lo6rs {
-const MetadataSchema& application_metadata_schema() {
+const CMetadataSchema& application_metadata_schema() {
     ++calls;
-    static const MetadataSchema schema{
+    static const CMetadataSchema schema{
         {{"version", "Version"}, MetadataTarget::class_definition, integer_type<int>(1, 9), true},
         {{"tag", "Tag"}, MetadataTarget::class_definition, make_type<TagType>(), false},
         {{"note", "Note"}, MetadataTarget::class_definition, string_type(), false},

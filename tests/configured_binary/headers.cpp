@@ -1,6 +1,6 @@
 #include "fixture.hpp"
 
-class NetworkHeader final : public StreamBinaryHeaderCodec {
+class NetworkHeader final : public CStreamBinaryHeaderCodec {
 public:
     std::size_t extent(std::size_t extra) const override {
         return 20 + 4 * (3 + extra);
@@ -8,7 +8,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
     }
-    void write(std::ostream& out, const StreamBinaryHeader& h) const override {
+    void write(std::ostream& out, const CStreamBinaryHeader& h) const override {
         auto index = network_index32();
         out.write(h.magic.data(), static_cast<std::streamsize>(h.magic.size()));
         index->write(out, h.total);
@@ -18,9 +18,9 @@ public:
         for (auto i : h.offsets)
             index->write(out, i);
     }
-    StreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
+    CStreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
         auto index = network_index32();
-        StreamBinaryHeader h;
+        CStreamBinaryHeader h;
         h.magic.resize(4);
         if (!in.read(h.magic.data(), 4))
             throw Error("truncated header magic");
@@ -34,7 +34,7 @@ public:
         return h;
     }
 };
-class ShortHeader final : public StreamBinaryHeaderCodec {
+class ShortHeader final : public CStreamBinaryHeaderCodec {
 public:
     std::size_t extent(std::size_t) const override {
         return 8;
@@ -42,18 +42,18 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
     }
-    void write(std::ostream&, const StreamBinaryHeader&) const override {}
-    StreamBinaryHeader read(std::istream&, std::size_t) const override {
+    void write(std::ostream&, const CStreamBinaryHeader&) const override {}
+    CStreamBinaryHeader read(std::istream&, std::size_t) const override {
         return {};
     }
 };
 void independent_header() {
-    auto cfg = BinaryConfiguration::dictionary();
+    auto cfg = CBinaryConfiguration::dictionary();
     cfg.magic = "TEST";
     cfg.revision = 2;
     cfg.header_component = std::make_shared<NetworkHeader>();
     cfg.sections = {BinarySection::objects, BinarySection::strings, BinarySection::classes};
-    CompiledBinaryFormat custom(cfg);
+    CCompiledBinaryFormat custom(cfg);
     Entry a, b;
     a.next = &b;
     b.next = &a;
@@ -77,15 +77,15 @@ void independent_header() {
     check_graph(first, a, b);
     check_graph(second, a, b);
     cfg.revision = 1;
-    THROWS(CompiledBinaryFormat(cfg));
+    THROWS(CCompiledBinaryFormat(cfg));
     cfg.revision = 2;
     cfg.header_component = std::make_shared<ShortHeader>();
-    CompiledBinaryFormat broken(cfg);
+    CCompiledBinaryFormat broken(cfg);
     std::ostringstream out;
     THROWS(broken.write_graph(out, a));
     CHECK(out.str().empty());
     THROWS(load_graph(broken, bytes));
-    auto bare = BinaryConfiguration::packed();
+    auto bare = CBinaryConfiguration::packed();
     bare.header_component = std::make_shared<NetworkHeader>();
-    THROWS(CompiledBinaryFormat(bare));
+    THROWS(CCompiledBinaryFormat(bare));
 }

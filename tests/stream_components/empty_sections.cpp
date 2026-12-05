@@ -1,19 +1,19 @@
 #include "fixture.hpp"
 
-class EmptySectionState final : public StreamSectionState {
+class EmptySectionState final : public CStreamSectionState {
 public:
-    void write(std::ostream&, const Context&, const StreamStringServices&) override {}
-    void read(std::istream&, const Context&, const StreamStringServices&) override {}
+    void write(std::ostream&, const Context&, const CStreamStringServices&) override {}
+    void read(std::istream&, const Context&, const CStreamStringServices&) override {}
 };
-class EmptySection final : public StreamSectionComponent {
+class EmptySection final : public CStreamSectionComponent {
 public:
-    StreamSectionSpec specification() const override {
+    CStreamSectionSpec specification() const override {
         return {"empty", {}};
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
     }
-    std::unique_ptr<StreamSectionState> create(StreamDirection, const Context&) const override {
+    std::unique_ptr<CStreamSectionState> create(StreamDirection, const Context&) const override {
         return std::make_unique<EmptySectionState>();
     }
 };
@@ -21,7 +21,7 @@ void empty_auxiliary_sections() {
     Record a, b;
     a.next = &b;
     b.next = &a;
-    auto config = BinaryConfiguration::dictionary();
+    auto config = CBinaryConfiguration::dictionary();
     config.revision = 2;
     config.extra_sections.push_back(std::make_shared<EmptySection>());
     for (const auto& order :
@@ -29,7 +29,7 @@ void empty_auxiliary_sections() {
           memory::Vector<std::string>{"strings", "empty", "classes", "objects"},
           memory::Vector<std::string>{"objects", "strings", "classes", "empty"}}) {
         config.section_order = order;
-        CompiledBinaryFormat f(config);
+        CCompiledBinaryFormat f(config);
         std::stringstream out;
         f.write_graph(out, a);
         auto graph = f.read_graph_strict(out);

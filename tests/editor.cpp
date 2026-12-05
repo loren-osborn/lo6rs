@@ -104,7 +104,7 @@ int main() {
         CHECK(s.back());
         CHECK(&s.selected() == &b);
         CHECK(memory::any_cast<int>(s.invoke("increment", {5})) == 80);
-        CommandModel model(s);
+        CCommandModel model(s);
         CHECK(model.execute("set health 81").keep_open);
         CHECK(b.health == 81);
         CHECK(model.execute("call increment 2").message == "83");
@@ -116,7 +116,7 @@ int main() {
         CHECK(s.object_names().size() == 3);
         std::istringstream input("set health 25\nundo\nredo\nquit\n");
         std::ostringstream output;
-        StreamBackend stream(input, output);
+        CStreamBackend stream(input, output);
         s.present(stream);
         CHECK(static_cast<Node&>(s.selected()).health == 25);
         CHECK(output.str().find("Health") != std::string::npos);

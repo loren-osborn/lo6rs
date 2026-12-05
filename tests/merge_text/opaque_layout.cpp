@@ -31,7 +31,7 @@ void opaque_layout() {
     std::ostringstream undo_layout;
     write_tree(undo_layout, *layout_leaf, f, layout_recovery);
     CHECK(undo_layout.str() == unusual);
-    auto injected = std::make_unique<GenericData>(*layout_leaf->generic_data());
+    auto injected = std::make_unique<CGenericData>(*layout_leaf->generic_data());
     injected->layout->fields.at("Ex\"tra").prefix = "bad";
     layout_leaf->replace_generic_data(std::move(injected));
     std::ostringstream invalid_layout;

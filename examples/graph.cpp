@@ -62,7 +62,7 @@ int main(int argc, char** argv) {
         if (argc > 1 && std::string_view(argv[1]) == "--inspect") {
             metadata::Snapshot snapshot;
             snapshot.attach(editor);
-            editor::StreamBackend backend(std::cin, std::cout);
+            editor::CStreamBackend backend(std::cin, std::cout);
             editor.present(backend);
         }
         std::cout << "Graph identity preserved\n";

@@ -12,7 +12,7 @@ namespace lo6rs::serialization {
 // The semantic header is independent of the physical header encoding.
 // Offsets use canonical slots (strings, classes, objects, then extra sections).
 // A header component has a fixed extent for a compiled section inventory.
-struct StreamBinaryHeader {
+struct CStreamBinaryHeader {
     std::string magic;
     std::uint32_t revision{};
     std::uint32_t flags{};
@@ -20,19 +20,19 @@ struct StreamBinaryHeader {
     std::uint64_t total{};
 };
 /// Physical header codec; extent must match both read and write exactly.
-class StreamBinaryHeaderCodec {
+class CStreamBinaryHeaderCodec {
 public:
-    virtual ~StreamBinaryHeaderCodec() = default;
+    virtual ~CStreamBinaryHeaderCodec() = default;
     /// Encoded byte extent for the agreed number of auxiliary sections.
     virtual std::size_t extent(std::size_t extra_sections) const = 0;
     virtual StreamRepresentation representation() const noexcept = 0;
     /// Write only the header; offsets and flags are computed by the document transport.
-    virtual void write(std::ostream&, const StreamBinaryHeader&) const = 0;
+    virtual void write(std::ostream&, const CStreamBinaryHeader&) const = 0;
     /// Decode exactly extent(extra_sections) bytes. Common validation follows decoding.
-    virtual StreamBinaryHeader read(std::istream&, std::size_t extra_sections) const = 0;
+    virtual CStreamBinaryHeader read(std::istream&, std::size_t extra_sections) const = 0;
 };
 namespace binary_detail {
-class DefaultHeader final : public StreamBinaryHeaderCodec {
+class DefaultHeader final : public CStreamBinaryHeaderCodec {
 public:
     std::size_t extent(std::size_t extra) const override {
         if (extra > (std::numeric_limits<std::size_t>::max() - 48) / 8)
@@ -42,7 +42,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
     }
-    void write(std::ostream& out, const StreamBinaryHeader& h) const override {
+    void write(std::ostream& out, const CStreamBinaryHeader& h) const override {
         detail::literal(out, h.magic);
         detail::fixed_write(out, h.revision);
         detail::fixed_write(out, h.flags);
@@ -55,8 +55,8 @@ public:
                 detail::fixed_write(out, h.offsets[i]);
         }
     }
-    StreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
-        StreamBinaryHeader h;
+    CStreamBinaryHeader read(std::istream& in, std::size_t extra) const override {
+        CStreamBinaryHeader h;
         h.magic = detail::sized_string_read(in, 4, 4, std::string{});
         h.revision = detail::fixed_read<std::uint32_t>(in);
         h.flags = detail::fixed_read<std::uint32_t>(in);
@@ -73,7 +73,7 @@ public:
     }
 };
 } // namespace binary_detail
-inline std::shared_ptr<const StreamBinaryHeaderCodec> default_binary_header() {
+inline std::shared_ptr<const CStreamBinaryHeaderCodec> default_binary_header() {
     static const auto header = std::make_shared<const binary_detail::DefaultHeader>();
     return header;
 }

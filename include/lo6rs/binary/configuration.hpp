@@ -12,7 +12,7 @@
 
 namespace lo6rs::serialization {
 /// Declarative configuration; compilation validates representation and section dependencies.
-struct BinaryConfiguration {
+struct CBinaryConfiguration {
     std::string magic = "LO6B";
     std::uint32_t revision = 1;
     memory::Vector<BinarySection> sections{BinarySection::strings, BinarySection::classes,
@@ -30,20 +30,20 @@ struct BinaryConfiguration {
     // Empty magic selects an externally framed/bare positional document.
     memory::Map<std::string, std::uint32_t> class_versions;
     std::function<std::uint32_t(const CClassInfo&)> class_version;
-    std::function<std::optional<BinaryTypeLayout>(const CType&)> describe_type;
+    std::function<std::optional<CBinaryTypeLayout>(const CType&)> describe_type;
     // Consumer-defined representations require a distinct externally agreed revision.
-    std::optional<StreamValueConfiguration> value_components;
-    std::shared_ptr<const StreamIndexCodec> index_component, count_component;
-    std::shared_ptr<const StreamBinaryHeaderCodec> header_component;
-    std::shared_ptr<const StreamFieldCodec> field_component;
-    std::shared_ptr<const StreamCollectionCodec> collection_component;
-    std::shared_ptr<const StreamGraphEnvelopeCodec> graph_envelope = table_graph_envelope();
+    std::optional<CStreamValueConfiguration> value_components;
+    std::shared_ptr<const CStreamIndexCodec> index_component, count_component;
+    std::shared_ptr<const CStreamBinaryHeaderCodec> header_component;
+    std::shared_ptr<const CStreamFieldCodec> field_component;
+    std::shared_ptr<const CStreamCollectionCodec> collection_component;
+    std::shared_ptr<const CStreamGraphEnvelopeCodec> graph_envelope = table_graph_envelope();
     bool custom_components() const {
         return value_components.has_value() || index_component || count_component ||
                header_component || field_component || collection_component ||
                (graph_envelope && graph_envelope != table_graph_envelope());
     }
-    memory::Vector<std::shared_ptr<const StreamSectionComponent>> extra_sections;
+    memory::Vector<std::shared_ptr<const CStreamSectionComponent>> extra_sections;
     // Empty: legacy section order followed by additional registered sections.
     // Otherwise exactly one occurrence of every enabled section name.
     memory::Vector<std::string> section_order;
@@ -71,11 +71,11 @@ struct BinaryConfiguration {
                enum_names == StringRepresentation::dictionary ||
                resource_names == StringRepresentation::dictionary;
     }
-    static BinaryConfiguration dictionary() {
+    static CBinaryConfiguration dictionary() {
         return {};
     }
-    static BinaryConfiguration packed() {
-        BinaryConfiguration c;
+    static CBinaryConfiguration packed() {
+        CBinaryConfiguration c;
         c.magic.clear();
         c.sections = {BinarySection::objects};
         c.strings = StringRepresentation::length32;

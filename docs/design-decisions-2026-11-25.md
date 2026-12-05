@@ -37,7 +37,7 @@ The objective remains an independent, list-oriented C++ reflection, serializatio
 
 Static and dynamic resource lists share a common resource-list parent/interface. An ordinary collection need not be named, globally registered, hash-indexed, sorted by name, or use permanent slots. A composite behavior may have its own per-instance sequence of behaviors; a polygon is primarily a sequence of points. Insertion or removal in an ordinary sequence may shift subsequent positions. Serialization of ordinary collection properties is serialization of their contents and meaningful order, not construction of a global resource catalog. Avoid assuming that all lists are resource lists or all lists have one lifetime model.
 
-Ordinary CObject-owning lists release their ownership of their members when entries are removed or the list is destroyed. An object survives while other owning shared pointers exist. Reflected `std::shared_ptr<T>` and `std::weak_ptr<T>` are both required, with ownership chosen case by case by the application author. Weak references must not accidentally become permanent strong references through reflection or editor access. Native resource references, in contrast, normally designate entries by typed integer index; clients must not share ownership of resource payloads with the exclusive resource-list owner. Resource access and purge lifetime rules must prevent a borrowed payload from being used after its lifetime ends. The scoped `ResourceBorrow` implementation retains an index across purge and source-index mutation without owning the payload. Raw pointers/references extracted from the guard must not outlive that retain or another sufficient retain; catalog shutdown must outlive all borrows.
+Ordinary CObject-owning lists release their ownership of their members when entries are removed or the list is destroyed. An object survives while other owning shared pointers exist. Reflected `std::shared_ptr<T>` and `std::weak_ptr<T>` are both required, with ownership chosen case by case by the application author. Weak references must not accidentally become permanent strong references through reflection or editor access. Native resource references, in contrast, normally designate entries by typed integer index; clients must not share ownership of resource payloads with the exclusive resource-list owner. Resource access and purge lifetime rules must prevent a borrowed payload from being used after its lifetime ends. The scoped `CResourceBorrow` implementation retains an index across purge and source-index mutation without owning the payload. Raw pointers/references extracted from the guard must not outlive that retain or another sufficient retain; catalog shutdown must outlive all borrows.
 
 ## 2. Resource catalog identity, membership, search and enumeration
 
@@ -143,7 +143,7 @@ For graph objects, sequential and address32 tokens remain useful default mechani
 - **Unknown data:** new Text must support class/property discovery, full nested opaque spans, typed references, class-wide parent narrowing and population-based inference/promotion for trees and graphs where applicable. Retain untouched bytes and required identity context; preserve strict rejection and trusted on-demand class loading. Reuse the existing logical discovery/construction/rollback mechanisms, not a Text-specific object engine. Format customization remains an independent requirement.
 - **Intentional format revision and migration:** supersede the current experimental Text grammar and named-enum encoding behavior; no blanket obligation to retain the old defaults, automatic format detection or old-format writing. Keep a small representative legacy ALife level and save in an isolated migration test fixture set, with explicit legacy codec/profile/schema mapping and verified conversion. All normal ALife sample levels and saves must be regenerated/migrated to the new representation, including genuine terrain subclasses instead of `TerrainSpec`/`Kind`/`Parameter`. Maintain semantic replay, retention, ownership, editing and recovery tests; replace obsolete golden bytes only as part of the documented revision. Legacy schema interpretation is an explicit consumer migration, not application-owned ordinary serialization. No Velocity-specific assumptions or JS dependency are introduced.
 
-The [migration and TDD plan](text-format-revision.md) gives illustrative syntax, merge limitations, staged acceptance tests and open implementation choices. Its examples are not a frozen grammar. The revised grammar is now the normal `Text` tag; `MergeText` is a source alias. `LegacyText` is the explicitly configured counted migration codec. Full migration regression qualification remains outstanding. The normative requirements above remain in force.
+The [migration and TDD plan](text-format-revision.md) gives illustrative syntax, merge limitations, staged acceptance tests and open implementation choices. Its examples are not a frozen grammar. The revised grammar is now the normal `Text` tag; `MergeText` is a source alias. `CLegacyText` is the explicitly configured counted migration codec. Full migration regression qualification remains outstanding. The normative requirements above remain in force.
 
 ### Format-dependent unknown-data capabilities
 
@@ -235,7 +235,7 @@ fallback still apply. A successful class registration survives a failed graph
 read. This deliberately does not choose a script engine or infer definitions
 from instance data. This has since been extended by the initial authoritative
 runtime-layout implementation: `CRuntimeDefinedClass` declares ordinary
-`CProperty` descriptors backed by individually allocated `RuntimeValue` slots,
+`CProperty` descriptors backed by individually allocated `CRuntimeValue` slots,
 and `CRuntimeDefined<Base>` supplies independent instances. Native-member
 offsets remain meaningful only for native members. This is an implementation
 choice for the first tested slice, not a mandatory physical slot layout.
@@ -243,7 +243,7 @@ The initial engine-neutral method dispatch contract now opts native signatures
 into required or optional runtime implementations; authoritative publication
 rejects missing required bindings, and native bridges select inherited or local
 callbacks through the logical class. The optional Duktape test exercises actual
-JavaScript implementations for host-registered runtime classes. A separate engine-neutral `ClassDeclarations` interface now permits trusted script-side declarations through host-exposed bridge/type factories, typed metadata conversion and callable resolution. Duktape exercises the same interface through generic host calls; no engine-specific class schema or function handle is required by the core. Persistent function handles, general reentrancy and arbitrary native vtable generation are not provided. Instance-level inferred-property integration is implemented separately from authoritative runtime classes. Definition provenance and class unloading/redefinition remain outside the established implementation. See
+JavaScript implementations for host-registered runtime classes. A separate engine-neutral `CClassDeclarations` interface now permits trusted script-side declarations through host-exposed bridge/type factories, typed metadata conversion and callable resolution. Duktape exercises the same interface through generic host calls; no engine-specific class schema or function handle is required by the core. Persistent function handles, general reentrancy and arbitrary native vtable generation are not provided. Instance-level inferred-property integration is implemented separately from authoritative runtime classes. Definition provenance and class unloading/redefinition remain outside the established implementation. See
 [runtime classes](runtime-classes.md) for the implementation contract.
 
 ## 10. Localization
@@ -492,7 +492,7 @@ For the default revision-1 framed dictionary profile, opaque known-class
 fields retain their exact framed payloads and owned, immutable document
 provenance (original strings, class layouts and resource-name domain). New
 strings append on export. Tree provenance belongs to the recovered root;
-graph export must use the original `ObjectGraph` with its original identities
+graph export must use the original `CObjectGraph` with its original identities
 and node table, including otherwise unreachable opaque-only nodes. Reject
 unsupported profiles, mixed provenance and missing retained fields rather than
 reinterpreting opaque bytes. Typed interpretation and missing-class recovery

@@ -7,11 +7,11 @@
 
 namespace lo6rs::scripting::detail {
 /// Keeps stable token indices and never recycles an expired entry.
-class ObjectBindings {
-    mutable memory::Vector<ObjectView> objects_;
+class CObjectBindings {
+    mutable memory::Vector<CObjectView> objects_;
 
 public:
-    ObjectToken bind(ObjectView view) {
+    CObjectToken bind(CObjectView view) {
         for (std::size_t i = 0; i < objects_.size(); ++i)
             if (objects_[i].alive() && objects_[i].identity() == view.identity() &&
                 objects_[i].read_only() == view.read_only())
@@ -19,15 +19,15 @@ public:
         objects_.push_back(std::move(view));
         return {objects_.size() - 1};
     }
-    const ObjectView& view(ObjectToken t) const {
+    const CObjectView& view(CObjectToken t) const {
         if (t.id >= objects_.size())
             throw std::out_of_range("invalid script object token");
         return objects_[t.id];
     }
-    const CObject& object(ObjectToken t) const {
+    const CObject& object(CObjectToken t) const {
         return view(t).read();
     }
-    ObjectToken find(const CObject* o, bool read_only = false) const {
+    CObjectToken find(const CObject* o, bool read_only = false) const {
         bool exposed = false;
         for (std::size_t i = 0; i < objects_.size(); ++i)
             if (objects_[i].alive() && objects_[i].identity() == o) {

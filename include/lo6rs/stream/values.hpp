@@ -8,37 +8,37 @@
 
 namespace lo6rs::serialization {
 /// Value-codec bindings before validation; role-specific strings override the default.
-struct StreamValueConfiguration {
-    std::shared_ptr<const StreamStringCodec> strings;
-    std::array<std::shared_ptr<const StreamStringCodec>, 5> roles{};
-    std::shared_ptr<const StreamIntegerCodec> integers;
-    void bind_string(StreamStringRole role, std::shared_ptr<const StreamStringCodec> codec) {
+struct CStreamValueConfiguration {
+    std::shared_ptr<const CStreamStringCodec> strings;
+    std::array<std::shared_ptr<const CStreamStringCodec>, 5> roles{};
+    std::shared_ptr<const CStreamIntegerCodec> integers;
+    void bind_string(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> codec) {
         auto i = static_cast<std::size_t>(role);
         if (i >= roles.size())
             throw Error("invalid stream string role");
         roles[i] = std::move(codec);
     }
-    static StreamValueConfiguration text() {
+    static CStreamValueConfiguration text() {
         return {quoted_string(), {}, decimal_integer()};
     }
-    static StreamValueConfiguration packed() {
+    static CStreamValueConfiguration packed() {
         return {length_prefixed_string(little_endian_index32()), {}, little_endian_integer()};
     }
-    static StreamValueConfiguration wire() {
+    static CStreamValueConfiguration wire() {
         return {length_prefixed_string(varuint_index()), {}, zigzag_integer()};
     }
 };
 enum class StreamPoolAvailability { absent, available };
 enum class StreamOpaquePolicy { reject, preserve_compatible };
 /// Immutable validated bindings. Per-document dictionary state is not stored here.
-class CompiledStreamValues {
-    std::array<std::shared_ptr<const StreamStringCodec>, 5> strings_;
-    std::shared_ptr<const StreamIntegerCodec> integers_;
+class CCompiledStreamValues {
+    std::array<std::shared_ptr<const CStreamStringCodec>, 5> strings_;
+    std::shared_ptr<const CStreamIntegerCodec> integers_;
     bool needs_pool_ = false;
     std::array<memory::Vector<std::string>, 5> dependencies_;
 
 public:
-    CompiledStreamValues(const StreamValueConfiguration& c, StreamDocumentKind kind,
+    CCompiledStreamValues(const CStreamValueConfiguration& c, StreamDocumentKind kind,
                          StreamPoolAvailability pool_available)
         : integers_(c.integers) {
         if (kind != StreamDocumentKind::text && kind != StreamDocumentKind::binary)
@@ -74,13 +74,13 @@ public:
         if (needs_pool_ && pool_available != StreamPoolAvailability::available)
             throw Error("string codec requires missing dictionary");
     }
-    const StreamStringCodec& string(StreamStringRole role) const {
+    const CStreamStringCodec& string(StreamStringRole role) const {
         auto i = static_cast<std::size_t>(role);
         if (i >= strings_.size())
             throw Error("invalid stream string role");
         return *strings_[i];
     }
-    const StreamIntegerCodec& integer() const noexcept {
+    const CStreamIntegerCodec& integer() const noexcept {
         return *integers_;
     }
     bool needs_pool() const noexcept {
@@ -95,33 +95,33 @@ public:
 };
 /// Document-local dispatch over a borrowed compiled plan and borrowed services.
 /// The plan and service owners must outlive this session.
-class StreamValueSession final : public StreamValueAccess {
-    const CompiledStreamValues& values_;
-    StreamStringServices services_;
+class StreamValueSession final : public CStreamValueAccess {
+    const CCompiledStreamValues& values_;
+    CStreamStringServices services_;
     StreamOpaquePolicy opaque_;
 
 public:
-    StreamValueSession(const CompiledStreamValues& values, StreamStringServices services = {},
+    StreamValueSession(const CCompiledStreamValues& values, CStreamStringServices services = {},
                        StreamOpaquePolicy opaque = StreamOpaquePolicy::reject)
         : values_(values), services_(services), opaque_(opaque) {
         if (values.needs_pool() && (!services.pool || !services.indices))
             throw Error("missing stream session dictionary services");
     }
-    const StreamStringServices& services() const noexcept {
+    const CStreamStringServices& services() const noexcept {
         return services_;
     }
     bool preserves_opaque_values() const noexcept override {
         return opaque_ == StreamOpaquePolicy::preserve_compatible;
     }
     void write_integer(std::ostream& out, std::uint64_t bits,
-                       StreamIntegerShape shape) const override {
+                       CStreamIntegerShape shape) const override {
         if (bits > stream_detail::integer_max(shape))
             throw Error("stream integer width exceeded");
         values_.integer().write(out, bits, shape);
         if (!out)
             throw Error("stream integer write failed");
     }
-    std::uint64_t read_integer(std::istream& in, StreamIntegerShape shape) const override {
+    std::uint64_t read_integer(std::istream& in, CStreamIntegerShape shape) const override {
         auto max = stream_detail::integer_max(shape);
         auto bits = values_.integer().read(in, shape);
         if (bits > max || !in)

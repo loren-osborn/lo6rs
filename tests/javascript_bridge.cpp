@@ -37,7 +37,7 @@ int main() try {
     Session session;
     JavaScriptBridge bridge(&session), other(&session);
     CHECK(&bridge.session == &session && &other.session == &session);
-    ListToken a{nullptr, 1}, b{nullptr, 2};
+    CListToken a{nullptr, 1}, b{nullptr, 2};
     CHECK(bridge.list_id(a) == 0 && bridge.list_id(b) == 1 && bridge.list_id(a) == 0);
     CHECK(bridge.list_token(0) == a && bridge.list_token(1) == b);
     CHECK(other.list_id(b) == 0 && other.list_token(0) == b);
@@ -49,7 +49,7 @@ int main() try {
     }
     CHECK(out_of_range);
 
-    auto token = [](std::size_t) -> ObjectToken { throw std::logic_error("unexpected token"); };
+    auto token = [](std::size_t) -> CObjectToken { throw std::logic_error("unexpected token"); };
     auto text = [](std::size_t) { return std::string("counter"); };
     auto empty_args = [](std::size_t) -> Value { return Array{}; };
     bridge.bind_host_callable("counter", [count = 0](const Array&) mutable -> Value {

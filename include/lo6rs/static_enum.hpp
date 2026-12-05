@@ -6,7 +6,7 @@ namespace lo6rs {
 // Reuse the ordinary semantic enum descriptor rather than introduce a second
 // serialization/editor representation. The descriptor owns its label strings.
 template <class E, std::size_t N>
-TypedType<E> enum_type(const StaticEnumLabels<E, N>& labels,
+TypedType<E> enum_type(const CStaticEnumLabels<E, N>& labels,
                        std::type_identity_t<std::optional<E>> initial = {}) {
     std::vector<std::pair<E, Name>> values;
     values.reserve(N);

@@ -4,7 +4,7 @@ struct RuntimeDecision : CRuntimeDefined<NativeDecision> {
     using CRuntimeDefined<NativeDecision>::CRuntimeDefined;
     int decide(int energy) const override {
         return lo6rs::memory::any_cast<int>(
-            dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
+            dispatch_runtime_method(CObjectView(*this), "decide", {energy}));
     }
 };
 struct RuntimeScriptHost {
@@ -21,7 +21,7 @@ define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const cha
     definition->implement_method(
         "decide",
         [weak = std::weak_ptr(host), function = std::move(function_name)](
-            ObjectView receiver,
+            CObjectView receiver,
             const std::vector<lo6rs::memory::any>& args) -> lo6rs::memory::any {
             auto active = weak.lock();
             if (!active)
@@ -74,7 +74,7 @@ void runtime_script_dispatch() {
 void script_class_declarations() {
     auto session = std::make_shared<Session>();
     auto engine = std::make_shared<TestEngine>(*session);
-    auto declarations = std::make_shared<ClassDeclarations>(
+    auto declarations = std::make_shared<CClassDeclarations>(
         session, [weak = std::weak_ptr(engine)](std::string_view name) -> Session::Callable {
             auto active = weak.lock();
             if (!active)

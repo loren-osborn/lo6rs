@@ -19,7 +19,7 @@ using namespace lo6rs::serialization;
     } while (false)
 struct Picture : CObject {
     Image image;
-    ByteBuffer extra;
+    CByteBuffer extra;
     LO6RS_DECLARE_CLASS(Picture, CObject);
 };
 LO6RS_BEGIN_CLASS(Picture, "Picture")

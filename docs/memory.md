@@ -293,7 +293,7 @@ The following coverage describes the current implementation, not aspirations.
 | Catalog/list entries and name hash tables, purge scratch structures, retained setter guards | Provider-aware storage including the owned `Name` strings and lookup keys; native payload loader retains its ownership contract |
 | Graph identity maps, nodes, worklists, context maps, serializer staging and layout maps | Provider-aware collections; graph and editor-created shared control blocks use `share` |
 | Editor registry, navigation and history, metadata snapshot nodes/maps, scripting session storage | Provider-aware principal ownership and working containers |
-| Localization key sets and translation maps | Provider-aware containers, source text, optional context and stored translations; public translated `std::string` results, `TranslationEntry` translation strings and some provenance/file temporaries remain native C++. |
+| Localization key sets and translation maps | Provider-aware containers, source text, optional context and stored translations; public translated `std::string` results, `CTranslationEntry` translation strings and some provenance/file temporaries remain native C++. |
 | Allocator-aware reflected strings and PMR containers | `memory::String`, explicitly bound `std::pmr::string` and `std::pmr::vector<T>` (including nested PMR-aware elements); built-in string codecs fill managed character buffers directly. |
 | Preserved opaque fields and layout | Provider-backed token spellings, keys, original class names, schema/order strings, preserved headers, whitespace and child/property containers. Native format callbacks and rendered string results can still use ordinary strings. |
 | Duktape adapter and Duktape heap | Provider-aware C++ state and explicit Duktape allocation/reallocation/free callbacks for each heap. Callbacks use an aligned size prefix, copy on reallocation, and translate allocation failure to a null result without throwing across the C ABI. |
@@ -447,7 +447,7 @@ invoke the standard PMR copy/default-resource rules. General non-PMR stateful
 allocators are not automatically given a resource-selection policy. Do not
 swap containers with unequal non-propagating allocators.
 
-`LocalizedString` now owns its source and optional context as `memory::String`
+`CLocalizedString` now owns its source and optional context as `memory::String`
 values; `source()` and `context()` return const references to those types.
 The constructor accepts string views and copies them; no borrowed input
 lifetime is retained. Language packs own stored translations through the
@@ -457,14 +457,14 @@ the serialized key/translation representation is unchanged. See
 
 Reflection `Name::programmatic` and `Name::human` now own `memory::String`
 values, constructed from string views; resource/class catalog lookup keys
-use the same allocator. Preserved `GenericValue::spelling`, `GenericProperty`
-keys and header spellings, `GenericData` schema/order/class-name/format text,
-and `ObjectLayout` text and keys also use provider-backed storage. Their
+use the same allocator. Preserved `CGenericValue::spelling`, `CGenericProperty`
+keys and header spellings, `CGenericData` schema/order/class-name/format text,
+and `CObjectLayout` text and keys also use provider-backed storage. Their
 collections use provider-aware containers. This preserves serialization
 representations while changing source-level member types: use
 `std::string_view(name.human)` for borrowed text, `std::string(name.human)`
 for an ordinary owning copy, and `auto` or the documented `memory::Vector`
-for generic field collections. `GenericProperty` and `FieldLayout` accept
+for generic field collections. `CGenericProperty` and `CFieldLayout` accept
 string views and copy their text. Native format callbacks and public
 ordinary-string results are unchanged. Some other storage, including graph
 identities/bodies, metadata snapshot display strings, editor identifiers,

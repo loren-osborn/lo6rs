@@ -44,8 +44,8 @@ struct ContextualText : Text {
     static constexpr std::string_view id = "contextual-text";
     static constexpr std::string_view label = "Contextual text";
     static constexpr bool generic_reference_scan = false;
-    static const InlineGraphFraming& inline_graph_codec() = delete;
-    static GenericValue read_generic(std::istream&, const Context&) = delete;
+    static const CInlineGraphFraming& inline_graph_codec() = delete;
+    static CGenericValue read_generic(std::istream&, const Context&) = delete;
     static void sequence_item_prefix_write(std::ostream& s, const Context& c, std::size_t) {
         detail::put(s, ContextualSequence::tag(c));
         detail::put(s, ':');

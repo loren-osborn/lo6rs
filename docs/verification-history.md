@@ -845,7 +845,7 @@ Starting from `2106e61`, a prospective default-format regression failed at
 Inspection revealed remaining counted-format fixtures, including layout and
 opaque graph contracts. Rather than switch the global default before those
 contracts migrate, this slice isolates the old grammar under the opt-in
-`LegacyText` tag. A second red build failed because `LegacyText` was not
+`CLegacyText` tag. A second red build failed because `CLegacyText` was not
 declared. The green test verifies its distinct descriptor, counted vector bytes
 and round-trip, truncated input and rejection of a count-free sample. Existing
 `Text` is temporarily a compatibility wrapper; the lexical framing capability
@@ -1195,7 +1195,7 @@ The pre-map committed recovery baseline was **155/155** (61.08 s).
 ## Owned images and bounded byte buffers (2026-11-28)
 
 Starting from `de0b181`. Red: dedicated image test failed to compile before
-`Image`/`ByteBuffer` descriptors existed. Green: padded multi-byte rows,
+`Image`/`CByteBuffer` descriptors existed. Green: padded multi-byte rows,
 indexed palette bounds, RGB565/RGB/RGBA, exact Binary blob bytes, malformed
 hex, every truncated prefix, byte budgets, tree/graph roundtrip and editor
 replacement/undo. The first expanded run exposed a test-harness mistake:
@@ -2193,20 +2193,20 @@ remaining format composition/API qualification stay open.
 
 Base `1f983d9` (owner formatting, after `7c5720b`). The owner supplied an
 Apple Clang/libc++ build failure in ALife: implicit `Genome` assignment of
-`map<string, vector<LivingRef>>` and instantiation of `NativeType`'s copy
+`map<string, vector<LivingRef>>` and instantiation of `CNativeType`'s copy
 assignment for `unordered_map<string, LevelRef>` reached the deliberately
-deleted `ResourceIndex::operator=`. A container's declared assignment operator
+deleted `CResourceIndex::operator=`. A container's declared assignment operator
 can satisfy an assignment trait without its implementation being valid for the
 mapped or nested element type. Clang and GCC with libstdc++ had not exposed the
 same paths. The portable red regression failed four assignment-trait assertions
 before the implementation. No actual Apple SDK build was available here.
 
-`NativeType` now constructs replacement ordered/unordered maps using the
+`CNativeType` now constructs replacement ordered/unordered maps using the
 destination allocator and swaps them, as for vectors. Its generic decoded
 container replacement uses allocator-aware move construction, not element
 assignment. The recursive safe-copy-assignment trait accounts for associative
 mapped types. ALife `Genome` explicitly stages copies of its loci and
-preferences before replacing its native state. No change to `ResourceIndex`'s
+preferences before replacing its native state. No change to `CResourceIndex`'s
 nonassignment contract, public format encoding, gameplay or resource-name
 identity. Tests exercise nested maps, direct base and compositional descriptor
 paths, PMR allocator identity, failed allocation during restore and read,
@@ -2293,7 +2293,7 @@ regression and macOS launcher verification not rerun in this slice.
 
 ## Optional virtual filesystem and PhysicsFS integration (2026-11-29)
 
-Starting from `6dbba28`, add the SDK-independent `VirtualFilesystem` contract,
+Starting from `6dbba28`, add the SDK-independent `CVirtualFilesystem` contract,
 `discover_virtual_files`, and the optional PhysicsFS 3+ adapter. TDD: the
 initial discovery fixture failed because the header was absent; the isolated
 PhysicsFS configuration contract initially failed because its skip/target

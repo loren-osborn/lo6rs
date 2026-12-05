@@ -12,13 +12,13 @@ inline std::shared_ptr<CObject>
 read_tree(std::istream& s, const Format& f, const Context& options = {},
           const CClassInfo& expected = CObject::static_class_info()) {
     detail::check_tree_read(s, f, options);
-    detail::TreeReadSession session(f);
+    detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);
     detail::CLimitedInput bounded(s.rdbuf(), c.max_graph_bytes);
     std::istream in(&bounded);
     std::optional<std::string> captured;
     if (detail::tree_discovery_supported(f, options)) {
-        detail::TreeDiscovery discovery(f, options);
+        detail::CTreeDiscovery discovery(f, options);
         captured = discovery.capture_root(in, expected);
         discovery.finish(session.unknown_bases());
     }
@@ -44,10 +44,10 @@ read_tree_section(std::istream& s, std::size_t byte_count, const Format& f,
     detail::check_tree_read(s, f, options);
     if (byte_count > options.max_graph_bytes)
         throw Error("tree section byte limit exceeded");
-    detail::TreeReadSession session(f);
+    detail::CTreeReadSession session(f);
     auto c = detail::document_read_context(options);
     const bool discover = detail::tree_discovery_supported(f, options);
-    std::optional<detail::TreeDiscovery> discovery;
+    std::optional<detail::CTreeDiscovery> discovery;
     if (discover)
         discovery.emplace(f, options);
     else

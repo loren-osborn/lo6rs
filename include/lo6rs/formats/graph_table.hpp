@@ -36,7 +36,7 @@ inline std::string graph_identity_read(std::istream& s, const Format& f, const C
 }
 // The positional table envelope is shared by the legacy and composed
 // profiles. Bodies are consumed by the reflected engine, not guessed here.
-inline void write_graph_table(std::ostream& out, std::span<const InlineGraphRecord> records,
+inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRecord> records,
                               const Format& f, const Context& c) {
     f.begin_write(out);
     f.field_write(out, "Classes");
@@ -72,14 +72,14 @@ inline void write_graph_table(std::ostream& out, std::span<const InlineGraphReco
 }
 /// Read record headers only, leaving the stream at the first reflected body.
 /// The caller consumes every body and its item delimiter, then finishes the table.
-inline memory::Vector<InlineGraphRecord> read_graph_table(std::istream& in, const Format& f,
+inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, const Format& f,
                                                           const Context& c) {
     f.begin_read(in);
     f.field_read(in, "Classes");
     const auto n = table_count_read(in, f, c);
     if (!n || n > c.max_collection)
         throw Error("invalid graph node count");
-    memory::Vector<InlineGraphRecord> records(n);
+    memory::Vector<CInlineGraphRecord> records(n);
     for (auto& record : records) {
         record.reference.name = f.type == typeid(Binary) && c.binary_document
                                     ? c.binary_document->read_class(in, c)

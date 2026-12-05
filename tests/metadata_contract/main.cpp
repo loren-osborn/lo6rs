@@ -141,10 +141,10 @@ int main() {
             throw std::runtime_error("expected rejection");
         };
         rejects([] {
-            MetadataSchema schema{{{"x"}, MetadataTarget::both, integer_type<int>(), true},
+            CMetadataSchema schema{{{"x"}, MetadataTarget::both, integer_type<int>(), true},
                                   {{"x"}, MetadataTarget::property, integer_type<int>(), false}};
         });
-        rejects([] { MetadataSchema schema{{{"x"}, MetadataTarget::both, {}, true}}; });
+        rejects([] { CMetadataSchema schema{{{"x"}, MetadataTarget::both, {}, true}}; });
         CClassInfo pending(Name{"pending"}, &native);
         pending.add_metadata("version", 2);
         rejects([&] { pending.add_metadata("version", 3); });
@@ -172,7 +172,7 @@ int main() {
                             {"Future" = 15;};
                             {"Value" = 3;"Future" = 9;};];
         })");
-        auto recovered = read_graph(future, format<LegacyText>(), recovery);
+        auto recovered = read_graph(future, format<CLegacyText>(), recovery);
         CHECK(recovered.unknown_classes().size() == 1);
         auto& missing = *recovered.unknown_classes().front();
         CHECK(missing.missing_required_metadata.size() == 1);
@@ -205,7 +205,7 @@ int main() {
         auto external = recovery;
         external.capture_unknown_metadata = [](const CUnknownPropertySet& set,
                                                const CUnknownProperty* property, const Format&) {
-            memory::Vector<SerializedMetadata> values;
+            memory::Vector<CSerializedMetadata> values;
             if (!property && set.class_name == "Missing") {
                 values.push_back({"version", "3"});
                 values.push_back({"note", "\"\""});
@@ -263,7 +263,7 @@ int main() {
                             {"Future" = 15;};
                             {"Value" = 3;"Future" = 9;};];
         })");
-        auto graph_metadata = read_graph(external_graph, format<LegacyText>(), external);
+        auto graph_metadata = read_graph(external_graph, format<CLegacyText>(), external);
         CHECK(memory::any_cast<int>(
                   graph_metadata.unknown_classes()[0]->find_metadata("version")->value) == 3);
         // Metadata callback failure participates in direct-object rollback.
@@ -271,7 +271,7 @@ int main() {
         destination.value = 7;
         auto rejected = recovery;
         rejected.capture_unknown_metadata = [](auto&, auto*,
-                                               auto&) -> memory::Vector<SerializedMetadata> {
+                                               auto&) -> memory::Vector<CSerializedMetadata> {
             throw std::runtime_error("consumer capture failure");
         };
         std::istringstream changed(R"({"Value" = 2; "Future" = 10;})");
@@ -286,7 +286,7 @@ int main() {
         read_rejects([&] { read_object(changed, destination, format<Text>(), rejected); });
         CHECK(destination.value == 7 && !destination.generic_data());
         rejected.capture_unknown_metadata = [](auto&, auto*, auto&) {
-            return memory::Vector<SerializedMetadata>{{"priority", memory::String(100, '1')}};
+            return memory::Vector<CSerializedMetadata>{{"priority", memory::String(100, '1')}};
         };
         rejected.max_graph_bytes = 32;
         std::istringstream oversized(R"({"Value" = 2; "Future" = 10;})");

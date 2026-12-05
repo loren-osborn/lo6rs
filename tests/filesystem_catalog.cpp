@@ -122,19 +122,19 @@ int main() {
         CHECK(!flat.resident(flat.find_id("z.res")) && flat.size() == 2);
         // Resource provenance can be attached to an application file loader.
         using namespace lo6rs::localization;
-        DynamicResourceList<LocalizedString, Tag> strings({"localized", "Localized"});
+        DynamicResourceList<CLocalizedString, Tag> strings({"localized", "Localized"});
         auto text_root = root / "sub";
         auto name_text = [](const std::filesystem::path& path) -> std::optional<Name> {
             auto key = path.generic_string();
             return Name{key, key};
         };
         discover_directory(strings, text_root, name_text, [&](const std::filesystem::path& path) {
-            ResourceOrigin origin("sub/" + path.filename().generic_string());
+            CResourceOrigin origin("sub/" + path.filename().generic_string());
             std::ifstream input(path);
             std::string value;
             if (!(input >> value))
                 throw std::runtime_error("missing source string");
-            return std::make_unique<LocalizedString>(value, "resource");
+            return std::make_unique<CLocalizedString>(value, "resource");
         });
         THROWS(extraction_catalog().resource("sub/b.res"));
         CHECK(!strings.resident(0) && strings.count(0) == 0);

@@ -31,7 +31,7 @@ Textures& textures() {
 struct ModelTag {
     using dependencies = Dependencies<TextureTag>;
 };
-using TextureRef = ResourceIndex<textures, false, ModelTag>;
+using TextureRef = CResourceIndex<textures, false, ModelTag>;
 struct Model {
     std::vector<TextureRef> textures;
 };
@@ -40,7 +40,7 @@ Models& models() {
     static Models list({"retention.models", "Models"});
     return list;
 }
-using ModelRef = ResourceIndex<models>;
+using ModelRef = CResourceIndex<models>;
 
 int main() {
     try {
@@ -71,7 +71,7 @@ int main() {
         }
         texture.seal();
         model.seal();
-        MasterResourceList master(model, texture);
+        CMasterResourceList master(model, texture);
         std::vector<std::optional<ModelRef>> holds(nm);
         std::vector<bool> model_resident(nm), texture_resident(nt);
         std::vector<int> expected_model_loads(nm), expected_texture_loads(nt);

@@ -32,10 +32,10 @@ object token, list token and recursive array. An adapter translates its
 engine's values to/from this representation. It does not define the native
 property semantics or serialization grammar.
 
-The optional `DuktapeEngine` adapter embeds Duktape and builds JavaScript
+The optional `CDuktapeEngine` adapter embeds Duktape and builds JavaScript
 wrappers for explicitly bound native objects. Enable it with
 `-DLO6RS_WITH_DUKTAPE=ON`; normal builds do not need an engine. Run the demo
-with `--script` to exercise native fields and methods. The optional `NodeEngine` uses the same `Session` via Node-API, without
+with `--script` to exercise native fields and methods. The optional `CNodeEngine` uses the same `Session` via Node-API, without
 linking Duktape. Both share the JavaScript wrapper protocol and native operation dispatch.
 The JavaScript-specific bridge is private to these source-built adapters; it
 does not add an SDK dependency to the header-only core.
@@ -53,13 +53,13 @@ targets). See [build options](build.md#options-and-optional-adapters).
 ```cpp
 lo6rs::scripting::Session session;
 // Register any application-specific conversions before exposing objects.
-lo6rs::scripting::DuktapeEngine js(session); // optional adapter
+lo6rs::scripting::CDuktapeEngine js(session); // optional adapter
 js.bind("hero", hero);                       // mutable native object
 js.bind("observer", std::as_const(hero));    // read-only view of same object
 js.evaluate("hero.damage(12)");
 ```
 
-The default `DuktapeEngine()` owns a private session. The explicit constructor
+The default `CDuktapeEngine()` owns a private session. The explicit constructor
 borrows the supplied session: keep it alive and at a stable address until the
 engine is destroyed. Sessions and adapters are single-threaded; object tokens
 are session-local, non-owning, and must not be persisted or exchanged between
@@ -232,7 +232,7 @@ same value algebra, including arrays and already-bound object/list tokens. The
 name is resolved at invocation time, not a persisted function identity. Example:
 
 ```cpp
-scripting::DuktapeEngine engine(session);
+scripting::CDuktapeEngine engine(session);
 engine.evaluate("function decision(energy,bias){return energy+bias;}");
 auto value = session.invoke_callable(
     [&](const scripting::Array& args){return engine.call_global("decision", args);},
@@ -275,7 +275,7 @@ The engine-independent `RuntimeMethod` and `dispatch_runtime_method` APIs in
 opted-in native virtual method select its implementation from an authoritative
 runtime class. A host callback can adapt that signature using the existing
 `Session::invoke_callable`, passing the current instance as a bound token and
-its validated parameters to `DuktapeEngine::call_global`. The engine is not
+its validated parameters to `CDuktapeEngine::call_global`. The engine is not
 part of the runtime class descriptor's core type system.
 
 `tests/javascript_conformance/runtime_classes.cpp` contains a complete working example: one compiled
@@ -300,7 +300,7 @@ describes the separate, engine-neutral class declaration interface.
 ## Engine-neutral script class declarations
 
 Include `<lo6rs/script_class_declarations.hpp>` explicitly to use
-`scripting::ClassDeclarations`. This is a dependency-free interface over the
+`scripting::CClassDeclarations`. This is a dependency-free interface over the
 existing `Session`, `Value` and `Array` bridge algebra, and is not a JavaScript
 parser or an engine-specific schema API. A native test double can use it without
 linking any engine. A consumer can expose it to any script adapter.
@@ -324,7 +324,7 @@ using namespace lo6rs::scripting;
 
 // session is a shared_ptr<Session>; resolve is a host-supplied
 // ClassDeclarations::CallableResolver, returning a checked Session::Callable.
-ClassDeclarations definitions(session, resolve);
+CClassDeclarations definitions(session, resolve);
 definitions.allow_base(NativeDecision::static_class_info());
 definitions.allow_type<int>("threshold", [](Session& s, const std::optional<Value>& initial) {
     auto type = integer_type<int>(0, 100);
@@ -426,7 +426,7 @@ all ordinary formats. A separate test verifies closure state, copies, errors,
 heap finalization after the last handle, and engine expiry. `call_global`
 remains deliberately late-bound for callers wanting that behavior.
 
-Avoid retaining the engine through permanent descriptors. `ClassDeclarations`
+Avoid retaining the engine through permanent descriptors. `CClassDeclarations`
 stores a weak session reference. The host must ensure engine/session operations
 and teardown occur on their owning thread without concurrent or destructive
 reentrant use. Off-thread last-handle destruction, or a failed root cleanup,
@@ -480,7 +480,7 @@ ctest --test-dir build-node -R 'lo6rs_node_tests|lo6rs_alife_node_' --output-on-
 A native addon host supplies an exclusive fresh realm object and a function
 that evaluates source text in that realm, for example the `node:vm` context
 and evaluator in `tests/node_runner.js` or `examples/alife/node_cli.js`. The C++
-constructor is `NodeEngine(napi_env, napi_value realm, napi_value evaluator)`
+constructor is `CNodeEngine(napi_env, napi_value realm, napi_value evaluator)`
 for an owned Session, or the same arguments followed by `Session&` for a
 borrowed Session. Both realm and evaluator must originate in that `napi_env`;
 construct, use and destroy the adapter on the owning Node thread before its
@@ -524,7 +524,7 @@ The probe itself is not a production adapter.
 `-DLO6RS_WITH_LUA=ON` enables the source-built `lo6rs_lua` target. It uses
 matching public Lua 5.4 headers and library through CMake FindLua. No Lua SDK
 or implementation is required by `lo6rs::core`. Like the other adapters, it
-borrows an engine-neutral `Session` or owns a private one. `LuaEngine` has
+borrows an engine-neutral `Session` or owns a private one. `CLuaEngine` has
 `bind`, `bind_list_item`, `evaluate`, `call_global`, `has_global_callable`,
 `retain_global_callable` and `bind_host_callable`. Lua chunks return a value
 explicitly; no return means null. This is trusted, synchronous execution on
@@ -534,7 +534,7 @@ Example (with a previously reflected `Actor` and live `actor` instance):
 
 ```cpp
 lo6rs::scripting::Session session;
-lo6rs::scripting::LuaEngine lua(session);
+lo6rs::scripting::CLuaEngine lua(session);
 lua.bind("actor", actor);
 lua.evaluate("function behavior(self) return self.energy >= 25 end");
 auto behavior = lua.retain_global_callable("behavior");

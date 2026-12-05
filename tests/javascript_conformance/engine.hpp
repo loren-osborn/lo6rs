@@ -21,7 +21,7 @@ inline void node_check(napi_status status) {
     if (status != napi_ok)
         throw std::runtime_error("Node conformance harness operation failed");
 }
-class TestEngine : public NodeEngine {
+class TestEngine : public CNodeEngine {
     struct Realm {
         napi_value global, evaluator;
     };
@@ -34,15 +34,15 @@ class TestEngine : public NodeEngine {
         node_check(napi_get_element(test_env, pair, 1, &r.evaluator));
         return r;
     }
-    explicit TestEngine(Realm r) : NodeEngine(test_env, r.global, r.evaluator) {}
-    TestEngine(Realm r, Session& s) : NodeEngine(test_env, r.global, r.evaluator, s) {}
+    explicit TestEngine(Realm r) : CNodeEngine(test_env, r.global, r.evaluator) {}
+    TestEngine(Realm r, Session& s) : CNodeEngine(test_env, r.global, r.evaluator, s) {}
 
 public:
     TestEngine() : TestEngine(fresh()) {}
     explicit TestEngine(Session& s) : TestEngine(fresh(), s) {}
 };
 #else
-using TestEngine = DuktapeEngine;
+using TestEngine = CDuktapeEngine;
 #endif
 
 #define CHECK(...)                                                                                 \

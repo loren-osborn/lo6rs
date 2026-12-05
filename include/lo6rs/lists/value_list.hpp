@@ -25,7 +25,7 @@ template <class T, class Tag = T> class CList final : public CListBase {
     }
 
 public:
-    using index_type = ListIndex<Tag>;
+    using index_type = CListIndex<Tag>;
     explicit CList(Name n, TypedType<T> element = value_type<T>(), bool generic_edits = true)
         : CListBase(std::move(n)), element_(std::move(element)), generic_edits_(generic_edits) {
         if (!element_)

@@ -75,7 +75,7 @@ int main() {
         w.second = b2;
         w.narrow = {b, b};
         std::stringstream ss;
-        write_graph(ss, w, format<LegacyText>());
+        write_graph(ss, w, format<CLegacyText>());
         auto bytes = ss.str();
         auto name = bytes.find("Future Known");
         CHECK(name != std::string::npos);
@@ -86,7 +86,7 @@ int main() {
         Context c;
         c.unknown_classes = UnknownClassPolicy::preserve;
         std::istringstream in(bytes);
-        auto graph = read_graph(in, format<LegacyText>(), c);
+        auto graph = read_graph(in, format<CLegacyText>(), c);
         auto& out = dynamic_cast<World&>(graph.root());
         auto p = std::dynamic_pointer_cast<UnknownBehavior>(out.broad);
         CHECK(p && p->rank == 7 && p->generic_properties().size() == 1);
@@ -94,38 +94,38 @@ int main() {
         auto p2 = std::dynamic_pointer_cast<UnknownBehavior>(out.second);
         CHECK(p2 && p2->rank == 9 && p->peer.lock() == p2);
         std::stringstream again;
-        write_graph(again, graph, format<LegacyText>(), c);
+        write_graph(again, graph, format<CLegacyText>(), c);
         CHECK(again.str() == bytes);
         // Explicit hints may narrow the inferred target but cannot contradict it.
         auto wrong = c;
         wrong.unknown_base_for = [](std::string_view) { return &Other::static_class_info(); };
         std::istringstream wrong_hint(bytes);
-        THROWS(read_graph(wrong_hint, format<LegacyText>(), wrong));
+        THROWS(read_graph(wrong_hint, format<CLegacyText>(), wrong));
         auto incompatible = bytes;
         auto pos = incompatible.find("\"Incompatible\" = \"\"");
         CHECK(pos != std::string::npos);
         incompatible.replace(pos, std::string("\"Incompatible\" = \"\"").size(),
                              "\"Incompatible\" = \"2\"");
         std::istringstream bad(incompatible);
-        THROWS(read_graph(bad, format<LegacyText>(), c));
+        THROWS(read_graph(bad, format<CLegacyText>(), c));
         // The second instance is referenced ONLY through CObject, not by any
         // Behavior pointer. The common serialized class name must nevertheless
         // narrow both instances before either placeholder is constructed.
         b->peer.reset();
         std::ostringstream population_stream;
-        write_graph(population_stream, w, format<LegacyText>());
+        write_graph(population_stream, w, format<CLegacyText>());
         auto population = population_stream.str();
         for (auto at = population.find("Future Known"); at != std::string::npos;
              at = population.find("Future Known", at + 14))
             population.replace(at, 12, "Future Unknown");
         std::istringstream population_in(population);
-        auto population_graph = read_graph(population_in, format<LegacyText>(), c);
+        auto population_graph = read_graph(population_in, format<CLegacyText>(), c);
         auto& population_world = dynamic_cast<World&>(population_graph.root());
         auto second = std::dynamic_pointer_cast<UnknownBehavior>(population_world.second);
         CHECK(second && second->rank == 9 && second != population_world.broad);
         CHECK(second->generic_properties().size() == 1);
         std::ostringstream population_out;
-        write_graph(population_out, population_graph, format<LegacyText>(), c);
+        write_graph(population_out, population_graph, format<CLegacyText>(), c);
         CHECK(population_out.str() == population);
         // Contradictory constraints on different objects of one class are errors.
         auto conflict = population;
@@ -139,7 +139,7 @@ int main() {
         conflict.replace(pos, std::string("\"Incompatible\" = \"\"").size(),
                          "\"Incompatible\" = \"" + second_id + "\"");
         std::istringstream conflict_in(conflict);
-        THROWS(read_graph(conflict_in, format<LegacyText>(), c));
+        THROWS(read_graph(conflict_in, format<CLegacyText>(), c));
         // Different serialized names are independent even when their unknown
         // properties and compiled placeholders would otherwise be identical.
         auto independent = population;
@@ -148,7 +148,7 @@ int main() {
         CHECK(second_name != std::string::npos);
         independent.replace(second_name, 14, "Different Unknown");
         std::istringstream independent_in(independent);
-        auto independent_graph = read_graph(independent_in, format<LegacyText>(), c);
+        auto independent_graph = read_graph(independent_in, format<CLegacyText>(), c);
         auto& independent_world = dynamic_cast<World&>(independent_graph.root());
         CHECK(dynamic_cast<UnknownBehavior*>(independent_world.broad.get()));
         CHECK(dynamic_cast<CUnknownObject*>(independent_world.second.get()));
@@ -164,7 +164,7 @@ int main() {
     {"Rank" = 11;"Peer" = "";};];
 })";
         std::istringstream transitive_in(transitive);
-        auto transitive_graph = read_graph(transitive_in, format<LegacyText>(), c);
+        auto transitive_graph = read_graph(transitive_in, format<CLegacyText>(), c);
         auto& transitive_world = dynamic_cast<World&>(transitive_graph.root());
         auto& transitive_second = dynamic_cast<UnknownBehavior&>(*transitive_world.second);
         CHECK(transitive_second.rank == 9);
@@ -183,7 +183,7 @@ int main() {
         auto address_context = c;
         address_context.object_identity = ObjectIdentityEncoding::address32;
         std::istringstream addressed_in(addressed);
-        auto addressed_graph = read_graph(addressed_in, format<LegacyText>(), address_context);
+        auto addressed_graph = read_graph(addressed_in, format<CLegacyText>(), address_context);
         auto& addressed_world = dynamic_cast<World&>(addressed_graph.root());
         CHECK(addressed_graph.identity(3) == "77");
         CHECK(dynamic_cast<UnknownBehavior&>(*addressed_world.second).peer.lock() ==
@@ -196,7 +196,7 @@ int main() {
         auto root_context = c;
         root_context.unknown_root_base = &Behavior::static_class_info();
         std::istringstream rooted_in(rooted);
-        auto rooted_graph = read_graph(rooted_in, format<LegacyText>(), root_context);
+        auto rooted_graph = read_graph(rooted_in, format<CLegacyText>(), root_context);
         CHECK(dynamic_cast<UnknownBehavior&>(rooted_graph.root()).peer.lock() ==
               rooted_graph.shared_at(1));
         std::cout << "unknown type inference PASS\n";

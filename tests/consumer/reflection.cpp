@@ -25,7 +25,7 @@ bool narrow_reflection_contract() {
     auto object = cls.create();
     const auto& health = cls.property("health");
     const auto& increment = cls.method("increment");
-    ObjectView view(*object);
+    CObjectView view(*object);
     if (!cls.is_published() || cls.parent() != &CObject::static_class_info() ||
         health.get<int>(*object) != 5 || !view.alive())
         return false;

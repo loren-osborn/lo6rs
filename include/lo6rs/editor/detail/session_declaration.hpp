@@ -22,13 +22,13 @@ struct Field {
 /// Optional retained history owns value snapshots, not object targets. The backend and registry
 /// are borrowed and must outlive their use. This is a single-threaded API.
 class Session {
-    ObjectView selected_;
-    memory::Vector<ObjectView> navigation_;
-    memory::UnorderedMap<std::string, ObjectView> objects_;
+    CObjectView selected_;
+    memory::Vector<CObjectView> navigation_;
+    memory::UnorderedMap<std::string, CObjectView> objects_;
     memory::Vector<std::shared_ptr<CObject>> owned_;
     internal::History history_;
     Backend* backend_{};
-    EditorRegistry* editors_{};
+    CEditorRegistry* editors_{};
     const serialization::Format* readable_{};
     memory::any application_context_;
     memory::any format_state_;
@@ -39,16 +39,16 @@ class Session {
     /// Rebuild codec context from live identity bindings and caller format state.
     serialization::Context context() const;
     const CProperty& property(std::string_view n) const;
-    ReflectedPropertyView reflected(std::string_view name) const;
+    CReflectedPropertyView reflected(std::string_view name) const;
     void require_editable(const CProperty& p, bool composite = false) const;
-    EditorRegistry::Composite composite_named(std::string_view name) const;
+    CEditorRegistry::Composite composite_named(std::string_view name) const;
     static void require_end(std::istream& in);
     /// Stage a complete native-property snapshot before assignment.
     void commit(const CProperty& p, memory::any next, bool composite = false);
     /// Dispatch a reflected edit to native, dynamic or inferred storage.
-    void edit_value(const ReflectedPropertyView& p, memory::any next);
+    void edit_value(const CReflectedPropertyView& p, memory::any next);
     void commit_generic_structure(GenericSnapshot before, GenericSnapshot after);
-    void commit_dynamic_structure(DynamicPropertyBag before, DynamicPropertyBag after);
+    void commit_dynamic_structure(CDynamicPropertyBag before, CDynamicPropertyBag after);
     /// Rebuild a boxed nested value and commit the entire reflected property.
     template <class Edit>
     void modify_path(std::string_view name, std::span<const std::size_t> path, const Edit& edit);
@@ -58,7 +58,7 @@ class Session {
     CObject& publish_owned(std::string id, std::shared_ptr<CObject> object);
 
 public:
-    explicit Session(Backend* backend = nullptr, EditorRegistry* editors = nullptr,
+    explicit Session(Backend* backend = nullptr, CEditorRegistry* editors = nullptr,
                      const serialization::Format* readable = nullptr,
                      HistoryRetention retention = HistoryRetention::retain)
         : history_(retention), backend_(backend), editors_(editors),
@@ -146,7 +146,7 @@ public:
     /// Copy visible fields; snapshots retain provisional type descriptors.
     std::vector<Field> fields() const;
     bool editable(std::string_view name) const;
-    std::vector<EditorRegistry::Composite> composites() const;
+    std::vector<CEditorRegistry::Composite> composites() const;
     std::vector<std::string> composite_text(std::string_view name) const;
     /// Validate all values, then apply them as one transaction with optional post-validation.
     void edit_composite(std::string_view name, const std::vector<memory::any>& values,
@@ -158,7 +158,7 @@ public:
     bool edit_composite_interactively(std::string_view name, Backend& backend);
     // Object bindings, ownership and navigation.
     /// Bind a live view to a unique identity; an expired binding may be reused.
-    void bind_view(std::string id, ObjectView view);
+    void bind_view(std::string id, CObjectView view);
     void bind(std::string id, CObject& o);
     void bind(std::string id, const CObject& o);
     std::vector<std::string> object_names() const;
@@ -171,7 +171,7 @@ public:
     std::vector<std::string> object_choices(std::string_view n) const;
     void choose_object(std::string_view n, std::optional<std::string_view> id);
     /// Select a live view and retain the previous live selection in navigation history.
-    void select_view(ObjectView view);
+    void select_view(CObjectView view);
     void select(CObject& o);
     void select(const CObject& o);
     void select(std::string_view id);

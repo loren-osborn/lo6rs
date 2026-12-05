@@ -134,7 +134,7 @@ policy or invalid component body mode rejects before consuming a configured
 Binary document, that a subsequent valid read still works, and that each
 graph operation resolves its component mode only once. It exercises scope
 isolation and exact re-export. The graph preflight/rollback and unknown-class
-suites additionally protect the phase order of `GraphReadSession`.
+suites additionally protect the phase order of `CGraphReadSession`.
 The existing sectioned graph suite checks the format-defined record plan and
 exact custom identity bytes. Build these without any optional engine SDK:
 

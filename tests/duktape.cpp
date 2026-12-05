@@ -29,8 +29,8 @@ static void node_realm_lifetime() {
     node_check(napi_get_element(test_env, pair, 1, &evaluator));
     Session::Callable saved;
     {
-        NodeEngine engine(test_env, realm, evaluator);
-        THROWS(NodeEngine(test_env, realm, evaluator));
+        CNodeEngine engine(test_env, realm, evaluator);
+        THROWS(CNodeEngine(test_env, realm, evaluator));
         engine.bind_host_callable("sample", [](const Array&) -> Value { return 9.0; });
         CHECK(std::get<double>(engine.evaluate("lo6rsHost.call('sample')")) == 9);
         engine.evaluate("var held=function(){return 19;}; void 0;");

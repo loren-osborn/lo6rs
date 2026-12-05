@@ -21,7 +21,7 @@ Assets& assets() {
     static Assets list({"scene.assets", "Scene assets"});
     return list;
 }
-using AssetRef = ResourceIndex<assets, true>;
+using AssetRef = CResourceIndex<assets, true>;
 struct Actor : CObject {
     std::string label;
     Point position;
@@ -114,7 +114,7 @@ struct MoveBackend : editor::Backend {
 };
 void move_actor(Actor& actor, Point destination) {
     MoveBackend backend(destination);
-    editor::EditorRegistry registry;
+    editor::CEditorRegistry registry;
     registry.property_for<MoveBackend>(
         Actor::static_class_info().property("position"),
         [](editor::Session& session, editor::Backend& ui, const CProperty& property) {

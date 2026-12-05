@@ -26,7 +26,7 @@ Catalog* current = nullptr;
 Catalog& catalog() {
     return *current;
 }
-using Ref = ResourceIndex<catalog, true>;
+using Ref = CResourceIndex<catalog, true>;
 struct Model : CObject {
     Ref resource;
     void set(int i) {

@@ -143,7 +143,7 @@ GUI controls remain open; exact external grammar is unverified.
 
 ### Image-property follow-up (2026-11-28)
 
-Independent owned `Image`/`ByteBuffer` values, provider-backed storage, bounded
+Independent owned `Image`/`CByteBuffer` values, provider-backed storage, bounded
 bulk encodings, strided import and ordinary editing are implemented. Historical
 CFrame codecs, specialized preview UI and named palette integration remain
 unverified; no SDL dependency is imposed.
@@ -178,7 +178,7 @@ tests passed; other qualification remains open.
 
 ### Resource and callable lifetime follow-up (2026-11-28)
 
-`ResourceBorrow<List>` provides scoped external retention across explicit purge
+`CResourceBorrow<List>` provides scoped external retention across explicit purge
 and source-index mutation; load failure rolls back its count. Legacy raw native
 references and catalog shutdown retain explicit caller preconditions. Ordinary
 applications and filesystem discovery now use canonical name registration and

@@ -76,7 +76,7 @@ public:                                                                         
 #define LO6RS_DETAIL_UNPAREN(...) __VA_ARGS__
 #define LO6RS_DETAIL_REGISTER_METHOD(POLICY, RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,       \
                                      FALLBACK, ...)                                                \
-    static_assert(::lo6rs::detail::GeneratedSignature<RESULT(lo6rs_self::*) PARAMS QUAL>::value,   \
+    static_assert(::lo6rs::detail::CGeneratedSignature<RESULT(lo6rs_self::*) PARAMS QUAL>::value,   \
                   "generated methods require non-noexcept const or nonconst value signatures");    \
     builder->add_method(::lo6rs::Name{KEY, HUMAN},                                                 \
                         static_cast<RESULT(lo6rs_self::*) PARAMS QUAL>(&lo6rs_self::METHOD),       \
@@ -91,7 +91,7 @@ public:                                                                         
 #define LO6RS_DETAIL_RUNTIME_METHOD(POLICY, ...)                                                   \
     LO6RS_DETAIL_JOIN(LO6RS_DETAIL_RUNTIME_METHOD_, POLICY)(__VA_ARGS__)
 #define LO6RS_DETAIL_RUNTIME_INVOKE(RESULT, KEY, ARGS)                                             \
-    return ::lo6rs::detail::invoke_generated<RESULT>(::lo6rs::ObjectView(*this), KEY,              \
+    return ::lo6rs::detail::invoke_generated<RESULT>(::lo6rs::CObjectView(*this), KEY,              \
                                                      {LO6RS_DETAIL_UNPAREN ARGS});
 #define LO6RS_DETAIL_RUNTIME_METHOD_required(RESULT, METHOD, KEY, PARAMS, QUAL, ARGS, HUMAN,       \
                                              FALLBACK, ...)                                        \
@@ -112,7 +112,7 @@ public:                                                                         
 /// policy, C++ signature, logical method identity, forwarded arguments,
 /// explicit fallback body and the ordinary reflected result/parameter descriptors.
 #define LO6RS_DECLARE_INHERITABLE_METHODS(CLASS, LIST)                                             \
-    template <> struct lo6rs::detail::GeneratedMethodContract<CLASS> {                             \
+    template <> struct lo6rs::detail::CGeneratedMethodContract<CLASS> {                             \
         static_assert(!std::is_final_v<CLASS>, "final class cannot expose generated overrides");   \
         static_assert(CLASS::lo6rs_bridge_contract == NativeBridgeContract::automatic,             \
                       "inheritable methods require automatic native bridges");                     \
@@ -145,7 +145,7 @@ public:                                                                         
                               ::lo6rs::detail::NativeBridgeContract::automatic,                    \
                           "scoped generated methods require automatic native bridges");            \
             using lo6rs_self [[maybe_unused]] = Native;                                            \
-            using Layers = ::lo6rs::detail::GeneratedBridgeLayers<Native>;                         \
+            using Layers = ::lo6rs::detail::CGeneratedBridgeLayers<Native>;                         \
             using RuntimeParent = typename Layers::Runtime;                                        \
             struct CUnknown_Internal final : Layers::Unknown {                                     \
                 DEFINE_EACH_METHOD_FOR_LO6RS(LO6RS_DETAIL_UNKNOWN_METHOD)                          \
@@ -169,7 +169,7 @@ public:                                                                         
 /// The descriptor is validated and permanently published; no later builder
 /// operation is allowed. Incomplete automatic bridges are compile-time errors.
 #define LO6RS_END_CLASS()                                                                          \
-    ::lo6rs::detail::GeneratedMethodContract<lo6rs_self>::register_methods(builder.get());         \
+    ::lo6rs::detail::CGeneratedMethodContract<lo6rs_self>::register_methods(builder.get());         \
     LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()                          \
         LO6RS_DETAIL_END_CLASS(false)
 /// Finish an explicitly recovery-only native descriptor, not an authoritative runtime class.

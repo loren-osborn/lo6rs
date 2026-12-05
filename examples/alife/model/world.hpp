@@ -24,7 +24,7 @@ enum class TrailPolicy { follow, avoid, ignore };
 using DiffusionKernel = std::array<std::array<int, 3>, 3>;
 struct TrailGame : Game {
     Image trails;
-    ByteBuffer history; // peak concentration, last 256 generations
+    CByteBuffer history; // peak concentration, last 256 generations
     DiffusionKernel kernel{{{0, 1, 0}, {1, 4, 1}, {0, 1, 0}}};
     int decay = 2, deposit = 48;
     double sensitivity = 0.5;

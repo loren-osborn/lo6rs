@@ -8,37 +8,37 @@
 
 namespace lo6rs {
 namespace detail {
-template <class T> struct IsVector : std::false_type {};
-template <class T, class A> struct IsVector<std::vector<T, A>> : std::true_type {};
-template <class T> struct IsAssociativeContainer : std::false_type {};
+template <class T> struct CIsVector : std::false_type {};
+template <class T, class A> struct CIsVector<std::vector<T, A>> : std::true_type {};
+template <class T> struct CIsAssociativeContainer : std::false_type {};
 template <class K, class V, class C, class A>
-struct IsAssociativeContainer<std::map<K, V, C, A>> : std::true_type {};
+struct CIsAssociativeContainer<std::map<K, V, C, A>> : std::true_type {};
 template <class K, class V, class H, class E, class A>
-struct IsAssociativeContainer<std::unordered_map<K, V, H, E, A>> : std::true_type {};
+struct CIsAssociativeContainer<std::unordered_map<K, V, H, E, A>> : std::true_type {};
 // Container assignment traits check declarations, not the element operations
 // instantiated by a particular standard library implementation.
-template <class T> struct SafeCopyAssignment : std::bool_constant<std::is_copy_assignable_v<T>> {};
-template <class T, class A> struct SafeCopyAssignment<std::vector<T, A>> : SafeCopyAssignment<T> {};
+template <class T> struct CSafeCopyAssignment : std::bool_constant<std::is_copy_assignable_v<T>> {};
+template <class T, class A> struct CSafeCopyAssignment<std::vector<T, A>> : CSafeCopyAssignment<T> {};
 template <class T, std::size_t N>
-struct SafeCopyAssignment<std::array<T, N>> : SafeCopyAssignment<T> {};
-template <class T> struct SafeCopyAssignment<std::optional<T>> : SafeCopyAssignment<T> {};
+struct CSafeCopyAssignment<std::array<T, N>> : CSafeCopyAssignment<T> {};
+template <class T> struct CSafeCopyAssignment<std::optional<T>> : CSafeCopyAssignment<T> {};
 template <class K, class V, class C, class A>
-struct SafeCopyAssignment<std::map<K, V, C, A>> : SafeCopyAssignment<V> {};
+struct CSafeCopyAssignment<std::map<K, V, C, A>> : CSafeCopyAssignment<V> {};
 template <class K, class V, class H, class E, class A>
-struct SafeCopyAssignment<std::unordered_map<K, V, H, E, A>> : SafeCopyAssignment<V> {};
-template <class T> struct IsStructuredCollection : std::false_type {};
+struct CSafeCopyAssignment<std::unordered_map<K, V, H, E, A>> : CSafeCopyAssignment<V> {};
+template <class T> struct CIsStructuredCollection : std::false_type {};
 template <class T, std::size_t N>
-struct IsStructuredCollection<std::array<T, N>> : std::true_type {};
-template <class T> struct IsStructuredCollection<std::optional<T>> : std::true_type {};
+struct CIsStructuredCollection<std::array<T, N>> : std::true_type {};
+template <class T> struct CIsStructuredCollection<std::optional<T>> : std::true_type {};
 } // namespace detail
 /// Default native storage operations; descriptor subclasses supply semantic constraints.
-template <class T> class NativeType : public CType {
+template <class T> class CNativeType : public CType {
     void restore_native(void* p, const T& value) const {
-        if constexpr (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value) {
+        if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value) {
             auto& target = *static_cast<T*>(p);
             T next(value, target.get_allocator());
             target.swap(next);
-        } else if constexpr (detail::SafeCopyAssignment<T>::value)
+        } else if constexpr (detail::CSafeCopyAssignment<T>::value)
             *static_cast<T*>(p) = value;
         else
             throw std::logic_error("value is not copy assignable");
@@ -47,8 +47,8 @@ template <class T> class NativeType : public CType {
 protected:
     static constexpr bool native_assignment_possible =
         std::is_copy_constructible_v<T> && !std::is_same_v<T, memory::any> &&
-        (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value ||
-         detail::SafeCopyAssignment<T>::value);
+        (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
+         detail::CSafeCopyAssignment<T>::value);
     void construct_native_copy(void* p, const T& value) const {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             if constexpr (memory::is_pmr_value<T>)
@@ -163,7 +163,7 @@ public:
             throw std::logic_error("type does not support owned values");
     }
     void construct_default_owned_value(void* p) const override {
-        if (typeid(*this) == typeid(NativeType<T>)) {
+        if (typeid(*this) == typeid(CNativeType<T>)) {
             if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T> &&
                           !std::is_same_v<T, memory::any>) {
                 if constexpr (memory::is_pmr_value<T>) {
@@ -179,7 +179,7 @@ public:
     }
     void copy_construct_owned_value(void* destination, const void* source) const override {
         // Preserve custom descriptor overrides unless they explicitly opt in.
-        if (typeid(*this) != typeid(NativeType<T>)) {
+        if (typeid(*this) != typeid(CNativeType<T>)) {
             CType::copy_construct_owned_value(destination, source);
             return;
         }
@@ -196,8 +196,8 @@ public:
             std::terminate();
     }
     void restore_value(void* p, const memory::any& a) const override {
-        if constexpr (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value ||
-                      detail::SafeCopyAssignment<T>::value)
+        if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
+                      detail::CSafeCopyAssignment<T>::value)
             restore_native(p, memory::any_cast<const T&>(a));
         else
             throw std::logic_error("value is not copy assignable");
@@ -208,7 +208,7 @@ public:
         restore_value(p, a);
     }
     bool supports_direct_native_assignment() const noexcept override {
-        return native_assignment_possible && typeid(*this) == typeid(NativeType<T>);
+        return native_assignment_possible && typeid(*this) == typeid(CNativeType<T>);
     }
     void restore_native_value(void* p, const void* source) const override {
         if (supports_direct_native_assignment() && p != source)
@@ -238,7 +238,7 @@ public:
             auto v = serialization::read_dispatch<T>(
                 static_cast<serialization::ConfiguredFormats*>(nullptr), f, s, c);
             validate(&v);
-            if constexpr (detail::IsVector<T>::value || detail::IsAssociativeContainer<T>::value) {
+            if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value) {
                 auto& target = *static_cast<T*>(p);
                 T next(std::move(v), target.get_allocator());
                 target.swap(next);
@@ -248,7 +248,7 @@ public:
             throw serialization::Error("type has no deserialization contract");
     }
 };
-template <> class NativeType<void> final : public CType {
+template <> class CNativeType<void> final : public CType {
 public:
     using native = void;
     TypeKind kind() const noexcept override {
@@ -298,13 +298,13 @@ public:
         throw serialization::Error("void cannot be deserialized");
     }
 };
-template <class T> using TypedType = std::shared_ptr<const NativeType<T>>;
+template <class T> using TypedType = std::shared_ptr<const CNativeType<T>>;
 // Intern immutable descriptors by semantic equality, without extending their lifetimes.
 template <class T> TypedType<T> canonical_type(TypedType<T> candidate) {
     if (!candidate)
         throw std::invalid_argument("null type descriptor");
     static std::mutex mutex;
-    static memory::Vector<std::weak_ptr<const NativeType<T>>> pool;
+    static memory::Vector<std::weak_ptr<const CNativeType<T>>> pool;
     std::lock_guard lock(mutex);
     for (auto i = pool.begin(); i != pool.end();) {
         if (auto p = i->lock()) {
@@ -321,6 +321,6 @@ template <class D, class... A> auto make_type(A&&... args) {
     return canonical_type<typename D::native>(memory::make_shared<D>(std::forward<A>(args)...));
 }
 template <class T> TypedType<T> value_type() {
-    return make_type<NativeType<T>>();
+    return make_type<CNativeType<T>>();
 }
 } // namespace lo6rs

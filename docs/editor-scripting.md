@@ -46,7 +46,7 @@ session.bind("guard", guard);
 session.select(guard);
 session.edit("health", lo6rs::memory::any(90));
 session.undo();
-lo6rs::editor::StreamBackend ui(std::cin, std::cout);
+lo6rs::editor::CStreamBackend ui(std::cin, std::cout);
 session.present(ui);
 ```
 
@@ -74,7 +74,7 @@ The terminal command grammar is independent of the value codec. See
 
 Inject a borrowed `Backend` in the constructor or call `present(backend)`.
 No UI toolkit is required by the editor core. The stream and ncurses backends
-share `CommandModel`, including `set`, `follow`, `select`, `create`, `duplicate`,
+share `CCommandModel`, including `set`, `follow`, `select`, `create`, `duplicate`,
 `call`, `back`, `undo`, `redo`, `list` and `quit`. See the
 [nested collection commands](#nested-collection-commands) and
 [composite controls](#property-presentation-and-composite-controls) for more.
@@ -90,7 +90,7 @@ selection.
 ### Promoted recovery fields
 
 Ordinary field enumeration and typed/serialized edits include promoted
-properties through `ReflectedPropertyView`, without changing native class
+properties through `CReflectedPropertyView`, without changing native class
 registration. `Field::inferred` marks provenance; `Field::type_owner` retains
 the descriptor for a copied field snapshot. Edits and collection changes
 participate in the ordinary transaction/undo path. `set "Current HP" 7`
@@ -140,7 +140,7 @@ CObjects; actual registry descriptors are not mutable through them.
 
 ## Editor overrides (current API)
 
-`EditorRegistry` resolves a native-property edit in this order:
+`CEditorRegistry` resolves a native-property edit in this order:
 
 1. Property and exact backend type.
 2. Property, backend-independent.
@@ -157,12 +157,12 @@ covers each precedence tier and fallback.
 
 ### Registering an application editor
 
-The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `EditorRegistry` and the backend are borrowed by the session and must remain alive while used. `Session::application_context()` provides an application-managed `lo6rs::memory::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
+The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `CEditorRegistry` and the backend are borrowed by the session and must remain alive while used. `Session::application_context()` provides an application-managed `lo6rs::memory::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
 
 For a minimal backend-independent override, assuming a reflected `actor` with a `health` property:
 
 ```cpp
-lo6rs::editor::EditorRegistry registry;
+lo6rs::editor::CEditorRegistry registry;
 registry.property(actor.class_info().property("health"),
     [](lo6rs::editor::Session& edit, lo6rs::editor::Backend&,
        const lo6rs::CProperty& property) {
@@ -354,7 +354,7 @@ A composite control operates on several native fields without changing their
 serialized names or representation. Register it before presenting the object:
 
 ```cpp
-editor::EditorRegistry registry;
+editor::CEditorRegistry registry;
 registry.composite(Creature::static_class_info(), {"position", "Position"},
                    {"x", "y"});
 editor::Session session(nullptr, &registry);

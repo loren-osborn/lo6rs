@@ -106,10 +106,10 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         THROWS(dmg.invoke(ch, {memory::any(1)}));
         CHECK(memory::any_cast<int>(h.class_info().method("get_health").invoke(ch, {})) == 70);
         auto& set = h.class_info().method("set_target");
-        set.invoke(a, {ObjectRef{&h, false}});
+        set.invoke(a, {CObjectRef{&h, false}});
         CHECK(a.target == &h);
-        THROWS(set.invoke(a, {ObjectRef{&other, false}}));
-        THROWS(set.invoke(a, {ObjectRef{&h, true}}));
+        THROWS(set.invoke(a, {CObjectRef{&other, false}}));
+        THROWS(set.invoke(a, {CObjectRef{&h, true}}));
         auto& get = h.class_info().method("get_target");
         CHECK(memory::any_cast<Actor*>(get.invoke(a, {})) == &h);
         auto& inc = h.class_info().method("increase");
@@ -125,7 +125,7 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         CHECK(memory::any_cast<const Actor*>(h.class_info().method("const_target").invoke(a, {})) ==
               &h);
         CHECK(memory::any_cast<int>(
-                  h.class_info().method("see").invoke(ch, {ObjectRef{&h, true}})) == 70);
+                  h.class_info().method("see").invoke(ch, {CObjectRef{&h, true}})) == 70);
         CHECK(&memory::any_cast<std::reference_wrapper<Actor>>(
                    h.class_info().method("self").invoke(h, {}))
                    .get() == &h);

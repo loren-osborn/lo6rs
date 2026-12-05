@@ -54,12 +54,12 @@ void play(Game& game) {
             if (op == "run") {
                 running = true;
                 std::cout << localization::translate(
-                                 localization::LocalizedString("Running", "simulation status"))
+                                 localization::CLocalizedString("Running", "simulation status"))
                           << '\n';
             } else if (op == "pause") {
                 running = false;
                 std::cout << localization::translate(
-                                 localization::LocalizedString("Paused", "simulation status"))
+                                 localization::CLocalizedString("Paused", "simulation status"))
                           << '\n';
                 display(*game.level, &game);
             } else if (op == "show")

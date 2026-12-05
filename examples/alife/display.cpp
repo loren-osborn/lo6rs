@@ -34,7 +34,7 @@ void display(const Level& level, const Game* game) {
             cells[cell(level, c->x, c->y)] = glyph;
             (hunter(*c) ? hunters : grazers)++;
         }
-    std::cout << localization::translate(localization::LocalizedString(level.title, "level title"));
+    std::cout << localization::translate(localization::CLocalizedString(level.title, "level title"));
     if (game)
         std::cout << " generation=" << game->generation << " grazers=" << grazers
                   << " hunters=" << hunters

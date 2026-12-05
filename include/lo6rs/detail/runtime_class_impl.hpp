@@ -3,7 +3,7 @@
 namespace lo6rs {
 // A synchronous, engine-neutral implementation of a reflected value signature.
 // A const native signature always supplies a read-only receiver view.
-using RuntimeMethod = std::function<memory::any(ObjectView, const std::vector<memory::any>&)>;
+using RuntimeMethod = std::function<memory::any(CObjectView, const std::vector<memory::any>&)>;
 
 // Authoritative class layout, distinct from graph-scoped inferred definitions.
 class CRuntimeDefinedClass final : public CClassInfo {
@@ -25,7 +25,7 @@ class CRuntimeDefinedClass final : public CClassInfo {
         return nullptr;
     }
 
-    friend memory::any dispatch_runtime_method(ObjectView, std::string_view,
+    friend memory::any dispatch_runtime_method(CObjectView, std::string_view,
                                                const std::vector<memory::any>&);
     void validate_runtime_definition() const override {
         // Native override contracts cannot be shadowed with a new reflected
@@ -41,7 +41,7 @@ class CRuntimeDefinedClass final : public CClassInfo {
                                             std::string(method->name().programmatic));
     }
     void validate_runtime_instance(CObject& object) const override {
-        if (!dynamic_cast<detail::RuntimePropertyAccess*>(&object))
+        if (!dynamic_cast<detail::CRuntimePropertyAccess*>(&object))
             throw std::logic_error("runtime class factory requires a runtime-defined bridge");
         for (auto property : properties())
             if (property->is_runtime())
@@ -79,7 +79,7 @@ public:
 
 // A native bridge explicitly calls this from its virtual override. Do not
 // call the reflected member itself here: that would re-enter the override.
-inline memory::any dispatch_runtime_method(ObjectView receiver, std::string_view name,
+inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_view name,
                                            const std::vector<memory::any>& arguments = {}) {
     const auto& object = receiver.read();
     auto* cls = dynamic_cast<const CRuntimeDefinedClass*>(&object.class_info());
@@ -103,7 +103,7 @@ inline memory::any dispatch_runtime_method(ObjectView receiver, std::string_view
         params[i].type->validate_boxed(value);
         values.push_back(params[i].type->copy_boxed(value));
     }
-    auto result = (*implementation)(signature.is_const() ? ObjectView(object) : receiver, values);
+    auto result = (*implementation)(signature.is_const() ? CObjectView(object) : receiver, values);
     if (signature.return_type().kind() == TypeKind::void_type) {
         if (result.has_value())
             throw std::invalid_argument("void runtime method returned a value");
@@ -116,12 +116,12 @@ inline memory::any dispatch_runtime_method(ObjectView receiver, std::string_view
 // One compiled bridge can represent multiple authoritative class definitions.
 // The application implements any pure virtual methods of Base in its bridge.
 // Every instance has the same native layout, with independent runtime slots.
-template <class Base> class CRuntimeDefined : public Base, public detail::RuntimePropertyAccess {
+template <class Base> class CRuntimeDefined : public Base, public detail::CRuntimePropertyAccess {
     static_assert(std::derived_from<Base, CObject>);
-    static_assert(!std::derived_from<Base, detail::RuntimePropertyAccess>);
+    static_assert(!std::derived_from<Base, detail::CRuntimePropertyAccess>);
     struct Slot {
         const CProperty* property;
-        RuntimeValue value;
+        CRuntimeValue value;
     };
     const CRuntimeDefinedClass* descriptor_;
     memory::Vector<Slot> slots_;
@@ -159,7 +159,7 @@ public:
             std::count_if(layout.begin(), layout.end(), [](auto p) { return p->is_runtime(); })));
         for (auto p : layout)
             if (p->is_runtime())
-                slots_.push_back({p, RuntimeValue(p->type_descriptor())});
+                slots_.push_back({p, CRuntimeValue(p->type_descriptor())});
     }
     CRuntimeDefined(const CRuntimeDefined& other)
         : Base(other), descriptor_(other.descriptor_), slots_(other.slots_) {}
@@ -181,18 +181,18 @@ using CRuntimeDefinedObject = CRuntimeDefined<CObject>;
 namespace detail {
 // The existing engine-neutral dispatch boundary supports copied value
 // signatures, not references or noexcept/ref-qualified virtual methods.
-template <class> struct GeneratedSignature : std::false_type {};
+template <class> struct CGeneratedSignature : std::false_type {};
 template <class C, class R, class... A>
-struct GeneratedSignature<R (C::*)(A...)>
+struct CGeneratedSignature<R (C::*)(A...)>
     : std::bool_constant<!std::is_reference_v<R> && (!std::is_reference_v<A> && ...)> {};
 template <class C, class R, class... A>
-struct GeneratedSignature<R (C::*)(A...) const> : GeneratedSignature<R (C::*)(A...)> {};
+struct CGeneratedSignature<R (C::*)(A...) const> : CGeneratedSignature<R (C::*)(A...)> {};
 inline bool has_generated_implementation(const CObject& object, std::string_view key) {
     return dynamic_cast<const CRuntimeDefinedClass&>(object.class_info())
         .has_runtime_implementation(key);
 }
 template <class R>
-R invoke_generated(ObjectView receiver, std::string_view key,
+R invoke_generated(CObjectView receiver, std::string_view key,
                    const std::vector<memory::any>& args) {
     static_assert(!std::is_reference_v<R>, "generated methods require value results");
     if constexpr (std::is_void_v<R>)
@@ -204,7 +204,7 @@ R invoke_generated(ObjectView receiver, std::string_view key,
 // merely runtime descriptors. Unlisted classes contribute no template layer.
 // The base chain composes each contract once, starting with the least-derived
 // native type. All layers use the final native base for qualified fallback.
-template <class Declaring> struct GeneratedMethodContract {
+template <class Declaring> struct CGeneratedMethodContract {
     static constexpr bool present = false;
     static void register_methods(CClassInfo*) {}
     static bool contains(std::string_view) {
@@ -213,9 +213,9 @@ template <class Declaring> struct GeneratedMethodContract {
     template <class Native, class Parent> using Unknown = Parent;
     template <class Native, class Parent> using Runtime = Parent;
 };
-template <class Native, class Current = Native> struct GeneratedBridgeLayers {
-    using Previous = GeneratedBridgeLayers<Native, typename Current::lo6rs_parent>;
-    using Contract = GeneratedMethodContract<Current>;
+template <class Native, class Current = Native> struct CGeneratedBridgeLayers {
+    using Previous = CGeneratedBridgeLayers<Native, typename Current::lo6rs_parent>;
+    using Contract = CGeneratedMethodContract<Current>;
     static constexpr bool present = Contract::present || Previous::present;
     using Unknown = typename Contract::template Unknown<Native, typename Previous::Unknown>;
     using Runtime = typename Contract::template Runtime<Native, typename Previous::Runtime>;
@@ -223,7 +223,7 @@ template <class Native, class Current = Native> struct GeneratedBridgeLayers {
         return Contract::contains(key) || Previous::contains(key);
     }
 };
-template <class Native> struct GeneratedBridgeLayers<Native, CObject> {
+template <class Native> struct CGeneratedBridgeLayers<Native, CObject> {
     static constexpr bool present = false;
     using Unknown = Native;
     using Runtime = CRuntimeDefined<Native>;
@@ -239,7 +239,7 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
     for (auto method : builder.methods()) {
         const auto& key = method->name().programmatic;
         const bool covered = std::find(keys.begin(), keys.end(), key) != keys.end() ||
-                             GeneratedBridgeLayers<Native>::contains(key);
+                             CGeneratedBridgeLayers<Native>::contains(key);
         if (method->is_runtime_extensible() && !covered)
             throw std::invalid_argument("generated bridge missing inherited method: " +
                                         std::string(key));
@@ -266,7 +266,7 @@ template <class Native> void install_default_bridges(CClassInfo& builder) {
         // need not link one; a typed permissive entry point checks its promise.
     } else if constexpr (Native::lo6rs_bridge_contract == NativeBridgeContract::automatic &&
                          !std::is_final_v<Native>) {
-        using Layers = GeneratedBridgeLayers<Native>;
+        using Layers = CGeneratedBridgeLayers<Native>;
         if constexpr (Layers::present) {
             struct CUnknown_Internal final : Layers::Unknown {};
             using RuntimeParent = typename Layers::Runtime;

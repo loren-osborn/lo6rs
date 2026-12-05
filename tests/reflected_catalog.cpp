@@ -24,7 +24,7 @@ struct Tag {
 struct Node;
 using Catalog = DynamicResourceList<Node, Tag>;
 Catalog& catalog();
-using Ref = ResourceIndex<catalog, true, Tag>;
+using Ref = CResourceIndex<catalog, true, Tag>;
 struct Nested : CObject {
     std::optional<Ref> link;
     Nested() = default;
@@ -63,7 +63,7 @@ Foreign& foreign() {
     static Foreign c({"foreign", "Foreign"});
     return c;
 }
-using ForeignRef = ResourceIndex<foreign, true>;
+using ForeignRef = CResourceIndex<foreign, true>;
 struct Unchecked : CObject {
     std::vector<ForeignRef> links;
     LO6RS_DECLARE_CLASS(Unchecked, CObject);

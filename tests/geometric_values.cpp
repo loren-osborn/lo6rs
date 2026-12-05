@@ -17,7 +17,7 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-class ObservedComponent final : public NativeType<int> {
+class ObservedComponent final : public CNativeType<int> {
 public:
     std::vector<const void*> expected_sources;
     mutable std::size_t copies = 0;
@@ -26,14 +26,14 @@ public:
         original_sources = original_sources && copies < expected_sources.size() &&
                            source == expected_sources[copies];
         ++copies;
-        return NativeType<int>::copy_value(source);
+        return CNativeType<int>::copy_value(source);
     }
 };
 struct Shape : CObject {
-    Point2<int> origin;
-    Point2<double> direction;
-    std::vector<Point2<int>> outline;
-    Rgba8 color;
+    CPoint2<int> origin;
+    CPoint2<double> direction;
+    std::vector<CPoint2<int>> outline;
+    CRgba8 color;
     CString label;
     LO6RS_DECLARE_CLASS(Shape, CObject);
 };
@@ -47,15 +47,15 @@ LO6RS_END_CLASS()
 int main() {
     try {
         auto point = point_type(integer_type<int>(-100, 100, 5));
-        CHECK(memory::any_cast<Point2<int>>(point->default_value()) == Point2<int>{5, 5});
+        CHECK(memory::any_cast<CPoint2<int>>(point->default_value()) == CPoint2<int>{5, 5});
         CHECK(point->element_type()->numeric_bounds()->maximum == 100);
-        CHECK(memory::any_cast<Point2<int>>(point->compose({-1, 2})) == Point2<int>{-1, 2});
+        CHECK(memory::any_cast<CPoint2<int>>(point->compose({-1, 2})) == CPoint2<int>{-1, 2});
         THROWS(point->compose({1, 101}));
         THROWS(point->compose({1}));
         auto observed = memory::make_shared<ObservedComponent>();
         auto observed_point = point_type<int>(observed);
-        memory::any boxed_point = Point2<int>{7, 8};
-        const auto& native_point = memory::any_cast<const Point2<int>&>(boxed_point);
+        memory::any boxed_point = CPoint2<int>{7, 8};
+        const auto& native_point = memory::any_cast<const CPoint2<int>&>(boxed_point);
         observed->expected_sources = {&native_point.x, &native_point.y};
         auto components = observed_point->elements(boxed_point);
         CHECK(components.size() == 2);
@@ -64,7 +64,7 @@ int main() {
         CHECK(observed->copies == 2 && observed->original_sources);
         THROWS(observed_point->elements(memory::any(42)));
         auto color = rgba8_type();
-        CHECK(memory::any_cast<Rgba8>(color->default_value()) == Rgba8{0, 0, 0, 255});
+        CHECK(memory::any_cast<CRgba8>(color->default_value()) == CRgba8{0, 0, 0, 255});
         auto text = cstring_type(12, true);
         auto required = cstring_type(2, false);
         CHECK(text->nullable() && !required->nullable());
@@ -114,19 +114,19 @@ int main() {
         editor::Session ed;
         ed.select(s);
         ed.edit_element("origin", 1, 42);
-        CHECK(s.origin == Point2<int>{-3, 42} && ed.undo() && s.origin == Point2<int>{-3, 4});
+        CHECK(s.origin == CPoint2<int>{-3, 42} && ed.undo() && s.origin == CPoint2<int>{-3, 4});
         ed.edit_path("outline", {1, 0}, 9);
-        CHECK(s.outline[1] == Point2<int>{9, 4} && ed.undo());
+        CHECK(s.outline[1] == CPoint2<int>{9, 4} && ed.undo());
         ed.edit_element("color", 3, std::uint8_t(128));
         CHECK(s.color.a == 128 && ed.undo() && s.color.a == 4);
         ed.edit("label", CString("new"));
         CHECK(s.label == CString("new") && ed.undo() && s.label == CString("polygon"));
         THROWS(ed.edit_element("origin", 0, 101));
-        CHECK(s.origin == Point2<int>{-3, 4});
+        CHECK(s.origin == CPoint2<int>{-3, 4});
         scripting::Session js;
         auto token = js.bind(s);
         js.set(token, "origin", scripting::Array{7.0, 8.0});
-        CHECK(s.origin == Point2<int>{7, 8});
+        CHECK(s.origin == CPoint2<int>{7, 8});
         js.register_value_conversion<CString>(
             [](const CString& v) -> scripting::Value {
                 return v.c_str() ? scripting::Value(std::string(v.c_str()))

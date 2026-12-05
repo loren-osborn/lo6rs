@@ -13,7 +13,7 @@ namespace alife {
 // Only explicitly supplied, trusted scripts can publish species. A save's
 // class name is never a script filename or permission to execute code.
 class ScriptSpeciesHost {
-    using Declarations = scripting::ClassDeclarations;
+    using Declarations = scripting::CClassDeclarations;
     std::shared_ptr<scripting::Session> session_ = std::make_shared<scripting::Session>();
     std::shared_ptr<JavaScriptEngine> engine_ = make_javascript_engine(*session_);
     struct Registration {

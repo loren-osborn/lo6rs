@@ -167,11 +167,11 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 editor::Session recovered_editor;
                 recovered_editor.select(*placeholder);
                 const auto before_hp = field->promoted->get<int>();
-                auto reflected_hp = reflected_property(ObjectView(*placeholder), "Current HP");
+                auto reflected_hp = reflected_property(CObjectView(*placeholder), "Current HP");
                 require(reflected_hp.inferred() &&
                             lo6rs::memory::any_cast<int>(reflected_hp.boxed()) == before_hp,
                         "ordinary inferred terrain reflection failed");
-                editor::CommandModel recovery_commands(recovered_editor);
+                editor::CCommandModel recovery_commands(recovered_editor);
                 const auto edit_result = recovery_commands.execute("set \"Current HP\" 7");
                 require(edit_result.message.empty() &&
                             lo6rs::memory::any_cast<int>(reflected_hp.boxed()) == 7,
@@ -304,7 +304,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 }
             }
             // Round-trip each baseline through every configured illustrative codec.
-            for (auto f : {&format<LegacyText>(), &format<Binary>(), &format<Wire>()}) {
+            for (auto f : {&format<CLegacyText>(), &format<Binary>(), &format<Wire>()}) {
                 auto legacy_bytes = encode(baseline_from(original), *f, true, false, true);
                 std::istringstream legacy_stream(legacy_bytes, std::ios::binary);
                 auto migrated = decode<Baseline>(legacy_stream, *f, true, true);

@@ -81,10 +81,10 @@ protected:
             "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> &&
                           ((std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>) ||
-                           detail::IsStructuredCollection<T>::value),
+                           detail::CIsStructuredCollection<T>::value),
                       "serializable property must support copy snapshots and assignment");
-        if constexpr (detail::IsStructuredCollection<T>::value &&
-                      !detail::SafeCopyAssignment<T>::value) {
+        if constexpr (detail::CIsStructuredCollection<T>::value &&
+                      !detail::CSafeCopyAssignment<T>::value) {
             if (!type || (type->kind() != TypeKind::array && type->kind() != TypeKind::optional))
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
@@ -112,10 +112,10 @@ public:
     const MetadataValues& metadata_values() const noexcept {
         return metadata_;
     }
-    const MetadataValue* find_metadata(std::string_view key) const noexcept {
+    const CMetadataValue* find_metadata(std::string_view key) const noexcept {
         return find_metadata_value(metadata_, key);
     }
-    const MetadataValue& metadata(std::string_view key) const {
+    const CMetadataValue& metadata(std::string_view key) const {
         return require_metadata_value(metadata_, key);
     }
     void add_metadata(std::string_view key, memory::any value) {
@@ -300,10 +300,10 @@ public:
             "serializable property must implement both directions of every configured format");
         static_assert(std::is_copy_constructible_v<T> &&
                           ((std::is_copy_assignable_v<T> && std::is_move_assignable_v<T>) ||
-                           detail::IsStructuredCollection<T>::value),
+                           detail::CIsStructuredCollection<T>::value),
                       "serializable property must support copy snapshots and assignment");
-        if constexpr (detail::IsStructuredCollection<T>::value &&
-                      !detail::SafeCopyAssignment<T>::value) {
+        if constexpr (detail::CIsStructuredCollection<T>::value &&
+                      !detail::CSafeCopyAssignment<T>::value) {
             if (!type || (type->kind() != TypeKind::array && type->kind() != TypeKind::optional))
                 throw std::invalid_argument(
                     "nonassignable collection requires compositional descriptor");
@@ -329,7 +329,7 @@ public:
                                  presentation);
     }
 };
-inline void CObject::set_dynamic_properties(DynamicPropertyBag next) {
+inline void CObject::set_dynamic_properties(CDynamicPropertyBag next) {
     if (!next.empty() && !dynamic_property_schema())
         throw std::logic_error("dynamic property mode disabled");
     for (const auto& entry : next.entries()) {
@@ -341,7 +341,7 @@ inline void CObject::set_dynamic_properties(DynamicPropertyBag next) {
                 throw std::invalid_argument("dynamic property collides with recovered property");
         entry.value.type().validate(entry.value.address());
     }
-    auto staged = next.empty() ? nullptr : std::make_unique<DynamicPropertyBag>(std::move(next));
+    auto staged = next.empty() ? nullptr : std::make_unique<CDynamicPropertyBag>(std::move(next));
     replace_dynamic_data(std::move(staged));
 }
 

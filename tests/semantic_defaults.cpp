@@ -42,7 +42,7 @@ struct CountedValue {
     CountedValue& operator=(const CountedValue&) = default;
     bool operator==(const CountedValue&) const = default;
 };
-class ObservedValueType final : public NativeType<CountedValue> {
+class ObservedValueType final : public CNativeType<CountedValue> {
 public:
     mutable int assignments = 0;
     mutable int constructions = 0;
@@ -50,11 +50,11 @@ public:
         return CountedValue(73);
     }
     void assign_value(void* p, const memory::any& value) const override {
-        NativeType<CountedValue>::assign_value(p, value);
+        CNativeType<CountedValue>::assign_value(p, value);
         ++assignments;
     }
     void construct_owned_value(void* p, const memory::any& value) const override {
-        NativeType<CountedValue>::construct_owned_value(p, value);
+        CNativeType<CountedValue>::construct_owned_value(p, value);
         ++constructions;
     }
 };
@@ -145,13 +145,13 @@ int main() {
         custom.set(obj, supplied);
         CHECK(observed->assignments == 1 && obj.counted.number == 34);
         CountedValue::copies = 0;
-        RuntimeValue runtime(counted);
+        CRuntimeValue runtime(counted);
         CHECK(runtime.get<CountedValue>().number == 17 && CountedValue::copies == 0);
         runtime.assign(supplied);
         CountedValue::copies = 0;
         runtime.reset();
         CHECK(runtime.get<CountedValue>().number == 17 && CountedValue::copies == 0);
-        RuntimeValue custom_runtime(observed);
+        CRuntimeValue custom_runtime(observed);
         CHECK(custom_runtime.get<CountedValue>().number == 73 && observed->constructions == 1);
         custom_runtime.reset();
         CHECK(custom_runtime.get<CountedValue>().number == 73 && observed->constructions == 2);
@@ -172,7 +172,7 @@ int main() {
         CHECK(observed->assignments == 3);
         auto explicit_default = value_type(CountedValue(81));
         CountedValue::copies = 0;
-        RuntimeValue explicit_runtime(explicit_default);
+        CRuntimeValue explicit_runtime(explicit_default);
         CHECK(explicit_runtime.get<CountedValue>().number == 81 && CountedValue::copies == 1);
         auto& p = obj.class_info().property("energy");
         CHECK(reinterpret_cast<std::uintptr_t>(dynamic_cast<const void*>(&obj)) + p.offset(obj) ==
@@ -228,13 +228,13 @@ int main() {
         THROWS(bitfield_type<std::uint8_t>(
             {{{"a", "A"}, 0, 1, boolean_type()}, {{"b", "B"}, 0, 1, boolean_type()}}));
         THROWS(bitfield_type<std::uint8_t>({{{"a", "A"}, 8, 1, boolean_type()}}));
-        THROWS(BitfieldField({"bad", "Bad"}, 0, 2, boolean_type()));
-        THROWS(BitfieldField({"bad", "Bad"}, 0, 2, mode_type()));
+        THROWS(CBitfieldField({"bad", "Bad"}, 0, 2, boolean_type()));
+        THROWS(CBitfieldField({"bad", "Bad"}, 0, 2, mode_type()));
         THROWS(bitfield_type<std::uint8_t>(
             {{{"a", "A"}, 0, 1, boolean_type()}, {{"a", "B"}, 1, 1, boolean_type()}}));
         THROWS(bitfield_type<std::uint8_t>(
             {{{"a", "A"}, 0, 1, boolean_type()}, {{"b", "A"}, 1, 1, boolean_type()}}));
-        THROWS(BitfieldField({"bad", "Bad"}, 0, 3, integer_type<int>(0, 100, 9)));
+        THROWS(CBitfieldField({"bad", "Bad"}, 0, 3, integer_type<int>(0, 100, 9)));
         auto narrower = bitfield_type<std::uint8_t>(
             {{{"signed", "Signed"}, 0, 4, integer_type<int>(-100, 100)},
              {{"unsigned", "Unsigned"}, 4, 4, integer_type<unsigned>(0, 100)}});

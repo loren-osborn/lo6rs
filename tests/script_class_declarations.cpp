@@ -37,7 +37,7 @@ struct Bridge : CRuntimeDefined<Actor> {
     using CRuntimeDefined<Actor>::CRuntimeDefined;
     int decide(int energy) const override {
         return memory::any_cast<int>(
-            dispatch_runtime_method(ObjectView(*this), "decide", {energy}));
+            dispatch_runtime_method(CObjectView(*this), "decide", {energy}));
     }
 };
 Array declaration(std::string name, std::string parent, double initial, std::string function) {
@@ -53,7 +53,7 @@ Array declaration(std::string name, std::string parent, double initial, std::str
 }
 struct Host {
     std::shared_ptr<Session> session = std::make_shared<Session>();
-    ClassDeclarations declarations;
+    CClassDeclarations declarations;
     Host()
         : declarations(session,
                        [weak = std::weak_ptr(session)](std::string_view name) -> Session::Callable {
@@ -63,7 +63,7 @@ struct Host {
                                auto active = weak.lock();
                                if (!active)
                                    throw std::runtime_error("expired");
-                               auto token = std::get<ObjectToken>(args.at(0));
+                               auto token = std::get<CObjectToken>(args.at(0));
                                rejects([&] { active->set(token, "threshold", 0.0); });
                                auto threshold = std::get<double>(active->get(token, "threshold"));
                                return std::get<double>(args.at(1)) < threshold ? (hunt ? 1.0 : 3.0)

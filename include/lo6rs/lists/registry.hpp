@@ -55,7 +55,7 @@ public:
     }
 };
 namespace detail {
-struct ListSource {
+struct CListSource {
     static const auto& entries() {
         return list_registry();
     }
@@ -66,7 +66,7 @@ inline resources::ClassResourceList& class_list() {
     return list;
 }
 inline const CListBase& list_list() {
-    static RegistryList<CListBase, detail::ListSource> list({"lo6rs.lists", "Lists"});
+    static RegistryList<CListBase, detail::CListSource> list({"lo6rs.lists", "Lists"});
     return list;
 }
 namespace detail {

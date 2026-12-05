@@ -8,5 +8,5 @@ struct Tag {
 };
 int main() {
     StaticResourceList<int, Tag> list({"list", "List"});
-    MasterResourceList master(list);
+    CMasterResourceList master(list);
 }

@@ -69,7 +69,7 @@ int main() {
                         break;
                     }
                 }
-                std::optional<ObjectGraph> parsed;
+                std::optional<CObjectGraph> parsed;
                 try {
                     std::istringstream stream(input);
                     parsed.emplace(read_graph(stream, *f, options));

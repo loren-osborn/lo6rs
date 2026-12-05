@@ -8,61 +8,61 @@
 namespace lo6rs {
 // An explicit once-per-title type vocabulary. No dynamic properties exist
 // unless the application enables the mode before its title's I/O and edits.
-struct DynamicPropertyType {
+struct CDynamicPropertyType {
     memory::String tag;
     TypePtr type;
 };
 /// A one-time title vocabulary, separate from inferred unknown properties.
-class DynamicPropertySchema {
-    memory::Vector<DynamicPropertyType> types_;
+class CDynamicPropertySchema {
+    memory::Vector<CDynamicPropertyType> types_;
 
 public:
-    DynamicPropertySchema(std::initializer_list<DynamicPropertyType> types) {
+    CDynamicPropertySchema(std::initializer_list<CDynamicPropertyType> types) {
         for (const auto& type : types) {
             if (type.tag.empty() || !detail::valid_owned_value_layout(type.type) || find(type.tag))
                 throw std::invalid_argument("invalid or duplicate dynamic type tag");
             types_.push_back(type);
         }
     }
-    std::span<const DynamicPropertyType> types() const noexcept {
+    std::span<const CDynamicPropertyType> types() const noexcept {
         return types_;
     }
-    const DynamicPropertyType* find(std::string_view tag) const noexcept {
+    const CDynamicPropertyType* find(std::string_view tag) const noexcept {
         for (auto& entry : types_)
             if (entry.tag == tag)
                 return &entry;
         return nullptr;
     }
-    const DynamicPropertyType& require(std::string_view tag) const {
+    const CDynamicPropertyType& require(std::string_view tag) const {
         if (auto p = find(tag))
             return *p;
         throw std::invalid_argument("unregistered dynamic property type: " + std::string(tag));
     }
 };
 namespace detail {
-inline std::optional<DynamicPropertySchema>& dynamic_schema_storage() {
-    static std::optional<DynamicPropertySchema> schema;
+inline std::optional<CDynamicPropertySchema>& dynamic_schema_storage() {
+    static std::optional<CDynamicPropertySchema> schema;
     return schema;
 }
 } // namespace detail
-inline const DynamicPropertySchema* dynamic_property_schema() noexcept {
+inline const CDynamicPropertySchema* dynamic_property_schema() noexcept {
     auto& schema = detail::dynamic_schema_storage();
     return schema ? &*schema : nullptr;
 }
-inline void configure_dynamic_properties(DynamicPropertySchema schema) {
+inline void configure_dynamic_properties(CDynamicPropertySchema schema) {
     auto& storage = detail::dynamic_schema_storage();
     if (storage)
         throw std::logic_error("dynamic property mode already configured");
     storage.emplace(std::move(schema));
 }
 inline constexpr std::string_view dynamic_section_name = "Dynamic Properties";
-struct DynamicProperty {
+struct CDynamicProperty {
     memory::String key, tag;
-    RuntimeValue value;
+    CRuntimeValue value;
 };
-class DynamicPropertyBag : public memory::Allocated {
-    memory::Vector<DynamicProperty> entries_;
-    friend class serialization::detail::UnknownPopulationBuilder;
+class CDynamicPropertyBag : public memory::Allocated {
+    memory::Vector<CDynamicProperty> entries_;
+    friend class serialization::detail::CUnknownPopulationBuilder;
     auto locate(std::string_view key) {
         return std::find_if(entries_.begin(), entries_.end(),
                             [&](const auto& p) { return p.key == key; });
@@ -75,7 +75,7 @@ public:
     bool empty() const noexcept {
         return entries_.empty();
     }
-    const DynamicProperty& at(std::string_view key) const {
+    const CDynamicProperty& at(std::string_view key) const {
         for (const auto& entry : entries_)
             if (entry.key == key)
                 return entry;
@@ -88,7 +88,7 @@ public:
         if (key.empty() || key == dynamic_section_name || locate(key) != entries_.end())
             throw std::invalid_argument("empty, reserved or duplicate dynamic property name");
         auto& type = schema->require(tag);
-        entries_.push_back({memory::String(key), type.tag, RuntimeValue(type.type, value)});
+        entries_.push_back({memory::String(key), type.tag, CRuntimeValue(type.type, value)});
     }
     void set(std::string_view key, const memory::any& value) {
         auto p = locate(key);

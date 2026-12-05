@@ -36,8 +36,8 @@ Leaves& leaves() {
 struct Payload;
 using Cycles = DynamicResourceList<Payload, CycleTag>;
 Cycles& cycles();
-using Link = ResourceIndex<cycles, true, CycleTag>;
-using LeafRef = ResourceIndex<leaves, false, CycleTag>;
+using Link = CResourceIndex<cycles, true, CycleTag>;
+using LeafRef = CResourceIndex<leaves, false, CycleTag>;
 struct Payload {
     std::vector<Link> links;
     LeafRef leaf;
@@ -50,7 +50,7 @@ Cycles& cycles() {
     });
     return l;
 }
-using TopLink = ResourceIndex<cycles, false, TopTag>;
+using TopLink = CResourceIndex<cycles, false, TopTag>;
 using Top = StaticResourceList<TopLink, TopTag>;
 int main() {
     try {
@@ -142,7 +142,7 @@ int main() {
         Top top({"top", "Top"});
         top.append({"root", "Root"}, [] { return std::make_unique<TopLink>(0); });
         top.seal();
-        MasterResourceList master(top, c, l);
+        CMasterResourceList master(top, c, l);
         CHECK(master.order()[0] == &l && master.order()[1] == &c && master.order()[2] == &top);
         master.preload_all();
         CHECK(top.resident(0) && c.resident(0) && l.resident(0));

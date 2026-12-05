@@ -35,7 +35,7 @@ Catalog& catalog() {
     static Catalog list({"metadata.catalog", "Metadata Catalog"});
     return list;
 }
-using Ref = resources::ResourceIndex<catalog>;
+using Ref = resources::CResourceIndex<catalog>;
 int main() {
     try {
         Sample a, b;
@@ -118,7 +118,7 @@ int main() {
         CHECK(&m.inspect() == classes);
         CHECK(m.back());
         THROWS(m.edit("human", std::string("modified")));
-        editor::CommandModel command(m);
+        editor::CCommandModel command(m);
         CHECK(!command.rows().empty());
         CHECK(command.execute("set human \"changed\"").message.find("Error") != std::string::npos);
         std::cout << "metadata: PASS\n";

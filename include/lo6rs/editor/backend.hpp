@@ -8,7 +8,7 @@
 
 namespace lo6rs {
 class CProperty;
-class ReflectedPropertyView;
+class CReflectedPropertyView;
 namespace editor {
 class Session;
 /// UI interface; a Session never owns its backend.
@@ -22,7 +22,7 @@ public:
     virtual std::optional<std::string> prompt(const CProperty&, std::string_view) {
         return std::nullopt;
     }
-    virtual std::optional<std::string> prompt_inferred(const ReflectedPropertyView&,
+    virtual std::optional<std::string> prompt_inferred(const CReflectedPropertyView&,
                                                        std::string_view) {
         return std::nullopt;
     }

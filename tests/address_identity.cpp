@@ -41,7 +41,7 @@ LO6RS_PROPERTY(hidden, "Hidden", object_pointer_type<Node>());
 LO6RS_END_CLASS()
 int main() {
     try {
-        serialization::detail::AddressIdentity32 allocator;
+        serialization::detail::CAddressIdentity32 allocator;
         CHECK(allocator.assign(0x0000000100000002ull) == 3);
         CHECK(allocator.assign(0x0000000200000001ull) == 4); // same folded value
         CHECK(allocator.assign(0x0000000100000001ull) == 1); // zero is reserved
@@ -67,7 +67,7 @@ int main() {
                   r.child->parent.lock().get() == &r && r.child->raw == &r);
             CHECK(dynamic_cast<Future&>(*r.child).extra == 42);
             CHECK(graph.size() == 2 && graph.identity(0) != graph.identity(1));
-            serialization::detail::AddressIdentity32 expected;
+            serialization::detail::CAddressIdentity32 expected;
             CHECK(graph.identity(0) ==
                   std::to_string(expected.assign(
                       reinterpret_cast<std::uintptr_t>(static_cast<CObject*>(root.get())))));
@@ -81,7 +81,7 @@ int main() {
             write_graph(concat, *root, *f, c);
             write_graph(concat, *root, *f, c);
             CHECK(read_graph(concat, *f, c).size() == 2 && read_graph(concat, *f, c).size() == 2);
-            if (f == &format<LegacyText>()) {
+            if (f == &format<CLegacyText>()) {
                 auto unknown = bytes;
                 unknown.replace(unknown.find("Future Address Node"), 19,
                                 "Unrecognized Address Node");
@@ -124,23 +124,23 @@ int main() {
         Node hidden;
         child->hidden = &hidden;
         std::stringstream hidden_bytes;
-        write_graph(hidden_bytes, *root, format<LegacyText>(), c);
+        write_graph(hidden_bytes, *root, format<CLegacyText>(), c);
         auto opaque = hidden_bytes.str();
         opaque.replace(opaque.find("Future Address Node"), 19, "Unrecognized Address Node");
         auto preserve = c;
         preserve.unknown_classes = UnknownClassPolicy::preserve;
         std::istringstream opaque_input(opaque);
-        auto g = read_graph(opaque_input, format<LegacyText>(), preserve);
+        auto g = read_graph(opaque_input, format<CLegacyText>(), preserve);
         CHECK(g.size() == 3);
         std::stringstream unchanged;
-        write_graph(unchanged, g, format<LegacyText>(), preserve);
+        write_graph(unchanged, g, format<CLegacyText>(), preserve);
         CHECK(unchanged.str() == opaque);
         auto& g_root = dynamic_cast<Node&>(g.root());
         auto new_node = std::make_shared<Node>();
         g_root.alias = new_node;
         std::stringstream extended;
-        write_graph(extended, g, format<LegacyText>(), preserve);
-        auto extended_graph = read_graph(extended, format<LegacyText>(), preserve);
+        write_graph(extended, g, format<CLegacyText>(), preserve);
+        auto extended_graph = read_graph(extended, format<CLegacyText>(), preserve);
         CHECK(extended_graph.size() == 4);
         for (std::size_t i = 0; i < g.size(); ++i)
             CHECK(extended_graph.identity(i) == g.identity(i));
@@ -160,7 +160,7 @@ int main() {
             ++missing_id;
         invalid_ref.replace(raw, end - raw, std::to_string(missing_id));
         std::istringstream invalid_input(invalid_ref);
-        THROWS(read_graph(invalid_input, format<LegacyText>(), preserve));
+        THROWS(read_graph(invalid_input, format<CLegacyText>(), preserve));
         // The packed binary reference itself is a four-byte unsigned token, not a string.
         Context bound = c;
         bound.bind("305419896", *root);

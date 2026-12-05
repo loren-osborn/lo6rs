@@ -299,7 +299,7 @@ if(NOT last_output MATCHES "list entry: maze.level[^\n]*\n[^\n]*index:[^\n]*\n[^
 endif()
 reject("unknown resource name" metadata "${levels}" absent.level)
 # Localized presentation is independent from the persistent data. The
-# language pack is a real separately serialized LO6RS LanguagePack.
+# language pack is a real separately serialized LO6RS CLanguagePack.
 foreach(ext l10n bin wire)
   run(language-pack "${WORK}/spanish.${ext}")
   run(inspect "${WORK}/seed-a.save" "${WORK}/spanish.${ext}")

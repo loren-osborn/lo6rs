@@ -7,7 +7,7 @@
 #include <lo6rs/stream/indices.hpp>
 
 namespace lo6rs::serialization::binary_detail {
-inline std::size_t read_dictionary_count(std::istream& in, const StreamIndexCodec& index,
+inline std::size_t read_dictionary_count(std::istream& in, const CStreamIndexCodec& index,
                                          const Context& c) {
     auto n = index.read(in);
     if (n > c.max_collection)

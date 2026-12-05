@@ -9,7 +9,7 @@ namespace lo6rs {
 // method reflection, but not serializable properties unless a codec exists.
 template <class T>
     requires((std::is_object_v<T> || std::is_void_v<T>) && !std::is_volatile_v<T>)
-class CNativePointerType final : public NativeType<T*> {
+class CNativePointerType final : public CNativeType<T*> {
     TypedType<std::remove_const_t<T>> element_;
     bool nullable_;
 

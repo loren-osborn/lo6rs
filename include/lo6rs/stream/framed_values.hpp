@@ -8,11 +8,11 @@
 
 namespace lo6rs::serialization {
 namespace stream_detail {
-class FramedString final : public StreamStringCodec {
-    std::shared_ptr<const StreamFieldCodec> frame_;
+class FramedString final : public CStreamStringCodec {
+    std::shared_ptr<const CStreamFieldCodec> frame_;
 
 public:
-    explicit FramedString(std::shared_ptr<const StreamFieldCodec> frame)
+    explicit FramedString(std::shared_ptr<const CStreamFieldCodec> frame)
         : frame_(std::move(frame)) {
         require_payload_frame(frame_);
     }
@@ -20,11 +20,11 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return frame_->boundary_contract();
     }
     void write(std::ostream& out, std::string_view v, const Context& c,
-               const StreamStringServices&) const override {
+               const CStreamStringServices&) const override {
         auto limit = c;
         limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
         if (v.size() > limit.max_graph_bytes)
@@ -33,7 +33,7 @@ public:
                            [&](std::ostream& payload) { detail::literal(payload, v); });
     }
     std::string read(std::istream& in, const Context& c,
-                     const StreamStringServices&) const override {
+                     const CStreamStringServices&) const override {
         auto limit = c;
         limit.max_graph_bytes = std::min(c.max_graph_bytes, c.max_string);
         std::string v;
@@ -47,9 +47,9 @@ public:
         return v;
     }
 };
-class FramedInteger final : public StreamIntegerCodec {
-    std::shared_ptr<const StreamIntegerCodec> inner_;
-    std::shared_ptr<const StreamFieldCodec> frame_;
+class FramedInteger final : public CStreamIntegerCodec {
+    std::shared_ptr<const CStreamIntegerCodec> inner_;
+    std::shared_ptr<const CStreamFieldCodec> frame_;
     std::size_t maximum_;
     Context context() const {
         Context c;
@@ -58,8 +58,8 @@ class FramedInteger final : public StreamIntegerCodec {
     }
 
 public:
-    FramedInteger(std::shared_ptr<const StreamIntegerCodec> inner,
-                  std::shared_ptr<const StreamFieldCodec> frame, std::size_t maximum)
+    FramedInteger(std::shared_ptr<const CStreamIntegerCodec> inner,
+                  std::shared_ptr<const CStreamFieldCodec> frame, std::size_t maximum)
         : inner_(std::move(inner)), frame_(std::move(frame)), maximum_(maximum) {
         require_payload_frame(frame_);
         if (!inner_ || !maximum_)
@@ -74,14 +74,14 @@ public:
                    ? StreamRepresentation::text_compatible
                    : StreamRepresentation::binary_only;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return frame_->boundary_contract();
     }
-    void write(std::ostream& out, std::uint64_t bits, StreamIntegerShape shape) const override {
+    void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
         write_framed_value(*frame_, out, context(),
                            [&](std::ostream& payload) { inner_->write(payload, bits, shape); });
     }
-    std::uint64_t read(std::istream& in, StreamIntegerShape shape) const override {
+    std::uint64_t read(std::istream& in, CStreamIntegerShape shape) const override {
         std::uint64_t result = 0;
         read_framed_value(*frame_, in, context(),
                           [&](std::istream& payload) { result = inner_->read(payload, shape); });
@@ -89,13 +89,13 @@ public:
     }
 };
 } // namespace stream_detail
-inline std::shared_ptr<const StreamStringCodec>
-framed_string(std::shared_ptr<const StreamFieldCodec> frame) {
+inline std::shared_ptr<const CStreamStringCodec>
+framed_string(std::shared_ptr<const CStreamFieldCodec> frame) {
     return std::make_shared<stream_detail::FramedString>(std::move(frame));
 }
-inline std::shared_ptr<const StreamIntegerCodec>
-framed_integer(std::shared_ptr<const StreamIntegerCodec> inner,
-               std::shared_ptr<const StreamFieldCodec> frame,
+inline std::shared_ptr<const CStreamIntegerCodec>
+framed_integer(std::shared_ptr<const CStreamIntegerCodec> inner,
+               std::shared_ptr<const CStreamFieldCodec> frame,
                std::size_t maximum_encoded_bytes = 4096) {
     return std::make_shared<stream_detail::FramedInteger>(std::move(inner), std::move(frame),
                                                           maximum_encoded_bytes);

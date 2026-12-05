@@ -30,8 +30,8 @@ see [Composed Binary](configured-binary.md).
 `<lo6rs/configured_stream.hpp>` provides a shared document interface. Use
 `default_stream_text()`, `default_stream_binary()` and `default_stream_wire()`
 for new tree and graph I/O. Their factories are ordinary public
-`DocumentConfiguration` values compiled into immutable `CompiledDocumentFormat`
-plans. `DocumentConfiguration::packed()` selects the historical positional
+`CDocumentConfiguration` values compiled into immutable `CCompiledDocumentFormat`
+plans. `CDocumentConfiguration::packed()` selects the historical positional
 Binary bytes. The legacy `Format` APIs remain unchanged; in particular
 `format<Binary>()` does not silently start writing the dictionary format.
 The facade also provides bounded direct-object and multi-root tree-section
@@ -77,11 +77,11 @@ int main() {
         auto graph = profile->read_graph_strict(data);
         assert(dynamic_cast<Actor&>(graph.root()).steps == actor.steps);
     }
-    auto config = DocumentConfiguration::text();
-    auto& text = std::get<StreamConfiguration>(config.profile);
-    text.text_syntax = TextSyntax{'[', ']', '{', '}', ':', ',', "  "};
+    auto config = CDocumentConfiguration::text();
+    auto& text = std::get<CStreamConfiguration>(config.profile);
+    text.text_syntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
     text.collections = text_collection(TextCollectionLayout::compact);
-    CompiledDocumentFormat custom(config);
+    CCompiledDocumentFormat custom(config);
     std::stringstream data;
     custom.write_tree(data, actor);
     auto restored = custom.read_tree_strict(data);
@@ -166,7 +166,7 @@ assumed recoverable merely because its fields can be skipped.
 
 The default profiles share value, collection, dictionary and (for the
 positional formats) graph-envelope components. The Text scanner and object
-reader use the same `TextSyntax`: object and collection brace/bracket pairs
+reader use the same `CTextSyntax`: object and collection brace/bracket pairs
 may be exchanged, assignment may be `=` or `:`, separators `;` or `,`, and
 indentation is spaces/tabs (up to 32 bytes). This is deliberately a bounded
 lexical vocabulary, not an arbitrary tokenizer or grammar plug-in. Native
@@ -180,13 +180,13 @@ reconstructor, preserving existing bytes. `framed_graph_envelope(count, frame)`
 interleaves class, identity and bounded body records; for example:
 
 ```cpp
-auto config = DocumentConfiguration::wire();
-std::get<StreamConfiguration>(config.profile).graph_envelope =
+auto config = CDocumentConfiguration::wire();
+std::get<CStreamConfiguration>(config.profile).graph_envelope =
     framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
-CompiledDocumentFormat alternative(config);
+CCompiledDocumentFormat alternative(config);
 ```
 
-A consumer may implement `StreamGraphEnvelopeCodec` for a different physical
+A consumer may implement `CStreamGraphEnvelopeCodec` for a different physical
 layout. A streamed reader returns headers only and provides body and end
 boundaries; a staged reader returns headers plus body bytes. The core owns
 root-first discovery, identity validation, construction and rollback. Inline
@@ -202,8 +202,8 @@ serializers. Choose the lowest level that supplies the required behavior.
 | Requirement | Entry point | Contract |
 |---|---|---|
 | Use existing native codecs, or implement a native custom format | `Codec<T,F>`, `format<F>()`, `ConfiguredFormats` | Both codec directions must be available for reflected native types; the structural format hooks describe traversal framing. |
-| Change value encodings, field boundaries, collection framing or table/section representation | Component factories in `stream_components.hpp`, `StreamConfiguration` or `BinaryConfiguration` | Compile a profile; validate representation, boundaries and dependencies before document operations. |
-| Use a single document interface for the configured Text, Binary and Wire profiles | `DocumentConfiguration`, `CompiledDocumentFormat` | The facade delegates to the selected compiled stream or Binary implementation; it does not define another grammar. |
+| Change value encodings, field boundaries, collection framing or table/section representation | Component factories in `stream_components.hpp`, `CStreamConfiguration` or `CBinaryConfiguration` | Compile a profile; validate representation, boundaries and dependencies before document operations. |
+| Use a single document interface for the configured Text, Binary and Wire profiles | `CDocumentConfiguration`, `CCompiledDocumentFormat` | The facade delegates to the selected compiled stream or Binary implementation; it does not define another grammar. |
 
 A component defines representation, not application class identity, object
 ownership or type semantics. A compiled profile owns its component handles;
@@ -221,16 +221,16 @@ these interfaces without modifying LO6RS or adding an enum case.
 
 | Interface | Responsibility | Examples |
 | --- | --- | --- |
-| `StreamStringCodec` | Paired semantic string reader/writer | `quoted_string`, `terminated_string`, `length_prefixed_string`, `dictionary_string`, `hex_text_string` |
-| `StreamIntegerCodec` | Integral storage of explicit width and signedness | `decimal_integer`, `delimited_decimal_integer`, `little_endian_integer`, `zigzag_integer` |
-| `StreamIndexCodec` | Self-delimiting nonnegative index or count | `little_endian_index32`, `network_index32`, `varuint_index`, `decimal_index` (semicolon terminated) |
-| `StreamFieldCodec` | Reusable payload boundary, exactly-once continuation and optional skipping | `positional_field`, `length_framed_field`, `fixed_byte_field`, `terminator_field`, `escaped_terminator_field`, `quoted_field` |
-| `StreamCollectionCodec` | Opening, cardinality or end-marker probe, item boundaries, closing | `counted_collection`, `marked_collection`, `text_collection` |
-| `StreamGraphEnvelopeCodec` | Physical root-first graph record layout | `table_graph_envelope`, `framed_graph_envelope` |
-| `StreamSectionComponent` | Immutable section configuration and session-state factory | Consumer-defined sections, e.g. a separate dictionary |
-| `StreamSectionState` | Per-document section data, bounded read/write | Custom dictionary entries, other auxiliary metadata |
-| `StreamDictionary<Key, Hash, Equal>` | Encounter-ordered key-to-index assignment independent of storage | Built-in string and class indices, consumer-defined indices |
-| `StreamSectionPlan` | Physical order plus checked read dependency ordering and reverse finalization | Built-in and consumer-defined Binary sections |
+| `CStreamStringCodec` | Paired semantic string reader/writer | `quoted_string`, `terminated_string`, `length_prefixed_string`, `dictionary_string`, `hex_text_string` |
+| `CStreamIntegerCodec` | Integral storage of explicit width and signedness | `decimal_integer`, `delimited_decimal_integer`, `little_endian_integer`, `zigzag_integer` |
+| `CStreamIndexCodec` | Self-delimiting nonnegative index or count | `little_endian_index32`, `network_index32`, `varuint_index`, `decimal_index` (semicolon terminated) |
+| `CStreamFieldCodec` | Reusable payload boundary, exactly-once continuation and optional skipping | `positional_field`, `length_framed_field`, `fixed_byte_field`, `terminator_field`, `escaped_terminator_field`, `quoted_field` |
+| `CStreamCollectionCodec` | Opening, cardinality or end-marker probe, item boundaries, closing | `counted_collection`, `marked_collection`, `text_collection` |
+| `CStreamGraphEnvelopeCodec` | Physical root-first graph record layout | `table_graph_envelope`, `framed_graph_envelope` |
+| `CStreamSectionComponent` | Immutable section configuration and session-state factory | Consumer-defined sections, e.g. a separate dictionary |
+| `CStreamSectionState` | Per-document section data, bounded read/write | Custom dictionary entries, other auxiliary metadata |
+| `CStreamDictionary<Key, Hash, Equal>` | Encounter-ordered key-to-index assignment independent of storage | Built-in string and class indices, consumer-defined indices |
+| `CStreamSectionPlan` | Physical order plus checked read dependency ordering and reverse finalization | Built-in and consumer-defined Binary sections |
 
 `StreamRepresentation::text_compatible` and `binary_only` describe the exposed
 representation, not the semantic value. A binary document may use either.
@@ -275,7 +275,7 @@ for the focused headers that own composed Binary document responsibilities.
 
 ## Native format infrastructure
 
-The static native format policies (`Text`, `LegacyText`, `Binary`, `Wire`)
+The static native format policies (`Text`, `CLegacyText`, `Binary`, `Wire`)
 and `Codec<T, F>` remain supported alongside the configurable stream
 components. Include `<lo6rs/formats.hpp>` for the complete native interface,
 or a focused header in `include/lo6rs/formats/` for independent use.
@@ -309,7 +309,7 @@ The narrow headers do not change native grammar or on-disk representation.
 ## Boundary contracts and payload composition
 
 All value/index/framing/collection components expose `boundary_contract()`.
-`StreamBoundary` describes how the encoded extent is determined, independently
+`CStreamBoundary` describes how the encoded extent is determined, independently
 of `StreamRepresentation` and the semantic type.
 
 | `StreamBoundaryKind` | Contract | Implemented example |
@@ -335,7 +335,7 @@ new codecs should override `boundary_contract()`. Existing custom codecs that
 did not declare boundaries retain the historical self-delimiting assumption.
 These declarations are trusted contracts, not proof of arbitrary code's behavior.
 
-`StreamFieldCodec` is a general payload-framing interface, despite its name.
+`CStreamFieldCodec` is a general payload-framing interface, despite its name.
 `framed_string(frame)` carries arbitrary raw string bytes; its output is
 conservatively binary-only. `framed_integer(codec, frame, limit)` wraps an
 integer encoding in a bounded region, allowing a grammar-delimited decimal
@@ -371,7 +371,7 @@ int main() {
     const auto frame = escaped_terminator_field(';', '\\');
     const auto text = framed_string(frame);
     const auto number = framed_integer(decimal_integer(), frame);
-    const StreamIntegerShape shape{4, StreamSignedness::unsigned_value};
+    const CStreamIntegerShape shape{4, StreamSignedness::unsigned_value};
     Context context;
     std::stringstream stream;
     const std::string value("a;\\b\0", 5);
@@ -391,7 +391,7 @@ int main() {
 }
 ```
 
-`CompiledStreamValues` resolves semantic string roles and checks capability
+`CCompiledStreamValues` resolves semantic string roles and checks capability
 and built-in dictionary availability once. `StreamValueSession` borrows the
 compiled plan and its document services synchronously; it must not outlive
 them. The existing built-in `Codec` dispatch passes native integral bits and
@@ -405,21 +405,21 @@ Low-level calls without a session retain their old behavior.
 #include <lo6rs/configured_stream.hpp>
 using namespace lo6rs::serialization;
 
-CompiledStreamFormat text(StreamConfiguration::native(StreamGrammar::text));
+CCompiledStreamFormat text(CStreamConfiguration::native(StreamGrammar::text));
 text.write_graph(output, root, context);
 auto result = text.read_graph_strict(input, context);
 
 // A binary string representation wrapped in textual hexadecimal.
-auto c = StreamConfiguration::native(StreamGrammar::text);
+auto c = CStreamConfiguration::native(StreamGrammar::text);
 c.values.strings = hex_text_string(length_prefixed_string(network_index32()));
-CompiledStreamFormat adapted(c);
+CCompiledStreamFormat adapted(c);
 adapted.write_tree(output, root, context);
 ```
 
 The default value configurations reproduce the existing Text/Wire grammar
 and value encodings for known objects. Configured Wire uses the shared counted
 property-collection component by default. Configured Text supports its native
-indented and compact count-free layouts and the bounded `TextSyntax` vocabulary
+indented and compact count-free layouts and the bounded `CTextSyntax` vocabulary
 above. The existing Text/Wire entry points remain unchanged. Native lexical
 Text with the original value codecs permits explicit `read_*_permissive<Bases...>`
 recovery; other configurations reject opaque preservation. Structural string
@@ -432,9 +432,9 @@ must be valid within the chosen lexical grammar.
 #include <lo6rs/configured_binary.hpp>
 using namespace lo6rs::serialization;
 
-auto c = BinaryConfiguration::dictionary();
+auto c = CBinaryConfiguration::dictionary();
 c.revision = 2; // a consumer-owned format identity, agreed with the reader
-c.value_components = StreamValueConfiguration::packed();
+c.value_components = CStreamValueConfiguration::packed();
 c.value_components->strings = quoted_string();
 c.value_components->integers = delimited_decimal_integer();
 c.value_components->bind_string(StreamStringRole::class_name, dictionary_string());
@@ -442,13 +442,13 @@ c.value_components->bind_string(StreamStringRole::schema, dictionary_string());
 c.index_component = network_index32();
 c.count_component = varuint_index();
 c.field_component = length_framed_field(network_index32());
-CompiledBinaryFormat hybrid(c);
+CCompiledBinaryFormat hybrid(c);
 hybrid.write_graph(output, root, context);
 auto result = hybrid.read_graph_strict(input, context);
 ```
 
 The three original section types and revision-1 header remain byte-compatible.
-Without override components, legacy `BinaryConfiguration` enums are translated
+Without override components, legacy `CBinaryConfiguration` enums are translated
 into the same public component instances used by consumers. The role binding
 API can replace strings, class names, schema strings, enum names and resource
 names independently within composed Binary. For custom component profiles,
@@ -470,8 +470,8 @@ actual physical representation must not be changed.
 
 ## Counted versus count-free property collections
 
-A count does not say how many bytes to skip. `StreamCollectionCodec` models
-collection structure separately from `StreamFieldCodec`, and the same cursor
+A count does not say how many bytes to skip. `CStreamCollectionCodec` models
+collection structure separately from `CStreamFieldCodec`, and the same cursor
 applies to raw codecs and descriptor-directed arrays, sequences, optionals,
 map pairs, images and dynamic property triples. A `counted_collection(index)`
 returns its cardinality before decoding elements. `marked_collection('[',
@@ -483,18 +483,18 @@ reader enforces cardinality and nesting limits, including count-free collections
 
 ```cpp
 // Configured Binary: a distinct externally agreed revision is required.
-auto config = BinaryConfiguration::dictionary();
+auto config = CBinaryConfiguration::dictionary();
 config.revision = 2;
 config.collection_component = marked_collection('[', '+', ']');
 config.field_component = escaped_terminator_field(';', '\\');
-CompiledBinaryFormat custom(config);
+CCompiledBinaryFormat custom(config);
 custom.write_graph(output, root, context);
 auto graph = custom.read_graph_strict(input, context);
 
 // Same collection component in the retained Wire grammar.
-auto wire = StreamConfiguration::native(StreamGrammar::wire);
+auto wire = CStreamConfiguration::native(StreamGrammar::wire);
 wire.collections = config.collection_component;
-CompiledStreamFormat customWire(wire);
+CCompiledStreamFormat customWire(wire);
 ```
 
 Graph class/identity/body tables are not property collections: `count_component`
@@ -515,21 +515,21 @@ example with a second string dictionary and network-order entry lengths and
 indices. The application defines the piece outside the library and binds it:
 
 ```cpp
-auto c = BinaryConfiguration::dictionary();
+auto c = CBinaryConfiguration::dictionary();
 c.revision = 2;
-c.value_components = StreamValueConfiguration::packed();
+c.value_components = CStreamValueConfiguration::packed();
 c.value_components->strings = std::make_shared<ExtraDictionaryCodec>();
 c.value_components->bind_string(StreamStringRole::class_name, dictionary_string());
 c.value_components->bind_string(StreamStringRole::schema, dictionary_string());
 c.extra_sections.push_back(std::make_shared<ExtraDictionary>());
 c.section_order = {"objects", "extra", "classes", "strings"};
-CompiledBinaryFormat custom(c);
+CCompiledBinaryFormat custom(c);
 ```
 
 `ExtraDictionaryCodec::section_dependencies()` returns `{"extra"}`. The
 section's immutable component declares its own dependencies and constructs a
 fresh state for every operation, including `inspect`. Its state is accessible
-through `StreamStringServices::section`. The section is staged during the
+through `CStreamStringServices::section`. The section is staged during the
 same reflected traversal: the custom codec interns entries and emits IDs;
 finalization writes the accumulated dictionary. On read, the dependency
 planner prepares the dictionary before object reconstruction even if the
@@ -542,7 +542,7 @@ sections must not depend on reconstructed objects (object reconstruction is
 not a section-state service). Currently finalization is the reverse of the
 read dependency order, which fits discovery-driven dictionaries. Independent
 finalization dependencies and seek-based sections are not implemented yet.
-A custom `StreamBinaryHeaderCodec` can replace the default fixed header
+A custom `CStreamBinaryHeaderCodec` can replace the default fixed header
 (revision 2 or later); its extent must be known for the agreed inventory. Custom codecs are trusted native code: they must
 report all section dependencies, respect supplied limits, implement symmetric
 read/write contracts, and never mutate a dependency after it is finalized.

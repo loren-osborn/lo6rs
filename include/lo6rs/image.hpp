@@ -5,9 +5,9 @@
 namespace lo6rs {
 // Owned, provider-backed byte storage. Unlike a sequence of integers, this
 // has a single bulk encoding and a separate resource budget.
-struct ByteBuffer {
+struct CByteBuffer {
     memory::Vector<std::uint8_t> bytes;
-    bool operator==(const ByteBuffer&) const = default;
+    bool operator==(const CByteBuffer&) const = default;
 };
 
 enum class PixelFormat { indexed8, rgb565_le, rgb8, rgba8 };
@@ -52,7 +52,7 @@ inline std::size_t bytes_per_pixel(PixelFormat f) {
 struct Image {
     std::uint32_t width = 0, height = 0;
     PixelFormat format = PixelFormat::rgba8;
-    ByteBuffer pixels, palette;
+    CByteBuffer pixels, palette;
     bool operator==(const Image&) const = default;
     std::size_t row_bytes() const {
         auto bpp = bytes_per_pixel(format);
@@ -83,7 +83,7 @@ struct Image {
     }
     static Image from_rows(std::uint32_t w, std::uint32_t h, PixelFormat f,
                            std::span<const std::uint8_t> source, std::size_t stride,
-                           ByteBuffer palette = {}) {
+                           CByteBuffer palette = {}) {
         Image result{w, h, f, {}, std::move(palette)};
         auto size = result.packed_size();
         auto row = result.row_bytes();
@@ -106,9 +106,9 @@ namespace lo6rs::serialization {
 // Explicit specializations of these codecs can use arbitrary independent
 // physical formats. Generic fallback uses a bounded hex string so even
 // NUL-terminated custom string codecs are safe for arbitrary pixel bytes.
-template <class F> struct Codec<ByteBuffer, F> {
+template <class F> struct Codec<CByteBuffer, F> {
     static constexpr bool raw = std::same_as<F, Binary> || std::same_as<F, Wire>;
-    static void write(std::ostream& s, const ByteBuffer& v, const Context& c) {
+    static void write(std::ostream& s, const CByteBuffer& v, const Context& c) {
         auto n = v.bytes.size();
         if (n > c.max_blob_bytes)
             throw Error("blob byte limit exceeded");
@@ -135,8 +135,8 @@ template <class F> struct Codec<ByteBuffer, F> {
             Codec<memory::String, F>::write(s, hex, c);
         }
     }
-    static ByteBuffer read(std::istream& s, const Context& c) {
-        ByteBuffer v;
+    static CByteBuffer read(std::istream& s, const Context& c) {
+        CByteBuffer v;
         if constexpr (raw) {
             auto n = Codec<std::uint32_t, F>::read(s, c);
             if (n > c.max_blob_bytes ||
@@ -215,14 +215,14 @@ template <class F> struct Codec<Image, F> {
             throw Error("image byte limit exceeded");
         auto pixels = child;
         pixels.max_blob_bytes = size;
-        image.pixels = item.template operator()<ByteBuffer>(pixels);
+        image.pixels = item.template operator()<CByteBuffer>(pixels);
         if (image.pixels.bytes.size() != size)
             throw Error("image pixel size mismatch");
         auto palette = child;
         palette.max_blob_bytes = image.format == PixelFormat::indexed8
                                      ? std::min<std::size_t>(1024, c.max_blob_bytes - size)
                                      : 0;
-        image.palette = item.template operator()<ByteBuffer>(palette);
+        image.palette = item.template operator()<CByteBuffer>(palette);
         sequence.finish();
         image.validate();
         return image;
@@ -231,18 +231,18 @@ template <class F> struct Codec<Image, F> {
 } // namespace lo6rs::serialization
 
 namespace lo6rs {
-class CByteBufferType final : public NativeType<ByteBuffer> {
+class CByteBufferType final : public CNativeType<CByteBuffer> {
 public:
     TypeKind kind() const noexcept override {
         return TypeKind::blob;
     }
     // Copy before replacing storage, preserving the old value on allocation failure.
     void restore_value(void* p, const memory::any& value) const override {
-        auto next = memory::any_cast<const ByteBuffer&>(value);
-        *static_cast<ByteBuffer*>(p) = std::move(next);
+        auto next = memory::any_cast<const CByteBuffer&>(value);
+        *static_cast<CByteBuffer*>(p) = std::move(next);
     }
 };
-class CImageType final : public NativeType<Image> {
+class CImageType final : public CNativeType<Image> {
 public:
     TypeKind kind() const noexcept override {
         return TypeKind::image;
@@ -255,7 +255,7 @@ public:
         *static_cast<Image*>(p) = std::move(next);
     }
 };
-inline TypedType<ByteBuffer> byte_buffer_type() {
+inline TypedType<CByteBuffer> byte_buffer_type() {
     return make_type<CByteBufferType>();
 }
 inline TypedType<Image> image_type() {

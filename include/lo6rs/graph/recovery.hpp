@@ -68,7 +68,7 @@ inline void scan_reference_value(std::istream& in, const CType& type, const Form
 }
 inline memory::Vector<const CClassInfo*>
 infer_unknown_bases(const memory::Vector<std::string>& names,
-                    const memory::Vector<std::string>& bodies, const ObjectGraph& graph,
+                    const memory::Vector<std::string>& bodies, const CObjectGraph& graph,
                     const memory::Vector<bool>& known, const Format& f, const Context& c,
                     const GraphIndices& indices) {
     auto n = names.size();

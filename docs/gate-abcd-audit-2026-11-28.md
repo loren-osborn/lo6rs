@@ -64,7 +64,7 @@ combinations and specialized GUI controls remain unverified as listed above.
   retains the native deletion contract. The application must keep its provider
   callable during static initialization and destruction. Exact-type
   `memory::UniquePtr` is not a polymorphic deletion mechanism.
-- `ObjectView` and `ReflectedPropertyView` validate object lifetime and
+- `CObjectView` and `CReflectedPropertyView` validate object lifetime and
   read-only status; retained boxed values are copies and raw view addresses
   are borrowed until mutation or destruction. Inferred values do not expose
   writable native addresses. Runtime-owned slots retain their descriptors and

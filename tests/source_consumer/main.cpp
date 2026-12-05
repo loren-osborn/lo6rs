@@ -197,7 +197,7 @@ int main() {
             auto before_heap = duktape_heap_allocations.load();
 #endif
             {
-                scripting::DuktapeEngine js;
+                scripting::CDuktapeEngine js;
                 js.bind("item", item);
                 if (std::get<double>(js.evaluate("item.value=9; item.value")) != 9 ||
                     item.value != 9)

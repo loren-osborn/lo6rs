@@ -33,11 +33,11 @@ enum class StreamBoundaryKind {
     delegated
 };
 /// Encoding extent contract; fixed_bytes is present only for a nonzero fixed extent.
-struct StreamBoundary {
+struct CStreamBoundary {
     StreamBoundaryKind kind = StreamBoundaryKind::intrinsic;
     std::optional<std::size_t> fixed_bytes = std::nullopt;
 };
-inline void validate_stream_boundary(StreamBoundary b) {
+inline void validate_stream_boundary(CStreamBoundary b) {
     switch (b.kind) {
     case StreamBoundaryKind::fixed_bytes:
         if (!b.fixed_bytes || !*b.fixed_bytes)
@@ -63,7 +63,7 @@ inline void validate_stream_boundary(StreamBoundary b) {
 enum class StreamBoundaryContext { consecutive_values, grammar_separated, payload_frame };
 /// Reject a boundary that cannot be consumed in the given enclosing context.
 /// This validates declared contracts, not arbitrary consumer implementation behavior.
-inline void require_stream_boundary(StreamBoundary b, StreamBoundaryContext scope) {
+inline void require_stream_boundary(CStreamBoundary b, StreamBoundaryContext scope) {
     validate_stream_boundary(b);
     if (scope != StreamBoundaryContext::consecutive_values &&
         scope != StreamBoundaryContext::grammar_separated &&
@@ -77,7 +77,7 @@ inline void require_stream_boundary(StreamBoundary b, StreamBoundaryContext scop
         scope != StreamBoundaryContext::grammar_separated)
         throw Error("stream value requires a grammar separator");
 }
-inline void require_stream_index_boundary(StreamBoundary b) {
+inline void require_stream_index_boundary(CStreamBoundary b) {
     require_stream_boundary(b, StreamBoundaryContext::consecutive_values);
     if (b.kind == StreamBoundaryKind::schema_extent || b.kind == StreamBoundaryKind::element_count)
         throw Error("stream index requires an independent scalar extent");

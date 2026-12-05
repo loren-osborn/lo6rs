@@ -12,17 +12,17 @@ namespace lo6rs::serialization {
 /// Each operation owns a fresh session. The legacy `format<Binary>()`
 /// remains a separate packed representation; compiling this profile does
 /// not change the native format inventory.
-class CompiledBinaryFormat {
+class CCompiledBinaryFormat {
     using DocumentMode = binary_detail::DocumentMode;
-    BinaryConfiguration f_;
-    CompiledStreamValues values_;
-    binary_detail::SectionLayout layout_;
-    std::shared_ptr<const StreamIndexCodec> index_, collection_;
-    std::shared_ptr<const StreamFieldCodec> framing_;
-    std::shared_ptr<const StreamCollectionCodec> property_collections_;
-    std::shared_ptr<const StreamBinaryHeaderCodec> header_;
+    CBinaryConfiguration f_;
+    CCompiledStreamValues values_;
+    binary_detail::CSectionLayout layout_;
+    std::shared_ptr<const CStreamIndexCodec> index_, collection_;
+    std::shared_ptr<const CStreamFieldCodec> framing_;
+    std::shared_ptr<const CStreamCollectionCodec> property_collections_;
+    std::shared_ptr<const CStreamBinaryHeaderCodec> header_;
     std::size_t header_size_{};
-    binary_detail::DocumentTransport transport() const noexcept {
+    binary_detail::CDocumentTransport transport() const noexcept {
         return {f_, layout_, *header_, header_size_};
     }
     // Own the format services and the Context which borrows them in one scope.
@@ -35,8 +35,8 @@ class CompiledBinaryFormat {
         // A prepared direct-read copy can be moved in after the session has
         // observed it. Other operations retain the original options/copy split.
         template <class Options>
-        Operation(const CompiledBinaryFormat& format, StreamDirection direction, Options&& options,
-                  DocumentMode mode, std::shared_ptr<const OpaqueStreamProvenance> provenance = {})
+        Operation(const CCompiledBinaryFormat& format, StreamDirection direction, Options&& options,
+                  DocumentMode mode, std::shared_ptr<const COpaqueStreamProvenance> provenance = {})
             : session(format.f_, format.values_, format.layout_, *format.index_,
                       *format.collection_, *format.framing_, direction, options),
               context(std::forward<Options>(options)) {
@@ -74,12 +74,12 @@ class CompiledBinaryFormat {
         }
         throw Error("invalid document mode");
     }
-    static std::shared_ptr<const OpaqueStreamProvenance> root_provenance(const CObject& root) {
+    static std::shared_ptr<const COpaqueStreamProvenance> root_provenance(const CObject& root) {
         return root.generic_data() ? root.generic_data()->stream_provenance : nullptr;
     }
-    static std::shared_ptr<const OpaqueStreamProvenance>
+    static std::shared_ptr<const COpaqueStreamProvenance>
     forest_provenance(std::span<const CObject* const> roots) {
-        std::shared_ptr<const OpaqueStreamProvenance> state;
+        std::shared_ptr<const COpaqueStreamProvenance> state;
         for (auto* root : roots) {
             if (!root)
                 throw Error("null tree section root");
@@ -93,7 +93,7 @@ class CompiledBinaryFormat {
     }
     template <class Write>
     void write_document(std::ostream& out, const Context& options, DocumentMode mode, Write write,
-                        std::shared_ptr<const OpaqueStreamProvenance> provenance = {}) const {
+                        std::shared_ptr<const COpaqueStreamProvenance> provenance = {}) const {
         fresh(options);
         if (mode != DocumentMode::direct_object)
             detail::graph_context(options);
@@ -114,7 +114,7 @@ class CompiledBinaryFormat {
     }
     struct Parsed {
         std::string objects;
-        BinaryDocumentInfo info;
+        CBinaryDocumentInfo info;
     };
     Parsed parse_document(std::istream& in, binary_detail::Session& session, const Context& c,
                           std::optional<DocumentMode> mode) const {
@@ -126,7 +126,7 @@ class CompiledBinaryFormat {
                                 bool(parsed.header.flags & binary_detail::dynamic_vocabulary_flag),
                                 inspect ? binary_detail::SchemaReadMode::inspect_only
                                         : binary_detail::SchemaReadMode::reconcile_native);
-        BinaryDocumentInfo info;
+        CBinaryDocumentInfo info;
         if (inspect)
             info = session.info();
         const auto& offsets = parsed.header.offsets;
@@ -140,7 +140,7 @@ class CompiledBinaryFormat {
 
 public:
     /// Validate component boundaries, dependencies and the selected physical layout.
-    explicit CompiledBinaryFormat(BinaryConfiguration f)
+    explicit CCompiledBinaryFormat(CBinaryConfiguration f)
         : f_(std::move(f)),
           values_(binary_detail::value_configuration(f_), StreamDocumentKind::binary,
                   f_.uses_string_dictionary() ? StreamPoolAvailability::available
@@ -187,7 +187,7 @@ public:
                                           StreamDocumentKind::binary);
         detail::check_format(format<Binary>());
     }
-    const BinaryConfiguration& configuration() const noexcept {
+    const CBinaryConfiguration& configuration() const noexcept {
         return f_;
     }
     void write_graph(std::ostream& out, const CObject& root, const Context& c = {}) const {
@@ -195,7 +195,7 @@ public:
             serialization::write_graph(body, root, format<Binary>(), options);
         });
     }
-    void write_graph(std::ostream& out, const ObjectGraph& graph, const Context& c = {}) const {
+    void write_graph(std::ostream& out, const CObjectGraph& graph, const Context& c = {}) const {
         write_document(
             out, c, DocumentMode::graph,
             [&](auto& body, auto& options) {
@@ -205,7 +205,7 @@ public:
     }
     /// Reconstruct an owning graph with the supplied unknown-field policy.
     /// Preserved opaque graph identities are retained by the returned graph.
-    ObjectGraph read_graph(std::istream& in, const Context& options = {}) const {
+    CObjectGraph read_graph(std::istream& in, const Context& options = {}) const {
         fresh(options);
         detail::graph_context(options);
         Operation operation(*this, StreamDirection::read, options, DocumentMode::graph);
@@ -223,7 +223,7 @@ public:
         result.stream_provenance_ = session.captured_provenance();
         return result;
     }
-    ObjectGraph read_graph_strict(std::istream& in, const Context& options = {}) const {
+    CObjectGraph read_graph_strict(std::istream& in, const Context& options = {}) const {
         return read_graph(in, detail::strict_read_options(options));
     }
     /// Encode an owning tree, rejecting graph sharing through the tree engine.
@@ -364,15 +364,15 @@ public:
     }
     /// Read section metadata and dictionaries without constructing native objects.
     /// Consumes one sectioned document; bare packed documents have no header to inspect.
-    BinaryDocumentInfo inspect(std::istream& in, const Context& c = {}) const {
+    CBinaryDocumentInfo inspect(std::istream& in, const Context& c = {}) const {
         fresh(c);
         binary_detail::Session session(f_, values_, layout_, *index_, *collection_, *framing_,
                                        StreamDirection::read, c);
         return parse_document(in, session, c, std::nullopt).info;
     }
 };
-inline const CompiledBinaryFormat& default_binary_format() {
-    static const CompiledBinaryFormat value(BinaryConfiguration::dictionary());
+inline const CCompiledBinaryFormat& default_binary_format() {
+    static const CCompiledBinaryFormat value(CBinaryConfiguration::dictionary());
     return value;
 }
 } // namespace lo6rs::serialization

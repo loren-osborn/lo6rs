@@ -109,7 +109,7 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
         else
             f.field_end_write(s);
     };
-    auto write_field = [&](const detail::BoundField& field) {
+    auto write_field = [&](const detail::CBoundField& field) {
         start_field(field.name, {}, false);
         auto scoped = detail::field_context(f, c, o.class_info(), field);
         const auto& field_options = scoped ? *scoped : c;
@@ -134,10 +134,10 @@ inline void write_object(std::ostream& s, const CObject& o, const Format& f,
             write(s);
         end_field();
     };
-    auto write_generic = [&](const GenericProperty& p) {
+    auto write_generic = [&](const CGenericProperty& p) {
         start_field(p.key, p.header_spelling, true);
         if (binary_opaque) {
-            if (p.value.kind != GenericValue::Kind::fragment || !p.value.children.empty() ||
+            if (p.value.kind != CGenericValue::Kind::fragment || !p.value.children.empty() ||
                 p.promoted)
                 throw Error("invalid opaque binary field representation");
             binary->write_payload(s, c, [&](std::ostream& target) {

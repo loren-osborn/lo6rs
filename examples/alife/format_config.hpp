@@ -14,5 +14,5 @@ struct AssetHeaderBinary : Binary {
     static void tree_body_read(std::istream&, CObject&, const Context&,
                                const std::function<void()>&);
 };
-using ConfiguredFormats = std::tuple<Text, Binary, Wire, AssetHeaderBinary, LegacyText>;
+using ConfiguredFormats = std::tuple<Text, Binary, Wire, AssetHeaderBinary, CLegacyText>;
 } // namespace lo6rs::serialization

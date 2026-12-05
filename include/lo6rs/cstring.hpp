@@ -39,7 +39,7 @@ template <class F> struct Codec<CString, F> {
 } // namespace lo6rs::serialization
 
 namespace lo6rs {
-class CStringType final : public NativeType<CString> {
+class CStringType final : public CNativeType<CString> {
     std::size_t max_bytes_;
     bool nullable_;
 
@@ -71,7 +71,7 @@ public:
               const serialization::Context& c) const override {
         auto limited = c;
         limited.max_string = std::min(c.max_string, max_bytes_);
-        NativeType<CString>::read(s, p, f, limited);
+        CNativeType<CString>::read(s, p, f, limited);
     }
 };
 inline TypedType<CString> cstring_type(std::size_t max_bytes, bool nullable = true) {

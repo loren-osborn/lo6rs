@@ -30,11 +30,11 @@ inline std::string inline_class_name(const CObject& object, const Format& f, con
     return std::string(name);
 }
 inline void write_inline_graph(std::ostream& s, const CObject& root, const Format& f, Context c,
-                               const ObjectGraph* original) {
+                               const CObjectGraph* original) {
     if (!f.tree_class_write || !f.tree_class_read)
         throw Error("inline graph requires embedded class framing");
-    AddressIdentity32 allocator;
-    ObjectWriteTraversal traversal(TraversalTopology::graph);
+    CAddressIdentity32 allocator;
+    CObjectWriteTraversal traversal(TraversalTopology::graph);
     memory::UnorderedMap<std::string, const CObject*> by_id;
     if (original) {
         if (original->identity_encoding() != c.object_identity)
@@ -85,7 +85,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
             f.inline_graph->definition_separator(out);
         write_object(out, *object, f, body_context);
     };
-    c.write_object_edge = [&](std::ostream& out, ObjectWriteEdge edge,
+    c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
                               const Context& child) -> std::optional<std::string> {
         if (edge.kind == ObjectEdgeKind::embedded) {
             const auto& value = *edge.object;
@@ -97,7 +97,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const Forma
             write_node(out, edge.object, child, false);
         return std::nullopt;
     };
-    c.write_opaque_graph_reference = [&](std::ostream& out, const InlineGraphReference& ref,
+    c.write_opaque_graph_reference = [&](std::ostream& out, const CInlineGraphReference& ref,
                                          std::string_view spelling, bool has_separator,
                                          const Context& child) {
         auto it = by_id.find(ref.identity);

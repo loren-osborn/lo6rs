@@ -24,7 +24,7 @@ void tree_and_errors() {
     THROWS(f.write_tree(rejected, tree));
     CHECK(rejected.str().empty());
     tree.embedded.next = nullptr;
-    auto packed = CompiledBinaryFormat(BinaryConfiguration::packed());
+    auto packed = CCompiledBinaryFormat(CBinaryConfiguration::packed());
     std::ostringstream packed_out, old_out;
     packed.write_tree(packed_out, tree);
     write_tree(old_out, tree, format<Binary>());
@@ -66,17 +66,17 @@ void tree_and_errors() {
     low = {};
     low.max_string = 2;
     THROWS(load_graph(f, graph, low));
-    auto invalid = BinaryConfiguration::dictionary();
+    auto invalid = CBinaryConfiguration::dictionary();
     invalid.sections = {BinarySection::objects};
-    THROWS(CompiledBinaryFormat(invalid));
-    invalid = BinaryConfiguration::dictionary();
+    THROWS(CCompiledBinaryFormat(invalid));
+    invalid = CBinaryConfiguration::dictionary();
     invalid.sections.push_back(BinarySection::strings);
-    THROWS(CompiledBinaryFormat(invalid));
-    invalid = BinaryConfiguration::packed();
+    THROWS(CCompiledBinaryFormat(invalid));
+    invalid = CBinaryConfiguration::packed();
     invalid.schemas = BinarySchemaSource::versioned_external;
-    THROWS(CompiledBinaryFormat(invalid));
-    invalid = BinaryConfiguration::packed();
+    THROWS(CCompiledBinaryFormat(invalid));
+    invalid = CBinaryConfiguration::packed();
     invalid.class_names = StringRepresentation::dictionary;
-    THROWS(CompiledBinaryFormat(invalid));
+    THROWS(CCompiledBinaryFormat(invalid));
 }
 // An independent consumer header with a different order and byte order.

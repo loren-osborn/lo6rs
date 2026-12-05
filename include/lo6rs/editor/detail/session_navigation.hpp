@@ -11,7 +11,7 @@ namespace lo6rs::editor {
 inline CObject& Session::publish_owned(std::string id, std::shared_ptr<CObject> object) {
     // The identity is the last potentially allocating publication step.
     // Prepare the lifetime token and both vector capacities before binding.
-    ObjectView view(*object);
+    CObjectView view(*object);
     owned_.reserve(owned_.size() + 1);
     if (selected_.alive())
         navigation_.reserve(navigation_.size() + 1);
@@ -21,7 +21,7 @@ inline CObject& Session::publish_owned(std::string id, std::shared_ptr<CObject> 
     return *owned_.back();
 }
 
-inline void Session::bind_view(std::string id, ObjectView view) {
+inline void Session::bind_view(std::string id, CObjectView view) {
     auto& o = view.read();
     if (id.empty())
         throw std::invalid_argument("empty object identity");
@@ -34,11 +34,11 @@ inline void Session::bind_view(std::string id, ObjectView view) {
 }
 
 inline void Session::bind(std::string id, CObject& o) {
-    bind_view(std::move(id), ObjectView(o));
+    bind_view(std::move(id), CObjectView(o));
 }
 
 inline void Session::bind(std::string id, const CObject& o) {
-    bind_view(std::move(id), ObjectView(o));
+    bind_view(std::move(id), CObjectView(o));
 }
 
 inline std::vector<std::string> Session::object_names() const {
@@ -70,7 +70,7 @@ inline CObject& Session::duplicate(std::string id) {
         p->assign(*obj, v);
     }
     if (auto data = source.generic_data())
-        obj->replace_generic_data(std::make_unique<serialization::GenericData>(*data));
+        obj->replace_generic_data(std::make_unique<serialization::CGenericData>(*data));
     obj->set_dynamic_properties(source.dynamic_snapshot());
     return publish_owned(std::move(id), std::move(obj));
 }
@@ -114,7 +114,7 @@ inline void Session::choose_object(std::string_view n, std::optional<std::string
     commit(p, p.type().object_value(&v.read(), v.read_only()));
 }
 
-inline void Session::select_view(ObjectView view) {
+inline void Session::select_view(CObjectView view) {
     (void)view.read();
     if (selected_.alive())
         navigation_.push_back(selected_);
@@ -122,11 +122,11 @@ inline void Session::select_view(ObjectView view) {
 }
 
 inline void Session::select(CObject& o) {
-    select_view(ObjectView(o));
+    select_view(CObjectView(o));
 }
 
 inline void Session::select(const CObject& o) {
-    select_view(ObjectView(o));
+    select_view(CObjectView(o));
 }
 
 inline void Session::select(std::string_view id) {

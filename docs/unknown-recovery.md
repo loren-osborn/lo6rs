@@ -41,7 +41,7 @@ base enumeration remain pending. Automatic native derivative generation is imple
 
 ## Inspecting the original population
 
-`read_graph` returns an `ObjectGraph` with two additional read-only views:
+`read_graph` returns an `CObjectGraph` with two additional read-only views:
 
 - `unknown_classes()` lists shared `CUnknownClass` descriptors for unresolved
   serialized class names, including classes with no extra properties. The
@@ -64,7 +64,7 @@ context. They are separate key domains, not a global string dictionary.
 Every instance of an unresolved class shares the same `CUnknownClass`, and
 all instances with retained generic data for one population share the same
 property set. Known instances with no opaque properties count in the
-population denominator without acquiring a `GenericData` allocation. Property
+population denominator without acquiring a `CGenericData` allocation. Property
 names are exact logical serialized keys returned by the codec. Absent values
 are not samples. Order is first encounter in the allocated population and within the fields.
 
@@ -82,7 +82,7 @@ values, not the snapshot. Physically embedded values reached through selected or
 (including arrays, sequences and optionals) are included after staged assignment
 completes. Omitted profile fields, absent unresolved native fields, and custom
 adapter destinations are excluded; opaque values are not treated as native
-objects. Direct `read_object` now aggregates its root and ordinary embedded population within its assignment rollback boundary. The provisional descriptors are not `CClassInfo`/`CProperty` subclasses; present promoted values participate in ordinary instance-level reflection via `ReflectedPropertyView`.
+objects. Direct `read_object` now aggregates its root and ordinary embedded population within its assignment rollback boundary. The provisional descriptors are not `CClassInfo`/`CProperty` subclasses; present promoted values participate in ordinary instance-level reflection via `CReflectedPropertyView`.
 
 Required consumer metadata missing from inferred definitions is reported as a
 list of programmatic keys on each unresolved class and unknown property. Known
@@ -94,7 +94,7 @@ are not reported. The read-scoped `Context::capture_unknown_metadata` hook can s
 The reader first captures opaque values in their original physical grammar.
 Class authorization and native-base narrowing happen during reconstruction;
 finalization does not invent classes or execute scripts. The private
-`UnknownPopulationBuilder` in `serialization/population.hpp` then runs these
+`CUnknownPopulationBuilder` in `serialization/population.hpp` then runs these
 stages in order:
 
 1. Discover final reflected native storage (including embedded values) after
@@ -234,7 +234,7 @@ repository root (no additional provider source files for this standalone example
 ## Format capabilities
 
 Opaque capture and re-emission are separate from reference scanning and
-candidate decoding. `GenericValue::render()` is a byte string; a format may
+candidate decoding. `CGenericValue::render()` is a byte string; a format may
 use a `fragment` node containing arbitrary binary bytes, including NUL.
 The format supplies `read_generic`/`write_generic` and field discovery; it
 need not use Text's token tree or syntax. For candidate decoding, a format
@@ -264,7 +264,7 @@ identities still require further extension tests.
 
 ## Promoted values and typed editing
 
-With promotion enabled, the reader stages a native `RuntimeValue` for each
+With promotion enabled, the reader stages a native `CRuntimeValue` for each
 present sample of the first matching candidate before attaching any to that
 property population. If no candidate matches, the original value stays opaque.
 Absence remains absence. A selected type must support the owned-value lifetime
@@ -273,7 +273,7 @@ changing the selected type. A format that cannot decode complete generic values
 still produces only opaque fields. See [runtime values](runtime-values.md) for
 lifetime and storage details.
 
-Each `GenericProperty::promoted` is a nullable `shared_ptr<const RuntimeValue>`.
+Each `CGenericProperty::promoted` is a nullable `shared_ptr<const CRuntimeValue>`.
 The existing `value` is still the actual serialized representation; writing a
 promoted but unmodified graph does not normalize it. The field's equality
 operator compares the serialized key, value and header spelling as before, not
@@ -318,15 +318,15 @@ the caller must supply the originating configured format. Its returned full
 field snapshot can be committed through `CObject::replace_generic_property`.
 These are trusted APIs, not a mechanism for supplying arbitrary unchecked
 native addresses. Candidate and edit codecs use a restricted value-only
-context without graph resolution. `RuntimeValue::address()` is read-only;
+context without graph resolution. `CRuntimeValue::address()` is read-only;
 its lifetime is bounded by the owning handle. No native member offset exists.
 
 ### Instance-level typed reflection
 
 Include `<lo6rs/property_view.hpp>` (also included by `<lo6rs/lo6rs.hpp>`).
-`reflected_properties(ObjectView(object))` enumerates the declared native
+`reflected_properties(CObjectView(object))` enumerates the declared native
 properties and the **present promoted** instance values. Use
-`reflected_property(ObjectView(object), key)` for exact lookup. For native
+`reflected_property(CObjectView(object), key)` for exact lookup. For native
 properties this uses the programmatic name; for promoted properties the
 original logical serialized key is both names. The view's `inferred()` and
 `inferred_definition()` distinguish provisional evidence from a declared
@@ -341,7 +341,7 @@ schema to the authoritative class registry.
 
 ```cpp
 // recovered is a live CObject with a promoted property named Extra.
-auto field = lo6rs::reflected_property(lo6rs::ObjectView(recovered), "Extra");
+auto field = lo6rs::reflected_property(lo6rs::CObjectView(recovered), "Extra");
 if (field.inferred() && field.type().native_type() == typeid(double)) {
     auto before = lo6rs::memory::any_cast<double>(field.boxed());
     field.assign(before + 1.0);

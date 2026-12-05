@@ -11,18 +11,18 @@ namespace lo6rs {
 // ownership policy applies. Use static-lifetime strings for label storage.
 template <class E>
     requires std::is_enum_v<E>
-struct EnumLabel {
+struct CEnumLabel {
     E value;
     std::string_view programmatic, human;
 };
 
 template <class E, std::size_t N>
     requires std::is_enum_v<E>
-class StaticEnumLabels {
-    std::array<EnumLabel<E>, N> entries_;
+class CStaticEnumLabels {
+    std::array<CEnumLabel<E>, N> entries_;
 
 public:
-    consteval explicit StaticEnumLabels(std::array<EnumLabel<E>, N> entries) : entries_(entries) {
+    consteval explicit CStaticEnumLabels(std::array<CEnumLabel<E>, N> entries) : entries_(entries) {
         static_assert(N != 0, "empty static enum labels");
         for (std::size_t i = 0; i < N; ++i) {
             const auto& a = entries_[i];
@@ -64,6 +64,6 @@ public:
 
 // Capture the unqualified enumerator symbol without repeating its spelling.
 #define LO6RS_ENUM_LABEL(TYPE, MEMBER, HUMAN)                                                      \
-    ::lo6rs::EnumLabel {                                                                           \
+    ::lo6rs::CEnumLabel {                                                                           \
         TYPE::MEMBER, #MEMBER, HUMAN                                                               \
     }

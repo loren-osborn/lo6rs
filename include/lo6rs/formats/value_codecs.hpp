@@ -88,7 +88,7 @@ template <class A, class F>
              std::same_as<A, std::pmr::polymorphic_allocator<char>>)
 struct Codec<std::basic_string<char, std::char_traits<char>, A>, F> {
     using S = std::basic_string<char, std::char_traits<char>, A>;
-    static constexpr bool builtin = std::same_as<F, Text> || std::same_as<F, LegacyText> ||
+    static constexpr bool builtin = std::same_as<F, Text> || std::same_as<F, CLegacyText> ||
                                     std::same_as<F, Binary> || std::same_as<F, Wire>;
     static void write(std::ostream& s, const S& v, const Context& c) {
         if (v.size() > c.max_string)

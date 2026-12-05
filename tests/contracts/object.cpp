@@ -44,7 +44,7 @@ template <class F> void load(std::string bytes, CObject& o, const Context& c = {
     std::istringstream in(bytes);
     read_object(in, o, format<F>(), c);
 }
-template <class F> ObjectGraph graph(const CObject& n, const Context& c = {}) {
+template <class F> CObjectGraph graph(const CObject& n, const Context& c = {}) {
     std::stringstream s;
     write_graph(s, n, format<F>(), c);
     return read_graph(s, format<F>(), c);

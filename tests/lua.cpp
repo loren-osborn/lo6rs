@@ -46,7 +46,7 @@ int main() {
         Actor a, b;
         a.target = &b;
         {
-            LuaEngine engine(session);
+            CLuaEngine engine(session);
             engine.bind("a", a);
             engine.bind("b", b);
             engine.bind("constant", static_cast<const Actor&>(a));

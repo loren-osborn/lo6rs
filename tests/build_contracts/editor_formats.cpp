@@ -53,7 +53,7 @@ int main() {
         THROWS(session.edit_text("value", "4"));
         CHECK(s.value == 4);
         CHECK(session.edit_interactively("value") && s.value == 6 && backend.current == "@4");
-        CommandModel commands(session, &backend);
+        CCommandModel commands(session, &backend);
         CHECK(commands.execute("set-at values 0 @7").message.empty());
         CHECK(commands.execute("insert-at values . 2 @8").message.empty());
         CHECK(s.values == std::vector<int>({7, 2, 8}));
@@ -107,7 +107,7 @@ int main() {
         CHECK(std::get<double>(script.get(token, "value")) == 4);
         THROWS(script.generic_add(token, "Future", "5"));
         CHECK(!s.generic_data());
-        EditorRegistry registry;
+        CEditorRegistry registry;
         registry.type(integer_type<int>(0, 10),
                       [](Session& editor, Backend&, const CProperty& field) {
                           editor.edit(field.name().programmatic, 7);

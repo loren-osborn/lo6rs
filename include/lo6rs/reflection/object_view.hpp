@@ -6,15 +6,15 @@
 
 namespace lo6rs {
 /// Non-retaining view; read/get reject expired identity and get rejects const views.
-class ObjectView {
+class CObjectView {
     const CObject* ptr_{};
     std::weak_ptr<int> life_;
     bool read_only_{};
 
 public:
-    ObjectView() = default;
-    explicit ObjectView(CObject& obj) : ptr_(&obj), life_(obj.lifetime()) {}
-    explicit ObjectView(const CObject& obj) : ptr_(&obj), life_(obj.lifetime()), read_only_(true) {}
+    CObjectView() = default;
+    explicit CObjectView(CObject& obj) : ptr_(&obj), life_(obj.lifetime()) {}
+    explicit CObjectView(const CObject& obj) : ptr_(&obj), life_(obj.lifetime()), read_only_(true) {}
     bool alive() const noexcept {
         return ptr_ && !life_.expired();
     }

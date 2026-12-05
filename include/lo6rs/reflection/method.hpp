@@ -26,7 +26,7 @@ class CMethod {
         auto& receiver = dynamic_cast<const C&>(obj);
         (void)args;
         (void)params;
-        auto holders = std::tuple<detail::ArgumentHolder<A>...>{detail::ArgumentHolder<A>(
+        auto holders = std::tuple<detail::CArgumentHolder<A>...>{detail::CArgumentHolder<A>(
             I < args.size() ? args[I] : *params[I].default_value, *params[I].type)...};
         auto run = [&](auto&... h) -> decltype(auto) {
             if constexpr (Const)
@@ -93,7 +93,7 @@ class CMethod {
     }
     template <class C, class R, bool Const, class... A, class Fn>
     static CMethod build_named(Name n, Fn fn, TypedType<detail::storage_t<R>> r,
-                               NamedParameter<detail::storage_t<A>>... a) {
+                               CNamedParameter<detail::storage_t<A>>... a) {
         std::vector<Parameter> params{{std::move(a.type), detail::passing<A>,
                                        std::move(a.internal_name), std::move(a.default_value)}...};
         return build_parameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
@@ -127,14 +127,14 @@ public:
         requires(sizeof...(A) > 0)
     static CMethod create(Name n, R (C::*fn)(A...),
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
-                          std::type_identity_t<NamedParameter<detail::storage_t<A>>>... a) {
+                          std::type_identity_t<CNamedParameter<detail::storage_t<A>>>... a) {
         return build_named<C, R, false, A...>(std::move(n), fn, std::move(r), std::move(a)...);
     }
     template <class C, class R, class... A>
         requires(sizeof...(A) > 0)
     static CMethod create(Name n, R (C::*fn)(A...) const,
                           std::type_identity_t<TypedType<detail::storage_t<R>>> r,
-                          std::type_identity_t<NamedParameter<detail::storage_t<A>>>... a) {
+                          std::type_identity_t<CNamedParameter<detail::storage_t<A>>>... a) {
         return build_named<C, R, true, A...>(std::move(n), fn, std::move(r), std::move(a)...);
     }
     const Name& name() const noexcept {

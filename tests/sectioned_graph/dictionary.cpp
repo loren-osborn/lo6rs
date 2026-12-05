@@ -8,7 +8,7 @@ static AssetCatalog* active_catalog = nullptr;
 static AssetCatalog& assets() {
     return *active_catalog;
 }
-using AssetRef = resources::ResourceIndex<assets, true>;
+using AssetRef = resources::CResourceIndex<assets, true>;
 struct ResourceNode : CObject {
     AssetRef resource;
     std::shared_ptr<ResourceNode> next;
@@ -54,7 +54,7 @@ std::string DictionaryGraph::resource_name_read(std::istream& s, const CListBase
     return slot ? dictionary(c).names[slot - 1] : std::string{};
 }
 void DictionaryGraph::graph_envelope_write(std::ostream& s,
-                                           std::span<const InlineGraphRecord> records,
+                                           std::span<const CInlineGraphRecord> records,
                                            const Context& c) {
     detail::put(s, 'D');
     detail::put(s, static_cast<char>(dictionary(c).names.size()));
@@ -71,7 +71,7 @@ void DictionaryGraph::graph_envelope_write(std::ostream& s,
     }
     (void)c;
 }
-memory::Vector<InlineGraphRecord> DictionaryGraph::graph_envelope_read(std::istream& s,
+memory::Vector<CInlineGraphRecord> DictionaryGraph::graph_envelope_read(std::istream& s,
                                                                        const Context& c) {
     if (detail::get(s) != 'D')
         throw Error("invalid dictionary header");
@@ -94,7 +94,7 @@ memory::Vector<InlineGraphRecord> DictionaryGraph::graph_envelope_read(std::istr
     const auto n = static_cast<unsigned char>(detail::get(s));
     if (!n || n > c.max_collection)
         throw Error("record count limit");
-    memory::Vector<InlineGraphRecord> records;
+    memory::Vector<CInlineGraphRecord> records;
     for (unsigned i = 0; i < n; ++i) {
         const auto len = static_cast<unsigned char>(detail::get(s));
         std::string body(len, '\0');

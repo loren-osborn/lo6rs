@@ -11,12 +11,12 @@ namespace lo6rs::serialization {
 // root-first records. The core still validates identity and reconstructs nodes.
 /// Physical root-first graph record layout; graph identity and native object
 /// reconstruction remain the responsibility of the graph layer.
-class StreamGraphEnvelopeCodec : public StreamGraphEnvelopeAccess {
+class CStreamGraphEnvelopeCodec : public CStreamGraphEnvelopeAccess {
 public:
     virtual StreamRepresentation representation() const noexcept = 0;
 };
 namespace stream_detail {
-class TableGraphEnvelope final : public StreamGraphEnvelopeCodec {
+class TableGraphEnvelope final : public CStreamGraphEnvelopeCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
@@ -24,11 +24,11 @@ public:
     StreamGraphBodyMode body_mode() const noexcept override {
         return StreamGraphBodyMode::streamed;
     }
-    void write(std::ostream& out, std::span<const InlineGraphRecord> records, const Format& f,
+    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
                const Context& c) const override {
         detail::write_graph_table(out, records, f, c);
     }
-    memory::Vector<InlineGraphRecord> read(std::istream& in, const Format& f,
+    memory::Vector<CInlineGraphRecord> read(std::istream& in, const Format& f,
                                            const Context& c) const override {
         return detail::read_graph_table(in, f, c);
     }
@@ -39,13 +39,13 @@ public:
         detail::finish_graph_table(in, f);
     }
 };
-class FramedGraphEnvelope final : public StreamGraphEnvelopeCodec {
-    std::shared_ptr<const StreamIndexCodec> count_;
-    std::shared_ptr<const StreamFieldCodec> body_;
+class FramedGraphEnvelope final : public CStreamGraphEnvelopeCodec {
+    std::shared_ptr<const CStreamIndexCodec> count_;
+    std::shared_ptr<const CStreamFieldCodec> body_;
 
 public:
-    FramedGraphEnvelope(std::shared_ptr<const StreamIndexCodec> count,
-                        std::shared_ptr<const StreamFieldCodec> body)
+    FramedGraphEnvelope(std::shared_ptr<const CStreamIndexCodec> count,
+                        std::shared_ptr<const CStreamFieldCodec> body)
         : count_(std::move(count)), body_(std::move(body)) {
         if (!count_)
             throw Error("missing graph record count codec");
@@ -57,7 +57,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
     }
-    void write(std::ostream& out, std::span<const InlineGraphRecord> records, const Format& f,
+    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
                const Context& c) const override {
         if (records.empty() || records.size() > c.max_collection)
             throw Error("invalid graph record count");
@@ -73,15 +73,15 @@ public:
             });
         }
     }
-    memory::Vector<InlineGraphRecord> read(std::istream& in, const Format& f,
+    memory::Vector<CInlineGraphRecord> read(std::istream& in, const Format& f,
                                            const Context& c) const override {
         const auto n = count_->read(in);
         if (!n || n > c.max_collection)
             throw Error("invalid graph record count");
-        memory::Vector<InlineGraphRecord> records;
+        memory::Vector<CInlineGraphRecord> records;
         auto remaining = c.max_graph_bytes;
         for (std::size_t i = 0; i < n; ++i) {
-            InlineGraphRecord record;
+            CInlineGraphRecord record;
             record.reference.name = c.binary_document ? c.binary_document->read_class(in, c)
                                                       : detail::graph_string(in, f, c);
             record.reference.identity = detail::graph_identity_read(in, f, c);
@@ -106,13 +106,13 @@ public:
     }
 };
 } // namespace stream_detail
-inline std::shared_ptr<const StreamGraphEnvelopeCodec> table_graph_envelope() {
+inline std::shared_ptr<const CStreamGraphEnvelopeCodec> table_graph_envelope() {
     static const auto table = std::make_shared<stream_detail::TableGraphEnvelope>();
     return table;
 }
-inline std::shared_ptr<const StreamGraphEnvelopeCodec>
-framed_graph_envelope(std::shared_ptr<const StreamIndexCodec> count,
-                      std::shared_ptr<const StreamFieldCodec> body) {
+inline std::shared_ptr<const CStreamGraphEnvelopeCodec>
+framed_graph_envelope(std::shared_ptr<const CStreamIndexCodec> count,
+                      std::shared_ptr<const CStreamFieldCodec> body) {
     return std::make_shared<stream_detail::FramedGraphEnvelope>(std::move(count), std::move(body));
 }
 } // namespace lo6rs::serialization

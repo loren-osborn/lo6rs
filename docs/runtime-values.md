@@ -1,6 +1,6 @@
 # Runtime-owned values
 
-`<lo6rs/runtime_value.hpp>` provides `lo6rs::RuntimeValue`, a descriptor-backed
+`<lo6rs/runtime_value.hpp>` provides `lo6rs::CRuntimeValue`, a descriptor-backed
 owner of one native value in separately allocated storage. It is available
 through the common header as well. This is shared low-level infrastructure,
 not a `CClassInfo`, a class layout, or an object instance. Both the inferred
@@ -28,7 +28,7 @@ LO6RS_DEFINE_EMPTY_METADATA_SCHEMA()
 int main() {
     using namespace lo6rs;
     auto percent = integer_type<int>(0, 100, 50);
-    RuntimeValue a(percent);
+    CRuntimeValue a(percent);
     assert(a.get<int>() == 50);
     auto b = a;
     b.assign(75);
@@ -44,7 +44,7 @@ application; use the application's existing providers instead when integrating.
 
 ## Ownership, validation and addressing
 
-- `RuntimeValue(TypePtr)` uses the type's semantic default; the explicit
+- `CRuntimeValue(TypePtr)` uses the type's semantic default; the explicit
   boxed-value constructor does not require a default. Null descriptors,
   unsupported lifetime contracts, zero sizes and invalid alignment are rejected.
   Plain native descriptors and built-in scalar defaults construct directly in
@@ -57,7 +57,7 @@ application; use the application's existing providers instead when integrating.
   exposes a borrowed const pointer; it is not a C++ member address or a
   `CProperty::offset`. No mutable raw address is exposed.
 - Copy construction and copy assignment create independent native storage
-  using the descriptor's copy semantics. Plain `NativeType<T>` descriptors copy
+  using the descriptor's copy semantics. Plain `CNativeType<T>` descriptors copy
   directly from the existing value without a temporary `memory::any`. Native
   shared references, if supplied in a standalone value, retain their normal
   native copy semantics. Assignment
@@ -79,18 +79,18 @@ application; use the application's existing providers instead when integrating.
 `construct_owned_value(void*, const memory::any&)`,
 `construct_default_owned_value(void*)`,
 `copy_construct_owned_value(void*, const void*)` and `destroy_owned_value(void*)`.
-The base opts out. `NativeType<T>` implements the contract for copyable,
+The base opts out. `CNativeType<T>` implements the contract for copyable,
 nothrow-destructible native values, including provider-aware PMR copies.
 Default construction falls back to `default_value()` followed by
 `construct_owned_value()` for custom descriptors. The copy operation defaults
 to the existing boxed snapshot and construction
-hooks, including for subclasses of `NativeType<T>`; custom descriptors may
+hooks, including for subclasses of `CNativeType<T>`; custom descriptors may
 override it to copy directly if their semantics permit. The plain-native
 fast path currently uses the existing RTTI-based descriptor identity model.
 Explicit construction must validate the value and either establish exactly one
 native lifetime or throw without leaving a live object. Destruction must end
 that lifetime without throwing. Custom descriptors not derived from
-`NativeType` may explicitly implement the same contract. Their ordinary copy,
+`CNativeType` may explicitly implement the same contract. Their ordinary copy,
 validation, size/alignment and codec contracts must remain consistent. An
 unusable default is not required when an explicit value is provided. The
 value holder cannot make an arbitrary noncopyable or unsafe type supported.
@@ -106,7 +106,7 @@ object pointers/references/list items and their collection elements.
 ## Recovery integration
 
 [Unknown recovery](unknown-recovery.md#promoted-values-and-typed-editing)
-uses immutable shared handles to `RuntimeValue` so native object copies and
+uses immutable shared handles to `CRuntimeValue` so native object copies and
 undo snapshots can retain an exact interpretation without sharing mutable
 state. Every typed edit creates a new holder and new serialized bytes; raw
 edits invalidate the old interpretation. Authoritative multi-property layouts now reuse this holder through

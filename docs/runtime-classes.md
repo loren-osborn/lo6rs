@@ -189,7 +189,7 @@ checks cannot validate arbitrary runtime descriptor selections.
 
 Publish an authoritative definition with
 `register_runtime_class(std::move(definition))` (or authorize its native base
-with `ClassDeclarations::allow_base(base)`). The factory comes from the nearest
+with `CClassDeclarations::allow_base(base)`). The factory comes from the nearest
 native ancestor. No application-level name, cast or registration of a generated
 subclass is needed. Runtime registration and recovery authorization remain
 independent. See `tests/generated_bridges.cpp`, `tests/runtime_dispatch.cpp`,
@@ -224,7 +224,7 @@ independent. See `tests/generated_bridges.cpp`, `tests/runtime_dispatch.cpp`,
   A consumer-defined parameterized format factory is checked at the document
   boundary against the same descriptor/bridge contract. Do not use a generic compiled-member bridge
   as the factory of a `CRuntimeDefinedClass`.
-- Each object allocates one independent `RuntimeValue` per inherited or declared
+- Each object allocates one independent `CRuntimeValue` per inherited or declared
   runtime property through the provider; native base members retain their own
   C++ initialization. Property lookup is keyed by published descriptor identity,
   not a name or a fabricated offset. `CProperty::is_runtime()` distinguishes
@@ -312,7 +312,7 @@ int main() {
     auto cls = std::make_unique<CRuntimeDefinedClass>(
         Name{"hunter", "Hunter"}, &Behavior::static_class_info());
     cls->add_runtime_property(Name{"factor", "Factor"}, integer_type<int>(1, 10, 3));
-    cls->implement_method("decide", [](ObjectView self, const std::vector<lo6rs::memory::any>& args) {
+    cls->implement_method("decide", [](CObjectView self, const std::vector<lo6rs::memory::any>& args) {
         const auto& obj = self.read();
         return lo6rs::memory::any(obj.class_info().property("factor").get<int>(obj) *
                         lo6rs::memory::any_cast<int>(args.at(0)));
@@ -326,7 +326,7 @@ int main() {
 ```
 
 `CRuntimeDefinedClass::implement_method` installs an owned synchronous
-`RuntimeMethod` (`std::function<lo6rs::memory::any(ObjectView, const std::vector<lo6rs::memory::any>&)>`)
+`RuntimeMethod` (`std::function<lo6rs::memory::any(CObjectView, const std::vector<lo6rs::memory::any>&)>`)
 for an explicitly marked inherited signature. Bindings are finalized before
 publication and resolved by exact reflected method identity along the runtime
 class's parent chain. Derived definitions may supply a new implementation; a
@@ -338,7 +338,7 @@ modified through their builder APIs. A required implementation must be provided
 locally or inherited. Metadata snapshots identify required and optional native
 runtime override contracts.
 
-`dispatch_runtime_method` accepts a live `ObjectView`, a programmatic method
+`dispatch_runtime_method` accepts a live `CObjectView`, a programmatic method
 name and boxed value arguments. It checks argument count, fills omitted trailing
 parameters with the native descriptor's independent defaults, validates and
 copies each value using its `CType`, invokes the implementation, and validates

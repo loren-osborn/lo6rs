@@ -25,7 +25,7 @@ struct Child : Parent {
 };
 LO6RS_BEGIN_CLASS(Child, "Child")
 LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Parent, "Parent") LO6RS_END_CLASS() struct OtherTag {
-    using dependencies = Dependencies<ClassListTag>;
+    using dependencies = Dependencies<CClassListTag>;
 };
 int main() {
     try {
@@ -38,9 +38,9 @@ int main() {
         CHECK(list.ids().size() == list.extent());
         CHECK(&list.get(child) == &Child::static_class_info());
         CHECK(list.find_id("Child") == child);
-        CHECK(list.permits(typeid(ClassListTag)));
+        CHECK(list.permits(typeid(CClassListTag)));
         {
-            ResourceIndex<class_list> ref(child);
+            CResourceIndex<class_list> ref(child);
             CHECK(list.count(child) == 1 && &*ref == &Child::static_class_info());
             CHECK(list.purge() == 0);
         }
@@ -50,11 +50,11 @@ int main() {
         THROWS(list.find_id("not present"));
         StaticResourceList<int, OtherTag> other({"other", "Other"});
         other.append({"a", "A"}, [&] {
-            ResourceIndex<class_list, false, OtherTag> r(child);
+            CResourceIndex<class_list, false, OtherTag> r(child);
             return std::make_unique<int>(r.index());
         });
         other.seal();
-        MasterResourceList master(Name{"master", "Master Catalog"}, other, list);
+        CMasterResourceList master(Name{"master", "Master Catalog"}, other, list);
         CHECK(master.order()[0] == &list && master.order()[1] == &other);
         CHECK(master.find_id("lo6rs.classes") == 0 && master.find_id("Other", true) == 1);
         CHECK(master.ids() == std::vector<std::int32_t>({0, 1}));

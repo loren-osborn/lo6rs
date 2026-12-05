@@ -46,7 +46,7 @@ inline const CProperty& Session::property(std::string_view n) const {
     return p;
 }
 
-inline ReflectedPropertyView Session::reflected(std::string_view name) const {
+inline CReflectedPropertyView Session::reflected(std::string_view name) const {
     auto p = reflected_property(selected_, name);
     if (p.presentation() == PropertyPresentation::hidden)
         throw std::invalid_argument("hidden property");
@@ -60,7 +60,7 @@ inline void Session::require_editable(const CProperty& p, bool composite) const 
         throw std::invalid_argument("non-editable property");
 }
 
-inline EditorRegistry::Composite Session::composite_named(std::string_view name) const {
+inline CEditorRegistry::Composite Session::composite_named(std::string_view name) const {
     for (auto& c : composites())
         if (c.name.programmatic == name)
             return c;

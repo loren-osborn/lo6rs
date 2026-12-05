@@ -32,7 +32,7 @@ int main() {
         Grid g;
         editor::Session s;
         s.select(g);
-        editor::CommandModel commands(s);
+        editor::CCommandModel commands(s);
         s.insert_path("rows", {1}, 1, 8);
         CHECK(g.rows == Matrix({{1, 2}, {3, 8, 4}}));
         s.erase_path("rows", {0}, 0);

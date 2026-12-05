@@ -14,7 +14,7 @@ namespace lo6rs::resources {
 /// Owns catalog payloads and preserves canonical names across deletion/reinstatement.
 /// Visit must enumerate each actual, counted same-list reference in a payload
 /// exactly once, without lookup, loading or mutation.
-template <class T, class Tag, bool Dynamic, class Order = Asciibetical, bool Permanent = false>
+template <class T, class Tag, bool Dynamic, class Order = CAsciibetical, bool Permanent = false>
 class BasicResourceList final : public CResourceList {
 public:
     using tag = Tag;
@@ -35,7 +35,7 @@ private:
         bool queued{};
     };
     memory::Vector<memory::UniquePtr<Entry>> entries_;
-    catalog_detail::NameDirectory names_;
+    catalog_detail::CNameDirectory names_;
     TypedType<std::unique_ptr<T>> element_ = value_type<std::unique_ptr<T>>();
     Order comparator_{};
     Edges edges_;
@@ -103,16 +103,16 @@ private:
             throw std::logic_error("recursive resource dereference during construction");
         // A payload is published only after its loader returns successfully.
         // Nested completed loads are independent residents, not a transaction.
-        struct LoadingFlag {
+        struct CLoadingFlag {
             bool& flag;
-            explicit LoadingFlag(bool& f) : flag(f) {
+            explicit CLoadingFlag(bool& f) : flag(f) {
                 flag = true;
             }
-            ~LoadingFlag() {
+            ~CLoadingFlag() {
                 flag = false;
             }
         } flag(e.loading);
-        catalog_detail::LoadingScope scope(this);
+        catalog_detail::CLoadingScope scope(this);
         auto next = e.load();
         if (!next)
             throw std::runtime_error("resource loader returned null");
@@ -147,14 +147,14 @@ private:
         if (purging_)
             throw std::logic_error("resource catalog mutation during purge");
     }
-    struct PurgeScope {
+    struct CPurgeScope {
         bool& flag;
-        explicit PurgeScope(bool& f) : flag(f) {
+        explicit CPurgeScope(bool& f) : flag(f) {
             if (f)
                 throw std::logic_error("recursive purge");
             f = true;
         }
-        ~PurgeScope() {
+        ~CPurgeScope() {
             flag = false;
         }
     };
@@ -289,7 +289,7 @@ public:
             throw std::overflow_error("resource index exhausted");
         const auto id = previous.value_or(static_cast<std::int32_t>(entries_.size()));
         auto replacement = memory::make_unique<Entry>(Entry{std::move(n), 0, {}, std::move(load)});
-        using Publication = catalog_detail::NameDirectory::Publication;
+        using Publication = catalog_detail::CNameDirectory::Publication;
         // Stage the slot for the ordering policy. A reinstated tombstone is
         // retained in replacement until the directory transaction completes.
         if (previous)
@@ -320,7 +320,7 @@ public:
             if constexpr (Permanent)
                 throw std::logic_error("permanent resource cannot be removed");
             else {
-                catalog_detail::PurgingScope guard;
+                catalog_detail::CPurgingScope guard;
                 destroy_group({i});
             }
         }
@@ -344,8 +344,8 @@ public:
     T& get(std::int32_t i) {
         return load_resource(i);
     }
-    [[nodiscard]] ResourceBorrow<BasicResourceList> borrow(std::int32_t i) {
-        return ResourceBorrow<BasicResourceList>(*this, i);
+    [[nodiscard]] CResourceBorrow<BasicResourceList> borrow(std::int32_t i) {
+        return CResourceBorrow<BasicResourceList>(*this, i);
     }
     void preload(std::int32_t i) override {
         (void)get(i);
@@ -363,8 +363,8 @@ public:
     std::size_t purge() override {
         if constexpr (Permanent)
             return 0;
-        catalog_detail::PurgingScope guard;
-        PurgeScope scope(purging_);
+        catalog_detail::CPurgingScope guard;
+        CPurgeScope scope(purging_);
         memory::Vector<std::int32_t> doomed;
         if constexpr (same_list_policy<Tag> == SameList::prohibited) {
             doomed.reserve(candidates_);
@@ -383,8 +383,8 @@ public:
         return doomed.size();
     }
 };
-template <class T, class Tag, class Order = Asciibetical, bool Permanent = false>
+template <class T, class Tag, class Order = CAsciibetical, bool Permanent = false>
 using StaticResourceList = BasicResourceList<T, Tag, false, Order, Permanent>;
-template <class T, class Tag, class Order = Asciibetical, bool Permanent = false>
+template <class T, class Tag, class Order = CAsciibetical, bool Permanent = false>
 using DynamicResourceList = BasicResourceList<T, Tag, true, Order, Permanent>;
 } // namespace lo6rs::resources

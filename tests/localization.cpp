@@ -19,18 +19,18 @@ using namespace lo6rs::serialization;
         }                                                                                          \
         CHECK(caught);                                                                             \
     } while (false)
-static const LocalizedString built_in{"Play", "button"};
+static const CLocalizedString built_in{"Play", "button"};
 struct Menu : CObject {
-    LocalizedString label{"Play", "button"};
+    CLocalizedString label{"Play", "button"};
     LO6RS_DECLARE_CLASS(Menu, CObject);
 };
-LO6RS_BEGIN_CLASS(Menu, "Menu") LO6RS_PROPERTY(label, "Label", value_type<LocalizedString>());
+LO6RS_BEGIN_CLASS(Menu, "Menu") LO6RS_PROPERTY(label, "Label", value_type<CLocalizedString>());
 LO6RS_END_CLASS()
 int main() {
     try {
-        LocalizedString noun{"Play", "noun"}, verb{"Play", "button"}, plain{"Play"},
+        CLocalizedString noun{"Play", "noun"}, verb{"Play", "button"}, plain{"Play"},
             empty_context{"Play", ""};
-        LanguagePack pack;
+        CLanguagePack pack;
         pack.add(verb, "Jouer");
         pack.add(noun, "Pièce");
         pack.add(empty_context, "Context Empty");
@@ -41,7 +41,7 @@ int main() {
         for (auto f : formats()) {
             std::stringstream file;
             pack.write(file, *f);
-            LanguagePack loaded;
+            CLanguagePack loaded;
             loaded.read(file, *f);
             CHECK(loaded.translate(noun) == "Pièce" && loaded.translate(plain) == "Play");
             Menu m;
@@ -60,16 +60,16 @@ int main() {
         auto& catalog = extraction_catalog();
         CHECK(catalog.executable().contains(built_in));
         {
-            ResourceOrigin origin("levels/test.map");
-            LocalizedString a{"Open", "door"};
-            LocalizedString b{"Open", "door"};
+            CResourceOrigin origin("levels/test.map");
+            CLocalizedString a{"Open", "door"};
+            CLocalizedString b{"Open", "door"};
             CHECK(catalog.resource("levels/test.map").size() == 1);
             {
-                ResourceOrigin nested("../other.map");
-                LocalizedString c{"Close"};
+                CResourceOrigin nested("../other.map");
+                CLocalizedString c{"Close"};
                 CHECK(catalog.resource("../other.map").contains(c));
             }
-            LocalizedString d{"Exit"};
+            CLocalizedString d{"Exit"};
             CHECK(catalog.resource("levels/test.map").size() == 2);
         }
         std::stringstream malformed(
@@ -77,7 +77,7 @@ int main() {
         THROWS(pack.read(malformed, format<Text>()));
         CHECK(pack.translate(verb) == "Jouer");
         {
-            ResourceOrigin origin("menus/loaded.menu");
+            CResourceOrigin origin("menus/loaded.menu");
             Menu m;
             std::istringstream input(
                 R"({"Label" = {"Source" = "New Game"; "Context" = true;};})"); // invalid context
@@ -86,7 +86,7 @@ int main() {
             THROWS(read_object(input, m, format<Text>()));
             std::stringstream data;
             Menu source;
-            source.label = LocalizedString("Resume", "menu");
+            source.label = CLocalizedString("Resume", "menu");
             write_object(data, source, format<Text>());
             read_object(data, m, format<Text>());
             CHECK(catalog.resource("menus/loaded.menu").contains(m.label));

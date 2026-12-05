@@ -31,10 +31,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
     auto* binary = f.type == typeid(Binary) ? c.binary_document : nullptr;
     const auto* binary_order = binary ? binary->read_order(o.class_info(), c) : nullptr;
     detail::check_dynamic_schema(o.class_info(), fields);
-    DynamicPropertyBag dynamic;
+    CDynamicPropertyBag dynamic;
     memory::Vector<std::function<void()>> staged;
     staged.reserve(fields.size());
-    auto stage = [&](const detail::BoundField& field, std::istream& source) {
+    auto stage = [&](const detail::CBoundField& field, std::istream& source) {
         auto scoped = detail::field_context(f, c, o.class_info(), field);
         const auto& field_options = scoped ? *scoped : c;
         auto read = [&] {
@@ -63,8 +63,8 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
     auto field_policy = unknown_class ? UnknownFieldPolicy::preserve : c.unknown_fields;
     if (unknown_class && !f.next_field)
         throw Error("unknown object requires a named-field format");
-    std::unique_ptr<GenericData> generic;
-    memory::Vector<GenericProperty> unknown;
+    std::unique_ptr<CGenericData> generic;
+    memory::Vector<CGenericProperty> unknown;
     const bool configured_text = f.type == typeid(Text) && c.stream_text_syntax;
     if (configured_text)
         detail::expect(s, detail::text_syntax(c).object_open);
@@ -74,7 +74,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
         memory::Vector<bool> seen(fields.size());
         memory::Vector<memory::String> order;
         memory::UnorderedMap<std::string, bool> keys;
-        auto next_header = [&]() -> std::optional<FieldHeader> {
+        auto next_header = [&]() -> std::optional<CFieldHeader> {
             if (configured_text)
                 return detail::text_object_header(s, c);
             if (f.next_field_header)
@@ -82,9 +82,9 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             auto key = f.next_field(s, c);
             if (!key)
                 return std::nullopt;
-            return FieldHeader{std::move(*key), {}};
+            return CFieldHeader{std::move(*key), {}};
         };
-        std::optional<ObjectLayout> layout;
+        std::optional<CObjectLayout> layout;
         if (f.field_layout && f.next_field_header &&
             (field_policy == UnknownFieldPolicy::preserve ||
              field_policy == UnknownFieldPolicy::delegate))
@@ -107,7 +107,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                     throw Error("field layout byte limit exceeded");
                 layout_budget -= header->spelling.size();
                 layout->fields.emplace(memory::String(header->key),
-                                       FieldLayout{std::move(prefix), header->spelling});
+                                       CFieldLayout{std::move(prefix), header->spelling});
             }
             auto* key = &header->key;
             if (order.size() >= c.max_collection)
@@ -141,7 +141,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             if (!seen[i] && !unknown_class)
                 throw Error("missing serialized field: " + std::string(fields[i].name));
         if (!unknown.empty() || unknown_class) {
-            generic = std::make_unique<GenericData>();
+            generic = std::make_unique<CGenericData>();
             generic->format = f.id;
             generic->opaque_context = opaque_context_key(f, c);
             generic->graph_identity_context = c.has_read_identity_context();
@@ -152,7 +152,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             generic->schema = field_schema(fields);
         }
     } else {
-        auto read_field = [&](const detail::BoundField& field) {
+        auto read_field = [&](const detail::CBoundField& field) {
             f.field_read(s, field.name);
             if (binary)
                 binary->read_payload(s, c, [&](std::istream& source) { stage(field, source); });
@@ -170,7 +170,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
                         if (!provenance)
                             throw Error("binary opaque recovery is unavailable");
                         if (!generic) {
-                            generic = std::make_unique<GenericData>();
+                            generic = std::make_unique<CGenericData>();
                             generic->format = binary->opaque_format_id();
                             generic->graph_identity_context = c.has_read_identity_context();
                             generic->stream_provenance = std::move(provenance);
@@ -206,10 +206,10 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
         check_end();
     // Parse first, then commit. Generic values are installed only after the
     // native fields and delegated callbacks have succeeded.
-    memory::Vector<::lo6rs::detail::PropertySnapshot> snapshots;
+    memory::Vector<::lo6rs::detail::CPropertySnapshot> snapshots;
     for (auto p : o.class_info().properties())
-        snapshots.push_back(::lo6rs::detail::PropertySnapshot::capture(*p, o));
-    auto previous = o.generic_data() ? std::make_unique<GenericData>(*o.generic_data()) : nullptr;
+        snapshots.push_back(::lo6rs::detail::CPropertySnapshot::capture(*p, o));
+    auto previous = o.generic_data() ? std::make_unique<CGenericData>(*o.generic_data()) : nullptr;
     auto previous_dynamic = o.copy_dynamic_data();
     try {
         for (auto& apply : staged)
@@ -239,7 +239,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const Format& f,
             auto root_span = std::span(roots);
             memory::Vector<std::shared_ptr<const CUnknownClass>> classes;
             memory::Vector<std::shared_ptr<const CUnknownPropertySet>> properties;
-            detail::UnknownPopulationBuilder::finalize(root_span, f, c, classes, properties);
+            detail::CUnknownPopulationBuilder::finalize(root_span, f, c, classes, properties);
         }
         if (finalize)
             finalize();

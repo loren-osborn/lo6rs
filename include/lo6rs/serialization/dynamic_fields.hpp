@@ -10,7 +10,7 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
     auto entries = object.dynamic_properties();
     if (entries.size() > c.max_collection || (!entries.empty() && c.max_collection < 3))
         throw Error("dynamic property collection limit exceeded");
-    memory::Vector<const DynamicProperty*> sorted;
+    memory::Vector<const CDynamicProperty*> sorted;
     for (auto& p : entries)
         sorted.push_back(&p);
     std::sort(sorted.begin(), sorted.end(), [](auto a, auto b) { return a->key < b->key; });
@@ -75,16 +75,16 @@ void read_dynamic_entries(std::istream& in, const Format& f, const Context& c, V
     }
     outer.finish();
 }
-inline DynamicPropertyBag read_dynamic_section(std::istream& in, const Format& f,
+inline CDynamicPropertyBag read_dynamic_section(std::istream& in, const Format& f,
                                                const Context& c) {
-    DynamicPropertyBag bag;
+    CDynamicPropertyBag bag;
     read_dynamic_entries(in, f, c,
                          [&](auto& key, auto& tag, const CType& type, const Context& item) {
                              bag.add(key, tag, type.read_default(in, f, item));
                          });
     return bag;
 }
-inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<BoundField>& fields) {
+inline void check_dynamic_schema(const CClassInfo& cls, const memory::Vector<CBoundField>& fields) {
     if (!dynamic_property_schema())
         return;
     for (auto& field : fields)

@@ -5,7 +5,7 @@
 #include <lo6rs/binary/configuration.hpp>
 
 namespace lo6rs::serialization::binary_detail {
-inline std::shared_ptr<const StreamIndexCodec> index_component(BinaryIndexEncoding mode) {
+inline std::shared_ptr<const CStreamIndexCodec> index_component(BinaryIndexEncoding mode) {
     switch (mode) {
     case BinaryIndexEncoding::fixed32:
         return little_endian_index32();
@@ -14,7 +14,7 @@ inline std::shared_ptr<const StreamIndexCodec> index_component(BinaryIndexEncodi
     }
     throw Error("invalid binary index encoding");
 }
-inline std::shared_ptr<const StreamStringCodec> string_component(StringRepresentation mode) {
+inline std::shared_ptr<const CStreamStringCodec> string_component(StringRepresentation mode) {
     switch (mode) {
     case StringRepresentation::length32:
         return length_prefixed_string(little_endian_index32());
@@ -27,10 +27,10 @@ inline std::shared_ptr<const StreamStringCodec> string_component(StringRepresent
     }
     throw Error("invalid binary string representation");
 }
-inline StreamValueConfiguration value_configuration(const BinaryConfiguration& f) {
+inline CStreamValueConfiguration value_configuration(const CBinaryConfiguration& f) {
     if (f.value_components)
         return *f.value_components;
-    StreamValueConfiguration c;
+    CStreamValueConfiguration c;
     c.strings = string_component(f.strings);
     for (std::size_t i = 1; i < c.roles.size(); ++i)
         c.roles[i] = string_component(f.representation(static_cast<StreamStringRole>(i)));
@@ -38,17 +38,17 @@ inline StreamValueConfiguration value_configuration(const BinaryConfiguration& f
                                                                      : little_endian_integer();
     return c;
 }
-struct SectionLayout {
-    StreamSectionPlan plan;
+struct CSectionLayout {
+    CStreamSectionPlan plan;
     memory::Vector<std::size_t> slots;
     memory::Vector<std::string> extra_names;
 };
-inline SectionLayout section_layout(const BinaryConfiguration& f,
-                                    const CompiledStreamValues& values) {
-    memory::Vector<StreamSectionSpec> specs;
+inline CSectionLayout section_layout(const CBinaryConfiguration& f,
+                                    const CCompiledStreamValues& values) {
+    memory::Vector<CStreamSectionSpec> specs;
     memory::Vector<std::size_t> slots;
     memory::Vector<std::string> extra_names;
-    auto add_dependencies = [&](StreamSectionSpec& spec, StreamStringRole role) {
+    auto add_dependencies = [&](CStreamSectionSpec& spec, StreamStringRole role) {
         for (auto& name : values.dependencies(role))
             if (std::find(spec.read_dependencies.begin(), spec.read_dependencies.end(), name) ==
                 spec.read_dependencies.end())
@@ -61,7 +61,7 @@ inline SectionLayout section_layout(const BinaryConfiguration& f,
             slots.push_back(0);
             break;
         case BinarySection::classes: {
-            StreamSectionSpec entry{"classes", {}};
+            CStreamSectionSpec entry{"classes", {}};
             if (f.uses_string_dictionary())
                 entry.read_dependencies.push_back("strings");
             add_dependencies(entry, StreamStringRole::class_name);
@@ -71,7 +71,7 @@ inline SectionLayout section_layout(const BinaryConfiguration& f,
             break;
         }
         case BinarySection::objects: {
-            StreamSectionSpec entry{"objects", {}};
+            CStreamSectionSpec entry{"objects", {}};
             if (f.uses_string_dictionary())
                 entry.read_dependencies.push_back("strings");
             if (f.schemas == BinarySchemaSource::embedded)
@@ -105,11 +105,11 @@ inline SectionLayout section_layout(const BinaryConfiguration& f,
         specs.push_back(std::move(spec));
     }
     // Validate name uniqueness and dependency graph before applying ordering.
-    (void)StreamSectionPlan(specs);
+    (void)CStreamSectionPlan(specs);
     if (!f.section_order.empty()) {
         if (f.section_order.size() != specs.size())
             throw Error("incomplete stream section order");
-        memory::Vector<StreamSectionSpec> ordered;
+        memory::Vector<CStreamSectionSpec> ordered;
         memory::Vector<std::size_t> ordered_slots;
         for (const auto& name : f.section_order) {
             auto found = std::find_if(specs.begin(), specs.end(),
@@ -122,7 +122,7 @@ inline SectionLayout section_layout(const BinaryConfiguration& f,
         specs = std::move(ordered);
         slots = std::move(ordered_slots);
     }
-    return {StreamSectionPlan(std::move(specs)), std::move(slots), std::move(extra_names)};
+    return {CStreamSectionPlan(std::move(specs)), std::move(slots), std::move(extra_names)};
 }
 inline std::size_t slot(BinarySection s) {
     switch (s) {
@@ -135,7 +135,7 @@ inline std::size_t slot(BinarySection s) {
     }
     throw Error("invalid binary section");
 }
-inline void validate(const BinaryConfiguration& f) {
+inline void validate(const CBinaryConfiguration& f) {
     std::array<bool, 3> have{};
     for (auto s : f.sections) {
         auto i = slot(s);

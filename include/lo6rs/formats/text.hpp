@@ -8,7 +8,7 @@
 namespace lo6rs::serialization {
 // Merge-friendly default text grammar. Count-free sequences
 // are an independent capability; consumers can provide their own framing.
-struct Text : LegacyText {
+struct Text : CLegacyText {
     static constexpr std::string_view id = "text", label = "Readable Text";
     static constexpr bool named_enumerations = true;
     static constexpr bool generic_reference_scan = true;
@@ -48,8 +48,8 @@ struct Text : LegacyText {
         line(s);
         detail::literal(s, spelling);
     }
-    static const NamedFieldLayoutCodec& layout_codec() {
-        static const NamedFieldLayoutCodec codec{
+    static const CNamedFieldLayoutCodec& layout_codec() {
+        static const CNamedFieldLayoutCodec codec{
             &read_layout_space,
             &begin_write,
             [](std::ostream& s, std::string_view key, std::string_view prefix,
@@ -119,12 +119,12 @@ struct Text : LegacyText {
     static void tree_section_separator_read(std::istream& s) {
         s >> std::ws;
     }
-    static const InlineGraphFraming& inline_graph_codec();
-    static void write_generic(std::ostream&, const GenericValue&, const Context&);
+    static const CInlineGraphFraming& inline_graph_codec();
+    static void write_generic(std::ostream&, const CGenericValue&, const Context&);
 };
 namespace detail {
-inline const TextSyntax& text_syntax(const Context& c) {
-    static const TextSyntax native;
+inline const CTextSyntax& text_syntax(const Context& c) {
+    static const CTextSyntax native;
     return c.stream_text_syntax ? *c.stream_text_syntax : native;
 }
 inline void text_line(std::ostream& s, const Context& c) {
@@ -149,7 +149,7 @@ inline void text_object_field(std::ostream& s, std::string_view name, const Cont
     put(s, text_syntax(c).assignment);
     put(s, ' ');
 }
-inline std::optional<FieldHeader> text_object_header(std::istream& in, const Context& c) {
+inline std::optional<CFieldHeader> text_object_header(std::istream& in, const Context& c) {
     const auto& syntax = text_syntax(c);
     if (syntax.native_grammar())
         return Text::next_field_header(in, c);
@@ -160,7 +160,7 @@ inline std::optional<FieldHeader> text_object_header(std::istream& in, const Con
     if (name.empty())
         throw Error("empty field name");
     expect(in, syntax.assignment);
-    return FieldHeader{std::move(name), {}};
+    return CFieldHeader{std::move(name), {}};
 }
 } // namespace detail
 // Transitional spelling is a source alias, not a competing format identity.

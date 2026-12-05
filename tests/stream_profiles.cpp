@@ -58,7 +58,7 @@ static void defaults() {
         auto result = std::dynamic_pointer_cast<ProfileNode>(f->read_tree_strict(bytes));
         CHECK(result && result->numbers == tree.numbers && !result->link);
     }
-    CompiledDocumentFormat packed(DocumentConfiguration::packed());
+    CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
     std::stringstream out, old;
     packed.write_graph(out, a);
     write_graph(old, a, format<Binary>());
@@ -85,9 +85,9 @@ static void forest_sections() {
     const CObject* roots[] = {&a, &b};
     const CObject* duplicate[] = {&a, &a};
     const CObject* null_root[] = {nullptr};
-    CompiledDocumentFormat packed(DocumentConfiguration::packed());
+    CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
     for (const auto* f : {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
-                          static_cast<const CompiledDocumentFormat*>(&packed)}) {
+                          static_cast<const CCompiledDocumentFormat*>(&packed)}) {
         auto bytes = f->encode_tree_section(roots);
         NonseekableInput source(bytes + "sentinel");
         std::istream in(&source);
@@ -133,9 +133,9 @@ static void direct_objects() {
     ProfileNode a;
     a.label = "new";
     a.numbers = {{123}};
-    CompiledDocumentFormat packed(DocumentConfiguration::packed());
+    CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
     for (const auto* f : {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
-                          static_cast<const CompiledDocumentFormat*>(&packed)}) {
+                          static_cast<const CCompiledDocumentFormat*>(&packed)}) {
         auto bytes = f->encode_object(a);
         ProfileNode target;
         auto original = target.label;
@@ -182,10 +182,10 @@ static void text_layout_and_recovery() {
     ProfileNode a, b;
     a.link = &b;
     b.link = &a;
-    auto config = DocumentConfiguration::text();
-    auto& text = std::get<StreamConfiguration>(config.profile);
+    auto config = CDocumentConfiguration::text();
+    auto& text = std::get<CStreamConfiguration>(config.profile);
     text.collections = text_collection(TextCollectionLayout::compact);
-    CompiledDocumentFormat compact(config);
+    CCompiledDocumentFormat compact(config);
     std::stringstream out;
     compact.write_graph(out, a);
     CHECK(out.str().find("[[12;34;];[];[-56;];]") != std::string::npos);
@@ -227,22 +227,22 @@ static void text_layout_and_recovery() {
     CHECK(reexport.str() == missing);
     // A custom value encoding does not inherit opaque compatibility implicitly.
     text.values.strings = hex_text_string(terminated_string());
-    CompiledDocumentFormat custom(config);
+    CCompiledDocumentFormat custom(config);
     std::istringstream unsafe(bytes);
     THROWS(custom.read_graph_permissive<ProfileNode>(unsafe));
     std::stringstream rejected;
     THROWS(custom.write_graph(rejected, preserved));
     text.collections = marked_collection('[', '+', ']');
-    THROWS(CompiledDocumentFormat(config));
+    THROWS(CCompiledDocumentFormat(config));
 }
 static void text_syntax() {
     ProfileNode a, b;
     a.link = &b;
     b.link = &a;
-    auto config = DocumentConfiguration::text();
-    auto& text = std::get<StreamConfiguration>(config.profile);
-    text.text_syntax = TextSyntax{'[', ']', '{', '}', ':', ',', "  "};
-    CompiledDocumentFormat alternative(config);
+    auto config = CDocumentConfiguration::text();
+    auto& text = std::get<CStreamConfiguration>(config.profile);
+    text.text_syntax = CTextSyntax{'[', ']', '{', '}', ':', ',', "  "};
+    CCompiledDocumentFormat alternative(config);
     std::stringstream out;
     alternative.write_graph(out, a);
     auto bytes = out.str();
@@ -266,31 +266,31 @@ static void text_syntax() {
     std::istringstream malformed(bad);
     THROWS(alternative.read_graph_strict(malformed));
     text.text_syntax->collection_open = '[';
-    THROWS(CompiledDocumentFormat(config));
-    text.text_syntax = TextSyntax{};
+    THROWS(CCompiledDocumentFormat(config));
+    text.text_syntax = CTextSyntax{};
     text.text_syntax->indentation = "x";
-    THROWS(CompiledDocumentFormat(config));
-    auto wire = DocumentConfiguration::wire();
-    std::get<StreamConfiguration>(wire.profile).text_syntax = TextSyntax{};
-    THROWS(CompiledDocumentFormat(wire));
+    THROWS(CCompiledDocumentFormat(config));
+    auto wire = CDocumentConfiguration::wire();
+    std::get<CStreamConfiguration>(wire.profile).text_syntax = CTextSyntax{};
+    THROWS(CCompiledDocumentFormat(wire));
 }
 static void graph_envelopes() {
     ProfileNode a, b;
     a.link = &b;
     b.link = &a;
     CHECK(table_graph_envelope()->body_mode() == StreamGraphBodyMode::streamed);
-    CHECK(std::get<StreamConfiguration>(DocumentConfiguration::wire().profile).graph_envelope ==
+    CHECK(std::get<CStreamConfiguration>(CDocumentConfiguration::wire().profile).graph_envelope ==
           table_graph_envelope());
     auto envelope = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
-    auto wire = DocumentConfiguration::wire();
-    std::get<StreamConfiguration>(wire.profile).graph_envelope = envelope;
-    auto binary = DocumentConfiguration::binary();
-    auto& bin = std::get<BinaryConfiguration>(binary.profile);
+    auto wire = CDocumentConfiguration::wire();
+    std::get<CStreamConfiguration>(wire.profile).graph_envelope = envelope;
+    auto binary = CDocumentConfiguration::binary();
+    auto& bin = std::get<CBinaryConfiguration>(binary.profile);
     bin.graph_envelope = envelope;
-    THROWS(CompiledDocumentFormat(binary)); // distinct revision for changed envelope
+    THROWS(CCompiledDocumentFormat(binary)); // distinct revision for changed envelope
     bin.revision = 2;
     for (const auto& c : {wire, binary}) {
-        CompiledDocumentFormat custom(c);
+        CCompiledDocumentFormat custom(c);
         std::stringstream out;
         custom.write_graph(out, a);
         auto bytes = out.str();
@@ -313,9 +313,9 @@ static void graph_envelopes() {
         auto& addressed_root = dynamic_cast<ProfileNode&>(addressed.root());
         CHECK(addressed_root.link->link == &addressed_root);
     }
-    auto text = DocumentConfiguration::text();
-    std::get<StreamConfiguration>(text.profile).graph_envelope = envelope;
-    THROWS(CompiledDocumentFormat(text));
+    auto text = CDocumentConfiguration::text();
+    std::get<CStreamConfiguration>(text.profile).graph_envelope = envelope;
+    THROWS(CCompiledDocumentFormat(text));
     THROWS(framed_graph_envelope(network_index32(), positional_field()));
 }
 int main() {

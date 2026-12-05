@@ -43,7 +43,7 @@ auto layout = binary.inspect(metadata_input);
 The same implementation accepts a different configuration. For instance:
 
 ```cpp
-auto configuration = BinaryConfiguration::dictionary();
+auto configuration = CBinaryConfiguration::dictionary();
 configuration.sections = {BinarySection::classes, BinarySection::objects,
                           BinarySection::strings};
 configuration.strings = StringRepresentation::length_varuint;
@@ -52,7 +52,7 @@ configuration.class_names = StringRepresentation::dictionary;
 configuration.integers = BinaryIntegerEncoding::zigzag_varuint;
 configuration.collection_counts = BinaryIndexEncoding::fixed32;
 configuration.string_offsets = BinaryOffsetEncoding::fixed64;
-CompiledBinaryFormat custom(configuration);
+CCompiledBinaryFormat custom(configuration);
 custom.write_graph(output, root, context);
 ```
 
@@ -100,7 +100,7 @@ be skipped. Boolean and IEEE floats retain their existing Binary encoding.
 Fixed-size arrays use the selected property collection contract, including
 its count or end-marker checks, not a new implicit-length codec.
 
-The common `StreamDictionary` implementation assigns stable IDs independently
+The common `CStreamDictionary` implementation assigns stable IDs independently
 of how entries are stored. String entries use an offset directory plus blob;
 class entries use parent-first recursive descriptors. Section assembly is
 separate from their discovery order. These are the currently supported
@@ -201,9 +201,9 @@ Other reserved bits must be zero. Enum codes
 follow the declarations in `binary/policies.hpp` and `formats/sessions.hpp` for this
 experimental revision. A custom magic/revision selects the same grammar with
 application-chosen identification. Revision 2 and later can instead select a
-public `StreamBinaryHeaderCodec` through `BinaryConfiguration::header_component`.
+public `CStreamBinaryHeaderCodec` through `CBinaryConfiguration::header_component`.
 The codec supplies a fixed encoded extent for the agreed section inventory and
-paired read/write operations over `StreamBinaryHeader`. Header fields are
+paired read/write operations over `CStreamBinaryHeader`. Header fields are
 validated by the common document reader; the codec does not own object traversal.
 The default codec retains revision-1 bytes. See `tests/configured_binary/headers.cpp`
 for an independent network-order header with concatenated-stream tests.
@@ -275,7 +275,7 @@ retain unknown fields of known native classes in trees and graphs. Use
 `read_tree_permissive<Bases...>` or `read_graph_permissive<Bases...>` on
 `default_stream_binary()` (include `<lo6rs/configured_stream.hpp>`). The
 lower-level configured Binary API accepts `UnknownFieldPolicy::preserve`.
-Use the original `ObjectGraph` overload for graph export. See the recovery
+Use the original `CObjectGraph` overload for graph export. See the recovery
 contract below. Unknown native class recovery, automatic numeric conversions,
 semantic migrations, arbitrary class-schema providers and complete public
 format-DSL coverage remain unimplemented. Class schemas are never executable
@@ -284,13 +284,13 @@ definitions.
 ## Positional and provisional versioned formats
 
 ```cpp
-CompiledBinaryFormat packed(BinaryConfiguration::packed());
+CCompiledBinaryFormat packed(CBinaryConfiguration::packed());
 // Same packed graph/tree bytes as format<Binary>(), including legacy string IDs.
-auto historic = BinaryConfiguration::packed();
+auto historic = CBinaryConfiguration::packed();
 historic.schemas = BinarySchemaSource::versioned_external;
 historic.strings = StringRepresentation::terminated;
 historic.class_versions.emplace("Creature", 7);
-CompiledBinaryFormat versioned(historic);
+CCompiledBinaryFormat versioned(historic);
 ```
 
 For the versioned strategy, each emitted non-null class header/name is followed
@@ -330,7 +330,7 @@ schemas, resource-name domain and tree/graph/direct-object mode. The reader
 captures the bounded payload, not a borrowed stream. On export the original dictionaries
 are seeded before traversal; new entries append. The stored layout controls
 positional field order. All original graph nodes and identity bindings are
-retained by the originating `ObjectGraph`, including opaque-only targets.
+retained by the originating `CObjectGraph`, including opaque-only targets.
 
 ```cpp
 // With registered native Base and a stream of default dictionary Binary:

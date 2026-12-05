@@ -9,15 +9,15 @@
 #include <span>
 
 namespace lo6rs::serialization {
-struct InlineGraphReference {
+struct CInlineGraphReference {
     std::string name, identity;
 };
-struct InlineGraphRecord {
-    InlineGraphReference reference;
+struct CInlineGraphRecord {
+    CInlineGraphReference reference;
     std::string body;
 };
 // Borrowed schema information, valid only during a synchronous codec call.
-struct SerializationFieldContext {
+struct CSerializationFieldContext {
     const CClassInfo* owner{};
     const CProperty* property{};
     const CType* type{};
@@ -32,17 +32,17 @@ enum class StreamStringRole { value, class_name, schema, enum_name, resource_nam
 using BinaryStringRole = StreamStringRole; // compatibility spelling
 // Semantic integer storage, independent of the selected physical encoding.
 enum class StreamSignedness { unsigned_value, signed_value };
-struct StreamIntegerShape {
+struct CStreamIntegerShape {
     unsigned bytes;
     StreamSignedness signedness;
 };
 /// Borrowed synchronous value-encoding service for a document operation.
 /// The service must outlive every Context copy used by its codecs.
-class StreamValueAccess {
+class CStreamValueAccess {
 public:
-    virtual ~StreamValueAccess() = default;
-    virtual void write_integer(std::ostream&, std::uint64_t, StreamIntegerShape) const = 0;
-    virtual std::uint64_t read_integer(std::istream&, StreamIntegerShape) const = 0;
+    virtual ~CStreamValueAccess() = default;
+    virtual void write_integer(std::ostream&, std::uint64_t, CStreamIntegerShape) const = 0;
+    virtual std::uint64_t read_integer(std::istream&, CStreamIntegerShape) const = 0;
     virtual void write_string(std::ostream&, std::string_view, const Context&,
                               StreamStringRole = StreamStringRole::value) const = 0;
     virtual std::string read_string(std::istream&, const Context&,
@@ -53,9 +53,9 @@ public:
 // Nullopt means the reader must probe the configured end boundary.
 /// Physical property-collection framing, not graph-table framing or byte length.
 /// A missing read count selects item probing; callers probe only between items.
-class StreamCollectionAccess {
+class CStreamCollectionAccess {
 public:
-    virtual ~StreamCollectionAccess() = default;
+    virtual ~CStreamCollectionAccess() = default;
     virtual void begin_write(std::ostream&, std::size_t, const Context&) const = 0;
     virtual void item_begin_write(std::ostream&, const Context&, std::size_t) const = 0;
     virtual void item_end_write(std::ostream&, const Context&) const = 0;
@@ -69,9 +69,9 @@ public:
 // A physical graph envelope operates on staged records, never on native
 // application objects. The shared graph engine owns discovery and identity.
 enum class StreamGraphBodyMode { streamed, staged };
-class StreamGraphEnvelopeAccess {
+class CStreamGraphEnvelopeAccess {
 public:
-    virtual ~StreamGraphEnvelopeAccess() = default;
+    virtual ~CStreamGraphEnvelopeAccess() = default;
     virtual StreamGraphBodyMode body_mode() const noexcept {
         return StreamGraphBodyMode::staged;
     }
@@ -83,16 +83,16 @@ public:
     virtual void finish(std::istream&, const Format&, const Context&) const {
         throw Error("missing streamed graph end boundary");
     }
-    virtual void write(std::ostream&, std::span<const InlineGraphRecord>, const Format&,
+    virtual void write(std::ostream&, std::span<const CInlineGraphRecord>, const Format&,
                        const Context&) const = 0;
-    virtual memory::Vector<InlineGraphRecord> read(std::istream&, const Format&,
+    virtual memory::Vector<CInlineGraphRecord> read(std::istream&, const Format&,
                                                    const Context&) const = 0;
 };
 /// Per-document services for configured Binary, including schema and opaque evidence.
 /// Default recovery hooks fail closed; an implementation must opt in to replay.
-class BinaryDocumentSession {
+class CBinaryDocumentSession {
 public:
-    virtual ~BinaryDocumentSession() = default;
+    virtual ~CBinaryDocumentSession() = default;
     virtual BinaryIntegerEncoding integer_encoding() const noexcept = 0;
     virtual void write_count(std::ostream&, std::size_t) = 0;
     virtual std::size_t read_count(std::istream&) = 0;
@@ -114,16 +114,16 @@ public:
     virtual void skip_payload(std::istream&, const Context&) = 0;
     // Default implementations retain the fail-closed behavior for existing
     // consumer sessions; only proven document profiles opt into recovery.
-    virtual std::shared_ptr<const OpaqueStreamProvenance> opaque_provenance() const {
+    virtual std::shared_ptr<const COpaqueStreamProvenance> opaque_provenance() const {
         return {};
     }
     virtual std::string_view opaque_format_id() const noexcept {
         return {};
     }
-    virtual bool accepts_opaque(const GenericData&) const noexcept {
+    virtual bool accepts_opaque(const CGenericData&) const noexcept {
         return false;
     }
-    virtual GenericValue capture_opaque(std::istream&, const Context&) {
+    virtual CGenericValue capture_opaque(std::istream&, const Context&) {
         throw Error("binary opaque payload recovery is unavailable");
     }
     virtual const memory::Vector<std::string>* write_order(const CObject&, const Context&) {
@@ -132,7 +132,7 @@ public:
 };
 // Optional lexical framing for named formats. Core serialization never
 // assumes that a format uses whitespace, braces or semicolons.
-struct NamedFieldLayoutCodec {
+struct CNamedFieldLayoutCodec {
     std::string (*read_space)(std::istream&, std::size_t);
     void (*begin)(std::ostream&);
     void (*field)(std::ostream&, std::string_view, std::string_view, std::string_view,
@@ -143,10 +143,10 @@ struct NamedFieldLayoutCodec {
     // indentation depends on the current nesting level.
     void (*new_field)(std::ostream&, std::string_view){};
 };
-struct InlineGraphFraming {
-    void (*write_reference)(std::ostream&, const InlineGraphReference&, const Context&);
-    InlineGraphReference (*read_reference)(std::istream&, const Context&);
+struct CInlineGraphFraming {
+    void (*write_reference)(std::ostream&, const CInlineGraphReference&, const Context&);
+    CInlineGraphReference (*read_reference)(std::istream&, const Context&);
     void (*definition_separator)(std::ostream&);
-    memory::Vector<InlineGraphRecord> (*read_document)(std::istream&, const Context&);
+    memory::Vector<CInlineGraphRecord> (*read_document)(std::istream&, const Context&);
 };
 } // namespace lo6rs::serialization

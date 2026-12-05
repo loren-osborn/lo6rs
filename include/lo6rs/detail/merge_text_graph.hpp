@@ -37,7 +37,7 @@ inline std::string merge_hex_read(std::istream& in, std::string& spelling, const
         throw Error("zero or malformed hexadecimal graph identity");
     return std::to_string(id);
 }
-inline InlineGraphReference merge_reference_read(std::istream& in, const Context& c) {
+inline CInlineGraphReference merge_reference_read(std::istream& in, const Context& c) {
     in >> std::ws;
     if (in.peek() == 'n') {
         for (char ch : std::string_view("null"))
@@ -59,7 +59,7 @@ inline InlineGraphReference merge_reference_read(std::istream& in, const Context
     std::string spelling;
     return {std::move(name), merge_hex_read(in, spelling, c)};
 }
-inline void merge_reference_write(std::ostream& out, const InlineGraphReference& ref,
+inline void merge_reference_write(std::ostream& out, const CInlineGraphReference& ref,
                                   const Context& c) {
     if (ref.identity.empty()) {
         if (!ref.name.empty())
@@ -79,10 +79,10 @@ inline void merge_reference_write(std::ostream& out, const InlineGraphReference&
 // This is the physical format's structural discovery pass, not a reflected
 // property parser. Typed class/address pairs are reserved grammar. Quoted
 // strings and balanced ordinary values retain their lexical bytes.
-class MergeGraphScanner {
+class CMergeGraphScanner {
     std::istream& in_;
     const Context& c_;
-    memory::Vector<InlineGraphRecord> records_;
+    memory::Vector<CInlineGraphRecord> records_;
     memory::UnorderedMap<std::string, std::string> names_;
     memory::UnorderedMap<std::string, std::size_t> definitions_;
     bool reading_;
@@ -105,7 +105,7 @@ class MergeGraphScanner {
                 take();
         }
     }
-    void note(const InlineGraphReference& ref) {
+    void note(const CInlineGraphReference& ref) {
         if (ref.name.empty() || ref.identity.empty())
             throw Error("invalid graph reference");
         auto [it, inserted] = names_.emplace(ref.identity, ref.name);
@@ -114,7 +114,7 @@ class MergeGraphScanner {
         if (names_.size() > c_.max_collection)
             throw Error("graph identity limit exceeded");
     }
-    void definition(const InlineGraphReference& ref, std::size_t depth) {
+    void definition(const CInlineGraphReference& ref, std::size_t depth) {
         note(ref);
         if (records_.size() >= c_.max_collection || definitions_.contains(ref.identity))
             throw Error("duplicate graph definition or node limit exceeded");
@@ -148,7 +148,7 @@ class MergeGraphScanner {
         raw += get(in_);
         auto id = merge_hex_read(in_, raw, c_);
         std::istringstream name_stream(raw);
-        InlineGraphReference ref{quoted_read(name_stream, c_.max_string), std::move(id)};
+        CInlineGraphReference ref{quoted_read(name_stream, c_.max_string), std::move(id)};
         auto after = merge_space_read(in_, c_.max_graph_bytes);
         if (reading_) {
             note(ref);
@@ -191,9 +191,9 @@ class MergeGraphScanner {
     }
 
 public:
-    MergeGraphScanner(std::istream& in, const Context& c, bool reading)
+    CMergeGraphScanner(std::istream& in, const Context& c, bool reading)
         : in_(in), c_(c), reading_(reading) {}
-    memory::Vector<InlineGraphRecord> document() {
+    memory::Vector<CInlineGraphRecord> document() {
         auto root = merge_reference_read(in_, c_);
         in_ >> std::ws;
         definition(root, 0);
@@ -208,25 +208,25 @@ public:
 };
 } // namespace lo6rs::serialization::detail
 namespace lo6rs::serialization {
-inline const InlineGraphFraming& Text::inline_graph_codec() {
-    static const InlineGraphFraming codec{
+inline const CInlineGraphFraming& Text::inline_graph_codec() {
+    static const CInlineGraphFraming codec{
         &detail::merge_reference_write, &detail::merge_reference_read,
         [](std::ostream& out) { detail::put(out, ' '); },
         [](std::istream& in, const Context& c) {
-            return detail::MergeGraphScanner(in, c, true).document();
+            return detail::CMergeGraphScanner(in, c, true).document();
         }};
     return codec;
 }
-inline void Text::write_generic(std::ostream& out, const GenericValue& value, const Context& c) {
+inline void Text::write_generic(std::ostream& out, const CGenericValue& value, const Context& c) {
     if (!c.write_opaque_graph_reference) {
-        LegacyText::write_generic(out, value, c);
+        CLegacyText::write_generic(out, value, c);
         return;
     }
     // Retain existing generic-value validation, then expand only reserved
     // class/address pairs through the graph's identity-aware writer.
     std::ostringstream checked;
-    LegacyText::write_generic(checked, value, c);
+    CLegacyText::write_generic(checked, value, c);
     std::istringstream in(checked.str());
-    detail::MergeGraphScanner(in, c, false).opaque(out);
+    detail::CMergeGraphScanner(in, c, false).opaque(out);
 }
 } // namespace lo6rs::serialization

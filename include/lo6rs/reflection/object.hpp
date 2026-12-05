@@ -10,11 +10,11 @@ namespace lo6rs {
  * assignment preserves the destination identity and shared ownership block.
  */
 class CObject : public std::enable_shared_from_this<CObject>, public memory::Allocated {
-    friend class ObjectView;
-    friend class serialization::detail::UnknownPopulationBuilder;
+    friend class CObjectView;
+    friend class serialization::detail::CUnknownPopulationBuilder;
     mutable std::shared_ptr<int> life_;
-    std::unique_ptr<serialization::GenericData> generic_;
-    std::unique_ptr<DynamicPropertyBag> dynamic_;
+    std::unique_ptr<serialization::CGenericData> generic_;
+    std::unique_ptr<CDynamicPropertyBag> dynamic_;
     std::weak_ptr<int> lifetime() const {
         if (!life_)
             life_ = memory::make_shared<int>(0);
@@ -25,7 +25,7 @@ public:
     CObject() = default;
     CObject(const CObject& other)
         : std::enable_shared_from_this<CObject>(),
-          generic_(other.generic_ ? std::make_unique<serialization::GenericData>(*other.generic_)
+          generic_(other.generic_ ? std::make_unique<serialization::CGenericData>(*other.generic_)
                                   : nullptr),
           dynamic_(other.copy_dynamic_data()) {}
     CObject(CObject&& other) noexcept
@@ -33,7 +33,7 @@ public:
     CObject& operator=(const CObject& other) {
         if (this != &other) {
             auto next_generic = other.generic_
-                                    ? std::make_unique<serialization::GenericData>(*other.generic_)
+                                    ? std::make_unique<serialization::CGenericData>(*other.generic_)
                                     : nullptr;
             auto next_dynamic = other.copy_dynamic_data();
             generic_ = std::move(next_generic);
@@ -48,26 +48,26 @@ public:
         }
         return *this;
     }
-    std::span<const DynamicProperty> dynamic_properties() const noexcept {
-        return dynamic_ ? std::span<const DynamicProperty>(dynamic_->entries())
-                        : std::span<const DynamicProperty>{};
+    std::span<const CDynamicProperty> dynamic_properties() const noexcept {
+        return dynamic_ ? std::span<const CDynamicProperty>(dynamic_->entries())
+                        : std::span<const CDynamicProperty>{};
     }
-    const DynamicProperty& dynamic_property(std::string_view key) const {
+    const CDynamicProperty& dynamic_property(std::string_view key) const {
         if (!dynamic_)
             throw std::out_of_range("unknown dynamic property");
         return dynamic_->at(key);
     }
-    DynamicPropertyBag dynamic_snapshot() const {
-        return dynamic_ ? *dynamic_ : DynamicPropertyBag{};
+    CDynamicPropertyBag dynamic_snapshot() const {
+        return dynamic_ ? *dynamic_ : CDynamicPropertyBag{};
     }
-    std::unique_ptr<DynamicPropertyBag> copy_dynamic_data() const {
-        return dynamic_ ? std::make_unique<DynamicPropertyBag>(*dynamic_) : nullptr;
+    std::unique_ptr<CDynamicPropertyBag> copy_dynamic_data() const {
+        return dynamic_ ? std::make_unique<CDynamicPropertyBag>(*dynamic_) : nullptr;
     }
     // Trusted transaction rollback, analogous to replace_generic_data.
-    void replace_dynamic_data(std::unique_ptr<DynamicPropertyBag> data) noexcept {
+    void replace_dynamic_data(std::unique_ptr<CDynamicPropertyBag> data) noexcept {
         dynamic_ = std::move(data);
     }
-    void set_dynamic_properties(DynamicPropertyBag next);
+    void set_dynamic_properties(CDynamicPropertyBag next);
     void add_dynamic_property(std::string_view key, std::string_view tag,
                               const memory::any& value) {
         auto next = dynamic_snapshot();
@@ -89,17 +89,17 @@ public:
         next.rename(key, replacement);
         set_dynamic_properties(std::move(next));
     }
-    const serialization::GenericData* generic_data() const noexcept {
+    const serialization::CGenericData* generic_data() const noexcept {
         return generic_.get();
     }
-    const memory::Vector<serialization::GenericProperty>& generic_properties() const noexcept {
-        static const memory::Vector<serialization::GenericProperty> empty;
+    const memory::Vector<serialization::CGenericProperty>& generic_properties() const noexcept {
+        static const memory::Vector<serialization::CGenericProperty> empty;
         return generic_ ? generic_->properties : empty;
     }
-    void replace_generic_data(std::unique_ptr<serialization::GenericData> data) noexcept {
+    void replace_generic_data(std::unique_ptr<serialization::CGenericData> data) noexcept {
         generic_ = std::move(data);
     }
-    void edit_generic_property(std::string_view key, serialization::GenericValue value) {
+    void edit_generic_property(std::string_view key, serialization::CGenericValue value) {
         if (generic_ && generic_->stream_provenance)
             throw serialization::Error(
                 "opaque dictionary-backed fields cannot be edited as raw bytes");
@@ -114,7 +114,7 @@ public:
     }
     // Restore a complete field snapshot (including a promoted interpretation).
     // As with replace_generic_data, the caller supplies trusted consistent data.
-    void replace_generic_property(serialization::GenericProperty value) {
+    void replace_generic_property(serialization::CGenericProperty value) {
         if (generic_)
             for (auto& p : generic_->properties)
                 if (p.key == value.key) {
@@ -123,7 +123,7 @@ public:
                 }
         throw std::out_of_range("unknown generic property");
     }
-    virtual bool handle_unknown_property(std::string_view, const serialization::GenericValue&) {
+    virtual bool handle_unknown_property(std::string_view, const serialization::CGenericValue&) {
         return false;
     }
     virtual ~CObject() {

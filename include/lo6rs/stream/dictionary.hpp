@@ -10,7 +10,7 @@ namespace lo6rs::serialization {
 /// Assign encounter-ordered IDs independently of entry encoding or document layout.
 /// append rejects duplicate keys and an exhausted caller-supplied limit.
 template <class Key, class Hash = std::hash<Key>, class Equal = std::equal_to<Key>>
-class StreamDictionary {
+class CStreamDictionary {
     memory::UnorderedMap<Key, std::size_t, Hash, Equal> ids_;
 
 public:

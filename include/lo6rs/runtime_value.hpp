@@ -8,7 +8,7 @@ namespace lo6rs {
 /// Own one actual native value with its descriptor, alignment and lifetime.
 /// This is not a member of the reflected CObject and has no member offset.
 /// Exposed addresses are borrowed until assignment, move or destruction.
-class RuntimeValue {
+class CRuntimeValue {
     TypePtr type_;
     void* storage_ = nullptr;
 
@@ -37,38 +37,38 @@ class RuntimeValue {
     }
 
 public:
-    explicit RuntimeValue(TypePtr type) : type_(std::move(type)) {
+    explicit CRuntimeValue(TypePtr type) : type_(std::move(type)) {
         check(type_);
         initialize_with([&](void* p) { type_->construct_default_owned_value(p); });
     }
-    RuntimeValue(TypePtr type, const memory::any& value) : type_(std::move(type)) {
+    CRuntimeValue(TypePtr type, const memory::any& value) : type_(std::move(type)) {
         check(type_);
         initialize(value);
     }
-    RuntimeValue(const RuntimeValue& other) : type_(other.type_) {
+    CRuntimeValue(const CRuntimeValue& other) : type_(other.type_) {
         if (other)
             initialize_with(
                 [&](void* p) { type_->copy_construct_owned_value(p, other.address()); });
     }
-    RuntimeValue(RuntimeValue&& other) noexcept
+    CRuntimeValue(CRuntimeValue&& other) noexcept
         : type_(std::move(other.type_)), storage_(std::exchange(other.storage_, nullptr)) {}
-    ~RuntimeValue() {
+    ~CRuntimeValue() {
         clear();
     }
-    void swap(RuntimeValue& other) noexcept {
+    void swap(CRuntimeValue& other) noexcept {
         type_.swap(other.type_);
         std::swap(storage_, other.storage_);
     }
-    RuntimeValue& operator=(const RuntimeValue& other) {
+    CRuntimeValue& operator=(const CRuntimeValue& other) {
         if (this != &other) {
-            RuntimeValue next(other);
+            CRuntimeValue next(other);
             swap(next);
         }
         return *this;
     }
-    RuntimeValue& operator=(RuntimeValue&& other) noexcept {
+    CRuntimeValue& operator=(CRuntimeValue&& other) noexcept {
         if (this != &other) {
-            RuntimeValue next(std::move(other));
+            CRuntimeValue next(std::move(other));
             swap(next);
         }
         return *this;
@@ -98,12 +98,12 @@ public:
     }
     void assign(const memory::any& value) {
         (void)type();
-        RuntimeValue next(type_, value);
+        CRuntimeValue next(type_, value);
         swap(next);
     }
     void reset() {
         (void)type();
-        RuntimeValue next(type_);
+        CRuntimeValue next(type_);
         swap(next);
     }
 };

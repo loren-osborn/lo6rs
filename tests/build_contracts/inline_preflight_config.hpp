@@ -3,7 +3,7 @@ namespace lo6rs::serialization {
 // A synthetic inline grammar used to check the graph engine's record boundary.
 struct InlinePreflight : Text {
     static constexpr std::string_view id = "inline-preflight", label = "Inline preflight";
-    static const InlineGraphFraming& inline_graph_codec();
+    static const CInlineGraphFraming& inline_graph_codec();
 };
 using ConfiguredFormats = std::tuple<Text, Binary, Wire, InlinePreflight>;
 } // namespace lo6rs::serialization

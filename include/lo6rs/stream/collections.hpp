@@ -9,17 +9,17 @@ namespace lo6rs::serialization {
 // Collections describe cardinality, not the byte length of their payload.
 /// Physical boundaries of a property collection; cardinality is not a byte extent.
 /// Implementations must honor Context collection limits and probe only between items.
-class StreamCollectionCodec : public StreamCollectionAccess {
+class CStreamCollectionCodec : public CStreamCollectionAccess {
 public:
     virtual StreamRepresentation representation() const noexcept = 0;
-    virtual StreamBoundary boundary_contract() const noexcept = 0;
+    virtual CStreamBoundary boundary_contract() const noexcept = 0;
 };
 namespace stream_detail {
-class CountedCollection final : public StreamCollectionCodec {
-    std::shared_ptr<const StreamIndexCodec> count_;
+class CountedCollection final : public CStreamCollectionCodec {
+    std::shared_ptr<const CStreamIndexCodec> count_;
 
 public:
-    explicit CountedCollection(std::shared_ptr<const StreamIndexCodec> count)
+    explicit CountedCollection(std::shared_ptr<const CStreamIndexCodec> count)
         : count_(std::move(count)) {
         if (!count_)
             throw Error("missing collection count codec");
@@ -28,7 +28,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return count_->representation();
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::element_count};
     }
     void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
@@ -52,7 +52,7 @@ public:
 // An explicit item marker makes the closing marker unambiguous even when a
 // self-delimiting binary element starts with the closing byte. Only probe
 // between elements; never scan payload bytes for markers.
-class MarkedCollection final : public StreamCollectionCodec {
+class MarkedCollection final : public CStreamCollectionCodec {
     char begin_, item_, end_;
     static void expect_byte(std::istream& in, char expected) {
         if (detail::get(in) != expected)
@@ -67,7 +67,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::enclosure};
     }
     void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
@@ -103,11 +103,11 @@ public:
     }
 };
 } // namespace stream_detail
-inline std::shared_ptr<const StreamCollectionCodec>
-counted_collection(std::shared_ptr<const StreamIndexCodec> count) {
+inline std::shared_ptr<const CStreamCollectionCodec>
+counted_collection(std::shared_ptr<const CStreamIndexCodec> count) {
     return std::make_shared<stream_detail::CountedCollection>(std::move(count));
 }
-inline std::shared_ptr<const StreamCollectionCodec> marked_collection(char begin, char item,
+inline std::shared_ptr<const CStreamCollectionCodec> marked_collection(char begin, char item,
                                                                       char end) {
     return std::make_shared<stream_detail::MarkedCollection>(begin, item, end);
 }
@@ -115,7 +115,7 @@ inline std::shared_ptr<const StreamCollectionCodec> marked_collection(char begin
 // changes; the existing discovery and opaque-value scanners remain valid.
 enum class TextCollectionLayout { indented, compact };
 namespace stream_detail {
-class TextCollection final : public StreamCollectionCodec {
+class TextCollection final : public CStreamCollectionCodec {
     TextCollectionLayout layout_;
 
 public:
@@ -126,7 +126,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::text_compatible;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::enclosure};
     }
     void begin_write(std::ostream& out, std::size_t n, const Context& c) const override {
@@ -171,7 +171,7 @@ public:
     }
 };
 } // namespace stream_detail
-inline std::shared_ptr<const StreamCollectionCodec>
+inline std::shared_ptr<const CStreamCollectionCodec>
 text_collection(TextCollectionLayout layout = TextCollectionLayout::indented) {
     static const auto indented =
         std::make_shared<stream_detail::TextCollection>(TextCollectionLayout::indented);

@@ -56,7 +56,7 @@ void custom_values(TestEngine& js) {
               session.invoke_callable([&](const Array& a) { return custom.call_global("add", a); },
                                       *integer_type<int>(0, 20), signature, {4})) == 7);
     CHECK(std::get<Array>(custom.call_global("vector", {3.0})).size() == 2);
-    CHECK(std::get<ObjectToken>(custom.call_global("identity", {session.bind(marker)})) ==
+    CHECK(std::get<CObjectToken>(custom.call_global("identity", {session.bind(marker)})) ==
           session.bind(marker));
     THROWS(custom.call_global("fail", {}));
     THROWS(custom.call_global("absent", {}));

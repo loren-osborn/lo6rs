@@ -74,7 +74,7 @@ struct First : Backend {
 struct Second : First {};
 int main() {
     try {
-        EditorRegistry registry;
+        CEditorRegistry registry;
         First a;
         Second b;
         Sample x;
@@ -116,7 +116,7 @@ int main() {
         CHECK(session.edit_interactively("y", b) && x.y == 4 && visited == std::vector<int>{4});
         THROWS(registry.property(p, record(2, 2, true)));
         CHECK(session.undo() && x.y == 3);
-        EditorRegistry empty;
+        CEditorRegistry empty;
         Session fallback(&a, &empty);
         fallback.select(x);
         CHECK(fallback.edit_interactively("y", a) && x.y == 5 && a.prompts == 1);
@@ -129,13 +129,13 @@ int main() {
         THROWS(fallback.edit_interactively("y", a));
         std::istringstream commands("edit y\n6\nquit\n");
         std::ostringstream output;
-        StreamBackend stream(commands, output);
+        CStreamBackend stream(commands, output);
         fallback.select(x);
         fallback.present(stream);
         CHECK(x.y == 6 && output.str().find("Y [5]") != std::string::npos);
         // The same custom value type has different property-specific controls.
         Scene scene;
-        EditorRegistry points;
+        CEditorRegistry points;
         Session scene_editor(&a, &points);
         scene_editor.select(scene);
         const auto& world = scene.class_info().property("world");

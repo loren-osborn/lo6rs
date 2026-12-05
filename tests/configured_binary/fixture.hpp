@@ -47,20 +47,20 @@ public:
         setg(bytes_.data(), bytes_.data(), bytes_.data() + bytes_.size());
     }
 };
-inline std::string graph_bytes(const CompiledBinaryFormat& f, const CObject& root,
+inline std::string graph_bytes(const CCompiledBinaryFormat& f, const CObject& root,
                                const Context& c = {}) {
     std::ostringstream out;
     f.write_graph(out, root, c);
     return out.str();
 }
-inline ObjectGraph load_graph(const CompiledBinaryFormat& f, const std::string& bytes,
+inline CObjectGraph load_graph(const CCompiledBinaryFormat& f, const std::string& bytes,
                               const Context& c = {}) {
     std::istringstream in(bytes);
     auto g = f.read_graph(in, c);
     CHECK(in.rdbuf()->sgetc() == EOF);
     return g;
 }
-inline BinaryDocumentInfo inspect(const CompiledBinaryFormat& f, const std::string& bytes,
+inline CBinaryDocumentInfo inspect(const CCompiledBinaryFormat& f, const std::string& bytes,
                                   const Context& c = {}) {
     std::istringstream in(bytes);
     auto info = f.inspect(in, c);
@@ -71,7 +71,7 @@ inline void patch64(std::string& bytes, std::size_t pos, std::uint64_t value) {
     for (unsigned i = 0; i < 8; ++i)
         bytes.at(pos + i) = static_cast<char>(value >> (i * 8));
 }
-inline void check_graph(ObjectGraph& g, const Entry& a, const Entry& b) {
+inline void check_graph(CObjectGraph& g, const Entry& a, const Entry& b) {
     auto& root = dynamic_cast<Entry&>(g.root());
     CHECK(g.size() == 2 && root.next->next == &root && root.next->number == b.number);
     CHECK(root.name == a.name && root.words == a.words && root.number == a.number);

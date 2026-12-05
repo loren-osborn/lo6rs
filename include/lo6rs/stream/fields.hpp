@@ -16,13 +16,13 @@ enum class StreamFieldSkipping { unsupported, supported };
 /// synchronously exactly once; a skippable frame can consume a payload without
 /// invoking a semantic decoder. The continuation and stream must not be retained.
 /// A frame must propagate continuation failure rather than treating it as success.
-class StreamFieldCodec {
+class CStreamFieldCodec {
 public:
-    virtual ~StreamFieldCodec() = default;
+    virtual ~CStreamFieldCodec() = default;
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual StreamFieldSkipping skipping() const noexcept = 0;
     // Existing third-party framing components retain their former contract.
-    virtual StreamBoundary boundary_contract() const noexcept {
+    virtual CStreamBoundary boundary_contract() const noexcept {
         return {skipping() == StreamFieldSkipping::supported ? StreamBoundaryKind::intrinsic
                                                              : StreamBoundaryKind::delegated};
     }
@@ -33,7 +33,7 @@ public:
     virtual void skip(std::istream&, const Context&) const = 0;
 };
 namespace stream_detail {
-class PositionalField final : public StreamFieldCodec {
+class PositionalField final : public CStreamFieldCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::text_compatible;
@@ -83,8 +83,8 @@ inline void skip_payload(std::istream& in, std::size_t n) {
         n -= chunk;
     }
 }
-class LengthField final : public StreamFieldCodec {
-    std::shared_ptr<const StreamIndexCodec> length_;
+class LengthField final : public CStreamFieldCodec {
+    std::shared_ptr<const CStreamIndexCodec> length_;
     std::size_t size(std::istream& in, const Context& c) const {
         auto n = length_->read(in);
         if (n > c.max_graph_bytes)
@@ -93,13 +93,13 @@ class LengthField final : public StreamFieldCodec {
     }
 
 public:
-    explicit LengthField(std::shared_ptr<const StreamIndexCodec> length)
+    explicit LengthField(std::shared_ptr<const CStreamIndexCodec> length)
         : length_(std::move(length)) {
         if (!length_)
             throw Error("missing field length codec");
         require_stream_index_boundary(length_->boundary_contract());
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::byte_length_prefix};
     }
     StreamRepresentation representation() const noexcept override {
@@ -122,7 +122,7 @@ public:
         skip_payload(in, size(in, c));
     }
 };
-class FixedField final : public StreamFieldCodec {
+class FixedField final : public CStreamFieldCodec {
     std::size_t bytes_;
     void check(const Context& c) const {
         if (bytes_ > c.max_graph_bytes)
@@ -136,7 +136,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::text_compatible;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::fixed_bytes, bytes_};
     }
     StreamFieldSkipping skipping() const noexcept override {
@@ -162,7 +162,7 @@ public:
         skip_payload(in, bytes_);
     }
 };
-class TerminatorField final : public StreamFieldCodec {
+class TerminatorField final : public CStreamFieldCodec {
     char end_;
     std::optional<char> escape_;
     template <class Consume> void scan(std::istream& in, const Context& c, Consume consume) const {
@@ -191,7 +191,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::binary_only;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::terminator};
     }
     StreamFieldSkipping skipping() const noexcept override {
@@ -222,12 +222,12 @@ public:
         scan(in, c, [](char) {});
     }
 };
-class QuotedField final : public StreamFieldCodec {
+class QuotedField final : public CStreamFieldCodec {
 public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::text_compatible;
     }
-    StreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundary_contract() const noexcept override {
         return {StreamBoundaryKind::enclosure};
     }
     StreamFieldSkipping skipping() const noexcept override {
@@ -248,14 +248,14 @@ public:
         (void)detail::quoted_read(in, c.max_graph_bytes);
     }
 };
-inline void require_payload_frame(const std::shared_ptr<const StreamFieldCodec>& frame) {
+inline void require_payload_frame(const std::shared_ptr<const CStreamFieldCodec>& frame) {
     if (!frame)
         throw Error("missing stream payload framing");
     require_stream_boundary(frame->boundary_contract(), StreamBoundaryContext::consecutive_values);
     if (frame->skipping() != StreamFieldSkipping::supported)
         throw Error("payload frame requires independent extent");
 }
-inline void write_framed_value(const StreamFieldCodec& frame, std::ostream& out, const Context& c,
+inline void write_framed_value(const CStreamFieldCodec& frame, std::ostream& out, const Context& c,
                                const std::function<void(std::ostream&)>& write) {
     detail::checked_continuation<std::ostream&>(
         [&](const auto& next) { frame.write(out, c, next); },
@@ -267,7 +267,7 @@ inline void write_framed_value(const StreamFieldCodec& frame, std::ostream& out,
     if (!out)
         throw Error("stream frame failed to write value");
 }
-inline void read_framed_value(const StreamFieldCodec& frame, std::istream& in, const Context& c,
+inline void read_framed_value(const CStreamFieldCodec& frame, std::istream& in, const Context& c,
                               const std::function<void(std::istream&)>& read) {
     detail::checked_continuation<std::istream&>([&](const auto& next) { frame.read(in, c, next); },
                                                 [&](std::istream& payload) {
@@ -279,24 +279,24 @@ inline void read_framed_value(const StreamFieldCodec& frame, std::istream& in, c
         throw Error("stream frame failed to read value");
 }
 } // namespace stream_detail
-inline std::shared_ptr<const StreamFieldCodec> positional_field() {
+inline std::shared_ptr<const CStreamFieldCodec> positional_field() {
     static const auto v = std::make_shared<stream_detail::PositionalField>();
     return v;
 }
-inline std::shared_ptr<const StreamFieldCodec>
-length_framed_field(std::shared_ptr<const StreamIndexCodec> length) {
+inline std::shared_ptr<const CStreamFieldCodec>
+length_framed_field(std::shared_ptr<const CStreamIndexCodec> length) {
     return std::make_shared<stream_detail::LengthField>(std::move(length));
 }
-inline std::shared_ptr<const StreamFieldCodec> fixed_byte_field(std::size_t bytes) {
+inline std::shared_ptr<const CStreamFieldCodec> fixed_byte_field(std::size_t bytes) {
     return std::make_shared<stream_detail::FixedField>(bytes);
 }
-inline std::shared_ptr<const StreamFieldCodec> terminator_field(char end) {
+inline std::shared_ptr<const CStreamFieldCodec> terminator_field(char end) {
     return std::make_shared<stream_detail::TerminatorField>(end, std::nullopt);
 }
-inline std::shared_ptr<const StreamFieldCodec> escaped_terminator_field(char end, char escape) {
+inline std::shared_ptr<const CStreamFieldCodec> escaped_terminator_field(char end, char escape) {
     return std::make_shared<stream_detail::TerminatorField>(end, escape);
 }
-inline std::shared_ptr<const StreamFieldCodec> quoted_field() {
+inline std::shared_ptr<const CStreamFieldCodec> quoted_field() {
     static const auto v = std::make_shared<stream_detail::QuotedField>();
     return v;
 }

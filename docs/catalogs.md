@@ -47,11 +47,11 @@ Each live entry has an unsigned count and an optional unique payload. `retain(in
 | Operation | Retention effect | Residency effect |
 |---|---|---|
 | `append_named`, `find_canonical_id`, enumeration (and transitional registration/lookup) | No retaining reference created | No load |
-| Construct/copy `ResourceIndex` | Increment target count | No load |
-| Move `ResourceIndex` | Transfer reference | No load |
+| Construct/copy `CResourceIndex` | Increment target count | No load |
+| Move `CResourceIndex` | Transfer reference | No load |
 | Destroy reference | Decrement count | No unload |
 | `get`, `preload`, `operator*`, `operator->` | No additional count | Demand-load if necessary |
-| `borrow(index)` / `ResourceIndex::borrow()` | Scoped extra retain; release on destruction | Demand-load, roll back retain if loading fails |
+| `borrow(index)` / `CResourceIndex::borrow()` | Scoped extra retain; release on destruction | Demand-load, roll back retain if loading fails |
 | `purge` | Releases references owned by reclaimed payloads | Unloads eligible payloads; keeps identity |
 | Dynamic `erase` | Requires zero count | Destroys resident payload, if any; leaves tombstone |
 
@@ -59,13 +59,13 @@ Each live entry has an unsigned count and an optional unique payload. `retain(in
 
 Use `auto borrow = images().borrow(index);` or `auto borrow = image_ref.borrow();`
 when a payload must remain alive across arbitrary explicit purge or changes to
-its originating reference. `ResourceBorrow<List>` is move-constructible, not
+its originating reference. `CResourceBorrow<List>` is move-constructible, not
 copyable or assignable; access through `get()`, `*borrow`, or `borrow->member`
 requires a live lvalue guard. A moved-from guard rejects access. It retains the
 index before loading and releases on failed loading or guard destruction.
 The exclusive catalog-owned payload is never shared or unloaded by the guard.
 A live borrow is an external root for cycle collection, so reachable cyclic
-payloads remain resident. `ResourceIndex` itself remains a thin integer.
+payloads remain resident. `CResourceIndex` itself remains a thin integer.
 
 Use borrows as temporary external access guards, not as unreported owning edges
 inside catalog payloads. The catalog must outlive the guard. C++ permits raw
@@ -75,14 +75,14 @@ or another sufficient retain ends. Direct `get()` and dereference remain
 low-level borrowed access for callers controlling the retention lifetime.
 No concurrent access or shutdown synchronization is implied.
 
-A zero-count resident may own references to other resources. They are released only when that payload is destroyed. `get` returns a borrowed reference: retain an index for as long as that reference must survive an explicit purge. The accessor in `ResourceIndex` must consistently resolve the catalog instance throughout the reference's lifetime. Do not switch the instance while wrappers are alive. Low-level `retain`/`release` must be balanced; RAII wrappers assume a valid catalog and valid counts at destruction.
+A zero-count resident may own references to other resources. They are released only when that payload is destroyed. `get` returns a borrowed reference: retain an index for as long as that reference must survive an explicit purge. The accessor in `CResourceIndex` must consistently resolve the catalog instance throughout the reference's lifetime. Do not switch the instance while wrappers are alive. Low-level `retain`/`release` must be balanced; RAII wrappers assume a valid catalog and valid counts at destruction.
 
-The normal reference is `ResourceIndex<images, Nullable, OwnerTag>`: a typed integer with RAII retention, no owner pointer, no callback stored in each instance, and tested size equal to `int32_t`. Default nonnullable references retain index 0, so register resources before constructing such objects. Nullable references start at `-1` and retain nothing. Copy retains; move transfers and leaves a null moved-from object (a moved-from nonnullable reference cannot be copied or serialized until reset). Destruction releases. Direct assignment is deleted; use the checked setter. For a payload's own resource references specify the payload catalog's `OwnerTag`, so undeclared dependencies fail compilation. `void` owner is for external/application references. A loader scope additionally rejects undeclared direct low-level retain/dereference operations. An unmanaged integer is only an identifier; it does not retain a resource. Manual low-level calls or ownerless wrappers embedded in payloads outside loader scope can bypass the compile-time contract; do not use those to establish catalog dependencies.
+The normal reference is `CResourceIndex<images, Nullable, OwnerTag>`: a typed integer with RAII retention, no owner pointer, no callback stored in each instance, and tested size equal to `int32_t`. Default nonnullable references retain index 0, so register resources before constructing such objects. Nullable references start at `-1` and retain nothing. Copy retains; move transfers and leaves a null moved-from object (a moved-from nonnullable reference cannot be copied or serialized until reset). Destruction releases. Direct assignment is deleted; use the checked setter. For a payload's own resource references specify the payload catalog's `OwnerTag`, so undeclared dependencies fail compilation. `void` owner is for external/application references. A loader scope additionally rejects undeclared direct low-level retain/dereference operations. An unmanaged integer is only an identifier; it does not retain a resource. Manual low-level calls or ownerless wrappers embedded in payloads outside loader scope can bypass the compile-time contract; do not use those to establish catalog dependencies.
 
 ## Native and reflected setters
 
 ```cpp
-using ModelRef = ResourceIndex<models>;
+using ModelRef = CResourceIndex<models>;
 class CCharacter : public CObject {
     ModelRef model;
     void on_model_changing(const ModelRef& previous, int old_id, int next_id) {
@@ -100,11 +100,11 @@ LO6RS_END_CLASS()
 
 `LO6RS_TRY_SET_RESOURCE(member, next)` returns `{index, success, error}` where `error` is the original `std::exception_ptr`; the throwing macro calls the same operation and rethrows it. Identical values are a no-op. The operation preflights indices/counts, retains the new value without loading, invokes the optional `on_<member>_changing(const Ref&, int old, int next)` callback while the old value is still present, then releases the old reference and commits the new index. On rejected preflight, the original reference is retained and the temporary new reference released. Arbitrary callback side effects are **not** rolled back. Callbacks must finish fallible checks before making changes and must not manipulate the same retention counters behind the setter's back. Reentrant changes to the same reference are rejected. The reflection property binds the same owner-aware operation; native, editor, deserialization and undo use it. Generic rollback can call setters again; callback authors must account for that. Undo snapshots are real retained values, and they may keep otherwise unused resources retained until history is cleared or the editor is destroyed.
 
-Array, vector and optional descriptors compose with `resource_index_type<Ref>()`. The nested values do not have owner-specific callbacks; edit the owning property via a custom editor or setter if application-specific reconciliation is necessary. Native vector operations that require element assignment, such as `erase`, cannot be applied directly to nonassignable `ResourceIndex` elements; construct a replacement collection and swap, or use generic collection editing. All such serialization uses resource names, not process pointers or unstable numeric slots, in the format's canonical name convention.
+Array, vector and optional descriptors compose with `resource_index_type<Ref>()`. The nested values do not have owner-specific callbacks; edit the owning property via a custom editor or setter if application-specific reconciliation is necessary. Native vector operations that require element assignment, such as `erase`, cannot be applied directly to nonassignable `CResourceIndex` elements; construct a replacement collection and swap, or use generic collection editing. All such serialization uses resource names, not process pointers or unstable numeric slots, in the format's canonical name convention.
 
 ## Dependencies and manual purge
 
-`MasterResourceList master(models(), images(), class_list())` is itself a registered read-only list. It orders prerequisites before dependents (compile-time topological sort), regardless of the argument order, and rejects missing prerequisite tags, duplicate tags and inter-list cycles. The optional first argument `Name` names a distinct master list. `preload_all()` visits forward, and `purge()` visits backward. These are explicit bulk operations, not automatic loading or eviction. The catalog of classes implements `CResourceList` with hash lookup, stable parent-before-child enumeration and permanent residency. It references the singleton-owned descriptors, rather than claiming exclusive ownership of their metadata. Reference counts represent actual retaining indices, not an artificial permanent pin. `class_list().purge()` always returns zero.
+`CMasterResourceList master(models(), images(), class_list())` is itself a registered read-only list. It orders prerequisites before dependents (compile-time topological sort), regardless of the argument order, and rejects missing prerequisite tags, duplicate tags and inter-list cycles. The optional first argument `Name` names a distinct master list. `preload_all()` visits forward, and `purge()` visits backward. These are explicit bulk operations, not automatic loading or eviction. The catalog of classes implements `CResourceList` with hash lookup, stable parent-before-child enumeration and permanent residency. It references the singleton-owned descriptors, rather than claiming exclusive ownership of their metadata. Reference counts represent actual retaining indices, not an artificial permanent pin. `class_list().purge()` always returns zero.
 
 A catalog with `static constexpr auto same_list = SameList::cyclic` permits same-list references. This is independent of the acyclic inter-list dependency graph. Catalogs without it prohibit same-list dependencies. During explicit purge, cycle-enabled catalogs take a sparse snapshot of the live same-list edges, subtract those incoming counts from each total, trace from remaining external roots, detach all unreachable resident payloads, then destroy the detached group and release their outgoing reference values. The algorithm accounts for unloaded targets: they can have counts but no outgoing payload edges. External references and references from other catalogs protect reachable residents. It visits only published resident entries and their actual targets using an intrusive resident queue and a sparse trial-count table. The randomized test compares it against a separate reachability implementation over 1,000 operations.
 
@@ -150,7 +150,7 @@ See `tests/filesystem_catalog.cpp` and `tests/reflected_catalog.cpp` for directo
 
 ## Virtual files and optional PhysicsFS archives
 
-`<lo6rs/virtual_filesystem.hpp>` is SDK-independent. Implement `VirtualFilesystem`
+`<lo6rs/virtual_filesystem.hpp>` is SDK-independent. Implement `CVirtualFilesystem`
 with `list_files(directory, recursive)` and `open_read(path)` for any application
 storage system. Paths are case-sensitive, slash-separated logical names, with
 no empty, dot or parent components, leading/trailing slash, backslash, colon or
@@ -210,12 +210,12 @@ contract is provided.
 
 The earlier `<lo6rs/resources.hpp>` header, `ResourceManager`, `ResourceCatalog<T,Tag>`, `ResourceHandle<T>`, `ResourceId`, `ResourceInfo` and `Lease<T>` have been removed. They are not compatibility aliases. Existing callers must migrate, and an installation over an older prefix may leave a stale removed header; use a clean installation prefix when upgrading.
 
-- Register names and loaders with `StaticResourceList` or `DynamicResourceList::append` (and seal the static catalog when discovery is complete). Declare permissible catalog dependencies in the tag; store typed `ResourceIndex` members in payloads for actual retaining edges.
-- Construct a `ResourceIndex<accessor>` to retain the slot without loading it. Dereference it to load on demand, or explicitly `preload` when eager loading is desired. Keep the index alive while borrowing the payload. Unlike the former lease, an index does not extend the catalog's lifetime.
-- Call `purge()` on a catalog or `MasterResourceList` to unload eligible resources, including dependent-first reclamation. Successfully loaded prerequisites remain cached on dependent loader failure; there is no transactional eager dependency walk.
+- Register names and loaders with `StaticResourceList` or `DynamicResourceList::append` (and seal the static catalog when discovery is complete). Declare permissible catalog dependencies in the tag; store typed `CResourceIndex` members in payloads for actual retaining edges.
+- Construct a `CResourceIndex<accessor>` to retain the slot without loading it. Dereference it to load on demand, or explicitly `preload` when eager loading is desired. Keep the index alive while borrowing the payload. Unlike the former lease, an index does not extend the catalog's lifetime.
+- Call `purge()` on a catalog or `CMasterResourceList` to unload eligible resources, including dependent-first reclamation. Successfully loaded prerequisites remain cached on dependent loader failure; there is no transactional eager dependency walk.
 - The old byte estimates, `resident_bytes()`, FIFO `evict_one()` and budget-driven `evict_until()` have no direct replacement. Byte accounting and budget eviction would need a separate current-architecture design if applications require them.
 - `metadata::Snapshot()` now inspects the registered lists and includes resource entries' retain counts and residency. It does not reproduce the removed manager's per-resource byte estimates, external-only counts, queue flags or explicit dependency edges.
-- Historical serialization profiles, ordinary `CList` / `ListIndex`, and the `resources` namespace used by the current catalogs remain supported. Non-null resource references in the demo retain their name-based serialized representation; general compatibility with old files is application- and schema-dependent.
+- Historical serialization profiles, ordinary `CList` / `CListIndex`, and the `resources` namespace used by the current catalogs remain supported. Non-null resource references in the demo retain their name-based serialized representation; general compatibility with old files is application- and schema-dependent.
 
 See `examples/demo.cpp` for the migrated custom-codec and historical-profile demonstration, `tests/catalog_retention.cpp` for a randomized cross-catalog retention model, and `tests/metadata.cpp` for non-retaining diagnostics.
 
@@ -239,7 +239,7 @@ convenience entry points; they do not own the implementations.
 An ordinary list does not retain its referenced items. A resource index, by
 contrast, maintains a counted reference that protects a payload against purge.
 Use the named list-item descriptor for persistent ordinary references; the bare
-`ListIndex` codec represents a positional integer. Deleted ordinary slots are
+`CListIndex` codec represents a positional integer. Deleted ordinary slots are
 not reused. Resource catalogs have a separate canonical-name reinstatement
 policy. Ordinary list lookups and duplicate-name checks scan live entries
 without allocating a temporary enumeration of their IDs.

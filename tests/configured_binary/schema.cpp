@@ -32,9 +32,9 @@ void graph_and_schema() {
     reordered.select(Entry::static_class_info(), "reordered");
     auto reordered_graph = load_graph(f, bytes, reordered);
     check_graph(reordered_graph, a, b);
-    auto exact_config = BinaryConfiguration::dictionary();
+    auto exact_config = CBinaryConfiguration::dictionary();
     exact_config.evolution = BinarySchemaEvolution::exact;
-    CompiledBinaryFormat exact(exact_config);
+    CCompiledBinaryFormat exact(exact_config);
     THROWS(load_graph(exact, bytes, reordered));
     Context old;
     old.select(Entry::static_class_info(), "old");
@@ -70,11 +70,11 @@ void independent_field_boundaries() {
     a.next = &b;
     b.next = &a;
     a.words = {"semi;colon", "back\\slash", std::string("a\0b", 3)};
-    auto cfg = BinaryConfiguration::dictionary();
+    auto cfg = CBinaryConfiguration::dictionary();
     cfg.revision = 2;
     cfg.collection_component = marked_collection('[', '+', ']');
     cfg.field_component = escaped_terminator_field(';', '\\');
-    CompiledBinaryFormat f(cfg);
+    CCompiledBinaryFormat f(cfg);
     auto bytes = graph_bytes(f, a);
     auto g = load_graph(f, bytes);
     check_graph(g, a, b);
@@ -88,5 +88,5 @@ void independent_field_boundaries() {
           restored.next->next == &restored);
     THROWS(load_graph(default_binary_format(), bytes));
     cfg.revision = 1;
-    THROWS(CompiledBinaryFormat(cfg));
+    THROWS(CCompiledBinaryFormat(cfg));
 }

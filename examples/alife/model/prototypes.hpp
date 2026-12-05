@@ -18,11 +18,11 @@ struct LivingTag {
 };
 using LivingTypes = DynamicResourceList<LivingType, LivingTag>;
 LivingTypes& living_types();
-using LivingRef = ResourceIndex<living_types, true>;
+using LivingRef = CResourceIndex<living_types, true>;
 struct WallTag {
     using dependencies = Dependencies<LivingTag>;
 };
-using PassRef = ResourceIndex<living_types, false, WallTag>;
+using PassRef = CResourceIndex<living_types, false, WallTag>;
 struct WallType : CObject {
     int max_hp = 100;
     bool destructible = false;
@@ -44,6 +44,6 @@ struct WallType : CObject {
 };
 using WallTypes = StaticResourceList<WallType, WallTag>;
 WallTypes& wall_types();
-using WallRef = ResourceIndex<wall_types, true>;
+using WallRef = CResourceIndex<wall_types, true>;
 void init_prototypes(bool shifted = false);
 } // namespace alife

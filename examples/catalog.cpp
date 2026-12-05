@@ -16,17 +16,17 @@ struct ModelTag {
     using dependencies = Dependencies<ImageTag>;
 };
 struct CModel {
-    ResourceIndex<images, false, ModelTag> texture;
+    CResourceIndex<images, false, ModelTag> texture;
 };
 using Models = DynamicResourceList<CModel, ModelTag>;
 Models& models() {
     static Models list({"example.models", "Models"});
     return list;
 }
-using ModelRef = ResourceIndex<models>;
+using ModelRef = CResourceIndex<models>;
 class CCharacter : public CObject {
     ModelRef model;
-    LocalizedString title{"Clown", "character name"};
+    CLocalizedString title{"Clown", "character name"};
     // Preflight here; after making changes, this callback must not throw.
     void on_model_changing(const ModelRef&, int, int next) {
         (void)models().item_name(next);
@@ -42,7 +42,7 @@ public:
     const std::string& texture() const {
         return *model->texture;
     }
-    const LocalizedString& display_name() const {
+    const CLocalizedString& display_name() const {
         return title;
     }
     LO6RS_DECLARE_CLASS(CCharacter, CObject);
@@ -54,7 +54,7 @@ struct Level : CObject {
 } // namespace example
 LO6RS_BEGIN_CLASS(example::CCharacter, "Character")
 LO6RS_RESOURCE_PROPERTY(model, "Model");
-LO6RS_PROPERTY(title, "Title", value_type<LocalizedString>());
+LO6RS_PROPERTY(title, "Title", value_type<CLocalizedString>());
 LO6RS_END_CLASS()
 LO6RS_BEGIN_CLASS(example::Level, "Level")
 LO6RS_PROPERTY(
@@ -73,9 +73,9 @@ int main() {
         model.append_named("!None", [] { return std::make_unique<CModel>(); });
         auto clown = model.append_named("Clown", [] { return std::make_unique<CModel>(); });
         model.seal();
-        MasterResourceList master(model, image, class_list());
-        LanguagePack language;
-        language.add(LocalizedString("Clown", "character name"), "Clown (localized)");
+        CMasterResourceList master(model, image, class_list());
+        CLanguagePack language;
+        language.add(CLocalizedString("Clown", "character name"), "Clown (localized)");
         select_language(&language);
         {
             Level level;

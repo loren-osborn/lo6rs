@@ -12,18 +12,18 @@
 namespace lo6rs::serialization::detail {
 /// One synchronous reconstruction. Nested Context copies borrow this session;
 /// no callback or unpublished population may escape the operation.
-class GraphReadSession {
+class CGraphReadSession {
     const Format& format_;
-    const GraphOperationPlan plan_;
-    ObjectGraph result_;
-    memory::Vector<InlineGraphRecord> records_;
+    const CGraphOperationPlan plan_;
+    CObjectGraph result_;
+    memory::Vector<CInlineGraphRecord> records_;
     GraphIndices indices_;
     memory::Vector<std::string> names_;
     bool unresolved_classes_ = false;
     memory::Vector<const CClassInfo*> inferred_bases_;
     struct Snapshot {
         CObject* object;
-        ::lo6rs::detail::PropertySnapshot field;
+        ::lo6rs::detail::CPropertySnapshot field;
     };
     memory::Vector<Snapshot> initial_;
     // Destroy callbacks and borrowed bindings before their owners.
@@ -104,7 +104,7 @@ class GraphReadSession {
         result_.nodes_[i] = std::move(object);
         auto& node = result_.at(i);
         for (auto p : node.class_info().properties())
-            initial_.push_back({&node, ::lo6rs::detail::PropertySnapshot::capture(*p, node)});
+            initial_.push_back({&node, ::lo6rs::detail::CPropertySnapshot::capture(*p, node)});
         context_.bind(result_.identities_[i], node);
     }
     void construct_known(const memory::Vector<const CClassInfo*>& classes) {
@@ -153,7 +153,7 @@ class GraphReadSession {
             };
         // Resolve through the owning population, not through the destination
         // pointer kind. The codec supplies the physical identity decoder.
-        context_.read_object_edge = [this](std::istream& stream, ObjectReadEdge edge,
+        context_.read_object_edge = [this](std::istream& stream, CObjectReadEdge edge,
                                            const Context& child) -> std::shared_ptr<CObject> {
             auto id = child.read_graph_reference ? child.read_graph_reference(stream, child)
                                                  : edge.read_identity(stream, child);
@@ -294,14 +294,14 @@ class GraphReadSession {
             std::throw_with_nested(Error("graph rollback failed: native assignment threw"));
     }
 
-    GraphReadSession(const Format& format, const Context& options, GraphOperationPlan plan)
+    CGraphReadSession(const Format& format, const Context& options, CGraphOperationPlan plan)
         : format_(format), plan_(plan), context_(document_read_context(options)) {
         context_.object_identity = plan_.identity;
     }
-    GraphReadSession(const GraphReadSession&) = delete;
-    GraphReadSession& operator=(const GraphReadSession&) = delete;
+    CGraphReadSession(const CGraphReadSession&) = delete;
+    CGraphReadSession& operator=(const CGraphReadSession&) = delete;
 
-    ObjectGraph read(std::istream& source) {
+    CObjectGraph read(std::istream& source) {
         if (!source)
             throw Error("graph input stream is invalid");
         CLimitedInput bounded(source.rdbuf(), context_.max_graph_bytes);
@@ -328,9 +328,9 @@ class GraphReadSession {
 
 public:
     /// A session is single-use and cannot be retained by the caller.
-    static ObjectGraph reconstruct(std::istream& source, const Format& format,
-                                   const Context& options, GraphOperationPlan plan) {
-        GraphReadSession session(format, options, plan);
+    static CObjectGraph reconstruct(std::istream& source, const Format& format,
+                                   const Context& options, CGraphOperationPlan plan) {
+        CGraphReadSession session(format, options, plan);
         return session.read(source);
     }
 };

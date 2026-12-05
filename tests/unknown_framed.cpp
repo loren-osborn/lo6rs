@@ -69,16 +69,16 @@ static std::string logical_slot(std::uint8_t n) {
 }
 // Test-only decoder with a historical alternate prefix. It also accepts a
 // deliberately lossy prefix so complete decoding cannot serve as the proof.
-class AlternateStringCandidate final : public NativeType<std::string> {
+class AlternateStringCandidate final : public CNativeType<std::string> {
 public:
     memory::any read_default(std::istream& in, const Format& f, const Context& c) const override {
-        auto value = memory::any_cast<std::string>(NativeType<std::string>::read_default(in, f, c));
+        auto value = memory::any_cast<std::string>(CNativeType<std::string>::read_default(in, f, c));
         if (!value.empty() && (value.front() == '~' || value.front() == '!'))
             value.erase(0, 1);
         return value;
     }
 };
-bool StagedFramed::candidate_value_equivalent(const RuntimeValue& value, std::string_view source,
+bool StagedFramed::candidate_value_equivalent(const CRuntimeValue& value, std::string_view source,
                                               std::string_view witness, const Context& c) {
     if (dynamic_cast<const AlternateStringCandidate*>(&value.type()) && version(c) != 3)
         return false;
@@ -146,7 +146,7 @@ std::string StagedFramed::graph_reference_read(std::istream& s, const Context&) 
 std::string StagedFramed::opaque_context_key(const Context& c) {
     return std::string(1, static_cast<char>(version(c)));
 }
-void StagedFramed::graph_envelope_write(std::ostream& s, std::span<const InlineGraphRecord> records,
+void StagedFramed::graph_envelope_write(std::ostream& s, std::span<const CInlineGraphRecord> records,
                                         const Context& c) {
     if (records.empty() || records.size() > 255)
         throw Error("record count");
@@ -160,7 +160,7 @@ void StagedFramed::graph_envelope_write(std::ostream& s, std::span<const InlineG
         detail::put(s, static_cast<char>(slot(i->reference.identity)));
     }
 }
-memory::Vector<InlineGraphRecord> StagedFramed::graph_envelope_read(std::istream& s,
+memory::Vector<CInlineGraphRecord> StagedFramed::graph_envelope_read(std::istream& s,
                                                                     const Context& c) {
     if (detail::get(s) != 'Q')
         throw Error("bad staged header");
@@ -168,7 +168,7 @@ memory::Vector<InlineGraphRecord> StagedFramed::graph_envelope_read(std::istream
     auto count = static_cast<std::uint8_t>(detail::get(s));
     if (!count || count > c.max_collection)
         throw Error("record count");
-    memory::Vector<InlineGraphRecord> records(count);
+    memory::Vector<CInlineGraphRecord> records(count);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
         i->body = Binary::string_read(s, c.max_graph_bytes);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
@@ -237,7 +237,7 @@ static void staged_recovery_test() {
     });
     *schema = 4;
     rejects([&] { (void)output(c); });
-    auto property = reflected_property(ObjectView(*world.broad), "Opaque");
+    auto property = reflected_property(CObjectView(*world.broad), "Opaque");
     rejects([&] { property.assign(std::string("changed"), c); });
     CHECK(memory::any_cast<std::string>(property.boxed()) == "abc");
     *schema = 3;

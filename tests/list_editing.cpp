@@ -17,7 +17,7 @@ using namespace lo6rs;
         CHECK(caught);                                                                             \
     } while (false)
 struct Tag {};
-using Index = ListIndex<Tag>;
+using Index = CListIndex<Tag>;
 CList<int, Tag>& catalog() {
     static CList<int, Tag> list({"catalog", "Catalog"}, integer_type<int>(0, 10));
     return list;

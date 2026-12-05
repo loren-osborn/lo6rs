@@ -4,33 +4,33 @@
 namespace lo6rs {
 template <class T>
 concept Coordinate = (std::integral<T> && !std::same_as<T, bool>) || std::floating_point<T>;
-template <Coordinate T> struct Point2 {
+template <Coordinate T> struct CPoint2 {
     T x{}, y{};
-    bool operator==(const Point2&) const = default;
+    bool operator==(const CPoint2&) const = default;
 };
-struct Rgba8 {
+struct CRgba8 {
     std::uint8_t r = 0, g = 0, b = 0, a = 255;
-    bool operator==(const Rgba8&) const = default;
+    bool operator==(const CRgba8&) const = default;
 };
 } // namespace lo6rs
 
 namespace lo6rs::serialization {
 template <Coordinate T, class F>
     requires SerializableIn<T, F>
-struct Codec<Point2<T>, F> {
-    static void write(std::ostream& s, const Point2<T>& v, const Context& c) {
+struct Codec<CPoint2<T>, F> {
+    static void write(std::ostream& s, const CPoint2<T>& v, const Context& c) {
         Codec<std::array<T, 2>, F>::write(s, {v.x, v.y}, c);
     }
-    static Point2<T> read(std::istream& s, const Context& c) {
+    static CPoint2<T> read(std::istream& s, const Context& c) {
         auto v = Codec<std::array<T, 2>, F>::read(s, c);
         return {v[0], v[1]};
     }
 };
-template <class F> struct Codec<Rgba8, F> {
-    static void write(std::ostream& s, const Rgba8& v, const Context& c) {
+template <class F> struct Codec<CRgba8, F> {
+    static void write(std::ostream& s, const CRgba8& v, const Context& c) {
         Codec<std::array<std::uint8_t, 4>, F>::write(s, {v.r, v.g, v.b, v.a}, c);
     }
-    static Rgba8 read(std::istream& s, const Context& c) {
+    static CRgba8 read(std::istream& s, const Context& c) {
         auto v = Codec<std::array<std::uint8_t, 4>, F>::read(s, c);
         return {v[0], v[1], v[2], v[3]};
     }
@@ -40,7 +40,7 @@ template <class F> struct Codec<Rgba8, F> {
 namespace lo6rs::detail {
 // Named native components with the ordinary fixed-array reflection contract.
 // Use real pointer-to-member access rather than assuming contiguous layout.
-template <class D, class T, T D::*... Members> class CComponentsType final : public NativeType<D> {
+template <class D, class T, T D::*... Members> class CComponentsType final : public CNativeType<D> {
     static constexpr std::size_t count = sizeof...(Members);
     static constexpr std::array<T D::*, count> members{Members...};
     TypedType<T> component_;
@@ -124,19 +124,19 @@ public:
 } // namespace lo6rs::detail
 
 namespace lo6rs {
-template <Coordinate T> TypedType<Point2<T>> point_type(TypedType<T> coordinate) {
-    return make_type<detail::CComponentsType<Point2<T>, T, &Point2<T>::x, &Point2<T>::y>>(
+template <Coordinate T> TypedType<CPoint2<T>> point_type(TypedType<T> coordinate) {
+    return make_type<detail::CComponentsType<CPoint2<T>, T, &CPoint2<T>::x, &CPoint2<T>::y>>(
         std::move(coordinate));
 }
-inline TypedType<Rgba8> rgba8_type() {
+inline TypedType<CRgba8> rgba8_type() {
     return make_type<
-        detail::CComponentsType<Rgba8, std::uint8_t, &Rgba8::r, &Rgba8::g, &Rgba8::b, &Rgba8::a>>(
-        integer_type<std::uint8_t>(), Rgba8{});
+        detail::CComponentsType<CRgba8, std::uint8_t, &CRgba8::r, &CRgba8::g, &CRgba8::b, &CRgba8::a>>(
+        integer_type<std::uint8_t>(), CRgba8{});
 }
 // Polygon is an ordinary ordered vertex sequence. Closure, winding and
 // intersection policies belong to the consuming application.
-template <Coordinate T, class A = std::allocator<Point2<T>>>
-TypedType<std::vector<Point2<T>, A>> polygon_type(TypedType<T> coordinate) {
-    return sequence_type<Point2<T>, A>(point_type(std::move(coordinate)));
+template <Coordinate T, class A = std::allocator<CPoint2<T>>>
+TypedType<std::vector<CPoint2<T>, A>> polygon_type(TypedType<T> coordinate) {
+    return sequence_type<CPoint2<T>, A>(point_type(std::move(coordinate)));
 }
 } // namespace lo6rs

@@ -14,7 +14,7 @@ std::size_t get_id(duk_context* c, int i) {
     return detail::checked_token(duk_get_number(c, i));
 }
 } // namespace
-struct DuktapeEngine::Impl {
+struct CDuktapeEngine::Impl {
     duk_context* ctx{};
     detail::JavaScriptBridge bridge;
     // Permanent runtime descriptors may own callables, but must never extend
@@ -103,11 +103,11 @@ struct DuktapeEngine::Impl {
                     push_string(c, "string");
                     duk_put_prop_index(c, a, 0);
                     push_string(c, x);
-                } else if constexpr (std::same_as<T, ObjectToken>) {
+                } else if constexpr (std::same_as<T, CObjectToken>) {
                     push_string(c, "object");
                     duk_put_prop_index(c, a, 0);
                     duk_push_number(c, static_cast<double>(x.id));
-                } else if constexpr (std::same_as<T, ListToken>) {
+                } else if constexpr (std::same_as<T, CListToken>) {
                     push_string(c, "list");
                     duk_put_prop_index(c, a, 0);
                     duk_push_number(c, static_cast<double>(bridge.list_id(x)));
@@ -141,7 +141,7 @@ struct DuktapeEngine::Impl {
         if (tag == "string")
             return get_string(c, j);
         if (tag == "object")
-            return ObjectToken{get_id(c, j)};
+            return CObjectToken{get_id(c, j)};
         if (tag == "list")
             return bridge.list_token(get_id(c, j));
         if (tag == "array" && duk_is_array(c, j)) {
@@ -186,7 +186,7 @@ struct DuktapeEngine::Impl {
         return protect(c, [&](Impl& i, int n) {
             auto result = i.bridge.operation(
                 op, static_cast<std::size_t>(n),
-                [&](std::size_t j) { return ObjectToken{get_id(c, static_cast<int>(j))}; },
+                [&](std::size_t j) { return CObjectToken{get_id(c, static_cast<int>(j))}; },
                 [&](std::size_t j) { return get_string(c, static_cast<int>(j)); },
                 [&](std::size_t j) { return i.read_value(c, static_cast<int>(j)); });
             if (auto* value = std::get_if<Value>(&result)) {
@@ -305,34 +305,34 @@ struct DuktapeEngine::Impl {
         duk_put_global_string(ctx, std::string(name).c_str());
     }
 };
-DuktapeEngine::DuktapeEngine() : impl_(memory::make_unique<Impl>()) {}
-DuktapeEngine::DuktapeEngine(Session& session) : impl_(memory::make_unique<Impl>(&session)) {}
-DuktapeEngine::~DuktapeEngine() = default;
-void DuktapeEngine::bind(std::string_view name, CObject& o) {
+CDuktapeEngine::CDuktapeEngine() : impl_(memory::make_unique<Impl>()) {}
+CDuktapeEngine::CDuktapeEngine(Session& session) : impl_(memory::make_unique<Impl>(&session)) {}
+CDuktapeEngine::~CDuktapeEngine() = default;
+void CDuktapeEngine::bind(std::string_view name, CObject& o) {
     impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
 }
-void DuktapeEngine::bind(std::string_view name, const CObject& o) {
+void CDuktapeEngine::bind(std::string_view name, const CObject& o) {
     impl_->bind_global(name, "__lo6rs_wrap", impl_->bridge.session.bind(o).id);
 }
-void DuktapeEngine::bind_list_item(std::string_view name, const CListBase& list,
+void CDuktapeEngine::bind_list_item(std::string_view name, const CListBase& list,
                                    std::int32_t index) {
     if (!list.valid_id(index))
         throw std::invalid_argument("invalid list item");
     impl_->bind_global(name, "__lo6rs_list", impl_->bridge.list_id({&list, index}));
 }
-Value DuktapeEngine::evaluate(std::string_view source) {
+Value CDuktapeEngine::evaluate(std::string_view source) {
     return impl_->evaluate(source);
 }
-Value DuktapeEngine::call_global(std::string_view name, const Array& args) {
+Value CDuktapeEngine::call_global(std::string_view name, const Array& args) {
     return impl_->call_global(name, args);
 }
-bool DuktapeEngine::has_global_callable(std::string_view name) {
+bool CDuktapeEngine::has_global_callable(std::string_view name) {
     return impl_->has_global_callable(name);
 }
-Session::Callable DuktapeEngine::retain_global_callable(std::string_view name) {
+Session::Callable CDuktapeEngine::retain_global_callable(std::string_view name) {
     return impl_->retain_global_callable(name);
 }
-void DuktapeEngine::bind_host_callable(std::string name, Session::Callable callable) {
+void CDuktapeEngine::bind_host_callable(std::string name, Session::Callable callable) {
     impl_->bridge.bind_host_callable(std::move(name), std::move(callable));
 }
 } // namespace lo6rs::scripting

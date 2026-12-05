@@ -16,7 +16,7 @@ template <class Action> void rejects(Action action, const char* message) {
     }
     throw std::runtime_error(message);
 }
-class InvalidLayout final : public NativeType<int> {
+class InvalidLayout final : public CNativeType<int> {
     std::size_t size_, alignment_;
     bool owned_;
 
@@ -34,12 +34,12 @@ public:
     }
 };
 void exercise(const TypedType<int>& type) {
-    rejects([&] { (void)RuntimeValue(type, 3); }, "invalid runtime value accepted");
+    rejects([&] { (void)CRuntimeValue(type, 3); }, "invalid runtime value accepted");
     CRuntimeDefinedClass cls({"InvalidLayout", "Invalid Layout"}, &CObject::static_class_info());
     rejects([&] { cls.add_runtime_property({"value", "Value"}, type); },
             "invalid runtime property accepted");
     check(cls.own_properties().empty(), "failed property publication changed class");
-    rejects([&] { (void)DynamicPropertySchema{{"invalid", type}}; },
+    rejects([&] { (void)CDynamicPropertySchema{{"invalid", type}}; },
             "invalid owned layout accepted by dynamic vocabulary");
 }
 } // namespace
@@ -50,15 +50,15 @@ int main() try {
                              memory::make_shared<InvalidLayout>(sizeof(int), alignof(int), false)})
         exercise(type);
     auto type = integer_type<int>(1, 5, 3);
-    DynamicPropertySchema vocabulary{{"rank", type}};
+    CDynamicPropertySchema vocabulary{{"rank", type}};
     check(vocabulary.require("rank").type == type, "valid descriptor rejected");
     CRuntimeDefinedClass cls({"GoodLayout", "Good Layout"}, &CObject::static_class_info());
     cls.add_runtime_property({"rank", "Rank"}, type);
     check(cls.own_properties().size() == 1, "valid runtime property rejected");
-    RuntimeValue value(type);
+    CRuntimeValue value(type);
     check(value.get<int>() == 3, "valid native default changed");
-    rejects([&] { (void)DynamicPropertySchema{{"rank", nullptr}}; }, "null descriptor accepted");
-    rejects([&] { (void)DynamicPropertySchema{{"rank", type}, {"rank", type}}; },
+    rejects([&] { (void)CDynamicPropertySchema{{"rank", nullptr}}; }, "null descriptor accepted");
+    rejects([&] { (void)CDynamicPropertySchema{{"rank", type}, {"rank", type}}; },
             "duplicate tag accepted");
     std::cout << "owned value layout contracts passed\n";
 } catch (const std::exception& error) {

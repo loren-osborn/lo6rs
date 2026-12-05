@@ -11,19 +11,19 @@ namespace lo6rs::serialization {
 // configured Binary, not a replacement traversal.
 enum class StreamGrammar { text, wire };
 /// Select an existing native grammar and compatible physical representation components.
-struct StreamConfiguration {
+struct CStreamConfiguration {
     StreamGrammar grammar;
-    StreamValueConfiguration values;
-    std::shared_ptr<const StreamCollectionCodec> collections;
-    std::shared_ptr<const StreamGraphEnvelopeCodec> graph_envelope;
-    std::optional<TextSyntax> text_syntax;
-    static StreamConfiguration native(StreamGrammar grammar) {
+    CStreamValueConfiguration values;
+    std::shared_ptr<const CStreamCollectionCodec> collections;
+    std::shared_ptr<const CStreamGraphEnvelopeCodec> graph_envelope;
+    std::optional<CTextSyntax> text_syntax;
+    static CStreamConfiguration native(StreamGrammar grammar) {
         switch (grammar) {
         case StreamGrammar::text:
-            return {grammar, StreamValueConfiguration::text(), text_collection(), {}, TextSyntax{}};
+            return {grammar, CStreamValueConfiguration::text(), text_collection(), {}, CTextSyntax{}};
         case StreamGrammar::wire:
             return {grammar,
-                    StreamValueConfiguration::wire(),
+                    CStreamValueConfiguration::wire(),
                     counted_collection(varuint_index()),
                     table_graph_envelope(),
                     {}};
@@ -32,9 +32,9 @@ struct StreamConfiguration {
     }
 };
 /// Reusable validated stream profile; every operation owns its synchronous value session.
-class CompiledStreamFormat {
-    StreamConfiguration configuration_;
-    CompiledStreamValues values_;
+class CCompiledStreamFormat {
+    CStreamConfiguration configuration_;
+    CCompiledStreamValues values_;
     const Format* grammar_;
     bool opaque_compatible_{};
     static const Format& select(StreamGrammar grammar) {
@@ -52,7 +52,7 @@ class CompiledStreamFormat {
         StreamValueSession session;
         Context context;
 
-        static Context bind(const CompiledStreamFormat& format, const Context& options,
+        static Context bind(const CCompiledStreamFormat& format, const Context& options,
                             const StreamValueSession& session) {
             if (options.has_representation_services())
                 throw Error("nested configured stream session");
@@ -67,7 +67,7 @@ class CompiledStreamFormat {
                 format.configuration_.text_syntax ? &*format.configuration_.text_syntax : nullptr;
             return context;
         }
-        Operation(const CompiledStreamFormat& format, const Context& options)
+        Operation(const CCompiledStreamFormat& format, const Context& options)
             : session(format.values_, {},
                       format.opaque_compatible_ ? StreamOpaquePolicy::preserve_compatible
                                                 : StreamOpaquePolicy::reject),
@@ -77,7 +77,7 @@ class CompiledStreamFormat {
     };
 
 public:
-    explicit CompiledStreamFormat(StreamConfiguration configuration)
+    explicit CCompiledStreamFormat(CStreamConfiguration configuration)
         : configuration_(std::move(configuration)),
           values_(configuration_.values,
                   configuration_.grammar == StreamGrammar::text ? StreamDocumentKind::text
@@ -126,23 +126,23 @@ public:
             configuration_.values.integers == decimal_integer() &&
             (!configuration_.values.roles[0] || configuration_.values.roles[0] == quoted_string());
     }
-    const StreamConfiguration& configuration() const noexcept {
+    const CStreamConfiguration& configuration() const noexcept {
         return configuration_;
     }
     void write_graph(std::ostream& out, const CObject& root, const Context& c = {}) const {
         Operation operation(*this, c);
         serialization::write_graph(out, root, *grammar_, operation.context);
     }
-    void write_graph(std::ostream& out, const ObjectGraph& root, const Context& c = {}) const {
+    void write_graph(std::ostream& out, const CObjectGraph& root, const Context& c = {}) const {
         Operation operation(*this, c);
         serialization::write_graph(out, root, *grammar_, operation.context);
     }
-    ObjectGraph read_graph_strict(std::istream& in, const Context& c = {}) const {
+    CObjectGraph read_graph_strict(std::istream& in, const Context& c = {}) const {
         Operation operation(*this, c);
         return serialization::read_graph_strict(in, *grammar_, operation.context);
     }
     template <class... Bases>
-    ObjectGraph read_graph_permissive(std::istream& in, const Context& c = {}) const {
+    CObjectGraph read_graph_permissive(std::istream& in, const Context& c = {}) const {
         Operation operation(*this, detail::permissive_read_options<Bases...>(c));
         return serialization::read_graph(in, *grammar_, operation.context);
     }
@@ -226,51 +226,51 @@ public:
 };
 /// One public document-level configuration and execution interface. Profiles
 /// retain their own physical grammar and compatibility identity.
-struct DocumentConfiguration {
-    std::variant<StreamConfiguration, BinaryConfiguration> profile;
-    static DocumentConfiguration text() {
-        return {StreamConfiguration::native(StreamGrammar::text)};
+struct CDocumentConfiguration {
+    std::variant<CStreamConfiguration, CBinaryConfiguration> profile;
+    static CDocumentConfiguration text() {
+        return {CStreamConfiguration::native(StreamGrammar::text)};
     }
-    static DocumentConfiguration binary() {
-        return {BinaryConfiguration::dictionary()};
+    static CDocumentConfiguration binary() {
+        return {CBinaryConfiguration::dictionary()};
     }
-    static DocumentConfiguration wire() {
-        return {StreamConfiguration::native(StreamGrammar::wire)};
+    static CDocumentConfiguration wire() {
+        return {CStreamConfiguration::native(StreamGrammar::wire)};
     }
-    static DocumentConfiguration packed() {
-        return {BinaryConfiguration::packed()};
+    static CDocumentConfiguration packed() {
+        return {CBinaryConfiguration::packed()};
     }
 };
 /// Dispatch a common document API to its selected compiled physical profile.
 /// Does not change the native configured format inventory or infer a grammar from input.
-class CompiledDocumentFormat {
-    using Plan = std::variant<CompiledStreamFormat, CompiledBinaryFormat>;
+class CCompiledDocumentFormat {
+    using Plan = std::variant<CCompiledStreamFormat, CCompiledBinaryFormat>;
     Plan plan_;
-    static Plan compile(DocumentConfiguration c) {
+    static Plan compile(CDocumentConfiguration c) {
         return std::visit(
             [](auto&& profile) -> Plan {
                 using P = std::remove_cvref_t<decltype(profile)>;
-                if constexpr (std::same_as<P, StreamConfiguration>)
-                    return Plan(std::in_place_type<CompiledStreamFormat>, std::move(profile));
+                if constexpr (std::same_as<P, CStreamConfiguration>)
+                    return Plan(std::in_place_type<CCompiledStreamFormat>, std::move(profile));
                 else
-                    return Plan(std::in_place_type<CompiledBinaryFormat>, std::move(profile));
+                    return Plan(std::in_place_type<CCompiledBinaryFormat>, std::move(profile));
             },
             std::move(c.profile));
     }
 
 public:
-    explicit CompiledDocumentFormat(DocumentConfiguration c) : plan_(compile(std::move(c))) {}
-    DocumentConfiguration configuration() const {
+    explicit CCompiledDocumentFormat(CDocumentConfiguration c) : plan_(compile(std::move(c))) {}
+    CDocumentConfiguration configuration() const {
         return std::visit(
-            [](const auto& p) -> DocumentConfiguration { return {p.configuration()}; }, plan_);
+            [](const auto& p) -> CDocumentConfiguration { return {p.configuration()}; }, plan_);
     }
     void write_graph(std::ostream& out, const CObject& root, const Context& c = {}) const {
         std::visit([&](const auto& p) { p.write_graph(out, root, c); }, plan_);
     }
-    void write_graph(std::ostream& out, const ObjectGraph& graph, const Context& c = {}) const {
+    void write_graph(std::ostream& out, const CObjectGraph& graph, const Context& c = {}) const {
         std::visit([&](const auto& p) { p.write_graph(out, graph, c); }, plan_);
     }
-    ObjectGraph read_graph_strict(std::istream& in, const Context& c = {}) const {
+    CObjectGraph read_graph_strict(std::istream& in, const Context& c = {}) const {
         return std::visit([&](const auto& p) { return p.read_graph_strict(in, c); }, plan_);
     }
     void write_tree(std::ostream& out, const CObject& root, const Context& c = {}) const {
@@ -283,19 +283,19 @@ public:
                           plan_);
     }
     template <class... Bases>
-    ObjectGraph read_graph_permissive(std::istream& in, const Context& c = {}) const {
-        if (auto p = std::get_if<CompiledStreamFormat>(&plan_))
+    CObjectGraph read_graph_permissive(std::istream& in, const Context& c = {}) const {
+        if (auto p = std::get_if<CCompiledStreamFormat>(&plan_))
             return p->template read_graph_permissive<Bases...>(in, c);
-        return std::get<CompiledBinaryFormat>(plan_).read_graph(
+        return std::get<CCompiledBinaryFormat>(plan_).read_graph(
             in, detail::permissive_read_options<Bases...>(c));
     }
     template <class... Bases>
     std::shared_ptr<CObject>
     read_tree_permissive(std::istream& in, const Context& c = {},
                          const CClassInfo& expected = CObject::static_class_info()) const {
-        if (auto p = std::get_if<CompiledStreamFormat>(&plan_))
+        if (auto p = std::get_if<CCompiledStreamFormat>(&plan_))
             return p->template read_tree_permissive<Bases...>(in, c, expected);
-        return std::get<CompiledBinaryFormat>(plan_).read_tree(
+        return std::get<CCompiledBinaryFormat>(plan_).read_tree(
             in, detail::permissive_read_options<Bases...>(c), expected);
     }
     std::string encode_tree_section(std::span<const CObject* const> roots,
@@ -313,9 +313,9 @@ public:
     memory::Vector<std::shared_ptr<CObject>>
     read_tree_section_permissive(std::istream& in, std::size_t size, const Context& c = {},
                                  const CClassInfo& expected = CObject::static_class_info()) const {
-        if (auto p = std::get_if<CompiledStreamFormat>(&plan_))
+        if (auto p = std::get_if<CCompiledStreamFormat>(&plan_))
             return p->template read_tree_section_permissive<Bases...>(in, size, c, expected);
-        return std::get<CompiledBinaryFormat>(plan_).read_tree_section(
+        return std::get<CCompiledBinaryFormat>(plan_).read_tree_section(
             in, size, detail::permissive_read_options<Bases...>(c), expected);
     }
 
@@ -329,22 +329,22 @@ public:
     template <class... Bases>
     void read_object_permissive(std::istream& in, std::size_t size, CObject& object,
                                 const Context& c = {}) const {
-        if (auto p = std::get_if<CompiledStreamFormat>(&plan_))
+        if (auto p = std::get_if<CCompiledStreamFormat>(&plan_))
             return p->template read_object_permissive<Bases...>(in, size, object, c);
-        std::get<CompiledBinaryFormat>(plan_).read_object(
+        std::get<CCompiledBinaryFormat>(plan_).read_object(
             in, size, object, detail::permissive_read_options<Bases...>(c));
     }
 };
-inline const CompiledDocumentFormat& default_stream_text() {
-    static const CompiledDocumentFormat p(DocumentConfiguration::text());
+inline const CCompiledDocumentFormat& default_stream_text() {
+    static const CCompiledDocumentFormat p(CDocumentConfiguration::text());
     return p;
 }
-inline const CompiledDocumentFormat& default_stream_binary() {
-    static const CompiledDocumentFormat p(DocumentConfiguration::binary());
+inline const CCompiledDocumentFormat& default_stream_binary() {
+    static const CCompiledDocumentFormat p(CDocumentConfiguration::binary());
     return p;
 }
-inline const CompiledDocumentFormat& default_stream_wire() {
-    static const CompiledDocumentFormat p(DocumentConfiguration::wire());
+inline const CCompiledDocumentFormat& default_stream_wire() {
+    static const CCompiledDocumentFormat p(CDocumentConfiguration::wire());
     return p;
 }
 } // namespace lo6rs::serialization

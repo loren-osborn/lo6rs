@@ -19,7 +19,7 @@ QString qtext(std::string_view s) {
 std::optional<std::string> QtBackend::prompt(const CProperty& property, std::string_view current) {
     return prompt_text(property.name().human, current);
 }
-std::optional<std::string> QtBackend::prompt_inferred(const ReflectedPropertyView& property,
+std::optional<std::string> QtBackend::prompt_inferred(const CReflectedPropertyView& property,
                                                       std::string_view current) {
     return prompt_text(property.name().human, current);
 }
@@ -35,7 +35,7 @@ std::optional<std::string> QtBackend::prompt_text(std::string_view label,
 void QtBackend::present(Session& s) {
     if (!qobject_cast<QApplication*>(QCoreApplication::instance()))
         throw std::logic_error("Qt backend needs QApplication");
-    CommandModel model(s, this);
+    CCommandModel model(s, this);
     QDialog dialog;
     dialog.setWindowTitle("LO6RS Object Graph");
     dialog.resize(700, 460);
@@ -54,7 +54,7 @@ void QtBackend::present(Session& s) {
     auto* status = new QLabel(&dialog);
     layout->addWidget(status);
     auto* command = new QLineEdit(&dialog);
-    command->setPlaceholderText(qtext(CommandModel::help));
+    command->setPlaceholderText(qtext(CCommandModel::help));
     layout->addWidget(command);
     auto* buttons = new QHBoxLayout;
     layout->addLayout(buttons);
@@ -91,7 +91,7 @@ void QtBackend::present(Session& s) {
         auto key = item->data(0, Qt::UserRole).toString().toStdString();
         QSignalBlocker block(tree);
         if (col != 1) {
-            item->setText(0, qtext(reflected_property(ObjectView(s.inspect()), key).name().human));
+            item->setText(0, qtext(reflected_property(CObjectView(s.inspect()), key).name().human));
             return;
         }
         auto value = item->text(1).toStdString();

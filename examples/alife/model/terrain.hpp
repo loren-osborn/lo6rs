@@ -65,9 +65,9 @@ struct Food : Terrain {
 // Area terrain coexists with ordinary cell terrain. The polygon uses cell
 // coordinates, implicit closure, and includes its boundary.
 struct FertilityZone : Terrain {
-    std::vector<Point2<int>> vertices{{1, 1}, {5, 1}, {5, 5}, {1, 5}};
+    std::vector<CPoint2<int>> vertices{{1, 1}, {5, 1}, {5, 5}, {1, 5}};
     int bonus = 3;
-    bool contains(Point2<int> point) const {
+    bool contains(CPoint2<int> point) const {
         if (vertices.size() < 3)
             return false;
         bool inside = false;

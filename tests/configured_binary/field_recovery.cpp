@@ -61,9 +61,9 @@ void recover_known_tree_fields() {
         std::istringstream truncated(original_bytes.substr(0, i));
         THROWS(f.read_tree(truncated, preserve));
     }
-    auto incompatible = BinaryConfiguration::dictionary();
+    auto incompatible = CBinaryConfiguration::dictionary();
     incompatible.framing = BinaryFieldFraming::positional;
-    CompiledBinaryFormat unframed(incompatible);
+    CCompiledBinaryFormat unframed(incompatible);
     std::stringstream unframed_bytes;
     unframed.write_tree(unframed_bytes, root, future);
     THROWS(unframed.read_tree(unframed_bytes, preserve));

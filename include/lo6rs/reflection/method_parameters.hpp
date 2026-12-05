@@ -19,7 +19,7 @@ inline constexpr auto RuntimeOverride_required = RuntimeOverride::required;
 inline constexpr auto RuntimeOverride_fallback_allowed = RuntimeOverride::fallback_allowed;
 } // namespace detail
 
-struct ObjectRef {
+struct CObjectRef {
     const CObject* object{};
     bool read_only{};
 };
@@ -30,16 +30,16 @@ struct Parameter {
     memory::String internal_name;
     std::optional<memory::any> default_value;
 };
-template <class T> struct NamedParameter {
+template <class T> struct CNamedParameter {
     TypedType<T> type;
     memory::String internal_name;
     std::optional<memory::any> default_value;
 };
-template <class T> NamedParameter<T> parameter(std::string_view name, TypedType<T> type) {
+template <class T> CNamedParameter<T> parameter(std::string_view name, TypedType<T> type) {
     return {std::move(type), memory::String(name), std::nullopt};
 }
 template <class T>
-NamedParameter<T> parameter(std::string_view name, TypedType<T> type,
+CNamedParameter<T> parameter(std::string_view name, TypedType<T> type,
                             std::type_identity_t<T> initial) {
     return {std::move(type), memory::String(name), memory::any(std::move(initial))};
 }
@@ -51,20 +51,20 @@ constexpr Passing passing =
                                                        : Passing::mutable_reference)
         : Passing::value;
 template <class T> using storage_t = std::remove_cvref_t<T>;
-template <class A> class ArgumentHolder {
+template <class A> class CArgumentHolder {
     using T = storage_t<A>;
     std::conditional_t<std::is_abstract_v<T>, std::nullptr_t, std::optional<T>> own_{};
     const T* ptr_{};
     T* mutable_ptr_{};
 
 public:
-    ArgumentHolder(const memory::any& a, const CType& type) {
+    CArgumentHolder(const memory::any& a, const CType& type) {
         static_assert(!std::is_rvalue_reference_v<A>, "rvalue reference methods are not supported");
         if constexpr (passing<A> == Passing::mutable_reference) {
             if (auto p = memory::any_cast<std::reference_wrapper<T>>(&a))
                 mutable_ptr_ = &p->get();
             else if constexpr (std::derived_from<T, CObject>) {
-                auto r = memory::any_cast<ObjectRef>(&a);
+                auto r = memory::any_cast<CObjectRef>(&a);
                 if (!r || r->read_only || !r->object)
                     throw std::invalid_argument("mutable object reference required");
                 auto object = dynamic_cast<const T*>(r->object);
@@ -84,7 +84,7 @@ public:
                 ptr_ = &constant_reference->get();
             else if constexpr (passing<A> == Passing::const_reference &&
                                std::derived_from<T, CObject>) {
-                auto r = memory::any_cast<ObjectRef>(&a);
+                auto r = memory::any_cast<CObjectRef>(&a);
                 if (!r || !r->object)
                     throw std::invalid_argument("object reference required");
                 ptr_ = dynamic_cast<const T*>(r->object);
@@ -93,7 +93,7 @@ public:
             } else if constexpr (std::is_pointer_v<T> &&
                                  std::derived_from<std::remove_cv_t<std::remove_pointer_t<T>>,
                                                    CObject>) {
-                if (auto r = memory::any_cast<ObjectRef>(&a)) {
+                if (auto r = memory::any_cast<CObjectRef>(&a)) {
                     if (r->read_only && !std::is_const_v<std::remove_pointer_t<T>>)
                         throw std::invalid_argument("const object argument");
                     auto object = dynamic_cast<T>(const_cast<CObject*>(r->object));

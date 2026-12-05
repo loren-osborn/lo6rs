@@ -50,12 +50,12 @@ Models& models() {
     static Models l({"models", "Models"});
     return l;
 }
-using ImageRef = ResourceIndex<images>;
-using ModelRef = ResourceIndex<models, true>;
+using ImageRef = CResourceIndex<images>;
+using ModelRef = CResourceIndex<models, true>;
 struct Cycle;
 using Cycles = DynamicResourceList<Cycle, CycleTag>;
 Cycles& cycles();
-using CycleRef = ResourceIndex<cycles, true, CycleTag>;
+using CycleRef = CResourceIndex<cycles, true, CycleTag>;
 struct Cycle {
     std::vector<CycleRef> links;
 };
@@ -70,7 +70,7 @@ Cycles& cycles() {
 template <class T>
 concept RvalueBorrowGet = requires(T&& value) { std::move(value).get(); };
 static_assert(sizeof(ImageRef) == sizeof(std::int32_t));
-static_assert(!RvalueBorrowGet<ResourceBorrow<Images>>);
+static_assert(!RvalueBorrowGet<CResourceBorrow<Images>>);
 static_assert(!std::is_assignable_v<ImageRef&, int> && !std::is_copy_assignable_v<ImageRef> &&
               !std::is_move_assignable_v<ImageRef>);
 static_assert(dependency_allowed<ModelTag, ImageTag> && !dependency_allowed<ImageTag, ModelTag>);
@@ -223,7 +223,7 @@ int main() {
             ModelRef empty;
             THROWS(empty.borrow());
         }
-        MasterResourceList master(m, im);
+        CMasterResourceList master(m, im);
         CHECK(master.order()[0] == &im && master.order()[1] == &m);
         auto& cy = cycles();
         cy.append({"zero", "Zero"}, [] {

@@ -24,7 +24,7 @@ struct Tag {
 struct Payload;
 using List = DynamicResourceList<Payload, Tag>;
 List& catalog();
-using Ref = ResourceIndex<catalog, true, Tag>;
+using Ref = CResourceIndex<catalog, true, Tag>;
 struct Payload {
     int value{};
     std::vector<Ref> refs;

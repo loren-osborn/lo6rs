@@ -27,7 +27,7 @@ void recover_bounded_objects_and_forests() {
     CHECK(f.encode_object(target) == bytes);
     Context reject_metadata;
     reject_metadata.capture_unknown_metadata =
-        [](const auto&, const auto*, const auto&) -> memory::Vector<SerializedMetadata> {
+        [](const auto&, const auto*, const auto&) -> memory::Vector<CSerializedMetadata> {
         throw Error("injected metadata failure");
     };
     std::istringstream rejected(bytes);

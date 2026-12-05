@@ -5,10 +5,10 @@
 namespace lo6rs {
 namespace detail {
 // Avoid instantiating underlying_type_t for a non-enum.
-template <class T, bool = std::is_enum_v<T>> struct BitfieldInteger {
+template <class T, bool = std::is_enum_v<T>> struct CBitfieldInteger {
     using type = T;
 };
-template <class T> struct BitfieldInteger<T, true> {
+template <class T> struct CBitfieldInteger<T, true> {
     using type = std::underlying_type_t<T>;
 };
 constexpr std::uint64_t bitfield_mask(std::size_t width) {
@@ -17,20 +17,20 @@ constexpr std::uint64_t bitfield_mask(std::size_t width) {
 } // namespace detail
 
 // Typed construction, erased operations. A field is a value, not an address.
-class BitfieldField {
+class CBitfieldField {
     template <std::unsigned_integral U>
         requires(!std::same_as<U, bool> && sizeof(U) <= 8)
     friend class CBitfieldType;
-    BitfieldMember member_;
+    CBitfieldMember member_;
     std::function<std::uint64_t(const memory::any&)> encode_;
     std::function<memory::any(std::uint64_t)> decode_;
 
 public:
     template <class T>
         requires(std::integral<T> || std::is_enum_v<T>)
-    BitfieldField(Name name, std::size_t offset, std::size_t width, TypedType<T> type)
+    CBitfieldField(Name name, std::size_t offset, std::size_t width, TypedType<T> type)
         : member_{std::move(name), offset, width, type} {
-        using I = typename detail::BitfieldInteger<T>::type;
+        using I = typename detail::CBitfieldInteger<T>::type;
         constexpr auto bits = std::numeric_limits<I>::digits + std::is_signed_v<I>;
         member_.name.validate();
         if (!type || width == 0 || width > bits || width > 64 || offset >= 64 ||
@@ -81,34 +81,34 @@ public:
 
 template <std::unsigned_integral U>
     requires(!std::same_as<U, bool> && sizeof(U) <= 8)
-class CBitfieldType final : public NativeType<U> {
-    std::vector<BitfieldField> fields_;
-    std::vector<BitfieldMember> members_;
+class CBitfieldType final : public CNativeType<U> {
+    std::vector<CBitfieldField> fields_;
+    std::vector<CBitfieldMember> members_;
     std::uint64_t used_{};
     U default_{};
     bool semantic_encoding(const serialization::Format& f) const {
         return f.human_readable ||
                (f.named_enumerations &&
-                std::any_of(members_.begin(), members_.end(), [](const BitfieldMember& m) {
+                std::any_of(members_.begin(), members_.end(), [](const CBitfieldMember& m) {
                     return m.type->kind() == TypeKind::enumeration;
                 }));
     }
-    const BitfieldField& field(std::string_view name) const {
+    const CBitfieldField& field(std::string_view name) const {
         for (auto& f : fields_)
             if (f.member_.name.programmatic == name)
                 return f;
         throw std::out_of_range("unknown bitfield member");
     }
-    static std::uint64_t mask(const BitfieldField& f) {
+    static std::uint64_t mask(const CBitfieldField& f) {
         return detail::bitfield_mask(f.member_.width) << f.member_.offset;
     }
-    static U put(U value, const BitfieldField& f, const memory::any& next) {
+    static U put(U value, const CBitfieldField& f, const memory::any& next) {
         return static_cast<U>((static_cast<std::uint64_t>(value) & ~mask(f)) |
                               (f.encode_(next) << f.member_.offset));
     }
 
 public:
-    explicit CBitfieldType(std::vector<BitfieldField> fields) : fields_(std::move(fields)) {
+    explicit CBitfieldType(std::vector<CBitfieldField> fields) : fields_(std::move(fields)) {
         if (fields_.empty())
             throw std::invalid_argument("empty bitfield");
         for (auto& f : fields_) {
@@ -128,7 +128,7 @@ public:
     TypeKind kind() const noexcept override {
         return TypeKind::bitfield;
     }
-    std::span<const BitfieldMember> bitfield_members() const noexcept override {
+    std::span<const CBitfieldMember> bitfield_members() const noexcept override {
         return members_;
     }
     memory::any default_value() const override {
@@ -171,7 +171,7 @@ public:
     void write(std::ostream& s, const void* p, const serialization::Format& f,
                const serialization::Context& c) const override {
         if (!semantic_encoding(f)) {
-            NativeType<U>::write(s, p, f, c);
+            CNativeType<U>::write(s, p, f, c);
             return;
         }
         validate(p);
@@ -191,7 +191,7 @@ public:
     void read(std::istream& s, void* p, const serialization::Format& f,
               const serialization::Context& c) const override {
         if (!semantic_encoding(f)) {
-            NativeType<U>::read(s, p, f, c);
+            CNativeType<U>::read(s, p, f, c);
             return;
         }
         auto child = c.nested();
@@ -229,7 +229,7 @@ public:
 
 template <std::unsigned_integral U>
     requires(!std::same_as<U, bool> && sizeof(U) <= 8)
-TypedType<U> bitfield_type(std::vector<BitfieldField> fields) {
+TypedType<U> bitfield_type(std::vector<CBitfieldField> fields) {
     return make_type<CBitfieldType<U>>(std::move(fields));
 }
 } // namespace lo6rs

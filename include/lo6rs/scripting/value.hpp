@@ -15,21 +15,21 @@ class CListBase;
 
 namespace lo6rs::scripting {
 /// A session-local identity; this token does not keep an object alive.
-struct ObjectToken {
+struct CObjectToken {
     std::size_t id{};
-    bool operator==(const ObjectToken&) const = default;
+    bool operator==(const CObjectToken&) const = default;
 };
 /// A borrowed list identity and its typed positional index.
-struct ListToken {
+struct CListToken {
     const CListBase* list{};
     std::int32_t index = -1;
-    bool operator==(const ListToken&) const = default;
+    bool operator==(const CListToken&) const = default;
 };
 struct Value;
 using Array = std::vector<Value>;
 /// Common value algebra; adapters do not retain engine handles in these values.
 struct Value
-    : std::variant<std::monostate, bool, double, std::string, ObjectToken, ListToken, Array> {
+    : std::variant<std::monostate, bool, double, std::string, CObjectToken, CListToken, Array> {
     using variant::variant;
     using variant::operator=;
 };

@@ -6,21 +6,21 @@
 
 namespace lo6rs::serialization {
 namespace detail {
-class GraphReadSession;
+class CGraphReadSession;
 }
 /// Owns one shared reference to each reconstructed node. Raw pointer fields remain borrowed.
-class ObjectGraph {
+class CObjectGraph {
     memory::Vector<std::shared_ptr<CObject>> nodes_;
     memory::Vector<std::string> identities_;
     ObjectIdentityEncoding encoding_ = ObjectIdentityEncoding::sequential;
     memory::String identity_format_;
-    friend class detail::GraphReadSession;
-    friend class CompiledBinaryFormat;
-    std::shared_ptr<const OpaqueStreamProvenance> stream_provenance_;
+    friend class detail::CGraphReadSession;
+    friend class CCompiledBinaryFormat;
+    std::shared_ptr<const COpaqueStreamProvenance> stream_provenance_;
     memory::Vector<std::shared_ptr<const CUnknownClass>> unknown_classes_;
     memory::Vector<std::shared_ptr<const CUnknownPropertySet>> unknown_property_sets_;
     void finalize_unknown_definitions(const Format& f, const Context& c) {
-        detail::UnknownPopulationBuilder::finalize(nodes_, f, c, unknown_classes_,
+        detail::CUnknownPopulationBuilder::finalize(nodes_, f, c, unknown_classes_,
                                                    unknown_property_sets_);
     }
 

@@ -43,11 +43,11 @@ enum class TypeKind {
     image
 };
 using AssociativeEntries = std::vector<std::pair<memory::any, memory::any>>;
-struct NumericBounds {
+struct CNumericBounds {
     long double minimum, maximum;
 };
 class CType;
-struct BitfieldMember {
+struct CBitfieldMember {
     Name name;
     std::size_t offset, width;
     std::shared_ptr<const CType> type;
@@ -63,13 +63,13 @@ public:
     // object pointers, participate in automatic catalog edge discovery.
     virtual void visit_resource_references(const void*, const ResourceReferenceVisitor&) const {}
     virtual ~CType() = default;
-    virtual std::optional<NumericBounds> numeric_bounds() const noexcept {
+    virtual std::optional<CNumericBounds> numeric_bounds() const noexcept {
         return std::nullopt;
     }
     virtual std::vector<Name> choices() const {
         return {};
     }
-    virtual std::span<const BitfieldMember> bitfield_members() const noexcept {
+    virtual std::span<const CBitfieldMember> bitfield_members() const noexcept {
         return {};
     }
     virtual memory::any bitfield_get(const memory::any&, std::string_view) const {
@@ -79,7 +79,7 @@ public:
                                      const memory::any&) const {
         throw std::logic_error("not a bitfield");
     }
-    const BitfieldMember& bitfield_member(std::string_view name) const {
+    const CBitfieldMember& bitfield_member(std::string_view name) const {
         for (auto& member : bitfield_members())
             if (member.name.programmatic == name)
                 return member;

@@ -14,7 +14,7 @@ void test_ecology() {
     require(zone.contains({2, 2}) && zone.contains({1, 1}) && !zone.contains({8, 8}) &&
                 !zone.contains({0, 0}),
             "concave polygon or boundary classification failed");
-    require(red.companion == &blue && red.waypoint == Point2<int>{2, 2},
+    require(red.companion == &blue && red.waypoint == CPoint2<int>{2, 2},
             "missing ecological traits");
     // Two independent area records may overlap without occupying a cell twice.
     auto overlap = memory::make_shared<FertilityZone>(zone);
@@ -81,8 +81,8 @@ void test_ecology() {
         {
             editor::Session edit;
             edit.select(a);
-            edit.edit("waypoint", std::optional<Point2<int>>{Point2<int>{4, 4}});
-            require(a.waypoint == Point2<int>{4, 4} && edit.undo() && a.waypoint == red.waypoint,
+            edit.edit("waypoint", std::optional<CPoint2<int>>{CPoint2<int>{4, 4}});
+            require(a.waypoint == CPoint2<int>{4, 4} && edit.undo() && a.waypoint == red.waypoint,
                     "point edit/undo failed");
             edit.edit("companion", static_cast<Creature*>(nullptr));
             require(!a.companion && edit.undo() && a.companion == &b,
@@ -94,7 +94,7 @@ void test_ecology() {
                     "disabled companion still attracts creature");
             require(edit.undo() && edit.undo(), "packed steering flag undo failed");
             edit.edit_bitfield("senses", "companion", false);
-            edit.edit("waypoint", std::optional<Point2<int>>{Point2<int>{a.x + 1, a.y}});
+            edit.edit("waypoint", std::optional<CPoint2<int>>{CPoint2<int>{a.x + 1, a.y}});
             require(target_bias(a, a.x + 1, a.y) > 0 && target_bias(a, a.x - 1, a.y) < 0,
                     "point did not steer creature");
             require(edit.undo() && edit.undo(), "waypoint steering undo failed");

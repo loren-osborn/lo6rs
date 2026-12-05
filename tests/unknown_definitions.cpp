@@ -56,7 +56,7 @@ int main() {
         };
         auto read_with = [](const std::string& text, const Context& options) {
             std::istringstream stream(text);
-            return read_graph(stream, format<LegacyText>(), options);
+            return read_graph(stream, format<CLegacyText>(), options);
         };
         auto read = [&](const std::string& text) { return read_with(text, c); };
         auto graph = read(input);
@@ -105,7 +105,7 @@ int main() {
         CHECK(second->properties[0].value.render() == "2.5");
         CHECK(empty->properties.empty());
         std::ostringstream exported;
-        write_graph(exported, graph, format<LegacyText>(), c);
+        write_graph(exported, graph, format<CLegacyText>(), c);
         CHECK(exported.str().find("\"Extra\"  =  0012 \t;") != std::string::npos);
         auto promoting = c;
         promoting.promote_unknown_properties = true;
@@ -116,12 +116,12 @@ int main() {
         CHECK(typed.at(2).generic_properties().empty());
         CHECK(!typed.at(0).generic_properties()[2].promoted);
         std::ostringstream typed_export;
-        write_graph(typed_export, typed, format<LegacyText>(), promoting);
+        write_graph(typed_export, typed, format<CLegacyText>(), promoting);
         CHECK(typed_export.str() == exported.str());
         auto typed_copy = dynamic_cast<CUnknownObject&>(typed.at(0));
         auto assigned = dynamic_cast<CUnknownObject&>(typed.at(1));
         assigned = typed_copy;
-        editor::Session typed_session(nullptr, nullptr, &format<LegacyText>());
+        editor::Session typed_session(nullptr, nullptr, &format<CLegacyText>());
         typed_session.select(typed_copy);
         auto fields = typed_session.fields();
         CHECK(fields.size() == 2);
@@ -129,20 +129,20 @@ int main() {
         CHECK(fields[1].name.programmatic == "Nested" && fields[1].type->equals(*collection));
         CHECK(fields[0].inferred && fields[0].type_owner == floating);
         CHECK(typed_session.editable("Extra"));
-        auto inferred = reflected_property(ObjectView(typed_copy), "Extra");
+        auto inferred = reflected_property(CObjectView(typed_copy), "Extra");
         CHECK(inferred.inferred() && !inferred.native_property());
         CHECK(inferred.inferred_definition() ==
               typed_copy.generic_data()->unknown_definitions->find("Extra"));
         CHECK(memory::any_cast<double>(inferred.boxed()) == 12.0);
-        CHECK(reflected_properties(ObjectView(typed.at(2))).empty());
-        THROWS(reflected_property(ObjectView(typed_copy), "Mixed"));
+        CHECK(reflected_properties(CObjectView(typed.at(2))).empty());
+        THROWS(reflected_property(CObjectView(typed_copy), "Mixed"));
         THROWS(typed_session.reset("Extra"));
         THROWS(typed_session.insert_default("Nested", 0));
-        auto native = reflected_property(ObjectView(typed.at(4)), "value");
+        auto native = reflected_property(CObjectView(typed.at(4)), "value");
         CHECK(!native.inferred() && native.native_property() &&
               memory::any_cast<int>(native.boxed()) == 1);
-        CHECK(reflected_properties(ObjectView(typed.at(4))).size() == 2);
-        auto readonly = reflected_property(ObjectView(std::as_const(typed_copy)), "Extra");
+        CHECK(reflected_properties(CObjectView(typed.at(4))).size() == 2);
+        auto readonly = reflected_property(CObjectView(std::as_const(typed_copy)), "Extra");
         CHECK(readonly.read_only());
         THROWS(readonly.assign(4.0));
         inferred.assign(14.5);
@@ -151,7 +151,7 @@ int main() {
         CHECK(typed_session.text("Extra") == "12");
         std::istringstream prompt_input("17.5\n");
         std::ostringstream prompt_output;
-        editor::StreamBackend stream(prompt_input, prompt_output);
+        editor::CStreamBackend stream(prompt_input, prompt_output);
         CHECK(typed_session.edit_interactively("Extra", stream));
         CHECK(memory::any_cast<double>(inferred.boxed()) == 17.5);
         CHECK(typed_session.undo());
@@ -203,15 +203,15 @@ int main() {
         typed_session.select(typed.at(0));
         typed_session.edit_promoted("Extra", 51.5);
         std::ostringstream edited_export;
-        write_graph(edited_export, typed, format<LegacyText>(), promoting);
+        write_graph(edited_export, typed, format<CLegacyText>(), promoting);
         auto reconstructed = read_with(edited_export.str(), promoting);
         CHECK(reconstructed.at(0).generic_properties()[0].promoted->get<double>() == 51.5);
         CHECK(reconstructed.at(1).generic_properties()[0].promoted->get<double>() == 2.5);
         CHECK(typed_session.undo());
         std::ostringstream undone_export;
-        write_graph(undone_export, typed, format<LegacyText>(), promoting);
+        write_graph(undone_export, typed, format<CLegacyText>(), promoting);
         CHECK(undone_export.str() == exported.str());
-        typed.at(0).edit_generic_property("Extra", parse_generic_value("99", format<LegacyText>()));
+        typed.at(0).edit_generic_property("Extra", parse_generic_value("99", format<CLegacyText>()));
         CHECK(!typed.at(0).generic_properties()[0].promoted);
         auto again = read(exported.str());
         CHECK(again.at(0).generic_data()->unknown_definitions != definition);
@@ -219,14 +219,14 @@ int main() {
         CHECK(class_registry().size() == registry_size);
         auto expired = [&] {
             auto local = dynamic_cast<CUnknownObject&>(typed_copy);
-            return reflected_property(ObjectView(local), "Extra");
+            return reflected_property(CObjectView(local), "Extra");
         }();
         THROWS(expired.boxed());
         THROWS(expired.assign(3.0));
         auto survivor = graph.shared_at(0);
         auto copied = dynamic_cast<CUnknownObject&>(*survivor);
         CHECK(copied.generic_data()->unknown_definitions == definition);
-        editor::Session session(nullptr, nullptr, &format<LegacyText>());
+        editor::Session session(nullptr, nullptr, &format<CLegacyText>());
         session.select(copied);
         session.edit_generic_text("Extra", "42");
         CHECK(copied.generic_properties()[0].value.render() == "42");
@@ -315,7 +315,7 @@ int main() {
                      single);
         // Ordinary formatting is unchanged, even for a value that cannot be inferred exactly.
         std::ostringstream ordinary_float;
-        LegacyText::scalar_write(ordinary_float, 0.1);
+        CLegacyText::scalar_write(ordinary_float, 0.1);
         CHECK(ordinary_float.str() == "0.1");
         // Exact witnesses are bounded, independently of the source spelling.
         check_direct("1e20", floating);

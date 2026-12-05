@@ -42,7 +42,7 @@ commitment. See [release plan](release-plan.md).
 
 ## Composable stream formats (active migration)
 
-The public `CompiledDocumentFormat` facade and `DocumentConfiguration` factories
+The public `CCompiledDocumentFormat` facade and `CDocumentConfiguration` factories
 select default Text, dictionary Binary and Wire, plus historical packed Binary.
 They share the [stream component and boundary contracts](stream-formats.md).
 Text punctuation/indentation and compact or indented count-free collections now
@@ -66,7 +66,7 @@ passed 28 tests with seven optional scripting skips and zero failures; see
 
 ## Implemented default serialization revision
 
-The [merge-friendly format revision](text-format-revision.md) now has count-free indented `Text` (with `MergeText` as a source alias), named polymorphic tree I/O, first-encounter typed inline graph framing with fresh write-time address-derived IDs for normal saves, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands using the independently selectable `LegacyText` codec; normal ALife editor and scripting defaults select `Text`. The global default now selects the revised grammar; migration regression is covered by the integrated suite; initial named-field owning-tree class recovery/re-export with consistent native bases or trusted hints is implemented; owning-tree population inference/promotion, class-wide base discovery in capable named-field trees, and embedded population aggregation in selected ordinary reflected fields are implemented; instance-level inferred-property reflection and transactional direct-object population aggregation implemented. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.
+The [merge-friendly format revision](text-format-revision.md) now has count-free indented `Text` (with `MergeText` as a source alias), named polymorphic tree I/O, first-encounter typed inline graph framing with fresh write-time address-derived IDs for normal saves, named Binary/Wire semantic enumeration persistence, and migrated ALife levels/saves. The old Maze fixture pair is read only through explicit migration commands using the independently selectable `CLegacyText` codec; normal ALife editor and scripting defaults select `Text`. The global default now selects the revised grammar; migration regression is covered by the integrated suite; initial named-field owning-tree class recovery/re-export with consistent native bases or trusted hints is implemented; owning-tree population inference/promotion, class-wide base discovery in capable named-field trees, and embedded population aggregation in selected ordinary reflected fields are implemented; instance-level inferred-property reflection and transactional direct-object population aggregation implemented. Binary/Wire graph envelopes remain counted. See verification history for the tested scope.
 
 ## Native object scope
 
@@ -116,7 +116,7 @@ reflection at the start of a graph read to be registered by trusted host code,
 using a native bridge factory and a permanently resident descriptor. The graph
 reader repeats lookup and enforces ordinary class authorization before native
 instance creation. Unknown-class fallback and the serialized envelope were unchanged at that checkpoint. Authoritative runtime-owned property slots now support normal
-reflection, editor and engine-neutral script property access; [script-declared classes](scripting.md#engine-neutral-script-class-declarations) now use the same authoritative builder through the engine-neutral `ClassDeclarations` interface. Class-specific native virtual dispatch
+reflection, editor and engine-neutral script property access; [script-declared classes](scripting.md#engine-neutral-script-class-declarations) now use the same authoritative builder through the engine-neutral `CClassDeclarations` interface. Class-specific native virtual dispatch
 now supports required/optional bindings, inheritance and host-supplied JS behavior;
 see the independent producer/consumer and optional Duktape tests.
 
@@ -264,7 +264,7 @@ All four exact CTest inventories contain the same 319 distinct entries, none dis
 
 ## What to use and what not to assume
 
-- **Current API:** new resource code should use `StaticResourceList`, `DynamicResourceList`, and `ResourceIndex`. The legacy eager API has been removed; [migration notes](catalogs.md#migration-from-the-eager-lease-api) describe intentionally lost capabilities. Successful prerequisites remain resident after failures; recursive dereference is rejected without affecting support for circular retaining references.
+- **Current API:** new resource code should use `StaticResourceList`, `DynamicResourceList`, and `CResourceIndex`. The legacy eager API has been removed; [migration notes](catalogs.md#migration-from-the-eager-lease-api) describe intentionally lost capabilities. Successful prerequisites remain resident after failures; recursive dereference is rejected without affecting support for circular retaining references.
 - **Experimental but exercised:** Duktape and Node-hosted V8 bridges and terminal inspectors. The bridge is for trusted scripts only, not a sandbox. **Experimental and unverified:** Qt/ImGui source and SDK-specific tests.
 - **Not yet established:** historical file compatibility, byte-exact document preservation, arbitrary cross-format opaque conversion, stable API/ABI, general native side-effect rollback, general thread safety, real-time safety and network synchronization.
 - **Open or deferred:** see [roadmap.md](roadmap.md). Persistent resource index manifests, staged initialization and coordinated load rollback are not outstanding requirements. Deleted canonical names reinstate their original indices (R02 resolved); transitional alias removal remains open.

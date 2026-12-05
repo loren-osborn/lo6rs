@@ -3,7 +3,7 @@
 void roundtrip() {
     auto& f = format<MergeText>();
     // Old counted data must have an explicit, independently selectable tag.
-    auto& legacy = format<LegacyText>();
+    auto& legacy = format<CLegacyText>();
     CHECK(legacy.id == "legacy-text" && !legacy.sequence_has_item && !legacy.inline_graph);
     std::stringstream counted;
     write_dispatch(static_cast<ConfiguredFormats*>(nullptr), legacy, counted,

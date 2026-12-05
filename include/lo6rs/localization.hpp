@@ -6,18 +6,18 @@
 #include <set>
 #include <compare>
 namespace lo6rs::localization {
-class LocalizedString;
+class CLocalizedString;
 namespace detail {
-void collect(const LocalizedString&);
+void collect(const CLocalizedString&);
 }
 // The source key is independent of both the active language and presentation.
-class LocalizedString {
+class CLocalizedString {
     memory::String source_;
     std::optional<memory::String> context_;
 
 public:
-    LocalizedString() = default;
-    explicit LocalizedString(std::string_view source, std::optional<std::string_view> context = {})
+    CLocalizedString() = default;
+    explicit CLocalizedString(std::string_view source, std::optional<std::string_view> context = {})
         : source_(source) {
         if (context)
             context_.emplace(*context);
@@ -29,12 +29,12 @@ public:
     const std::optional<memory::String>& context() const noexcept {
         return context_;
     }
-    auto operator<=>(const LocalizedString&) const = default;
+    auto operator<=>(const CLocalizedString&) const = default;
 };
 } // namespace lo6rs::localization
 namespace lo6rs::serialization {
-template <class F> struct Codec<localization::LocalizedString, F> {
-    static void write(std::ostream& out, const localization::LocalizedString& value,
+template <class F> struct Codec<localization::CLocalizedString, F> {
+    static void write(std::ostream& out, const localization::CLocalizedString& value,
                       const Context& c) {
         F::begin_write(out);
         F::field_write(out, "Source");
@@ -45,7 +45,7 @@ template <class F> struct Codec<localization::LocalizedString, F> {
         F::field_end_write(out);
         F::end_write(out);
     }
-    static localization::LocalizedString read(std::istream& in, const Context& c) {
+    static localization::CLocalizedString read(std::istream& in, const Context& c) {
         F::begin_read(in);
         F::field_read(in, "Source");
         auto source = Codec<memory::String, F>::read(in, c);
@@ -54,33 +54,33 @@ template <class F> struct Codec<localization::LocalizedString, F> {
         auto context = Codec<std::optional<memory::String>, F>::read(in, c);
         F::field_end_read(in);
         F::end_read(in);
-        return localization::LocalizedString(source, context);
+        return localization::CLocalizedString(source, context);
     }
 };
 } // namespace lo6rs::serialization
 namespace lo6rs::localization {
-struct TranslationEntry {
-    LocalizedString key;
+struct CTranslationEntry {
+    CLocalizedString key;
     std::string translated;
 };
 } // namespace lo6rs::localization
 namespace lo6rs::serialization {
-template <class F> struct Codec<localization::TranslationEntry, F> {
-    static void write(std::ostream& out, const localization::TranslationEntry& entry,
+template <class F> struct Codec<localization::CTranslationEntry, F> {
+    static void write(std::ostream& out, const localization::CTranslationEntry& entry,
                       const Context& c) {
         F::begin_write(out);
         F::field_write(out, "Key");
-        Codec<localization::LocalizedString, F>::write(out, entry.key, c);
+        Codec<localization::CLocalizedString, F>::write(out, entry.key, c);
         F::field_end_write(out);
         F::field_write(out, "Translation");
         Codec<std::string, F>::write(out, entry.translated, c);
         F::field_end_write(out);
         F::end_write(out);
     }
-    static localization::TranslationEntry read(std::istream& in, const Context& c) {
+    static localization::CTranslationEntry read(std::istream& in, const Context& c) {
         F::begin_read(in);
         F::field_read(in, "Key");
-        auto key = Codec<localization::LocalizedString, F>::read(in, c);
+        auto key = Codec<localization::CLocalizedString, F>::read(in, c);
         F::field_end_read(in);
         F::field_read(in, "Translation");
         auto value = Codec<std::string, F>::read(in, c);
@@ -96,28 +96,28 @@ namespace detail {
 inline thread_local std::optional<std::string> origin;
 inline thread_local bool suppress_collection = false;
 } // namespace detail
-class ResourceOrigin {
+class CResourceOrigin {
     std::optional<std::string> previous_;
 
 public:
-    explicit ResourceOrigin(std::string name) {
+    explicit CResourceOrigin(std::string name) {
         if (name.empty())
             throw std::invalid_argument("empty resource origin");
         previous_ = std::move(detail::origin);
         detail::origin = std::move(name);
     }
-    ~ResourceOrigin() {
+    ~CResourceOrigin() {
         detail::origin = std::move(previous_);
     }
-    ResourceOrigin(const ResourceOrigin&) = delete;
-    ResourceOrigin& operator=(const ResourceOrigin&) = delete;
+    CResourceOrigin(const CResourceOrigin&) = delete;
+    CResourceOrigin& operator=(const CResourceOrigin&) = delete;
 };
-class ExtractionCatalog {
-    memory::Set<LocalizedString> executable_;
-    memory::Map<std::string, memory::Set<LocalizedString>, std::less<>> resources_;
+class CExtractionCatalog {
+    memory::Set<CLocalizedString> executable_;
+    memory::Map<std::string, memory::Set<CLocalizedString>, std::less<>> resources_;
 
 public:
-    void record(const LocalizedString& text, const std::optional<std::string>& origin = {}) {
+    void record(const CLocalizedString& text, const std::optional<std::string>& origin = {}) {
         if (origin)
             resources_[*origin].insert(text);
         else
@@ -126,7 +126,7 @@ public:
     const auto& executable() const noexcept {
         return executable_;
     }
-    const memory::Set<LocalizedString>& resource(std::string_view name) const {
+    const memory::Set<CLocalizedString>& resource(std::string_view name) const {
         auto i = resources_.find(name);
         if (i == resources_.end())
             throw std::out_of_range("unknown localization origin");
@@ -139,8 +139,8 @@ public:
         std::map<std::string, std::string> out;
         auto encode = [&](const auto& keys) {
             std::ostringstream s;
-            std::vector<LocalizedString> v(keys.begin(), keys.end());
-            Codec<std::vector<LocalizedString>, Text>::write(s, v, c);
+            std::vector<CLocalizedString> v(keys.begin(), keys.end());
+            Codec<std::vector<CLocalizedString>, Text>::write(s, v, c);
             return s.str();
         };
         out.emplace("executable.l10n", encode(executable_));
@@ -171,12 +171,12 @@ public:
         }
     }
 };
-inline ExtractionCatalog& extraction_catalog() {
-    static ExtractionCatalog value;
+inline CExtractionCatalog& extraction_catalog() {
+    static CExtractionCatalog value;
     return value;
 }
 namespace detail {
-inline void collect(const LocalizedString& key) {
+inline void collect(const CLocalizedString& key) {
 #ifdef LO6RS_COLLECT_LOCALIZATION
     if (!suppress_collection)
         extraction_catalog().record(key, origin);
@@ -184,25 +184,25 @@ inline void collect(const LocalizedString& key) {
     (void)key;
 #endif
 }
-struct SuppressExtraction {
+struct CSuppressExtraction {
     bool before = suppress_collection;
-    SuppressExtraction() {
+    CSuppressExtraction() {
         suppress_collection = true;
     }
-    ~SuppressExtraction() {
+    ~CSuppressExtraction() {
         suppress_collection = before;
     }
 };
 } // namespace detail
-class LanguagePack {
-    memory::Map<LocalizedString, memory::String> translations_;
+class CLanguagePack {
+    memory::Map<CLocalizedString, memory::String> translations_;
 
 public:
-    void add(LocalizedString key, std::string translated) {
+    void add(CLocalizedString key, std::string translated) {
         if (!translations_.emplace(std::move(key), memory::String(translated)).second)
             throw std::invalid_argument("duplicate translation key");
     }
-    std::string translate(const LocalizedString& key) const {
+    std::string translate(const CLocalizedString& key) const {
         auto i = translations_.find(key);
         return std::string(i == translations_.end() ? key.source() : i->second);
     }
@@ -212,7 +212,7 @@ public:
     void write(std::ostream& out, const serialization::Format& f,
                const serialization::Context& c = {}) const {
         using namespace serialization;
-        std::vector<TranslationEntry> entries;
+        std::vector<CTranslationEntry> entries;
         entries.reserve(size());
         for (auto& [key, value] : translations_)
             entries.push_back({key, std::string(value)});
@@ -221,24 +221,24 @@ public:
     void read(std::istream& in, const serialization::Format& f,
               const serialization::Context& c = {}) {
         using namespace serialization;
-        detail::SuppressExtraction suppress;
-        auto entries = read_dispatch<std::vector<TranslationEntry>>(
+        detail::CSuppressExtraction suppress;
+        auto entries = read_dispatch<std::vector<CTranslationEntry>>(
             static_cast<ConfiguredFormats*>(nullptr), f, in, c);
-        LanguagePack next;
+        CLanguagePack next;
         for (auto& entry : entries)
             next.add(std::move(entry.key), std::move(entry.translated));
         translations_.swap(next.translations_);
     }
 };
 // Non-owning startup-selected pack; caller keeps it alive until deselection.
-inline const LanguagePack*& active_language() {
-    static const LanguagePack* value = nullptr;
+inline const CLanguagePack*& active_language() {
+    static const CLanguagePack* value = nullptr;
     return value;
 }
-inline void select_language(const LanguagePack* pack) noexcept {
+inline void select_language(const CLanguagePack* pack) noexcept {
     active_language() = pack;
 }
-inline std::string translate(const LocalizedString& key) {
+inline std::string translate(const CLocalizedString& key) {
     auto pack = active_language();
     return pack ? pack->translate(key) : std::string(key.source());
 }

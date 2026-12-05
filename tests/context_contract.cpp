@@ -74,15 +74,15 @@ static void copy_and_location() {
     CHECK(*shared == 2);
 }
 
-struct InvalidEnvelope : StreamGraphEnvelopeAccess {
+struct InvalidEnvelope : CStreamGraphEnvelopeAccess {
     StreamGraphBodyMode body_mode() const noexcept override {
         return static_cast<StreamGraphBodyMode>(99);
     }
-    void write(std::ostream&, std::span<const InlineGraphRecord>, const Format&,
+    void write(std::ostream&, std::span<const CInlineGraphRecord>, const Format&,
                const Context&) const override {
         throw std::logic_error("unexpected envelope write");
     }
-    memory::Vector<InlineGraphRecord> read(std::istream&, const Format&,
+    memory::Vector<CInlineGraphRecord> read(std::istream&, const Format&,
                                            const Context&) const override {
         throw std::logic_error("unexpected envelope read");
     }
@@ -120,20 +120,20 @@ static void graph_plans() {
 }
 
 // A component's mode is a representation capability, not a per-node policy.
-struct CountingEnvelope : StreamGraphEnvelopeAccess {
-    const StreamGraphEnvelopeAccess& implementation;
+struct CountingEnvelope : CStreamGraphEnvelopeAccess {
+    const CStreamGraphEnvelopeAccess& implementation;
     mutable int mode_queries = 0;
-    explicit CountingEnvelope(const StreamGraphEnvelopeAccess& envelope)
+    explicit CountingEnvelope(const CStreamGraphEnvelopeAccess& envelope)
         : implementation(envelope) {}
     StreamGraphBodyMode body_mode() const noexcept override {
         ++mode_queries;
         return implementation.body_mode();
     }
-    void write(std::ostream& out, std::span<const InlineGraphRecord> records, const Format& f,
+    void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const Format& f,
                const Context& c) const override {
         implementation.write(out, records, f, c);
     }
-    memory::Vector<InlineGraphRecord> read(std::istream& in, const Format& f,
+    memory::Vector<CInlineGraphRecord> read(std::istream& in, const Format& f,
                                            const Context& c) const override {
         return implementation.read(in, f, c);
     }
@@ -199,7 +199,7 @@ static void document_isolation() {
     active.bind("root", root);
     check_reentry(active);
     active = options;
-    active.read_object_edge = [](std::istream&, ObjectReadEdge, const Context&) {
+    active.read_object_edge = [](std::istream&, CObjectReadEdge, const Context&) {
         return std::shared_ptr<CObject>{};
     };
     check_reentry(active);

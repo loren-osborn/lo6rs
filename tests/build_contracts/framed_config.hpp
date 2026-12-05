@@ -73,9 +73,9 @@ struct Framed : Binary {
         expect(in, leaf);
         return Binary::string_read(in, max);
     }
-    static GenericValue read_generic(std::istream& in, const Context& c) {
-        GenericValue result;
-        result.kind = GenericValue::Kind::fragment;
+    static CGenericValue read_generic(std::istream& in, const Context& c) {
+        CGenericValue result;
+        result.kind = CGenericValue::Kind::fragment;
         auto take = [&]() -> unsigned char {
             if (result.spelling.size() >= c.max_string)
                 throw Error("framed opaque byte limit");
@@ -138,11 +138,11 @@ struct Framed : Binary {
     }
     // This fixture's scalar/collection payloads are fixed-width or length
     // framed and byte round-tripping is its explicit losslessness contract.
-    static bool candidate_value_equivalent(const RuntimeValue&, std::string_view source,
+    static bool candidate_value_equivalent(const CRuntimeValue&, std::string_view source,
                                            std::string_view witness, const Context&) {
         return source == witness;
     }
-    static void write_generic(std::ostream& out, const GenericValue& value, const Context& c) {
+    static void write_generic(std::ostream& out, const CGenericValue& value, const Context& c) {
         auto bytes = value.render();
         std::istringstream check(bytes);
         (void)read_generic(check, c);
@@ -163,7 +163,7 @@ struct FramedOpaqueOnly : Framed {
 // A complete decoder is not by itself evidence of lossless inference.
 struct FramedCompleteOnly : Framed {
     static constexpr std::string_view id = "framed-complete", label = "Complete-only framed binary";
-    static bool candidate_value_equivalent(const RuntimeValue&, std::string_view, std::string_view,
+    static bool candidate_value_equivalent(const CRuntimeValue&, std::string_view, std::string_view,
                                            const Context&) = delete;
 };
 // Consumer-defined physical table and identity domain, using the same
@@ -173,11 +173,11 @@ struct StagedFramed : Framed {
     static std::string graph_allocate_identity(const CObject&, std::size_t, const Context&);
     static void graph_reference_write(std::ostream&, std::string_view, const Context&);
     static std::string graph_reference_read(std::istream&, const Context&);
-    static void graph_envelope_write(std::ostream&, std::span<const InlineGraphRecord>,
+    static void graph_envelope_write(std::ostream&, std::span<const CInlineGraphRecord>,
                                      const Context&);
-    static memory::Vector<InlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
+    static memory::Vector<CInlineGraphRecord> graph_envelope_read(std::istream&, const Context&);
     static std::string opaque_context_key(const Context&);
-    static bool candidate_value_equivalent(const RuntimeValue&, std::string_view, std::string_view,
+    static bool candidate_value_equivalent(const CRuntimeValue&, std::string_view, std::string_view,
                                            const Context&);
 };
 using ConfiguredFormats =

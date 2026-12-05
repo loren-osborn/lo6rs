@@ -20,7 +20,7 @@ std::shared_ptr<Game> ecology_demo() {
     zone->bonus = 3;
     game->landmark = zone;
     game->baseline = *clone_level(level);
-    auto add = [&](bool predatory, int x, int y, Rgba8 color) {
+    auto add = [&](bool predatory, int x, int y, CRgba8 color) {
         auto creature = std::dynamic_pointer_cast<EcologicalCreature>(
             create(predatory, &EcologicalCreature::static_class_info()));
         creature->id = game->next_id++;
@@ -36,7 +36,7 @@ std::shared_ptr<Game> ecology_demo() {
     auto predator = add(true, 8, 7, {255, 255, 0, 255});
     predator->preferred_color = red->color;
     red->companion = blue.get();
-    red->waypoint = Point2<int>{2, 2};
+    red->waypoint = CPoint2<int>{2, 2};
     game->tracked = red;
     validate(*game);
     return game;
@@ -107,7 +107,7 @@ std::shared_ptr<TrailGame> evolving_trail_demo(std::uint32_t seed, TrailHabitat 
         c->energy = 24;
         c->trail_response = random(game->rng, 7) - 3;
         c->emission = h ? 0 : random(game->rng, 4);
-        c->color = h ? Rgba8{255, 255, 0, 255} : Rgba8{0, 255, 0, 255};
+        c->color = h ? CRgba8{255, 255, 0, 255} : CRgba8{0, 255, 0, 255};
         c->senses = 0;
         game->creatures.push_back(c);
     }

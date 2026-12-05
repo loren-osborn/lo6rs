@@ -28,7 +28,7 @@ Leaves& leaves() {
 struct MidTag {
     using dependencies = Dependencies<LeafTag>;
 };
-using LeafRef = ResourceIndex<leaves, false, MidTag>;
+using LeafRef = CResourceIndex<leaves, false, MidTag>;
 struct Mid {
     LeafRef leaf;
 };
@@ -40,7 +40,7 @@ Mids& mids() {
 struct RootTag {
     using dependencies = Dependencies<LeafTag, MidTag>;
 };
-using MidRef = ResourceIndex<mids, false, RootTag>;
+using MidRef = CResourceIndex<mids, false, RootTag>;
 using Roots = DynamicResourceList<MidRef, RootTag>;
 struct Logged {
     int id;
@@ -94,7 +94,7 @@ int main() {
         CHECK(root.resident(0) && mid.resident(0) && leaf.resident(0) && leaf.resident(1));
         CHECK(loads == 2);
         CHECK(mid.count(0) == 1 && leaf.count(0) == 1);
-        MasterResourceList all(root, mid, leaf);
+        CMasterResourceList all(root, mid, leaf);
         CHECK(all.purge() == 4);
         leaf.preload(1);
         fail = true;
@@ -134,7 +134,7 @@ int main() {
         THROWS(logged_root.preload(0));
         CHECK(destroyed == std::vector<int>({3}));
         CHECK(!logged_root.resident(0) && logged_mid.resident(0) && logged_leaf.resident(0));
-        MasterResourceList logged_all(Name{"logged.master", "Logged Master"}, logged_root,
+        CMasterResourceList logged_all(Name{"logged.master", "Logged Master"}, logged_root,
                                       logged_mid, logged_leaf);
         CHECK(logged_all.purge() == 2);
         CHECK(destroyed == std::vector<int>({3, 2, 1}));

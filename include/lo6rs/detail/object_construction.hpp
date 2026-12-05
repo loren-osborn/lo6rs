@@ -28,7 +28,7 @@ inline std::shared_ptr<CObject> construct_unknown_object(std::string_view name,
     auto object = ::lo6rs::detail::make_unknown(base);
     if (!object || !object->class_info().is_a(base))
         throw Error("rejected unknown placeholder: " + std::string(name));
-    auto data = std::make_unique<GenericData>();
+    auto data = std::make_unique<CGenericData>();
     data->format = f.id;
     data->unknown_class_name = name;
     data->unknown_base = &base;

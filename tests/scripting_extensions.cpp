@@ -32,7 +32,7 @@ template <class F> struct Codec<Point, F> {
     }
 };
 } // namespace lo6rs::serialization
-struct PointType : NativeType<Point> {
+struct PointType : CNativeType<Point> {
     void validate(const void* p) const override {
         const auto& v = *static_cast<const Point*>(p);
         if (v.x < 0 || v.x > 10 || v.y < 0 || v.y > 10)

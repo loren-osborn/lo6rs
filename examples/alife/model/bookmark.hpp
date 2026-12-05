@@ -17,8 +17,8 @@ struct Bookmark : CObject {
 };
 struct TerrainPreview : CObject {
     Image image;
-    std::vector<Point2<int>> boundary;
-    Rgba8 color;
+    std::vector<CPoint2<int>> boundary;
+    CRgba8 color;
     CString label;
     LO6RS_DECLARE_CLASS(TerrainPreview, CObject);
 };

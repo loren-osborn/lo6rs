@@ -42,16 +42,16 @@ enum class Input {
     node_limit
 };
 static Input input = Input::valid;
-const InlineGraphFraming& InlinePreflight::inline_graph_codec() {
-    static const InlineGraphFraming codec{
+const CInlineGraphFraming& InlinePreflight::inline_graph_codec() {
+    static const CInlineGraphFraming codec{
         Text::inline_graph_codec().write_reference, Text::inline_graph_codec().read_reference,
         Text::inline_graph_codec().definition_separator,
-        [](std::istream& in, const Context&) -> memory::Vector<InlineGraphRecord> {
+        [](std::istream& in, const Context&) -> memory::Vector<CInlineGraphRecord> {
             if (in.get() != 'x')
                 throw Error("missing synthetic document");
             if (input == Input::failed_stream)
                 in.setstate(std::ios::failbit);
-            memory::Vector<InlineGraphRecord> records{{{"Preflight Node", "1"}, "{}"}};
+            memory::Vector<CInlineGraphRecord> records{{{"Preflight Node", "1"}, "{}"}};
             if (input == Input::duplicate_identity)
                 records.push_back(records.front());
             if (input == Input::unknown_name_limit)

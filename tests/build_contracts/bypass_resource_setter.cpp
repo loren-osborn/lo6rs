@@ -8,6 +8,6 @@ StaticResourceList<int, A>& catalog() {
     return v;
 }
 int main() {
-    ResourceIndex<catalog, true> a, b;
+    CResourceIndex<catalog, true> a, b;
     a = b;
 }

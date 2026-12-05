@@ -20,8 +20,8 @@ using namespace lo6rs;
     } while (false)
 struct ModelTag {};
 struct SoundTag {};
-using ModelId = ListIndex<ModelTag>;
-using SoundId = ListIndex<SoundTag>;
+using ModelId = CListIndex<ModelTag>;
+using SoundId = CListIndex<SoundTag>;
 static_assert(!std::is_assignable_v<ModelId&, SoundId>);
 static_assert(sizeof(ModelId) == sizeof(std::int32_t));
 CList<std::string, ModelTag>& models() {

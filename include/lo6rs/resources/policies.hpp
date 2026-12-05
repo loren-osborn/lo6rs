@@ -34,14 +34,14 @@ constexpr bool dependency_allowed = [] {
 }();
 inline constexpr auto deleted_refcount = std::numeric_limits<std::uint32_t>::max();
 inline constexpr std::int32_t null_resource_index = -1;
-struct Asciibetical {
+struct CAsciibetical {
     bool operator()(const Name& a, const Name& b) const noexcept {
         return std::lexicographical_compare(a.human.begin(), a.human.end(), b.human.begin(),
                                             b.human.end(),
                                             [](unsigned char x, unsigned char y) { return x < y; });
     }
 };
-struct StringHash {
+struct CStringHash {
     using is_transparent = void;
     std::size_t operator()(std::string_view s) const noexcept {
         return std::hash<std::string_view>{}(s);

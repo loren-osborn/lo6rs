@@ -12,7 +12,7 @@ class CType;
 // Raw metadata capture belongs to the consumer/format's physical grammar.
 // An optional already interpreted value is allowed for a distinct metadata codec;
 // its semantic type and constraints still come from the linked schema.
-struct SerializedMetadata {
+struct CSerializedMetadata {
     memory::String key, bytes;
     memory::any interpreted{};
 };
@@ -24,12 +24,12 @@ enum class RecoveredMetadataStatus {
     unsupported_encoding
 };
 struct CRecoveredMetadata {
-    SerializedMetadata source;
+    CSerializedMetadata source;
     RecoveredMetadataStatus status = RecoveredMetadataStatus::unsupported_encoding;
-    std::optional<MetadataValue> validated;
+    std::optional<CMetadataValue> validated;
 };
 using RecoveredMetadata = memory::Vector<CRecoveredMetadata>;
-inline const MetadataValue* find_recovered_metadata(const RecoveredMetadata& entries,
+inline const CMetadataValue* find_recovered_metadata(const RecoveredMetadata& entries,
                                                     std::string_view key) noexcept {
     for (auto& entry : entries)
         if (entry.source.key == key && entry.validated)
@@ -44,7 +44,7 @@ struct CUnknownProperty {
     // A provisional representation candidate, not promoted instance storage.
     std::shared_ptr<const CType> suggested_type;
     RecoveredMetadata metadata{};
-    const MetadataValue* find_metadata(std::string_view key) const noexcept {
+    const CMetadataValue* find_metadata(std::string_view key) const noexcept {
         return find_recovered_metadata(metadata, key);
     }
 };
@@ -75,7 +75,7 @@ struct CUnknownClass {
             definitions->class_name.empty())
             throw std::invalid_argument("invalid unknown class definition");
     }
-    const MetadataValue* find_metadata(std::string_view key) const noexcept {
+    const CMetadataValue* find_metadata(std::string_view key) const noexcept {
         return find_recovered_metadata(metadata, key);
     }
     std::string_view name() const noexcept {

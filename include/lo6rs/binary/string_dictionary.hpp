@@ -12,18 +12,18 @@
 
 namespace lo6rs::serialization::binary_detail {
 /// Document-local ordered string pool. Views are borrowed until the pool changes.
-class StringDictionary final : public StreamStringPool {
+class StringDictionary final : public CStreamStringPool {
     BinaryOffsetEncoding offsets_encoding_;
-    const StreamIndexCodec& index_;
+    const CStreamIndexCodec& index_;
     memory::Vector<std::size_t> offsets_;
     std::string blob_;
-    StreamDictionary<memory::String, memory::StringHash, std::equal_to<>> strings_;
+    CStreamDictionary<memory::String, memory::CStringHash, std::equal_to<>> strings_;
     void put_index(std::ostream& out, std::size_t n) const {
         index_.write(out, n);
     }
 
 public:
-    StringDictionary(BinaryOffsetEncoding offsets_encoding, const StreamIndexCodec& index)
+    StringDictionary(BinaryOffsetEncoding offsets_encoding, const CStreamIndexCodec& index)
         : offsets_encoding_(offsets_encoding), index_(index) {}
     std::size_t intern_string(std::string_view value, const Context& c) override {
         if (value.size() > c.max_string)

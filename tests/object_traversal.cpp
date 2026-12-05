@@ -39,7 +39,7 @@ template <class Operation> void rejects(Operation&& operation) {
 void check_encounter_state() {
     using namespace lo6rs::serialization::detail;
     TraversalNode a, b, embedded;
-    ObjectWriteTraversal graph(TraversalTopology::graph);
+    CObjectWriteTraversal graph(TraversalTopology::graph);
     graph.retain_identity(a, "retained");
     int allocated = 0;
     auto allocate = [&] {
@@ -64,7 +64,7 @@ void check_encounter_state() {
     rejects([&] { graph.discover(embedded, allocate); });
     CHECK(graph.node_count() == 2 && allocated == 1);
 
-    ObjectWriteTraversal tree(TraversalTopology::tree);
+    CObjectWriteTraversal tree(TraversalTopology::tree);
     CHECK(tree.begin_definition(a, 1));
     rejects([&] { tree.begin_definition(a, 2); });
     rejects([&] { tree.begin_definition(b, 1); });

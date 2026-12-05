@@ -163,7 +163,7 @@ The output contains the canonical human-readable field name `Current Health` wit
 
 The scoped X-macro defines a virtual extension point once for reflected invocation and both generated native derivatives. Its bare `fallback_allowed` token permits a runtime class to use the native fallback when no override is installed; `required` instead requires a binding before publication. Unknown objects always use the explicit fallback body. Ordinary non-extensible methods still use `LO6RS_METHOD`; no empty X-macro is necessary. For separately compiled native descendants, use the header-visible contract in [runtime classes](runtime-classes.md#inherited-native-methods-and-exceptional-definitions).
 
-To serialize a graph rather than a single already-constructed object, use `write_graph`/`read_graph_strict` and keep the returned `ObjectGraph` alive for borrowed references and weak-only targets. A graph node may first be encountered through a raw or weak pointer; a later shared pointer uses the same native control block. The root-owned tree API rejects non-null non-owning relationships, independently of its no-repeated-identities rule. See [object lifetime after reconstruction](serialization.md#object-lifetime-after-reconstruction). The normal class terminator generates compatible recovery and runtime bridges for eligible native types; abstract or exceptional types may need a method list or a custom factory. See [serialization.md](serialization.md) before adding raw, shared or weak pointer fields.
+To serialize a graph rather than a single already-constructed object, use `write_graph`/`read_graph_strict` and keep the returned `CObjectGraph` alive for borrowed references and weak-only targets. A graph node may first be encountered through a raw or weak pointer; a later shared pointer uses the same native control block. The root-owned tree API rejects non-null non-owning relationships, independently of its no-repeated-identities rule. See [object lifetime after reconstruction](serialization.md#object-lifetime-after-reconstruction). The normal class terminator generates compatible recovery and runtime bridges for eligible native types; abstract or exceptional types may need a method list or a custom factory. See [serialization.md](serialization.md) before adding raw, shared or weak pointer fields.
 
 ## 2. Discover, retain, load and purge a resource
 
@@ -186,7 +186,7 @@ Images& images() {
     static Images catalog({"images", "Images"});
     return catalog;
 }
-using ImageRef = ResourceIndex<images>;
+using ImageRef = CResourceIndex<images>;
 
 int main() {
     auto& catalog = images();
@@ -215,7 +215,7 @@ c++ -std=c++20 -Iinclude asset.cpp -o asset
 
 Discovery and retaining an index do not load payloads. Dereferencing the index loads the payload. Releasing the last index does not unload it. Purging unloads the zero-count payload but keeps the name and index valid. The demonstration uses a static-lifetime load counter. In production any captured loader state must outlive the catalog's loader use.
 
-For reflected resource members use `LO6RS_RESOURCE_PROPERTY` and `LO6RS_SET_RESOURCE` to keep native and reflected writes on the same validation/callback path. For dependencies between catalogs use the owner tag and `MasterResourceList`; see [catalogs.md](catalogs.md). Persisted resource references are resolved by name, independently of object graph identity tokens.
+For reflected resource members use `LO6RS_RESOURCE_PROPERTY` and `LO6RS_SET_RESOURCE` to keep native and reflected writes on the same validation/callback path. For dependencies between catalogs use the owner tag and `CMasterResourceList`; see [catalogs.md](catalogs.md). Persisted resource references are resolved by name, independently of object graph identity tokens.
 
 ## Where to go next
 

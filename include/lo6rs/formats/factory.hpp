@@ -46,8 +46,8 @@ template <class F> const Format& format() {
                       }) {
             // A derived format that overrides field parsing but inherits LegacyText's
             // optional lexical hook must not silently bypass its custom parser.
-            if constexpr (&F::next_field_header != &LegacyText::next_field_header ||
-                          &F::next_field == &LegacyText::next_field) {
+            if constexpr (&F::next_field_header != &CLegacyText::next_field_header ||
+                          &F::next_field == &CLegacyText::next_field) {
                 result.next_field_header = &F::next_field_header;
                 result.write_preserved_header = &F::write_preserved_header;
             }
@@ -68,10 +68,10 @@ template <class F> const Format& format() {
                        &F::next_field == &Base::next_field &&
                        &F::next_field_header == &Base::next_field_header;
             };
-            if constexpr ((&F::layout_codec != &LegacyText::layout_codec &&
+            if constexpr ((&F::layout_codec != &CLegacyText::layout_codec &&
                            &F::layout_codec != &Text::layout_codec) ||
-                          (&F::layout_codec == &LegacyText::layout_codec &&
-                           same_layout_grammar.template operator()<LegacyText>()) ||
+                          (&F::layout_codec == &CLegacyText::layout_codec &&
+                           same_layout_grammar.template operator()<CLegacyText>()) ||
                           (&F::layout_codec == &Text::layout_codec &&
                            same_layout_grammar.template operator()<Text>()))
                 result.field_layout = &F::layout_codec();
@@ -81,8 +81,8 @@ template <class F> const Format& format() {
                           &F::read_generic;
                       }) {
             // Do not automatically apply LegacyText's end rules to another grammar.
-            if constexpr (&F::complete_generic_value != &LegacyText::complete_generic_value ||
-                          &F::read_generic == &LegacyText::read_generic)
+            if constexpr (&F::complete_generic_value != &CLegacyText::complete_generic_value ||
+                          &F::read_generic == &CLegacyText::read_generic)
                 result.complete_generic_value = &F::complete_generic_value;
         }
         if constexpr (requires { F::generic_reference_scan; })
@@ -239,7 +239,7 @@ template <class F> const Format& format() {
             result.opaque_context_key = &F::opaque_context_key;
         if constexpr (requires { &F::candidate_value_equivalent; })
             result.candidate_value_equivalent = &F::candidate_value_equivalent;
-        else if constexpr (std::same_as<F, Text> || std::same_as<F, LegacyText>)
+        else if constexpr (std::same_as<F, Text> || std::same_as<F, CLegacyText>)
             result.candidate_value_equivalent = &detail::text_candidate_equivalent;
         return result;
     }();

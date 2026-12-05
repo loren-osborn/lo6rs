@@ -20,7 +20,7 @@ using namespace lo6rs;
         CHECK(caught);                                                                             \
     } while (false)
 enum class Mode : int { idle = 4, patrol = -3, attack = 20 };
-inline constexpr StaticEnumLabels labels(std::array{EnumLabel{Mode::patrol, "patrol", "On Patrol"},
+inline constexpr CStaticEnumLabels labels(std::array{CEnumLabel{Mode::patrol, "patrol", "On Patrol"},
                                                     LO6RS_ENUM_LABEL(Mode, idle, "Idle"),
                                                     LO6RS_ENUM_LABEL(Mode, attack, "Attack")});
 static_assert(labels.size() == 3 && labels.entries()[0].value == Mode::patrol);

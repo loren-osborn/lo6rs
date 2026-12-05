@@ -10,5 +10,5 @@ struct B {
 int main() {
     StaticResourceList<int, A> a({"a", "A"});
     StaticResourceList<int, B> b({"b", "B"});
-    MasterResourceList master(a, b);
+    CMasterResourceList master(a, b);
 }

@@ -8,7 +8,7 @@ namespace lo6rs {
 template <class T, class A = std::allocator<T>>
     requires(!std::same_as<T, bool>) && std::default_initializable<A> &&
             (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
-class CSequenceType final : public NativeType<std::vector<T, A>> {
+class CSequenceType final : public CNativeType<std::vector<T, A>> {
     TypedType<T> element_;
 
 public:

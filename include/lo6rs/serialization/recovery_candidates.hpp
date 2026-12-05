@@ -24,8 +24,8 @@ inline bool value_candidate(const CType& type, std::size_t remaining) {
         return !type.element_type() || value_candidate(*type.element_type(), remaining - 1);
     }
 }
-inline std::shared_ptr<const RuntimeValue> decode_candidate(const TypePtr& type,
-                                                            const GenericValue& sample,
+inline std::shared_ptr<const CRuntimeValue> decode_candidate(const TypePtr& type,
+                                                            const CGenericValue& sample,
                                                             const Format& f, const Context& probe) {
     if (!type->supports_owned_value())
         return {};
@@ -41,7 +41,7 @@ inline std::shared_ptr<const RuntimeValue> decode_candidate(const TypePtr& type,
     }
     // Construct once: promotion retains exactly the value that was proved.
     // Native lifetime failures are not codec mismatches.
-    auto value = memory::make_shared<RuntimeValue>(type, decoded);
+    auto value = memory::make_shared<CRuntimeValue>(type, decoded);
     try {
         if (detail::candidate_matches(*value, sample, f, probe))
             return value;

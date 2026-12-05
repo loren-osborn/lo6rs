@@ -6,7 +6,7 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs::resources {
-template <class Ref> class ResourceIndexType final : public NativeType<Ref> {
+template <class Ref> class ResourceIndexType final : public CNativeType<Ref> {
 public:
     void visit_resource_references(const void* p,
                                    const ResourceReferenceVisitor& visit) const override {

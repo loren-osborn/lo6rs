@@ -5,7 +5,7 @@
 #include <lo6rs/reflection/native_type.hpp>
 
 namespace lo6rs {
-template <class T> class COptionalType final : public NativeType<std::optional<T>> {
+template <class T> class COptionalType final : public CNativeType<std::optional<T>> {
     TypedType<T> element_;
     using Value = std::optional<T>;
 
@@ -106,7 +106,7 @@ public:
     void restore_value(void* p, const memory::any& a) const override {
         auto& next = memory::any_cast<const Value&>(a);
         auto& target = *static_cast<Value*>(p);
-        if constexpr (detail::SafeCopyAssignment<Value>::value)
+        if constexpr (detail::CSafeCopyAssignment<Value>::value)
             target = next;
         else if constexpr (std::is_nothrow_move_constructible_v<T>) {
             Value staged(next);

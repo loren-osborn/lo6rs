@@ -6,7 +6,7 @@ class QtBackend final : public Backend {
 public:
     void present(Session&) override;
     std::optional<std::string> prompt(const CProperty&, std::string_view) override;
-    std::optional<std::string> prompt_inferred(const ReflectedPropertyView&,
+    std::optional<std::string> prompt_inferred(const CReflectedPropertyView&,
                                                std::string_view) override;
 
 private:

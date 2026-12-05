@@ -7,8 +7,8 @@
 #include <lo6rs/formats/binary.hpp>
 
 namespace lo6rs::serialization {
-template <auto A, bool N, class O, class F> struct Codec<resources::ResourceIndex<A, N, O>, F> {
-    using Ref = resources::ResourceIndex<A, N, O>;
+template <auto A, bool N, class O, class F> struct Codec<resources::CResourceIndex<A, N, O>, F> {
+    using Ref = resources::CResourceIndex<A, N, O>;
     static constexpr bool custom_write =
         requires(std::ostream& out, const CListBase& list, std::string_view name,
                  const Context& c) { F::resource_name_write(out, list, name, c); };

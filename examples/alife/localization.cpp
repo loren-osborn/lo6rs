@@ -12,24 +12,24 @@ void extract_localization(const fs::path& levels_directory, const fs::path& outp
     using namespace localization;
     require(!fs::exists(output), "localization output directory already exists");
     discover(levels_directory);
-    ExtractionCatalog extraction;
-    extraction.record(LocalizedString("Running", "simulation status"));
-    extraction.record(LocalizedString("Paused", "simulation status"));
+    CExtractionCatalog extraction;
+    extraction.record(CLocalizedString("Running", "simulation status"));
+    extraction.record(CLocalizedString("Paused", "simulation status"));
     for (auto index : levels().ids()) {
         LevelRef ref(index);
-        extraction.record(LocalizedString(ref->data->title, "level title"),
+        extraction.record(CLocalizedString(ref->data->title, "level title"),
                           std::string(levels().item_name(index).programmatic));
     }
     extraction.write_files(output);
 }
 void write_language_pack(const fs::path& path) {
     using namespace localization;
-    LanguagePack pack;
-    pack.add(LocalizedString("Maze", "level title"), "Laberinto");
-    pack.add(LocalizedString("Meadow", "level title"), "Pradera");
-    pack.add(LocalizedString("Volcanic springs", "level title"), "Manantiales volcánicos");
-    pack.add(LocalizedString("Running", "simulation status"), "En marcha");
-    pack.add(LocalizedString("Paused", "simulation status"), "En pausa");
+    CLanguagePack pack;
+    pack.add(CLocalizedString("Maze", "level title"), "Laberinto");
+    pack.add(CLocalizedString("Meadow", "level title"), "Pradera");
+    pack.add(CLocalizedString("Volcanic springs", "level title"), "Manantiales volcánicos");
+    pack.add(CLocalizedString("Running", "simulation status"), "En marcha");
+    pack.add(CLocalizedString("Paused", "simulation status"), "En pausa");
     std::ostringstream out(std::ios::binary);
     pack.write(out, file_format(path), context());
     write_new(path, out.str());
