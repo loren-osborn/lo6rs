@@ -1,5 +1,7 @@
 # Interlanguage Call Portability Layer (ILCPL)
 
+![ILCPL — interlocking blue and purple links connecting C++ and other programming languages](docs/images/ilcpl-logo.png)
+
 ILCPL is an independent C++20 library under development for predictable,
 bidirectional function calls between C++ and other programming languages.
 It is currently developed in the LO6RS repository as an in-tree component,
