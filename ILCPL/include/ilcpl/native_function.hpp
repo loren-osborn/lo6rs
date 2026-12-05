@@ -22,7 +22,10 @@ struct CFunctionSignature {
 
 enum class InvocationError { none, wrong_arity, argument_conversion, native_exception,
                              no_viable_overload, ambiguous_overload, invalid_receiver, handle_exhausted, unknown_member, read_only_member, invalid_callable, script_exception,
-                             return_conversion, missing_result, unexpected_result, missing_object_registry };
+                             return_conversion, missing_result, unexpected_result, missing_object_registry, invalid_return_lifetime };
+
+/// Explicit contract for non-owning pointer and reference results.
+enum class ReturnLifetime { none, registered_object, receiver };
 
 /// A smaller score is preferable for one argument. Never sum scores over arguments.
 struct ArgumentScore {
@@ -272,12 +275,40 @@ inline InvocationResult handle_result(ObjectHandle handle) {
     return {BoundaryValue{std::move(handle)}, InvocationError::none, {}, ConversionError::none};
 }
 
+template <class R> using ReturnTarget = std::remove_reference_t<std::conditional_t<std::is_pointer_v<R>, std::remove_pointer_t<R>, R>>;
+template <class R> inline constexpr bool indirect_return =
+    (std::is_pointer_v<R> || std::is_lvalue_reference_v<R>) &&
+    std::is_object_v<ReturnTarget<R>> && !std::is_volatile_v<ReturnTarget<R>> && !std::is_array_v<ReturnTarget<R>>;
+
+template <class R, ReturnLifetime Lifetime>
+InvocationResult reference_result(ObjectRegistry& objects, R value, const ObjectHandle& receiver = {}) {
+    static_assert(indirect_return<R> && Lifetime != ReturnLifetime::none);
+    auto* address = [&] {
+        if constexpr (std::is_pointer_v<R>)
+            return value;
+        else
+            return std::addressof(value);
+    }();
+    if (!address)
+        return {BoundaryValue{Null{}}, InvocationError::none, {}, ConversionError::none};
+    auto handle = [&] {
+        if constexpr (Lifetime == ReturnLifetime::receiver)
+            return objects.alias(receiver, *address);
+        else
+            return objects.find_registered(*address);
+    }();
+    if (!handle)
+        return failure(InvocationError::invalid_return_lifetime);
+    return handle_result(std::move(handle));
+}
+
 // Free and member functions share argument preparation and ranking.
-template <auto Function, class R, bool Noexcept, class... Args>
+template <auto Function, ReturnLifetime Lifetime, class R, bool Noexcept, class... Args>
 struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
-    static_assert(std::is_void_v<R> || function_detail::direct_type<R> ||
-        (std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R>),
-        "reference, pointer and other native returns require an explicit lifetime contract");
+    static_assert((Lifetime == ReturnLifetime::none && (std::is_void_v<R> || function_detail::direct_type<R> ||
+        (std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R>))) ||
+        (Lifetime == ReturnLifetime::registered_object && indirect_return<R>),
+        "non-owning free-function results require the registered_object lifetime contract");
     static constexpr bool requires_registry = !(function_detail::direct_type<Args> && ...) ||
         (!std::is_void_v<R> && !function_detail::direct_type<R>);
     static void register_types(TypeCatalog& catalog) {
@@ -296,6 +327,8 @@ struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
                 return {};
             } else if constexpr (function_detail::direct_type<R>) {
                 return function_detail::return_value<R>(Function(std::forward<decltype(args)>(args)...), resource);
+            } else if constexpr (indirect_return<R>) {
+                return reference_result<R, Lifetime>(*objects, Function(std::forward<decltype(args)>(args)...));
             } else {
                 return handle_result(objects->make<R>(Function(std::forward<decltype(args)>(args)...)));
             }
@@ -314,11 +347,11 @@ struct FreeFunctionBinding : Signature<R, Noexcept, Args...> {
     }
 };
 
-template <auto Function, class Pointer = decltype(Function)> struct FunctionBinding;
-template <auto Function, class R, class... Args>
-struct FunctionBinding<Function, R (*)(Args...)> : FreeFunctionBinding<Function, R, false, Args...> {};
-template <auto Function, class R, class... Args>
-struct FunctionBinding<Function, R (*)(Args...) noexcept> : FreeFunctionBinding<Function, R, true, Args...> {};
+template <auto Function, ReturnLifetime Lifetime, class Pointer = decltype(Function)> struct FunctionBinding;
+template <auto Function, ReturnLifetime Lifetime, class R, class... Args>
+struct FunctionBinding<Function, Lifetime, R (*)(Args...)> : FreeFunctionBinding<Function, Lifetime, R, false, Args...> {};
+template <auto Function, ReturnLifetime Lifetime, class R, class... Args>
+struct FunctionBinding<Function, Lifetime, R (*)(Args...) noexcept> : FreeFunctionBinding<Function, Lifetime, R, true, Args...> {};
 
 } // namespace object_call_detail
 
@@ -327,9 +360,9 @@ struct FunctionBinding<Function, R (*)(Args...) noexcept> : FreeFunctionBinding<
 /// Signature metadata has static storage and does not borrow the catalog.
 class CFunction {
 public:
-    template <auto Function> [[nodiscard]] static CFunction bind(TypeCatalog& catalog) {
+    template <auto Function, ReturnLifetime Lifetime = ReturnLifetime::none> [[nodiscard]] static CFunction bind(TypeCatalog& catalog) {
         static_assert(Function != nullptr, "A registered function must not be null");
-        using B = object_call_detail::FunctionBinding<Function>;
+        using B = object_call_detail::FunctionBinding<Function, Lifetime>;
         B::register_types(catalog);
         return CFunction{&B::signature, &B::invoke, &B::assess};
     }

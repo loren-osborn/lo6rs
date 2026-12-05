@@ -24,6 +24,7 @@ enum class ScriptErrorCategory { none, type_error, reference_error, runtime_erro
     case InvocationError::invalid_receiver:
     case InvocationError::unknown_member:
     case InvocationError::invalid_callable:
+    case InvocationError::invalid_return_lifetime:
         return ScriptErrorCategory::reference_error;
     case InvocationError::native_exception:
     case InvocationError::script_exception:
@@ -50,6 +51,7 @@ enum class ScriptErrorCategory { none, type_error, reference_error, runtime_erro
     case InvocationError::unknown_member: return "Unknown native member";
     case InvocationError::read_only_member: return "Native member is read-only";
     case InvocationError::invalid_callable: return "Invalid or expired callable";
+    case InvocationError::invalid_return_lifetime: return "Native return does not satisfy its registered lifetime contract";
     case InvocationError::script_exception: return "Scripting invocation failed";
     case InvocationError::return_conversion: return "Result cannot be converted to the destination type";
     case InvocationError::missing_result: return "Expected a result but the callable returned none";

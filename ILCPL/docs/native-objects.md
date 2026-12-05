@@ -46,8 +46,37 @@ Initial scope: ordinary unqualified and const member functions, including
 Exact and qualification-only matches rank ahead of base conversions. Base
 conversions prefer an otherwise equivalent non-const match for mutable handles;
 more-specific base ranking remains later work. Qualified (nonvirtual) base
-calls, rvalue references, explicit ownership transfer and
-reference/pointer returns requiring lifetime annotations remain unsupported.
+calls and rvalue references remain unsupported. Explicit ownership transfer
+is later work.
+
+## Non-owning native results
+
+Register a reference or pointer result with a compile-time lifetime policy:
+
+```cpp
+const auto child = ilcpl::CMethod::bind<&Parent::child,
+    ilcpl::ReturnLifetime::receiver>(types);
+const auto lookup = ilcpl::CFunction::bind<&lookup_object,
+    ilcpl::ReturnLifetime::registered_object>(types);
+```
+
+`registered_object` works for free or member functions and requires an already
+registered exact native type/address in the supplied registry. It preserves
+that object's identity and ownership. A mutable result requires an entry
+previously exposed with mutable access. A non-null result without a matching
+live entry produces `invalid_return_lifetime`; native code may already have
+executed. Null pointers return the neutral null value.
+
+`receiver` is available for member functions only. It requires the receiver to
+belong to the supplied registry before the call. It creates a dependent view
+retaining its receiver, or reuses the receiver's identity for an exact self
+reference. The application promises that the returned subobject remains valid
+for as long as the receiver is alive; use a different contract for unstable
+storage (such as elements of reallocatable containers). The library cannot
+infer arbitrary C++ subobject lifetimes. Const receivers and const results
+produce read-only views. Borrowed receiver invalidation also invalidates its
+dependent handles. Separately registered ownership and different anchors
+cannot silently merge. Neither policy transfers ownership.
 The [free-function API](native-functions.md) uses the same typed argument and ranking machinery.
 Constructor and member overload sets are covered by the subsequent member
 lookup milestone. Native exceptions, when enabled, use the same structured

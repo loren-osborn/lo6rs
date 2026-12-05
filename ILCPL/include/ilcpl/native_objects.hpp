@@ -7,11 +7,12 @@
 namespace ilcpl {
 namespace object_call_detail {
 
-template <auto Method, class Receiver, class R, bool Noexcept, class... Args>
+template <auto Method, ReturnLifetime Lifetime, class Receiver, class R, bool Noexcept, class... Args>
 struct MethodBinding : Signature<R, Noexcept, Args...> {
-    static_assert(std::is_void_v<R> || function_detail::direct_type<R> ||
-        (std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R>),
-        "reference, pointer and other native returns require an explicit lifetime contract");
+    static_assert((Lifetime == ReturnLifetime::none && (std::is_void_v<R> || function_detail::direct_type<R> ||
+        (std::is_class_v<R> && !std::is_const_v<R> && std::is_move_constructible_v<R>))) ||
+        (Lifetime != ReturnLifetime::none && indirect_return<R>),
+        "reference and pointer returns require an explicit lifetime contract");
     static void register_types(TypeCatalog& catalog) {
         Signature<R, Noexcept, Args...>::register_types(catalog);
         catalog.register_type<Receiver>();
@@ -35,12 +36,17 @@ struct MethodBinding : Signature<R, Noexcept, Args...> {
         auto* self = retained.template get_compatible<Receiver>();
         if (!self)
             return failure(InvocationError::invalid_receiver);
+        if constexpr (Lifetime == ReturnLifetime::receiver)
+            if (!objects.contains(receiver))
+                return failure(InvocationError::invalid_return_lifetime);
         return object_call_detail::invoke<Args...>(objects, [&](auto&&... args) -> InvocationResult {
             if constexpr (std::is_void_v<R>) {
                 std::invoke(Method, *self, std::forward<decltype(args)>(args)...);
                 return {};
             } else if constexpr (function_detail::direct_type<R>) {
                 return function_detail::return_value<R>(std::invoke(Method, *self, std::forward<decltype(args)>(args)...), resource);
+            } else if constexpr (indirect_return<R>) {
+                return reference_result<R, Lifetime>(objects, std::invoke(Method, *self, std::forward<decltype(args)>(args)...), retained);
             } else {
                 return handle_result(objects.make<R>(std::invoke(Method, *self, std::forward<decltype(args)>(args)...)));
             }
@@ -48,15 +54,15 @@ struct MethodBinding : Signature<R, Noexcept, Args...> {
     }
 };
 
-template <auto Method, class Pointer = decltype(Method)> struct MethodTraits;
-template <auto Method, class C, class R, class... Args>
-struct MethodTraits<Method, R (C::*)(Args...)> : MethodBinding<Method, C, R, false, Args...> { using Receiver = C; };
-template <auto Method, class C, class R, class... Args>
-struct MethodTraits<Method, R (C::*)(Args...) const> : MethodBinding<Method, const C, R, false, Args...> { using Receiver = const C; };
-template <auto Method, class C, class R, class... Args>
-struct MethodTraits<Method, R (C::*)(Args...) noexcept> : MethodBinding<Method, C, R, true, Args...> { using Receiver = C; };
-template <auto Method, class C, class R, class... Args>
-struct MethodTraits<Method, R (C::*)(Args...) const noexcept> : MethodBinding<Method, const C, R, true, Args...> { using Receiver = const C; };
+template <auto Method, ReturnLifetime Lifetime, class Pointer = decltype(Method)> struct MethodTraits;
+template <auto Method, ReturnLifetime Lifetime, class C, class R, class... Args>
+struct MethodTraits<Method, Lifetime, R (C::*)(Args...)> : MethodBinding<Method, Lifetime, C, R, false, Args...> { using Receiver = C; };
+template <auto Method, ReturnLifetime Lifetime, class C, class R, class... Args>
+struct MethodTraits<Method, Lifetime, R (C::*)(Args...) const> : MethodBinding<Method, Lifetime, const C, R, false, Args...> { using Receiver = const C; };
+template <auto Method, ReturnLifetime Lifetime, class C, class R, class... Args>
+struct MethodTraits<Method, Lifetime, R (C::*)(Args...) noexcept> : MethodBinding<Method, Lifetime, C, R, true, Args...> { using Receiver = C; };
+template <auto Method, ReturnLifetime Lifetime, class C, class R, class... Args>
+struct MethodTraits<Method, Lifetime, R (C::*)(Args...) const noexcept> : MethodBinding<Method, Lifetime, const C, R, true, Args...> { using Receiver = const C; };
 
 template <class T, class... Args> struct ConstructorBinding : Signature<T, std::is_nothrow_constructible_v<T, Args...>, Args...> {
     static_assert(std::is_constructible_v<T, Args...>);
@@ -72,9 +78,9 @@ template <class T, class... Args> struct ConstructorBinding : Signature<T, std::
 /// argument conversion; const views cannot invoke mutable methods.
 class CMethod {
 public:
-    template <auto Method> static CMethod bind(TypeCatalog& catalog) {
+    template <auto Method, ReturnLifetime Lifetime = ReturnLifetime::none> static CMethod bind(TypeCatalog& catalog) {
         static_assert(Method != nullptr);
-        using B = object_call_detail::MethodTraits<Method>;
+        using B = object_call_detail::MethodTraits<Method, Lifetime>;
         B::register_types(catalog);
         return {&native_type<typename B::Receiver>(), &B::signature, &B::assess_receiver, &B::assess, &B::invoke};
     }

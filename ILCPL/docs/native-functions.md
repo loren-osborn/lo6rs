@@ -80,8 +80,9 @@ but not references. By-value copyable objects are copied only after all
 arguments have been validated. A movable class result becomes a new owned
 handle. A mutable primitive reference accepts a handle to a native cell.
 The registry defers collection during the native invocation; callers should
-use a common registry for cooperating handles. Non-owning native returns and
-ownership-transfer arguments require their own explicit lifetime contracts.
+use a common registry for cooperating handles. Non-owning native returns use the explicit `ReturnLifetime::registered_object`
+policy described in [native member functions](native-objects.md). Ownership-transfer
+arguments require a separate lifetime contract.
 See the separate member, constructor, callable and language-binding contracts for
 subsequent extensions. The already selected
 function may itself be an explicitly disambiguated C++ overload.

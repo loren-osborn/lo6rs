@@ -13,7 +13,7 @@
 
 namespace ilcpl {
 
-enum class ObjectOwnership { owned, borrowed, shared };
+enum class ObjectOwnership { owned, borrowed, shared, dependent };
 using ObjectId = std::uint64_t;
 
 namespace object_detail {
@@ -34,7 +34,15 @@ struct Entry {
     ObjectOwnership ownership;
     std::shared_ptr<const void> owner;
     std::shared_ptr<const BaseConversions> bases;
+    bool mutable_access;
+    std::shared_ptr<Entry> anchor;
 };
+inline bool alive(const Entry* entry) noexcept {
+    for (; entry; entry = entry->anchor.get())
+        if (!entry->address)
+            return false;
+    return true;
+}
 // Single-threaded contract. Zero is reserved; exhaustion never reuses an ID.
 inline ObjectId last_id = 0;
 } // namespace object_detail
@@ -48,7 +56,7 @@ public:
     [[nodiscard]] std::optional<TypeId> type() const noexcept {
         return entry_ ? std::optional{entry_->type} : std::nullopt;
     }
-    [[nodiscard]] explicit operator bool() const noexcept { return entry_ && entry_->address; }
+    [[nodiscard]] explicit operator bool() const noexcept { return entry_ && object_detail::alive(entry_.get()); }
     [[nodiscard]] bool is_const() const noexcept { return readonly_; }
     [[nodiscard]] std::optional<ObjectOwnership> ownership() const noexcept {
         return entry_ ? std::optional{entry_->ownership} : std::nullopt;
@@ -138,6 +146,37 @@ public:
     template <class T> [[nodiscard]] ObjectHandle borrow(T& object) {
         return expose(object, ObjectOwnership::borrowed, {});
     }
+    /// Recover a previously exposed exact-type object without inventing an
+    /// ownership policy. A const-only registration cannot grant mutable access.
+    template <class T> [[nodiscard]] ObjectHandle find_registered(T& object) const noexcept {
+        const auto address = static_cast<const void*>(std::addressof(object));
+        for (const auto& entry : entries_)
+            if (entry->address == address && entry->type == type_id<std::remove_const_t<T>>() &&
+                object_detail::alive(entry.get()) && (std::is_const_v<T> || entry->mutable_access))
+                return ObjectHandle(entry, std::is_const_v<T>);
+        return {};
+    }
+    /// Expose a stable subobject tied to a retained receiver. The application
+    /// guarantees that its address remains valid while the receiver is alive.
+    /// A borrowed receiver's invalidation invalidates all dependent views.
+    template <class T> [[nodiscard]] ObjectHandle alias(const ObjectHandle& anchor, T& object) {
+        if (!anchor || !contains(anchor))
+            return {};
+        if (anchor.template get<const std::remove_const_t<T>>() == std::addressof(object))
+            return std::is_const_v<T> ? anchor.as_const() : anchor;
+        const bool readonly = anchor.is_const() || std::is_const_v<T>;
+        if (readonly)
+            return expose(std::as_const(object), ObjectOwnership::dependent, {}, anchor.entry_);
+        return expose(object, ObjectOwnership::dependent, {}, anchor.entry_);
+    }
+    [[nodiscard]] bool contains(const ObjectHandle& handle) const noexcept {
+        if (!handle)
+            return false;
+        for (const auto& entry : entries_)
+            if (entry == handle.entry_)
+                return true;
+        return false;
+    }
     /// Invalidate all views of a borrowed object. Never destroys the object.
     bool invalidate(const ObjectHandle& handle) noexcept {
         if (!handle || handle.entry_->ownership != ObjectOwnership::borrowed)
@@ -188,24 +227,27 @@ public:
     }
 private:
     [[nodiscard]] std::pmr::memory_resource* resource() const noexcept { return entries_.get_allocator().resource(); }
-    template <class T> ObjectHandle expose(T& object, ObjectOwnership ownership, std::shared_ptr<const void> owner) {
+    template <class T> ObjectHandle expose(T& object, ObjectOwnership ownership, std::shared_ptr<const void> owner,
+                                         std::shared_ptr<object_detail::Entry> anchor = {}) {
         static_assert(std::is_object_v<T> && !std::is_volatile_v<T> && !std::is_array_v<T>);
         const auto address = static_cast<const void*>(std::addressof(object));
         const auto type = type_id<std::remove_const_t<T>>();
         for (const auto& entry : entries_) {
-            if (entry->address != address || entry->type != type)
+            if (entry->address != address || entry->type != type || !object_detail::alive(entry.get()))
                 continue;
             // A second ownership policy or unrelated shared control block cannot
             // silently change the original object's lifetime contract.
-            if (entry->ownership != ownership || entry->owner.owner_before(owner) || owner.owner_before(entry->owner))
+            if (entry->ownership != ownership || entry->anchor != anchor ||
+                entry->owner.owner_before(owner) || owner.owner_before(entry->owner))
                 return {};
+            entry->mutable_access = entry->mutable_access || !std::is_const_v<T>;
             return ObjectHandle(entry, std::is_const_v<T>);
         }
         if (object_detail::last_id == std::numeric_limits<ObjectId>::max())
             return {};
         auto entry = std::allocate_shared<object_detail::Entry>(
             std::pmr::polymorphic_allocator<object_detail::Entry>(resource()),
-            object_detail::Entry{++object_detail::last_id, type, address, ownership, std::move(owner), bases_});
+            object_detail::Entry{++object_detail::last_id, type, address, ownership, std::move(owner), bases_, !std::is_const_v<T>, std::move(anchor)});
         entries_.push_back(entry);
         return ObjectHandle(std::move(entry), std::is_const_v<T>);
     }

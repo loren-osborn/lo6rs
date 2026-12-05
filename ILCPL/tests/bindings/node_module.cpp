@@ -31,6 +31,9 @@ struct Counter {
     int add(int n) { return value += n; }
 };
 
+static Counter& same_counter(Counter& value) { return value; }
+static const Counter& read_counter(const Counter& value) { return value; }
+
 struct GaugeBase {
     int value = 7;
     int read() const { return value; }
@@ -114,6 +117,13 @@ static napi_value initialize(napi_env env, napi_value exports) {
             auto handle = convert<ObjectHandle>(args[0]);
             if (!handle) return InvocationResult{{}, InvocationError::argument_conversion, 0, handle.error};
             return InvocationResult{BoundaryValue{handle.value->as_const()}, InvocationError::none, {}, ConversionError::none};
+        }))) return nullptr;
+    const auto same = CFunction::bind<&same_counter, ReturnLifetime::registered_object>(types);
+    const auto view = CFunction::bind<&read_counter, ReturnLifetime::registered_object>(types);
+    if (!publish("sameCounter", make_callable([objects, same](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            return same.invoke(*objects, args, {}, resource);
+        })) || !publish("viewCounter", make_callable([objects, view](std::span<const BoundaryValue> args, std::pmr::memory_resource* resource) {
+            return view.invoke(*objects, args, {}, resource);
         }))) return nullptr;
     objects->register_base<Gauge, GaugeBase>();
     static const auto gauge_get = CMethod::bind<&GaugeBase::read>(types);
