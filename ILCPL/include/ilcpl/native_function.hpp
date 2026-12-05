@@ -30,6 +30,7 @@ struct ArgumentScore {
     unsigned notation_penalty = 0;
     unsigned narrowing_penalty = 0;
     unsigned width_distance = 0;
+    unsigned qualification_penalty = 0;
     auto operator<=>(const ArgumentScore&) const = default;
 };
 

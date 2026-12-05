@@ -135,7 +135,10 @@ must remain alive and immutable for the environment's lifetime. The same
 native identity and access constness reuse a reachable proxy through a weak
 cache. A read-only view is a distinct proxy for the same native object and
 cannot be upgraded through the adapter. Detached bound methods retain their
-receiver. Unregistered objects can still round-trip as opaque proxies.
+receiver. Unregistered objects can still round-trip as opaque proxies. A derived class
+may explicitly expose inherited members using the registered base-conversion
+and class-interface contracts. Its proxy retains its original class identity
+and access constness.
 
 Proxy and callable finalizers release retained handles when Node collects
 them. The registry processes eligible object destruction at an outermost
@@ -157,6 +160,6 @@ application-allocator-controlled. The initial optional test addon uses standard
 Node and C++ allocations for these parts.
 
 This is the first real SDK slice of C6, not the complete three-engine contract.
-Duktape and Lua adapters, cross-engine integration, nonnumeric casts, inheritance and advanced ownership transfer remain
+Duktape and Lua adapters, cross-engine integration, nonnumeric casts, automatic inherited member discovery and advanced ownership transfer remain
 outstanding. LO6RS's existing production scripting implementation is
 unchanged.

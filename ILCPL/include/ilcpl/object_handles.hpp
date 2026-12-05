@@ -17,12 +17,23 @@ enum class ObjectOwnership { owned, borrowed, shared };
 using ObjectId = std::uint64_t;
 
 namespace object_detail {
+// Only ordinary, public, unambiguous C++ base conversions are registrable.
+template <class D, class B> concept PublicBase = std::is_class_v<D> && std::is_class_v<B> &&
+    std::is_same_v<D, std::remove_cv_t<D>> && std::is_same_v<B, std::remove_cv_t<B>> &&
+    !std::is_same_v<D, B> && std::is_base_of_v<B, D> && std::is_convertible_v<D*, B*>;
+struct BaseConversion {
+    TypeId source;
+    TypeId destination;
+    const void* (*adjust)(const void*) noexcept;
+};
+using BaseConversions = std::pmr::vector<BaseConversion>;
 struct Entry {
     ObjectId id;
     TypeId type;
     const void* address;
     ObjectOwnership ownership;
     std::shared_ptr<const void> owner;
+    std::shared_ptr<const BaseConversions> bases;
 };
 // Single-threaded contract. Zero is reserved; exhaustion never reuses an ID.
 inline ObjectId last_id = 0;
@@ -56,6 +67,25 @@ public:
         else
             return static_cast<T*>(const_cast<void*>(entry_->address));
     }
+    /// Exact access or an explicitly registered public base conversion.
+    /// The handle keeps the original object's identity and ownership.
+    template <class T> [[nodiscard]] T* get_compatible() const noexcept {
+        if (auto* exact = get<T>())
+            return exact;
+        if (!*this || (readonly_ && !std::is_const_v<T>))
+            return nullptr;
+        const auto target = type_id<std::remove_const_t<T>>();
+        for (const auto& conversion : *entry_->bases) {
+            if (conversion.source == entry_->type && conversion.destination == target) {
+                const auto* address = conversion.adjust(entry_->address);
+                if constexpr (std::is_const_v<T>)
+                    return static_cast<T*>(address);
+                else
+                    return static_cast<T*>(const_cast<void*>(address));
+            }
+        }
+        return nullptr;
+    }
 private:
     friend class ObjectRegistry;
     ObjectHandle(std::shared_ptr<object_detail::Entry> entry, bool readonly) noexcept
@@ -69,7 +99,8 @@ private:
 class ObjectRegistry {
 public:
     explicit ObjectRegistry(std::pmr::memory_resource* resource = std::pmr::get_default_resource())
-        : entries_(resource) {}
+        : entries_(resource), bases_(std::allocate_shared<object_detail::BaseConversions>(
+            std::pmr::polymorphic_allocator<object_detail::BaseConversions>(resource))) {}
     ObjectRegistry(const ObjectRegistry&) = delete;
     ObjectRegistry& operator=(const ObjectRegistry&) = delete;
     ~ObjectRegistry() {
@@ -77,6 +108,19 @@ public:
         for (const auto& entry : entries_)
             if (entry->ownership == ObjectOwnership::borrowed)
                 entry->address = nullptr;
+    }
+
+    /// Register a C++-checked base conversion for this registry. Duplicate
+    /// registration is harmless, and existing handles see the new relationship.
+    /// Register each desired (concrete source, base destination) pair explicitly.
+    template <class D, class B> requires object_detail::PublicBase<D, B>
+    void register_base() {
+        for (const auto& conversion : *bases_)
+            if (conversion.source == type_id<D>() && conversion.destination == type_id<B>())
+                return;
+        bases_->push_back({type_id<D>(), type_id<B>(), [](const void* address) noexcept -> const void* {
+            return static_cast<const B*>(static_cast<const D*>(address));
+        }});
     }
 
     template <class T, class... Args> [[nodiscard]] ObjectHandle make(Args&&... args) {
@@ -161,11 +205,12 @@ private:
             return {};
         auto entry = std::allocate_shared<object_detail::Entry>(
             std::pmr::polymorphic_allocator<object_detail::Entry>(resource()),
-            object_detail::Entry{++object_detail::last_id, type, address, ownership, std::move(owner)});
+            object_detail::Entry{++object_detail::last_id, type, address, ownership, std::move(owner), bases_});
         entries_.push_back(entry);
         return ObjectHandle(std::move(entry), std::is_const_v<T>);
     }
     std::pmr::vector<std::shared_ptr<object_detail::Entry>> entries_;
+    std::shared_ptr<object_detail::BaseConversions> bases_;
     std::size_t depth_ = 0;
     bool collecting_ = false;
 };

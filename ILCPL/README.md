@@ -9,7 +9,7 @@ not a separately distributed dependency. ILCPL does not depend on LO6RS or
 its type system, allocation utilities, reflection, or serialization facilities.
 
 **Status:** Phase B complete for initial native invocation; Phase C in progress.
-Native handles, member functions, constructors, reverse calls, registered enum
+Native handles, explicit base conversions, member functions, constructors, reverse calls, registered enum
 signatures and the initial Node/V8 binding are implemented. Lua, Duktape and
 advanced native object semantics remain outstanding. Existing LO6RS invocation
 continues to use its existing implementation until migration.

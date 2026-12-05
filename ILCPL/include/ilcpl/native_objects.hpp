@@ -8,7 +8,7 @@ namespace ilcpl {
 namespace object_call_detail {
 
 // Direct primitives use the existing conversion machinery. Native references,
-// pointers and copyable class values bind an exact-type retained handle instead.
+// pointers and copyable class values bind a compatible retained handle instead.
 // No copies of native objects are made while assessing overload candidates.
 template <class T> struct Argument {
     using U = std::remove_reference_t<T>;
@@ -36,9 +36,11 @@ template <class T> struct Argument {
                     return {success(static_cast<Storage>(nullptr), ConversionRank::lossless), {}};
             }
             if (const auto* handle = std::get_if<ObjectHandle>(&value)) {
-                if (auto* address = handle->template get<Target>()) {
-                    const auto rank = (pointer || reference) && std::is_const_v<Target> && !handle->is_const()
-                        ? ConversionRank::promotion : ConversionRank::preferred;
+                if (auto* address = handle->template get_compatible<Target>()) {
+                    const auto rank = handle->type() != type_id<std::remove_const_t<Target>>()
+                        ? ConversionRank::lossless
+                        : (pointer || reference) && std::is_const_v<Target> && !handle->is_const()
+                            ? ConversionRank::promotion : ConversionRank::preferred;
                     return {success(address, rank), *handle};
                 }
             }
@@ -50,7 +52,13 @@ template <class T> struct Argument {
             return function_detail::assess<T>(value, policy);
         } else {
             const auto argument = prepare(value, policy);
-            return {{argument.converted.rank}, argument.converted.error};
+            ArgumentMatch match{{argument.converted.rank}, argument.converted.error};
+            if constexpr ((pointer || reference) && std::is_const_v<Target>) {
+                if (match && argument.retained && !argument.retained.is_const() &&
+                    argument.converted.rank == ConversionRank::lossless)
+                    match.score.qualification_penalty = 1;
+            }
+            return match;
         }
     }
     decltype(auto) get() {
@@ -137,16 +145,21 @@ struct MethodBinding : Signature<R, Noexcept, Args...> {
         catalog.register_type<decltype(Method)>();
     }
     static ArgumentMatch assess_receiver(const ObjectHandle& receiver) {
-        if (!receiver.template get<Receiver>())
+        if (!receiver.template get_compatible<Receiver>())
             return {{}, ConversionError::incompatible};
-        return {{std::is_const_v<Receiver> && !receiver.is_const() ? ConversionRank::promotion : ConversionRank::preferred},
-                ConversionError::none};
+        const bool qualification = std::is_const_v<Receiver> && !receiver.is_const();
+        if (receiver.type() != type_id<std::remove_const_t<Receiver>>()) {
+            ArgumentMatch match{{ConversionRank::lossless}, ConversionError::none};
+            match.score.qualification_penalty = qualification ? 1u : 0u;
+            return match;
+        }
+        return {{qualification ? ConversionRank::promotion : ConversionRank::preferred}, ConversionError::none};
     }
     static InvocationResult invoke(ObjectRegistry& objects, const ObjectHandle& receiver,
                                    std::span<const BoundaryValue> arguments, ConversionPolicy policy,
                                    std::pmr::memory_resource* resource) {
         auto retained = receiver;
-        auto* self = retained.template get<Receiver>();
+        auto* self = retained.template get_compatible<Receiver>();
         if (!self)
             return failure(InvocationError::invalid_receiver);
         return object_call_detail::invoke<Args...>(objects, [&](auto&&... args) -> InvocationResult {

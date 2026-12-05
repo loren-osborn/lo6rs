@@ -31,7 +31,14 @@ Only the unique winning method or constructor executes. The low-level
 and invocation result, whereas `CClass` convenience operations return the
 invocation result alone. All names are matched exactly.
 
-The first implementation has exact-type receiver lookup and no inherited
-member lookup or native base-class pointer adjustments. These require explicit
-registered inheritance information and a later policy decision. Native
-constructors are exposed explicitly, not inferred from the type.
+Inherited members may now be exposed explicitly. For a derived class `T`,
+use `CClass::bind<T, Base1, Base2>(...)` and include the desired inherited
+method/property descriptors in the supplied member arrays. Also register each
+base relationship on the object registry with `register_base<T, Base1>()`,
+etc. A class descriptor still matches the exact exposed native type; it may
+invoke the registered base members on that type's handles. No implicit merge
+of inherited overload sets or C++ name lookup/hiding is attempted. This lets
+the application choose the visible interface without changing proxy identity
+or losing constness. Native virtual member calls retain normal C++ virtual
+dispatch; explicitly qualified nonvirtual base invocation is not supplied.
+Native constructors are exposed explicitly, not inferred from the type.

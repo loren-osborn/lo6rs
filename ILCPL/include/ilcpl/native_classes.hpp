@@ -88,14 +88,21 @@ struct NamedProperty {
 /// This is not a serialization descriptor and imposes no naming conventions.
 class CClass {
 public:
-    template <class T> [[nodiscard]] static std::optional<CClass> bind(TypeCatalog& types, std::string_view name,
+    template <class T, class... Bases> requires (object_detail::PublicBase<T, Bases> && ...)
+    [[nodiscard]] static std::optional<CClass> bind(TypeCatalog& types, std::string_view name,
         std::span<const NamedMethod> methods, std::span<const NamedProperty> properties,
         std::span<const ConstructorCandidate> constructors = {}) {
         static_assert(std::is_class_v<T> && std::is_same_v<T, std::remove_cv_t<T>>);
         if (name.empty())
             return {};
         const auto valid_method = [](const CMethod& method) {
-            return method.receiver_type().id() == type_id<T>() || method.receiver_type().id() == type_id<const T>();
+            const auto receiver = method.receiver_type().id();
+            return receiver == type_id<T>() || receiver == type_id<const T>() ||
+                ((receiver == type_id<Bases>() || receiver == type_id<const Bases>()) || ...);
+        };
+        const auto mutable_method = [](const CMethod& method) {
+            const auto receiver = method.receiver_type().id();
+            return receiver == type_id<T>() || ((receiver == type_id<Bases>()) || ...);
         };
         const auto valid_name = [](std::string_view member) { return !member.empty() && member != "class"; };
         for (std::size_t i = 0; i < methods.size(); ++i) {
@@ -114,7 +121,7 @@ public:
             if (!valid_name(property.name) || !valid_method(property.getter) ||
                 !property.getter.signature().parameters.empty() || property.getter.signature().return_type->id() == type_id<void>())
                 return {};
-            if (property.setter && (!valid_method(*property.setter) || property.setter->receiver_type().id() != type_id<T>() ||
+            if (property.setter && (!mutable_method(*property.setter) ||
                 property.setter->signature().parameters.size() != 1 || property.setter->signature().return_type->id() != type_id<void>()))
                 return {};
             for (const auto& method : methods)
@@ -128,6 +135,7 @@ public:
             if (candidate.function.signature().return_type->id() != type_id<T>() ||
                 candidate.trailing_defaults.size() > candidate.function.signature().parameters.size())
                 return {};
+        (types.register_type<Bases>(), ...);
         return CClass(types.register_type<T>(), name, methods, properties, constructors);
     }
     [[nodiscard]] std::string_view name() const noexcept { return name_; }

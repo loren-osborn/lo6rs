@@ -36,9 +36,9 @@ invocation features in vertical slices as later milestones require them.
 
 | Item | Milestone | Acceptance evidence | Status |
 |---|---|---|---|
-| C1 | Native handles and lifetime | Non-reused identities, constness, ownership and expiry tested. | Initial scope complete: exact types and explicit borrowed invalidation. |
-| C2 | Member functions and constructors | Ordinary native objects can be constructed and called without CObject. | Initial scope complete: exact receiver types, primitive, registered enum and handle arguments, owned class results. |
-| C3 | Member lookup and introspection | One exposed method per overload set, properties and read-only class query. | Initial scope complete: exact-type interfaces; inheritance still pending. |
+| C1 | Native handles and lifetime | Non-reused identities, constness, ownership and expiry tested. | Initial scope complete: exact types, explicit public base conversions and borrowed invalidation. |
+| C2 | Member functions and constructors | Ordinary native objects can be constructed and called without CObject. | Initial scope complete: primitive, registered enum and handle arguments, explicit base conversions, owned class results. |
+| C3 | Member lookup and introspection | One exposed method per overload set, properties and read-only class query. | Initial scope complete: exact-type interfaces and explicit inherited member exposure; automatic member discovery pending. |
 | C4 | Reverse invocation and callables | Signature-checked calls in both directions using a simulated binding. | Initial scope complete: typed direct values (including registered enums) and retained handles. |
 | C5 | Error translation | Structured errors independent of C++ exceptions and native script error translation; define reverse-call failure policy before C4 requires it. | Neutral contract and actual Node translation tested; other engine mappings follow C6. |
 | C6 | Actual scripting bindings | Duktape, Lua and Node/V8 individually pass shared behavioral tests; application bindings remain possible. | In progress: Node-API direct values, callbacks, proxies, numeric casts, enum round trips and error tests pass. Duktape and Lua pending. |

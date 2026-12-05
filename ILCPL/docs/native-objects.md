@@ -24,12 +24,13 @@ if (instance) {
 }
 ```
 
-Member descriptors record the exact receiver type (including constness),
+Member descriptors record the declared receiver type (including constness),
 parameter/result types and `noexcept` information. An invalid, expired or
 wrong-type receiver, or a mutable call on a const view, is rejected before
 invocation. Arguments are validated before executing user code; errors retain
 the argument index. Direct values use primitive and registered enum conversions; references and
-pointers use exact native handle types. Null is accepted for pointer arguments,
+pointers use exact native handle types or explicitly registered public base
+conversions (see [object handles](object-handles.md)). Null is accepted for pointer arguments,
 not reference arguments. Copyable by-value object arguments are copied only
 when the selected call executes. Mutable primitive references can bind a
 native cell, e.g. `objects.make<int>(0)`, without modifying the C++ signature.
@@ -41,8 +42,11 @@ meaning. The invocation holds prepared handle arguments and the receiver
 while user code executes and defers registry collection during that call.
 
 Initial scope: ordinary unqualified and const member functions, including
-`noexcept`; exact receiver and argument types. Qualified base calls,
-inheritance adjustments, rvalue references, explicit ownership transfer and
+`noexcept`; exact receiver and argument types plus registered base conversions.
+Exact and qualification-only matches rank ahead of base conversions. Base
+conversions prefer an otherwise equivalent non-const match for mutable handles;
+more-specific base ranking remains later work. Qualified (nonvirtual) base
+calls, rvalue references, explicit ownership transfer and
 reference/pointer returns requiring lifetime annotations remain unsupported.
 The free-function API supports direct primitives and registered enums, but not typed object arguments yet.
 Constructor and member overload sets are covered by the subsequent member

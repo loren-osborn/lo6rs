@@ -63,6 +63,17 @@ assert.equal(retained(), 1);
 assert.equal(retained(), 2);
 assert.equal(original(), 999);
 
+const gauge = new binding.Gauge();
+assert.equal(gauge.class, 'Gauge');
+assert.deepEqual(Object.keys(gauge).sort(), ['class', 'read', 'value']);
+assert.equal(gauge.read(), 7);
+gauge.value = 12;
+assert.equal(gauge.read(), 12);
+const constGauge = binding.asConst(gauge);
+assert.equal(constGauge.read(), 12);
+assert.throws(() => { constGauge.value = 4; }, TypeError);
+assert.equal(binding.echo(gauge), gauge);
+
 const counter = new binding.Counter(5);
 assert.equal(counter.class, 'Counter');
 assert.deepEqual(Object.keys(counter).sort(), ['add', 'choose', 'class', 'readonly', 'value']);

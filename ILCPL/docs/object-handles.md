@@ -25,8 +25,27 @@ views then become unusable. This is a lifetime contract, not automatic
 tracking of arbitrary native destructors.
 
 `get<T>()` checks the exact unqualified type, validity and access constness;
-it returns null for mismatches. Inheritance conversions are not yet provided.
-Native callers must retain the handle while using the returned pointer.
+it returns null for mismatches. Native callers must retain the handle while
+using the returned pointer.
+
+## Registered base conversions
+
+```cpp
+objects.register_base<Derived, Base>();
+auto derived = objects.make<Derived>();
+auto* base = derived.get_compatible<Base>();
+```
+
+`get_compatible<T>()` additionally accepts explicitly registered public,
+unambiguous base conversions. The C++ compiler performs the pointer adjustment,
+including multiple and virtual inheritance. Already exposed objects see newly
+registered conversions; repeated registration is harmless. Register each exact
+source/destination pair explicitly, even for an indirect base; registrations
+are not chained. No downcasts or automatic dynamic type discovery are supplied.
+Base access preserves the original handle identity, constness and lifetime.
+The registry does not merge separately exposed base subobjects with a derived
+object. The shared conversion table remains available to retained handles
+after registry teardown.
 Bindings retain handles in private proxy storage.
 
 Registry ownership keeps owned/shared objects alive until `collect()` or the
@@ -37,4 +56,4 @@ retained owning handles may outlive the registry, with destruction at their
 final release. An application-provided memory resource must outlive all
 handles and registry allocations. Calls are synchronous and single-threaded;
 execution guards must not outlive their registry. Automatic engine finalization,
-cycle collection, inheritance and ownership transfer remain later work.
+cycle collection and ownership transfer remain later work.

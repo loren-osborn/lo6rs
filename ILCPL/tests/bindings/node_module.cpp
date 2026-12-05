@@ -31,6 +31,14 @@ struct Counter {
     int add(int n) { return value += n; }
 };
 
+struct GaugeBase {
+    int value = 7;
+    int read() const { return value; }
+    void write(int n) { value = n; }
+};
+struct GaugePrefix { int prefix = 3; };
+struct Gauge : GaugePrefix, GaugeBase {};
+
 static napi_value initialize(napi_env env, napi_value exports) {
     auto objects = std::make_shared<ObjectRegistry>();
     auto binding = node::Binding::create(env, objects);
@@ -105,6 +113,17 @@ static napi_value initialize(napi_env env, napi_value exports) {
             if (!handle) return InvocationResult{{}, InvocationError::argument_conversion, 0, handle.error};
             return InvocationResult{BoundaryValue{handle.value->as_const()}, InvocationError::none, {}, ConversionError::none};
         }))) return nullptr;
+    objects->register_base<Gauge, GaugeBase>();
+    static const auto gauge_get = CMethod::bind<&GaugeBase::read>(types);
+    static const auto gauge_set = CMethod::bind<&GaugeBase::write>(types);
+    static const std::array<MethodCandidate, 1> gauge_read{{{gauge_get}}};
+    static const std::array<NamedMethod, 1> gauge_methods{{{"read", gauge_read}}};
+    static const std::array<NamedProperty, 1> gauge_properties{{{"value", gauge_get, gauge_set}}};
+    static const std::array<ConstructorCandidate, 1> gauge_constructors{{{CConstructor::bind<Gauge>(types)}}};
+    const auto gauge = CClass::bind<Gauge, GaugeBase>(types, "Gauge", gauge_methods, gauge_properties, gauge_constructors);
+    napi_value gauge_constructor{};
+    if (!gauge || !binding->expose_class(*gauge, gauge_constructor) ||
+        napi_set_named_property(env, exports, "Gauge", gauge_constructor) != napi_ok) return nullptr;
     auto second = node::Binding::create(env, objects);
     auto state = std::make_shared<SharedState>();
     napi_value second_constructor{}, shared_a{}, shared_b{};
