@@ -39,8 +39,8 @@ CSnapshot snapshot() noexcept {
             peak_bytes.load(std::memory_order_relaxed)};
 }
 void write(std::ostream& out, const CSnapshot& s) {
-    out << "ALife provider allocations=" << s.allocations << " deallocations=" << s.deallocations
-        << " allocated_bytes=" << s.allocated_bytes << " freed_bytes=" << s.freed_bytes
-        << " live_bytes=" << s.live_bytes << " peak_bytes=" << s.peak_bytes << '\n';
+    out << "ALife provider allocations=" << s.m_allocations << " deallocations=" << s.m_deallocations
+        << " allocated_bytes=" << s.m_allocatedBytes << " freed_bytes=" << s.m_freedBytes
+        << " live_bytes=" << s.m_liveBytes << " peak_bytes=" << s.m_peakBytes << '\n';
 }
 } // namespace alife::allocation_profile

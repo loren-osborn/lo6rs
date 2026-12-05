@@ -13,7 +13,7 @@ void test_prototype_retention() {
         WallRef ref(gate);
         require(wall_types().count(gate) == 1 && !wall_types().resident(gate),
                 "prototype retention loaded payload");
-        require(ref->passable.front().index() == scout && wall_types().resident(gate),
+        require(ref->m_passable.front().index() == scout && wall_types().resident(gate),
                 "lazy wall prototype load failed");
         require(living_types().count(scout) == 1 && !living_types().resident(scout),
                 "prototype dependency was not retained lazily");
@@ -33,7 +33,7 @@ void test_dynamic_properties() {
     auto count = wall_types().count(gate);
     {
         CBookmark bookmark;
-        bookmark.position = {7, 12};
+        bookmark.m_position = {7, 12};
         bookmark.addDynamicProperty("Suggested wall", "wall", WallRef(gate));
         bookmark.addDynamicProperty("Label", "label", std::string("North"));
         require(wall_types().count(gate) == count + 1 && !wall_types().resident(gate),
@@ -49,7 +49,7 @@ void test_dynamic_properties() {
             write_object(out, bookmark, *f, context());
             CBookmark restored;
             read_object(out, restored, *f, context());
-            require(restored.position.x == 7 && restored.position.y == 12 &&
+            require(restored.m_position.m_x == 7 && restored.m_position.m_y == 12 &&
                         restored.dynamicProperty("Suggested wall").m_value.get<WallRef>().index() ==
                             gate &&
                         restored.dynamicProperty("Label").m_value.get<std::string>() == "North" &&
@@ -80,22 +80,22 @@ void test_dynamic_properties() {
 }
 void test_packed_status() {
     CLevel level;
-    level.width = level.height = 8;
-    level.ambient_food = 0;
+    level.m_width = level.m_height = 8;
+    level.m_ambientFood = 0;
     CGame game;
     auto c = create(false);
-    c->x = 3;
-    c->y = 3;
-    c->energy = 20;
-    c->id = game.next_id++;
-    game.creatures.push_back(c);
+    c->m_x = 3;
+    c->m_y = 3;
+    c->m_energy = 20;
+    c->m_id = game.m_nextId++;
+    game.m_creatures.push_back(c);
     editor::CSession edit;
     edit.select(*c);
     edit.editBitfieldText("status", "behavior", "\"Rest\"");
     edit.editBitfieldText("status", "modifier", "2");
-    auto before = c->energy;
+    auto before = c->m_energy;
     step(game, level, grid(level));
-    require(c->x == 3 && c->y == 3 && c->energy == before - 3,
+    require(c->m_x == 3 && c->m_y == 3 && c->m_energy == before - 3,
             "packed rest or metabolism did not affect gameplay");
     edit.reset("status");
     require(c->behavior() == Behavior::NORMAL && c->modifier() == 0,

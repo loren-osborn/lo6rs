@@ -25,9 +25,9 @@ void test_registered_model() {
     auto* animal = dynamic_cast<CReproductiveCreature*>(created.get());
     require(animal && animal->permits_movement() && &animal->classInfo() == &derived,
             "native class factory or inherited method missing");
-    require(animal->status == lo6rs::memory::any_cast<std::uint16_t>(
+    require(animal->m_status == lo6rs::memory::any_cast<std::uint16_t>(
                                   creature_status_type()->defaultValue()) &&
-                animal->senses ==
+                animal->m_senses ==
                     lo6rs::memory::any_cast<std::uint8_t>(ecology_senses_type()->defaultValue()),
             "native defaults diverged from semantic descriptors");
     auto unknown = CReproductiveCreature::lo6rsMakeUnknown();
@@ -48,10 +48,10 @@ void test_prototype_and_level() {
     const auto retained = wall_types().count(gate);
     {
         CLevel level(8, 8);
-        level.title = "Model contract";
+        level.m_title = "Model contract";
         auto wall = place<CWall>(level, 2, 3);
         wall->set_type(gate);
-        wall->hp = 20;
+        wall->m_hp = 20;
         LivingRef allowed(scout);
         LivingRef blocked(living_types().findCanonicalId("grazer"));
         require(wall->permits(allowed) && !wall->permits(blocked), "prototype dependency lost");
@@ -61,8 +61,8 @@ void test_prototype_and_level() {
         auto legacy = baseline_from(level);
         auto restored = materialize(legacy);
         auto copy = dynamic_cast<CWall*>(grid(*restored)[cell(*restored, 2, 3)]);
-        require(copy && copy != wall.get() && copy->wall_type.index() == gate &&
-                    copy->hp == wall->hp,
+        require(copy && copy != wall.get() && copy->m_wallType.index() == gate &&
+                    copy->m_hp == wall->m_hp,
                 "legacy model conversion changed values or ownership");
         CContext profile;
         profile.select(CLevelSettings::staticClassInfo(), "asset-header");
@@ -71,7 +71,7 @@ void test_prototype_and_level() {
         auto asset = read_tree_strict(bytes, format<CAssetHeaderBinary>(), profile,
                                       CLevel::staticClassInfo());
         auto& loaded = dynamic_cast<CLevel&>(*asset);
-        require(loaded.width == 8 && loaded.height == 8 && grid(loaded)[cell(loaded, 2, 3)],
+        require(loaded.m_width == 8 && loaded.m_height == 8 && grid(loaded)[cell(loaded, 2, 3)],
                 "asset format hook lost dimensions or terrain");
         bool rejected = false;
         try {
@@ -94,7 +94,7 @@ void test_prototype_and_level() {
 
 void test_bookmark_codec() {
     CBookmark bookmark;
-    bookmark.position = {7, 12};
+    bookmark.m_position = {7, 12};
     for (auto f : formats()) {
         std::stringstream bytes;
         // LegacyText has only direct-object framing. Exercise the same
@@ -112,8 +112,8 @@ void test_bookmark_codec() {
             copy = dynamic_cast<const CBookmark&>(*loaded);
         } else
             read_object_strict(bytes, copy, *f);
-        require(copy.position.x == 7 && copy.position.y == 12, "custom native codec not linked");
-        bookmark.position.x = 64;
+        require(copy.m_position.m_x == 7 && copy.m_position.m_y == 12, "custom native codec not linked");
+        bookmark.m_position.m_x = 64;
         bool rejected = false;
         try {
             write();
@@ -121,7 +121,7 @@ void test_bookmark_codec() {
             rejected = true;
         }
         require(rejected, "bookmark codec accepted invalid coordinate");
-        bookmark.position.x = 7;
+        bookmark.m_position.m_x = 7;
     }
 }
 } // namespace

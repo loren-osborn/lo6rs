@@ -9,28 +9,28 @@ void test_prototypes() {
     auto a = place<CWall>(level, 1, 1);
     auto b = place<CWall>(level, 2, 1);
     a->set_type(wall_types().findCanonicalId("brittle"));
-    b->set_type(a->wall_type.index());
-    a->hp = 1;
-    b->hp = b->wall_type->max_hp;
-    require(&a->wall_type.get() == &b->wall_type.get() && a->hp != b->hp,
+    b->set_type(a->m_wallType.index());
+    a->m_hp = 1;
+    b->m_hp = b->m_wallType->m_maxHp;
+    require(&a->m_wallType.get() == &b->m_wallType.get() && a->m_hp != b->m_hp,
             "wall prototype sharing or instance HP lost");
     auto gate = place<CWall>(level, 3, 1);
     gate->set_type(wall_types().findCanonicalId("gate"));
-    gate->hp = gate->wall_type->max_hp;
+    gate->m_hp = gate->m_wallType->m_maxHp;
     auto c = create(false), d = create(false);
     d->set_type(living_types().findCanonicalId("scout"));
-    require(!gate->permits(c->living_type) && gate->permits(d->living_type), "typed wall passage");
+    require(!gate->permits(c->m_livingType) && gate->permits(d->m_livingType), "typed wall passage");
     auto another = create(false);
-    c->energy = 14;
-    another->energy = 40;
-    require(&c->living_type.get() == &another->living_type.get() && c->energy != another->energy &&
-                c->living_type->lifespan != d->living_type->lifespan,
+    c->m_energy = 14;
+    another->m_energy = 40;
+    require(&c->m_livingType.get() == &another->m_livingType.get() && c->m_energy != another->m_energy &&
+                c->m_livingType->m_lifespan != d->m_livingType->m_lifespan,
             "living prototype sharing or independent state lost");
     // Exercise the actual movement kernel, not just the passage predicate.
     for (bool scout : {false, true}) {
         CLevel corridor;
-        corridor.width = corridor.height = 8;
-        corridor.ambient_food = 0;
+        corridor.m_width = corridor.m_height = 8;
+        corridor.m_ambientFood = 0;
         for (int y = 0; y < 8; ++y)
             for (int x = 0; x < 8; ++x) {
                 if (x == 2 && y == 3)
@@ -38,41 +38,41 @@ void test_prototypes() {
                 auto barrier = place<CWall>(corridor, x, y);
                 if (x == 3 && y == 3) {
                     barrier->set_type(wall_types().findCanonicalId("gate"));
-                    barrier->hp = barrier->wall_type->max_hp;
+                    barrier->m_hp = barrier->m_wallType->m_maxHp;
                 }
             }
         CGame simulation;
         auto creature = create(false);
         if (scout)
             creature->set_type(living_types().findCanonicalId("scout"));
-        creature->id = simulation.next_id++;
-        creature->x = 2;
-        creature->y = 3;
-        simulation.creatures.push_back(creature);
+        creature->m_id = simulation.m_nextId++;
+        creature->m_x = 2;
+        creature->m_y = 3;
+        simulation.m_creatures.push_back(creature);
         bool crossed = false;
         for (int i = 0; i < 10; ++i) {
             step(simulation, corridor, grid(corridor));
-            crossed |= creature->x == 3;
+            crossed |= creature->m_x == 3;
         }
         require(crossed == scout, "selective wall traversal failed in movement kernel");
     }
     // A controlled hunter next to a one-HP wall damages it and destroys it.
     CGame game;
-    game.level = memory::make_shared<CLevel>();
-    game.level->title = "test";
-    game.level->grazer_start = game.level->hunter_start = 0;
-    auto wall = place<CWall>(*game.level, 2, 1);
+    game.m_pLevel = memory::make_shared<CLevel>();
+    game.m_pLevel->m_title = "test";
+    game.m_pLevel->m_grazerStart = game.m_pLevel->m_hunterStart = 0;
+    auto wall = place<CWall>(*game.m_pLevel, 2, 1);
     wall->set_type(wall_types().findCanonicalId("brittle"));
-    wall->hp = 1;
-    game.landmark = wall;
-    game.baseline = *clone_level(*game.level);
+    wall->m_hp = 1;
+    game.m_pLandmark = wall;
+    game.m_baseline = *clone_level(*game.m_pLevel);
     auto h = create(true);
-    h->id = game.next_id++;
-    h->x = 1;
-    h->y = 1;
-    game.creatures.push_back(h);
+    h->m_id = game.m_nextId++;
+    h->m_x = 1;
+    h->m_y = 1;
+    game.m_creatures.push_back(h);
     advance(game, 1);
-    require(game.level->terrain.empty() && !game.landmark && game.baseline.terrain.size() == 1,
+    require(game.m_pLevel->m_terrain.empty() && !game.m_pLandmark && game.m_baseline.m_terrain.size() == 1,
             "destroyed wall or original baseline not retained correctly");
 }
 // A deliberately shared target graph, independent of random ecology.

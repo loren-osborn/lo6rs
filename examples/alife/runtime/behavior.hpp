@@ -11,9 +11,9 @@ namespace alife {
 struct CBehaviorDefinition {
     const char* m_pProgrammatic;
     const char* m_pHuman;
-    const char* callable;
-    int threshold;
-    bool predator;
+    const char* m_pCallable;
+    int m_threshold;
+    bool m_predator;
 };
 inline constexpr CBehaviorDefinition behavior_definitions[] = {
     {"ALifeCautiousGrazer", "Cautious grazer", "graze", 24, false},
@@ -24,7 +24,7 @@ void allow_behavior_types(scripting::CClassDeclarations& declarations);
 class CBehaviorHost {
     using Declarations = scripting::CClassDeclarations;
     std::shared_ptr<scripting::CSession> m_pSession = std::make_shared<scripting::CSession>();
-    Declarations declarations_;
+    Declarations m_declarations;
     static Declarations::CallableResolver
     native_resolver(const std::shared_ptr<scripting::CSession>& session);
     static Declarations::CallableResolver

@@ -6,29 +6,29 @@
 namespace alife {
 void test_evolving_trails() {
     auto world = evolving_trail_demo();
-    auto& first = dynamic_cast<CEvolvingTrailCreature&>(*world->creatures.front());
+    auto& first = dynamic_cast<CEvolvingTrailCreature&>(*world->m_creatures.front());
     const auto original = encode(*world, format<CBinary>(), false);
-    const int p = cell(*world->level, first.x, first.y);
+    const int p = cell(*world->m_pLevel, first.m_x, first.m_y);
     const int q = p == 0 ? 1 : p - 1;
-    world->trails.m_pixels.m_bytes[q] = 120;
-    first.trail_response = 3;
+    world->m_trails.m_pixels.m_bytes[q] = 120;
+    first.m_trailResponse = 3;
     require(trail_bias(*world, first, p, q) == 30, "inherited attraction ignored");
-    first.trail_response = -3;
+    first.m_trailResponse = -3;
     require(trail_bias(*world, first, p, q) == -30, "inherited avoidance ignored");
-    first.emission = 3;
+    first.m_emission = 3;
     require(trail_cost(first) == 2, "strong senses and secretion have no cost");
-    first.trail_response = 0;
-    first.emission = 0;
+    first.m_trailResponse = 0;
+    first.m_emission = 0;
     require(trail_cost(first) == 0, "neutral traits cost energy");
     {
-        auto& second = dynamic_cast<CEvolvingTrailCreature&>(*world->creatures[1]);
-        second.emission = 3;
-        const int other = cell(*world->level, second.x, second.y);
-        std::fill(world->trails.m_pixels.m_bytes.begin(), world->trails.m_pixels.m_bytes.end(),
+        auto& second = dynamic_cast<CEvolvingTrailCreature&>(*world->m_creatures[1]);
+        second.m_emission = 3;
+        const int other = cell(*world->m_pLevel, second.m_x, second.m_y);
+        std::fill(world->m_trails.m_pixels.m_bytes.begin(), world->m_trails.m_pixels.m_bytes.end(),
                   std::uint8_t{0});
-        record_trails(*world, *world->level);
-        require(world->trails.m_pixels.m_bytes[p] == 0 &&
-                    world->trails.m_pixels.m_bytes[other] == world->deposit,
+        record_trails(*world, *world->m_pLevel);
+        require(world->m_trails.m_pixels.m_bytes[p] == 0 &&
+                    world->m_trails.m_pixels.m_bytes[other] == world->m_deposit,
                 "individual emission not reflected in image");
     }
     std::uint32_t rng = 1;
@@ -40,34 +40,34 @@ void test_evolving_trails() {
     }
     for (int rate : {0, 100}) {
         auto breeding = evolving_trail_demo();
-        auto parent = breeding->creatures.front();
+        auto parent = breeding->m_creatures.front();
         auto& traits = dynamic_cast<CEvolvingTrailCreature&>(*parent);
-        breeding->creatures = {parent};
-        breeding->tracked = parent;
-        parent->creature_target.reset();
-        parent->energy = 90;
-        parent->status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
-        traits.trail_response = -1;
-        traits.emission = 2;
-        breeding->level->mutation_rate = rate;
+        breeding->m_creatures = {parent};
+        breeding->m_pTracked = parent;
+        parent->m_pCreatureTarget.reset();
+        parent->m_energy = 90;
+        parent->m_status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
+        traits.m_trailResponse = -1;
+        traits.m_emission = 2;
+        breeding->m_pLevel->m_mutationRate = rate;
         alife::advance(*breeding, 1);
-        require(breeding->creatures.size() == 2, "evolving parent did not reproduce");
-        auto& child = dynamic_cast<CEvolvingTrailCreature&>(*breeding->creatures.back());
-        const int change = std::abs(child.trail_response + 1) + std::abs(child.emission - 2);
+        require(breeding->m_creatures.size() == 2, "evolving parent did not reproduce");
+        auto& child = dynamic_cast<CEvolvingTrailCreature&>(*breeding->m_creatures.back());
+        const int change = std::abs(child.m_trailResponse + 1) + std::abs(child.m_emission - 2);
         require(change == (rate ? 1 : 0), "offspring trait inheritance or mutation failed");
-        require(traits.trail_response == -1 && traits.emission == 2, "mutation changed parent");
+        require(traits.m_trailResponse == -1 && traits.m_emission == 2, "mutation changed parent");
     }
     auto direct = evolving_trail_demo();
     alife::advance(*direct, 120);
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(original);
         auto restored = decode<CTrailGame>(input, format<CBinary>(), false);
-        auto& individual = dynamic_cast<CEvolvingTrailCreature&>(*restored->creatures.front());
-        auto saved = individual.trail_response;
+        auto& individual = dynamic_cast<CEvolvingTrailCreature&>(*restored->m_creatures.front());
+        auto saved = individual.m_trailResponse;
         editor::CSession edit;
         edit.select(individual);
         edit.edit("trail_response", saved == 3 ? -3 : 3);
-        require(edit.undo() && individual.trail_response == saved, "trait edit undo failed");
+        require(edit.undo() && individual.m_trailResponse == saved, "trait edit undo failed");
         bool rejected = false;
         try {
             edit.edit("emission", 4);
@@ -83,22 +83,22 @@ void test_evolving_trails() {
                     encode(*direct, format<CBinary>(), false, true),
                 "evolving trail replay diverged");
     }
-    const auto grazers = std::count_if(direct->creatures.begin(), direct->creatures.end(),
+    const auto grazers = std::count_if(direct->m_creatures.begin(), direct->m_creatures.end(),
                                        [](const auto& c) { return !hunter(*c); });
-    require(grazers > 0 && direct->next_id > 36, "no surviving descendants at generation 120");
+    require(grazers > 0 && direct->m_nextId > 36, "no surviving descendants at generation 120");
     // A lean environment allows survival but does not artificially prevent extinction.
     auto lean = evolving_trail_demo(2, TrailHabitat::LEAN);
     alife::advance(*lean, 600);
-    require(std::any_of(lean->creatures.begin(), lean->creatures.end(),
+    require(std::any_of(lean->m_creatures.begin(), lean->m_creatures.end(),
                         [](const auto& c) { return !hunter(*c); }) &&
-                std::any_of(lean->creatures.begin(), lean->creatures.end(),
+                std::any_of(lean->m_creatures.begin(), lean->m_creatures.end(),
                             [](const auto& c) { return hunter(*c); }),
             "lean seed 2 lost coexistence");
     auto collapse = evolving_trail_demo(1, TrailHabitat::LEAN);
     alife::advance(*collapse, 600);
-    require(collapse->creatures.empty(), "lean seed 1 did not reproduce extinction");
+    require(collapse->m_creatures.empty(), "lean seed 1 did not reproduce extinction");
     std::cout << "ALife evolving trails PASS: grazers=" << grazers
-              << " hunters=" << direct->creatures.size() - grazers << '\n';
+              << " hunters=" << direct->m_creatures.size() - grazers << '\n';
 }
 
 // Separate process: title-wide dynamic vocabulary is configured before use.

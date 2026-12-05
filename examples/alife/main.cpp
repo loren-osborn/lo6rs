@@ -79,7 +79,7 @@ int main(int argc, char** argv) try {
     } else if (command == "species-demo" && argc == 4) {
         auto game = species_demo(argv[2]);
         save(argv[3], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else
 #endif
         if (command == "trail-self-test" && argc == 2) {
@@ -96,13 +96,13 @@ int main(int argc, char** argv) try {
                                                          : ReproductionMode::FACULTATIVE,
                                       argc >= 6 ? number(argv[5], 0, 1000000) : 10);
         save(argv[2], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "founder-brood-demo" && argc >= 3 && argc <= 5) {
         auto game = reproductive_demo<CFounderBroodGame>(
             argc >= 4 ? seed_number(argv[3]) : 1, ReproductionMode::CLONAL,
             argc >= 5 ? number(argv[4], 0, 1000000) : 1000);
         save(argv[2], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "reproduction-self-test" && argc == 2) {
         test_reproduction();
     } else if (command == "evolving-trail-demo" && argc >= 3 && argc <= 5) {
@@ -112,19 +112,19 @@ int main(int argc, char** argv) try {
             evolving_trail_demo(argc >= 4 ? seed_number(argv[3]) : 1,
                                 habitat == "lean" ? TrailHabitat::LEAN : TrailHabitat::ABUNDANT);
         save(argv[2], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "evolving-trail-self-test" && argc == 2) {
         test_evolving_trails();
     } else if (command == "trail-demo" && argc == 3) {
         auto game = trail_demo();
         save(argv[2], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "ecology-self-test" && argc == 2) {
         test_ecology();
     } else if (command == "ecology-demo" && argc == 3) {
         auto game = ecology_demo();
         save(argv[2], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "genome-self-test" && argc == 2) {
         test_genome_branches();
     } else if (command == "experiment-self-test" && argc == 2) {
@@ -137,20 +137,20 @@ int main(int argc, char** argv) try {
         auto experiment = load<CEvolutionExperiment>(argv[2], false);
         advance_experiment(*experiment, number(argv[4], 0, max_generation));
         save(argv[3], *experiment, false);
-        for (auto& [name, world] : experiment->worlds) {
+        for (auto& [name, world] : experiment->m_worlds) {
             std::cout << name << ":\n";
-            display(*world->level, world.get());
+            display(*world->m_pLevel, world.get());
         }
     } else if (command == "genome-demo" && argc == 3) {
         auto game = genome_demo();
         save(argv[2], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "cooperative-self-test" && argc == 2) {
         test_cooperative_colony();
     } else if (command == "cooperative-demo" && argc == 3) {
         auto game = cooperative_demo();
         save(argv[2], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "dynamic-self-test" && argc == 2) {
         test_dynamic_properties();
     } else if (command == "behavior-test" && argc == 2) {
@@ -162,9 +162,9 @@ int main(int argc, char** argv) try {
         auto game = load<CGame>(argv[2], false);
         validate(*game);
         const int id = number(argv[4], 1, std::numeric_limits<int>::max());
-        auto it = std::find_if(game->creatures.begin(), game->creatures.end(),
-                               [id](const auto& c) { return c->id == id; });
-        require(it != game->creatures.end() &&
+        auto it = std::find_if(game->m_creatures.begin(), game->m_creatures.end(),
+                               [id](const auto& c) { return c->m_id == id; });
+        require(it != game->m_creatures.end() &&
                     dynamic_cast<const CRuntimeDefinedClass*>(&(*it)->classInfo()),
                 "expected runtime creature ID");
         editor::CSession editor;
@@ -220,7 +220,7 @@ int main(int argc, char** argv) try {
     } else if (command == "level" && argc == 4) {
         discover(argv[2]);
         LevelRef reference(levels().findCanonicalId(argv[3]));
-        display(*reference->data);
+        display(*reference->m_pData);
     } else if (command == "tune" && argc == 6) {
         auto level = load<CLevel>(argv[2], true);
         validate(*level);
@@ -242,21 +242,21 @@ int main(int argc, char** argv) try {
         auto game = new_game(argv[3], seed);
         advance(*game, number(argv[5], 0, max_generation));
         save(argv[4], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "resume" && argc == 5) {
         auto game = load<CGame>(argv[2], false);
         advance(*game, number(argv[4], 0, max_generation));
         save(argv[3], *game, false);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "inspect" && (argc == 3 || argc == 4)) {
         CLanguageSelection language(argc == 4 ? argv[3] : nullptr);
         auto game = load<CGame>(argv[2], false);
         validate(*game);
-        display(*game->level, game.get());
+        display(*game->m_pLevel, game.get());
     } else if (command == "extract-level" && argc == 4) {
         auto game = load<CGame>(argv[2], false);
         validate(*game);
-        save(argv[3], game->baseline, true);
+        save(argv[3], game->m_baseline, true);
     } else if (command == "canonical" && argc == 3) {
         auto game = load<CGame>(argv[2], false);
         validate(*game);

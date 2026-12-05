@@ -10,7 +10,7 @@
 namespace alife {
 std::shared_ptr<CCreature> create(bool hunter, const CClassInfo* runtime = nullptr);
 template <class T> int distance(int x, int y, const T& target) {
-    return std::abs(x - target.x) + std::abs(y - target.y);
+    return std::abs(x - target.m_x) + std::abs(y - target.m_y);
 }
 inline int distance(int x, int y, const lo6rs::CPoint2<int>& target) {
     return std::abs(x - target.m_x) + std::abs(y - target.m_y);

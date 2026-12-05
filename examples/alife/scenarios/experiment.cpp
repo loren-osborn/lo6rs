@@ -11,45 +11,45 @@ std::shared_ptr<CEvolutionExperiment> experiment_demo() {
     auto experiment = memory::make_shared<CEvolutionExperiment>();
     auto seed = genome_demo();
     const auto checkpoint = encode(*seed, format<CBinary>(), false);
-    const auto& founder = dynamic_cast<const CGeneticCreature&>(*seed->creatures.front());
-    experiment->archive.emplace("original", founder.genome);
+    const auto& founder = dynamic_cast<const CGeneticCreature&>(*seed->m_creatures.front());
+    experiment->m_archive.emplace("original", founder.m_genome);
     for (const auto& name : {"control", "mutation", "selected"}) {
         std::istringstream input(checkpoint);
         auto world = decode<CGame>(input, format<CBinary>(), false);
-        world->level->mutation_rate = std::string_view(name) == "mutation" ? 100 : 0;
+        world->m_pLevel->m_mutationRate = std::string_view(name) == "mutation" ? 100 : 0;
         if (std::string_view(name) == "selected") {
-            auto& genetic = dynamic_cast<CGeneticCreature&>(*world->creatures.front());
-            genetic.genome.loci.at("thrift") = {-1, -1};
-            experiment->selected = world;
+            auto& genetic = dynamic_cast<CGeneticCreature&>(*world->m_creatures.front());
+            genetic.m_genome.m_loci.at("thrift") = {-1, -1};
+            experiment->m_pSelected = world;
         }
-        experiment->worlds.emplace(name, std::move(world));
+        experiment->m_worlds.emplace(name, std::move(world));
     }
     return experiment;
 }
 void validate_experiment(const CEvolutionExperiment& experiment) {
     std::unordered_set<const CObject*> identities;
     bool selected_found = false;
-    for (const auto& [name, world] : experiment.worlds) {
+    for (const auto& [name, world] : experiment.m_worlds) {
         require(!name.empty() && world, "invalid experiment branch");
         validate(*world);
         require(identities.insert(world.get()).second &&
-                    identities.insert(world->level.get()).second,
+                    identities.insert(world->m_pLevel.get()).second,
                 "shared world state across branches");
-        require(world->landmark && world->landmark == world->level->terrain.front(),
+        require(world->m_pLandmark && world->m_pLandmark == world->m_pLevel->m_terrain.front(),
                 "branch lost landmark identity");
-        for (const auto& creature : world->creatures)
+        for (const auto& creature : world->m_creatures)
             require(identities.insert(creature.get()).second, "shared creature across branches");
-        for (const auto& terrain : world->level->terrain)
+        for (const auto& terrain : world->m_pLevel->m_terrain)
             require(identities.insert(terrain.get()).second, "shared terrain across branches");
-        for (const auto& terrain : world->baseline.terrain)
+        for (const auto& terrain : world->m_baseline.m_terrain)
             require(identities.insert(terrain.get()).second, "shared baseline across branches");
-        if (world == experiment.selected.lock())
+        if (world == experiment.m_pSelected.lock())
             selected_found = true;
     }
-    require(selected_found && !experiment.archive.empty(),
+    require(selected_found && !experiment.m_archive.empty(),
             "missing experiment selection or archive");
-    for (const auto& [name, genome] : experiment.archive) {
-        require(!name.empty() && genome.loci.contains("thrift"), "invalid archived genome");
+    for (const auto& [name, genome] : experiment.m_archive) {
+        require(!name.empty() && genome.m_loci.contains("thrift"), "invalid archived genome");
         for (auto p : CGenome::staticClassInfo().properties())
             p->type().validate(p->address(genome));
     }
@@ -57,10 +57,10 @@ void validate_experiment(const CEvolutionExperiment& experiment) {
 void advance_experiment(CEvolutionExperiment& experiment, int generations) {
     validate_experiment(experiment);
     // Validate all generation bounds before changing any branch.
-    for (const auto& [name, world] : experiment.worlds)
-        require(generations >= 0 && generations <= max_generation - world->generation,
+    for (const auto& [name, world] : experiment.m_worlds)
+        require(generations >= 0 && generations <= max_generation - world->m_generation,
                 "invalid experiment generation count");
-    for (auto& [name, world] : experiment.worlds)
+    for (auto& [name, world] : experiment.m_worlds)
         advance(*world, generations);
     validate_experiment(experiment);
 }

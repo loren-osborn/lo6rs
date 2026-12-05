@@ -16,7 +16,7 @@ void test_experiment() {
                     living_types().count(scout) == scout_count + 4,
                 "unexpected initial retention");
         const auto expected = encode(*experiment, format<CBinary>(), false, true);
-        experiment->worlds.emplace("aliased", experiment->worlds.at("control"));
+        experiment->m_worlds.emplace("aliased", experiment->m_worlds.at("control"));
         bool aliased = false;
         try {
             validate_experiment(*experiment);
@@ -24,7 +24,7 @@ void test_experiment() {
             aliased = true;
         }
         require(aliased, "experiment accepted shared branch identity");
-        experiment->worlds.erase("aliased");
+        experiment->m_worlds.erase("aliased");
         bool rejected_count = false;
         try {
             advance_experiment(*experiment, -1);
@@ -39,16 +39,16 @@ void test_experiment() {
             editor::CSession edit;
             edit.select(*experiment);
             edit.eraseMapEntry("archive", std::string("original"));
-            require(experiment->archive.empty(), "archive erase failed");
+            require(experiment->m_archive.empty(), "archive erase failed");
             require(living_types().count(scout) == scout_count + 4,
                     "archive history lost retained prototype");
             require(edit.undo() &&
-                        experiment->archive.at("original").loci.at("thrift") == Alleles{0, 0},
+                        experiment->m_archive.at("original").m_loci.at("thrift") == Alleles{0, 0},
                     "archive undo failed");
             // An embedded archive item cannot be a persistent graph identity.
             CArchiveAliasProbe probe;
-            probe.experiment = experiment;
-            probe.alias = &experiment->archive.at("original");
+            probe.m_pExperiment = experiment;
+            probe.m_pAlias = &experiment->m_archive.at("original");
             for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
                 std::ostringstream rejected;
                 bool caught = false;
@@ -73,25 +73,25 @@ void test_experiment() {
             std::istringstream input(bytes);
             auto restored = decode<CEvolutionExperiment>(input, *f, false);
             validate_experiment(*restored);
-            require(restored->selected.lock() == restored->worlds.at("selected"),
+            require(restored->m_pSelected.lock() == restored->m_worlds.at("selected"),
                     "wrong selected world");
             require(encode(*restored, format<CBinary>(), false, true) == expected,
                     "multi-world reconstruction diverged");
             advance_experiment(*restored, 1);
             auto child = [&](const char* name) -> const CGeneticCreature& {
-                const auto& world = *restored->worlds.at(name);
-                require(world.creatures.size() == 2, "branch reproduction failed");
-                return dynamic_cast<const CGeneticCreature&>(*world.creatures.back());
+                const auto& world = *restored->m_worlds.at(name);
+                require(world.m_creatures.size() == 2, "branch reproduction failed");
+                return dynamic_cast<const CGeneticCreature&>(*world.m_creatures.back());
             };
-            require(child("control").genome.loci.at("thrift") == Alleles{0, 0} &&
-                        child("mutation").genome.loci.at("thrift") != Alleles{0, 0} &&
-                        child("selected").genome.loci.at("thrift") == Alleles{-1, -1} &&
-                        child("selected").thrift == -1 && child("control").thrift == 0,
+            require(child("control").m_genome.m_loci.at("thrift") == Alleles{0, 0} &&
+                        child("mutation").m_genome.m_loci.at("thrift") != Alleles{0, 0} &&
+                        child("selected").m_genome.m_loci.at("thrift") == Alleles{-1, -1} &&
+                        child("selected").m_thrift == -1 && child("control").m_thrift == 0,
                     "branch inheritance, mutation or expression policy failed");
-            auto& selected_world = *restored->worlds.at("selected");
-            auto& control_world = *restored->worlds.at("control");
-            require(selected_world.creatures.front()->energy + child("selected").energy + 1 ==
-                        control_world.creatures.front()->energy + child("control").energy,
+            auto& selected_world = *restored->m_worlds.at("selected");
+            auto& control_world = *restored->m_worlds.at("control");
+            require(selected_world.m_creatures.front()->m_energy + child("selected").m_energy + 1 ==
+                        control_world.m_creatures.front()->m_energy + child("control").m_energy,
                     "selected genotype did not change metabolic cost");
             advance_experiment(*restored, 10);
             const auto continued = encode(*restored, format<CBinary>(), false, true);
@@ -103,7 +103,7 @@ void test_experiment() {
             require(encode(*experiment, format<CBinary>(), false, true) == expected,
                     "multi-world replay mutated source");
             std::cout << f->m_id << " three-world checkpoint: " << bytes.size() << " bytes\n";
-            std::weak_ptr<CGame> selected = restored->selected;
+            std::weak_ptr<CGame> selected = restored->m_pSelected;
             restored.reset();
             require(selected.expired(), "experiment retained a destroyed world");
         }

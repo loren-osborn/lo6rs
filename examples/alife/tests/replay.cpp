@@ -8,30 +8,30 @@ void check_target_aliases(const CGame& original, const CGame& restored) {
     std::size_t creature_edges = 0, food_edges = 0;
     std::unordered_set<const CObject*> targets;
     bool shared = false;
-    for (std::size_t i = 0; i < original.creatures.size(); ++i) {
-        auto& a = original.creatures[i];
-        auto& b = restored.creatures[i];
-        if (auto target = a->creature_target.lock()) {
-            auto pos = std::find(original.creatures.begin(), original.creatures.end(), target);
-            require(pos != original.creatures.end() &&
-                        b->creature_target.lock() == restored.creatures[static_cast<std::size_t>(
-                                                         pos - original.creatures.begin())],
+    for (std::size_t i = 0; i < original.m_creatures.size(); ++i) {
+        auto& a = original.m_creatures[i];
+        auto& b = restored.m_creatures[i];
+        if (auto target = a->m_pCreatureTarget.lock()) {
+            auto pos = std::find(original.m_creatures.begin(), original.m_creatures.end(), target);
+            require(pos != original.m_creatures.end() &&
+                        b->m_pCreatureTarget.lock() == restored.m_creatures[static_cast<std::size_t>(
+                                                         pos - original.m_creatures.begin())],
                     "restored creature intention points to wrong object");
             ++creature_edges;
             shared |= !targets.insert(target.get()).second;
         } else
-            require(b->creature_target.expired(), "null creature intention changed");
-        if (auto target = a->food_target.lock()) {
+            require(b->m_pCreatureTarget.expired(), "null creature intention changed");
+        if (auto target = a->m_pFoodTarget.lock()) {
             auto pos =
-                std::find(original.level->terrain.begin(), original.level->terrain.end(), target);
-            require(pos != original.level->terrain.end() &&
-                        b->food_target.lock() == restored.level->terrain[static_cast<std::size_t>(
-                                                     pos - original.level->terrain.begin())],
+                std::find(original.m_pLevel->m_terrain.begin(), original.m_pLevel->m_terrain.end(), target);
+            require(pos != original.m_pLevel->m_terrain.end() &&
+                        b->m_pFoodTarget.lock() == restored.m_pLevel->m_terrain[static_cast<std::size_t>(
+                                                     pos - original.m_pLevel->m_terrain.begin())],
                     "restored food intention points to wrong object");
             ++food_edges;
             shared |= !targets.insert(target.get()).second;
         } else
-            require(b->food_target.expired(), "null food intention changed");
+            require(b->m_pFoodTarget.expired(), "null food intention changed");
     }
     require(creature_edges && food_edges && shared,
             "sample does not exercise meaningful target sharing");
@@ -85,14 +85,14 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             }
             require(levels().count(index) == 1 && !levels().resident(index),
                     "associative resource retention leaked");
-            const auto& original = *reference->data;
+            const auto& original = *reference->m_pData;
             auto initial = encode(original, format<CText>(), true);
             require(levels().resident(index), "dereference did not load");
             if (std::string_view(name) == filenames[0]) {
                 // Mixed-format acceptance: independent reflected level and
                 // bookmark roots in a bounded text section followed by data.
                 CBookmark bookmark;
-                bookmark.position = {7, 12};
+                bookmark.m_position = {7, 12};
                 const CObject* roots[] = {&original, &bookmark};
                 auto section = encode_tree_section(roots, format<CText>(), context());
                 const std::string tail("\0\xff", 2);
@@ -105,7 +105,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(level && saved_bookmark, "bounded ALife metadata root classes");
                 validate(*level);
                 require(encode(*level, format<CText>(), true) == initial &&
-                            saved_bookmark->position.x == 7 && saved_bookmark->position.y == 12 &&
+                            saved_bookmark->m_position.m_x == 7 && saved_bookmark->m_position.m_y == 12 &&
                             std::string(std::istreambuf_iterator<char>(stream), {}) == tail,
                         "bounded ALife metadata or following payload changed");
                 // A missing terrain definition is a recovery-only asset,
@@ -141,12 +141,12 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto recovered_level = std::dynamic_pointer_cast<CLevel>(
                     read_tree(missing_input, format<CText>(), recovery));
                 require(recovered_level &&
-                            recovered_level->terrain.size() == original.terrain.size(),
+                            recovered_level->m_terrain.size() == original.m_terrain.size(),
                         "recovered level lost terrain");
                 auto placeholder =
-                    std::dynamic_pointer_cast<CTerrain>(recovered_level->terrain.front());
-                require(placeholder && placeholder->x == original.terrain.front()->x &&
-                            placeholder->y == original.terrain.front()->y &&
+                    std::dynamic_pointer_cast<CTerrain>(recovered_level->m_terrain.front());
+                require(placeholder && placeholder->m_x == original.m_terrain.front()->m_x &&
+                            placeholder->m_y == original.m_terrain.front()->m_y &&
                             placeholder->genericProperties().size() == 2,
                         "unknown terrain lost position or opaque properties");
                 auto* evidence = placeholder->genericData();
@@ -162,7 +162,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                                           [](const auto& p) { return p.m_key == "Current HP"; });
                 require(field != evidence->m_properties.end() && field->m_pPromoted &&
                             field->m_pPromoted->get<int>() ==
-                                dynamic_cast<const CWall&>(*original.terrain.front()).hp,
+                                dynamic_cast<const CWall&>(*original.m_terrain.front()).m_hp,
                         "unknown terrain HP promotion failed");
                 editor::CSession recovered_editor;
                 recovered_editor.select(*placeholder);
@@ -196,8 +196,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 CLevel asset_source = original;
                 // Non-default dimensions make the constructor contract
                 // observable even when the input sample has default values.
-                asset_source.width = original.width + 1;
-                asset_source.height = original.height + 1;
+                asset_source.m_width = original.m_width + 1;
+                asset_source.m_height = original.m_height + 1;
                 validate(asset_source);
                 auto asset_initial = encode(asset_source, format<CText>(), true);
                 const CObject* asset_roots[] = {&asset_source, &bookmark};
@@ -214,7 +214,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 require(asset_level && asset_bookmark, "asset header root classes");
                 validate(*asset_level);
                 require(encode(*asset_level, format<CText>(), true) == asset_initial &&
-                            asset_bookmark->position.x == 7 && asset_bookmark->position.y == 12 &&
+                            asset_bookmark->m_position.m_x == 7 && asset_bookmark->m_position.m_y == 12 &&
                             std::string(std::istreambuf_iterator<char>(asset_stream), {}) == tail,
                         "asset header dimensions, reflected body or tail changed");
                 const CObject* decoded_roots[] = {asset_level.get(), asset_bookmark.get()};
@@ -226,7 +226,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 (void)CCodec<std::string, CBinary>::read(class_header, asset_context);
                 const auto width_offset = static_cast<std::size_t>(class_header.tellg());
                 require(width_offset < asset.size() &&
-                            static_cast<unsigned char>(asset[width_offset]) == asset_source.width,
+                            static_cast<unsigned char>(asset[width_offset]) == asset_source.m_width,
                         "asset width not in construction header");
                 invalid_asset[width_offset] = 0;
                 bool rejected = false;
@@ -241,13 +241,13 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 // Independently locate the raw preview from the two dimensions.
                 const auto preview_offset = width_offset + 2;
                 const auto preview_size =
-                    static_cast<std::size_t>(asset_source.width) * asset_source.height;
+                    static_cast<std::size_t>(asset_source.m_width) * asset_source.m_height;
                 require(asset.size() >= preview_offset + preview_size,
                         "missing asset body preview");
                 std::string expected_preview(preview_size, '\0');
-                for (const auto& terrain : asset_source.terrain)
-                    expected_preview[static_cast<std::size_t>(terrain->y) * asset_source.width +
-                                     terrain->x] = '\1';
+                for (const auto& terrain : asset_source.m_terrain)
+                    expected_preview[static_cast<std::size_t>(terrain->m_y) * asset_source.m_width +
+                                     terrain->m_x] = '\1';
                 require(asset.substr(preview_offset, preview_size) == expected_preview,
                         "specialized asset preview bytes differ");
                 invalid_asset = asset;
@@ -264,17 +264,17 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 // A separate reflected image document exercises the semantic
                 // image property without changing ordinary level/save schemas.
                 CTerrainPreview preview;
-                preview.image.m_width = asset_source.width;
-                preview.image.m_height = asset_source.height;
-                preview.image.m_format = PixelFormat::INDEXED8;
-                preview.image.m_palette.m_bytes = {0, 0, 0, 255, 255, 255, 255, 255};
-                preview.image.m_pixels.m_bytes.assign(expected_preview.begin(), expected_preview.end());
-                preview.boundary = {{0, 0},
-                                    {asset_source.width, 0},
-                                    {asset_source.width, asset_source.height},
-                                    {0, asset_source.height}};
-                preview.color = {50, 80, 120, 255};
-                preview.label = CString("Terrain occupancy");
+                preview.m_image.m_width = asset_source.m_width;
+                preview.m_image.m_height = asset_source.m_height;
+                preview.m_image.m_format = PixelFormat::INDEXED8;
+                preview.m_image.m_palette.m_bytes = {0, 0, 0, 255, 255, 255, 255, 255};
+                preview.m_image.m_pixels.m_bytes.assign(expected_preview.begin(), expected_preview.end());
+                preview.m_boundary = {{0, 0},
+                                    {asset_source.m_width, 0},
+                                    {asset_source.m_width, asset_source.m_height},
+                                    {0, asset_source.m_height}};
+                preview.m_color = {50, 80, 120, 255};
+                preview.m_label = CString("Terrain occupancy");
                 for (auto f : formats()) {
                     std::stringstream bytes;
                     std::shared_ptr<CTerrainPreview> copy;
@@ -287,19 +287,19 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                         copy = std::make_shared<CTerrainPreview>();
                         read_object(bytes, *copy, *f, context());
                     }
-                    require(copy && copy->image == preview.image &&
-                                copy->boundary == preview.boundary &&
-                                copy->color == preview.color && copy->label == preview.label,
+                    require(copy && copy->m_image == preview.m_image &&
+                                copy->m_boundary == preview.m_boundary &&
+                                copy->m_color == preview.m_color && copy->m_label == preview.m_label,
                             "terrain preview round trip changed values");
                     editor::CSession image_editor;
                     image_editor.select(*copy);
                     image_editor.edit("image", CImage{});
-                    require(copy->image.m_width == 0 && image_editor.undo() &&
-                                copy->image == preview.image,
+                    require(copy->m_image.m_width == 0 && image_editor.undo() &&
+                                copy->m_image == preview.m_image,
                             "terrain image replacement/undo failed");
-                    image_editor.editPath("boundary", {1, 0}, asset_source.width - 1);
-                    require(copy->boundary[1].m_x == asset_source.width - 1 && image_editor.undo() &&
-                                copy->boundary == preview.boundary,
+                    image_editor.editPath("boundary", {1, 0}, asset_source.m_width - 1);
+                    require(copy->m_boundary[1].m_x == asset_source.m_width - 1 && image_editor.undo() &&
+                                copy->m_boundary == preview.m_boundary,
                             "terrain polygon coordinate edit/undo failed");
                 }
             }
@@ -317,18 +317,18 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 auto copy = decode<CLevel>(in, *f, true);
                 validate(*copy);
                 require(encode(*copy, format<CText>(), true) == initial &&
-                            copy->terrain.front() != original.terrain.front() &&
+                            copy->m_terrain.front() != original.m_terrain.front() &&
                             encode(*copy, *f, true) == bytes,
                         "level round trip differs or aliases original");
                 editor::CSession editor;
                 editor.select(*copy);
-                auto previous = copy->mutation_rate;
+                auto previous = copy->m_mutationRate;
                 editor.edit("mutation_rate", previous + 1);
-                require(copy->mutation_rate == previous + 1, "reflection edit failed");
+                require(copy->m_mutationRate == previous + 1, "reflection edit failed");
                 editor.undo();
                 require(encode(*copy, format<CText>(), true) == initial, "undo failed");
                 editor.redo();
-                require(copy->mutation_rate == previous + 1, "redo failed");
+                require(copy->m_mutationRate == previous + 1, "redo failed");
             }
             auto game = new_game(name);
             if (std::string_view(name) == filenames[0]) {
@@ -360,8 +360,8 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 std::istringstream future_input(future);
                 auto graph = read_graph(future_input, format<CText>(), recovery);
                 auto& restored_game = dynamic_cast<CGame&>(graph.at(0));
-                auto* baseline = restored_game.baseline.genericData();
-                auto* running = restored_game.level->genericData();
+                auto* baseline = restored_game.m_baseline.genericData();
+                auto* running = restored_game.m_pLevel->genericData();
                 require(baseline && running && baseline->m_pUnknownDefinitions &&
                             baseline->m_pUnknownDefinitions == running->m_pUnknownDefinitions &&
                             baseline->m_pUnknownDefinitions->m_instanceCount == 2,
@@ -383,27 +383,27 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
             std::istringstream initial_stream(before);
             auto initial_copy = decode<CGame>(initial_stream, format<CText>(), false);
             validate(*initial_copy);
-            require(initial_copy->tracked.lock() == initial_copy->creatures.front(),
+            require(initial_copy->m_pTracked.lock() == initial_copy->m_creatures.front(),
                     "weak identity lost");
-            require(initial_copy->landmark == initial_copy->level->terrain.front(),
+            require(initial_copy->m_pLandmark == initial_copy->m_pLevel->m_terrain.front(),
                     "DAG identity lost");
-            require(encode(initial_copy->baseline, format<CText>(), true) == initial,
+            require(encode(initial_copy->m_baseline, format<CText>(), true) == initial,
                     "original tree not embedded");
-            auto wall = std::dynamic_pointer_cast<CWall>(initial_copy->landmark);
+            auto wall = std::dynamic_pointer_cast<CWall>(initial_copy->m_pLandmark);
             editor::CSession alias_editor;
             alias_editor.select(*wall);
             alias_editor.edit("hp", 99);
-            require(static_cast<CWall&>(*initial_copy->level->terrain.front()).hp == 99,
+            require(static_cast<CWall&>(*initial_copy->m_pLevel->m_terrain.front()).m_hp == 99,
                     "DAG edit did not propagate");
             alias_editor.undo();
             initial_copy.reset();
             advance(*game, 400);
             auto check_ecology = [&] {
-                require(std::any_of(game->creatures.begin(), game->creatures.end(),
+                require(std::any_of(game->m_creatures.begin(), game->m_creatures.end(),
                                     [](const auto& c) { return hunter(*c); }) &&
-                            std::any_of(game->creatures.begin(), game->creatures.end(),
+                            std::any_of(game->m_creatures.begin(), game->m_creatures.end(),
                                         [](const auto& c) { return !hunter(*c); }) &&
-                            game->next_id > original.grazer_start + original.hunter_start + 1,
+                            game->m_nextId > original.m_grazerStart + original.m_hunterStart + 1,
                         "sample ecology did not sustain both species and reproduce");
             };
             check_ecology();
@@ -418,7 +418,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 validate(*resumed);
                 require(encode(*resumed, *f, false, true) == encode(*game, *f, false, true),
                         "save round trip differs");
-                require(resumed->landmark == resumed->level->terrain.front(), "DAG identity lost");
+                require(resumed->m_pLandmark == resumed->m_pLevel->m_terrain.front(), "DAG identity lost");
                 check_target_aliases(*game, *resumed);
                 if (checkpoints) {
                     const char* extension = f == &format<CText>()     ? ".save"
@@ -444,7 +444,7 @@ void self_test(const fs::path& directory, const std::optional<fs::path>& checkpo
                 }
             }
             require(encode(original, format<CText>(), true) == initial, "simulation changed level");
-            display(*game->level, game.get());
+            display(*game->m_pLevel, game.get());
         }
         require(levels().count(index) == 0 && levels().purge() == 1 && !levels().resident(index),
                 "unused level was not purged");

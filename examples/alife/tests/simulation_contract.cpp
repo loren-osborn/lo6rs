@@ -20,12 +20,12 @@ template <class Action> void rejects(Action action) {
 // A deliberately small fixture with exactly two open cells. Separate native
 // objects are used for the baseline and live terrain, just as in a saved game.
 void corridor(CLevel& level) {
-    level.width = level.height = 8;
-    level.title = "Simulation contract";
-    level.grazer_start = 1;
-    level.hunter_start = 0;
-    level.ambient_food = 0;
-    level.mutation_rate = 0;
+    level.m_width = level.m_height = 8;
+    level.m_title = "Simulation contract";
+    level.m_grazerStart = 1;
+    level.m_hunterStart = 0;
+    level.m_ambientFood = 0;
+    level.m_mutationRate = 0;
     for (int y = 0; y < 8; ++y)
         for (int x = 0; x < 8; ++x)
             if (y != 3 || x < 2 || x > 3)
@@ -33,16 +33,16 @@ void corridor(CLevel& level) {
 }
 std::shared_ptr<CGame> fixture() {
     auto game = memory::make_shared<CGame>();
-    corridor(game->baseline);
-    game->level = memory::make_shared<CLevel>();
-    corridor(*game->level);
+    corridor(game->m_baseline);
+    game->m_pLevel = memory::make_shared<CLevel>();
+    corridor(*game->m_pLevel);
     auto parent = create(false);
-    parent->id = game->next_id++;
-    parent->x = 2;
-    parent->y = 3;
-    parent->energy = 36;
-    game->creatures.push_back(parent);
-    game->tracked = parent;
+    parent->m_id = game->m_nextId++;
+    parent->m_x = 2;
+    parent->m_y = 3;
+    parent->m_energy = 36;
+    game->m_creatures.push_back(parent);
+    game->m_pTracked = parent;
     return game;
 }
 void test_turn_order() {
@@ -50,50 +50,50 @@ void test_turn_order() {
     auto other = fixture();
     advance(*game, 1);
     advance(*other, 1);
-    require(game->generation == 1 && game->creatures.size() == 2 && game->next_id == 3,
+    require(game->m_generation == 1 && game->m_creatures.size() == 2 && game->m_nextId == 3,
             "newborn not published exactly once");
-    const auto& parent = *game->creatures[0];
-    const auto& child = *game->creatures[1];
-    require(parent.age == 1 && child.age == 0 && parent.energy + child.energy == 35 &&
-                parent.x != child.x && child.id == 2 && parent.id == 1,
+    const auto& parent = *game->m_creatures[0];
+    const auto& child = *game->m_creatures[1];
+    require(parent.m_age == 1 && child.m_age == 0 && parent.m_energy + child.m_energy == 35 &&
+                parent.m_x != child.m_x && child.m_id == 2 && parent.m_id == 1,
             "birth or turn ordering changed");
-    require(game->rng == other->rng && game->creatures.size() == other->creatures.size(),
+    require(game->m_rng == other->m_rng && game->m_creatures.size() == other->m_creatures.size(),
             "seeded generation diverged");
-    for (std::size_t i = 0; i < game->creatures.size(); ++i) {
-        const auto& a = *game->creatures[i];
-        const auto& b = *other->creatures[i];
-        require(a.x == b.x && a.y == b.y && a.energy == b.energy && a.thrift == b.thrift,
+    for (std::size_t i = 0; i < game->m_creatures.size(); ++i) {
+        const auto& a = *game->m_creatures[i];
+        const auto& b = *other->m_creatures[i];
+        require(a.m_x == b.m_x && a.m_y == b.m_y && a.m_energy == b.m_energy && a.m_thrift == b.m_thrift,
                 "native rule replay diverged");
     }
-    require(game->baseline.terrain.front() != game->level->terrain.front(),
+    require(game->m_baseline.m_terrain.front() != game->m_pLevel->m_terrain.front(),
             "simulation aliases original terrain");
 }
 void test_rejected_advance() {
     auto game = fixture();
-    const auto before = game->rng;
+    const auto before = game->m_rng;
     rejects([&] { advance(*game, -1); });
     rejects([&] { advance(*game, max_generation + 1); });
-    require(game->generation == 0 && game->rng == before && game->creatures[0]->energy == 36,
+    require(game->m_generation == 0 && game->m_rng == before && game->m_creatures[0]->m_energy == 36,
             "invalid generation count mutated world");
-    game->creatures[0]->x = 0;
+    game->m_creatures[0]->m_x = 0;
     rejects([&] { advance(*game, 1); });
-    require(game->generation == 0 && game->rng == before, "invalid world advanced");
+    require(game->m_generation == 0 && game->m_rng == before, "invalid world advanced");
 }
 void test_dead_membership() {
     auto game = fixture();
-    auto dead = game->creatures.front(); // external owner keeps it alive
-    dead->energy = 1;
+    auto dead = game->m_creatures.front(); // external owner keeps it alive
+    dead->m_energy = 1;
     auto companion = std::dynamic_pointer_cast<CEcologicalCreature>(
         create(false, &CEcologicalCreature::staticClassInfo()));
-    companion->id = game->next_id++;
-    companion->x = 3;
-    companion->y = 3;
-    companion->energy = 20;
-    companion->companion = dead.get();
-    game->creatures.push_back(companion);
+    companion->m_id = game->m_nextId++;
+    companion->m_x = 3;
+    companion->m_y = 3;
+    companion->m_energy = 20;
+    companion->m_pCompanion = dead.get();
+    game->m_creatures.push_back(companion);
     advance(*game, 1);
-    require(dead->energy <= 0 && game->creatures.size() == 1 && game->creatures[0] == companion &&
-                !companion->companion && game->tracked.lock() == companion,
+    require(dead->m_energy <= 0 && game->m_creatures.size() == 1 && game->m_creatures[0] == companion &&
+                !companion->m_pCompanion && game->m_pTracked.lock() == companion,
             "dead native relationship survived removal");
 }
 } // namespace

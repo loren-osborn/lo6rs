@@ -21,10 +21,10 @@ void init_prototypes(bool shifted) {
     auto living = [](const char* name, bool predator, int metabolism, int birth, int life) {
         living_types().appendNamed(name, [=] {
             auto p = std::make_unique<CLivingType>();
-            p->predator = predator;
-            p->metabolism = metabolism;
-            p->reproduction = birth;
-            p->lifespan = life;
+            p->m_predator = predator;
+            p->m_metabolism = metabolism;
+            p->m_reproduction = birth;
+            p->m_lifespan = life;
             return p;
         });
     };
@@ -37,10 +37,10 @@ void init_prototypes(bool shifted) {
     auto wall = [](const char* name, int hp, bool destructible, bool gate) {
         wall_types().appendNamed(name, [=] {
             auto p = std::make_unique<CWallType>();
-            p->max_hp = hp;
-            p->destructible = destructible;
+            p->m_maxHp = hp;
+            p->m_destructible = destructible;
             if (gate)
-                p->passable.emplace_back(living_types().findCanonicalId("scout"));
+                p->m_passable.emplace_back(living_types().findCanonicalId("scout"));
             return p;
         });
     };

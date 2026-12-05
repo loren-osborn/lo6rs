@@ -9,8 +9,8 @@ using namespace lo6rs;
 using namespace lo6rs::resources;
 using namespace lo6rs::serialization;
 struct CLivingType : CObject {
-    bool predator = false;
-    int metabolism = 1, reproduction = 32, lifespan = 65;
+    bool m_predator = false;
+    int m_metabolism = 1, m_reproduction = 32, m_lifespan = 65;
     LO6RS_DECLARE_CLASS(CLivingType, CObject);
 };
 struct CLivingTag {
@@ -24,19 +24,19 @@ struct CWallTag {
 };
 using PassRef = CResourceIndex<living_types, false, CWallTag>;
 struct CWallType : CObject {
-    int max_hp = 100;
-    bool destructible = false;
-    std::vector<PassRef> passable;
+    int m_maxHp = 100;
+    bool m_destructible = false;
+    std::vector<PassRef> m_passable;
     CWallType() = default;
     CWallType(const CWallType&) = default;
     CWallType& operator=(const CWallType& other) {
         if (this != &other) {
             // ResourceIndex is copy-constructible, but deliberately not assignable.
-            auto replacement = other.passable;
+            auto replacement = other.m_passable;
             CObject::operator=(other);
-            max_hp = other.max_hp;
-            destructible = other.destructible;
-            passable.swap(replacement);
+            m_maxHp = other.m_maxHp;
+            m_destructible = other.m_destructible;
+            m_passable.swap(replacement);
         }
         return *this;
     }

@@ -17,7 +17,7 @@ void extract_localization(const fs::path& levels_directory, const fs::path& outp
     extraction.record(CLocalizedString("Paused", "simulation status"));
     for (auto index : levels().ids()) {
         LevelRef ref(index);
-        extraction.record(CLocalizedString(ref->data->title, "level title"),
+        extraction.record(CLocalizedString(ref->m_pData->m_title, "level title"),
                           std::string(levels().itemName(index).m_programmatic));
     }
     extraction.writeFiles(output);
@@ -42,11 +42,11 @@ CLanguageSelection::CLanguageSelection(const char* path) {
     std::ifstream in(path, std::ios::binary);
     require(bool(in), "cannot open language pack");
     require(fs::file_size(path) <= (8u << 20), "language pack too large");
-    pack_.read(in, file_format(path), context());
+    m_pack.read(in, file_format(path), context());
     if (file_format(path).m_humanReadable)
         in >> std::ws;
     require(in.peek() == EOF, "trailing language pack data");
-    localization::select_language(&pack_);
+    localization::select_language(&m_pack);
 }
 CLanguageSelection::~CLanguageSelection() {
     localization::select_language(nullptr);

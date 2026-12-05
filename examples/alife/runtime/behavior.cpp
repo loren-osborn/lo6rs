@@ -55,10 +55,10 @@ void allow_behavior_types(scripting::CClassDeclarations& declarations) {
     });
 }
 CBehaviorHost::CBehaviorHost(bool javascript)
-    : declarations_(m_pSession, resolver(javascript, m_pSession)) {
+    : m_declarations(m_pSession, resolver(javascript, m_pSession)) {
     using namespace scripting;
-    declarations_.allowBase(CCreature::staticClassInfo());
-    allow_behavior_types(declarations_);
+    m_declarations.allowBase(CCreature::staticClassInfo());
+    allow_behavior_types(m_declarations);
 }
 const CClassInfo& CBehaviorHost::ensure(const CBehaviorDefinition& definition) {
     using namespace scripting;
@@ -67,16 +67,16 @@ const CClassInfo& CBehaviorHost::ensure(const CBehaviorDefinition& definition) {
             return *cls;
     Array properties{
         CValue(Array{std::string("threshold"), std::string("Movement threshold"),
-                    std::string("energy"), Array{double(definition.threshold)},
+                    std::string("energy"), Array{double(definition.m_threshold)},
                     Array{CValue(Array{std::string("units"), std::string("energy")})}})};
-    if (definition.predator)
+    if (definition.m_predator)
         properties.push_back(Array{std::string("patient"), std::string("Patient"),
                                    std::string("flag"), Array{true}, Array{}});
-    return declarations_.define(Array{
+    return m_declarations.define(Array{
         std::string(definition.m_pProgrammatic), std::string(definition.m_pHuman),
         std::string(CCreature::staticClassInfo().name().m_programmatic), properties,
-        Array{CValue(Array{std::string("behavior_family"), std::string(definition.callable)})},
-        Array{CValue(Array{std::string("permits_movement"), std::string(definition.callable)})}});
+        Array{CValue(Array{std::string("behavior_family"), std::string(definition.m_pCallable)})},
+        Array{CValue(Array{std::string("permits_movement"), std::string(definition.m_pCallable)})}});
 }
 // Command-scoped, non-owning pointer. No provider is required for native play.
 CBehaviorHost* behavior_host = nullptr;

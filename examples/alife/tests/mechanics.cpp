@@ -8,8 +8,8 @@ namespace alife {
 // They deliberately call the kernel without a catalog to isolate its rules.
 void test_mechanics() {
     auto confined = [](CLevel& level, int first, int last) {
-        level.width = level.height = 8;
-        level.ambient_food = 0;
+        level.m_width = level.m_height = 8;
+        level.m_ambientFood = 0;
         for (int y = 0; y < 8; ++y)
             for (int x = 0; x < 8; ++x)
                 if (y != 3 || x < first || x > last)
@@ -17,43 +17,43 @@ void test_mechanics() {
     };
     auto spawn = [](CGame& game, bool h, int x, int energy, int age = 0) {
         auto c = create(h);
-        c->id = game.next_id++;
-        c->x = x;
-        c->y = 3;
-        c->energy = energy;
-        c->age = age;
-        game.creatures.push_back(c);
+        c->m_id = game.m_nextId++;
+        c->m_x = x;
+        c->m_y = 3;
+        c->m_energy = energy;
+        c->m_age = age;
+        game.m_creatures.push_back(c);
     };
     {
         CLevel level;
         confined(level, 3, 3);
-        place<CFood>(level, 3, 3)->nutrition = 8;
+        place<CFood>(level, 3, 3)->m_nutrition = 8;
         CGame game;
         spawn(game, false, 3, 20);
         step(game, level, grid(level));
-        require(game.creatures.front()->energy == 27 && game.creatures.front()->x == 3 &&
-                    game.creatures.front()->y == 3 && game.generation == 1,
+        require(game.m_creatures.front()->m_energy == 27 && game.m_creatures.front()->m_x == 3 &&
+                    game.m_creatures.front()->m_y == 3 && game.m_generation == 1,
                 "food or wall behavior");
     }
     {
         CLevel level;
         confined(level, 3, 3);
-        place<CHazard>(level, 3, 3)->damage = 9;
+        place<CHazard>(level, 3, 3)->m_damage = 9;
         CGame game;
         spawn(game, false, 3, 7);
-        game.tracked = game.creatures.front();
+        game.m_pTracked = game.m_creatures.front();
         step(game, level, grid(level));
-        require(game.creatures.empty() && game.tracked.expired(),
+        require(game.m_creatures.empty() && game.m_pTracked.expired(),
                 "hazard or weak lifetime behavior");
     }
     {
         CLevel level;
         confined(level, 3, 3);
-        place<CSpring>(level, 3, 3)->healing = 6;
+        place<CSpring>(level, 3, 3)->m_healing = 6;
         CGame game;
         spawn(game, true, 3, 20);
         step(game, level, grid(level));
-        require(game.creatures.front()->energy == 25, "spring behavior");
+        require(game.m_creatures.front()->m_energy == 25, "spring behavior");
     }
     {
         CLevel level;
@@ -65,8 +65,8 @@ void test_mechanics() {
         spawn(game, false, 3, 20);
         spawn(game, true, 4, 20);
         step(game, level, grid(level));
-        require(game.creatures.size() == 1 && game.creatures.front()->id == 3 &&
-                    game.creatures.front()->energy == 19,
+        require(game.m_creatures.size() == 1 && game.m_creatures.front()->m_id == 3 &&
+                    game.m_creatures.front()->m_energy == 19,
                 "dead prey consumed twice");
     }
     {
@@ -77,7 +77,7 @@ void test_mechanics() {
         spawn(game, true, 2, 20);
         spawn(game, false, 3, 20);
         step(game, level, grid(level));
-        require(game.creatures.size() == 2 && game.creatures.front()->x == 2,
+        require(game.m_creatures.size() == 2 && game.m_creatures.front()->m_x == 2,
                 "food refuge behavior");
     }
     {
@@ -86,9 +86,9 @@ void test_mechanics() {
         CGame game;
         spawn(game, false, 2, 36);
         step(game, level, grid(level));
-        require(game.creatures.size() == 2 && game.creatures.back()->age == 0 &&
-                    game.creatures[0]->energy + game.creatures[1]->energy == 35 &&
-                    game.creatures[0]->x != game.creatures[1]->x,
+        require(game.m_creatures.size() == 2 && game.m_creatures.back()->m_age == 0 &&
+                    game.m_creatures[0]->m_energy + game.m_creatures[1]->m_energy == 35 &&
+                    game.m_creatures[0]->m_x != game.m_creatures[1]->m_x,
                 "birth or turn ordering behavior");
     }
 }

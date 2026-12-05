@@ -16,11 +16,11 @@ bool open(const Grid& terrain, int index, const LivingRef* type = nullptr);
 void validate(const CLevel& level);
 template <class T> std::shared_ptr<T> place(CLevel& level, int x, int y) {
     auto t = memory::make_shared<T>();
-    t->x = x;
-    t->y = y;
+    t->m_x = x;
+    t->m_y = y;
     if constexpr (std::is_same_v<T, CWall>)
         t->set_type(wall_types().findCanonicalId("stone"));
-    level.terrain.push_back(t);
+    level.m_terrain.push_back(t);
     return t;
 }
 // Legacy schema conversion is used only by explicit migration/profile tests.

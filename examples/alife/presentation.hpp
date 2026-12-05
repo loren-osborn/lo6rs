@@ -18,7 +18,7 @@ void play(CGame& game);
 
 // Keep the selected pack alive until after play's worker joins.
 class CLanguageSelection {
-    localization::CLanguagePack pack_;
+    localization::CLanguagePack m_pack;
 
 public:
     explicit CLanguageSelection(const char* path);

@@ -7,18 +7,18 @@ namespace alife {
 void test_reproduction() {
     auto pair = [](ReproductionMode mode) {
         auto g = reproductive_demo(1, mode, 0);
-        g->creatures.resize(2);
-        g->generation = 4;
-        g->level->mutation_rate = 0;
-        g->level->hunter_limit = 0;
+        g->m_creatures.resize(2);
+        g->m_generation = 4;
+        g->m_pLevel->m_mutationRate = 0;
+        g->m_pLevel->m_hunterLimit = 0;
         for (std::size_t i = 0; i < 2; ++i) {
-            auto& c = dynamic_cast<CReproductiveCreature&>(*g->creatures[i]);
-            c.x = 3 + static_cast<int>(i);
-            c.y = 3;
-            c.energy = 80;
-            c.age = 4;
-            c.status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
-            c.mating_emission = c.mating_response = i ? MatingAlleles{3, 3} : MatingAlleles{0, 0};
+            auto& c = dynamic_cast<CReproductiveCreature&>(*g->m_creatures[i]);
+            c.m_x = 3 + static_cast<int>(i);
+            c.m_y = 3;
+            c.m_energy = 80;
+            c.m_age = 4;
+            c.m_status &= static_cast<std::uint16_t>(~(1u << enabled_bit));
+            c.m_matingEmission = c.m_matingResponse = i ? MatingAlleles{3, 3} : MatingAlleles{0, 0};
         }
         return g;
     };
@@ -26,42 +26,42 @@ void test_reproduction() {
         // Reproduction by itself transfers energy; movement/feeding does not
         // obscure conservation. The same pair cannot breed twice in a turn.
         auto g = pair(ReproductionMode::SEXUAL);
-        const auto terrain = grid(*g->level);
+        const auto terrain = grid(*g->m_pLevel);
         std::vector<CCreature*> occupied(terrain.size());
-        for (const auto& member : g->creatures)
-            occupied[cell(*g->level, member->x, member->y)] = member.get();
-        std::size_t live = g->creatures.size();
-        reproduce(*g, *g->level, terrain, occupied, 2, live);
-        require(live == 3 && g->creatures[0]->energy == 60 && g->creatures[1]->energy == 60 &&
-                    g->creatures[2]->energy == 40,
+        for (const auto& member : g->m_creatures)
+            occupied[cell(*g->m_pLevel, member->m_x, member->m_y)] = member.get();
+        std::size_t live = g->m_creatures.size();
+        reproduce(*g, *g->m_pLevel, terrain, occupied, 2, live);
+        require(live == 3 && g->m_creatures[0]->m_energy == 60 && g->m_creatures[1]->m_energy == 60 &&
+                    g->m_creatures[2]->m_energy == 40,
                 "sexual reproduction failed to conserve parental energy");
-        reproduce(*g, *g->level, terrain, occupied, 2, live);
+        reproduce(*g, *g->m_pLevel, terrain, occupied, 2, live);
         require(live == 3, "parents reproduced again during cooldown");
     }
     auto world = pair(ReproductionMode::SEXUAL);
-    auto a = world->creatures[0], b = world->creatures[1];
-    const auto p = cell(*world->level, a->x, a->y), q = cell(*world->level, b->x, b->y);
+    auto a = world->m_creatures[0], b = world->m_creatures[1];
+    const auto p = cell(*world->m_pLevel, a->m_x, a->m_y), q = cell(*world->m_pLevel, b->m_x, b->m_y);
     auto& first = dynamic_cast<CReproductiveCreature&>(*a);
-    first.mating_response = {2, 2};
-    world->mating_fields[1].m_pixels.m_bytes[q] = 80;
+    first.m_matingResponse = {2, 2};
+    world->m_matingFields[1].m_pixels.m_bytes[q] = 80;
     require(mating_bias(*world, *a, p, q) == 20 && mating_bias(*world, *b, q, p) == 0,
             "wrong mating channel response");
-    first.mating_response = {0, 0};
-    record_mating_fields(*world, *world->level);
-    require(world->mating_fields[0].m_pixels.m_bytes[p] == 0 &&
-                world->mating_fields[1].m_pixels.m_bytes[q] == 176,
+    first.m_matingResponse = {0, 0};
+    record_mating_fields(*world, *world->m_pLevel);
+    require(world->m_matingFields[0].m_pixels.m_bytes[p] == 0 &&
+                world->m_matingFields[1].m_pixels.m_bytes[q] == 176,
             "mating signal not deposited");
     alife::advance(*world, 1);
-    require(world->creatures.size() == 3 && world->sexual_births == 1 && world->clonal_births == 0,
+    require(world->m_creatures.size() == 3 && world->m_sexualBirths == 1 && world->m_clonalBirths == 0,
             "compatible mature pair did not reproduce exactly once");
-    auto child = std::dynamic_pointer_cast<CReproductiveCreature>(world->creatures.back());
-    require(child && child->mating_emission == MatingAlleles{0, 3} &&
-                child->mating_response == MatingAlleles{0, 3} &&
-                child->parent_ids == std::array<int, 2>{a->id, b->id} &&
-                child->parents[0].lock() == a && child->parents[1].lock() == b,
+    auto child = std::dynamic_pointer_cast<CReproductiveCreature>(world->m_creatures.back());
+    require(child && child->m_matingEmission == MatingAlleles{0, 3} &&
+                child->m_matingResponse == MatingAlleles{0, 3} &&
+                child->m_parentIds == std::array<int, 2>{a->m_id, b->m_id} &&
+                child->m_parents[0].lock() == a && child->m_parents[1].lock() == b,
             "recombination or parent identity lost");
-    require(first.cooldown == 4 && dynamic_cast<CReproductiveCreature&>(*b).cooldown == 4 &&
-                child->age == 0,
+    require(first.m_cooldown == 4 && dynamic_cast<CReproductiveCreature&>(*b).m_cooldown == 4 &&
+                child->m_age == 0,
             "cooldown or newborn phase invalid");
     const auto canonical = encode(*world, format<CBinary>(), false, true);
     {
@@ -85,9 +85,9 @@ void test_reproduction() {
             require(encode(*restored, format<CBinary>(), false, true) == canonical,
                     "configured binary reproductive checkpoint changed");
             const auto& offspring =
-                dynamic_cast<const CReproductiveCreature&>(*restored->creatures.back());
-            require(offspring.parents[0].lock() == restored->creatures[0] &&
-                        offspring.parents[1].lock() == restored->creatures[1],
+                dynamic_cast<const CReproductiveCreature&>(*restored->m_creatures.back());
+            require(offspring.m_parents[0].lock() == restored->m_creatures[0] &&
+                        offspring.m_parents[1].lock() == restored->m_creatures[1],
                     "configured binary parent alias lost");
             std::istringstream control_input(canonical);
             auto control_graph = read_graph_strict(control_input, format<CBinary>(), context(true));
@@ -99,12 +99,12 @@ void test_reproduction() {
                         encode(*control, format<CBinary>(), false, true),
                     "configured binary replay diverged");
             std::ostringstream level_bytes;
-            composed.writeTree(level_bytes, *world->level, context());
+            composed.writeTree(level_bytes, *world->m_pLevel, context());
             std::istringstream level_input(level_bytes.str());
             auto restored_level = std::dynamic_pointer_cast<CLevel>(
                 composed.readTree(level_input, context(), CLevel::staticClassInfo()));
             require(restored_level && encode(*restored_level, format<CText>(), true) ==
-                                          encode(*world->level, format<CText>(), true),
+                                          encode(*world->m_pLevel, format<CText>(), true),
                     "configured binary level changed");
             std::cout << "Configured binary reproductive checkpoint (revision "
                       << composed.configuration().m_revision << "): " << bytes.str().size()
@@ -123,24 +123,24 @@ void test_reproduction() {
         validate(*restored);
         validate_companions(*restored);
         const auto& offspring =
-            dynamic_cast<const CReproductiveCreature&>(*restored->creatures.back());
-        require(offspring.parents[0].lock() == restored->creatures[0] &&
-                    offspring.parents[1].lock() == restored->creatures[1],
+            dynamic_cast<const CReproductiveCreature&>(*restored->m_creatures.back());
+        require(offspring.m_parents[0].lock() == restored->m_creatures[0] &&
+                    offspring.m_parents[1].lock() == restored->m_creatures[1],
                 "default stream profile parent alias lost");
     }
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream in(encode(*world, *f, false));
         auto restored = decode<CReproductiveGame>(in, *f, false);
         validate(*restored);
-        auto& offspring = dynamic_cast<CReproductiveCreature&>(*restored->creatures.back());
-        require(offspring.parents[0].lock() == restored->creatures[0] &&
-                    offspring.parents[1].lock() == restored->creatures[1],
+        auto& offspring = dynamic_cast<CReproductiveCreature&>(*restored->m_creatures.back());
+        require(offspring.m_parents[0].lock() == restored->m_creatures[0] &&
+                    offspring.m_parents[1].lock() == restored->m_creatures[1],
                 "parent aliases did not reconstruct");
         editor::CSession edit;
         edit.select(offspring);
         edit.editPath("mating_emission", {0}, 2);
-        require(offspring.mating_emission[0] == 2 && edit.undo() &&
-                    offspring.mating_emission == MatingAlleles{0, 3},
+        require(offspring.m_matingEmission[0] == 2 && edit.undo() &&
+                    offspring.m_matingEmission == MatingAlleles{0, 3},
                 "allele edit/undo failed");
         bool rejected = false;
         try {
@@ -150,10 +150,10 @@ void test_reproduction() {
         }
         require(rejected, "invalid allele accepted");
         edit.select(*restored);
-        auto image = restored->mating_fields[0];
+        auto image = restored->m_matingFields[0];
         image.m_pixels.m_bytes[0] = 255;
         edit.editPath("mating_fields", {0}, image);
-        require(restored->mating_fields[0] == image && edit.undo(),
+        require(restored->m_matingFields[0] == image && edit.undo(),
                 "mating image edit/undo failed");
         require(encode(*restored, format<CBinary>(), false, true) == canonical,
                 "reproductive checkpoint changed");
@@ -162,8 +162,8 @@ void test_reproduction() {
         // Reject foreign parents while the ObjectGraph still owns even nodes
         // not belonging to the world. Do not turn an invalid alias into null.
         auto external = create(false, &CReproductiveCreature::staticClassInfo());
-        external->id = a->id;
-        child->parents[0] = external;
+        external->m_id = a->m_id;
+        child->m_parents[0] = external;
         for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
             bool rejected = false;
             try {
@@ -174,8 +174,8 @@ void test_reproduction() {
             }
             require(rejected, "foreign parent alias survived persistence");
         }
-        child->parents[0] = a;
-        world->mating_fields[0].m_width += 1;
+        child->m_parents[0] = a;
+        world->m_matingFields[0].m_width += 1;
         bool rejected = false;
         try {
             validate(*world);
@@ -183,37 +183,37 @@ void test_reproduction() {
             rejected = true;
         }
         require(rejected, "invalid mating raster dimensions accepted");
-        world->mating_fields[0].m_width -= 1;
+        world->m_matingFields[0].m_width -= 1;
         validate(*world);
     }
     // An externally retained dead parent must cease to be a living reference.
-    a->age = a->living_type->lifespan - 1;
-    world->generation = a->age;
+    a->m_age = a->m_livingType->m_lifespan - 1;
+    world->m_generation = a->m_age;
     alife::advance(*world, 1);
-    require(a->energy == 0 && child->parents[0].expired() && child->parent_ids[0] == a->id,
+    require(a->m_energy == 0 && child->m_parents[0].expired() && child->m_parentIds[0] == a->m_id,
             "dead parent alias was retained or historical ID lost");
     {
         auto g = pair(ReproductionMode::SEXUAL);
-        auto& x = dynamic_cast<CReproductiveCreature&>(*g->creatures[0]);
-        auto& y = dynamic_cast<CReproductiveCreature&>(*g->creatures[1]);
-        y.mating_type = x.mating_type;
+        auto& x = dynamic_cast<CReproductiveCreature&>(*g->m_creatures[0]);
+        auto& y = dynamic_cast<CReproductiveCreature&>(*g->m_creatures[1]);
+        y.m_matingType = x.m_matingType;
         alife::advance(*g, 1);
-        require(g->creatures.size() == 2, "same-type sexual pair reproduced");
-        g->creatures.resize(1);
+        require(g->m_creatures.size() == 2, "same-type sexual pair reproduced");
+        g->m_creatures.resize(1);
         alife::advance(*g, 1);
-        require(g->creatures.size() == 1, "isolated sexual creature reproduced");
+        require(g->m_creatures.size() == 1, "isolated sexual creature reproduced");
     }
     for (auto mode : {ReproductionMode::CLONAL, ReproductionMode::FACULTATIVE}) {
         auto g = pair(mode);
-        g->creatures.resize(1);
-        g->transition_per_million = 1000000; // forced boundary, not default rate
+        g->m_creatures.resize(1);
+        g->m_transitionPerMillion = 1000000; // forced boundary, not default rate
         alife::advance(*g, 1);
-        auto& c = dynamic_cast<CReproductiveCreature&>(*g->creatures.back());
-        require(g->creatures.size() == 2 && g->clonal_births == 1 && g->strategy_mutations == 1 &&
-                    c.reproduction_mode == (mode == ReproductionMode::CLONAL
+        auto& c = dynamic_cast<CReproductiveCreature&>(*g->m_creatures.back());
+        require(g->m_creatures.size() == 2 && g->m_clonalBirths == 1 && g->m_strategyMutations == 1 &&
+                    c.m_reproductionMode == (mode == ReproductionMode::CLONAL
                                                 ? ReproductionMode::FACULTATIVE
                                                 : ReproductionMode::SEXUAL) &&
-                    c.parent_ids[1] == 0 && c.parents[1].expired(),
+                    c.m_parentIds[1] == 0 && c.m_parents[1].expired(),
                 "strategy mutation or clonal fallback failed");
     }
     {
@@ -222,41 +222,41 @@ void test_reproduction() {
         for (std::uint32_t seed = 1; seed <= 32; ++seed) {
             auto g = memory::make_shared<CFounderBroodGame>();
             static_cast<CReproductiveGame&>(*g) = *pair(ReproductionMode::CLONAL);
-            g->creatures.resize(1);
-            g->transition_per_million = 1000000;
-            g->rng = seed;
-            auto parent = g->creatures.front();
+            g->m_creatures.resize(1);
+            g->m_transitionPerMillion = 1000000;
+            g->m_rng = seed;
+            auto parent = g->m_creatures.front();
             auto& founder = dynamic_cast<CReproductiveCreature&>(*parent);
-            const auto terrain = grid(*g->level);
+            const auto terrain = grid(*g->m_pLevel);
             std::vector<CCreature*> occupied(terrain.size());
-            occupied[cell(*g->level, parent->x, parent->y)] = parent.get();
+            occupied[cell(*g->m_pLevel, parent->m_x, parent->m_y)] = parent.get();
             std::size_t live = 1;
-            reproduce(*g, *g->level, terrain, occupied, 1, live);
-            require(live >= 3 && live <= 7 && g->creatures.size() == live &&
-                        g->clonal_births == static_cast<int>(live - 1) &&
-                        g->strategy_mutations == 1,
+            reproduce(*g, *g->m_pLevel, terrain, occupied, 1, live);
+            require(live >= 3 && live <= 7 && g->m_creatures.size() == live &&
+                        g->m_clonalBirths == static_cast<int>(live - 1) &&
+                        g->m_strategyMutations == 1,
                     "founder brood must contain two to six offspring");
             sizes.insert(static_cast<int>(live - 1));
-            int energy = parent->energy, types = 0;
+            int energy = parent->m_energy, types = 0;
             std::set<int> cells;
             for (std::size_t i = 1; i < live; ++i) {
-                const auto& offspring = dynamic_cast<const CReproductiveCreature&>(*g->creatures[i]);
-                energy += offspring.energy;
-                types |= offspring.mating_type == MatingType::A ? 1 : 2;
-                scrambled |= offspring.mating_emission != founder.mating_emission ||
-                             offspring.mating_response != founder.mating_response;
-                require(offspring.reproduction_mode == ReproductionMode::SEXUAL &&
-                            offspring.energy > 0 && offspring.age == 0 &&
-                            offspring.parents[0].lock() == parent &&
-                            offspring.parents[1].expired() &&
-                            offspring.parent_ids == std::array<int, 2>{parent->id, 0} &&
-                            distance(parent->x, parent->y, offspring) <= 2 &&
-                            cells.insert(cell(*g->level, offspring.x, offspring.y)).second,
+                const auto& offspring = dynamic_cast<const CReproductiveCreature&>(*g->m_creatures[i]);
+                energy += offspring.m_energy;
+                types |= offspring.m_matingType == MatingType::A ? 1 : 2;
+                scrambled |= offspring.m_matingEmission != founder.m_matingEmission ||
+                             offspring.m_matingResponse != founder.m_matingResponse;
+                require(offspring.m_reproductionMode == ReproductionMode::SEXUAL &&
+                            offspring.m_energy > 0 && offspring.m_age == 0 &&
+                            offspring.m_parents[0].lock() == parent &&
+                            offspring.m_parents[1].expired() &&
+                            offspring.m_parentIds == std::array<int, 2>{parent->m_id, 0} &&
+                            distance(parent->m_x, parent->m_y, offspring) <= 2 &&
+                            cells.insert(cell(*g->m_pLevel, offspring.m_x, offspring.m_y)).second,
                         "invalid sexual founder or placement");
             }
-            require(types == 3 && energy == 80 && parent->energy == 40 && founder.cooldown == 4 &&
-                        founder.reproduction_mode == ReproductionMode::CLONAL &&
-                        g->sexual_births == 0,
+            require(types == 3 && energy == 80 && parent->m_energy == 40 && founder.m_cooldown == 4 &&
+                        founder.m_reproductionMode == ReproductionMode::CLONAL &&
+                        g->m_sexualBirths == 0,
                     "founder brood mating types, energy or parent strategy invalid");
             validate(*g);
             if (seed == 1) {
@@ -276,17 +276,17 @@ void test_reproduction() {
     {
         auto g = memory::make_shared<CFounderBroodGame>();
         static_cast<CReproductiveGame&>(*g) = *pair(ReproductionMode::CLONAL);
-        g->creatures.resize(1);
-        g->transition_per_million = 1000000;
-        auto parent = g->creatures.front();
-        const auto terrain = grid(*g->level);
+        g->m_creatures.resize(1);
+        g->m_transitionPerMillion = 1000000;
+        auto parent = g->m_creatures.front();
+        const auto terrain = grid(*g->m_pLevel);
         // Artificially restrict placement to a single available adjacent cell.
         std::vector<CCreature*> occupied(terrain.size(), parent.get());
-        occupied[cell(*g->level, parent->x + 1, parent->y)] = nullptr;
+        occupied[cell(*g->m_pLevel, parent->m_x + 1, parent->m_y)] = nullptr;
         std::size_t live = 1;
-        reproduce(*g, *g->level, terrain, occupied, 1, live);
-        require(live == 2 && g->strategy_mutations == 0 && g->clonal_births == 1 &&
-                    dynamic_cast<CReproductiveCreature&>(*g->creatures.back()).reproduction_mode ==
+        reproduce(*g, *g->m_pLevel, terrain, occupied, 1, live);
+        require(live == 2 && g->m_strategyMutations == 0 && g->m_clonalBirths == 1 &&
+                    dynamic_cast<CReproductiveCreature&>(*g->m_creatures.back()).m_reproductionMode ==
                         ReproductionMode::CLONAL,
                 "space-limited founder event did not fall back to ordinary clonal birth");
     }
@@ -301,11 +301,11 @@ void test_reproduction() {
     require(encode(*direct, format<CBinary>(), false, true) ==
                 encode(*resumed, format<CBinary>(), false, true),
             "reproductive replay diverged");
-    require(direct->clonal_births > 0 && direct->sexual_births > 0,
+    require(direct->m_clonalBirths > 0 && direct->m_sexualBirths > 0,
             "facultative ecology failed to exercise both reproductive strategies");
-    std::cout << "ALife reproductive ecology PASS: clonal=" << direct->clonal_births
-              << " sexual=" << direct->sexual_births
-              << " strategy mutations=" << direct->strategy_mutations << '\n';
+    std::cout << "ALife reproductive ecology PASS: clonal=" << direct->m_clonalBirths
+              << " sexual=" << direct->m_sexualBirths
+              << " strategy mutations=" << direct->m_strategyMutations << '\n';
 }
 
 // Mutable raster state, nested fixed arrays, nullable labels and bounded history.

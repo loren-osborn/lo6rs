@@ -1861,3 +1861,29 @@ consumer field accesses were corrected. All 19 sampled fixture translation units
 passed Clang syntax checks, and all 21 rebuilt regression entries, including
 metadata and filesystem consumers, passed. This is not an exhaustive fixture
 member inventory.
+
+## Sampled ALife model and simulation members
+
+The ALife instance-member pass migrated 107 declarations across 59 C++ files,
+with 2,213 compiler-resolved edits and 34 additional reviewed dependent access
+sites. Ninety-three reflection registrations now explicitly retain the original
+persistent property names. A lexical comparison retained all existing literal
+sequences and added 93 explicit names. All 45 configured ALife translation-unit
+syntax checks passed after corrections, and the application, model contract and
+simulation contract compiled and linked. All 15 selected ALife CTest entries
+passed. The Node implementation passed a separate strict Clang syntax check
+against the installed SDK, not a runtime integration test.
+
+The complete configured core-only Clang build and CTest suite at the earlier
+type-name checkpoint `adc9c82` passed with 267 passing entries and 12 skipped
+optional-integration entries (279 total). Subsequent commits have targeted
+regression qualification, not a repeated full final-tree run. The current
+lexical type checker and policy synchronization tests pass (10 and 4 tests).
+
+Comparison against the earlier 451-candidate inventory matches 296 migrated
+declarations (111 core pointers, 84 fixture members, and 101 example members).
+The remaining 155 entries require review: 38 fields (including two uncertain
+owner matches), 24 methods, 20 static/global names, and 73 local/parameter
+pointers. This comparison is not a fresh exhaustive semantic inventory. The
+complete naming audit, pinned formatting and generated documentation, optional
+SDK qualification, coverage comparison and remote matrix remain outstanding.

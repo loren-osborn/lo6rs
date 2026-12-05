@@ -25,7 +25,7 @@ void test_script_species() {
             "script property identity or metadata lost");
     auto native_parent = create(false, &parent);
     auto game = species_demo("AlertScout");
-    auto founder = std::dynamic_pointer_cast<CGeneticCreature>(game->creatures.front());
+    auto founder = std::dynamic_pointer_cast<CGeneticCreature>(game->m_creatures.front());
     // Evaluate the smart-pointer access outside the polymorphic typeid operands.
     const auto* founder_ptr = founder.get();
     const auto* native_parent_ptr = native_parent.get();
@@ -52,24 +52,24 @@ void test_script_species() {
     require(rejected && cls.property("traits").get<Alleles>(*founder) == Alleles{1, -1},
             "invalid script array edit changed value");
     editor.edit("alert", false);
-    founder->energy = 100;
+    founder->m_energy = 100;
     require(!founder->permits_movement(), "script override did not read child property");
     const auto initial = encode(*game, format<CBinary>(), false, true);
     for (auto f : {&format<CText>(), &format<CBinary>(), &format<CWire>()}) {
         std::istringstream input(encode(*game, *f, false));
         auto restored = decode<CGame>(input, *f, false);
-        auto original = std::dynamic_pointer_cast<CGeneticCreature>(restored->creatures.front());
+        auto original = std::dynamic_pointer_cast<CGeneticCreature>(restored->m_creatures.front());
         require(original && &original->classInfo() == &cls && !original->permits_movement() &&
                     encode(*restored, format<CBinary>(), false, true) == initial,
                 "script species round trip failed");
         alife::advance(*restored, 1);
-        require(restored->creatures.size() >= 2, "script species failed to reproduce");
-        auto offspring = std::dynamic_pointer_cast<CGeneticCreature>(restored->creatures.back());
+        require(restored->m_creatures.size() >= 2, "script species failed to reproduce");
+        auto offspring = std::dynamic_pointer_cast<CGeneticCreature>(restored->m_creatures.back());
         require(offspring && &offspring->classInfo() == &cls &&
                     cls.property("threshold").get<int>(*offspring) == 25 &&
                     cls.property("traits").get<Alleles>(*offspring) == Alleles{0, 0} &&
                     cls.property("alert").get<bool>(*offspring) &&
-                    offspring->genome.preferences.contains("affinity"),
+                    offspring->m_genome.m_preferences.contains("affinity"),
                 "script offspring lost class or defaults");
         std::istringstream next(encode(*restored, *f, false));
         auto resumed = decode<CGame>(next, *f, false);

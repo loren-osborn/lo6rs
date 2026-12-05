@@ -27,8 +27,8 @@ void play(CGame& game) {
                 continue;
             try {
                 advance(game, 1);
-                if (game.generation % 10 == 0)
-                    display(*game.level, &game);
+                if (game.m_generation % 10 == 0)
+                    display(*game.m_pLevel, &game);
             } catch (const std::exception& e) {
                 running = false;
                 std::cout << "Error: " << e.what() << '\n';
@@ -41,7 +41,7 @@ void play(CGame& game) {
                "FILE | edit-bookmark FILE [terrain|creature] | edit-zone INDEX | save FILE | quit\n"
             << std::flush;
     };
-    display(*game.level, &game);
+    display(*game.m_pLevel, &game);
     help();
     for (std::string line; std::getline(std::cin, line);) {
         std::lock_guard lock(mutex);
@@ -61,33 +61,33 @@ void play(CGame& game) {
                 std::cout << localization::translate(
                                  localization::CLocalizedString("Paused", "simulation status"))
                           << '\n';
-                display(*game.level, &game);
+                display(*game.m_pLevel, &game);
             } else if (op == "show")
-                display(*game.level, &game);
+                display(*game.m_pLevel, &game);
             else {
                 require(!running, "pause before editing, stepping or saving");
                 if (op == "step") {
                     std::string n;
                     cmd >> n;
                     advance(game, number(n, 0, max_generation));
-                    display(*game.level, &game);
+                    display(*game.m_pLevel, &game);
                 } else if (op == "bookmark") {
                     std::string xs, ys, path, extra;
                     cmd >> xs >> ys >> path;
                     require(!path.empty() && !(cmd >> extra), "expected bookmark X Y FILE");
                     CBookmark bookmark;
-                    bookmark.position = {number(xs, 0, game.level->width - 1),
-                                         number(ys, 0, game.level->height - 1)};
+                    bookmark.m_position = {number(xs, 0, game.m_pLevel->m_width - 1),
+                                         number(ys, 0, game.m_pLevel->m_height - 1)};
                     save(path, bookmark, true);
                 } else if (op == "edit-zone") {
                     std::string index, extra;
-                    require(bool(cmd >> index) && !(cmd >> extra) && !game.level->terrain.empty(),
+                    require(bool(cmd >> index) && !(cmd >> extra) && !game.m_pLevel->m_terrain.empty(),
                             "expected edit-zone INDEX");
-                    auto i = number(index, 0, static_cast<int>(game.level->terrain.size()) - 1);
-                    auto* zone = dynamic_cast<CFertilityZone*>(game.level->terrain[i].get());
+                    auto i = number(index, 0, static_cast<int>(game.m_pLevel->m_terrain.size()) - 1);
+                    auto* zone = dynamic_cast<CFertilityZone*>(game.m_pLevel->m_terrain[i].get());
                     require(zone, "terrain index is not a fertility zone");
                     inspect_object(game, *zone, std::cin, std::cout);
-                    display(*game.level, &game);
+                    display(*game.m_pLevel, &game);
                 } else if (op == "edit" || op == "edit-bookmark") {
                     std::string kind, extra;
                     int x, y;
@@ -96,30 +96,30 @@ void play(CGame& game) {
                         cmd >> path >> kind;
                         require(!path.empty(), "missing bookmark path");
                         auto bookmark = load<CBookmark>(path, true);
-                        x = bookmark->position.x;
-                        y = bookmark->position.y;
-                        require(inside(*game.level, x, y), "bookmark outside current level");
+                        x = bookmark->m_position.m_x;
+                        y = bookmark->m_position.m_y;
+                        require(inside(*game.m_pLevel, x, y), "bookmark outside current level");
                     } else {
                         std::string xs, ys;
                         cmd >> xs >> ys >> kind;
-                        x = number(xs, 0, game.level->width - 1);
-                        y = number(ys, 0, game.level->height - 1);
+                        x = number(xs, 0, game.m_pLevel->m_width - 1);
+                        y = number(ys, 0, game.m_pLevel->m_height - 1);
                     }
                     require(!(cmd >> extra), "unexpected edit argument");
                     require(kind.empty() || kind == "terrain" || kind == "creature",
                             "unknown object layer");
                     CObject* target = nullptr;
                     if (kind != "terrain")
-                        for (const auto& c : game.creatures)
-                            if (c->x == x && c->y == y)
+                        for (const auto& c : game.m_creatures)
+                            if (c->m_x == x && c->m_y == y)
                                 target = c.get();
                     if (!target && kind != "creature")
-                        for (const auto& t : game.level->terrain)
-                            if (!dynamic_cast<CFertilityZone*>(t.get()) && t->x == x && t->y == y)
+                        for (const auto& t : game.m_pLevel->m_terrain)
+                            if (!dynamic_cast<CFertilityZone*>(t.get()) && t->m_x == x && t->m_y == y)
                                 target = t.get();
                     require(target, "no object at cell");
                     inspect_object(game, *target, std::cin, std::cout);
-                    display(*game.level, &game);
+                    display(*game.m_pLevel, &game);
                 } else if (op == "save") {
                     std::string path;
                     std::getline(cmd >> std::ws, path);

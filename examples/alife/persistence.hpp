@@ -34,7 +34,7 @@ std::shared_ptr<T> decode(std::istream& in, const CFormat& f, bool level,
         if (auto game = dynamic_cast<const CGame*>(root.get()))
             validate_companions(*game);
         if (auto experiment = dynamic_cast<const CEvolutionExperiment*>(root.get()))
-            for (const auto& entry : experiment->worlds)
+            for (const auto& entry : experiment->m_worlds)
                 if (entry.second)
                     validate_companions(*entry.second);
     }

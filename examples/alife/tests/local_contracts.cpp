@@ -13,22 +13,22 @@ void test_allocation_profile() {
     memory::deallocate(zero, 0, alignof(int));
     memory::deallocate(p, 128, 64);
     const auto after = allocation_profile::snapshot();
-    require(during.allocations == before.allocations + 2 &&
-                during.live_bytes == before.live_bytes + 128,
+    require(during.m_allocations == before.m_allocations + 2 &&
+                during.m_liveBytes == before.m_liveBytes + 128,
             "provider allocation accounting mismatch");
     require(
-        after.deallocations == before.deallocations + 2 && after.live_bytes == before.live_bytes &&
-            after.allocated_bytes == before.allocated_bytes + 128 &&
-            after.freed_bytes == before.freed_bytes + 128 && after.peak_bytes >= during.live_bytes,
+        after.m_deallocations == before.m_deallocations + 2 && after.m_liveBytes == before.m_liveBytes &&
+            after.m_allocatedBytes == before.m_allocatedBytes + 128 &&
+            after.m_freedBytes == before.m_freedBytes + 128 && after.m_peakBytes >= during.m_liveBytes,
         "provider deallocation accounting mismatch");
     {
         auto object = memory::make_shared<int>(42);
         std::pmr::vector<int> values(memory::resource());
         values.resize(100);
-        require(allocation_profile::snapshot().live_bytes > after.live_bytes,
+        require(allocation_profile::snapshot().m_liveBytes > after.m_liveBytes,
                 "shared/PMR allocations missing");
     }
-    require(allocation_profile::snapshot().live_bytes == after.live_bytes,
+    require(allocation_profile::snapshot().m_liveBytes == after.m_liveBytes,
             "shared/PMR accounting not balanced");
 }
 void test_local_contracts() {
@@ -60,13 +60,13 @@ void test_local_contracts() {
     }
     {
         CBookmark bookmark;
-        bookmark.position = {7, 12};
+        bookmark.m_position = {7, 12};
         for (auto f : formats()) {
             std::istringstream in(encode(bookmark, *f, true));
             auto copy = decode<CBookmark>(in, *f, true);
-            require(copy->position.x == 7 && copy->position.y == 12,
+            require(copy->m_position.m_x == 7 && copy->m_position.m_y == 12,
                     "custom bookmark codec round trip");
-            bookmark.position = {64, 0};
+            bookmark.m_position = {64, 0};
             bool rejected = false;
             try {
                 (void)encode(bookmark, *f, true);
@@ -74,7 +74,7 @@ void test_local_contracts() {
                 rejected = true;
             }
             require(rejected, "invalid bookmark coordinate written");
-            bookmark.position = {7, 12};
+            bookmark.m_position = {7, 12};
         }
     }
     {
@@ -82,10 +82,10 @@ void test_local_contracts() {
         // retains its coordinates and original fields; do not simulate it.
         CLevel level;
         auto food = std::make_shared<CFood>();
-        food->x = 3;
-        food->y = 4;
-        food->nutrition = 17;
-        level.terrain.push_back(food);
+        food->m_x = 3;
+        food->m_y = 4;
+        food->m_nutrition = 17;
+        level.m_terrain.push_back(food);
         auto bytes = encode(level, format<CText>(), true);
         const std::string known = "\"Food patch\"";
         const auto offset = bytes.find(known);
@@ -107,9 +107,9 @@ void test_local_contracts() {
         std::istringstream input(bytes);
         auto restored = std::dynamic_pointer_cast<CLevel>(read_tree_permissive<CTerrain>(
             input, format<CText>(), recovery, CLevel::staticClassInfo()));
-        require(restored && restored->terrain.size() == 1, "missing terrain recovery failed");
-        auto unknown = restored->terrain.front();
-        require(unknown && unknown->x == 3 && unknown->y == 4 && unknown->genericData() &&
+        require(restored && restored->m_terrain.size() == 1, "missing terrain recovery failed");
+        auto unknown = restored->m_terrain.front();
+        require(unknown && unknown->m_x == 3 && unknown->m_y == 4 && unknown->genericData() &&
                     unknown->genericData()->m_pUnknownClass &&
                     unknown->genericData()->m_pUnknownClass->name() == "Unavailable terrain" &&
                     unknown->genericProperties().size() == 1 &&
@@ -123,7 +123,7 @@ void test_local_contracts() {
         auto& catalog = living_types();
         auto temporary = catalog.appendNamed("Temporary", [] {
             auto p = std::make_unique<CLivingType>();
-            p->metabolism = 3;
+            p->m_metabolism = 3;
             return p;
         });
         {
@@ -131,7 +131,7 @@ void test_local_contracts() {
             creature.set_type(temporary);
             require(!catalog.resident(temporary) && catalog.count(temporary) == 1,
                     "temporary prototype eagerly loaded");
-            require(creature.living_type->metabolism == 3, "temporary prototype value");
+            require(creature.m_livingType->m_metabolism == 3, "temporary prototype value");
             bool refused = false;
             try {
                 catalog.erase(temporary);
@@ -152,7 +152,7 @@ void test_local_contracts() {
         const auto extent = catalog.extent();
         auto reinstated = catalog.appendNamed("Temporary", [] {
             auto p = std::make_unique<CLivingType>();
-            p->metabolism = 7;
+            p->m_metabolism = 7;
             return p;
         });
         require(reinstated == temporary && catalog.extent() == extent &&
@@ -161,7 +161,7 @@ void test_local_contracts() {
         {
             CCreature creature;
             creature.set_type(reinstated);
-            require(creature.living_type->metabolism == 7, "reinstated prototype loader");
+            require(creature.m_livingType->m_metabolism == 7, "reinstated prototype loader");
         }
         catalog.erase(reinstated);
     }
@@ -180,7 +180,7 @@ void test_local_contracts() {
         editor::CSession edit;
         edit.select(c);
         edit.reset("energy");
-        require(c.energy == 20, "energy reset failed");
+        require(c.m_energy == 20, "energy reset failed");
         edit.editBitfieldText("status", "behavior", "\"Rest\"");
         require(c.behavior() == Behavior::REST, "packed enum edit failed");
         edit.editBitfieldText("status", "modifier", "-2");

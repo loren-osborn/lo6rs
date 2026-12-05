@@ -15,14 +15,14 @@ void inspect_object(CGame& game, CObject& object, std::istream& in, std::ostream
     registry.composite(CCreature::staticClassInfo(), {"position", "Position"}, {"x", "y"});
     editor::CSession session(nullptr, &registry);
     // Convenient session labels, distinct from saved address32 tokens.
-    for (auto& c : game.creatures)
-        session.bind("creature-" + std::to_string(c->id), *c);
-    for (std::size_t i = 0; i < game.level->terrain.size(); ++i) {
-        auto& t = game.level->terrain[i];
+    for (auto& c : game.m_creatures)
+        session.bind("creature-" + std::to_string(c->m_id), *c);
+    for (std::size_t i = 0; i < game.m_pLevel->m_terrain.size(); ++i) {
+        auto& t = game.m_pLevel->m_terrain[i];
         if (dynamic_cast<CFertilityZone*>(t.get()))
             session.bind("zone-" + std::to_string(i), *t);
         else
-            session.bind("terrain-" + std::to_string(t->x) + "-" + std::to_string(t->y), *t);
+            session.bind("terrain-" + std::to_string(t->m_x) + "-" + std::to_string(t->m_y), *t);
     }
     session.select(object);
     auto prototype = [&](const CObject& value) {
@@ -46,16 +46,16 @@ void inspect_object(CGame& game, CObject& object, std::istream& in, std::ostream
             out << '\n';
         }
         if (auto wall = dynamic_cast<CWall*>(&object)) {
-            out << "Prototype " << wall->wall_type.name().m_programmatic << " (shared, read-only)\n";
-            prototype(*wall->wall_type);
+            out << "Prototype " << wall->m_wallType.name().m_programmatic << " (shared, read-only)\n";
+            prototype(*wall->m_wallType);
             out << "Wall type choices:";
             for (auto index : wall_types().ids())
                 out << ' ' << wall_types().itemName(index).m_human;
             out << '\n';
         }
         if (auto c = dynamic_cast<CCreature*>(&object)) {
-            out << "Prototype " << c->living_type.name().m_programmatic << " (shared, read-only)\n";
-            prototype(*c->living_type);
+            out << "Prototype " << c->m_livingType.name().m_programmatic << " (shared, read-only)\n";
+            prototype(*c->m_livingType);
             out << "Living type choices:";
             for (auto index : living_types().ids())
                 out << ' ' << living_types().itemName(index).m_human;

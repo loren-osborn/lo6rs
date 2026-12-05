@@ -26,16 +26,16 @@ void test_native_object_copy() {
     {
         auto source = memory::make_shared<CCreature>();
         source->set_type(grazer);
-        source->id = 7;
-        source->x = 3;
-        source->y = 4;
-        source->energy = 34;
-        source->age = 8;
-        source->thrift = 1;
+        source->m_id = 7;
+        source->m_x = 3;
+        source->m_y = 4;
+        source->m_energy = 34;
+        source->m_age = 8;
+        source->m_thrift = 1;
         auto prey = memory::make_shared<CCreature>();
         auto food = memory::make_shared<CFood>();
-        source->creature_target = prey;
-        source->food_target = food;
+        source->m_pCreatureTarget = prey;
+        source->m_pFoodTarget = food;
         {
             editor::CSession editor;
             editor.select(*source);
@@ -61,10 +61,10 @@ void test_native_object_copy() {
                 "assignment invalidated destination identity");
         for (const auto& value : {copy, destination}) {
             require(
-                value->id == 7 && value->x == 3 && value->y == 4 && value->energy == 34 &&
-                    value->age == 8 && value->thrift == 1 && value->status == source->status &&
-                    value->living_type.index() == grazer && value->creature_target.lock() == prey &&
-                    value->food_target.lock() == food && value->genericProperties().size() == 1 &&
+                value->m_id == 7 && value->m_x == 3 && value->m_y == 4 && value->m_energy == 34 &&
+                    value->m_age == 8 && value->m_thrift == 1 && value->m_status == source->m_status &&
+                    value->m_livingType.index() == grazer && value->m_pCreatureTarget.lock() == prey &&
+                    value->m_pFoodTarget.lock() == food && value->genericProperties().size() == 1 &&
                     value->genericProperties().front().m_value.render() == "42",
                 "native copy lost state");
         }
@@ -77,8 +77,8 @@ void test_native_object_copy() {
             editor.select(*source);
             editor.editGenericText("Future field", "99");
         }
-        source->energy = 12;
-        require(copy->energy == 34 && destination->energy == 34 &&
+        source->m_energy = 12;
+        require(copy->m_energy == 34 && destination->m_energy == 34 &&
                     copy->genericProperties().front().m_value.render() == "42" &&
                     destination->genericProperties().front().m_value.render() == "42",
                 "copied state was not independent");
@@ -88,81 +88,81 @@ void test_native_object_copy() {
                 "source destruction affected copies");
         CCreature empty;
         *destination = empty;
-        require(!destination->living_type && destination->genericProperties().empty() &&
-                    destination->creature_target.expired() && destination->food_target.expired() &&
+        require(!destination->m_livingType && destination->genericProperties().empty() &&
+                    destination->m_pCreatureTarget.expired() && destination->m_pFoodTarget.expired() &&
                     destination_view.alive() && living_types().count(grazer) == g + 1,
                 "default assignment failed");
     }
     {
         CWall source;
         source.set_type(brittle);
-        source.x = 2;
-        source.y = 3;
-        source.hp = 1;
+        source.m_x = 2;
+        source.m_y = 3;
+        source.m_hp = 1;
         CWall copy(source), destination;
         destination.set_type(stone);
         CObjectView view(destination);
         destination = source;
-        require(view.alive() && copy.wall_type.index() == brittle &&
-                    destination.wall_type.index() == brittle && destination.x == 2 &&
-                    destination.y == 3 && destination.hp == 1 &&
+        require(view.alive() && copy.m_wallType.index() == brittle &&
+                    destination.m_wallType.index() == brittle && destination.m_x == 2 &&
+                    destination.m_y == 3 && destination.m_hp == 1 &&
                     wall_types().count(brittle) == b + 3 && wall_types().count(stone) == w,
                 "wall assignment failed");
-        destination.hp = 2;
-        require(source.hp == 1 && copy.hp == 1, "wall instance HP was shared");
+        destination.m_hp = 2;
+        require(source.m_hp == 1 && copy.m_hp == 1, "wall instance HP was shared");
         destination = CWall{};
-        require(!destination.wall_type && wall_types().count(brittle) == b + 2,
+        require(!destination.m_wallType && wall_types().count(brittle) == b + 2,
                 "wall release failed");
     }
     {
         CWallType source;
-        source.max_hp = 20;
-        source.destructible = true;
-        source.passable.emplace_back(scout);
+        source.m_maxHp = 20;
+        source.m_destructible = true;
+        source.m_passable.emplace_back(scout);
         CWallType copy(source), destination;
-        destination.passable.emplace_back(hunter);
+        destination.m_passable.emplace_back(hunter);
         destination = source; // Instantiate the actual assignment, not just a type trait.
-        require(destination.max_hp == 20 && destination.destructible &&
-                    destination.passable.size() == 1 && destination.passable[0].index() == scout &&
-                    copy.passable[0].index() == scout && living_types().count(scout) == s + 3 &&
+        require(destination.m_maxHp == 20 && destination.m_destructible &&
+                    destination.m_passable.size() == 1 && destination.m_passable[0].index() == scout &&
+                    copy.m_passable[0].index() == scout && living_types().count(scout) == s + 3 &&
                     living_types().count(hunter) == h,
                 "prototype assignment failed");
         const auto& same = destination;
         destination = same;
         require(living_types().count(scout) == s + 3, "prototype self-assignment leaked retention");
-        destination.passable.clear();
-        require(copy.passable.size() == 1 && source.passable.size() == 1,
+        destination.m_passable.clear();
+        require(copy.m_passable.size() == 1 && source.m_passable.size() == 1,
                 "prototype collection was shared");
     }
     {
         CGame source;
-        source.baseline.title = "Original";
+        source.m_baseline.m_title = "Original";
         auto original_wall = memory::make_shared<CWall>();
         original_wall->set_type(brittle);
-        source.baseline.terrain.push_back(original_wall);
-        source.level = memory::make_shared<CLevel>();
-        source.landmark = memory::make_shared<CWall>();
-        source.level->terrain.push_back(source.landmark);
-        source.creatures.push_back(memory::make_shared<CCreature>());
-        source.tracked = source.creatures.front();
+        source.m_baseline.m_terrain.push_back(original_wall);
+        source.m_pLevel = memory::make_shared<CLevel>();
+        source.m_pLandmark = memory::make_shared<CWall>();
+        source.m_pLevel->m_terrain.push_back(source.m_pLandmark);
+        source.m_creatures.push_back(memory::make_shared<CCreature>());
+        source.m_pTracked = source.m_creatures.front();
         CGame copy(source), destination;
-        destination.baseline.terrain.push_back(memory::make_shared<CWall>());
-        static_cast<CWall&>(*destination.baseline.terrain.front()).set_type(stone);
+        destination.m_baseline.m_terrain.push_back(memory::make_shared<CWall>());
+        static_cast<CWall&>(*destination.m_baseline.m_terrain.front()).set_type(stone);
         destination = source;
-        require(copy.baseline.terrain.front() == original_wall &&
-                    destination.baseline.terrain.front() == original_wall &&
+        require(copy.m_baseline.m_terrain.front() == original_wall &&
+                    destination.m_baseline.m_terrain.front() == original_wall &&
                     wall_types().count(brittle) == b + 1 && wall_types().count(stone) == w,
                 "baseline assignment failed");
-        require(copy.level == source.level && destination.level == source.level &&
-                    destination.landmark == source.landmark &&
-                    destination.landmark == destination.level->terrain.front() &&
-                    destination.creatures.front() == source.creatures.front() &&
-                    destination.tracked.lock() == source.tracked.lock(),
+        require(copy.m_pLevel == source.m_pLevel && destination.m_pLevel == source.m_pLevel &&
+                    destination.m_pLandmark == source.m_pLandmark &&
+                    destination.m_pLandmark == destination.m_pLevel->m_terrain.front() &&
+                    destination.m_creatures.front() == source.m_creatures.front() &&
+                    destination.m_pTracked.lock() == source.m_pTracked.lock(),
                 "native copy deep-cloned shared references");
-        destination.baseline.terrain.clear();
-        destination.baseline.title = "Changed";
-        require(source.baseline.terrain.size() == 1 && copy.baseline.terrain.size() == 1 &&
-                    copy.baseline.title == "Original" && source.baseline.title == "Original",
+        destination.m_baseline.m_terrain.clear();
+        destination.m_baseline.m_title = "Changed";
+        require(source.m_baseline.m_terrain.size() == 1 && copy.m_baseline.m_terrain.size() == 1 &&
+                    copy.m_baseline.m_title == "Original" && source.m_baseline.m_title == "Original",
                 "baseline container/scalar copy was not independent");
     }
     require(living_types().count(grazer) == g && living_types().count(hunter) == h &&

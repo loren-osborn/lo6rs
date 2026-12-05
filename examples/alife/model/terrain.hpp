@@ -7,7 +7,7 @@
 
 namespace alife {
 struct CTerrain : CObject {
-    int x = 0, y = 0;
+    int m_x = 0, m_y = 0;
     virtual char glyph() const {
         return '?';
     }
@@ -20,42 +20,42 @@ struct CTerrain : CObject {
     LO6RS_DECLARE_CLASS(CTerrain, CObject);
 };
 struct CWall : CTerrain {
-    WallRef wall_type;
-    int hp = 100;
+    WallRef m_wallType;
+    int m_hp = 100;
     CWall() = default;
     CWall(const CWall&) = default;
     CWall& operator=(const CWall& other) {
         if (this != &other) {
-            set_type(other.wall_type.index());
+            set_type(other.m_wallType.index());
             CTerrain::operator=(other);
-            hp = other.hp;
+            m_hp = other.m_hp;
         }
         return *this;
     }
     void set_type(int index) {
-        LO6RS_SET_RESOURCE(wall_type, index);
+        LO6RS_SET_RESOURCE(m_wallType, index);
     }
     bool solid() const override {
-        return !wall_type || !wall_type->destructible || hp > 0;
+        return !m_wallType || !m_wallType->m_destructible || m_hp > 0;
     }
     bool permits(const LivingRef& type) const {
         return !solid() ||
-               (wall_type && type &&
-                std::any_of(wall_type->passable.begin(), wall_type->passable.end(),
+               (m_wallType && type &&
+                std::any_of(m_wallType->m_passable.begin(), m_wallType->m_passable.end(),
                             [&](const auto& ref) { return ref.index() == type.index(); }));
     }
     char glyph() const override {
         return !solid()                                    ? '.'
-               : wall_type && wall_type->destructible      ? '%'
-               : wall_type && !wall_type->passable.empty() ? '='
+               : m_wallType && m_wallType->m_destructible      ? '%'
+               : m_wallType && !m_wallType->m_passable.empty() ? '='
                                                            : '#';
     }
     LO6RS_DECLARE_CLASS(CWall, CTerrain);
 };
 struct CFood : CTerrain {
-    int nutrition = 9;
+    int m_nutrition = 9;
     int effect() const override {
-        return nutrition;
+        return m_nutrition;
     }
     char glyph() const override {
         return '+';
@@ -65,15 +65,15 @@ struct CFood : CTerrain {
 // Area terrain coexists with ordinary cell terrain. The polygon uses cell
 // coordinates, implicit closure, and includes its boundary.
 struct CFertilityZone : CTerrain {
-    std::vector<CPoint2<int>> vertices{{1, 1}, {5, 1}, {5, 5}, {1, 5}};
-    int bonus = 3;
+    std::vector<CPoint2<int>> m_vertices{{1, 1}, {5, 1}, {5, 5}, {1, 5}};
+    int m_bonus = 3;
     bool contains(CPoint2<int> point) const {
-        if (vertices.size() < 3)
+        if (m_vertices.size() < 3)
             return false;
         bool inside = false;
-        for (std::size_t i = 0, j = vertices.size() - 1; i < vertices.size(); j = i++) {
-            const auto& a = vertices[j];
-            const auto& b = vertices[i];
+        for (std::size_t i = 0, j = m_vertices.size() - 1; i < m_vertices.size(); j = i++) {
+            const auto& a = m_vertices[j];
+            const auto& b = m_vertices[i];
             const auto cross = (b.m_x - a.m_x) * (point.m_y - a.m_y) - (b.m_y - a.m_y) * (point.m_x - a.m_x);
             if (cross == 0 && point.m_x >= std::min(a.m_x, b.m_x) && point.m_x <= std::max(a.m_x, b.m_x) &&
                 point.m_y >= std::min(a.m_y, b.m_y) && point.m_y <= std::max(a.m_y, b.m_y))
@@ -86,9 +86,9 @@ struct CFertilityZone : CTerrain {
     LO6RS_DECLARE_CLASS(CFertilityZone, CTerrain);
 };
 struct CHazard : CTerrain {
-    int damage = 5;
+    int m_damage = 5;
     int effect() const override {
-        return -damage;
+        return -m_damage;
     }
     char glyph() const override {
         return '!';
@@ -96,9 +96,9 @@ struct CHazard : CTerrain {
     LO6RS_DECLARE_CLASS(CHazard, CTerrain);
 };
 struct CSpring : CTerrain {
-    int healing = 3;
+    int m_healing = 3;
     int effect() const override {
-        return healing;
+        return m_healing;
     }
     char glyph() const override {
         return '~';

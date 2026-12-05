@@ -12,6 +12,6 @@ std::shared_ptr<CCreature> create(bool hunter, const CClassInfo* runtime) {
     return c;
 }
 bool hunter(const CCreature& creature) {
-    return creature.living_type->predator;
+    return creature.m_livingType->m_predator;
 }
 } // namespace alife

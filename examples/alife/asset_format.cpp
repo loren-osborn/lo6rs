@@ -26,9 +26,9 @@ void CAssetHeaderBinary::treeParametersWrite(std::ostream& out, const CObject& o
     if (auto level = dynamic_cast<const alife::CLevel*>(&object)) {
         if (!asset_header_profile(c))
             throw CError("ALife asset header profile required");
-        check_asset_dimensions(level->width, level->height);
-        CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level->width), c);
-        CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level->height), c);
+        check_asset_dimensions(level->m_width, level->m_height);
+        CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level->m_width), c);
+        CCodec<std::uint8_t, CBinary>::write(out, static_cast<std::uint8_t>(level->m_height), c);
     }
 }
 std::unique_ptr<CObject>
@@ -46,26 +46,26 @@ void CAssetHeaderBinary::treeEmbeddedParametersRead(std::istream& in, CObject& o
         if (!asset_header_profile(c))
             throw CError("ALife asset header profile required");
         auto [w, h] = read_asset_dimensions(in, c);
-        level->width = w;
-        level->height = h;
+        level->m_width = w;
+        level->m_height = h;
     }
 }
 // Illustrative external asset has a raw occupancy preview before the ordinary
 // reflected level. This is redundant metadata, not a second terrain serializer.
 static std::size_t asset_preview_size(const alife::CLevel& level, const CContext& c) {
-    check_asset_dimensions(level.width, level.height);
-    auto size = static_cast<std::size_t>(level.width) * level.height;
+    check_asset_dimensions(level.m_width, level.m_height);
+    auto size = static_cast<std::size_t>(level.m_width) * level.m_height;
     if (size > c.m_maxCollection || size > c.m_maxGraphBytes)
         throw CError("ALife asset preview limit exceeded");
     return size;
 }
 static std::string asset_preview(const alife::CLevel& level, const CContext& c) {
     std::string pixels(asset_preview_size(level, c), '\0');
-    for (const auto& terrain : level.terrain) {
-        if (!terrain || terrain->x < 0 || terrain->x >= level.width || terrain->y < 0 ||
-            terrain->y >= level.height)
+    for (const auto& terrain : level.m_terrain) {
+        if (!terrain || terrain->m_x < 0 || terrain->m_x >= level.m_width || terrain->m_y < 0 ||
+            terrain->m_y >= level.m_height)
             throw CError("invalid terrain for ALife asset preview");
-        pixels[static_cast<std::size_t>(terrain->y) * level.width + terrain->x] = '\1';
+        pixels[static_cast<std::size_t>(terrain->m_y) * level.m_width + terrain->m_x] = '\1';
     }
     return pixels;
 }

@@ -7,26 +7,26 @@ namespace alife {
 // Called while ObjectGraph still owns all reconstructed nodes. Raw edges must
 // not be the sole reason a creature survives reconstruction.
 void validate_companions(const CGame& game) {
-    for (const auto& member : game.creatures) {
+    for (const auto& member : game.m_creatures) {
         if (auto reproductive = dynamic_cast<const CReproductiveCreature*>(member.get())) {
-            const auto& ids = reproductive->parent_ids;
-            if (ids[0] < 0 || ids[1] < 0 || ids[0] >= member->id || ids[1] >= member->id ||
+            const auto& ids = reproductive->m_parentIds;
+            if (ids[0] < 0 || ids[1] < 0 || ids[0] >= member->m_id || ids[1] >= member->m_id ||
                 (ids[1] != 0 && (ids[0] == 0 || ids[0] == ids[1])))
                 throw std::runtime_error("invalid historical parent IDs");
             for (std::size_t i = 0; i < ids.size(); ++i)
-                if (auto parent = reproductive->parents[i].lock();
+                if (auto parent = reproductive->m_parents[i].lock();
                     parent &&
-                    (parent->id != ids[i] || std::find(game.creatures.begin(), game.creatures.end(),
-                                                       parent) == game.creatures.end()))
+                    (parent->m_id != ids[i] || std::find(game.m_creatures.begin(), game.m_creatures.end(),
+                                                       parent) == game.m_creatures.end()))
                     throw std::runtime_error(
                         "parent must belong to the same world and match its ID");
         }
         auto ecological = dynamic_cast<const CEcologicalCreature*>(member.get());
-        if (!ecological || !ecological->companion)
+        if (!ecological || !ecological->m_pCompanion)
             continue;
-        const auto target = ecological->companion;
+        const auto target = ecological->m_pCompanion;
         if (target == member.get() ||
-            std::none_of(game.creatures.begin(), game.creatures.end(),
+            std::none_of(game.m_creatures.begin(), game.m_creatures.end(),
                          [&](const auto& other) { return other.get() == target; }))
             throw std::runtime_error("companion must belong to the same world");
     }
