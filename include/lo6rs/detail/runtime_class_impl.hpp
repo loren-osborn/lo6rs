@@ -13,7 +13,7 @@ class CRuntimeDefinedClass final : public CClassInfo {
     };
     memory::Vector<CMethodBinding> m_implementations;
 
-    const RuntimeMethod* find_implementation(const CMethod& signature) const noexcept {
+    const RuntimeMethod* findImplementation(const CMethod& signature) const noexcept {
         for (const CClassInfo* pCls = this; pCls; pCls = pCls->parent()) {
             auto* pRuntime = dynamic_cast<const CRuntimeDefinedClass*>(pCls);
             if (!pRuntime)
@@ -32,11 +32,11 @@ class CRuntimeDefinedClass final : public CClassInfo {
         // signature by an authoritative runtime layout.
         if (parent())
             for (const auto* method : parent()->methods())
-                if (method->is_runtime_extensible() &&
+                if (method->isRuntimeExtensible() &&
                     &this->method(method->name().m_programmatic) != method)
                     throw std::invalid_argument("runtime class shadows native override contract");
         for (const auto* method : methods())
-            if (method->requires_runtime_implementation() && !find_implementation(*method))
+            if (method->requiresRuntimeImplementation() && !findImplementation(*method))
                 throw std::invalid_argument("missing required runtime method: " +
                                             std::string(method->name().m_programmatic));
     }
@@ -56,19 +56,19 @@ public:
 
     // The native bridge may explicitly choose a base implementation when an
     // optional override is absent. Unknown reflected names still throw.
-    bool has_runtime_implementation(std::string_view name) const {
-        return find_implementation(method(name)) != nullptr;
+    bool hasRuntimeImplementation(std::string_view name) const {
+        return findImplementation(method(name)) != nullptr;
     }
 
     // Only an already-published parent can supply the native signature. A
     // runtime definition can override an inherited implementation, not its ABI.
-    void implement_method(std::string_view name, RuntimeMethod implementation) {
+    void implementMethod(std::string_view name, RuntimeMethod implementation) {
         if (isPublished())
             throw std::logic_error("class definition already published");
         if (!implementation || !parent() || !parent()->isPublished())
             throw std::invalid_argument("runtime method requires a callback and published parent");
         const auto& signature = parent()->method(name);
-        if (!signature.is_runtime_extensible() || &method(name) != &signature)
+        if (!signature.isRuntimeExtensible() || &method(name) != &signature)
             throw std::invalid_argument("method is not runtime extensible");
         for (const auto& binding : m_implementations)
             if (binding.signature == &signature)
@@ -86,15 +86,15 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
     if (!pCls || !pCls->isPublished())
         throw std::invalid_argument("runtime method requires an authoritative runtime object");
     const auto& signature = pCls->method(name);
-    if (!signature.is_runtime_extensible())
+    if (!signature.isRuntimeExtensible())
         throw std::invalid_argument("method is not runtime extensible");
     if (!signature.isConst() && receiver.readOnly())
         throw std::invalid_argument("nonconst runtime method on const receiver");
-    const auto* implementation = pCls->find_implementation(signature);
+    const auto* implementation = pCls->findImplementation(signature);
     if (!implementation)
         throw std::logic_error("runtime method implementation unavailable");
     const auto& params = signature.parameters();
-    if (arguments.size() < signature.required_parameters() || arguments.size() > params.size())
+    if (arguments.size() < signature.requiredParameters() || arguments.size() > params.size())
         throw std::invalid_argument("wrong runtime method argument count");
     std::vector<memory::any> values;
     values.reserve(params.size());
@@ -104,12 +104,12 @@ inline memory::any dispatch_runtime_method(CObjectView receiver, std::string_vie
         values.push_back(params[i].type->copyBoxed(value));
     }
     auto result = (*implementation)(signature.isConst() ? CObjectView(object) : receiver, values);
-    if (signature.return_type().kind() == TypeKind::VOID_TYPE) {
+    if (signature.returnType().kind() == TypeKind::VOID_TYPE) {
         if (result.has_value())
             throw std::invalid_argument("void runtime method returned a value");
         return {};
     }
-    signature.return_type().validateBoxed(result);
+    signature.returnType().validateBoxed(result);
     return result;
 }
 
@@ -126,7 +126,7 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
     const CRuntimeDefinedClass* m_pDescriptor;
     memory::Vector<CSlot> m_slots;
 
-    static const CRuntimeDefinedClass& check_definition(const CClassInfo& info) {
+    static const CRuntimeDefinedClass& checkDefinition(const CClassInfo& info) {
         auto* runtime = dynamic_cast<const CRuntimeDefinedClass*>(&info);
         if (!runtime || !info.isPublished())
             throw std::invalid_argument("runtime bridge requires a published runtime class");
@@ -153,7 +153,7 @@ template <class Base> class CRuntimeDefined : public Base, public detail::CRunti
     }
 
 public:
-    explicit CRuntimeDefined(const CClassInfo& info) : m_pDescriptor(&check_definition(info)) {
+    explicit CRuntimeDefined(const CClassInfo& info) : m_pDescriptor(&checkDefinition(info)) {
         auto layout = m_pDescriptor->properties();
         m_slots.reserve(static_cast<std::size_t>(
             std::count_if(layout.begin(), layout.end(), [](auto p) { return p->isRuntime(); })));
@@ -189,7 +189,7 @@ template <class C, class R, class... A>
 struct CGeneratedSignature<R (C::*)(A...) const> : CGeneratedSignature<R (C::*)(A...)> {};
 inline bool has_generated_implementation(const CObject& object, std::string_view key) {
     return dynamic_cast<const CRuntimeDefinedClass&>(object.classInfo())
-        .has_runtime_implementation(key);
+        .hasRuntimeImplementation(key);
 }
 template <class R>
 R invoke_generated(CObjectView receiver, std::string_view key,
@@ -206,7 +206,7 @@ R invoke_generated(CObjectView receiver, std::string_view key,
 // native type. All layers use the final native base for qualified fallback.
 template <class Declaring> struct CGeneratedMethodContract {
     static constexpr bool present = false;
-    static void register_methods(CClassInfo*) {}
+    static void registerMethods(CClassInfo*) {}
     static bool contains(std::string_view) {
         return false;
     }
@@ -240,10 +240,10 @@ void install_method_bridges(CClassInfo& builder, std::initializer_list<std::stri
         const auto& key = method->name().m_programmatic;
         const bool covered = std::find(keys.begin(), keys.end(), key) != keys.end() ||
                              CGeneratedBridgeLayers<Native>::contains(key);
-        if (method->is_runtime_extensible() && !covered)
+        if (method->isRuntimeExtensible() && !covered)
             throw std::invalid_argument("generated bridge missing inherited method: " +
                                         std::string(key));
-        if (covered && !method->is_runtime_extensible())
+        if (covered && !method->isRuntimeExtensible())
             throw std::invalid_argument("native method shadows generated runtime override: " +
                                         std::string(key));
     }

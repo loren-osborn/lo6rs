@@ -21,7 +21,7 @@ void opaque_layout() {
     CHECK(copy_layout.str() == unusual);
     editor::CSession layout_editor;
     layout_editor.select(*layout_leaf);
-    layout_editor.add_generic_text("New", "8");
+    layout_editor.addGenericText("New", "8");
     auto added_layout = unusual;
     added_layout.insert(added_layout.rfind("\r\n}"), "\n    \"New\" = 8;");
     std::ostringstream added_out;

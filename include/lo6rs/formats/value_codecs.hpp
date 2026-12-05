@@ -21,7 +21,7 @@ struct CCodec<T, F> {
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
             if (c.stream_values) {
                 using U = std::make_unsigned_t<T>;
-                c.stream_values->write_integer(s, static_cast<U>(v),
+                c.stream_values->writeInteger(s, static_cast<U>(v),
                                                {sizeof(T), std::is_signed_v<T>
                                                                ? StreamSignedness::SIGNED_VALUE
                                                                : StreamSignedness::UNSIGNED_VALUE});
@@ -30,7 +30,7 @@ struct CCodec<T, F> {
         }
         if constexpr (std::same_as<F, CBinary>)
             if (c.binary_document &&
-                c.binary_document->integer_encoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT) {
+                c.binary_document->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT) {
                 CWire::template scalar_write<T>(s, v);
                 return;
             }
@@ -40,7 +40,7 @@ struct CCodec<T, F> {
         if constexpr (stream_value_format<F> && std::integral<T> && !std::same_as<T, bool>) {
             if (c.stream_values) {
                 using U = std::make_unsigned_t<T>;
-                auto bits = c.stream_values->read_integer(
+                auto bits = c.stream_values->readInteger(
                     s, {sizeof(T), std::is_signed_v<T> ? StreamSignedness::SIGNED_VALUE
                                                        : StreamSignedness::UNSIGNED_VALUE});
                 if (bits > std::numeric_limits<U>::max())
@@ -50,7 +50,7 @@ struct CCodec<T, F> {
         }
         if constexpr (std::same_as<F, CBinary>)
             if (c.binary_document &&
-                c.binary_document->integer_encoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
+                c.binary_document->integerEncoding() == BinaryIntegerEncoding::ZIGZAG_VARUINT)
                 return CWire::template scalar_read<T>(s);
         return F::template scalar_read<T>(s);
     }
@@ -69,7 +69,7 @@ template <class F> struct CCodec<std::string, F> {
                 c.binary_document->write_string(s, v, c);
                 return;
             }
-        F::string_write(s, v);
+        F::stringWrite(s, v);
     }
     static std::string read(std::istream& s, const CContext& c) {
         if constexpr (stream_value_format<F>)
@@ -78,7 +78,7 @@ template <class F> struct CCodec<std::string, F> {
         if constexpr (std::same_as<F, CBinary>)
             if (c.binary_document)
                 return c.binary_document->read_string(s, c);
-        return F::string_read(s, c.max_string);
+        return F::stringRead(s, c.max_string);
     }
 };
 // Built-ins fill managed storage directly. Custom formats retain their existing
@@ -104,7 +104,7 @@ struct CCodec<std::basic_string<char, std::char_traits<char>, A>, F> {
                 return;
             }
         if constexpr (builtin)
-            F::string_write(s, v);
+            F::stringWrite(s, v);
         else
             CCodec<std::string, F>::write(s, std::string(v), c);
     }

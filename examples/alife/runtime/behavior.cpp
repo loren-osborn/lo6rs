@@ -45,12 +45,12 @@ void allow_behavior_types(scripting::CClassDeclarations& declarations) {
         auto type = integer_type<int>(0, 100);
         return value
                    ? integer_type<int>(
-                         0, 100, lo6rs::memory::any_cast<int>(session.decode_value(*type, *value)))
+                         0, 100, lo6rs::memory::any_cast<int>(session.decodeValue(*type, *value)))
                    : type;
     });
     declarations.allow_type<bool>("flag", [](CSession& session, const std::optional<CValue>& value) {
         return value ? boolean_type(lo6rs::memory::any_cast<bool>(
-                           session.decode_value(*boolean_type(), *value)))
+                           session.decodeValue(*boolean_type(), *value)))
                      : boolean_type();
     });
 }

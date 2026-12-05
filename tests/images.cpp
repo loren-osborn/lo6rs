@@ -29,15 +29,15 @@ LO6RS_END_CLASS()
 int main() {
     try {
         const std::array<std::uint8_t, 14> padded{1, 2, 3, 4, 5, 6, 99, 98, 7, 8, 9, 10, 11, 12};
-        auto rgb = CImage::from_rows(2, 2, PixelFormat::RGB8, padded, 8);
+        auto rgb = CImage::fromRows(2, 2, PixelFormat::RGB8, padded, 8);
         CHECK(rgb.pixels.bytes ==
               memory::Vector<std::uint8_t>({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}));
-        CHECK(rgb.row_bytes() == 6 && rgb.packed_size() == 12);
-        THROWS(CImage::from_rows(2, 2, PixelFormat::RGB8, padded, 5));
-        THROWS(CImage::from_rows(2, 2, PixelFormat::RGB8, std::span(padded).first(13), 8));
-        THROWS(CImage::from_rows(2, 2, PixelFormat::RGB8, padded, SIZE_MAX));
-        THROWS(CImage::from_rows(UINT32_MAX, UINT32_MAX, PixelFormat::RGBA8, padded, SIZE_MAX));
-        THROWS(CImage::from_rows(0, 2, PixelFormat::RGBA8, padded, 0));
+        CHECK(rgb.rowBytes() == 6 && rgb.packedSize() == 12);
+        THROWS(CImage::fromRows(2, 2, PixelFormat::RGB8, padded, 5));
+        THROWS(CImage::fromRows(2, 2, PixelFormat::RGB8, std::span(padded).first(13), 8));
+        THROWS(CImage::fromRows(2, 2, PixelFormat::RGB8, padded, SIZE_MAX));
+        THROWS(CImage::fromRows(UINT32_MAX, UINT32_MAX, PixelFormat::RGBA8, padded, SIZE_MAX));
+        THROWS(CImage::fromRows(0, 2, PixelFormat::RGBA8, padded, 0));
         CImage indexed{2, 1, PixelFormat::INDEXED8, {{0, 1}}, {{5, 6, 7, 255, 8, 9, 10, 100}}};
         indexed.validate();
         auto bad_index = indexed;

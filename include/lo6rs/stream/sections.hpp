@@ -58,7 +58,7 @@ public:
     const auto& sections() const noexcept {
         return m_sections;
     }
-    const auto& read_order() const noexcept {
+    const auto& readOrder() const noexcept {
         return m_read;
     }
     const auto& finalizationOrder() const noexcept {
@@ -68,8 +68,8 @@ public:
 class CStreamStringPool {
 public:
     virtual ~CStreamStringPool() = default;
-    virtual std::size_t intern_string(std::string_view, const CContext&) = 0;
-    virtual std::string_view lookup_string(std::size_t) const = 0;
+    virtual std::size_t internString(std::string_view, const CContext&) = 0;
+    virtual std::string_view lookupString(std::size_t) const = 0;
 };
 enum class StreamDirection { READ, WRITE };
 struct CStreamStringServices;

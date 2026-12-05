@@ -89,7 +89,7 @@ int main() {
         l.addDynamicProperty("Label", "int", 2);
         CHECK(l.dynamicProperty("Label").value.get<int>() == 2);
         auto view = reflected_property(CObjectView(r), "Label");
-        CHECK(view.dynamic() && !view.inferred() && !view.native_property());
+        CHECK(view.dynamic() && !view.inferred() && !view.nativeProperty());
         view.assign(std::string("view"));
         CHECK(r.dynamicProperty("Label").value.get<std::string>() == "view");
         editor::CSession ed;
@@ -97,14 +97,14 @@ int main() {
         ed.edit("Label", std::string("edit"));
         CHECK(r.dynamicProperty("Label").value.get<std::string>() == "edit" && ed.undo());
         CHECK(r.dynamicProperty("Label").value.get<std::string>() == "view");
-        ed.add_dynamic("Extra", "int", 7);
-        ed.rename_dynamic("Extra", "Renamed");
+        ed.addDynamic("Extra", "int", 7);
+        ed.renameDynamic("Extra", "Renamed");
         CHECK(r.dynamicProperty("Renamed").value.get<int>() == 7 && ed.undo());
         CHECK(r.dynamicProperty("Extra").value.get<int>() == 7);
-        ed.erase_dynamic("Extra");
+        ed.eraseDynamic("Extra");
         THROWS(r.dynamicProperty("Extra"));
         CHECK(ed.undo() && r.dynamicProperty("Extra").value.get<int>() == 7);
-        THROWS(ed.rename_dynamic("Extra", "Label"));
+        THROWS(ed.renameDynamic("Extra", "Label"));
         THROWS(ed.edit("Count", 99));
         scripting::CSession js;
         auto token = js.bind(r);
@@ -130,9 +130,9 @@ int main() {
             transient.select(r);
             bool reached_failure = false;
             THROWS(transient.transaction([&](editor::CSession& e) {
-                e.rename_dynamic("Extra", "Temporary");
+                e.renameDynamic("Extra", "Temporary");
                 e.edit("Count", 7);
-                e.erase_dynamic("Label");
+                e.eraseDynamic("Label");
                 reached_failure = true;
                 e.edit("Count", 99);
             }));
@@ -141,11 +141,11 @@ int main() {
             CHECK(r.dynamicProperty("Count").value.get<int>() == 5);
             CHECK(r.dynamicProperty("Label").value.get<std::string>() == "view");
             transient.transaction([&](editor::CSession& e) {
-                e.add_dynamic("Temporary", "int", 3);
+                e.addDynamic("Temporary", "int", 3);
                 e.edit("Temporary", 4);
             });
             CHECK(r.dynamicProperty("Temporary").value.get<int>() == 4);
-            transient.erase_dynamic("Temporary");
+            transient.eraseDynamic("Temporary");
             CHECK(!transient.undo() && !transient.redo());
         }
         {

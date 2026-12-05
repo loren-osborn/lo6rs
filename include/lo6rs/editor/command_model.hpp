@@ -23,7 +23,7 @@ class CCommandModel {
             throw std::invalid_argument("invalid path index");
         return index;
     }
-    static std::vector<std::size_t> path_token(std::string_view token) {
+    static std::vector<std::size_t> pathToken(std::string_view token) {
         std::vector<std::size_t> path;
         if (token == ".")
             return path;
@@ -129,7 +129,7 @@ public:
                     std::string value;
                     std::getline(cmd >> std::ws, value);
                     if (op == "add-generic")
-                        m_session.add_generic_text(std::move(n), value);
+                        m_session.addGenericText(std::move(n), value);
                     else
                         m_session.editGenericText(n, value);
                 }
@@ -138,7 +138,7 @@ public:
                 read_field_name();
                 if (!(cmd >> path))
                     throw std::invalid_argument("missing collection path");
-                auto indices = path_token(path);
+                auto indices = pathToken(path);
                 if (op == "set-at") {
                     std::getline(cmd >> std::ws, value);
                     m_session.editPathText(n, indices, value);
@@ -180,7 +180,7 @@ public:
                 m_session.duplicate(n);
             } else if (op == "call") {
                 cmd >> n;
-                return {true, m_session.invoke_text(n, cmd)};
+                return {true, m_session.invokeText(n, cmd)};
             } else if (op == "back")
                 m_session.back();
             else if (op == "undo")

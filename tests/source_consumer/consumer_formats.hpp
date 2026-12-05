@@ -30,7 +30,7 @@ struct BigEndian32 : CBinary {
 };
 // An independent encoding component, reusable with either scalar policy.
 template <class Base> struct TerminatedStrings : Base {
-    static void string_write(std::ostream& out, std::string_view value) {
+    static void stringWrite(std::ostream& out, std::string_view value) {
         if (value.find('\0') != std::string_view::npos)
             throw CError("embedded NUL in terminated string");
         out.write(value.data(), static_cast<std::streamsize>(value.size()));
@@ -38,7 +38,7 @@ template <class Base> struct TerminatedStrings : Base {
         if (!out)
             throw CError("terminated string output failed");
     }
-    static std::string string_read(std::istream& in, std::size_t max) {
+    static std::string stringRead(std::istream& in, std::size_t max) {
         std::string value;
         for (;;) {
             auto byte = in.get();

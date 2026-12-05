@@ -53,7 +53,7 @@ void test_local_contracts() {
         Bookmark bookmark;
         editor::CSession session;
         session.select(bookmark);
-        session.add_generic_text("Future bookmark field", "42");
+        session.addGenericText("Future bookmark field", "42");
         require(bookmark.genericData()->format == format<CText>().id,
                 "editor created opaque data in a different format from normal saves");
         require(session.undo() && !bookmark.genericData(), "generic field undo failed");
@@ -121,7 +121,7 @@ void test_local_contracts() {
     }
     {
         auto& catalog = living_types();
-        auto temporary = catalog.append_named("Temporary", [] {
+        auto temporary = catalog.appendNamed("Temporary", [] {
             auto p = std::make_unique<LivingType>();
             p->metabolism = 3;
             return p;
@@ -145,12 +145,12 @@ void test_local_contracts() {
         require(catalog.count(temporary) == 0, "temporary prototype leaked retain");
         catalog.erase(temporary);
         auto replacement =
-            catalog.append_named("Replacement", [] { return std::make_unique<LivingType>(); });
+            catalog.appendNamed("Replacement", [] { return std::make_unique<LivingType>(); });
         require(replacement > temporary && !catalog.validId(temporary),
                 "retired prototype slot reused");
         catalog.erase(replacement);
         const auto extent = catalog.extent();
-        auto reinstated = catalog.append_named("Temporary", [] {
+        auto reinstated = catalog.appendNamed("Temporary", [] {
             auto p = std::make_unique<LivingType>();
             p->metabolism = 7;
             return p;

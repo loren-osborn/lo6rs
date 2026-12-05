@@ -91,7 +91,7 @@ int main() {
             read_object(data, m, format<CText>());
             CHECK(catalog.resource("menus/loaded.menu").contains(m.label));
         }
-        auto files = catalog.source_files();
+        auto files = catalog.sourceFiles();
         CHECK(files.contains("executable.l10n"));
         CHECK(files.size() >= 4);
         for (auto& [name, contents] : files) {
@@ -100,7 +100,7 @@ int main() {
         }
         TestDirectory temporary("lo6rs-localization-test");
         auto directory = temporary.path();
-        catalog.write_files(directory);
+        catalog.writeFiles(directory);
         for (auto& [name, contents] : files) {
             std::ifstream in(directory / name, std::ios::binary);
             std::string actual((std::istreambuf_iterator<char>(in)), {});

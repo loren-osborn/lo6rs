@@ -77,7 +77,7 @@ struct Host {
             "bounded", [](CSession& s, const std::optional<CValue>& initial) {
                 auto type = integer_type<int>(0, 100);
                 return initial ? integer_type<int>(
-                                     0, 100, memory::any_cast<int>(s.decode_value(*type, *initial)))
+                                     0, 100, memory::any_cast<int>(s.decodeValue(*type, *initial)))
                                : type;
             });
         session->register_value_conversion<Tag>(

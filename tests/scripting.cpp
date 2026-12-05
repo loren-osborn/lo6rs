@@ -68,9 +68,9 @@ LO6RS_END_CLASS()
 template <class T> void numeric_roundtrip(CSession& s, TypedType<T> descriptor, T native) {
     const std::vector<CParameter> parameters{{descriptor, Passing::VALUE, "number", {}}};
     auto echo = [](const Array& args) -> CValue { return args.at(0); };
-    CHECK(memory::any_cast<T>(s.invoke_callable(echo, *descriptor, parameters, {native})) ==
+    CHECK(memory::any_cast<T>(s.invokeCallable(echo, *descriptor, parameters, {native})) ==
           native);
-    CHECK(memory::any_cast<T>(s.decode_value(*descriptor, static_cast<double>(native))) == native);
+    CHECK(memory::any_cast<T>(s.decodeValue(*descriptor, static_cast<double>(native))) == native);
 }
 
 static void check_numeric_contract(CSession& s) {
@@ -87,16 +87,16 @@ static void check_numeric_contract(CSession& s) {
     numeric_roundtrip(s, integer_type<unsigned long long>(), 9007199254740991ULL);
     numeric_roundtrip(s, float_type<float>(), 1.25F);
     numeric_roundtrip(s, float_type<double>(), -1.25);
-    THROWS(s.decode_value(*integer_type<int>(), 1.5));
-    THROWS(s.decode_value(*integer_type<unsigned int>(), -1.0));
-    THROWS(s.decode_value(*integer_type<unsigned long long>(), 9007199254740992.0));
-    THROWS(s.decode_value(*integer_type<int>(0, 9), 10.0));
-    THROWS(s.decode_value(*float_type<double>(), std::numeric_limits<double>::infinity()));
-    THROWS(s.decode_value(*float_type<double>(), std::numeric_limits<double>::quiet_NaN()));
-    THROWS(s.decode_value(*float_type<float>(), std::numeric_limits<double>::max()));
+    THROWS(s.decodeValue(*integer_type<int>(), 1.5));
+    THROWS(s.decodeValue(*integer_type<unsigned int>(), -1.0));
+    THROWS(s.decodeValue(*integer_type<unsigned long long>(), 9007199254740992.0));
+    THROWS(s.decodeValue(*integer_type<int>(0, 9), 10.0));
+    THROWS(s.decodeValue(*float_type<double>(), std::numeric_limits<double>::infinity()));
+    THROWS(s.decodeValue(*float_type<double>(), std::numeric_limits<double>::quiet_NaN()));
+    THROWS(s.decodeValue(*float_type<float>(), std::numeric_limits<double>::max()));
     auto pWide = integer_type<unsigned long long>();
     const std::vector<CParameter> signature{{pWide, Passing::VALUE, "number", {}}};
-    THROWS(s.invoke_callable([](const Array& a) { return a.at(0); }, *pWide, signature,
+    THROWS(s.invokeCallable([](const Array& a) { return a.at(0); }, *pWide, signature,
                              {9007199254740992ULL}));
 }
 

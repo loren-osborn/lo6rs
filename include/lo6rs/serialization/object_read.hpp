@@ -19,7 +19,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
     // this step until their complete population is available.
     std::optional<CContext> deferred;
     if (!options.defer_unknown_population &&
-        (options.requests_unknown_recovery() ||
+        (options.requestsUnknownRecovery() ||
          (o.genericData() && o.genericData()->unknown_class_name))) {
         deferred = options;
         deferred->defer_unknown_population = true;
@@ -29,7 +29,7 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
         throw CError("object depth limit exceeded");
     auto fields = detail::fields(o.classInfo(), c);
     auto* binary = f.type == typeid(CBinary) ? c.binary_document : nullptr;
-    const auto* pBinaryOrder = binary ? binary->read_order(o.classInfo(), c) : nullptr;
+    const auto* pBinaryOrder = binary ? binary->readOrder(o.classInfo(), c) : nullptr;
     detail::check_dynamic_schema(o.classInfo(), fields);
     CDynamicPropertyBag dynamic;
     memory::Vector<std::function<void()>> staged;
@@ -166,19 +166,19 @@ inline void read_object_checked(std::istream& s, CObject& o, const CFormat& f,
                                        [&](const auto& field) { return field.name == name; });
                 if (it == fields.end()) {
                     if (field_policy == UnknownFieldPolicy::PRESERVE) {
-                        auto pProvenance = binary->opaque_provenance();
+                        auto pProvenance = binary->opaqueProvenance();
                         if (!pProvenance)
                             throw CError("binary opaque recovery is unavailable");
                         if (!generic) {
                             generic = std::make_unique<CGenericData>();
-                            generic->format = binary->opaque_format_id();
+                            generic->format = binary->opaqueFormatId();
                             generic->graph_identity_context = c.hasReadIdentityContext();
                             generic->stream_provenance = std::move(pProvenance);
                             generic->schema = field_schema(fields);
                             for (auto& key : *pBinaryOrder)
                                 generic->order.emplace_back(key);
                         }
-                        unknown.emplace_back(name, binary->capture_opaque(s, c));
+                        unknown.emplace_back(name, binary->captureOpaque(s, c));
                     } else
                         binary->skip_payload(s, c);
                 } else

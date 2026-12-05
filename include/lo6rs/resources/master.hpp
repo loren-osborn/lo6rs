@@ -70,7 +70,7 @@ public:
         std::array<CResourceList*, sizeof...(Lists)> all{&lists...};
         for (std::size_t i = 0; i < all.size(); ++i) {
             for (std::size_t j = 0; j < i; ++j)
-                if (all[i]->tag_type() == all[j]->tag_type())
+                if (all[i]->tagType() == all[j]->tagType())
                     throw std::invalid_argument("duplicate resource list tag");
             m_order[i] = all[sorted.first[i]];
         }

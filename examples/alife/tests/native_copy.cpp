@@ -40,7 +40,7 @@ void test_native_object_copy() {
             editor::CSession editor;
             editor.select(*source);
             editor.editBitfieldText("status", "behavior", "\"Rest\"");
-            editor.add_generic_text("Future field", "42");
+            editor.addGenericText("Future field", "42");
         }
         CObjectView source_view(*source);
         auto copy = memory::make_shared<Creature>(*source);

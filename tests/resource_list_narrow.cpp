@@ -55,7 +55,7 @@ int main() try {
         ++loads;
         return std::make_unique<int>(7);
     };
-    auto id = assets.append_named("asset", load);
+    auto id = assets.appendNamed("asset", load);
     {
         Ref ref(id);
         std::stringstream bytes;
@@ -68,7 +68,7 @@ int main() try {
     check(assets.purge() == 1 && assets.count(id) == 0);
     assets.erase(id);
     reject([&] { (void)assets.findCanonicalId("asset"); });
-    check(assets.append_named("asset", load) == id && !assets.resident(id));
+    check(assets.appendNamed("asset", load) == id && !assets.resident(id));
     std::cout << "narrow resource/list contract PASS\n";
 } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

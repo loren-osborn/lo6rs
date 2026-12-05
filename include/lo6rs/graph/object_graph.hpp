@@ -19,7 +19,7 @@ class CObjectGraph {
     std::shared_ptr<const COpaqueStreamProvenance> m_pStreamProvenance;
     memory::Vector<std::shared_ptr<const CUnknownClass>> m_unknownClasses;
     memory::Vector<std::shared_ptr<const CUnknownPropertySet>> m_unknownPropertySets;
-    void finalize_unknown_definitions(const CFormat& f, const CContext& c) {
+    void finalizeUnknownDefinitions(const CFormat& f, const CContext& c) {
         detail::CUnknownPopulationBuilder::finalize(m_nodes, f, c, m_unknownClasses,
                                                    m_unknownPropertySets);
     }
@@ -28,7 +28,7 @@ public:
     const auto& unknown_classes() const noexcept {
         return m_unknownClasses;
     }
-    const auto& unknown_property_sets() const noexcept {
+    const auto& unknownPropertySets() const noexcept {
         return m_unknownPropertySets;
     }
     std::size_t size() const noexcept {
@@ -37,10 +37,10 @@ public:
     const std::string& identity(std::size_t i) const {
         return m_identities.at(i);
     }
-    ObjectIdentityEncoding identity_encoding() const noexcept {
+    ObjectIdentityEncoding identityEncoding() const noexcept {
         return m_encoding;
     }
-    std::string_view identity_format() const noexcept {
+    std::string_view identityFormat() const noexcept {
         return m_identityFormat;
     }
     CObject& at(std::size_t i) {
@@ -55,17 +55,17 @@ public:
     const CObject& root() const {
         return at(0);
     }
-    std::shared_ptr<CObject> shared_at(std::size_t i) {
+    std::shared_ptr<CObject> sharedAt(std::size_t i) {
         return m_nodes.at(i);
     }
-    std::shared_ptr<const CObject> shared_at(std::size_t i) const {
+    std::shared_ptr<const CObject> sharedAt(std::size_t i) const {
         return m_nodes.at(i);
     }
-    std::shared_ptr<CObject> shared_root() {
-        return shared_at(0);
+    std::shared_ptr<CObject> sharedRoot() {
+        return sharedAt(0);
     }
-    std::shared_ptr<const CObject> shared_root() const {
-        return shared_at(0);
+    std::shared_ptr<const CObject> sharedRoot() const {
+        return sharedAt(0);
     }
 };
 } // namespace lo6rs::serialization

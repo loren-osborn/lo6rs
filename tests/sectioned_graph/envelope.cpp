@@ -84,9 +84,9 @@ void sectioned_test() {
     CHECK(f.graph_envelope_write && f.graph_envelope_read);
     const auto plan = lo6rs::serialization::detail::graph_plan(f, {});
     CHECK(plan.envelope == lo6rs::serialization::detail::GraphEnvelope::FORMAT_RECORDS &&
-          plan.staged_bodies());
+          plan.stagedBodies());
     CHECK(plan.identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
-          plan.budgets_explicit_table_ids());
+          plan.budgetsExplicitTableIds());
     std::string expected;
     for (int ch :
          {0x53, 0x02, 0x03, 0x16, 0x01, 0x01, 0x03, 0x0b, 0x02, 0x02, 0xa7, 0x02, 0xa7, 0x01, 0x45})
@@ -114,8 +114,8 @@ void sectioned_test() {
     {
         std::istringstream in(expected + "tail");
         auto graph = read_graph(in, f);
-        CHECK(graph.identity_encoding() == ObjectIdentityEncoding::FORMAT_DEFINED);
-        CHECK(graph.identity_format() == f.id);
+        CHECK(graph.identityEncoding() == ObjectIdentityEncoding::FORMAT_DEFINED);
+        CHECK(graph.identityFormat() == f.id);
         std::ostringstream wrong_format;
         THROWS(write_graph(wrong_format, graph, format<CBinary>()));
         CHECK(graph.identity(0) == "record/1" && graph.identity(1) == "record/2");

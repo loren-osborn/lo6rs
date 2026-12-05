@@ -61,14 +61,14 @@ struct CBinary {
     static void sequence_end_write(std::ostream&) {}
     static void sequence_item_read(std::istream&) {}
     static void sequence_end_read(std::istream&) {}
-    static void string_write(std::ostream& s, std::string_view v) {
+    static void stringWrite(std::ostream& s, std::string_view v) {
         sequence_begin_write(s, v.size());
         detail::literal(s, v);
     }
     template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
         return detail::sized_string_read(s, sequence_begin_read(s), max, std::move(v));
     }
-    static std::string string_read(std::istream& s, std::size_t max) {
+    static std::string stringRead(std::istream& s, std::size_t max) {
         return string_read_into(s, max, std::string{});
     }
 };
@@ -104,14 +104,14 @@ struct CWire : CBinary {
     static std::size_t sequence_begin_read(std::istream& s) {
         return scalar_read<std::uint32_t>(s);
     }
-    static void string_write(std::ostream& s, std::string_view v) {
+    static void stringWrite(std::ostream& s, std::string_view v) {
         sequence_begin_write(s, v.size());
         detail::literal(s, v);
     }
     template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
         return detail::sized_string_read(s, sequence_begin_read(s), max, std::move(v));
     }
-    static std::string string_read(std::istream& s, std::size_t max) {
+    static std::string stringRead(std::istream& s, std::size_t max) {
         return string_read_into(s, max, std::string{});
     }
 };

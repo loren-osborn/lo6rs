@@ -6,7 +6,7 @@
 
 namespace lo6rs::editor {
 inline const serialization::CFormat*
-CSession::select_readable(const serialization::CFormat* pRequested) {
+CSession::selectReadable(const serialization::CFormat* pRequested) {
     const serialization::CFormat* pFirst = nullptr;
     for (auto pF : serialization::formats())
         if (pF->human_readable) {

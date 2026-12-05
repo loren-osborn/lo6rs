@@ -12,7 +12,7 @@ class CSession {
     detail::CValueConversions m_conversions;
     const serialization::CFormat* m_pGenericDefault{};
     memory::any m_formatState;
-    serialization::CContext format_context() const {
+    serialization::CContext formatContext() const {
         serialization::CContext c;
         c.format_state = m_formatState;
         return c;
@@ -48,7 +48,7 @@ public:
     // A synchronous, borrowed callable boundary. The engine adapter and its
     // session must remain alive for the call; no engine handle is retained here.
     using Callable = std::function<CValue(const Array&)>;
-    memory::any invoke_callable(const Callable& callable, const CType& result,
+    memory::any invokeCallable(const Callable& callable, const CType& result,
                                 const std::vector<CParameter>& parameters,
                                 const std::vector<memory::any>& arguments) const {
         if (!callable || arguments.size() > parameters.size())
@@ -86,12 +86,12 @@ public:
         return boxed;
     }
     // Convert using the same semantic checks as reflected property access.
-    memory::any decode_value(const CType& type, const CValue& value) const {
+    memory::any decodeValue(const CType& type, const CValue& value) const {
         auto result = native(type, value);
         type.validateBoxed(result);
         return result;
     }
-    CObjectToken bind_receiver(CObjectView receiver) {
+    CObjectToken bindReceiver(CObjectView receiver) {
         return m_bindings.bind(std::move(receiver));
     }
     CObjectToken bind(CObject& o) {
@@ -124,7 +124,7 @@ public:
         if (!o.genericData())
             throw std::out_of_range("unknown generic property");
         auto& format = serialization::generic_format(o.genericData()->format);
-        auto c = format_context();
+        auto c = formatContext();
         serialization::require_opaque_context(*o.genericData(), format, c);
         auto next = serialization::parse_generic_value(value, format, c);
         o.editGenericProperty(key, std::move(next));
@@ -133,7 +133,7 @@ public:
         auto& o = m_bindings.view(t).get();
         serialization::replace_generic_snapshot(
             o,
-            serialization::with_generic_added(o, key, value, m_pGenericDefault, format_context()));
+            serialization::with_generic_added(o, key, value, m_pGenericDefault, formatContext()));
     }
     void genericErase(CObjectToken t, std::string_view key) const {
         auto& o = m_bindings.view(t).get();
@@ -155,7 +155,7 @@ public:
     void set(CObjectToken t, std::string_view n, const CValue& v) const {
         (void)m_bindings.view(t).get();
         auto p = reflected_property(m_bindings.view(t), n);
-        p.assign(native(p.type(), v), format_context());
+        p.assign(native(p.type(), v), formatContext());
     }
     CValue getBitfield(CObjectToken token, std::string_view property,
                        std::string_view member) const {
@@ -169,12 +169,12 @@ public:
         auto p = reflected_property(m_bindings.view(token), property);
         auto& field = p.type().bitfieldMember(member);
         p.assign(p.type().bitfieldSet(p.boxed(), member, native(*field.type, next)),
-                 format_context());
+                 formatContext());
     }
     CValue invoke(CObjectToken t, std::string_view n, const std::vector<CValue>& args) const {
         auto& o = m_bindings.object(t);
         auto& m = o.classInfo().method(n);
-        if (args.size() < m.required_parameters() || args.size() > m.parameters().size())
+        if (args.size() < m.requiredParameters() || args.size() > m.parameters().size())
             throw std::invalid_argument("wrong script argument count");
         std::vector<memory::any> a;
         for (std::size_t i = 0; i < args.size(); ++i) {
@@ -194,14 +194,14 @@ public:
         }
         auto result =
             m_bindings.view(t).readOnly() ? m.invoke(o, a) : m.invoke(m_bindings.view(t).get(), a);
-        if (m.return_passing() != Passing::VALUE) {
-            bool constant = m.return_passing() == Passing::CONST_REFERENCE;
-            if (m.return_type().kind() == TypeKind::OBJECT)
-                return m_bindings.find(m.return_type().objectReferenceFromValue(result, constant),
+        if (m.returnPassing() != Passing::VALUE) {
+            bool constant = m.returnPassing() == Passing::CONST_REFERENCE;
+            if (m.returnType().kind() == TypeKind::OBJECT)
+                return m_bindings.find(m.returnType().objectReferenceFromValue(result, constant),
                                       constant);
-            result = m.return_type().copyReference(result, constant);
+            result = m.returnType().copyReference(result, constant);
         }
-        return script(m.return_type(), result);
+        return script(m.returnType(), result);
     }
 };
 } // namespace lo6rs::scripting

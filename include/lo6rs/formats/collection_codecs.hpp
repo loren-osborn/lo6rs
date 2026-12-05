@@ -12,7 +12,7 @@ template <class T, std::size_t N, class F>
     requires SerializableIn<T, F>
 struct CCodec<std::array<T, N>, F> {
     static void write(std::ostream& s, const std::array<T, N>& v, const CContext& c) {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         if (N > c.max_collection)
             throw CError("collection limit exceeded");
         detail::sequence_begin<F>(s, N, c);
@@ -25,14 +25,14 @@ struct CCodec<std::array<T, N>, F> {
         detail::sequence_end<F>(s, c);
     }
     static std::array<T, N> read(std::istream& s, const CContext& c) {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         if (N > c.max_collection)
             throw CError("array size mismatch");
         auto sequence = detail::sequence_reader<F>(s, N, c);
         auto item = [&] {
             if (!sequence.next())
                 throw CError("array size mismatch");
-            sequence.begin_item();
+            sequence.beginItem();
             auto value = CCodec<T, F>::read(s, child);
             sequence.item();
             return value;
@@ -49,7 +49,7 @@ template <class T, class A, class F>
              (std::allocator_traits<A>::is_always_equal::value || memory::is_pmr_allocator<A, T>)
 struct CCodec<std::vector<T, A>, F> {
     static void write(std::ostream& s, const std::vector<T, A>& v, const CContext& c) {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         if (v.size() > c.max_collection)
             throw CError("collection limit exceeded");
         detail::sequence_begin<F>(s, v.size(), c);
@@ -62,7 +62,7 @@ struct CCodec<std::vector<T, A>, F> {
         detail::sequence_end<F>(s, c);
     }
     static std::vector<T, A> read(std::istream& s, const CContext& c) {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(s, c.max_collection, c);
         std::vector<T, A> v = [] {
             if constexpr (memory::is_pmr_allocator<A, T>)
@@ -72,7 +72,7 @@ struct CCodec<std::vector<T, A>, F> {
         }();
         v.reserve(sequence.reserveHint());
         while (sequence.next()) {
-            sequence.begin_item();
+            sequence.beginItem();
             v.push_back(CCodec<T, F>::read(s, child));
             sequence.item();
         }
@@ -84,7 +84,7 @@ template <class T, class F>
     requires SerializableIn<T, F>
 struct CCodec<std::optional<T>, F> {
     static void write(std::ostream& s, const std::optional<T>& v, const CContext& c) {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         if (v && !c.max_collection)
             throw CError("collection limit exceeded");
         detail::sequence_begin<F>(s, v ? 1 : 0, c);
@@ -96,11 +96,11 @@ struct CCodec<std::optional<T>, F> {
         detail::sequence_end<F>(s, c);
     }
     static std::optional<T> read(std::istream& s, const CContext& c) {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(s, c.max_collection ? 1 : 0, c);
         std::optional<T> v;
         if (sequence.next()) {
-            sequence.begin_item();
+            sequence.beginItem();
             v.emplace(CCodec<T, F>::read(s, child));
             sequence.item();
         }

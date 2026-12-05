@@ -78,7 +78,7 @@ void test_reproduction() {
             composed.write_graph(bytes, *world, context(true));
             std::istringstream input(bytes.str());
             auto graph = composed.read_graph(input, context(true));
-            auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.shared_root());
+            auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.sharedRoot());
             require(restored && input.rdbuf()->sgetc() == EOF, "configured binary root mismatch");
             validate(*restored);
             validate_companions(*restored);
@@ -91,7 +91,7 @@ void test_reproduction() {
                     "configured binary parent alias lost");
             std::istringstream control_input(canonical);
             auto control_graph = read_graph_strict(control_input, format<CBinary>(), context(true));
-            auto control = std::dynamic_pointer_cast<ReproductiveGame>(control_graph.shared_root());
+            auto control = std::dynamic_pointer_cast<ReproductiveGame>(control_graph.sharedRoot());
             require(control != nullptr, "configured binary replay control root mismatch");
             alife::advance(*restored, 40);
             alife::advance(*control, 40);
@@ -117,7 +117,7 @@ void test_reproduction() {
         profile->write_graph(bytes, *world, context(true));
         std::istringstream input(bytes.str());
         auto graph = profile->read_graph_strict(input, context(true));
-        auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.shared_root());
+        auto restored = std::dynamic_pointer_cast<ReproductiveGame>(graph.sharedRoot());
         require(restored && encode(*restored, format<CBinary>(), false, true) == canonical,
                 "default stream profile reproductive checkpoint changed");
         validate(*restored);

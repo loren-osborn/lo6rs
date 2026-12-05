@@ -24,7 +24,7 @@ public:
         return m_default;
     }
     void constructDefaultOwnedValue(void* pP) const override {
-        this->construct_native_copy(pP, m_default);
+        this->constructNativeCopy(pP, m_default);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
         return this->native_assignment_possible;
@@ -77,7 +77,7 @@ public:
         return m_default;
     }
     void constructDefaultOwnedValue(void* pP) const override {
-        this->construct_native_copy(pP, m_default);
+        this->constructNativeCopy(pP, m_default);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
         return this->native_assignment_possible;
@@ -133,7 +133,7 @@ public:
         if constexpr (std::is_same_v<T, memory::any>)
             CType::constructDefaultOwnedValue(pP);
         else
-            this->construct_native_copy(pP, m_default);
+            this->constructNativeCopy(pP, m_default);
     }
     bool supportsDirectNativeAssignment() const noexcept override {
         return this->native_assignment_possible;

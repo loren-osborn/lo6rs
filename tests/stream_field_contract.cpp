@@ -112,7 +112,7 @@ int main() {
         FieldRecord source, destination;
         destination.value = -1;
         auto good = profile(Invocation::once);
-        const auto document = good.encode_object(source);
+        const auto document = good.encodeObject(source);
         std::istringstream input(document);
         good.read_object_strict(input, document.size(), destination);
         check(destination.value == source.value, "valid Binary frame did not roundtrip");
@@ -124,7 +124,7 @@ int main() {
             std::istringstream payload(bytes.str());
             rejects([&] { integer->read(payload, shape); }, "invalid integer read accepted");
             auto bad = profile(invocation);
-            rejects([&] { bad.encode_object(source); }, "invalid Binary write accepted");
+            rejects([&] { bad.encodeObject(source); }, "invalid Binary write accepted");
             destination.value = -1;
             std::istringstream malformed(document);
             rejects([&] { bad.read_object_strict(malformed, document.size(), destination); },
@@ -134,7 +134,7 @@ int main() {
         auto bad = profile(Invocation::suppress_failure);
         CContext failing;
         failing.select(FieldRecord::staticClassInfo(), "failing");
-        rejects([&] { bad.encode_object(source, failing); }, "suppressed Binary write accepted");
+        rejects([&] { bad.encodeObject(source, failing); }, "suppressed Binary write accepted");
         std::istringstream empty(std::string(1, '\0'));
         rejects([&] { bad.read_object_strict(empty, 1, destination, failing); },
                 "suppressed Binary read accepted");

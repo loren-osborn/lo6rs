@@ -35,7 +35,7 @@ template <auto Accessor, bool Nullable = false, class OwnerTag = void> class CRe
             }
         }
     }
-    static auto& active_setters() {
+    static auto& activeSetters() {
         static thread_local memory::Vector<const CResourceIndex*> active_indices;
         return active_indices;
     }
@@ -84,7 +84,7 @@ public:
     template <class Callback>
     CSetResourceResult try_set(std::int32_t next, Callback&& callback) noexcept {
         auto old = m_index;
-        auto& active_indices = active_setters();
+        auto& active_indices = activeSetters();
         bool retained = false, entered = false;
         try {
             if (old == next) {

@@ -100,7 +100,7 @@ std::unique_ptr<CRuntimeDefinedClass> definition(bool hunter) {
         cls->addRuntimeProperty(CName{"caution", "Caution"}, integer_type<int>(0, 10, 5));
         cls->addPropertyMetadata("caution", "priority", 3);
     }
-    cls->implement_method("score",
+    cls->implementMethod("score",
                           [property = hunter ? "aggression" : "caution"](
                               CObjectView self, const std::vector<memory::any>&) -> memory::any {
                               const auto& object = self.read();
@@ -223,7 +223,7 @@ void invalid_definitions() {
     auto fake = std::make_unique<CRuntimeDefinedClass>(CName{"fake", "Fake"},
                                                        &Behavior::staticClassInfo());
     fake->addMetadata("version", 1);
-    fake->implement_method(
+    fake->implementMethod(
         "score", [](CObjectView, const std::vector<memory::any>&) -> memory::any { return 0; });
     const auto* nonbridge = fake.get();
     register_runtime_class(std::move(fake),

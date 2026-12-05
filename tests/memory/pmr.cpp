@@ -38,14 +38,14 @@ struct DefaultGuard {
     }
 };
 struct AlternateString : CText {
-    static void string_write(std::ostream& out, std::string_view value) {
+    static void stringWrite(std::ostream& out, std::string_view value) {
         out.put('!');
-        CText::string_write(out, value);
+        CText::stringWrite(out, value);
     }
-    static std::string string_read(std::istream& in, std::size_t max) {
+    static std::string stringRead(std::istream& in, std::size_t max) {
         if (in.get() != '!')
             throw CError("missing alternate marker");
-        return CText::string_read(in, max);
+        return CText::stringRead(in, max);
     }
 };
 struct SpecializedString : CText {};

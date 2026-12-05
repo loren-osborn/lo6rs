@@ -8,23 +8,23 @@ void recover_bounded_objects_and_forests() {
     a.name = "first known";
     a.future = "first hidden";
     b.future = "second hidden";
-    const auto bytes = f.encode_object(a, future);
+    const auto bytes = f.encodeObject(a, future);
     CEntry target;
     Nonseekable source(bytes + "tail");
     std::istream input(&source);
     f.read_object_permissive<CEntry>(input, bytes.size(), target);
     CHECK(input.peek() == 't');
     CHECK(target.name == a.name && target.genericProperties().size() == 1);
-    CHECK(f.encode_object(target) == bytes);
+    CHECK(f.encodeObject(target) == bytes);
     // Failed loads must preserve both native and retained opaque data.
     for (std::size_t n = 0; n < bytes.size(); ++n) {
         std::istringstream truncated(bytes.substr(0, n));
         THROWS(f.read_object_permissive<CEntry>(truncated, bytes.size(), target));
-        CHECK(f.encode_object(target) == bytes);
+        CHECK(f.encodeObject(target) == bytes);
     }
     std::istringstream trailing(bytes + "!");
     THROWS(f.read_object_permissive<CEntry>(trailing, bytes.size() + 1, target));
-    CHECK(f.encode_object(target) == bytes);
+    CHECK(f.encodeObject(target) == bytes);
     CContext reject_metadata;
     reject_metadata.capture_unknown_metadata =
         [](const auto&, const auto*, const auto&) -> memory::Vector<CSerializedMetadata> {
@@ -32,9 +32,9 @@ void recover_bounded_objects_and_forests() {
     };
     std::istringstream rejected(bytes);
     THROWS(f.read_object_permissive<CEntry>(rejected, bytes.size(), target, reject_metadata));
-    CHECK(f.encode_object(target) == bytes);
+    CHECK(f.encodeObject(target) == bytes);
     target.name = "new understood value";
-    auto edited = f.encode_object(target);
+    auto edited = f.encodeObject(target);
     CEntry authoritative;
     std::istringstream edited_input(edited);
     f.read_object_strict(edited_input, edited.size(), authoritative, future);
@@ -43,8 +43,8 @@ void recover_bounded_objects_and_forests() {
     external.bind("external", b);
     std::istringstream external_input(bytes);
     THROWS(f.read_object_permissive<CEntry>(external_input, bytes.size(), target, external));
-    CHECK(f.encode_object(target) == edited);
-    THROWS(f.encode_object(target, external));
+    CHECK(f.encodeObject(target) == edited);
+    THROWS(f.encodeObject(target, external));
     // An unknown reference must not become an unvalidated external ID merely
     // because the caller omitted the original reference context on recovery.
     CEntry referencing;
@@ -52,10 +52,10 @@ void recover_bounded_objects_and_forests() {
     CContext reference_profile;
     reference_profile.select(CEntry::staticClassInfo(), "future-graph");
     reference_profile.bind("1", *referencing.future_link);
-    auto reference_bytes = f.encode_object(referencing, reference_profile);
+    auto reference_bytes = f.encodeObject(referencing, reference_profile);
     std::istringstream reference_input(reference_bytes);
     THROWS(f.read_object_permissive<CEntry>(reference_input, reference_bytes.size(), target));
-    CHECK(f.encode_object(target) == edited);
+    CHECK(f.encodeObject(target) == edited);
     CEntry resolved;
     std::istringstream reference_strict(reference_bytes);
     f.read_object_strict(reference_strict, reference_bytes.size(), resolved, reference_profile);
@@ -69,11 +69,11 @@ void recover_bounded_objects_and_forests() {
     // own provenance. Attach it within the destination rollback boundary.
     TreeRoot parent, restored_parent;
     parent.embedded.future = "embedded hidden value";
-    auto embedded = f.encode_object(parent, future);
+    auto embedded = f.encodeObject(parent, future);
     std::istringstream embedded_input(embedded);
     f.read_object_permissive<CEntry, TreeRoot>(embedded_input, embedded.size(), restored_parent);
     CHECK(restored_parent.genericData() && restored_parent.genericData()->stream_provenance);
-    CHECK(f.encode_object(restored_parent) == embedded);
+    CHECK(f.encodeObject(restored_parent) == embedded);
 
     Base ordinary;
     const CObject* roots[] = {&ordinary, &a, &b};

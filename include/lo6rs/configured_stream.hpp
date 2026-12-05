@@ -57,7 +57,7 @@ class CCompiledStreamFormat {
             if (options.hasRepresentationServices())
                 throw CError("nested configured stream session");
             // Never reinterpret opaque values under unqualified encodings.
-            if (!format.m_opaqueCompatible && options.requests_unknown_recovery())
+            if (!format.m_opaqueCompatible && options.requestsUnknownRecovery())
                 throw CError("configured stream opaque recovery is not supported yet");
             CContext context = options;
             context.stream_values = &session;
@@ -107,7 +107,7 @@ public:
                                   ? StreamDocumentKind::TEXT
                                   : StreamDocumentKind::BINARY;
             require_stream_representation(m_configuration.collections->representation(), kind);
-            require_stream_boundary(m_configuration.collections->boundary_contract(),
+            require_stream_boundary(m_configuration.collections->boundaryContract(),
                                     StreamBoundaryContext::CONSECUTIVE_VALUES);
         }
         for (std::size_t i = 0; i < 5; ++i)
@@ -121,7 +121,7 @@ public:
         // Only a proven native encoding may share opaque Text provenance.
         m_opaqueCompatible =
             m_configuration.grammar == StreamGrammar::TEXT &&
-            (!m_configuration.text_syntax || m_configuration.text_syntax->native_grammar()) &&
+            (!m_configuration.text_syntax || m_configuration.text_syntax->nativeGrammar()) &&
             m_configuration.values.strings == quoted_string() &&
             m_configuration.values.integers == decimal_integer() &&
             (!m_configuration.values.roles[0] || m_configuration.values.roles[0] == quoted_string());
@@ -182,7 +182,7 @@ public:
         return serialization::read_tree_section(in, size, *m_pGrammar, operation.context, expected);
     }
 
-    std::string encode_object(const CObject& object, const CContext& c = {}) const {
+    std::string encodeObject(const CObject& object, const CContext& c = {}) const {
         COperation operation(*this, c);
         const auto& options = operation.context;
         std::stringbuf buffer;
@@ -196,7 +196,7 @@ public:
     }
 
 private:
-    void read_object_bounded(std::istream& in, std::size_t size, CObject& object,
+    void readObjectBounded(std::istream& in, std::size_t size, CObject& object,
                              const CContext& c) const {
         if (size > c.max_graph_bytes)
             throw CError("object byte limit exceeded");
@@ -216,12 +216,12 @@ public:
         if (object.classInfo().recoveryOnly() ||
             (object.genericData() && object.genericData()->unknown_class_name))
             throw CError("strict reconstruction requires an authoritative object class");
-        read_object_bounded(in, size, object, detail::strict_read_options(c));
+        readObjectBounded(in, size, object, detail::strict_read_options(c));
     }
     template <class... Bases>
     void read_object_permissive(std::istream& in, std::size_t size, CObject& object,
                                 const CContext& c = {}) const {
-        read_object_bounded(in, size, object, detail::permissive_read_options<Bases...>(c));
+        readObjectBounded(in, size, object, detail::permissive_read_options<Bases...>(c));
     }
 };
 /// One public document-level configuration and execution interface. Profiles
@@ -319,8 +319,8 @@ public:
             in, size, detail::permissive_read_options<Bases...>(c), expected);
     }
 
-    std::string encode_object(const CObject& object, const CContext& c = {}) const {
-        return std::visit([&](const auto& p) { return p.encode_object(object, c); }, m_plan);
+    std::string encodeObject(const CObject& object, const CContext& c = {}) const {
+        return std::visit([&](const auto& p) { return p.encodeObject(object, c); }, m_plan);
     }
     void read_object_strict(std::istream& in, std::size_t size, CObject& object,
                             const CContext& c = {}) const {

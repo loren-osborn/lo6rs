@@ -53,7 +53,7 @@ template <class F> const CFormat& format() {
             }
         }
         if constexpr (requires {
-                          F::layout_codec();
+                          F::layoutCodec();
                           &F::next_field_header;
                           &F::next_field;
                       }) {
@@ -68,13 +68,13 @@ template <class F> const CFormat& format() {
                        &F::next_field == &Base::next_field &&
                        &F::next_field_header == &Base::next_field_header;
             };
-            if constexpr ((&F::layout_codec != &CLegacyText::layout_codec &&
-                           &F::layout_codec != &CText::layout_codec) ||
-                          (&F::layout_codec == &CLegacyText::layout_codec &&
+            if constexpr ((&F::layoutCodec != &CLegacyText::layoutCodec &&
+                           &F::layoutCodec != &CText::layoutCodec) ||
+                          (&F::layoutCodec == &CLegacyText::layoutCodec &&
                            same_layout_grammar.template operator()<CLegacyText>()) ||
-                          (&F::layout_codec == &CText::layout_codec &&
+                          (&F::layoutCodec == &CText::layoutCodec &&
                            same_layout_grammar.template operator()<CText>()))
-                result.field_layout = &F::layout_codec();
+                result.field_layout = &F::layoutCodec();
         }
         if constexpr (requires {
                           &F::complete_generic_value;
@@ -183,8 +183,8 @@ template <class F> const CFormat& format() {
             result.tree_section_separator_read = &F::tree_section_separator_read;
         if constexpr (requires { F::named_enumerations; })
             result.named_enumerations = F::named_enumerations;
-        if constexpr (requires { F::inline_graph_codec(); })
-            result.inline_graph = &F::inline_graph_codec();
+        if constexpr (requires { F::inlineGraphCodec(); })
+            result.inline_graph = &F::inlineGraphCodec();
         constexpr bool envelope_write = requires { &F::graph_envelope_write; };
         constexpr bool envelope_read = requires { &F::graph_envelope_read; };
         constexpr bool reference_write = requires { &F::graph_reference_write; };

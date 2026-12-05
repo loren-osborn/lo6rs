@@ -41,7 +41,7 @@ class CTreeReadSession {
             throw CError("rejected tree class: " + std::string(name));
         return pCls;
     }
-    std::shared_ptr<CObject> read_node(std::istream& in, const CClassInfo& base,
+    std::shared_ptr<CObject> readNode(std::istream& in, const CClassInfo& base,
                                        const CContext& child, bool root) {
         auto name = tree_header_read(in, m_format, root ? nullptr : &base, child);
         if (name.empty())
@@ -77,10 +77,10 @@ class CTreeReadSession {
             m_nodes.push_back(object);
         return object;
     }
-    std::shared_ptr<CObject> read_edge(std::istream& in, CObjectReadEdge edge,
+    std::shared_ptr<CObject> readEdge(std::istream& in, CObjectReadEdge edge,
                                        const CContext& child) {
         if (edge.kind == ObjectEdgeKind::SHARED)
-            return read_node(in, edge.declared_class(), child.nested(), false);
+            return readNode(in, edge.declared_class(), child.nested(), false);
         // The existing root-owned tree API cannot retain a separately
         // allocated target reached exclusively through a non-owning edge.
         // Keep that representation/ownership restriction in the reader,
@@ -113,17 +113,17 @@ public:
     }
     void install(CContext& c, bool discovered = false) {
         m_discovered = discovered;
-        m_recover = c.requests_unknown_recovery();
+        m_recover = c.requestsUnknownRecovery();
         c.read_object_edge = [this](std::istream& in, CObjectReadEdge edge, const CContext& child) {
-            return read_edge(in, edge, child);
+            return readEdge(in, edge, child);
         };
         c.read_object_value = [this](std::istream& in, CObject& object, const CContext& child) {
             readValue(in, object, child);
         };
     }
-    std::shared_ptr<CObject> read_root(std::istream& in, const CClassInfo& expected,
+    std::shared_ptr<CObject> readRoot(std::istream& in, const CClassInfo& expected,
                                        const CContext& c) {
-        auto root = read_node(in, expected, c, true);
+        auto root = readNode(in, expected, c, true);
         if (!root || in.bad() || in.fail())
             throw CError("invalid tree root or input");
         return root;

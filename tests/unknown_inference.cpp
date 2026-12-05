@@ -168,7 +168,7 @@ int main() {
         auto& transitive_world = dynamic_cast<World&>(transitive_graph.root());
         auto& transitive_second = dynamic_cast<UnknownBehavior&>(*transitive_world.second);
         CHECK(transitive_second.rank == 9);
-        CHECK(transitive_second.peer.lock() == transitive_graph.shared_at(3));
+        CHECK(transitive_second.peer.lock() == transitive_graph.sharedAt(3));
         CHECK(dynamic_cast<UnknownBehavior&>(transitive_graph.at(3)).rank == 11);
         // The same fixed-point operation must work with nonsequential IDs.
         const std::string addressed = R"({
@@ -187,7 +187,7 @@ int main() {
         auto& addressed_world = dynamic_cast<World&>(addressed_graph.root());
         CHECK(addressed_graph.identity(3) == "77");
         CHECK(dynamic_cast<UnknownBehavior&>(*addressed_world.second).peer.lock() ==
-              addressed_graph.shared_at(3));
+              addressed_graph.sharedAt(3));
         // A root hint is a lower bound on the entire unresolved population.
         const std::string rooted = R"({
   "Classes" = [2;"Future Unknown";"Future Unknown";];
@@ -198,7 +198,7 @@ int main() {
         std::istringstream rooted_in(rooted);
         auto rooted_graph = read_graph(rooted_in, format<CLegacyText>(), root_context);
         CHECK(dynamic_cast<UnknownBehavior&>(rooted_graph.root()).peer.lock() ==
-              rooted_graph.shared_at(1));
+              rooted_graph.sharedAt(1));
         std::cout << "unknown type inference PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

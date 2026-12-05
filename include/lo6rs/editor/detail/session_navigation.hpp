@@ -15,13 +15,13 @@ inline CObject& CSession::publishOwned(std::string id, std::shared_ptr<CObject> 
     m_owned.reserve(m_owned.size() + 1);
     if (m_selected.alive())
         m_navigation.reserve(m_navigation.size() + 1);
-    bind_view(std::move(id), view);
+    bindView(std::move(id), view);
     m_owned.push_back(std::move(pObject));
     selectView(view);
     return *m_owned.back();
 }
 
-inline void CSession::bind_view(std::string id, CObjectView view) {
+inline void CSession::bindView(std::string id, CObjectView view) {
     auto& o = view.read();
     if (id.empty())
         throw std::invalid_argument("empty object identity");
@@ -34,11 +34,11 @@ inline void CSession::bind_view(std::string id, CObjectView view) {
 }
 
 inline void CSession::bind(std::string id, CObject& o) {
-    bind_view(std::move(id), CObjectView(o));
+    bindView(std::move(id), CObjectView(o));
 }
 
 inline void CSession::bind(std::string id, const CObject& o) {
-    bind_view(std::move(id), CObjectView(o));
+    bindView(std::move(id), CObjectView(o));
 }
 
 inline std::vector<std::string> CSession::objectNames() const {

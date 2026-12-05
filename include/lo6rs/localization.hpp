@@ -134,7 +134,7 @@ public:
     }
     // Use numbered files and an explicit manifest, avoiding unsafe or overly
     // long filenames supplied by resource paths. Keys and origins are sorted.
-    std::map<std::string, std::string> source_files(const serialization::CContext& c = {}) const {
+    std::map<std::string, std::string> sourceFiles(const serialization::CContext& c = {}) const {
         using namespace serialization;
         std::map<std::string, std::string> out;
         auto encode = [&](const auto& keys) {
@@ -158,9 +158,9 @@ public:
         out.emplace("manifest.l10n", manifest.str());
         return out;
     }
-    void write_files(const std::filesystem::path& directory,
+    void writeFiles(const std::filesystem::path& directory,
                      const serialization::CContext& c = {}) const {
-        auto files = source_files(c);
+        auto files = sourceFiles(c);
         std::filesystem::create_directories(directory);
         for (auto& [name, contents] : files) {
             std::ofstream file(directory / name, std::ios::binary | std::ios::trunc);

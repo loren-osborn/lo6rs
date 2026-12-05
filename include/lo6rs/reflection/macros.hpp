@@ -117,7 +117,7 @@ public:                                                                         
         static_assert(CLASS::lo6rs_bridge_contract == NativeBridgeContract::AUTOMATIC,             \
                       "inheritable methods require automatic native bridges");                     \
         static constexpr bool present = true;                                                      \
-        static void register_methods(::lo6rs::CClassInfo* builder) {                               \
+        static void registerMethods(::lo6rs::CClassInfo* builder) {                               \
             using lo6rs_self = CLASS;                                                              \
             LIST(LO6RS_DETAIL_REGISTER_METHOD)                                                     \
         }                                                                                          \
@@ -169,7 +169,7 @@ public:                                                                         
 /// The descriptor is validated and permanently published; no later builder
 /// operation is allowed. Incomplete automatic bridges are compile-time errors.
 #define LO6RS_END_CLASS()                                                                          \
-    ::lo6rs::detail::CGeneratedMethodContract<lo6rs_self>::register_methods(builder.get());         \
+    ::lo6rs::detail::CGeneratedMethodContract<lo6rs_self>::registerMethods(builder.get());         \
     LO6RS_DETAIL_JOIN(LO6RS_DETAIL_GENERATE_, LO6RS_DETAIL_HAS_METHODS)()                          \
         LO6RS_DETAIL_END_CLASS(false)
 /// Finish an explicitly recovery-only native descriptor, not an authoritative runtime class.

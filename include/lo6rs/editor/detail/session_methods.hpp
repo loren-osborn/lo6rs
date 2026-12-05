@@ -12,7 +12,7 @@ inline memory::any CSession::invoke(std::string_view n, const std::vector<memory
     return readOnly() ? m.invoke(o, args) : m.invoke(selected(), args);
 }
 
-inline std::string CSession::invoke_text(std::string_view n, std::istream& input) {
+inline std::string CSession::invokeText(std::string_view n, std::istream& input) {
     auto& m = inspect().classInfo().method(n);
     std::vector<memory::any> args;
     auto c = context();
@@ -27,11 +27,11 @@ inline std::string CSession::invoke_text(std::string_view n, std::istream& input
     if (input.peek() != EOF)
         throw std::invalid_argument("trailing method input");
     auto result = invoke(n, args);
-    if (m.return_passing() != Passing::VALUE)
+    if (m.returnPassing() != Passing::VALUE)
         result =
-            m.return_type().copyReference(result, m.return_passing() == Passing::CONST_REFERENCE);
+            m.returnType().copyReference(result, m.returnPassing() == Passing::CONST_REFERENCE);
     std::ostringstream out;
-    m.return_type().writeValue(out, result, f, c);
+    m.returnType().writeValue(out, result, f, c);
     return out.str();
 }
 } // namespace lo6rs::editor

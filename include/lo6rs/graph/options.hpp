@@ -21,20 +21,20 @@ struct CGraphOperationPlan {
     GraphEnvelope envelope;
     ObjectIdentityEncoding identity;
 
-    bool inline_definitions() const noexcept {
+    bool inlineDefinitions() const noexcept {
         return envelope == GraphEnvelope::INLINE_DEFINITIONS;
     }
-    bool staged_bodies() const noexcept {
-        return inline_definitions() || envelope == GraphEnvelope::FORMAT_RECORDS ||
+    bool stagedBodies() const noexcept {
+        return inlineDefinitions() || envelope == GraphEnvelope::FORMAT_RECORDS ||
                envelope == GraphEnvelope::COMPONENT_RECORDS;
     }
-    bool component_envelope() const noexcept {
+    bool componentEnvelope() const noexcept {
         return envelope == GraphEnvelope::COMPONENT_RECORDS ||
                envelope == GraphEnvelope::COMPONENT_STREAMED;
     }
     // Custom staged tables carry explicit string IDs in the record directory.
     // Inline Text and positional tables have their own identity byte budgets.
-    bool budgets_explicit_table_ids() const noexcept {
+    bool budgetsExplicitTableIds() const noexcept {
         return envelope == GraphEnvelope::FORMAT_RECORDS ||
                envelope == GraphEnvelope::COMPONENT_RECORDS;
     }
@@ -52,7 +52,7 @@ inline CGraphOperationPlan graph_plan(const CFormat& f, const CContext& options)
     if (options.stream_graph_envelope) {
         if (f.inline_graph || f.graph_envelope_write || f.graph_envelope_read)
             throw CError("conflicting graph envelope components");
-        switch (options.stream_graph_envelope->body_mode()) {
+        switch (options.stream_graph_envelope->bodyMode()) {
         case StreamGraphBodyMode::STAGED:
             plan.envelope = GraphEnvelope::COMPONENT_RECORDS;
             break;

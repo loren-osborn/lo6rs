@@ -73,7 +73,7 @@ public:
         return p && m_pComponent->equals(*p->m_pComponent) && m_default == p->m_default;
     }
     memory::any defaultValue() const override {
-        return m_default ? memory::any(*m_default) : memory::any(pack(m_array.native_default_value()));
+        return m_default ? memory::any(*m_default) : memory::any(pack(m_array.nativeDefaultValue()));
     }
     std::optional<std::size_t> fixedExtent() const noexcept override {
         return count;
@@ -100,7 +100,7 @@ public:
         return result;
     }
     memory::any compose(const std::vector<memory::any>& values) const override {
-        return pack(m_array.native_compose(values));
+        return pack(m_array.nativeCompose(values));
     }
     void write(std::ostream& out, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
@@ -109,7 +109,7 @@ public:
     }
     memory::any readDefault(std::istream& in, const serialization::CFormat& f,
                              const serialization::CContext& c) const override {
-        return pack(m_array.native_read_default(in, f, c));
+        return pack(m_array.nativeReadDefault(in, f, c));
     }
     memory::any readValue(std::istream& in, const void*, const serialization::CFormat& f,
                            const serialization::CContext& c) const override {

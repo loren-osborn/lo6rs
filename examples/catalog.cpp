@@ -67,11 +67,11 @@ int main() {
         using namespace serialization;
         // Catalog discovery: names and IDs exist before any CCharacter is created.
         auto& image = images();
-        image.append_named("!None", [] { return std::make_unique<std::string>("empty pixels"); });
+        image.appendNamed("!None", [] { return std::make_unique<std::string>("empty pixels"); });
         image.seal();
         auto& model = models();
-        model.append_named("!None", [] { return std::make_unique<CModel>(); });
-        auto clown = model.append_named("Clown", [] { return std::make_unique<CModel>(); });
+        model.appendNamed("!None", [] { return std::make_unique<CModel>(); });
+        auto clown = model.appendNamed("Clown", [] { return std::make_unique<CModel>(); });
         model.seal();
         CMasterResourceList master(model, image, class_list());
         CLanguagePack language;

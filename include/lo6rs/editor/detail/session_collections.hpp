@@ -11,7 +11,7 @@ inline void CSession::modify_path(std::string_view name, std::span<const std::si
                                  const Edit& edit) {
     (void)selected();
     auto p = reflected(name);
-    edit_value(p, internal::transform_path(p.type(), p.boxed(), path, edit));
+    editValue(p, internal::transform_path(p.type(), p.boxed(), path, edit));
 }
 
 inline std::pair<const CType*, const void*>
@@ -20,7 +20,7 @@ CSession::locatePath(std::string_view name, std::span<const std::size_t> path) c
     return internal::locate_value(p.type(), p.address(), path);
 }
 
-inline memory::any CSession::bitfield_value(std::string_view n, std::string_view member) const {
+inline memory::any CSession::bitfieldValue(std::string_view n, std::string_view member) const {
     auto p = reflected(n);
     return p.type().bitfieldGet(p.boxed(), member);
 }
@@ -29,7 +29,7 @@ inline void CSession::editBitfield(std::string_view n, std::string_view member,
                                    const memory::any& next) {
     (void)selected();
     auto p = reflected(n);
-    edit_value(p, p.type().bitfieldSet(p.boxed(), member, next));
+    editValue(p, p.type().bitfieldSet(p.boxed(), member, next));
 }
 
 inline void CSession::editBitfieldText(std::string_view n, std::string_view member,
@@ -46,20 +46,20 @@ inline void CSession::setMapEntry(std::string_view n, const memory::any& key,
                                    const memory::any& value) {
     (void)selected();
     auto p = reflected(n);
-    edit_value(p, p.type().mapSet(p.boxed(), key, value));
+    editValue(p, p.type().mapSet(p.boxed(), key, value));
 }
 
 inline void CSession::eraseMapEntry(std::string_view n, const memory::any& key) {
     (void)selected();
     auto p = reflected(n);
-    edit_value(p, p.type().mapErase(p.boxed(), key));
+    editValue(p, p.type().mapErase(p.boxed(), key));
 }
 
 inline void CSession::renameMapKey(std::string_view n, const memory::any& old_key,
                                     const memory::any& new_key) {
     (void)selected();
     auto p = reflected(n);
-    edit_value(p, p.type().mapRename(p.boxed(), old_key, new_key));
+    editValue(p, p.type().mapRename(p.boxed(), old_key, new_key));
 }
 
 inline void CSession::editPath(std::string_view n, std::span<const std::size_t> path,

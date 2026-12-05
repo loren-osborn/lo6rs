@@ -155,7 +155,7 @@ struct Probe : std::enable_shared_from_this<Probe> {
         declarations->allow_base(LuaDecision::staticClassInfo());
         declarations->allow_type<int>("bounded", [](CSession& s, const std::optional<CValue>& v) {
             auto type = integer_type<int>(0, 100);
-            return v ? integer_type<int>(0, 100, lo6rs::memory::any_cast<int>(s.decode_value(*type, *v))) : type;
+            return v ? integer_type<int>(0, 100, lo6rs::memory::any_cast<int>(s.decodeValue(*type, *v))) : type;
         });
         bind("defineClass", host<0>);
         bind("get", host<1>);

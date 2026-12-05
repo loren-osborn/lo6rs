@@ -24,7 +24,7 @@ struct Framed : CBinary {
     }
     static void field_write(std::ostream& out, std::string_view name) {
         tag(out, field);
-        CBinary::string_write(out, name);
+        CBinary::stringWrite(out, name);
     }
     static void begin_read(std::istream& in) {
         expect(in, object);
@@ -36,7 +36,7 @@ struct Framed : CBinary {
         if (in.peek() == end)
             return std::nullopt;
         expect(in, field);
-        auto key = CBinary::string_read(in, c.max_string);
+        auto key = CBinary::stringRead(in, c.max_string);
         if (key.empty())
             throw CError("empty framed key");
         return key;
@@ -65,13 +65,13 @@ struct Framed : CBinary {
             throw CError("incorrect framed scalar size");
         return CBinary::scalar_read<T>(in);
     }
-    static void string_write(std::ostream& out, std::string_view value) {
+    static void stringWrite(std::ostream& out, std::string_view value) {
         tag(out, leaf);
-        CBinary::string_write(out, value);
+        CBinary::stringWrite(out, value);
     }
-    static std::string string_read(std::istream& in, std::size_t max) {
+    static std::string stringRead(std::istream& in, std::size_t max) {
         expect(in, leaf);
-        return CBinary::string_read(in, max);
+        return CBinary::stringRead(in, max);
     }
     static CGenericValue read_generic(std::istream& in, const CContext& c) {
         CGenericValue result;

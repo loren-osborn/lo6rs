@@ -154,9 +154,9 @@ void StagedFramed::graph_envelope_write(std::ostream& s, std::span<const CInline
     detail::put(s, static_cast<char>(version(c)));
     detail::put(s, static_cast<char>(records.size()));
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        CBinary::string_write(s, i->body);
+        CBinary::stringWrite(s, i->body);
     for (auto i = records.rbegin(); i != records.rend(); ++i) {
-        CBinary::string_write(s, i->reference.name);
+        CBinary::stringWrite(s, i->reference.name);
         detail::put(s, static_cast<char>(slot(i->reference.identity)));
     }
 }
@@ -170,9 +170,9 @@ memory::Vector<CInlineGraphRecord> StagedFramed::graph_envelope_read(std::istrea
         throw CError("record count");
     memory::Vector<CInlineGraphRecord> records(count);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        i->body = CBinary::string_read(s, c.max_graph_bytes);
+        i->body = CBinary::stringRead(s, c.max_graph_bytes);
     for (auto i = records.rbegin(); i != records.rend(); ++i)
-        i->reference = {CBinary::string_read(s, c.max_string),
+        i->reference = {CBinary::stringRead(s, c.max_string),
                         logical_slot(static_cast<std::uint8_t>(detail::get(s)))};
     return records;
 }
@@ -297,7 +297,7 @@ int main() {
         CHECK(graph.unknown_classes().size() == 1);
         auto a = world.broad->genericData(), b = world.narrow->genericData();
         CHECK(a->unknown_class == b->unknown_class);
-        CHECK(&a->unknown_class->native_base() == &Sample::staticClassInfo());
+        CHECK(&a->unknown_class->nativeBase() == &Sample::staticClassInfo());
         CHECK(a->unknown_definitions->find("Opaque")->observed_instances == 2);
         CHECK(a->unknown_definitions->find("Opaque")->suggested_type == string);
         CHECK(a->properties[0].value.render() == blob(opaque1));

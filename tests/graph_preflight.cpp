@@ -42,10 +42,10 @@ enum class Input {
     node_limit
 };
 static Input input = Input::valid;
-const CInlineGraphFraming& InlinePreflight::inline_graph_codec() {
+const CInlineGraphFraming& InlinePreflight::inlineGraphCodec() {
     static const CInlineGraphFraming codec{
-        CText::inline_graph_codec().write_reference, CText::inline_graph_codec().read_reference,
-        CText::inline_graph_codec().definition_separator,
+        CText::inlineGraphCodec().write_reference, CText::inlineGraphCodec().read_reference,
+        CText::inlineGraphCodec().definition_separator,
         [](std::istream& in, const CContext&) -> memory::Vector<CInlineGraphRecord> {
             if (in.get() != 'x')
                 throw CError("missing synthetic document");

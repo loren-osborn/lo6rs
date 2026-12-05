@@ -19,7 +19,7 @@ struct CGenericValue {
     memory::String spelling;
     memory::Vector<CGenericValue> children;
     bool operator==(const CGenericValue&) const = default;
-    void render_into(std::string& out) const {
+    void renderInto(std::string& out) const {
         char open = 0, close = 0;
         switch (kind) {
         case Kind::OBJECT:
@@ -41,13 +41,13 @@ struct CGenericValue {
             out += open;
         out += spelling;
         for (auto& child : children)
-            child.render_into(out);
+            child.renderInto(out);
         if (close)
             out += close;
     }
     std::string render() const {
         std::string out;
-        render_into(out);
+        renderInto(out);
         return out;
     }
 };

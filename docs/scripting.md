@@ -204,7 +204,7 @@ bit masks or validates enum codes itself. Read-only bindings still apply.
 ## Native-to-script calls (engine-neutral)
 
 `CSession::Callable` is a synchronous function from an `Array` of bridge values
-to a bridge `CValue`. `invoke_callable` converts validated boxed native arguments
+to a bridge `CValue`. `invokeCallable` converts validated boxed native arguments
 using their `CParameter` descriptors, fills omitted trailing defaults, invokes
 the supplied callable, then converts and validates its return value:
 
@@ -213,7 +213,7 @@ std::vector<CParameter> parameters{
     {integer_type<int>(0, 100), Passing::VALUE, "energy", {}},
     {integer_type<int>(0, 10), Passing::VALUE, "bias", lo6rs::memory::any(2)}
 };
-auto result = session.invoke_callable(
+auto result = session.invokeCallable(
     [](const scripting::Array& args) -> scripting::CValue {
         return std::get<double>(args.at(0)) + std::get<double>(args.at(1));
     }, *integer_type<int>(0, 110), parameters, {20});
@@ -234,14 +234,14 @@ name is resolved at invocation time, not a persisted function identity. Example:
 ```cpp
 scripting::CDuktapeEngine engine(session);
 engine.evaluate("function decision(energy,bias){return energy+bias;}");
-auto value = session.invoke_callable(
+auto value = session.invokeCallable(
     [&](const scripting::Array& args){return engine.call_global("decision", args);},
     *integer_type<int>(0, 110), parameters, {20});
 ```
 
 The application must keep the engine and session alive on their owning thread.
 Do not persist engine pointers or handles. A native C++ virtual override can
-explicitly delegate to `invoke_callable`; `tests/javascript_conformance/custom_values.cpp` demonstrates a
+explicitly delegate to `invokeCallable`; `tests/javascript_conformance/custom_values.cpp` demonstrates a
 native abstract interface and concrete host-supplied trampoline. This is not
 by itself runtime registration of script subclasses or automatic vtable
 synthesis. The subsequent runtime-layout and dispatch slice below selects
@@ -274,7 +274,7 @@ The engine-independent `RuntimeMethod` and `dispatch_runtime_method` APIs in
 [runtime classes](runtime-classes.md#runtime-method-dispatch) let an explicitly
 opted-in native virtual method select its implementation from an authoritative
 runtime class. A host callback can adapt that signature using the existing
-`CSession::invoke_callable`, passing the current instance as a bound token and
+`CSession::invokeCallable`, passing the current instance as a bound token and
 its validated parameters to `CDuktapeEngine::call_global`. The engine is not
 part of the runtime class descriptor's core type system.
 
@@ -329,13 +329,13 @@ definitions.allow_base(NativeDecision::staticClassInfo());
 definitions.allow_type<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
     auto type = integer_type<int>(0, 100);
     return initial ? integer_type<int>(0, 100,
-                        lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial))) : type;
+                        lo6rs::memory::any_cast<int>(s.decodeValue(*type, *initial))) : type;
 });
 ```
 
 The consumer-defined type factory receives the optional explicit default as a
 script value and returns a semantic descriptor, or rejects the declaration.
-Use `CSession::decode_value` for the ordinary conversion and validation contract.
+Use `CSession::decodeValue` for the ordinary conversion and validation contract.
 Custom types can use existing registered conversions; no new built-in semantic
 vocabulary is imposed. A factory must honor or reject an explicit default; it
 must not silently discard it. Native bridge selection uses the exact published

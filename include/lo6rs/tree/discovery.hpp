@@ -51,7 +51,7 @@ class CTreeDiscovery {
         for (auto index : group.members)
             m_work.push_back(index);
     }
-    void capture_record(std::istream& in, std::string name, const CClassInfo& expected,
+    void captureRecord(std::istream& in, std::string name, const CClassInfo& expected,
                         const CContext& c, bool root, bool embedded) {
         if (name.empty() || !c.max_depth || m_records.size() >= c.max_collection)
             throw CError("invalid tree class or object limit exceeded during discovery");
@@ -96,18 +96,18 @@ class CTreeDiscovery {
         m_records.push_back(std::move(pRecord));
         m_work.push_back(index);
     }
-    void scan_value(std::istream& in, const CType& type, const CContext& c) {
+    void scanValue(std::istream& in, const CType& type, const CContext& c) {
         if (type.classAccessor() &&
             (type.kind() == TypeKind::OBJECT || type.kind() == TypeKind::POINTER)) {
             auto name = m_format.tree_class_read(in, c);
             if (name.empty() && type.kind() == TypeKind::POINTER)
                 return;
-            capture_record(in, std::move(name), *type.referencedClass(), c.nested(), false,
+            captureRecord(in, std::move(name), *type.referencedClass(), c.nested(), false,
                            type.kind() == TypeKind::OBJECT);
         } else {
             scan_collection_children(in, type, m_format, c,
                                      [&](std::istream& body, const CType& child,
-                                         const CContext& scope) { scan_value(body, child, scope); });
+                                         const CContext& scope) { scanValue(body, child, scope); });
         }
     }
 
@@ -117,7 +117,7 @@ public:
         CTreeCaptureInput capture(in.rdbuf());
         std::istream stream(&capture);
         auto name = m_format.tree_class_read(stream, m_context);
-        capture_record(stream, std::move(name), expected, m_context, true, false);
+        captureRecord(stream, std::move(name), expected, m_context, true, false);
         return capture.take();
     }
     void finish(TreeUnknownBases& bases) {
@@ -144,7 +144,7 @@ public:
                         scan_dynamic_references(
                             field.value, m_format, c,
                             [&](std::istream& body, const CType& type, const CContext& item) {
-                                scan_value(body, type, item);
+                                scanValue(body, type, item);
                             });
                         field.value = {};
                     }
@@ -153,7 +153,7 @@ public:
                 field.scanned = true;
                 auto& type = found->type();
                 std::istringstream body(field.value.render());
-                scan_value(body, type, c);
+                scanValue(body, type, c);
                 field.value = {};
             }
         }

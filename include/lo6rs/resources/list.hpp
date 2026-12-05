@@ -14,7 +14,7 @@ public:
     virtual ~CResourceList() = default;
     CResourceList(const CResourceList&) = delete;
     CResourceList& operator=(const CResourceList&) = delete;
-    virtual std::type_index tag_type() const noexcept = 0;
+    virtual std::type_index tagType() const noexcept = 0;
     virtual bool permits(std::type_index) const noexcept = 0;
     std::size_t size() const noexcept override = 0;
     virtual std::size_t extent() const noexcept = 0;

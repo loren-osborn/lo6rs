@@ -16,7 +16,7 @@ class CStreamStringCodec {
 public:
     virtual ~CStreamStringCodec() = default;
     virtual StreamRepresentation representation() const noexcept = 0;
-    virtual CStreamBoundary boundary_contract() const noexcept {
+    virtual CStreamBoundary boundaryContract() const noexcept {
         return {};
     }
     virtual StreamPoolRequirement poolRequirement() const noexcept {
@@ -24,7 +24,7 @@ public:
     }
     // Custom sections consulted by this representation, independent of the
     // document's physical ordering. These become dependencies of the caller.
-    virtual memory::Vector<std::string> section_dependencies() const {
+    virtual memory::Vector<std::string> sectionDependencies() const {
         return {};
     }
     virtual void write(std::ostream&, std::string_view, const CContext&,
@@ -34,7 +34,7 @@ public:
 namespace stream_detail {
 class CQuotedString final : public CStreamStringCodec {
 public:
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
     }
     StreamRepresentation representation() const noexcept override {
@@ -51,7 +51,7 @@ public:
 };
 class CTerminatedString final : public CStreamStringCodec {
 public:
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::TERMINATOR};
     }
     StreamRepresentation representation() const noexcept override {
@@ -85,9 +85,9 @@ public:
         : m_pLength(std::move(length)) {
         if (!m_pLength)
             throw CError("missing string length codec");
-        require_stream_index_boundary(m_pLength->boundary_contract());
+        require_stream_index_boundary(m_pLength->boundaryContract());
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
     }
     StreamRepresentation representation() const noexcept override {
@@ -117,13 +117,13 @@ public:
                const CStreamStringServices& s) const override {
         if (!s.pool || !s.indices)
             throw CError("missing stream string pool service");
-        s.indices->write(out, s.pool->intern_string(value, c));
+        s.indices->write(out, s.pool->internString(value, c));
     }
     std::string read(std::istream& in, const CContext&,
                      const CStreamStringServices& s) const override {
         if (!s.pool || !s.indices)
             throw CError("missing stream string pool service");
-        return std::string(s.pool->lookup_string(s.indices->read(in)));
+        return std::string(s.pool->lookupString(s.indices->read(in)));
     }
 };
 class CHexString final : public CStreamStringCodec {
@@ -134,7 +134,7 @@ public:
         if (!m_pInner)
             throw CError("missing inner stream string codec");
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
     }
     StreamRepresentation representation() const noexcept override {
@@ -143,8 +143,8 @@ public:
     StreamPoolRequirement poolRequirement() const noexcept override {
         return m_pInner->poolRequirement();
     }
-    memory::Vector<std::string> section_dependencies() const override {
-        return m_pInner->section_dependencies();
+    memory::Vector<std::string> sectionDependencies() const override {
+        return m_pInner->sectionDependencies();
     }
     void write(std::ostream& out, std::string_view value, const CContext& c,
                const CStreamStringServices& s) const override {

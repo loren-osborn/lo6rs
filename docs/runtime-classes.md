@@ -312,7 +312,7 @@ int main() {
     auto cls = std::make_unique<CRuntimeDefinedClass>(
         CName{"hunter", "Hunter"}, &Behavior::staticClassInfo());
     cls->addRuntimeProperty(CName{"factor", "Factor"}, integer_type<int>(1, 10, 3));
-    cls->implement_method("decide", [](CObjectView self, const std::vector<lo6rs::memory::any>& args) {
+    cls->implementMethod("decide", [](CObjectView self, const std::vector<lo6rs::memory::any>& args) {
         const auto& obj = self.read();
         return lo6rs::memory::any(obj.classInfo().property("factor").get<int>(obj) *
                         lo6rs::memory::any_cast<int>(args.at(0)));
@@ -325,7 +325,7 @@ int main() {
 }
 ```
 
-`CRuntimeDefinedClass::implement_method` installs an owned synchronous
+`CRuntimeDefinedClass::implementMethod` installs an owned synchronous
 `RuntimeMethod` (`std::function<lo6rs::memory::any(CObjectView, const std::vector<lo6rs::memory::any>&)>`)
 for an explicitly marked inherited signature. Bindings are finalized before
 publication and resolved by exact reflected method identity along the runtime
@@ -352,7 +352,7 @@ cannot undo arbitrary side effects. This initial contract accepts value
 parameters and value/void results only, not C++ lvalue-reference signatures.
 
 For an optional override with a native default, the bridge can explicitly check
-`CRuntimeDefinedClass::has_runtime_implementation(name)` and use a qualified base
+`CRuntimeDefinedClass::hasRuntimeImplementation(name)` and use a qualified base
 call if absent. Dispatch does not silently fall back when a callback fails.
 Neither the core nor a scripting engine can infer which native abstract methods
 must be marked required; that is the native consumer's responsibility.

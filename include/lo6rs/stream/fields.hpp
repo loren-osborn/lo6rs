@@ -22,7 +22,7 @@ public:
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual StreamFieldSkipping skipping() const noexcept = 0;
     // Existing third-party framing components retain their former contract.
-    virtual CStreamBoundary boundary_contract() const noexcept {
+    virtual CStreamBoundary boundaryContract() const noexcept {
         return {skipping() == StreamFieldSkipping::SUPPORTED ? StreamBoundaryKind::INTRINSIC
                                                              : StreamBoundaryKind::DELEGATED};
     }
@@ -97,9 +97,9 @@ public:
         : m_pLength(std::move(length)) {
         if (!m_pLength)
             throw CError("missing field length codec");
-        require_stream_index_boundary(m_pLength->boundary_contract());
+        require_stream_index_boundary(m_pLength->boundaryContract());
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::BYTE_LENGTH_PREFIX};
     }
     StreamRepresentation representation() const noexcept override {
@@ -131,12 +131,12 @@ class CFixedField final : public CStreamFieldCodec {
 
 public:
     explicit CFixedField(std::size_t bytes) : m_bytes(bytes) {
-        validate_stream_boundary(boundary_contract());
+        validate_stream_boundary(boundaryContract());
     }
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::FIXED_BYTES, m_bytes};
     }
     StreamFieldSkipping skipping() const noexcept override {
@@ -191,7 +191,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::TERMINATOR};
     }
     StreamFieldSkipping skipping() const noexcept override {
@@ -227,7 +227,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
     }
     StreamFieldSkipping skipping() const noexcept override {
@@ -251,7 +251,7 @@ public:
 inline void require_payload_frame(const std::shared_ptr<const CStreamFieldCodec>& frame) {
     if (!frame)
         throw CError("missing stream payload framing");
-    require_stream_boundary(frame->boundary_contract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
+    require_stream_boundary(frame->boundaryContract(), StreamBoundaryContext::CONSECUTIVE_VALUES);
     if (frame->skipping() != StreamFieldSkipping::SUPPORTED)
         throw CError("payload frame requires independent extent");
 }

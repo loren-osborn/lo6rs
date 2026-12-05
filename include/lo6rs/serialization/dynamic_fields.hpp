@@ -14,8 +14,8 @@ inline void write_dynamic_section(std::ostream& out, const CObject& object, cons
     for (auto& p : entries)
         sorted.push_back(&p);
     std::sort(sorted.begin(), sorted.end(), [](auto a, auto b) { return a->key < b->key; });
-    auto entry = c.sequence_element();
-    auto item = entry.sequence_element();
+    auto entry = c.sequenceElement();
+    auto item = entry.sequenceElement();
     sequence_begin(out, f, sorted.size(), c);
     std::size_t i = 0;
     for (auto p : sorted) {
@@ -40,19 +40,19 @@ void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c,
     auto pSchema = dynamic_property_schema();
     if (!pSchema)
         throw CError("dynamic property mode disabled");
-    auto entry = c.sequence_element();
-    auto item = entry.sequence_element();
+    auto entry = c.sequenceElement();
+    auto item = entry.sequenceElement();
     auto outer = sequence_reader(in, f, c.max_collection, c);
     memory::UnorderedSet<memory::String> keys;
     while (outer.next()) {
-        outer.begin_item();
+        outer.beginItem();
         if (c.max_collection < 3)
             throw CError("dynamic property entry limit exceeded");
         auto triple = sequence_reader(in, f, 3, entry);
         auto string_item = [&] {
             if (!triple.next())
                 throw CError("missing dynamic property entry item");
-            triple.begin_item();
+            triple.beginItem();
             auto value =
                 read_dispatch<std::string>(static_cast<ConfiguredFormats*>(nullptr), f, in, item);
             triple.item();
@@ -67,7 +67,7 @@ void read_dynamic_entries(std::istream& in, const CFormat& f, const CContext& c,
             throw CError("unregistered dynamic property type: " + tag);
         if (!triple.next())
             throw CError("missing dynamic property value");
-        triple.begin_item();
+        triple.beginItem();
         visit(key, tag, *type->type, item);
         triple.item();
         triple.finish();

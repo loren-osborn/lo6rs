@@ -244,7 +244,7 @@ CASE(editor_readonly_cannot_add_generic_field) {
     Node a;
     editor::CSession e;
     e.select(std::as_const(a));
-    REJECTS(e.add_generic_text("Future", "1"));
+    REJECTS(e.addGenericText("Future", "1"));
     CHECK(a.genericProperties().empty());
 }
 CASE(editor_group_failure_releases_new_shared_owner) {

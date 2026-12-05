@@ -263,10 +263,10 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         auto c = bounded();
         c.unknown_fields = UnknownFieldPolicy::REJECT;
         FuzzNode node;
-        result.push_back(std::string(1, char(selector)) + f.encode_object(node, c));
+        result.push_back(std::string(1, char(selector)) + f.encodeObject(node, c));
         auto old = c;
         old.select(FuzzNode::staticClassInfo(), "old");
-        result.push_back(std::string(1, char(selector | 16)) + f.encode_object(node, old));
+        result.push_back(std::string(1, char(selector | 16)) + f.encodeObject(node, old));
         FuzzRoot root;
         auto a = memory::make_shared<FuzzNode>(), b = memory::make_shared<FuzzNode>();
         a->link = b;
@@ -295,7 +295,7 @@ std::vector<std::string> seeds(std::vector<std::string>& conflicting,
         auto future = c;
         future.select(FuzzNode::staticClassInfo(), "future");
         constexpr unsigned recover = selector | binary_recovery_mode;
-        result.push_back(std::string(1, char(recover)) + f.encode_object(node, future));
+        result.push_back(std::string(1, char(recover)) + f.encodeObject(node, future));
         std::ostringstream future_tree;
         f.write_tree(future_tree, root, future);
         result.push_back(std::string(1, char(recover | tree_mode)) + future_tree.str());

@@ -54,22 +54,22 @@ struct CImage {
     PixelFormat format = PixelFormat::RGBA8;
     CByteBuffer pixels, palette;
     bool operator==(const CImage&) const = default;
-    std::size_t row_bytes() const {
+    std::size_t rowBytes() const {
         auto bpp = bytes_per_pixel(format);
         if (width > SIZE_MAX / bpp)
             throw std::length_error("image row size overflow");
         return std::size_t(width) * bpp;
     }
-    std::size_t packed_size() const {
+    std::size_t packedSize() const {
         if ((width == 0) != (height == 0))
             throw std::invalid_argument("inconsistent empty image dimensions");
-        auto row = row_bytes();
+        auto row = rowBytes();
         if (row && height > SIZE_MAX / row)
             throw std::length_error("image size overflow");
         return row * height;
     }
     void validate() const {
-        if (pixels.bytes.size() != packed_size())
+        if (pixels.bytes.size() != packedSize())
             throw std::invalid_argument("image pixel size mismatch");
         if (format == PixelFormat::INDEXED8) {
             auto size = palette.bytes.size();
@@ -81,12 +81,12 @@ struct CImage {
         } else if (!palette.bytes.empty())
             throw std::invalid_argument("palette on nonindexed image");
     }
-    static CImage from_rows(std::uint32_t w, std::uint32_t h, PixelFormat f,
+    static CImage fromRows(std::uint32_t w, std::uint32_t h, PixelFormat f,
                            std::span<const std::uint8_t> source, std::size_t stride,
                            CByteBuffer palette = {}) {
         CImage result{w, h, f, {}, std::move(palette)};
-        auto size = result.packed_size();
-        auto row = result.row_bytes();
+        auto size = result.packedSize();
+        auto row = result.rowBytes();
         // Check the required source span without overflowing stride * height.
         if (size && (stride < row || source.size() < row ||
                      (h > 1 && (h - 1) > (source.size() - row) / stride)))
@@ -173,12 +173,12 @@ template <class F> struct CCodec<CByteBuffer, F> {
 template <class F> struct CCodec<CImage, F> {
     static void write(std::ostream& s, const CImage& image, const CContext& c) {
         image.validate();
-        auto size = image.packed_size();
+        auto size = image.packedSize();
         if (size > c.max_blob_bytes || image.palette.bytes.size() > c.max_blob_bytes - size)
             throw CError("image byte limit exceeded");
         if (c.max_collection < 5)
             throw CError("image field limit exceeded");
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         detail::sequence_begin<F>(s, 5, c);
         std::size_t index = 0;
         auto item = [&](const auto& v) {
@@ -196,12 +196,12 @@ template <class F> struct CCodec<CImage, F> {
     static CImage read(std::istream& s, const CContext& c) {
         if (c.max_collection < 5)
             throw CError("image field limit exceeded");
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         auto sequence = detail::sequence_reader<F>(s, 5, c);
         auto item = [&]<class T>(const CContext& limits) {
             if (!sequence.next())
                 throw CError("missing image field");
-            sequence.begin_item();
+            sequence.beginItem();
             auto v = CCodec<T, F>::read(s, limits);
             sequence.item();
             return v;
@@ -210,7 +210,7 @@ template <class F> struct CCodec<CImage, F> {
         image.width = item.template operator()<std::uint32_t>(child);
         image.height = item.template operator()<std::uint32_t>(child);
         image.format = pixel_format_from_name(item.template operator()<std::string>(child));
-        auto size = image.packed_size();
+        auto size = image.packedSize();
         if (size > c.max_blob_bytes)
             throw CError("image byte limit exceeded");
         auto pixels = child;

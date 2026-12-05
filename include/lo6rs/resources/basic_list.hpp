@@ -158,7 +158,7 @@ private:
             flag = false;
         }
     };
-    void destroy_group(const memory::Vector<std::int32_t>& doomed) {
+    void destroyGroup(const memory::Vector<std::int32_t>& doomed) {
         memory::Vector<std::unique_ptr<T>> objects;
         objects.reserve(doomed.size());
         for (auto i : doomed) {
@@ -201,7 +201,7 @@ public:
         for (auto& e : m_entries)
             e->object.reset();
     }
-    std::type_index tag_type() const noexcept override {
+    std::type_index tagType() const noexcept override {
         return typeid(Tag);
     }
     bool permits(std::type_index t) const noexcept override {
@@ -270,7 +270,7 @@ public:
         return bool(e.object);
     }
     // Single-name registration does not apply Name's camel-case transformation.
-    std::int32_t append_named(std::string_view name, Loader load) {
+    std::int32_t appendNamed(std::string_view name, Loader load) {
         return append(CName{name, name}, std::move(load));
     }
     /// Register a lazy loader, or restore a tombstone with the same canonical name.
@@ -321,7 +321,7 @@ public:
                 throw std::logic_error("permanent resource cannot be removed");
             else {
                 catalog_detail::CPurgingScope guard;
-                destroy_group({i});
+                destroyGroup({i});
             }
         }
         m_names.retire(e.name, i);
@@ -379,7 +379,7 @@ public:
                 *this, residents,
                 [this](auto i, const auto& visit) { m_edges(*live(i).object, visit); });
         }
-        destroy_group(doomed);
+        destroyGroup(doomed);
         return doomed.size();
     }
 };

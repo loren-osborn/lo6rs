@@ -86,7 +86,7 @@ class CMergeGraphScanner {
     memory::UnorderedMap<std::string, std::string> m_names;
     memory::UnorderedMap<std::string, std::size_t> m_definitions;
     bool m_reading;
-    std::string quoted_spelling() {
+    std::string quotedSpelling() {
         std::string raw;
         auto take = [&] {
             if (raw.size() >= m_context.max_graph_bytes)
@@ -129,7 +129,7 @@ class CMergeGraphScanner {
         m_records[index].body = body.str();
     }
     void quoted(std::ostream& out, std::size_t depth) {
-        auto raw = quoted_spelling();
+        auto raw = quotedSpelling();
         auto space = merge_space_read(m_in, m_context.max_graph_bytes);
         if (space.empty() || m_in.peek() != '0') {
             literal(out, raw);
@@ -208,7 +208,7 @@ public:
 };
 } // namespace lo6rs::serialization::detail
 namespace lo6rs::serialization {
-inline const CInlineGraphFraming& CText::inline_graph_codec() {
+inline const CInlineGraphFraming& CText::inlineGraphCodec() {
     static const CInlineGraphFraming codec{
         &detail::merge_reference_write, &detail::merge_reference_read,
         [](std::ostream& out) { detail::put(out, ' '); },

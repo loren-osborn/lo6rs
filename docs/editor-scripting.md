@@ -119,7 +119,7 @@ from the previous snapshot; rollback failure is reported explicitly.
 | `readOnly` | Report the current view's constness; following a const reference never grants mutable access. |
 
 `setMapEntry`, `eraseMapEntry` and `renameMapKey` stage a replacement
-associative value. `bitfield_value`, `editBitfield` and `editBitfieldText`
+associative value. `bitfieldValue`, `editBitfield` and `editBitfieldText`
 operate on a named bitfield member. The descriptor determines validation;
 changes participate in the same whole-property history as collection edits.
 
@@ -157,7 +157,7 @@ covers each precedence tier and fallback.
 
 ### Registering an application editor
 
-The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `CEditorRegistry` and the backend are borrowed by the session and must remain alive while used. `CSession::application_context()` provides an application-managed `lo6rs::memory::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
+The registration methods are `property`, `property_for<BackendType>`, `type`, and `type_for<BackendType>`. Backend-specific overrides match the actual backend's dynamic type. `CEditorRegistry` and the backend are borrowed by the session and must remain alive while used. `CSession::applicationContext()` provides an application-managed `lo6rs::memory::any` for context such as viewport tools. A callback returning `false` declines and must not mutate the object; `true` means handled (including deliberate cancellation). Duplicate registrations at the same specificity are rejected.
 
 For a minimal backend-independent override, assuming a reflected `actor` with a `health` property:
 
@@ -319,7 +319,7 @@ See `tests/editor_transactions.cpp`, `tests/dynamic_properties.cpp`,
 
 ## Explicit generic property membership
 
-In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `CSession::add_generic_text(key, value)` and `CSession::eraseGeneric(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object uses the session’s selected readable format if it supports generic values, while preserved objects keep their existing opaque format. With no readable format or generic-value support, this operation is rejected. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
+In addition to changing an existing generic property's value, a writable object can gain or lose generic properties using `CSession::addGenericText(key, value)` and `CSession::eraseGeneric(key)`. The common command model exposes `add-generic "Field Name" VALUE` and `erase-generic "Field Name"`; quoted names can contain spaces. A fresh object uses the session’s selected readable format if it supports generic values, while preserved objects keep their existing opaque format. With no readable format or generic-value support, this operation is rejected. New keys cannot shadow either native name spelling or the recorded serialized schema. Values are parsed and checked before mutation. The last generic field can be removed without allocating empty generic storage on an ordinary object; an unknown-class placeholder retains its original class identity and schema even with no generic fields.
 
 With retained history enabled, membership operations retain a copy of the generic-data structure in undo history, so ordering, schema, unknown-class identity and header spellings are restored. They participate in existing grouped transactions alongside ordinary property edits. As with other editor history, application-native changes outside the session are not independent transactional operations. Adding/removing opaque fields is explicit and never guesses, rewrites or follows embedded references. A graph with opaque identity tokens must continue using the original graph context. See `tests/unknown.cpp` and `tests/unknown_classes.cpp`.
 
@@ -397,7 +397,7 @@ editor `edit`/`editText` include those fields. `reset` uses the registered
 semantic type default and, with retained history, records an undoable dynamic-property edit; no native
 member descriptor is needed. Inferred fields still have no authoritative
 default and cannot be reset. The structural editor methods
-`add_dynamic`, `rename_dynamic` and `erase_dynamic` use the same transactional
+`addDynamic`, `renameDynamic` and `eraseDynamic` use the same transactional
 history as native edits. Engine-neutral scripting get/set resolves existing
 dynamic fields through the reflected view; explicit structural scripting and
 specialized dynamic UI are not yet supplied.

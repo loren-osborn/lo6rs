@@ -12,7 +12,7 @@ namespace lo6rs::serialization {
 class CStreamCollectionCodec : public CStreamCollectionAccess {
 public:
     virtual StreamRepresentation representation() const noexcept = 0;
-    virtual CStreamBoundary boundary_contract() const noexcept = 0;
+    virtual CStreamBoundary boundaryContract() const noexcept = 0;
 };
 namespace stream_detail {
 class CCountedCollection final : public CStreamCollectionCodec {
@@ -23,12 +23,12 @@ public:
         : m_pCount(std::move(count)) {
         if (!m_pCount)
             throw CError("missing collection count codec");
-        require_stream_index_boundary(m_pCount->boundary_contract());
+        require_stream_index_boundary(m_pCount->boundaryContract());
     }
     StreamRepresentation representation() const noexcept override {
         return m_pCount->representation();
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ELEMENT_COUNT};
     }
     void begin_write(std::ostream& out, std::size_t n, const CContext& c) const override {
@@ -36,17 +36,17 @@ public:
             throw CError("collection limit exceeded");
         m_pCount->write(out, n);
     }
-    void item_begin_write(std::ostream&, const CContext&, std::size_t) const override {}
-    void item_end_write(std::ostream&, const CContext&) const override {}
+    void itemBeginWrite(std::ostream&, const CContext&, std::size_t) const override {}
+    void itemEndWrite(std::ostream&, const CContext&) const override {}
     void end_write(std::ostream&, const CContext&) const override {}
     std::optional<std::size_t> begin_read(std::istream& in, const CContext&) const override {
         return m_pCount->read(in);
     }
-    bool has_item(std::istream&, const CContext&) const override {
+    bool hasItem(std::istream&, const CContext&) const override {
         throw CError("counted collection does not probe markers");
     }
-    void item_begin_read(std::istream&, const CContext&, std::size_t) const override {}
-    void item_end_read(std::istream&, const CContext&) const override {}
+    void itemBeginRead(std::istream&, const CContext&, std::size_t) const override {}
+    void itemEndRead(std::istream&, const CContext&) const override {}
     void end_read(std::istream&, const CContext&) const override {}
 };
 // An explicit item marker makes the closing marker unambiguous even when a
@@ -54,7 +54,7 @@ public:
 // between elements; never scan payload bytes for markers.
 class CMarkedCollection final : public CStreamCollectionCodec {
     char m_begin, m_item, m_end;
-    static void expect_byte(std::istream& in, char expected) {
+    static void expectByte(std::istream& in, char expected) {
         if (detail::get(in) != expected)
             throw CError("invalid collection marker");
     }
@@ -67,7 +67,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
     }
     void begin_write(std::ostream& out, std::size_t n, const CContext& c) const override {
@@ -75,18 +75,18 @@ public:
             throw CError("collection limit exceeded");
         detail::put(out, m_begin);
     }
-    void item_begin_write(std::ostream& out, const CContext&, std::size_t) const override {
+    void itemBeginWrite(std::ostream& out, const CContext&, std::size_t) const override {
         detail::put(out, m_item);
     }
-    void item_end_write(std::ostream&, const CContext&) const override {}
+    void itemEndWrite(std::ostream&, const CContext&) const override {}
     void end_write(std::ostream& out, const CContext&) const override {
         detail::put(out, m_end);
     }
     std::optional<std::size_t> begin_read(std::istream& in, const CContext&) const override {
-        expect_byte(in, m_begin);
+        expectByte(in, m_begin);
         return std::nullopt;
     }
-    bool has_item(std::istream& in, const CContext&) const override {
+    bool hasItem(std::istream& in, const CContext&) const override {
         auto b = in.rdbuf()->sgetc();
         if (b == std::char_traits<char>::to_int_type(m_item))
             return true;
@@ -94,12 +94,12 @@ public:
             return false;
         throw CError("invalid or truncated collection marker");
     }
-    void item_begin_read(std::istream& in, const CContext&, std::size_t) const override {
-        expect_byte(in, m_item);
+    void itemBeginRead(std::istream& in, const CContext&, std::size_t) const override {
+        expectByte(in, m_item);
     }
-    void item_end_read(std::istream&, const CContext&) const override {}
+    void itemEndRead(std::istream&, const CContext&) const override {}
     void end_read(std::istream& in, const CContext&) const override {
-        expect_byte(in, m_end);
+        expectByte(in, m_end);
     }
 };
 } // namespace stream_detail
@@ -126,27 +126,27 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::ENCLOSURE};
     }
     void begin_write(std::ostream& out, std::size_t n, const CContext& c) const override {
         if (n > c.max_collection)
             throw CError("collection limit exceeded");
         detail::put(out, detail::text_syntax(c).collection_open);
-        ++out.iword(CText::depth_slot());
+        ++out.iword(CText::depthSlot());
         out.iword(CText::emptySlot()) = 1;
     }
-    void item_begin_write(std::ostream& out, const CContext& c, std::size_t) const override {
+    void itemBeginWrite(std::ostream& out, const CContext& c, std::size_t) const override {
         out.iword(CText::emptySlot()) = 0;
         if (m_layout == TextCollectionLayout::INDENTED)
             detail::text_line(out, c);
     }
-    void item_end_write(std::ostream& out, const CContext& c) const override {
+    void itemEndWrite(std::ostream& out, const CContext& c) const override {
         out.iword(CText::emptySlot()) = 0;
         detail::put(out, detail::text_syntax(c).separator);
     }
     void end_write(std::ostream& out, const CContext& c) const override {
-        --out.iword(CText::depth_slot());
+        --out.iword(CText::depthSlot());
         if (m_layout == TextCollectionLayout::INDENTED && !out.iword(CText::emptySlot()))
             detail::text_line(out, c);
         detail::put(out, detail::text_syntax(c).collection_close);
@@ -156,14 +156,14 @@ public:
         detail::expect(in, detail::text_syntax(c).collection_open);
         return std::nullopt;
     }
-    bool has_item(std::istream& in, const CContext& c) const override {
+    bool hasItem(std::istream& in, const CContext& c) const override {
         in >> std::ws;
         if (in.peek() == EOF)
             throw CError("truncated sequence");
         return in.peek() != detail::text_syntax(c).collection_close;
     }
-    void item_begin_read(std::istream&, const CContext&, std::size_t) const override {}
-    void item_end_read(std::istream& in, const CContext& c) const override {
+    void itemBeginRead(std::istream&, const CContext&, std::size_t) const override {}
+    void itemEndRead(std::istream& in, const CContext& c) const override {
         detail::expect(in, detail::text_syntax(c).separator);
     }
     void end_read(std::istream& in, const CContext& c) const override {

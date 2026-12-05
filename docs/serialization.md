@@ -91,9 +91,9 @@ exposes them on one aggregate.
 | Current location | `field`, remaining `max_depth` | Scoped to the current recursive value. |
 | Consumer state | `format_state` | `lo6rs::memory::any` is copied normally; use a shared handle only when deliberate shared state is required. |
 
-`CContext::at_field(location)` copies the current context and replaces only its
+`CContext::atField(location)` copies the current context and replaces only its
 field location; it does not consume structural depth. `nested()` copies and
-consumes one depth level, and `sequence_element()` additionally increments
+consumes one depth level, and `sequenceElement()` additionally increments
 `field.sequence_depth`. A format can use these operations when writing a
 recursive value codec. Exhausted depth throws `serialization::CError`.
 Ordinary native codecs avoid per-field copies unless contextual format hooks
@@ -455,7 +455,7 @@ Exact byte fixtures, malformed input and numerical boundary tests are in `tests/
 
 ## Automatic graph serialization
 
-Include `lo6rs/graph.hpp` (also in the umbrella header). `write_graph(stream, root, format, context)` traverses the **serialized** references encountered in codec writes, including pointers inside collections and compatibility adapters. By default it assigns local IDs in first-discovery order (`1` is the root), preserving shared references, cycles and actual registered derived classes. Counted graph formats stage the class table; ordinary Text stages inline records; consumer envelopes may stage records in a different physical order. Reconstruction resolves and authorizes classes, creates objects with applicable native or format-specific factories, binds identities, then reads the bodies. The returned movable `CObjectGraph` holds one shared owner per reconstructed node. `root()`, `at(i)` and `size()` expose the result; `shared_root()` and `shared_at(i)` expose the existing shared control blocks. Raw pointers remain borrowed; reflected shared and weak pointers use ordinary C++ ownership semantics and preserve identity. Strong shared-pointer cycles in application objects must be broken by the application; the resource cycle collector does not collect arbitrary CObjects. A normal root-only write discovers reachable objects and assigns fresh traversal tokens. The explicit original-ObjectGraph export retains input bindings; counted formats also retain all original nodes and their identity order. Inline formats traverse reachable nodes, including opaque references. Borrowed references require their target to remain alive; native destructors must not assume other graph nodes survive destruction.
+Include `lo6rs/graph.hpp` (also in the umbrella header). `write_graph(stream, root, format, context)` traverses the **serialized** references encountered in codec writes, including pointers inside collections and compatibility adapters. By default it assigns local IDs in first-discovery order (`1` is the root), preserving shared references, cycles and actual registered derived classes. Counted graph formats stage the class table; ordinary Text stages inline records; consumer envelopes may stage records in a different physical order. Reconstruction resolves and authorizes classes, creates objects with applicable native or format-specific factories, binds identities, then reads the bodies. The returned movable `CObjectGraph` holds one shared owner per reconstructed node. `root()`, `at(i)` and `size()` expose the result; `sharedRoot()` and `sharedAt(i)` expose the existing shared control blocks. Raw pointers remain borrowed; reflected shared and weak pointers use ordinary C++ ownership semantics and preserve identity. Strong shared-pointer cycles in application objects must be broken by the application; the resource cycle collector does not collect arbitrary CObjects. A normal root-only write discovers reachable objects and assigns fresh traversal tokens. The explicit original-ObjectGraph export retains input bindings; counted formats also retain all original nodes and their identity order. Inline formats traverse reachable nodes, including opaque references. Borrowed references require their target to remain alive; native destructors must not assume other graph nodes survive destruction.
 
 ```cpp
 std::stringstream bytes;
@@ -483,7 +483,7 @@ Keep the returned `CObjectGraph` alive whenever you rely on its ownership.
 A node reachable only through raw or weak pointers is legal in the current
 graph API: the returned graph owns it. If the graph is destroyed, weak
 observers expire and raw addresses can dangle unless some other strong owner
-survives. Holding just `shared_root()` does not retain the entire population.
+survives. Holding just `sharedRoot()` does not retain the entire population.
 In contrast, a node reached weakly first and owned by a later shared field
 survives as long as that field (or another application owner) remains alive.
 A successful graph read is not a garbage collector for application-owned
@@ -532,7 +532,7 @@ auto restored = read_graph_strict(bytes, format<CBinary>(), options);
 
 The writer uses the canonical `CObject` address, folds the high and low 32-bit halves with XOR, and assigns a nonzero unused token by probing upward on collisions (wrapping past zero). On a 32-bit platform the candidate is the native address. Repeated references reuse the same token. These are opaque identities, not addresses to dereference, and zero denotes null. `CBinary` encodes a token in four little-endian bytes, `CLegacyText` uses unsigned decimal numbers, and `CWire` uses unsigned varints. Default Text graph references use typed eight-digit hexadecimal tokens. The counted graph envelope includes a matching `Identities` sequence between `Classes` and `Objects`; the reader validates count, nonzero values and uniqueness before binding all known nodes. Unknown-class inference and typed placeholders use the same ID map. The caller must select the same mode on read and write; the format is not automatically detected. This is an illustrative encoding, not verified historical Velocity grammar.
 
-`CObjectGraph::identity(i)` exposes the original token as a canonical decimal string and `identity_encoding()` identifies the mode. The normal root overload generates tokens from the selected write-time encoding, regardless of the IDs in a previous input. Writing the original `CObjectGraph` explicitly requests preservation of the input identity context (important for opaque fields), and allocates unused tokens for newly discovered objects. A different encoding is rejected by that overload. This is a recovery/archive operation, not ordinary graph persistence. In individual object operations, `CContext::bind` takes the canonical decimal token as a string; address mode rejects zero, overflow and malformed non-null token strings on write. No actual pointer is reconstructed from an address token. Address-derived IDs disclose bits of process addresses and are not deterministic across independent runs. Prefer the default sequential mode for reproducible files, untrusted recipients and ordinary networking.
+`CObjectGraph::identity(i)` exposes the original token as a canonical decimal string and `identityEncoding()` identifies the mode. The normal root overload generates tokens from the selected write-time encoding, regardless of the IDs in a previous input. Writing the original `CObjectGraph` explicitly requests preservation of the input identity context (important for opaque fields), and allocates unused tokens for newly discovered objects. A different encoding is rejected by that overload. This is a recovery/archive operation, not ordinary graph persistence. In individual object operations, `CContext::bind` takes the canonical decimal token as a string; address mode rejects zero, overflow and malformed non-null token strings on write. No actual pointer is reconstructed from an address token. Address-derived IDs disclose bits of process addresses and are not deterministic across independent runs. Prefer the default sequential mode for reproducible files, untrusted recipients and ordinary networking.
 
 Resource references continue to serialize by the format's canonical name, regardless of object identity encoding. Reordering discovery across executions changes local indices but not the meaning of a saved resource name. Missing names fail resolution without loading the payload. A file-local name table may be implemented by another format; raw process-local indices are not persistent resource identities. Negotiated network mappings remain deferred. See `tests/address_identity.cpp` and `tests/resource_identity.cpp`.
 
@@ -609,7 +609,7 @@ Use `write_graph(stream, original_graph, format, context)` for graphs containing
 
 The graph reader now collects immutable class-qualified definitions for retained
 opaque values; a class's observed instance population includes instances with
-absent fields. `CObjectGraph::unknown_classes()` and `unknown_property_sets()`
+absent fields. `CObjectGraph::unknown_classes()` and `unknownPropertySets()`
 expose the read-scoped evidence and missing required metadata keys, and instances
 share these descriptors through `CGenericData`. An optional ranked
 `CContext::unknown_property_candidates` policy tests all present values using the
@@ -670,7 +670,7 @@ hand-authored bytes, unchanged sequence count and Boolean encoding, nested scala
 sequences, decoding, truncation, limits and invalid embedded NULs. Neither Text
 nor Wire is required in that consumer. Static tag inheritance is not virtual
 composition: overriding `scalar_write` does not automatically change Binary's
-inherited `sequence_begin_write` or `string_write`, which call their own
+inherited `sequence_begin_write` or `stringWrite`, which call their own
 base implementation. Override those operations explicitly when their framing
 also differs. The test is an intentionally limited known-schema format, not a
 new built-in format or proof of arbitrary graph envelopes.

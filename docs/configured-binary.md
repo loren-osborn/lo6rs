@@ -353,7 +353,7 @@ tree or graph.
 
 For bounded direct-object recovery, use
 `read_object_permissive<Bases...>(input, size, destination, context)` and
-`encode_object(destination, context)`. Provenance is attached inside the
+`encodeObject(destination, context)`. Provenance is attached inside the
 native assignment transaction after population finalization, including when
 only a known embedded value captured an unknown field. Truncation, trailing
 bytes and failing recovery metadata callbacks leave the previous destination

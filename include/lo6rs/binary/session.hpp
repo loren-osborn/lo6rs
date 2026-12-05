@@ -23,10 +23,10 @@ class CSession final : public CBinaryDocumentSession {
     std::shared_ptr<const CRecoveryProvenance> m_pRecovery;
     bool m_capturedOpaque = false;
 
-    void put_index(std::ostream& s, std::size_t n) const {
+    void putIndex(std::ostream& s, std::size_t n) const {
         m_index.write(s, n);
     }
-    std::size_t get_index(std::istream& s) const {
+    std::size_t getIndex(std::istream& s) const {
         return m_index.read(s);
     }
     const CRecoveryProvenance* writing_recovery() const noexcept {
@@ -47,7 +47,7 @@ public:
             m_extraStates.add(layout.extra_names[i],
                               f.extra_sections[i]->create(direction, limits));
     }
-    std::string encode_extra(std::string_view name, const CContext& c) {
+    std::string encodeExtra(std::string_view name, const CContext& c) {
         std::stringbuf buffer;
         auto remaining = c.max_graph_bytes;
         detail::CLimitedOutput limited(&buffer, remaining);
@@ -57,7 +57,7 @@ public:
             throw CError("invalid custom stream section");
         return std::move(buffer).str();
     }
-    void decode_extra(std::string_view name, const std::string& bytes, const CContext& c) {
+    void decodeExtra(std::string_view name, const std::string& bytes, const CContext& c) {
         std::istringstream in(bytes);
         m_extraStates.at(name).read(in, c, m_values.services());
         require_end(in);
@@ -65,21 +65,21 @@ public:
     const CStreamValueSession& values() const noexcept {
         return m_values;
     }
-    BinaryIntegerEncoding integer_encoding() const noexcept override {
+    BinaryIntegerEncoding integerEncoding() const noexcept override {
         return m_configuration.integers;
     }
-    bool requires_document_end() const noexcept override {
+    bool requiresDocumentEnd() const noexcept override {
         return !m_configuration.magic.empty();
     }
-    void write_count(std::ostream& out, std::size_t n) override {
+    void writeCount(std::ostream& out, std::size_t n) override {
         m_collection.write(out, n);
     }
-    std::size_t read_count(std::istream& in) override {
+    std::size_t readCount(std::istream& in) override {
         return m_collection.read(in);
     }
     void write_reference(std::ostream& out, std::string_view id, const CContext& c) override {
         if (m_configuration.references == BinaryReferenceEncoding::NUMERIC)
-            put_index(out, detail::address_identity(id));
+            putIndex(out, detail::address_identity(id));
         else if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
             CCodec<std::uint32_t, CBinary>::write(out, detail::address_identity(id), c);
         else
@@ -89,7 +89,7 @@ public:
         if (m_configuration.references == BinaryReferenceEncoding::NUMERIC ||
             c.object_identity == ObjectIdentityEncoding::ADDRESS32) {
             auto n = m_configuration.references == BinaryReferenceEncoding::NUMERIC
-                         ? get_index(in)
+                         ? getIndex(in)
                          : CCodec<std::uint32_t, CBinary>::read(in, c);
             return n ? std::to_string(n) : std::string{};
         }
@@ -103,18 +103,18 @@ public:
                             BinaryStringRole role = BinaryStringRole::VALUE) override {
         return m_values.read_string(in, c, role);
     }
-    void write_class(std::ostream& out, std::string_view name, const CContext& c) override {
-        m_classes.write_class(out, name, c, writing_recovery());
+    void writeClass(std::ostream& out, std::string_view name, const CContext& c) override {
+        m_classes.writeClass(out, name, c, writing_recovery());
     }
-    std::string read_class(std::istream& in, const CContext& c) override {
-        return m_classes.read_class(in, c);
+    std::string readClass(std::istream& in, const CContext& c) override {
+        return m_classes.readClass(in, c);
     }
-    void register_object(const CClassInfo& cls, const CContext& c) override {
-        m_classes.register_object(cls, c, writing_recovery());
+    void registerObject(const CClassInfo& cls, const CContext& c) override {
+        m_classes.registerObject(cls, c, writing_recovery());
     }
-    const memory::Vector<std::string>* read_order(const CClassInfo& cls,
+    const memory::Vector<std::string>* readOrder(const CClassInfo& cls,
                                                   const CContext& c) override {
-        return m_classes.read_order(cls, c, m_pRecovery.get(), m_direction);
+        return m_classes.readOrder(cls, c, m_pRecovery.get(), m_direction);
     }
     void prepareRecovery(const CContext& c, RecoveryDocumentKind kind) {
         if (!supports_recovery(m_configuration, c))
@@ -136,24 +136,24 @@ public:
             m_pRecovery->legacy_resource_names != c.legacy_resource_name_domain)
             throw CError("incompatible binary recovery provenance");
         for (const auto& str : m_pRecovery->strings)
-            (void)m_strings.intern_string(str, c);
+            (void)m_strings.internString(str, c);
         m_classes.seed(*m_pRecovery, c);
     }
-    std::shared_ptr<const COpaqueStreamProvenance> opaque_provenance() const override {
+    std::shared_ptr<const COpaqueStreamProvenance> opaqueProvenance() const override {
         return m_pRecovery;
     }
-    std::string_view opaque_format_id() const noexcept override {
+    std::string_view opaqueFormatId() const noexcept override {
         return "LO6B:1";
     }
     std::shared_ptr<const COpaqueStreamProvenance> capturedProvenance() const noexcept {
         return m_capturedOpaque ? m_pRecovery : nullptr;
     }
-    bool accepts_opaque(const CGenericData& data) const noexcept override {
+    bool acceptsOpaque(const CGenericData& data) const noexcept override {
         return writing_recovery() && data.stream_provenance == m_pRecovery &&
-               data.format == opaque_format_id() && !data.unknown_class_name &&
+               data.format == opaqueFormatId() && !data.unknown_class_name &&
                data.graph_identity_context == (m_pRecovery->kind == RecoveryDocumentKind::GRAPH);
     }
-    CGenericValue capture_opaque(std::istream& in, const CContext& c) override {
+    CGenericValue captureOpaque(std::istream& in, const CContext& c) override {
         if (!m_pRecovery || writing_recovery())
             throw CError("binary opaque capture unavailable");
         CGenericValue value;
@@ -168,23 +168,23 @@ public:
         m_capturedOpaque = true;
         return value;
     }
-    const memory::Vector<std::string>* write_order(const CObject& object,
+    const memory::Vector<std::string>* writeOrder(const CObject& object,
                                                    const CContext& c) override {
         if (!writing_recovery())
             return nullptr;
         if (!m_classes.retained(class_name(object.classInfo(), c), *m_pRecovery))
             return nullptr;
-        return read_order(object.classInfo(), c);
+        return readOrder(object.classInfo(), c);
     }
-    void attach_root_provenance(CObject& root) const {
+    void attachRootProvenance(CObject& root) const {
         if (!m_capturedOpaque || root.genericData())
             return;
         auto pData = std::make_unique<CGenericData>();
-        pData->format = opaque_format_id();
+        pData->format = opaqueFormatId();
         pData->stream_provenance = m_pRecovery;
         root.replaceGenericData(std::move(pData));
     }
-    void write_payload(std::ostream& out, const CContext& c,
+    void writePayload(std::ostream& out, const CContext& c,
                        const std::function<void(std::ostream&)>& value) override {
         stream_detail::write_framed_value(m_framing, out, c, value);
     }
@@ -200,7 +200,7 @@ public:
             throw CError("field codec failed to skip a value");
     }
     /// Finalize producers before their dependencies; never revisit native objects.
-    memory::Vector<std::string> encode_sections(std::string objects, const CContext& c) {
+    memory::Vector<std::string> encodeSections(std::string objects, const CContext& c) {
         memory::Vector<std::string> sections(3 + m_configuration.extra_sections.size());
         sections[2] = std::move(objects);
         if (m_configuration.magic.empty())
@@ -214,23 +214,23 @@ public:
                 sections[1] = m_classes.encodeClasses(c);
                 break;
             case 0:
-                sections[0] = m_strings.encode_strings(c);
+                sections[0] = m_strings.encodeStrings(c);
                 break;
             default:
-                sections[slot] = encode_extra(m_layout.extra_names[slot - 3], c);
+                sections[slot] = encodeExtra(m_layout.extra_names[slot - 3], c);
                 break;
             }
         }
         return sections;
     }
     /// Populate section services in dependency order before object reconstruction.
-    void decode_sections(const memory::Vector<std::string>& sections, const CContext& c,
+    void decodeSections(const memory::Vector<std::string>& sections, const CContext& c,
                          bool dynamic_enabled, SchemaReadMode mode) {
-        for (auto i : m_layout.plan.read_order()) {
+        for (auto i : m_layout.plan.readOrder()) {
             auto slot = m_layout.slots[i];
             switch (slot) {
             case 0:
-                m_strings.decode_strings(sections[0], c);
+                m_strings.decodeStrings(sections[0], c);
                 break;
             case 1:
                 m_classes.decodeClasses(sections[1], c, dynamic_enabled);
@@ -240,7 +240,7 @@ public:
             case 2:
                 break; // reconstruction after schema preparation
             default:
-                decode_extra(m_layout.extra_names[slot - 3], sections[slot], c);
+                decodeExtra(m_layout.extra_names[slot - 3], sections[slot], c);
                 break;
             }
         }

@@ -13,7 +13,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     CContext c = options;
     c.object_identity = plan.identity;
     c.require_original_graph_for_opaque = !original;
-    if (plan.inline_definitions()) {
+    if (plan.inlineDefinitions()) {
         detail::write_inline_graph(s, root, f, std::move(c), original);
         return;
     }
@@ -21,9 +21,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     detail::CAddressIdentity32 address_ids;
     memory::UnorderedSet<std::string> used_ids;
     auto validate_identity = [&](std::string id) {
-        if (traversal.node_count() >= c.max_collection)
+        if (traversal.nodeCount() >= c.max_collection)
             throw CError("graph node limit exceeded");
-        if (plan.budgets_explicit_table_ids() &&
+        if (plan.budgetsExplicitTableIds() &&
             (id.empty() || id.size() > c.max_string || !used_ids.insert(id).second))
             throw CError("invalid or duplicate graph identity");
         return id;
@@ -31,23 +31,23 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     c.discover_object = [&](const CObject& o) {
         return traversal.discover(o, [&] {
             auto id = f.graph_allocate_identity
-                          ? f.graph_allocate_identity(o, traversal.node_count(), c)
+                          ? f.graph_allocate_identity(o, traversal.nodeCount(), c)
                       : c.object_identity == ObjectIdentityEncoding::ADDRESS32
                           ? std::to_string(address_ids.assign(reinterpret_cast<std::uintptr_t>(&o)))
-                          : detail::graph_id(traversal.node_count());
+                          : detail::graph_id(traversal.nodeCount());
             return validate_identity(std::move(id));
         });
     };
     if (original) {
-        if (original->identity_encoding() != c.object_identity ||
+        if (original->identityEncoding() != c.object_identity ||
             (c.object_identity == ObjectIdentityEncoding::FORMAT_DEFINED &&
-             original->identity_format() != f.id))
+             original->identityFormat() != f.id))
             throw CError("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original->size(); ++i) {
             auto id = original->identity(i);
             if (c.object_identity == ObjectIdentityEncoding::ADDRESS32)
                 address_ids.reserve(detail::address_identity(id));
-            traversal.retain_identity(original->at(i), validate_identity(std::move(id)));
+            traversal.retainIdentity(original->at(i), validate_identity(std::move(id)));
         }
     }
     c.write_object_edge = [&](std::ostream& out, CObjectWriteEdge edge,
@@ -55,7 +55,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         if (edge.kind != ObjectEdgeKind::EMBEDDED)
             return edge.object ? c.discover_object(*edge.object) : std::string{};
         const auto& value = *edge.object;
-        traversal.remember_embedded(value, detail::EmbeddedEncounter::ALLOW_REPEAT);
+        traversal.rememberEmbedded(value, detail::EmbeddedEncounter::ALLOW_REPEAT);
         // Table formats have always written embedded bodies without a separate
         // node identity or class header. Keep their physical encoding intact.
         write_object(out, value, f, child);
@@ -64,9 +64,9 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     c.discover_object(root);
     memory::Vector<CInlineGraphRecord> records;
     auto remaining = c.max_graph_bytes;
-    for (std::size_t i = 0; i < traversal.node_count(); ++i) {
+    for (std::size_t i = 0; i < traversal.nodeCount(); ++i) {
         const auto* node = &traversal.node(i);
-        if (!traversal.begin_definition(*node, c.max_collection))
+        if (!traversal.beginDefinition(*node, c.max_collection))
             throw CError("duplicate staged graph definition");
         auto id = traversal.identity(i);
         auto& cls = node->classInfo();
@@ -99,7 +99,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
         if (name.size() > remaining || name.size() > c.max_string)
             throw CError("graph class name limit exceeded");
         remaining -= name.size();
-        if (plan.budgets_explicit_table_ids()) {
+        if (plan.budgetsExplicitTableIds()) {
             if (id.size() > remaining)
                 throw CError("graph identity byte limit exceeded");
             remaining -= id.size();
@@ -124,7 +124,7 @@ inline void write_graph_impl(std::ostream& s, const CObject& root, const CFormat
     remaining = c.max_graph_bytes;
     detail::CLimitedOutput bounded(s.rdbuf(), remaining);
     std::ostream out(&bounded);
-    if (plan.component_envelope())
+    if (plan.componentEnvelope())
         c.stream_graph_envelope->write(out, records, f, c);
     else if (plan.envelope == detail::GraphEnvelope::FORMAT_RECORDS)
         f.graph_envelope_write(out, records, c);

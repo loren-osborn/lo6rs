@@ -67,7 +67,7 @@ inline std::optional<CContext> field_context(const CFormat& f, const CContext& c
         !f.tree_construct_read && !f.tree_embedded_parameters_read && !f.tree_body_write &&
         !f.tree_body_read && !f.field_payload_write && !f.field_payload_read)
         return std::nullopt;
-    return c.at_field({&owner, field.property, &field.type(), field.name, 0});
+    return c.atField({&owner, field.property, &field.type(), field.name, 0});
 }
 } // namespace detail
 } // namespace lo6rs::serialization

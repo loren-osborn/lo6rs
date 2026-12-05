@@ -66,7 +66,7 @@ static void without_history() {
         e.edit("x", 6);
         e.select(b);
         e.eraseElement("values", 1);
-        e.add_generic_text("Future", "42");
+        e.addGenericText("Future", "42");
         e.editGenericText("Future", "99");
         reached_failure = true;
         e.edit("x", 11);
@@ -75,7 +75,7 @@ static void without_history() {
     CHECK(a.x == 4 && b.values == std::vector<int>({2, 8, 3}));
     CHECK(!b.genericData() && !edit.undo() && !edit.redo());
     edit.transaction([&](CSession& e) {
-        e.add_generic_text("Future", "42");
+        e.addGenericText("Future", "42");
         e.editGenericText("Future", "99");
     });
     CHECK(b.genericProperties().front().value.render() == "99");

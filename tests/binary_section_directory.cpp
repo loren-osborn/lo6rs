@@ -48,13 +48,13 @@ int main() {
         auto config = CBinaryConfiguration::packed();
         config.magic = "SECT";
         CCompiledBinaryFormat external(config);
-        auto bytes = external.encode_object(record);
+        auto bytes = external.encodeObject(record);
         // The strings slot is disabled. A nonzero offset is invalid, even
         // if it points to the beginning of an otherwise valid object body.
         patch_offset(bytes, 12, 44);
         reject_before_payload(external, bytes);
         const auto& dictionary = default_binary_format();
-        bytes = dictionary.encode_object(record);
+        bytes = dictionary.encodeObject(record);
         // The last section extends beyond the document; the header is enough
         // to reject it without consuming the earlier string section.
         patch_offset(bytes, 28, bytes.size() + 1);

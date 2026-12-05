@@ -19,13 +19,13 @@ void scan_collection_children(std::istream& in, const CType& type, const CFormat
         };
         read_associative(in, f, c, capture, capture, [&](CGenericValue, CGenericValue value) {
             std::istringstream body(value.render());
-            visit(body, *type.mappedType(), c.sequence_element().sequence_element());
+            visit(body, *type.mappedType(), c.sequenceElement().sequenceElement());
             return true;
         });
     } else if (type.elementType() &&
                (type.kind() == TypeKind::ARRAY || type.kind() == TypeKind::SEQUENCE ||
                 type.kind() == TypeKind::OPTIONAL)) {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         auto opaque_context = child;
         opaque_context.max_string = c.max_graph_bytes;
         auto sequence = sequence_reader(in, f,
@@ -34,7 +34,7 @@ void scan_collection_children(std::istream& in, const CType& type, const CFormat
                                             : c.max_collection,
                                         c);
         while (sequence.next()) {
-            sequence.begin_item();
+            sequence.beginItem();
             auto value = f.read_generic(in, opaque_context);
             sequence.item();
             std::istringstream body(value.render());

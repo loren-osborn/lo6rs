@@ -72,7 +72,7 @@ public:
     }
     void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         validate(pP);
         auto& v = *static_cast<const std::vector<T, A>*>(pP);
         if (v.size() > c.max_collection)
@@ -88,13 +88,13 @@ public:
     }
     void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection, c);
         auto& target = *static_cast<std::vector<T, A>*>(pP);
         std::vector<T, A> next(target.get_allocator());
         next.reserve(sequence.reserveHint());
         while (sequence.next()) {
-            sequence.begin_item();
+            sequence.beginItem();
             next.emplace_back(memory::any_cast<T>(m_pElement->readDefault(s, f, child)));
             sequence.item();
         }

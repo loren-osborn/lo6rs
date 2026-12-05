@@ -31,7 +31,7 @@ inline std::string encode_tree_section(std::span<const CObject* const> roots, co
         }
         if (!child.max_depth)
             throw CError("tree object limit exceeded");
-        traversal.begin_definition(*object, child.max_collection);
+        traversal.beginDefinition(*object, child.max_collection);
         const auto& cls = object->classInfo();
         if (auto data = object->genericData(); data && data->graph_identity_context)
             throw CError("graph opaque data requires original graph identity context");

@@ -42,8 +42,8 @@ void write_associative(std::ostream& out, const M& values, const CFormat& f, con
                        KeyWriter key, ValueWriter value) {
     if (values.size() > c.max_collection || (!values.empty() && c.max_collection < 2))
         throw CError("associative collection limit exceeded");
-    auto entry = c.sequence_element();
-    auto item = entry.sequence_element();
+    auto entry = c.sequenceElement();
+    auto item = entry.sequenceElement();
     sequence_begin(out, f, values.size(), c);
     std::size_t index = 0;
     for (auto p : sorted_entries(values)) {
@@ -63,22 +63,22 @@ void write_associative(std::ostream& out, const M& values, const CFormat& f, con
 template <class KeyReader, class ValueReader, class Insert>
 void read_associative(std::istream& in, const CFormat& f, const CContext& c, KeyReader key,
                       ValueReader value, Insert insert) {
-    auto entry = c.sequence_element();
-    auto item = entry.sequence_element();
+    auto entry = c.sequenceElement();
+    auto item = entry.sequenceElement();
     auto outer = sequence_reader(in, f, c.max_collection, c);
     while (outer.next()) {
-        outer.begin_item();
+        outer.beginItem();
         if (c.max_collection < 2)
             throw CError("associative entry limit exceeded");
         auto pair = sequence_reader(in, f, 2, entry);
         if (!pair.next())
             throw CError("missing associative key");
-        pair.begin_item();
+        pair.beginItem();
         auto k = key(item);
         pair.item();
         if (!pair.next())
             throw CError("missing associative value");
-        pair.begin_item();
+        pair.beginItem();
         auto v = value(item);
         pair.item();
         pair.finish();

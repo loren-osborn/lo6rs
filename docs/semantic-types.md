@@ -107,7 +107,7 @@ LO6RS_END_CLASS()
 Here the amount's type default is 5, but invoking the reflected method with no
 arguments uses 10. Supplying an explicit argument takes precedence. A parameter
 without an independent default is required; the type default is never silently
-substituted. A method accepts between `required_parameters()` and
+substituted. A method accepts between `requiredParameters()` and
 `parameters().size()` positional arguments. Names must be nonempty and unique;
 required parameters must precede optional ones. Value and const-reference
 parameters can have copyable default values. Mutable references cannot use a
@@ -200,7 +200,7 @@ missing or invalid fields are rejected. Binary and Wire encode semantic fields i
 
 Register the native packed member with `LO6RS_PROPERTY` as usual. Existing
 serialized-value editors can display/edit the entire structured value. For a
-field-specific UI use `editor::CSession::bitfield_value`, `editBitfield` or
+field-specific UI use `editor::CSession::bitfieldValue`, `editBitfield` or
 `editBitfieldText`; the packed property is the transaction unit, so undo/redo
 restores the whole prior value. No specific GUI backend is required. Automatic
 checkbox/dropdown widgets in every graphical backend are not yet implemented.
@@ -261,7 +261,7 @@ semantic descriptors; typed replacement participates in ordinary editor undo.
 
 ```cpp
 const std::array<std::uint8_t, 8> rows{1, 2, 3, 0, 4, 5, 6, 0};
-auto image = lo6rs::CImage::from_rows(1, 2, lo6rs::PixelFormat::RGB8, rows, 4);
+auto image = lo6rs::CImage::fromRows(1, 2, lo6rs::PixelFormat::RGB8, rows, 4);
 // image.pixels.bytes == {1, 2, 3, 4, 5, 6}; padding is not persistent.
 ```
 
@@ -336,7 +336,7 @@ Dynamic entries participate in `reflected_properties`, `reflected_property`,
 ordinary typed editing, scripting, graph discovery, tree reconstruction and
 resource retention. `CReflectedPropertyView::dynamic()` distinguishes them from
 promoted recovery fields; view addresses are borrowed until mutation. Editor
-`add_dynamic`, `erase_dynamic` and `rename_dynamic` are undoable; the undo record
+`addDynamic`, `eraseDynamic` and `renameDynamic` are undoable; the undo record
 retains value snapshots (and thus any owning references). There is no separate
 writable raw pointer or native member offset. Application-specific physical
 section syntax and specialized UI remain separate extension work.

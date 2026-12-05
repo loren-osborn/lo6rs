@@ -75,7 +75,7 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         CHECK(a.item == Index{x});
         THROWS(s.chooseListItem("item", y));
         CHECK(s.undo());
-        CHECK(a.item.is_null());
+        CHECK(a.item.isNull());
         CHECK(s.redo());
         CHECK(s.objectChoices("peer") == std::vector<std::string>({"a", "d"}));
         CHECK(s.objectChoices("readonly") == std::vector<std::string>({"a", "c", "d"}));

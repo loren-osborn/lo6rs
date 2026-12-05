@@ -42,7 +42,7 @@ public:
     }
     void validate(const void* pP) const override {
         auto index = *static_cast<const Index*>(pP);
-        if (index.is_null() && m_nullable)
+        if (index.isNull() && m_nullable)
             return;
         if (!m_pAccessor().valid(index))
             throw std::out_of_range("invalid list reference");
@@ -50,14 +50,14 @@ public:
     const void* dereference(const void* pP) const override {
         validate(pP);
         auto index = *static_cast<const Index*>(pP);
-        return index.is_null() ? nullptr : &m_pAccessor().at(index);
+        return index.isNull() ? nullptr : &m_pAccessor().at(index);
     }
     void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         validate(pP);
         auto index = *static_cast<const Index*>(pP);
         std::string name;
-        if (!index.is_null()) {
+        if (!index.isNull()) {
             auto& n = m_pAccessor().itemName(index.value());
             name = f.human_readable ? n.m_human : n.m_programmatic;
         }

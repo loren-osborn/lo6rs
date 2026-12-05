@@ -44,7 +44,7 @@ LO6RS_BEGIN_CLASS(Derived, "Derived") LO6RS_END_CLASS() int main() {
             std::stringstream s;
             write_graph(s, *root, *f);
             auto graph = read_graph(s, *f);
-            auto r = std::dynamic_pointer_cast<Node>(graph.shared_root());
+            auto r = std::dynamic_pointer_cast<Node>(graph.sharedRoot());
             CHECK(r && r->children.size() == 2 && r->children[0] == r->children[1]);
             CHECK(dynamic_cast<Derived*>(r->children[0].get()) && r->children[0]->value == 7 &&
                   r->children[0]->parent.lock() == r);

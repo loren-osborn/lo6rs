@@ -45,8 +45,8 @@ struct CLoadingScope {
     }
 };
 inline void check_dependency_between(const CResourceList& owner, const CResourceList& target) {
-    if (!owner.permits(target.tag_type()) ||
-        (owner.tag_type() == target.tag_type() && &owner != &target))
+    if (!owner.permits(target.tagType()) ||
+        (owner.tagType() == target.tagType() && &owner != &target))
         throw std::logic_error("undeclared resource list dependency");
 }
 inline void check_dependency(const CResourceList& target) {

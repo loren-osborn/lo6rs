@@ -109,9 +109,9 @@ LO6RS_END_CLASS()
 int main(int argc, char** argv) {
     using namespace lo6rs;
     try {
-        auto texture = demo::textures().append_named(
+        auto texture = demo::textures().appendNamed(
             "Texture", [] { return std::make_unique<std::string>("pixels"); });
-        auto soldier = demo::models().append_named("Soldier", [texture] {
+        auto soldier = demo::models().appendNamed("Soldier", [texture] {
             return std::make_unique<demo::Model>(
                 demo::Model{"mesh data", demo::TextureRef(texture)});
         });

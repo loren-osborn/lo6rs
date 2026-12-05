@@ -136,7 +136,7 @@ static void direct_objects() {
     CCompiledDocumentFormat packed(CDocumentConfiguration::packed());
     for (const auto* f : {&default_stream_text(), &default_stream_binary(), &default_stream_wire(),
                           static_cast<const CCompiledDocumentFormat*>(&packed)}) {
-        auto bytes = f->encode_object(a);
+        auto bytes = f->encodeObject(a);
         ProfileNode target;
         auto original = target.label;
         std::istringstream extra(bytes + "!");
@@ -169,7 +169,7 @@ static void direct_objects() {
             CHECK(!default_binary_format().inspect(inspect).classes.empty());
         }
     }
-    auto text = default_stream_text().encode_object(a);
+    auto text = default_stream_text().encodeObject(a);
     auto at = text.find("\"Label\"");
     CHECK(at != std::string::npos);
     text.insert(at, "\"Future\" = 99;\n    ");
@@ -278,7 +278,7 @@ static void graph_envelopes() {
     ProfileNode a, b;
     a.link = &b;
     b.link = &a;
-    CHECK(table_graph_envelope()->body_mode() == StreamGraphBodyMode::STREAMED);
+    CHECK(table_graph_envelope()->bodyMode() == StreamGraphBodyMode::STREAMED);
     CHECK(std::get<CStreamConfiguration>(CDocumentConfiguration::wire().profile).graph_envelope ==
           table_graph_envelope());
     auto envelope = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));

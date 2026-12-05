@@ -68,7 +68,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    memory::Vector<std::string> section_dependencies() const override {
+    memory::Vector<std::string> sectionDependencies() const override {
         return {"extra"};
     }
     void write(std::ostream& out, std::string_view value, const CContext& c,

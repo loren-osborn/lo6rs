@@ -134,7 +134,7 @@ int main() {
         CHECK(exported.str() == unknown);
         // Normal graph writes depend only on the current live addresses, not
         // the IDs from the document that originally created the objects.
-        auto surviving = std::dynamic_pointer_cast<Node>(graph.shared_root());
+        auto surviving = std::dynamic_pointer_cast<Node>(graph.sharedRoot());
         std::weak_ptr<Node> removed = surviving->child;
         graph = CObjectGraph{};
         surviving->child.reset();

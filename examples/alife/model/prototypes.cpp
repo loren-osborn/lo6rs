@@ -19,7 +19,7 @@ Levels& levels() {
 }
 void init_prototypes(bool shifted) {
     auto living = [](const char* name, bool predator, int metabolism, int birth, int life) {
-        living_types().append_named(name, [=] {
+        living_types().appendNamed(name, [=] {
             auto p = std::make_unique<LivingType>();
             p->predator = predator;
             p->metabolism = metabolism;
@@ -35,7 +35,7 @@ void init_prototypes(bool shifted) {
     living("scout", false, 1, 35, 75);
     // Built-in entries remain stable by application convention.
     auto wall = [](const char* name, int hp, bool destructible, bool gate) {
-        wall_types().append_named(name, [=] {
+        wall_types().appendNamed(name, [=] {
             auto p = std::make_unique<WallType>();
             p->max_hp = hp;
             p->destructible = destructible;

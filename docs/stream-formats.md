@@ -87,7 +87,7 @@ int main() {
     auto restored = custom.read_tree_strict(data);
     assert(dynamic_cast<Actor&>(*restored).name == actor.name);
     // A direct object updates an existing instance, with no graph traversal.
-    auto body = custom.encode_object(actor);
+    auto body = custom.encodeObject(actor);
     std::istringstream body_input(body);
     Actor destination;
     destination.name = "Before";
@@ -114,13 +114,13 @@ int main() {
     CContext future;
     future.select(Actor::staticClassInfo(), "future");
     const auto& binary = default_stream_binary();
-    auto future_body = binary.encode_object(actor, future);
+    auto future_body = binary.encodeObject(actor, future);
     std::istringstream future_input(future_body);
     binary.read_object_permissive<Actor>(future_input, future_body.size(), destination);
     assert(destination.genericProperties().size() == 1);
-    assert(binary.encode_object(destination) == future_body);
+    assert(binary.encodeObject(destination) == future_body);
     destination.name = "Edited Scout";
-    auto changed_body = binary.encode_object(destination);
+    auto changed_body = binary.encodeObject(destination);
     std::istringstream changed_input(changed_body);
     Actor authoritative;
     binary.read_object_strict(changed_input, changed_body.size(), authoritative, future);
@@ -136,7 +136,7 @@ int main() {
 
 ### Bounded object and forest operations
 
-`encode_object` encodes one existing object's reflected body; it does not
+`encodeObject` encodes one existing object's reflected body; it does not
 traverse borrowed or shared graph references. As with legacy direct-object
 I/O, externally identified references require the caller's reference context.
 `read_object_strict(in, size, target, context)` reconstructs into an existing
@@ -308,7 +308,7 @@ The narrow headers do not change native grammar or on-disk representation.
 
 ## Boundary contracts and payload composition
 
-All value/index/framing/collection components expose `boundary_contract()`.
+All value/index/framing/collection components expose `boundaryContract()`.
 `CStreamBoundary` describes how the encoded extent is determined, independently
 of `StreamRepresentation` and the semantic type.
 
@@ -331,7 +331,7 @@ remainder. Index codecs cannot depend on semantic schema extent or collection
 cardinality. `remaining_extent` is rejected as a global value binding even in
 Text: a specific final field may be safe, but that context is not modeled yet.
 `StreamTokenBoundary` remains a compatibility hook for integer extensions;
-new codecs should override `boundary_contract()`. Existing custom codecs that
+new codecs should override `boundaryContract()`. Existing custom codecs that
 did not declare boundaries retain the historical self-delimiting assumption.
 These declarations are trusted contracts, not proof of arbitrary code's behavior.
 
@@ -437,8 +437,8 @@ c.revision = 2; // a consumer-owned format identity, agreed with the reader
 c.value_components = CStreamValueConfiguration::packed();
 c.value_components->strings = quoted_string();
 c.value_components->integers = delimited_decimal_integer();
-c.value_components->bind_string(StreamStringRole::CLASS_NAME, dictionary_string());
-c.value_components->bind_string(StreamStringRole::SCHEMA, dictionary_string());
+c.value_components->bindString(StreamStringRole::CLASS_NAME, dictionary_string());
+c.value_components->bindString(StreamStringRole::SCHEMA, dictionary_string());
 c.index_component = network_index32();
 c.count_component = varuint_index();
 c.field_component = length_framed_field(network_index32());
@@ -519,14 +519,14 @@ auto c = CBinaryConfiguration::dictionary();
 c.revision = 2;
 c.value_components = CStreamValueConfiguration::packed();
 c.value_components->strings = std::make_shared<ExtraDictionaryCodec>();
-c.value_components->bind_string(StreamStringRole::CLASS_NAME, dictionary_string());
-c.value_components->bind_string(StreamStringRole::SCHEMA, dictionary_string());
+c.value_components->bindString(StreamStringRole::CLASS_NAME, dictionary_string());
+c.value_components->bindString(StreamStringRole::SCHEMA, dictionary_string());
 c.extra_sections.push_back(std::make_shared<ExtraDictionary>());
 c.section_order = {"objects", "extra", "classes", "strings"};
 CCompiledBinaryFormat custom(c);
 ```
 
-`ExtraDictionaryCodec::section_dependencies()` returns `{"extra"}`. The
+`ExtraDictionaryCodec::sectionDependencies()` returns `{"extra"}`. The
 section's immutable component declares its own dependencies and constructs a
 fresh state for every operation, including `inspect`. Its state is accessible
 through `CStreamStringServices::section`. The section is staged during the

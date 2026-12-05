@@ -43,7 +43,7 @@ inline bool tree_headers(const CFormat& f) {
 inline void tree_header_write(std::ostream& out, const CFormat& f, std::string_view name,
                               const CClassInfo* pDeclared, const CContext& c) {
     if (f.type == typeid(CBinary) && c.binary_document)
-        c.binary_document->write_class(out, name, c);
+        c.binary_document->writeClass(out, name, c);
     else if (f.tree_class_context_write)
         f.tree_class_context_write(out, name, pDeclared, c);
     else
@@ -52,7 +52,7 @@ inline void tree_header_write(std::ostream& out, const CFormat& f, std::string_v
 inline std::string tree_header_read(std::istream& in, const CFormat& f, const CClassInfo* pDeclared,
                                     const CContext& c) {
     if (f.type == typeid(CBinary) && c.binary_document)
-        return c.binary_document->read_class(in, c);
+        return c.binary_document->readClass(in, c);
     if (f.tree_class_context_read)
         return f.tree_class_context_read(in, pDeclared, c);
     return f.tree_class_read(in, c);
@@ -60,12 +60,12 @@ inline std::string tree_header_read(std::istream& in, const CFormat& f, const CC
 inline void table_count_write(std::ostream& out, const CFormat& f, std::size_t count,
                               const CContext& c) {
     if (f.type == typeid(CBinary) && c.binary_document)
-        c.binary_document->write_count(out, count);
+        c.binary_document->writeCount(out, count);
     else
         f.sequence_begin_write(out, count);
 }
 inline std::size_t table_count_read(std::istream& in, const CFormat& f, const CContext& c) {
-    return f.type == typeid(CBinary) && c.binary_document ? c.binary_document->read_count(in)
+    return f.type == typeid(CBinary) && c.binary_document ? c.binary_document->readCount(in)
                                                          : f.sequence_begin_read(in);
 }
 } // namespace detail

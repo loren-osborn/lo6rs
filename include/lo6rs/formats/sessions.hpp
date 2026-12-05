@@ -41,13 +41,13 @@ struct CStreamIntegerShape {
 class CStreamValueAccess {
 public:
     virtual ~CStreamValueAccess() = default;
-    virtual void write_integer(std::ostream&, std::uint64_t, CStreamIntegerShape) const = 0;
-    virtual std::uint64_t read_integer(std::istream&, CStreamIntegerShape) const = 0;
+    virtual void writeInteger(std::ostream&, std::uint64_t, CStreamIntegerShape) const = 0;
+    virtual std::uint64_t readInteger(std::istream&, CStreamIntegerShape) const = 0;
     virtual void write_string(std::ostream&, std::string_view, const CContext&,
                               StreamStringRole = StreamStringRole::VALUE) const = 0;
     virtual std::string read_string(std::istream&, const CContext&,
                                     StreamStringRole = StreamStringRole::VALUE) const = 0;
-    virtual bool preserves_opaque_values() const noexcept = 0;
+    virtual bool preservesOpaqueValues() const noexcept = 0;
 };
 // Property collection structure is distinct from graph table cardinality.
 // Nullopt means the reader must probe the configured end boundary.
@@ -57,13 +57,13 @@ class CStreamCollectionAccess {
 public:
     virtual ~CStreamCollectionAccess() = default;
     virtual void begin_write(std::ostream&, std::size_t, const CContext&) const = 0;
-    virtual void item_begin_write(std::ostream&, const CContext&, std::size_t) const = 0;
-    virtual void item_end_write(std::ostream&, const CContext&) const = 0;
+    virtual void itemBeginWrite(std::ostream&, const CContext&, std::size_t) const = 0;
+    virtual void itemEndWrite(std::ostream&, const CContext&) const = 0;
     virtual void end_write(std::ostream&, const CContext&) const = 0;
     virtual std::optional<std::size_t> begin_read(std::istream&, const CContext&) const = 0;
-    virtual bool has_item(std::istream&, const CContext&) const = 0;
-    virtual void item_begin_read(std::istream&, const CContext&, std::size_t) const = 0;
-    virtual void item_end_read(std::istream&, const CContext&) const = 0;
+    virtual bool hasItem(std::istream&, const CContext&) const = 0;
+    virtual void itemBeginRead(std::istream&, const CContext&, std::size_t) const = 0;
+    virtual void itemEndRead(std::istream&, const CContext&) const = 0;
     virtual void end_read(std::istream&, const CContext&) const = 0;
 };
 // A physical graph envelope operates on staged records, never on native
@@ -72,12 +72,12 @@ enum class StreamGraphBodyMode { STREAMED, STAGED };
 class CStreamGraphEnvelopeAccess {
 public:
     virtual ~CStreamGraphEnvelopeAccess() = default;
-    virtual StreamGraphBodyMode body_mode() const noexcept {
+    virtual StreamGraphBodyMode bodyMode() const noexcept {
         return StreamGraphBodyMode::STAGED;
     }
     // Streamed envelopes return only record headers, leaving the stream at
     // the first body. The engine invokes these boundaries after decoding.
-    virtual void finish_body(std::istream&, const CFormat&, const CContext&) const {
+    virtual void finishBody(std::istream&, const CFormat&, const CContext&) const {
         throw CError("missing streamed graph body boundary");
     }
     virtual void finish(std::istream&, const CFormat&, const CContext&) const {
@@ -93,40 +93,40 @@ public:
 class CBinaryDocumentSession {
 public:
     virtual ~CBinaryDocumentSession() = default;
-    virtual BinaryIntegerEncoding integer_encoding() const noexcept = 0;
-    virtual void write_count(std::ostream&, std::size_t) = 0;
-    virtual std::size_t read_count(std::istream&) = 0;
+    virtual BinaryIntegerEncoding integerEncoding() const noexcept = 0;
+    virtual void writeCount(std::ostream&, std::size_t) = 0;
+    virtual std::size_t readCount(std::istream&) = 0;
     virtual void write_reference(std::ostream&, std::string_view, const CContext&) = 0;
     virtual std::string read_reference(std::istream&, const CContext&) = 0;
-    virtual bool requires_document_end() const noexcept = 0;
+    virtual bool requiresDocumentEnd() const noexcept = 0;
     virtual void write_string(std::ostream&, std::string_view, const CContext&,
                               BinaryStringRole = BinaryStringRole::VALUE) = 0;
     virtual std::string read_string(std::istream&, const CContext&,
                                     BinaryStringRole = BinaryStringRole::VALUE) = 0;
-    virtual void write_class(std::ostream&, std::string_view, const CContext&) = 0;
-    virtual std::string read_class(std::istream&, const CContext&) = 0;
-    virtual void register_object(const CClassInfo&, const CContext&) = 0;
-    virtual const memory::Vector<std::string>* read_order(const CClassInfo&, const CContext&) = 0;
-    virtual void write_payload(std::ostream&, const CContext&,
+    virtual void writeClass(std::ostream&, std::string_view, const CContext&) = 0;
+    virtual std::string readClass(std::istream&, const CContext&) = 0;
+    virtual void registerObject(const CClassInfo&, const CContext&) = 0;
+    virtual const memory::Vector<std::string>* readOrder(const CClassInfo&, const CContext&) = 0;
+    virtual void writePayload(std::ostream&, const CContext&,
                                const std::function<void(std::ostream&)>&) = 0;
     virtual void read_payload(std::istream&, const CContext&,
                               const std::function<void(std::istream&)>&) = 0;
     virtual void skip_payload(std::istream&, const CContext&) = 0;
     // Default implementations retain the fail-closed behavior for existing
     // consumer sessions; only proven document profiles opt into recovery.
-    virtual std::shared_ptr<const COpaqueStreamProvenance> opaque_provenance() const {
+    virtual std::shared_ptr<const COpaqueStreamProvenance> opaqueProvenance() const {
         return {};
     }
-    virtual std::string_view opaque_format_id() const noexcept {
+    virtual std::string_view opaqueFormatId() const noexcept {
         return {};
     }
-    virtual bool accepts_opaque(const CGenericData&) const noexcept {
+    virtual bool acceptsOpaque(const CGenericData&) const noexcept {
         return false;
     }
-    virtual CGenericValue capture_opaque(std::istream&, const CContext&) {
+    virtual CGenericValue captureOpaque(std::istream&, const CContext&) {
         throw CError("binary opaque payload recovery is unavailable");
     }
-    virtual const memory::Vector<std::string>* write_order(const CObject&, const CContext&) {
+    virtual const memory::Vector<std::string>* writeOrder(const CObject&, const CContext&) {
         return nullptr;
     }
 };

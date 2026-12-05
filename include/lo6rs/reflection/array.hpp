@@ -18,18 +18,18 @@ public:
         return TypeKind::ARRAY;
     }
     // Typed helpers also serve composite descriptors without boxing the array.
-    Storage native_default_value() const {
+    Storage nativeDefaultValue() const {
         std::vector<memory::any> values;
         values.reserve(N);
         for (std::size_t i = 0; i < N; ++i)
             values.push_back(m_pElement->defaultValue());
-        return native_compose(values);
+        return nativeCompose(values);
     }
     memory::any defaultValue() const override {
         if constexpr (std::is_copy_constructible_v<T>)
-            return native_default_value();
+            return nativeDefaultValue();
         else {
-            (void)native_default_value();
+            (void)nativeDefaultValue();
             throw std::logic_error("array elements cannot be copied");
         }
     }
@@ -54,7 +54,7 @@ public:
             result.push_back(m_pElement->copyValue(elementAddress(&v, i)));
         return result;
     }
-    Storage native_compose(const std::vector<memory::any>& values) const {
+    Storage nativeCompose(const std::vector<memory::any>& values) const {
         if (values.size() != N)
             throw std::invalid_argument("array size mismatch");
         if constexpr (std::is_copy_constructible_v<T>) {
@@ -69,9 +69,9 @@ public:
     }
     memory::any compose(const std::vector<memory::any>& values) const override {
         if constexpr (std::is_copy_constructible_v<T>)
-            return native_compose(values);
+            return nativeCompose(values);
         else {
-            (void)native_compose(values);
+            (void)nativeCompose(values);
             throw std::logic_error("array elements cannot be copied");
         }
     }
@@ -93,7 +93,7 @@ public:
     }
     void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         validate(pP);
         if (N > c.max_collection)
             throw serialization::CError("collection limit exceeded");
@@ -106,9 +106,9 @@ public:
         }
         serialization::detail::sequence_end(s, f, c);
     }
-    Storage native_read_default(std::istream& s, const serialization::CFormat& f,
+    Storage nativeReadDefault(std::istream& s, const serialization::CFormat& f,
                                 const serialization::CContext& c) const {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         if (N > c.max_collection)
             throw serialization::CError("array size mismatch");
         auto sequence = serialization::detail::sequence_reader(s, f, N, c);
@@ -117,19 +117,19 @@ public:
         for (std::size_t i = 0; i < N; ++i) {
             if (!sequence.next())
                 throw serialization::CError("array size mismatch");
-            sequence.begin_item();
+            sequence.beginItem();
             values.push_back(m_pElement->readDefault(s, f, child));
             sequence.item();
         }
         sequence.finish();
-        return native_compose(values);
+        return nativeCompose(values);
     }
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
                              const serialization::CContext& c) const override {
         if constexpr (std::is_copy_constructible_v<T>)
-            return native_read_default(s, f, c);
+            return nativeReadDefault(s, f, c);
         else {
-            (void)native_read_default(s, f, c);
+            (void)nativeReadDefault(s, f, c);
             throw std::logic_error("array elements cannot be copied");
         }
     }

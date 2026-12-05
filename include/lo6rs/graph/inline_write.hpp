@@ -37,13 +37,13 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
     CObjectWriteTraversal traversal(TraversalTopology::GRAPH);
     memory::UnorderedMap<std::string, const CObject*> by_id;
     if (original) {
-        if (original->identity_encoding() != c.object_identity)
+        if (original->identityEncoding() != c.object_identity)
             throw CError("original graph requires its identity encoding");
         for (std::size_t i = 0; i < original->size(); ++i) {
             const auto& node = original->at(i);
             const auto& id = original->identity(i);
             allocator.reserve(address_identity(id));
-            traversal.retain_identity(node, id);
+            traversal.retainIdentity(node, id);
             by_id.emplace(id, &node);
         }
     }
@@ -75,7 +75,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
             f.inline_graph->write_reference(out, {name, id}, child);
         else
             literal(out, opaque_spelling);
-        if (!traversal.begin_definition(*pObject, child.max_collection))
+        if (!traversal.beginDefinition(*pObject, child.max_collection))
             return;
         if (!pObject->classInfo().constructible() &&
             !(pObject->genericData() && pObject->genericData()->unknown_class_name))
@@ -89,7 +89,7 @@ inline void write_inline_graph(std::ostream& s, const CObject& root, const CForm
                               const CContext& child) -> std::optional<std::string> {
         if (edge.kind == ObjectEdgeKind::EMBEDDED) {
             const auto& value = *edge.object;
-            traversal.remember_embedded(value, EmbeddedEncounter::REJECT_REPEAT);
+            traversal.rememberEmbedded(value, EmbeddedEncounter::REJECT_REPEAT);
             auto name = inline_class_name(value, f, child, original != nullptr);
             f.tree_class_write(out, name, child);
             write_object(out, value, f, child);

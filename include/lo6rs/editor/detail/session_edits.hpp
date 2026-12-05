@@ -12,24 +12,24 @@ inline void CSession::commit(const CProperty& p, memory::any next, bool composit
     m_history.record({m_selected, &p, std::move(before), std::move(next)});
 }
 
-inline void CSession::edit_value(const CReflectedPropertyView& p, memory::any next) {
-    if (auto pNative = p.native_property())
+inline void CSession::editValue(const CReflectedPropertyView& p, memory::any next) {
+    if (auto pNative = p.nativeProperty())
         commit(*pNative, std::move(next));
     else if (p.dynamic()) {
         auto before = selected().dynamicSnapshot();
         auto after = before;
         after.set(p.name().m_programmatic, next);
-        commit_dynamic_structure(std::move(before), std::move(after));
+        commitDynamicStructure(std::move(before), std::move(after));
     } else
         editPromoted(p.name().m_programmatic, next);
 }
 
-inline void CSession::commit_generic_structure(GenericSnapshot before, GenericSnapshot after) {
+inline void CSession::commitGenericStructure(GenericSnapshot before, GenericSnapshot after) {
     (void)selected();
     m_history.record({m_selected, internal::CGenericStructure{}, std::move(before), std::move(after)});
 }
 
-inline void CSession::commit_dynamic_structure(CDynamicPropertyBag before, CDynamicPropertyBag after) {
+inline void CSession::commitDynamicStructure(CDynamicPropertyBag before, CDynamicPropertyBag after) {
     (void)selected();
     m_history.record({m_selected, internal::CDynamicStructure{}, std::move(before), std::move(after)});
 }
@@ -72,39 +72,39 @@ inline void CSession::editPromoted(std::string_view key, const memory::any& valu
     m_history.record({m_selected, std::string(key), *item, std::move(next)});
 }
 
-inline void CSession::add_generic_text(std::string key, std::string_view value) {
+inline void CSession::addGenericText(std::string key, std::string_view value) {
     auto& object = selected();
     auto before = serialization::generic_snapshot(object);
     auto after = serialization::with_generic_added(object, key, value, m_pReadable, context());
-    commit_generic_structure(std::move(before), std::move(after));
+    commitGenericStructure(std::move(before), std::move(after));
 }
 
 inline void CSession::eraseGeneric(std::string_view key) {
     auto before = serialization::generic_snapshot(selected());
     auto after = serialization::with_generic_erased(selected(), key);
-    commit_generic_structure(std::move(before), std::move(after));
+    commitGenericStructure(std::move(before), std::move(after));
 }
 
-inline void CSession::add_dynamic(std::string_view key, std::string_view tag,
+inline void CSession::addDynamic(std::string_view key, std::string_view tag,
                                  const memory::any& value) {
     auto before = selected().dynamicSnapshot();
     auto after = before;
     after.add(key, tag, value);
-    commit_dynamic_structure(std::move(before), std::move(after));
+    commitDynamicStructure(std::move(before), std::move(after));
 }
 
-inline void CSession::rename_dynamic(std::string_view key, std::string_view replacement) {
+inline void CSession::renameDynamic(std::string_view key, std::string_view replacement) {
     auto before = selected().dynamicSnapshot();
     auto after = before;
     after.rename(key, replacement);
-    commit_dynamic_structure(std::move(before), std::move(after));
+    commitDynamicStructure(std::move(before), std::move(after));
 }
 
-inline void CSession::erase_dynamic(std::string_view key) {
+inline void CSession::eraseDynamic(std::string_view key) {
     auto before = selected().dynamicSnapshot();
     auto after = before;
     after.erase(key);
-    commit_dynamic_structure(std::move(before), std::move(after));
+    commitDynamicStructure(std::move(before), std::move(after));
 }
 
 inline std::string CSession::text(std::string_view n) const {
@@ -115,7 +115,7 @@ inline std::string CSession::text(std::string_view n) const {
 }
 
 inline void CSession::edit(std::string_view n, memory::any next) {
-    edit_value(reflected(n), std::move(next));
+    editValue(reflected(n), std::move(next));
 }
 
 inline void CSession::editText(std::string_view n, std::string_view value) {
@@ -124,13 +124,13 @@ inline void CSession::editText(std::string_view n, std::string_view value) {
     std::istringstream s{std::string(value)};
     auto next = p.type().readValue(s, p.address(), readableFormat(), context());
     require_end(s);
-    edit_value(p, std::move(next));
+    editValue(p, std::move(next));
 }
 
 inline void CSession::reset(std::string_view n) {
     auto p = reflected(n);
     if (p.inferred())
         throw std::invalid_argument("inferred property has no authoritative default");
-    edit_value(p, p.type().defaultValue());
+    editValue(p, p.type().defaultValue());
 }
 } // namespace lo6rs::editor

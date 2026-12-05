@@ -110,7 +110,7 @@ void replace_all(std::string& text, std::string_view from, std::string_view to) 
 const CClassInfo& define_runtime(std::string_view name, const CClassInfo& base) {
     auto pCls = std::make_unique<CRuntimeDefinedClass>(CName{name, name}, &base);
     pCls->addRuntimeProperty(CName{"extra", "Extra"}, integer_type<int>(0, 100, 7));
-    pCls->implement_method(
+    pCls->implementMethod(
         "score_n", [](CObjectView self, const std::vector<memory::any>& args) -> memory::any {
             CHECK(self.readOnly());
             return self.read().classInfo().property("extra").get<int>(self.read()) +

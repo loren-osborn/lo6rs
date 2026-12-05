@@ -11,24 +11,24 @@ namespace lo6rs::serialization::detail {
 class CUnknownPopulationBuilder {
     // Native inline values may have been moved or copied by staged setters.
     // Walk final reflected storage, never pointers to temporary codec values.
-    static bool contains_inline(const CType& type, std::size_t depth) {
+    static bool containsInline(const CType& type, std::size_t depth) {
         if (!depth)
             return false;
         if (type.kind() == TypeKind::OBJECT)
             return true;
         if (type.kind() == TypeKind::ASSOCIATIVE)
-            return depth > 2 && contains_inline(*type.mappedType(), depth - 2);
+            return depth > 2 && containsInline(*type.mappedType(), depth - 2);
         if (type.kind() != TypeKind::ARRAY && type.kind() != TypeKind::SEQUENCE &&
             type.kind() != TypeKind::OPTIONAL)
             return false;
         auto pElement = type.elementType();
-        return pElement && contains_inline(*pElement, depth - 1);
+        return pElement && containsInline(*pElement, depth - 1);
     }
     using PopulationNodes = memory::Vector<CObject*>;
     using PopulationSeen = memory::UnorderedSet<const CObject*>;
-    static void collect_value(const CType& type, void* address, const CContext& c, std::size_t depth,
+    static void collectValue(const CType& type, void* address, const CContext& c, std::size_t depth,
                               PopulationNodes& nodes, PopulationSeen& seen) {
-        if (!contains_inline(type, depth))
+        if (!containsInline(type, depth))
             return;
         if (type.kind() == TypeKind::OBJECT) {
             // The address originates in a mutable reflected property or element.
@@ -41,13 +41,13 @@ class CUnknownPopulationBuilder {
         }
         if (type.kind() == TypeKind::ASSOCIATIVE) {
             type.visitMappedValues(address, [&](void* pValue) {
-                collect_value(*type.mappedType(), pValue, c, depth - 2, nodes, seen);
+                collectValue(*type.mappedType(), pValue, c, depth - 2, nodes, seen);
             });
             return;
         }
         auto n = type.elementCount(address);
         for (std::size_t i = 0; i < n; ++i)
-            collect_value(*type.elementType(), type.elementAddress(address, i), c, depth - 1,
+            collectValue(*type.elementType(), type.elementAddress(address, i), c, depth - 1,
                           nodes, seen);
     }
     static void collectFields(CObject& object, const CContext& c, std::size_t depth,
@@ -63,18 +63,18 @@ class CUnknownPopulationBuilder {
                                         pData->order.end()))
                 continue;
             auto& type = field.property->type();
-            if (contains_inline(type, depth))
-                collect_value(type, field.property->address(object), c, depth, nodes, seen);
+            if (containsInline(type, depth))
+                collectValue(type, field.property->address(object), c, depth, nodes, seen);
         }
         if (object.m_pDynamic)
             for (auto& entry : object.m_pDynamic->m_entries)
-                collect_value(entry.value.type(), const_cast<void*>(entry.value.address()), c,
+                collectValue(entry.value.type(), const_cast<void*>(entry.value.address()), c,
                               depth, nodes, seen);
     }
-    static CObject* root_pointer(CObject* pNode) noexcept {
+    static CObject* rootPointer(CObject* pNode) noexcept {
         return pNode;
     }
-    static CObject* root_pointer(const std::shared_ptr<CObject>& node) noexcept {
+    static CObject* rootPointer(const std::shared_ptr<CObject>& node) noexcept {
         return node.get();
     }
 
@@ -152,7 +152,7 @@ class CUnknownPopulationBuilder {
                     ++populations[it->second].definitions->instance_count;
         return populations;
     }
-    static void attach_metadata(Populations& populations, const CFormat& f, const CContext& c,
+    static void attachMetadata(Populations& populations, const CFormat& f, const CContext& c,
                                 const memory::Vector<memory::String>& required_class,
                                 ClassDefinitions& m_unknown_classes) {
         // A format may have captured its descriptor metadata separately from
@@ -175,7 +175,7 @@ class CUnknownPopulationBuilder {
             }
         }
     }
-    static void prove_property(CUnknownPropertySet& definitions, CUnknownProperty& property,
+    static void proveProperty(CUnknownPropertySet& definitions, CUnknownProperty& property,
                                const memory::Vector<CGenericProperty*>& samples, const CFormat& f,
                                const CContext& c, const CContext& probe) {
         auto candidates = c.unknown_property_candidates(definitions, property, f);
@@ -215,7 +215,7 @@ class CUnknownPopulationBuilder {
         for (auto& population : populations) {
             auto& definitions = *population.definitions;
             for (std::size_t i = 0; i < definitions.properties.size(); ++i)
-                prove_property(definitions, definitions.properties[i], population.samples[i], f, c,
+                proveProperty(definitions, definitions.properties[i], population.samples[i], f, c,
                                probe);
         }
     }
@@ -238,15 +238,15 @@ public:
             c.unknown_fields != UnknownFieldPolicy::PRESERVE &&
             c.unknown_fields != UnknownFieldPolicy::DELEGATE &&
             std::none_of(owned.begin(), owned.end(),
-                         [](const auto& node) { return root_pointer(node)->genericData(); }))
+                         [](const auto& node) { return rootPointer(node)->genericData(); }))
             return;
         PopulationNodes m_nodes;
         PopulationSeen seen;
         for (auto& node : owned)
-            if (seen.insert(root_pointer(node)).second)
-                m_nodes.push_back(root_pointer(node));
+            if (seen.insert(rootPointer(node)).second)
+                m_nodes.push_back(rootPointer(node));
         for (auto& node : owned)
-            collectFields(*root_pointer(node), c, c.max_depth, m_nodes, seen);
+            collectFields(*rootPointer(node), c, c.max_depth, m_nodes, seen);
         if (std::none_of(m_nodes.begin(), m_nodes.end(),
                          [](const auto& node) { return node->genericData(); }))
             return;
@@ -263,7 +263,7 @@ public:
         }
         auto populations =
             collectPopulations(m_nodes, infer, required_property, m_unknown_property_sets);
-        attach_metadata(populations, f, c, required_class, m_unknown_classes);
+        attachMetadata(populations, f, c, required_class, m_unknown_classes);
         if (infer)
             inferProperties(populations, f, c);
         publishDefinitions(populations);

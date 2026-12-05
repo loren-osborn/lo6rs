@@ -97,15 +97,15 @@ int main() {
         registry.property(p, record(2, 2, true));
         registry.property_for<First>(p, [&](CSession& s, CBackend&, const CProperty& f) {
             visited.push_back(1);
-            if (!memory::any_cast<bool>(s.application_context()))
+            if (!memory::any_cast<bool>(s.applicationContext()))
                 return false;
             s.edit(f.name().m_programmatic, 9);
             return true;
         });
-        session.application_context() = true;
+        session.applicationContext() = true;
         CHECK(session.editInteractively("x", a) && x.x == 9 && visited == std::vector<int>{1});
         visited.clear();
-        session.application_context() = false;
+        session.applicationContext() = false;
         CHECK(session.editInteractively("x", a) && x.x == 2 &&
               visited == std::vector<int>({1, 2}));
         visited.clear();
@@ -141,7 +141,7 @@ int main() {
         const auto& world = scene.classInfo().property("world");
         const auto& contained = scene.classInfo().property("contained");
         points.property_for<First>(world, [](CSession& s, CBackend&, const CProperty& f) {
-            auto picked = memory::any_cast<Point>(&s.application_context());
+            auto picked = memory::any_cast<Point>(&s.applicationContext());
             if (!picked)
                 return false;
             s.edit(f.name().m_programmatic, *picked);
@@ -157,10 +157,10 @@ int main() {
             s.edit(f.name().m_programmatic, next);
             return true;
         });
-        scene_editor.application_context() = Point{9, 10};
+        scene_editor.applicationContext() = Point{9, 10};
         CHECK(scene_editor.editInteractively("world") && scene.world == Point{9, 10});
         CHECK(scene_editor.editInteractively("texture") && scene.texture == Point{5, 6});
-        scene_editor.application_context().reset();
+        scene_editor.applicationContext().reset();
         CHECK(scene_editor.editInteractively("world") && scene.world == Point{5, 6});
         CHECK(scene_editor.editInteractively("contained") && scene.contained.value == 8);
         CHECK(scene_editor.undo() && scene.contained.value == 1);

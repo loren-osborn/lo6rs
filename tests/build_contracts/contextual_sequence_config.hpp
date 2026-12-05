@@ -44,7 +44,7 @@ struct ContextualText : CText {
     static constexpr std::string_view id = "contextual-text";
     static constexpr std::string_view label = "Contextual text";
     static constexpr bool generic_reference_scan = false;
-    static const CInlineGraphFraming& inline_graph_codec() = delete;
+    static const CInlineGraphFraming& inlineGraphCodec() = delete;
     static CGenericValue read_generic(std::istream&, const CContext&) = delete;
     static void sequence_item_prefix_write(std::ostream& s, const CContext& c, std::size_t) {
         detail::put(s, ContextualSequence::tag(c));
@@ -88,7 +88,7 @@ struct ImpliedClass : CBinary {
     static void tree_class_context_write(std::ostream& s, std::string_view name, const B* base,
                                          const CContext& c) {
         if (!base) {
-            CBinary::string_write(s, name);
+            CBinary::stringWrite(s, name);
             return;
         }
         if (!c.field.owner || !c.field.property)
@@ -99,13 +99,13 @@ struct ImpliedClass : CBinary {
             detail::put(s, 1);
         else {
             detail::put(s, 2);
-            CBinary::string_write(s, name);
+            CBinary::stringWrite(s, name);
         }
     }
     template <class B>
     static std::string tree_class_context_read(std::istream& s, const B* base, const CContext& c) {
         if (!base)
-            return CBinary::string_read(s, c.max_string);
+            return CBinary::stringRead(s, c.max_string);
         if (!c.field.owner || !c.field.property)
             throw CError("missing header field scope");
         switch (detail::get(s)) {
@@ -114,7 +114,7 @@ struct ImpliedClass : CBinary {
         case 1:
             return std::string(declared_name(*base, c));
         case 2:
-            return CBinary::string_read(s, c.max_string);
+            return CBinary::stringRead(s, c.max_string);
         default:
             throw CError("invalid class header marker");
         }

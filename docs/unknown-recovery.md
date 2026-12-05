@@ -45,9 +45,9 @@ base enumeration remain pending. Automatic native derivative generation is imple
 
 - `unknown_classes()` lists shared `CUnknownClass` descriptors for unresolved
   serialized class names, including classes with no extra properties. The
-  descriptor exposes `name()`, `native_base()`, `definitions`, and
+  descriptor exposes `name()`, `nativeBase()`, `definitions`, and
   `missing_required_metadata`.
-- `unknown_property_sets()` lists `CUnknownPropertySet` populations for both
+- `unknownPropertySets()` lists `CUnknownPropertySet` populations for both
   unresolved classes and recognized classes with retained unknown properties.
   A set has a `class_name`, originating `format`, `native_class`,
   `unresolved_class`, `instance_count`, and `properties`. In the unresolved case `class_name` is
@@ -330,7 +330,7 @@ properties and the **present promoted** instance values. Use
 properties this uses the programmatic name; for promoted properties the
 original logical serialized key is both names. The view's `inferred()` and
 `inferredDefinition()` distinguish provisional evidence from a declared
-`CProperty`; `native_property()` is null for inferred fields. The definition
+`CProperty`; `nativeProperty()` is null for inferred fields. The definition
 is a historical shared read snapshot. `typeDescriptor()` retains the type;
 `boxed()` copies the typed value and `address()` is a borrowed const address
 valid until mutation or destruction. `assign(value)` performs normal native

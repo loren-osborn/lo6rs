@@ -10,7 +10,7 @@ concept EnumerationStorage = std::is_enum_v<T> || (std::integral<T> && !std::sam
 template <EnumerationStorage T> class CEnumeratedType final : public CNativeType<T> {
     std::vector<std::pair<T, CName>> m_choices;
     T m_default{};
-    const CName& name_of(T v) const {
+    const CName& nameOf(T v) const {
         for (auto& [x, n] : m_choices)
             if (x == v)
                 return n;
@@ -46,7 +46,7 @@ public:
         return n;
     }
     std::string enumName(const memory::any& a) const override {
-        return std::string(name_of(memory::any_cast<T>(a)).m_programmatic);
+        return std::string(nameOf(memory::any_cast<T>(a)).m_programmatic);
     }
     memory::any enumValue(std::string_view n) const override {
         for (auto& [v, name] : m_choices)
@@ -59,12 +59,12 @@ public:
         return p && p->m_choices == m_choices && p->m_default == m_default;
     }
     void validate(const void* pP) const override {
-        (void)name_of(*static_cast<const T*>(pP));
+        (void)nameOf(*static_cast<const T*>(pP));
     }
     void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
         if (f.human_readable || f.named_enumerations) {
-            auto& n = name_of(*static_cast<const T*>(pP));
+            auto& n = nameOf(*static_cast<const T*>(pP));
             if (f.type == typeid(serialization::CBinary) && c.binary_document)
                 c.binary_document->write_string(s, n.m_programmatic, c,
                                                 serialization::BinaryStringRole::ENUM_NAME);

@@ -16,7 +16,7 @@ public:
     constexpr std::int32_t value() const noexcept {
         return m_value;
     }
-    constexpr bool is_null() const noexcept {
+    constexpr bool isNull() const noexcept {
         return m_value == -1;
     }
     constexpr bool operator==(const CListIndex&) const noexcept = default;

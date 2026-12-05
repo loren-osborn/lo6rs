@@ -31,7 +31,7 @@ struct CountingEnvelope final : CStreamGraphEnvelopeCodec {
     StreamRepresentation representation() const noexcept override {
         return inner->representation();
     }
-    StreamGraphBodyMode body_mode() const noexcept override {
+    StreamGraphBodyMode bodyMode() const noexcept override {
         ++queries;
         return mode;
     }
@@ -43,8 +43,8 @@ struct CountingEnvelope final : CStreamGraphEnvelopeCodec {
                                            const CContext& c) const override {
         return inner->read(in, f, c);
     }
-    void finish_body(std::istream& in, const CFormat& f, const CContext& c) const override {
-        inner->finish_body(in, f, c);
+    void finishBody(std::istream& in, const CFormat& f, const CContext& c) const override {
+        inner->finishBody(in, f, c);
     }
     void finish(std::istream& in, const CFormat& f, const CContext& c) const override {
         inner->finish(in, f, c);

@@ -235,7 +235,7 @@ public:
         for (auto& m : m_methods) {
             if (m.name().m_programmatic != name)
                 continue;
-            if (m.return_passing() != Passing::VALUE)
+            if (m.returnPassing() != Passing::VALUE)
                 throw std::invalid_argument("runtime methods require value results");
             for (const auto& p : m.parameters())
                 if (p.passing != Passing::VALUE || p.type->kind() == TypeKind::VOID_TYPE)

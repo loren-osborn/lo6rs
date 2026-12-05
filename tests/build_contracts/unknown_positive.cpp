@@ -18,7 +18,7 @@ int main() {
         return 1;
     auto definition = std::make_unique<lo6rs::CRuntimeDefinedClass>(
         lo6rs::CName{"RuntimeSplit", "Runtime Split"}, &split::Base::staticClassInfo());
-    definition->implement_method(
+    definition->implementMethod(
         "action",
         [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any {
             return 19;
@@ -41,13 +41,13 @@ int main() {
             lo6rs::CName{std::string(native->name().m_programmatic) + "Runtime",
                         std::string(native->name().m_human) + " Runtime"},
             native);
-        child->implement_method(
+        child->implementMethod(
             "action",
             [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&) -> lo6rs::memory::any {
                 return 27;
             });
         if (native == &split::Derived::staticClassInfo())
-            child->implement_method("bonus",
+            child->implementMethod("bonus",
                                     [](lo6rs::CObjectView, const std::vector<lo6rs::memory::any>&)
                                         -> lo6rs::memory::any { return 11; });
         auto object = lo6rs::register_runtime_class(std::move(child)).create();

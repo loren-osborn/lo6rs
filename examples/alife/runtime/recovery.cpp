@@ -42,7 +42,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
             require(object.genericData() && object.genericData()->unknown_class_name,
                     "unexpected directly serialized placeholder");
     }
-    for (const auto& set : graph.unknown_property_sets())
+    for (const auto& set : graph.unknownPropertySets())
         require(set->unresolved_class, "unexpected unknown property on native class");
     for (const auto& cls : graph.unknown_classes()) {
         std::cout << "soft error: unresolved class " << cls->name()
@@ -52,7 +52,7 @@ void recover_game(const fs::path& input, const fs::path& output) {
                       << (p.suggested_type ? " promoted" : " opaque") << '\n';
     }
     std::ostringstream out(std::ios::binary);
-    c.object_identity = graph.identity_encoding();
+    c.object_identity = graph.identityEncoding();
     write_graph(out, graph, format<CText>(), c);
     write_new(output, out.str());
 }

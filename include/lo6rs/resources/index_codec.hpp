@@ -17,7 +17,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
             { F::resource_name_read(in, list, c) } -> std::convertible_to<std::string>;
         };
     static_assert(custom_write == custom_read, "resource name mapping requires paired hooks");
-    static bool use_human_name(const CContext& c) {
+    static bool useHumanName(const CContext& c) {
         if constexpr (requires { A().findCanonicalId(std::string_view{}); })
             return !c.legacy_resource_name_domain || F::human_readable;
         else
@@ -27,7 +27,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
         std::string n;
         if (r) {
             auto& name = r.name();
-            n = use_human_name(c) ? name.m_human : name.m_programmatic;
+            n = useHumanName(c) ? name.m_human : name.m_programmatic;
         } else if constexpr (!N)
             throw CError("empty nonnullable resource reference");
         if constexpr (custom_write) {
@@ -62,7 +62,7 @@ template <auto A, bool N, class O, class F> struct CCodec<resources::CResourceIn
             else
                 return Ref(resources::null_resource_index);
         }
-        return Ref(A().findId(n, use_human_name(c)));
+        return Ref(A().findId(n, useHumanName(c)));
     }
 };
 } // namespace lo6rs::serialization

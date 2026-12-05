@@ -190,7 +190,7 @@ public:
             for (auto& p : cls->ownProperties())
                 prepare(prepare, p.type());
             for (auto& m : cls->ownMethods()) {
-                prepare(prepare, m.return_type());
+                prepare(prepare, m.returnType());
                 for (auto& a : m.parameters())
                     prepare(prepare, *a.type);
             }
@@ -223,12 +223,12 @@ public:
             for (auto& method : cls->ownMethods()) {
                 auto& m = make(method.name(), "method", n);
                 m.details.push_back(method.isConst() ? "const" : "mutable");
-                if (method.is_runtime_extensible())
-                    m.details.push_back(method.requires_runtime_implementation()
+                if (method.isRuntimeExtensible())
+                    m.details.push_back(method.requiresRuntimeImplementation()
                                             ? "runtime override: required"
                                             : "runtime override: optional");
                 auto& r = make("return", "Return", "result", &m);
-                type(method.return_type(), r);
+                type(method.returnType(), r);
                 for (auto& arg : method.parameters()) {
                     auto name = std::string(arg.internal_name);
                     auto& a = make(name, name, "parameter", &m);

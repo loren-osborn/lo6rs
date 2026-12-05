@@ -128,7 +128,7 @@ int main() {
         edit.eraseGeneric("Label");
         CHECK(pP->genericProperties().empty() &&
               pP->genericData()->unknown_class_name == "Future Behavior");
-        edit.add_generic_text("New field", "[1; 7;]");
+        edit.addGenericText("New field", "[1; 7;]");
         std::stringstream changed;
         write_graph(changed, graph, format<CLegacyText>(), specific);
         auto changed_graph = read_graph(changed, format<CLegacyText>(), specific);

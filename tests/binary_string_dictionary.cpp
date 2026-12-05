@@ -32,32 +32,32 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
     CContext limits;
     CStringDictionary writer(offsets, index);
     const std::string binary("a\0b", 3);
-    check(writer.intern_string("", limits) == 0, "empty string ID");
-    check(writer.intern_string("ab", limits) == 1, "second ID");
-    check(writer.intern_string(binary, limits) == 2, "binary string ID");
-    check(writer.intern_string("ab", limits) == 1, "duplicate string ID");
+    check(writer.internString("", limits) == 0, "empty string ID");
+    check(writer.internString("ab", limits) == 1, "second ID");
+    check(writer.internString(binary, limits) == 2, "binary string ID");
+    check(writer.internString("ab", limits) == 1, "duplicate string ID");
     std::string expected;
     append_little_endian(expected, 3, count_width);
     for (auto start : {0u, 0u, 2u, 5u})
         append_little_endian(expected, start, offset_width);
     expected += "ab" + binary;
-    check(writer.encode_strings(limits) == expected, "string section wire layout");
+    check(writer.encodeStrings(limits) == expected, "string section wire layout");
     limits.max_graph_bytes = expected.size();
-    check(writer.encode_strings(limits) == expected, "exact byte budget");
+    check(writer.encodeStrings(limits) == expected, "exact byte budget");
     CStringDictionary reader(offsets, index);
-    reader.decode_strings(expected, limits);
+    reader.decodeStrings(expected, limits);
     check(reader.snapshot() == writer.snapshot(), "ordered pool snapshot");
-    check(reader.lookup_string(0).empty() && reader.lookup_string(1) == "ab" &&
-              reader.lookup_string(2) == binary,
+    check(reader.lookupString(0).empty() && reader.lookupString(1) == "ab" &&
+              reader.lookupString(2) == binary,
           "string pool round trip");
-    rejects([&] { reader.lookup_string(3); }, "invalid string ID accepted");
+    rejects([&] { reader.lookupString(3); }, "invalid string ID accepted");
     // The count prefix is part of the section, not merely directory overhead.
     --limits.max_graph_bytes;
-    rejects([&] { writer.encode_strings(limits); }, "count prefix excluded from write budget");
+    rejects([&] { writer.encodeStrings(limits); }, "count prefix excluded from write budget");
     rejects(
         [&] {
             CStringDictionary invalid(offsets, index);
-            invalid.decode_strings(expected, limits);
+            invalid.decodeStrings(expected, limits);
         },
         "count prefix excluded from read budget");
     limits = {};
@@ -65,7 +65,7 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
         rejects(
             [&] {
                 CStringDictionary invalid(offsets, index);
-                invalid.decode_strings(std::string_view(expected).substr(0, i), limits);
+                invalid.decodeStrings(std::string_view(expected).substr(0, i), limits);
             },
             "truncated pool accepted");
     }
@@ -75,19 +75,19 @@ void check_pool(BinaryOffsetEncoding offsets, const CStreamIndexCodec& index, un
     rejects(
         [&] {
             CStringDictionary invalid(offsets, index);
-            invalid.decode_strings(duplicate, limits);
+            invalid.decodeStrings(duplicate, limits);
         },
         "duplicate decoded string accepted");
     limits.max_collection = 2;
     rejects(
         [&] {
             CStringDictionary invalid(offsets, index);
-            invalid.decode_strings(expected, limits);
+            invalid.decodeStrings(expected, limits);
         },
         "count limit ignored");
     limits = {};
     limits.max_graph_bytes = 4; // existing pool already holds five payload bytes
-    rejects([&] { writer.intern_string("new", limits); }, "narrower byte budget underflow");
+    rejects([&] { writer.internString("new", limits); }, "narrower byte budget underflow");
     check(writer.snapshot().size() == 3, "failed insertion changed the pool");
 }
 } // namespace

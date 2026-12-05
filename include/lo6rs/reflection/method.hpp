@@ -99,8 +99,8 @@ class CMethod {
         return build_parameters<C, R, Const, A...>(std::move(n), fn, std::move(r),
                                                    std::move(params));
     }
-    memory::any invoke_defaults(const CObject& obj, const std::vector<memory::any>& args) const {
-        if (args.size() < required_parameters() || args.size() > m_params.size())
+    memory::any invokeDefaults(const CObject& obj, const std::vector<memory::any>& args) const {
+        if (args.size() < requiredParameters() || args.size() > m_params.size())
             throw std::invalid_argument("wrong method argument count");
         return m_invoke(obj, args, m_params);
     }
@@ -140,10 +140,10 @@ public:
     const CName& name() const noexcept {
         return m_name;
     }
-    const CType& return_type() const noexcept {
+    const CType& returnType() const noexcept {
         return *m_pResult;
     }
-    Passing return_passing() const noexcept {
+    Passing returnPassing() const noexcept {
         return m_resultPassing;
     }
     const auto& parameters() const noexcept {
@@ -152,13 +152,13 @@ public:
     bool isConst() const noexcept {
         return m_isConst;
     }
-    bool is_runtime_extensible() const noexcept {
+    bool isRuntimeExtensible() const noexcept {
         return m_runtimeExtensible;
     }
-    bool requires_runtime_implementation() const noexcept {
+    bool requiresRuntimeImplementation() const noexcept {
         return m_runtimeImplementationRequired;
     }
-    std::size_t required_parameters() const noexcept {
+    std::size_t requiredParameters() const noexcept {
         std::size_t n = 0;
         for (auto& p : m_params)
             if (!p.defaultValue)
@@ -166,12 +166,12 @@ public:
         return n;
     }
     memory::any invoke(CObject& obj, const std::vector<memory::any>& args) const {
-        return invoke_defaults(obj, args);
+        return invokeDefaults(obj, args);
     }
     memory::any invoke(const CObject& obj, const std::vector<memory::any>& args) const {
         if (!m_isConst)
             throw std::invalid_argument("nonconst method on const receiver");
-        return invoke_defaults(obj, args);
+        return invokeDefaults(obj, args);
     }
 };
 } // namespace lo6rs

@@ -1,7 +1,7 @@
 #include "fixture.hpp"
 
 static int factory_calls = 0;
-static int body_mode = 0;
+static int bodyMode = 0;
 void ParameterizedGraph::graph_parameters_write(std::ostream& s, const CObject& o, const CContext&) {
     detail::put(s, static_cast<char>(dynamic_cast<const SectionNode&>(o).width));
 }
@@ -20,9 +20,9 @@ ParameterizedGraph::graph_construct_read(std::istream& s, const CClassInfo& cls,
 void ParameterizedGraph::graph_body_write(std::ostream& s, const CObject& o, const CContext&,
                                           const std::function<void()>& next) {
     detail::put(s, static_cast<char>(dynamic_cast<const SectionNode&>(o).width ^ 0x55));
-    if (body_mode != 1)
+    if (bodyMode != 1)
         next();
-    if (body_mode == 2) {
+    if (bodyMode == 2) {
         try {
             next();
         } catch (const CError&) {
@@ -34,9 +34,9 @@ void ParameterizedGraph::graph_body_read(std::istream& s, CObject& o, const CCon
                                          const std::function<void()>& next) {
     if (static_cast<std::uint8_t>(detail::get(s)) != (dynamic_cast<SectionNode&>(o).width ^ 0x55))
         throw CError("invalid preview");
-    if (body_mode != 1)
+    if (bodyMode != 1)
         next();
-    if (body_mode == 2) {
+    if (bodyMode == 2) {
         try {
             next();
         } catch (const CError&) {
@@ -106,11 +106,11 @@ void parameterized_test() {
         write_graph(out, *a, f);
         CHECK(out.str() == expected);
         for (int mode : {1, 2}) {
-            body_mode = mode;
+            bodyMode = mode;
             std::ostringstream invalid;
             THROWS(write_graph(invalid, *a, f));
         }
-        body_mode = 0;
+        bodyMode = 0;
         for (int mode : {1, 2}) {
             field_mode = mode;
             std::ostringstream invalid;
@@ -149,12 +149,12 @@ void parameterized_test() {
         CHECK(SectionNode::live == 0);
     }
     for (int mode : {1, 2}) {
-        body_mode = mode;
+        bodyMode = mode;
         std::istringstream in(expected);
         THROWS(read_graph(in, f));
         CHECK(SectionNode::live == 0);
     }
-    body_mode = 0;
+    bodyMode = 0;
     for (int mode : {1, 2}) {
         field_mode = mode;
         std::istringstream in(expected);

@@ -6,7 +6,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::REMAINING_EXTENT};
     }
     void write(std::ostream& out, std::string_view v, const CContext&,
@@ -36,7 +36,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::SCHEMA_EXTENT};
     }
     void write(std::ostream& out, std::size_t n) const override {
@@ -49,16 +49,16 @@ public:
     }
 };
 void boundaries() {
-    CHECK(network_index32()->boundary_contract().fixed_bytes == 4);
-    CHECK(varuint_index()->boundary_contract().kind == StreamBoundaryKind::INTRINSIC);
-    CHECK(decimal_integer()->boundary_contract().kind == StreamBoundaryKind::GRAMMAR_SEPARATOR);
-    CHECK(little_endian_integer()->boundary_contract().kind == StreamBoundaryKind::SCHEMA_EXTENT);
-    CHECK(quoted_string()->boundary_contract().kind == StreamBoundaryKind::ENCLOSURE);
-    CHECK(terminated_string()->boundary_contract().kind == StreamBoundaryKind::TERMINATOR);
-    CHECK(length_prefixed_string(network_index32())->boundary_contract().kind ==
+    CHECK(network_index32()->boundaryContract().fixed_bytes == 4);
+    CHECK(varuint_index()->boundaryContract().kind == StreamBoundaryKind::INTRINSIC);
+    CHECK(decimal_integer()->boundaryContract().kind == StreamBoundaryKind::GRAMMAR_SEPARATOR);
+    CHECK(little_endian_integer()->boundaryContract().kind == StreamBoundaryKind::SCHEMA_EXTENT);
+    CHECK(quoted_string()->boundaryContract().kind == StreamBoundaryKind::ENCLOSURE);
+    CHECK(terminated_string()->boundaryContract().kind == StreamBoundaryKind::TERMINATOR);
+    CHECK(length_prefixed_string(network_index32())->boundaryContract().kind ==
           StreamBoundaryKind::BYTE_LENGTH_PREFIX);
-    CHECK(positional_field()->boundary_contract().kind == StreamBoundaryKind::DELEGATED);
-    CHECK(length_framed_field(network_index32())->boundary_contract().kind ==
+    CHECK(positional_field()->boundaryContract().kind == StreamBoundaryKind::DELEGATED);
+    CHECK(length_framed_field(network_index32())->boundaryContract().kind ==
           StreamBoundaryKind::BYTE_LENGTH_PREFIX);
     CContext c;
     auto config = CStreamValueConfiguration::packed();

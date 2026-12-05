@@ -32,7 +32,7 @@ class CGraphReadSession {
     std::size_t size() const noexcept {
         return m_records.size();
     }
-    void index_records() {
+    void indexRecords() {
         m_result.m_nodes.resize(size());
         m_result.m_encoding = m_context.object_identity;
         if (m_context.object_identity == ObjectIdentityEncoding::FORMAT_DEFINED)
@@ -43,7 +43,7 @@ class CGraphReadSession {
             m_names[i] = std::move(m_records[i].reference.name);
             auto& id = m_result.m_identities[i];
             id = std::move(m_records[i].reference.identity);
-            if (m_plan.inline_definitions() ||
+            if (m_plan.inlineDefinitions() ||
                 m_context.object_identity == ObjectIdentityEncoding::ADDRESS32)
                 (void)address_identity(id);
             else if (m_context.object_identity == ObjectIdentityEncoding::SEQUENTIAL &&
@@ -56,7 +56,7 @@ class CGraphReadSession {
                 throw CError("duplicate or zero graph identity");
     }
     void installInlineServices() {
-        if (!m_plan.inline_definitions())
+        if (!m_plan.inlineDefinitions())
             return;
         m_context.read_graph_reference = [this](std::istream& stream, const CContext& child) {
             auto ref = m_format.inline_graph->read_reference(stream, child);
@@ -72,7 +72,7 @@ class CGraphReadSession {
             read_object(stream, value, m_format, child);
         };
     }
-    memory::Vector<const CClassInfo*> authorize_classes() {
+    memory::Vector<const CClassInfo*> authorizeClasses() {
         if (m_context.load_graph_class) {
             memory::UnorderedSet<std::string> requested;
             for (auto& name : m_names)
@@ -107,7 +107,7 @@ class CGraphReadSession {
             m_initial.push_back({&node, ::lo6rs::detail::CPropertySnapshot::capture(*pP, node)});
         m_context.bind(m_result.m_identities[i], node);
     }
-    void construct_known(const memory::Vector<const CClassInfo*>& classes) {
+    void constructKnown(const memory::Vector<const CClassInfo*>& classes) {
         for (std::size_t i = 0; i < size(); ++i) {
             if (!classes[i])
                 continue;
@@ -169,12 +169,12 @@ class CGraphReadSession {
         };
     }
     void finishStreamedBody(std::istream& in) const {
-        if (m_plan.component_envelope())
-            m_context.stream_graph_envelope->finish_body(in, m_format, m_context);
+        if (m_plan.componentEnvelope())
+            m_context.stream_graph_envelope->finishBody(in, m_format, m_context);
         else
             m_format.sequence_item_read(in);
     }
-    void read_streamed_bodies(std::istream& in) {
+    void readStreamedBodies(std::istream& in) {
         for (std::size_t i = 0; i < size(); ++i) {
             read_object(in, m_result.at(i), m_format, m_context);
             finishStreamedBody(in);
@@ -185,7 +185,7 @@ class CGraphReadSession {
         auto body_context = m_context;
         body_context.max_string = m_context.max_graph_bytes;
         for (std::size_t i = 0; i < size(); ++i) {
-            if (m_plan.staged_bodies())
+            if (m_plan.stagedBodies())
                 bodies.push_back(std::move(m_records[i].body));
             else {
                 bodies.push_back(m_format.read_generic(in, body_context).render());
@@ -205,7 +205,7 @@ class CGraphReadSession {
         m_inferredBases =
             infer_unknown_bases(m_names, bodies, m_result, known, m_format, m_context, m_indices);
     }
-    void parse_body(std::size_t i, const std::string& bytes) {
+    void parseBody(std::size_t i, const std::string& bytes) {
         std::istringstream body(bytes);
         if (m_format.graph_body_read)
             reflected_body(
@@ -227,7 +227,7 @@ class CGraphReadSession {
                 throw CError("trailing graph object data");
         }
     }
-    void read_staged_bodies(std::istream& in) {
+    void readStagedBodies(std::istream& in) {
         auto bodies = captureBodies(in);
         inferBases(bodies);
         if (!m_result.m_nodes[0])
@@ -235,7 +235,7 @@ class CGraphReadSession {
                                                       : CObject::staticClassInfo());
         memory::Vector<bool> done(size());
         auto parse = [&](std::size_t i) {
-            parse_body(i, bodies[i]);
+            parseBody(i, bodies[i]);
             done[i] = true;
         };
         // Known nodes can discover placeholders. Revisit newly constructed
@@ -260,9 +260,9 @@ class CGraphReadSession {
                 parse(i);
             }
     }
-    void finish_document(std::istream& in, std::istream& source) {
-        if (!m_plan.staged_bodies()) {
-            if (m_plan.component_envelope())
+    void finishDocument(std::istream& in, std::istream& source) {
+        if (!m_plan.stagedBodies()) {
+            if (m_plan.componentEnvelope())
                 m_context.stream_graph_envelope->finish(in, m_format, m_context);
             else
                 finish_graph_table(in, m_format);
@@ -272,9 +272,9 @@ class CGraphReadSession {
         // A framed configured document owns exactly this object section.
         // Check inside the graph transaction so rejection rolls back owning cycles.
         if (m_format.type == typeid(CBinary) && m_context.binary_document &&
-            m_context.binary_document->requires_document_end() && source.rdbuf()->sgetc() != EOF)
+            m_context.binary_document->requiresDocumentEnd() && source.rdbuf()->sgetc() != EOF)
             throw CError("trailing configured binary object data");
-        m_result.finalize_unknown_definitions(m_format, m_context);
+        m_result.finalizeUnknownDefinitions(m_format, m_context);
     }
     void rollback() {
         // Continue restoring independent properties even if a native setter
@@ -307,18 +307,18 @@ class CGraphReadSession {
         CLimitedInput bounded(source.rdbuf(), m_context.max_graph_bytes);
         std::istream in(&bounded);
         m_records = read_graph_records(in, m_format, m_context, m_plan);
-        index_records();
+        indexRecords();
         installInlineServices();
         // No serialized body has mutated a native object at this stage.
-        const auto classes = authorize_classes();
-        construct_known(classes);
+        const auto classes = authorizeClasses();
+        constructKnown(classes);
         installRelationshipServices();
         try {
-            if (!m_unresolvedClasses && !m_plan.staged_bodies())
-                read_streamed_bodies(in);
+            if (!m_unresolvedClasses && !m_plan.stagedBodies())
+                readStreamedBodies(in);
             else
-                read_staged_bodies(in);
-            finish_document(in, source);
+                readStagedBodies(in);
+            finishDocument(in, source);
         } catch (...) {
             rollback();
             throw;

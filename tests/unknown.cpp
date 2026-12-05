@@ -170,8 +170,8 @@ int main() {
               reopened.genericProperties()[0].value == fresh.genericProperties()[0].value);
         CHECK(membership.redo() && fresh.genericProperties().empty());
         membership.transaction([](editor::CSession& e) {
-            e.add_generic_text("First", "1");
-            e.add_generic_text("Second", "2");
+            e.addGenericText("First", "1");
+            e.addGenericText("Second", "2");
             e.editGenericText("First", "3");
             e.eraseGeneric("Second");
         });
@@ -181,7 +181,7 @@ int main() {
         CHECK(membership.redo() && fresh.genericProperties().size() == 1);
         THROWS(membership.transaction([](editor::CSession& e) {
             e.eraseGeneric("First");
-            e.add_generic_text("a", "5");
+            e.addGenericText("a", "5");
         }));
         CHECK(fresh.genericProperties().size() == 1 &&
               fresh.genericProperties()[0].key == "First");

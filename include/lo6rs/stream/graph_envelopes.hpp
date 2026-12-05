@@ -21,7 +21,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    StreamGraphBodyMode body_mode() const noexcept override {
+    StreamGraphBodyMode bodyMode() const noexcept override {
         return StreamGraphBodyMode::STREAMED;
     }
     void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
@@ -32,7 +32,7 @@ public:
                                            const CContext& c) const override {
         return detail::read_graph_table(in, f, c);
     }
-    void finish_body(std::istream& in, const CFormat& f, const CContext&) const override {
+    void finishBody(std::istream& in, const CFormat& f, const CContext&) const override {
         f.sequence_item_read(in);
     }
     void finish(std::istream& in, const CFormat& f, const CContext&) const override {
@@ -49,7 +49,7 @@ public:
         : m_pCount(std::move(count)), m_pBody(std::move(pBody)) {
         if (!m_pCount)
             throw CError("missing graph record count codec");
-        require_stream_index_boundary(m_pCount->boundary_contract());
+        require_stream_index_boundary(m_pCount->boundaryContract());
         require_payload_frame(m_pBody);
     }
     // Class and identity representations come from the enclosing profile,
@@ -64,7 +64,7 @@ public:
         m_pCount->write(out, records.size());
         for (const auto& record : records) {
             if (c.binary_document)
-                c.binary_document->write_class(out, record.reference.name, c);
+                c.binary_document->writeClass(out, record.reference.name, c);
             else
                 detail::graph_string(out, record.reference.name, f, c);
             detail::graph_identity_write(out, record.reference.identity, f, c);
@@ -82,7 +82,7 @@ public:
         auto remaining = c.max_graph_bytes;
         for (std::size_t i = 0; i < n; ++i) {
             CInlineGraphRecord record;
-            record.reference.name = c.binary_document ? c.binary_document->read_class(in, c)
+            record.reference.name = c.binary_document ? c.binary_document->readClass(in, c)
                                                       : detail::graph_string(in, f, c);
             record.reference.identity = detail::graph_identity_read(in, f, c);
             for (auto size : {record.reference.name.size(), record.reference.identity.size()}) {

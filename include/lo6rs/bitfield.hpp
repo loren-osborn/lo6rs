@@ -86,7 +86,7 @@ class CBitfieldType final : public CNativeType<U> {
     std::vector<CBitfieldMember> m_members;
     std::uint64_t m_used{};
     U m_default{};
-    bool semantic_encoding(const serialization::CFormat& f) const {
+    bool semanticEncoding(const serialization::CFormat& f) const {
         return f.human_readable ||
                (f.named_enumerations &&
                 std::any_of(m_members.begin(), m_members.end(), [](const CBitfieldMember& m) {
@@ -170,7 +170,7 @@ public:
     }
     void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        if (!semantic_encoding(f)) {
+        if (!semanticEncoding(f)) {
             CNativeType<U>::write(s, pP, f, c);
             return;
         }
@@ -190,7 +190,7 @@ public:
     }
     void read(std::istream& s, void* pP, const serialization::CFormat& f,
               const serialization::CContext& c) const override {
-        if (!semantic_encoding(f)) {
+        if (!semanticEncoding(f)) {
             CNativeType<U>::read(s, pP, f, c);
             return;
         }

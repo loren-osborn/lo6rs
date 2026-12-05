@@ -111,23 +111,23 @@ static void traversal_failure_sweep() {
         const auto before = probe::outstanding();
         {
             CObjectWriteTraversal graph(TraversalTopology::GRAPH);
-            graph.retain_identity(existing, "existing");
-            CHECK(graph.begin_definition(existing, 2));
+            graph.retainIdentity(existing, "existing");
+            CHECK(graph.beginDefinition(existing, 2));
             probe::fail_after(n);
             try {
-                graph.retain_identity(target, "target");
+                graph.retainIdentity(target, "target");
                 probe::cancel_failure();
                 succeeded = true;
             } catch (const std::bad_alloc&) {
                 probe::cancel_failure();
                 ++failures;
-                CHECK(graph.node_count() == 1 && &graph.node(0) == &existing);
+                CHECK(graph.nodeCount() == 1 && &graph.node(0) == &existing);
                 CHECK(graph.identity(0) == "existing");
-                graph.retain_identity(target, "target");
+                graph.retainIdentity(target, "target");
             }
-            CHECK(graph.node_count() == 2 && &graph.node(1) == &target);
-            CHECK(graph.identity(1) == "target" && graph.begin_definition(target, 2));
-            CHECK(!graph.begin_definition(existing, 2));
+            CHECK(graph.nodeCount() == 2 && &graph.node(1) == &target);
+            CHECK(graph.identity(1) == "target" && graph.beginDefinition(target, 2));
+            CHECK(!graph.beginDefinition(existing, 2));
         }
         CHECK(probe::outstanding() == before);
     }

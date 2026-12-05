@@ -18,14 +18,14 @@ class CStringDictionary final : public CStreamStringPool {
     memory::Vector<std::size_t> m_offsets;
     std::string m_blob;
     CStreamDictionary<memory::String, memory::CStringHash, std::equal_to<>> m_strings;
-    void put_index(std::ostream& out, std::size_t n) const {
+    void putIndex(std::ostream& out, std::size_t n) const {
         m_index.write(out, n);
     }
 
 public:
     CStringDictionary(BinaryOffsetEncoding offsets_encoding, const CStreamIndexCodec& index)
         : m_offsetsEncoding(offsets_encoding), m_index(index) {}
-    std::size_t intern_string(std::string_view value, const CContext& c) override {
+    std::size_t internString(std::string_view value, const CContext& c) override {
         if (value.size() > c.max_string)
             throw CError("binary string limit exceeded");
         if (auto found = m_strings.find(value))
@@ -39,7 +39,7 @@ public:
         return id;
     }
     /// Borrow the exact byte spelling associated with an encounter-order ID.
-    std::string_view lookup_string(std::size_t id) const override {
+    std::string_view lookupString(std::size_t id) const override {
         if (id >= m_offsets.size())
             throw CError("invalid binary string index");
         auto start = m_offsets[id];
@@ -47,7 +47,7 @@ public:
         return std::string_view(m_blob).substr(start, end - start);
     }
     /// Encode the count, offset directory and blob within the complete section budget.
-    std::string encode_strings(const CContext& c) const {
+    std::string encodeStrings(const CContext& c) const {
         auto width = m_offsetsEncoding == BinaryOffsetEncoding::FIXED32 ? 4u : 8u;
         if (m_offsets.size() >= c.max_graph_bytes / width ||
             m_blob.size() > c.max_graph_bytes - (m_offsets.size() + 1) * width)
@@ -57,7 +57,7 @@ public:
         detail::CLimitedOutput bounded(&buffer, remaining);
         std::ostream out(&bounded);
         // N starts plus terminal offset. Equal adjacent offsets encode empty strings.
-        put_index(out, m_offsets.size());
+        putIndex(out, m_offsets.size());
         auto put_offset = [&](std::size_t offset) {
             if (width == 4) {
                 if (offset > UINT32_MAX)
@@ -73,7 +73,7 @@ public:
         return std::move(buffer).str();
     }
     /// Decode into a fresh reader pool; reject duplicate entries and malformed offsets.
-    void decode_strings(std::string_view bytes, const CContext& c) {
+    void decodeStrings(std::string_view bytes, const CContext& c) {
         if (bytes.size() > c.max_graph_bytes)
             throw CError("binary string dictionary byte limit exceeded");
         std::istringstream in{std::string(bytes)};
@@ -98,7 +98,7 @@ public:
         require_end(in);
         memory::UnorderedSet<std::string_view> unique;
         for (std::size_t i = 0; i < n; ++i) {
-            auto v = lookup_string(i);
+            auto v = lookupString(i);
             if (v.size() > c.max_string || !unique.insert(v).second)
                 throw CError("invalid or duplicate pooled string");
         }
@@ -107,7 +107,7 @@ public:
     memory::Vector<std::string> snapshot() const {
         memory::Vector<std::string> result;
         for (std::size_t i = 0; i < m_offsets.size(); ++i)
-            result.emplace_back(lookup_string(i));
+            result.emplace_back(lookupString(i));
         return result;
     }
 };

@@ -18,7 +18,7 @@ define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const cha
                                                              &NativeDecision::staticClassInfo());
     definition->addRuntimeProperty(CName{"threshold", "Threshold"},
                                      integer_type<int>(0, 100, threshold));
-    definition->implement_method(
+    definition->implementMethod(
         "decide",
         [weak = std::weak_ptr(host), function = std::move(function_name)](
             CObjectView receiver,
@@ -28,13 +28,13 @@ define_script_decision(const std::shared_ptr<RuntimeScriptHost>& host, const cha
                 throw std::runtime_error("runtime script host expired");
             const auto& signature = receiver.read().classInfo().method("decide");
             auto token = active->session.bind(receiver.read());
-            return active->session.invoke_callable(
+            return active->session.invokeCallable(
                 [&](const Array& values) {
                     Array with_receiver{token};
                     with_receiver.insert(with_receiver.end(), values.begin(), values.end());
                     return active->engine.call_global(function, with_receiver);
                 },
-                signature.return_type(), signature.parameters(), args);
+                signature.returnType(), signature.parameters(), args);
         });
     const auto* descriptor = definition.get();
     register_runtime_class(std::move(definition), [](const CClassInfo& info) {
@@ -85,12 +85,12 @@ void script_class_declarations() {
     declarations->allow_type<int>("threshold", [](CSession& s, const std::optional<CValue>& initial) {
         auto type = integer_type<int>(0, 100);
         return initial ? integer_type<int>(
-                             0, 100, lo6rs::memory::any_cast<int>(s.decode_value(*type, *initial)))
+                             0, 100, lo6rs::memory::any_cast<int>(s.decodeValue(*type, *initial)))
                        : type;
     });
     declarations->allow_type<bool>("boolean", [](CSession& s, const std::optional<CValue>& initial) {
         return initial ? boolean_type(lo6rs::memory::any_cast<bool>(
-                             s.decode_value(*boolean_type(), *initial)))
+                             s.decodeValue(*boolean_type(), *initial)))
                        : boolean_type();
     });
     engine->bind_host_callable("defineClass", [declarations](const Array& args) -> CValue {

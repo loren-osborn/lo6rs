@@ -143,28 +143,28 @@ int main() try {
         return std::get<double>(a[0]) + std::get<double>(a[1]);
     };
     CHECK(memory::any_cast<int>(
-              script.invoke_callable(callback, *integer_type<int>(0, 20), signature, {4})) == 7);
-    THROWS(script.invoke_callable(callback, *integer_type<int>(), signature, {}));
-    THROWS(script.invoke_callable(callback, *integer_type<int>(), signature, {11}));
+              script.invokeCallable(callback, *integer_type<int>(0, 20), signature, {4})) == 7);
+    THROWS(script.invokeCallable(callback, *integer_type<int>(), signature, {}));
+    THROWS(script.invokeCallable(callback, *integer_type<int>(), signature, {11}));
     CHECK(called == 1);
-    THROWS(script.invoke_callable(callback, *integer_type<int>(0, 5), signature, {4}));
-    THROWS(script.invoke_callable({}, *integer_type<int>(), signature, {4}));
-    THROWS(script.invoke_callable(callback, *void_type(), signature, {4}));
+    THROWS(script.invokeCallable(callback, *integer_type<int>(0, 5), signature, {4}));
+    THROWS(script.invokeCallable({}, *integer_type<int>(), signature, {4}));
+    THROWS(script.invokeCallable(callback, *void_type(), signature, {4}));
     CHECK(!script
-               .invoke_callable(
+               .invokeCallable(
                    [](const scripting::Array&) -> scripting::CValue { return std::monostate{}; },
                    *void_type(), {}, {})
                .has_value());
     auto broken = signature;
     broken[1].passing = Passing::MUTABLE_REFERENCE;
-    THROWS(script.invoke_callable(callback, *integer_type<int>(), broken, {4}));
+    THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));
     broken = signature;
     broken[1].internal_name = "a";
-    THROWS(script.invoke_callable(callback, *integer_type<int>(), broken, {4}));
+    THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));
     broken = signature;
     broken[0].defaultValue = 1;
     broken[1].defaultValue.reset();
-    THROWS(script.invoke_callable(callback, *integer_type<int>(), broken, {4}));
+    THROWS(script.invokeCallable(callback, *integer_type<int>(), broken, {4}));
     std::cout << "presentation and composites PASS\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

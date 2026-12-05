@@ -72,7 +72,7 @@ public:
     }
     void write(std::ostream& s, const void* pP, const serialization::CFormat& f,
                const serialization::CContext& c) const override {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         auto& v = *static_cast<const Value*>(pP);
         validate(pP);
         if (v && !c.max_collection)
@@ -87,11 +87,11 @@ public:
     }
     memory::any readDefault(std::istream& s, const serialization::CFormat& f,
                              const serialization::CContext& c) const override {
-        auto child = c.sequence_element();
+        auto child = c.sequenceElement();
         auto sequence = serialization::detail::sequence_reader(s, f, c.max_collection ? 1 : 0, c);
         Value next;
         if (sequence.next()) {
-            sequence.begin_item();
+            sequence.beginItem();
             next.emplace(memory::any_cast<T>(m_pElement->readDefault(s, f, child)));
             sequence.item();
         }

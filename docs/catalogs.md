@@ -32,7 +32,7 @@ struct ModelsTag { using dependencies = CDependencies<ImagesTag>; };
 using Models = DynamicResourceList<Model, ModelsTag>;
 ```
 
-`CImage` and `Model` are application types. Prefer `append_named(name, loader)` for ordinary asset names, including exact paths; the loader returns `std::unique_ptr<Payload>`. `findCanonicalId(name)` performs exact, non-loading lookup. `seal()` fixes a static catalog's membership. Dynamic catalogs support append and `erase(index)` if the entry is unreferenced, not loading and not permanently resident. Filesystem discovery and physical location are application policies.
+`CImage` and `Model` are application types. Prefer `appendNamed(name, loader)` for ordinary asset names, including exact paths; the loader returns `std::unique_ptr<Payload>`. `findCanonicalId(name)` performs exact, non-loading lookup. `seal()` fixes a static catalog's membership. Dynamic catalogs support append and `erase(index)` if the entry is unreferenced, not loading and not permanently resident. Filesystem discovery and physical location are application policies.
 
 A canonical name is permanently associated with its index within the catalog. Deletion leaves the reserved refcount tombstone and hides the entry from live lookup and iteration. Re-registering the same canonical name restores that index, with zero references, a new loader and no resident payload. A different name always receives a new index. Failed reinstatement preserves the tombstone. `extent()` includes tombstones; `size()` does not. `ids()` and range iteration visit live indices in the ordering policy, not payloads or physical storage order. The default compares canonical names lexically as unsigned bytes; custom strict weak orderings can be supplied. A rename creates a different named resource and explicitly migrates references. No persisted index manifest is required.
 
@@ -46,7 +46,7 @@ Each live entry has an unsigned count and an optional unique payload. `retain(in
 
 | Operation | Retention effect | Residency effect |
 |---|---|---|
-| `append_named`, `findCanonicalId`, enumeration (and transitional registration/lookup) | No retaining reference created | No load |
+| `appendNamed`, `findCanonicalId`, enumeration (and transitional registration/lookup) | No retaining reference created | No load |
 | Construct/copy `CResourceIndex` | Increment target count | No load |
 | Move `CResourceIndex` | Transfer reference | No load |
 | Destroy reference | Decrement count | No unload |

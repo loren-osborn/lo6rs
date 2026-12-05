@@ -127,11 +127,11 @@ int main() {
                 CHECK(original.append({"revived", "Original"}, load) == old);
             }
             CHECK(original.extent() == extent + 1 && loads == 0);
-            auto file = original.append_named("art/GreenGrass.tga", load);
+            auto file = original.appendNamed("art/GreenGrass.tga", load);
             CHECK(original.findCanonicalId("art/GreenGrass.tga") == file);
             THROWS(original.findCanonicalId("Art/Green Grass.tga"));
             original.erase(file);
-            CHECK(original.append_named("art/GreenGrass.tga", load) == file);
+            CHECK(original.appendNamed("art/GreenGrass.tga", load) == file);
         }
         // Simulate a new execution where discovery order and local indices change.
         {

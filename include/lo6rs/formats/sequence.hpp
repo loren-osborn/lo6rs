@@ -48,7 +48,7 @@ public:
     }
     bool next() {
         const bool more =
-            m_pCollection ? (m_probe ? m_pCollection->has_item(m_in, *m_pContext) : m_consumed < m_count)
+            m_pCollection ? (m_probe ? m_pCollection->hasItem(m_in, *m_pContext) : m_consumed < m_count)
                         : (m_pHasItem ? m_pHasItem(m_in) : m_consumed < m_count);
         if (!more)
             return false;
@@ -57,15 +57,15 @@ public:
         return true;
     }
     // Kept separate from next(): next() also probes for excess items in finish().
-    void begin_item() {
+    void beginItem() {
         if (m_pCollection)
-            m_pCollection->item_begin_read(m_in, *m_pContext, m_consumed);
+            m_pCollection->itemBeginRead(m_in, *m_pContext, m_consumed);
         else if (m_pPrefix)
             m_pPrefix(m_in, *m_pContext, m_consumed);
     }
     void item() {
         if (m_pCollection)
-            m_pCollection->item_end_read(m_in, *m_pContext);
+            m_pCollection->itemEndRead(m_in, *m_pContext);
         else
             m_pItem(m_in);
         ++m_consumed;
@@ -86,7 +86,7 @@ template <class F> void sequence_begin(std::ostream& out, std::size_t count, con
     }
     if constexpr (std::same_as<F, CBinary>)
         if (c.binary_document) {
-            c.binary_document->write_count(out, count);
+            c.binary_document->writeCount(out, count);
             return;
         }
     if constexpr (requires { F::sequence_begin_context_write(out, count, c); })
@@ -97,7 +97,7 @@ template <class F> void sequence_begin(std::ostream& out, std::size_t count, con
 template <class F> std::size_t sequence_count(std::istream& in, const CContext& c) {
     if constexpr (std::same_as<F, CBinary>)
         if (c.binary_document)
-            return c.binary_document->read_count(in);
+            return c.binary_document->readCount(in);
     if constexpr (requires { F::sequence_begin_context_read(in, c); })
         return F::sequence_begin_context_read(in, c);
     else
@@ -124,7 +124,7 @@ CSequenceReader sequence_reader(std::istream& in, std::size_t limit, const CCont
 template <class F>
 void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index) {
     if (c.stream_collections) {
-        c.stream_collections->item_begin_write(out, c, index);
+        c.stream_collections->itemBeginWrite(out, c, index);
         return;
     }
     if constexpr (requires { &F::sequence_item_begin_write; })
@@ -134,7 +134,7 @@ void sequence_item_begin(std::ostream& out, const CContext& c, std::size_t index
 }
 template <class F> void sequence_item_end(std::ostream& out, const CContext& c) {
     if (c.stream_collections)
-        c.stream_collections->item_end_write(out, c);
+        c.stream_collections->itemEndWrite(out, c);
     else
         F::sequence_item_write(out);
 }
@@ -152,7 +152,7 @@ inline CSequenceReader sequence_reader(std::istream& in, const CFormat& f, std::
         return {in, limit, c};
     return {in,
             limit,
-            f.type == typeid(CBinary) && c.binary_document ? c.binary_document->read_count(in)
+            f.type == typeid(CBinary) && c.binary_document ? c.binary_document->readCount(in)
             : f.sequence_begin_context_read               ? f.sequence_begin_context_read(in, c)
                                                           : f.sequence_begin_read(in),
             f.sequence_has_item,
@@ -166,7 +166,7 @@ inline void sequence_begin(std::ostream& out, const CFormat& f, std::size_t coun
     if (c.stream_collections)
         c.stream_collections->begin_write(out, count, c);
     else if (f.type == typeid(CBinary) && c.binary_document)
-        c.binary_document->write_count(out, count);
+        c.binary_document->writeCount(out, count);
     else if (f.sequence_begin_context_write)
         f.sequence_begin_context_write(out, count, c);
     else
@@ -175,7 +175,7 @@ inline void sequence_begin(std::ostream& out, const CFormat& f, std::size_t coun
 inline void sequence_item_begin(std::ostream& out, const CFormat& f, const CContext& c,
                                 std::size_t index) {
     if (c.stream_collections) {
-        c.stream_collections->item_begin_write(out, c, index);
+        c.stream_collections->itemBeginWrite(out, c, index);
         return;
     }
     if (f.sequence_item_begin_write)
@@ -185,7 +185,7 @@ inline void sequence_item_begin(std::ostream& out, const CFormat& f, const CCont
 }
 inline void sequence_item_end(std::ostream& out, const CFormat& f, const CContext& c) {
     if (c.stream_collections)
-        c.stream_collections->item_end_write(out, c);
+        c.stream_collections->itemEndWrite(out, c);
     else
         f.sequence_item_write(out);
 }

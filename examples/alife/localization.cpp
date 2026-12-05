@@ -20,7 +20,7 @@ void extract_localization(const fs::path& levels_directory, const fs::path& outp
         extraction.record(CLocalizedString(ref->data->title, "level title"),
                           std::string(levels().itemName(index).m_programmatic));
     }
-    extraction.write_files(output);
+    extraction.writeFiles(output);
 }
 void write_language_pack(const fs::path& path) {
     using namespace localization;

@@ -3,7 +3,7 @@
 void sections() {
     CStreamSectionPlan plan(
         {{"objects", {"classes", "strings"}}, {"strings", {}}, {"classes", {"strings"}}});
-    CHECK(plan.read_order() == (memory::Vector<std::size_t>{1, 2, 0}));
+    CHECK(plan.readOrder() == (memory::Vector<std::size_t>{1, 2, 0}));
     CHECK(plan.finalizationOrder() == (memory::Vector<std::size_t>{0, 2, 1}));
     THROWS(CStreamSectionPlan({{"a", {"missing"}}}));
     THROWS(CStreamSectionPlan({{"a", {"b"}}, {"b", {"a"}}}));
@@ -62,6 +62,6 @@ void primitive_validation() {
     THROWS(session.write_string(too_long, "ab", limits));
     std::istringstream too_long_input("\"000000026162\"");
     THROWS(session.read_string(too_long_input, limits));
-    THROWS(session.write_integer(too_long, 256, {1, StreamSignedness::UNSIGNED_VALUE}));
-    THROWS(session.write_integer(too_long, 0, {3, StreamSignedness::UNSIGNED_VALUE}));
+    THROWS(session.writeInteger(too_long, 256, {1, StreamSignedness::UNSIGNED_VALUE}));
+    THROWS(session.writeInteger(too_long, 0, {3, StreamSignedness::UNSIGNED_VALUE}));
 }

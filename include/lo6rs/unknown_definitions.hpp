@@ -81,7 +81,7 @@ struct CUnknownClass {
     std::string_view name() const noexcept {
         return definitions->class_name;
     }
-    const CClassInfo& native_base() const noexcept {
+    const CClassInfo& nativeBase() const noexcept {
         return *definitions->native_class;
     }
 };

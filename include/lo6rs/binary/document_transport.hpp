@@ -43,7 +43,7 @@ struct CDocumentTransport {
     const CSectionLayout& m_layout;
     const CStreamBinaryHeaderCodec& m_header;
     std::size_t extent;
-    std::size_t header_size() const noexcept {
+    std::size_t headerSize() const noexcept {
         return extent;
     }
     /// Assemble already encoded sections, without native schema or object knowledge.
@@ -56,7 +56,7 @@ struct CDocumentTransport {
             return;
         }
         memory::Vector<std::uint64_t> offsets(sections.size());
-        std::uint64_t total = header_size();
+        std::uint64_t total = headerSize();
         for (auto slot : m_layout.slots) {
             offsets[slot] = total;
             if (total > max_bytes || sections[slot].size() > max_bytes - total)
@@ -67,7 +67,7 @@ struct CDocumentTransport {
         // Stage and check the header before touching the destination, just like
         // the object payload. The component cannot overrun its declared extent.
         std::stringbuf header_buffer;
-        auto header_remaining = header_size();
+        auto header_remaining = headerSize();
         detail::CLimitedOutput header_limit(&header_buffer, header_remaining);
         std::ostream header_out(&header_limit);
         m_header.write(header_out, header);
@@ -91,9 +91,9 @@ struct CDocumentTransport {
         const bool allow_empty_objects = inspect || mode == DocumentMode::FOREST;
         if (m_configuration.magic.empty())
             throw CError("bare binary has no inspectable document header");
-        if (max_bytes < header_size())
+        if (max_bytes < headerSize())
             throw CError("binary header byte limit exceeded");
-        detail::CLimitedInput header_limit(in.rdbuf(), header_size());
+        detail::CLimitedInput header_limit(in.rdbuf(), headerSize());
         std::istream header_in(&header_limit);
         auto header = m_header.read(header_in, m_configuration.extra_sections.size());
         if (!header_in || header_limit.remaining() || header.magic != m_configuration.magic ||
@@ -112,11 +112,11 @@ struct CDocumentTransport {
             throw CError("binary document configuration or mode mismatch");
         const auto& offsets = header.offsets;
         const auto total = header.total;
-        if (total > max_bytes || total < header_size())
+        if (total > max_bytes || total < headerSize())
             throw CError("binary document size limit exceeded");
         // A present zero-length auxiliary section differs from a disabled slot.
         memory::Vector<std::optional<std::size_t>> sizes(offsets.size());
-        std::uint64_t cursor = header_size();
+        std::uint64_t cursor = headerSize();
         for (std::size_t j = 0; j < m_layout.slots.size(); ++j) {
             auto i = m_layout.slots[j];
             auto end = j + 1 == m_layout.slots.size() ? total : offsets[m_layout.slots[j + 1]];

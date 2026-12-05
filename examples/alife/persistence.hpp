@@ -30,7 +30,7 @@ std::shared_ptr<T> decode(std::istream& in, const CFormat& f, bool level,
         read_object_strict(in, *root, f, context(false, legacy_level));
     } else {
         auto graph = read_graph_strict(in, f, context());
-        root = std::dynamic_pointer_cast<T>(graph.shared_root());
+        root = std::dynamic_pointer_cast<T>(graph.sharedRoot());
         if (auto game = dynamic_cast<const Game*>(root.get()))
             validate_companions(*game);
         if (auto experiment = dynamic_cast<const EvolutionExperiment*>(root.get()))

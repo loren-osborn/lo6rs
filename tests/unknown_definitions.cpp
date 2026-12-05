@@ -61,7 +61,7 @@ int main() {
         auto read = [&](const std::string& text) { return read_with(text, c); };
         auto graph = read(input);
         CHECK(graph.unknown_classes().size() == 2);
-        CHECK(graph.unknown_property_sets().size() == 3);
+        CHECK(graph.unknownPropertySets().size() == 3);
         auto first = graph.at(0).genericData();
         auto second = graph.at(1).genericData();
         auto empty = graph.at(2).genericData();
@@ -73,7 +73,7 @@ int main() {
               first->unknown_class == empty->unknown_class);
         CHECK(first->unknown_class != different->unknown_class);
         CHECK(first->unknown_class->name() == "Missing A");
-        CHECK(&first->unknown_class->native_base() == &CObject::staticClassInfo());
+        CHECK(&first->unknown_class->nativeBase() == &CObject::staticClassInfo());
         auto definition = first->unknown_definitions;
         CHECK(definition == second->unknown_definitions &&
               definition == empty->unknown_definitions);
@@ -130,7 +130,7 @@ int main() {
         CHECK(fields[0].inferred && fields[0].type_owner == floating);
         CHECK(typed_session.editable("Extra"));
         auto inferred = reflected_property(CObjectView(typed_copy), "Extra");
-        CHECK(inferred.inferred() && !inferred.native_property());
+        CHECK(inferred.inferred() && !inferred.nativeProperty());
         CHECK(inferred.inferredDefinition() ==
               typed_copy.genericData()->unknown_definitions->find("Extra"));
         CHECK(memory::any_cast<double>(inferred.boxed()) == 12.0);
@@ -139,7 +139,7 @@ int main() {
         THROWS(typed_session.reset("Extra"));
         THROWS(typed_session.insertDefault("Nested", 0));
         auto native = reflected_property(CObjectView(typed.at(4)), "value");
-        CHECK(!native.inferred() && native.native_property() &&
+        CHECK(!native.inferred() && native.nativeProperty() &&
               memory::any_cast<int>(native.boxed()) == 1);
         CHECK(reflected_properties(CObjectView(typed.at(4))).size() == 2);
         auto readonly = reflected_property(CObjectView(std::as_const(typed_copy)), "Extra");
@@ -223,7 +223,7 @@ int main() {
         }();
         THROWS(expired.boxed());
         THROWS(expired.assign(3.0));
-        auto survivor = graph.shared_at(0);
+        auto survivor = graph.sharedAt(0);
         auto copied = dynamic_cast<CUnknownObject&>(*survivor);
         CHECK(copied.genericData()->unknown_definitions == definition);
         editor::CSession session(nullptr, nullptr, &format<CLegacyText>());
@@ -255,8 +255,8 @@ int main() {
         })";
         auto known_graph = read(known_only);
         CHECK(known_graph.unknown_classes().empty());
-        CHECK(known_graph.unknown_property_sets().size() == 1);
-        auto known_definition = known_graph.unknown_property_sets()[0];
+        CHECK(known_graph.unknownPropertySets().size() == 1);
+        auto known_definition = known_graph.unknownPropertySets()[0];
         CHECK(known_definition->instance_count == 2);
         CHECK(known_definition->find("Extra")->suggested_type == integer);
         CHECK(known_definition->find("Extra")->observed_instances == 1);
@@ -275,7 +275,7 @@ int main() {
             return memory::Vector<TypePtr>{bounded, floating, integer};
         };
         CHECK(read_with(known_only, ranked)
-                  .unknown_property_sets()[0]
+                  .unknownPropertySets()[0]
                   ->find("Extra")
                   ->suggested_type == floating);
         // The second sample disqualifies float for the whole population.
@@ -288,7 +288,7 @@ int main() {
             return memory::Vector<TypePtr>{single, floating, wide_integer};
         };
         auto precise_graph = read_with(precision, precise);
-        CHECK(precise_graph.unknown_property_sets()[0]->find("Extra")->suggested_type == floating);
+        CHECK(precise_graph.unknownPropertySets()[0]->find("Extra")->suggested_type == floating);
         CHECK(precise_graph.at(0).genericProperties()[0].promoted->get<double>() == 1.25);
         CHECK(precise_graph.at(1).genericProperties()[0].promoted->get<double>() == 16777217.0);
         // A shortest floating spelling can conceal rounding. Require exact value evidence.
@@ -378,7 +378,7 @@ int main() {
         const std::string fully_known = R"({"Classes" = [1;"Sample";];
             "Objects" = [1;{"Value" = 5;};];})";
         auto ordinary = read_with(fully_known, invalid);
-        CHECK(ordinary.unknown_property_sets().empty() && ordinary.unknown_classes().empty());
+        CHECK(ordinary.unknownPropertySets().empty() && ordinary.unknown_classes().empty());
         std::cout << "unknown definition populations PASS\n";
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

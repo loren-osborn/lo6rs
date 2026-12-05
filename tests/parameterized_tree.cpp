@@ -95,7 +95,7 @@ void ParameterizedTree::tree_embedded_parameters_read(std::istream& in, CObject&
     }
 }
 // Synthetic body framing: width bytes before reflected fields and a trailer.
-static int body_mode = 0;
+static int bodyMode = 0;
 void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, const CContext& c,
                                       const std::function<void()>& reflected) {
     auto sized = dynamic_cast<const Sized*>(&object);
@@ -104,9 +104,9 @@ void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, 
             throw CError("invalid pixel payload");
         out.write(sized->pixels.data(), sized->pixels.size());
     }
-    if (body_mode == 1)
+    if (bodyMode == 1)
         return;
-    if (body_mode == 4) {
+    if (bodyMode == 4) {
         try {
             reflected();
         } catch (const std::exception&) {
@@ -114,9 +114,9 @@ void SpecializedTree::tree_body_write(std::ostream& out, const CObject& object, 
         }
     } else
         reflected();
-    if (body_mode == 2)
+    if (bodyMode == 2)
         reflected();
-    if (body_mode == 3) {
+    if (bodyMode == 3) {
         try {
             reflected();
         } catch (const CError&) {
@@ -135,9 +135,9 @@ void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const CC
         if (!in.read(sized->pixels.data(), sized->pixels.size()))
             throw CError("truncated pixels");
     }
-    if (body_mode == 1)
+    if (bodyMode == 1)
         return;
-    if (body_mode == 4) {
+    if (bodyMode == 4) {
         try {
             reflected();
         } catch (const std::exception&) {
@@ -145,9 +145,9 @@ void SpecializedTree::tree_body_read(std::istream& in, CObject& object, const CC
         }
     } else
         reflected();
-    if (body_mode == 2)
+    if (bodyMode == 2)
         reflected();
-    if (body_mode == 3) {
+    if (bodyMode == 3) {
         try {
             reflected();
         } catch (const CError&) {
@@ -187,19 +187,19 @@ static void specialized_body_tests() {
     THROWS(write_tree(bounded, source, f, limited));
     CHECK(bounded.str().empty());
     for (int mode : {1, 2, 3}) {
-        body_mode = mode;
+        bodyMode = mode;
         std::ostringstream staged;
         THROWS(write_tree(staged, source, f));
         CHECK(staged.str().empty());
         THROWS(read(expected));
         CHECK(Sized::live == live);
     }
-    body_mode = 4;
+    bodyMode = 4;
     bad = expected;
     bad[17] = static_cast<char>(101); // ordinary reflected value, not the pixels
     THROWS(read(bad));
     CHECK(Sized::live == live);
-    body_mode = 0;
+    bodyMode = 0;
     Holder holder;
     holder.child->pixels = "abc";
     holder.embedded.pixels = "z";

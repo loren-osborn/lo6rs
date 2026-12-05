@@ -15,19 +15,19 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     auto fields = detail::fields(o.classInfo(), c);
     auto* binary = f.type == typeid(CBinary) ? c.binary_document : nullptr;
     if (binary)
-        binary->register_object(o.classInfo(), c);
+        binary->registerObject(o.classInfo(), c);
     detail::check_dynamic_schema(o.classInfo(), fields);
     const bool dynamic_section =
         dynamic_property_schema() && (!f.next_field || !o.dynamicProperties().empty());
     const auto* generic = o.genericData();
-    const bool binary_opaque = binary && generic && binary->accepts_opaque(*generic);
+    const bool binary_opaque = binary && generic && binary->acceptsOpaque(*generic);
     if (generic && generic->stream_provenance && !binary_opaque)
         throw CError("incompatible opaque stream provenance");
-    const auto* pBinaryOrder = binary ? binary->write_order(o, c) : nullptr;
+    const auto* pBinaryOrder = binary ? binary->writeOrder(o, c) : nullptr;
     if (binary_opaque && !pBinaryOrder && !generic->properties.empty())
         throw CError("opaque binary fields require their retained class layout");
     if (generic && (!generic->properties.empty() || generic->unknown_class_name)) {
-        if (!binary_opaque && c.stream_values && !c.stream_values->preserves_opaque_values())
+        if (!binary_opaque && c.stream_values && !c.stream_values->preservesOpaqueValues())
             throw CError("opaque values require their original stream components");
         if (c.require_original_graph_for_opaque)
             throw CError("opaque graph fields require the original ObjectGraph identity order");
@@ -129,7 +129,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
                 value();
         };
         if (binary)
-            binary->write_payload(s, c, write);
+            binary->writePayload(s, c, write);
         else
             write(s);
         end_field();
@@ -140,7 +140,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
             if (p.value.kind != CGenericValue::Kind::FRAGMENT || !p.value.children.empty() ||
                 p.promoted)
                 throw CError("invalid opaque binary field representation");
-            binary->write_payload(s, c, [&](std::ostream& target) {
+            binary->writePayload(s, c, [&](std::ostream& target) {
                 detail::literal(target, std::string_view(p.value.spelling));
             });
         } else
@@ -207,7 +207,7 @@ inline void write_object(std::ostream& s, const CObject& o, const CFormat& f,
     if (dynamic_section) {
         start_field(dynamic_section_name, {}, false);
         if (binary)
-            binary->write_payload(s, c, [&](std::ostream& target) {
+            binary->writePayload(s, c, [&](std::ostream& target) {
                 detail::write_dynamic_section(target, o, f, c);
             });
         else

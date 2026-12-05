@@ -33,7 +33,7 @@ template <class T> struct CIsStructuredCollection<std::optional<T>> : std::true_
 } // namespace detail
 /// Default native storage operations; descriptor subclasses supply semantic constraints.
 template <class T> class CNativeType : public CType {
-    void restore_native(void* pP, const T& value) const {
+    void restoreNative(void* pP, const T& value) const {
         if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value) {
             auto& target = *static_cast<T*>(pP);
             T next(value, target.get_allocator());
@@ -49,7 +49,7 @@ protected:
         std::is_copy_constructible_v<T> && !std::is_same_v<T, memory::any> &&
         (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
          detail::CSafeCopyAssignment<T>::value);
-    void construct_native_copy(void* pP, const T& value) const {
+    void constructNativeCopy(void* pP, const T& value) const {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             if constexpr (memory::is_pmr_value<T>)
                 std::construct_at(static_cast<T*>(pP), value, memory::resource());
@@ -158,7 +158,7 @@ public:
     void constructOwnedValue(void* pP, const memory::any& a) const override {
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             validateBoxed(a);
-            construct_native_copy(pP, memory::any_cast<const T&>(a));
+            constructNativeCopy(pP, memory::any_cast<const T&>(a));
         } else
             throw std::logic_error("type does not support owned values");
     }
@@ -185,7 +185,7 @@ public:
         }
         if constexpr (std::is_copy_constructible_v<T> && std::is_nothrow_destructible_v<T>) {
             validate(pSource);
-            construct_native_copy(pDestination, *static_cast<const T*>(pSource));
+            constructNativeCopy(pDestination, *static_cast<const T*>(pSource));
         } else
             throw std::logic_error("type does not support owned values");
     }
@@ -198,7 +198,7 @@ public:
     void restoreValue(void* pP, const memory::any& a) const override {
         if constexpr (detail::CIsVector<T>::value || detail::CIsAssociativeContainer<T>::value ||
                       detail::CSafeCopyAssignment<T>::value)
-            restore_native(pP, memory::any_cast<const T&>(a));
+            restoreNative(pP, memory::any_cast<const T&>(a));
         else
             throw std::logic_error("value is not copy assignable");
     }
@@ -212,14 +212,14 @@ public:
     }
     void restoreNativeValue(void* pP, const void* pSource) const override {
         if (supportsDirectNativeAssignment() && pP != pSource)
-            restore_native(pP, *static_cast<const T*>(pSource));
+            restoreNative(pP, *static_cast<const T*>(pSource));
         else
             CType::restoreNativeValue(pP, pSource);
     }
     void assignNativeValue(void* pP, const void* pSource) const override {
         if (supportsDirectNativeAssignment() && pP != pSource) {
             validate(pSource);
-            restore_native(pP, *static_cast<const T*>(pSource));
+            restoreNative(pP, *static_cast<const T*>(pSource));
         } else
             CType::assignNativeValue(pP, pSource);
     }

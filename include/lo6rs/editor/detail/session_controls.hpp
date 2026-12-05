@@ -8,7 +8,7 @@ namespace lo6rs::editor {
 inline bool CSession::trySpecializedEditor(std::string_view name, CBackend& backend) {
     auto p = reflected(name);
     (void)selected();
-    if (auto native = p.native_property()) {
+    if (auto native = p.nativeProperty()) {
         requireEditable(*native);
         return m_pEditors && m_pEditors->resolve(*this, backend, *native);
     }
@@ -20,7 +20,7 @@ inline bool CSession::editInteractively(std::string_view name, CBackend& backend
         return true;
     auto p = reflected(name);
     auto current = text(name);
-    auto input = p.native_property() ? backend.prompt(*p.native_property(), current)
+    auto input = p.nativeProperty() ? backend.prompt(*p.nativeProperty(), current)
                                      : backend.promptInferred(p, current);
     if (!input)
         return false;

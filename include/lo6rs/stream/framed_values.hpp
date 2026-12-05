@@ -20,8 +20,8 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::BINARY_ONLY;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
-        return m_pFrame->boundary_contract();
+    CStreamBoundary boundaryContract() const noexcept override {
+        return m_pFrame->boundaryContract();
     }
     void write(std::ostream& out, std::string_view v, const CContext& c,
                const CStreamStringServices&) const override {
@@ -64,8 +64,8 @@ public:
         require_payload_frame(m_pFrame);
         if (!m_pInner || !m_maximum)
             throw CError("invalid framed integer configuration");
-        validate_stream_boundary(m_pInner->boundary_contract());
-        if (m_pInner->boundary_contract().kind == StreamBoundaryKind::DELEGATED)
+        validate_stream_boundary(m_pInner->boundaryContract());
+        if (m_pInner->boundaryContract().kind == StreamBoundaryKind::DELEGATED)
             throw CError("missing inner integer boundary");
     }
     StreamRepresentation representation() const noexcept override {
@@ -74,8 +74,8 @@ public:
                    ? StreamRepresentation::TEXT_COMPATIBLE
                    : StreamRepresentation::BINARY_ONLY;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
-        return m_pFrame->boundary_contract();
+    CStreamBoundary boundaryContract() const noexcept override {
+        return m_pFrame->boundaryContract();
     }
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {
         write_framed_value(*m_pFrame, out, context(),

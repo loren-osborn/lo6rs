@@ -46,10 +46,10 @@ static void copy_and_location() {
     c.format_state = std::string("caller");
     auto& cls = ContextNode::staticClassInfo();
     auto& property = cls.property("value");
-    auto field = c.at_field({&cls, &property, &property.type(), "V", 0});
+    auto field = c.atField({&cls, &property, &property.type(), "V", 0});
     CHECK(field.max_depth == 3 && field.field.owner == &cls && field.field.name == "V");
     CHECK(field.field.property == &property && field.field.type == &property.type());
-    auto element = field.sequence_element();
+    auto element = field.sequenceElement();
     CHECK(element.max_depth == 2 && element.field.sequence_depth == 1);
     CHECK(element.field.property == &property && field.field.sequence_depth == 0);
     auto nested = element.nested();
@@ -64,7 +64,7 @@ static void copy_and_location() {
     CHECK(c.objects.at("a") == &a && c.const_objects.at("b") == &b);
     CHECK(c.object_ids.size() == 2 && c.profiles.at(&cls) == "short");
     CHECK(memory::any_cast<std::string>(c.format_state) == "caller");
-    CHECK(c.field.owner == nullptr && c.max_depth == 3 && c.requests_unknown_recovery());
+    CHECK(c.field.owner == nullptr && c.max_depth == 3 && c.requestsUnknownRecovery());
     CHECK(!c.hasTraversalServices() && !c.hasRepresentationServices());
     auto scoped = document_read_context(c);
     CHECK(scoped.defer_unknown_population && !c.defer_unknown_population);
@@ -75,7 +75,7 @@ static void copy_and_location() {
 }
 
 struct InvalidEnvelope : CStreamGraphEnvelopeAccess {
-    StreamGraphBodyMode body_mode() const noexcept override {
+    StreamGraphBodyMode bodyMode() const noexcept override {
         return static_cast<StreamGraphBodyMode>(99);
     }
     void write(std::ostream&, std::span<const CInlineGraphRecord>, const CFormat&,
@@ -91,10 +91,10 @@ struct InvalidEnvelope : CStreamGraphEnvelopeAccess {
 static void graph_plans() {
     CContext c;
     auto text = graph_plan(format<CText>(), c);
-    CHECK(text.inline_definitions() && text.staged_bodies() && !text.budgets_explicit_table_ids());
+    CHECK(text.inlineDefinitions() && text.stagedBodies() && !text.budgetsExplicitTableIds());
     for (auto f : {&format<CBinary>(), &format<CWire>()}) {
         auto plan = graph_plan(*f, c);
-        CHECK(plan.envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.staged_bodies());
+        CHECK(plan.envelope == GraphEnvelope::POSITIONAL_TABLE && !plan.stagedBodies());
         CHECK(plan.identity == ObjectIdentityEncoding::SEQUENTIAL);
     }
     c.object_identity = ObjectIdentityEncoding::ADDRESS32;
@@ -102,14 +102,14 @@ static void graph_plans() {
     auto table = table_graph_envelope();
     c.stream_graph_envelope = table.get();
     auto streamed = graph_plan(format<CWire>(), c);
-    CHECK(streamed.component_envelope() && !streamed.staged_bodies());
+    CHECK(streamed.componentEnvelope() && !streamed.stagedBodies());
     CHECK(streamed.envelope == GraphEnvelope::COMPONENT_STREAMED);
-    CHECK(!streamed.budgets_explicit_table_ids());
+    CHECK(!streamed.budgetsExplicitTableIds());
     auto records = framed_graph_envelope(network_index32(), length_framed_field(varuint_index()));
     c.stream_graph_envelope = records.get();
     auto staged = graph_plan(format<CBinary>(), c);
-    CHECK(staged.envelope == GraphEnvelope::COMPONENT_RECORDS && staged.staged_bodies());
-    CHECK(staged.budgets_explicit_table_ids());
+    CHECK(staged.envelope == GraphEnvelope::COMPONENT_RECORDS && staged.stagedBodies());
+    CHECK(staged.budgetsExplicitTableIds());
     rejects([&] { (void)graph_plan(format<CText>(), c); });
     InvalidEnvelope bad;
     c.stream_graph_envelope = &bad;
@@ -125,9 +125,9 @@ struct CountingEnvelope : CStreamGraphEnvelopeAccess {
     mutable int mode_queries = 0;
     explicit CountingEnvelope(const CStreamGraphEnvelopeAccess& envelope)
         : implementation(envelope) {}
-    StreamGraphBodyMode body_mode() const noexcept override {
+    StreamGraphBodyMode bodyMode() const noexcept override {
         ++mode_queries;
-        return implementation.body_mode();
+        return implementation.bodyMode();
     }
     void write(std::ostream& out, std::span<const CInlineGraphRecord> records, const CFormat& f,
                const CContext& c) const override {
@@ -137,8 +137,8 @@ struct CountingEnvelope : CStreamGraphEnvelopeAccess {
                                            const CContext& c) const override {
         return implementation.read(in, f, c);
     }
-    void finish_body(std::istream& in, const CFormat& f, const CContext& c) const override {
-        implementation.finish_body(in, f, c);
+    void finishBody(std::istream& in, const CFormat& f, const CContext& c) const override {
+        implementation.finishBody(in, f, c);
     }
     void finish(std::istream& in, const CFormat& f, const CContext& c) const override {
         implementation.finish(in, f, c);
@@ -244,7 +244,7 @@ static void compiled_document_reentry() {
     // Direct object operations still accept external identity bindings.
     root.child = memory::make_shared<ContextNode>();
     c.bind("2", *root.child);
-    const auto bytes = f.encode_object(root, c);
+    const auto bytes = f.encodeObject(root, c);
     ContextNode copy;
     std::istringstream input(bytes);
     f.read_object_strict(input, bytes.size(), copy, c);

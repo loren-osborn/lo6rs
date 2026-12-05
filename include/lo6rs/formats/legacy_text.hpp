@@ -90,7 +90,7 @@ struct CLegacyText {
         whitespace();
         return result;
     }
-    static void validate_preserved_header(std::string_view key, std::string_view spelling,
+    static void validatePreservedHeader(std::string_view key, std::string_view spelling,
                                           const CContext& c) {
         // Re-parse before emitting so arbitrary GenericData cannot inject a
         // field or change the identity encoded in the preserved header.
@@ -101,11 +101,11 @@ struct CLegacyText {
     }
     static void write_preserved_header(std::ostream& s, std::string_view key,
                                        std::string_view spelling, const CContext& c) {
-        validate_preserved_header(key, spelling, c);
+        validatePreservedHeader(key, spelling, c);
         detail::literal(s, "  ");
         detail::literal(s, spelling);
     }
-    static std::string read_layout_space(std::istream& s, std::size_t budget) {
+    static std::string readLayoutSpace(std::istream& s, std::size_t budget) {
         std::string result;
         auto& facet = std::use_facet<std::ctype<char>>(s.getloc());
         while (s.peek() != EOF && facet.is(std::ctype_base::space, static_cast<char>(s.peek()))) {
@@ -115,7 +115,7 @@ struct CLegacyText {
         }
         return result;
     }
-    static void write_layout_space(std::ostream& s, std::string_view space, const CContext& c) {
+    static void writeLayoutSpace(std::ostream& s, std::string_view space, const CContext& c) {
         if (space.size() > c.max_graph_bytes)
             throw CError("field layout byte limit exceeded");
         auto& facet = std::use_facet<std::ctype<char>>(s.getloc());
@@ -124,23 +124,23 @@ struct CLegacyText {
                 throw CError("invalid preserved field spacing");
         detail::literal(s, space);
     }
-    static const CNamedFieldLayoutCodec& layout_codec() {
+    static const CNamedFieldLayoutCodec& layoutCodec() {
         static const CNamedFieldLayoutCodec codec{
-            &read_layout_space, [](std::ostream& s) { detail::put(s, '{'); },
+            &readLayoutSpace, [](std::ostream& s) { detail::put(s, '{'); },
             [](std::ostream& s, std::string_view key, std::string_view prefix,
                std::string_view spelling, const CContext& c) {
-                write_layout_space(s, prefix, c);
+                writeLayoutSpace(s, prefix, c);
                 if (spelling.empty()) {
                     detail::quoted_write(s, key);
                     detail::literal(s, " = ");
                 } else {
-                    validate_preserved_header(key, spelling, c);
+                    validatePreservedHeader(key, spelling, c);
                     detail::literal(s, spelling);
                 }
             },
             [](std::ostream& s) { detail::put(s, ';'); },
             [](std::ostream& s, std::string_view closing, const CContext& c) {
-                write_layout_space(s, closing, c);
+                writeLayoutSpace(s, closing, c);
                 end_write(s);
             }};
         return codec;
@@ -183,13 +183,13 @@ struct CLegacyText {
         } else
             return detail::number_read<T>(s);
     }
-    static void string_write(std::ostream& s, std::string_view v) {
+    static void stringWrite(std::ostream& s, std::string_view v) {
         detail::quoted_write(s, v);
     }
     template <class S> static S string_read_into(std::istream& s, std::size_t max, S v) {
         return detail::quoted_read_into(s, max, std::move(v));
     }
-    static std::string string_read(std::istream& s, std::size_t max) {
+    static std::string stringRead(std::istream& s, std::size_t max) {
         return string_read_into(s, max, std::string{});
     }
     static void sequence_begin_write(std::ostream& s, std::size_t n) {

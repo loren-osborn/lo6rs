@@ -53,7 +53,7 @@ void custom_values(TestEngine& js) {
         {integer_type<int>(0, 10), Passing::VALUE, "a", {}},
         {integer_type<int>(0, 10), Passing::VALUE, "b", lo6rs::memory::any(3)}};
     CHECK(lo6rs::memory::any_cast<int>(
-              session.invoke_callable([&](const Array& a) { return custom.call_global("add", a); },
+              session.invokeCallable([&](const Array& a) { return custom.call_global("add", a); },
                                       *integer_type<int>(0, 20), signature, {4})) == 7);
     CHECK(std::get<Array>(custom.call_global("vector", {3.0})).size() == 2);
     CHECK(std::get<CObjectToken>(custom.call_global("identity", {session.bind(marker)})) ==

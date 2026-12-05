@@ -15,7 +15,7 @@ public:
     virtual StreamRepresentation representation() const noexcept = 0;
     virtual void write(std::ostream&, std::size_t) const = 0;
     virtual std::size_t read(std::istream&) const = 0;
-    virtual CStreamBoundary boundary_contract() const noexcept {
+    virtual CStreamBoundary boundaryContract() const noexcept {
         return {};
     }
 };
@@ -30,7 +30,7 @@ public:
         return m_mode == IndexMode::DECIMAL ? StreamRepresentation::TEXT_COMPATIBLE
                                            : StreamRepresentation::BINARY_ONLY;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         switch (m_mode) {
         case IndexMode::FIXED32:
         case IndexMode::NETWORK32:

@@ -58,12 +58,12 @@ void test_dynamic_properties() {
                     "dynamic property persistence or retention");
             editor::CSession edit;
             edit.select(restored);
-            edit.add_dynamic("Priority", "priority", 2);
+            edit.addDynamic("Priority", "priority", 2);
             edit.edit("Priority", 7);
             require(restored.dynamicProperty("Priority").value.get<int>() == 7 && edit.undo() &&
                         restored.dynamicProperty("Priority").value.get<int>() == 2,
                     "ordinary dynamic editor undo");
-            edit.erase_dynamic("Suggested wall");
+            edit.eraseDynamic("Suggested wall");
             require(edit.undo() &&
                         restored.dynamicProperty("Suggested wall").value.get<WallRef>().index() ==
                             gate,

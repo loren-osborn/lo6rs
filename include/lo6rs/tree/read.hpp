@@ -26,11 +26,11 @@ read_tree(std::istream& s, const CFormat& f, const CContext& options = {},
     std::shared_ptr<CObject> pRoot;
     if (captured) {
         std::istringstream replay(std::move(*captured));
-        pRoot = session.read_root(replay, expected, c);
+        pRoot = session.readRoot(replay, expected, c);
         if (replay.rdbuf()->sgetc() != EOF)
             throw CError("trailing captured tree data");
     } else
-        pRoot = session.read_root(in, expected, c);
+        pRoot = session.readRoot(in, expected, c);
     session.finalize(c);
     return pRoot;
 }
@@ -67,7 +67,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
         if (discovery)
             captured.push_back(discovery->captureRoot(in, expected));
         else
-            roots.push_back(session.read_root(in, expected, c));
+            roots.push_back(session.readRoot(in, expected, c));
         if (bounded.remaining() >= before)
             throw CError("tree section reader made no progress");
     }
@@ -77,7 +77,7 @@ read_tree_section(std::istream& s, std::size_t byte_count, const CFormat& f,
         session.install(c, true);
         for (auto& bytes : captured) {
             std::istringstream replay(std::move(bytes));
-            roots.push_back(session.read_root(replay, expected, c));
+            roots.push_back(session.readRoot(replay, expected, c));
             if (replay.rdbuf()->sgetc() != EOF)
                 throw CError("trailing captured tree data");
         }

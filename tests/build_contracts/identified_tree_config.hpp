@@ -14,13 +14,13 @@ struct IdentifiedTree : CBinary {
     }
     static void tree_class_context_write(std::ostream& s, std::string_view name, const CClassInfo*,
                                          const CContext& c) {
-        CBinary::string_write(s, name);
+        CBinary::stringWrite(s, name);
         if (!name.empty())
             CBinary::scalar_write(s, next(c));
     }
     static std::string tree_class_context_read(std::istream& s, const CClassInfo*,
                                                const CContext& c) {
-        auto name = CBinary::string_read(s, c.max_string);
+        auto name = CBinary::stringRead(s, c.max_string);
         if (!name.empty() && CBinary::scalar_read<std::uint32_t>(s) != next(c))
             throw CError("noncanonical tree definition identity");
         return name;

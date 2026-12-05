@@ -191,7 +191,7 @@ using ImageRef = CResourceIndex<images>;
 int main() {
     auto& catalog = images();
     static int loads = 0;
-    auto id = catalog.append_named("!None", [] {
+    auto id = catalog.appendNamed("!None", [] {
         ++loads;
         return std::make_unique<std::string>("pixels");
     });

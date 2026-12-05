@@ -43,7 +43,7 @@ inline void write_graph_table(std::ostream& out, std::span<const CInlineGraphRec
     table_count_write(out, f, records.size(), c);
     for (const auto& record : records) {
         if (f.type == typeid(CBinary) && c.binary_document)
-            c.binary_document->write_class(out, record.reference.name, c);
+            c.binary_document->writeClass(out, record.reference.name, c);
         else
             graph_string(out, record.reference.name, f, c);
         f.sequence_item_write(out);
@@ -82,7 +82,7 @@ inline memory::Vector<CInlineGraphRecord> read_graph_table(std::istream& in, con
     memory::Vector<CInlineGraphRecord> records(n);
     for (auto& record : records) {
         record.reference.name = f.type == typeid(CBinary) && c.binary_document
-                                    ? c.binary_document->read_class(in, c)
+                                    ? c.binary_document->readClass(in, c)
                                     : graph_string(in, f, c);
         f.sequence_item_read(in);
     }

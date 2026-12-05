@@ -25,7 +25,7 @@ class CReflectedPropertyView {
             throw std::runtime_error("reflected property class changed");
         return o;
     }
-    const serialization::CGenericProperty& inferred_field() const {
+    const serialization::CGenericProperty& inferredField() const {
         auto& o = object();
         auto pData = o.genericData();
         if (pData && pData->unknown_definitions == m_pPopulation)
@@ -35,7 +35,7 @@ class CReflectedPropertyView {
                     return field;
         throw std::out_of_range("promoted property no longer available");
     }
-    const CDynamicProperty& dynamic_entry() const {
+    const CDynamicProperty& dynamicEntry() const {
         auto& p = object().dynamicProperty(m_name.m_programmatic);
         if (p.tag != m_dynamicTag || p.value.descriptor() != m_pInferredType)
             throw std::out_of_range("dynamic property definition changed");
@@ -63,7 +63,7 @@ public:
     bool dynamic() const noexcept {
         return m_dynamic;
     }
-    const CProperty* native_property() const noexcept {
+    const CProperty* nativeProperty() const noexcept {
         return m_pNative;
     }
     const CUnknownProperty* inferredDefinition() const noexcept {
@@ -73,7 +73,7 @@ public:
         (void)object();
         if (m_pNative)
             return m_pNative->type();
-        return m_dynamic ? dynamic_entry().value.type() : inferred_field().promoted->type();
+        return m_dynamic ? dynamicEntry().value.type() : inferredField().promoted->type();
     }
     TypePtr typeDescriptor() const {
         (void)type();
@@ -88,8 +88,8 @@ public:
     // Borrowed until mutation or destruction; prefer boxed() for retained values.
     const void* address() const {
         return m_pNative    ? m_pNative->address(object())
-               : m_dynamic ? dynamic_entry().value.address()
-                          : inferred_field().promoted->address();
+               : m_dynamic ? dynamicEntry().value.address()
+                          : inferredField().promoted->address();
     }
     memory::any boxed() const {
         return type().copyValue(address());
@@ -100,10 +100,10 @@ public:
             (void)object();
             m_pNative->assign(o, value);
         } else if (m_dynamic) {
-            (void)dynamic_entry();
+            (void)dynamicEntry();
             o.setDynamicProperty(m_name.m_programmatic, value);
         } else {
-            auto& field = inferred_field();
+            auto& field = inferredField();
             auto& format = serialization::generic_format(o.genericData()->format);
             serialization::require_opaque_context(*o.genericData(), format, context);
             auto next = serialization::edited_promoted_property(field, format, value, context);

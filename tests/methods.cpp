@@ -118,10 +118,10 @@ LO6RS_END_CLASS() LO6RS_BEGIN_CLASS(Other, "Other") LO6RS_END_CLASS() int main()
         CHECK(n == 4);
         THROWS(inc.invoke(h, {memory::any(4)}));
         auto& ref = h.classInfo().method("health_ref");
-        CHECK(ref.return_passing() == Passing::CONST_REFERENCE);
+        CHECK(ref.returnPassing() == Passing::CONST_REFERENCE);
         CHECK(&memory::any_cast<std::reference_wrapper<const int>>(ref.invoke(ch, {})).get() ==
               &h.health);
-        CHECK(h.classInfo().method("const_target").return_type().pointeeConst());
+        CHECK(h.classInfo().method("const_target").returnType().pointeeConst());
         CHECK(memory::any_cast<const Actor*>(h.classInfo().method("const_target").invoke(a, {})) ==
               &h);
         CHECK(memory::any_cast<int>(

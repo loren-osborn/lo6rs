@@ -12,7 +12,7 @@ struct CStreamValueConfiguration {
     std::shared_ptr<const CStreamStringCodec> strings;
     std::array<std::shared_ptr<const CStreamStringCodec>, 5> roles{};
     std::shared_ptr<const CStreamIntegerCodec> integers;
-    void bind_string(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> pCodec) {
+    void bindString(StreamStringRole role, std::shared_ptr<const CStreamStringCodec> pCodec) {
         auto i = static_cast<std::size_t>(role);
         if (i >= roles.size())
             throw CError("invalid stream string role");
@@ -49,15 +49,15 @@ public:
         const auto boundary_context = kind == StreamDocumentKind::TEXT
                                           ? StreamBoundaryContext::GRAMMAR_SEPARATED
                                           : StreamBoundaryContext::CONSECUTIVE_VALUES;
-        require_stream_boundary(m_integers->boundary_contract(), boundary_context);
+        require_stream_boundary(m_integers->boundaryContract(), boundary_context);
         for (std::size_t i = 0; i < m_strings.size(); ++i) {
             m_strings[i] = c.roles[i] ? c.roles[i] : c.strings;
             require_stream_representation(m_strings[i]->representation(), kind);
-            auto string_boundary = m_strings[i]->boundary_contract();
+            auto string_boundary = m_strings[i]->boundaryContract();
             require_stream_boundary(string_boundary, boundary_context);
             if (string_boundary.kind == StreamBoundaryKind::SCHEMA_EXTENT)
                 throw CError("stream string requires an extent not supplied by its semantic API");
-            m_dependencies[i] = m_strings[i]->section_dependencies();
+            m_dependencies[i] = m_strings[i]->sectionDependencies();
             switch (m_strings[i]->poolRequirement()) {
             case StreamPoolRequirement::NONE:
                 break;
@@ -110,10 +110,10 @@ public:
     const CStreamStringServices& services() const noexcept {
         return m_services;
     }
-    bool preserves_opaque_values() const noexcept override {
+    bool preservesOpaqueValues() const noexcept override {
         return m_opaque == StreamOpaquePolicy::PRESERVE_COMPATIBLE;
     }
-    void write_integer(std::ostream& out, std::uint64_t bits,
+    void writeInteger(std::ostream& out, std::uint64_t bits,
                        CStreamIntegerShape shape) const override {
         if (bits > stream_detail::integer_max(shape))
             throw CError("stream integer width exceeded");
@@ -121,7 +121,7 @@ public:
         if (!out)
             throw CError("stream integer write failed");
     }
-    std::uint64_t read_integer(std::istream& in, CStreamIntegerShape shape) const override {
+    std::uint64_t readInteger(std::istream& in, CStreamIntegerShape shape) const override {
         auto max = stream_detail::integer_max(shape);
         auto bits = m_values.integer().read(in, shape);
         if (bits > max || !in)

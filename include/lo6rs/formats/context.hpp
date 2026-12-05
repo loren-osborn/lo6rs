@@ -14,7 +14,7 @@ struct CTextSyntax {
     char collection_open = '[', collection_close = ']';
     char assignment = '=', separator = ';';
     std::string indentation = "    ";
-    bool native_grammar() const noexcept {
+    bool nativeGrammar() const noexcept {
         return object_open == '{' && object_close == '}' && collection_open == '[' &&
                collection_close == ']' && assignment == '=' && separator == ';';
     }
@@ -121,7 +121,7 @@ struct CContext {
     const CTextSyntax* stream_text_syntax = nullptr; // synchronous lexical vocabulary
 
     /// Does the caller request class/field recovery (as opposed to ignoring fields)?
-    bool requests_unknown_recovery() const noexcept {
+    bool requestsUnknownRecovery() const noexcept {
         return unknown_classes == UnknownClassPolicy::PRESERVE ||
                unknown_fields == UnknownFieldPolicy::PRESERVE ||
                unknown_fields == UnknownFieldPolicy::DELEGATE;
@@ -145,7 +145,7 @@ struct CContext {
                stream_text_syntax;
     }
     /// Enter a reflected field without consuming a structural depth level.
-    CContext at_field(CSerializationFieldContext location) const {
+    CContext atField(CSerializationFieldContext location) const {
         auto child = *this;
         child.field = location;
         return child;
@@ -159,7 +159,7 @@ struct CContext {
         return child;
     }
     /// Enter a nested sequence element, retaining the field identity and incrementing depth.
-    CContext sequence_element() const {
+    CContext sequenceElement() const {
         auto child = nested();
         ++child.field.sequence_depth;
         return child;

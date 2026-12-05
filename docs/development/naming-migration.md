@@ -809,3 +809,166 @@ and presentation regressions all passed. Explicit string literals remained
 identical in the ten C++ files changed by that tranche. The mandatory lexical
 checks are still narrower than the full shared naming policy. The permanent
 `naming-conventions.md` rename remains gated on migration completion.
+
+## Serialization, reflection and invocation method families
+
+The next tranche migrates distinctive method families, preserving shared free
+function names, callback fields, standard overrides and stringified names.
+
+| Previous method | Current method |
+| --- | --- |
+| `accepts_opaque()` | `acceptsOpaque()` |
+| `active_setters()` | `activeSetters()` |
+| `add_dynamic()` | `addDynamic()` |
+| `add_generic_text()` | `addGenericText()` |
+| `append_named()` | `appendNamed()` |
+| `application_context()` | `applicationContext()` |
+| `apply_batch()` | `applyBatch()` |
+| `at_field()` | `atField()` |
+| `attach_metadata()` | `attachMetadata()` |
+| `attach_root_provenance()` | `attachRootProvenance()` |
+| `authorize_classes()` | `authorizeClasses()` |
+| `begin_definition()` | `beginDefinition()` |
+| `begin_item()` | `beginItem()` |
+| `bind_receiver()` | `bindReceiver()` |
+| `bind_string()` | `bindString()` |
+| `bind_view()` | `bindView()` |
+| `bitfield_value()` | `bitfieldValue()` |
+| `body_mode()` | `bodyMode()` |
+| `boundary_contract()` | `boundaryContract()` |
+| `budgets_explicit_table_ids()` | `budgetsExplicitTableIds()` |
+| `capture_opaque()` | `captureOpaque()` |
+| `capture_record()` | `captureRecord()` |
+| `check_definition()` | `checkDefinition()` |
+| `collect_value()` | `collectValue()` |
+| `commit_dynamic_structure()` | `commitDynamicStructure()` |
+| `commit_generic_structure()` | `commitGenericStructure()` |
+| `component_envelope()` | `componentEnvelope()` |
+| `construct_known()` | `constructKnown()` |
+| `construct_native_copy()` | `constructNativeCopy()` |
+| `contains_inline()` | `containsInline()` |
+| `decode_extra()` | `decodeExtra()` |
+| `decode_sections()` | `decodeSections()` |
+| `decode_strings()` | `decodeStrings()` |
+| `decode_value()` | `decodeValue()` |
+| `depth_slot()` | `depthSlot()` |
+| `destroy_group()` | `destroyGroup()` |
+| `dynamic_entry()` | `dynamicEntry()` |
+| `edit_value()` | `editValue()` |
+| `emit_class()` | `emitClass()` |
+| `encode_extra()` | `encodeExtra()` |
+| `encode_object()` | `encodeObject()` |
+| `encode_sections()` | `encodeSections()` |
+| `encode_strings()` | `encodeStrings()` |
+| `erase_dynamic()` | `eraseDynamic()` |
+| `expect_byte()` | `expectByte()` |
+| `finalize_unknown_definitions()` | `finalizeUnknownDefinitions()` |
+| `find_implementation()` | `findImplementation()` |
+| `finish_body()` | `finishBody()` |
+| `finish_document()` | `finishDocument()` |
+| `flatten_impl()` | `flattenImpl()` |
+| `forest_provenance()` | `forestProvenance()` |
+| `format_context()` | `formatContext()` |
+| `from_rows()` | `fromRows()` |
+| `get_index()` | `getIndex()` |
+| `has_item()` | `hasItem()` |
+| `has_runtime_implementation()` | `hasRuntimeImplementation()` |
+| `header_size()` | `headerSize()` |
+| `identity_encoding()` | `identityEncoding()` |
+| `identity_format()` | `identityFormat()` |
+| `implement_method()` | `implementMethod()` |
+| `index_records()` | `indexRecords()` |
+| `inferred_field()` | `inferredField()` |
+| `inline_definitions()` | `inlineDefinitions()` |
+| `inline_graph_codec()` | `inlineGraphCodec()` |
+| `integer_encoding()` | `integerEncoding()` |
+| `intern_string()` | `internString()` |
+| `invoke_callable()` | `invokeCallable()` |
+| `invoke_defaults()` | `invokeDefaults()` |
+| `invoke_text()` | `invokeText()` |
+| `is_null()` | `isNull()` |
+| `is_runtime_extensible()` | `isRuntimeExtensible()` |
+| `item_begin_read()` | `itemBeginRead()` |
+| `item_begin_write()` | `itemBeginWrite()` |
+| `item_end_read()` | `itemEndRead()` |
+| `item_end_write()` | `itemEndWrite()` |
+| `known_class()` | `knownClass()` |
+| `layout_codec()` | `layoutCodec()` |
+| `lookup_string()` | `lookupString()` |
+| `name_of()` | `nameOf()` |
+| `native_base()` | `nativeBase()` |
+| `native_compose()` | `nativeCompose()` |
+| `native_default_value()` | `nativeDefaultValue()` |
+| `native_grammar()` | `nativeGrammar()` |
+| `native_property()` | `nativeProperty()` |
+| `native_read_default()` | `nativeReadDefault()` |
+| `node_count()` | `nodeCount()` |
+| `opaque_format_id()` | `opaqueFormatId()` |
+| `opaque_provenance()` | `opaqueProvenance()` |
+| `own_fields()` | `ownFields()` |
+| `packed_size()` | `packedSize()` |
+| `parse_body()` | `parseBody()` |
+| `parse_document()` | `parseDocument()` |
+| `path_token()` | `pathToken()` |
+| `preserves_opaque_values()` | `preservesOpaqueValues()` |
+| `prove_property()` | `proveProperty()` |
+| `put_index()` | `putIndex()` |
+| `quoted_spelling()` | `quotedSpelling()` |
+| `read_class()` | `readClass()` |
+| `read_count()` | `readCount()` |
+| `read_edge()` | `readEdge()` |
+| `read_integer()` | `readInteger()` |
+| `read_layout_space()` | `readLayoutSpace()` |
+| `read_node()` | `readNode()` |
+| `read_object_bounded()` | `readObjectBounded()` |
+| `read_order()` | `readOrder()` |
+| `read_root()` | `readRoot()` |
+| `read_staged_bodies()` | `readStagedBodies()` |
+| `read_streamed_bodies()` | `readStreamedBodies()` |
+| `recovery_kind()` | `recoveryKind()` |
+| `register_methods()` | `registerMethods()` |
+| `register_object()` | `registerObject()` |
+| `remember_embedded()` | `rememberEmbedded()` |
+| `rename_dynamic()` | `renameDynamic()` |
+| `render_into()` | `renderInto()` |
+| `requests_unknown_recovery()` | `requestsUnknownRecovery()` |
+| `require_recovery_profile()` | `requireRecoveryProfile()` |
+| `required_parameters()` | `requiredParameters()` |
+| `requires_document_end()` | `requiresDocumentEnd()` |
+| `requires_runtime_implementation()` | `requiresRuntimeImplementation()` |
+| `restore_native()` | `restoreNative()` |
+| `retain_identity()` | `retainIdentity()` |
+| `return_passing()` | `returnPassing()` |
+| `return_type()` | `returnType()` |
+| `root_pointer()` | `rootPointer()` |
+| `root_provenance()` | `rootProvenance()` |
+| `row_bytes()` | `rowBytes()` |
+| `scan_value()` | `scanValue()` |
+| `section_dependencies()` | `sectionDependencies()` |
+| `select_readable()` | `selectReadable()` |
+| `semantic_encoding()` | `semanticEncoding()` |
+| `sequence_element()` | `sequenceElement()` |
+| `shape_read()` | `shapeRead()` |
+| `shape_write()` | `shapeWrite()` |
+| `shared_at()` | `sharedAt()` |
+| `shared_root()` | `sharedRoot()` |
+| `source_files()` | `sourceFiles()` |
+| `staged_bodies()` | `stagedBodies()` |
+| `string_read()` | `stringRead()` |
+| `string_write()` | `stringWrite()` |
+| `tag_type()` | `tagType()` |
+| `unknown_property_sets()` | `unknownPropertySets()` |
+| `use_human_name()` | `useHumanName()` |
+| `validate_preserved_header()` | `validatePreservedHeader()` |
+| `write_class()` | `writeClass()` |
+| `write_count()` | `writeCount()` |
+| `write_files()` | `writeFiles()` |
+| `write_integer()` | `writeInteger()` |
+| `write_layout_space()` | `writeLayoutSpace()` |
+| `write_order()` | `writeOrder()` |
+| `write_payload()` | `writePayload()` |
+
+The configured binary, stream components, generated bridges, compositional
+types, editor, formats, graph, catalogs, scripting and runtime-value GCC
+regressions passed (10/10); the ALife demo compiled. The complete parent
+regression matrix remains outstanding.

@@ -18,7 +18,7 @@ public:
     virtual StreamTokenBoundary boundary() const noexcept {
         return StreamTokenBoundary::SELF_DELIMITING;
     }
-    virtual CStreamBoundary boundary_contract() const noexcept {
+    virtual CStreamBoundary boundaryContract() const noexcept {
         switch (boundary()) {
         case StreamTokenBoundary::SELF_DELIMITING:
             return {};
@@ -71,7 +71,7 @@ public:
         return std::same_as<F, CText> ? StreamTokenBoundary::GRAMMAR_SEPARATOR
                                      : StreamTokenBoundary::SELF_DELIMITING;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         if constexpr (std::same_as<F, CText>)
             return {StreamBoundaryKind::GRAMMAR_SEPARATOR};
         else if constexpr (std::same_as<F, CBinary>)
@@ -123,7 +123,7 @@ public:
     StreamRepresentation representation() const noexcept override {
         return StreamRepresentation::TEXT_COMPATIBLE;
     }
-    CStreamBoundary boundary_contract() const noexcept override {
+    CStreamBoundary boundaryContract() const noexcept override {
         return {StreamBoundaryKind::TERMINATOR};
     }
     void write(std::ostream& out, std::uint64_t bits, CStreamIntegerShape shape) const override {

@@ -48,7 +48,7 @@ public:
     using tag = CClassListTag;
     using payload_type = const CClassInfo;
     CClassResourceList() : CResourceList({"lo6rs.classes", "Classes"}) {}
-    std::type_index tag_type() const noexcept override {
+    std::type_index tagType() const noexcept override {
         return typeid(tag);
     }
     bool permits(std::type_index t) const noexcept override {

@@ -78,7 +78,7 @@ private:
             auto definition = metadata_schema().find(key, target);
             if (!definition)
                 throw std::invalid_argument("unknown or inapplicable declaration metadata: " + key);
-            add(key, session.decode_value(*definition->type, pair[1]));
+            add(key, session.decodeValue(*definition->type, pair[1]));
         }
     }
 
@@ -159,12 +159,12 @@ private:
             const auto method = method_record(entry);
             auto key = name(method.method);
             const auto& signature = base.method(key);
-            if (!signature.is_runtime_extensible())
+            if (!signature.isRuntimeExtensible())
                 throw std::invalid_argument("method is not runtime extensible");
             auto callable = m_resolve(name(method.callable));
             if (!callable)
                 throw std::invalid_argument("empty resolved callable");
-            cls.implement_method(
+            cls.implementMethod(
                 key,
                 [weak = m_pSession, key, callable = std::move(callable)](
                     CObjectView receiver, const std::vector<memory::any>& args) -> memory::any {
@@ -172,14 +172,14 @@ private:
                     if (!active)
                         throw std::runtime_error("runtime script session expired");
                     const auto& signature = receiver.read().classInfo().method(key);
-                    auto token = active->bind_receiver(std::move(receiver));
-                    return active->invoke_callable(
+                    auto token = active->bindReceiver(std::move(receiver));
+                    return active->invokeCallable(
                         [&](const Array& values) {
                             Array with_receiver{token};
                             with_receiver.insert(with_receiver.end(), values.begin(), values.end());
                             return callable(with_receiver);
                         },
-                        signature.return_type(), signature.parameters(), args);
+                        signature.returnType(), signature.parameters(), args);
                 });
         }
     }

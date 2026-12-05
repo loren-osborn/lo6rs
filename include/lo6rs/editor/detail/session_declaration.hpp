@@ -34,7 +34,7 @@ class CSession {
     memory::any m_formatState;
     using GenericSnapshot = serialization::GenericSnapshot;
     /// Select a configured human-readable codec; prefer Text by default.
-    static const serialization::CFormat* select_readable(const serialization::CFormat* pRequested);
+    static const serialization::CFormat* selectReadable(const serialization::CFormat* pRequested);
     const serialization::CFormat& readableFormat() const;
     /// Rebuild codec context from live identity bindings and caller format state.
     serialization::CContext context() const;
@@ -46,9 +46,9 @@ class CSession {
     /// Stage a complete native-property snapshot before assignment.
     void commit(const CProperty& p, memory::any next, bool composite = false);
     /// Dispatch a reflected edit to native, dynamic or inferred storage.
-    void edit_value(const CReflectedPropertyView& p, memory::any next);
-    void commit_generic_structure(GenericSnapshot before, GenericSnapshot after);
-    void commit_dynamic_structure(CDynamicPropertyBag before, CDynamicPropertyBag after);
+    void editValue(const CReflectedPropertyView& p, memory::any next);
+    void commitGenericStructure(GenericSnapshot before, GenericSnapshot after);
+    void commitDynamicStructure(CDynamicPropertyBag before, CDynamicPropertyBag after);
     /// Rebuild a boxed nested value and commit the entire reflected property.
     template <class Edit>
     void modify_path(std::string_view name, std::span<const std::size_t> path, const Edit& edit);
@@ -62,7 +62,7 @@ public:
                      const serialization::CFormat* pReadable = nullptr,
                      HistoryRetention retention = HistoryRetention::RETAIN)
         : m_history(retention), m_pBackend(pBackend), m_pEditors(pEditors),
-          m_pReadable(select_readable(pReadable)) {}
+          m_pReadable(selectReadable(pReadable)) {}
     /// Edit without retaining successful snapshots, if requested. Failed edits
     /// and transactions retain the same rollback guarantees in either mode.
     explicit CSession(HistoryRetention retention) : CSession(nullptr, nullptr, nullptr, retention) {}
@@ -71,10 +71,10 @@ public:
     template <class Edit> void transaction(Edit&& edit) {
         m_history.transaction([&] { std::invoke(std::forward<Edit>(edit), *this); });
     }
-    memory::any& application_context() noexcept {
+    memory::any& applicationContext() noexcept {
         return m_applicationContext;
     }
-    const memory::any& application_context() const noexcept {
+    const memory::any& applicationContext() const noexcept {
         return m_applicationContext;
     }
     // Consumer-supplied shared document codec state, not editor UI context.
@@ -102,11 +102,11 @@ public:
     /// Encode a typed edit using the originating format and preserve undo evidence.
     void editPromoted(std::string_view key, const memory::any& value);
     /// Explicitly add an opaque field without inferring its type or object references.
-    void add_generic_text(std::string key, std::string_view value);
+    void addGenericText(std::string key, std::string_view value);
     void eraseGeneric(std::string_view key);
-    void add_dynamic(std::string_view key, std::string_view tag, const memory::any& value);
-    void rename_dynamic(std::string_view key, std::string_view replacement);
-    void erase_dynamic(std::string_view key);
+    void addDynamic(std::string_view key, std::string_view tag, const memory::any& value);
+    void renameDynamic(std::string_view key, std::string_view replacement);
+    void eraseDynamic(std::string_view key);
     std::string text(std::string_view n) const;
     void edit(std::string_view n, memory::any next);
     /// Decode one complete property value in the selected readable format, then commit.
@@ -114,7 +114,7 @@ public:
     /// Restore an authoritative default; inferred fields have no such default.
     void reset(std::string_view n);
     // Structured values and nested collection paths.
-    memory::any bitfield_value(std::string_view n, std::string_view member) const;
+    memory::any bitfieldValue(std::string_view n, std::string_view member) const;
     void editBitfield(std::string_view n, std::string_view member, const memory::any& next);
     void editBitfieldText(std::string_view n, std::string_view member, std::string_view text);
     void setMapEntry(std::string_view n, const memory::any& key, const memory::any& value);
@@ -158,7 +158,7 @@ public:
     bool editCompositeInteractively(std::string_view name, CBackend& backend);
     // Object bindings, ownership and navigation.
     /// Bind a live view to a unique identity; an expired binding may be reused.
-    void bind_view(std::string id, CObjectView view);
+    void bindView(std::string id, CObjectView view);
     void bind(std::string id, CObject& o);
     void bind(std::string id, const CObject& o);
     std::vector<std::string> objectNames() const;
@@ -187,6 +187,6 @@ public:
     /// Invoke a reflected method outside grouped edits; arbitrary side effects are not recorded.
     memory::any invoke(std::string_view n, const std::vector<memory::any>& args);
     /// Decode method arguments and encode the result in the readable format.
-    std::string invoke_text(std::string_view n, std::istream& input);
+    std::string invokeText(std::string_view n, std::istream& input);
 };
 } // namespace lo6rs::editor

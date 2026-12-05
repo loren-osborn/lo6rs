@@ -40,37 +40,37 @@ void check_encounter_state() {
     using namespace lo6rs::serialization::detail;
     TraversalNode a, b, embedded;
     CObjectWriteTraversal graph(TraversalTopology::GRAPH);
-    graph.retain_identity(a, "retained");
+    graph.retainIdentity(a, "retained");
     int allocated = 0;
     auto allocate = [&] {
         ++allocated;
         return std::string("new");
     };
     CHECK(graph.discover(a, allocate) == "retained" && allocated == 0);
-    CHECK(graph.begin_definition(a, 1));
-    CHECK(!graph.begin_definition(a, 1)); // an alias does not consume a new definition
+    CHECK(graph.beginDefinition(a, 1));
+    CHECK(!graph.beginDefinition(a, 1)); // an alias does not consume a new definition
     CHECK(graph.discover(b, allocate) == "new" && allocated == 1);
     CHECK(graph.discover(b, allocate) == "new" && allocated == 1);
-    CHECK(graph.node_count() == 2 && &graph.node(0) == &a && &graph.node(1) == &b);
+    CHECK(graph.nodeCount() == 2 && &graph.node(0) == &a && &graph.node(1) == &b);
     CHECK(graph.identity(0) == "retained" && graph.identity(1) == "new");
-    rejects([&] { graph.begin_definition(b, 1); });
-    CHECK(graph.begin_definition(b, 2)); // failed claim did not consume the definition
-    CHECK(!graph.begin_definition(b, 2));
-    rejects([&] { graph.retain_identity(a, "duplicate"); });
-    rejects([&] { graph.remember_embedded(a, EmbeddedEncounter::ALLOW_REPEAT); });
-    graph.remember_embedded(embedded, EmbeddedEncounter::ALLOW_REPEAT);
-    graph.remember_embedded(embedded, EmbeddedEncounter::ALLOW_REPEAT);
-    rejects([&] { graph.remember_embedded(embedded, EmbeddedEncounter::REJECT_REPEAT); });
+    rejects([&] { graph.beginDefinition(b, 1); });
+    CHECK(graph.beginDefinition(b, 2)); // failed claim did not consume the definition
+    CHECK(!graph.beginDefinition(b, 2));
+    rejects([&] { graph.retainIdentity(a, "duplicate"); });
+    rejects([&] { graph.rememberEmbedded(a, EmbeddedEncounter::ALLOW_REPEAT); });
+    graph.rememberEmbedded(embedded, EmbeddedEncounter::ALLOW_REPEAT);
+    graph.rememberEmbedded(embedded, EmbeddedEncounter::ALLOW_REPEAT);
+    rejects([&] { graph.rememberEmbedded(embedded, EmbeddedEncounter::REJECT_REPEAT); });
     rejects([&] { graph.discover(embedded, allocate); });
-    CHECK(graph.node_count() == 2 && allocated == 1);
+    CHECK(graph.nodeCount() == 2 && allocated == 1);
 
     CObjectWriteTraversal tree(TraversalTopology::TREE);
-    CHECK(tree.begin_definition(a, 1));
-    rejects([&] { tree.begin_definition(a, 2); });
-    rejects([&] { tree.begin_definition(b, 1); });
-    CHECK(tree.begin_definition(b, 2));
+    CHECK(tree.beginDefinition(a, 1));
+    rejects([&] { tree.beginDefinition(a, 2); });
+    rejects([&] { tree.beginDefinition(b, 1); });
+    CHECK(tree.beginDefinition(b, 2));
     rejects([&] { tree.discover(a, allocate); });
-    CHECK(tree.node_count() == 0 && allocated == 1);
+    CHECK(tree.nodeCount() == 0 && allocated == 1);
 }
 
 void rejects_tree(const TraversalNode& root, const CFormat& f) {
@@ -202,10 +202,10 @@ void check_nonowning_first(const CFormat& f) {
         {
             auto graph = read_graph(bytes, f);
             CHECK(graph.size() == 2);
-            copy = std::dynamic_pointer_cast<NonOwningFirst>(graph.shared_root());
+            copy = std::dynamic_pointer_cast<NonOwningFirst>(graph.sharedRoot());
             CHECK(copy && copy->owned && copy->weak.lock() == copy->owned);
             CHECK(copy->borrowed == (root.borrowed ? copy->owned.get() : nullptr));
-            CHECK(copy->owned == graph.shared_at(1));
+            CHECK(copy->owned == graph.sharedAt(1));
         }
         CHECK(copy->weak.lock() == copy->owned); // ownership survives the document
         copy->borrowed = nullptr;
@@ -219,8 +219,8 @@ void check_nonowning_first(const CFormat& f) {
     std::shared_ptr<NonOwningFirst> copy;
     {
         auto graph = read_graph(bytes, f);
-        copy = std::dynamic_pointer_cast<NonOwningFirst>(graph.shared_root());
-        CHECK(copy && !copy->owned && copy->weak.lock() == graph.shared_at(1));
+        copy = std::dynamic_pointer_cast<NonOwningFirst>(graph.sharedRoot());
+        CHECK(copy && !copy->owned && copy->weak.lock() == graph.sharedAt(1));
     }
     CHECK(copy->weak.expired()); // the graph population was its only owner
 }
