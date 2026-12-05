@@ -6,7 +6,7 @@ It is currently developed in the LO6RS repository as an in-tree component,
 not a separately distributed dependency. ILCPL does not depend on LO6RS or
 its type system, allocation utilities, reflection, or serialization facilities.
 
-**Status:** project foundation, exact native type identity and structural registration (B2).
+**Status:** project foundation, exact native type identity and structural registration and canonical names (B3).
 The conversion and invocation machinery, object
 handles and scripting bindings are not yet implemented. Existing LO6RS
 invocation continues to use its existing implementation until migration.
@@ -57,7 +57,8 @@ semantics and limitations.
 ## Structural type registration
 
 `TypeCatalog` recursively registers pointer, reference and qualified types.
-See the [structural type catalog contract](docs/type-catalog.md).
+See the [structural type catalog contract](docs/type-catalog.md) and
+[canonical name lookup](docs/type-names.md).
 
 LO6RS also builds and runs the independent ILCPL tests when its own tests
 are enabled; this does not link ILCPL into the LO6RS production target.

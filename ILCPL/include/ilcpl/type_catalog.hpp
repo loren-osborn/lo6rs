@@ -3,6 +3,7 @@
 #include <ilcpl/type_identity.hpp>
 
 #include <memory_resource>
+#include <span>
 #include <type_traits>
 #include <vector>
 
@@ -101,6 +102,10 @@ public:
     }
 
     [[nodiscard]] std::size_t size() const noexcept { return types_.size(); }
+
+    [[nodiscard]] std::span<const CNativeType* const> types() const noexcept {
+        return types_;
+    }
 
 private:
     const CNativeType& register_descriptor(const CNativeType& descriptor) {

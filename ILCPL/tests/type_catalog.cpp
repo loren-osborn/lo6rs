@@ -2,6 +2,12 @@
 
 #include <cstdio>
 
+#if defined(ILCPL_TEST_NO_RUNTIME)
+#if defined(__cpp_rtti) || defined(_CPPRTTI) || defined(__cpp_exceptions) || defined(_CPPUNWIND)
+#error The no-runtime test must be compiled without RTTI or C++ exceptions.
+#endif
+#endif
+
 #define CHECK(condition)                                                                           \
     do {                                                                                           \
         if (!(condition)) {                                                                        \
