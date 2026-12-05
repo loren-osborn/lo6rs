@@ -169,7 +169,13 @@ jobs:
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: |
           ctest -C "$CONFIG" --show-only=json-v1 > ctest-inventory.json
+          ilcpl_args=()
+          if [[ "$PROFILE" == full || "$PROFILE" == mac-sdk ]]; then
+            ilcpl_args+=(--node)
+          fi
+          python -B -S ../../tools/scripts/check-ilcpl-tests.py ctest-inventory.json "${ilcpl_args[@]}"
           ctest -C "$CONFIG" --no-tests=error --output-on-failure --parallel 1 --timeout 300 --interactive-debug-mode 0 --output-junit ctest.xml
+          python -B -S ../../tools/scripts/check-ilcpl-tests.py ctest-inventory.json --results ctest.xml "${ilcpl_args[@]}"
           # The strict SDK profiles must not turn missing dependencies into skips.
           if [[ "$PROFILE" == full || "$PROFILE" == mac-sdk ]]; then
             python -c 'import sys, xml.etree.ElementTree as E; root = E.parse("ctest.xml"); skipped = [case.get("name") for case in root.findall(".//testcase") if case.find("skipped") is not None]; sys.exit("Unexpected skipped tests: " + ", ".join(skipped) if skipped else 0)'
@@ -220,7 +226,9 @@ jobs:
           clang-format --version
           echo "LO6RS_CLANG_FORMAT=$(command -v clang-format)" >> "$GITHUB_ENV"
       - name: Check formatter and hook contracts
-        run: python -B -S tests/formatting/test_tools.py -v
+        run: |
+          python -B -S tests/formatting/test_tools.py -v
+          python -B -S tests/ci/test_ilcpl_tests.py -v
       - name: Check formatting without rewriting sources
         run: make format-check CMAKE_ARGS="-DLO6RS_BUILD_TESTS=OFF -DLO6RS_BUILD_EXAMPLES=OFF -DLO6RS_WITH_DUKTAPE=OFF -DLO6RS_WITH_NODE=OFF -DLO6RS_WITH_LUA=OFF -DLO6RS_WITH_PHYSFS=OFF"
 

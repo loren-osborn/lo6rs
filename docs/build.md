@@ -24,6 +24,17 @@ configuration, allocation and metadata contracts.
 
 The core is a header-only C++20 library with no third-party dependencies when using the standard `any` backend. MSVC builds temporarily require Boost.Any headers by default. Optional adapters are source-built or header-only interfaces to separately installed SDKs. No static or shared LO6RS library artifact is required or produced for normal consumption. CMake 3.20+ is required for this repository's build/package/test machinery; GNU Make is an optional launcher. RTTI and exceptions are used; builds disabling either are not supported. The project version is 0.1.0, not a promise of stable API or file-format compatibility.
 
+### Embedded ILCPL checks in CI
+
+The parent compiler matrix builds and runs ILCPL's tests, including its
+RTTI-disabled and exception-disabled variants and its independent CMake build
+contract. The full and macOS SDK profiles also require the Node tests; core
+profiles must not register them. `tools/scripts/check-ilcpl-tests.py` checks the
+CTest inventory before execution and verifies that every registered ILCPL test
+has exactly one passing JUnit result afterward. Update its required-test list
+when adding new mandatory ILCPL test families. The formatting and generated
+reference jobs also check both source trees.
+
 ### Type-erased value backend
 
 The Boost backend is a temporary workaround for an MSVC defect exposed by
