@@ -358,25 +358,45 @@ C++ output. The normalization commit needs real formatter and regression runs.
 
 ## Coverage and serialization fuzzing
 
+The independent **GCC / Debug / code coverage** CI job uses the full Linux SDK
+profile and the entire parent CTest suite, including ILCPL and its Node binding.
+It publishes separate LO6RS and ILCPL line and branch-record percentages in the
+GitHub Actions job summary. Download the `code-coverage-gcc-debug` artifact for
+raw counts, per-file totals and uncovered line numbers (`report.json`), the
+Markdown summary and test diagnostics. Coverage is informational: a low
+percentage alone does not fail CI. Missing executed coverage data for either
+project, failed tests, skipped SDK tests and reporting errors do fail the job.
+
 A separate GCC build can be instrumented without imposing flags on normal
-consumers or the installed interface target. Run only in a dedicated build
-folder; delete old `.gcda` files before measuring a fresh workload.
+consumers or the installed interface target. Use a dedicated build folder and
+remove old counters before running a fresh workload:
 
 ```sh
 cmake -S . -B build/coverage -DCMAKE_BUILD_TYPE=Debug -DLO6RS_ENABLE_COVERAGE=ON
 cmake --build build/coverage --parallel 2
+find build/coverage -name '*.gcda' -type f -delete
 ctest --test-dir build/coverage --output-on-failure
-python3 tools/scripts/coverage.py build/coverage --output build/coverage/report.json
+python3 tools/scripts/coverage.py build/coverage --project both --output build/coverage/report.json --summary build/coverage/summary.md
 ```
 
-The report merges executed source-line hits across translation units and
-reports branch records per translation unit/instantiation. It includes library
-headers, adapter sources and example sources, not tests or system headers.
-Unexecuted/unbuilt translation units and template instantiations do not enter
-the denominator; it is workload coverage, not a full-library guarantee. Use a
-matching GCC `gcov` executable (`--gcov PATH`) and a fresh instrumented build.
-The JSON gives raw hit/total counts and per-file line totals. No Python or gcov
-is needed for normal builds.
+Use matching GCC and gcov versions (`--gcov PATH`); the CI job explicitly uses
+`g++-14` and `gcov-14`. The local example uses the selected system GCC and its
+matching gcov; optional SDK availability determines which code is compiled.
+The original single-project JSON interface remains the default (`--project
+lo6rs`); `--project ilcpl` selects only ILCPL. No Python or gcov is needed for
+normal builds.
+
+A source line counts as covered if any compiled translation unit reports a hit
+on it. Branch counts are per translation-unit/instantiation record, so branch
+percentages are not unique source-level decision coverage. The report includes
+public library headers, adapter sources and examples for each project, but not
+test code, benchmarks, SDK or system headers. Compiled objects without `.gcda`
+execution data contribute zero counts, including deliberately unexecuted
+objects from build contracts. Uncompiled files and uninstantiated templates
+are outside the denominator; this is measured workload coverage, not a
+full-library guarantee. Compare runs with the same toolchain, SDKs and test
+configuration. A process that aborts before flushing counters may underreport
+its executed code.
 
 `lo6rs_serialization_fuzz_smoke` is an ordinary dependency-free CTest entry. It
 constructs valid direct-object, graph, owning-tree and bounded-forest seeds in

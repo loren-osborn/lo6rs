@@ -209,6 +209,69 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  coverage:
+    name: GCC / Debug / code coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install GCC and SDKs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-14 ninja-build duktape-dev nodejs libnode-dev liblua5.4-dev libphysfs-dev libncurses-dev qt6-base-dev libimgui-dev pkg-config
+          g++-14 --version
+          gcov-14 --version
+      - name: Test coverage reporting
+        run: python -B -S tests/ci/test_coverage.py -v
+      - name: Configure dedicated instrumented build
+        run: |
+          cmake -S . -B build/coverage -G Ninja -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_BUILD_TYPE=Debug \
+            -DBUILD_TESTING=ON -DLO6RS_BUILD_TESTS=ON -DLO6RS_ENABLE_COVERAGE=ON \
+            -DLO6RS_BUILD_EXAMPLES=ON -DLO6RS_BUILD_BENCHMARKS=OFF -DLO6RS_INSTALL=ON \
+            -DLO6RS_REQUIRE_SCRIPT_ENGINES=ON -DLO6RS_WITH_DUKTAPE=ON -DLO6RS_WITH_NODE=ON \
+            -DLO6RS_WITH_LUA=ON -DLO6RS_WITH_PHYSFS=ON -DLO6RS_WITH_NCURSES=ON \
+            -DLO6RS_WITH_QT=ON -DLO6RS_WITH_IMGUI=ON \
+            -DLO6RS_NODE_EXECUTABLE=/usr/bin/node -DLO6RS_NODE_INCLUDE_DIR=/usr/include/node
+      - name: Build instrumented tests
+        run: |
+          set -o pipefail
+          cmake --build build/coverage --parallel 2 2>&1 | tee build/coverage/build.log
+          find build/coverage -name '*.gcda' -type f -delete
+      - name: Run coverage workload
+        working-directory: build/coverage
+        run: |
+          ctest --show-only=json-v1 > ctest-inventory.json
+          python -B -S ../../tools/scripts/check-ilcpl-tests.py ctest-inventory.json --node
+          ctest --no-tests=error --output-on-failure --parallel 1 --timeout 300 --interactive-debug-mode 0 --output-junit ctest.xml
+          python -B -S ../../tools/scripts/check-ilcpl-tests.py ctest-inventory.json --results ctest.xml --node
+          python -c 'import sys, xml.etree.ElementTree as E; skipped = [case.get("name") for case in E.parse("ctest.xml").findall(".//testcase") if case.find("skipped") is not None]; sys.exit("Unexpected skipped tests: " + ", ".join(skipped) if skipped else 0)'
+      - name: Report LO6RS and ILCPL coverage
+        run: |
+          python -B -S tools/scripts/coverage.py build/coverage --gcov gcov-14 --project both \
+            --output build/coverage/report.json --summary build/coverage/summary.md
+          cat build/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve coverage report and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: code-coverage-gcc-debug
+          path: |
+            build/coverage/report.json
+            build/coverage/summary.md
+            build/coverage/build.log
+            build/coverage/ctest.xml
+            build/coverage/ctest-inventory.json
+            build/coverage/Testing/Temporary/*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
   format:
     name: C++ formatting
     runs-on: ubuntu-24.04

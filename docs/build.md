@@ -33,7 +33,9 @@ profiles must not register them. `tools/scripts/check-ilcpl-tests.py` checks the
 CTest inventory before execution and verifies that every registered ILCPL test
 has exactly one passing JUnit result afterward. Update its required-test list
 when adding new mandatory ILCPL test families. The formatting and generated
-reference jobs also check both source trees.
+reference jobs also check both source trees. A separate instrumented GCC Debug
+job runs the full SDK test profile and reports code coverage for both projects;
+see [coverage and serialization fuzzing](testing.md#coverage-and-serialization-fuzzing).
 
 ### Type-erased value backend
 
